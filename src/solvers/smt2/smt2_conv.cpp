@@ -3789,7 +3789,12 @@ void smt2_convt::convert_struct(const struct_exprt &expr)
     auto convert_operand = [this](const exprt &op) {
       // may need to flatten array-theory arrays in there
       if(op.type().id() == ID_array && use_array_theory(op))
-        flatten_array(op);
+      {
+        const auto size =
+          numeric_cast<mp_integer>(to_array_type(op.type()).size());
+        if(!size.has_value() || *size != 0)
+          flatten_array(op);
+      }
       else if(op.type().id() == ID_bool)
         flatten2bv(op);
       else
@@ -6782,7 +6787,11 @@ void smt2_convt::convert_type(const typet &type)
   {
     if(use_datatypes)
     {
-      out << datatype_map.at(type);
+      const typet &struct_type = type.id() == ID_struct_tag
+                                   ? ns.follow_tag(to_struct_tag_type(type))
+                                   : type;
+      CHECK_RETURN(datatype_map.count(struct_type) > 0);
+      out << datatype_map.at(struct_type);
     }
     else
     {
