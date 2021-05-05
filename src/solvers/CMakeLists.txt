@@ -9,7 +9,7 @@ set(chaff_source
 set(minisat_source
     ${CMAKE_CURRENT_SOURCE_DIR}/sat/satcheck_minisat.cpp
 )
-set(minisat2_source
+set(minisat2_api_source
     ${CMAKE_CURRENT_SOURCE_DIR}/sat/satcheck_minisat2.cpp
 )
 set(glucose_source
@@ -44,7 +44,7 @@ file(GLOB_RECURSE sources "*.cpp" "*.h")
 list(REMOVE_ITEM sources
     ${chaff_source}
     ${minisat_source}
-    ${minisat2_source}
+    ${minisat2_api_source}
     ${glucose_source}
     ${squolem2_source}
     ${cudd_source}
@@ -60,6 +60,13 @@ list(REMOVE_ITEM sources
 add_library(solvers ${sources})
 
 include("${CBMC_SOURCE_DIR}/cmake/DownloadProject.cmake")
+
+# MergeSat is used via the MiniSat 2 interface (satcheck_minisat2.cpp) and
+# replaces MiniSat 2: both cannot be used together.
+if(("minisat2" IN_LIST sat_impl OR "system-minisat2" IN_LIST sat_impl) AND
+   "mergesat" IN_LIST sat_impl)
+    message(FATAL_ERROR "MergeSat cannot be combined with minisat2")
+endif()
 
 foreach(SOLVER ${sat_impl})
     if("${SOLVER}" STREQUAL "minisat2")
@@ -81,7 +88,7 @@ foreach(SOLVER ${sat_impl})
             SATCHECK_MINISAT2 HAVE_MINISAT2 __STDC_FORMAT_MACROS __STDC_LIMIT_MACROS
         )
 
-        target_sources(solvers PRIVATE ${minisat2_source})
+        target_sources(solvers PRIVATE ${minisat2_api_source})
 
         target_link_libraries(solvers minisat2-condensed)
     elseif("${SOLVER}" STREQUAL "system-minisat2")
@@ -92,12 +99,40 @@ foreach(SOLVER ${sat_impl})
         if(minisat_header_found)
             message(STATUS "Building solvers with minisat2 (${minisat_header_found})")
             target_compile_definitions(solvers PUBLIC SATCHECK_MINISAT2 HAVE_MINISAT2)
-            target_sources(solvers PRIVATE ${minisat2_source})
+            target_sources(solvers PRIVATE ${minisat2_api_source})
             target_include_directories(solvers PRIVATE ${minisat_header_found})
             target_link_libraries(solvers minisat)
         else()
             message(FATAL_ERROR "Unable to find header file for preinstalled minisat2")
         endif()
+    elseif("${SOLVER}" STREQUAL "mergesat")
+        if(WIN32)
+            # MergeSat's sources use POSIX headers such as unistd.h
+            message(FATAL_ERROR "MergeSat is not supported on Windows")
+        endif()
+        message(STATUS "Building solvers with MergeSat")
+
+        # MergeSat has no release after 4.0-rc4; this is the head of its
+        # docker-solvers branch, 6 commits after v4.0-rc4. Keep the revision in
+        # sync with src/Makefile.
+        set(mergesat_revision c391f60a0969578eecfd707cebca7a134b439778)
+        download_project(PROJ mergesat
+            URL https://github.com/conp-solutions/mergesat/archive/${mergesat_revision}.tar.gz
+            PATCH_COMMAND true
+            COMMAND cmake -E copy ${CBMC_SOURCE_DIR}/scripts/mergesat_CMakeLists.txt CMakeLists.txt
+            URL_HASH SHA256=e7fb75d574552d5ab0894585477e9cef25dba0dd81aeba1506756c0a931d9e2c
+        )
+
+        add_subdirectory(${mergesat_SOURCE_DIR} ${mergesat_BINARY_DIR})
+
+        target_compile_definitions(solvers PUBLIC
+            SATCHECK_MERGESAT HAVE_MERGESAT __STDC_FORMAT_MACROS __STDC_LIMIT_MACROS
+            MERGESAT_VERSION="4.0-rc4-6-gc391f60"
+        )
+
+        target_sources(solvers PRIVATE ${minisat2_api_source})
+
+        target_link_libraries(solvers mergesat-condensed)
     elseif("${SOLVER}" STREQUAL "glucose")
         message(STATUS "Building solvers with glucose")
 

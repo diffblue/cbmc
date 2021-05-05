@@ -13,21 +13,26 @@ Author: Daniel Kroening, kroening@kroening.com
 #  include <unistd.h>
 #endif
 
-#include <limits>
-
 #include <util/invariant.h>
 #include <util/threeval.h>
 
 #include <minisat/core/Solver.h>
 #include <minisat/simp/SimpSolver.h>
 
+#include <limits>
+#ifdef HAVE_MERGESAT
+#  include <type_traits>
+#endif
+
 #ifndef l_False
 #  define l_False Minisat::l_False
 #  define l_True Minisat::l_True
 #endif
 
-#ifndef HAVE_MINISAT2
-#error "Expected HAVE_MINISAT2"
+// MergeSat is based on MiniSat2; variations in their API are handled via
+// #ifdefs
+#if !defined(HAVE_MINISAT2) && !defined(HAVE_MERGESAT)
+#  error "Expected HAVE_MINISAT2 or HAVE_MERGESAT"
 #endif
 
 void convert(const bvt &bv, Minisat::vec<Minisat::Lit> &dest)
@@ -95,7 +100,11 @@ void satcheck_minisat2_baset<T>::set_polarity(literalt a, bool value)
   try
   {
     add_variables();
+#ifdef HAVE_MERGESAT
+    solver->setPolarity(a.var_no(), value);
+#else
     solver->setPolarity(a.var_no(), value ? l_True : l_False);
+#endif
   }
   catch(Minisat::OutOfMemoryException)
   {
@@ -119,12 +128,20 @@ void satcheck_minisat2_baset<T>::clear_interrupt()
 
 std::string satcheck_minisat_no_simplifiert::solver_text() const
 {
+#ifdef HAVE_MERGESAT
+  return "MergeSat " MERGESAT_VERSION " without simplifier";
+#else
   return "MiniSAT 2.2.1 without simplifier";
+#endif
 }
 
 std::string satcheck_minisat_simplifiert::solver_text() const
 {
+#ifdef HAVE_MERGESAT
+  return "MergeSat " MERGESAT_VERSION " with simplifier";
+#else
   return "MiniSAT 2.2.1 with simplifier";
+#endif
 }
 
 template<typename T>
@@ -332,6 +349,23 @@ satcheck_minisat2_baset<T>::satcheck_minisat2_baset(
     solver(std::make_unique<T>()),
     time_limit_seconds(0)
 {
+#ifdef HAVE_MERGESAT
+  if constexpr(std::is_same_v<T, Minisat::SimpSolver>)
+  {
+    solver->grow_iterations = false;
+    // limit the amount of work spent in simplification; the optimal values
+    // need to be found via benchmarking
+    solver->nr_max_simp_cls = 1000000;
+    // MergeSat's default limit of 4e10 simplification steps does not bound the
+    // time spent in variable elimination: for
+    // regression/cbmc/pragma_cprover_enable_disable_global_on, a formula of
+    // about 2k variables and 4k clauses, elimination took more than 5 minutes
+    // (0.03 seconds with MiniSat 2). With a limit of 1e7 steps it takes less
+    // than 0.1 seconds, and the CORE tests of regression/cbmc take 83 instead
+    // of 668 seconds (66 seconds with MiniSat 2).
+    solver->max_simp_steps = 10000000;
+  }
+#endif
 }
 
 template <typename T>
