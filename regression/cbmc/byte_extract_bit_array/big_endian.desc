@@ -1,0 +1,19 @@
+CORE no-new-smt broken-cprover-smt-backend
+big_endian.c
+--big-endian --no-bounds-check
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+A union of an unsigned short and an array of 16 __CPROVER_bool, with
+big-endian byte order: element 0 is the most significant bit of the first byte.
+Reading the array from the bytes worked before. Writing the array and reading
+the bytes used to unpack each element into a byte of its own.
+
+--no-bounds-check avoids a failed precondition in the bounds check of an index
+into an array of __CPROVER_bool, which is a separate problem. Before and after
+this change, the incremental SMT2 back end fails with a sort error on writing
+the array (no-new-smt), and the CPROVER SMT2 solver fails a precondition
+(broken-cprover-smt-backend).

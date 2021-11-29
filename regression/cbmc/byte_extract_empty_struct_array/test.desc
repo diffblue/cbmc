@@ -1,0 +1,14 @@
+CORE gcc-only no-new-smt
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Reading a struct with an array of empty structs (a GNU C extension) through a
+pointer to bytes lowers a byte extract of an array whose elements have no
+width. Lowering has to keep handling such arrays.
+The incremental SMT2 back end does not support the concatenation that the
+lowering produces here (no-new-smt).
