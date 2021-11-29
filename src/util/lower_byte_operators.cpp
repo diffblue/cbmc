@@ -532,6 +532,108 @@ static exprt unpack_array_vector_no_known_bounds(
         array_vector_size, from_integer(el_bytes, array_vector_size.type())}}};
 }
 
+/// Rewrite an array or vector whose elements are not a whole number of bytes
+/// wide into its individual bytes. Neighbouring elements then share bytes, so
+/// concatenate the bits of the elements, as unpack_struct does for bit fields,
+/// and unpack the result. The first element is in the least significant bits
+/// of the first byte with little-endian byte order, and in the most
+/// significant bits with big-endian byte order.
+/// \param src: array/vector to unpack
+/// \param src_size: number of elements in \p src, if constant
+/// \param element_bits: bit width of array/vector elements
+/// \param little_endian: true, iff assumed endianness is little-endian
+/// \param max_bytes: if set, use as upper bound of the number of bytes to
+///   unpack
+/// \param bits_per_byte: number of bits that make up a byte
+/// \param ns: namespace for type lookups
+/// \return Array expression holding the bytes from the first byte of \p src
+///   on, or an empty optional if the elements are not of bit-vector or Boolean
+///   type, or neither \p src_size nor \p max_bytes is set
+static std::optional<exprt> unpack_bit_array_vector(
+  const exprt &src,
+  const std::optional<mp_integer> &src_size,
+  const bitst &element_bits,
+  bool little_endian,
+  const std::optional<bytest> &max_bytes,
+  const std::size_t bits_per_byte,
+  const namespacet &ns)
+{
+  const typet &element_type = src.type().id() == ID_array
+                                ? to_array_type(src.type()).element_type()
+                                : to_vector_type(src.type()).element_type();
+  if(
+    !can_cast_type<bitvector_typet>(element_type) &&
+    element_type.id() != ID_bool)
+    return {};
+
+  // all elements, but no more than max_bytes requires
+  std::optional<mp_integer> num_elements = src_size;
+  if(max_bytes.has_value())
+  {
+    const mp_integer required =
+      (bytes_to_bits(*max_bytes, bits_per_byte).get() + element_bits.get() -
+       1) /
+      element_bits.get();
+    if(!num_elements.has_value() || required < *num_elements)
+      num_elements = required;
+  }
+  if(!num_elements.has_value())
+    return {};
+
+  const exprt src_simp = simplify_expr(src, ns);
+  const typet index_type = src_simp.type().id() == ID_array
+                             ? to_array_type(src_simp.type()).index_type()
+                             : to_vector_type(src_simp.type()).index_type();
+  const std::size_t element_bits_int =
+    numeric_cast_v<std::size_t>(element_bits);
+  const std::size_t num_elements_int =
+    numeric_cast_v<std::size_t>(std::max(mp_integer{0}, *num_elements));
+
+  // the operands of a concatenation start with the most significant one
+  exprt::operandst operands;
+  operands.reserve(num_elements_int + 1);
+  for(std::size_t i = 0; i < num_elements_int; ++i)
+  {
+    exprt element = (src_simp.id() == ID_array || src_simp.id() == ID_vector) &&
+                        i < src_simp.operands().size()
+                      ? src_simp.operands()[i]
+                      : index_exprt{src_simp, from_integer(i, index_type)};
+    operands.push_back(typecast_exprt::conditional_cast(
+      std::move(element), bv_typet{element_bits_int}));
+  }
+  if(little_endian)
+    std::reverse(operands.begin(), operands.end());
+
+  // fill the last byte with zero bits after the last element
+  const std::size_t total_bits = num_elements_int * element_bits_int;
+  const std::size_t padding_bits =
+    (bits_per_byte - total_bits % bits_per_byte) % bits_per_byte;
+  if(padding_bits != 0)
+  {
+    const exprt padding = bv_typet{padding_bits}.all_zeros_expr();
+    if(little_endian)
+      operands.insert(operands.begin(), padding);
+    else
+      operands.push_back(padding);
+  }
+
+  if(operands.empty())
+  {
+    return array_exprt{
+      {}, array_typet{bv_typet{bits_per_byte}, from_integer(0, size_type())}};
+  }
+
+  return unpack_rec(
+    concatenation_exprt{
+      std::move(operands), bv_typet{total_bits + padding_bits}},
+    little_endian,
+    {},
+    max_bytes,
+    bits_per_byte,
+    ns,
+    true);
+}
+
 /// Rewrite an array or vector into its individual bytes.
 /// \param src: array/vector to unpack
 /// \param src_size: number of elements in \p src, if the array/vector size is
@@ -540,8 +642,9 @@ static exprt unpack_array_vector_no_known_bounds(
 ///   array expression, else we fall back to building an array comprehension
 /// \param element_bits: bit width of array/vector elements
 /// \param little_endian: true, iff assumed endianness is little-endian
-/// \param offset_bytes: if set, bytes prior to this offset will be filled
-///   with nil values
+/// \param offset_bytes: if set, bytes prior to this offset may be filled
+///   with zero bytes; this is only done when \p element_bits is a multiple of
+///   \p bits_per_byte
 /// \param max_bytes: if set, use as upper bound of the number of bytes to
 ///   unpack
 /// \param bits_per_byte: number of bits that make up a byte
@@ -572,11 +675,29 @@ static exprt unpack_array_vector(
       ns);
   }
 
+  if(element_bits > bitst{0} && element_bits % bitst{bits_per_byte} != bitst{0})
+  {
+    if(
+      auto bytes = unpack_bit_array_vector(
+        src,
+        src_size,
+        element_bits,
+        little_endian,
+        max_bytes,
+        bits_per_byte,
+        ns))
+    {
+      return *std::move(bytes);
+    }
+  }
+
   exprt::operandst byte_operands;
   mp_integer first_element = 0;
 
   // refine the number of elements to extract in case the element width is known
   // and a multiple of bytes; otherwise we will expand the entire array/vector
+  // (bit-vector elements whose width is not a multiple of bytes were handled by
+  // unpack_bit_array_vector above)
   std::optional<mp_integer> num_elements;
   if(src_size.has_value())
     num_elements = *src_size;
@@ -1488,6 +1609,25 @@ exprt lower_byte_extract(const byte_extract_exprt &src, const namespacet &ns)
     {
       op.push_back(index_exprt(root, offset_i));
     }
+  }
+
+  // An array or vector whose width is not a whole number of bytes, such as an
+  // array of five 3-bit elements, takes up the first bits of its bytes: the
+  // least significant ones on little-endian targets and the most significant
+  // ones on big-endian targets, as unpack_bit_array_vector lays them out.
+  if(
+    (src.type().id() == ID_array || src.type().id() == ID_vector) &&
+    *size_bits % bitst{src.get_bits_per_byte()} != bitst{0})
+  {
+    const std::size_t bits = numeric_cast_v<std::size_t>(*size_bits);
+    const std::size_t padded_bits = width_bytes * src.get_bits_per_byte();
+    exprt bytes = width_bytes == 1
+                    ? op.front()
+                    : concatenation_exprt{std::move(op), bv_typet{padded_bits}};
+    const extractbits_exprt value_bits{
+      std::move(bytes), little_endian ? 0 : padded_bits - bits, bv_typet{bits}};
+    const endianness_mapt map{value_bits.type(), little_endian, ns};
+    return bv_to_expr(value_bits, src.type(), map, ns);
   }
 
   if(width_bytes == 1)
