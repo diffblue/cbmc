@@ -50,7 +50,6 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <analyses/call_graph.h>
 #include <analyses/constant_propagator.h>
 #include <analyses/custom_bitvector_analysis.h>
-#include <analyses/dependence_graph.h>
 #include <analyses/escape_analysis.h>
 #include <analyses/global_may_alias.h>
 #include <analyses/guard.h>
@@ -583,16 +582,10 @@ int goto_instrument_parse_optionst::doit()
 
     if(cmdline.isset("show-dependence-graph"))
     {
-      do_indirect_call_and_rtti_removal();
-      rewrite_rw_ok(goto_model);
-
-      const namespacet ns(goto_model.symbol_table);
-      dependence_grapht dependence_graph(ns, ui_message_handler);
-      dependence_graph(goto_model);
-      dependence_graph.output(goto_model, std::cout);
-      dependence_graph.output_dot(std::cout);
-
-      return CPROVER_EXIT_SUCCESS;
+      log.status() << "--show-dependence-graph is deprecated, "
+                   << "use goto-analyzer --show --dependence-graph"
+                   << messaget::eom;
+      return CPROVER_EXIT_USAGE_ERROR;
     }
 
     if(cmdline.isset("count-eloc"))
@@ -1967,7 +1960,6 @@ void goto_instrument_parse_optionst::help()
     " {y--show-rw-set} \t show read-write sets\n"
     " {y--show-call-sequences} \t show function call sequences\n"
     " {y--show-reaching-definitions} \t show reaching definitions\n"
-    " {y--show-dependence-graph} \t show program-dependence graph\n"
     " {y--show-sese-regions} \t show single-entry-single-exit regions\n"
     "\n"
     "Safety checks:\n"

@@ -46,7 +46,12 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "wmm/weak_memory.h"
 
 // clang-format off
-#define GOTO_INSTRUMENT_OPTIONS \
+// Options that have been moved to goto-analyzer
+#define GOTO_INSTRUMENT_MIGRATED_OPTIONS \
+  "(show-dependence-graph)" \
+  // empty last line
+
+#define GOTO_INSTRUMENT_OPTIONS                 \
   OPT_DOCUMENT_PROPERTIES \
   OPT_DUMP_C \
   "(dot)(xml)" \
@@ -96,7 +101,7 @@ Author: Daniel Kroening, kroening@kroening.com
   "(show-call-sequences)(check-call-sequence)" \
   "(interpreter)(show-reaching-definitions)" \
   "(list-symbols)(list-undefined-functions)" \
-  "(z3)(add-library)(show-dependence-graph)" \
+  "(z3)(add-library)" \
   "(horn)(skip-loops):(model-argc-argv):" \
   OPT_DFCC \
   OPT_ALWAYS_USE_FUNCTION_CONTRACTS \
