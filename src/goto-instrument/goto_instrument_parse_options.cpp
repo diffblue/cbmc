@@ -1410,18 +1410,13 @@ void goto_instrument_parse_optionst::instrument_goto_program()
 
   if(cmdline.isset("constant-propagator"))
   {
-    do_indirect_call_and_rtti_removal();
-    do_remove_returns();
-
-    log.status() << "Propagating Constants" << messaget::eom;
-    log.warning() << "**** WARNING: Constant propagation as performed by "
-                     "goto-instrument is not expected to be sound. Do not use "
-                     "--constant-propagator if soundness is important for your "
-                     "use case."
-                  << messaget::eom;
-
-    constant_propagator_ait constant_propagator_ai(goto_model);
-    remove_skip(goto_model);
+    log.status() << "--constant-propagator is deprecated, "
+                 << "'goto-analyzer --simplify out.gb "
+                 << "--vsd --vsd-value constants'"
+                 << " is the recommended replacement but "
+                 << "'goto-analyzer --simplify out.gb --constants'"
+                 << " should provide backwards compatability"
+                 << messaget::eom;
   }
 
   if(cmdline.isset("generate-function-body"))
@@ -1999,8 +1994,6 @@ void goto_instrument_parse_optionst::help()
     " {y--drop-unused-functions} \t drop functions trivially unreachable from"
     " main function\n"
     HELP_REMOVE_POINTERS
-    " {y--constant-propagator} \t propagate constants and simplify"
-    " expressions\n"
     " {y--inline} \t perform full inlining\n"
     " {y--partial-inline} \t perform partial inlining\n"
     " {y--function-inline} {ufunction} \t transitively inline all calls"
