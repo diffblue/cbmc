@@ -45,8 +45,9 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <sstream>
 
 /// Architecturally similar to \ref can_forward_propagatet, but specialized for
-/// what is a constexpr, i.e., an expression that can be fully evaluated at
-/// compile time.
+/// what is an expression that can be fully evaluated at compile time within
+/// the limits of what the C standard permits. See 6.6 Constant expressions in
+/// C11.
 class is_compile_time_constantt
 {
 public:
@@ -67,17 +68,21 @@ protected:
   /// "constants"
   bool is_constant(const exprt &e) const
   {
+    // non-standard numeric constant
     if(e.id() == ID_infinity)
       return true;
 
+    // numeric, character, or pointer-typed constant
     if(e.is_constant())
       return true;
 
+    // possibly an address constant
     if(e.id() == ID_address_of)
     {
       return is_constant_address_of(to_address_of_expr(e).object());
     }
-    // For these expressions constancy is exactly the constancy of all
+    // we choose to accept the following expressions (over constant operands) as
+    // constant expressions: their constancy is exactly the constancy of all
     // operands, so recurse below.  This covers the aggregates
     // (ID_struct/ID_union/ID_array) and, likewise, a compound literal, whose
     // constancy is that of its single initializer operand.
