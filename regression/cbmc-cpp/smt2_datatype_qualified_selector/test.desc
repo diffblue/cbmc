@@ -1,4 +1,4 @@
-CORE smt-backend no-new-smt
+CORE smt-backend no-new-smt z3
 main.cpp
 --z3
 ^EXIT=10$

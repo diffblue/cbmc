@@ -2,6 +2,7 @@ default: tests.log
 
 include ../../src/config.inc
 include ../../src/common
+include ../solvers.mk
 
 # `msvc-stl': tests of the MSVC STL, which needs cl's preprocessing
 ifeq ($(BUILD_ENV_),MSVC)
@@ -51,10 +52,10 @@ ifeq ($(wildcard /usr/include/c++/v1/vector),)
 endif
 
 test:
-	@../test.pl -e -p -c "../../../src/cbmc/cbmc --validate-goto-model --validate-ssa-equation" $(excluded_tests) $(excluded_libstdcxx) $(excluded_libcxx) -t 1800
+	@../test.pl -e -p -c "../../../src/cbmc/cbmc --validate-goto-model --validate-ssa-equation" $(excluded_tests) $(excluded_libstdcxx) $(excluded_libcxx) $(SOLVER_EXCLUSIONS) -t 1800
 
 tests.log: ../test.pl
-	@../test.pl -e -p -c "../../../src/cbmc/cbmc --validate-goto-model --validate-ssa-equation" $(excluded_tests) $(excluded_libstdcxx) $(excluded_libcxx) -t 1800
+	@../test.pl -e -p -c "../../../src/cbmc/cbmc --validate-goto-model --validate-ssa-equation" $(excluded_tests) $(excluded_libstdcxx) $(excluded_libcxx) $(SOLVER_EXCLUSIONS) -t 1800
 
 clean:
 	find . -name '*.out' -execdir $(RM) '{}' \;

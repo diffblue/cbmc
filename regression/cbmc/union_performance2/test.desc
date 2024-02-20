@@ -1,4 +1,4 @@
-CORE no-new-smt
+CORE no-new-smt z3
 main.c
 --no-array-field-sensitivity --z3
 ^VERIFICATION SUCCESSFUL$

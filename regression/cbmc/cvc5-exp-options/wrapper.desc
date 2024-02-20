@@ -1,4 +1,4 @@
-CORE smt-backend gcc-only no-new-smt
+CORE smt-backend gcc-only no-new-smt cvc5
 memset.c
 --cvc5 --external-smt2-solver ./cvc5-wrapper.sh
 ^EXIT=0$

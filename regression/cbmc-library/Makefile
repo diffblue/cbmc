@@ -2,6 +2,7 @@ default: tests.log
 
 include ../../src/config.inc
 include ../../src/common
+include ../solvers.mk
 
 ifeq ($(BUILD_ENV_),MSVC)
 	unix_only = -X unix
@@ -9,10 +10,10 @@ ifeq ($(BUILD_ENV_),MSVC)
 endif
 
 test:
-	@../test.pl -e -p -c ../../../src/cbmc/cbmc $(unix_only) $(gcc_only)
+	@../test.pl -e -p -c ../../../src/cbmc/cbmc $(unix_only) $(gcc_only) $(SOLVER_EXCLUSIONS)
 
 tests.log: ../test.pl
-	@../test.pl -e -p -c ../../../src/cbmc/cbmc $(unix_only) $(gcc_only)
+	@../test.pl -e -p -c ../../../src/cbmc/cbmc $(unix_only) $(gcc_only) $(SOLVER_EXCLUSIONS)
 
 clean:
 	find . -name '*.out' -execdir $(RM) '{}' \;

@@ -1,4 +1,4 @@
-CORE no-new-smt
+CORE no-new-smt z3
 main.c
 --smt2 --z3
 ^EXIT=0$

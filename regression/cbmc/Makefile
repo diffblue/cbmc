@@ -2,6 +2,7 @@ default: test
 
 include ../../src/config.inc
 include ../../src/common
+include ../solvers.mk
 
 ifeq ($(BUILD_ENV_),MSVC)
 GCC_ONLY = -X gcc-only
@@ -10,13 +11,13 @@ GCC_ONLY =
 endif
 
 test:
-	@../test.pl -e -p -c "../../../src/cbmc/cbmc --validate-goto-model --validate-ssa-equation" -X smt-backend $(GCC_ONLY)
+	@../test.pl -e -p -c "../../../src/cbmc/cbmc --validate-goto-model --validate-ssa-equation" -X smt-backend $(GCC_ONLY) $(SOLVER_EXCLUSIONS)
 
 test-cprover-smt2:
 	@../test.pl -e -p -c "../../../src/cbmc/cbmc --cprover-smt2" \
 					  -X broken-smt-backend -X thorough-smt-backend \
 					  -X broken-cprover-smt-backend -X thorough-cprover-smt-backend \
-					  -s cprover-smt2 $(GCC_ONLY)
+					  -s cprover-smt2 $(GCC_ONLY) $(SOLVER_EXCLUSIONS)
 
 test-z3:
 	@../test.pl -e -p -c "../../../src/cbmc/cbmc --z3" \
@@ -27,7 +28,7 @@ test-z3:
 test-paths-lifo:
 	@../test.pl -e -p -c "../../../src/cbmc/cbmc --paths lifo" \
 					  -X thorough-paths -X smt-backend -X paths-lifo-expected-failure \
-					  -s paths-lifo $(GCC_ONLY)
+					  -s paths-lifo $(GCC_ONLY) $(SOLVER_EXCLUSIONS)
 
 test-new-smt-backend:
 	@../test.pl -e -p -c "../../../src/cbmc/cbmc --incremental-smt2-solver 'z3 --smt2 -in'" \
