@@ -57,6 +57,22 @@ introduce spurious errors. To avoid this problem, functions whose names
 begin with the prefix `__CPROVER_uninterpreted_` are treated as
 uninterpreted functions. Their value is non-deterministic but different
 invocations will return the same value if their inputs are the same.
+In C programs, an uninterpreted function must be declared before it is
+used and must not have a body. It may then also be used in quantifiers
+and in contracts, for example:
+
+```C
+int __CPROVER_uninterpreted_f(int);
+
+void g(int a[3])
+{
+  __CPROVER_assume(__CPROVER_forall {
+    int i; (0 <= i && i < 3) ==> a[i] == __CPROVER_uninterpreted_f(i)
+  });
+  __CPROVER_assert(a[1] == __CPROVER_uninterpreted_f(1), "a[1] is f(1)");
+}
+```
+
 Note that uninterpreted functions are not supported by all back-end
 solvers.
 

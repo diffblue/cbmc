@@ -1,0 +1,11 @@
+CORE
+main.cpp
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The C++ front end leaves uninterpreted functions to goto conversion, which
+turns their calls into function applications.
