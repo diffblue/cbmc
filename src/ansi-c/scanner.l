@@ -28,6 +28,7 @@
 static int isatty(int) { return 0; }
 #endif
 
+#include <util/string2int.h>
 #include <util/string_constant.h>
 #include <util/unicode.h>
 
@@ -41,6 +42,8 @@ static int isatty(int) { return 0; }
 
 #define PARSER (*ansi_c_parser)
 #define YYSTYPE unsigned
+// yyansi_clex, defined at the end of this file, wraps the generated scanner
+#define YY_DECL static int yyansi_clex_tokens()
 #undef  ECHO
 #define ECHO
 
@@ -433,6 +436,38 @@ enable_or_disable ("enable"|"disable")
                   }
                   PARSER.pragma_cprover_add_check(check_name, enable);
                   PARSER.set_pragma_cprover();
+                }
+
+<CPROVER_PRAGMA>{ws}"unwind"{ws}{integer}{ws} {
+                  if(PARSER.cpp98)
+                  {
+                    PARSER.parse_error(
+                      "#pragma CPROVER unwind is not supported for C++", "");
+                    return TOK_SCANNER_ERROR;
+                  }
+                  std::string bound_string(yytext);
+                  bound_string.erase(
+                    0, bound_string.find_first_of("0123456789"));
+                  bound_string.erase(
+                    bound_string.find_last_of("0123456789") + 1);
+                  const auto bound = string2optional_unsigned(bound_string);
+                  if(!bound.has_value())
+                  {
+                    PARSER.parse_error(
+                      "loop unwinding bound " + bound_string +
+                        " of #pragma CPROVER unwind is too large",
+                      "");
+                    return TOK_SCANNER_ERROR;
+                  }
+                  PARSER.pragma_cprover_unwind(*bound);
+                }
+
+<CPROVER_PRAGMA>{ws}"unwind"[^\n]* {
+                  PARSER.parse_error(
+                    "#pragma CPROVER unwind expects a non-negative integer "
+                    "bound",
+                    "");
+                  return TOK_SCANNER_ERROR;
                 }
 
 <CPROVER_PRAGMA>. {
@@ -1802,3 +1837,24 @@ enable_or_disable ("enable"|"disable")
 }
 
 <<EOF>>         { yyterminate(); /* done! */ }
+
+%%
+
+int yyansi_clex()
+{
+  const int token = yyansi_clex_tokens();
+
+  // a #pragma CPROVER unwind applies to the loop that immediately follows
+  if(token != TOK_SCANNER_ERROR && PARSER.pragma_cprover_unwind_pending())
+  {
+    if(token == TOK_WHILE || token == TOK_DO || token == TOK_FOR)
+      PARSER.pragma_cprover_unwind_attach(parser_stack(yyansi_clval));
+    else
+    {
+      PARSER.pragma_cprover_unwind_misplaced();
+      return TOK_SCANNER_ERROR;
+    }
+  }
+
+  return token;
+}

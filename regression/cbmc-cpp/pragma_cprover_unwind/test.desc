@@ -1,0 +1,12 @@
+CORE
+main.cpp
+
+^file main\.cpp line 4: #pragma CPROVER unwind is not supported for C\+\+$
+^PARSING ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^Invariant check failed
+--
+The C++ front end does not attach the bound to loops, so it rejects the pragma
+rather than ignoring it.

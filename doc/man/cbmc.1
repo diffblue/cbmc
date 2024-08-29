@@ -397,12 +397,14 @@ sensitivity size for arrays to 0
 show the loops in the program
 .TP
 \fB\-\-unwind\fR \fInr\fR
-unwind all loops at most \fInr\fR times
+unwind all loops at most \fInr\fR times, except for those with a bound from
+\fB#pragma CPROVER unwind\fR or \fB\-\-unwindset\fR
 .TP
 \fB\-\-unwindset\fR [\fIT\fR:]\fIL\fR:\fIB\fR,...
 unwind loop \fIL\fR with a bound of \fIB\fR, optionally restricted to thread
 \fIT\fR, and overriding what may be set as default unwinding via
-\fB\-\-unwind\fR (use \fB\-\-show\-loops\fR to get the loop IDs)
+\fB\-\-unwind\fR or \fB#pragma CPROVER unwind\fR (use \fB\-\-show\-loops\fR
+to get the loop IDs)
 .TP
 \fB\-\-incremental\-loop\fR L
 check properties after each unwinding

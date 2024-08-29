@@ -1,0 +1,12 @@
+CORE
+file_scope.c
+
+^file file_scope\.c line 1( function main)?: #pragma CPROVER unwind must immediately precede a loop$
+^PARSING ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^Invariant check failed
+--
+A #pragma CPROVER unwind outside any function does not apply to the loop of the
+next function.

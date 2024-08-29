@@ -104,6 +104,27 @@ As an example, consider a program with two loops in the function main:
 This sets a bound of 10 for the first loop, and a bound of 20 for the
 second loop.
 
+#### Setting Unwinding Limits in the Source Code
+
+Loop IDs change when loops are added to or removed from a function. A
+bound can instead be given in the C source code, immediately before the
+`for`, `while` or `do` of the loop it applies to:
+
+```C
+#pragma CPROVER unwind 10
+for(int i = 0; i < 9; i++)
+  sum += a[i];
+```
+
+The bound `N` of `#pragma CPROVER unwind N` has the same meaning as the
+bound `B` of `--unwindset`. It applies to that loop only, not to loops
+nested in it. A bound that `--unwindset` gives for the same loop takes
+precedence, and the pragma takes precedence over `--unwind`. The bound
+is stored in the goto program, so it also applies when goto-cc
+compiles the source code, and both CBMC and `goto-instrument --unwind`
+use it. It is an error if anything other than a loop follows the
+pragma, and the C++ front end does not support it.
+
 What if the number of unwindings specified is too small? In this case,
 bugs that require paths that are deeper may be missed. In order to
 address this problem, CBMC can optionally insert checks that the given

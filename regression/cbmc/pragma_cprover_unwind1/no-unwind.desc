@@ -1,0 +1,12 @@
+CORE
+main.c
+--unwinding-assertions
+^\[while_exceeded\.unwind\.0\] line 22 unwinding assertion loop 0: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^\[while_in_bounds\.unwind\.0\] .*: FAILURE$
+^warning: ignoring
+--
+Without --unwind, the loops with a #pragma CPROVER unwind are still bounded.
