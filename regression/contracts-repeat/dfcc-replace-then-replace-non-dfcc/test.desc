@@ -1,0 +1,13 @@
+CORE
+main.c
+--dfcc main --replace-call-with-contract foo _ --replace-call-with-contract bar
+^EXIT=6$
+^SIGNAL=0$
+^.*Non-DFCC contract instrumentation cannot be applied to a binary that has already been instrumented by the DFCC pipeline.*$
+--
+^Writing GOTO program to .*-mod2\.gb
+^Invariant check failed
+--
+A DFCC pass that replaces a call by a contract, followed by a non-DFCC pass
+that does the same for another function. The second pass must be rejected
+before it changes the model; it used to fail an invariant in get_contract.

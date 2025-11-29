@@ -1,0 +1,12 @@
+CORE
+main.c
+--validate-goto-model _ --dfcc main --enforce-contract foo
+^EXIT=6$
+^SIGNAL=0$
+^.*DFCC instrumentation has already been applied to this binary.*$
+--
+^Writing GOTO program to .*-mod2\.gb
+^Invariant check failed
+--
+A binary carrying the marker under its name before the CPROVER prefix was added
+is recognised as DFCC-instrumented. (The first pass only copies the binary.)
