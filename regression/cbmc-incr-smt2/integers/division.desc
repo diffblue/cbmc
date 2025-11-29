@@ -1,0 +1,19 @@
+CORE
+division.c
+
+Passing problem to incremental SMT2 solving
+^\[main\.assertion\.1\] line 9 negative dividend divides toward zero: SUCCESS$
+^\[main\.assertion\.2\] line 14 negative divisor divides toward zero: SUCCESS$
+^\[main\.assertion\.3\] line 17 negative dividend and divisor divide toward zero: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+Mathematical-integer (__CPROVER_integer) division in the incremental SMT2
+back-end truncates toward zero, matching div_exprt's documented semantics. The
+converter builds this on top of SMT-LIB Int div, which gives the same result for
+a non-negative dividend, by negating a negative dividend and the quotient. The
+operands are symbolic (so the division reaches the solver), and the assertions
+hold only under truncation -- they would fail if SMT-LIB div were used directly
+(e.g. -9 / 2 would be -5 rather than -4).

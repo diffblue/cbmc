@@ -6,6 +6,7 @@
 #include <util/c_types.h>
 #include <util/config.h>
 #include <util/constructor_of.h>
+#include <util/mathematical_types.h>
 #include <util/pointer_predicates.h>
 #include <util/std_expr.h>
 
@@ -15,6 +16,7 @@
 #include <solvers/smt2_incremental/theories/smt_array_theory.h>
 #include <solvers/smt2_incremental/theories/smt_bit_vector_theory.h>
 #include <solvers/smt2_incremental/theories/smt_core_theory.h>
+#include <solvers/smt2_incremental/theories/smt_integer_theory.h>
 #include <solvers/smt2_incremental/type_size_mapping.h>
 #include <testing-utils/empty_namespace.h>
 #include <testing-utils/invariant.h>
@@ -728,6 +730,107 @@ TEST_CASE(
   {
     const cbmc_invariants_should_throwt invariants_throw;
     REQUIRE_THROWS(test.convert(unary_minus_exprt{true_exprt{}}));
+  }
+}
+
+TEST_CASE(
+  "expr to smt conversion for mathematical-integer division and modulo",
+  "[core][smt2_incremental]")
+{
+  auto test = expr_to_smt_conversion_test_environmentt::make(test_archt::i386);
+
+  const symbol_exprt a{"a", integer_typet{}};
+  const symbol_exprt b{"b", integer_typet{}};
+  const smt_termt sa = smt_identifier_termt{"a", smt_int_sortt{}};
+  const smt_termt sb = smt_identifier_termt{"b", smt_int_sortt{}};
+  const smt_termt a_non_negative =
+    smt_integer_theoryt::greater_than_or_equal(sa, smt_int_constant_termt{0});
+
+  SECTION("Euclidean modulo maps directly to SMT-LIB Int mod")
+  {
+    CHECK(
+      test.convert(euclidean_mod_exprt{a, b}) ==
+      smt_integer_theoryt::mod(sa, sb));
+  }
+
+  SECTION("Truncated division negates a negative dividend and the quotient")
+  {
+    CHECK(
+      test.convert(div_exprt{a, b}) ==
+      smt_core_theoryt::if_then_else(
+        a_non_negative,
+        smt_integer_theoryt::divide(sa, sb),
+        smt_integer_theoryt::negate(
+          smt_integer_theoryt::divide(smt_integer_theoryt::negate(sa), sb))));
+  }
+
+  SECTION("Truncated modulo negates a negative dividend and the remainder")
+  {
+    CHECK(
+      test.convert(mod_exprt{a, b}) ==
+      smt_core_theoryt::if_then_else(
+        a_non_negative,
+        smt_integer_theoryt::mod(sa, sb),
+        smt_integer_theoryt::negate(
+          smt_integer_theoryt::mod(smt_integer_theoryt::negate(sa), sb))));
+  }
+}
+
+TEST_CASE(
+  "expr to smt conversion for mathematical integers",
+  "[core][smt2_incremental]")
+{
+  auto test = expr_to_smt_conversion_test_environmentt::make(test_archt::i386);
+
+  const symbol_exprt a{"a", integer_typet{}};
+  const symbol_exprt b{"b", integer_typet{}};
+  const symbol_exprt c{"c", integer_typet{}};
+  const smt_termt sa = smt_identifier_termt{"a", smt_int_sortt{}};
+  const smt_termt sb = smt_identifier_termt{"b", smt_int_sortt{}};
+  const smt_termt sc = smt_identifier_termt{"c", smt_int_sortt{}};
+
+  SECTION("Sort")
+  {
+    CHECK(convert_type_to_smt_sort(integer_typet{}) == smt_int_sortt{});
+  }
+  SECTION("Constants")
+  {
+    CHECK(
+      test.convert(from_integer(42, integer_typet{})) ==
+      smt_int_constant_termt{42});
+    CHECK(
+      test.convert(from_integer(-42, integer_typet{})) ==
+      smt_int_constant_termt{-42});
+  }
+  SECTION("Addition and multiplication of more than two operands")
+  {
+    CHECK(
+      test.convert(plus_exprt{{a, b, c}, integer_typet{}}) ==
+      smt_integer_theoryt::add(smt_integer_theoryt::add(sa, sb), sc));
+    CHECK(
+      test.convert(mult_exprt{{a, b, c}, integer_typet{}}) ==
+      smt_integer_theoryt::mul(smt_integer_theoryt::mul(sa, sb), sc));
+  }
+  SECTION("Subtraction and negation")
+  {
+    CHECK(test.convert(minus_exprt{a, b}) == smt_integer_theoryt::sub(sa, sb));
+    CHECK(
+      test.convert(unary_minus_exprt{a}) == smt_integer_theoryt::negate(sa));
+  }
+  SECTION("Relations")
+  {
+    CHECK(
+      test.convert(less_than_exprt{a, b}) ==
+      smt_integer_theoryt::less_than(sa, sb));
+    CHECK(
+      test.convert(less_than_or_equal_exprt{a, b}) ==
+      smt_integer_theoryt::less_than_or_equal(sa, sb));
+    CHECK(
+      test.convert(greater_than_exprt{a, b}) ==
+      smt_integer_theoryt::greater_than(sa, sb));
+    CHECK(
+      test.convert(greater_than_or_equal_exprt{a, b}) ==
+      smt_integer_theoryt::greater_than_or_equal(sa, sb));
   }
 }
 
