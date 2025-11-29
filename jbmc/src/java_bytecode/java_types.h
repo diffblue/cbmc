@@ -671,7 +671,7 @@ exprt get_array_dimension_field(const exprt &pointer);
 exprt get_array_element_type_field(const exprt &pointer);
 
 typet java_type_from_char(char t);
-std::optional<typet> java_type_from_string(
+typet java_type_from_string(
   const std::string &,
   const std::string &class_name_prefix = "");
 char java_char_from_type(const typet &type);
@@ -1125,8 +1125,8 @@ to_java_implicitly_generic_class_type(java_class_typet &type)
 std::vector<java_generic_parametert>
 get_all_generic_parameters(const typet &type);
 
-/// An exception that is raised for unsupported class signature.
-/// Currently we do not parse multiple bounds.
+/// An exception that is raised for malformed or unsupported type descriptors
+/// and signatures, such as signatures with multiple bounds.
 class unsupported_java_class_signature_exceptiont:public std::logic_error
 {
 public:
@@ -1137,7 +1137,7 @@ public:
   }
 };
 
-inline std::optional<typet> java_type_from_string_with_exception(
+inline typet java_type_from_string_with_exception(
   const std::string &descriptor,
   const std::optional<std::string> &signature,
   const std::string &class_name)
