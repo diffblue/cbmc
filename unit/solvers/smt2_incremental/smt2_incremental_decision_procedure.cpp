@@ -5,6 +5,8 @@
 #include <util/bitvector_types.h>
 #include <util/config.h>
 #include <util/exception_utils.h>
+#include <util/mathematical_expr.h>
+#include <util/mathematical_types.h>
 #include <util/namespace.h>
 #include <util/string_constant.h>
 #include <util/symbol_table.h>
@@ -266,6 +268,30 @@ TEST_CASE(
             smt_bit_vector_theoryt::concat(
               expected_padding_term, smt_bit_vector_constant_termt{42, 8}),
             smt_bit_vector_constant_termt{42, 16})}});
+    }
+    SECTION("Set with uninterpreted function")
+    {
+      const mathematical_function_typet function_type{
+        {signedbv_typet{16}}, bool_typet{}};
+      const symbol_exprt f{"f", function_type};
+      const symbolt foo = make_test_symbol("foo", signedbv_typet{16});
+      test.procedure.set_to(
+        function_application_exprt{f, {foo.symbol_expr()}}, true);
+      // (declare-fun foo () (_ BitVec 16))
+      // (declare-fun f ((_ BitVec 16)) Bool)
+      // (assert (f foo))
+      const smt_declare_function_commandt f_declaration{
+        smt_identifier_termt{"f", smt_bool_sortt{}},
+        {smt_bit_vector_sortt{16}}};
+      const smt_identifier_termt foo_term{"foo", smt_bit_vector_sortt{16}};
+      REQUIRE(
+        test.sent_commands ==
+        std::vector<smt_commandt>{
+          smt_declare_function_commandt{foo_term, {}},
+          f_declaration,
+          smt_assert_commandt{
+            smt_function_application_termt::factoryt<smt_command_functiont>{
+              f_declaration}(std::vector<smt_termt>{foo_term})}});
     }
     SECTION("Handle of value-less symbol.")
     {
