@@ -53,6 +53,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <goto-instrument/full_slicer.h>
 #include <goto-instrument/nondet_static.h>
 #include <goto-instrument/reachability_slicer.h>
+#include <goto-symex/goto_symex.h>
 #include <goto-symex/path_storage.h>
 #include <langapi/language.h>
 #include <langapi/mode.h>
@@ -830,6 +831,18 @@ int cbmc_parse_optionst::get_goto_program(
   {
     show_symbol_table(goto_model, ui_message_handler);
     return CPROVER_EXIT_SUCCESS;
+  }
+
+  // The entry point is known at this point. Report a missing one before
+  // processing the program, unless the program is only to be shown, which does
+  // not require an entry point.
+  if(
+    !cmdline.isset("show-loops") && !cmdline.isset("show-goto-functions") &&
+    !cmdline.isset("list-goto-functions") && !cmdline.isset("show-claims") &&
+    !cmdline.isset("show-properties") &&
+    !options.is_set("export-symex-ready-goto"))
+  {
+    goto_symext::validate_entry_point(goto_model);
   }
 
   if(cbmc_parse_optionst::process_goto_program(goto_model, options, log))

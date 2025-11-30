@@ -102,6 +102,16 @@ public:
   ///   goto_functionst
   static get_goto_functiont get_goto_function(abstract_goto_modelt &goto_model);
 
+  /// Validate that the entry point function exists in the given model.
+  /// Callers of symex_from_entry_point_of and
+  /// initialize_path_storage_from_entry_point_of must do so first. For models
+  /// other than lazily converted ones, this checks the presence of the entry
+  /// point only, not that it has a body; the latter is checked when symbolic
+  /// execution starts.
+  /// \param goto_model: The goto model to check
+  /// \throw invalid_input_exceptiont if the entry point cannot be produced
+  static void validate_entry_point(const abstract_goto_modelt &goto_model);
+
   /// \brief Symbolically execute the entire program starting from entry point
   /// \remarks
   /// The state that goto_symext maintains uses a lot of memory.
@@ -113,6 +123,8 @@ public:
   /// \param fields The shadow memory field declarations
   /// \return A symbol table holding the symbols added during symbolic
   ///   execution.
+  /// \pre The entry point must exist, see validate_entry_point.
+  /// \throw invalid_input_exceptiont if the entry point has no body
   [[nodiscard]] virtual symbol_tablet symex_from_entry_point_of(
     const get_goto_functiont &get_goto_function,
     const shadow_memory_field_definitionst &fields);
@@ -123,6 +135,8 @@ public:
   /// \param new_symbol_table: A symbol table to store the symbols added during
   /// symbolic execution
   /// \param fields The shadow memory field declarations
+  /// \pre The entry point must exist, see validate_entry_point.
+  /// \throw invalid_input_exceptiont if the entry point has no body
   virtual void initialize_path_storage_from_entry_point_of(
     const get_goto_functiont &get_goto_function,
     symbol_table_baset &new_symbol_table,
@@ -189,6 +203,9 @@ protected:
   /// the beginning of the entry point function.
   /// \param get_goto_function: producer for GOTO functions
   /// \return Initialized symex state.
+  /// \pre The entry point function must exist in the model provided by
+  ///   get_goto_function, see validate_entry_point.
+  /// \throw invalid_input_exceptiont if the entry point has no body
   std::unique_ptr<statet>
   initialize_entry_point_state(const get_goto_functiont &get_goto_function);
 

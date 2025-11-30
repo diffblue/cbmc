@@ -1,0 +1,12 @@
+CORE
+main.c
+--remove-function-body __CPROVER__start
+^EXIT=6$
+^SIGNAL=0$
+^the program's entry point has no body$
+--
+^warning: ignoring
+^VERIFICATION
+--
+The entry point exists, but goto-instrument removed its body. cbmc used to
+crash with a segmentation fault when starting symbolic execution.

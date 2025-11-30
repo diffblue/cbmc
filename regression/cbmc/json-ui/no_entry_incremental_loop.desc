@@ -1,0 +1,12 @@
+CORE paths-lifo-expected-failure
+no_entry.c
+--json-ui --incremental-loop main.0 --unwind-min 1 --unwind-max 2
+activate-multi-line-match
+^EXIT=6$
+^SIGNAL=0$
+"messageText": "the program has no entry point",[\n ]*"messageType": "ERROR"
+--
+^warning: ignoring
+^VERIFICATION SUCCESSFUL$
+--
+As no_entry.desc, with incremental unwinding of a loop.
