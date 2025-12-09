@@ -1,0 +1,16 @@
+KNOWNBUG
+scalar-partial-write.c
+--verify --vsd --three-way-merge
+^\[main.assertion.1\] line \d+ assertion x == 5: UNKNOWN$
+^EXIT=0$
+^SIGNAL=0$
+--
+^\[main.assertion.1\] line \d+ assertion x == 5: SUCCESS$
+--
+The assertion is false, but is reported as SUCCESS. The three-way merge only
+considers symbols whose write locations differ between the start and the end
+of the callee (abstract_environmentt::modified_symbols). The earlier returns
+carry the write location of x = 0 into the start state of f, so writing x on
+only some paths through f leaves the write locations of x unchanged, and x
+keeps its value from the call site. partial-write shows the same problem for
+struct fields, which the field-sensitive merge handles.

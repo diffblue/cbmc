@@ -1,0 +1,12 @@
+CORE
+partial-write-read.c
+--verify --vsd --three-way-merge --vsd-structs every-field
+^\[main.assertion.1\] line \d+ assertion g.x == 5: UNKNOWN$
+^\[main.assertion.2\] line \d+ assertion g.y == 3: UNKNOWN$
+^EXIT=0$
+^SIGNAL=0$
+--
+^\[main.assertion.1\] line \d+ assertion g.x == 5: SUCCESS$
+--
+A variant of partial-write in which f writes g.y on all paths and g.x only on
+some. Assertion 1 is false and must not be reported as SUCCESS.

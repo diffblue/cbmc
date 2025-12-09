@@ -1,0 +1,14 @@
+KNOWNBUG
+struct-partial-write.c
+--verify --vsd --three-way-merge --vsd-structs every-field
+^\[main.assertion.1\] line \d+ assertion g.x == 5: UNKNOWN$
+^\[main.assertion.2\] line \d+ assertion g.y == 5: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+--
+^\[main.assertion.1\] line \d+ assertion g.x == 5: SUCCESS$
+--
+Assertion 1 is false, but is reported as SUCCESS. This is the problem of
+scalar-partial-write for a whole struct: the write locations of g as a whole
+are the same at the start and at the end of f, so the three-way merge does not
+consider g at all and its fields are never compared.

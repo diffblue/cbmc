@@ -1,0 +1,16 @@
+CORE
+partial-write.c
+--verify --vsd --three-way-merge --vsd-structs every-field
+^\[main.assertion.1\] line \d+ assertion g.x == 5: UNKNOWN$
+^\[main.assertion.2\] line \d+ assertion g.y == 5: UNKNOWN$
+^EXIT=0$
+^SIGNAL=0$
+--
+^\[main.assertion.1\] line \d+ assertion g.x == 5: SUCCESS$
+--
+f is analysed once, over the merge of all calls. The earlier returns carry the
+write locations of g.x = 0 and g.y = 3 into the start state of f, so writing
+g.x on only some paths through f leaves the write locations of g.x unchanged.
+The field must still count as written by the third call (which does write it),
+because its write locations include an instruction of f. Assertion 1 is false
+and must not be reported as SUCCESS.

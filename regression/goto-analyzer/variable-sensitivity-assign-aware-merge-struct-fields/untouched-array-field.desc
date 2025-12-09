@@ -1,0 +1,14 @@
+KNOWNBUG
+untouched-array-field.c
+--verify --vsd --three-way-merge --vsd-structs every-field --vsd-arrays every-element
+^\[main.assertion.1\] line \d+ assertion g.x == 0: SUCCESS$
+^\[main.assertion.2\] line \d+ assertion g.arr\[1\] == 2: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+f does not write g.arr, yet assertion 2 is UNKNOWN: the three-way merge treats
+an array field as written whenever it considers the enclosing struct. Every
+write to, or narrowing of, one element replaces the write locations of the
+whole array, so they do not show whether the other elements were written.
+Keeping the array requires merging arrays element by element (issue #6272).
