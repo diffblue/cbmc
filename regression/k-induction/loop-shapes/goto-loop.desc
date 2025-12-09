@@ -1,0 +1,15 @@
+CORE
+goto-loop.c
+3
+^EXIT=0$
+^SIGNAL=0$
+^## Base case fails$
+^## Step case fails$
+--
+^warning: ignoring
+--
+An earlier revision took the exit condition from the first conditional jump
+back to the loop head in the loop's instruction set, which is ordered by
+address. It could pick if(i == 3) goto L and assume i != 3, so both cases
+passed. The exit condition now comes from the loop head only, independent of
+any ordering by address.

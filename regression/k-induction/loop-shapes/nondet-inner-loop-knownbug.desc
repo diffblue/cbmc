@@ -1,0 +1,14 @@
+KNOWNBUG
+nondet-inner-loop.c
+5 --unwind 2
+^EXIT=0$
+^SIGNAL=0$
+^## Base case passes$
+^## Step case passes$
+--
+^warning: ignoring
+--
+Issue #5357: the property holds, but nested loops are not instrumented. The
+nested loop here has no bound, so no unwinding of it suffices: cbmc does not
+terminate without --unwind, and with --unwind both cases fail an unwinding
+assertion. Proving this needs nested loops to be instrumented as well.

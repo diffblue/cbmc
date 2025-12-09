@@ -1,0 +1,16 @@
+CORE
+inner-loop-assertion-fail.c
+1
+^EXIT=0$
+^SIGNAL=0$
+^## Base case passes$
+^## Step case fails$
+--
+^warning: ignoring
+--
+The step case removes the instructions of the first copy of the loop body that
+precede the first assertion. An earlier revision also removed the exit test
+and initialisation of the nested loop that contains the assertion, but kept its
+backedge, so the copy never exited and cbmc did not terminate; with
+--unwind 10 --no-unwinding-assertions the step case passed. Now nothing is
+removed in that case. The base case passes because k = 1 covers only i == 0.

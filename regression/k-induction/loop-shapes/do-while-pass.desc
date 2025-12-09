@@ -1,0 +1,12 @@
+CORE
+do-while-pass.c
+1
+^EXIT=0$
+^SIGNAL=0$
+^## Base case passes$
+^## Step case passes$
+--
+^warning: ignoring
+--
+The instrumentation used to take the loop condition from the loop head, which
+is not a goto in a do-while loop, and crashed.

@@ -1,0 +1,14 @@
+CORE
+mid-body-exit.c
+2
+^EXIT=0$
+^SIGNAL=0$
+^## Base case passes$
+^## Step case passes$
+--
+^warning: ignoring
+--
+The loop cannot exit at the start of an iteration, so the path that falls
+through after the last copy of the loop body must be removed (assume false).
+An earlier revision assumed true there, and the base case reported a spurious
+violation with i == 2. On the merge base the instrumentation crashed.
