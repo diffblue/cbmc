@@ -1,0 +1,16 @@
+CORE
+vla.json_symtab
+--dump-c
+^EXIT=0$
+^SIGNAL=0$
+^void func\(int x\)$
+^  int x\$1=3;$
+^  int a\[x\$1\];$
+^  a\[0\] = x;$
+--
+^  int a\[x\];$
+^  int x=
+--
+The size of the variable-length array "a" refers to the local "2_x", which is
+renamed to x$1 because it collides with the parameter "1_x". The size must be
+renamed as well: "int a[x]" would be valid C that refers to the parameter.
