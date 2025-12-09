@@ -1,0 +1,14 @@
+CORE
+entry_point.c
+--cover location --show-test-suite --trace --xml-ui
+activate-multi-line-match
+^EXIT=0$
+^SIGNAL=0$
+<function_return hidden="true" step_nr="\d+" thread="0">\n\s*<function display_name="__CPROVER__start" identifier="__CPROVER__start"
+--
+<function_return hidden="false" step_nr="\d+" thread="0">\n\s*<function display_name="__CPROVER__start"
+^warning: ignoring
+--
+The function-return event of the hidden entry point __CPROVER__start must be
+hidden. Error traces stop at the failing assertion, before this event; the
+traces that --show-test-suite --trace prints for coverage goals include it.

@@ -1,0 +1,19 @@
+CORE
+test.c
+--json-ui
+activate-multi-line-match
+^EXIT=10$
+^SIGNAL=0$
+"function": \{[^}]*"displayName": "hidden_helper",[^}]*"sourceLocation": \{[^}]*\}[^}]*\}[^}]*"hidden": false[^}]*"sourceLocation": \{[^}]*\}[^}]*"stepType": "function-call"
+"function": \{[^}]*"displayName": "hidden_helper",[^}]*"sourceLocation": \{[^}]*\}[^}]*\}[^}]*"hidden": false[^}]*"sourceLocation": \{[^}]*\}[^}]*"stepType": "function-return"
+"hidden": true,[^}]*"sourceLocation": \{[^}]*"function": "hidden_helper"[^}]*\}[^}]*"stepType": "assignment"
+"function": \{[^}]*"displayName": "nested_hidden",[^}]*"sourceLocation": \{[^}]*\}[^}]*\}[^}]*"hidden": true[^}]*"sourceLocation": \{[^}]*\}[^}]*"stepType": "function-call"
+"function": \{[^}]*"displayName": "nested_hidden",[^}]*"sourceLocation": \{[^}]*\}[^}]*\}[^}]*"hidden": true[^}]*"sourceLocation": \{[^}]*\}[^}]*"stepType": "function-return"
+--
+^warning: ignoring
+--
+Issue #5207: a function-return event must have the same hidden flag as its
+function-call event. hidden_helper is hidden and called from visible code, so
+its call and return are visible while the assignments in its body stay hidden.
+nested_hidden is hidden and called from hidden code, so its call and return
+are hidden.
