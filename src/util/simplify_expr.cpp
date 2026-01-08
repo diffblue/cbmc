@@ -794,6 +794,15 @@ simplify_exprt::resultt<> simplify_exprt::simplify_function_application(
   return unchanged(expr);
 }
 
+/// \return true if \p id is ID_signedbv, ID_unsignedbv or ID_bv. A cast
+/// between two types with these ids and the same width keeps the bit pattern.
+/// Other bitvector types are excluded: for example, a cast to floatbv or
+/// fixedbv converts the value.
+static bool is_bv_or_integer_bitvector_id(const irep_idt &id)
+{
+  return id == ID_unsignedbv || id == ID_signedbv || id == ID_bv;
+}
+
 simplify_exprt::resultt<>
 simplify_exprt::simplify_typecast(const typecast_exprt &expr)
 {
@@ -1410,12 +1419,12 @@ simplify_exprt::simplify_typecast(const typecast_exprt &expr)
   }
   else if(operand.id()==ID_typecast) // typecast of typecast
   {
-    // (T1)(T2)x ---> (T1)
-    // where T1 has fewer bits than T2
+    // (T1)(T2)x ---> (T1)x
+    // where T1 and T2 have the same id, which is signedbv, unsignedbv or bv,
+    // and T1 has no more bits than T2
     if(
       op_type_id == expr_type_id &&
-      (expr_type_id == ID_unsignedbv || expr_type_id == ID_signedbv ||
-       expr_type_id == ID_bv) &&
+      is_bv_or_integer_bitvector_id(expr_type_id) &&
       to_bitvector_type(expr_type).get_width() <=
         to_bitvector_type(operand.type()).get_width())
     {
@@ -1423,6 +1432,20 @@ simplify_exprt::simplify_typecast(const typecast_exprt &expr)
       new_expr.op() = to_typecast_expr(operand).op();
       // might enable further simplification
       return changed(simplify_typecast(new_expr)); // recursive call
+    }
+    // (T1)(T2)x ---> x
+    // where T1 and T2 are signedbv, unsignedbv or bv types of the same width
+    // and x has type T1. Both casts keep the bit pattern. The rule above
+    // already covers T1 and T2 of the same id.
+    const exprt &inner_op = to_typecast_expr(operand).op();
+    if(
+      is_bv_or_integer_bitvector_id(expr_type_id) &&
+      is_bv_or_integer_bitvector_id(op_type_id) &&
+      inner_op.type() == expr_type &&
+      to_bitvector_type(expr_type).get_width() ==
+        to_bitvector_type(operand.type()).get_width())
+    {
+      return inner_op;
     }
   }
   else if(operand.id()==ID_address_of)

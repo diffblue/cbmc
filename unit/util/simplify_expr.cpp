@@ -941,3 +941,85 @@ TEST_CASE("Simplify the difference of a pointer and itself", "[core][util]")
   const minus_exprt p_minus_q = difference(p, q);
   REQUIRE(simplify_expr(p_minus_q, empty_namespace) == p_minus_q);
 }
+
+TEST_CASE(
+  "Simplify same-width double typecast over signedbv/unsignedbv/bv",
+  "[core][util]")
+{
+  const namespacet &ns = empty_namespace;
+
+  const unsignedbv_typet u16{16};
+  const unsignedbv_typet u32{32};
+  const signedbv_typet s16{16};
+  const signedbv_typet s32{32};
+  const bv_typet bv32{32};
+
+  SECTION("(unsigned)(signed)x where x is unsigned and same width -> x")
+  {
+    const symbol_exprt x{"x", u32};
+    const typecast_exprt outer{typecast_exprt{x, s32}, u32};
+    REQUIRE(simplify_expr(outer, ns) == x);
+  }
+
+  SECTION("(signed)(unsigned)x where x is signed and same width -> x")
+  {
+    const symbol_exprt x{"x", s32};
+    const typecast_exprt outer{typecast_exprt{x, u32}, s32};
+    REQUIRE(simplify_expr(outer, ns) == x);
+  }
+
+  SECTION("(bv)(unsigned)x where x is bv and same width -> x")
+  {
+    const symbol_exprt x{"x", bv32};
+    const typecast_exprt outer{typecast_exprt{x, u32}, bv32};
+    REQUIRE(simplify_expr(outer, ns) == x);
+  }
+
+  SECTION("(unsigned)(bv)x where x is unsigned and same width -> x")
+  {
+    const symbol_exprt x{"x", u32};
+    const typecast_exprt outer{typecast_exprt{x, bv32}, u32};
+    REQUIRE(simplify_expr(outer, ns) == x);
+  }
+
+  SECTION("different widths: inner cast truncates, casts are kept")
+  {
+    // (u32)(s16)x with x : u32. The inner cast truncates, so the round trip
+    // is not the identity.
+    const symbol_exprt x{"x", u32};
+    const typecast_exprt outer{typecast_exprt{x, s16}, u32};
+    REQUIRE(simplify_expr(outer, ns) == outer);
+  }
+
+  SECTION("x has another type than the outer cast: not simplified to x")
+  {
+    // (u32)(s32)x with x : u16. The result has type u32, so it cannot be x.
+    // Only that is checked: a correct, more general rule could turn this
+    // expression into (u32)x.
+    const symbol_exprt x{"x", u16};
+    const typecast_exprt outer{typecast_exprt{x, s32}, u32};
+    REQUIRE(simplify_expr(outer, ns) != x);
+  }
+
+  SECTION("same width, but the inner type is fixedbv: casts are kept")
+  {
+    // A cast to fixedbv converts the value rather than reinterpreting the
+    // bits, so the round trip is not the identity.
+    const symbol_exprt x{"x", u32};
+    fixedbv_typet fixed32;
+    fixed32.set_width(32);
+    fixed32.set_integer_bits(16);
+    const typecast_exprt outer{typecast_exprt{x, fixed32}, u32};
+    REQUIRE(simplify_expr(outer, ns) == outer);
+  }
+
+  SECTION("same width, but x and the outer type are floatbv: casts are kept")
+  {
+    // A cast from floatbv to signedbv rounds the value to an integer, so the
+    // round trip is not the identity.
+    const floatbv_typet f32 = ieee_float_spect::single_precision().to_type();
+    const symbol_exprt x{"x", f32};
+    const typecast_exprt outer{typecast_exprt{x, s32}, f32};
+    REQUIRE(simplify_expr(outer, ns) == outer);
+  }
+}
