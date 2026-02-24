@@ -1,0 +1,14 @@
+CORE broken-cprover-smt-backend no-new-smt
+pointer.c
+--bounds-check --no-pointer-check
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.array_bounds\.\d+\] line 12 array\.b lower bound in p->b\[.*i\]: SUCCESS$
+^\[main\.array_bounds\.\d+\] line 12 array\.b upper bound in p->b\[.*i\]: FAILURE$
+^VERIFICATION FAILED$
+--
+^Invariant check failed
+^warning: ignoring
+--
+An array of __CPROVER_bool reached through a pointer gets the same checks
+against the array size.

@@ -180,6 +180,13 @@ protected:
 
   void bounds_check(const exprt &, const guardt &);
   void bounds_check_index(const index_exprt &, const guardt &);
+  /// Bounds checks for \p expr, an index into an array whose element type has
+  /// no byte size: object_descriptor_exprt cannot express byte offsets into
+  /// such an array, so check the index against the size of the array type.
+  void bounds_check_index_non_byte_sized(
+    const index_exprt &expr,
+    const std::string &name,
+    const guardt &guard);
   /// Adds a `<name> lower bound` array-bounds property for \p expr asserting
   /// that \p offset_or_index is not negative.
   void add_array_lower_bound_check(
@@ -1589,10 +1596,11 @@ void goto_check_ct::bounds_check(const exprt &expr, const guardt &guard)
 }
 
 /// \return True unless \p index is known to be non-negative: it has an
-///   unsigned type, is a cast from one, or is a non-negative constant
+///   unsigned or natural type, is a cast from an unsigned type, or is a
+///   non-negative constant
 static bool array_index_needs_lower_bound_check(const exprt &index)
 {
-  if(index.type().id() == ID_unsignedbv)
+  if(index.type().id() == ID_unsignedbv || index.type().id() == ID_natural)
     return false;
   // we undo typecasts to signedbv
   if(
@@ -1635,6 +1643,13 @@ void goto_check_ct::bounds_check_index(
       array_type.id_string();
 
   std::string name = array_name(expr.array());
+
+  // object_descriptor_exprt::build needs the byte size of the element type
+  if(!size_of_expr(expr.type(), ns).has_value())
+  {
+    bounds_check_index_non_byte_sized(expr, name, guard);
+    return;
+  }
 
   const exprt &index = expr.index();
   object_descriptor_exprt ode;
@@ -1749,6 +1764,58 @@ void goto_check_ct::bounds_check_index(
       expr,
       guard);
   }
+}
+
+void goto_check_ct::bounds_check_index_non_byte_sized(
+  const index_exprt &expr,
+  const std::string &name,
+  const guardt &guard)
+{
+  // Such element types are __CPROVER_bool, the mathematical types (such as
+  // __CPROVER_integer), and structs or arrays containing them. The array may
+  // also be reached through a pointer (as in p->b[i]): the index is checked
+  // against the size of the array type then, too, but not against the size
+  // of the object the pointer points to, as that would require byte sizes.
+
+  // Keep the assertions in the domain of a mathematical index rather than
+  // that of the bit-vector type that it is cast to.
+  exprt index = expr.index();
+  if(
+    index.id() == ID_typecast &&
+    (to_typecast_expr(index).op().type().id() == ID_integer ||
+     to_typecast_expr(index).op().type().id() == ID_natural))
+  {
+    index = to_typecast_expr(index).op();
+  }
+
+  if(array_index_needs_lower_bound_check(index))
+    add_array_lower_bound_check(index, expr, name, guard);
+
+  const typet &array_type = expr.array().type();
+  const exprt &size = array_type.id() == ID_array
+                        ? to_array_type(array_type).size()
+                        : to_vector_type(array_type).size();
+
+  // As for byte-sized element types, there is no upper bound for a nil or an
+  // infinite size. The extent of a variable-sized struct member depends on
+  // the size of the object being accessed, which would require byte sizes.
+  if(
+    size.is_nil() || size.id() == ID_infinity ||
+    array_type.get_bool(ID_C_flexible_array_member) ||
+    (expr.array().id() == ID_member && size == 0))
+  {
+    return;
+  }
+
+  add_guarded_property(
+    binary_relation_exprt{
+      index, ID_lt, typecast_exprt::conditional_cast(size, index.type())},
+    name + " upper bound",
+    "array bounds",
+    true, // fatal
+    expr.find_source_location(),
+    expr,
+    guard);
 }
 
 void goto_check_ct::bounds_check_bit_count(
