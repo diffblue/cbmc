@@ -459,4 +459,15 @@ private:
 
 extern configt config;
 
+/// Throw an analysis_exceptiont if \p object_id cannot be represented in
+/// \p object_bits bits, i.e., if `object_id >= 2^object_bits`. The number of
+/// object bits is governed by the analysis *target* and may exceed the integer
+/// width of the analysis-execution platform, so the bound is computed using
+/// mp_integer to avoid an invalid shift.
+/// \param object_id: identifier of the object being addressed
+/// \param object_bits: number of bits available to encode object identifiers
+void check_object_bits_bound(
+  const mp_integer &object_id,
+  std::size_t object_bits);
+
 #endif // CPROVER_UTIL_CONFIG_H

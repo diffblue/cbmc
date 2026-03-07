@@ -8,12 +8,15 @@ Author: Kiro
 
 /// \file
 /// Unit tests of configt::set: the architecture's predefined macros must
-/// agree with the data model selected on the command line.
+/// agree with the data model selected on the command line. Also unit tests of
+/// check_object_bits_bound.
 
+#include <util/arith_tools.h>
 #include <util/cmdline.h>
 #include <util/config.h>
 #include <util/exception_utils.h>
 
+#include <testing-utils/analysis_exception.h>
 #include <testing-utils/use_catch.h>
 
 #include <algorithm>
@@ -168,4 +171,33 @@ TEST_CASE(
   REQUIRE(config.ansi_c.arch == "mips");
 
   config.set(cmdlinet{});
+}
+
+TEST_CASE("check_object_bits_bound", "[core][util][config]")
+{
+  const mp_integer two_to_the_64 = power(2, 64);
+
+  SECTION("object identifiers that 64 bits can represent")
+  {
+    // std::size_t(1) << 64, as the check used to compute the bound, is
+    // undefined.
+    REQUIRE_NOTHROW(check_object_bits_bound(two_to_the_64 - 1, 64));
+    REQUIRE_THROWS_AS(
+      check_object_bits_bound(two_to_the_64, 64), analysis_exceptiont);
+  }
+
+  SECTION("more object bits than std::size_t has")
+  {
+    REQUIRE_NOTHROW(check_object_bits_bound(0, 100));
+  }
+
+  SECTION("the boundary with 2 object bits")
+  {
+    REQUIRE_NOTHROW(check_object_bits_bound(3, 2));
+    REQUIRE_THROWS_MATCHES(
+      check_object_bits_bound(4, 2),
+      analysis_exceptiont,
+      analysis_exception_containing(
+        "maximum number of objects is set to 2^n=4 (with n=2)"));
+  }
 }
