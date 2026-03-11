@@ -51,7 +51,8 @@ WORKDIR /tmp/cbmc
 RUN --mount=type=cache,target=/ccache \
     export CCACHE_DIR=/ccache CCACHE_COMPILERCHECK=content CCACHE_MAXSIZE=500M && \
     cmake -S . -Bbuild -G Ninja -DCMAKE_BUILD_TYPE=Release \
-      -DCMAKE_C_COMPILER=/usr/bin/gcc -DCMAKE_CXX_COMPILER=/usr/bin/g++ && \
+      -DCMAKE_C_COMPILER=/usr/bin/gcc -DCMAKE_CXX_COMPILER=/usr/bin/g++ \
+      -DCBMC_ALLOCATOR=system && \
     ccache -z && \
     ninja -C build -j2 && \
     ccache -s

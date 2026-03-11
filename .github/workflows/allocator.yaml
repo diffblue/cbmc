@@ -1,0 +1,141 @@
+name: Memory allocator selection
+
+on:
+  pull_request:
+    branches: [ develop ]
+    paths:
+      - 'CMakeLists.txt'
+      - 'src/util/CMakeLists.txt'
+      - 'src/common'
+      - '.github/workflows/allocator.yaml'
+
+jobs:
+  # Configure with each CBMC_ALLOCATOR value and confirm the allocator that the
+  # configuration chooses. The explicit values have both libraries available,
+  # so that they cannot pass by falling back to whatever is installed.
+  cmake-allocator-selection:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - allocator: system
+            packages: libgoogle-perftools-dev libjemalloc-dev
+            expect: "Using the system allocator"
+          - allocator: tcmalloc
+            packages: libgoogle-perftools-dev libjemalloc-dev
+            expect: "Using tcmalloc"
+          - allocator: jemalloc
+            packages: libgoogle-perftools-dev libjemalloc-dev
+            expect: "Using jemalloc"
+          - allocator: auto
+            packages: libgoogle-perftools-dev libjemalloc-dev
+            expect: "Using tcmalloc"
+          - allocator: auto
+            packages: libjemalloc-dev
+            expect: "Using jemalloc"
+          - allocator: auto
+            packages: ""
+            expect: "Using the system allocator"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - name: Fetch dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -yq cmake ninja-build g++ flex bison ${{ matrix.packages }}
+      - name: Configure with CBMC_ALLOCATOR=${{ matrix.allocator }}
+        run: |
+          cmake -S . -Bbuild -G Ninja -DWITH_JBMC=OFF \
+            -DCBMC_ALLOCATOR=${{ matrix.allocator }} | tee configure.log
+          grep -q -- "-- ${{ matrix.expect }}" configure.log \
+            || { echo "ERROR: expected '${{ matrix.expect }}'"; exit 1; }
+
+  # Configuration must fail for an invalid value and for an allocator that is
+  # not installed.
+  cmake-allocator-errors:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - name: Fetch dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -yq cmake ninja-build g++ flex bison
+      - name: Configuration fails for an invalid value or a missing allocator
+        run: |
+          for allocator in bogus tcmalloc jemalloc
+          do
+            if cmake -S . -B build-$allocator -G Ninja -DWITH_JBMC=OFF \
+                 -DCBMC_ALLOCATOR=$allocator
+            then
+              echo "ERROR: configuration with CBMC_ALLOCATOR=$allocator succeeded"
+              exit 1
+            fi
+          done
+
+  # Build and run cbmc with each alternative allocator, and confirm the binary
+  # links it.
+  cmake-allocator-build:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        allocator: [ tcmalloc, jemalloc ]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - name: Fetch dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -yq cmake ninja-build g++ flex bison ccache libgoogle-perftools-dev libjemalloc-dev
+      - name: Configure with CBMC_ALLOCATOR=${{ matrix.allocator }}
+        run: cmake -S . -Bbuild -G Ninja -DWITH_JBMC=OFF -DCBMC_ALLOCATOR=${{ matrix.allocator }}
+      - name: Build cbmc
+        run: cmake --build build --target cbmc -j$(nproc)
+      - name: Confirm the binary links ${{ matrix.allocator }}
+        run: |
+          ldd build/bin/cbmc | grep -iE "tcmalloc|jemalloc" || true
+          ldd build/bin/cbmc | grep -q ${{ matrix.allocator }} \
+            || { echo "ERROR: ${{ matrix.allocator }} not linked"; exit 1; }
+      - name: Run cbmc
+        run: |
+          build/bin/cbmc --version
+          cd regression/cbmc/Malloc1 && ../../../build/bin/cbmc main.c --no-malloc-may-fail
+
+  # The Makefile build does not auto-detect an allocator; confirm the documented
+  # manual approach (LIBS=-ltcmalloc_minimal) produces a binary linking tcmalloc.
+  makefile-tcmalloc:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - name: Fetch dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -yq g++ flex bison ccache libgoogle-perftools-dev
+      - name: Build cbmc with make, linking tcmalloc via LIBS
+        run: |
+          make -C src minisat2-download
+          make -C src CXX="ccache g++" LIBS="-ltcmalloc_minimal" -j$(nproc) cbmc.dir
+      - name: Confirm the binary links tcmalloc
+        run: |
+          ldd src/cbmc/cbmc | grep -iE "tcmalloc" || true
+          ldd src/cbmc/cbmc | grep -q tcmalloc \
+            || { echo "ERROR: tcmalloc not linked"; exit 1; }
+      - name: Run cbmc
+        run: |
+          src/cbmc/cbmc --version
+          cd regression/cbmc/Malloc1 && ../../../src/cbmc/cbmc main.c --no-malloc-may-fail
