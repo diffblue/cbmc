@@ -112,6 +112,32 @@ files.
    Development Kit and Maven is difficult, you can avoid needing these
    dependencies by not building JBMC. Just pass `-DWITH_JBMC=OFF` to `cmake`.
 
+   **Memory allocator**: CBMC allocates large numbers of small objects, so it
+   benefits from a faster `malloc`. The CMake build accepts
+   `-DCBMC_ALLOCATOR=<value>`:
+
+   - `auto` (the default): link [tcmalloc](https://github.com/gperftools/gperftools)
+     if found, otherwise [jemalloc](https://github.com/jemalloc/jemalloc),
+     otherwise the system allocator;
+   - `tcmalloc` or `jemalloc`: require that allocator (configuration fails with a
+     fatal error if it is not found);
+   - `system`: always use the system allocator.
+
+   The selected allocator is linked into every executable (CBMC, JBMC, the
+   unit-test binary, ...). On Linux, install tcmalloc with
+   `apt-get install libgoogle-perftools-dev` (or jemalloc with
+   `apt-get install libjemalloc-dev`) before configuring. On macOS the system
+   allocator is already competitive, so `auto` typically resolves to
+   `system`. With Visual Studio, `auto` always uses the system allocator, as
+   linking tcmalloc or jemalloc does not replace the C runtime's `malloc`.
+   If you install tcmalloc or jemalloc after a first `cmake` run, just re-run
+   `cmake`: a failed lookup is retried. To use a different copy of a library
+   that was already found, remove only that cache entry (e.g.
+   `cmake -U CBMC_TCMALLOC_LIB ...`) or set it explicitly. Memory checkers such
+   as Valgrind report false "Mismatched free() / delete / delete []" errors on
+   binaries linked with tcmalloc; use `-DCBMC_ALLOCATOR=system` for such
+   builds.
+
    Finally, to enable building universal binaries on macOS, you can pass the
    flag `-DCMAKE_OSX_ARCHITECTURES=i386;x86_64`. If you don't supply this flag,
    the built binaries will only work on the architecture of the machine being
@@ -199,6 +225,18 @@ We assume that you have a Debian/Ubuntu or Red Hat-like distribution.
    ```
    See doc/architectural/compilation-and-development.md for instructions on how
    to use a SAT solver other than MiniSat 2.
+
+   Unlike the CMake build (see "Building using CMake"), the Makefile build does
+   not auto-detect tcmalloc/jemalloc. To link tcmalloc, install it
+   (`apt-get install libgoogle-perftools-dev`) and pass it via `LIBS`, which is
+   appended to the link command. Combine it with any `LIBS` you already pass
+   (e.g. `LIBS="$PWD/cadical/build/libcadical.a -ltcmalloc_minimal"`), and pass
+   the same `LIBS` to `make -C jbmc/src` and `make -C unit`:
+   ```
+   make -C src LIBS="-ltcmalloc_minimal"
+   ```
+   Unlike the CMake build, this does not add `-fno-builtin-malloc` and related
+   flags, which only affect calls to the C `malloc` family.
 
 4. To compile JBMC, do
    ```

@@ -196,6 +196,67 @@ if("${CMAKE_CXX_COMPILER_ID}" STREQUAL "Clang" OR
     endif()
 endif()
 
+# Alternative memory allocator. tcmalloc and jemalloc are noticeably faster
+# than glibc's malloc on CBMC's allocation pattern (many small irept tree
+# nodes). "auto" links the first of them that is found, except with MSVC,
+# where linking either library does not replace the CRT's malloc.
+set(CBMC_ALLOCATOR "auto" CACHE STRING
+    "Memory allocator to link: auto, tcmalloc, jemalloc, or system")
+set_property(CACHE CBMC_ALLOCATOR PROPERTY STRINGS auto tcmalloc jemalloc system)
+if(NOT CBMC_ALLOCATOR MATCHES "^(auto|tcmalloc|jemalloc|system)$")
+    message(FATAL_ERROR
+        "Invalid CBMC_ALLOCATOR='${CBMC_ALLOCATOR}'; "
+        "expected one of: auto, tcmalloc, jemalloc, system")
+endif()
+
+set(cbmc_allocator_candidates)
+if(CBMC_ALLOCATOR STREQUAL "auto")
+    if(NOT MSVC)
+        set(cbmc_allocator_candidates tcmalloc jemalloc)
+    endif()
+elseif(NOT CBMC_ALLOCATOR STREQUAL "system")
+    set(cbmc_allocator_candidates ${CBMC_ALLOCATOR})
+endif()
+set(cbmc_allocator_names_tcmalloc tcmalloc_minimal tcmalloc)
+set(cbmc_allocator_names_jemalloc jemalloc)
+foreach(cbmc_allocator IN LISTS cbmc_allocator_candidates)
+    string(TOUPPER ${cbmc_allocator} cbmc_allocator_upper)
+    find_library(CBMC_${cbmc_allocator_upper}_LIB
+        NAMES ${cbmc_allocator_names_${cbmc_allocator}})
+    mark_as_advanced(CBMC_${cbmc_allocator_upper}_LIB)
+    if(CBMC_${cbmc_allocator_upper}_LIB)
+        set(CBMC_ALLOCATOR_LIB ${CBMC_${cbmc_allocator_upper}_LIB})
+        message(STATUS "Using ${cbmc_allocator} (CBMC_ALLOCATOR="
+            "${CBMC_ALLOCATOR}): ${CBMC_ALLOCATOR_LIB}; use "
+            "-DCBMC_ALLOCATOR=system for builds to be checked with Valgrind")
+        break()
+    elseif(NOT CBMC_ALLOCATOR STREQUAL "auto")
+        message(FATAL_ERROR "${cbmc_allocator} requested but not found")
+    endif()
+endforeach()
+if(NOT CBMC_ALLOCATOR_LIB)
+    message(STATUS
+        "Using the system allocator (CBMC_ALLOCATOR=${CBMC_ALLOCATOR})")
+endif()
+
+# Expose the chosen allocator via an interface library. It is attached to the
+# `util` library (see src/util/CMakeLists.txt), which every CBMC/JBMC
+# executable and the unit-test binary transitively link, so the allocator is
+# applied uniformly without per-executable boilerplate. When no alternative
+# allocator is selected this is an empty interface library, i.e. a no-op.
+add_library(cprover_allocator INTERFACE)
+if(CBMC_ALLOCATOR_LIB)
+    target_link_libraries(cprover_allocator INTERFACE ${CBMC_ALLOCATOR_LIB})
+    # gperftools recommends building with these flags so the compiler does not
+    # inline or special-case the libc malloc family at call sites, ensuring all
+    # allocations are routed through the replacement allocator.
+    if(NOT MSVC)
+        target_compile_options(cprover_allocator INTERFACE
+            -fno-builtin-malloc -fno-builtin-calloc
+            -fno-builtin-realloc -fno-builtin-free)
+    endif()
+endif()
+
 function(cprover_default_properties)
     set(CBMC_CXX_STANDARD ${CMAKE_CXX_STANDARD})
     set(CBMC_CXX_STANDARD_REQUIRED ${CMAKE_CXX_STANDARD_REQUIRED})
