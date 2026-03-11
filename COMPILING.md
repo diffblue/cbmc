@@ -112,6 +112,47 @@ files.
    Development Kit and Maven is difficult, you can avoid needing these
    dependencies by not building JBMC. Just pass `-DWITH_JBMC=OFF` to `cmake`.
 
+   **Memory allocator**: CBMC allocates large numbers of small objects, so it
+   benefits from a faster `malloc`. The CMake build accepts
+   `-DCBMC_ALLOCATOR=<value>`:
+
+   - `auto` (the default): link [jemalloc](https://github.com/jemalloc/jemalloc)
+     if it is found and a test program links with it, otherwise
+     [tcmalloc](https://github.com/gperftools/gperftools) on the same terms,
+     otherwise the system allocator;
+   - `jemalloc` or `tcmalloc`: require that allocator (configuration fails if
+     it is not found, or if a test program does not link with it);
+   - `system`: always use the system allocator.
+
+   The selected allocator is linked into every executable (CBMC, JBMC, the
+   unit-test binary, ...). On Linux, install jemalloc with
+   `apt-get install libjemalloc-dev` (or tcmalloc with
+   `apt-get install libgoogle-perftools-dev`) before configuring. tcmalloc is
+   a little faster than jemalloc, but needs more memory: in measurements, the
+   peak memory was up to 24% higher than with the system allocator with
+   tcmalloc, and up to 15% with jemalloc. On macOS, `auto` normally resolves
+   to `system`, as neither library is installed by default; if Homebrew's
+   jemalloc or gperftools is installed, it is linked. With Visual Studio,
+   `auto` always uses the system allocator, and `jemalloc` and `tcmalloc` are
+   rejected, as linking them does not replace the C runtime's `malloc`.
+
+   `find_library` prefers a shared library, which the executables then need
+   at run time. To link the allocator statically, set the library to the
+   static archive, which is then linked whole, e.g.
+   `-DCBMC_JEMALLOC_LIB=/usr/lib/x86_64-linux-gnu/libjemalloc_pic.a` (an
+   archive of position-independent code, as Ubuntu builds position-independent
+   executables); the release packages are built this way. For a fully static
+   build (`-DCMAKE_EXE_LINKER_FLAGS=-static`), `auto` skips a shared library,
+   which the test program then does not link with.
+
+   If you install jemalloc or tcmalloc after a first `cmake` run, just re-run
+   `cmake`: a failed lookup is retried. To use a different copy of a library
+   that was already found, remove only that cache entry (e.g.
+   `cmake -U CBMC_JEMALLOC_LIB ...`) or set it explicitly. Memory checkers such
+   as Valgrind report false "Mismatched free() / delete / delete []" errors on
+   binaries linked with tcmalloc; use `-DCBMC_ALLOCATOR=system` for such
+   builds.
+
    Finally, to enable building universal binaries on macOS, you can pass the
    flag `-DCMAKE_OSX_ARCHITECTURES=i386;x86_64`. If you don't supply this flag,
    the built binaries will only work on the architecture of the machine being
@@ -199,6 +240,16 @@ We assume that you have a Debian/Ubuntu or Red Hat-like distribution.
    ```
    See doc/architectural/compilation-and-development.md for instructions on how
    to use a SAT solver other than MiniSat 2.
+
+   Unlike the CMake build (see "Building using CMake"), the Makefile build does
+   not auto-detect jemalloc or tcmalloc. To link jemalloc, install it
+   (`apt-get install libjemalloc-dev`) and pass it via `LIBS`, which is
+   appended to the link command. Combine it with any `LIBS` you already pass
+   (e.g. `LIBS="$PWD/cadical/build/libcadical.a -ljemalloc"`), and pass the
+   same `LIBS` to `make -C jbmc/src` and `make -C unit`:
+   ```
+   make -C src LIBS="-ljemalloc"
+   ```
 
 4. To compile JBMC, do
    ```
