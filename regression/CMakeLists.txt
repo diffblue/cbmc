@@ -1,9 +1,24 @@
 set(test_pl_path "${CMAKE_CURRENT_SOURCE_DIR}/test.pl")
 
+# Test profiles that require z3 or cvc5 are only added when the respective
+# solver is found, and all other profiles exclude the tests tagged z3 or cvc5.
+set(test_pl_solver_exclusions "")
+find_program(Z3_SOLVER z3)
+if(NOT Z3_SOLVER)
+  message(STATUS "z3 not found: skipping tests that require z3")
+  list(APPEND test_pl_solver_exclusions -X z3)
+endif()
+find_program(CVC5_SOLVER cvc5)
+if(NOT CVC5_SOLVER)
+  message(STATUS "cvc5 not found: skipping tests that require cvc5")
+  list(APPEND test_pl_solver_exclusions -X cvc5)
+endif()
+
 macro(add_test_pl_profile name cmdline flag profile)
     add_test(
         NAME "${name}-${profile}"
         COMMAND perl ${test_pl_path} -e -p -c "${cmdline}" ${flag} ${ARGN}
+                ${test_pl_solver_exclusions}
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
     )
     set_tests_properties("${name}-${profile}" PROPERTIES
