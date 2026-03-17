@@ -410,15 +410,9 @@ jobs:
           DEBIAN_FRONTEND: noninteractive
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends -yq cmake ninja-build gcc gdb g++ maven flex bison libxml2-utils dpkg-dev ccache doxygen graphviz z3
+          sudo apt-get install --no-install-recommends -yq cmake ninja-build gcc gdb g++ maven flex bison libxml2-utils dpkg-dev ccache doxygen graphviz
       - name: Set up Maven
         uses: ./.github/actions/setup-maven
-      - name: Confirm z3 solver is available and log the version installed
-        run: z3 --version
-      - name: Install cvc5
-        uses: ./.github/actions/install-cvc5
-        with:
-          version: ${{ env.cvc5-version }}
       - name: Restore ccache
         id: restore-ccache
         uses: actions/cache/restore@v6
@@ -648,6 +642,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends -yq cmake ninja-build gcc g++ maven flex bison libxml2-utils ccache z3
+      - name: Confirm z3 solver is available and log the version installed
+        run: z3 --version
       - name: Set up Maven
         uses: ./.github/actions/setup-maven
       - name: Restore ccache
@@ -703,6 +699,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends -yq cmake ninja-build gcc g++ maven flex bison libxml2-utils ccache z3
+      - name: Confirm z3 solver is available and log the version installed
+        run: z3 --version
       - name: Set up Maven
         uses: ./.github/actions/setup-maven
       - name: Restore ccache
