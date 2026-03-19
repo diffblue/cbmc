@@ -20,6 +20,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <goto-programs/adjust_float_expressions.h>
 #include <goto-programs/goto_check.h>
+#include <goto-programs/initialize_function.h>
 #include <goto-programs/instrument_preconditions.h>
 #include <goto-programs/loop_ids.h>
 #include <goto-programs/remove_returns.h>
@@ -56,7 +57,6 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <java_bytecode/simple_method_stubbing.h>
 #include <langapi/language.h>
 #include <langapi/mode.h>
-#include <linking/static_lifetime_init.h>
 #include <pointer-analysis/add_failed_symbols.h>
 
 #include <cstdlib> // exit()

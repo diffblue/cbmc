@@ -18,6 +18,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/version.h>
 
 #include <goto-programs/goto_check.h>
+#include <goto-programs/initialize_function.h>
 #include <goto-programs/remove_returns.h>
 #include <goto-programs/remove_skip.h>
 #include <goto-programs/remove_virtual_functions.h>
@@ -41,7 +42,6 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <java_bytecode/remove_instanceof.h>
 #include <langapi/language.h>
 #include <langapi/mode.h>
-#include <linking/static_lifetime_init.h>
 
 #include <cstdlib> // exit()
 #include <fstream> // IWYU pragma: keep

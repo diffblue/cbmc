@@ -19,6 +19,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/options.h>
 #include <util/unicode.h>
 
+#include <goto-programs/initialize_function.h>
 #include <goto-programs/rebuild_goto_start_function.h>
 
 #include <ansi-c/goto-conversion/goto_convert_functions.h>

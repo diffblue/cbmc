@@ -23,11 +23,10 @@ Date:   December 2016
 #include <util/std_code.h>
 
 #include <goto-programs/goto_model.h>
+#include <goto-programs/initialize_function.h>
 #include <goto-programs/remove_skip.h>
 
 #include <analyses/uncaught_exceptions_analysis.h>
-
-#include <linking/static_lifetime_init.h>
 
 #include "java_expr.h"
 #include "java_types.h"
