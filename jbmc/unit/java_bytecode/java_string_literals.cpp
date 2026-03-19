@@ -6,16 +6,17 @@ Author: Diffblue Limited
 
 \*******************************************************************/
 
-#include <java_bytecode/java_entry_point.h>
-#include <java_bytecode/java_string_literals.h>
-#include <java_bytecode/java_utils.h>
-#include <linking/static_lifetime_init.h>
-#include <testing-utils/invariant.h>
-#include <testing-utils/use_catch.h>
-
 #include <util/message.h>
 #include <util/std_code.h>
 #include <util/symbol_table.h>
+
+#include <goto-programs/initialize_function.h>
+
+#include <java_bytecode/java_entry_point.h>
+#include <java_bytecode/java_string_literals.h>
+#include <java_bytecode/java_utils.h>
+#include <testing-utils/invariant.h>
+#include <testing-utils/use_catch.h>
 
 TEST_CASE(
   "Test that java_string_literal can be used before " INITIALIZE_FUNCTION

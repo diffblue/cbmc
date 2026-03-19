@@ -16,6 +16,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/symbol_table_base.h>
 
 #include <goto-programs/goto_functions.h>
+#include <goto-programs/initialize_function.h>
 
 #include <linking/static_lifetime_init.h>
 

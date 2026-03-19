@@ -25,7 +25,6 @@ Date: August 2022
 #include <ansi-c/goto-conversion/goto_convert_functions.h>
 #include <goto-instrument/contracts/inlining_decorator.h>
 #include <goto-instrument/contracts/utils.h>
-#include <linking/static_lifetime_init.h>
 
 #include <set>
 
