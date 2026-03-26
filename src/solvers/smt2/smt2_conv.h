@@ -254,6 +254,34 @@ protected:
   void find_symbols_flatten2bv_operands(const exprt &);
   void unflatten(wheret, const typet &, unsigned nesting=0);
 
+  /// Auxiliary array constants that \ref unflatten stores the elements of an
+  /// array onto when neither `(as const ...)` nor `(lambda ...)` is available
+  /// (`!use_as_const && !use_lambda_for_array`). Maps the index and element
+  /// types of an array type, which determine its SMT sort, to the SMT2
+  /// identifier of the auxiliary array.
+  std::map<std::pair<typet, typet>, std::string> unflatten_base_map;
+
+  /// Declare, unless already done, the auxiliary array constant of the sort
+  /// of \p array_type that \ref unflatten uses when neither `(as const ...)`
+  /// nor `(lambda ...)` is available, and record it in
+  /// \ref unflatten_base_map. The declaration is emitted to \ref out:
+  /// find_symbols_rec calls this before the command that uses the array
+  /// constant is emitted.
+  /// \param array_type: array type of constant size
+  void declare_unflatten_base(const array_typet &array_type);
+
+  /// Emit the element of type \p element_type that \ref unflatten takes from
+  /// the bits `[offset, offset + width)` of `?ufop<nesting>`.
+  /// \param element_type: the element type of the array being unflattened
+  /// \param offset: the bit offset of the element in the flattened array
+  /// \param width: the width of the element in bits
+  /// \param nesting: the nesting level of the `?ufop` let-binding
+  void unflatten_array_element(
+    const typet &element_type,
+    std::size_t offset,
+    std::size_t width,
+    unsigned nesting);
+
   // pointers
   pointer_logict pointer_logic;
   void convert_address_of_rec(

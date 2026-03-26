@@ -5535,6 +5535,41 @@ void smt2_convt::find_symbols_flatten2bv(const exprt &expr)
   }
 }
 
+void smt2_convt::declare_unflatten_base(const array_typet &array_type)
+{
+  std::pair<typet, typet> sort{
+    array_type.index_type(), array_type.element_type()};
+  if(unflatten_base_map.find(sort) != unflatten_base_map.end())
+    return;
+
+  const std::string identifier =
+    "unflatten_base_" + std::to_string(unflatten_base_map.size());
+  unflatten_base_map.emplace(std::move(sort), identifier);
+
+  out << "(declare-fun " << identifier << " () ";
+  convert_type(array_type);
+  out << ")\n";
+}
+
+void smt2_convt::unflatten_array_element(
+  const typet &element_type,
+  std::size_t offset,
+  std::size_t width,
+  unsigned nesting)
+{
+  // Without use_array_of_bool, the elements of arrays of Booleans are
+  // bit-vectors of width 1, which is what the extract yields.
+  const bool unflatten_element =
+    element_type.id() != ID_bool || use_array_of_bool;
+
+  if(unflatten_element)
+    unflatten(wheret::BEGIN, element_type, nesting + 1);
+  out << "((_ extract " << offset + width - 1 << " " << offset << ") ?ufop"
+      << nesting << ")";
+  if(unflatten_element)
+    unflatten(wheret::END, element_type, nesting + 1);
+}
+
 void smt2_convt::unflatten(
   wheret where,
   const typet &type,
@@ -5549,8 +5584,6 @@ void smt2_convt::unflatten(
   }
   else if(type.id() == ID_array)
   {
-    PRECONDITION(use_as_const || use_lambda_for_array);
-
     if(where == wheret::BEGIN)
       out << "(let ((?ufop" << nesting << " ";
     else
@@ -5577,7 +5610,11 @@ void smt2_convt::unflatten(
           : std::nullopt;
       if(zero.has_value() && has_subexpr(*zero, ID_array))
         zero.reset();
-      const mp_integer first_stored = zero.has_value() ? 0 : 1;
+      // Without (as const ...) and (lambda ...), store all elements onto an
+      // auxiliary array constant, which find_symbols_rec has declared.
+      const bool use_auxiliary_base = !use_as_const && !use_lambda_for_array;
+      const mp_integer first_stored =
+        zero.has_value() || use_auxiliary_base ? 0 : 1;
 
       for(mp_integer i = first_stored; i < size; ++i)
         out << "(store ";
@@ -5598,12 +5635,8 @@ void smt2_convt::unflatten(
         convert_type(array_type);
         out << ") ";
       }
-      else
+      else if(use_lambda_for_array)
       {
-        INVARIANT(
-          use_lambda_for_array,
-          "unflatten relies on `(lambda ...)` for constant arrays "
-          "when `(as const ...)` is unavailable");
         // Note: lambda is a Z3/Bitwuzla extension; not part of the
         // SMT-LIB 2.6 standard.  The bound variable `?ufidx<n>` is
         // intentionally unused -- the body returns the element-0 value
@@ -5613,13 +5646,25 @@ void smt2_convt::unflatten(
         convert_type(array_type.index_type());
         out << ")) ";
       }
-      if(!zero.has_value())
+      else
+      {
+        // Unlike with the bases above, the elements at indices outside
+        // [0, size) are not those at index 0: they are the ones of an
+        // unconstrained array constant, which all arrays of the same sort
+        // share. CBMC's bounds checks normally make selecting these
+        // unreachable, but the encodings are not equivalent.
+        const auto base_it = unflatten_base_map.find(
+          {array_type.index_type(), array_type.element_type()});
+        INVARIANT(
+          base_it != unflatten_base_map.end(),
+          "find_symbols_rec declares the base of unflattened arrays");
+        out << base_it->second << ' ';
+      }
+      if(!zero.has_value() && !use_auxiliary_base)
       {
         // use element at index 0 as default value
-        unflatten(wheret::BEGIN, array_type.element_type(), nesting + 1);
-        out << "((_ extract " << subtype_width - 1 << " 0) ?ufop" << nesting
-            << ")";
-        unflatten(wheret::END, array_type.element_type(), nesting + 1);
+        unflatten_array_element(
+          array_type.element_type(), 0, subtype_width, nesting);
         out << ") ";
       }
 
@@ -5629,10 +5674,8 @@ void smt2_convt::unflatten(
       {
         convert_expr(from_integer(i, array_type.index_type()));
         out << ' ';
-        unflatten(wheret::BEGIN, array_type.element_type(), nesting + 1);
-        out << "((_ extract " << offset + subtype_width - 1 << " " << offset
-            << ") ?ufop" << nesting << ")";
-        unflatten(wheret::END, array_type.element_type(), nesting + 1);
+        unflatten_array_element(
+          array_type.element_type(), offset, subtype_width, nesting);
         out << ")"; // store
       }
 
@@ -6778,6 +6821,14 @@ void smt2_convt::find_symbols_rec(
     const array_typet &array_type=to_array_type(type);
     find_symbols(array_type.size());
     find_symbols_rec(array_type.element_type(), recstack);
+
+    // the base of unflattened arrays when neither (as const ...) nor
+    // (lambda ...) is available, see unflatten
+    if(
+      !use_as_const && !use_lambda_for_array && array_type.size().is_constant())
+    {
+      declare_unflatten_base(array_type);
+    }
   }
   else if(type.id()==ID_complex)
   {

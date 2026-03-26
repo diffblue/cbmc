@@ -1190,3 +1190,37 @@ TEST_CASE(
     result.find("(|struct.0.S::y| (|update-struct.0.S::x| s ") !=
     std::string::npos);
 }
+
+TEST_CASE(
+  "smt2_convt unflattens arrays without (as const ...) and (lambda ...)",
+  "[core][solvers][smt2]")
+{
+  // Yices supports neither (as const ...) nor (lambda ...). Unflattening an
+  // array, here a member of a struct that is flattened to a bit-vector, then
+  // stores all elements onto an array constant of the same sort. Without
+  // use_array_of_bool, the elements of an array of Booleans are bit-vectors
+  // of width 1.
+  array_typet array_type{bool_typet{}, from_integer(2, unsignedbv_typet{8})};
+  array_type.index_type_nonconst() = unsignedbv_typet{8};
+  const struct_typet struct_type{
+    {{"a", array_type}, {"x", unsignedbv_typet{8}}}};
+  const symbol_exprt s{"s", struct_type};
+  const symbol_exprt a{"a", array_type};
+
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
+  std::ostringstream out;
+  smt2_convt conv{ns, "test", "", "QF_AUFBV", smt2_convt::solvert::YICES, out};
+  conv.set_to_true(equal_exprt{a, member_exprt{s, "a", array_type}});
+  const std::string result = out.str();
+
+  CHECK(
+    result.find(
+      "(declare-fun unflatten_base_0 () (Array (_ BitVec 8) (_ BitVec 1)))") !=
+    std::string::npos);
+  CHECK(
+    result.find(
+      "(store (store unflatten_base_0 (_ bv0 8) ((_ extract 0 0) ?ufop0))"
+      "(_ bv1 8) ((_ extract 1 1) ?ufop0))") != std::string::npos);
+  CHECK(result.find("#b1") == std::string::npos);
+}

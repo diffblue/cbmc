@@ -1,0 +1,17 @@
+CORE z3 no-new-smt broken-cprover-smt-backend
+main.c
+--yices --external-smt2-solver z3
+^\[main.assertion.1\] line 15 copied: SUCCESS$
+^\[main.assertion.2\] line 16 nondet: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^Invariant check failed
+^SMT2 solver returned error
+--
+Like test.desc, but solves the formula. The Yices back-end does not use
+`(as const ...)` and `(lambda ...)` either, and, unlike the generic one,
+runs a solver: z3, which accepts the same command line. The
+`broken-cprover-smt-backend` tag excludes the cprover-smt2 profile, as
+`--cprover-smt2` takes precedence over `--yices`.

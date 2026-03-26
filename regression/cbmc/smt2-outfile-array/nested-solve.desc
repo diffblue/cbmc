@@ -1,0 +1,13 @@
+CORE z3 no-new-smt broken-cprover-smt-backend
+nested.c
+--nondet-static --yices --external-smt2-solver z3
+^\[main.assertion.1\] line 12 copied: SUCCESS$
+^\[main.assertion.2\] line 13 nondet: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^Invariant check failed
+^SMT2 solver returned error
+--
+Like nested.desc, but solves the formula, as in solve.desc.
