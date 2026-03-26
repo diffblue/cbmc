@@ -1,0 +1,12 @@
+CORE
+fixedbv-elements.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Reading a long from an array of one-byte elements of type __CPROVER_fixedbv
+used to fail a precondition in adjust_width when the byte extract was
+lowered (#8475).
