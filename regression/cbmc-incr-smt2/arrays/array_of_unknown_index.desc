@@ -1,0 +1,16 @@
+CORE
+array_of_unknown_index.c
+--bounds-check
+Passing problem to incremental SMT2 solving
+^\[main\.array_bounds\.1\] line 6 array 'a' lower bound in a\[\(signed long int\)\(v % 10\)\]: FAILURE$
+^\[main\.assertion\.1\] line 6 fill value: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+SMT2 solver returned "unknown"
+--
+v % 10 may be negative, so the read may be out of bounds, where the value is
+unconstrained. With the quantified encoding of the array_of, cvc5 returned
+"unknown" for this program (see GitHub issue diffblue/cbmc#8061); with the
+constant-array encoding, both solvers find the counterexamples.

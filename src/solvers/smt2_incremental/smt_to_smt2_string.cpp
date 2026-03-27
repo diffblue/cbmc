@@ -160,6 +160,7 @@ private:
   visit(const smt_function_application_termt &function_application) override;
   void visit(const smt_forall_termt &forall) override;
   void visit(const smt_exists_termt &exists) override;
+  void visit(const smt_const_array_termt &const_array) override;
 
 public:
   /// \brief This function is complete the external interface to this class. All
@@ -293,6 +294,13 @@ void smt_term_to_string_convertert::visit(const smt_exists_termt &exists)
   sorted_variablest bound_variables{exists.bound_variables()};
   auto predicate = exists.predicate();
   push_outputs("(exists (", bound_variables, ") ", std::move(predicate), ")");
+}
+
+void smt_term_to_string_convertert::visit(
+  const smt_const_array_termt &const_array)
+{
+  push_outputs(
+    "((as const ", const_array.get_sort(), ") ", const_array.value(), ")");
 }
 
 std::ostream &

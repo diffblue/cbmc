@@ -641,6 +641,19 @@ TEST_CASE(
       REQUIRE(test.procedure.get(array_literal) == array_literal);
     }
   }
+  const smt_array_sortt array_sort{
+    smt_bit_vector_sortt{32}, smt_bit_vector_sortt{8}};
+  const auto array_term = smt_identifier_termt{"array_0", array_sort};
+  const auto foo_term = smt_identifier_termt{"foo", smt_bit_vector_sortt{8}};
+  const auto index_term =
+    smt_identifier_termt{"index", smt_bit_vector_sortt{32}};
+  const auto const_array_definition = [&](std::size_t value) -> smt_commandt
+  {
+    return smt_assert_commandt{smt_core_theoryt::equal(
+      array_term,
+      smt_const_array_termt{
+        array_sort, smt_bit_vector_constant_termt{value, 8}})};
+  };
   SECTION("array_of_exprt - all elements set to a given value")
   {
     const array_of_exprt array_of_expr{
@@ -650,25 +663,94 @@ TEST_CASE(
       equal_exprt{
         foo.symbol_expr(), index_exprt{array_of_expr, index.symbol_expr()}},
       true);
-    const auto foo_term = smt_identifier_termt{"foo", smt_bit_vector_sortt{8}};
-    const auto array_term = smt_identifier_termt{
-      "array_0",
-      smt_array_sortt{smt_bit_vector_sortt{32}, smt_bit_vector_sortt{8}}};
-    const auto index_term =
-      smt_identifier_termt{"index", smt_bit_vector_sortt{32}};
+    const std::vector<smt_commandt> expected_commands{
+      smt_declare_function_commandt{foo_term, {}},
+      smt_declare_function_commandt{array_term, {}},
+      const_array_definition(42),
+      smt_declare_function_commandt{index_term, {}},
+      smt_assert_commandt{smt_core_theoryt::equal(
+        foo_term, smt_array_theoryt::select(array_term, index_term))}};
+    REQUIRE(test.sent_commands == expected_commands);
+  }
+  SECTION("array_of_exprt - a value that is not a literal")
+  {
+    // cvc5 rejects constant arrays of non-literal values, so these are
+    // encoded using a quantifier.
+    const symbolt bar = make_test_symbol("bar", value_type);
+    test.symbol_table.insert(bar);
+    const array_of_exprt array_of_expr{bar.symbol_expr(), array_type};
+    test.sent_commands.clear();
+    test.procedure.set_to(
+      equal_exprt{
+        foo.symbol_expr(), index_exprt{array_of_expr, index.symbol_expr()}},
+      true);
+    const auto bar_term = smt_identifier_termt{"bar", smt_bit_vector_sortt{8}};
     const auto forall_term =
       smt_identifier_termt{"array_0_index", smt_bit_vector_sortt{32}};
     const std::vector<smt_commandt> expected_commands{
       smt_declare_function_commandt{foo_term, {}},
+      smt_declare_function_commandt{bar_term, {}},
       smt_declare_function_commandt{array_term, {}},
       smt_assert_commandt{smt_forall_termt{
         {forall_term},
         smt_core_theoryt::equal(
-          smt_array_theoryt::select(array_term, forall_term),
-          smt_bit_vector_constant_termt{42, 8})}},
+          smt_array_theoryt::select(array_term, forall_term), bar_term)}},
       smt_declare_function_commandt{index_term, {}},
       smt_assert_commandt{smt_core_theoryt::equal(
         foo_term, smt_array_theoryt::select(array_term, index_term))}};
+    REQUIRE(test.sent_commands == expected_commands);
+  }
+  SECTION("array_of_exprt - one definition shared across multiple indices")
+  {
+    const symbolt bar = make_test_symbol("bar", value_type);
+    test.symbol_table.insert(bar);
+    const array_of_exprt array_of_expr{from_integer(7, value_type), array_type};
+    const symbolt index_x = make_test_symbol("x", index_type);
+    const symbolt index_y = make_test_symbol("y", index_type);
+    test.symbol_table.insert(index_x);
+    test.symbol_table.insert(index_y);
+    test.sent_commands.clear();
+    test.procedure.set_to(
+      and_exprt{
+        equal_exprt{
+          foo.symbol_expr(), index_exprt{array_of_expr, index_x.symbol_expr()}},
+        equal_exprt{
+          bar.symbol_expr(),
+          index_exprt{array_of_expr, index_y.symbol_expr()}}},
+      true);
+    // The array_of is defined exactly once, as a constant array, regardless of
+    // how many distinct indices read it.
+    REQUIRE(
+      std::count(
+        test.sent_commands.begin(),
+        test.sent_commands.end(),
+        const_array_definition(7)) == 1);
+  }
+  SECTION("array_of_exprt - bound to a symbol then indexed separately")
+  {
+    // Bind an array_of result to an array-typed symbol, then index that symbol
+    // in a *separate* set_to call. Because the constant-array definition fully
+    // defines the array when the symbol is defined, the read is still
+    // constrained.
+    const symbolt a = make_test_symbol("a", array_type);
+    test.symbol_table.insert(a);
+    const array_of_exprt array_of_expr{from_integer(9, value_type), array_type};
+    test.sent_commands.clear();
+    test.procedure.set_to(equal_exprt{a.symbol_expr(), array_of_expr}, true);
+    test.procedure.set_to(
+      equal_exprt{
+        foo.symbol_expr(), index_exprt{a.symbol_expr(), index.symbol_expr()}},
+      true);
+    const auto a_term = smt_identifier_termt{"a", array_sort};
+    const std::vector<smt_commandt> expected_commands{
+      smt_declare_function_commandt{a_term, {}},
+      smt_declare_function_commandt{array_term, {}},
+      const_array_definition(9),
+      smt_assert_commandt{smt_core_theoryt::equal(a_term, array_term)},
+      smt_declare_function_commandt{foo_term, {}},
+      smt_declare_function_commandt{index_term, {}},
+      smt_assert_commandt{smt_core_theoryt::equal(
+        foo_term, smt_array_theoryt::select(a_term, index_term))}};
     REQUIRE(test.sent_commands == expected_commands);
   }
 }

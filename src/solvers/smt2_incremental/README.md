@@ -17,8 +17,9 @@ Primitive not supported are:
 
 Usage of the incremental SMT backend requires a SMT solver compatible with
 incremental SMTlib v2.6 formatted input from the standard input and that
-supports the `QF_AUFBV` (Quantifier Free Array Uninterpreted Functions and Bit
-Vectors) logic.
+supports the `ALL` logic, as some features are encoded using quantifiers over
+arrays, uninterpreted functions and bit vectors, and constant arrays
+(`((as const (Array I E)) v)`).
 
 To use this functionality it is enough to add the argument
 `--incremental-smt2-solver <cmd>` where `<cmd>` is the command to invoke the SMT
@@ -28,8 +29,8 @@ standard input.
 Examples of invocations with various solvers:
 
 1. `--incremental-smt2-solver 'z3 -smt2 -in'` to use the Z3 solver.
-2. `--incremental-smt2-solver 'cvc5 --lang=smtlib2.6 --incremental'` to use the
-   CVC5 solver.
+2. `--incremental-smt2-solver 'cvc5 --lang=smtlib2.6 --incremental --arrays-exp'`
+   to use the CVC5 solver. CVC5 requires `--arrays-exp` for constant arrays.
 
 The new incremental SMT backend has been designed to interoperate with external
 solvers, so the solver name must be in the `PATH` or an executable with full
