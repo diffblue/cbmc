@@ -5,6 +5,9 @@
 
 #include <util/expr.h>
 
+#include <cstddef>
+#include <functional>
+
 class smt_termt;
 class typet;
 
@@ -31,5 +34,25 @@ exprt construct_value_expr_from_smt(
   const smt_termt &value_term,
   const typet &type_to_construct,
   const namespacet &ns);
+
+/// Returns the object with the given unique identifier, which is neither 0 (the
+/// NULL object) nor 1 (the invalid object), or nullptr if no object has that
+/// identifier.
+using smt_object_lookupt = std::function<const exprt *(std::size_t)>;
+
+/// \brief As above, except that a pointer value other than NULL is constructed
+///   as an `annotated_pointer_constant_exprt`. This pairs the value with the
+///   address that it denotes, as built by `pointer_expr_for_object`, which is
+///   what counterexample traces show.
+/// \param value_term: as above
+/// \param type_to_construct: as above
+/// \param ns: as above
+/// \param object_lookup
+///   Returns the object that the object identifier of a pointer value denotes.
+exprt construct_value_expr_from_smt(
+  const smt_termt &value_term,
+  const typet &type_to_construct,
+  const namespacet &ns,
+  const smt_object_lookupt &object_lookup);
 
 #endif // CPROVER_SOLVERS_SMT2_INCREMENTAL_CONSTRUCT_VALUE_EXPR_FROM_SMT_H

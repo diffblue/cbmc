@@ -118,6 +118,9 @@ protected:
   /// language features.
   exprt lower(exprt expression) const;
   std::optional<smt_termt> get_identifier(const exprt &expr) const;
+  /// \return The expression that traces show for the object with the given
+  ///   \p unique_id, or nullptr if no object has this identifier.
+  const exprt *object_for_trace(std::size_t unique_id) const;
 
   /// Namespace for looking up the expressions which symbol_exprts relate to.
   /// This includes the symbols defined outside of the decision procedure but

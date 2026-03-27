@@ -1239,3 +1239,59 @@ TEST_CASE(
 
   CHECK(test.sent_commands == expected_commands);
 }
+
+TEST_CASE(
+  "smt2_incremental_decision_proceduret shows the objects that pointer values "
+  "point to.",
+  "[core][smt2_incremental]")
+{
+  auto test = decision_procedure_test_environmentt::make();
+  const string_constantt chips{"Chips"};
+  const symbolt chips_pointer = make_test_symbol(
+    "chips_pointer", pointer_type(chips.to_array_expr().type()));
+  const symbolt variable = make_test_symbol("variable", signedbv_typet{32});
+  const symbolt variable_pointer =
+    make_test_symbol("variable_pointer", pointer_type(signedbv_typet{32}));
+  for(const symbolt &symbol : {chips_pointer, variable, variable_pointer})
+    test.symbol_table.insert(symbol);
+  test.procedure.set_to(
+    equal_exprt{chips_pointer.symbol_expr(), address_of_exprt{chips}}, true);
+  test.procedure.set_to(
+    equal_exprt{
+      variable_pointer.symbol_expr(), address_of_exprt{variable.symbol_expr()}},
+    true);
+  test.mock_responses.push_back(smt_check_sat_responset{smt_sat_responset{}});
+  REQUIRE(test.procedure() == decision_proceduret::resultt::D_SATISFIABLE);
+
+  // 32-bit pointers with the object identifier in the upper 8 bits. The
+  // objects are numbered in the order in which they are tracked, following
+  // NULL (0) and the invalid object (1).
+  const auto get = [&](const symbolt &pointer, std::size_t object)
+  {
+    const smt_bit_vector_sortt sort{32};
+    test.mock_responses.push_back(smt_get_value_responset{
+      {{smt_identifier_termt{pointer.name, sort},
+        smt_bit_vector_constant_termt{object << 24, 32}}}});
+    const exprt value = test.procedure.get(pointer.symbol_expr());
+    REQUIRE(can_cast_expr<annotated_pointer_constant_exprt>(value));
+    return to_annotated_pointer_constant_expr(value).symbolic_pointer();
+  };
+
+  SECTION("a program symbol")
+  {
+    REQUIRE(
+      get(variable_pointer, 3) == address_of_exprt{variable.symbol_expr()});
+  }
+
+  SECTION("a string constant, which the SMT formula replaces by a function")
+  {
+    REQUIRE(get(chips_pointer, 2) == address_of_exprt{chips});
+  }
+
+  SECTION("an object identifier that no object has")
+  {
+    REQUIRE(
+      get(variable_pointer, 4) ==
+      constant_exprt{"INVALID-4", variable_pointer.type});
+  }
+}

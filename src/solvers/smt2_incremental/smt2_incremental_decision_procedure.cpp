@@ -24,6 +24,7 @@
 #include <solvers/smt2_incremental/theories/smt_core_theory.h>
 #include <solvers/smt2_incremental/type_size_mapping.h>
 
+#include <algorithm>
 #include <stack>
 #include <unordered_set>
 #include <vector>
@@ -518,6 +519,34 @@ std::optional<exprt> smt2_incremental_decision_proceduret::get_expr(
   return {struct_encoding.decode(*encoded_result, type)};
 }
 
+const exprt *smt2_incremental_decision_proceduret::object_for_trace(
+  std::size_t unique_id) const
+{
+  const auto object = std::find_if(
+    object_map.begin(),
+    object_map.end(),
+    [unique_id](const std::pair<const exprt, decision_procedure_objectt> &o)
+    { return o.second.unique_id == unique_id; });
+  if(object == object_map.end())
+    return nullptr;
+  const exprt &base = object->second.base_expression;
+
+  // substitute_identifiers replaces expressions that have their own SMT
+  // function, such as string constants, by a symbol with the name of that
+  // function, and the object map tracks that symbol. Show the original
+  // expression instead. A symbol that is itself in expression_identifiers is
+  // an original expression.
+  const auto symbol = expr_try_dynamic_cast<symbol_exprt>(base);
+  if(symbol == nullptr || expression_identifiers.count(base) != 0)
+    return &base;
+  for(const auto &[expr, identifier] : expression_identifiers)
+  {
+    if(identifier.identifier() == symbol->identifier())
+      return &expr;
+  }
+  return &base;
+}
+
 std::optional<exprt> smt2_incremental_decision_proceduret::get_expr(
   const smt_termt &descriptor,
   const typet &type) const
@@ -554,7 +583,10 @@ std::optional<exprt> smt2_incremental_decision_proceduret::get_expr(
       response.pretty()};
   }
   return construct_value_expr_from_smt(
-    get_value_response->pairs()[0].get().value(), type, ns);
+    get_value_response->pairs()[0].get().value(),
+    type,
+    ns,
+    [this](std::size_t unique_id) { return object_for_trace(unique_id); });
 }
 
 // This is a fall back which builds resulting expression based on getting the
