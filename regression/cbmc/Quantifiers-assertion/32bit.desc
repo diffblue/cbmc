@@ -1,0 +1,27 @@
+KNOWNBUG broken-cprover-smt-backend broken-z3-smt-backend
+main.c
+--32 --incremental-smt2-solver 'z3 --smt2 -in'
+^\*\* Results:$
+^\[main.assertion.1\] .* Exists-Exists: successful: SUCCESS$
+^\[main.assertion.2\] .* NotExists-NotExists: failed: FAILURE$
+^\[main.assertion.3\] .* NotExists-Exists: failed: FAILURE$
+^\[main.assertion.4\] .* NotExists-Forall: failed: FAILURE$
+^\[main.assertion.5\] .* NotForall-Forall: successful: SUCCESS$
+^\[main.assertion.6\] .* NotForall-NotForall: successful: SUCCESS$
+^\*\* 3 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+SMT2 solver returned "unknown"
+--
+test.desc with --32 and the incremental SMT2 back end with z3. z3 answers
+"unknown" for the query that checks all properties at once, and cbmc reports
+each property as ERROR. With --64 (test.desc) or --16 the same query is
+decided, and so is each property on its own with --32 (--property). With
+--32 the array indices are the bound int variables themselves rather than
+their sign extension to 64 bits, and the bounds checks compute in 32 bits.
+The non-incremental SMT2 back end gets "unknown" as well (--z3 --32), once it
+gets past the problem of Z3Prover/z3#7743. Seen with z3 4.13.3 and with the
+z3 of the 32-bit Ubuntu CI job.
