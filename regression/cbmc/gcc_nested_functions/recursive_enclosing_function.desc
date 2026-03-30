@@ -1,0 +1,14 @@
+KNOWNBUG
+recursive_enclosing_function.c
+--unwind 3 --unwinding-assertions
+^EXIT=10$
+^SIGNAL=0$
+^\[outer\.assertion\.1\] line 20 assertion r == 1: FAILURE$
+^\[outer\.assertion\.2\] line 21 assertion x == 1: FAILURE$
+^VERIFICATION FAILED$
+--
+--
+CBMC does not model GCC's static chain: `bump` refers to `x` by name, which
+symbolic execution resolves to the most recent activation of `outer` rather
+than to the activation that created the pointer to `bump`. CBMC thus reports
+both assertions as successful, while they fail in the GCC-compiled program.

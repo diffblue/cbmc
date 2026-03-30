@@ -110,6 +110,18 @@ member's fields into the enclosing struct and accounting for its size.
 Without the flag such a member is ignored, matching the default gcc and
 Clang behaviour.
 
+goto-cc and CBMC support GCC's [nested
+functions](https://gcc.gnu.org/onlinedocs/gcc/Nested-Functions.html),
+including `auto` forward declarations of nested functions. A nested function
+may use local variables of the functions enclosing it, but CBMC does not model
+GCC's static chain: such a variable always refers to the most recent
+activation of the enclosing function. This differs from GCC only when a
+nested function is called through a pointer while a newer activation of the
+enclosing function exists, which requires the enclosing function to be
+recursive. Calling a nested function after the enclosing function has returned
+is undefined behaviour in GCC; CBMC has no dedicated check for this, and the
+nested function then reads nondeterministic values from the dead variables.
+
 Here are additional examples on how to use goto-cc:
 
 -   \ref man_goto-cc-linux "Linux Kernel"

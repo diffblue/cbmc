@@ -1,0 +1,9 @@
+CORE
+storage_class_extern.c
+
+^EXIT=6$
+^SIGNAL=0$
+invalid storage class for nested function 'g'
+^CONVERSION ERROR$
+--
+^VERIFICATION

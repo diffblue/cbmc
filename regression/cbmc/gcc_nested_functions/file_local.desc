@@ -1,0 +1,11 @@
+CORE
+file_local.c
+file_local_other.c
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Nested functions are file-local, so linking two translation units that each
+define a static f with a nested h keeps both nested functions.

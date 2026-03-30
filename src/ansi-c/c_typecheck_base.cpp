@@ -25,6 +25,8 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "c_storage_spec.h"
 #include "expr2c.h"
 
+#include <utility>
+
 std::string c_typecheck_baset::to_string(const exprt &expr)
 {
   return expr2c(expr, *this);
@@ -619,9 +621,9 @@ void c_typecheck_baset::typecheck_function_body(symbolt &symbol)
 
   code_typet &code_type = to_code_type(symbol.type);
 
-  // reset labels
-  labels_used.clear();
-  labels_defined.clear();
+  // A function body may contain GCC nested function definitions, each of which
+  // is type-checked by a recursive call to this method.
+  function_body_statet function_body_state{*this};
 
   // A function declaration int foo(); does not specify the parameter list, but
   // a function definition int foo() { ... } does fix the parameter list to be
@@ -652,6 +654,30 @@ void c_typecheck_baset::typecheck_function_body(symbolt &symbol)
       throw 0;
     }
   }
+}
+
+c_typecheck_baset::function_body_statet::function_body_statet(
+  c_typecheck_baset &_typecheck)
+  : typecheck{_typecheck},
+    break_is_allowed{std::exchange(_typecheck.break_is_allowed, false)},
+    continue_is_allowed{std::exchange(_typecheck.continue_is_allowed, false)},
+    case_is_allowed{std::exchange(_typecheck.case_is_allowed, false)},
+    switch_op_type{std::exchange(_typecheck.switch_op_type, typet{})},
+    return_type{std::exchange(_typecheck.return_type, typet{})},
+    labels_defined{std::exchange(_typecheck.labels_defined, {})},
+    labels_used{std::exchange(_typecheck.labels_used, {})}
+{
+}
+
+c_typecheck_baset::function_body_statet::~function_body_statet()
+{
+  typecheck.break_is_allowed = break_is_allowed;
+  typecheck.continue_is_allowed = continue_is_allowed;
+  typecheck.case_is_allowed = case_is_allowed;
+  typecheck.switch_op_type = std::move(switch_op_type);
+  typecheck.return_type = std::move(return_type);
+  typecheck.labels_defined = std::move(labels_defined);
+  typecheck.labels_used = std::move(labels_used);
 }
 
 void c_typecheck_baset::apply_asm_label(
@@ -806,6 +832,17 @@ void c_typecheck_baset::typecheck_declaration(
       declaration.set_is_register(full_spec.is_register);
       declaration.set_is_typedef(full_spec.is_typedef);
       declaration.set_is_weak(full_spec.is_weak);
+
+      if(
+        declaration.get_is_nested_function() &&
+        (full_spec.is_static || full_spec.is_extern || full_spec.is_register ||
+         full_spec.is_thread_local))
+      {
+        error().source_location = declarator.source_location();
+        error() << "invalid storage class for nested function '"
+                << declarator.get_base_name() << "'" << eom;
+        throw 0;
+      }
 
       symbolt symbol = declaration.to_symbol(declarator);
       current_symbol=symbol;

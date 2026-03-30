@@ -1,0 +1,11 @@
+CORE
+capture.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Nested functions can read and modify local variables of the enclosing function,
+and can be called directly or through a function pointer.

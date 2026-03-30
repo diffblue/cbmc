@@ -1,0 +1,12 @@
+CORE
+storage_class_implicit_int.c
+
+^EXIT=6$
+^SIGNAL=0$
+syntax error
+^PARSING ERROR$
+--
+^VERIFICATION
+--
+The declaration_qualifier_list identifier_declarator head is deliberately not
+accepted for nested functions (see gcc_nested_function_definition).

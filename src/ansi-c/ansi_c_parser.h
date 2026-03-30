@@ -106,6 +106,14 @@ public:
   // convert a declarator and then add it to existing an declaration
   void add_declarator(exprt &declaration, irept &declarator);
 
+  /// Names of the functions enclosing the GCC nested function definitions
+  /// that are currently being parsed, innermost last. Parsing the head of a
+  /// nested function definition makes it the current function (see
+  /// `create_function_scope`), and the enclosing function has to be restored
+  /// once the nested function's body has been parsed. A stack is needed
+  /// because GCC permits nested functions inside nested functions.
+  std::vector<irep_idt> enclosing_function_names;
+
   // adds a tag to the current scope
   void add_tag_with_body(irept &tag);
 

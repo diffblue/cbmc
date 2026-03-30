@@ -149,7 +149,8 @@ ansi_c_declarationt::to_symbol(const ansi_c_declaratort &declarator) const
     symbol.is_static_lifetime=false;
     symbol.is_thread_local=false;
 
-    symbol.is_file_local=get_is_static();
+    // GCC nested functions have no linkage
+    symbol.is_file_local = get_is_static() || get_is_nested_function();
 
     if(get_is_inline())
       to_code_type(type).set_inlined(true);

@@ -179,6 +179,8 @@ protected:
   virtual void typecheck_spec_frees_target(exprt &target);
   virtual void throw_on_side_effects(const exprt &expr);
 
+  // Per-function state: when changing this, also update
+  // function_body_statet, which saves and restores it.
   bool break_is_allowed;
   bool continue_is_allowed;
   bool case_is_allowed;
@@ -187,6 +189,32 @@ protected:
 
   // to check that all labels used are also defined
   std::map<irep_idt, source_locationt> labels_defined, labels_used;
+
+  /// Saves the per-function state of a c_typecheck_baset (from
+  /// `break_is_allowed` to `labels_used`) and resets it for type checking a
+  /// new function body; restores the saved state on destruction. This is
+  /// needed for GCC nested function definitions, which are type-checked while
+  /// the body of the enclosing function has only been partly checked: a nested
+  /// function must neither inherit the enclosing function's state (e.g., a
+  /// `break` in a nested function defined in a loop is not allowed) nor
+  /// clobber it (e.g., the enclosing function's return type).
+  class function_body_statet
+  {
+  public:
+    explicit function_body_statet(c_typecheck_baset &);
+    ~function_body_statet();
+    function_body_statet(const function_body_statet &) = delete;
+    function_body_statet &operator=(const function_body_statet &) = delete;
+
+  private:
+    c_typecheck_baset &typecheck;
+    bool break_is_allowed;
+    bool continue_is_allowed;
+    bool case_is_allowed;
+    typet switch_op_type;
+    typet return_type;
+    std::map<irep_idt, source_locationt> labels_defined, labels_used;
+  };
 
   // expressions
   virtual void typecheck_expr_builtin_va_arg(exprt &expr);

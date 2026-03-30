@@ -35,9 +35,7 @@ void c_storage_spect::read(const typet &type)
   else if(type.id() == ID_used)
     is_used = true;
   else if(type.id()==ID_auto)
-  {
-    // ignore
-  }
+    is_auto = true;
   else if(type.id()==ID_msc_declspec)
   {
     const exprt &as_expr=

@@ -1,0 +1,13 @@
+CORE
+auto_forward_declaration.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+no body for callee
+^warning: ignoring
+--
+An `auto` forward declaration of a nested function must refer to the nested
+function defined later in the same block rather than to a global function
+without a body.

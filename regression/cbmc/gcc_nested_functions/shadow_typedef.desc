@@ -1,0 +1,12 @@
+CORE
+shadow_typedef.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^PARSING ERROR$
+--
+A nested function is local to the enclosing block: it must not replace the
+global typedef of the same name in the parser's root scope.
