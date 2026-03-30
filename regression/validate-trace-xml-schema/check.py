@@ -30,6 +30,8 @@ ExcludedTests = list(map(lambda s: os.path.join(test_base_dir, s[0], s[1]), [
     ['destructors', 'enter_lexical_block.desc'],
     ['enum_is_in_range', 'enum_test3-simplified.desc'],
     ['enum_is_in_range', 'format.desc'],
+    ['inline_asm_dropped', 'test.desc'],
+    ['inline_asm_modeling', 'test.desc'],
     ['integer-assignments1', 'integer-typecheck.desc'],
     ['r_w_ok9', 'simplify.desc'],
     ['rational1', 'typecheck.desc'],
