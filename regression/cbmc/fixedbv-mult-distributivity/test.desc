@@ -1,0 +1,12 @@
+CORE no-new-smt
+main.c
+
+^\[main\.assertion\.1\] line \d+ distributivity: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+--
+Fixed-point multiplication truncates each product, so the simplifier must not
+use the distributivity of multiplication over addition for it.
+The incremental SMT2 back end does not support fixed-point multiplication.
