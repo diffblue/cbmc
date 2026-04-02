@@ -1,0 +1,13 @@
+CORE
+fixedbv-commutativity.c
+--verbosity 8
+^Generated 2 VCC\(s\), 0 remaining after simplification$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+Fixed-point multiplication truncates the exact product, which does not depend
+on the order of the operands, so it is commutative, and the simplifier decides
+both assertions. The second one does not follow from associativity, which does
+not hold.
