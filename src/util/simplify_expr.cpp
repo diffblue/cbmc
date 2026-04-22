@@ -3436,20 +3436,20 @@ simplify_exprt::resultt<> simplify_exprt::simplify_rec(const exprt &expr)
   }
 
 #ifdef USE_LOCAL_REPLACE_MAP
-  exprt tmp = simplify_node_result.expr;
-#  if 1
-  replace_mapt::const_iterator it =
-    local_replace_map.find(simplify_node_result.expr);
-  if(it!=local_replace_map.end())
-    simplify_node_result = changed(it->second);
-#  else
-  if(
-    !local_replace_map.empty() &&
-    !replace_expr(local_replace_map, simplify_node_result.expr))
+  // While simplifying a branch of if(cond, T, F), local_replace_map maps
+  // cond, or operands of cond, to their value in that branch (see
+  // simplify_if_preorder). Replace the simplified expression if it is a key
+  // of the map. This is one hash-map lookup per node, whereas replace_expr
+  // would traverse the whole sub-expression again at each node. The lookup
+  // is skipped while the map is empty, as it is outside the branches of any
+  // if-then-else.
+  if(!local_replace_map.empty())
   {
-    simplify_node_result = changed(simplify_rec(simplify_node_result.expr));
+    replace_mapt::const_iterator it =
+      local_replace_map.find(simplify_node_result.expr);
+    if(it != local_replace_map.end())
+      simplify_node_result = changed(it->second);
   }
-#  endif
 #endif
 
   if(!simplify_node_result.has_changed())
