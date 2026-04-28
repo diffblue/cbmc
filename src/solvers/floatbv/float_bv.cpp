@@ -1261,7 +1261,9 @@ exprt float_bvt::isfinite(
   const exprt &src,
   const ieee_float_spect &spec)
 {
-  return not_exprt(or_exprt(isinf(src, spec), isnan(src, spec)));
+  // Both infinities and NaNs have an all-ones exponent, and no other value
+  // has.
+  return not_exprt(exponent_all_ones(src, spec));
 }
 
 /// Gets the unbiased exponent in a floating-point bit-vector

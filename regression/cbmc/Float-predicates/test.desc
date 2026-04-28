@@ -1,0 +1,11 @@
+CORE
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Floating-point classification predicates. With the SAT back-end, isfinite is
+encoded by float_utilst::is_finite.
