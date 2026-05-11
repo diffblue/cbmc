@@ -129,6 +129,14 @@ and run CBMC as usual.
 > cbmc --function harness to_test.gb
 ```
 
+If the harness instead calls the unmangled name `private_function` (for
+example, via an `extern` declaration), then this call does not reach the
+mangled function: `private_function` has no body in the linked program, and
+CBMC reports a failing `no-body` property and treats the call as returning a
+nondeterministic value. When linking an executable with warnings enabled
+(e.g., with `-Wall`), goto-cc warns about such references to the unmangled
+name.
+
 
 It is possible that CBMC will generate the same mangled name for two
 different static functions. This happens when the functions have the

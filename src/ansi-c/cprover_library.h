@@ -45,6 +45,11 @@ void cprover_c_library_factory(
   symbol_table_baset &,
   message_handlert &);
 
+/// \return True if and only if the CPROVER C library has a model of
+///   \p function, which `cprover_c_library_factory` adds when \p function is
+///   used without having a body.
+bool cprover_c_library_has_model(const irep_idt &function);
+
 /// Load the requested function symbols from the cprover library
 /// and add them to the symbol table regardless of
 /// the library config flags and usage.

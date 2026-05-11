@@ -31,9 +31,11 @@ if [[ "${is_windows}" != "true" && "${is_windows}" != "false" ]]; then
 fi
 
 if is_in use_find "$ALL_ARGS"; then
-  SRC=$(find . -name "*.c")
+  SRC=$(find . -name "*.c" -o -name "*.cpp")
 else
-  SRC=*.c
+  shopt -s nullglob
+  SRC=$(echo *.c *.cpp)
+  shopt -u nullglob
 fi
 
 echo "Source files are ${SRC}"
@@ -86,7 +88,7 @@ else
       fi
     fi
   
-    base=${src%.c}
+    base=${src%.*}
     OUT_FILE=$(basename "${base}${out_suffix}")".gb"
   
     if [[ "${is_windows}" == "true" ]]; then
@@ -95,7 +97,7 @@ else
           --verbosity 10                  \
           ${wall}                         \
           ${suffix}                       \
-          '/c' "${base}.c"                  \
+          '/c' "${src}"                   \
           "/Fo${OUT_FILE}"
   
     else
@@ -104,10 +106,16 @@ else
           --verbosity 10                  \
           ${wall}                         \
           ${suffix}                       \
-          -c "${base}.c"                  \
+          -c "${src}"                     \
           -o "${OUT_FILE}"
     fi
   done
+fi
+
+shared=""
+if is_in shared-link "$ALL_ARGS"; then
+  # link a shared library rather than an executable (gcc mode only)
+  shared="-shared"
 fi
 
 if is_in final-link "$ALL_ARGS"; then
@@ -128,6 +136,7 @@ if is_in final-link "$ALL_ARGS"; then
         --verbosity 10                  \
         ${wall}                         \
         ${suffix}                       \
+        ${shared}                       \
         ./*.gb                          \
         -o "${OUT_FILE}"
   fi

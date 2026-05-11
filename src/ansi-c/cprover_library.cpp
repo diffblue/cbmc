@@ -16,6 +16,14 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <sstream>
 
+// cprover_library.inc may not have been generated when running Doxygen, thus
+// make Doxygen skip this part
+/// \cond
+static const struct cprover_library_entryt cprover_library[] =
+#include "cprover_library.inc" // IWYU pragma: keep
+  ;                            // NOLINT(whitespace/semicolon)
+/// \endcond
+
 static std::string get_cprover_library_text(
   const std::set<irep_idt> &functions,
   const symbol_table_baset &symbol_table,
@@ -51,14 +59,6 @@ static std::string get_cprover_library_text(
   if(config.ansi_c.simple_invalid_pointer_model)
     library_text << "#define " CPROVER_PREFIX
                     "DFCC_SIMPLE_INVALID_POINTER_MODEL\n";
-
-  // cprover_library.inc may not have been generated when running Doxygen, thus
-  // make Doxygen skip this part
-  /// \cond
-  const struct cprover_library_entryt cprover_library[] =
-#include "cprover_library.inc" // IWYU pragma: keep
-    ;                          // NOLINT(whitespace/semicolon)
-  /// \endcond
 
   return get_cprover_library_text(
     functions, symbol_table, cprover_library, library_text.str(), force_load);
@@ -101,6 +101,18 @@ std::string get_cprover_library_text(
     return std::string();
   else
     return library_text.str();
+}
+
+bool cprover_c_library_has_model(const irep_idt &function)
+{
+  for(const cprover_library_entryt *e = cprover_library; e->function != nullptr;
+      e++)
+  {
+    if(function == e->function)
+      return true;
+  }
+
+  return false;
 }
 
 void cprover_c_library_factory(

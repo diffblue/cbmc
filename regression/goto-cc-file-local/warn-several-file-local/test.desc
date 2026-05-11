@@ -1,0 +1,10 @@
+CORE
+main.c
+final-link
+^EXIT=0$
+^SIGNAL=0$
+^main\.c(:\d+:\d+:|\(\d+\):) warning: function 'foo' has no body, but file-local functions of that name exist as '__CPROVER_file_local_a_c_foo', '__CPROVER_file_local_c_c_foo', which this reference does not reach$
+--
+^warning: ignoring
+--
+Both a.c and c.c define a static foo, and the warning lists both mangled names.
