@@ -6,8 +6,10 @@
 #include <util/c_types.h>
 #include <util/config.h>
 #include <util/constructor_of.h>
+#include <util/namespace.h>
 #include <util/pointer_predicates.h>
 #include <util/std_expr.h>
+#include <util/symbol_table.h>
 
 #include <solvers/smt2_incremental/ast/smt_terms.h>
 #include <solvers/smt2_incremental/convert_expr_to_smt.h>
@@ -60,6 +62,8 @@ struct expr_to_smt_conversion_test_environmentt
   smt_object_sizet object_size_function;
   smt_is_dynamic_objectt is_dynamic_object_function;
   type_size_mapt pointer_sizes;
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
 
 private:
   // This is private to ensure the above make() function is used to make
@@ -95,7 +99,8 @@ expr_to_smt_conversion_test_environmentt::convert(const exprt &expression) const
     object_map,
     pointer_sizes,
     object_size_function.make_application,
-    is_dynamic_object_function.make_application);
+    is_dynamic_object_function.make_application,
+    ns);
 }
 
 TEST_CASE("\"array_typet\" to smt sort conversion", "[core][smt2_incremental]")
@@ -296,6 +301,43 @@ TEST_CASE(
     test.convert(equal_exprt{false_exprt{}, true_exprt{}}) ==
     smt_core_theoryt::equal(
       smt_bool_literal_termt{false}, smt_bool_literal_termt{true}));
+}
+
+TEST_CASE(
+  "expr to smt conversion for \"equals\" operator over zero-width operands",
+  "[core][smt2_incremental]")
+{
+  auto test = expr_to_smt_conversion_test_environmentt::make(test_archt::i386);
+  const symbol_exprt void_x{"x", empty_typet{}};
+  const symbol_exprt void_y{"y", empty_typet{}};
+  SECTION("Equality over void operands is true")
+  {
+    CHECK(
+      test.convert(equal_exprt{void_x, void_y}) ==
+      smt_bool_literal_termt{true});
+  }
+  SECTION("Nested equality over void operands")
+  {
+    const symbol_exprt b{"b", bool_typet{}};
+    CHECK(
+      test.convert(and_exprt{equal_exprt{void_x, void_y}, b}) ==
+      smt_core_theoryt::make_and(
+        smt_bool_literal_termt{true},
+        smt_identifier_termt{"b", smt_bool_sortt{}}));
+  }
+  SECTION("Equality over a struct tag with only void components")
+  {
+    const struct_union_typet::componentst components{
+      {"v", empty_typet{}}, {"w", empty_typet{}}};
+    const type_symbolt type_symbol{
+      "void_structt", struct_typet{components}, ID_C};
+    test.symbol_table.insert(type_symbol);
+    const struct_tag_typet tag{type_symbol.name};
+    CHECK(
+      test.convert(
+        equal_exprt{symbol_exprt{"s", tag}, symbol_exprt{"t", tag}}) ==
+      smt_bool_literal_termt{true});
+  }
 }
 
 TEST_CASE(
