@@ -329,7 +329,7 @@ const symbol_exprt *try_get_unique_symbol_assigned_to_symbol(
   const std::vector<codet> &entry_point_instructions,
   const irep_idt &symbol_identifier)
 {
-  const auto &expr = get_unique_non_null_expression_assigned_to_symbol(
+  const auto expr = get_unique_non_null_expression_assigned_to_symbol(
     entry_point_instructions, symbol_identifier);
 
   return expr_try_dynamic_cast<symbol_exprt>(skip_typecast(expr));
@@ -420,7 +420,7 @@ irep_idt require_goto_statements::require_struct_component_assignment(
   // right hand side, then we want to identify that the type
   // is the one we expect, e.g.:
   // struct java.lang.Integer *malloc_site$0;
-  const auto &component_declaration =
+  const auto component_declaration =
     require_goto_statements::require_declaration_of_name(
       symbol_identifier, entry_point_instructions);
   const typet &component_type =
@@ -442,8 +442,7 @@ irep_idt require_goto_statements::require_struct_component_assignment(
 /// \param entry_point_instructions: The statements to look through
 /// \param symbol_table: A symbol table to enable type lookups
 /// \return The identifier of the variable assigned to the field
-const irep_idt &
-require_goto_statements::require_struct_array_component_assignment(
+irep_idt require_goto_statements::require_struct_array_component_assignment(
   const irep_idt &structure_name,
   const std::optional<irep_idt> &superclass_name,
   const irep_idt &array_component_name,
