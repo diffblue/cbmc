@@ -1,0 +1,12 @@
+CORE broken-cprover-smt-backend thorough-paths no-new-smt
+main.c
+--floatbv
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The SAT back end (float_utilst::fma) and the library's fma, fmaf and fmal,
+which must not raise FE_INVALID for these valid operations. This does not
+exercise float_bvt::fma: see test_smt.desc.
