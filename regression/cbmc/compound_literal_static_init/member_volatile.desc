@@ -1,0 +1,12 @@
+CORE
+member_volatile.c
+--show-goto-functions
+^EXIT=0$
+^SIGNAL=0$
+ASSIGN main::1::a\$array_size::a\$array_size := .*main::1::n
+--
+DECL main::1::a : signedbv\[32\]\[3\]
+--
+Simplifying a member of a compound literal to the selected initializer must
+not discard a read of a volatile variable in another initializer: the array
+must remain a variable-length array whose size reads n.
