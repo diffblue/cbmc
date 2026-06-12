@@ -1,0 +1,46 @@
+# Runs the unit tests for the repository's Python helper scripts.
+#
+# This is the start of automated test coverage for scripts/*.py
+# (ci_analysis.py being the first script with tests). Add further
+# scripts/test_*.py modules and they will be picked up automatically.
+#
+# The job is path-filtered so it only runs on pull requests that touch a
+# Python script under scripts/ (or this workflow itself), keeping it off the
+# critical path of unrelated PRs. It tests with Python 3.10, the oldest
+# version that the tested scripts support (see the docstring of
+# scripts/ci_analysis.py), and with the newest Python 3 release.
+name: Python script checks
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'scripts/**/*.py'
+      - '.github/workflows/python-checks.yaml'
+
+# Cancel the runs of a pull request that a newer push to it supersedes.
+# Any other run gets a group of its own, so it never waits and is never
+# cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      # Report both versions, so a failure specific to one of them is told
+      # apart from one in both.
+      fail-fast: false
+      matrix:
+        python-version: ['3.10', '3.x']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install test dependencies
+        run: python3 -m pip install pytest
+      - name: Run Python script unit tests
+        run: python3 -m pytest scripts/ -v
