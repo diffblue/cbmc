@@ -264,7 +264,6 @@ simplify_exprt::simplify_if_preorder(const if_exprt &expr)
       swap_branches = true;
     }
 
-#ifdef USE_LOCAL_REPLACE_MAP
     // While simplifying a branch, record in local_replace_map that the
     // condition is true (in the true branch) or false (in the false branch).
     // simplify_rec replaces any sub-expression that is a key of the map. An
@@ -308,21 +307,6 @@ simplify_exprt::simplify_if_preorder(const if_exprt &expr)
       r_falsevalue.expr_changed = resultt<>::CHANGED;
     }
     return build_if_expr(expr, r_cond, r_truevalue, r_falsevalue);
-#else
-    if(!swap_branches)
-    {
-      return build_if_expr(
-        expr, r_cond, simplify_rec(truevalue), simplify_rec(falsevalue));
-    }
-    else
-    {
-      return build_if_expr(
-        expr,
-        r_cond,
-        changed(simplify_rec(falsevalue)),
-        changed(simplify_rec(truevalue)));
-    }
-#endif
   }
   else
   {

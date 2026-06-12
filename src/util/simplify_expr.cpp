@@ -3435,7 +3435,6 @@ simplify_exprt::resultt<> simplify_exprt::simplify_rec(const exprt &expr)
       simplify_node_preorder_result.expr_changed;
   }
 
-#ifdef USE_LOCAL_REPLACE_MAP
   // While simplifying a branch of if(cond, T, F), local_replace_map maps
   // cond, or operands of cond, to their value in that branch (see
   // simplify_if_preorder). Replace the simplified expression if it is a key
@@ -3450,7 +3449,6 @@ simplify_exprt::resultt<> simplify_exprt::simplify_rec(const exprt &expr)
     if(it != local_replace_map.end())
       simplify_node_result = changed(it->second);
   }
-#endif
 
   if(!simplify_node_result.has_changed())
   {
