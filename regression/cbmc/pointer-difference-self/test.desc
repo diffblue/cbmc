@@ -1,0 +1,14 @@
+CORE
+main.c
+--program-only
+^EXIT=0$
+^SIGNAL=0$
+n!0@1#\d+ == 0l?$
+m!0@1#\d+ == 0$
+--
+dynamic_object_size
+--
+The difference of two identical pointers must be simplified to 0: for two null
+pointers, so that the subsequent allocation has a constant size, and for a
+pointer that is not a constant. long is as wide as int on some targets, so the
+constant for n need not have a suffix.
