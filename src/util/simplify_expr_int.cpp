@@ -651,6 +651,13 @@ simplify_exprt::simplify_minus(const minus_exprt &expr)
     is_number(minus_expr.type()) && operands[0].type().id() == ID_pointer &&
     operands[1].type().id() == ID_pointer)
   {
+    // p - p == 0 for syntactically identical pointer operands, including two
+    // null pointers, whatever they point to. This folds, for instance, the
+    // size of an empty container, _M_finish - _M_start with both pointers
+    // null, so that an allocation of that size has a constant size.
+    if(operands[0] == operands[1])
+      return changed(from_integer(0, minus_expr.type()));
+
     exprt ptr_op0 = simplify_object(operands[0]).expr;
     exprt ptr_op1 = simplify_object(operands[1]).expr;
 
