@@ -4914,6 +4914,37 @@ void smt2_convt::convert_floatbv_fma(const floatbv_fma_exprt &expr)
     convert_floatbv(expr);
 }
 
+/// The index of an SMT store/select into an array with index type
+/// \p array_index_type. convert_typecast cannot convert to mathematical
+/// integers or to structs (as used for map keys), so for those, \p index must
+/// already have a matching SMT sort and is returned unchanged. Every other
+/// index that differs from the array's index type is converted with a
+/// typecast.
+/// \param index: the index of a with_exprt or index_exprt
+/// \param array_index_type: the index type of the array
+/// \return \p index, possibly converted to \p array_index_type
+static exprt cast_array_index(exprt index, const typet &array_index_type)
+{
+  if(index.type() == array_index_type)
+    return index;
+
+  const auto is_integer = [](const typet &type)
+  { return type.id() == ID_integer || type.id() == ID_natural; };
+  const auto is_struct = [](const typet &type)
+  { return type.id() == ID_struct || type.id() == ID_struct_tag; };
+
+  if(is_integer(array_index_type) || is_struct(array_index_type))
+  {
+    DATA_INVARIANT(
+      is_integer(array_index_type) ? is_integer(index.type())
+                                   : is_struct(index.type()),
+      "array index must have the SMT sort of the array's index type");
+    return index;
+  }
+
+  return typecast_exprt{std::move(index), array_index_type};
+}
+
 void smt2_convt::convert_with(const with_exprt &expr)
 {
   INVARIANT(
@@ -4928,10 +4959,13 @@ void smt2_convt::convert_with(const with_exprt &expr)
 
     if(use_array_theory(expr))
     {
+      const exprt where =
+        cast_array_index(expr.where(), array_type.index_type());
+
       out << "(store ";
       convert_expr(expr.old());
       out << " ";
-      convert_expr(typecast_exprt(expr.where(), array_type.index_type()));
+      convert_expr(where);
       out << " ";
       convert_expr(expr.new_value());
       out << ")";
@@ -5144,13 +5178,16 @@ void smt2_convt::convert_index(const index_exprt &expr)
 
     if(use_array_theory(expr.array()))
     {
+      const exprt index =
+        cast_array_index(expr.index(), array_type.index_type());
+
       if(expr.is_boolean() && !use_array_of_bool)
       {
         out << "(= ";
         out << "(select ";
         convert_expr(expr.array());
         out << " ";
-        convert_expr(typecast_exprt(expr.index(), array_type.index_type()));
+        convert_expr(index);
         out << ")";
         out << " #b1)";
       }
@@ -5159,7 +5196,7 @@ void smt2_convt::convert_index(const index_exprt &expr)
         out << "(select ";
         convert_expr(expr.array());
         out << " ";
-        convert_expr(typecast_exprt(expr.index(), array_type.index_type()));
+        convert_expr(index);
         out << ")";
       }
     }
