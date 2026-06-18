@@ -1003,3 +1003,45 @@ TEST_CASE(
     REQUIRE(smt2_dec() == decision_proceduret::resultt::D_UNSATISFIABLE);
   }
 }
+
+TEST_CASE(
+  "smt2_convt declares the datatype of an array index type",
+  "[core][solvers][smt2]")
+{
+  // An array keyed by a struct (a "map"), as front ends that model heaps as
+  // struct-keyed maps produce.
+  const unsignedbv_typet u8{8};
+  const struct_typet key_type{{{"id", u8}}};
+  array_typet map_type{u8, infinity_exprt{size_type()}};
+  map_type.index_type_nonconst() = key_type;
+  const symbol_exprt map{"map", map_type};
+  const symbol_exprt key{"key", key_type};
+
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
+  null_message_handlert message_handler;
+  smt2_dect smt2_dec{
+    ns,
+    "unit test",
+    "",
+    "QF_AUFBV",
+    smt2_dect::solvert::Z3,
+    "",
+    message_handler};
+
+  SECTION("the index sort is declared before the array that uses it")
+  {
+    // `map` is declared before `key`, so the key datatype must be declared
+    // when `map`'s type is visited.
+    smt2_dec << equal_exprt{index_exprt{map, key}, from_integer(1, u8)};
+    smt2_dec << equal_exprt{index_exprt{map, key}, from_integer(2, u8)};
+    REQUIRE(smt2_dec() == decision_proceduret::resultt::D_UNSATISFIABLE);
+  }
+
+  SECTION("the index sort is declared when no key value occurs")
+  {
+    const symbol_exprt other{"other", map_type};
+    smt2_dec << notequal_exprt{map, other};
+    REQUIRE(smt2_dec() == decision_proceduret::resultt::D_SATISFIABLE);
+  }
+}

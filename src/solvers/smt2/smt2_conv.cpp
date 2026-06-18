@@ -6572,6 +6572,9 @@ void smt2_convt::find_symbols_rec(
     const array_typet &array_type=to_array_type(type);
     find_symbols(array_type.size());
     find_symbols_rec(array_type.element_type(), recstack);
+    // convert_type prints the index sort, which may be a datatype (e.g. a
+    // struct-keyed map)
+    find_symbols_rec(array_type.index_type(), recstack);
   }
   else if(type.id()==ID_complex)
   {
