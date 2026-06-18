@@ -5806,6 +5806,9 @@ void smt2_convt::find_symbols(const exprt &expr)
     const auto &q_expr = to_quantifier_expr(expr);
     for(const auto &symbol : q_expr.variables())
     {
+      // The binder uses the sort of the variable even when the variable does
+      // not occur in the body, so declare the sort here.
+      find_symbols(symbol.type());
       const auto identifier = symbol.identifier();
       auto id_entry =
         identifier_map.insert({identifier, identifiert{symbol.type(), true}});

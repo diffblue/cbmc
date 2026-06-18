@@ -975,3 +975,31 @@ TEST_CASE(
     result.find("(|struct.0.S::y| (|update-struct.0.S::x| s ") !=
     std::string::npos);
 }
+
+TEST_CASE(
+  "smt2_convt declares the sorts of quantifier-bound variables",
+  "[core][solvers][smt2]")
+{
+  // The struct type is used only as the type of a bound variable that does
+  // not occur in the body, so nothing else declares its datatype.
+  const struct_typet struct_type{{{"x", unsignedbv_typet{8}}}};
+  const symbol_exprt bound{"q", struct_type};
+
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
+  null_message_handlert message_handler;
+  smt2_dect smt2_dec{
+    ns, "unit test", "", "ALL", smt2_dect::solvert::Z3, "", message_handler};
+
+  SECTION("exists over a struct-typed variable")
+  {
+    smt2_dec << exists_exprt{bound, true_exprt{}};
+    REQUIRE(smt2_dec() == decision_proceduret::resultt::D_SATISFIABLE);
+  }
+
+  SECTION("forall over a struct-typed variable")
+  {
+    smt2_dec << forall_exprt{bound, false_exprt{}};
+    REQUIRE(smt2_dec() == decision_proceduret::resultt::D_UNSATISFIABLE);
+  }
+}
