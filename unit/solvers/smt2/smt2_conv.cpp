@@ -7,6 +7,7 @@
 #include <util/bitvector_expr.h>
 #include <util/bitvector_types.h>
 #include <util/c_types.h>
+#include <util/config.h>
 #include <util/exception_utils.h>
 #include <util/ieee_float.h>
 #include <util/invariant.h>
@@ -14,7 +15,9 @@
 #include <util/mathematical_types.h>
 #include <util/message.h>
 #include <util/namespace.h>
+#include <util/pointer_expr.h>
 #include <util/std_expr.h>
+#include <util/std_types.h>
 #include <util/symbol_table.h>
 
 #include <solvers/smt2/smt2_conv.h>
@@ -1189,4 +1192,141 @@ TEST_CASE(
   CHECK(
     result.find("(|struct.0.S::y| (|update-struct.0.S::x| s ") !=
     std::string::npos);
+}
+
+TEST_CASE(
+  "smt2_convt names element-address functions after their signature",
+  "[core][solvers][smt2]")
+{
+  config.ansi_c.mode = configt::ansi_ct::flavourt::GCC;
+  config.ansi_c.set_arch_spec_x86_64();
+  const pointer_typet int_pointer = pointer_type(signedbv_typet{32});
+  const symbol_exprt base{"base", int_pointer};
+  const auto element_address = [&base, &int_pointer](const exprt &index)
+  { return element_address_exprt{base, index, int_pointer}; };
+
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
+  const auto smt2 = [&ns](const exprt &expr)
+  {
+    std::ostringstream out;
+    smt2_convt conv{ns, "test", "", "QF_AUFBV", smt2_convt::solvert::Z3, out};
+    conv.set_to_true(expr);
+    return out.str();
+  };
+  null_message_handlert message_handler;
+  const auto solve = [&ns, &message_handler](const exprt &expr)
+  {
+    smt2_dect smt2_dec{
+      ns, "unit test", "", "ALL", smt2_dect::solvert::Z3, "", message_handler};
+    smt2_dec << expr;
+    return smt2_dec();
+  };
+  const auto sat = decision_proceduret::resultt::D_SATISFIABLE;
+
+  SECTION("index types of different widths")
+  {
+    const exprt expr = equal_exprt{
+      element_address(symbol_exprt{"i", signedbv_typet{32}}),
+      element_address(symbol_exprt{"j", signedbv_typet{64}})};
+    const std::string out = smt2(expr);
+    CHECK(
+      out.find("(declare-fun element-address-p64_s32 ((_ BitVec 64) "
+               "(_ BitVec 32) (_ BitVec 64)) (_ BitVec 64))") !=
+      std::string::npos);
+    CHECK(
+      out.find("(declare-fun element-address-p64_s64 ((_ BitVec 64) "
+               "(_ BitVec 64) (_ BitVec 64)) (_ BitVec 64))") !=
+      std::string::npos);
+    CHECK(
+      out.find("(= (element-address-p64_s32 base i (_ bv4 64)) "
+               "(element-address-p64_s64 base j (_ bv4 64)))") !=
+      std::string::npos);
+    REQUIRE(solve(expr) == sat);
+  }
+
+  SECTION("c_bool and unsigned index types of the same width")
+  {
+    // Both have sort (_ BitVec 8), and thus share a function.
+    const exprt expr = equal_exprt{
+      element_address(symbol_exprt{"i", c_bool_typet{8}}),
+      element_address(symbol_exprt{"j", unsignedbv_typet{8}})};
+    const std::string out = smt2(expr);
+    CHECK(
+      out.find("(declare-fun element-address-p64_u8 ((_ BitVec 64) "
+               "(_ BitVec 8) (_ BitVec 64)) (_ BitVec 64))") !=
+      std::string::npos);
+    // declared once
+    const std::string declaration = "(declare-fun element-address-p64_u8 ";
+    CHECK(out.find(declaration) == out.rfind(declaration));
+    REQUIRE(solve(expr) == sat);
+  }
+
+  SECTION("array index types whose index sorts differ")
+  {
+    array_typet narrow{unsignedbv_typet{8}, infinity_exprt{size_type()}};
+    narrow.index_type_nonconst() = unsignedbv_typet{32};
+    array_typet wide{unsignedbv_typet{8}, infinity_exprt{size_type()}};
+    wide.index_type_nonconst() = unsignedbv_typet{64};
+    const exprt expr = equal_exprt{
+      element_address(symbol_exprt{"i", narrow}),
+      element_address(symbol_exprt{"j", wide})};
+    const std::string out = smt2(expr);
+    CHECK(
+      out.find("(declare-fun element-address-p64_Au32_u8 ") !=
+      std::string::npos);
+    CHECK(
+      out.find("(declare-fun element-address-p64_Au64_u8 ") !=
+      std::string::npos);
+    REQUIRE(solve(expr) == sat);
+  }
+
+  SECTION("a mathematical integer index")
+  {
+    const exprt expr = equal_exprt{
+      element_address(symbol_exprt{"i", integer_typet{}}),
+      element_address(symbol_exprt{"j", integer_typet{}})};
+    const std::string out = smt2(expr);
+    CHECK(
+      out.find("(declare-fun element-address-p64_Int ((_ BitVec 64) Int "
+               "(_ BitVec 64)) (_ BitVec 64))") != std::string::npos);
+    REQUIRE(solve(expr) == sat);
+  }
+
+  SECTION("a natural index")
+  {
+    const std::string out = smt2(
+      equal_exprt{base, element_address(symbol_exprt{"i", natural_typet{}})});
+    CHECK(
+      out.find("(declare-fun element-address-p64_Nat ((_ BitVec 64) Nat "
+               "(_ BitVec 64)) (_ BitVec 64))") != std::string::npos);
+  }
+
+  SECTION("a struct index")
+  {
+    const struct_typet key{{{"id", unsignedbv_typet{8}}}};
+    const exprt expr =
+      equal_exprt{base, element_address(symbol_exprt{"k", key})};
+    const std::string out = smt2(expr);
+    CHECK(
+      out.find("(declare-fun element-address-p64_struct.0 ((_ BitVec 64) "
+               "struct.0 (_ BitVec 64)) (_ BitVec 64))") != std::string::npos);
+    REQUIRE(solve(expr) == sat);
+  }
+
+  SECTION("an element type without a size")
+  {
+    // An element size of -1, which no element type with a size has.
+    const pointer_typet integer_pointer = pointer_type(integer_typet{});
+    const symbol_exprt integer_base{"integer_base", integer_pointer};
+    const exprt expr = equal_exprt{
+      integer_base,
+      element_address_exprt{
+        integer_base, symbol_exprt{"i", signedbv_typet{64}}, integer_pointer}};
+    const std::string out = smt2(expr);
+    CHECK(
+      out.find("(element-address-p64_s64 integer_base i (_ "
+               "bv18446744073709551615 64))") != std::string::npos);
+    REQUIRE(solve(expr) == sat);
+  }
 }

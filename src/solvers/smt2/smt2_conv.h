@@ -209,6 +209,9 @@ protected:
   // we use this to build a bit-vector encoding of the FPA theory
   void convert_floatbv(const exprt &expr);
   std::string type2id(const typet &) const;
+  /// The name of the uninterpreted function that represents \p expr. The
+  /// name determines the sorts of the function's arguments and result.
+  std::string element_address_function(const element_address_exprt &) const;
   std::string floatbv_suffix(const exprt &) const;
   std::set<irep_idt> bvfp_set; // already converted
 
