@@ -1,0 +1,11 @@
+CORE
+aliasing6.c
+
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ property 1: SUCCESS$
+--
+--
+The int read and the unsigned read of the same address have the same width, and
+the typecast between them keeps the bits, so they are still equated. Without
+that equation, the property is REFUTED.
