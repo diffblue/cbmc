@@ -13,6 +13,7 @@ Author: Daniel Kroening, dkr@amazon.com
 
 #include <util/config.h>
 #include <util/cout_message.h>
+#include <util/exception_utils.h>
 #include <util/exit_codes.h>
 #include <util/help_formatter.h>
 #include <util/options.h>
@@ -277,6 +278,17 @@ int cprover_parse_optionst::main()
 
     solver_options.trace = cmdline.isset("trace");
     solver_options.verbose = cmdline.isset("verbose");
+    solver_options.smt2_solver_binary =
+      cmdline.get_value("external-smt2-solver");
+    if(
+      cmdline.isset("external-smt2-solver") &&
+      solver_options.smt2_solver_binary.empty())
+    {
+      throw invalid_command_line_argument_exceptiont{
+        "the SMT2 solver binary must not be empty",
+        "--external-smt2-solver",
+        "z3"};
+    }
 
     // solve
     auto result = state_encoding_solver(
@@ -327,5 +339,9 @@ void cprover_parse_optionst::help()
     " {y--outfile} {ufile-name} \t set output file for formula\n"
     " {y--smt2} \t output formula in SMT-LIB2 format\n"
     " {y--text} \t output formula in text format\n"
+    " {y--external-smt2-solver} {ubinary} \t experimental: use the external"
+    " SMT2 solver {ubinary} instead of the built-in SAT backend. The name of"
+    " {ubinary} (z3, cvc5, bitwuzla, or any other) selects the SMT-LIB2"
+    " features and the command-line format. Tested with z3 and cvc5.\n"
     "\n");
 }

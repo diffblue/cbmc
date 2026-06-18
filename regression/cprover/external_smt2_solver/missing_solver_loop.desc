@@ -1,0 +1,15 @@
+CORE broken-z3-smt-backend
+loop.c
+--external-smt2-solver /nonexistent/smt2-solver --solve --no-safety
+^EXIT=6$
+^SIGNAL=0$
+^warning: external SMT2 solver '/nonexistent/smt2-solver' failed or returned "unknown" in a subsumption check, assuming not subsumed$
+--
+^\[main\.assertion\.1\] line \d+ property 1: SUCCESS$
+terminate called
+--
+A failed subsumption check is treated as "not subsumed", which is sound, and
+is reported, as the run may end without any query that would report the
+failure as an error. Tagged broken-z3-smt-backend because the z3 profile passes
+its own --external-smt2-solver first, which takes precedence; the test does
+not need z3.

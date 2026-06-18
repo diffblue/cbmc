@@ -1,0 +1,12 @@
+CORE smt-backend
+loop.c
+--external-smt2-solver z3 --solve --no-safety --verbose
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ property 1: SUCCESS$
+^→ +\d+ subsumed 
+--
+^warning: external SMT2 solver
+--
+A loop, which needs the subsumption check (is_subsumed) to succeed with the
+external SMT2 solver backend.
