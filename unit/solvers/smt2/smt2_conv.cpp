@@ -975,3 +975,139 @@ TEST_CASE(
     result.find("(|struct.0.S::y| (|update-struct.0.S::x| s ") !=
     std::string::npos);
 }
+
+/// The SMT2 text that set_to emits for `arr == {1, 2, ..., n}`, where the array
+/// literal has index type \p index_type, to inspect the array-constructor
+/// substitute that find_symbols produces.
+static std::string
+array_literal_output(const namespacet &ns, const typet &index_type, int n)
+{
+  const unsignedbv_typet element_type{8};
+  array_typet array_type{element_type, from_integer(n, unsignedbv_typet{64})};
+  array_type.index_type_nonconst() = index_type;
+  exprt::operandst elements;
+  for(int i = 0; i < n; ++i)
+    elements.push_back(from_integer(i + 1, element_type));
+  const array_exprt array_literal{std::move(elements), array_type};
+  const symbol_exprt array_symbol{"arr", array_type};
+
+  std::ostringstream out;
+  smt2_convt conv{
+    ns, "test", "", "QF_AUFBV", smt2_convt::solvert::GENERIC, out};
+  conv.set_to(equal_exprt{array_symbol, array_literal}, true);
+  return out.str();
+}
+
+TEST_CASE(
+  "smt2_convt array literal elements are constrained at their positions",
+  "[core][solvers][smt2]")
+{
+  symbol_tablet symbol_table;
+  const type_symbolt enum_symbol{
+    "my_enum", c_enum_typet{unsignedbv_typet{32}}, ID_C};
+  symbol_table.insert(enum_symbol);
+  const namespacet ns{symbol_table};
+
+  SECTION("Bit-vector index")
+  {
+    const std::string output = array_literal_output(ns, signedbv_typet{32}, 2);
+    CHECK(
+      output.find("(assert (= (select array.0 (_ bv0 32)) (_ bv1 8)))") !=
+      std::string::npos);
+    CHECK(
+      output.find("(assert (= (select array.0 (_ bv1 32)) (_ bv2 8)))") !=
+      std::string::npos);
+  }
+
+  SECTION("Enum tag index, followed to the enum")
+  {
+    // from_integer aborts on a c_enum_tag
+    const std::string output =
+      array_literal_output(ns, c_enum_tag_typet{enum_symbol.name}, 2);
+    CHECK(
+      output.find("(assert (= (select array.0 (_ bv0 32)) (_ bv1 8)))") !=
+      std::string::npos);
+    CHECK(
+      output.find("(assert (= (select array.0 (_ bv1 32)) (_ bv2 8)))") !=
+      std::string::npos);
+  }
+
+  SECTION("C bool index")
+  {
+    const std::string output = array_literal_output(ns, c_bool_typet{8}, 2);
+    CHECK(
+      output.find("(assert (= (select array.0 (_ bv1 8)) (_ bv2 8)))") !=
+      std::string::npos);
+  }
+
+  SECTION("Natural number index")
+  {
+    const std::string output = array_literal_output(ns, natural_typet{}, 2);
+    CHECK(
+      output.find("(assert (= (select array.0 1) (_ bv2 8)))") !=
+      std::string::npos);
+  }
+
+  SECTION("Range index that covers the positions")
+  {
+    // a range is encoded as a bit-vector of the offset from its lower bound
+    const std::string output =
+      array_literal_output(ns, integer_range_typet{0, 1}, 2);
+    CHECK(
+      output.find("(assert (= (select array.0 (_ bv1 1)) (_ bv2 8)))") !=
+      std::string::npos);
+  }
+}
+
+TEST_CASE(
+  "smt2_convt array literal elements are unconstrained without distinct "
+  "positions",
+  "[core][solvers][smt2]")
+{
+  symbol_tablet symbol_table;
+  const type_symbolt narrow_enum_symbol{
+    "narrow_enum", c_enum_typet{unsignedbv_typet{1}}, ID_C};
+  symbol_table.insert(narrow_enum_symbol);
+  const namespacet ns{symbol_table};
+
+  // Each case declares the array, but must not constrain its elements: the
+  // positions cannot be written as distinct constants of the index type.
+  // Where from_integer would wrap around, two positions would select the same
+  // element, which would then have to equal two different values.
+  const auto unconstrained = [](const std::string &output)
+  {
+    return output.find("substitute for an array constructor") !=
+             std::string::npos &&
+           output.find("(select array.") == std::string::npos;
+  };
+
+  SECTION("Struct index (a map)")
+  {
+    CHECK(unconstrained(
+      array_literal_output(ns, struct_typet{{{"x", unsignedbv_typet{8}}}}, 2)));
+  }
+
+  SECTION("Bit-vector index with fewer values than elements")
+  {
+    CHECK(unconstrained(array_literal_output(ns, unsignedbv_typet{1}, 3)));
+  }
+
+  SECTION("Enum tag index with fewer values than elements")
+  {
+    CHECK(unconstrained(
+      array_literal_output(ns, c_enum_tag_typet{narrow_enum_symbol.name}, 3)));
+  }
+
+  SECTION("Bool index with more than two elements")
+  {
+    // from_integer only takes 0 and 1 for bool
+    CHECK(unconstrained(array_literal_output(ns, bool_typet{}, 3)));
+  }
+
+  SECTION("Range index that does not cover the positions")
+  {
+    // from_integer requires the value to be in the range
+    CHECK(
+      unconstrained(array_literal_output(ns, integer_range_typet{0, 1}, 3)));
+  }
+}
