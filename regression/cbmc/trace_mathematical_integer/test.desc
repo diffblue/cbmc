@@ -1,0 +1,13 @@
+CORE broken-smt-backend no-new-smt
+main.c
+--trace
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 4 i is part of the trace: FAILURE$
+^  i=\* \(\?\)$
+^VERIFICATION FAILED$
+--
+^Invariant check failed
+--
+The flattening back-end cannot reconstruct the value of a mathematical integer
+and used to abort when building the trace; the trace now shows it as unknown.
