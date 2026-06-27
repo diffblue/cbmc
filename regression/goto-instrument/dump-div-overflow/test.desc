@@ -1,0 +1,13 @@
+CORE
+main.c
+--signed-overflow-check --dump-c
+^\s*assert\(!\(x == -2147483648 && y == -1\)\);$
+VERIFICATION SUCCESSFUL
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+overflow\("/"
+--
+The output of dump-c for a division-overflow check must be valid C: it is
+compiled again, and the assertion must then hold, as the divisor is positive.

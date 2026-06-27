@@ -6,6 +6,7 @@
 #include <util/cout_message.h>
 #include <util/mathematical_types.h>
 #include <util/namespace.h>
+#include <util/simplify_expr.h>
 #include <util/std_expr.h>
 
 #include <solvers/flattening/boolbv.h>
@@ -24,7 +25,8 @@ TEST_CASE(
     rowt{"+", can_cast_expr<plus_overflow_exprt>},
     rowt{"*", can_cast_expr<mult_overflow_exprt>},
     rowt{"-", can_cast_expr<minus_overflow_exprt>},
-    rowt{"shl", can_cast_expr<shl_overflow_exprt>});
+    rowt{"shl", can_cast_expr<shl_overflow_exprt>},
+    rowt{"/", can_cast_expr<div_overflow_exprt>});
   SECTION("For " + kind + " overflow.")
   {
     const symbol_exprt left{"left", unsignedbv_typet{8}};
@@ -48,7 +50,8 @@ TEMPLATE_TEST_CASE(
   plus_overflow_exprt,
   mult_overflow_exprt,
   minus_overflow_exprt,
-  shl_overflow_exprt)
+  shl_overflow_exprt,
+  div_overflow_exprt)
 {
   SECTION("Construction")
   {
@@ -69,6 +72,63 @@ TEMPLATE_TEST_CASE(
     {
       REQUIRE(sub_class.lhs() == left);
       REQUIRE(sub_class.rhs() == right);
+    }
+  }
+}
+
+TEST_CASE("div_overflow expression lowering", "[core][util][expr]")
+{
+  console_message_handlert message_handler;
+  message_handler.set_verbosity(0);
+
+  const integer_bitvector_typet type = GENERATE(
+    integer_bitvector_typet{ID_signedbv, 8},
+    integer_bitvector_typet{ID_unsignedbv, 8},
+    integer_bitvector_typet{ID_signedbv, 1});
+
+  SECTION(
+    "For " + type.id_string() + "[" + std::to_string(type.get_width()) + "]")
+  {
+    const symbol_exprt a{"a", type};
+    const symbol_exprt b{"b", type};
+    const exprt lowered = div_overflow_exprt{a, b}.lower();
+
+    // The quotient, computed one bit wider, is not representable in type.
+    const integer_bitvector_typet wide_type{type.id(), type.get_width() + 1};
+    const div_exprt quotient{
+      typecast_exprt{a, wide_type}, typecast_exprt{b, wide_type}};
+    const and_exprt overflow{
+      notequal_exprt{b, from_integer(0, type)},
+      or_exprt{
+        binary_relation_exprt{
+          quotient, ID_lt, from_integer(type.smallest(), wide_type)},
+        binary_relation_exprt{
+          quotient, ID_gt, from_integer(type.largest(), wide_type)}}};
+
+    satcheckt satcheck{message_handler};
+    boolbvt boolbv{empty_namespace, satcheck, message_handler};
+    boolbv << notequal_exprt{lowered, overflow};
+    REQUIRE(boolbv() == decision_proceduret::resultt::D_UNSATISFIABLE);
+  }
+
+  SECTION("The simplifier agrees with the lowering on constants")
+  {
+    const std::vector<integer_bitvector_typet> types{
+      signedbv_typet{4}, unsignedbv_typet{4}};
+    for(const auto &type : types)
+    {
+      for(mp_integer i = type.smallest(); i <= type.largest(); ++i)
+      {
+        for(mp_integer j = type.smallest(); j <= type.largest(); ++j)
+        {
+          const div_overflow_exprt div_overflow{
+            from_integer(i, type), from_integer(j, type)};
+          const exprt simplified = simplify_expr(div_overflow, empty_namespace);
+          REQUIRE(simplified.is_constant());
+          REQUIRE(
+            simplified == simplify_expr(div_overflow.lower(), empty_namespace));
+        }
+      }
     }
   }
 }

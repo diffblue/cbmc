@@ -171,6 +171,11 @@ literalt boolbvt::convert_binary_overflow(const binary_overflow_exprt &expr)
                : bv_utilst::representationt::UNSIGNED)
       .back();
   }
+  else if(
+    const auto div_overflow = expr_try_dynamic_cast<div_overflow_exprt>(expr))
+  {
+    return convert(div_overflow->lower());
+  }
 
   return SUB::convert_rest(expr);
 }

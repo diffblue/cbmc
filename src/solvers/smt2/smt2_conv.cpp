@@ -2539,6 +2539,11 @@ void smt2_convt::convert_expr(const exprt &expr)
         "overflow check should not be performed on unsupported type",
         op_type.id_string());
   }
+  else if(
+    const auto div_overflow = expr_try_dynamic_cast<div_overflow_exprt>(expr))
+  {
+    convert_expr(div_overflow->lower());
+  }
   else if(expr.id() == ID_saturating_plus || expr.id() == ID_saturating_minus)
   {
     const bool subtract = expr.id() == ID_saturating_minus;

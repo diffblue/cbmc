@@ -1,0 +1,15 @@
+CORE
+signed_division_overflow.c
+--signed-overflow-check
+^EXIT=10$
+^SIGNAL=0$
+^\[.*\] line 13 arithmetic overflow on signed division in .* / minus_one: FAILURE$
+^\[.*\] line 15 arithmetic overflow on signed division in x / y: FAILURE$
+^\[.*\] line 19 arithmetic overflow on signed division in .* / minus_two: SUCCESS$
+^\[.*\] line 21 arithmetic overflow on signed division in hundred / minus_one: SUCCESS$
+^\[.*\] line 26 arithmetic overflow on signed division in x / z: SUCCESS$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+Signed division overflows only for INT_MIN / -1.

@@ -594,6 +594,46 @@ TEST_CASE("Simplify power", "[core][util]")
   }
 }
 
+TEST_CASE("Simplify div_overflow", "[core][util]")
+{
+  const signedbv_typet s8{8};
+  const unsignedbv_typet u8{8};
+  const symbol_exprt a{"a", s8};
+  const symbol_exprt b{"b", s8};
+  const exprt int_min = from_integer(-128, s8);
+  const exprt minus_one = from_integer(-1, s8);
+
+  // unsigned division never overflows
+  REQUIRE(
+    simplify_expr(
+      div_overflow_exprt{symbol_exprt{"c", u8}, symbol_exprt{"d", u8}},
+      empty_namespace) == false_exprt{});
+
+  // a constant dividend other than INT_MIN or a constant divisor other than
+  // -1 rules out an overflow
+  REQUIRE(
+    simplify_expr(
+      div_overflow_exprt{from_integer(-127, s8), b}, empty_namespace) ==
+    false_exprt{});
+  REQUIRE(
+    simplify_expr(
+      div_overflow_exprt{a, from_integer(-2, s8)}, empty_namespace) ==
+    false_exprt{});
+
+  REQUIRE(
+    simplify_expr(div_overflow_exprt{int_min, minus_one}, empty_namespace) ==
+    true_exprt{});
+
+  // otherwise, the expression is unchanged
+  const div_overflow_exprt symbolic{a, b};
+  REQUIRE(simplify_expr(symbolic, empty_namespace) == symbolic);
+  const div_overflow_exprt symbolic_divisor{int_min, b};
+  REQUIRE(simplify_expr(symbolic_divisor, empty_namespace) == symbolic_divisor);
+  const div_overflow_exprt symbolic_dividend{a, minus_one};
+  REQUIRE(
+    simplify_expr(symbolic_dividend, empty_namespace) == symbolic_dividend);
+}
+
 TEST_CASE("Simplify pointer cast of pointer arithmetic", "[core][util]")
 {
   config.set_arch("none");
