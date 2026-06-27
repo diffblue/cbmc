@@ -95,9 +95,10 @@ float __CPROVER_fabsf(float x);
 
 These functions return the absolute value of the given argument.
 
-### \_\_CPROVER\_overflow\_minus, \_\_CPROVER\_overflow\_mult, \_\_CPROVER\_overflow\_plus, \_\_CPROVER\_overflow\_shl, \_\_CPROVER\_overflow\_unary\_minus
+### \_\_CPROVER\_overflow\_div, \_\_CPROVER\_overflow\_minus, \_\_CPROVER\_overflow\_mult, \_\_CPROVER\_overflow\_plus, \_\_CPROVER\_overflow\_shl, \_\_CPROVER\_overflow\_unary\_minus
 
 ```C
+__CPROVER_bool __CPROVER_overflow_div();
 __CPROVER_bool __CPROVER_overflow_minus();
 __CPROVER_bool __CPROVER_overflow_mult();
 __CPROVER_bool __CPROVER_overflow_plus();

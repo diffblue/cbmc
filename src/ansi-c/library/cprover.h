@@ -54,6 +54,7 @@ __CPROVER_bool __CPROVER_equal(unsigned long long, unsigned long long);
 
 // detect overflow
 // the following expect two numeric arguments
+__CPROVER_bool __CPROVER_overflow_div(unsigned long long, unsigned long long);
 __CPROVER_bool __CPROVER_overflow_minus(unsigned long long, unsigned long long);
 __CPROVER_bool __CPROVER_overflow_mult(unsigned long long, unsigned long long);
 __CPROVER_bool __CPROVER_overflow_plus(unsigned long long, unsigned long long);
