@@ -2702,6 +2702,29 @@ simplify_exprt::simplify_overflow_binary(const binary_overflow_exprt &expr)
   if(op_type_id != ID_signedbv && op_type_id != ID_unsignedbv)
     return unchanged(expr);
 
+  // A signed division overflows only for INT_MIN / -1; an unsigned one
+  // never does.
+  if(can_cast_expr<div_overflow_exprt>(expr))
+  {
+    if(op_type_id == ID_unsignedbv)
+      return false_exprt{};
+
+    const mp_integer int_min = to_signedbv_type(expr.op0().type()).smallest();
+    const auto op0_value = numeric_cast<mp_integer>(expr.op0());
+    const auto op1_value = numeric_cast<mp_integer>(expr.op1());
+
+    if(
+      (op0_value.has_value() && *op0_value != int_min) ||
+      (op1_value.has_value() && *op1_value != -1))
+    {
+      return false_exprt{};
+    }
+    else if(op0_value.has_value() && op1_value.has_value())
+      return true_exprt{};
+    else
+      return unchanged(expr);
+  }
+
   if(!expr.op0().is_constant() || !expr.op1().is_constant())
     return unchanged(expr);
 

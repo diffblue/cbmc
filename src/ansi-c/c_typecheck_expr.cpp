@@ -2273,6 +2273,7 @@ void c_typecheck_baset::typecheck_side_effect_function_call(
         return;
       }
       else if(
+        identifier == CPROVER_PREFIX "overflow_div" ||
         identifier == CPROVER_PREFIX "overflow_minus" ||
         identifier == CPROVER_PREFIX "overflow_mult" ||
         identifier == CPROVER_PREFIX "overflow_plus" ||
@@ -2281,7 +2282,12 @@ void c_typecheck_baset::typecheck_side_effect_function_call(
         exprt overflow{identifier, typet{}, exprt::operandst{expr.arguments()}};
         overflow.add_source_location() = f_op.source_location();
 
-        if(identifier == CPROVER_PREFIX "overflow_minus")
+        if(identifier == CPROVER_PREFIX "overflow_div")
+        {
+          overflow.id(ID_div);
+          typecheck_expr_binary_arithmetic(overflow);
+        }
+        else if(identifier == CPROVER_PREFIX "overflow_minus")
         {
           overflow.id(ID_minus);
           typecheck_expr_binary_arithmetic(overflow);

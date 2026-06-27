@@ -104,6 +104,9 @@ TEST_CASE("overflow predicates to C", "[core][ansi-c][expr2c]")
     expr2c(shl_overflow_exprt{x, y}, empty_namespace) == CPROVER_PREFIX
     "overflow_shl(x, y)");
   CHECK(
+    expr2c(div_overflow_exprt{x, y}, empty_namespace) == CPROVER_PREFIX
+    "overflow_div(x, y)");
+  CHECK(
     expr2c(unary_minus_overflow_exprt{x}, empty_namespace) == CPROVER_PREFIX
     "overflow_unary_minus(x)");
   CHECK(
