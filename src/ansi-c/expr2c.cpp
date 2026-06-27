@@ -2620,7 +2620,8 @@ std::string expr2ct::convert_overflow(
     {ID_overflow_plus, CPROVER_PREFIX "overflow_plus"},
     {ID_overflow_minus, CPROVER_PREFIX "overflow_minus"},
     {ID_overflow_mult, CPROVER_PREFIX "overflow_mult"},
-    {ID_overflow_shl, CPROVER_PREFIX "overflow_shl"}};
+    {ID_overflow_shl, CPROVER_PREFIX "overflow_shl"},
+    {ID_overflow_div, CPROVER_PREFIX "overflow_div"}};
   const auto builtin = builtins.find(src.id());
   if(builtin == builtins.end())
     return convert_norep(src, precedence);

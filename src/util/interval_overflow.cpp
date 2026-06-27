@@ -162,6 +162,20 @@ tvt evaluate_binary_overflow(
   else if(overflow_id == ID_overflow_minus)
     return not_representable(
       {a->lower - b->upper, a->upper - b->lower}, lhs_type);
+  else if(overflow_id == ID_overflow_div)
+  {
+    // only the division of the smallest signed value by -1 overflows
+    if(lhs_type.id() != ID_signedbv)
+      return tvt{false};
+
+    const mp_integer smallest = to_signedbv_type(lhs_type).smallest();
+    if(a->lower != smallest || b->lower > -1 || b->upper < -1)
+      return tvt{false};
+    else if(a->upper == smallest && b->lower == -1 && b->upper == -1)
+      return tvt{true};
+    else
+      return tvt::unknown();
+  }
   else if(overflow_id == ID_overflow_mult)
   {
     return not_representable(

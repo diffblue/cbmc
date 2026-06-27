@@ -83,6 +83,18 @@ TEST_CASE("Overflow predicates over intervals", "[core][util][interval]")
       yes);
   }
 
+  SECTION("Division")
+  {
+    CHECK(binary(ID_overflow_div, s8, intervalt{-128}, intervalt{-1}) == yes);
+    CHECK(binary(ID_overflow_div, s8, intervalt{}, intervalt{-1}) == maybe);
+    CHECK(
+      binary(ID_overflow_div, s8, intervalt{-128}, intervalt{-5, 5}) == maybe);
+    CHECK(binary(ID_overflow_div, s8, intervalt{-127, 127}, intervalt{}) == no);
+    CHECK(binary(ID_overflow_div, s8, intervalt{}, intervalt{1, 9}) == no);
+    CHECK(binary(ID_overflow_div, s8, intervalt{}, intervalt{-9, -2}) == no);
+    CHECK(binary(ID_overflow_div, u8, intervalt{}, intervalt{}) == no);
+  }
+
   SECTION("Left shift")
   {
     // a negative distance is not an overflow
