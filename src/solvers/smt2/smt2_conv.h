@@ -10,9 +10,9 @@ Author: Daniel Kroening, kroening@kroening.com
 #ifndef CPROVER_SOLVERS_SMT2_SMT2_CONV_H
 #define CPROVER_SOLVERS_SMT2_SMT2_CONV_H
 
+#include <util/invariant.h>
 #include <util/pointer_expr.h>
 #include <util/std_expr.h>
-#include <util/threeval.h>
 
 #include <cstdint>
 #include <map>
@@ -73,9 +73,21 @@ public:
 
   exprt handle(const exprt &expr) override;
   void set_to(const exprt &expr, bool value) override;
-  exprt get(const exprt &expr) const override;
   std::string decision_procedure_text() const override;
-  void print_assignment(std::ostream &out) const override;
+
+  /// Not implemented: smt2_convt only converts; use smt2_dect to obtain a
+  /// satisfying assignment.
+  exprt get(const exprt &expr) const override
+  {
+    UNIMPLEMENTED;
+  }
+
+  /// Not implemented: smt2_convt only converts; use smt2_dect to obtain a
+  /// satisfying assignment.
+  void print_assignment(std::ostream &out) const override
+  {
+    UNIMPLEMENTED;
+  }
 
   /// Unimplemented
   void push() override;
@@ -170,7 +182,6 @@ protected:
   void convert_string_literal(const std::string &);
 
   literalt convert(const exprt &expr);
-  tvt l_get(literalt l) const;
 
   // auxiliary methods
   exprt prepare_for_convert_expr(const exprt &expr);
@@ -260,20 +271,18 @@ protected:
 
   void define_object_size(const irep_idt &id, const object_size_exprt &expr);
 
-  // keeps track of all non-Boolean symbols and their value
+  // keeps track of all non-Boolean symbols
   struct identifiert
   {
-    // Only is_bound is read, when declaring the bits of a float (see
-    // find_symbols). Otherwise, we just care about (not) having an entry in
-    // `identifier_map`.
+    // `type` is used when declaring the symbol (see find_symbols) and when
+    // parsing the solver's model (see smt2_dect::read_result); `is_bound` is
+    // read when declaring the bits of a float (see find_symbols).
     bool is_bound;
     typet type;
-    exprt value;
 
     identifiert(typet type, bool is_bound)
       : is_bound(is_bound), type(std::move(type))
     {
-      value.make_nil();
     }
   };
 
@@ -308,7 +317,6 @@ protected:
 
   // Boolean part
   std::size_t no_boolean_variables;
-  std::vector<bool> boolean_assignment;
 };
 
 #endif // CPROVER_SOLVERS_SMT2_SMT2_CONV_H

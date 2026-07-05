@@ -22,6 +22,7 @@
 #include <testing-utils/use_catch.h>
 
 #include <regex>
+#include <sstream>
 
 TEST_CASE(
   "smt2_convt::convert_identifier character escaping.",
@@ -1151,4 +1152,73 @@ TEST_CASE(
   CHECK(
     result.find("(|struct.0.S::y| (|update-struct.0.S::x| s ") !=
     std::string::npos);
+}
+
+/// Exposes smt2_dect::read_result to feed a canned solver response.
+class smt2_dec_read_resultt : public smt2_dect
+{
+public:
+  using smt2_dect::read_result;
+  using smt2_dect::smt2_dect;
+};
+
+TEST_CASE(
+  "smt2_dect satisfying assignment from solver response",
+  "[core][solvers][smt2]")
+{
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
+  null_message_handlert message_handler;
+  smt2_dec_read_resultt smt2_dec{
+    ns,
+    "unit test",
+    "",
+    "QF_AUFBV",
+    smt2_dect::solvert::Z3,
+    "",
+    message_handler};
+
+  const unsignedbv_typet u8{8};
+  const symbol_exprt x{"x", u8};
+  const symbol_exprt y{"y", u8};
+  const exprt b0 = smt2_dec.handle(equal_exprt{x, from_integer(5, u8)});
+  REQUIRE(b0.id() == ID_literal);
+
+  SECTION("before any result has been read")
+  {
+    CHECK(smt2_dec.get(x).is_nil());
+    CHECK(smt2_dec.get(y) == y);
+    CHECK(smt2_dec.get(true_exprt{}) == true_exprt{});
+  }
+
+  SECTION("after a satisfiable result")
+  {
+    std::istringstream response{"sat\n((|x| (_ bv5 8)))\n((|B0| true))\n"};
+    REQUIRE(
+      smt2_dec.read_result(response) ==
+      decision_proceduret::resultt::D_SATISFIABLE);
+
+    CHECK(smt2_dec.get(x) == from_integer(5, u8));
+    CHECK(smt2_dec.get(y) == y);
+    CHECK(smt2_dec.get(b0) == true_exprt{});
+    CHECK(smt2_dec.get(not_exprt{b0}) == false_exprt{});
+    CHECK(
+      smt2_dec.get(plus_exprt{x, from_integer(1, u8)}) ==
+      plus_exprt{from_integer(5, u8), from_integer(1, u8)});
+
+    std::ostringstream assignment;
+    smt2_dec.print_assignment(assignment);
+    CHECK(assignment.str() == "b0=1\n");
+
+    SECTION("followed by an unsatisfiable result")
+    {
+      std::istringstream unsat_response{"unsat\n"};
+      REQUIRE(
+        smt2_dec.read_result(unsat_response) ==
+        decision_proceduret::resultt::D_UNSATISFIABLE);
+
+      CHECK(smt2_dec.get(x).is_nil());
+      CHECK(smt2_dec.get(y) == y);
+    }
+  }
 }
