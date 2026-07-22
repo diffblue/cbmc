@@ -14,7 +14,8 @@ Usage:
 Options:
   --build-dir DIR      CMake build directory (default: build)
   --output-dir DIR     Output directory for results (default: profile-results)
-  --timeout SECS       Timeout per benchmark in seconds (default: 300)
+  --timeout SECS       Timeout per benchmark in seconds (default: 300); above
+                       300, samples are taken at 297 Hz instead of 997 Hz
   --memory-limit MB    Virtual memory limit in MB (default: 20480)
   --flamegraph-dir DIR Path to FlameGraph repo (auto-cloned if missing)
   --no-skip-solver     Include the SAT/SMT solver in profiling
@@ -121,7 +122,8 @@ from scripts.profiling.benchmarks import (
     generate_csmith_benchmarks,
 )
 from scripts.profiling.runner import (
-    generate_aggregated_flamegraph, run_profile_set,
+    DEFAULT_TIMEOUT, LONG_RUN_TIMEOUT_THRESHOLD, SAMPLING_FREQ,
+    SAMPLING_FREQ_LONG, generate_aggregated_flamegraph, run_profile_set,
 )
 from scripts.profiling.analysis import (
     print_diff_summary, print_summary,
@@ -180,7 +182,12 @@ def parse_args():
     p.add_argument("inputs", nargs="*", help="Input C files to profile")
     p.add_argument("--build-dir", default=str(REPO_ROOT / "build"))
     p.add_argument("--output-dir", default=str(REPO_ROOT / "profile-results"))
-    p.add_argument("--timeout", type=int, default=300)
+    p.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT,
+                   help=f"Timeout per benchmark in seconds (default: "
+                        f"{DEFAULT_TIMEOUT}). Above "
+                        f"{LONG_RUN_TIMEOUT_THRESHOLD}, samples are taken at "
+                        f"{SAMPLING_FREQ_LONG} Hz instead of {SAMPLING_FREQ} "
+                        f"Hz")
     p.add_argument("--memory-limit", type=int, default=20480, help="MB")
     p.add_argument("--flamegraph-dir", default="")
     p.add_argument("--no-skip-solver", action="store_true")
