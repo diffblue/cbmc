@@ -81,3 +81,33 @@ def ensure_flamegraph(flamegraph_dir):
             cwd=str(fg_dir), capture_output=True)
     ok(f"FlameGraph tools: {fg_dir}")
     return fg_dir
+
+
+def output_tail(text, lines=3):
+    """The last few non-empty lines of a tool's output, on one line."""
+    tail = [line.strip() for line in text.splitlines() if line.strip()]
+    return " | ".join(tail[-lines:]) if tail else "(no output)"
+
+
+def run_perf_script(perf_data, timeout):
+    """Run perf script on perf_data.
+
+    Returns (output, problem), where problem describes a failure (or is
+    None).
+
+    --no-inline: resolving inlined frames makes perf spawn addr2line
+    processes that have been observed to hang indefinitely on stale ~/.debug
+    build-id cache entries. Without it, functions that the compiler inlined
+    (for example irept accessors in a Release build) are merged into their
+    callers in flamegraphs, as they are in the flat perf report, which is
+    what analyze_call_chains matches folded stacks against."""
+    try:
+        script = subprocess.run(
+            ["perf", "script", "--no-inline", "-i", str(perf_data)],
+            capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return None, f"perf script timed out after {timeout}s"
+    if script.returncode != 0:
+        return None, (f"perf script failed (exit {script.returncode}): "
+                      f"{output_tail(script.stderr)}")
+    return script.stdout, None
