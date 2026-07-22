@@ -76,21 +76,16 @@ TEST_CASE("arbitrary precision integers", "[core][big-int][bigint]")
     REQUIRE(to_string(remainder) == "5");
     // BigInt::div has its own implementation of the scaled division:
     // operator/ and operator% use operator/= and operator%= instead.
-    BigInt quot, rem;
-    BigInt::div(
+    BigInt::divisiont qr = BigInt::div(
       BigInt("100000000000000000000000005", 16),
-      BigInt("ffffffffffffffff", 16),
-      quot,
-      rem);
-    REQUIRE(to_string(quot, 16) == "10000000000");
-    REQUIRE(to_string(rem, 16) == "10000000005");
-    BigInt::div(
+      BigInt("ffffffffffffffff", 16));
+    REQUIRE(to_string(qr.quotient, 16) == "10000000000");
+    REQUIRE(to_string(qr.remainder, 16) == "10000000005");
+    qr = BigInt::div(
       BigInt("-100000000000000000000000005", 16),
-      BigInt("-ffffffffffffffff", 16),
-      quot,
-      rem);
-    REQUIRE(to_string(quot, 16) == "10000000000");
-    REQUIRE(to_string(rem, 16) == "-10000000005");
+      BigInt("-ffffffffffffffff", 16));
+    REQUIRE(to_string(qr.quotient, 16) == "10000000000");
+    REQUIRE(to_string(qr.remainder, 16) == "-10000000005");
 
     BigInt t(100);
     t -= 300;
@@ -169,68 +164,81 @@ TEST_CASE("arbitrary precision integers", "[core][big-int][bigint]")
   {
     const BigInt dividend = pow(BigInt{2}, 89) - 1;
     const BigInt divisor{97};
-    BigInt q, r;
 
-    BigInt::div(dividend, divisor, q, r);
-    REQUIRE(to_string(q) == "6381134223120516880923320");
-    REQUIRE(to_string(r) == "71");
-    REQUIRE(q * divisor + r == dividend);
+    BigInt::divisiont qr = BigInt::div(dividend, divisor);
+    REQUIRE(to_string(qr.quotient) == "6381134223120516880923320");
+    REQUIRE(to_string(qr.remainder) == "71");
+    REQUIRE(qr.quotient * divisor + qr.remainder == dividend);
 
     // Negative dividend: truncated division, remainder takes the
     // dividend's sign.
-    BigInt::div(-dividend, divisor, q, r);
-    REQUIRE(to_string(q) == "-6381134223120516880923320");
-    REQUIRE(to_string(r) == "-71");
-    REQUIRE(q * divisor + r == -dividend);
+    qr = BigInt::div(-dividend, divisor);
+    REQUIRE(to_string(qr.quotient) == "-6381134223120516880923320");
+    REQUIRE(to_string(qr.remainder) == "-71");
+    REQUIRE(qr.quotient * divisor + qr.remainder == -dividend);
 
     // Negative divisor: the quotient flips sign, the remainder keeps
     // the dividend's sign.
-    BigInt::div(dividend, -divisor, q, r);
-    REQUIRE(to_string(q) == "-6381134223120516880923320");
-    REQUIRE(to_string(r) == "71");
-    REQUIRE(q * -divisor + r == dividend);
+    qr = BigInt::div(dividend, -divisor);
+    REQUIRE(to_string(qr.quotient) == "-6381134223120516880923320");
+    REQUIRE(to_string(qr.remainder) == "71");
+    REQUIRE(qr.quotient * -divisor + qr.remainder == dividend);
 
     // Both negative: the quotient is positive, the remainder keeps the
     // dividend's sign.
-    BigInt::div(-dividend, -divisor, q, r);
-    REQUIRE(to_string(q) == "6381134223120516880923320");
-    REQUIRE(to_string(r) == "-71");
-    REQUIRE(q * -divisor + r == -dividend);
+    qr = BigInt::div(-dividend, -divisor);
+    REQUIRE(to_string(qr.quotient) == "6381134223120516880923320");
+    REQUIRE(to_string(qr.remainder) == "-71");
+    REQUIRE(qr.quotient * -divisor + qr.remainder == -dividend);
 
-    // Zero remainder exercises the r.length = 0 path.
-    BigInt::div(dividend * divisor, divisor, q, r);
-    REQUIRE(q == dividend);
-    REQUIRE(r.is_zero());
+    // Zero remainder exercises the remainder.length = 0 path.
+    qr = BigInt::div(dividend * divisor, divisor);
+    REQUIRE(qr.quotient == dividend);
+    REQUIRE(qr.remainder.is_zero());
 
     // A divisor of more than one digit exercises the long-division
     // branch, which is otherwise only tested via operator/= and
     // operator%= that have separate copies of that code.
     const BigInt divisor2 = pow(BigInt{2}, 41) + 3;
-    BigInt::div(dividend, divisor2, q, r);
-    REQUIRE(to_string(q) == "281474976710272");
-    REQUIRE(to_string(r) == "1151");
-    REQUIRE(q * divisor2 + r == dividend);
+    qr = BigInt::div(dividend, divisor2);
+    REQUIRE(to_string(qr.quotient) == "281474976710272");
+    REQUIRE(to_string(qr.remainder) == "1151");
+    REQUIRE(qr.quotient * divisor2 + qr.remainder == dividend);
   }
 
   // BigInt::div used to read past the end of the output operands' buffers
   // when growing them. Only address sanitizer detects such a read.
   SECTION("combined division/remainder growing the output operands")
   {
-    // Default-constructed output operands hold fewer digits than the
-    // quotient in the first case and the remainder in the second one.
-    BigInt q, r;
+    // BigInt::div starts from default-constructed results, which hold fewer
+    // digits than the quotient in the first case and the remainder in the
+    // second one.
     const BigInt dividend = pow(BigInt{2}, 1000) - 1;
     const BigInt divisor = pow(BigInt{2}, 70) + 5;
-    BigInt::div(dividend, divisor, q, r);
-    REQUIRE(q * divisor + r == dividend);
-    REQUIRE(r < divisor);
+    BigInt::divisiont qr = BigInt::div(dividend, divisor);
+    REQUIRE(qr.quotient * divisor + qr.remainder == dividend);
+    REQUIRE(qr.remainder < divisor);
 
-    BigInt q2, r2;
     const BigInt divisor2 = pow(BigInt{2}, 300) + 5;
     const BigInt dividend2 = pow(BigInt{2}, 301) + pow(BigInt{2}, 250) + 13;
-    BigInt::div(dividend2, divisor2, q2, r2);
-    REQUIRE(to_string(q2) == "2");
-    REQUIRE(r2 == pow(BigInt{2}, 250) + 3);
+    qr = BigInt::div(dividend2, divisor2);
+    REQUIRE(to_string(qr.quotient) == "2");
+    REQUIRE(qr.remainder == pow(BigInt{2}, 250) + 3);
+  }
+
+  // modinv is the only in-tree caller of BigInt::div.
+  SECTION("modular inverse")
+  {
+    REQUIRE(to_string(modinv(BigInt{3}, BigInt{7})) == "5");
+
+    // The first step of the Euclidean algorithm uses the long-division
+    // branch of BigInt::div.
+    const BigInt m = pow(BigInt{2}, 127) - 1;
+    const BigInt a = pow(BigInt{3}, 50);
+    const BigInt inverse = modinv(a, m);
+    REQUIRE(inverse > 0);
+    REQUIRE(inverse < m);
+    REQUIRE((inverse * a) % m == 1);
   }
 
   // =====================================================================
@@ -332,15 +340,15 @@ TEST_CASE("arbitrary precision integers", "[core][big-int][bigint]")
         REQUIRE(m == em);
 
         // Also try the method returning both.
-        BigInt::div(a, b, r, m);
+        BigInt::divisiont qr = BigInt::div(a, b);
         // Again, transform to floored divide.
-        if(!m.is_zero() && a.is_positive() != b.is_positive())
+        if(!qr.remainder.is_zero() && a.is_positive() != b.is_positive())
         {
-          r -= 1;
-          m += b;
+          qr.quotient -= 1;
+          qr.remainder += b;
         }
-        REQUIRE(r == er);
-        REQUIRE(m == em);
+        REQUIRE(qr.quotient == er);
+        REQUIRE(qr.remainder == em);
       }
       }
     }
