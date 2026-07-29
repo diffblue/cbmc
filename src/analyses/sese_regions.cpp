@@ -149,29 +149,34 @@ void sese_region_analysist::compute_sese_regions(
     // Ideally I would use `std::optional<std::size_t>` here, but it triggers a
     // GCC-5 bug.
     std::size_t closest_exit_index = dominators.cfg.size();
-    for(const auto &possible_exit : instruction_postdoms)
-    {
-      const auto possible_exit_index = dominators.get_node_index(possible_exit);
-      const auto &possible_exit_node = dominators.cfg[possible_exit_index];
-      const auto possible_exit_dominators =
-        possible_exit_node.dominators.size();
-
-      if(
-        it != possible_exit && dominators.dominates(it, possible_exit_node) &&
-        get_innermost_loop(innermost_loop_ids, it) ==
-          get_innermost_loop(innermost_loop_ids, possible_exit))
+    // The candidates below post-dominate `it` and are dominated by `it`, so
+    // they form a chain in the dominator tree and have pairwise distinct
+    // dominator-set sizes: the result does not depend on iteration order.
+    instruction_postdoms.for_each(
+      [&](const goto_programt::const_targett &possible_exit)
       {
-        // If there are several candidate region exit nodes, prefer the one with
-        // the least dominators, i.e. the closest to the region entrance.
+        const auto possible_exit_index =
+          dominators.get_node_index(possible_exit);
+        const auto &possible_exit_node = dominators.cfg[possible_exit_index];
+        const auto possible_exit_dominators =
+          possible_exit_node.dominators.size();
+
         if(
-          closest_exit_index == dominators.cfg.size() ||
-          dominators.cfg[closest_exit_index].dominators.size() >
-            possible_exit_dominators)
+          it != possible_exit && dominators.dominates(it, possible_exit_node) &&
+          get_innermost_loop(innermost_loop_ids, it) ==
+            get_innermost_loop(innermost_loop_ids, possible_exit))
         {
-          closest_exit_index = possible_exit_index;
+          // If there are several candidate region exit nodes, prefer the one
+          // with the least dominators, i.e. the closest to the region entrance.
+          if(
+            closest_exit_index == dominators.cfg.size() ||
+            dominators.cfg[closest_exit_index].dominators.size() >
+              possible_exit_dominators)
+          {
+            closest_exit_index = possible_exit_index;
+          }
         }
-      }
-    }
+      });
 
     if(closest_exit_index < dominators.cfg.size())
     {
