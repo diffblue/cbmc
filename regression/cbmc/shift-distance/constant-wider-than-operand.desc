@@ -1,0 +1,19 @@
+CORE smt-backend
+constant-wider-than-operand.c
+--no-undefined-shift-check
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ lshr by 2\^32: SUCCESS$
+^\[main\.assertion\.2\] line \d+ shl by 2\^32: SUCCESS$
+^\[main\.assertion\.3\] line \d+ ashr by 2\^32: SUCCESS$
+^\[main\.assertion\.4\] line \d+ shl by 2\^32 \+ 1: SUCCESS$
+^\[main\.assertion\.5\] line \d+ shl by 3ULL: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Shifts of 32-bit values by 64-bit constant distances of 2^32 and more shift
+out every bit (or leave only sign bits). Truncating such a distance to its low
+32 bits would shift by 0 or 1. A shift by 3ULL is done at the operand's width.
+smt-backend: the SAT back end treats constant distances above INT_MAX as 0
+until #9750 is merged.

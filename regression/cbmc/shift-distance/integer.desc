@@ -1,0 +1,22 @@
+CORE smt-backend no-new-smt
+integer.c
+--no-standard-checks
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ shl by the integer -2\^32: SUCCESS$
+^\[main\.assertion\.2\] line \d+ lshr by the integer -2\^32 \+ 1: SUCCESS$
+^\[main\.assertion\.3\] line \d+ ashr by the integer -1: SUCCESS$
+^\[main\.assertion\.4\] line \d+ shl by the integer 2\^32: SUCCESS$
+^\[main\.assertion\.5\] line \d+ shl by the integer 3: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+Invariant check failed
+--
+Shifts of 32-bit values by constant distances of type integer (symex folds
+the casts): a negative integer counts as at least the width, so -2^32 and
+-2^32 + 1 shift out every bit although they are 0 and 1 modulo 2^32, and so
+does 2^32. smt-backend: the SAT back end keeps the operand for negative
+constant distances and treats distances above INT_MAX as 0 until #9750 is
+merged. no-new-smt: the incremental SMT2 back end rejects negative integer
+constants.

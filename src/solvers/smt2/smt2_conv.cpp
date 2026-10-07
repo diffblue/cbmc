@@ -48,6 +48,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "smt2_tokenizer.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <map>
 
@@ -4127,81 +4128,151 @@ void smt2_convt::convert_floor_mod(const floor_mod_exprt &expr)
       "unsupported type for floor_mod: " + expr.type().id_string());
 }
 
+mp_integer smt2_convt::constant_shift_distance(
+  const mp_integer &distance,
+  const std::optional<std::size_t> distance_width,
+  const std::size_t operand_width)
+{
+  mp_integer value = distance;
+
+  if(value < 0)
+  {
+    // An integer or natural has no bit pattern: a negative one counts as at
+    // least the width (see shift_exprt).
+    if(!distance_width.has_value())
+      return operand_width;
+
+    // the bit pattern of a bit-vector distance, read as an unsigned number
+    const mp_integer modulus = power(2, *distance_width);
+    value %= modulus;
+    if(value < 0)
+      value += modulus;
+  }
+
+  return std::min(value, mp_integer{operand_width});
+}
+
 void smt2_convt::convert_shift(const shift_exprt &shift_expr)
 {
   const typet &type = shift_expr.type();
 
   if(
-    type.id() == ID_unsignedbv || type.id() == ID_signedbv ||
-    type.id() == ID_bv)
+    type.id() != ID_unsignedbv && type.id() != ID_signedbv &&
+    type.id() != ID_bv)
   {
-    // Shifts do not change the width of the operand; the shift expression's
-    // type must therefore match the operand's width.
-    if(boolbv_width(type) != boolbv_width(shift_expr.op().type()))
-      UNEXPECTEDCASE("unsupported result width for " + shift_expr.id_string());
-
-    if(shift_expr.id() == ID_ashr)
-      out << "(bvashr ";
-    else if(shift_expr.id() == ID_lshr)
-      out << "(bvlshr ";
-    else if(shift_expr.id() == ID_shl)
-      out << "(bvshl ";
-    else
-      UNREACHABLE;
-
-    convert_expr(shift_expr.op());
-    out << " ";
-
-    // SMT2 requires the shift distance to have the same width as
-    // the value that is shifted -- odd!
-
-    const auto &distance_type = shift_expr.distance().type();
-    if(distance_type.id() == ID_integer || distance_type.id() == ID_natural)
-    {
-      const auto i =
-        numeric_cast_v<bitst>(to_constant_expr(shift_expr.distance()));
-
-      // shift distance must be bit vector
-      std::size_t width_op0 = boolbv_width(shift_expr.op().type());
-      exprt tmp = from_integer(i, unsignedbv_typet(width_op0));
-      convert_expr(tmp);
-    }
-    else if(
-      distance_type.id() == ID_signedbv ||
-      distance_type.id() == ID_unsignedbv || distance_type.id() == ID_c_enum ||
-      distance_type.id() == ID_c_bool)
-    {
-      std::size_t width_op0 = boolbv_width(shift_expr.op().type());
-      std::size_t width_op1 = boolbv_width(distance_type);
-
-      if(width_op0 == width_op1)
-        convert_expr(shift_expr.distance());
-      else if(width_op0 > width_op1)
-      {
-        out << "((_ zero_extend " << width_op0 - width_op1 << ") ";
-        convert_expr(shift_expr.distance());
-        out << ")"; // zero_extend
-      }
-      else // width_op0<width_op1
-      {
-        out << "((_ extract " << width_op0 - 1 << " 0) ";
-        convert_expr(shift_expr.distance());
-        out << ")"; // extract
-      }
-    }
-    else
-    {
-      UNEXPECTEDCASE(
-        "unsupported distance type for " + shift_expr.id_string() + ": " +
-        distance_type.id_string());
-    }
-
-    out << ")"; // bv*sh
-  }
-  else
     UNEXPECTEDCASE(
       "unsupported type for " + shift_expr.id_string() + ": " +
       type.id_string());
+  }
+
+  const exprt &distance = shift_expr.distance();
+  const typet &distance_type = distance.type();
+  const bool unbounded_distance =
+    distance_type.id() == ID_integer || distance_type.id() == ID_natural;
+
+  if(
+    !unbounded_distance && distance_type.id() != ID_signedbv &&
+    distance_type.id() != ID_unsignedbv && distance_type.id() != ID_c_enum &&
+    distance_type.id() != ID_c_bool)
+  {
+    UNEXPECTEDCASE(
+      "unsupported distance type for " + shift_expr.id_string() + ": " +
+      distance_type.id_string());
+  }
+
+  const std::size_t width_op0 = boolbv_width(shift_expr.op().type());
+
+  // Shifts do not change the width of the operand; the shift expression's
+  // type must therefore match the operand's width.
+  if(boolbv_width(type) != width_op0)
+    UNEXPECTEDCASE("unsupported result width for " + shift_expr.id_string());
+
+  std::string smt2_operator;
+  if(shift_expr.id() == ID_ashr)
+    smt2_operator = "bvashr";
+  else if(shift_expr.id() == ID_lshr)
+    smt2_operator = "bvlshr";
+  else if(shift_expr.id() == ID_shl)
+    smt2_operator = "bvshl";
+  else
+    UNREACHABLE;
+
+  // SMT-LIB's bvshl, bvlshr and bvashr take a distance of the width of the
+  // shifted operand, which they read as an unsigned number. A bit-vector
+  // distance is read as an unsigned number here as well, whatever its type
+  // (see shift_exprt).
+
+  // A constant distance of at least the width of the operand shifts out
+  // every bit (or yields the sign bits for bvashr), so the width can stand in
+  // for any such distance, and the shift is done at the operand's width.
+  const auto constant_distance =
+    distance.is_constant()
+      ? numeric_cast<mp_integer>(to_constant_expr(distance))
+      : std::optional<mp_integer>{};
+
+  if(constant_distance.has_value())
+  {
+    const mp_integer value = constant_shift_distance(
+      *constant_distance,
+      unbounded_distance ? std::optional<std::size_t>{}
+                         : boolbv_width(distance_type),
+      width_op0);
+
+    out << '(' << smt2_operator << ' ';
+    convert_expr(shift_expr.op());
+    out << ' ';
+    convert_expr(from_integer(value, unsignedbv_typet{width_op0}));
+    out << ')';
+    return;
+  }
+
+  if(unbounded_distance)
+  {
+    UNEXPECTEDCASE(
+      "non-constant distance of type " + distance_type.id_string() + " for " +
+      shift_expr.id_string());
+  }
+
+  // Both operands are brought to the wider of the two widths. A distance
+  // that is wider than the operand may be at least the operand's width
+  // without being representable in it, so truncating it would be unsound:
+  // the operand is extended instead (sign-extended for bvashr), shifted at
+  // the distance's width, and the low bits of the result are taken.
+  const std::size_t width_op1 = boolbv_width(distance_type);
+  const bool widen = width_op1 > width_op0;
+
+  if(widen)
+    out << "((_ extract " << width_op0 - 1 << " 0) ";
+
+  out << '(' << smt2_operator << ' ';
+
+  if(widen)
+  {
+    if(shift_expr.id() == ID_ashr)
+      out << "((_ sign_extend " << width_op1 - width_op0 << ") ";
+    else
+      out << "((_ zero_extend " << width_op1 - width_op0 << ") ";
+    convert_expr(shift_expr.op());
+    out << ')'; // sign_extend or zero_extend
+  }
+  else
+    convert_expr(shift_expr.op());
+
+  out << ' ';
+
+  if(width_op1 < width_op0)
+  {
+    out << "((_ zero_extend " << width_op0 - width_op1 << ") ";
+    convert_expr(distance);
+    out << ')'; // zero_extend
+  }
+  else
+    convert_expr(distance);
+
+  out << ')'; // bvshl, bvlshr or bvashr
+
+  if(widen)
+    out << ')'; // extract
 }
 
 void smt2_convt::convert_mod(const mod_exprt &expr)

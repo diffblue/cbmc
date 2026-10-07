@@ -10,12 +10,14 @@ Author: Daniel Kroening, kroening@kroening.com
 #ifndef CPROVER_SOLVERS_SMT2_SMT2_CONV_H
 #define CPROVER_SOLVERS_SMT2_SMT2_CONV_H
 
+#include <util/mp_arith.h>
 #include <util/pointer_expr.h>
 #include <util/std_expr.h>
 #include <util/threeval.h>
 
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <set>
 #include <sstream>
 
@@ -96,6 +98,22 @@ public:
   static std::string datatype_update_name(
     const std::string &smt_typename,
     const irep_idt &component_name);
+
+  /// The distance that SMT-LIB's bvshl, bvlshr or bvashr is given for a shift
+  /// by a constant distance (see shift_exprt). A negative bit-vector distance
+  /// is read as its bit pattern at the distance's width, a negative integer or
+  /// natural one counts as at least the operand's width. Shifting by at least
+  /// the operand's width gives the same result whatever the distance, so the
+  /// result is capped at that width.
+  /// \param distance: the value of the constant distance
+  /// \param distance_width: the width of a bit-vector distance; no value for
+  ///   an integer or natural distance
+  /// \param operand_width: the width of the shifted operand
+  /// \return a number from 0 to \p operand_width
+  static mp_integer constant_shift_distance(
+    const mp_integer &distance,
+    std::optional<std::size_t> distance_width,
+    std::size_t operand_width);
 
   void set_converter(irep_idt id, std::function<void(const exprt &)> converter)
   {
