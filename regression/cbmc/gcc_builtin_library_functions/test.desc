@@ -1,0 +1,17 @@
+CORE gcc-only no-new-smt
+main.c
+--validate-goto-model
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+no body for callee
+^old definition in module
+--
+Each __builtin_X in main.c gets the model of the C library function X, whose
+type matches the declaration of __builtin_X (linking reports no conflicting
+definitions). The incremental SMT2 back end does not support the model of
+sqrt, as nextUp reads the bits of a double through a union ("Reached
+unimplemented Generation of SMT formula for extract bit expression"), hence
+no-new-smt.

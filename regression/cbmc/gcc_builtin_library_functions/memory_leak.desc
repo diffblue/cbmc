@@ -1,0 +1,17 @@
+CORE gcc-only
+memory_leak.c
+--memory-leak-check --memory-cleanup-check
+^\[__builtin_abort\.memory-leak\.1\] dynamically allocated memory never freed in .*: FAILURE$
+^\[__builtin_exit\.memory-leak\.1\] dynamically allocated memory never freed in .*: FAILURE$
+^\[__builtin__Exit\.memory-leak\.1\] dynamically allocated memory never freed in .*: FAILURE$
+^\*\* 3 of \d+ failed
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+no body for callee
+--
+__builtin_abort, __builtin_exit and __builtin__Exit get the models of abort,
+exit and _Exit, and are exit points of the program, as these are: memory not
+freed when they are called is a leak (--memory-cleanup-check).
