@@ -1,0 +1,13 @@
+CORE smt-backend no-new-smt
+struct.c
+--cvc5
+^\[main\.assertion\.1\] line 14 holds: SUCCESS$
+^\[main\.assertion\.2\] line 15 fails: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+With datatypes, a struct of values is a value, so the array of such structs is
+a constant array written with (as const ...).

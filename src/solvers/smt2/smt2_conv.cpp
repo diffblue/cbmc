@@ -48,6 +48,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "smt2_tokenizer.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <map>
 
@@ -163,6 +164,28 @@ tvt smt2_convt::l_get(literalt l) const
     l.var_no() < boolean_assignment.size(),
     "variable number shall be within bounds");
   return tvt(boolean_assignment[l.var_no()]^l.sign());
+}
+
+bool smt2_convt::as_const_admits(const exprt &what) const
+{
+  if(solver != solvert::CVC5)
+    return true;
+
+  // convert_constant writes every constant as a value, except for array
+  // constants, which find_symbols defines as symbols
+  if(what.is_constant())
+    return what.type().id() != ID_array;
+  else if(what.id() == ID_array_of)
+    return as_const_admits(to_array_of_expr(what).what());
+  else if(what.id() == ID_struct && use_datatypes)
+  {
+    return std::all_of(
+      what.operands().begin(),
+      what.operands().end(),
+      [this](const exprt &op) { return as_const_admits(op); });
+  }
+  else
+    return false;
 }
 
 void smt2_convt::write_header()
@@ -1788,7 +1811,7 @@ void smt2_convt::convert_expr(const exprt &expr)
       array_of_expr.type().id() == ID_array,
       "array of expression shall have array type");
 
-    if(use_as_const)
+    if(use_as_const && as_const_admits(array_of_expr.what()))
     {
       out << "((as const ";
       convert_type(array_of_expr.type());
@@ -6089,7 +6112,7 @@ void smt2_convt::find_symbols(const exprt &expr)
   }
   else if(expr.id() == ID_array_of)
   {
-    if(!use_as_const)
+    if(!use_as_const || !as_const_admits(to_array_of_expr(expr).what()))
     {
       if(defined_expressions.find(expr) == defined_expressions.end())
       {

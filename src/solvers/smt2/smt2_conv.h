@@ -118,6 +118,14 @@ protected:
   resultt dec_solve(const exprt &) override;
 
   void write_header();
+  /// Returns whether `array_of` of \p what can be written as
+  /// `((as const T) what)`. cvc5 requires the argument of `as const` to be a
+  /// value; other solvers accept any term.
+  /// \param what: the element of the `array_of` expression
+  /// \return true unless the solver is cvc5 and \p what does not convert to a
+  ///   value: a constant other than an array constant, an `array_of` of such
+  ///   a value, or, with datatypes, a struct of such values
+  bool as_const_admits(const exprt &what) const;
   /// Writes the end of the SMT file to the `smt_convt::out` stream. These parts
   /// of the output may be changed when using multiple rounds of solving. They
   /// include the following parts of the output file -

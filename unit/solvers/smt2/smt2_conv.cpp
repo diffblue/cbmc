@@ -14,6 +14,7 @@
 #include <util/mathematical_types.h>
 #include <util/message.h>
 #include <util/namespace.h>
+#include <util/pointer_expr.h>
 #include <util/std_expr.h>
 #include <util/symbol_table.h>
 
@@ -22,6 +23,9 @@
 #include <testing-utils/use_catch.h>
 
 #include <regex>
+#include <sstream>
+#include <tuple>
+#include <vector>
 
 TEST_CASE(
   "smt2_convt::convert_identifier character escaping.",
@@ -1189,4 +1193,61 @@ TEST_CASE(
   CHECK(
     result.find("(|struct.0.S::y| (|update-struct.0.S::x| s ") !=
     std::string::npos);
+}
+
+TEST_CASE(
+  "smt2_convt writes array_of with as const only for values with cvc5",
+  "[core][solvers][smt2]")
+{
+  // cvc5 requires the argument of (as const ...) to be a value; any other
+  // array_of is initialised with a quantifier instead
+  const signedbv_typet int_type{32};
+  const unsignedbv_typet char_type{8};
+  const pointer_typet void_pointer{empty_typet{}, 64};
+  const struct_typet struct_type{{{"x", int_type}, {"c", char_type}}};
+  const auto array_of = [](const exprt &what)
+  {
+    return array_of_exprt{
+      what, array_typet{what.type(), from_integer(4, unsignedbv_typet{64})}};
+  };
+  const symbol_exprt v{"v", int_type};
+
+  const std::vector<std::tuple<std::string, exprt, bool>> cases{
+    {"integer", from_integer(1, int_type), true},
+    {"null pointer", null_pointer_exprt{void_pointer}, true},
+    {"struct of values",
+     struct_exprt{
+       {from_integer(1, int_type), from_integer(2, char_type)}, struct_type},
+     true},
+    {"array_of of a value", array_of(from_integer(0, int_type)), true},
+    {"symbol", v, false},
+    {"conversion to a pointer",
+     typecast_exprt{from_integer(16, int_type), void_pointer},
+     false},
+    {"struct with a symbol",
+     struct_exprt{{v, from_integer(2, char_type)}, struct_type},
+     false},
+    {"array_of of a symbol", array_of(v), false}};
+
+  for(const auto &[name, what, is_value] : cases)
+  {
+    const array_of_exprt expr = array_of(what);
+    const symbol_exprt a{"a", expr.type()};
+    for(const auto solver :
+        {smt2_convt::solvert::CVC5, smt2_convt::solvert::BITWUZLA})
+    {
+      const bool cvc5 = solver == smt2_convt::solvert::CVC5;
+      INFO(name << (cvc5 ? " (cvc5)" : " (Bitwuzla)"));
+      symbol_tablet symbol_table;
+      namespacet ns{symbol_table};
+      std::ostringstream out;
+      smt2_convt conv{ns, "test", "", "ALL", solver, out};
+      conv.set_to(equal_exprt{a, expr}, true);
+      const std::string result = out.str();
+      // other solvers accept any term under (as const ...)
+      const bool as_const = is_value || !cvc5;
+      CHECK((result.find("(as const") != std::string::npos) == as_const);
+      CHECK((result.find("forall") != std::string::npos) == !as_const);
+    }
+  }
 }

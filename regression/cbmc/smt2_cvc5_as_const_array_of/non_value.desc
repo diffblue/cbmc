@@ -1,0 +1,12 @@
+CORE smt-backend no-new-smt
+non_value.c
+--cvc5
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+cvc5 accepts only a value as the argument of (as const ...), and rejected the
+formula when the element was a variable ("expected a value"). Such an array is
+now initialised with a quantifier instead.
