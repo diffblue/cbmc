@@ -1,0 +1,21 @@
+CORE dfcc-only
+parameter.c
+--dfcc main --enforce-contract foo --apply-loop-contracts _ --no-standard-checks --unwinding-assertions --unwind 5
+^EXIT=0$
+^SIGNAL=0$
+^\[foo.loop_assigns.\d+\] line 20 Check assigns clause inclusion for loop .*: SUCCESS$
+^\[foo.loop_invariant_step.\d+\] line 20 Check invariant after step for loop .*: SUCCESS$
+^\[foo.postcondition.\d+\] .* Check ensures clause of contract contract::foo for function foo: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^\[foo.loop_assigns.\d+\] .*: FAILURE$
+^\[foo.assigns.\d+\] .*: FAILURE$
+unwinding assertion .*: FAILURE$
+--
+Like test.desc, with a loop with a contract nested in a loop without a contract
+that also assigns the parameter `m`. Parameters are tracked in the function's
+write set by their own instrumentation (add_decl and record_dead at the start
+and end of the function), so the assigns clause inclusion check of the inner
+loop must find `m` in the function's write set. Before the fix, the inclusion
+check was performed against the write set of the outer loop, which is never
+initialised, and failed for `m`.
