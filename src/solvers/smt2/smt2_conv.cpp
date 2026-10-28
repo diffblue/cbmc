@@ -1874,7 +1874,9 @@ void smt2_convt::convert_expr(const exprt &expr)
         distance_type.id_string());
     }
 
-    if(
+    if(!shift_expr.distance().is_constant())
+      convert_nonconstant_rotate(shift_expr);
+    else if(
       type.id() == ID_unsignedbv || type.id() == ID_signedbv ||
       type.id() == ID_bv)
     {
@@ -4393,6 +4395,95 @@ void smt2_convt::convert_mod(const mod_exprt &expr)
   }
   else
     UNEXPECTEDCASE("unsupported type for mod: "+expr.type().id_string());
+}
+
+void smt2_convt::convert_nonconstant_rotate(const shift_exprt &shift_expr)
+{
+  // SMT-LIB's rotate_left and rotate_right take a numeral index, so a
+  // rotate by a non-constant distance is lowered to shifts:
+  // rol(x, s) = (x << s') | (x >> (w - s'))
+  // ror(x, s) = (x >> s') | (x << (w - s'))
+  // where s' = s mod w and w = bit-width.
+  // bvlshr by w gives 0, so s'=0 (no rotation) is handled correctly.
+  const typet &type = shift_expr.type();
+
+  if(
+    type.id() != ID_unsignedbv && type.id() != ID_signedbv &&
+    type.id() != ID_bv)
+  {
+    UNEXPECTEDCASE(
+      "unsupported type for " + shift_expr.id_string() + ": " +
+      type.id_string());
+  }
+
+  const std::size_t width = boolbv_width(shift_expr.op().type());
+
+  // SMT-LIB has no bit vectors of width 0.
+  if(width == 0)
+    UNEXPECTEDCASE("zero-width operand of " + shift_expr.id_string());
+
+  // Rotates do not change the width of the operand; the rotate expression's
+  // type must therefore match the operand's width.
+  if(boolbv_width(type) != width)
+    UNEXPECTEDCASE("unsupported result width for " + shift_expr.id_string());
+
+  const auto &distance = shift_expr.distance();
+  const auto &distance_type = distance.type();
+  const bool unbounded_distance =
+    distance_type.id() == ID_integer || distance_type.id() == ID_natural;
+
+  // convert_expr has checked that the distance has a distance type (see
+  // shift_exprt). Integer and natural distances have no bit pattern for
+  // bvurem to take the remainder of.
+  if(unbounded_distance)
+  {
+    UNEXPECTEDCASE(
+      "unsupported distance type for " + shift_expr.id_string() + ": " +
+      distance_type.id_string());
+  }
+
+  // s mod w is computed in the wider of the two widths, as truncating the
+  // distance first would yield the wrong result when w is not a power of
+  // two. bvurem reads the distance as an unsigned number, whatever its type.
+  const std::size_t dist_width = boolbv_width(distance_type);
+  const std::size_t mod_width = std::max(width, dist_width);
+
+  // (let ((?rot_d <(distance mod width) as bit vector of width bits>))
+  //   (bvor (bvshl x ?rot_d)
+  //         (bvlshr x (bvsub width_bv ?rot_d))))
+  out << "(let ((?rot_d ";
+  if(mod_width > width)
+    out << "((_ extract " << width - 1 << " 0) ";
+  out << "(bvurem ";
+  if(dist_width < mod_width)
+  {
+    out << "((_ zero_extend " << mod_width - dist_width << ") ";
+    convert_expr(distance);
+    out << ")";
+  }
+  else
+    convert_expr(distance);
+  out << " (_ bv" << width << " " << mod_width << "))";
+  if(mod_width > width)
+    out << ")"; // extract
+  out << ")) "; // binding, bindings
+
+  out << "(bvor ";
+  if(shift_expr.id() == ID_rol)
+    out << "(bvshl ";
+  else
+    out << "(bvlshr ";
+  convert_expr(shift_expr.op());
+  out << " ?rot_d) ";
+
+  if(shift_expr.id() == ID_rol)
+    out << "(bvlshr ";
+  else
+    out << "(bvshl ";
+  convert_expr(shift_expr.op());
+  out << " (bvsub (_ bv" << width << " " << width << ") ?rot_d))";
+
+  out << "))"; // bvor, let
 }
 
 void smt2_convt::convert_is_dynamic_object(const unary_exprt &expr)

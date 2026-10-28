@@ -1283,6 +1283,125 @@ TEST_CASE("smt2_convt floor_mod", "[core][solvers][smt2]")
 }
 
 TEST_CASE(
+  "smt2_convt rotate by a non-constant distance",
+  "[core][solvers][smt2]")
+{
+  // The rotate is lowered to two shifts. The distance is read as an unsigned
+  // number and taken modulo the width, at the wider of the two widths.
+  const unsignedbv_typet u8{8};
+  const symbol_exprt x8{"x", u8};
+  const symbol_exprt y8{"y", u8};
+
+  SECTION("a distance of the operand's width")
+  {
+    const std::string expected =
+      "(assert (= (let ((?rot_d (bvurem d (_ bv8 8)))) "
+      "(bvor (bvshl x ?rot_d) (bvlshr x (bvsub (_ bv8 8) ?rot_d)))) y))";
+    REQUIRE(
+      get_assert(equal_exprt{
+        shift_exprt{x8, ID_rol, symbol_exprt{"d", u8}}, y8}) == expected);
+  }
+
+  SECTION("a wider signed distance")
+  {
+    const std::string expected =
+      "(assert (= (let ((?rot_d ((_ extract 7 0) (bvurem d (_ bv8 16))))) "
+      "(bvor (bvlshr x ?rot_d) (bvshl x (bvsub (_ bv8 8) ?rot_d)))) y))";
+    REQUIRE(
+      get_assert(equal_exprt{
+        shift_exprt{x8, ID_ror, symbol_exprt{"d", signedbv_typet{16}}}, y8}) ==
+      expected);
+  }
+
+  SECTION("a narrower distance and an operand of 5 bits")
+  {
+    const unsignedbv_typet u5{5};
+    const std::string expected =
+      "(assert (= (let ((?rot_d (bvurem ((_ zero_extend 2) d) (_ bv5 5)))) "
+      "(bvor (bvshl x ?rot_d) (bvlshr x (bvsub (_ bv5 5) ?rot_d)))) y))";
+    REQUIRE(
+      get_assert(equal_exprt{
+        shift_exprt{
+          symbol_exprt{"x", u5},
+          ID_rol,
+          symbol_exprt{"d", unsignedbv_typet{3}}},
+        symbol_exprt{"y", u5}}) == expected);
+  }
+
+  SECTION("a signed bit-field distance and an operand of 5 bits")
+  {
+    // read as the unsigned number of the 3 bits of the bit-field
+    const unsignedbv_typet u5{5};
+    const std::string expected =
+      "(assert (= (let ((?rot_d (bvurem ((_ zero_extend 2) d) (_ bv5 5)))) "
+      "(bvor (bvlshr x ?rot_d) (bvshl x (bvsub (_ bv5 5) ?rot_d)))) y))";
+    REQUIRE(
+      get_assert(equal_exprt{
+        shift_exprt{
+          symbol_exprt{"x", u5},
+          ID_ror,
+          symbol_exprt{"d", c_bit_field_typet{signedbv_typet{32}, 3}}},
+        symbol_exprt{"y", u5}}) == expected);
+  }
+}
+
+TEST_CASE("smt2_convt unsupported rotates", "[core][solvers][smt2]")
+{
+  const cbmc_invariants_should_throwt invariants_throw;
+
+  const unsignedbv_typet u8{8};
+  const symbol_exprt x8{"x", u8};
+  const symbol_exprt d8{"d", u8};
+
+  SECTION("an operand that is not a bit-vector")
+  {
+    const symbol_exprt f{"f", ieee_float_spect::single_precision().to_type()};
+    REQUIRE_THROWS_MATCHES(
+      get_assert(equal_exprt{shift_exprt{f, ID_rol, d8}, f}),
+      invariant_failedt,
+      invariant_failure_containing("unsupported type for rol: floatbv"));
+  }
+
+  SECTION("an operand of width 0")
+  {
+    const symbol_exprt x0{"x", unsignedbv_typet{0}};
+    REQUIRE_THROWS_MATCHES(
+      get_assert(
+        equal_exprt{typecast_exprt{shift_exprt{x0, ID_ror, d8}, u8}, x8}),
+      invariant_failedt,
+      invariant_failure_containing("zero-width operand of ror"));
+  }
+
+  SECTION("a result that is wider than the operand")
+  {
+    shift_exprt rol{x8, ID_rol, d8};
+    rol.type() = unsignedbv_typet{16};
+    REQUIRE_THROWS_MATCHES(
+      get_assert(equal_exprt{rol, symbol_exprt{"y", rol.type()}}),
+      invariant_failedt,
+      invariant_failure_containing("unsupported result width for rol"));
+  }
+
+  SECTION("a distance that is not a bit-vector")
+  {
+    REQUIRE_THROWS_MATCHES(
+      get_assert(equal_exprt{
+        shift_exprt{x8, ID_ror, symbol_exprt{"d", real_typet{}}}, x8}),
+      invariant_failedt,
+      invariant_failure_containing("unsupported distance type for ror: real"));
+  }
+
+  SECTION("a distance of type bv, which has no numeric interpretation")
+  {
+    REQUIRE_THROWS_MATCHES(
+      get_assert(equal_exprt{
+        shift_exprt{x8, ID_ror, symbol_exprt{"d", bv_typet{8}}}, x8}),
+      invariant_failedt,
+      invariant_failure_containing("unsupported distance type for ror: bv"));
+  }
+}
+
+TEST_CASE(
   "smt2_convt declares a regex-typed value with the RegLan sort",
   "[core][solvers][smt2]")
 {
