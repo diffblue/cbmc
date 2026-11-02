@@ -1,0 +1,15 @@
+CORE
+main.c
+
+^\[main\.assertion\.1\] line 22 b changed: should fail: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+A byte update of a union assigns only the fields that it may change (see
+field_sensitivityt::field_assignments): the bit field b, from bit 6 to bit 9,
+is in bytes 0 and 1, although its offset (byte 0) and its size (one byte, for
+four bits) say byte 0 only. Before, writing byte 1 left it unchanged, and the
+assertion held.
