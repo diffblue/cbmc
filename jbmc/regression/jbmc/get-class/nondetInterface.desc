@@ -1,0 +1,12 @@
+CORE
+Test
+--function Test.nondetInterface -cp `../../../../scripts/format_classpath.sh target/classes ../../../lib/java-models-library/target/core-models.jar ../../../lib/java-models-library/target/cprover-api.jar`
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+JBMC's object factory creates objects whose runtime type is the declared type
+of a nondet parameter, also if that is an abstract class or an interface.
+getClass must return the unique java.lang.Class object of that type.

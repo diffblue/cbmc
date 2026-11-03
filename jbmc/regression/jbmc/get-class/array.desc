@@ -1,0 +1,13 @@
+KNOWNBUG
+Test
+--function Test.array -cp `../../../../scripts/format_classpath.sh target/classes ../../../lib/java-models-library/target/core-models.jar ../../../lib/java-models-library/target/cprover-api.jar`
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+JBMC represents all arrays of references by one type, so that, e.g.,
+String[].class and Object[].class are the same class literal. getClass on an
+array thus still uses the model of Object.getClass, which does not return the
+class literal of the array type.

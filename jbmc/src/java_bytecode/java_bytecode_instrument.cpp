@@ -591,10 +591,13 @@ void java_bytecode_instrument_uncaught_exceptions(
 ///   code with runtime exceptions or with assertions. The former applies if
 ///   this flag is set to true.
 /// \param message_handler: stream to report status and warnings
+/// \param skip: returns true for the names of the functions that are not to
+///   be instrumented
 void java_bytecode_instrument(
   symbol_table_baset &symbol_table,
   const bool throw_runtime_exceptions,
-  message_handlert &message_handler)
+  message_handlert &message_handler,
+  const std::function<bool(irep_idt)> &skip)
 {
   java_bytecode_instrumentt instrument(
     symbol_table,
@@ -604,7 +607,7 @@ void java_bytecode_instrument(
   std::vector<irep_idt> symbols_to_instrument;
   for(const auto &symbol_pair : symbol_table.symbols)
   {
-    if(symbol_pair.second.value.id() == ID_code)
+    if(symbol_pair.second.value.id() == ID_code && !skip(symbol_pair.first))
     {
       symbols_to_instrument.push_back(symbol_pair.first);
     }

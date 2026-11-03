@@ -11,6 +11,9 @@ Date:   June 2017
 #ifndef CPROVER_JAVA_BYTECODE_JAVA_BYTECODE_INSTRUMENT_H
 #define CPROVER_JAVA_BYTECODE_JAVA_BYTECODE_INSTRUMENT_H
 
+#include <util/irep.h>
+
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -29,7 +32,8 @@ void java_bytecode_instrument_symbol(
 void java_bytecode_instrument(
   symbol_table_baset &symbol_table,
   const bool throw_runtime_exceptions,
-  message_handlert &_message_handler);
+  message_handlert &_message_handler,
+  const std::function<bool(irep_idt)> &skip);
 
 void java_bytecode_instrument_uncaught_exceptions(
   code_blockt &init_code,
