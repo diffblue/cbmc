@@ -106,6 +106,28 @@ static constant_exprt constant_bool(bool val)
   return from_integer(val ? 1 : 0, java_boolean_type());
 }
 
+/// Get the String literal holding the name of the class whose class literal is
+/// \p class_literal, which is passed to the initializer of the class literal.
+/// \param class_literal: class literal symbol
+/// \param symbol_table: global symbol table, to which the String literal is
+///   added if it does not exist yet
+/// \param string_refinement_enabled: true if --refine-strings is enabled
+/// \return the String literal symbol
+static symbol_exprt get_or_create_class_name_literal(
+  const symbolt &class_literal,
+  symbol_table_baset &symbol_table,
+  bool string_refinement_enabled)
+{
+  const std::string &name_str = id2string(class_literal.name);
+  const irep_idt class_name =
+    name_str.substr(0, name_str.size() - strlen(JAVA_CLASS_MODEL_SUFFIX));
+  const symbolt &class_symbol = symbol_table.lookup_ref(class_name);
+  return get_or_create_string_literal_symbol(
+    to_class_type(class_symbol.type).get_tag(),
+    symbol_table,
+    string_refinement_enabled);
+}
+
 static std::unordered_set<irep_idt> init_symbol(
   const symbolt &sym,
   code_blockt &code_block,
@@ -133,10 +155,10 @@ static std::unordered_set<irep_idt> init_symbol(
     journalling_symbol_tablet journalling_table =
       journalling_symbol_tablet::wrap(symbol_table);
 
-    symbol_exprt class_name_literal = get_or_create_string_literal_symbol(
-      to_class_type(class_symbol.type).get_tag(),
-      journalling_table,
-      string_refinement_enabled);
+    // java_static_lifetime_init normally creates this before initialising
+    // class literals, so that it is initialised before it is used here
+    symbol_exprt class_name_literal = get_or_create_class_name_literal(
+      sym, journalling_table, string_refinement_enabled);
 
     // If that created any new symbols make sure we initialise those too:
     additional_symbols = journalling_table.get_inserted();
@@ -266,17 +288,46 @@ void java_static_lifetime_init(
   for(const auto &entry : symbol_table.symbols)
     symbol_names.insert(id2string(entry.first));
 
+  // Class literals are initialised by calling a method of the model of
+  // java.lang.Class, which may access static fields and thus run static
+  // initializers. Initialise class literals only once all other static symbols
+  // have been initialised: otherwise, zero-initialising a static field, or the
+  // flag that records whether a static initializer has run, may undo the
+  // effects of that method. This includes the String literals holding the
+  // names of the classes, which are passed to that method.
+  std::set<std::string> class_literals;
+  bool class_literal_phase = false;
   std::set<std::string> additional_symbols;
-  while(!symbol_names.empty() || !additional_symbols.empty())
+  while(true)
   {
     if(!additional_symbols.empty())
       symbol_names.swap(additional_symbols);
+    else if(symbol_names.empty())
+    {
+      if(class_literal_phase || class_literals.empty())
+        break;
+      class_literal_phase = true;
+      symbol_names.swap(class_literals);
+    }
 
     for(const auto &symbol_name : symbol_names)
     {
       const symbolt &sym = symbol_table.lookup_ref(symbol_name);
       if(should_init_symbol(sym))
       {
+        if(
+          !class_literal_phase &&
+          get_class_literal_initializer(sym, symbol_table) != nullptr)
+        {
+          journalling_symbol_tablet journalling_table =
+            journalling_symbol_tablet::wrap(symbol_table);
+          get_or_create_class_name_literal(
+            sym, journalling_table, string_refinement_enabled);
+          for(const auto &new_symbol_name : journalling_table.get_inserted())
+            additional_symbols.insert(id2string(new_symbol_name));
+          class_literals.insert(symbol_name);
+          continue;
+        }
         auto new_symbols = init_symbol(
           sym,
           code_block,
