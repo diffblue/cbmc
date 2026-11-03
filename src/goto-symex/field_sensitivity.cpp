@@ -9,6 +9,7 @@ Author: Michael Tautschnig
 #include "field_sensitivity.h"
 
 #include <util/arith_tools.h>
+#include <util/bitvector_types.h>
 #include <util/byte_operators.h>
 #include <util/c_types.h>
 #include <util/pointer_offset_size.h>
@@ -16,6 +17,8 @@ Author: Michael Tautschnig
 #include "goto_symex_state.h"
 #include "simplify_expr_with_value_set.h"
 #include "symex_target.h"
+
+#include <optional>
 
 #define ENABLE_ARRAY_FIELD_SENSITIVITY
 
@@ -31,6 +34,130 @@ exprt field_sensitivityt::apply(
     return get_fields(ns, state, ssa_expr, true);
 }
 
+std::optional<exprt> field_sensitivityt::apply_byte_extract_through_full_member(
+  const namespacet &ns,
+  goto_symex_statet &state,
+  const byte_extract_exprt &be,
+  const union_typet &union_type,
+  bool write) const
+{
+  const auto union_size = pointer_offset_bits(union_type, ns);
+  if(!union_size.has_value())
+    return {};
+
+  const auto is_byte_array = [&be](const typet &type)
+  {
+    if(type.id() != ID_array)
+      return false;
+    const typet &element = to_array_type(type).element_type();
+    return (element.id() == ID_unsignedbv || element.id() == ID_signedbv) &&
+           to_bitvector_type(element).get_width() == be.get_bits_per_byte();
+  };
+
+  const union_typet::componentt *full_member = nullptr;
+  for(const auto &component : union_type.components())
+  {
+    if(pointer_offset_bits(component.type(), ns) != *union_size)
+      continue;
+    if(is_byte_array(component.type()))
+    {
+      full_member = &component;
+      break;
+    }
+    if(full_member == nullptr)
+      full_member = &component;
+  }
+  if(full_member == nullptr)
+    return {};
+
+  byte_extract_exprt new_be{
+    be.id(),
+    member_exprt{be.op(), full_member->get_name(), full_member->type()},
+    be.offset(),
+    be.get_bits_per_byte(),
+    be.type()};
+  return apply(ns, state, std::move(new_be), write);
+}
+
+std::optional<exprt> field_sensitivityt::apply_byte_extract_through_member(
+  const namespacet &ns,
+  goto_symex_statet &state,
+  const byte_extract_exprt &be,
+  const struct_union_typet::componentt &component,
+  bool write) const
+{
+  ssa_exprt tmp = to_ssa_expr(be.op());
+  bool was_l2 = !tmp.get_level_2().empty();
+  tmp.remove_level_2();
+  const member_exprt member{tmp.get_original_expr(), component};
+  auto recursive_member =
+    get_subexpression_at_offset(member, be.offset(), be.type(), ns);
+  if(!recursive_member.has_value())
+    return {};
+
+  // We need to inspect the access path as the resulting expression may
+  // involve index expressions. When array field sensitivity is disabled
+  // or the size of the array that is indexed into is larger than
+  // max_field_sensitivity_array_size then only the expression up to (but
+  // excluding) said index expression can be turned into an ssa_exprt.
+  exprt full_exprt = *recursive_member;
+  exprt *for_ssa = &full_exprt;
+  exprt *parent = for_ssa;
+  while(parent->id() == ID_typecast)
+    parent = &to_typecast_expr(*parent).op();
+  while(parent->id() == ID_member || parent->id() == ID_index)
+  {
+    if(parent->id() == ID_member)
+    {
+      parent = &to_member_expr(*parent).compound();
+    }
+    else
+    {
+      parent = &to_index_expr(*parent).array();
+#ifdef ENABLE_ARRAY_FIELD_SENSITIVITY
+      if(
+        !to_array_type(parent->type()).size().is_constant() ||
+        numeric_cast_v<mp_integer>(
+          to_constant_expr(to_array_type(parent->type()).size())) >
+          max_field_sensitivity_array_size)
+      {
+        for_ssa = parent;
+      }
+#else
+      for_ssa = parent;
+#endif // ENABLE_ARRAY_FIELD_SENSITIVITY
+    }
+  }
+
+  if(for_ssa->id() == ID_index || for_ssa->id() == ID_member)
+  {
+    tmp.type() = for_ssa->type();
+    tmp.set_expression(*for_ssa);
+    if(was_l2)
+    {
+      *for_ssa =
+        apply(ns, state, state.rename(std::move(tmp), ns).get(), write);
+    }
+    else
+      *for_ssa = apply(ns, state, std::move(tmp), write);
+
+    return full_exprt;
+  }
+  else if(for_ssa->id() == ID_typecast)
+  {
+    if(was_l2)
+    {
+      *for_ssa = apply(ns, state, state.rename(*for_ssa, ns).get(), write);
+    }
+    else
+      *for_ssa = apply(ns, state, std::move(*for_ssa), write);
+
+    return full_exprt;
+  }
+
+  return {};
+}
+
 exprt field_sensitivityt::apply_byte_extract(
   const namespacet &ns,
   goto_symex_statet &state,
@@ -40,115 +167,52 @@ exprt field_sensitivityt::apply_byte_extract(
   if(be.op().type().id() != ID_union && be.op().type().id() != ID_union_tag)
     return be;
 
-  // For non-constant offsets, decompose through the widest union member so
-  // that field sensitivity can process the resulting struct/array expression.
-  // This avoids materialising the full union as a flat bitvector in the SMT
-  // encoding. The operand need not be an SSA expression (e.g., it may be an
-  // index into an array of unions when array field sensitivity is disabled).
+  const union_typet &union_type =
+    be.op().type().id() == ID_union_tag
+      ? ns.follow_tag(to_union_tag_type(be.op().type()))
+      : to_union_type(be.op().type());
+
+  // With a non-constant offset, decompose through a member that is as wide
+  // as the union, so that field sensitivity can process the resulting
+  // struct/array expression. This avoids materialising the full union as a
+  // flat bitvector in the SMT encoding. The operand need not be an SSA
+  // expression (e.g., it may be an index into an array of unions when array
+  // field sensitivity is disabled).
   if(!be.offset().is_constant())
   {
-    const union_typet &union_type =
-      be.op().type().id() == ID_union_tag
-        ? ns.follow_tag(to_union_tag_type(be.op().type()))
-        : to_union_type(be.op().type());
-
-    const auto union_size = pointer_offset_bits(union_type, ns);
-    const auto widest = union_type.find_widest_union_component(ns);
-    if(
-      widest.has_value() && union_size.has_value() &&
-      widest->second == *union_size)
-    {
-      byte_extract_exprt new_be{
-        be.id(),
-        member_exprt{be.op(), widest->first.get_name(), widest->first.type()},
-        be.offset(),
-        be.get_bits_per_byte(),
-        be.type()};
-      return apply(ns, state, std::move(new_be), write);
-    }
-
-    return be;
+    return apply_byte_extract_through_full_member(
+             ns, state, be, union_type, write)
+      .value_or(be);
   }
 
+  // At a constant offset, an operand that is not an SSA expression is left
+  // to the simplifier: constant propagation may have made it a byte_update
+  // of a union constant, from which the simplifier extracts the value
+  // written. A member expression around the operand would prevent this.
   if(!is_ssa_expr(be.op()))
     return be;
 
-  const union_typet &type = be.op().type().id() == ID_union_tag
-                              ? ns.follow_tag(to_union_tag_type(be.op().type()))
-                              : to_union_type(be.op().type());
-  for(const auto &comp : type.components())
+  for(const auto &component : union_type.components())
   {
-    ssa_exprt tmp = to_ssa_expr(be.op());
-    bool was_l2 = !tmp.get_level_2().empty();
-    tmp.remove_level_2();
-    const member_exprt member{tmp.get_original_expr(), comp};
-    auto recursive_member =
-      get_subexpression_at_offset(member, be.offset(), be.type(), ns);
-    if(!recursive_member.has_value())
-      continue;
-
-    // We need to inspect the access path as the resulting expression may
-    // involve index expressions. When array field sensitivity is disabled
-    // or the size of the array that is indexed into is larger than
-    // max_field_sensitivity_array_size then only the expression up to (but
-    // excluding) said index expression can be turned into an ssa_exprt.
-    exprt full_exprt = *recursive_member;
-    exprt *for_ssa = &full_exprt;
-    exprt *parent = for_ssa;
-    while(parent->id() == ID_typecast)
-      parent = &to_typecast_expr(*parent).op();
-    while(parent->id() == ID_member || parent->id() == ID_index)
+    if(
+      auto result =
+        apply_byte_extract_through_member(ns, state, be, component, write))
     {
-      if(parent->id() == ID_member)
-      {
-        parent = &to_member_expr(*parent).compound();
-      }
-      else
-      {
-        parent = &to_index_expr(*parent).array();
-#ifdef ENABLE_ARRAY_FIELD_SENSITIVITY
-        if(
-          !to_array_type(parent->type()).size().is_constant() ||
-          numeric_cast_v<mp_integer>(
-            to_constant_expr(to_array_type(parent->type()).size())) >
-            max_field_sensitivity_array_size)
-        {
-          for_ssa = parent;
-        }
-#else
-        for_ssa = parent;
-#endif // ENABLE_ARRAY_FIELD_SENSITIVITY
-      }
-    }
-
-    if(for_ssa->id() == ID_index || for_ssa->id() == ID_member)
-    {
-      tmp.type() = for_ssa->type();
-      tmp.set_expression(*for_ssa);
-      if(was_l2)
-      {
-        *for_ssa =
-          apply(ns, state, state.rename(std::move(tmp), ns).get(), write);
-      }
-      else
-        *for_ssa = apply(ns, state, std::move(tmp), write);
-
-      return full_exprt;
-    }
-    else if(for_ssa->id() == ID_typecast)
-    {
-      if(was_l2)
-      {
-        *for_ssa = apply(ns, state, state.rename(*for_ssa, ns).get(), write);
-      }
-      else
-        *for_ssa = apply(ns, state, std::move(*for_ssa), write);
-
-      return full_exprt;
+      return *result;
     }
   }
 
-  return be;
+  // No member has a subexpression of the extracted type at this offset:
+  // e.g. a pointer read from a union whose only member is a byte array
+  // (libc++'s aligned_storage<N>::type, `union type { unsigned char
+  // __data[N]; }', holding the object a std::function placed in it).
+  // Extract from a member as wide as the union instead, whose fields hold
+  // the bytes written. A byte array with more than
+  // max_field_sensitivity_array_size elements is a single symbol, though,
+  // so that the read value is not a constant then.
+  return apply_byte_extract_through_full_member(
+           ns, state, be, union_type, write)
+    .value_or(be);
 }
 
 exprt field_sensitivityt::apply(

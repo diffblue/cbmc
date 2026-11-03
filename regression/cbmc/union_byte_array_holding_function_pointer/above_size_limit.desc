@@ -1,0 +1,17 @@
+KNOWNBUG no-new-smt
+main.c
+-DBUFFER_SIZE=65 --unwind 1 --unwinding-assertions
+^\[main\.assertion\.1\] line \d+ assertion call\(p, &x\) == 14: SUCCESS$
+^\[main\.assertion\.2\] line \d+ assertion call\(p, &x\) == 15: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+^\[call\.recursion\]
+--
+A byte array with more than max_field_sensitivity_array_size (64 by default)
+elements is a single SSA symbol, so the pointer read from it is not a
+constant and the call through it may target `call' as well. This would
+require rebuilding just the bytes that were read without expanding the whole
+array. With --max-field-sensitivity-array-size 65 the result is as expected.
