@@ -10,12 +10,14 @@ Author: Michael Tautschnig
 #define CPROVER_GOTO_SYMEX_FIELD_SENSITIVITY_H
 
 #include <util/ssa_expr.h>
+#include <util/std_types.h>
 
 class byte_extract_exprt;
 class namespacet;
 class goto_symex_statet;
 class symex_targett;
 class value_sett;
+class union_typet;
 
 class field_sensitive_ssa_exprt : public exprt
 {
@@ -228,6 +230,35 @@ private:
     const namespacet &ns,
     goto_symex_statet &state,
     const byte_extract_exprt &expr,
+    bool write) const;
+
+  /// Rewrite \p be, a byte_extract from a union of type \p union_type, to a
+  /// byte_extract from a member that is as wide as the union, and apply field
+  /// sensitivity to it. Every assignment to the union writes each member (see
+  /// field_assignments_rec), so such a member holds all bytes of the union.
+  /// Among several such members, a byte array (an array of an integer type
+  /// as wide as a byte of \p be) is preferred, as the simplifier can
+  /// combine the elements that are read into the value written.
+  /// \return the rewritten expression, or an empty optional if no member is
+  ///   as wide as the union
+  [[nodiscard]] std::optional<exprt> apply_byte_extract_through_full_member(
+    const namespacet &ns,
+    goto_symex_statet &state,
+    const byte_extract_exprt &be,
+    const union_typet &union_type,
+    bool write) const;
+
+  /// Rewrite \p be, a byte_extract at a constant offset from an SSA
+  /// expression of union type, to the subexpression of the member \p
+  /// component that has the extracted type at that offset, and apply field
+  /// sensitivity to the part of it that is an SSA expression.
+  /// \return the rewritten expression, or an empty optional if \p component
+  ///   has no such subexpression
+  [[nodiscard]] std::optional<exprt> apply_byte_extract_through_member(
+    const namespacet &ns,
+    goto_symex_statet &state,
+    const byte_extract_exprt &be,
+    const struct_union_typet::componentt &component,
     bool write) const;
 };
 

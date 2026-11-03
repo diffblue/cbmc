@@ -1,0 +1,17 @@
+CORE no-new-smt
+main.c
+-DPADDED_STRUCT_FIRST --unwind 1 --unwinding-assertions
+^\[main\.assertion\.1\] line \d+ assertion call\(p, &x\) == 14: SUCCESS$
+^\[main\.assertion\.2\] line \d+ assertion call\(p, &x\) == 15: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+^\[call\.recursion\]
+--
+The union has two members as wide as the union, a struct with padding
+declared first and a byte array. The read is rewritten to the byte array,
+whose elements the simplifier combines into the pointer that was written.
+Reading through the struct instead would combine its first member and its
+padding, which the simplifier does not fold back into the pointer.
