@@ -799,12 +799,26 @@ static irep_idt get_class_method_name(irep_idt class_id)
   return id2string(class_id) + ".getClass:()Ljava/lang/Class;";
 }
 
-/// Name of the global flag that records whether the class literal of
-/// \p class_id, which \ref create_get_class_methods created, has been
-/// initialised.
-static irep_idt lazy_class_literal_initialized_name(irep_idt class_id)
+/// Name of the global that \ref get_class_method_body uses to store the
+/// java.lang.Class object of \p class_id if the program does not refer to
+/// its class literal. It is null until getClass is first called on an object
+/// of that class.
+static irep_idt lazy_class_object_name(irep_idt class_id)
 {
-  return id2string(class_id) + "@class_model_initialized";
+  return id2string(class_id) + "@class_object";
+}
+
+/// Signature of the method of the model of java.lang.Class that returns the
+/// Class object of a class whose class literal the program does not refer
+/// to. It takes the same arguments as cproverInitializeClassLiteral, and
+/// returns the Class object that Class.forName created for this class, if
+/// any, and a new one otherwise.
+static const irep_idt &class_object_factory_signature()
+{
+  static const irep_idt signature =
+    "java::java.lang.Class.cproverGetClassObject:"
+    "(Ljava/lang/String;ZZZZZZZ)Ljava/lang/Class;";
+  return signature;
 }
 
 static const irep_idt &object_get_class_name()
@@ -921,6 +935,8 @@ static void create_get_class_methods(
   const java_method_typet object_get_class_type =
     to_java_method_type(object_get_class->type);
 
+  const bool have_class_object_factory =
+    symbol_table.has_symbol(class_object_factory_signature());
   const bool have_class_literal_initializer =
     symbol_table.has_symbol(get_java_class_literal_initializer_signature());
 
@@ -942,22 +958,28 @@ static void create_get_class_methods(
 
   for(const irep_idt &class_id : class_ids)
   {
-    // If the program does not refer to the class literal, create one that is
-    // only initialised once getClass is first called for this class (see
-    // get_class_method_body): initialising the class literals of all classes
-    // in __CPROVER_initialize would be expensive with symex-driven lazy
-    // loading, which does not remove unused globals. Any String literal
-    // holding the name of the class must be created now, so that
-    // __CPROVER_initialize initialises it.
+    // If the program does not refer to the class literal, the Class object
+    // is only created or initialised once getClass is first called for this
+    // class (see get_class_method_body): initialising the class literals of
+    // all classes in __CPROVER_initialize would be expensive with
+    // symex-driven lazy loading, which does not remove unused globals. Any
+    // String literal holding the name of the class must be created now, so
+    // that __CPROVER_initialize initialises it.
     const irep_idt literal_id = id2string(class_id) + JAVA_CLASS_MODEL_SUFFIX;
-    if(!symbol_table.has_symbol(literal_id) && have_class_literal_initializer)
+    if(
+      !symbol_table.has_symbol(literal_id) &&
+      (have_class_object_factory || have_class_literal_initializer))
     {
-      get_or_create_class_literal_symbol(class_id, symbol_table);
-      symbol_table.get_writeable_ref(literal_id)
-        .type.set(ID_C_no_initialization_required, true);
+      if(!have_class_object_factory)
+      {
+        get_or_create_class_literal_symbol(class_id, symbol_table);
+        symbol_table.get_writeable_ref(literal_id)
+          .type.set(ID_C_no_initialization_required, true);
+      }
       add_get_class_global(
-        lazy_class_literal_initialized_name(class_id),
-        from_integer(0, java_boolean_type()),
+        lazy_class_object_name(class_id),
+        null_pointer_exprt{
+          to_pointer_type(object_get_class_type.return_type())},
         symbol_table);
       if(!use_class_identifier(symbol_table, string_refinement_enabled))
       {
@@ -1050,16 +1072,20 @@ static exprt get_class_name(
   return name.symbol_expr();
 }
 
-/// Code that initialises the class literal of the class of the getClass
-/// override \p method, which the program does not refer to, in the same way
-/// as java_static_lifetime_init does for other class literals.
+/// Code that obtains the Class object of the class of the getClass override
+/// \p method, whose class literal the program does not refer to, and stores
+/// it in the global named \ref lazy_class_object_name. It is obtained from
+/// the method of the model of java.lang.Class named
+/// \ref class_object_factory_signature, if that exists. Otherwise, the class
+/// literal is initialised in the same way as java_static_lifetime_init does
+/// for other class literals.
 /// \param method: getClass override
 /// \param class_id: class of \p method
 /// \param symbol_table: global symbol table
 /// \param string_refinement_enabled: true if --refine-strings is enabled
 /// \param message_handler: message handler
 /// \return the initialisation code
-static code_blockt lazy_class_literal_initialization(
+static code_blockt lazy_class_object_initialization(
   const symbolt &method,
   irep_idt class_id,
   symbol_table_baset &symbol_table,
@@ -1069,39 +1095,69 @@ static code_blockt lazy_class_literal_initialization(
   code_blockt init;
   exprt name = get_class_name(
     method, class_id, symbol_table, string_refinement_enabled, init);
-  const symbolt &class_symbol = symbol_table.lookup_ref(class_id);
-  java_initialize_class_literal(
-    symbol_table.lookup_ref(id2string(class_id) + JAVA_CLASS_MODEL_SUFFIX)
-      .symbol_expr(),
-    symbol_table.lookup_ref(get_java_class_literal_initializer_signature()),
-    java_class_literal_initializer_arguments(
-      to_java_class_type(class_symbol.type),
-      false,
-      std::move(name),
-      method.location),
-    namespacet{symbol_table},
-    message_handler,
-    init);
+  exprt::operandst arguments = java_class_literal_initializer_arguments(
+    to_java_class_type(symbol_table.lookup_ref(class_id).type),
+    false,
+    std::move(name),
+    method.location);
+  const symbol_exprt class_object =
+    symbol_table.lookup_ref(lazy_class_object_name(class_id)).symbol_expr();
+
+  if(
+    const symbolt *factory =
+      symbol_table.lookup(class_object_factory_signature()))
+  {
+    const symbolt &result = fresh_java_symbol(
+      to_java_method_type(factory->type).return_type(),
+      "class_object",
+      method.location,
+      method.name,
+      symbol_table);
+    init.add(code_frontend_declt{result.symbol_expr()});
+    init.add(code_function_callt{
+      result.symbol_expr(), factory->symbol_expr(), std::move(arguments)});
+    init.add(code_frontend_assignt{
+      class_object,
+      typecast_exprt::conditional_cast(
+        result.symbol_expr(), class_object.type())});
+  }
+  else
+  {
+    const symbol_exprt class_literal =
+      symbol_table.lookup_ref(id2string(class_id) + JAVA_CLASS_MODEL_SUFFIX)
+        .symbol_expr();
+    java_initialize_class_literal(
+      class_literal,
+      symbol_table.lookup_ref(get_java_class_literal_initializer_signature()),
+      std::move(arguments),
+      namespacet{symbol_table},
+      message_handler,
+      init);
+    init.add(code_frontend_assignt{
+      class_object,
+      typecast_exprt::conditional_cast(
+        address_of_exprt{class_literal}, class_object.type())});
+  }
+
   return init;
 }
 
 /// Body of an override of java.lang.Object.getClass created by
-/// \ref create_get_class_methods for class C:
+/// \ref create_get_class_methods for class C. If the program refers to the
+/// class literal of C, which __CPROVER_initialize then initialises, or the
+/// model of java.lang.Class has neither cproverGetClassObject nor
+/// cproverInitializeClassLiteral:
 /// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 /// return &C@class_model;
 /// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/// If the program does not refer to the class literal, so that
-/// __CPROVER_initialize does not initialise it, the class literal is
-/// initialised on the first call instead (see
-/// \ref lazy_class_literal_initialization):
+/// Otherwise, the Class object is obtained on the first call (see
+/// \ref lazy_class_object_initialization), e.g., from the model of
+/// java.lang.Class, which returns the object that Class.forName created for
+/// C, if any:
 /// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/// if(!C@class_model_initialized)
-/// {
-///   C@class_model_initialized = true;
-///   C@class_model = { zero-initialised object of type java.lang.Class };
-///   C@class_model.cproverInitializeClassLiteral("C", ...);
-/// }
-/// return &C@class_model;
+/// if(C@class_object == null)
+///   C@class_object = Class.cproverGetClassObject("C", ...);
+/// return C@class_object;
 /// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 /// \param function_id: name of the method
 /// \param symbol_table: global symbol table
@@ -1119,34 +1175,35 @@ static codet get_class_method_body(
 
   const auto class_id = declaring_class(symbol);
   INVARIANT(class_id.has_value(), "getClass override must have a class");
+  const typet &return_type = to_java_method_type(symbol.type).return_type();
 
   code_blockt code;
 
-  if(
-    const symbolt *initialized =
-      symbol_table.lookup(lazy_class_literal_initialized_name(*class_id)))
+  const symbolt *class_object =
+    symbol_table.lookup(lazy_class_object_name(*class_id));
+  if(class_object == nullptr)
   {
-    code_blockt init;
-    init.add(code_frontend_assignt{
-      initialized->symbol_expr(), from_integer(1, java_boolean_type())});
-    init.append(lazy_class_literal_initialization(
+    const symbol_exprt class_literal =
+      symbol_table.lookup_ref(id2string(*class_id) + JAVA_CLASS_MODEL_SUFFIX)
+        .symbol_expr();
+    code.add(code_frontend_returnt{typecast_exprt::conditional_cast(
+      address_of_exprt{class_literal}, return_type)});
+    return std::move(code);
+  }
+
+  const symbol_exprt class_object_expr = class_object->symbol_expr();
+  code.add(code_ifthenelset{
+    equal_exprt{
+      class_object_expr,
+      null_pointer_exprt{to_pointer_type(class_object_expr.type())}},
+    lazy_class_object_initialization(
       symbol,
       *class_id,
       symbol_table,
       string_refinement_enabled,
-      message_handler));
-    code.add(code_ifthenelset{
-      equal_exprt{
-        initialized->symbol_expr(), from_integer(0, java_boolean_type())},
-      std::move(init)});
-  }
-
-  const symbol_exprt class_literal =
-    symbol_table.lookup_ref(id2string(*class_id) + JAVA_CLASS_MODEL_SUFFIX)
-      .symbol_expr();
-  code.add(code_frontend_returnt{typecast_exprt::conditional_cast(
-    address_of_exprt{class_literal},
-    to_java_method_type(symbol.type).return_type())});
+      message_handler)});
+  code.add(code_frontend_returnt{
+    typecast_exprt::conditional_cast(class_object_expr, return_type)});
   return std::move(code);
 }
 
