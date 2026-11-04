@@ -1,3 +1,5 @@
+import org.cprover.CProver;
+
 public class Test {
   static class A {
     int x;
@@ -87,6 +89,20 @@ public class Test {
     String[] a = new String[0];
     assert a.getClass() == a.getClass();
     assert a.getClass() == String[].class;
+  }
+
+  static Class<?> fromOtherThread;
+
+  // With --java-threading, the thread that obtains the Class object of a
+  // class whose class literal the program does not refer to must not
+  // initialise it while another thread uses it.
+  public static void twoThreads() {
+    CProver.startThread(333);
+    fromOtherThread = new C().getClass();
+    CProver.endThread(333);
+    Class<?> c = new C().getClass();
+    assert c.getName() != null;
+    assert fromOtherThread == null || fromOtherThread == c;
   }
 
   public static void mustFail(int i) {

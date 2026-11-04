@@ -1,3 +1,5 @@
+import org.cprover.CProver;
+
 public class Test {
   static class A {}
   static class B {}
@@ -47,6 +49,27 @@ public class Test {
     assert new Object().getClass() == o.getClass();
     Object a = new A();
     assert a.getClass() != o.getClass();
+  }
+
+  static Class<?> fromOtherThread;
+
+  // With --java-threading, two threads that call getClass for the same class
+  // must obtain the same Class object.
+  public static void twoThreadsGetClass() {
+    CProver.startThread(333);
+    fromOtherThread = new A().getClass();
+    CProver.endThread(333);
+    Class<?> c = new A().getClass();
+    assert fromOtherThread == null || fromOtherThread == c;
+  }
+
+  // The same holds if one of them calls Class.forName instead.
+  public static void twoThreadsForName() {
+    CProver.startThread(333);
+    fromOtherThread = Class.forName("Test$A");
+    CProver.endThread(333);
+    Class<?> c = new A().getClass();
+    assert fromOtherThread == null || fromOtherThread == c;
   }
 
   public static void mustFail() {

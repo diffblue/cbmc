@@ -16,27 +16,44 @@ public class Class<T> {
   public boolean isEnum() { return cproverIsEnum; }
   public boolean desiredAssertionStatus() { return true; }
 
-  private static Class<?> findOther(String name) {
-    for (Class<?> c = others[0]; c != null; c = c.cproverNextClass)
+  // Find the Class object for name in the list starting at head, if any
+  private static Class<?> find(Class<?> head, String name) {
+    for (Class<?> c = head; c != null; c = c.cproverNextClass)
       if (name.equals(c.name))
         return c;
     return null;
   }
 
-  private static Class<?> newOther(String name) {
-    Class<?> c = new Class<>();
-    c.name = name;
-    c.cproverNextClass = others[0];
-    others[0] = c;
+  // Return the Class object for name in others, adding fresh if there is
+  // none. With --java-threading, this is atomic, so that two threads cannot
+  // both find that there is no Class object for name and add one each.
+  // Only the class literals, which JBMC creates before running the program,
+  // are searched outside the atomic section. Within the atomic section, no
+  // objects are created, no static methods called and no static fields
+  // accessed, as these run JBMC's static initializer wrappers, which use
+  // atomic sections themselves, and atomic sections cannot be nested.
+  private static Class<?> findOrAddOther(
+    Class<?>[] others, String name, Class<?> fresh) {
+    org.cprover.CProver.atomicBegin();
+    Class<?> c = others[0];
+    while (c != null && !name.equals(c.name))
+      c = c.cproverNextClass;
+    if (c == null) {
+      c = fresh;
+      c.cproverNextClass = others[0];
+      others[0] = c;
+    }
+    org.cprover.CProver.atomicEnd();
     return c;
   }
 
   public static Class<?> forName(String name) {
-    for (Class<?> c = literals[0]; c != null; c = c.cproverNextClass)
-      if (name.equals(c.name))
-        return c;
-    Class<?> c = findOther(name);
-    return c != null ? c : newOther(name);
+    Class<?> c = find(literals[0], name);
+    if (c != null)
+      return c;
+    Class<?> fresh = new Class<>();
+    fresh.name = name;
+    return findOrAddOther(others, name, fresh);
   }
 
   @org.cprover.MustNotThrow
@@ -65,9 +82,9 @@ public class Class<T> {
     boolean isLocalClass,
     boolean isMemberClass,
     boolean isEnum) {
-    Class<?> c = findOther(name);
-    if (c == null)
-      c = newOther(name);
+    Class<?> fresh = new Class<>();
+    fresh.name = name;
+    Class<?> c = findOrAddOther(others, name, fresh);
     c.cproverIsEnum = isEnum;
     return c;
   }

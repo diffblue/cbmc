@@ -1,0 +1,13 @@
+CORE
+Test
+--function Test.noClassLiteral --java-threading -cp `../../../../scripts/format_classpath.sh target/classes ../../../lib/java-models-library/target/core-models.jar ../../../lib/java-models-library/target/cprover-api.jar`
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+With --java-threading, the class literal of a class that the program does not
+otherwise refer to is initialised on the first call of getClass using the
+protocol of the thread-safe static initializer wrappers. This test only runs a
+single thread; see twoThreads.desc for one with two threads.

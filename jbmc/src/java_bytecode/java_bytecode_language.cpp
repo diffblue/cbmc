@@ -808,6 +808,14 @@ static irep_idt lazy_class_object_name(irep_idt class_id)
   return id2string(class_id) + "@class_object";
 }
 
+/// Name of the global that, with --java-threading, records whether a thread
+/// has started (1) or completed (2) obtaining the Class object stored in
+/// \ref lazy_class_object_name.
+static irep_idt lazy_class_object_state_name(irep_idt class_id)
+{
+  return id2string(class_id) + "@class_object_state";
+}
+
 /// Signature of the method of the model of java.lang.Class that returns the
 /// Class object of a class whose class literal the program does not refer
 /// to. It takes the same arguments as cproverInitializeClassLiteral, and
@@ -923,10 +931,12 @@ static void add_get_class_method(
 /// \param synthetic_methods: synthetic method map, to which the methods are
 ///   added
 /// \param string_refinement_enabled: true if --refine-strings is enabled
+/// \param threading_support: true if --java-threading was given
 static void create_get_class_methods(
   symbol_table_baset &symbol_table,
   synthetic_methods_mapt &synthetic_methods,
-  bool string_refinement_enabled)
+  bool string_refinement_enabled,
+  bool threading_support)
 {
   const symbolt *object_get_class =
     symbol_table.lookup(object_get_class_name());
@@ -981,6 +991,13 @@ static void create_get_class_methods(
         null_pointer_exprt{
           to_pointer_type(object_get_class_type.return_type())},
         symbol_table);
+      if(threading_support)
+      {
+        add_get_class_global(
+          lazy_class_object_state_name(class_id),
+          from_integer(0, java_int_type()),
+          symbol_table);
+      }
       if(!use_class_identifier(symbol_table, string_refinement_enabled))
       {
         get_or_create_class_name_literal(
@@ -1142,6 +1159,74 @@ static code_blockt lazy_class_object_initialization(
   return init;
 }
 
+/// With --java-threading, make the code \p init, which obtains the Class object
+/// of the class of the getClass override \p method, thread-safe: only one
+/// thread obtains the Class object, and other threads wait for it to complete,
+/// as in the thread-safe static initializer wrappers (see
+/// get_thread_safe_clinit_wrapper_body):
+/// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/// ATOMIC_BEGIN
+/// assume(C@class_object_state != 1);
+/// must_init = C@class_object_state == 0;
+/// if(must_init)
+///   C@class_object_state = 1;
+/// ATOMIC_END
+/// if(must_init)
+/// {
+///   init
+///   ATOMIC_BEGIN
+///   C@class_object_state = 2;
+///   ATOMIC_END
+/// }
+/// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/// Unlike static initializers, \p init does not call getClass for the same
+/// class (see \ref use_class_identifier), so that this need not handle
+/// recursive initialisation by the same thread, which the assumption would
+/// otherwise cut off. This requires the methods of the model of
+/// java.lang.Class that \p init calls not to call getClass on an object of
+/// that class.
+/// \param method: getClass override
+/// \param state: global named \ref lazy_class_object_state_name
+/// \param init: code that obtains the Class object
+/// \param symbol_table: global symbol table
+/// \return the thread-safe code
+static code_blockt thread_safe_class_object_initialization(
+  const symbolt &method,
+  const symbol_exprt &state,
+  code_blockt init,
+  symbol_table_baset &symbol_table)
+{
+  auto state_value = [](int value)
+  { return from_integer(value, java_int_type()); };
+  const symbol_exprt must_init = fresh_java_symbol(
+                                   java_boolean_type(),
+                                   "must_init",
+                                   method.location,
+                                   method.name,
+                                   symbol_table)
+                                   .symbol_expr();
+
+  code_blockt code;
+  code.add(code_frontend_declt{must_init});
+  code.add(codet{ID_atomic_begin});
+  code.add(code_assumet{notequal_exprt{state, state_value(1)}});
+  code.add(code_frontend_assignt{
+    must_init,
+    typecast_exprt{equal_exprt{state, state_value(0)}, java_boolean_type()}});
+  code.add(code_ifthenelset{
+    equal_exprt{state, state_value(0)},
+    code_frontend_assignt{state, state_value(1)}});
+  code.add(codet{ID_atomic_end});
+
+  init.add(codet{ID_atomic_begin});
+  init.add(code_frontend_assignt{state, state_value(2)});
+  init.add(codet{ID_atomic_end});
+  code.add(code_ifthenelset{
+    notequal_exprt{must_init, from_integer(0, java_boolean_type())},
+    std::move(init)});
+  return code;
+}
+
 /// Body of an override of java.lang.Object.getClass created by
 /// \ref create_get_class_methods for class C. If the program refers to the
 /// class literal of C, which __CPROVER_initialize then initialises, or the
@@ -1159,15 +1244,19 @@ static code_blockt lazy_class_object_initialization(
 ///   C@class_object = Class.cproverGetClassObject("C", ...);
 /// return C@class_object;
 /// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/// With --java-threading, the null check is replaced by the protocol of
+/// \ref thread_safe_class_object_initialization.
 /// \param function_id: name of the method
 /// \param symbol_table: global symbol table
 /// \param string_refinement_enabled: true if --refine-strings is enabled
+/// \param threading_support: true if --java-threading was given
 /// \param message_handler: message handler
 /// \return code of the method
 static codet get_class_method_body(
   irep_idt function_id,
   symbol_table_baset &symbol_table,
   bool string_refinement_enabled,
+  bool threading_support,
   message_handlert &message_handler)
 {
   const symbolt &symbol = symbol_table.lookup_ref(function_id);
@@ -1192,16 +1281,27 @@ static codet get_class_method_body(
   }
 
   const symbol_exprt class_object_expr = class_object->symbol_expr();
-  code.add(code_ifthenelset{
-    equal_exprt{
-      class_object_expr,
-      null_pointer_exprt{to_pointer_type(class_object_expr.type())}},
-    lazy_class_object_initialization(
-      symbol,
-      *class_id,
-      symbol_table,
-      string_refinement_enabled,
-      message_handler)});
+  code_blockt init = lazy_class_object_initialization(
+    symbol,
+    *class_id,
+    symbol_table,
+    string_refinement_enabled,
+    message_handler);
+  const symbolt *state =
+    symbol_table.lookup(lazy_class_object_state_name(*class_id));
+  if(threading_support && state != nullptr)
+  {
+    code.append(thread_safe_class_object_initialization(
+      symbol, state->symbol_expr(), std::move(init), symbol_table));
+  }
+  else
+  {
+    code.add(code_ifthenelset{
+      equal_exprt{
+        class_object_expr,
+        null_pointer_exprt{to_pointer_type(class_object_expr.type())}},
+      std::move(init)});
+  }
   code.add(code_frontend_returnt{
     typecast_exprt::conditional_cast(class_object_expr, return_type)});
   return std::move(code);
@@ -1362,7 +1462,8 @@ bool java_bytecode_languaget::typecheck(
   create_get_class_methods(
     symbol_table,
     synthetic_methods,
-    language_options->string_refinement_enabled);
+    language_options->string_refinement_enabled,
+    language_options->threading_support);
 
   // For each reference to a stub global (that is, a global variable declared on
   // a class we don't have bytecode for, and therefore don't know the static
@@ -1871,6 +1972,7 @@ bool java_bytecode_languaget::convert_single_method_code(
         function_id,
         symbol_table,
         language_options->string_refinement_enabled,
+        language_options->threading_support,
         message_handler);
       break;
     case synthetic_method_typet::CREATE_ARRAY_WITH_TYPE:

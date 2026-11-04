@@ -1,0 +1,18 @@
+CORE
+Test
+--function Test.twoThreadsGetClass --java-threading --unwind 3 -cp `../../../../scripts/format_classpath.sh target/classes ../../../lib/java-models-library/target/core-models.jar ../../../lib/java-models-library/target/cprover-api.jar`
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^we don't support nesting of atomic sections
+--
+Two threads call getClass for the same class, whose class literal the program
+does not refer to, so that the Class object is obtained from
+cproverGetClassObject, which this test's model of java.lang.Class makes atomic.
+The test checks that the protocol of the getClass override works with such a
+model. It does not show that the protocol is needed: with this model, both
+threads obtain the same object anyway, and with a model without atomic
+sections, JBMC did not report a violation either. get-class/twoThreads.desc
+does show that the protocol is needed.

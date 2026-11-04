@@ -1,0 +1,14 @@
+CORE
+Test
+--function Test.forNameThenGetClass --java-threading -cp `../../../../scripts/format_classpath.sh target/classes ../../../lib/java-models-library/target/core-models.jar ../../../lib/java-models-library/target/cprover-api.jar`
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+With --java-threading, getClass obtains the Class object using the same
+protocol as the thread-safe static initializer wrappers. This test only runs a
+single thread, and thus only checks that the protocol does not break the
+agreement of getClass and Class.forName; twoThreadsGetClass.desc and
+twoThreadsForName.desc use two threads.
