@@ -209,8 +209,12 @@ ieee_float_spect float_bvt::get_spec(const exprt &expr)
 
 exprt float_bvt::abs(const exprt &op, const ieee_float_spect &spec)
 {
-  // we mask away the sign bit, which is the most significant bit
-  const mp_integer v = power(2, spec.width() - 1) - 1;
+  // we clear the sign bit; for x86 extended in padded storage the sign
+  // bit is the top bit of the value rather than the top bit of the storage
+  // container, and the padding is kept.
+  const mp_integer all_ones = power(2, spec.width()) - 1;
+  const mp_integer sign_bit_mask = power(2, spec.sign_index());
+  const mp_integer v = all_ones - sign_bit_mask;
 
   const constant_exprt mask(integer2bvrep(v, spec.width()), op.type());
 
@@ -219,8 +223,10 @@ exprt float_bvt::abs(const exprt &op, const ieee_float_spect &spec)
 
 exprt float_bvt::negation(const exprt &op, const ieee_float_spect &spec)
 {
-  // we flip the sign bit with an xor
-  const mp_integer v = power(2, spec.width() - 1);
+  // we flip the sign bit with an xor; for x86 extended in padded storage
+  // the sign bit is the top bit of the value rather than the top bit of the
+  // storage container, and the padding is kept.
+  const mp_integer v = power(2, spec.sign_index());
 
   constant_exprt mask(integer2bvrep(v, spec.width()), op.type());
 
@@ -242,22 +248,71 @@ exprt float_bvt::is_equal(
   exprt isnan1=isnan(src1, spec);
   const or_exprt nan(isnan0, isnan1);
 
-  const equal_exprt bitwise_equal(src0, src1);
+  // Bitwise equality must ignore any storage padding above the value
+  // bits.  For x86 80-bit extended `long double` in padded 96-/128-bit
+  // storage the padding bits above value_width() are not part of the
+  // numeric value, and for symbolic inputs they are unconstrained --
+  // without this mask a == a could be spuriously false because the
+  // SAT solver could pick different padding for the two operands.
+  const exprt bitwise_equal = canonical_value_bits_equal(src0, src1, spec);
 
   return and_exprt(
     or_exprt(bitwise_equal, both_zero),
     not_exprt(nan));
 }
 
+exprt float_bvt::canonical_value_bits(
+  const exprt &src,
+  const ieee_float_spect &spec)
+{
+  const unsignedbv_typet value_type{spec.value_width()};
+  if(!spec.x86_extended)
+  {
+    return typecast_exprt{
+      typecast_exprt{src, bv_typet{spec.width()}}, value_type};
+  }
+
+  // Drop the storage-padding bits above value_width().
+  const exprt value = extractbits_exprt{src, 0, value_type};
+
+  // A pseudo-denormal (exponent 0, integer bit 1) has the same value as the
+  // encoding with exponent 1.  Setting the least significant exponent bit
+  // when the exponent is zero and the integer bit is set yields that
+  // encoding.
+  const and_exprt pseudo_denormal{
+    exponent_all_zeros(src, spec),
+    extractbit_exprt{src, spec.integer_bit_index()}};
+  const exprt exp_lsb_mask =
+    from_integer(power(2, spec.exponent_lsb()), value_type);
+  return if_exprt{pseudo_denormal, bitor_exprt{value, exp_lsb_mask}, value};
+}
+
+exprt float_bvt::canonical_value_bits_equal(
+  const exprt &src0,
+  const exprt &src1,
+  const ieee_float_spect &spec)
+{
+  return equal_exprt{
+    canonical_value_bits(src0, spec), canonical_value_bits(src1, spec)};
+}
+
 exprt float_bvt::is_zero(const exprt &src)
 {
-  // we mask away the sign bit, which is the most significant bit
-  const floatbv_typet &type=to_floatbv_type(src.type());
-  std::size_t width=type.get_width();
+  // We test that all value bits except the sign bit are zero.  For x86
+  // 80-bit extended `long double` in padded 96-/128-bit storage, the
+  // padding bits above the sign bit are not part of the numeric value,
+  // and for symbolic inputs they are unconstrained.  The mask covers
+  // the fraction, the explicit integer bit, and the exponent, and
+  // clears the sign bit and any storage padding.
+  const floatbv_typet &type = to_floatbv_type(src.type());
+  const ieee_float_spect spec{type};
+  const std::size_t width = type.get_width();
 
-  const mp_integer v = power(2, width - 1) - 1;
+  // Mask of all-ones in bit positions [0, sign_index()) and zero
+  // everywhere else (sign bit and any padding above).
+  const mp_integer mask_value = power(2, spec.sign_index()) - 1;
 
-  constant_exprt mask(integer2bvrep(v, width), src.type());
+  constant_exprt mask{integer2bvrep(mask_value, width), src.type()};
 
   ieee_float_valuet z(type);
   z.make_zero();
@@ -313,9 +368,18 @@ void float_bvt::rounding_mode_bitst::get(const exprt &rm)
 
 exprt float_bvt::sign_bit(const exprt &op)
 {
-  const bitvector_typet &bv_type=to_bitvector_type(op.type());
-  std::size_t width=bv_type.get_width();
-  return extractbit_exprt(op, width-1);
+  // For floatbv operands, the sign bit is the top bit of the encoded
+  // value, which for x86 80-bit extended in padded 96-/128-bit storage is
+  // not the top bit of the storage container.  For non-floatbv bit-vector
+  // operands (e.g. when this helper is reused from from_signed_integer),
+  // the sign is the top bit of the bit-vector.
+  if(op.type().id() == ID_floatbv)
+  {
+    const ieee_float_spect spec{to_floatbv_type(op.type())};
+    return extractbit_exprt(op, spec.sign_index());
+  }
+  const bitvector_typet &bv_type = to_bitvector_type(op.type());
+  return extractbit_exprt(op, bv_type.get_width() - 1);
 }
 
 exprt float_bvt::from_signed_integer(
@@ -610,8 +674,9 @@ exprt float_bvt::round_to_integral(
   const exprt exp_ge_f =
     binary_relation_exprt{exponent, ID_ge, from_integer(spec.f, exp_type)};
 
-  // magnitudes of non-NaN values order like their unsigned encodings
-  const mp_integer magnitude_mask = power(2, width - 1) - 1;
+  // magnitudes of non-NaN values order like their unsigned encodings; the
+  // magnitude excludes the sign bit and any storage padding above it
+  const mp_integer magnitude_mask = power(2, spec.sign_index()) - 1;
   const exprt magnitude =
     bitand_exprt{src_uint, from_integer(magnitude_mask, uint_type)};
   ieee_floatt one_float{spec, ieee_floatt::ROUND_TO_ZERO};
@@ -650,7 +715,18 @@ exprt float_bvt::round_to_integral(
     if_exprt{abs_lt_1, sticky_lt1, sticky_ge1});
 
   const exprt masked = bitand_exprt{src_uint, bitnot_exprt{low_mask}};
-  const exprt result_uint = if_exprt{inc, plus_exprt{masked, unit}, masked};
+  exprt result_uint = if_exprt{inc, plus_exprt{masked, unit}, masked};
+  // For x86 80-bit extended, the integer bit is explicit: a carry out of
+  // the fraction bits clears it while incrementing the exponent. As all
+  // results for |x| >= 1 are normal, set it again; for |x| < 1 the result
+  // is a zero or a one, whose encodings are right.
+  if(spec.x86_extended)
+  {
+    const exprt integer_bit =
+      from_integer(power(2, spec.integer_bit_index()), uint_type);
+    result_uint =
+      if_exprt{abs_lt_1, result_uint, bitor_exprt{result_uint, integer_bit}};
+  }
 
   const exprt result = extractbits_exprt{result_uint, 0, spec.to_type()};
   return if_exprt{or_exprt{is_special, exp_ge_f}, src, result};
@@ -660,9 +736,21 @@ exprt float_bvt::isnormal(
   const exprt &src,
   const ieee_float_spect &spec)
 {
+  // For x86 80-bit extended, the explicit integer bit must be set: with a
+  // non-zero exponent, encodings with a cleared integer bit are unnormals,
+  // which x87 hardware rejects as invalid operands, and we treat as NaN.  A
+  // pseudo-denormal (zero exponent, integer bit set) denotes the value
+  // 2^(1-bias) * 1.fraction, which is normal.
+  if(spec.x86_extended)
+  {
+    return and_exprt{
+      extractbit_exprt{src, spec.integer_bit_index()},
+      not_exprt{exponent_all_ones(src, spec)}};
+  }
+
   return and_exprt(
-           not_exprt(exponent_all_zeros(src, spec)),
-           not_exprt(exponent_all_ones(src, spec)));
+    not_exprt(exponent_all_zeros(src, spec)),
+    not_exprt(exponent_all_ones(src, spec)));
 }
 
 /// Subtracts the exponents
@@ -1180,6 +1268,9 @@ exprt float_bvt::relation(
     rel == relt::EQ || rel == relt::LT || rel == relt::LE,
     "relation should be equality, less-than, or less-or-equal");
 
+  if(rel == relt::EQ)
+    return is_equal(src1, src2, spec);
+
   // special cases: -0 and 0 are equal
   const exprt is_zero1 = is_zero(src1);
   const exprt is_zero2 = is_zero(src2);
@@ -1192,7 +1283,11 @@ exprt float_bvt::relation(
 
   if(rel==relt::LT || rel==relt::LE)
   {
-    const equal_exprt bitwise_equal(src1, src2);
+    // Compare the canonical encodings of the values, which ignore any
+    // storage padding (see canonical_value_bits).
+    const exprt value1 = canonical_value_bits(src1, spec);
+    const exprt value2 = canonical_value_bits(src2, spec);
+    const equal_exprt bitwise_equal{value1, value2};
 
     // signs different? trivial! Unless Zero.
 
@@ -1201,14 +1296,7 @@ exprt float_bvt::relation(
     // as long as the signs match: compare like unsigned numbers
 
     // this works due to the BIAS
-    const binary_relation_exprt less_than1(
-      typecast_exprt(
-        typecast_exprt(src1, bv_typet(spec.width())),
-        unsignedbv_typet(spec.width())),
-      ID_lt,
-      typecast_exprt(
-        typecast_exprt(src2, bv_typet(spec.width())),
-        unsignedbv_typet(spec.width())));
+    const binary_relation_exprt less_than1(value1, ID_lt, value2);
 
     // if both are negative (and not the same), need to turn around!
     const notequal_exprt less_than2(
@@ -1235,14 +1323,6 @@ exprt float_bvt::relation(
     else
       UNREACHABLE;
   }
-  else if(rel==relt::EQ)
-  {
-    const equal_exprt bitwise_equal(src1, src2);
-
-    return and_exprt(
-      or_exprt(bitwise_equal, both_zero),
-      not_exprt(nan));
-  }
 
   UNREACHABLE;
   return false_exprt();
@@ -1252,9 +1332,14 @@ exprt float_bvt::isinf(
   const exprt &src,
   const ieee_float_spect &spec)
 {
-  return and_exprt(
-    exponent_all_ones(src, spec),
-    fraction_all_zeros(src, spec));
+  exprt result =
+    and_exprt(exponent_all_ones(src, spec), fraction_all_zeros(src, spec));
+  // For x86 80-bit extended, infinity requires the explicit integer bit to
+  // be set; with a cleared integer bit, the encoding is a pseudo-infinity,
+  // which isnan classifies as NaN.
+  if(spec.x86_extended)
+    result = and_exprt{result, extractbit_exprt{src, spec.integer_bit_index()}};
+  return result;
 }
 
 exprt float_bvt::isfinite(
@@ -1269,7 +1354,10 @@ exprt float_bvt::get_exponent(
   const exprt &src,
   const ieee_float_spect &spec)
 {
-  return extractbits_exprt(src, spec.f, unsignedbv_typet(spec.e));
+  // For IEEE the exponent sits at bits [f, f+e); for x86 80-bit
+  // extended the explicit integer bit occupies bit f, so the exponent
+  // is shifted up by one to bits [f+1, f+1+e).
+  return extractbits_exprt(src, spec.exponent_lsb(), unsignedbv_typet(spec.e));
 }
 
 /// Gets the fraction without hidden bit in a floating-point bit-vector src
@@ -1277,6 +1365,8 @@ exprt float_bvt::get_fraction(
   const exprt &src,
   const ieee_float_spect &spec)
 {
+  // The lower f bits of the encoding are the explicit fraction (no
+  // implicit/explicit integer bit) for both IEEE and x86 layouts.
   return extractbits_exprt(src, 0, unsignedbv_typet(spec.f));
 }
 
@@ -1284,8 +1374,21 @@ exprt float_bvt::isnan(
   const exprt &src,
   const ieee_float_spect &spec)
 {
-  return and_exprt(exponent_all_ones(src, spec),
-                   not_exprt(fraction_all_zeros(src, spec)));
+  exprt result = and_exprt(
+    exponent_all_ones(src, spec), not_exprt(fraction_all_zeros(src, spec)));
+  // For x86 80-bit extended, encodings with a cleared integer bit and a
+  // non-zero exponent (pseudo-NaN, pseudo-infinity, and unnormals) are
+  // invalid operands for x87 hardware, which produces the default NaN for
+  // them, and are therefore treated as NaN.
+  if(spec.x86_extended)
+  {
+    result = or_exprt{
+      result,
+      and_exprt{
+        not_exprt{exponent_all_zeros(src, spec)},
+        not_exprt{extractbit_exprt{src, spec.integer_bit_index()}}}};
+  }
+  return result;
 }
 
 /// normalize fraction/exponent pair returns 'zero' if fraction is zero
@@ -1764,11 +1867,21 @@ float_bvt::unbiased_floatt float_bvt::unpack(
 
   result.fraction=get_fraction(src, spec);
 
-  // add hidden bit
-  exprt hidden_bit=isnormal(src, spec);
-  result.fraction=
-    concatenation_exprt(hidden_bit, result.fraction,
-      unsignedbv_typet(spec.f+1));
+  if(spec.x86_extended)
+  {
+    // Use the explicit integer bit rather than synthesising a hidden bit.
+    exprt integer_bit = extractbit_exprt{src, spec.integer_bit_index()};
+    result.fraction = concatenation_exprt(
+      integer_bit, result.fraction, unsignedbv_typet(spec.f + 1));
+  }
+  else
+  {
+    // add hidden bit
+    exprt hidden_bit=isnormal(src, spec);
+    result.fraction=
+      concatenation_exprt(hidden_bit, result.fraction,
+        unsignedbv_typet(spec.f+1));
+  }
 
   result.exponent=get_exponent(src, spec);
 
@@ -1797,11 +1910,14 @@ exprt float_bvt::pack(
   // do sign -- we make this 'false' for NaN
   const if_exprt sign_bit(src.NaN, false_exprt(), src.sign);
 
-  // the fraction is zero in case of infinity,
-  // and one in case of NaN
+  // the fraction is zero in case of infinity; in case of NaN, it is one for
+  // the IEEE formats, and for x86 extended only its most significant bit
+  // (the quiet bit) is set, which with the integer bit yields the quiet NaN
+  // that ieee_float_valuet::pack produces
+  const mp_integer NaN_fraction = spec.x86_extended ? power(2, spec.f - 1) : 1;
   const if_exprt fraction(
     src.NaN,
-    from_integer(1, src.fraction.type()),
+    from_integer(NaN_fraction, src.fraction.type()),
     if_exprt(src.infinity, from_integer(0, src.fraction.type()), src.fraction));
 
   const or_exprt infinity_or_NaN(src.NaN, src.infinity);
@@ -1810,12 +1926,33 @@ exprt float_bvt::pack(
   const if_exprt exponent(
     infinity_or_NaN, from_integer(-1, src.exponent.type()), src.exponent);
 
-  // stitch all three together
-  return typecast_exprt(
-    concatenation_exprt(
-      {std::move(sign_bit), std::move(exponent), std::move(fraction)},
-      bv_typet(spec.f + spec.e + 1)),
-    spec.to_type());
+  // stitch everything together, most significant bits first: the storage
+  // padding (zeros), the sign, the exponent, the explicit integer bit (x86
+  // extended only), and the fraction
+  exprt::operandst operands;
+  if(spec.width() > spec.value_width())
+  {
+    const std::size_t pad_bits = spec.width() - spec.value_width();
+    operands.push_back(
+      constant_exprt{integer2bvrep(0, pad_bits), bv_typet{pad_bits}});
+  }
+  operands.push_back(sign_bit);
+  operands.push_back(exponent);
+  if(spec.x86_extended)
+  {
+    // The explicit integer (J) bit is 1 for normal, infinity, and NaN,
+    // and 0 for zero and denormals (where the biased exponent is zero).
+    // This yields the canonical encoding that x87 hardware produces; in
+    // particular, a result that is rounded into the denormal range is not
+    // encoded as a pseudo-denormal.
+    const equal_exprt exp_zero{exponent, from_integer(0, exponent.type())};
+    operands.push_back(or_exprt{infinity_or_NaN, not_exprt{exp_zero}});
+  }
+  operands.push_back(fraction);
+
+  return typecast_exprt{
+    concatenation_exprt{std::move(operands), bv_typet{spec.width()}},
+    spec.to_type()};
 }
 
 exprt float_bvt::sticky_right_shift(

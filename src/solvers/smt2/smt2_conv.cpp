@@ -1144,7 +1144,11 @@ std::string smt2_convt::type2id(const typet &type) const
   if(type.id()==ID_floatbv)
   {
     ieee_float_spect spec(to_floatbv_type(type));
-    return "f"+std::to_string(spec.width())+"_"+std::to_string(spec.f);
+    // x86 extended precision types need a different name than the IEEE-style
+    // type of the same width and fraction width, e.g., x86 extended in
+    // 128-bit storage and __CPROVER_floatbv[128][63].
+    return (spec.x86_extended ? "fx" : "f") + std::to_string(spec.width()) +
+           "_" + std::to_string(spec.f);
   }
   else if(type.id() == ID_bv)
   {

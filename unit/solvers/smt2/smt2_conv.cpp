@@ -8,6 +8,7 @@
 #include <util/bitvector_types.h>
 #include <util/c_types.h>
 #include <util/exception_utils.h>
+#include <util/floatbv_expr.h>
 #include <util/ieee_float.h>
 #include <util/invariant.h>
 #include <util/mathematical_expr.h>
@@ -1189,4 +1190,31 @@ TEST_CASE(
   CHECK(
     result.find("(|struct.0.S::y| (|update-struct.0.S::x| s ") !=
     std::string::npos);
+}
+
+TEST_CASE(
+  "smt2_convt distinguishes x86 extended and IEEE-style floatbv types",
+  "[core][solvers][smt2][x86_extended]")
+{
+  // x86 extended precision in 128-bit storage and __CPROVER_floatbv[128][63]
+  // have the same width and fraction width, but different encodings, and thus
+  // need different bit-vector models of the floating-point operations.
+  const floatbv_typet x86_type = ieee_float_spect::x86_128().to_type();
+  const floatbv_typet ieee_type = ieee_float_spect{63, 64}.to_type();
+  REQUIRE(x86_type.get_width() == ieee_type.get_width());
+  REQUIRE(x86_type.get_f() == ieee_type.get_f());
+
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
+  std::ostringstream out;
+  smt2_convt conv{ns, "test", "", "QF_BV", smt2_convt::solvert::GENERIC, out};
+  conv.set_to_true(isnan_exprt{symbol_exprt{"x", x86_type}});
+  conv.set_to_true(isnan_exprt{symbol_exprt{"y", ieee_type}});
+  const std::string result = out.str();
+
+  CHECK(
+    result.find("(define-fun float_bv.isnan_fx128_63->b ") !=
+    std::string::npos);
+  CHECK(
+    result.find("(define-fun float_bv.isnan_f128_63->b ") != std::string::npos);
 }
