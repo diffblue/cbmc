@@ -57,9 +57,20 @@ static bool contributes_to_aggregate_alignment(
 // Forward declaration: the alignment used to lay out a component within an
 // aggregate, which depends on whether the aggregate is packed.
 static bytest member_layout_alignment(
-  const typet &comp_type,
+  const struct_union_typet::componentt &component,
   bool container_is_packed,
   const namespacet &ns);
+
+/// \return the maximum alignment set by a `#pragma pack(n)` in effect for
+///   \p component, or 0 when there is none
+static bytest pragma_pack(const struct_union_typet::componentt &component)
+{
+  const exprt &value =
+    static_cast<const exprt &>(component.find(ID_C_pragma_pack));
+  if(value.is_nil())
+    return bytest{0};
+  return numeric_cast<bytest>(value).value_or(bytest{0});
+}
 
 bytest alignment(const typet &type, const namespacet &ns)
 {
@@ -106,7 +117,7 @@ bytest alignment(const typet &type, const namespacet &ns)
     {
       if(!contributes_to_aggregate_alignment(c))
         continue;
-      result = std::max(result, member_layout_alignment(c.type(), packed, ns));
+      result = std::max(result, member_layout_alignment(c, packed, ns));
     }
     if(a_int > result)
       result = a_int;
@@ -168,7 +179,10 @@ bytest alignment(const typet &type, const namespacet &ns)
   return result;
 }
 
-static bytest member_layout_alignment(
+/// The alignment of \p comp_type when used as the type of a component in an
+/// aggregate that is packed iff \p container_is_packed, ignoring any
+/// `#pragma pack`.
+static bytest member_layout_alignment_unconstrained(
   const typet &comp_type,
   bool container_is_packed,
   const namespacet &ns)
@@ -190,27 +204,64 @@ static bytest member_layout_alignment(
   natural_type.remove(ID_C_packed);
   const bytest natural = alignment(natural_type, ns);
 
-  // A component-level packing attribute models #pragma pack(n): the parser
-  // attaches both a packing flag and the alignment n to each member, and the
-  // resulting alignment is the cap min(n, natural) ("a multiple of n or of the
-  // member's size, whichever is smaller"). A bare packed component (no
-  // alignment) is densely packed to a single byte.
-  if(comp_type.get_bool(ID_C_packed))
-  {
-    if(given_int > bytest{0})
-      return std::min(given_int, natural);
-    return bytest{1};
-  }
-
-  // The enclosing aggregate is packed (e.g. struct __attribute__((packed))):
-  // members are densely packed to a single byte, but an explicit aligned() on
-  // the member is honoured verbatim and may raise or lower the alignment.
-  if(container_is_packed)
+  // The component or the enclosing aggregate is packed (e.g.,
+  // struct __attribute__((packed))): members are densely packed to a single
+  // byte, but an explicit aligned() on the member is honoured verbatim and may
+  // raise or lower the alignment.
+  if(container_is_packed || comp_type.get_bool(ID_C_packed))
     return given_int > bytest{0} ? given_int : bytest{1};
 
   // Without any packing, an explicit alignment can only increase the natural
   // alignment of the component (GCC/Clang ignore a smaller request here).
   return given_int > natural ? given_int : natural;
+}
+
+static bytest member_layout_alignment(
+  const struct_union_typet::componentt &component,
+  bool container_is_packed,
+  const namespacet &ns)
+{
+  if(
+    component.type().id() == ID_c_bit_field &&
+    config.ansi_c.mode != configt::ansi_ct::flavourt::VISUAL_STUDIO)
+  {
+    const c_bit_field_typet &bit_field_type =
+      to_c_bit_field_type(component.type());
+
+    // A zero-width bit-field aligns the next member. As it is an unnamed
+    // bit-field, it also affects the alignment of the aggregate only where
+    // unnamed bit-fields do (see unnamed_bit_fields_affect_alignment),
+    // irrespective of packing.
+    if(bit_field_type.get_width() == 0)
+    {
+      if(unnamed_bit_fields_affect_alignment())
+        return alignment(bit_field_type.underlying_type(), ns);
+      return bytest{1};
+    }
+
+    // Bit-fields are densely packed in a packed aggregate -- unless
+    // #pragma pack(n) is in effect, which then caps their alignment at n
+    // instead, as GCC and Clang do.
+    const bytest natural = alignment(bit_field_type.underlying_type(), ns);
+    const bytest max_alignment = pragma_pack(component);
+    if(max_alignment > bytest{0})
+      return std::min(max_alignment, natural);
+    if(container_is_packed || bit_field_type.get_bool(ID_C_packed))
+      return bytest{1};
+    return natural;
+  }
+
+  const bytest a = member_layout_alignment_unconstrained(
+    component.type(), container_is_packed, ns);
+
+  // #pragma pack(n) caps the alignment of each member at n ("a multiple of n
+  // or of the member's size, whichever is smaller"), including any alignment
+  // requested by an attribute on the member.
+  const bytest max_alignment = pragma_pack(component);
+  if(max_alignment > bytest{0})
+    return std::min(max_alignment, a);
+
+  return a;
 }
 
 static std::optional<std::size_t>
@@ -331,7 +382,11 @@ static void add_padding_msvc(struct_typet &type, const namespacet &ns)
       // pad up to underlying type unless the struct is packed
       if(!is_packed)
       {
-        const bytest a = alignment(it->type(), ns);
+        bytest a = alignment(it->type(), ns);
+        // #pragma pack(n) caps the alignment of each member at n
+        const bytest max_alignment_pragma = pragma_pack(*it);
+        if(max_alignment_pragma > bytest{0})
+          a = std::min(a, max_alignment_pragma);
         if(a > bytest{1})
         {
           const bytest displacement = offset % a;
@@ -460,23 +515,40 @@ static void add_padding_gcc(struct_typet &type, const namespacet &ns)
   {
     const typet it_type=it->type();
     bytest a{1};
+    const bytest max_alignment_pragma = pragma_pack(*it);
 
-    if(it_type.id()==ID_c_bit_field)
+    if(it_type.id() == ID_c_bit_field)
     {
-      a = alignment(to_c_bit_field_type(it_type).underlying_type(), ns);
-
-      // A zero-width bit-field causes alignment to the base-type.
-      if(to_c_bit_field_type(it_type).get_width()==0)
+      if(to_c_bit_field_type(it_type).get_width() == 0)
       {
+        // A zero-width bit-field causes alignment of the next member to the
+        // underlying type, irrespective of packing.
+        a = alignment(to_c_bit_field_type(it_type).underlying_type(), ns);
+        max_alignment = std::max(
+          max_alignment, member_layout_alignment(*it, struct_is_packed, ns));
+        DATA_INVARIANT(
+          bit_field_bits == 0, "padding ensures offset at byte boundaries");
+        const bytest displacement = offset % a;
+        if(displacement != bytest{0})
+        {
+          const bytest pad_bytes = a - displacement;
+          const std::size_t pad_bits =
+            numeric_cast_v<std::size_t>(pad_bytes * config.ansi_c.char_width);
+          it = pad(components, it, pad_bits);
+          offset += pad_bytes;
+        }
+        continue;
       }
       else
       {
         // Otherwise, ANSI-C says that bit-fields do not get padded!
-        // We still consider the type for aggregate alignment when required.
+        // We consider the type for max_alignment, however, unless this is an
+        // unnamed bit-field that does not contribute.
+        a = member_layout_alignment(*it, struct_is_packed, ns);
         if(contributes_to_aggregate_alignment(*it) && max_alignment < a)
-          max_alignment=a;
+          max_alignment = a;
 
-        std::size_t w=to_c_bit_field_type(it_type).get_width();
+        std::size_t w = to_c_bit_field_type(it_type).get_width();
         bit_field_bits += w;
         const std::size_t bytes = bit_field_bits / config.ansi_c.char_width;
         bit_field_bits %= config.ansi_c.char_width;
@@ -497,14 +569,15 @@ static void add_padding_gcc(struct_typet &type, const namespacet &ns)
       continue;
     }
     else
-      a = member_layout_alignment(it_type, struct_is_packed, ns);
+      a = member_layout_alignment(*it, struct_is_packed, ns);
 
     DATA_INVARIANT(
       bit_field_bits == 0, "padding ensures offset at byte boundaries");
 
     // check minimum alignment
     if(
-      a < config.ansi_c.alignment && !it_type.get_bool(ID_C_packed) &&
+      a < config.ansi_c.alignment && max_alignment_pragma == bytest{0} &&
+      !it_type.get_bool(ID_C_packed) &&
       (it_type.id() != ID_struct_tag ||
        !ns.follow_tag(to_struct_tag_type(it_type)).get_bool(ID_C_packed)) &&
       (it_type.id() != ID_union_tag ||
