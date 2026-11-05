@@ -212,6 +212,27 @@ TEST_CASE("arbitrary precision integers", "[core][big-int][bigint]")
     REQUIRE(q * divisor2 + r == dividend);
   }
 
+  // BigInt::div used to read past the end of the output operands' buffers
+  // when growing them. Only address sanitizer detects such a read.
+  SECTION("combined division/remainder growing the output operands")
+  {
+    // Default-constructed output operands hold fewer digits than the
+    // quotient in the first case and the remainder in the second one.
+    BigInt q, r;
+    const BigInt dividend = pow(BigInt{2}, 1000) - 1;
+    const BigInt divisor = pow(BigInt{2}, 70) + 5;
+    BigInt::div(dividend, divisor, q, r);
+    REQUIRE(q * divisor + r == dividend);
+    REQUIRE(r < divisor);
+
+    BigInt q2, r2;
+    const BigInt divisor2 = pow(BigInt{2}, 300) + 5;
+    const BigInt dividend2 = pow(BigInt{2}, 301) + pow(BigInt{2}, 250) + 13;
+    BigInt::div(dividend2, divisor2, q2, r2);
+    REQUIRE(to_string(q2) == "2");
+    REQUIRE(r2 == pow(BigInt{2}, 250) + 3);
+  }
+
   // =====================================================================
   // Test cases from the clisp test suite in number.tst.
   // =====================================================================
