@@ -1,0 +1,10 @@
+CORE
+symbolic.c
+--no-bounds-check
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Arrays of non-constant size are compared using a bounded quantifier.

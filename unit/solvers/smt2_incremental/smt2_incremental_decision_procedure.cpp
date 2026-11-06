@@ -1321,3 +1321,57 @@ TEST_CASE(
         "array expression depending on a quantified variable"));
   }
 }
+
+TEST_CASE(
+  "smt2_incremental_decision_proceduret commands sent for array equalities",
+  "[core][smt2_incremental]")
+{
+  auto test = decision_procedure_test_environmentt::make();
+  test.sent_commands.clear();
+  const signedbv_typet int_type{32};
+  const array_typet array_type{int_type, from_integer(2, c_index_type())};
+  const symbol_exprt a{"a", array_type};
+  const symbol_exprt b{"b", array_type};
+  const auto last_command = [&test]()
+  {
+    REQUIRE(!test.sent_commands.empty());
+    return smt_to_smt2_string(test.sent_commands.back());
+  };
+
+  SECTION("An equality set to true at the root is kept")
+  {
+    // This defines one array in terms of the other one, on all indices.
+    test.procedure.set_to(equal_exprt{a, b}, true);
+    CHECK(last_command() == "(assert (= a b))");
+  }
+
+  SECTION("A disequality set to true at the root is lowered")
+  {
+    test.procedure.set_to(notequal_exprt{a, b}, true);
+    const std::string command = last_command();
+    INFO("command: " << command);
+    CHECK(command.find("(= a b)") == std::string::npos);
+    CHECK(command.find("(select a ") != std::string::npos);
+  }
+
+  SECTION("Arrays without elements are equal")
+  {
+    const array_typet empty_type{
+      array_typet{int_type, from_integer(0, c_index_type())},
+      from_integer(3, c_index_type())};
+    const symbol_exprt c{"c", empty_type};
+    const symbol_exprt d{"d", empty_type};
+    test.procedure.handle(equal_exprt{c, d});
+    CHECK(last_command() == "(define-fun B0 () Bool true)");
+  }
+
+  SECTION("Arrays of infinite size are compared on the entire index domain")
+  {
+    const array_typet infinite_type{
+      int_type, exprt{ID_infinity, c_index_type()}};
+    const symbol_exprt c{"c", infinite_type};
+    const symbol_exprt d{"d", infinite_type};
+    test.procedure.handle(equal_exprt{c, d});
+    CHECK(last_command() == "(define-fun B0 () Bool (= c d))");
+  }
+}
