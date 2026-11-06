@@ -1,0 +1,16 @@
+CORE no-new-smt
+unbounded-equal.c
+
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ a and b are equal: SUCCESS$
+^\[main\.assertion\.2\] line \d+ c and d are equal: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^Invariant check failed
+--
+As unbounded.desc, with equalities of arrays of infinite and of unknown size
+that hold. Unlike unbounded.desc, this test does not require the solver to
+produce a model, and thus also runs with the versions of Z3 that cannot
+evaluate array equalities in a model.

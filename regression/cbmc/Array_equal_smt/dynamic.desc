@@ -1,0 +1,13 @@
+CORE no-new-smt
+dynamic.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The size of a dynamically allocated object is a constant of type size_t, which
+is not the index type. Such arrays must still be compared element by element:
+the CPROVER SMT2 solver does not support the bounded quantifier, and comparing
+the entire index domain instead yields a spurious failure.

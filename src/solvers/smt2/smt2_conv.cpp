@@ -27,6 +27,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/format_expr.h>
 #include <util/ieee_float.h>
 #include <util/invariant.h>
+#include <util/magic.h>
 #include <util/mathematical_expr.h>
 #include <util/namespace.h>
 #include <util/pointer_offset_size.h>
@@ -108,6 +109,7 @@ smt2_convt::smt2_convt(
     break;
 
   case solvert::CVC5:
+    use_quantifiers = true;
     logic = "ALL";
     use_FPA_theory = true;
     use_array_of_bool = true;
@@ -123,6 +125,7 @@ smt2_convt::smt2_convt(
     break;
 
   case solvert::Z3:
+    use_quantifiers = true;
     use_array_of_bool = true;
     // `as const` is disabled because of a soundness issue in Z3,
     // see https://github.com/Z3Prover/z3/issues/9550. Revisit once
@@ -6191,6 +6194,26 @@ exprt smt2_convt::prepare_for_convert_expr(const exprt &expr)
       it.mutate() = lowered;
       it.next_sibling_or_parent();
     }
+    else if(
+      (it->id() == ID_equal || it->id() == ID_notequal) &&
+      (it->operands()[0].type().id() == ID_array ||
+       (use_datatypes && (it->operands()[0].type().id() == ID_struct_tag ||
+                          it->operands()[0].type().id() == ID_struct))))
+    {
+      // SMT-LIB equality of arrays compares the entire index domain, see
+      // lower_equality
+      const auto &relation = to_binary_relation_expr(*it);
+      exprt lowered = lower_equality(relation.lhs(), relation.rhs());
+      if(lowered.id() != ID_equal)
+      {
+        if(relation.id() == ID_notequal)
+          lowered = not_exprt{std::move(lowered)};
+        // process the resulting expression itself in the next iteration
+        it.mutate() = std::move(lowered);
+      }
+      else
+        ++it;
+    }
     else
       ++it;
   }
@@ -6817,6 +6840,102 @@ void smt2_convt::find_symbols(const exprt &expr)
   }
 }
 
+exprt smt2_convt::lower_equality(const exprt &lhs, const exprt &rhs)
+{
+  // Syntactically equal operands need no lowering. Equalities of this kind are
+  // also used to make sure symbols are declared, see
+  // symex_target_equationt::convert_decls.
+  if(lhs == rhs)
+    return equal_exprt{lhs, rhs};
+
+  const typet &type = lhs.type();
+
+  // The size of an array of unknown or infinite size does not bound the indices
+  // to compare: the SMT-LIB equality, which compares the entire index domain,
+  // is used for such arrays.
+  if(
+    type.id() == ID_array && to_array_type(type).is_complete() &&
+    to_array_type(type).size().id() != ID_infinity &&
+    (use_array_theory(lhs) || use_array_theory(rhs)))
+  {
+    const array_typet &array_type = to_array_type(type);
+    const typet &index_type = array_type.index_type();
+    const exprt size =
+      typecast_exprt::conditional_cast(array_type.size(), index_type);
+
+    auto element_equality = [this, &lhs, &rhs](const exprt &index)
+    {
+      return lower_equality(
+        index_exprt{lhs, index, to_array_type(lhs.type()).element_type()},
+        index_exprt{rhs, index, to_array_type(rhs.type()).element_type()});
+    };
+
+    // Compare element by element where this yields a (not too large) constant
+    // number of equalities: this keeps the formula quantifier free, which
+    // solvers handle best, in particular when producing models. The limit
+    // applies to the total number of equalities, including those of the
+    // elements of nested arrays and of arrays in struct members.
+    const auto equalities = number_of_element_equalities(array_type);
+    // Arrays without any elements, such as int[n][0], are equal; do not
+    // construct n trivial conjuncts for them.
+    if(equalities.has_value() && *equalities == 0)
+      return true_exprt{};
+    if(equalities.has_value() && *equalities <= MAX_FLATTENED_ARRAY_SIZE)
+    {
+      // The size is a constant, as the number of equalities is a constant
+      // other than zero. Use the size before the conversion to the index
+      // type: the size of a dynamically allocated object, for example, has
+      // type size_t, and numeric_cast does not look through typecasts.
+      const auto size_int = numeric_cast<mp_integer>(array_type.size());
+      CHECK_RETURN(size_int.has_value());
+      exprt::operandst conjuncts;
+      for(mp_integer i = 0; i < *size_int; ++i)
+        conjuncts.push_back(element_equality(from_integer(i, index_type)));
+      return conjunction(conjuncts);
+    }
+
+    // Otherwise, use a bounded quantifier, if supported. Without quantifiers,
+    // fall back to comparing the entire index domain, which may yield spurious
+    // inequalities.
+    if(!use_quantifiers)
+      return equal_exprt{lhs, rhs};
+
+    const symbol_exprt index{
+      "smt2_convt::array_equality_index$" +
+        std::to_string(array_equality_index_counter++),
+      index_type};
+    exprt in_bounds = binary_relation_exprt{index, ID_lt, size};
+    if(index_type.id() == ID_signedbv)
+    {
+      in_bounds = and_exprt{
+        binary_relation_exprt{index, ID_ge, from_integer(0, index_type)},
+        std::move(in_bounds)};
+    }
+    return forall_exprt{
+      index, implies_exprt{std::move(in_bounds), element_equality(index)}};
+  }
+  else if(
+    use_datatypes && (type.id() == ID_struct_tag || type.id() == ID_struct) &&
+    has_subtype(type, ID_array, ns))
+  {
+    // Structs encoded as datatypes are compared as a whole, which would
+    // compare the entire index domain of any array members. Compare member by
+    // member instead.
+    const struct_typet &struct_type =
+      type.id() == ID_struct_tag ? ns.follow_tag(to_struct_tag_type(type))
+                                 : to_struct_type(type);
+    exprt::operandst conjuncts;
+    for(const auto &component : struct_type.components())
+    {
+      conjuncts.push_back(lower_equality(
+        member_exprt{lhs, component}, member_exprt{rhs, component}));
+    }
+    return conjunction(conjuncts);
+  }
+
+  return equal_exprt{lhs, rhs};
+}
+
 bool smt2_convt::use_array_theory(const exprt &expr)
 {
   const typet &type = expr.type();
@@ -6857,6 +6976,49 @@ bool smt2_convt::use_array_theory(const exprt &expr)
   }
   else
     return use_datatypes || expr.id() != ID_member;
+}
+
+std::optional<mp_integer>
+smt2_convt::number_of_element_equalities(const typet &type) const
+{
+  if(type.id() == ID_array)
+  {
+    const array_typet &array_type = to_array_type(type);
+    // compared using the SMT-LIB equality, see lower_equality
+    if(!array_type.is_complete() || array_type.size().id() == ID_infinity)
+      return mp_integer{1};
+    const auto size = numeric_cast<mp_integer>(array_type.size());
+    const auto per_element =
+      number_of_element_equalities(array_type.element_type());
+    if(
+      (size.has_value() && *size == 0) ||
+      (per_element.has_value() && *per_element == 0))
+    {
+      return mp_integer{0};
+    }
+    if(!size.has_value() || !per_element.has_value())
+      return {};
+    return *size * *per_element;
+  }
+  else if(
+    use_datatypes && (type.id() == ID_struct_tag || type.id() == ID_struct) &&
+    has_subtype(type, ID_array, ns))
+  {
+    const struct_typet &struct_type =
+      type.id() == ID_struct_tag ? ns.follow_tag(to_struct_tag_type(type))
+                                 : to_struct_type(type);
+    mp_integer result = 0;
+    for(const auto &component : struct_type.components())
+    {
+      const auto per_member = number_of_element_equalities(component.type());
+      if(!per_member.has_value())
+        return {};
+      result += *per_member;
+    }
+    return result;
+  }
+
+  return mp_integer{1};
 }
 
 void smt2_convt::convert_type(const typet &type)

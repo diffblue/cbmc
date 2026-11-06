@@ -1812,3 +1812,61 @@ TEST_CASE(
     }
   }
 }
+
+TEST_CASE("smt2_convt equality of arrays", "[core][solvers][smt2]")
+{
+  // SMT-LIB equality of arrays compares the entire index domain, whereas C
+  // arrays only have elements at indices below their size, see
+  // smt2_convt::lower_equality.
+  const signedbv_typet index_type{64};
+  const unsignedbv_typet bv8{8};
+  const auto array_type = [&index_type](const typet &element, exprt size)
+  {
+    array_typet result{element, std::move(size)};
+    result.index_type_nonconst() = index_type;
+    return result;
+  };
+
+  GIVEN("arrays whose constant size is not of the index type")
+  {
+    // as is the case for dynamically allocated objects, whose size has type
+    // size_t
+    const array_typet type =
+      array_type(bv8, from_integer(2, unsignedbv_typet{64}));
+    const std::string out = convert_handle(
+      equal_exprt{symbol_exprt{"a", type}, symbol_exprt{"b", type}},
+      smt2_convt::solvert::Z3);
+    INFO("SMT2 output:\n" << out);
+
+    THEN("they are compared element by element")
+    {
+      REQUIRE(out.find("(forall ") == std::string::npos);
+      REQUIRE(
+        out.find("(= (select a (_ bv1 64)) (select b (_ bv1 64)))") !=
+        std::string::npos);
+    }
+  }
+
+  GIVEN("arrays of structs with array members")
+  {
+    // 2 * 1000 equalities of elements exceed MAX_FLATTENED_ARRAY_SIZE
+    const struct_typet struct_type{
+      {{"x", array_type(bv8, from_integer(1000, index_type))}}};
+    const array_typet type =
+      array_type(struct_type, from_integer(2, index_type));
+    const std::string out = convert_handle(
+      equal_exprt{symbol_exprt{"a", type}, symbol_exprt{"b", type}},
+      smt2_convt::solvert::Z3);
+    INFO("SMT2 output:\n" << out);
+
+    THEN("the elements of the members count towards the limit")
+    {
+      // a quantifier over the structs, whose members are compared element by
+      // element
+      const std::string quantifier =
+        "(forall ((|smt2_convt::array_equality_index$0| (_ BitVec 64)))";
+      REQUIRE(out.find(quantifier) != std::string::npos);
+      REQUIRE(out.find("(forall ") == out.rfind("(forall "));
+    }
+  }
+}
