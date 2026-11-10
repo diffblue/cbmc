@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp23_if_consteval_forms.cpp
+--cpp23
+^\[main\.assertion\.1\] line \d+ at run time: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+static_assert condition could not be evaluated
+--
+N5008 [stmt.if]/4: `if consteval' and `if !consteval' take the consteval
+branch during constant evaluation and the other one at run time; within
+the consteval branch the immediate function sq may be called.  The static
+assertions check the constant-evaluated results, the first assertion the
+run-time ones.  Equivalent to a branch on __builtin_is_constant_evaluated()
+([meta.const.eval]/1).
+Fails on develop: PARSING ERROR, first at the consteval function sq
+(line 6), then at the `if consteval' statements.

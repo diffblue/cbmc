@@ -1,0 +1,11 @@
+KNOWNBUG
+cpp26_contracts.cpp
+--cpp26
+^\[main\.assertion\.\d+\] line \d+ add: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+C++26 function contracts (pre/post).

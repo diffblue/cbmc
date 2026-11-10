@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp23_probe_multidimensional_subscript.cpp
+--cpp23
+^\[main\.assertion\.1\] line \d+ operator\[\] with two parameters: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [over.sub]: an operator[] with two parameters, called as m[1, 2].
+The last assertion is WRONG and must fail, so a pass is not vacuous.
+Fails on develop: CONVERSION ERROR, "operator [] must take array/vector or
+pointer but got 'struct M'" (line 13).

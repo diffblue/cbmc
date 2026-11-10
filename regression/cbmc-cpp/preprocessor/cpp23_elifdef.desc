@@ -1,0 +1,14 @@
+CORE libstdcxx12
+cpp23_elifdef.cpp
+--cpp23
+^\[main\.assertion\.\d+\] line \d+ elifdef: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ elifndef: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+C++23 #elifdef and #elifndef preprocessor directives ([cpp.cond]).  Tagged
+libstdcxx12, which checks the host gcc's version: GCC 12 is the first gcc
+whose preprocessor implements #elifdef.

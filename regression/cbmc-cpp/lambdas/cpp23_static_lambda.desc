@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp23_static_lambda.cpp
+--cpp23
+^\[main\.assertion\.\d+\] line \d+ static lambda: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static lambda through a template: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static constexpr lambda: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ mutable lambda: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+^PARSING ERROR$
+dropped the body
+--
+`static' in a lambda-specifier-seq was a parse error; the MSVC 14.51 (Visual
+Studio 2026) STL uses static lambdas unconditionally, so every test including
+<vector>, <string>, <numeric> or <filesystem> failed to parse on the Windows CI
+runner (reproduced with the run's msvc-preprocessed-headers artifact).
