@@ -1,0 +1,14 @@
+CORE broken-smt-backend no-new-smt
+main.c
+--cvc5 --outfile -
+\(forall \(\(\|main::1::1::j!0@1#0\$wide\| \(_ BitVec 64\)\)\)
+\(select \|main::1::a!0@1#1\| \|main::1::1::j!0@1#0\$wide\|\)
+^EXIT=0$
+^SIGNAL=0$
+--
+\(select \|main::1::a!0@1#1\| \(\(_ zero_extend 32\) \|main::1::1::j!0@1#0\|\)\)
+--
+For cvc5, the 32-bit quantified variable j that indexes the array is rebound
+as a 64-bit variable, so that the array read uses it directly (an
+e-matching trigger cvc5 accepts).  broken-smt-backend: the test inspects the
+output only.

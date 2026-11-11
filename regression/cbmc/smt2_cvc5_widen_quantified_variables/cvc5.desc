@@ -1,0 +1,16 @@
+CORE smt-backend broken-cprover-smt-backend no-new-smt
+main.c
+--cvc5
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The 32-bit quantified variables j and k index an array with a 64-bit index
+type.  cvc5 does not use (select a ((_ zero_extend 32) j)) as an e-matching
+trigger, as an interpreted operator is between the array read and the bound
+variable, and answered "unknown".  With j and k rebound as 64-bit variables,
+cvc5 proves the assertion.
+broken-cprover-smt-backend: with --cprover-smt2, which takes precedence over
+--cvc5, the verification ends in an error.
