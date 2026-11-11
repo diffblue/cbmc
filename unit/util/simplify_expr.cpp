@@ -941,3 +941,63 @@ TEST_CASE("Simplify the difference of a pointer and itself", "[core][util]")
   const minus_exprt p_minus_q = difference(p, q);
   REQUIRE(simplify_expr(p_minus_q, empty_namespace) == p_minus_q);
 }
+
+TEST_CASE(
+  "Simplify lifts an if produced by simplifying the operand of an index or "
+  "member expression",
+  "[core][util]")
+{
+  const signedbv_typet element_type{32};
+  const array_typet row_type{element_type, from_integer(3, c_index_type())};
+  const array_typet matrix_type{row_type, from_integer(2, c_index_type())};
+  const symbol_exprt c{"c", bool_typet{}};
+  const symbol_exprt k{"k", c_index_type()};
+  const symbol_exprt i{"i", c_index_type()};
+
+  SECTION("index of index")
+  {
+    const symbol_exprt a{"a", matrix_type};
+    const symbol_exprt b{"b", matrix_type};
+    // (c ? a : b)[k][i]: simplifying (c ? a : b)[k] yields c ? a[k] : b[k],
+    // and the if is lifted out of the outer index as well
+    const index_exprt expr{index_exprt{if_exprt{c, a, b}, k}, i};
+    REQUIRE(
+      simplify_expr(expr, empty_namespace) ==
+      if_exprt{
+        c,
+        index_exprt{index_exprt{a, k}, i},
+        index_exprt{index_exprt{b, k}, i}});
+  }
+
+  SECTION("index of member")
+  {
+    const struct_typet struct_type{{{"f", row_type}}};
+    const symbol_exprt s1{"s1", struct_type};
+    const symbol_exprt s2{"s2", struct_type};
+    // (c ? s1 : s2).f[i] becomes c ? s1.f[i] : s2.f[i]
+    const index_exprt expr{member_exprt{if_exprt{c, s1, s2}, "f", row_type}, i};
+    REQUIRE(
+      simplify_expr(expr, empty_namespace) ==
+      if_exprt{
+        c,
+        index_exprt{member_exprt{s1, "f", row_type}, i},
+        index_exprt{member_exprt{s2, "f", row_type}, i}});
+  }
+
+  SECTION("member of index")
+  {
+    const struct_typet struct_type{{{"f", element_type}}};
+    const array_typet array_type{struct_type, from_integer(2, c_index_type())};
+    const symbol_exprt a{"a", array_type};
+    const symbol_exprt b{"b", array_type};
+    // (c ? a : b)[k].f becomes c ? a[k].f : b[k].f
+    const member_exprt expr{
+      index_exprt{if_exprt{c, a, b}, k}, "f", element_type};
+    REQUIRE(
+      simplify_expr(expr, empty_namespace) ==
+      if_exprt{
+        c,
+        member_exprt{index_exprt{a, k}, "f", element_type},
+        member_exprt{index_exprt{b, k}, "f", element_type}});
+  }
+}
