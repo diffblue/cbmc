@@ -47,6 +47,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <solvers/prop/literal_expr.h>
 
 #include "smt2_tokenizer.h"
+#include "widen_quantified_variables.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -112,6 +113,11 @@ smt2_convt::smt2_convt(
     use_array_of_bool = true;
     use_as_const = true;
     use_check_sat_assuming = true;
+    // cvc5 does not accept e-matching triggers with an interpreted
+    // bit-vector operator (such as the zero extension of a 32-bit
+    // quantified variable to the 64-bit index type) between an array read
+    // and the bound variable.
+    widen_quantified_variables = true;
     use_datatypes = true;
     break;
 
@@ -6064,6 +6070,12 @@ exprt smt2_convt::prepare_for_convert_expr(const exprt &expr)
   INVARIANT(
     !has_byte_operator(lowered_expr),
     "lower_byte_operators should remove all byte operators");
+
+  if(widen_quantified_variables)
+  {
+    if(auto widened = ::widen_quantified_variables(lowered_expr))
+      lowered_expr = std::move(*widened);
+  }
 
   // Perform rewrites that may introduce new symbols
   for(auto it = lowered_expr.depth_begin(), itend = lowered_expr.depth_end();

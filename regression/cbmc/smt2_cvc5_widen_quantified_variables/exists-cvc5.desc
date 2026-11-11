@@ -1,0 +1,13 @@
+CORE smt-backend broken-cprover-smt-backend no-new-smt
+exists.c
+--cvc5 --LP64
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+An asserted exists, which the SMT formula negates: its variable k, which
+indexes the array, is rebound as a 64-bit variable, constrained to the range
+of uint32_t by a conjunction.  cvc5 answered "unknown" before.
+broken-cprover-smt-backend: as cvc5.desc.

@@ -120,6 +120,7 @@ SRC += analyses/ai/ai.cpp \
        solvers/smt2/smt2_conv.cpp \
        solvers/smt2/smt2irep.cpp \
        solvers/smt2/smt2_tokenizer.cpp \
+       solvers/smt2/widen_quantified_variables.cpp \
        solvers/smt2_incremental/ast/smt_commands.cpp \
        solvers/smt2_incremental/ast/smt_index.cpp \
        solvers/smt2_incremental/ast/smt_responses.cpp \

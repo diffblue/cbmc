@@ -1,0 +1,16 @@
+CORE smt-backend broken-cprover-smt-backend no-new-smt
+range.c
+--cvc5 --LP64 --no-standard-checks
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ no uint32_t equals 2\^32: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+The variable k of the asserted exists is rebound as a 64-bit variable that is
+constrained to the range of uint32_t.  Without that constraint, k = 2^32
+would satisfy the exists, as the assumption makes a[2^32] equal to 5, and the
+verification would wrongly succeed.  --no-standard-checks disables the
+bounds check of a[2^32], which would fail as well.
+broken-cprover-smt-backend: as cvc5.desc.

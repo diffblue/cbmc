@@ -195,6 +195,7 @@ SRC = $(BOOLEFORCE_SRC) \
       smt2/smt2_parser.cpp \
       smt2/smt2_tokenizer.cpp \
       smt2/smt2irep.cpp \
+      smt2/widen_quantified_variables.cpp \
       smt2_incremental/ast/smt_commands.cpp \
       smt2_incremental/ast/smt_index.cpp \
       smt2_incremental/ast/smt_logics.cpp \

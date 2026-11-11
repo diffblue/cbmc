@@ -1,0 +1,13 @@
+CORE smt-backend broken-cprover-smt-backend no-new-smt
+range-signed.c
+--cvc5 --LP64 --no-standard-checks
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ no int32_t equals -2\^31-1: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+As range-cvc5.desc, for a signed variable, which is constrained to the range
+of int32_t.
+broken-cprover-smt-backend: as cvc5.desc.

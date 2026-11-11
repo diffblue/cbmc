@@ -72,6 +72,10 @@ public:
   bool use_check_sat_assuming = false;
   bool use_datatypes = false;
   bool use_lambda_for_array = false;
+  /// Rebind quantified bit-vector variables that index arrays with a wider
+  /// index type as variables of the index width, see
+  /// widen_quantified_variables.h.
+  bool widen_quantified_variables = false;
   bool emit_set_logic = true;
 
   exprt handle(const exprt &expr) override;

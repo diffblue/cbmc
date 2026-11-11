@@ -1,0 +1,17 @@
+CORE smt-backend broken-cprover-smt-backend no-new-smt
+cast.c
+--cvc5 --LP64
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+As cvc5.desc, for array indices with an explicit cast.  The front end casts
+each index to signed long, so the indices are chains of two casts, such as
+(signed long)(uint64_t)i.  Each chain equals the variable cast to the index
+type, as each cast in it is at least 64 bits wide or can represent every
+value of the variable, so the index is rebound as the 64-bit variable.
+cvc5 answered "unknown" when only an index without a cast or with one cast
+was rebound.
+broken-cprover-smt-backend: as cvc5.desc.

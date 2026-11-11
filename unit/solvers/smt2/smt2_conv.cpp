@@ -1524,3 +1524,95 @@ TEST_CASE(
     result.find("(|struct.0.S::y| (|update-struct.0.S::x| s ") !=
     std::string::npos);
 }
+
+/// Helper: the output of \ref smt2_convt::set_to_true for \p expr with the
+/// CVC5 configuration, which rebinds quantified variables that index arrays
+/// with a wider index type (see widen_quantified_variables.h)
+static std::string convert_for_cvc5(const exprt &expr)
+{
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
+  std::ostringstream out;
+  smt2_convt conv{ns, "test", "", "ALL", smt2_convt::solvert::CVC5, out};
+  conv.set_to_true(expr);
+  return out.str();
+}
+
+TEST_CASE(
+  "smt2_convt widens quantified variables used as array indices for cvc5",
+  "[core][solvers][smt2]")
+{
+  const cbmc_invariants_should_throwt invariants_throw;
+
+  const unsignedbv_typet u8{8};
+  const unsignedbv_typet u16{16};
+  const unsignedbv_typet u32{32};
+  const signedbv_typet s16{16};
+  const signedbv_typet s64{64};
+  // set the index types explicitly, as c_index_type() depends on config
+  array_typet array_type{s16, from_integer(256, s64)};
+  array_type.index_type_nonconst() = s64;
+  const symbol_exprt a{"a", array_type};
+  const exprt zero = from_integer(0, s16);
+  const symbol_exprt x{"x", u32};
+
+  SECTION("an inner binder that rebinds the variable")
+  {
+    // forall x:u32. a[(s64)x] == 0 && (exists x:u32. x == 5)
+    const forall_exprt q{
+      x,
+      and_exprt{
+        equal_exprt{index_exprt{a, typecast_exprt{x, s64}}, zero},
+        exists_exprt{x, equal_exprt{x, from_integer(5, u32)}}}};
+    const std::string result = convert_for_cvc5(q);
+    CHECK(
+      result.find("(forall ((x$wide (_ BitVec 64))) "
+                  "(=> (bvule x$wide (_ bv4294967295 64)) "
+                  "(and (= (select a x$wide) (_ bv0 16)) "
+                  "(exists ((x (_ BitVec 32))) (= x (_ bv5 32))))))") !=
+      std::string::npos);
+  }
+
+  SECTION("a free symbol with the name that widening would choose")
+  {
+    // forall x:u8. b[(u16)x] == 0 && x$wide == 3, with x$wide:u16 free
+    array_typet b_type{s16, from_integer(256, u16)};
+    b_type.index_type_nonconst() = u16;
+    const symbol_exprt b{"b", b_type};
+    const symbol_exprt x8{"x", u8};
+    const symbol_exprt free_x_wide{"x$wide", u16};
+    const forall_exprt q{
+      x8,
+      and_exprt{
+        equal_exprt{index_exprt{b, typecast_exprt{x8, u16}}, zero},
+        equal_exprt{free_x_wide, from_integer(3, u16)}}};
+    const std::string result = convert_for_cvc5(q);
+    CHECK(
+      result.find("(declare-fun x$wide () (_ BitVec 16))") !=
+      std::string::npos);
+    CHECK(
+      result.find("(forall ((x$wide1 (_ BitVec 16))) "
+                  "(=> (bvule x$wide1 (_ bv255 16)) "
+                  "(and (= (select b x$wide1) (_ bv0 16)) "
+                  "(= x$wide (_ bv3 16)))))") != std::string::npos);
+  }
+
+  SECTION("a shift by the variable keeps the width of its distance")
+  {
+    // forall x:u32. c[x] == (d << x), with an 8-bit c and d: the distance is
+    // wider than the shifted operand (see convert_shift)
+    array_typet c_type{u8, from_integer(256, s64)};
+    c_type.index_type_nonconst() = s64;
+    const symbol_exprt c{"c", c_type};
+    const symbol_exprt d{"d", u8};
+    const forall_exprt q{x, equal_exprt{index_exprt{c, x}, shl_exprt{d, x}}};
+    const std::string result = convert_for_cvc5(q);
+    CHECK(
+      result.find(
+        "(forall ((x$wide (_ BitVec 64))) "
+        "(=> (bvule x$wide (_ bv4294967295 64)) "
+        "(= (select c x$wide) ((_ extract 7 0) "
+        "(bvshl ((_ zero_extend 24) d) ((_ extract 31 0) x$wide))))))") !=
+      std::string::npos);
+  }
+}

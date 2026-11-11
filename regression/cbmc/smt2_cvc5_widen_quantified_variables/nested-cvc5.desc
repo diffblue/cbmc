@@ -1,0 +1,13 @@
+CORE smt-backend broken-cprover-smt-backend no-new-smt
+nested.c
+--cvc5 --LP64
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Nested quantifiers over a two-dimensional array: both variables of the
+assumed quantifiers, i (32 bits) and j (8 bits), are rebound as 64-bit
+variables.  cvc5 answered "unknown" before.
+broken-cprover-smt-backend: as cvc5.desc.
