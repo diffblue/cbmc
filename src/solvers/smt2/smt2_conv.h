@@ -69,6 +69,10 @@ public:
   bool use_check_sat_assuming = false;
   bool use_datatypes = false;
   bool use_lambda_for_array = false;
+  /// Rebind a quantified bit-vector variable that is used at a wider width
+  /// as an array index as a variable of the index width, see
+  /// `widen_quantified_variables_rec` in smt2_conv.cpp.
+  bool widen_quantified_variables = false;
   bool emit_set_logic = true;
 
   exprt handle(const exprt &expr) override;

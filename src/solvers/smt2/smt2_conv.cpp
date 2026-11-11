@@ -111,6 +111,11 @@ smt2_convt::smt2_convt(
     use_array_of_bool = true;
     use_as_const = true;
     use_check_sat_assuming = true;
+    // cvc5 does not accept e-matching triggers with an interpreted
+    // bit-vector operator (such as the zero extension of a 32-bit
+    // quantified variable to the 64-bit index type) between an array read
+    // and the bound variable.
+    widen_quantified_variables = true;
     use_datatypes = true;
     break;
 
@@ -5920,6 +5925,142 @@ exprt smt2_convt::lower_byte_operators(const exprt &expr)
   return lowered_expr;
 }
 
+/// \return the width of \p type if it is a signed or unsigned bit-vector
+///   type, 0 otherwise
+static std::size_t integer_bv_width(const typet &type)
+{
+  if(type.id() == ID_signedbv || type.id() == ID_unsignedbv)
+    return to_bitvector_type(type).get_width();
+  return 0;
+}
+
+/// \return true iff \p expr is the symbol \p var
+static bool is_variable(const exprt &expr, const symbol_exprt &var)
+{
+  return expr.id() == ID_symbol &&
+         to_symbol_expr(expr).get_identifier() == var.get_identifier();
+}
+
+/// Rebind each bound variable `x` of quantifier \p q that is used as an
+/// array index of a wider index type: with `w` the width of `x` and `W` the
+/// widest such index type, `x` is replaced by a fresh variable `y` of width
+/// `W` (and the same signedness) that is constrained to the range of `x`.
+/// Each cast of `x` to a wider integer type becomes the same cast of `y`
+/// (equal values, as `y` is in the range of `x`), each array index `x` becomes
+/// `y`, and any other occurrence of `x` becomes `(type of x)y`.
+/// The result is equivalent; its purpose is that array reads have the form
+/// `(select a y)` rather than `(select a ((_ zero_extend W-w) x))`, as cvc5
+/// does not use terms with interpreted operators between a function or array
+/// application and a bound variable as e-matching triggers.
+static void widen_quantifier(quantifier_exprt &q)
+{
+  for(auto &var : q.variables())
+  {
+    const std::size_t width = integer_bv_width(var.type());
+    if(width == 0)
+      continue;
+
+    // the widest index type that var (or a cast of var) is used as
+    std::size_t wide_width = width;
+    q.where().visit_pre(
+      [&var, &wide_width](const exprt &e)
+      {
+        if(e.id() != ID_index)
+          return;
+        const index_exprt &index_expr = to_index_expr(e);
+        if(index_expr.array().type().id() != ID_array)
+          return;
+        const exprt &index = index_expr.index();
+        if(
+          is_variable(index, var) ||
+          (index.id() == ID_typecast &&
+           is_variable(to_typecast_expr(index).op(), var)))
+        {
+          wide_width = std::max(
+            wide_width,
+            integer_bv_width(
+              to_array_type(index_expr.array().type()).index_type()));
+        }
+      });
+    if(wide_width == width)
+      continue;
+
+    const auto &var_type = to_integer_bitvector_type(var.type());
+    const typet wide_type = var_type.id() == ID_signedbv
+                              ? typet{signedbv_typet{wide_width}}
+                              : typet{unsignedbv_typet{wide_width}};
+    const symbol_exprt wide_var{
+      id2string(var.get_identifier()) + "$wide", wide_type};
+
+    exprt where = q.where();
+    for(auto it = where.depth_begin(), itend = where.depth_end(); it != itend;)
+    {
+      if(
+        it->id() == ID_typecast &&
+        is_variable(to_typecast_expr(*it).op(), var) &&
+        integer_bv_width(it->type()) > width)
+      {
+        exprt cast = typecast_exprt::conditional_cast(wide_var, it->type());
+        it.mutate() = std::move(cast);
+        it.next_sibling_or_parent();
+      }
+      else if(
+        it->id() == ID_index && is_variable(to_index_expr(*it).index(), var) &&
+        to_index_expr(*it).array().type().id() == ID_array &&
+        integer_bv_width(
+          to_array_type(to_index_expr(*it).array().type()).index_type()) >
+          width)
+      {
+        // convert_index casts the index to the index type
+        to_index_expr(it.mutate()).index() = wide_var;
+        ++it;
+      }
+      else if(is_variable(*it, var))
+      {
+        it.mutate() = typecast_exprt{wide_var, var.type()};
+        it.next_sibling_or_parent();
+      }
+      else
+        ++it;
+    }
+
+    exprt in_range = binary_relation_exprt{
+      wide_var, ID_le, from_integer(var_type.largest(), wide_type)};
+    if(var_type.id() == ID_signedbv)
+    {
+      in_range = and_exprt{
+        binary_relation_exprt{
+          wide_var, ID_ge, from_integer(var_type.smallest(), wide_type)},
+        in_range};
+    }
+
+    if(q.id() == ID_forall)
+      q.where() = implies_exprt{std::move(in_range), std::move(where)};
+    else
+      q.where() = and_exprt{std::move(in_range), std::move(where)};
+    var = wide_var;
+  }
+}
+
+/// Apply \ref widen_quantifier to all quantifiers in \p expr, innermost first.
+static void widen_quantified_variables_rec(exprt &expr)
+{
+  if(expr.id() == ID_forall || expr.id() == ID_exists)
+  {
+    quantifier_exprt &q = to_quantifier_expr(expr);
+    if(has_quantifier(q.where()))
+      widen_quantified_variables_rec(q.where());
+    widen_quantifier(q);
+    return;
+  }
+
+  for(auto &op : expr.operands())
+  {
+    if(has_quantifier(op))
+      widen_quantified_variables_rec(op);
+  }
+}
+
 /// Perform steps necessary before an expression is passed to \ref convert_expr
 /// 1. Replace byte operators (byte_extract, _update) with equivalent
 ///    expressions
@@ -5935,6 +6076,9 @@ exprt smt2_convt::prepare_for_convert_expr(const exprt &expr)
   INVARIANT(
     !has_byte_operator(lowered_expr),
     "lower_byte_operators should remove all byte operators");
+
+  if(widen_quantified_variables && has_quantifier(lowered_expr))
+    widen_quantified_variables_rec(lowered_expr);
 
   // Perform rewrites that may introduce new symbols
   for(auto it = lowered_expr.depth_begin(), itend = lowered_expr.depth_end();
