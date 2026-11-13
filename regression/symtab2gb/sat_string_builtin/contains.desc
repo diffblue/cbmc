@@ -1,0 +1,11 @@
+CORE
+contains.json_symtab
+_ --function main --no-simplify --trace
+^string built-in 'cprover_string_contains_func' is not supported by the bit-vector back-end and is treated as an uninterpreted function, which may yield spurious counterexamples; use an SMT back-end \(e.g., --z3 or --cvc5\)$
+^EXIT=(0|10)$
+^SIGNAL=0$
+--
+^Invariant check failed
+--
+Like test.desc, for a built-in that has string operands but a Boolean result
+(b = str.contains(s, t)).
