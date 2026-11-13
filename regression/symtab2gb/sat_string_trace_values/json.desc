@@ -1,0 +1,14 @@
+CORE
+distinct.json_symtab
+_ --function main --trace --json-ui
+^EXIT=10$
+^SIGNAL=0$
+"lhs": "s",$
+"lhs": "t",$
+"data": "\?+[0-9]+",?$
+--
+"name": "unknown"
+^Invariant check failed
+--
+JSON traces must show the values of the nondeterministic strings s and t as
+strings (see test.desc).

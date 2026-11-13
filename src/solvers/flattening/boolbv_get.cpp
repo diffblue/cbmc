@@ -82,6 +82,20 @@ exprt boolbvt::get_value(const exprt &expr) const
   return tmp;
 }
 
+irep_idt boolbvt::unnumbered_string(const mp_integer &number) const
+{
+  PRECONDITION(number >= string_numbering.size());
+
+  // The number of leading question marks and the digits that follow them
+  // determine the number, which makes the result differ for different
+  // numbers.
+  std::string result = '?' + integer2string(number);
+  while(string_numbering.get_number(result).has_value())
+    result.insert(0, 1, '?');
+
+  return result;
+}
+
 exprt boolbvt::bv_get_rec(const exprt &expr, const bvt &bv, std::size_t offset)
   const
 {
@@ -232,19 +246,17 @@ exprt boolbvt::bv_get_rec(const exprt &expr, const bvt &bv, std::size_t offset)
   switch(bvtype)
   {
   case bvtypet::IS_UNKNOWN:
-    PRECONDITION(
-      type.id() == ID_string || type.id() == ID_empty ||
-      type.id() == ID_enumeration);
     if(type.id()==ID_string)
     {
+      // String constants are represented by their numbers.
       mp_integer int_value=binary2integer(value, false);
-      irep_idt s;
-      if(int_value>=string_numbering.size())
-        s=irep_idt();
+      if(int_value < string_numbering.size())
+      {
+        return constant_exprt{
+          string_numbering[numeric_cast_v<std::size_t>(int_value)], type};
+      }
       else
-        s = string_numbering[numeric_cast_v<std::size_t>(int_value)];
-
-      return constant_exprt(s, type);
+        return constant_exprt{unnumbered_string(int_value), type};
     }
     else if(type.id() == ID_empty)
     {
@@ -260,7 +272,13 @@ exprt boolbvt::bv_get_rec(const exprt &expr, const bvt &bv, std::size_t offset)
         return constant_exprt{
           elements[numeric_cast_v<std::size_t>(int_value)].id(), type};
     }
-    break;
+    else
+    {
+      // Types that the bit-vector encoding does not support, such as
+      // mathematical integers or reals: conversion_failed gave expressions
+      // of such types unconstrained bits, which do not denote any value.
+      return nil_exprt{};
+    }
 
   case bvtypet::IS_RANGE:
   {
