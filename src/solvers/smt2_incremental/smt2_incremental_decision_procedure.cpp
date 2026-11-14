@@ -6,6 +6,9 @@
 #include <util/bitvector_expr.h>
 #include <util/byte_operators.h>
 #include <util/c_types.h>
+#include <util/floatbv_expr.h>
+#include <util/ieee_float.h>
+#include <util/namespace.h>
 #include <util/range.h>
 #include <util/simplify_expr.h>
 #include <util/std_expr.h>
@@ -415,6 +418,99 @@ exprt smt2_incremental_decision_proceduret::share_subexpressions(
   return rebuild(root);
 }
 
+/// Determine the integer type through which values of the enumeration or
+/// bit-field type \p type are converted to or from floating-point numbers.
+/// For a bit-field, this is its underlying type (or the underlying type of an
+/// enumeration that is its underlying type), which can represent all values
+/// of the bit-field. Converting via an integer type of the same width as the
+/// bit-field would instead require float_bvt to handle integers of a single
+/// bit.
+/// \return The integer type, or an empty optional for other types and for
+///   bit-fields of type _Bool.
+static std::optional<typet>
+integer_conversion_type(const typet &type, const namespacet &ns)
+{
+  if(const auto enum_tag = type_try_dynamic_cast<c_enum_tag_typet>(type))
+    return ns.follow_tag(*enum_tag).underlying_type();
+  if(const auto bit_field = type_try_dynamic_cast<c_bit_field_typet>(type))
+  {
+    const typet &underlying_type = bit_field->underlying_type();
+    if(can_cast_type<c_bool_typet>(underlying_type))
+      return {};
+    if(
+      const auto enum_tag =
+        type_try_dynamic_cast<c_enum_tag_typet>(underlying_type))
+      return ns.follow_tag(*enum_tag).underlying_type();
+    return underlying_type;
+  }
+  return {};
+}
+
+/// \return True iff \p type is bool, _Bool, or a bit-field of type _Bool.
+static bool is_boolean_type(const typet &type)
+{
+  if(const auto bit_field = type_try_dynamic_cast<c_bit_field_typet>(type))
+    return can_cast_type<c_bool_typet>(bit_field->underlying_type());
+  return type.id() == ID_bool || type.id() == ID_c_bool;
+}
+
+/// Rewrite conversions between floating-point numbers and Booleans,
+/// enumerations or bit-fields, which \ref float_bvt does not support, using
+/// conversions that it does support. This matches C semantics: Booleans are
+/// zero or one, a floating-point number converts to a Boolean by comparison
+/// with zero (so that -0.0 converts to false), and enumerations and bit-fields
+/// convert via their underlying integer type.
+/// \return The rewritten expression, or an empty optional if \p expr is no
+///   such conversion.
+static std::optional<exprt>
+rewrite_float_typecast(const exprt &expr, const namespacet &ns)
+{
+  if(
+    (expr.id() != ID_typecast && expr.id() != ID_floatbv_typecast) ||
+    !expr.has_operands())
+  {
+    return {};
+  }
+  // the first operand of both kinds of conversion is the converted value
+  const exprt &op = expr.operands().front();
+  const typet &src_type = op.type();
+  const typet &dest_type = expr.type();
+
+  if(dest_type.id() == ID_floatbv && src_type.id() != ID_floatbv)
+  {
+    const floatbv_typet &float_type = to_floatbv_type(dest_type);
+    if(is_boolean_type(src_type))
+    {
+      const exprt condition =
+        src_type.id() == ID_bool ? op : typecast_exprt{op, bool_typet{}};
+      return if_exprt{
+        condition,
+        ieee_floatt::one(float_type).to_expr(),
+        ieee_floatt::zero(float_type).to_expr()};
+    }
+    const auto integer_type = integer_conversion_type(src_type, ns);
+    if(integer_type.has_value() && expr.id() == ID_floatbv_typecast)
+    {
+      floatbv_typecast_exprt result = to_floatbv_typecast_expr(expr);
+      result.op() = typecast_exprt{op, *integer_type};
+      return std::move(result);
+    }
+  }
+  else if(src_type.id() == ID_floatbv && dest_type.id() != ID_floatbv)
+  {
+    if(dest_type.id() != ID_bool && is_boolean_type(dest_type))
+      return typecast_exprt{typecast_exprt{op, bool_typet{}}, dest_type};
+    const auto integer_type = integer_conversion_type(dest_type, ns);
+    if(integer_type.has_value() && expr.id() == ID_floatbv_typecast)
+    {
+      floatbv_typecast_exprt result = to_floatbv_typecast_expr(expr);
+      result.type() = *integer_type;
+      return typecast_exprt{std::move(result), dest_type};
+    }
+  }
+  return {};
+}
+
 /// \brief Lower floating-point operations to bitvector expressions.
 /// Traverses \p expr bottom-up and replaces float-specific sub-expressions
 /// (e.g., ieee_float_equal, floatbv_plus) with their bitvector equivalents
@@ -424,6 +520,9 @@ exprt smt2_incremental_decision_proceduret::share_subexpressions(
 /// exponential size.
 exprt smt2_incremental_decision_proceduret::lower_floatbv(exprt expr) const
 {
+  if(auto rewritten = rewrite_float_typecast(expr, ns))
+    expr = std::move(*rewritten);
+
   // Recurse into operands first (bottom-up)
   for(auto &op : expr.operands())
     op = lower_floatbv(op);

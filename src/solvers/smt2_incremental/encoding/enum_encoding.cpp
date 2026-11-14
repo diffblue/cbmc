@@ -9,7 +9,7 @@
 #include <queue>
 
 // Internal function to lower inner types of compound types (at the moment only
-// arrays)
+// arrays and bit-fields)
 static typet encode(typet type, const namespacet &ns)
 {
   std::queue<typet *> work_queue;
@@ -28,6 +28,13 @@ static typet encode(typet type, const namespacet &ns)
     {
       // Add the type of the array's elements to the queue to be explored
       work_queue.push(&array->element_type());
+    }
+    else if(auto bit_field = type_try_dynamic_cast<c_bit_field_typet>(current))
+    {
+      // An enumeration as underlying type of a bit-field is replaced by the
+      // underlying type of the enumeration, of which the bit-field keeps the
+      // width.
+      work_queue.push(&bit_field->underlying_type());
     }
   }
   return type;

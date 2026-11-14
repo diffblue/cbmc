@@ -1520,6 +1520,33 @@ TEST_CASE("expr to smt conversion for type casts", "[core][smt2_incremental]")
                                 smt_bit_vector_constant_termt{1, width},
                                 smt_bit_vector_constant_termt{0, width}));
     }
+    SECTION("Widening casts from C bool and bit-fields")
+    {
+      const symbol_exprt c_bool_expr{"c", c_bool_typet{8}};
+      const smt_identifier_termt c_bool_term{"c", smt_bit_vector_sortt{8}};
+      CHECK(
+        test.convert(typecast_exprt{c_bool_expr, signedbv_typet{32}}) ==
+        smt_bit_vector_theoryt::zero_extend(24)(c_bool_term));
+      const symbol_exprt signed_field{
+        "s", c_bit_field_typet{signedbv_typet{32}, 3}};
+      const smt_identifier_termt signed_field_term{
+        "s", smt_bit_vector_sortt{3}};
+      CHECK(
+        test.convert(typecast_exprt{signed_field, signedbv_typet{32}}) ==
+        smt_bit_vector_theoryt::sign_extend(29)(signed_field_term));
+      const symbol_exprt unsigned_field{
+        "u", c_bit_field_typet{unsignedbv_typet{32}, 1}};
+      const smt_identifier_termt unsigned_field_term{
+        "u", smt_bit_vector_sortt{1}};
+      CHECK(
+        test.convert(typecast_exprt{unsigned_field, signedbv_typet{32}}) ==
+        smt_bit_vector_theoryt::zero_extend(31)(unsigned_field_term));
+      const symbol_exprt bool_field{"b", c_bit_field_typet{c_bool_typet{8}, 1}};
+      const smt_identifier_termt bool_field_term{"b", smt_bit_vector_sortt{1}};
+      CHECK(
+        test.convert(typecast_exprt{bool_field, unsignedbv_typet{8}}) ==
+        smt_bit_vector_theoryt::zero_extend(7)(bool_field_term));
+    }
   }
 }
 

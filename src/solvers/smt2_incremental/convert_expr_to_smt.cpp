@@ -178,10 +178,14 @@ extension_for_type(const typet &type)
     return smt_bit_vector_theoryt::sign_extend;
   if(can_cast_type<unsignedbv_typet>(type))
     return smt_bit_vector_theoryt::zero_extend;
-  if(can_cast_type<bv_typet>(type))
+  if(can_cast_type<bv_typet>(type) || can_cast_type<c_bool_typet>(type))
     return smt_bit_vector_theoryt::zero_extend;
   if(can_cast_type<pointer_typet>(type))
     return smt_bit_vector_theoryt::zero_extend;
+  // lower_enum replaces an enumeration tag as underlying type of a bit-field
+  // by the underlying type of the enumeration.
+  if(const auto bit_field = type_try_dynamic_cast<c_bit_field_typet>(type))
+    return extension_for_type(bit_field->underlying_type());
   UNREACHABLE;
 }
 

@@ -1,0 +1,38 @@
+CORE
+bool_bit_field_casts.c
+
+^\[main\.assertion\.\d+\] line \d+ bool to double: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ false is zero: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ can be one: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ negative zero is false: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ one half is true: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ signed bit-field to float: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ unsigned bit-field to float: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ float to signed bit-field: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ _Bool bit-field to float: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 1-bit unsigned bit-field to float: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 3-bit signed bit-field to float: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 5-bit unsigned char bit-field to float: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ negative zero to _Bool bit-field: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ one half to _Bool bit-field: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ float to 1-bit unsigned bit-field: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ signed enum bit-field to float: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ unsigned enum bit-field to double: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ float to enum bit-field: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ signed enum to float: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ unsigned enum to double: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ float to enum: SUCCESS$
+^\*\* 1 of 21 failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+--
+Conversions between floating-point numbers and Booleans, enumerations or
+bit-fields, which float_bvt does not support. They used to reach UNREACHABLE
+(extension of _Bool and bit-field operands), fail (unlowered floatbv_typecast),
+or give wrong results (a _Bool converted to the float with bit pattern 1, and
+-0.0 converted to true). Bit-fields convert via their underlying type, which
+avoids integers of one bit. The expected results follow from C semantics; the
+SAT back-end does not convert enumerations to or from floating-point numbers
+correctly.

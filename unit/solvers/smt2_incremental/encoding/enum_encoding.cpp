@@ -106,4 +106,20 @@ TEST_CASE("enum encoding of expressions", "[core][smt2_incremental]")
       lowered_array_type};
     REQUIRE(lower_enum(original_array_expr, ns) == expected_array_expr);
   }
+
+  SECTION("enum_tag as underlying type of a bit-field")
+  {
+    const c_bit_field_typet original_bit_field_type{enum_tag, 6};
+    const c_bit_field_typet lowered_bit_field_type{enum_underlying_type, 6};
+    const symbol_exprt original_symbol_expr{"s", original_bit_field_type};
+    const symbol_exprt lowered_symbol_expr{"s", lowered_bit_field_type};
+    REQUIRE(lower_enum(original_symbol_expr, ns) == lowered_symbol_expr);
+    const array_typet original_array_type{
+      original_bit_field_type, from_integer(2, unsignedbv_typet{32})};
+    const array_typet lowered_array_type{
+      lowered_bit_field_type, from_integer(2, unsignedbv_typet{32})};
+    REQUIRE(
+      lower_enum(symbol_exprt{"a", original_array_type}, ns) ==
+      symbol_exprt{"a", lowered_array_type});
+  }
 }
