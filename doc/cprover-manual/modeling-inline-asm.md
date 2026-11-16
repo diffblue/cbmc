@@ -25,6 +25,9 @@ models it. Such a statement only writes its output operands (see Output
 Operands below); without outputs, as in the compiler barrier
 `asm volatile("" ::: "memory")`, it does nothing.
 
+None of the modeled instructions jumps, so an `asm goto` statement whose
+instructions are all modeled continues with the next statement.
+
 ### Supported Instructions
 
 CBMC splits the assembler text into instructions at newlines and `;`, except
@@ -131,7 +134,9 @@ instruction that is not modeled, then
    all objects reachable from these are assigned nondeterministic values;
 4. the output operands are assigned nondeterministic values, at the
    addresses they had before the statement and, for outputs whose address
-   depends on the program state, also at the addresses they have after it;
+   depends on the program state, also at the addresses they have after it,
+   and an `asm goto` statement jumps to any of its labels, or continues with
+   the next statement;
 5. the rounding mode is assigned a nondeterministic value.
 
 Symbolic execution computes the reachable objects from the value sets of the
@@ -244,8 +249,6 @@ member access such as `s.a` names the variable `s`.
   (`--mm`) ignores the
   statement: its writes are not delayed, but become visible to other threads
   at once.
-- Control flow out of a statement is not modeled: `asm goto` statements
-  always continue with the next statement.
 - In C++ code, the C++ front end discards the operands and clobbers of
   GCC-style statements. Such a statement is thus treated as basic assembly:
   its outputs are not written (neither by the approximation nor as
