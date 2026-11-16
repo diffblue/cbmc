@@ -1,6 +1,6 @@
 CORE gcc-only
 main.c
---no-standard-checks
+--arch riscv64 --no-standard-checks
 ^EXIT=10$
 ^SIGNAL=0$
 ^havocking the objects reachable at file main\.c line 39 function main: some pointers are stored in unions or in arrays of more than 64 elements \(or of a size that is not constant\), and are assigned arbitrary values$

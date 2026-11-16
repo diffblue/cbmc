@@ -1,6 +1,6 @@
 CORE gcc-only
 main.c
---show-goto-functions
+--arch riscv64 --show-goto-functions
 activate-multi-line-match
 ^EXIT=0$
 ^SIGNAL=0$

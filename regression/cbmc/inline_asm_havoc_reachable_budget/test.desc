@@ -1,6 +1,6 @@
 CORE gcc-only no-new-smt
 main.c
-
+--arch riscv64
 ^EXIT=10$
 ^SIGNAL=0$
 ^havocking the objects reachable at file main\.c line 33 function main: the pointers have more than 65536 possible values in total, and some are assigned arbitrary values$

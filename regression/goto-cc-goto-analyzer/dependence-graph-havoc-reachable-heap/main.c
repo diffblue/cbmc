@@ -14,9 +14,9 @@ int main()
   a->next = malloc(sizeof(struct node));
   head = a;
 #ifdef __GNUC__
-  asm volatile("cli" ::: "memory");
+  asm volatile("unmodeled_instruction" ::: "memory");
 #else
-  __asm { cli }
+  __asm { unmodeled_instruction }
 #endif
   struct node *second = head->next;
   return second != 0;
