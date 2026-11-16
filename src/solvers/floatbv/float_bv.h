@@ -48,6 +48,11 @@ public:
   div(const exprt &, const exprt &, const exprt &rm, const ieee_float_spect &)
     const;
 
+  /// IEEE 754 squareRoot: the square root of \p src, correctly rounded
+  /// according to \p rm.
+  exprt
+  sqrt(const exprt &src, const exprt &rm, const ieee_float_spect &spec) const;
+
   /// Fused multiply-add: round(multiply_lhs * multiply_rhs + addend)
   /// with a single rounding step.
   /// \param multiply_lhs: left-hand side of the multiplication
