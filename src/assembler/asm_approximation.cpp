@@ -273,7 +273,8 @@ void asm_approximationt::operator()(
   // 4. the outputs, at their addresses before the statement and, as
   // compilers differ in when they compute the address of an output (GCC at
   // -O0 computes it after the statement has written the other outputs, other
-  // compilers and optimization levels before), at their addresses after it
+  // compilers and optimization levels before), at their addresses after it;
+  // and whether and where the statement jumps
   for(const auto &write : writes)
     havoc_lvalue(write, source_location, dest);
   for(const auto &write : footprint.writes)
@@ -281,6 +282,8 @@ void asm_approximationt::operator()(
     if(has_state_dependent_address(write))
       havoc_lvalue(write, source_location, dest);
   }
+  if(footprint.goto_target.has_value())
+    havoc_lvalue(*footprint.goto_target, source_location, dest);
 
   // 5. the floating-point rounding mode, which the statement may change via
   // the control registers of the floating-point unit

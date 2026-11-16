@@ -47,6 +47,11 @@ struct asm_footprintt
   /// Whether the statement may access memory not described by its operands
   /// (a "memory" clobber, basic assembly, or an MSVC-style block).
   bool arbitrary_memory = false;
+
+  /// For an `asm goto` statement: the variable that selects the label the
+  /// statement jumps to (see \ref code_asm_gcct::goto_target). The statement
+  /// may jump to any of its labels, or not jump.
+  std::optional<exprt> goto_target;
 };
 
 /// Builds the instructions that conservatively approximate an inline assembly
@@ -71,7 +76,7 @@ public:
   /// 4. assign nondeterministic values to the writes, at the addresses they
   ///    had before the statement and, for writes whose address depends on the
   ///    program state, also at the addresses they have after it, as compilers
-  ///    differ in when they compute these addresses;
+  ///    differ in when they compute these addresses; and to the goto target;
   /// 5. assign a nondeterministic rounding mode.
   /// \param footprint: What the statement may read and write
   /// \param function_id: Name of the enclosing function, which temporaries
