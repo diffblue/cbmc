@@ -7,7 +7,7 @@ barriers.i
 ^ *FENCE WW$
 ^ *FENCE WW RR RW WR$
 ^ *FENCE$
-^approximating inline assembly statement at file barriers\.i line 8 function main: instruction 'dmb' is not modeled
+^approximating inline assembly statement at file barriers\.i line 8 function main: unsupported option of dmb in 'dmb #0x0'
 --
 ^warning: ignoring
 ^approximating inline assembly statement at file barriers\.i line [4-7] function

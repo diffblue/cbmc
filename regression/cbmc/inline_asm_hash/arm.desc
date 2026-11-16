@@ -3,8 +3,8 @@ comments.i
 --arch arm64 --show-goto-functions
 ^EXIT=0$
 ^SIGNAL=0$
-^approximating inline assembly statement at file comments\.i line 3 function main: instruction 'mfence' is not modeled
-^approximating inline assembly statement at file comments\.i line 4 function main: instruction 'sync' is not modeled
+^approximating inline assembly statement at file comments\.i line 3 function main: unsupported immediate in 'mfence # x86 comment'
+^approximating inline assembly statement at file comments\.i line 4 function main: unsupported immediate in 'sync # Power comment'
 --
 ^warning: ignoring
 ^ *CALL __asm_mfence\(\)$
