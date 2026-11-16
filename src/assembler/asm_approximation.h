@@ -38,9 +38,10 @@ struct asm_footprintt
   std::vector<exprt> writes;
 
   /// Expressions whose values the statement may use as addresses: the objects
-  /// they point to may be written. Arrays decay to the address of their first
-  /// element, casts to integer types are looked through, and the pointer
-  /// members of structs and unions are included.
+  /// they point to, and all objects reachable from these, may be written.
+  /// Arrays decay to the address of their first element, casts to integer
+  /// types are looked through, and the pointer members of structs and unions
+  /// are included.
   std::vector<exprt> addresses;
 
   /// Whether the statement may access memory not described by its operands
@@ -49,8 +50,7 @@ struct asm_footprintt
 };
 
 /// Builds the instructions that conservatively approximate an inline assembly
-/// statement given its footprint. The objects of static lifetime are
-/// computed once and shared across statements.
+/// statement given its footprint.
 class asm_approximationt
 {
 public:
@@ -61,31 +61,25 @@ public:
 
   /// Appends to \p dest instructions that
   /// 1. evaluate the reads of \p footprint;
-  /// 2. record the addresses of the writes and the values of the addresses
-  ///    of \p footprint in temporaries;
-  /// 3. assign nondeterministic values to the objects the addresses point to;
-  /// 4. if \p footprint has arbitrary memory accesses: assign
-  ///    nondeterministic values to the objects of static lifetime, to the
-  ///    objects that pointers stored in objects of static lifetime point to,
-  ///    and to \p address_taken_locals;
-  /// 5. assign nondeterministic values to the writes, at the addresses they
+  /// 2. record the addresses of the writes in temporaries;
+  /// 3. assign nondeterministic values to all objects reachable from the
+  ///    addresses of \p footprint and, if \p footprint has arbitrary memory
+  ///    accesses, from the objects of static lifetime and the address-taken
+  ///    local variables of all functions on the call stack (a
+  ///    `havoc_reachable` statement, which symbolic execution implements
+  ///    using the value set);
+  /// 4. assign nondeterministic values to the writes, at the addresses they
   ///    had before the statement and, for writes whose address depends on the
   ///    program state, also at the addresses they have after it, as compilers
   ///    differ in when they compute these addresses;
-  /// 6. assign a nondeterministic rounding mode.
-  /// Objects that are reachable only through other pointers (for example, a
-  /// caller's local variables or heap objects not referenced by an object of
-  /// static lifetime) are not changed.
+  /// 5. assign a nondeterministic rounding mode.
   /// \param footprint: What the statement may read and write
-  /// \param address_taken_locals: The local variables of the enclosing
-  ///   function whose address is taken
   /// \param function_id: Name of the enclosing function, which temporaries
   ///   are added to
   /// \param source_location: Location of the statement
   /// \param dest: Goto program to append the instructions to
   void operator()(
     const asm_footprintt &footprint,
-    const std::vector<symbol_exprt> &address_taken_locals,
     const irep_idt &function_id,
     const source_locationt &source_location,
     goto_programt &dest);
@@ -119,11 +113,6 @@ public:
     const source_locationt &source_location,
     goto_programt &dest);
 
-  /// \return The local variables of \p body whose address is taken, sorted by
-  ///   name and excluding objects of static lifetime and constant objects.
-  static std::vector<symbol_exprt>
-  address_taken_locals(const goto_programt &body, const namespacet &ns);
-
   /// \return True iff the address of the lvalue \p lvalue (of the object
   ///   that contains it, for a bit field) depends on the program state, as
   ///   for `a[i]` or `*p`. Compilers differ in whether they compute the
@@ -140,12 +129,6 @@ public:
 
 private:
   symbol_table_baset &symbol_table;
-
-  /// The modifiable objects of static lifetime, sorted by name; computed on
-  /// first use.
-  std::optional<std::vector<symbol_exprt>> static_objects;
-
-  const std::vector<symbol_exprt> &get_static_objects();
 
   /// Appends to \p dest the declaration of a fresh temporary of the function
   /// \p function_id, whose name starts with \p base_name, and the assignment
