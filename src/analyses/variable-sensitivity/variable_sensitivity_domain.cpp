@@ -154,9 +154,14 @@ void variable_sensitivity_domaint::transform(
     throw "exceptions not handled";
 
   case OTHER:
-    // the object the pointer points to may be any of the variables
-    if(instruction.get_other().get_statement() == ID_havoc_object)
-      abstract_state.havoc("havoc_object");
+    // the objects that the pointer points to, or that are reachable from
+    // pointers, may be any of the variables
+    if(
+      instruction.get_other().get_statement() == ID_havoc_object ||
+      instruction.get_other().get_statement() == ID_havoc_reachable)
+    {
+      abstract_state.havoc(id2string(instruction.get_other().get_statement()));
+    }
     //    throw "other";
     break;
 

@@ -192,11 +192,13 @@ void constant_propagator_domaint::transform(
     values.set_to_top(from->dead_symbol());
   }
   else if(
-    from->is_other() && from->get_other().get_statement() == ID_havoc_object)
+    from->is_other() &&
+    (from->get_other().get_statement() == ID_havoc_object ||
+     from->get_other().get_statement() == ID_havoc_reachable))
   {
-    // the object the pointer points to may be any of the objects of static
-    // lifetime and the address-taken variables, as the domain does not track
-    // pointers
+    // the objects that the pointer points to, or that are reachable from
+    // pointers, may be any of the objects of static lifetime and the
+    // address-taken variables, as the domain does not track pointers
     if(have_dirty)
       values.set_dirty_to_top(cp->dirty, ns);
     else

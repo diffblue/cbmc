@@ -1081,9 +1081,10 @@ void invariant_sett::apply_code(const codet &code)
     // may be a disaster
     make_true();
   }
-  else if(statement == ID_havoc_object)
+  else if(statement == ID_havoc_object || statement == ID_havoc_reachable)
   {
-    // the object the pointer points to may be any of the objects
+    // the objects that the pointer points to, or that are reachable from
+    // pointers, may be any of the objects
     make_true();
   }
   else if(statement==ID_cpp_delete ||
