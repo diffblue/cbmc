@@ -3,9 +3,9 @@ int flag;
 void isr(void)
 {
 #ifdef __GNUC__
-  asm volatile("cli" ::: "memory");
+  asm volatile("unmodeled_instruction" ::: "memory");
 #else
-  __asm { cli }
+  __asm { unmodeled_instruction }
 #endif
 }
 

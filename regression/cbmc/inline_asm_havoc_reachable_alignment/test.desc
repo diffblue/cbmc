@@ -1,6 +1,6 @@
 CORE gcc-only
 main.c
-
+--arch riscv64
 ^EXIT=10$
 ^SIGNAL=0$
 ^approximating inline assembly statement at file main\.c line 52 function main: .*; other objects are assumed to be unchanged, and the pointers stored in the changed objects are assumed to be null, previous values of such pointers, or pointers into the reachable objects at offsets that are multiples of the alignment of their target type and at which an object of that type fits$

@@ -1,6 +1,6 @@
 CORE
 main.c
---verify --vsd --three-way-merge
+--arch riscv64 --verify --vsd --three-way-merge
 ^EXIT=0$
 ^SIGNAL=0$
 ^\[main\.assertion\.1\] line 28 known at the entry of the callee: UNKNOWN$

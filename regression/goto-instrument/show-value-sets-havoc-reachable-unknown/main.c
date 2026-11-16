@@ -82,9 +82,9 @@ struct S *sp = &s1;
 int main()
 {
 #ifdef __GNUC__
-  asm volatile("cli" ::: "memory");
+  asm volatile("unmodeled_instruction" ::: "memory");
 #else
-  __asm { cli }
+  __asm { unmodeled_instruction }
 #endif
   int *r = p;
   struct S *t = sp;

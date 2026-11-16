@@ -1,6 +1,6 @@
 CORE gcc-only
 main.c
-
+--arch riscv64
 ^EXIT=10$
 ^SIGNAL=0$
 ^havocking the objects reachable at file main\.c line 87 function main: some pointers have more than 64 possible values, and are assigned arbitrary values$
