@@ -1,4 +1,4 @@
-CORE no-new-smt
+CORE
 int-roundtrip.c
 --floatbv
 ^EXIT=0$
