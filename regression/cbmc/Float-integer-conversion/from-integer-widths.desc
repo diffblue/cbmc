@@ -1,4 +1,4 @@
-CORE no-new-smt
+CORE
 from-integer-widths.c
 
 ^\[main\.assertion\.29\] line \d+ reachable: FAILURE$

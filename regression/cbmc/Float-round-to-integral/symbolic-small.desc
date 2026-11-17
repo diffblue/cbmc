@@ -1,4 +1,4 @@
-CORE no-new-smt
+CORE
 symbolic.c
 -DSMALL --floatbv
 ^EXIT=0$

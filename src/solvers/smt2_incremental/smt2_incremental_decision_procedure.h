@@ -117,6 +117,41 @@ protected:
   /// possible expression forms by expressing these in terms of the remaining
   /// language features.
   exprt lower(exprt expression) const;
+  /// \brief Lower floating-point operations to bit-vector expressions.
+  /// \details Traverses \p expression bottom-up and replaces float-specific
+  ///   sub-expressions (e.g., ieee_float_equal, floatbv_plus) with their
+  ///   bit-vector equivalents using \ref float_bvt::convert. These encodings
+  ///   refer to some of their sub-expressions many times, and would yield
+  ///   terms of exponential size as trees. Each sub-expression of an encoding
+  ///   that has more than one parent is therefore replaced by a symbol, which
+  ///   is recorded in `shared_definitions`, unless the encoding is within an
+  ///   expression that binds variables (a quantifier, a lambda, an array
+  ///   comprehension or a let), as the symbols are defined outside of it.
+  /// \param expression: The expression to lower.
+  /// \param in_binder: Whether \p expression is within an expression that
+  ///   binds variables.
+  /// \return The lowered expression.
+  exprt lower_floatbv(exprt expression, bool in_binder = false) const;
+  /// The lowering passes of `lower` that follow `lower_floatbv`, which the
+  /// definitions in `shared_definitions` need as well.
+  exprt lower_after_floatbv(exprt expression) const;
+  /// \return A fresh identifier for a symbol in `shared_definitions`, which
+  ///   is neither the name of a symbol in `ns` nor in `identifier_table`.
+  irep_idt make_shared_identifier() const;
+  /// Definitions of the symbols that `lower_floatbv` introduces for shared
+  /// sub-expressions, by identifier of the symbol. Each definition has been
+  /// lowered completely. `define_dependent_functions` sends the definition
+  /// of a symbol (as `define-fun`) before the first command that uses the
+  /// symbol, and after the definitions it depends on. The member is mutable
+  /// as `lower` is also called by the const member `get`: getting the value
+  /// of an expression that has not been set or handled may add definitions
+  /// that are never sent, and `get` then finds no identifier for the
+  /// expression and evaluates its operands instead.
+  mutable std::unordered_map<irep_idt, exprt> shared_definitions;
+  /// Results of `lower_floatbv`, by the expression whose operands have been
+  /// lowered, so that lowering the same expression again (in `set_to`,
+  /// `handle` or `get`) yields the same symbols, rather than new ones.
+  mutable std::unordered_map<exprt, exprt, irep_hash> lowered_floatbv_cache;
   std::optional<smt_termt> get_identifier(const exprt &expr) const;
 
   /// Namespace for looking up the expressions which symbol_exprts relate to.
@@ -145,6 +180,9 @@ protected:
     }
   };
   sequencet handle_sequence, array_sequence, index_sequence, padding_sequence;
+  /// Numbers the identifiers that `make_shared_identifier` generates. It is
+  /// mutable, as `lower`, and therefore `lower_floatbv`, are const.
+  mutable sequencet shared_sequence;
   /// When the `handle(exprt)` member function is called, the decision procedure
   /// commands the SMT solver to define a new function corresponding to the
   /// given expression. The mapping of the expressions to the function
