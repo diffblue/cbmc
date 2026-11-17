@@ -156,7 +156,14 @@ statement may succeed if a load-exclusive executed before. After `clrex` or a
 store-exclusive, a store-exclusive fails, unless a label or a load-exclusive
 comes in between: the monitor state is decided along the control flow, and a
 branch to the label may skip the instruction that cleared the monitor
-(`asm_lowering_contextt::define_label` forgets that the monitor is cleared).
+(`asm_lowering_contextt::define_label` forgets that the monitor is cleared). A
+store-exclusive records itself
+(`asm_lowering_contextt::record_store_exclusive`), and the semantics lower
+conditional branches with `retry_branch`: a backward branch that is taken only
+if the recorded store failed (checked by substituting the code after the store
+into the condition and simplifying it with the store succeeding), and whose
+loop is restartable (`restartable`), becomes the assumption that it is not
+taken.
 
 AArch32 needs two statement-wide properties (`make_a32_state` in
 `asm_arm.cpp`). In divided syntax, which GCC uses for inline assembly in A32
