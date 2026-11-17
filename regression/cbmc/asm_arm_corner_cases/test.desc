@@ -44,6 +44,9 @@ approximating inline assembly statement at .* line 153 function main: writes reg
 approximating inline assembly statement at .* line 161 function main: msr of the processor mode, which banks r8 to r14, and operands used after it
 approximating inline assembly statement at .* line 217 function main: cache invalidation without cleaning
 approximating inline assembly statement at .* line 226 function main: conditional load-exclusive, or conditional store-exclusive and another store-exclusive
+approximating inline assembly statement at .* line 252 function unbalanced: registers pushed and not popped
+approximating inline assembly statement at .* line 253 function unbalanced: label while registers are pushed
+approximating inline assembly statement at .* line 254 function unbalanced: push or pop that is conditional or of registers that are not modeled
 ^VERIFICATION FAILED$
 --
 ^warning: ignoring
