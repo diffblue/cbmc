@@ -194,6 +194,11 @@ statement with a conditional load-exclusive, or with a conditional
 store-exclusive and another store-exclusive, is not interpreted (a
 conditional load-exclusive would open the region on both paths, and a
 conditional store-exclusive ends it on both).
+`push` and `pop` use a stack in the statement's state (`a32_statet::stack`)
+rather than memory, and do not change `sp`. `make_a32_state` checks that they
+are balanced in straight-line code and that `sp` is not used while registers
+are pushed, and `lower` fails on memory operands while registers are pushed,
+as the compiler may address them relative to `sp`.
 
 For `asm goto`, goto conversion creates a variable that selects the label to
 jump to (`code_asm_gcct::goto_target`) and dispatches on it after the
