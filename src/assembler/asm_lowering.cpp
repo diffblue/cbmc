@@ -518,6 +518,8 @@ bool asm_lowering_contextt::prepare(
 {
   const std::size_t register_width = semantics.register_width();
 
+  semantics_state = semantics.make_state(instructions);
+
   // The register that holds operand i: that of the output it is tied to, if
   // any, and that of operands bound to the same register by their constraint.
   auto register_of = [this](std::size_t i)
