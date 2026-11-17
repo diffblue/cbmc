@@ -1,0 +1,13 @@
+CORE
+nested_collect_indices.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^unsat$
+--
+^sat$
+--
+Collecting the indices of the array (select a i), an element of the array of
+arrays a, records the index i of a. Adding a to the union-find structure of
+arrays may reallocate its storage, which must not invalidate the array being
+processed: AddressSanitizer reported a heap-use-after-free.
