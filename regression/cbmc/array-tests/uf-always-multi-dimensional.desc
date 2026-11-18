@@ -1,0 +1,15 @@
+KNOWNBUG
+uf-always-multi-dimensional.c
+--arrays-uf-always
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+With --arrays-uf-always, a read from a two-dimensional array at indices that
+equal the indices of a preceding write, but are different terms, is not
+constrained to yield the written value: the propositional back-end reports a
+spurious counterexample. One differing index suffices: a[j1][k] with j1 == i,
+or a[i][j2] with j2 == k, fails in the same way. With --arrays-uf-never, and
+with --z3, the assertion is proved.
