@@ -1,0 +1,20 @@
+CORE
+main.c
+--show-local-bitvector-analysis
+^EXIT=0$
+^SIGNAL=0$
+^  main::1::local: \+uninitialized$
+^  main::1::local: \+dynamic_local$
+^  main::1::global: \+static_lifetime$
+^  main::1::null: \+null$
+^  main::1::offset: \+uses_offset\+dynamic_local$
+^  main::1::either: \+dynamic_local\+static_lifetime$
+--
+^warning: ignoring
+\+dynamic_heap
+\+integer_address
+--
+Each pointer is classified by what it may point to: a local variable, an object
+with static lifetime, or nothing. A declared pointer is uninitialized until it
+is assigned, pointer arithmetic adds uses_offset, and after the if-else the
+flags of "either" are the union of those of both branches.
