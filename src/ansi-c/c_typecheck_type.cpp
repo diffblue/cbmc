@@ -972,14 +972,61 @@ void c_typecheck_baset::typecheck_compound_type(struct_union_typet &type)
     original_qualifiers.is_transparent_union;
   remove_qualifiers.write(type);
 
-  bool is_packed = type.get_bool(ID_C_packed);
-  // Alignment attributes in a declaration with body are attributes of the
-  // struct/union type. Otherwise, they apply to the declared entity.
-  exprt alignment = alignment_of(type);
-  combine_alignments(alignment, declaration_alignment_of(type));
+  // Packing and alignment attributes between the keyword and the opening
+  // brace, or following the closing brace, of a definition are attributes of
+  // the struct/union type (see mark_type_attributes in parser_static.inc).
+  // Those in any other position of the declaration apply to the declared
+  // entity.
+  bool declaration_packed = type.get_bool(ID_C_declaration_packed);
+  exprt declaration_alignment = declaration_alignment_of(type);
+  type.remove(ID_C_declaration_packed);
   type.remove(ID_C_declaration_alignment);
-  if(have_body && alignment.is_not_nil())
-    type.set(ID_C_alignment, alignment);
+
+  // Visual Studio, however, also applies __declspec(align(n)) in any other
+  // position of a declaration that defines a struct/union to the type being
+  // defined, unless a declspec in one of the above positions already sets its
+  // alignment, e.g., __declspec(align(8)) struct S { char c; } *p; aligns both
+  // struct S and p.
+  if(
+    have_body && declaration_alignment.is_not_nil() &&
+    alignment_of(type).is_nil() &&
+    config.ansi_c.mode == configt::ansi_ct::flavourt::VISUAL_STUDIO)
+  {
+    type.set(ID_C_alignment, declaration_alignment);
+  }
+
+  // Attributes between the keyword and the tag of a declaration without body
+  // are ignored by GCC. Clang, however, applies them to the type when it is
+  // not complete yet, i.e., they take effect when the type is defined later on
+  // (and Clang warns that they are ignored otherwise).
+  const bool is_clang = config.ansi_c.mode == configt::ansi_ct::flavourt::CLANG;
+  bool incomplete_type_packed = false;
+  exprt incomplete_type_alignment = nil_exprt{};
+  if(!have_body)
+  {
+    if(is_clang)
+    {
+      incomplete_type_packed = type.get_bool(ID_C_packed);
+      incomplete_type_alignment = alignment_of(type);
+    }
+    type.remove(ID_C_packed);
+    type.remove(ID_C_alignment);
+  }
+
+  // Record the attributes that a declaration without body applies to the
+  // incomplete type \p symbol_type.
+  const auto apply_incomplete_type_attributes =
+    [&incomplete_type_packed, &incomplete_type_alignment](typet &symbol_type)
+  {
+    if(incomplete_type_packed)
+      symbol_type.set(ID_C_packed, true);
+    if(incomplete_type_alignment.is_not_nil())
+    {
+      exprt alignment = alignment_of(symbol_type);
+      combine_alignments(alignment, incomplete_type_alignment);
+      symbol_type.set(ID_C_alignment, alignment);
+    }
+  };
 
   if(type.find(ID_tag).is_nil())
   {
@@ -1031,6 +1078,7 @@ void c_typecheck_baset::typecheck_compound_type(struct_union_typet &type)
 
       // mark as incomplete
       to_struct_union_type(compound_symbol.type).make_incomplete();
+      apply_incomplete_type_attributes(compound_symbol.type);
 
       symbolt *new_symbol;
       move_symbol(compound_symbol, new_symbol);
@@ -1056,8 +1104,23 @@ void c_typecheck_baset::typecheck_compound_type(struct_union_typet &type)
           type.remove(ID_tag);
           type.set(ID_tag, base_name);
 
+          // attributes that earlier declarations without body applied to the
+          // type (see above)
+          const typet &incomplete_type = s_it->second.type;
+          if(incomplete_type.get_bool(ID_C_packed))
+            type.set(ID_C_packed, true);
+          exprt alignment = alignment_of(type);
+          combine_alignments(alignment, alignment_of(incomplete_type));
+          if(alignment.is_not_nil())
+            type.set(ID_C_alignment, alignment);
+
           typecheck_compound_body(type);
           symbol_table.get_writeable_ref(s_it->first).type.swap(type);
+        }
+        else
+        {
+          apply_incomplete_type_attributes(
+            symbol_table.get_writeable_ref(s_it->first).type);
         }
       }
       else if(s_it->second.type.id() != type.id())
@@ -1088,16 +1151,11 @@ void c_typecheck_baset::typecheck_compound_type(struct_union_typet &type)
 
   original_qualifiers.write(type);
 
-  // Packing and alignment attributes of a definition are recorded with the
-  // type symbol. Those of a declaration without body apply to the declared
-  // entity.
-  if(!have_body)
-  {
-    if(is_packed)
-      type.set(ID_C_packed, true);
-    if(alignment.is_not_nil())
-      type.set(ID_C_declaration_alignment, alignment);
-  }
+  // the attributes of the declared entity
+  if(declaration_packed)
+    type.set(ID_C_packed, true);
+  if(declaration_alignment.is_not_nil())
+    type.set(ID_C_declaration_alignment, declaration_alignment);
 }
 
 void c_typecheck_baset::typecheck_compound_body(
@@ -1876,12 +1934,12 @@ void c_typecheck_baset::typecheck_typedef_type(typet &type)
   type = symbol.type;
   c_qualifiers.write(type);
 
-  // For a typedef of a packed struct/union, the packing has already been baked
-  // into the component offsets when the definition was type-checked, so the
-  // residual ID_C_packed flag on the type is redundant. Retaining it here would
-  // wrongly affect alignment/padding when the typedef'd type is used (e.g. as a
-  // struct member), so it is stripped unless the use site itself requests
-  // packing. This matches GCC (see #8443 and the gcc_attributes16 test).
+  // Packing is a property of a struct/union definition (recorded with the type
+  // symbol, not with its tag type) or of a declared member. A packed attribute
+  // on a typedef of any other type, e.g., `typedef int TI
+  // __attribute__((packed));` or `typedef struct S __attribute__((packed))
+  // TS;`, is ignored by GCC and Clang (with a warning), so the type of the
+  // typedef does not retain it -- unless the use site itself requests packing.
   if(is_packed)
     type.set(ID_C_packed, true);
   else

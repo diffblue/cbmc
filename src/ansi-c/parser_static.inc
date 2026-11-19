@@ -4,8 +4,6 @@
 
 #include "merged_type.h"
 
-#include <algorithm>
-
 #define YYSTYPE unsigned
 #define YYSTYPE_IS_TRIVIAL 1
 
@@ -164,49 +162,37 @@ static YYSTYPE merge(const YYSTYPE src1, const YYSTYPE src2)
 
 /*******************************************************************\
 
-Function: strip_ignored_attributes
+Function: mark_type_attributes
 
   Inputs:
 
  Outputs:
 
- Purpose: Remove the attributes with an id in \p ids from \p irep, which
-          GCC accepts but ignores in the position of \p irep (Clang warns
-          that they will be ignored). \p irep is set to nil when nothing
-          else remains, so that the caller can drop it.
+ Purpose: Mark the `packed` and `aligned` attributes and Visual Studio
+          declspecs in \p irep as attributes of the struct/union type
+          being defined or declared. These are the ones between
+          `struct`/`union` and the opening brace and those directly
+          following the closing brace of a definition, and those between
+          `struct`/`union` and the tag of a declaration without body.
+          Attributes in any other position of a declaration (e.g.,
+          `__attribute__((aligned(16))) struct S { char c; } s;`) apply to
+          the declared entity (here: `s`) instead.
 
 \*******************************************************************/
 
-static void
-strip_ignored_attributes(irept &irep, std::initializer_list<irep_idt> ids)
+static void mark_type_attributes(irept &irep)
 {
-  const auto is_ignored = [&ids](const irept &attribute)
-  { return std::find(ids.begin(), ids.end(), attribute.id()) != ids.end(); };
-
-  if(is_ignored(irep))
+  if(
+    irep.id() == ID_packed || irep.id() == ID_aligned ||
+    irep.id() == ID_msc_declspec)
   {
-    irep.make_nil();
-    return;
+    irep.set(ID_C_type_attribute, true);
   }
-
-  if(irep.id() != ID_merged_type)
-    return;
-
-  irept::subt &sub = irep.get_sub();
-  irept::subt filtered_sub;
-  filtered_sub.reserve(sub.size());
-  for(const auto &s : sub)
+  else if(irep.id() == ID_merged_type)
   {
-    if(!is_ignored(s))
-      filtered_sub.push_back(s);
+    for(auto &s : irep.get_sub())
+      mark_type_attributes(s);
   }
-
-  if(filtered_sub.empty())
-    irep.make_nil();
-  else if(filtered_sub.size() == 1)
-    irep.swap(filtered_sub.front());
-  else
-    sub.swap(filtered_sub);
 }
 
 /*******************************************************************\
