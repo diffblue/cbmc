@@ -44,6 +44,7 @@ ExcludedTests = list(map(lambda s: os.path.join(test_base_dir, s[0], s[1]), [
     ['reachability-slice-interproc3', 'test.desc'],
     ['real-assignments1', 'typecheck.desc'],
     ['saturating_arithmetric', 'output-goto.desc'],
+    ['show-goto-functions-xml', 'test.desc'],
     ['sync_lock_release-1', 'symbol_per_type.desc'],
     ['unsigned1', 'test.desc'],
     # uses --show-loops instead of producing a trace
