@@ -292,7 +292,8 @@ void dfcc_infer_loop_assigns_for_function(
 
   // Replace the bodies of the functions that DFCC does not instrument by
   // summaries of their writes, see `dfcc_write_summary_bodiest`.
-  dfcc_write_summary_bodiest summary_bodies{goto_functions, ns};
+  dfcc_write_summary_bodiest summary_bodies{
+    goto_functions, goto_function_copy.body, ns};
 
   add_write_set_argument_placeholders(goto_function_copy.body, ns);
 

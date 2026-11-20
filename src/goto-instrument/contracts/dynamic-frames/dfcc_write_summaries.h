@@ -128,8 +128,9 @@ private:
 };
 
 /// While it lives, replaces the body of each function that DFCC does not
-/// instrument (`dfcc_is_cprover_function_symbol`) by a summary of its writes,
-/// so that inlining it into the copy that the inference works on is cheap:
+/// instrument (`dfcc_is_cprover_function_symbol`) and that a given program
+/// may call by a summary of its writes, so that inlining it into the copy
+/// that the inference works on is cheap:
 /// a tool may instrument every instruction of a loop with calls to such
 /// functions (for example Kani's aliasing checks), and inlining their bodies
 /// can then run out of memory. Their writes are not checked against a write
@@ -143,8 +144,19 @@ private:
 class dfcc_write_summary_bodiest
 {
 public:
+  /// Replaces the bodies of the functions DFCC does not instrument that
+  /// \p program may call, directly or through the functions it calls. Only
+  /// those can be inlined into \p program, and summarizing every function of
+  /// a large program, for every function with loops, is costly.
+  /// \param goto_functions: the functions whose bodies may be replaced; the
+  ///   bodies are restored on destruction
+  /// \param program: the body that the functions will be inlined into; the
+  ///   walk follows direct calls through instrumented and uninstrumented
+  ///   callees alike
+  /// \param ns: the namespace of \p goto_functions
   dfcc_write_summary_bodiest(
     goto_functionst &goto_functions,
+    const goto_programt &program,
     const namespacet &ns);
 
   ~dfcc_write_summary_bodiest();

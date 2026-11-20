@@ -253,17 +253,19 @@ static bool is_symbol(const exprt &expr, const irep_idt &identifier)
 }
 
 /// The body that `dfcc_write_summary_bodiest` gives \p function in the
-/// program \p code, or nothing if \p function keeps its body.
+/// program \p code, for inlining into `main`, or nothing if \p function keeps
+/// its body.
 static std::optional<goto_programt>
 summary_body_of(const std::string &code, const irep_idt &function)
 {
   goto_modelt goto_model = get_goto_model_from_c(code);
   const namespacet ns{goto_model.symbol_table};
-  const goto_programt &body =
-    goto_model.goto_functions.function_map.at(function).body;
+  auto &function_map = goto_model.goto_functions.function_map;
+  const goto_programt &body = function_map.at(function).body;
   goto_programt original;
   original.copy_from(body);
-  dfcc_write_summary_bodiest summary_bodies{goto_model.goto_functions, ns};
+  dfcc_write_summary_bodiest summary_bodies{
+    goto_model.goto_functions, function_map.at("main").body, ns};
   if(body.equals(original))
     return {};
   std::optional<goto_programt> result{std::in_place};
@@ -278,20 +280,36 @@ TEST_CASE(
   goto_modelt goto_model = get_goto_model_from_c(
     "int g;\n"
     "void __VERIFIER_record(int *p) { int t = g; *p = t + 1; }\n"
-    "void __VERIFIER_unknown(int **pp) { **pp = 1; }\n"
-    "void user(int *p) { *p = 1; }\n"
-    "void main() {}\n");
+    "void __VERIFIER_leaf(int *p) { *p = 0; }\n"
+    "void __VERIFIER_unknown(int **pp) { **pp = 1; __VERIFIER_leaf(*pp); }\n"
+    "void __VERIFIER_uncalled(void) { g = 1; }\n"
+    "void user(int *p) { *p = 1; __VERIFIER_record(p); }\n"
+    "void loop(void)\n"
+    "{\n"
+    "  int x;\n"
+    "  int *p = &x;\n"
+    "  user(&x);\n"
+    "  __VERIFIER_unknown(&p);\n"
+    "}\n"
+    "void main() { __VERIFIER_uncalled(); }\n");
   const namespacet ns{goto_model.symbol_table};
   auto &function_map = goto_model.goto_functions.function_map;
   goto_programt record;
   record.copy_from(function_map.at("__VERIFIER_record").body);
+  goto_programt leaf;
+  leaf.copy_from(function_map.at("__VERIFIER_leaf").body);
   goto_programt unknown;
   unknown.copy_from(function_map.at("__VERIFIER_unknown").body);
+  goto_programt uncalled;
+  uncalled.copy_from(function_map.at("__VERIFIER_uncalled").body);
   goto_programt user;
   user.copy_from(function_map.at("user").body);
 
   {
-    dfcc_write_summary_bodiest summary_bodies{goto_model.goto_functions, ns};
+    // The functions that the body of `loop` may call, directly or through
+    // `user` or `__VERIFIER_unknown`, are summarized.
+    dfcc_write_summary_bodiest summary_bodies{
+      goto_model.goto_functions, function_map.at("loop").body, ns};
     const goto_programt &summary = function_map.at("__VERIFIER_record").body;
     REQUIRE(summary.instructions.size() == 2);
     REQUIRE(assigns(
@@ -307,9 +325,15 @@ TEST_CASE(
     // and a function DFCC instruments, keep their bodies.
     REQUIRE(function_map.at("__VERIFIER_unknown").body.equals(unknown));
     REQUIRE(function_map.at("user").body.equals(user));
+    // A function that `loop` calls only through a function that keeps its
+    // body is summarized as well.
+    REQUIRE_FALSE(function_map.at("__VERIFIER_leaf").body.equals(leaf));
+    // A function that `loop` cannot call keeps its body.
+    REQUIRE(function_map.at("__VERIFIER_uncalled").body.equals(uncalled));
   }
 
   REQUIRE(function_map.at("__VERIFIER_record").body.equals(record));
+  REQUIRE(function_map.at("__VERIFIER_leaf").body.equals(leaf));
 }
 
 TEST_CASE(
