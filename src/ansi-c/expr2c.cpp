@@ -409,7 +409,9 @@ std::string expr2ct::convert_rec(
 
     result+=' ';
 
-    if(!to_c_enum_type(src).is_incomplete())
+    // An enumerated type with a fixed underlying type may have been declared
+    // without enumerators (C23 `enum tag : type;`).
+    if(!to_c_enum_type(src).is_incomplete() && src.find(ID_body).is_not_nil())
     {
       const c_enum_typet &c_enum_type = to_c_enum_type(src);
       const bool is_signed = c_enum_type.underlying_type().id() == ID_signedbv;
