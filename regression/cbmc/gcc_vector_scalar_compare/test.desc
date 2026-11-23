@@ -1,0 +1,11 @@
+CORE
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Comparisons of a vector with a scalar, which GCC's arm_neon.h uses (for
+example, vtst_p8 compares with 0).
