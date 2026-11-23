@@ -8,6 +8,7 @@ Author: Michael Tautschnig
 \*******************************************************************/
 
 #include <util/arith_tools.h>
+#include <util/byte_operators.h>
 #include <util/c_types.h>
 #include <util/cprover_prefix.h>
 #include <util/namespace.h>
@@ -100,6 +101,16 @@ TEST_CASE(
     REQUIRE_FALSE(summary.unknown);
   }
 
+  SECTION("Write through a cast parameter")
+  {
+    const auto summary = summary_of(
+      "void f(void *v) { *(int *)v = 1; }\n"
+      "void main() {}\n",
+      "f");
+    REQUIRE(summary.parameters == std::set<std::size_t>{0});
+    REQUIRE_FALSE(summary.unknown);
+  }
+
   SECTION("Write to a conditional lvalue")
   {
     // C has no conditional lvalues, so build `(c ? g1 : g2) = 1` by hand.
@@ -152,6 +163,72 @@ TEST_CASE(
   }
 }
 
+/// The summary of `f` in \p code after adding an OTHER instruction with
+/// \p statement and \p operands to the end of its body.
+static dfcc_write_summaryt summary_with_other(
+  const std::string &code,
+  const irep_idt &statement,
+  const std::function<exprt::operandst(const namespacet &)> &operands)
+{
+  goto_modelt goto_model = get_goto_model_from_c(code);
+  const namespacet ns{goto_model.symbol_table};
+  goto_programt &body = goto_model.goto_functions.function_map.at("f").body;
+  codet other{statement};
+  other.operands() = operands(ns);
+  body.insert_before(
+    std::prev(body.instructions.end()), goto_programt::make_other(other));
+  return summary_of(goto_model, "f");
+}
+
+TEST_CASE(
+  "Write summaries of OTHER instructions",
+  "[core][goto-instrument][dfcc_write_summaries]")
+{
+  const std::string code =
+    "_Bool g;\n"
+    "void f(int *a, int *b) {}\n"
+    "void main() {}\n";
+
+  SECTION("array_equal writes its third operand")
+  {
+    const auto summary = summary_with_other(
+      code,
+      ID_array_equal,
+      [](const namespacet &ns)
+      {
+        return exprt::operandst{
+          ns.lookup("f::a").symbol_expr(),
+          ns.lookup("f::b").symbol_expr(),
+          ns.lookup("g").symbol_expr()};
+      });
+    REQUIRE(summary.globals == std::set<irep_idt>{"g"});
+    REQUIRE(summary.parameters.empty());
+    REQUIRE_FALSE(summary.unknown);
+  }
+
+  SECTION("A statement that writes nothing")
+  {
+    const auto summary = summary_with_other(
+      code,
+      ID_printf,
+      [](const namespacet &ns)
+      { return exprt::operandst{ns.lookup("f::a").symbol_expr()}; });
+    REQUIRE(summary.globals.empty());
+    REQUIRE(summary.parameters.empty());
+    REQUIRE_FALSE(summary.unknown);
+  }
+
+  SECTION("A statement the analysis does not know")
+  {
+    const auto summary = summary_with_other(
+      code,
+      ID_cpp_delete,
+      [](const namespacet &ns)
+      { return exprt::operandst{ns.lookup("f::a").symbol_expr()}; });
+    REQUIRE(summary.unknown);
+  }
+}
+
 TEST_CASE(
   "Write summaries record what the result may point to",
   "[core][goto-instrument][dfcc_write_summaries]")
@@ -196,6 +273,61 @@ TEST_CASE(
   {
     const auto summary = summary_of(
       "void f(unsigned long a) { *(int *)a = 1; }\n"
+      "void main() {}\n",
+      "f");
+    REQUIRE(summary.unknown);
+  }
+
+  SECTION("Pointer stored through a member of a union")
+  {
+    const auto summary = summary_of(
+      "void f(int *q)\n"
+      "{\n"
+      "  union { int *p; unsigned long l; } u;\n"
+      "  u.l = (unsigned long)q;\n"
+      "  *u.p = 2;\n"
+      "}\n"
+      "void main() {}\n",
+      "f");
+    REQUIRE(summary.unknown);
+  }
+
+  SECTION("Pointer in a union literal")
+  {
+    const auto summary = summary_of(
+      "union U { int *p; unsigned long l; };\n"
+      "void f(int *q)\n"
+      "{\n"
+      "  union U u = {.l = (unsigned long)q};\n"
+      "  *u.p = 2;\n"
+      "}\n"
+      "void main() {}\n",
+      "f");
+    REQUIRE(summary.unknown);
+  }
+
+  SECTION("Pointer stored as an integer through a cast pointer")
+  {
+    const auto summary = summary_of(
+      "void f(int *q)\n"
+      "{\n"
+      "  int *p;\n"
+      "  *(unsigned long *)&p = (unsigned long)q;\n"
+      "  *p = 2;\n"
+      "}\n"
+      "void main() {}\n",
+      "f");
+    REQUIRE(summary.unknown);
+  }
+
+  SECTION("Pointer loaded from an integer through a cast pointer")
+  {
+    const auto summary = summary_of(
+      "void f(int *q)\n"
+      "{\n"
+      "  unsigned long l = (unsigned long)q;\n"
+      "  **(int **)&l = 2;\n"
+      "}\n"
       "void main() {}\n",
       "f");
     REQUIRE(summary.unknown);
@@ -437,5 +569,107 @@ TEST_CASE(
       "void main() { int x; __VERIFIER_t(&x); }\n",
       "__VERIFIER_t");
     REQUIRE_FALSE(body.has_value());
+  }
+}
+
+/// The summary of `f` in \p code after adding the assignment `l = rhs` to its
+/// body, where `l` is the local of `f` named `f::1::l` and \p rhs is built
+/// from the namespace and `l`.
+static dfcc_write_summaryt summary_with_assignment(
+  const std::string &code,
+  const std::function<exprt(const namespacet &, const symbol_exprt &)> &rhs)
+{
+  goto_modelt goto_model = get_goto_model_from_c(code);
+  const namespacet ns{goto_model.symbol_table};
+  const symbol_exprt l = ns.lookup("f::1::l").symbol_expr();
+  goto_programt &body = goto_model.goto_functions.function_map.at("f").body;
+  // the analysis is flow-insensitive, so the position does not matter
+  body.insert_before(
+    std::prev(body.instructions.end()),
+    goto_programt::make_assignment(l, rhs(ns, l)));
+  return summary_of(goto_model, "f");
+}
+
+TEST_CASE(
+  "Write summaries of values read as another type",
+  "[core][goto-instrument][dfcc_write_summaries]")
+{
+  // `*l.p = 2` writes through a pointer whose origins are those of `l`.
+  const std::string code =
+    "struct S { int *p; };\n"
+    "void f(int *q, unsigned long n)\n"
+    "{\n"
+    "  struct S l;\n"
+    "  struct S m;\n"
+    "  m.p = q;\n"
+    "  *l.p = 2;\n"
+    "}\n"
+    "void main() {}\n";
+
+  SECTION("A byte update")
+  {
+    const auto summary = summary_with_assignment(
+      code,
+      [](const namespacet &ns, const symbol_exprt &l)
+      {
+        return byte_update_exprt{
+          ID_byte_update_little_endian,
+          l,
+          from_integer(0, c_index_type()),
+          ns.lookup("f::n").symbol_expr(),
+          8};
+      });
+    REQUIRE(summary.unknown);
+  }
+
+  SECTION("A byte extract of another type")
+  {
+    const auto summary = summary_with_assignment(
+      code,
+      [](const namespacet &ns, const symbol_exprt &l)
+      {
+        return byte_extract_exprt{
+          ID_byte_extract_little_endian,
+          ns.lookup("f::n").symbol_expr(),
+          from_integer(0, c_index_type()),
+          8,
+          l.type()};
+      });
+    REQUIRE(summary.unknown);
+  }
+
+  SECTION("A byte extract of the same type")
+  {
+    const auto summary = summary_with_assignment(
+      code,
+      [](const namespacet &ns, const symbol_exprt &l)
+      {
+        return byte_extract_exprt{
+          ID_byte_extract_little_endian,
+          ns.lookup("f::1::m").symbol_expr(),
+          from_integer(0, c_index_type()),
+          8,
+          l.type()};
+      });
+    REQUIRE(summary.parameters == std::set<std::size_t>{0});
+    REQUIRE_FALSE(summary.unknown);
+  }
+
+  SECTION("A member of a struct written with a value without pointers")
+  {
+    // unlike a member of a union, this keeps what the other members point to
+    const auto summary = summary_of(
+      "struct T { int *p; unsigned long x; };\n"
+      "void f(int *q)\n"
+      "{\n"
+      "  struct T l;\n"
+      "  l.p = q;\n"
+      "  l.x = 1;\n"
+      "  *l.p = 2;\n"
+      "}\n"
+      "void main() {}\n",
+      "f");
+    REQUIRE(summary.parameters == std::set<std::size_t>{0});
+    REQUIRE_FALSE(summary.unknown);
   }
 }
