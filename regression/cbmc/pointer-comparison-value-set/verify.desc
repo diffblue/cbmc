@@ -1,0 +1,13 @@
+CORE
+main.c
+
+^\[main\.assertion\.1\] line \d+ no comparison holds: SUCCESS$
+^\[main\.assertion\.2\] line \d+ p may be &b\[2\] and q may be &a\[1\]: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+The comparisons that symbolic execution decides (see test.desc) do not change
+the verification results.
