@@ -1,0 +1,29 @@
+CORE gnu-ld-only
+test.sh
+
+^same: gcc --version$
+^same: gcc --help$
+^same: gcc -v$
+^same: ld --version$
+^same: ld --help$
+^same: ld -v$
+^same: as --version$
+^same: as --help$
+^same: ld -v -r -o main-r.o main.o$
+^ld -v: main /\* main \*/$
+^same: as -v -o main-as.o main.s$
+^as -v: main /\* main \*/$
+^same: number of version lines of gcc -v -c$
+^gcc -v: main /\* main \*/$
+^EXIT=0$
+^SIGNAL=0$
+--
+^differs:
+goto-cc
+--
+goto-ld printed a debug line and goto-cc's banner before ld's output for
+--version and --help, goto-as printed a fixed version of binutils 2.20.51
+instead of running as, goto-gcc printed goto-cc's help before gcc's for --help
+and its own version line for -v with input files. libffi's configure took the
+ld version from the first line of "ld --version" and disabled symbol
+versioning.

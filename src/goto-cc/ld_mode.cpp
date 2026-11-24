@@ -64,19 +64,21 @@ int ld_modet::doit()
 {
   native_tool_name = linker_name(cmdline, base_name);
 
-  // When --help is requested, just reproduce the output of the original
-  // compiler. This is so as not to confuse configure scripts that depend on
-  // particular information (such as the list of supported targets).
+  messaget::eval_verbosity(
+    cmdline.get_value("verbosity"), messaget::M_ERROR, gcc_message_handler);
+
+  // When --help or --version is requested, just reproduce the output of the
+  // original linker, which then exits without linking. This is so as not to
+  // confuse configure scripts that depend on particular information (such as
+  // the version or the list of supported targets). goto-cc's own help and
+  // version are available as goto-cc --help and goto-cc --version.
   if(
     cmdline.isset("help") || cmdline.isset("version") ||
-    cmdline.isset("print-sysroot"))
+    cmdline.isset("print-sysroot") || cmdline.isset("target-help"))
   {
-    help();
     return run_ld();
   }
 
-  messaget::eval_verbosity(
-    cmdline.get_value("verbosity"), messaget::M_ERROR, gcc_message_handler);
   gcc_message_handler.print_warnings_as_errors(
     cmdline.isset("fatal-warnings") && !cmdline.isset("no-fatal-warnings"));
 

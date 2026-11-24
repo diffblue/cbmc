@@ -69,6 +69,19 @@ as_modet::as_modet(
 /// does it.
 int as_modet::doit()
 {
+  // In hybrid mode, reproduce the output of the native assembler for --help
+  // and --version (which then exits without assembling), so as not to confuse
+  // configure scripts that check the version of the assembler. A -v option
+  // with input files is left to the native assembler, too. goto-cc's own
+  // help and version are available as goto-cc --help and goto-cc --version.
+  if(
+    produce_hybrid_binary &&
+    (cmdline.isset("help") || cmdline.isset("version") ||
+     cmdline.isset("target-help")))
+  {
+    return run_as();
+  }
+
   if(cmdline.isset('?') ||
      cmdline.isset("help"))
   {
@@ -82,8 +95,9 @@ int as_modet::doit()
     base_name=="as86" ||
     base_name.find("goto-as86")!=std::string::npos;
 
-  if((cmdline.isset('v') && act_as_as86) ||
-     cmdline.isset("version"))
+  if(
+    !produce_hybrid_binary &&
+    ((cmdline.isset('v') && act_as_as86) || cmdline.isset("version")))
   {
     if(act_as_as86)
     {
