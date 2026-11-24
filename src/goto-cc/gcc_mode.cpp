@@ -293,16 +293,13 @@ gcc_modet::gcc_modet(
 
 bool gcc_modet::needs_preprocessing(const std::string &file)
 {
-  if(has_suffix(file, ".c") ||
-     has_suffix(file, ".cc") ||
-     has_suffix(file, ".cp") ||
-     has_suffix(file, ".cpp") ||
-     has_suffix(file, ".CPP") ||
-     has_suffix(file, ".c++") ||
-     has_suffix(file, ".C"))
-    return true;
-  else
-    return false;
+  // the C and C++ source files that GCC preprocesses (GCC manual, "Options
+  // Controlling the Kind of Output"); keep in sync with detect_file_type in
+  // compile.cpp
+  return has_suffix(file, ".c") || has_suffix(file, ".cc") ||
+         has_suffix(file, ".cp") || has_suffix(file, ".cxx") ||
+         has_suffix(file, ".cpp") || has_suffix(file, ".CPP") ||
+         has_suffix(file, ".c++") || has_suffix(file, ".C");
 }
 
 /// does it.

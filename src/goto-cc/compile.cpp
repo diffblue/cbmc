@@ -137,10 +137,12 @@ static file_typet detect_file_type(
   const std::string ext =
     r == std::string::npos ? "" : file_name.substr(r + 1, file_name.length());
 
+  // Keep the C and C++ suffixes in sync with gcc_modet::needs_preprocessing
+  // and with the extensions of the languages that goto-cc registers.
   if(
-    ext == "c" || ext == "cc" || ext == "cp" || ext == "cpp" || ext == "CPP" ||
-    ext == "c++" || ext == "C" || ext == "i" || ext == "ii" || ext == "class" ||
-    ext == "jar")
+    ext == "c" || ext == "cc" || ext == "cp" || ext == "cxx" || ext == "cpp" ||
+    ext == "CPP" || ext == "c++" || ext == "C" || ext == "i" || ext == "ii" ||
+    ext == "class" || ext == "jar")
   {
     return file_typet::SOURCE_FILE;
   }
