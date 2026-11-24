@@ -1,0 +1,12 @@
+CORE
+visual-studio.i
+--winx64
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Visual Studio accepts labels, case labels and default labels in front of
+declarations. The .i file is not preprocessed, so the test uses Visual Studio
+mode (--winx64) on any host.

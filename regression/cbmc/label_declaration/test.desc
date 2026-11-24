@@ -1,0 +1,17 @@
+CORE
+main.c
+
+^\[main\.assertion\.5\] line 48 assertion .*: FAILURE$
+^\*\* 1 of \d+ failed
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+^\[main\.assertion\.[1-4]\] .*: FAILURE$
+--
+C23 permits labels in front of declarations and at the end of compound
+statements. A label in front of a declaration designates the point before the
+declaration, so that the declared object is not yet in scope at the label.
+Visual Studio does not permit labels at the end of a compound statement, so
+there an empty statement follows the label.
