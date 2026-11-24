@@ -158,7 +158,10 @@ void cpp_internal_additions(std::ostream &out)
       config.ansi_c.arch == "arm64" &&
       config.ansi_c.os != configt::ansi_ct::ost::OS_MACOS)
     {
-      out << "typedef struct __va_list {";
+      // AAPCS64 defines va_list as std::__va_list in C++. Use a tag reserved
+      // for CBMC so that it cannot conflict with user-defined types, as in
+      // ansi_c_internal_additions.
+      out << "typedef struct " CPROVER_PREFIX "va_list {";
       out << "void *__stack;";
       out << "void *__gr_top;";
       out << "void *__vr_top;";

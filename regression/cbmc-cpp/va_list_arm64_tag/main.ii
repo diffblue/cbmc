@@ -1,0 +1,22 @@
+// AAPCS64 defines va_list as std::__va_list in C++, which GCC and Clang
+// implement as a built-in type: programs may define a ::__va_list of their own.
+struct __va_list
+{
+  int x;
+};
+
+int f(int n, ...)
+{
+  __builtin_va_list ap;
+  __builtin_va_start(ap, n);
+  __builtin_va_end(ap);
+  return n;
+}
+
+int main()
+{
+  __va_list v = {1};
+  __CPROVER_assert(v.x == 1, "struct __va_list");
+  __CPROVER_assert(f(2, 1, 2) == 2, "variadic function");
+  __CPROVER_assert(sizeof(__builtin_va_list) == 32, "va_list size");
+}
