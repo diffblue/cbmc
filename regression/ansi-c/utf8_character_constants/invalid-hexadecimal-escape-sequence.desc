@@ -1,0 +1,15 @@
+KNOWNBUG gcc-only
+invalid.c
+-std=c2x -DHEXADECIMAL_ESCAPE_SEQUENCE
+^EXIT=(1|70)$
+^SIGNAL=0$
+--
+^warning: ignoring
+^Invariant check failed$
+syntax error before
+--
+A hexadecimal escape sequence needs at least one hexadecimal digit (C23
+6.4.4.4), and GCC and Clang reject u8'\x' ("\x used with no following hex
+digits"). The shared unescape_string decodes \x without digits as 0, so the
+constant is accepted. A plain syntax error, as when u8 is not recognised as a
+prefix, does not count as the expected rejection.

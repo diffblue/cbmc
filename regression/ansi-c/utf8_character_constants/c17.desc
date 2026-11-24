@@ -1,0 +1,12 @@
+CORE
+c17.c
+-std=c17
+^EXIT=(1|64)$
+^SIGNAL=0$
+^PARSING ERROR$
+--
+^warning: ignoring
+--
+UTF-8 character constants were introduced in C23. As in GCC and Clang, before
+C23 u8 is an identifier followed by an integer character constant, which is a
+syntax error.
