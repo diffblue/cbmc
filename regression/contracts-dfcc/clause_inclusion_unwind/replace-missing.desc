@@ -1,0 +1,12 @@
+CORE dfcc-only
+replace-missing.c
+--dfcc main --enforce-contract foo --replace-call-with-contract h _ --unwind 2 --no-unwinding-assertions
+^EXIT=10$
+^SIGNAL=0$
+^\[h\.assigns\.\d+\] .* is included in the caller's assigns clause: FAILURE$
+^VERIFICATION FAILED$
+--
+--
+foo's assigns clause lacks s.c to s.f, which the clause of h's contract, which
+replaces the call, has. Without unwinding assertions, --unwind 2 cut the
+inclusion check short, which then did not reach these targets and passed.

@@ -1,0 +1,12 @@
+CORE dfcc-only
+loop-missing.c
+--dfcc main --enforce-contract foo --apply-loop-contracts _ --unwind 2 --no-unwinding-assertions
+^EXIT=10$
+^SIGNAL=0$
+^\[foo\.loop_assigns\.\d+\] line \d+ Check assigns clause inclusion for loop foo\.0: FAILURE$
+^VERIFICATION FAILED$
+--
+--
+foo's assigns clause lacks c to f, which the loop's has. Without unwinding
+assertions, --unwind 2 cut the inclusion check short, which then did not reach
+these targets and passed.

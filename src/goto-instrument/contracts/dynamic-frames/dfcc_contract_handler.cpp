@@ -20,6 +20,8 @@ Date: August 2022
 #include "dfcc_utils.h"
 #include "dfcc_wrapper_program.h"
 
+#include <algorithm>
+
 std::map<irep_idt, dfcc_contract_functionst>
   dfcc_contract_handlert::contract_cache;
 
@@ -67,10 +69,12 @@ dfcc_contract_handlert::get_contract_functions(const irep_idt &contract_id)
     .first->second;
 }
 
-const std::size_t
-dfcc_contract_handlert::get_assigns_clause_size(const irep_idt &contract_id)
+std::size_t dfcc_contract_handlert::get_max_assigns_clause_size() const
 {
-  return get_contract_functions(contract_id).get_nof_assigns_targets();
+  std::size_t max_size = 0;
+  for(const auto &entry : contract_cache)
+    max_size = std::max(max_size, entry.second.get_nof_assigns_targets());
+  return max_size;
 }
 
 void dfcc_contract_handlert::add_contract_instructions(

@@ -1,0 +1,15 @@
+KNOWNBUG dfcc-only
+frees.c
+--dfcc main --enforce-contract foo --replace-call-with-contract h _ --unwind 2 --unwinding-assertions
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^\[.*unwind.*\] .*: FAILURE$
+--
+The frees clause has the same problem as the assigns clause: the check that
+the frees clause of h's contract, which replaces the call, is included in
+foo's loops over the clause's 3 targets. DFCC does not unwind it, so that
+--unwind 2 bounds it and its unwinding assertion fails.
+__CPROVER_contracts_write_set_deallocate_freeable also loops over the targets
+of a frees clause.
