@@ -237,9 +237,27 @@ void linkingt::duplicate_code_symbol(
 
       if(old_t.return_type() != new_t.return_type())
       {
-        diag.warning(old_symbol, new_symbol, "conflicting return types");
-
-        conflicts.emplace_back(old_t.return_type(), new_t.return_type());
+        // A declaration with return type void and a definition with a
+        // non-void, scalar return type, or the other way round. Programs
+        // that do this typically ignore the result of these calls. The
+        // definition is right: calls that do use the result of a function
+        // defined to return void get a nondeterministic value (see
+        // finalize_linking and goto_convertt::do_function_call_symbol).
+        if(
+          is_void_and_scalar_return_type(
+            old_t.return_type(), new_t.return_type(), ns) &&
+          old_symbol.value.is_nil() != new_symbol.value.is_nil())
+        {
+          warn_msg =
+            "void and non-void return types differ between declaration and "
+            "definition";
+          replace = new_symbol.value.is_not_nil();
+        }
+        else
+        {
+          diag.warning(old_symbol, new_symbol, "conflicting return types");
+          conflicts.emplace_back(old_t.return_type(), new_t.return_type());
+        }
       }
 
       code_typet::parameterst::const_iterator
@@ -1196,4 +1214,25 @@ bool linking(
   linkingt linking(dest_symbol_table, message_handler);
 
   return linking.link(new_symbol_table);
+}
+
+bool is_void_and_scalar_return_type(
+  const typet &return_type1,
+  const typet &return_type2,
+  const namespacet &ns)
+{
+  const auto is_scalar = [&ns](const typet &type)
+  {
+    const typet &followed = follow_tags_symbols(ns, type);
+    return followed.id() != ID_empty && followed.id() != ID_struct &&
+           followed.id() != ID_union && followed.id() != ID_array &&
+           followed.id() != ID_vector && followed.id() != ID_complex;
+  };
+
+  if(return_type1.id() == ID_empty)
+    return is_scalar(return_type2);
+  else if(return_type2.id() == ID_empty)
+    return is_scalar(return_type1);
+  else
+    return false;
 }

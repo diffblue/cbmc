@@ -1,0 +1,16 @@
+CORE
+large_declared_void.c
+def_large.c
+^file large_declared_void\.c line \d+: conflicting function declarations 'make_large'$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+A function declared with return type void and defined with a struct return
+type. The struct is returned through memory that the caller provides, which
+changes how the arguments are passed: on x86-64, the definition takes the
+hidden pointer from the register that the caller uses for the first argument,
+and the natively compiled program crashes. Linking fails, as it did before
+declarations and definitions with void and non-void return types were
+accepted.

@@ -1,0 +1,15 @@
+CORE
+main.c
+def_void.c use_int.c def_int.c use_void.c
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+^file use_int\.c line \d+ function use_int: void and non-void return types differ between declaration and definition 'bump'$
+^file use_void\.c line \d+: void and non-void return types differ between declaration and definition 'destroy'$
+--
+^warning: ignoring
+conflicting return types
+--
+A function declared with return type int and defined with return type void,
+and one declared with return type void and defined with return type int:
+linking failed with "conflicting function declarations".
