@@ -78,8 +78,19 @@ exprt convert_character_literal(
 
     if(value.size() == 1)
     {
-      typet type=force_integer_type?signed_int_type():char_type();
-      result=from_integer(value[0], type);
+      // C11 6.4.4.4p10 and p13: the value is that of a char object holding
+      // the byte, e.g., '\xff' is -1 if char is signed and 255 if it is
+      // unsigned. Use the target's char, not the host's: value[0] is a
+      // host char.
+      const constant_exprt char_value =
+        from_integer(static_cast<unsigned char>(value[0]), char_type());
+      if(force_integer_type)
+      {
+        result = from_integer(
+          numeric_cast_v<mp_integer>(char_value), signed_int_type());
+      }
+      else
+        result = char_value;
     }
     else if(value.size()>=2 && value.size()<=4)
     {
