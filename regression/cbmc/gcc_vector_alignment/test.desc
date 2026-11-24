@@ -1,0 +1,11 @@
+CORE
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The alignment of vector types determines the layout of structs with vector
+members, such as the NEON tuple types (int8x8x2_t).
