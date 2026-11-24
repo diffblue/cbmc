@@ -1,0 +1,11 @@
+CORE
+non_inline_main.c
+non_inline_other.c
+^EXIT=(1|64)$
+^SIGNAL=0$
+error: conflicting function declarations 'list_size'$
+--
+^warning: ignoring
+--
+Two external definitions of list_size remain a conflict, even though their
+declarations differ only in the definition of struct impl.
