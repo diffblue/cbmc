@@ -1,0 +1,10 @@
+CORE gcc-only
+main.c
+-std=c2x -DDIFFERENT_QUALIFIER
+^main\.c:48:1: error: redefinition of body of 'struct list' differs from the previous definition$
+^EXIT=(1|64)$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Qualifiers are part of a member's type, which must be the same.
