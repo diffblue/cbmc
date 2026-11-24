@@ -254,6 +254,15 @@ protected:
   virtual void make_constant(exprt &expr);
   virtual void make_constant_index(exprt &expr);
 
+  /// Replace each use of the value of a const-qualified, non-volatile object
+  /// with a constant initializer in \p expr by that initializer. In the
+  /// initializer of an object with static storage duration, which must be a
+  /// constant expression, GCC and Clang accept such objects (as permitted by
+  /// C11 6.6p10), e.g., `static const int a = 1; static int b = a + 1;`.
+  /// Objects whose address is taken are kept.
+  /// \param [in,out] expr: expression to rewrite
+  void replace_const_objects(exprt &expr) const;
+
   virtual bool gcc_types_compatible_p(const typet &, const typet &);
 
   virtual bool builtin_factory(const irep_idt &);
