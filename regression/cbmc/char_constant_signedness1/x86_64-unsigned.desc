@@ -1,0 +1,10 @@
+CORE
+main.i
+--arch x86_64 --unsigned-char
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+--unsigned-char makes char unsigned, so '\xff' is 255.
