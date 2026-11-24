@@ -811,7 +811,23 @@ void c_typecheck_baset::typecheck_declaration(
       current_symbol=symbol;
 
       // now check other half of type
+      const std::size_t clean_code_size = clean_code.size();
+      const bool old_vla_is_error = vla_of_static_symbol_is_error;
+      vla_of_static_symbol_is_error = true;
       typecheck_type(symbol.type);
+      vla_of_static_symbol_is_error = old_vla_is_error;
+
+      // C11 6.7.6.2p2: an identifier with a variably modified type shall
+      // have block scope or function prototype scope. At file scope, there
+      // is no place for the code that computes the array sizes.
+      if(
+        declaration.get_is_global() && symbol.is_static_lifetime &&
+        clean_code.size() != clean_code_size)
+      {
+        throw errort().with_location(symbol.location)
+          << "variably modified type of '" << symbol.base_name
+          << "' at file scope";
+      }
 
       if(!full_spec.alias.empty())
       {

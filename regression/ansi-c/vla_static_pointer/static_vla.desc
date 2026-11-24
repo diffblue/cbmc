@@ -1,0 +1,12 @@
+CORE
+static_vla.c
+
+^EXIT=(1|64)$
+^SIGNAL=0$
+^CONVERSION ERROR$
+array size of static symbol 'E' is not constant$
+--
+^warning: ignoring
+--
+A pointer to a variable length array may have static storage duration at block
+scope, but a variable length array may not (C11 6.7.6.2p2).

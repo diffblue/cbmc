@@ -83,7 +83,10 @@ void c_typecheck_baset::typecheck_type(typet &type)
     typecheck_array_type(to_array_type(type));
   else if(type.id()==ID_pointer)
   {
+    const bool old_vla_is_error = vla_of_static_symbol_is_error;
+    vla_of_static_symbol_is_error = false;
     typecheck_type(to_pointer_type(type).base_type());
+    vla_of_static_symbol_is_error = old_vla_is_error;
     INVARIANT(
       to_bitvector_type(type).get_width() > 0, "pointers must have width");
   }
@@ -481,6 +484,9 @@ void c_typecheck_baset::typecheck_bitint_type(typet &type)
 
 void c_typecheck_baset::typecheck_code_type(code_typet &type)
 {
+  const bool old_vla_is_error = vla_of_static_symbol_is_error;
+  vla_of_static_symbol_is_error = true;
+
   // the return type is still 'subtype()'
   type.return_type() = to_type_with_subtype(type).subtype();
   type.remove_subtype();
@@ -573,6 +579,8 @@ void c_typecheck_baset::typecheck_code_type(code_typet &type)
     throw errort().with_location(type.source_location())
       << "function must not return function type";
   }
+
+  vla_of_static_symbol_is_error = old_vla_is_error;
 }
 
 void c_typecheck_baset::typecheck_array_type(array_typet &type)
@@ -614,7 +622,10 @@ void c_typecheck_baset::typecheck_array_type(array_typet &type)
   {
     exprt &size = type.size();
     const source_locationt size_source_location = size.find_source_location();
+    const bool old_vla_is_error = vla_of_static_symbol_is_error;
+    vla_of_static_symbol_is_error = false;
     typecheck_expr(size);
+    vla_of_static_symbol_is_error = old_vla_is_error;
     make_index_type(size);
 
     // The size need not be a constant!
@@ -667,14 +678,31 @@ void c_typecheck_baset::typecheck_array_type(array_typet &type)
     {
       // not a constant and not infinity
 
-      PRECONDITION(!current_symbol.name.empty());
-
-      if(current_symbol.is_static_lifetime)
+      // C11 6.7.6.2p2: an object with static or thread storage duration
+      // shall not have a variable length array type (see
+      // vla_of_static_symbol_is_error for the details).
+      if(vla_of_static_symbol_is_error && current_symbol.is_static_lifetime)
       {
         throw errort().with_location(current_symbol.location)
           << "array size of static symbol '" << current_symbol.base_name
           << "' is not constant";
       }
+
+      // The initializer of an object with static storage duration is a
+      // constant expression (C11 6.7.9p4), in which the size of a variable
+      // length array in a type name (e.g., in a cast to a pointer to one) is
+      // not evaluated. Leave the size unspecified, as in `[*]`.
+      if(typechecking_static_initializer)
+      {
+        size.make_nil();
+        return;
+      }
+
+      // Otherwise, the size is computed each time the declaration or
+      // expression is reached (C11 6.8p3). This includes a pointer to a
+      // variable length array that has static storage duration (example 4 in
+      // C11 6.7.6.2p10 has `static int (*q)[m] = &B;` at block scope).
+      PRECONDITION(!current_symbol.name.empty());
 
       symbolt &new_symbol = get_fresh_aux_symbol(
         size_type(),
