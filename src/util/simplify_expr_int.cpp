@@ -630,11 +630,16 @@ simplify_exprt::simplify_minus(const minus_exprt &expr)
       }
     }
 
-    const exprt &ptr_op0_skipped_tc = skip_typecast(ptr_op0);
-    const exprt &ptr_op1_skipped_tc = skip_typecast(ptr_op1);
-    if(
-      is_number(ptr_op0_skipped_tc.type()) &&
-      is_number(ptr_op1_skipped_tc.type()))
+    // Both pointers are integers converted to pointers, such as (char *)72,
+    // or null pointers. This includes the offsetof idiom
+    // `(char *)&((T *)0)->m - (char *)0`, which GCC and Clang fold to a
+    // constant.
+    const auto is_integer_address = [](const exprt &ptr)
+    {
+      const exprt &ptr_skipped_tc = skip_typecast(ptr);
+      return is_number(ptr_skipped_tc.type()) || ptr_skipped_tc == nullptr;
+    };
+    if(is_integer_address(ptr_op0) && is_integer_address(ptr_op1))
     {
       exprt offset_op0 = simplify_pointer_offset(
         pointer_offset_exprt{operands[0], minus_expr.type()});
