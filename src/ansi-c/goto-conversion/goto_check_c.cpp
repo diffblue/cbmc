@@ -549,6 +549,15 @@ void goto_check_ct::enum_range_check(
   if(is_assigned)
     return; // not in range yet
 
+  // The values of an enumerated type with a fixed underlying type are all the
+  // values of the underlying type (C23 6.7.2.2), not just the enumerators.
+  if(ns.follow_tag(to_c_enum_tag_type(expr.type()))
+       .find(ID_enum_underlying_type)
+       .is_not_nil())
+  {
+    return;
+  }
+
   // we might be looking at a lowered enum_is_in_range_exprt, skip over these
   const auto &pragmas = expr.source_location().get_pragmas();
   for(const auto &d : pragmas)
