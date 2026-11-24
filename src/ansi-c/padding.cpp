@@ -118,6 +118,26 @@ static bytest natural_alignment(const typet &type, const namespacet &ns)
       result = result * 2;
     return result;
   }
+  else if(type.id() == ID_vector)
+  {
+    // Vectors are aligned to their size (which GCC requires to be a power of
+    // two), rounded up to a power of two for vectors of three elements, as
+    // Clang does. The ARM ABIs limit the alignment to 8 bytes (AAPCS) or 16
+    // bytes (AAPCS64), and Clang does the latter for all Apple targets.
+    const auto size = pointer_offset_size(type, ns);
+    bytest result{1};
+    while(size.has_value() && result < *size)
+      result = result * 2;
+    const irep_idt &arch = config.ansi_c.arch;
+    if(arch == "arm" || arch == "armel" || arch == "armhf")
+      result = std::min(result, bytest{8});
+    else if(
+      arch == "arm64" || config.ansi_c.os == configt::ansi_ct::ost::OS_MACOS)
+    {
+      result = std::min(result, bytest{16});
+    }
+    return result;
+  }
   else if(type.id() == ID_c_enum)
     return alignment(to_c_enum_type(type).underlying_type(), ns);
   else if(type.id() == ID_c_bit_field)
