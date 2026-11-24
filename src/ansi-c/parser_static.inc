@@ -438,6 +438,69 @@ static void adjust_KnR_parameters(
 
 /*******************************************************************\
 
+Function: has_auto_storage_class
+
+  Inputs: declaration specifiers
+
+ Outputs: true if they include the storage-class specifier "auto"
+
+ Purpose:
+
+\*******************************************************************/
+
+static bool has_auto_storage_class(const typet &type)
+{
+  if(type.id() == ID_auto)
+    return true;
+  else if(type.id() == ID_merged_type)
+  {
+    for(const auto &subtype : to_type_with_subtypes(type).subtypes())
+    {
+      if(has_auto_storage_class(subtype))
+        return true;
+    }
+  }
+
+  return false;
+}
+
+/*******************************************************************\
+
+Function: c23_auto_type_declaration
+
+  Inputs: a declaration whose declaration specifiers have no type
+          specifier, with its first declarator
+
+ Outputs:
+
+ Purpose: In C23 (6.7.10), the type of an object declared with the
+          storage-class specifier "auto" and without type specifier is
+          inferred from its initializer. As for GCC's __auto_type (see
+          new_auto_type_declaration), the declaration's type becomes
+          typeof(initializer), marked as a type to be inferred. Before
+          C23, the type of such a declaration is int.
+
+\*******************************************************************/
+
+static void c23_auto_type_declaration(ansi_c_declarationt &declaration)
+{
+  typet &type = declaration.type();
+  if(!has_auto_storage_class(type))
+    return;
+
+  typet auto_type{ID_typeof};
+  auto_type.set(ID_C_auto_type, ID_auto);
+  auto_type.add_source_location() = type.source_location();
+  const exprt &initializer = declaration.declarator().value();
+  if(initializer.is_not_nil())
+    static_cast<exprt &>(static_cast<irept &>(auto_type))
+      .copy_to_operands(initializer);
+
+  merge_types(type, auto_type);
+}
+
+/*******************************************************************\
+
 Function: new_auto_type_declaration
 
   Inputs:
@@ -468,8 +531,9 @@ static void new_auto_type_declaration(
   // turn the __auto_type node into typeof(initializer)
   parser_stack(auto_type_node).id(ID_typeof);
   parser_stack(auto_type_node).copy_to_operands(parser_stack(initializer));
-  // lets the type checker typecheck the initializer only once
-  parser_stack(auto_type_node).set(ID_C_auto_type, true);
+  // lets the type checker typecheck the initializer only once; the keyword is
+  // used in error messages
+  parser_stack(auto_type_node).set(ID_C_auto_type, "__auto_type");
 
   // merge any qualifier list (const/volatile/...) into the typeof type
   const YYSTYPE type_node = qualifier_list != nullptr

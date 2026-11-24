@@ -777,12 +777,14 @@ void c_typecheck_baset::check_was_freed(
   }
 }
 
-/// Find the `typeof` type that the parser created for a GCC `__auto_type`
-/// declaration, possibly merged with type qualifiers.
+/// Find the `typeof` type that the parser created for a type to be inferred
+/// from the initializer, for GCC's `__auto_type` or C23's `auto` (see
+/// new_auto_type_declaration and c23_auto_type_declaration in
+/// parser_static.inc), possibly merged with type qualifiers.
 /// \return pointer to the `typeof` type, or nullptr if there is none
 static typet *find_auto_typeof(typet &type)
 {
-  if(type.id() == ID_typeof && type.get_bool(ID_C_auto_type))
+  if(type.id() == ID_typeof && !type.get(ID_C_auto_type).empty())
     return &type;
 
   if(type.id() == ID_merged_type)
@@ -823,25 +825,40 @@ void c_typecheck_baset::typecheck_inferred_type(
   ansi_c_declarationt &declaration,
   typet &auto_type)
 {
+  // __auto_type or auto
+  const irep_idt keyword = auto_type.get(ID_C_auto_type);
   const source_locationt source_location = auto_type.source_location();
 
   // GCC's constraints, with GCC's messages
   if(declaration.declarators().size() != 1)
   {
     throw errort().with_location(source_location)
-      << "'__auto_type' may only be used with a single declarator";
+      << "'" << keyword << "' may only be used with a single declarator";
   }
 
   ansi_c_declaratort &declarator = declaration.declarator();
   if(has_declarator_type_constructor(declarator.type()))
   {
     throw errort().with_location(source_location)
-      << "'__auto_type' requires a plain identifier as declarator";
+      << "'" << keyword << "' requires a plain identifier"
+      << (keyword == ID_auto ? ", possibly with attributes," : "")
+      << " as declarator";
   }
 
   exprt &initializer = declarator.value();
-  DATA_INVARIANT(
-    initializer.is_not_nil(), "the grammar requires an initializer");
+  if(initializer.is_nil())
+  {
+    throw errort().with_location(source_location)
+      << "'" << keyword << "' requires an initialized data declaration";
+  }
+
+  // C23 6.7.10p2 also permits "{ assignment-expression }", which GCC 13, 14
+  // and 16 and Clang 18, 20 and 23 reject.
+  if(initializer.id() == ID_initializer_list)
+  {
+    throw errort().with_location(initializer.source_location())
+      << "'" << keyword << "' with a braced initializer is not supported";
+  }
 
   // The initializer is type checked here, before the declared object, and only
   // once: type checking it again would re-create any declarations, tags,
@@ -860,8 +877,16 @@ void c_typecheck_baset::typecheck_inferred_type(
   typet type = initializer.type();
   if(type.id() == ID_c_bit_field)
   {
-    throw errort().with_location(source_location)
-      << "'__auto_type' used with a bit-field initializer";
+    // GCC rejects this for __auto_type, but accepts it for auto. GCC then
+    // gives the object the bit-field's type, which CBMC cannot use for objects
+    // (sizeof would be an error): use the declared type of the bit-field, as
+    // C++ does for auto.
+    if(keyword != ID_auto)
+    {
+      throw errort().with_location(source_location)
+        << "'" << keyword << "' used with a bit-field initializer";
+    }
+    type = to_c_bit_field_type(type).underlying_type();
   }
   else if(type.id() == ID_array)
     type = pointer_type(to_array_type(type).element_type());
@@ -870,7 +895,7 @@ void c_typecheck_baset::typecheck_inferred_type(
   type.remove(ID_C_atomic);
   type.add_source_location() = source_location;
 
-  move_array_size_declarations(initializer, type, "__auto_type");
+  move_array_size_declarations(initializer, type, keyword);
 
   already_typechecked_exprt::make_already_typechecked(initializer);
 
@@ -973,9 +998,9 @@ void c_typecheck_baset::typecheck_declaration(
     // get storage spec
     c_storage_spect c_storage_spec(declaration.type());
 
-    // GCC's __auto_type: the parser produces `typeof(init) v = init;` with two
-    // copies of the initializer. Typecheck the initializer once and infer the
-    // type from it.
+    // GCC's __auto_type and C23's auto: the parser produces
+    // `typeof(init) v = init;` with two copies of the initializer. Typecheck
+    // the initializer once and infer the type from it.
     if(typet *auto_type = find_auto_typeof(declaration.type()))
       typecheck_inferred_type(declaration, *auto_type);
 
