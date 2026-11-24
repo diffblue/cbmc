@@ -128,23 +128,27 @@ exprt pointer_logict::pointer_expr(
       address_of_exprt(deep_object), type);
   }
 
+  // The byte extract may be from a sub-object of object_expr: its offset, not
+  // pointer.offset (the offset from the start of object_expr), is the offset
+  // from the start of be.op().
   const byte_extract_exprt &be = to_byte_extract_expr(deep_object);
-  const address_of_exprt base(be.op());
-  if(be.offset() == 0)
+  const auto offset_opt = numeric_cast<bytest>(be.offset());
+  const address_of_exprt base{offset_opt.has_value() ? be.op() : object_expr};
+  const bytest offset = offset_opt.value_or(pointer.offset);
+  if(offset == bytest{0})
     return typecast_exprt::conditional_cast(base, type);
 
-  const auto object_size = pointer_offset_size(be.op().type(), ns);
+  const auto object_size = pointer_offset_size(base.object().type(), ns);
   if(object_size.has_value() && *object_size <= bytest{1})
   {
     return typecast_exprt::conditional_cast(
-      plus_exprt(base, from_integer(pointer.offset, pointer_diff_type())),
-      type);
+      plus_exprt(base, from_integer(offset, pointer_diff_type())), type);
   }
-  else if(object_size.has_value() && pointer.offset % *object_size == bytest{0})
+  else if(object_size.has_value() && offset % *object_size == bytest{0})
   {
     return typecast_exprt::conditional_cast(
       plus_exprt(
-        base, from_integer(pointer.offset / *object_size, pointer_diff_type())),
+        base, from_integer(offset / *object_size, pointer_diff_type())),
       type);
   }
   else
@@ -152,7 +156,7 @@ exprt pointer_logict::pointer_expr(
     return typecast_exprt::conditional_cast(
       plus_exprt(
         typecast_exprt(base, pointer_type(char_type())),
-        from_integer(pointer.offset, pointer_diff_type())),
+        from_integer(offset, pointer_diff_type())),
       type);
   }
 }
