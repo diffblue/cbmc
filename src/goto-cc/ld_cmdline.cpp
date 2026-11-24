@@ -208,6 +208,7 @@ const char *ld_options_without_argument[]=
   "--noinhibit_exec",
   "--nostdlib",
   "--print-output-format",
+  "--print-sysroot",
   "--qmagic",
   "--reduce-memory-overheads",
   "--relax",
