@@ -1020,7 +1020,10 @@ static_assert_declaration:
 
 default_declaring_list:
           declaration_qualifier_list identifier_declarator
+          post_declarator_attributes_opt
           {
+            $2=merge($3, $2); // type attribute
+
             init($$, ID_declaration);
             parser_stack($$).type().swap(parser_stack($1));
             PARSER.add_declarator(parser_stack($$), parser_stack($2));
@@ -1028,8 +1031,11 @@ default_declaring_list:
           initializer_opt
         {
           // patch on the initializer
-          $$=$3;
-          to_ansi_c_declaration(parser_stack($$)).add_initializer(parser_stack($4));
+          $$=$4;
+          to_ansi_c_declaration(parser_stack($$)).add_initializer(parser_stack($5));
+          // C23 auto without type specifier: infer the type
+          if(PARSER.c23)
+            c23_auto_type_declaration(to_ansi_c_declaration(parser_stack($$)));
         }
         | type_qualifier_list identifier_declarator
           {
@@ -1397,10 +1403,11 @@ typeof_specifier:
         {
           // GCC's __auto_type, a type specifier that stands for the type
           // that the type checker infers from the initializer
-          // (c_typecheck_baset::typecheck_inferred_type)
+          // (c_typecheck_baset::typecheck_inferred_type); the keyword is used
+          // in error messages
           $$ = $1;
           parser_stack($$).id(ID_typeof);
-          parser_stack($$).set(ID_C_auto_type, true);
+          parser_stack($$).set(ID_C_auto_type, "__auto_type");
         }
         ;
 

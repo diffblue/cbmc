@@ -289,8 +289,9 @@ protected:
 
   // top-level stuff
   void typecheck_declaration(ansi_c_declarationt &);
-  /// Infer the type of a declaration with GCC's `__auto_type` from its
-  /// initializer, which gets type checked here.
+  /// Infer the type of a declaration with GCC's `__auto_type` or C23's `auto`
+  /// (without type specifier) from its initializer, which gets type checked
+  /// here.
   /// \param declaration: declaration whose type is or contains \p auto_type
   /// \param [in,out] auto_type: the `typeof` type that the parser created
   ///   for the type to be inferred, which becomes the inferred type
@@ -305,7 +306,7 @@ protected:
   /// the declaration.
   /// \param [in,out] initializer: type-checked initializer
   /// \param type: the type inferred from \p initializer
-  /// \param keyword: `__auto_type`, for error messages
+  /// \param keyword: `__auto_type` or `auto`, for error messages
   void move_array_size_declarations(
     exprt &initializer,
     const typet &type,

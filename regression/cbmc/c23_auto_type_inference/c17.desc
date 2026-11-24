@@ -1,0 +1,12 @@
+CORE
+main.c
+--c17
+^\[main.assertion.1\] line 5 d keeps its value: FAILURE$
+^\[main.assertion.2\] line 6 d is a double: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+Before C23, auto is a storage-class specifier, and d has type int.
