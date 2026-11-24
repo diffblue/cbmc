@@ -1,0 +1,11 @@
+CORE gcc-only
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+typeof used to discard the packed and aligned attributes of the declaration
+specifiers it is part of, which resulted in wrong alignments and layouts.
