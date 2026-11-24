@@ -1,0 +1,11 @@
+CORE
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+GCC's arm_neon.h (vreinterpret*, vcreate*) and x86 intrinsics headers rely on
+casts between vector types of the same size keeping the bits.
