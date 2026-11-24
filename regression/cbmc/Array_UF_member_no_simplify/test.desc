@@ -1,4 +1,4 @@
-KNOWNBUG
+CORE no-new-smt
 main.c
 --arrays-uf-always --no-simplify
 ^EXIT=0$
@@ -8,7 +8,9 @@ main.c
 ^warning: ignoring
 ^Invariant check failed
 --
-With --arrays-uf-always and --no-simplify, a write to an array member of a
-struct fails an invariant in arrayst::add_array_constraints ("unexpected array
-expression (add_array_constraints): 'member'"). Without --no-simplify, the
-assertion is proved.
+With --arrays-uf-always and --no-simplify, the read s.a[j] after the write
+s.a[k] = 5 is an index into the array member of a struct literal. This failed
+an invariant in arrayst::add_array_constraints ("unexpected array expression
+(add_array_constraints): 'member'"). The incremental SMT back-end does not
+support the concatenation that --no-simplify leaves in the formula, hence
+no-new-smt.
