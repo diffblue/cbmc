@@ -439,6 +439,8 @@ std::optional<symbol_tablet> compilet::compile()
       if(write_bin_object_file(cfn, file_goto_model))
         return {};
 
+      written_object_files.push_back(cfn);
+
       if(add_written_cprover_symbols(file_goto_model.symbol_table))
         return {};
     }

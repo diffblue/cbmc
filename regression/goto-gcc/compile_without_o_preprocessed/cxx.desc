@@ -1,0 +1,10 @@
+CORE
+other.ii
+--verbosity 10 -c
+^EXIT=0$
+^SIGNAL=0$
+^merging other\.o and other\.o\.goto-cc-saved
+--
+^warning: ignoring
+--
+As test.desc, for preprocessed C++.

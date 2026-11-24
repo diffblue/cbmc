@@ -34,6 +34,7 @@ Author: CM Wintersteiger, 2006
 #include "hybrid_binary.h"
 #include "linker_script_merge.h"
 
+#include <algorithm>
 #include <filesystem>
 #include <fstream> // IWYU pragma: keep
 #include <iostream>
@@ -1008,13 +1009,19 @@ int gcc_modet::gcc_hybrid_binary(compilet &compiler)
     }
     else
     {
-      for(goto_cc_cmdlinet::parsed_argvt::const_iterator
-          i_it=cmdline.parsed_argv.begin();
-          i_it!=cmdline.parsed_argv.end();
-          i_it++)
-        if(i_it->is_infile_name &&
-           needs_preprocessing(i_it->arg))
-          output_files.push_back(get_base_name(i_it->arg, true)+".o");
+      // gcc writes <base name>.o for each source file, and so did compilet
+      // for each source file it compiled: C or C++, to be preprocessed or not
+      // (.i, .ii), named by suffix or given a language with -x
+      for(const auto &object_file : compiler.compiled_object_files())
+      {
+        // gcc -c a/x.c b/x.c writes x.o twice
+        if(
+          std::find(output_files.begin(), output_files.end(), object_file) ==
+          output_files.end())
+        {
+          output_files.push_back(object_file);
+        }
+      }
     }
   }
   else
