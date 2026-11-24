@@ -18,25 +18,62 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "ansi_c_typecheck.h"
 
 #include <sstream>
+#include <unordered_map>
 
-static bool find_pattern(
-  const std::string &pattern,
-  const char *header_file,
-  std::ostream &out)
+/// Maps " name(" to the first line of a header that contains it
+using header_indext = std::unordered_map<std::string, std::string>;
+
+/// Index the lines of \p header_file by the strings " name(" they contain,
+/// for each identifier `name` that follows a space and precedes '('. Comment
+/// lines are left out, and for each such string the first line wins.
+/// \param header_file: the text of a header
+/// \return a map from " name(" to the (stripped) line
+static header_indext index_header(const char *header_file)
 {
+  header_indext index;
   std::istringstream hdr(header_file);
   std::string line;
   while(std::getline(hdr, line))
   {
     line = strip_string(line);
-    if(has_prefix(line, "//") || line.find(pattern) == std::string::npos)
+    if(has_prefix(line, "//"))
       continue;
 
-    out << line;
-    return true;
+    for(std::size_t paren = line.find('('); paren != std::string::npos;
+        paren = line.find('(', paren + 1))
+    {
+      const std::size_t space = line.rfind(' ', paren);
+      if(space != std::string::npos)
+        index.emplace(line.substr(space, paren + 1 - space), line);
+    }
   }
 
-  return false;
+  return index;
+}
+
+/// Find the first line of \p header_file that is not a comment and contains
+/// \p pattern, which is " name(" for an identifier `name`, and write it to
+/// \p out.
+/// \return true if there is such a line
+static bool find_pattern(
+  const std::string &pattern,
+  const char *header_file,
+  std::ostream &out)
+{
+  // builtin_factory looks up each built-in that a translation unit uses, of
+  // which there may be thousands, in several headers with thousands of lines
+  static std::unordered_map<const char *, header_indext> indices;
+
+  auto entry = indices.find(header_file);
+  if(entry == indices.end())
+    entry = indices.emplace(header_file, index_header(header_file)).first;
+
+  const auto line = entry->second.find(pattern);
+  if(line == entry->second.end())
+    return false;
+
+  out << line->second;
+  return true;
 }
 
 /// The internal additions (see \ref ansi_c_internal_additions), parsed and
