@@ -190,6 +190,11 @@ public:
   }
 
   codet &find_last_statement();
+
+  const codet &find_last_statement() const
+  {
+    return const_cast<code_blockt &>(*this).find_last_statement();
+  }
 };
 
 template<> inline bool can_cast_expr<code_blockt>(const exprt &base)
