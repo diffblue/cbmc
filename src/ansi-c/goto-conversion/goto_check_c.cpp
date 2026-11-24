@@ -557,6 +557,21 @@ void goto_check_ct::enum_range_check(
       return;
   }
 
+  // A zero constant of enumerated type is not a value the program computes:
+  // the front end creates it to test a value for truth (`if(e)` is `e != 0`,
+  // C11 6.8.4.1p2) and to zero-initialize members and elements without an
+  // initializer (C11 6.7.9p10, p21). Conversions written in the program, such
+  // as `(enum e)0`, are typecasts, which are checked.
+  if(expr.is_constant())
+  {
+    const c_enum_typet &enum_type =
+      ns.follow_tag(to_c_enum_tag_type(expr.type()));
+    const constant_exprt value{
+      to_constant_expr(expr).get_value(), enum_type.underlying_type()};
+    if(value.is_zero())
+      return;
+  }
+
   const exprt check = enum_is_in_range_exprt{expr}.lower(ns);
 
   add_guarded_property(
