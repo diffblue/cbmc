@@ -56,6 +56,7 @@ DIRS = cbmc-shadow-memory \
        symtab2gb \
        solver-hardness \
        goto-ld \
+       goto-cc-hybrid \
        validate-trace-xml-schema \
        cbmc-primitives \
        goto-interpreter \

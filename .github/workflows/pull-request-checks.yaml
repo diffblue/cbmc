@@ -302,6 +302,7 @@ jobs:
           find regression/snapshot-harness regression/solver-hardness -name '*.json' -delete
           find regression/goto-harness -name '*-harness.c' -delete
           find regression/goto-instrument-wmm-core -mindepth 2 \( -name '*.txt' -o -name '*.dot' \) -delete
+          find regression/goto-cc-hybrid -name work -type d -prune -exec rm -rf '{}' +
           rm -rf jbmc/regression/jbmc/classpath-class-incorrect-package/incorrect-classes
           rm -rf jbmc/regression/jbmc/classpath-class-with-one-dir/default-classes
           rm -rf jbmc/regression/jbmc/overlay-class/annotations jbmc/regression/jbmc/overlay-class/correct-overlay jbmc/regression/jbmc/overlay-class/ignored-method jbmc/regression/jbmc/overlay-class/unmarked-overlay
