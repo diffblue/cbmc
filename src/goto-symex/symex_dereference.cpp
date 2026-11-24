@@ -9,8 +9,6 @@ Author: Daniel Kroening, kroening@kroening.com
 /// \file
 /// Symbolic Execution of ANSI-C
 
-#include "goto_symex.h"
-
 #include <util/arith_tools.h>
 #include <util/byte_operators.h>
 #include <util/c_types.h>
@@ -20,9 +18,12 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/invariant.h>
 #include <util/pointer_offset_size.h>
 
+#include <goto-programs/rewrite_union.h>
+
 #include <pointer-analysis/value_set_dereference.h>
 
 #include "expr_skeleton.h"
+#include "goto_symex.h"
 #include "path_storage.h"
 #include "symex_assign.h"
 #include "symex_dereference_state.h"
@@ -361,12 +362,15 @@ void goto_symext::dereference_rec(
     }
   }
   else if(
-    expr.id() == ID_index && to_index_expr(expr).array().id() == ID_member &&
+    expr.id() == ID_index &&
+    (to_index_expr(expr).array().id() == ID_member ||
+     is_union_member_byte_extract(to_index_expr(expr).array())) &&
     to_array_type(to_index_expr(expr).array().type()).size() == 0)
   {
     // This is an expression of the form x.a[i],
     // where a is a zero-sized array. This gets
-    // re-written into *(&x.a+i)
+    // re-written into *(&x.a+i). If x is a union, rewrite_union has already
+    // turned x.a into a byte extract.
 
     index_exprt index_expr=to_index_expr(expr);
 
