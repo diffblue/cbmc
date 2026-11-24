@@ -1,0 +1,13 @@
+CORE
+visual-studio-end-label.i
+--winx64
+^file visual-studio-end-label\.i line 9 function main: label at end of compound statement before '\}'$
+^PARSING ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+C23 permits labels at the end of a compound statement, and GCC and Clang accept
+them in all modes. Visual Studio does not, and CBMC's Visual Studio mode
+(--winx64) rejects them as well.

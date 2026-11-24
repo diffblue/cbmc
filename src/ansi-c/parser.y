@@ -284,6 +284,15 @@ int yyansi_cerror(const std::string &error);
 
 /*** priority, associativity, etc. definitions **************************/
 
+/* A label may be followed by GCC label attributes and, since C23, by a
+   declaration, which may itself start with an attribute or _Noreturn. As in
+   GCC, attributes that follow a label belong to the label, whereas _Noreturn
+   is a function specifier of the declaration. TOK_LABEL_WITHOUT_ATTRIBUTE is
+   the precedence of a label without attributes. */
+%nonassoc TOK_NORETURN
+%nonassoc TOK_LABEL_WITHOUT_ATTRIBUTE
+%nonassoc TOK_GCC_ATTRIBUTE
+
 %start grammar
 
 %expect 2 /* the famous "dangling `else'" ambiguity */
@@ -2409,7 +2418,7 @@ declaration_statement:
         ;
 
 gcc_attribute_specifier_opt:
-          /* empty */
+          /* empty */ %prec TOK_LABEL_WITHOUT_ATTRIBUTE
         {
           init($$);
         }
@@ -2425,6 +2434,16 @@ labeled_statement:
           TOK_GCC_IDENTIFIER ':' gcc_attribute_specifier_opt stmt_not_decl_or_attr
         {
           // we ignore the GCC attribute
+          $$=$2;
+          statement($$, ID_label);
+          irep_idt identifier=PARSER.lookup_label(parser_stack($1).get(ID_C_base_name));
+          parser_stack($$).set(ID_label, identifier);
+          mto($$, $4);
+        }
+        | TOK_GCC_IDENTIFIER ':' gcc_attribute_specifier_opt declaration_statement
+        {
+          // C23 6.8.2 permits a label in front of a declaration; GCC accepts
+          // this in all modes. We ignore the GCC attribute.
           $$=$2;
           statement($$, ID_label);
           irep_idt identifier=PARSER.lookup_label(parser_stack($1).get(ID_C_base_name));
@@ -2493,6 +2512,23 @@ compound_statement:
           parser_stack($$).operands().swap(parser_stack($3).operands());
           PARSER.pop_scope();
         }
+        | compound_scope '{' block_end_labels '}'
+        {
+          $$=$2;
+          statement($$, ID_block);
+          parser_stack($$).set(ID_C_end_location, parser_stack($4).source_location());
+          mto($$, $3);
+          PARSER.pop_scope();
+        }
+        | compound_scope '{' statement_list block_end_labels '}'
+        {
+          $$=$2;
+          statement($$, ID_block);
+          parser_stack($$).set(ID_C_end_location, parser_stack($5).source_location());
+          parser_stack($$).operands().swap(parser_stack($3).operands());
+          mto($$, $4);
+          PARSER.pop_scope();
+        }
         | compound_scope '{' TOK_ASM_STRING '}'
         {
           $$=$2;
@@ -2500,6 +2536,117 @@ compound_statement:
           parser_stack($$).set(ID_C_end_location, parser_stack($4).source_location());
           mto($$, $3);
           PARSER.pop_scope();
+        }
+        ;
+
+/* C23 6.8.2 permits labels at the end of a compound statement; GCC accepts
+   this in all modes, Visual Studio does not (in no /std mode). */
+block_end_labels:
+          end_labels
+        {
+          if(PARSER.mode == configt::ansi_ct::flavourt::VISUAL_STUDIO)
+          {
+            yyansi_cerror("label at end of compound statement");
+            YYABORT;
+          }
+        }
+        ;
+
+/* We attach a skip statement to the last label at the end of a compound
+   statement. To avoid conflicts with labelled statements, the labels nest to
+   the right. */
+end_labels:
+          TOK_GCC_IDENTIFIER ':' gcc_attribute_specifier_opt
+        {
+          // we ignore the GCC attribute
+          $$=$2;
+          statement($$, ID_label);
+          irep_idt identifier=PARSER.lookup_label(parser_stack($1).get(ID_C_base_name));
+          parser_stack($$).set(ID_label, identifier);
+          code_skipt skip;
+          skip.add_source_location()=parser_stack($$).source_location();
+          parser_stack($$).add_to_operands(std::move(skip));
+        }
+        | TOK_GCC_IDENTIFIER ':' gcc_attribute_specifier_opt end_labels
+        {
+          // we ignore the GCC attribute
+          $$=$2;
+          statement($$, ID_label);
+          irep_idt identifier=PARSER.lookup_label(parser_stack($1).get(ID_C_base_name));
+          parser_stack($$).set(ID_label, identifier);
+          mto($$, $4);
+        }
+        | msc_label_identifier ':'
+        {
+          $$=$2;
+          statement($$, ID_label);
+          irep_idt identifier=PARSER.lookup_label(parser_stack($1).get(ID_C_base_name));
+          parser_stack($$).set(ID_label, identifier);
+          code_skipt skip;
+          skip.add_source_location()=parser_stack($$).source_location();
+          parser_stack($$).add_to_operands(std::move(skip));
+        }
+        | msc_label_identifier ':' end_labels
+        {
+          $$=$2;
+          statement($$, ID_label);
+          irep_idt identifier=PARSER.lookup_label(parser_stack($1).get(ID_C_base_name));
+          parser_stack($$).set(ID_label, identifier);
+          mto($$, $3);
+        }
+        | TOK_CASE constant_expression ':'
+        {
+          $$=$1;
+          statement($$, ID_switch_case);
+          mto($$, $2);
+          code_skipt skip;
+          skip.add_source_location()=parser_stack($$).source_location();
+          parser_stack($$).add_to_operands(std::move(skip));
+        }
+        | TOK_CASE constant_expression ':' end_labels
+        {
+          $$=$1;
+          statement($$, ID_switch_case);
+          mto($$, $2);
+          mto($$, $4);
+        }
+        | TOK_CASE constant_expression TOK_ELLIPSIS constant_expression ':'
+        {
+          // this is a GCC extension
+          $$=$1;
+          statement($$, ID_gcc_switch_case_range);
+          mto($$, $2);
+          mto($$, $4);
+          code_skipt skip;
+          skip.add_source_location()=parser_stack($$).source_location();
+          parser_stack($$).add_to_operands(std::move(skip));
+        }
+        | TOK_CASE constant_expression TOK_ELLIPSIS constant_expression ':' end_labels
+        {
+          // this is a GCC extension
+          $$=$1;
+          statement($$, ID_gcc_switch_case_range);
+          mto($$, $2);
+          mto($$, $4);
+          mto($$, $6);
+        }
+        | TOK_DEFAULT ':'
+        {
+          $$=$1;
+          statement($$, ID_switch_case);
+          parser_stack($$).operands().push_back(nil_exprt());
+          code_skipt skip;
+          skip.add_source_location()=parser_stack($$).source_location();
+          parser_stack($$).add_to_operands(std::move(skip));
+          parser_stack($$).set(ID_default, true);
+        }
+        | TOK_DEFAULT ':' end_labels
+        {
+          $$=$1;
+          statement($$, ID_switch_case);
+          parser_stack($$).operands().push_back(nil_exprt());
+          mto($$, $3);
+          parser_stack($$).set(ID_default, true);
         }
         ;
 
