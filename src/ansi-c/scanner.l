@@ -210,21 +210,26 @@ universal_character	("\\u"{hexdigit}{4})|("\\U"{hexdigit}{8})
 identifier      (({letter}|"_"|"$"|{utf8letter}|{universal_character})({letter}|{digit}|"_"|"$"|{utf8letter}|{universal_character})*)
 integer         {digit}+
 binary          {bindigit}+
+/* C23 6.4.4.1, 6.4.4.2 and C++14 [lex.icon], [lex.fcon]: a digit separator
+   ' may appear between two digits of a digit sequence; it is not allowed
+   next to a prefix, the decimal point, an exponent or a suffix. */
+digit_seq       {digit}("'"?{digit})*
+hexdigit_seq    {hexdigit}("'"?{hexdigit})*
 msiw_suffix     ([iI]("8"|"16"|"32"|"64"|"128"))
 int_suffix      [uUlLiIjJ]*|[uU]?{msiw_suffix}
-bininteger      "0"[bB]({bindigit}|"'")+{int_suffix}
-decinteger      [1-9]({digit}|"'")*{int_suffix}
-octinteger      "0"({octdigit}|"'")*{int_suffix}
-hexinteger      "0"[xX]{hexdigit}({hexdigit}|"'")*{int_suffix}
+bininteger      "0"[bB]{bindigit}("'"?{bindigit})*{int_suffix}
+decinteger      [1-9]("'"?{digit})*{int_suffix}
+octinteger      "0"("'"?{octdigit})*{int_suffix}
+hexinteger      "0"[xX]{hexdigit_seq}{int_suffix}
 integer_s       {decinteger}|{bininteger}|{octinteger}|{hexinteger}
-exponent        [eE][+-]?{integer}
-fraction        {integer}
-float1          {integer}"."{fraction}?({exponent})?
+exponent        [eE][+-]?{digit_seq}
+fraction        {digit_seq}
+float1          {digit_seq}"."{fraction}?({exponent})?
 float2          "."{fraction}({exponent})?
-float3          {integer}{exponent}
-hexfloat1       "0"[xX]{hexdigit}*"."{hexdigit}+[pP][+-]?{integer}
-hexfloat2       "0"[xX]{hexdigit}*"."[pP][+-]?{integer}
-hexfloat3       "0"[xX]{hexdigit}*[pP][+-]?{integer}
+float3          {digit_seq}{exponent}
+hexfloat1       "0"[xX]{hexdigit_seq}?"."{hexdigit_seq}[pP][+-]?{digit_seq}
+hexfloat2       "0"[xX]{hexdigit_seq}?"."[pP][+-]?{digit_seq}
+hexfloat3       "0"[xX]{hexdigit_seq}?[pP][+-]?{digit_seq}
 float_suffix    [fFlLiIjJ]*
 clang_ext_float_suffix [qQ]|"f16"|"F16"
 gcc_ext_float_width (("bf"|"BF")"16")|([fF]("32"|"64"|"128"|"32x"|"64x"|"128x"))

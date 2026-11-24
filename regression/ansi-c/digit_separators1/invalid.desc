@@ -1,0 +1,12 @@
+CORE
+invalid.i
+
+^EXIT=(1|64)$
+^SIGNAL=0$
+^PARSING ERROR$
+--
+^warning: ignoring
+--
+A digit separator may only appear between two digits (C23 6.4.4.1). The input
+is already preprocessed, so this checks goto-cc's scanner rather than the
+native preprocessor.
