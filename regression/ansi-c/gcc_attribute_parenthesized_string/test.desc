@@ -1,0 +1,12 @@
+CORE gcc-only test-c++-front-end
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^PARSING ERROR$
+^CONVERSION ERROR$
+--
+A parenthesized string literal is a valid argument of the section and alias
+attributes.
