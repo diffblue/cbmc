@@ -1,7 +1,12 @@
 CORE gcc-only
 union_flexible_array_member.c
 
-^EXIT=(1|64)$
+^EXIT=0$
 ^SIGNAL=0$
-^CONVERSION ERROR$
 --
+^CONVERSION ERROR$
+^warning: ignoring
+--
+Flexible array members in unions (a GCC and Clang extension) are accepted;
+the sizes, alignments and member offsets are those that GCC 15 and Clang 21
+compute.

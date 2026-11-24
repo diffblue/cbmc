@@ -1069,6 +1069,28 @@ exprt c_typecheck_baset::do_initializer_list(
       }
     }
   }
+  else if(type.id() == ID_union_tag)
+  {
+    // GCC and Clang permit initializing a flexible array member of a union
+    // (as an extension, and only for objects not nested in other objects).
+    // As for structs (see above), this would entail a type change, which is
+    // not implemented for unions.
+    const exprt *member_value = nullptr;
+    if(result.id() == ID_union)
+      member_value = &to_union_expr(result).op();
+    else if(can_cast_expr<byte_update_exprt>(result))
+      member_value = &to_byte_update_expr(result).value();
+
+    if(
+      member_value != nullptr && member_value->id() == ID_array &&
+      member_value->type().get_bool(ID_C_flexible_array_member) &&
+      !member_value->operands().empty())
+    {
+      throw errort().with_location(value.source_location())
+        << "initialization of a flexible array member of a union is not "
+           "supported";
+    }
+  }
 
   if(type.id() == ID_array && to_array_type(type).size().is_nil())
   {
