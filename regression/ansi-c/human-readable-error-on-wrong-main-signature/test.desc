@@ -1,11 +1,14 @@
 CORE
 main.c
-
-'main' with signature .* found
-^EXIT=(1|64)$
+-Wall
+'main' with signature .* found, which is not one of:$
+^using nondeterministic values for parameter 'p'$
+^EXIT=0$
 ^SIGNAL=0$
 --
 Invariant check failed
 --
 This is just to check that CBMC doesn’t crash when we see a ‘main’ function
 with an unexpected signature, see https://github.com/diffblue/cbmc/issues/5415
+GCC accepts this signature (with -Wmain warnings); the parameter receives a
+nondeterministic value. -Wall shows the warning in goto-gcc and goto-cl.
