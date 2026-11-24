@@ -714,6 +714,16 @@ void goto_check_ct::conversion_check(const exprt &expr, const guardt &guard)
     // conversion to signed int may overflow
     const typet &old_type = op.type();
 
+    // An object of bit-precise integer type to the type of its value (see
+    // bitint_type) is not a conversion: the other bits are padding.
+    if(
+      is_bitint_type(old_type) && is_bitint_type(type) &&
+      bitint_value_type(old_type) == type &&
+      bitint_width(old_type) == bitint_width(type))
+    {
+      return;
+    }
+
     if(type.id() == ID_signedbv)
     {
       std::size_t new_width = to_signedbv_type(type).get_width();

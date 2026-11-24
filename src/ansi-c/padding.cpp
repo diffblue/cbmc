@@ -66,6 +66,11 @@ bytest alignment(const typet &type, const namespacet &ns)
     for(const auto &c : to_struct_union_type(type).components())
       result = std::max(result, alignment(c.type(), ns));
   }
+  else if(is_bitint_type(type))
+  {
+    // as the ABI prescribes, see bitint_object_width
+    result = bytest{bitint_alignment(bitint_width(type))};
+  }
   else if(type.id()==ID_unsignedbv ||
           type.id()==ID_signedbv ||
           type.id()==ID_fixedbv ||
