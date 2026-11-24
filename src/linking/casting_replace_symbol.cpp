@@ -51,8 +51,16 @@ bool casting_replace_symbolt::replace(exprt &dest) const
         type.return_type() !=
         to_code_type(call->function().type()).return_type())
       {
-        call->type() = to_code_type(call->function().type()).return_type();
-        dest = typecast_exprt(*call, type.return_type());
+        // A function declared here with a non-void return type may be defined
+        // to return void: keep the declared type, goto conversion then
+        // assigns a nondeterministic value if the result is used (see
+        // goto_convertt::do_function_call_symbol). Otherwise, convert the
+        // result to the declared type.
+        if(to_code_type(call->function().type()).return_type().id() != ID_empty)
+        {
+          call->type() = to_code_type(call->function().type()).return_type();
+          dest = typecast_exprt(*call, type.return_type());
+        }
         result = true;
       }
 
