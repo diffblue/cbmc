@@ -784,44 +784,209 @@ static void remove_dead_object_assignment(goto_functiont &goto_function)
   }
 }
 
-/// The calls in \p program are not instrumented yet, and hence lack the write
-/// set argument. A callee that has been instrumented already, however, has the
-/// write set as its first parameter (see dfcc_utilst::add_parameter). Add a
-/// nil argument (meaning "do not assign" to the inliner) for that parameter,
-/// so that the other arguments bind to the parameters they belong to.
-static void add_write_set_argument_placeholders(
-  goto_programt &program,
-  const namespacet &ns)
+/// Whether the first parameter of \p code_type is the write set that DFCC adds
+/// to the functions it instruments, see dfcc_utilst::add_parameter. This
+/// compares the base name rather than the type because the contract wrappers
+/// that dfcc_swap_and_wrapt builds declare that parameter with type
+/// CAR_SET_PTR, not WRITE_SET_PTR.
+static bool has_write_set_parameter(const code_typet &code_type)
 {
-  for(auto &instruction : program.instructions)
+  const auto &parameters = code_type.parameters();
+  return !parameters.empty() && parameters.front().get_base_name() ==
+                                  dfcc_utilst::write_set_to_check_base_name;
+}
+
+/// DFCC instruments one function at a time: it adds the write set as the
+/// first parameter of the function (see dfcc_utilst::add_parameter), and as
+/// the first argument of the calls in its body of the functions it
+/// instruments. Inlining, which binds the arguments of a call to the
+/// parameters of the callee in order, then meets calls whose arguments do not
+/// match those parameters: in a body that is not instrumented yet (such as the
+/// copy of the function whose loops are inferred), a call of a function that
+/// is instrumented already lacks the write set argument, and in a body that is
+/// instrumented, a call of a function that is not instrumented yet has it.
+/// This class makes them match, in a program and in the bodies of the
+/// functions that inlining reaches from it: it adds a nil argument (meaning
+/// "do not assign" to the inliner) for a write set parameter without an
+/// argument, and removes a write set argument without a parameter. The bodies
+/// of the functions are restored on destruction.
+class write_set_argumentst
+{
+public:
+  /// \param goto_functions: the functions that inlining \p program reaches
+  /// \param [in,out] program: the program to inline, which keeps its changes
+  /// \param write_set_type: the type of the write set arguments
+  /// \param ns: the namespace
+  write_set_argumentst(
+    goto_functionst &goto_functions,
+    goto_programt &program,
+    const typet &write_set_type,
+    const namespacet &ns)
+    : goto_functions(goto_functions)
+  {
+    std::vector<irep_idt> work;
+    std::unordered_set<irep_idt> seen;
+    collect_callees(program, seen, work);
+    fix_calls(program, write_set_type, ns);
+    while(!work.empty())
+    {
+      const irep_idt id = work.back();
+      work.pop_back();
+      auto found = goto_functions.function_map.find(id);
+      if(
+        found == goto_functions.function_map.end() ||
+        !found->second.body_available())
+      {
+        continue;
+      }
+      goto_programt &body = found->second.body;
+      collect_callees(body, seen, work);
+      if(!needs_fix(body, write_set_type, ns))
+        continue;
+      goto_programt fixed;
+      fixed.copy_from(body);
+      fix_calls(fixed, write_set_type, ns);
+      saved.emplace_back(id, std::move(body));
+      body = std::move(fixed);
+    }
+  }
+
+  ~write_set_argumentst()
+  {
+    for(auto &entry : saved)
+      goto_functions.function_map.at(entry.first).body =
+        std::move(entry.second);
+  }
+
+  // Copies would restore the bodies twice.
+  write_set_argumentst(const write_set_argumentst &) = delete;
+  write_set_argumentst &operator=(const write_set_argumentst &) = delete;
+
+private:
+  goto_functionst &goto_functions;
+  std::vector<std::pair<irep_idt, goto_programt>> saved;
+
+  /// How the arguments of a call must change to match the parameters of its
+  /// callee.
+  enum class fixt
+  {
+    NONE,
+    ADD_WRITE_SET,
+    REMOVE_WRITE_SET
+  };
+
+  /// Adds the callees of the calls in \p program that are not in \p seen to
+  /// \p seen and \p work.
+  static void collect_callees(
+    const goto_programt &program,
+    std::unordered_set<irep_idt> &seen,
+    std::vector<irep_idt> &work)
+  {
+    for(const auto &instruction : program.instructions)
+    {
+      if(
+        instruction.is_function_call() &&
+        instruction.call_function().id() == ID_symbol)
+      {
+        const irep_idt &callee_id =
+          to_symbol_expr(instruction.call_function()).identifier();
+        if(seen.insert(callee_id).second)
+          work.push_back(callee_id);
+      }
+    }
+  }
+
+  /// How the arguments of \p instruction, if it is a call, must change to
+  /// match the parameters of its callee.
+  static fixt fix_for(
+    const goto_programt::instructiont &instruction,
+    const typet &write_set_type,
+    const namespacet &ns)
   {
     if(
       !instruction.is_function_call() ||
       instruction.call_function().id() != ID_symbol)
     {
-      continue;
+      return fixt::NONE;
     }
 
     const symbolt *callee = nullptr;
-    if(ns.lookup(
-         to_symbol_expr(instruction.call_function()).identifier(), callee))
-      continue;
-
-    const auto &parameters = to_code_type(callee->type).parameters();
     if(
-      !parameters.empty() && parameters.front().get_base_name() ==
-                               dfcc_utilst::write_set_to_check_base_name)
+      ns.lookup(
+        to_symbol_expr(instruction.call_function()).identifier(), callee) ||
+      callee->type.id() != ID_code)
     {
-      auto &arguments = instruction.call_arguments();
-      arguments.insert(arguments.begin(), nil_exprt{});
+      return fixt::NONE;
+    }
+
+    const code_typet &callee_type = to_code_type(callee->type);
+    const auto &arguments = instruction.call_arguments();
+    const bool has_argument =
+      !arguments.empty() && (arguments.front().is_nil() ||
+                             arguments.front().type() == write_set_type);
+    if(has_write_set_parameter(callee_type))
+      return has_argument ? fixt::NONE : fixt::ADD_WRITE_SET;
+
+    // Remove a write set argument that the callee has no parameter for. The
+    // functions of the cprover_contracts library take a write set of their
+    // own as their first parameter, and keep their argument.
+    if(
+      has_argument && !arguments.front().is_nil() &&
+      (callee_type.parameters().empty() ||
+       callee_type.parameters().front().type() != write_set_type))
+    {
+      return fixt::REMOVE_WRITE_SET;
+    }
+
+    return fixt::NONE;
+  }
+
+  /// Whether the arguments of a call in \p program do not match the
+  /// parameters of its callee.
+  static bool needs_fix(
+    const goto_programt &program,
+    const typet &write_set_type,
+    const namespacet &ns)
+  {
+    for(const auto &instruction : program.instructions)
+    {
+      if(fix_for(instruction, write_set_type, ns) != fixt::NONE)
+        return true;
+    }
+    return false;
+  }
+
+  /// Makes the arguments of the calls in \p program match the parameters of
+  /// their callees.
+  static void fix_calls(
+    goto_programt &program,
+    const typet &write_set_type,
+    const namespacet &ns)
+  {
+    for(auto &instruction : program.instructions)
+    {
+      switch(fix_for(instruction, write_set_type, ns))
+      {
+      case fixt::NONE:
+        break;
+      case fixt::ADD_WRITE_SET:
+        instruction.call_arguments().insert(
+          instruction.call_arguments().begin(), nil_exprt{});
+        break;
+      case fixt::REMOVE_WRITE_SET:
+        instruction.call_arguments().erase(
+          instruction.call_arguments().begin());
+        break;
+      }
     }
   }
-}
+};
 
 void dfcc_infer_loop_assigns_for_function(
   std::map<std::size_t, assignst> &inferred_loop_assigns_map,
   goto_functionst &goto_functions,
   const goto_functiont &goto_function,
+  const typet &write_set_type,
   message_handlert &message_handler,
   const namespacet &ns)
 {
@@ -862,7 +1027,10 @@ void dfcc_infer_loop_assigns_for_function(
   // summaries of their writes, see `write_summary_bodiest`.
   write_summary_bodiest summary_bodies(goto_functions, ns);
 
-  add_write_set_argument_placeholders(goto_function_copy.body, ns);
+  // Make the write set arguments of the calls match the parameters of their
+  // callees, see `write_set_argumentst`.
+  write_set_argumentst write_set_arguments(
+    goto_functions, goto_function_copy.body, write_set_type, ns);
 
   // Inline all function calls in goto_function_copy; this is best-effort
   // inlining, we can safely ignore warnings here.
