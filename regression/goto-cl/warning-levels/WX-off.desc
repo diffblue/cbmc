@@ -1,0 +1,10 @@
+CORE
+main.c
+/W4 /WX /WX- /c
+main\.c\(3\): warning: function 'f' is not declared$
+^EXIT=0$
+^SIGNAL=0$
+--
+^error: warning treated as error$
+--
+/WX- undoes /WX.

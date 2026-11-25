@@ -1,0 +1,10 @@
+CORE
+main.c
+/W4 /c
+main\.c\(3\): warning: function 'f' is not declared$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+/W4, the highest warning level, makes goto-cl show warnings.

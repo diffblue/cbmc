@@ -1,0 +1,11 @@
+CORE
+main.c
+/Wall /w /WX /c
+^EXIT=0$
+^SIGNAL=0$
+--
+warning: function 'f' is not declared
+^error: warning treated as error$
+^CONVERSION ERROR$
+--
+/w disables all warnings, so /WX turns none of them into errors.
