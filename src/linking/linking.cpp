@@ -1065,14 +1065,19 @@ void linkingt::copy_symbols(
       duplicate_non_type_symbol(old_symbol, new_symbol);
   }
 
-  // Apply type updates to initializers
-  for(auto it = main_symbol_table.begin(); it != main_symbol_table.end(); ++it)
+  // Apply type updates to initializers. This visits every symbol of the
+  // program linked so far, so skip it if no object type changed.
+  if(!object_type_updates.empty())
   {
-    if(
-      !it->second.is_type && !it->second.is_macro &&
-      it->second.value.is_not_nil())
+    for(auto it = main_symbol_table.begin(); it != main_symbol_table.end();
+        ++it)
     {
-      object_type_updates(it.get_writeable_symbol().value);
+      if(
+        !it->second.is_type && !it->second.is_macro &&
+        it->second.value.is_not_nil())
+      {
+        object_type_updates(it.get_writeable_symbol().value);
+      }
     }
   }
 }
@@ -1128,17 +1133,21 @@ bool linkingt::link(const symbol_table_baset &src_symbol_table)
     }
   }
 
-  // rename within main symbol table
-  for(auto &symbol_pair : main_symbol_table)
+  // rename within main symbol table; this visits every symbol of the program
+  // linked so far, so skip it if no symbol of it was renamed
+  if(!rename_main_symbol.empty())
   {
-    symbolt tmp = symbol_pair.second;
-    bool unmodified = rename_main_symbol(tmp.value);
-    unmodified &= rename_main_symbol(tmp.type);
-    if(!unmodified)
+    for(auto &symbol_pair : main_symbol_table)
     {
-      symbolt *sym_ptr = main_symbol_table.get_writeable(symbol_pair.first);
-      CHECK_RETURN(sym_ptr);
-      *sym_ptr = std::move(tmp);
+      symbolt tmp = symbol_pair.second;
+      bool unmodified = rename_main_symbol(tmp.value);
+      unmodified &= rename_main_symbol(tmp.type);
+      if(!unmodified)
+      {
+        symbolt *sym_ptr = main_symbol_table.get_writeable(symbol_pair.first);
+        CHECK_RETURN(sym_ptr);
+        *sym_ptr = std::move(tmp);
+      }
     }
   }
 

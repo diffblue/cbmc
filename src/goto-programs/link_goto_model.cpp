@@ -66,9 +66,13 @@ static bool link_functions(
     dest_functions.function_map.erase(fn_candidate);
   }
 
-  // rename symbols in existing functions
-  for(auto &dest_entry : dest_functions.function_map)
-    rename_symbols_in_function(dest_entry.second, rename_dest_symbol);
+  // rename symbols in existing functions; this visits every instruction of
+  // the program linked so far, so skip it if no symbol of it was renamed
+  if(!rename_dest_symbol.empty())
+  {
+    for(auto &dest_entry : dest_functions.function_map)
+      rename_symbols_in_function(dest_entry.second, rename_dest_symbol);
+  }
 
   // merge functions
   for(auto &gf_entry : src_functions.function_map)
