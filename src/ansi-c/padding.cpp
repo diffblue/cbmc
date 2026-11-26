@@ -129,6 +129,37 @@ static bytest natural_alignment(const typet &type, const namespacet &ns)
     return bytest{1};
 }
 
+/// Visual Studio ignores a zero-width bit-field unless it follows a bit-field
+/// of non-zero width: it then neither aligns the next member nor affects the
+/// alignment or size of the enclosing struct or union.
+/// \param components: the components of a struct or union
+/// \param it: a component in \p components
+/// \return true iff the layout uses the rules of Visual Studio, and \p it is
+///   a zero-width bit-field that does not follow a bit-field of non-zero width
+///   (ignoring padding)
+static bool is_ignored_msvc_zero_width_bit_field(
+  const struct_union_typet::componentst &components,
+  struct_union_typet::componentst::const_iterator it)
+{
+  if(
+    !is_visual_studio() || it->type().id() != ID_c_bit_field ||
+    to_c_bit_field_type(it->type()).get_width() != 0)
+  {
+    return false;
+  }
+
+  while(it != components.begin())
+  {
+    --it;
+    if(it->get_is_padding())
+      continue;
+    return it->type().id() != ID_c_bit_field ||
+           to_c_bit_field_type(it->type()).get_width() == 0;
+  }
+
+  return true;
+}
+
 /// The alignment of \p type, ignoring any alignment that an attribute of a
 /// declaration requests for the declared entity (ID_C_declaration_alignment).
 static bytest type_alignment(const typet &type, const namespacet &ns)
@@ -169,8 +200,10 @@ static bytest type_alignment(const typet &type, const namespacet &ns)
   if(type.id() == ID_struct || type.id() == ID_union)
   {
     bytest result{1};
-    for(const auto &c : to_struct_union_type(type).components())
+    const auto &components = to_struct_union_type(type).components();
+    for(auto it = components.begin(); it != components.end(); ++it)
     {
+      const auto &c = *it;
       if(!contributes_to_aggregate_alignment(c))
         continue;
       // With Visual Studio, bit-fields do not affect the alignment of a union
@@ -181,6 +214,8 @@ static bytest type_alignment(const typet &type, const namespacet &ns)
       {
         continue;
       }
+      if(is_ignored_msvc_zero_width_bit_field(components, it))
+        continue;
       result = std::max(result, member_layout_alignment(c, packed, ns));
     }
     return std::max(result, a_int);
@@ -452,14 +487,26 @@ static void add_padding_msvc(struct_typet &type, const namespacet &ns)
     // there is exactly one case in which padding is not added:
     // if we continue a bit-field with size>0 and the same underlying width
 
+    if(is_ignored_msvc_zero_width_bit_field(components, it))
+      continue;
+
     if(
       it->type().id() == ID_c_bit_field &&
       to_c_bit_field_type(it->type()).get_width() != 0 &&
       underlying_width(to_c_bit_field_type(it->type()), ns).value_or(0) ==
         underlying_bits)
     {
-      // do not add padding, but count the bits
+      // do not add padding, but count the bits -- unless the bit-field does
+      // not fit into the remaining bits of the current unit, in which case
+      // it starts a new unit
       const auto width = to_c_bit_field_type(it->type()).get_width();
+      const std::size_t used_bits = bit_field_bits % underlying_bits;
+      if(used_bits != 0 && used_bits + width > underlying_bits)
+      {
+        const std::size_t pad_bits = underlying_bits - used_bits;
+        it = pad_bit_field(components, it, pad_bits);
+        bit_field_bits += pad_bits;
+      }
       bit_field_bits += width;
     }
     else if(it->is_boolean() && underlying_bits == config.ansi_c.char_width)
@@ -809,29 +856,33 @@ void add_padding(union_typet &type, const namespacet &ns)
     if(s.has_value())
       size_bits = std::max(size_bits, *s);
   }
+  const bitst member_bits = size_bits;
 
   if(config.ansi_c.mode == configt::ansi_ct::flavourt::VISUAL_STUDIO)
   {
-    // Visual Studio pads up to the underlying width of
-    // any bit field.
-    for(const auto &c : type.components())
-      if(c.type().id() == ID_c_bit_field)
+    // With Visual Studio, the size of a union is at least the size of the
+    // underlying type of any bit-field (other than any zero-width bit-field
+    // that it ignores).
+    const auto &components = type.components();
+    for(auto it = components.begin(); it != components.end(); ++it)
+      if(
+        it->type().id() == ID_c_bit_field &&
+        !is_ignored_msvc_zero_width_bit_field(components, it))
       {
-        auto w = underlying_width(to_c_bit_field_type(c.type()), ns);
-        if(w.has_value() && bitst{w.value()} > max_alignment_bits)
-          max_alignment_bits = bitst{w.value()};
+        auto w = underlying_width(to_c_bit_field_type(it->type()), ns);
+        if(w.has_value())
+          size_bits = std::max(size_bits, bitst{w.value()});
       }
   }
 
   // The size must be a multiple of the alignment, or
   // we add a padding member to the union.
-
   if(size_bits % max_alignment_bits != bitst{0})
-  {
-    bitst padding_bits = max_alignment_bits - (size_bits % max_alignment_bits);
+    size_bits += max_alignment_bits - (size_bits % max_alignment_bits);
 
-    unsignedbv_typet padding_type(
-      numeric_cast_v<std::size_t>(size_bits + padding_bits));
+  if(size_bits > member_bits)
+  {
+    unsignedbv_typet padding_type(numeric_cast_v<std::size_t>(size_bits));
 
     struct_typet::componentt component;
     component.type()=padding_type;
