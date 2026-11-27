@@ -295,22 +295,22 @@ void cpp_typecheckt::typecheck_compound_bases(struct_typet &type)
     // elaborate any class template instances given as bases
     elaborate_class_template(base_symbol_expr.type());
 
-    if(base_symbol_expr.type().id() != ID_struct_tag)
+    // N5008 [class.derived.general]/2: a base-specifier denotes a class
+    // type (a union is not one, [class.union.general]/1).  Such a base was
+    // removed, and the class silently had a different layout.
+    if(
+      base_symbol_expr.type().id() != ID_struct_tag ||
+      lookup(to_struct_tag_type(base_symbol_expr.type())).type.id() !=
+        ID_struct)
     {
-      // Base type resolution failed (e.g., template instantiation
-      // failed in system headers). Remove this base and continue.
-      base = get_nil_irep();
-      continue;
+      error().source_location = name.source_location();
+      error() << "base type '" << to_string(base_symbol_expr.type())
+              << "' is not a class type" << eom;
+      throw 0;
     }
 
     const symbolt &base_symbol =
       lookup(to_struct_tag_type(base_symbol_expr.type()));
-
-    if(base_symbol.type.id() != ID_struct)
-    {
-      base = get_nil_irep();
-      continue;
-    }
 
     if(to_struct_type(base_symbol.type).is_incomplete())
     {

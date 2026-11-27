@@ -1,0 +1,16 @@
+CORE
+main.cpp
+
+^file main\.cpp line \d+: base type 'union U' is not a class type$
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [class.derived.general]/2: a base-specifier denotes a class type, and
+a union is none.  The base was removed silently, and the program verified
+with a class of another layout.  The base is ill-formed on purpose, so this
+test is exempt from the rule that a reference compiler must accept the
+program: g++ 13 rejects it ("base type 'U' fails to be a struct or class
+type").
