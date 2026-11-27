@@ -8615,11 +8615,16 @@ void cpp_typecheckt::typecheck_expr_member(
     // type "reference to function" ([dcl.ref]/1, `long (&f)(long, long)')
     // also has a function type once dereferenced, but it is no member
     // function and has no symbol of its own.
+    // A member named in an unevaluated operand is not odr-used
+    // ([basic.def.odr]/3, 8), so its definition is not needed: an
+    // implicitly-declared special member is implicitly defined only when
+    // odr-used ([class.copy.ctor]/12, [class.copy.assign]/10).
     symbolt *component_symbol = symbol_table.get_writeable(component_name);
 
     if(
       component_symbol != nullptr &&
-      component_symbol->value.id() == ID_cpp_not_typechecked)
+      component_symbol->value.id() == ID_cpp_not_typechecked &&
+      unevaluated_operand_depth == 0)
     {
       component_symbol->value.set(ID_is_used, true);
     }
@@ -12157,9 +12162,11 @@ void cpp_typecheckt::typecheck_method_application(
     } // end else (non-deducing-this)
   }
 
+  // as in typecheck_expr_member: a call in an unevaluated operand is no
+  // odr-use
   if(
     method_symbol.value.id() == ID_cpp_not_typechecked &&
-    !method_symbol.value.get_bool(ID_is_used))
+    !method_symbol.value.get_bool(ID_is_used) && unevaluated_operand_depth == 0)
   {
     method_symbol.value.set(ID_is_used, true);
   }

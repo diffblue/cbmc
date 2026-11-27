@@ -1,0 +1,23 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ is_copy_assignable: SUCCESS$
+^\[main\.assertion\.2\] line \d+ __is_assignable: SUCCESS$
+^\[main\.assertion\.3\] line \d+ copied: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+A type trait's hypothetical assignment ([meta.unary.prop]/9) names the
+implicit framet::operator= without odr-using it, so the operator is not
+implicitly defined ([class.copy.assign]/10).  The member access and the method
+call marked it used even in an unevaluated operand, and defining it
+instantiated the ill-formed assignments of vector<active_loopt> and
+holder<active_loopt>: "member 'framet::active_loopt::operator=' is not
+accessible" (CBMC's own goto-symex/frame.h, dog-fooding).  g++ 13 and clang++
+18 accept this program, and it fails only its WRONG assertion.
