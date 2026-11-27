@@ -1470,7 +1470,14 @@ void c_typecheck_baset::typecheck_expr_rel(
 
   expr.type()=bool_typet();
 
-  if(expr.id()==ID_equal || expr.id()==ID_notequal)
+  // The value of an object of bit-precise integer type is in its value bits,
+  // not in its padding (see bitint_type): such operands need the usual
+  // arithmetic conversions even if the types are the same. irept::operator==
+  // also ignores the annotations that distinguish them from other integer
+  // types of the same width.
+  if(
+    (expr.id() == ID_equal || expr.id() == ID_notequal) &&
+    !is_bitint_type(o_type0) && !is_bitint_type(o_type1))
   {
     if(o_type0 == o_type1)
     {
@@ -4231,8 +4238,9 @@ void c_typecheck_baset::typecheck_expr_binary_arithmetic(exprt &expr)
     o_type0.id() == ID_vector && o_type1.id() != ID_vector &&
     is_number(o_type1))
   {
-    // convert op1 to the vector type
-    op1 = typecast_exprt(op1, o_type0);
+    // convert op1 to the vector type (a bit-precise integer via its value,
+    // without the padding)
+    op1 = bitint_typecast(op1, o_type0);
     expr.type() = o_type0;
     return;
   }
@@ -4240,8 +4248,9 @@ void c_typecheck_baset::typecheck_expr_binary_arithmetic(exprt &expr)
     o_type0.id() != ID_vector && o_type1.id() == ID_vector &&
     is_number(o_type0))
   {
-    // convert op0 to the vector type
-    op0 = typecast_exprt(op0, o_type1);
+    // convert op0 to the vector type (a bit-precise integer via its value,
+    // without the padding)
+    op0 = bitint_typecast(op0, o_type1);
     expr.type() = o_type1;
     return;
   }
@@ -4364,7 +4373,8 @@ void c_typecheck_baset::typecheck_expr_shifts(shift_exprt &expr)
     is_number(to_vector_type(o_type0).element_type()) && is_number(o_type1))
   {
     // {a0, a1, ..., an} >> b == {a0 >> b, a1 >> b, ..., an >> b}
-    op1 = typecast_exprt(op1, o_type0);
+    // (a bit-precise integer b converts via its value, without the padding)
+    op1 = bitint_typecast(op1, o_type0);
     expr.type()=op0.type();
     return;
   }
@@ -4617,8 +4627,13 @@ void c_typecheck_baset::typecheck_side_effect_assignment(
   // Add a cast to the underlying type for bit fields.
   if(op0.type() != op1.type() && op0.type().id() == ID_c_bit_field)
   {
-    op1 =
-      typecast_exprt{op1, to_c_bit_field_type(op0.type()).underlying_type()};
+    const typet &underlying_type =
+      to_c_bit_field_type(op0.type()).underlying_type();
+    // a bit-precise integer converts via its value, without the padding
+    if(needs_bitint_conversion(op1.type(), underlying_type))
+      op1 = bitint_typecast(op1, underlying_type);
+    else
+      op1 = typecast_exprt{op1, underlying_type};
   }
 
   const typet o_type0=op0.type();
@@ -4648,7 +4663,8 @@ void c_typecheck_baset::typecheck_side_effect_assignment(
       }
       else if(is_number(vector_o_type0.element_type()) && is_number(o_type1))
       {
-        op1 = typecast_exprt(op1, o_type0);
+        // a bit-precise integer converts via its value, without the padding
+        op1 = bitint_typecast(op1, o_type0);
         return;
       }
     }

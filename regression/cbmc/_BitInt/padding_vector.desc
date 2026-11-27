@@ -1,0 +1,12 @@
+CORE
+padding_vector.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+A _BitInt(N) scalar operand of a vector operation (a Clang extension) converts
+via its value, without the padding bits. The expected results are those of
+Clang 21 (-O0 and -O2); GCC rejects the vector operations.
