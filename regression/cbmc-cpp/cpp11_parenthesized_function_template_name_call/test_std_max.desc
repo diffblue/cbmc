@@ -1,0 +1,19 @@
+CORE
+std_max.cpp
+
+^\[main\.assertion\.1\] line \d+ max: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+The library shape: `(std::max)(size(), __n)' in libstdc++'s
+vector::_M_check_len instantiated `std::max(initializer_list<S>)' for the
+element type of an unrelated container, and the ill-formed body of
+_Iter_less_iter::operator() it needs was dropped with a warning.  g++ 13 and
+clang++ 18 accept this program, and it fails only its WRONG assertion.
