@@ -14,6 +14,7 @@ Author: Daniel Kroening, kroening@cs.cmu.edu
 #include <util/bitvector_types.h>
 #include <util/c_types.h>
 #include <util/config.h>
+#include <util/cprover_prefix.h>
 #include <util/expr_util.h>
 #include <util/floatbv_expr.h>
 #include <util/mathematical_types.h>
@@ -9077,6 +9078,122 @@ exprt cpp_typecheckt::deduce_funcaddr_against_target(
   return nil_exprt{};
 }
 
+/// The value of `__builtin_source_location()` at \p source_location: the
+/// address of a static object of type std::source_location::__impl that
+/// holds the location (file, function, line and column).
+exprt cpp_typecheckt::builtin_source_location(
+  const source_locationt &source_location)
+{
+  // std::source_location::__impl, of libstdc++ and of libc++ (also in an
+  // inline namespace)
+  const symbolt *impl = nullptr;
+  for(const auto &entry : symbol_table.symbols)
+  {
+    const symbolt &symbol = entry.second;
+    if(
+      symbol.is_type && symbol.base_name == "__impl" &&
+      symbol.type.id() == ID_struct &&
+      id2string(symbol.name).find("source_location::") != std::string::npos)
+    {
+      impl = &symbol;
+      break;
+    }
+  }
+  if(impl == nullptr)
+  {
+    error().source_location = source_location;
+    error() << "__builtin_source_location needs "
+            << "std::source_location::__impl" << eom;
+    throw 0;
+  }
+  const struct_typet &impl_type = to_struct_type(impl->type);
+  const struct_tag_typet impl_tag{impl->name};
+
+  const irep_idt name = CPROVER_PREFIX "source_location_" +
+                        id2string(source_location.get_file()) + ":" +
+                        id2string(source_location.get_line()) + ":" +
+                        id2string(source_location.get_column()) + ":" +
+                        id2string(source_location.get_function());
+  if(!symbol_table.has_symbol(name))
+  {
+    exprt::operandst values;
+    for(const auto &component : impl_type.components())
+    {
+      const irep_idt &member = component.get_base_name();
+      const typet &type = component.type();
+      if(member == "_M_file_name" || member == "_M_function_name")
+      {
+        const std::string text = id2string(
+          member == "_M_file_name" ? source_location.get_file()
+                                   : source_location.get_function());
+        exprt string = string_constantt{text};
+        values.push_back(typecast_exprt::conditional_cast(
+          address_of_exprt{
+            index_exprt{string, from_integer(0, c_index_type())}},
+          type));
+      }
+      else if(member == "_M_line" || member == "_M_column")
+      {
+        const irep_idt &number = member == "_M_line"
+                                   ? source_location.get_line()
+                                   : source_location.get_column();
+        values.push_back(from_integer(
+          number.empty() ? 0 : std::stoul(id2string(number)), type));
+      }
+      else
+      {
+        error().source_location = source_location;
+        error() << "unexpected member '" << member
+                << "' of std::source_location::__impl" << eom;
+        throw 0;
+      }
+    }
+    symbolt location_symbol{name, impl_tag, ID_cpp};
+    location_symbol.base_name = name;
+    location_symbol.pretty_name = name;
+    location_symbol.location = source_location;
+    location_symbol.is_static_lifetime = true;
+    location_symbol.is_thread_local = false;
+    location_symbol.is_file_local = true;
+    location_symbol.is_lvalue = true;
+    location_symbol.type.set(ID_C_constant, true);
+    location_symbol.value = struct_exprt{std::move(values), impl_tag};
+    symbol_table.add(location_symbol);
+  }
+
+  typet object_type = impl_tag;
+  object_type.set(ID_C_constant, true);
+  typet const_void = empty_typet{};
+  const_void.set(ID_C_constant, true);
+  const typet result_type =
+    config.ansi_c.preprocessor == configt::ansi_ct::preprocessort::CLANG
+      ? pointer_type(object_type)
+      : pointer_type(const_void);
+  exprt result = typecast_exprt{
+    address_of_exprt{symbol_exprt{name, object_type}}, result_type};
+  result.add_source_location() = source_location;
+  // a default argument holding it is the location of each call
+  result.set("#builtin_source_location", true);
+  return result;
+}
+
+/// N5008 [support.srcloc.cons]/1: in a default argument (of
+/// std::source_location::current(), or of a function whose default
+/// argument calls it), `__builtin_source_location()` denotes the location
+/// of the call that uses the default argument, \p source_location.
+void cpp_typecheckt::relocate_builtin_source_location(
+  exprt &expr,
+  const source_locationt &source_location)
+{
+  if(expr.get_bool("#builtin_source_location"))
+  {
+    expr = builtin_source_location(source_location);
+    return;
+  }
+  for(auto &op : expr.operands())
+    relocate_builtin_source_location(op, source_location);
+}
+
 /// Phase 4 target-typet overload — pushes the target on the
 /// call-target stack so that the no-target body's `fargs` carries
 /// it through to the resolver and the conversion paths.
@@ -9664,6 +9781,18 @@ void cpp_typecheckt::typecheck_side_effect_function_call(
       call.function().add_source_location() = expr.source_location();
       exprt result = typecheck_shuffle_vector(call);
       result.add_source_location() = expr.source_location();
+      expr.swap(result);
+      return;
+    }
+    // GCC's and Clang's __builtin_source_location() (N5008
+    // [support.srcloc.cons]/1: the location of the call of
+    // std::source_location::current() whose default argument it is): the
+    // address of a static object of type std::source_location::__impl, as a
+    // `const void *' (GCC) or `const std::source_location::__impl *'
+    // (Clang)
+    if(bn == "__builtin_source_location" && expr.arguments().empty())
+    {
+      exprt result = builtin_source_location(expr.source_location());
       expr.swap(result);
       return;
     }
@@ -11175,6 +11304,7 @@ void cpp_typecheckt::typecheck_function_call_arguments(
       exprt value = parameters[i].default_value();
       if(value.id() == ID_cpp_deferred_default_argument)
         value = typecheck_deferred_default_argument(value);
+      relocate_builtin_source_location(value, expr.source_location());
       expr.arguments().push_back(std::move(value));
     }
   }

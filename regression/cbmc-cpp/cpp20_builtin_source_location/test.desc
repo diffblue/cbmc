@@ -1,0 +1,23 @@
+CORE libstdcxx
+main.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ line of the call: SUCCESS$
+^\[main\.assertion\.2\] line \d+ file name: SUCCESS$
+^\[main\.assertion\.3\] line \d+ function name: SUCCESS$
+^\[main\.assertion\.4\] line \d+ line of the call using the default argument: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+std::source_location::current() (N5008 [support.srcloc.cons]/1) takes its
+location from the default argument __builtin_source_location() of GCC and
+Clang, which was unknown (libstdc++ and libc++ <source_location>).  The
+built-in yields the address of a static std::source_location::__impl that
+holds the location of the call using the default argument.  g++ 13 and
+clang++ 18 (libc++) accept this program, and it fails only its WRONG
+assertion.

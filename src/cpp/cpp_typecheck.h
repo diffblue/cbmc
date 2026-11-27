@@ -1581,6 +1581,8 @@ protected:
   void typecheck_expr_address_of(exprt &, const target_typet &);
   void typecheck_expr_dereference(exprt &) override;
   void typecheck_expr_function_identifier(exprt &) override;
+  exprt builtin_source_location(const source_locationt &);
+  void relocate_builtin_source_location(exprt &, const source_locationt &);
   void typecheck_expr_reference_to(exprt &);
   void typecheck_expr_this(exprt &);
   void typecheck_expr_typeid(exprt &);
