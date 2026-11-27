@@ -1,0 +1,20 @@
+CORE gnu-extensions
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ complex from int: SUCCESS$
+^\[main\.assertion\.2\] line \d+ f\(double\) is chosen: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+G++ and Clang++ rank the conversion of a real value to a complex type (a GNU
+extension) below the conversions between real types.  Ranked with them,
+`std::complex<double> a = 0' was ambiguous between libstdc++'s
+complex(_Complex double) and complex(double, double), and so was f(0) (a
+suitesparse regression).  g++ 13 and clang++ 18 accept this program, and it
+fails only its WRONG assertion.

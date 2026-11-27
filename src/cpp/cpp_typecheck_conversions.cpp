@@ -1234,9 +1234,13 @@ bool cpp_typecheckt::standard_conversion_sequence(
       // GNU extension (as C11 6.3.1.7 for C): a real value converts to a
       // complex type with an imaginary part of zero, and a complex value to
       // another complex type part by part (`std::complex<double>' assigns
-      // its `_Complex double' member from a double)
+      // its `_Complex double' member from a double).  G++ and Clang++ rank
+      // it below the conversions between real types: f(0) with f(double)
+      // and f(_Complex double) calls f(double), and `std::complex<double>
+      // c = 0' uses the constructor complex(double, double), not
+      // complex(_Complex double).
       new_expr = typecast_exprt{curr_expr, type};
-      rank += 3;
+      rank += curr_expr.type().id() == ID_complex ? 3 : 4;
     }
     else
       return false;
