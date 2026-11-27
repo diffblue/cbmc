@@ -241,6 +241,10 @@ void cpp_typecheckt::build_this_adjusting_thunk_body(
           converted}});
         thunk.value = std::move(body);
       }
+      // the body is built in its final form, as for a user-code class: the
+      // end-of-unit sweep must not type-check it again (its declaration of
+      // $result is no cpp_declaration)
+      thunk.value.set("#cpp_converted", true);
       return;
     }
     thunk.value = code_blockt{{code_frontend_returnt(std::move(expr_call))}};
@@ -249,6 +253,7 @@ void cpp_typecheckt::build_this_adjusting_thunk_body(
   {
     thunk.value = code_blockt{{code_expressiont(std::move(expr_call))}};
   }
+  thunk.value.set("#cpp_converted", true);
 }
 
 void cpp_typecheckt::finalize_virtual_thunks(const symbolt &symbol)
