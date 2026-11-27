@@ -1573,6 +1573,10 @@ void cpp_typecheckt::typecheck_compound_declarator(
     try
     {
       sfinae_contextt guard{*this};
+      // [dcl.fct.spec]/4: a contextually converted constant expression, in
+      // which a constexpr function is evaluated -- libstdc++'s pair has
+      // `explicit(!_S_convertible<_U1, _U2>())'
+      constant_expression_contextt constant_expression_guard{*this};
       typecheck_expr(condition);
       implicit_typecast_bool(condition);
       make_constant(condition);
