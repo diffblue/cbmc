@@ -1,0 +1,20 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ lvalue: B::f\(const int &\): SUCCESS$
+^\[main\.assertion\.2\] line \d+ rvalue: D::f\(int &&\): SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [namespace.udecl]/14: a member function of the class hides one that a
+using-declaration brings in only if their parameter-type-lists are the same.
+The parameter types were compared with operator==, which ignores the kind of
+reference and the cv-qualifiers of the referenced type, so D::f(int &&) hid
+B::f(const int &) and `d.f(x)' found no match.  g++ 13 and clang++ 18 accept
+this program, and it fails only its WRONG assertion.

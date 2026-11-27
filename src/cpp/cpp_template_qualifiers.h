@@ -119,4 +119,20 @@ inline bool qualifiers_match_recursively(const typet &a, const typet &b)
   return true;
 }
 
+/// N5008 [dcl.fct]/5: whether \p a and \p b are the same parameter type
+/// once their top-level cv-qualifiers are removed.  operator== alone takes,
+/// e.g., `const int &` and `int &&` for the same type.
+inline bool same_parameter_type(const typet &a, const typet &b)
+{
+  if(a != b)
+    return false;
+  typet a_unqualified = a;
+  a_unqualified.remove(ID_C_constant);
+  a_unqualified.remove(ID_C_volatile);
+  typet b_unqualified = b;
+  b_unqualified.remove(ID_C_constant);
+  b_unqualified.remove(ID_C_volatile);
+  return qualifiers_match_recursively(a_unqualified, b_unqualified);
+}
+
 #endif // CPROVER_CPP_CPP_TEMPLATE_QUALIFIERS_H

@@ -1,0 +1,22 @@
+CORE libstdcxx
+unordered_set.cpp
+--cpp11 --unwind 4
+^\[main\.assertion\.1\] line \d+ set: lvalue: SUCCESS$
+^\[main\.assertion\.2\] line \d+ map: lvalue: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+The library shape: libstdc++'s _Insert declares insert(value_type &&) and
+brings _Insert_base's insert(const value_type &) in with a
+using-declaration.  The base's overload was hidden, so the body of
+unordered_set::insert(const value_type &) did not type-check and was dropped:
+inserting an lvalue into an unordered_set was a havoc stub, and the set could
+stay empty.  g++ 13 and clang++ 18 accept this program, and it fails only its
+WRONG assertion.

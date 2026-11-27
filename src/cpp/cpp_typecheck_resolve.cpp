@@ -2840,7 +2840,8 @@ static void remove_hidden_using_declarations(std::vector<exprt> &identifiers)
       bool same_parameters = true;
       for(std::size_t p = 1; p < o_type.parameters().size(); ++p)
       {
-        if(o_type.parameters()[p].type() != e_type.parameters()[p].type())
+        if(!same_parameter_type(
+             o_type.parameters()[p].type(), e_type.parameters()[p].type()))
         {
           same_parameters = false;
           break;
