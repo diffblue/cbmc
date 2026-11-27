@@ -589,15 +589,6 @@ protected:
   /// [temp.inst]/4 + Note 4 instead of being discarded by `clean_up()`.
   void queue_deferred_methods_of_instance(const irep_idt &class_id);
 
-  /// Instantiate, by signature (parameter arity) rather than base name, the
-  /// out-of-line definition body of a class-template instance member.  Used to
-  /// repair a member that was attached the wrong overload's body.  See the
-  /// definition for the full rationale (N5008 [basic.scope.scope]/4,
-  /// [dcl.fct]/3).
-  std::optional<exprt> instantiate_matching_member_body(
-    const symbolt &member,
-    std::vector<irep_idt> &param_names);
-
   void elaborate_class_template(
     const source_locationt &source_location,
     const struct_tag_typet &type);
@@ -1087,6 +1078,11 @@ protected:
     std::vector<irep_idt> objects_of_class;
   };
   std::unordered_map<irep_idt, gathered_referencest> gathered_references;
+  /// The identifiers among \p candidates that the value of a symbol other
+  /// than the candidates refers to (a converted body, an initializer, a
+  /// virtual table); a body not type-checked yet refers to nothing.
+  std::set<irep_idt>
+  referenced_identifiers(const std::set<irep_idt> &candidates);
   bool release_referenced_held_back_bodies();
   void drop_unreferenced_held_back_bodies();
 
@@ -2203,10 +2199,6 @@ private:
   std::unordered_set<irep_idt> deferred_typechecking;
   std::unordered_set<irep_idt> functions_being_typechecked;
 
-  /// Function bodies whose first conversion failed and that were re-queued
-  /// for one retry at the end of the translation unit (see convert_function).
-  std::unordered_set<irep_idt> body_conversion_retried;
-
   // Guards the C++20 parenthesized-aggregate-initialization reroute in
   // typecheck_side_effect_function_call against re-entry: the
   // constructor-first attempt inside the rerouted path goes through
@@ -2240,25 +2232,15 @@ private:
   unsigned constant_expression_context = 0;
   friend class sfinae_contextt;
 
-  /// system-header declarations dropped because their type checking failed
-  std::vector<std::string> dropped_system_items;
-  void report_dropped_system_item(const cpp_itemt &item);
-
-  /// Whether \p file is a standard-library / system header, whose
-  /// constructs the front end tolerates failing on (the diagnostics are
-  /// suppressed and the item or body is dropped rather than failing the
-  /// translation unit).  Covers the usual install roots and a compiler's
-  /// relative include root (`/usr/bin/../include/c++/v1` for libc++).
+  /// Whether \p file is a standard-library / system header (under the
+  /// usual install roots): the library models replace functions declared
+  /// there, not functions of the program of the same name.
   static bool is_system_header_file(const std::string &file);
-  void report_dropped_body(const symbolt &symbol, const char *reason);
 
   /// is_system_header_file, plus a compiler's relative include root
-  /// (`/usr/bin/../include/c++/v1` for libc++).  Used where a failing
-  /// LIBRARY BODY is tolerated (dropped with a warning instead of failing
-  /// the translation unit); the narrower predicate stays in force for the
-  /// end-of-unit re-conversion sweep, whose candidates are stdlib instances
-  /// only and which must not touch bodies converted without the
-  /// \#cpp_converted stamp (nested lambdas).
+  /// (`/usr/bin/../include/c++/v1` for libc++): a library explicit
+  /// specialization declared there without a definition is not recorded
+  /// (see convert_template_function_or_member_specialization).
   static bool is_library_body_file(const std::string &file);
 
   /// True while instantiating a template that was referenced from within a

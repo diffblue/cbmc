@@ -1596,24 +1596,6 @@ void cpp_typecheckt::convert_function(symbolt &symbol)
     }
   }
 
-  // [temp.deduct.general]/8 and the system-header analogue: when the
-  // function whose body we are elaborating lives in a system
-  // header, any typecheck failure is treated as SFINAE rather
-  // than a user-visible compilation error.  This matches what
-  // conforming implementations do when a non-template system
-  // header function happens to be ill-formed against CBMC's
-  // (deliberately incomplete) model of system headers — the
-  // caller gets a "no usable body" symbol rather than a
-  // diagnostic attributed to the header.
-  //
-  // User-code bodies use normal error propagation below.
-  const std::string body_file = id2string(symbol.location.get_file());
-  const bool is_system_header_body = is_library_body_file(body_file);
-
-  std::optional<sfinae_contextt> syshdr_guard;
-  if(is_system_header_body)
-    syshdr_guard.emplace(*this);
-
   // N5008 [stmt.label]/1: labels have function scope -- a label name may
   // be reused in different functions.  The C type checker resets these
   // maps per function body (typecheck_function_body); this C++ entry
@@ -1736,95 +1718,9 @@ void cpp_typecheckt::convert_function(symbolt &symbol)
       return;
     }
 
-    // For system headers, clear the broken body and return.
-    // For user code, re-throw.  The `syshdr_guard` destructor (if
-    // engaged) runs on the way out and restores handler/error
-    // count; the user-code rethrow keeps going to the caller.
-    if(is_system_header_body)
-    {
-      // Before giving up: a class-template instance member can be left with the
-      // WRONG overload's out-of-line body (attached by an earlier
-      // base-name-only match), e.g. the input-iterator basic_string::
-      // _M_construct body (which references `__beg`) ending up on the fill
-      // _M_construct(size_type, _CharT) member, so its conversion fails with
-      // "symbol '__beg' is unknown" and the member silently becomes a no-op.
-      // If a *unique* out-of-line definition whose signature (parameter arity)
-      // matches this member exists, and it is a different definition from the
-      // one currently attached (different source location), adopt that
-      // signature-matched body and the definition's parameter names and
-      // re-type-check.  Doing this only on failure leaves correctly-converting
-      // members untouched.  Per N5008 [basic.scope.scope]/4 the definition
-      // belonging to a member is the one whose signature matches it; per
-      // [dcl.fct]/3 parameter names are not part of the type, so the body must
-      // use the definition's names.
-      if(!symbol.type.get(ID_C_member_name).empty())
-      {
-        std::vector<irep_idt> def_param_names;
-        const std::optional<exprt> matched =
-          instantiate_matching_member_body(symbol, def_param_names);
-        if(
-          matched.has_value() &&
-          !matched->source_location().get_line().empty() &&
-          matched->source_location().get_line() !=
-            symbol.value.source_location().get_line())
-        {
-          symbol.value = *matched;
-          code_typet::parameterst &params = function_type.parameters();
-          const std::size_t off =
-            (!params.empty() && params.front().get_this()) ? 1 : 0;
-          for(std::size_t i = 0;
-              i < def_param_names.size() && off + i < params.size();
-              ++i)
-          {
-            if(!def_param_names[i].empty())
-              params[off + i].set_base_name(def_param_names[i]);
-          }
-          // Re-type-check with the corrected body in a fresh scope.  The
-          // source-location guard above prevents this from looping: after the
-          // adoption the attached body's location equals the match's.  If the
-          // corrected body still cannot be converted (e.g. it transitively
-          // instantiates something CBMC cannot model), fall back to the
-          // no-body state exactly as if no repair had been attempted, so the
-          // repair can never make a system-header member worse.
-          functions_being_typechecked.erase(symbol.name);
-          try
-          {
-            convert_function(symbol);
-            return;
-          }
-          catch(...)
-          {
-            // fall through to the no-body state below
-          }
-        }
-      }
-      // A system-header body that fails outside any class elaboration is
-      // retried once in the end-of-unit drain (see the [temp.inst]/4 note
-      // above); only a second failure leaves the function bodyless.
-      if(body_conversion_retried.insert(symbol.name).second)
-      {
-        symbol.value = original_body;
-        method_bodies.push_back(
-          method_bodyt(&symbol, template_map, instantiation_stack));
-        functions_being_typechecked.erase(symbol.name);
-        return;
-      }
-      // A bodyless function is a havoc stub downstream: every call returns
-      // nondet and assigns nothing.  Say so -- after releasing the
-      // system-header guard, which suppressed the failed conversion's
-      // diagnostics (and would suppress this one).  Not for a member with
-      // a trailing requires-clause: its constraints may simply be
-      // unsatisfied for this specialization, in which case the definition
-      // is never instantiated ([temp.inst]/4) and the failure is expected.
-      syshdr_guard.reset();
-      if(!symbol.type.get_bool("#constrained"))
-      {
-        report_dropped_body(symbol, "unsupported construct");
-      }
-      symbol.value.make_nil();
-      functions_being_typechecked.erase(symbol.name);
-      return;
-    }
+    // A body that cannot be type-checked is an error, wherever it is
+    // defined: a bodyless function would be a havoc stub for its callers.
+    disable_access_control = saved_access_control;
     throw;
   }
 

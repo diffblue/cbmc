@@ -1719,14 +1719,6 @@ void cpp_typecheckt::typecheck_compound_declarator(
     declarator.find(ID_C_requires_clause).id() != ID_nil)
   {
     component.set("#constrained", true);
-    // ... recorded on the member's type too: N5008 [temp.constr.decl]/3,
-    // [over.match.viable]/3 -- a member whose associated constraints are
-    // not satisfied is not viable and its definition is never instantiated
-    // ([temp.inst]/4).  The front end converts every member's body; the
-    // failure of such a body (std::pair<const K, V>'s `operator=(pair &&)
-    // requires (_S_assignable<_T1, _T2>())': "'this->first' is constant")
-    // is expected and not reported as a dropped body.
-    component.type().set("#constrained", true);
     // N5008 [over.match.viable]/3, [temp.inst]/17: the requires-clause of
     // a non-template member of a class template specialization (the only
     // kind of non-template function a trailing requires-clause may
@@ -4293,8 +4285,8 @@ void cpp_typecheckt::typecheck_compound_body(symbolt &symbol)
 
   Forall_operands(it, body)
   { // N5008 [temp.inst]/11 (and the same pragmatic tolerance the
-    // member-template branch below and the system-header body leniency
-    // already apply): during implicit instantiation of a class
+    // member-template branch below already applies): during implicit
+    // instantiation of a class
     // template, failure to process ONE member must not abort the
     // remaining members.  Previously a mid-body throw (e.g. a
     // qualified typedef-name member the front end cannot yet resolve)

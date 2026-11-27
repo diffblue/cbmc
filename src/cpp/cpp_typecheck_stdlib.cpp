@@ -2865,17 +2865,7 @@ void cpp_typecheckt::provide_standard_stream_objects()
   // the program's objects of static storage duration defined after it
   const std::size_t previous = dynamic_initializations.size();
   for(auto &item : parser.parse_tree.items)
-  {
-    try
-    {
-      sfinae_contextt sfinae_guard{*this};
-      convert(item);
-    }
-    catch(...)
-    {
-      report_dropped_system_item(item);
-    }
-  }
+    convert(item);
   // the new entries are the buffers and the setup of ties and flags, last;
   // the stream objects keep the entries of their `extern' declarations
   dynamic_initializationst first{

@@ -100,10 +100,6 @@ void cpp_typecheckt::convert(cpp_itemt &item)
   }
 }
 
-/// A system-header item whose type checking failed is dropped: later uses
-/// of it fail to resolve or read as nondet.  The SFINAE guard around the
-/// attempt swallowed the diagnostics that would have explained what went
-/// wrong, so record the item; typecheck() reports them.
 bool cpp_typecheckt::is_system_header_file(const std::string &file)
 {
   return file.find("/usr/include/") == 0 || file.find("/usr/lib/") == 0 ||
@@ -111,50 +107,10 @@ bool cpp_typecheckt::is_system_header_file(const std::string &file)
          file.find("\\include\\") != std::string::npos;
 }
 
-/// Warn that the body of \p symbol was dropped for \p reason: every call
-/// to it returns a nondeterministic value.  The function is labelled a
-/// system-header function when its body lies in a library header
-/// (is_library_body_file), wherever the drop is detected.
-void cpp_typecheckt::report_dropped_body(
-  const symbolt &symbol,
-  const char *reason)
-{
-  const std::string file = id2string(symbol.location.get_file());
-  const bool library_body =
-    file.find("/include/") != std::string::npos || is_library_body_file(file);
-  warning().source_location = symbol.location;
-  warning() << "C++ front-end dropped the body of "
-            << (library_body ? "system-header " : "") << "function '"
-            << symbol.base_name << "' (" << reason
-            << "); calls to it return nondet" << eom;
-}
-
 bool cpp_typecheckt::is_library_body_file(const std::string &file)
 {
   return is_system_header_file(file) ||
          file.find("/include/c++/") != std::string::npos;
-}
-
-void cpp_typecheckt::report_dropped_system_item(const cpp_itemt &item)
-{
-  std::string what;
-  if(item.is_declaration())
-  {
-    const auto &declarators = item.get_declaration().declarators();
-    if(!declarators.empty())
-      what = "'" + declarators.front().name().to_string() + "'";
-    else
-      what = "declaration";
-  }
-  else if(item.is_namespace_spec())
-    what = "namespace '" +
-           id2string(item.get_namespace_spec().get_namespace()) + "'";
-  else if(item.is_linkage_spec())
-    what = "linkage specification";
-  else
-    what = "item";
-  dropped_system_items.push_back(
-    what + " at " + item.source_location().as_string());
 }
 
 /// typechecking main method
@@ -318,10 +274,10 @@ void cpp_typecheckt::typecheck()
   // std::function invocation havocs.  [temp.inst]/5: the odr-used
   // specialization must be instantiated; finish such conversions here,
   // to a fixpoint (a retry can instantiate further templates).
-  std::set<irep_idt> unfinished;
+  std::set<irep_idt> pending;
   for(std::size_t rounds = 0; rounds < 5; ++rounds)
   {
-    std::vector<irep_idt> to_finish;
+    pending.clear();
     for(const auto &entry : symbol_table)
     {
       const symbolt &sym = entry.second;
@@ -335,9 +291,6 @@ void cpp_typecheckt::typecheck()
       // A speculatively instantiated candidate (speculative_instances) is
       // not half-converted: its body is held back until something refers
       // to it, and is otherwise never instantiated ([temp.inst]/11).
-      // Converting it here defeated that and reported every unselected
-      // candidate as dropped (`__shared_count(_Ptr)' probed for each
-      // `operator==' operand type in a TU using <memory>).
       if(
         system_header && sym.type.id() == ID_code &&
         sym.value.id() == ID_code && sym.mode == ID_cpp &&
@@ -346,24 +299,21 @@ void cpp_typecheckt::typecheck()
         deferred_method_bodies.find(sym.name) == deferred_method_bodies.end() &&
         speculative_instances.count(sym.name) == 0)
       {
-        to_finish.push_back(entry.first);
+        pending.insert(entry.first);
       }
     }
+    // N5008 [temp.inst]/11: only a specialization that is odr-used -- one
+    // that a converted body or initializer refers to -- is instantiated.
+    // Finishing every half-converted function instantiated the definitions
+    // of members nothing calls, such as the converting constructor
+    // `_Iterator(_Iterator<!_Const>) requires _Const' of the non-const
+    // iterator of libstdc++'s transform_view, whose body is ill-formed
+    // there.  A conversion that fails is an error.
+    const std::set<irep_idt> to_finish = referenced_identifiers(pending);
     if(to_finish.empty())
       break;
     for(const auto &id : to_finish)
-    {
-      symbolt &sym = symbol_table.get_writeable_ref(id);
-      try
-      {
-        convert_function(sym);
-      }
-      catch(...)
-      {
-        // cannot be completed (a later round may still manage)
-        unfinished.insert(id);
-      }
-    }
+      convert_function(symbol_table.get_writeable_ref(id));
     typecheck_method_bodies();
     // N5008 [class.copy.ctor]/14, [temp.inst]/4: the bodies finished in
     // this round may odr-use implicitly-defined special members (the
@@ -374,14 +324,12 @@ void cpp_typecheckt::typecheck()
     // `less<int>::less(const less&)` (havoc, "no body for callee").
     do_not_typechecked();
   }
-  for(const auto &id : unfinished)
+  // the rest is not odr-used: it stays a declaration
+  for(const auto &id : pending)
   {
-    const symbolt *sym = symbol_table.lookup(id);
-    if(sym == nullptr || sym->value.get_bool("#cpp_converted"))
-      continue;
-    // The function stays bodyless, a havoc stub for every caller -- goto
-    // conversion does not diagnose that.
-    report_dropped_body(*sym, "unsupported construct");
+    symbolt &sym = symbol_table.get_writeable_ref(id);
+    if(sym.value.id() == ID_code && !sym.value.get_bool("#cpp_converted"))
+      sym.value.make_nil();
   }
 
   // N5008 [temp.inst]/11: candidate instances that a converted body does
@@ -454,19 +402,6 @@ void cpp_typecheckt::typecheck()
   clean_up();
 
   lower_member_function_pointers();
-
-  if(!dropped_system_items.empty())
-  {
-    // One line at the default verbosity, the list at debug level: a
-    // dropped declaration is unresolved (or nondet) wherever it is used,
-    // which is exactly what a user chasing a wrong verdict needs to know.
-    warning() << "C++ front-end dropped " << dropped_system_items.size()
-              << " system-header declaration(s) it could not type-check; "
-              << "uses of them do not resolve or read as nondet "
-              << "(--verbosity 9 lists them)" << eom;
-    for(const auto &item : dropped_system_items)
-      debug() << "dropped system-header " << item << eom;
-  }
 }
 
 const struct_typet &cpp_typecheckt::this_struct_type()

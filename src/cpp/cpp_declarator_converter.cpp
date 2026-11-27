@@ -694,9 +694,9 @@ void cpp_declarator_convertert::combine_types(
   // SFINAE-steered selection went wrong (e.g. libc++'s
   // `_And<...> = decltype(__and_helper<...>(0))` re-evaluated during a
   // deferred method-body drain, where the system-header recovery guard
-  // swallows the enable_if substitution failure that must select the
-  // false_type overload).  The specialization's meaning cannot change
-  // between points of instantiation ([temp.point]/7): keep the first
+  // (since removed) swallowed the enable_if substitution failure that must
+  // select the false_type overload).  The specialization's meaning cannot
+  // change between points of instantiation ([temp.point]/7): keep the first
   // definition rather than erroring out (which silently dropped the
   // enclosing method body -- the vector::push_back
   // __uninitialized_allocator_move_if_noexcept shape).

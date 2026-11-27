@@ -1927,215 +1927,139 @@ void cpp_typecheckt::typecheck_method_bodies()
     prepare_deferred_method_body(method_symbol);
     if(body.is_not_nil() && body != 0)
     {
-      // For template-instantiated methods and methods from system
-      // headers, suppress error messages so that failures (e.g.,
-      // unsupported standard library constructs) do not increment
-      // the error count.
-      const std::string body_file =
-        id2string(method_symbol.location.get_file());
-      // Only suppress for system headers (paths under /usr/include,
-      // /usr/lib, etc.), not for all absolute paths.
-      const bool is_library_body =
-        body_file.find("/include/") != std::string::npos ||
-        is_library_body_file(body_file);
-      // N5008 [temp.inst]/11, [temp.res.general]/6: the definition of a
-      // specialization of the program's own template that is instantiated
-      // must be well-formed; its failure is diagnosed like that of any
-      // other function of the program (a failed static_assert in it was
-      // reported as a warning, the body dropped, and the program verified)
-      const bool suppress = is_library_body;
-      if(suppress)
+      had_template_instantiation = false;
+      const std::size_t errors_before =
+        get_message_handler().get_message_count(messaget::M_ERROR);
+      suppress_elaborate = false;
+      try
       {
-        // Save/restore error count instead of using null_handler.
-        // The null_message_handlert causes template instantiations
-        // inside the body to fail (e.g., _Deallocate<_New_alignof>)
-        // because some code paths behave differently when the
-        // message handler is null.
-        const std::size_t errors_before =
-          get_message_handler().get_message_count(messaget::M_ERROR);
-        suppress_elaborate = false;
-        try
-        {
-          convert_function(method_symbol);
-          // The body is now properly type-checked: it must not be
-          // nil'd by clean_up's deferred-members sweep.  A member
-          // instantiated out of line re-enters deferred_typechecking
-          // when its declarator is converted in a template scope
-          // (typecheck_compound_declarator), so erase it here.
-          deferred_typechecking.erase(method_symbol.name);
-        }
-        catch(...)
-        {
-          // Type-checking failed — clear the partially-checked body
-          // so the function is cleanly in the "no body" state.
-          method_symbol.value.make_nil();
-          // A bodyless function is a havoc stub downstream: every call
-          // returns nondet and assigns nothing.  Silently dropping a
-          // library body hid exactly that unsoundness; say it once.
-          // Not for a member whose trailing requires-clause may be
-          // unsatisfied for this specialization (see convert_function).
-          if(!method_symbol.type.get_bool("#constrained"))
-          {
-            report_dropped_body(method_symbol, "unsupported construct");
-          }
-        }
-        get_message_handler().set_message_count(
-          messaget::M_ERROR, errors_before);
-      }
-      else
-      {
-        had_template_instantiation = false;
-        const std::size_t errors_before =
-          get_message_handler().get_message_count(messaget::M_ERROR);
-        suppress_elaborate = false;
-        try
-        {
-          convert_function(method_symbol);
-          // see the matching erase in the template-instantiation branch
-          deferred_typechecking.erase(method_symbol.name);
+        convert_function(method_symbol);
+        // see the matching erase in the template-instantiation branch
+        deferred_typechecking.erase(method_symbol.name);
 
-          // C++14: update struct component type after auto return type
-          // deduction.
-          if(
-            method_symbol.type.id() == ID_code &&
-            has_auto(to_code_type(method_symbol.type).return_type()) == false)
+        // C++14: update struct component type after auto return type
+        // deduction.
+        if(
+          method_symbol.type.id() == ID_code &&
+          has_auto(to_code_type(method_symbol.type).return_type()) == false)
+        {
+          const irep_idt &class_id = method_symbol.type.get(ID_C_member_name);
+          if(!class_id.empty())
           {
-            const irep_idt &class_id = method_symbol.type.get(ID_C_member_name);
-            if(!class_id.empty())
+            symbolt *class_sym = symbol_table.get_writeable(class_id);
+            if(class_sym != nullptr)
             {
-              symbolt *class_sym = symbol_table.get_writeable(class_id);
-              if(class_sym != nullptr)
+              struct_union_typet &struct_type =
+                to_struct_union_type(class_sym->type);
+              for(auto &comp : struct_type.components())
               {
-                struct_union_typet &struct_type =
-                  to_struct_union_type(class_sym->type);
-                for(auto &comp : struct_type.components())
+                if(
+                  comp.get_name() == method_symbol.name &&
+                  comp.type().id() == ID_code &&
+                  has_auto(to_code_type(comp.type()).return_type()))
                 {
-                  if(
-                    comp.get_name() == method_symbol.name &&
-                    comp.type().id() == ID_code &&
-                    has_auto(to_code_type(comp.type()).return_type()))
-                  {
-                    to_code_type(comp.type()).return_type() =
-                      to_code_type(method_symbol.type).return_type();
-                    break;
-                  }
+                  to_code_type(comp.type()).return_type() =
+                    to_code_type(method_symbol.type).return_type();
+                  break;
                 }
               }
             }
           }
         }
-        catch(int)
+      }
+      catch(int)
+      {
+        // N5008 [temp.deduct.general]/8, [over.match.general]/3: an
+        // UNRECOVERED "no viable function" failure in this ordinary body (a
+        // call whose only candidates were function templates all removed by
+        // substitution failures) must be diagnosed, not silently swallowed.
+        // pending_no_viable_call is set iff such a failure's throw reached
+        // here without any intervening (recovering) resolution, so it takes
+        // precedence over the unsupported-STL leniency below.
+        if(pending_no_viable_call)
         {
-          // N5008 [temp.deduct.general]/8, [over.match.general]/3: an
-          // UNRECOVERED "no viable function" failure in this ordinary body (a
-          // call whose only candidates were function templates all removed by
-          // substitution failures) must be diagnosed, not silently swallowed.
-          // pending_no_viable_call is set iff such a failure's throw reached
-          // here without any intervening (recovering) resolution, so it takes
-          // precedence over the unsupported-STL leniency below.
-          if(pending_no_viable_call)
-          {
-            pending_no_viable_call = false;
-            // ... in USER code.  A library body that fails this way (libc++'s
-            // ranges::iter_move `__fn::operator()`, whose ADL call has no
-            // viable candidate in CBMC's model) is tolerated like any other
-            // unsupported library construct below; it used to be dropped
-            // silently by its eager conversion and now reaches the drain
-            // through the [temp.inst]/4 re-queue.
-            if(!is_library_body_file(
-                 id2string(method_symbol.location.get_file())))
-            {
-              error().source_location = pending_no_viable_location;
-              error() << "found no match for symbol '"
-                      << pending_no_viable_base_name << "'" << messaget::eom;
-              method_symbol.value.make_nil();
-              continue;
-            }
-          }
-          // N5008: not standards-conformant, but a pragmatic tolerance for
-          // constructs the C++ front-end cannot yet fully model (complex STL
-          // template metaprogramming, intrinsics, ...).  Rather than fail the
-          // whole translation unit, this suppresses the error and keeps going.
-          // Emit a warning so the resulting incomplete verification is
-          // AUDITABLE rather than silently masked (this leniency has hidden
-          // real front-end gaps -- e.g. std::initializer_list, std::variant,
-          // std::expected, ranges, concepts and NTTP support that CBMC does not
-          // actually model; such uses pass only vacuously).
-          if(had_template_instantiation)
-            goto tolerated_incomplete_body;
-          // A failure that already COMMITTED a diagnostic (the error
-          // count moved) and did not come through a template
-          // instantiation is a genuine rejection: let it propagate so
-          // the run ends with CONVERSION ERROR ([intro.compliance.general]/2.3
-          // -- the rejects-invalid tests depend on it).
-          if(
-            get_message_handler().get_message_count(messaget::M_ERROR) !=
-            errors_before)
-          {
-            throw;
-          }
-          // The remaining case is a SILENT escape (no committed
-          // diagnostic, no template frame): it used to `throw;` out of
-          // cpp_typecheckt::typecheck() entirely and hit
-          // typecheck_main's silent catch(int) -- reported as SUCCESS
-          // over a HALF-CLEANED symbol table (clean_up never ran,
-          // class types kept their code-typed method components,
-          // [class.mem.general]/5) and symbolic execution crashed
-          // pairing a 0-operand initializer against them
-          // (cpp14_perfect_forward_struct_arity).  A warned,
-          // structurally-sound recovery is strictly better than a
-          // silent success.
-        tolerated_incomplete_body:
-        {
-          // This is USER code (library bodies take the `suppress' branch
-          // above).  The body stays structurally sound but incomplete;
-          // that is not a result a verifier may report as SUCCESSFUL:
-          // count it as an error so the run ends in CONVERSION ERROR
-          // (user-reported Issue 13: the rest of main() was dropped after
-          // a failed conversion and the run exited 0 with no properties).
-          error().source_location = method_symbol.location;
-          error() << "C++ front-end could not fully type-check '"
-                  << method_symbol.base_name
-                  << "' (unsupported construct); its body is left "
-                  << "incomplete, so verification involving it would be "
-                  << "unsound" << messaget::eom;
-          // If the failure left the body STRUCTURALLY broken -- a
-          // value-returning function containing a `return` whose
-          // operand was lost mid-type-check -- goto conversion's
-          // convert_return invariant aborts the whole run
-          // (optionst::to_json under the dog-food harness).  Only
-          // then drop the body: a bodyless declaration is a havoc
-          // stub downstream, no less sound than the incomplete body,
-          // and the warning above keeps it auditable.  Bodies that
-          // remain structurally sound are kept, as partial
-          // verification through them is expected by existing tests.
-          const typet &ret_t = to_code_type(method_symbol.type).return_type();
-          if(
-            ret_t.id() != ID_empty && ret_t.id() != ID_constructor &&
-            ret_t.id() != ID_destructor)
-          {
-            std::function<bool(const irept &)> has_valueless_return =
-              [&](const irept &node) -> bool
-            {
-              if(node.id() == ID_code && node.get(ID_statement) == ID_return)
-              {
-                const auto &ret_code =
-                  static_cast<const code_frontend_returnt &>(
-                    static_cast<const codet &>(node));
-                if(!ret_code.has_return_value())
-                  return true;
-              }
-              for(const auto &sub : node.get_sub())
-                if(has_valueless_return(sub))
-                  return true;
-              return false;
-            };
-            if(has_valueless_return(method_symbol.value))
-              method_symbol.value.make_nil();
-          }
+          pending_no_viable_call = false;
+          error().source_location = pending_no_viable_location;
+          error() << "found no match for symbol '"
+                  << pending_no_viable_base_name << "'" << messaget::eom;
+          method_symbol.value.make_nil();
           continue;
         }
+        // A failure inside a template instantiation that committed no
+        // diagnostic of its own (it was absorbed on the way) is reported
+        // below, and the translation unit fails.
+        if(had_template_instantiation)
+          goto tolerated_incomplete_body;
+        // A failure that already COMMITTED a diagnostic (the error
+        // count moved) and did not come through a template
+        // instantiation is a genuine rejection: let it propagate so
+        // the run ends with CONVERSION ERROR ([intro.compliance.general]/2.3
+        // -- the rejects-invalid tests depend on it).
+        if(
+          get_message_handler().get_message_count(messaget::M_ERROR) !=
+          errors_before)
+        {
+          throw;
         }
+        // The remaining case is a SILENT escape (no committed
+        // diagnostic, no template frame): it used to `throw;` out of
+        // cpp_typecheckt::typecheck() entirely and hit
+        // typecheck_main's silent catch(int) -- reported as SUCCESS
+        // over a HALF-CLEANED symbol table (clean_up never ran,
+        // class types kept their code-typed method components,
+        // [class.mem.general]/5) and symbolic execution crashed
+        // pairing a 0-operand initializer against them
+        // (cpp14_perfect_forward_struct_arity).  A warned,
+        // structurally-sound recovery is strictly better than a
+        // silent success.
+      tolerated_incomplete_body:
+      {
+        // The body stays structurally sound but incomplete;
+        // that is not a result a verifier may report as SUCCESSFUL:
+        // count it as an error so the run ends in CONVERSION ERROR
+        // (user-reported Issue 13: the rest of main() was dropped after
+        // a failed conversion and the run exited 0 with no properties).
+        error().source_location = method_symbol.location;
+        error() << "C++ front-end could not fully type-check '"
+                << method_symbol.base_name
+                << "' (unsupported construct); its body is left "
+                << "incomplete, so verification involving it would be "
+                << "unsound" << messaget::eom;
+        // If the failure left the body STRUCTURALLY broken -- a
+        // value-returning function containing a `return` whose
+        // operand was lost mid-type-check -- goto conversion's
+        // convert_return invariant aborts the whole run
+        // (optionst::to_json under the dog-food harness).  Only
+        // then drop the body: a bodyless declaration is a havoc
+        // stub downstream, no less sound than the incomplete body,
+        // and the warning above keeps it auditable.  Bodies that
+        // remain structurally sound are kept, as partial
+        // verification through them is expected by existing tests.
+        const typet &ret_t = to_code_type(method_symbol.type).return_type();
+        if(
+          ret_t.id() != ID_empty && ret_t.id() != ID_constructor &&
+          ret_t.id() != ID_destructor)
+        {
+          std::function<bool(const irept &)> has_valueless_return =
+            [&](const irept &node) -> bool
+          {
+            if(node.id() == ID_code && node.get(ID_statement) == ID_return)
+            {
+              const auto &ret_code = static_cast<const code_frontend_returnt &>(
+                static_cast<const codet &>(node));
+              if(!ret_code.has_return_value())
+                return true;
+            }
+            for(const auto &sub : node.get_sub())
+              if(has_valueless_return(sub))
+                return true;
+            return false;
+          };
+          if(has_valueless_return(method_symbol.value))
+            method_symbol.value.make_nil();
+        }
+        continue;
+      }
       }
     }
   }
@@ -2484,18 +2408,9 @@ bool cpp_typecheckt::convert_deferred_method_now(const irep_idt &identifier)
   return converted;
 }
 
-/// Move every held-back speculative body that some converted body (or
-/// initializer) now refers to back onto the work list.
-/// \return whether any body was released
-bool cpp_typecheckt::release_referenced_held_back_bodies()
+std::set<irep_idt>
+cpp_typecheckt::referenced_identifiers(const std::set<irep_idt> &candidates)
 {
-  if(held_back_bodies.empty())
-    return false;
-
-  std::set<irep_idt> held;
-  for(const auto &mb : held_back_bodies)
-    held.insert(mb.method_symbol->name);
-
   // references hide in named sub-trees too (a temporary object's
   // `#initializer' holds its constructor call), so walk the whole tree.
   // This runs once per round of the method-body drain, over every symbol:
@@ -2516,7 +2431,7 @@ bool cpp_typecheckt::release_referenced_held_back_bodies()
   for(const auto &entry : symbol_table.symbols)
   {
     const symbolt &sym = entry.second;
-    if(sym.value.is_nil() || held.count(sym.name) != 0)
+    if(sym.value.is_nil() || candidates.count(sym.name) != 0)
       continue;
     auto &cached = held_back_reference_cache[sym.name];
     if(&cached.first.read() != &sym.value.read())
@@ -2528,10 +2443,26 @@ bool cpp_typecheckt::release_referenced_held_back_bodies()
     }
     for(const auto &id : cached.second)
     {
-      if(held.count(id) != 0)
+      if(candidates.count(id) != 0)
         referenced.insert(id);
     }
   }
+  return referenced;
+}
+
+/// Move every held-back speculative body that some converted body (or
+/// initializer) now refers to back onto the work list.
+/// \return whether any body was released
+bool cpp_typecheckt::release_referenced_held_back_bodies()
+{
+  if(held_back_bodies.empty())
+    return false;
+
+  std::set<irep_idt> held;
+  for(const auto &mb : held_back_bodies)
+    held.insert(mb.method_symbol->name);
+
+  const std::set<irep_idt> referenced = referenced_identifiers(held);
 
   bool released = false;
   for(auto it = held_back_bodies.begin(); it != held_back_bodies.end();)

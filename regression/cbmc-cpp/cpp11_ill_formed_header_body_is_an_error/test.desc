@@ -1,0 +1,17 @@
+CORE
+main.cpp
+--cpp17
+^file .*lib\.hpp line \d+ function bad_fn: member operator requires struct/union type on left hand side but got 'signed int'$
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+dropped the body
+--
+A function body that cannot be type-checked is an error wherever it is
+defined.  Bodies from headers in `include' directories (and from system
+headers) whose type checking failed used to be dropped with a warning, and
+calls to them returned nondet.
+bad_fn's body is ill-formed on purpose, so this test is exempt from the rule
+that a reference compiler must accept the program: it checks the diagnostic.
