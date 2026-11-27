@@ -87,6 +87,78 @@ static std::optional<exprt> struct_component_at_bits(
   return {};
 }
 
+/// A byte extract from the value of a byte update that yields \p expr: a
+/// member, possibly of a member, and so on, of an object that is a byte
+/// update at a constant offset whose value covers all bits of \p expr.
+/// Every member of a union starts at the union's first byte, every member of
+/// a struct at its offset in the struct.  The byte update must have the
+/// target's endianness, which is the one of member access.
+static std::optional<byte_extract_exprt>
+extract_from_byte_update_value(const member_exprt &expr, const namespacet &ns)
+{
+  if(expr.type().id() == ID_c_bit_field || expr.is_boolean())
+    return {};
+
+  mp_integer offset_bits = 0;
+  const exprt *object = &expr;
+  while(object->id() == ID_member)
+  {
+    const member_exprt &member = to_member_expr(*object);
+    const exprt &compound = member.compound();
+    if(
+      compound.type().id() == ID_struct ||
+      compound.type().id() == ID_struct_tag)
+    {
+      const struct_typet &struct_type =
+        compound.type().id() == ID_struct_tag
+          ? ns.follow_tag(to_struct_tag_type(compound.type()))
+          : to_struct_type(compound.type());
+      const auto member_bits =
+        member_offset_bits(struct_type, member.get_component_name(), ns);
+      if(!member_bits.has_value())
+        return {};
+      offset_bits += member_bits->get();
+    }
+    else if(
+      compound.type().id() != ID_union && compound.type().id() != ID_union_tag)
+    {
+      return {};
+    }
+    object = &compound;
+  }
+
+  const bool little_endian =
+    config.ansi_c.endianness == configt::ansi_ct::endiannesst::IS_LITTLE_ENDIAN;
+  if(
+    object->id() !=
+    (little_endian ? ID_byte_update_little_endian : ID_byte_update_big_endian))
+  {
+    return {};
+  }
+  const byte_update_exprt &update = to_byte_update_expr(*object);
+  const auto update_offset = numeric_cast<mp_integer>(update.offset());
+  const auto value_bits = pointer_offset_bits(update.value().type(), ns);
+  const auto width = pointer_offset_bits(expr.type(), ns);
+  const std::size_t bits_per_byte = update.get_bits_per_byte();
+  if(
+    !update_offset.has_value() || !value_bits.has_value() ||
+    !width.has_value() || offset_bits % bits_per_byte != 0)
+  {
+    return {};
+  }
+  const mp_integer first = *update_offset * bits_per_byte;
+  if(
+    offset_bits < first ||
+    offset_bits + width->get() > first + value_bits->get())
+  {
+    return {};
+  }
+  return make_byte_extract(
+    update.value(),
+    from_integer((offset_bits - first) / bits_per_byte, c_index_type()),
+    expr.type());
+}
+
 simplify_exprt::resultt<>
 simplify_exprt::simplify_member(const member_exprt &expr)
 {
@@ -404,6 +476,24 @@ simplify_exprt::simplify_member(const member_exprt &expr)
         stored, from_integer(0, c_index_type()), expr.type()));
       if(
         extracted.has_changed() &&
+        !has_subexpr(extracted.expr, ID_byte_extract_little_endian) &&
+        !has_subexpr(extracted.expr, ID_byte_extract_big_endian))
+      {
+        return std::move(extracted.expr);
+      }
+    }
+  }
+  else if(
+    op.id() == ID_member || op.id() == ID_byte_update_little_endian ||
+    op.id() == ID_byte_update_big_endian)
+  {
+    // e.g., a pointer stored into a union through a pointer of another type
+    // and read back through a member of a member of that union
+    auto extract = extract_from_byte_update_value(expr, ns);
+    if(extract.has_value())
+    {
+      auto extracted = simplify_byte_extract(*extract);
+      if(
         !has_subexpr(extracted.expr, ID_byte_extract_little_endian) &&
         !has_subexpr(extracted.expr, ID_byte_extract_big_endian))
       {
