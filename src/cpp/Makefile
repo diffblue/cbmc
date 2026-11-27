@@ -12,6 +12,7 @@ SRC = cpp_base_subobjects.cpp \
       cpp_instantiate_template.cpp \
       cpp_internal_additions.cpp \
       cpp_is_pod.cpp \
+      cpp_member_function_pointer.cpp \
       cpp_language.cpp \
       cpp_name.cpp \
       cpp_namespace_spec.cpp \

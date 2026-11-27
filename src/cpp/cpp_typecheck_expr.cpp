@@ -29,6 +29,7 @@ Author: Daniel Kroening, kroening@cs.cmu.edu
 #include "cpp_cast_ambiguity.h"
 #include "cpp_constexpr_eval.h"
 #include "cpp_exception_id.h"
+#include "cpp_member_function_pointer.h"
 #include "cpp_sfinae_context.h"
 #include "cpp_template_qualifiers.h"
 #include "cpp_type2name.h"
@@ -6479,6 +6480,7 @@ void cpp_typecheckt::typecheck_expr_address_of(exprt &expr)
         member_class.remove(ID_C_volatile);
       }
       op.type().add(ID_to_member) = member_class;
+      set_member_function_pointer_width(op.type());
 
       if(code_type.get_bool(ID_C_is_virtual))
       {
@@ -6496,6 +6498,7 @@ void cpp_typecheckt::typecheck_expr_address_of(exprt &expr)
         address_of_exprt address(thunk_symbol, pointer_type(thunk.type));
         address.set(ID_C_implicit, true);
         address.type().add(ID_to_member) = member_class;
+        set_member_function_pointer_width(address.type());
         op.swap(address);
       }
     }

@@ -25,6 +25,7 @@ Author:
 
 #include "cpp_convert_type.h"
 #include "cpp_exception_id.h"
+#include "cpp_member_function_pointer.h"
 #include "cpp_sfinae_context.h"
 #include "cpp_type2name.h"
 #include "cpp_typecheck.h"
@@ -6302,13 +6303,24 @@ bool cpp_typecheckt::cast_away_constness(const typet &t1, const typet &t2) const
   typet nt1 = t1;
   typet nt2 = t2;
 
+  // without the class, a pointer to member is compared as a pointer, of
+  // the width of a pointer (that of a pointer to member function may be
+  // twice that, see cpp_member_function_pointer.h)
   if(is_reference(nt1))
     nt1.remove(ID_C_reference);
-  nt1.remove(ID_to_member);
+  if(nt1.find(ID_to_member).is_not_nil())
+  {
+    nt1.remove(ID_to_member);
+    to_pointer_type(nt1).set_width(config.ansi_c.pointer_width);
+  }
 
   if(is_reference(nt2))
     nt2.remove(ID_C_reference);
-  nt2.remove(ID_to_member);
+  if(nt2.find(ID_to_member).is_not_nil())
+  {
+    nt2.remove(ID_to_member);
+    to_pointer_type(nt2).set_width(config.ansi_c.pointer_width);
+  }
 
   // N5008 [basic.type.qualifier]/3: cv-qualifiers applied to an array type
   // attach to its element type, so an array level of the type chain below
@@ -7335,6 +7347,7 @@ bool cpp_typecheckt::static_typecast(
 
       new_expr = e;
       new_expr.type().add(ID_to_member) = from_struct_tag;
+      set_member_function_pointer_width(new_expr.type());
 
       return true;
     }

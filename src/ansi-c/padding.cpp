@@ -299,6 +299,12 @@ static bytest alignment_rec(
           c.type(), alignment_rec(c.type(), ns, in_progress, done)));
     }
   }
+  else if(type.id() == ID_pointer && type.find(ID_to_member).is_not_nil())
+  {
+    // a C++ pointer to member function may consist of two pointer-sized
+    // words (the Itanium C++ ABI, section 2.3), aligned as a pointer
+    result = bytest{config.ansi_c.pointer_width / config.ansi_c.char_width};
+  }
   else if(type.id()==ID_unsignedbv ||
           type.id()==ID_signedbv ||
           type.id()==ID_fixedbv ||

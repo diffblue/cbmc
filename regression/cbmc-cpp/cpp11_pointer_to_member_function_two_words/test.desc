@@ -1,0 +1,32 @@
+CORE
+main.cpp
+--cpp11
+^\[main\.assertion\.1\] .* size: SUCCESS$
+^\[main\.assertion\.2\] .* alignment: SUCCESS$
+^\[main\.assertion\.3\] .* struct containing one: SUCCESS$
+^\[main\.assertion\.4\] .* virtual: SUCCESS$
+^\[main\.assertion\.5\] .* non\-virtual: SUCCESS$
+^\[main\.assertion\.6\] .* member of the second base: SUCCESS$
+^\[main\.assertion\.7\] .* converted to the derived class: SUCCESS$
+^\[main\.assertion\.8\] .* through a pointer: SUCCESS$
+^\[main\.assertion\.9\] .* virtual, converted: SUCCESS$
+^\[main\.assertion\.10\] .* converted back to the base: SUCCESS$
+^\[main\.assertion\.11\] .* derived member through the base: SUCCESS$
+^\[main\.assertion\.12\] .* null: SUCCESS$
+^\[main\.assertion\.13\] .* null compares equal to nullptr: SUCCESS$
+^\[main\.assertion\.14\] .* converted null: SUCCESS$
+^\[main\.assertion\.15\] .* comparison: SUCCESS$
+^\[main\.assertion\.16\] .* different functions: SUCCESS$
+^\[main\.assertion\.17\] .* memcpy: SUCCESS$
+^\[main\.assertion\.18\] .* member of a struct: SUCCESS$
+^\[main\.assertion\.19\] .* array element: SUCCESS$
+^\[main\.assertion\.20\] .* template argument: SUCCESS$
+^\*\* 1 of \d+ failed
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Pointers to member functions were one pointer wide: sizeof gave 8 instead
+of 16, and converting &B::g to int (C::*)() for C : A, B lost the
+adjustment of this to the B subobject.

@@ -453,6 +453,8 @@ void cpp_typecheckt::typecheck()
 
   clean_up();
 
+  lower_member_function_pointers();
+
   if(!dropped_system_items.empty())
   {
     // One line at the default verbosity, the list at debug level: a

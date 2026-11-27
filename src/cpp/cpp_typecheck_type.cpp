@@ -24,6 +24,7 @@ Author: Daniel Kroening, kroening@cs.cmu.edu
 
 #include "cpp_convert_type.h"
 #include "cpp_declaration.h"
+#include "cpp_member_function_pointer.h"
 #include "cpp_sfinae_context.h"
 #include "cpp_typecheck.h"
 #include "cpp_typecheck_fargs.h"
@@ -602,6 +603,8 @@ void cpp_typecheckt::typecheck_type(typet &type)
         }
         to_pointer_type(type).base_type().remove(ID_method_qualifier);
       }
+
+      set_member_function_pointer_width(type);
     }
 
     if(type.get_bool(ID_C_constant))

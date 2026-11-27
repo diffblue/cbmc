@@ -16,6 +16,7 @@ Author: Daniel Kroening, kroening@cs.cmu.edu
 #include <util/symbol_table_base.h>
 
 #include "cpp_convert_type.h"
+#include "cpp_member_function_pointer.h"
 #include "cpp_sfinae_context.h"
 #include "cpp_typecheck.h"
 #include "cpp_typecheck_fargs.h"
@@ -834,8 +835,11 @@ void cpp_typecheckt::convert_initializer(symbolt &symbol)
         symbol.value = address_of_exprt(resolved_expr);
 
         if(symbol.type.find(ID_to_member).is_not_nil())
+        {
           symbol.value.type().add(ID_to_member) =
             symbol.type.find(ID_to_member);
+          set_member_function_pointer_width(symbol.value.type());
+        }
       }
       else if(resolved_expr.id() == ID_member)
       {
@@ -873,6 +877,7 @@ void cpp_typecheckt::convert_initializer(symbolt &symbol)
         member_class.remove(ID_C_constant);
         member_class.remove(ID_C_volatile);
         symbol.value.type().add(ID_to_member) = member_class;
+        set_member_function_pointer_width(symbol.value.type());
 
         exprt converted;
         if(
@@ -951,6 +956,7 @@ void cpp_typecheckt::convert_initializer(symbolt &symbol)
       symbol.type.find(ID_to_member).is_nil())
     {
       symbol.type.add(ID_to_member) = symbol.value.type().find(ID_to_member);
+      set_member_function_pointer_width(symbol.type);
     }
 
     // N5008 [dcl.init.string]/1: an array of character type may be

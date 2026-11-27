@@ -789,6 +789,11 @@ protected:
   /// were never odr-used (called once, after every body is elaborated).
   void clear_not_typechecked();
   void clean_up();
+
+  /// Replace the two-word pointer to member function types, and the
+  /// operations on them, by member_function_pointer_struct() and operations on
+  /// its members (see cpp_member_function_pointer.h).
+  void lower_member_function_pointers();
   void provide_stdlib_bodies();
   bool define_by_model(const irep_idt &identifier, const std::string &model);
   bool lookup_exception_class() const;
