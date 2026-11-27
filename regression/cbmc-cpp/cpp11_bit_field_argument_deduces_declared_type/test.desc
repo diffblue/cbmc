@@ -1,0 +1,21 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ const reference parameter: SUCCESS$
+^\[main\.assertion\.2\] line \d+ const T reference parameter: SUCCESS$
+^\[main\.assertion\.3\] line \d+ forwarding reference, const lvalue: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [class.bit]/1, [temp.deduct.call]/3: a bit-field lvalue has the type
+of its declaration (unsigned), and a forwarding reference deduces T as
+`const unsigned &' from a const one; the binding then creates a temporary
+([dcl.init.ref]/5).  Deduction took the front end's bit-field type (with
+the width), and fwd(c.minor) found no match.  g++ 13 and clang++ 18 accept
+this program, and it fails only its WRONG assertion.

@@ -1,0 +1,20 @@
+CORE
+library.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ optional from a bit-field: SUCCESS$
+^\[main\.assertion\.2\] line \d+ std::tie of bit-fields: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+The shape of a version tuple whose components are bit-fields: returning a
+bit-field as std::optional<unsigned> (the converting constructor's U &&)
+and comparing std::tie of const bit-fields.  Both bodies failed to
+type-check and were dropped.  g++ 13 and clang++ 18 accept this program,
+and it fails only its WRONG assertion.

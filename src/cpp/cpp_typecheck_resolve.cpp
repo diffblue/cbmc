@@ -9237,6 +9237,20 @@ void cpp_typecheck_resolvet::guess_template_args(
     }
   } depth_guard(guess_template_args_depth);
 
+  // N5008 [class.bit]/1, [temp.deduct.call]/1: a bit-field has the type of
+  // its declaration; the front end's bit-field type (with the width) is no
+  // type of the language and must not be deduced
+  if(desired_type.id() == ID_c_bit_field)
+  {
+    typet underlying = to_c_bit_field_type(desired_type).underlying_type();
+    if(desired_type.get_bool(ID_C_constant))
+      underlying.set(ID_C_constant, true);
+    if(desired_type.get_bool(ID_C_volatile))
+      underlying.set(ID_C_volatile, true);
+    guess_template_args(template_type, underlying);
+    return;
+  }
+
 #ifdef DEBUG
   std::cout << "guess_template_args: TT.id=" << template_type.id()
             << " DT.id=" << desired_type.id() << '\n';
@@ -12847,12 +12861,25 @@ void cpp_typecheck_resolvet::deduce_from_call_arguments(
       }
 
       const bool is_lvalue = cpp_typecheck.is_lvalue_expression(*it);
+      // N5008 [class.bit]/1: a bit-field lvalue has the type of its
+      // declaration, which a reference to it refers to
+      const auto declared_type = [](const exprt &argument)
+      {
+        if(argument.type().id() != ID_c_bit_field)
+          return argument.type();
+        typet type = to_c_bit_field_type(argument.type()).underlying_type();
+        if(argument.type().get_bool(ID_C_constant))
+          type.set(ID_C_constant, true);
+        if(argument.type().get_bool(ID_C_volatile))
+          type.set(ID_C_volatile, true);
+        return type;
+      };
       if(is_forwarding_ref && is_lvalue)
       {
         // Per [temp.deduct.call]/3: for forwarding reference T&&
         // and lvalue argument of type A, deduce T as "lvalue
         // reference to A" (preserving cv-qualifiers).
-        typet lvalue_ref_type = ::reference_type(it->type());
+        typet lvalue_ref_type = ::reference_type(declared_type(*it));
         guess_template_args(arg_declaration.type(), lvalue_ref_type);
       }
       else if(
@@ -12864,7 +12891,7 @@ void cpp_typecheck_resolvet::deduce_from_call_arguments(
           to_pointer_type(arg_type).base_type().get_sub().front().id() ==
             ID_name)))
       {
-        typet lvalue_ref_type = ::reference_type(it->type());
+        typet lvalue_ref_type = ::reference_type(declared_type(*it));
         guess_template_args(
           to_pointer_type(arg_type).base_type(), lvalue_ref_type);
       }
