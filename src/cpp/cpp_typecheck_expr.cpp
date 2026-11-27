@@ -2501,8 +2501,12 @@ void cpp_typecheckt::typecheck_expr_main(exprt &expr)
       if(is_reference(t1))
       {
         typet dest = to_reference_type(t1).base_type();
-        // Cannot assign to const
-        if(!dest.get_bool(ID_C_constant))
+        // Cannot assign to const, except by a const-qualified operator= of a
+        // class: `std::ignore = x' ([tuple.creation]/5) assigns to a
+        // `const _Swallow_assign &'
+        if(
+          !dest.get_bool(ID_C_constant) || dest.id() == ID_struct_tag ||
+          dest.id() == ID_union_tag)
         {
           exprt tmp;
           // See the declval note in __is_convertible above.

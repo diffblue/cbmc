@@ -1,0 +1,20 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ tie\(i, ignore\) = pair: SUCCESS$
+^\[main\.assertion\.2\] line \d+ tie\(ignore, i\) = tuple: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+__is_assignable(const T &, U) was false for every T, but a class may have a
+const-qualified operator=, as std::ignore's type does ([tuple.creation]/5).
+The assignment operators of tuple<int &, const decltype(std::ignore) &> were
+thus all disabled, and std::tie(it, std::ignore) = m.emplace(k, v) failed
+with "found no match for symbol 'operator='" (nghttp2).  g++ 13 and clang++
+18 accept this program, and it fails only its WRONG assertion.
