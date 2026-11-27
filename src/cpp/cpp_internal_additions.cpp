@@ -301,6 +301,12 @@ void cpp_internal_additions(std::ostream &out)
   out << "template<typename _Tp> _Tp __builtin_reduce_add(_Tp);\n";
   out << "template<typename _Tp> _Tp __builtin_reduce_mul(_Tp);\n";
 
+  // GCC 16's libstdc++ adjusts the reference count of an exception_ptr's
+  // object with this built-in in the `if consteval' branches of its
+  // constructors, destructor and assignments (constexpr exceptions, C++26
+  // P3068); at run time the other branch runs.
+  out << "void __builtin_eh_ptr_adjust_ref(void *, int);\n";
+
   // __builtin_is_constant_evaluated(): provide a run-time definition returning
   // false ([meta.const.eval]/1: false outside constant evaluation).  Calls in
   // a manifestly constant-evaluated context are folded to true in
