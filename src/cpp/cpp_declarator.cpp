@@ -54,13 +54,17 @@ typet cpp_declaratort::merge_type(const typet &declaration_type) const
       auto &merged_type = to_merged_type(t);
       p = &merged_type.last_type();
     }
-    else if(t.id() == ID_section || t.id() == ID_alias)
+    else if(
+      t.id() == ID_section || t.id() == ID_alias ||
+      t.id() == ID_frontend_vector)
     {
       // GNU attributes after the declarator (`extern S s
-      // __attribute__((section(".s")));'): their operand, a string, is not
-      // a subtype; the declaration's type goes with them as for attributes
-      // among the decl-specifiers.  Descending into the string lost the
-      // type, which became `int'.
+      // __attribute__((section(".s")));', `typedef char v
+      // __attribute__((vector_size(8)));'): their operand, a string or the
+      // vector's (still uninitialized) element type, is not the subtype the
+      // declaration's type completes; the declaration's type goes with them
+      // as for attributes among the decl-specifiers.  Descending into the
+      // operand lost the type, which became `int'.
       typet attribute = t;
       merged_typet merged;
       merged.move_to_subtypes(attribute);

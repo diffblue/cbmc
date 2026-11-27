@@ -1,0 +1,15 @@
+CORE
+vector.cpp
+
+^\[main\.assertion\.1\] .* char lanes: SUCCESS$
+^\[main\.assertion\.2\] .* char lane value: SUCCESS$
+^\[main\.assertion\.3\] .* unsigned short lanes: SUCCESS$
+^\[main\.assertion\.4\] .* unsigned lanes: SUCCESS$
+^\*\* 1 of \d+ failed
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+`typedef char char8 __attribute__((vector_size(8)));' was a vector of two
+ints: the declaration's type was put below the attribute's element type.
