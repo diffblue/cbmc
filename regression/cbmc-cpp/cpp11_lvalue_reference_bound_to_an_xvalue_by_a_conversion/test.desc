@@ -1,0 +1,22 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ conversion of an xvalue: SUCCESS$
+^\[main\.assertion\.2\] line \d+ pair of reference_wrapper: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+An lvalue reference binds to an xvalue of a class that is not
+reference-related to the referenced type through a conversion function
+returning an lvalue reference ([dcl.init.ref]/5.1.2).  Such a binding was
+rejected with any xvalue, so the constructor of std::pair<S &, bool> from
+std::make_pair(std::ref(s), true) failed with "bad reference initializer"
+(CBMC's own util/symbol_table.cpp, dog-fooding).  The body of the library
+constructor used to be dropped, and the result was wrong.  g++ 13 and clang++
+18 accept this program, and it fails only its WRONG assertion.

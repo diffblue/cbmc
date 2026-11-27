@@ -4456,7 +4456,14 @@ bool cpp_typecheckt::reference_binding(
     // of & or &&), so it binds to a non-const lvalue reference -- e.g.
     // returning std::_Head_base<I, T&&>::_M_head_impl as _Head& in
     // std::_Tuple_impl::_M_head.
-    to_dereference_expr(expr).pointer().id() != ID_member)
+    to_dereference_expr(expr).pointer().id() != ID_member &&
+    // [dcl.init.ref]/5.1.2: an xvalue of a class not reference-related to
+    // the referenced type binds through a conversion function returning
+    // an lvalue reference -- `S &first' of std::pair<S &, bool>
+    // initialized from `std::forward<reference_wrapper<S>>(x)' (CBMC's
+    // own symbol_tablet::insert, `std::make_pair(std::ref(s), b)')
+    !(expr.type().id() == ID_struct_tag &&
+      !reference_related(expr, reference_type)))
     return false;
 
   // N5008 [over.ics.rank]/3.2.3: of two reference bindings of an RVALUE
