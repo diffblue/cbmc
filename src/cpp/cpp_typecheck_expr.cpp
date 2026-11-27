@@ -9667,6 +9667,41 @@ void cpp_typecheckt::typecheck_side_effect_function_call(
       expr.swap(result);
       return;
     }
+    // GCC's __builtin_constant_p(exp) takes any expression (GCC manual,
+    // "Other Built-in Functions Provided by GCC"): 1 if exp is known to be a
+    // constant, else 0 (always a valid answer); exp is not evaluated.  Its
+    // declaration takes an int, to which an argument of pointer or array
+    // type does not convert (glib's g_task_set_name macro), so such an
+    // argument is decided here.
+    if(bn == "__builtin_constant_p" && expr.arguments().size() == 1)
+    {
+      exprt arg = expr.arguments().front();
+      {
+        unevaluated_operandt unevaluated{*this};
+        typecheck_expr(arg);
+      }
+      add_implicit_dereference(arg);
+      if(arg.type().id() == ID_pointer || arg.type().id() == ID_array)
+      {
+        exprt simplified = arg;
+        simplify(simplified, *this);
+        // a string literal, possibly converted to a pointer to its first
+        // character
+        const exprt *object = &simplified;
+        while(object->id() == ID_typecast)
+          object = &to_typecast_expr(*object).op();
+        if(object->id() == ID_address_of)
+          object = &to_address_of_expr(*object).object();
+        if(object->id() == ID_index)
+          object = &to_index_expr(*object).array();
+        const bool is_constant =
+          simplified.is_constant() || object->id() == ID_string_constant;
+        exprt result = from_integer(is_constant ? 1 : 0, signed_int_type());
+        result.add_source_location() = expr.source_location();
+        expr.swap(result);
+        return;
+      }
+    }
     // GCC built-in floating-point classification
     if(
       (bn == "__builtin_isfinite" || bn == "__builtin_isinf" ||
