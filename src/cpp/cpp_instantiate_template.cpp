@@ -5858,6 +5858,24 @@ skip_pack_removal_ft:
           if(refs_empty_pack(base.find(ID_name)))
             continue;
         }
+        // ... likewise when every pack it names is bound to no element
+        // (`__tuple_leaf<_Indx>...' with the pack `_Indx' of the partial
+        // specialization `__tuple_impl<__tuple_indices<_Indx...>, _Tp...>'
+        // deduced from `__tuple_indices<>')
+        bool all_packs_empty = !used_pack_shorts.empty();
+        for(const auto &pack : used_pack_shorts)
+        {
+          const auto types = pack_type_elems.find(pack);
+          const auto exprs = pack_expr_elems.find(pack);
+          if(
+            (types != pack_type_elems.end() && !types->second.empty()) ||
+            (exprs != pack_expr_elems.end() && !exprs->second.empty()))
+          {
+            all_packs_empty = false;
+          }
+        }
+        if(base.get_bool(ID_ellipsis) && all_packs_empty)
+          continue;
         const std::string used_pack_short =
           used_pack_shorts.empty() ? std::string{} : used_pack_shorts.front();
         const std::vector<typet> used_type_elems =

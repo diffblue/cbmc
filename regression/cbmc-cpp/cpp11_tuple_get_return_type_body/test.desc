@@ -7,6 +7,7 @@ main.cpp
 ^SIGNAL=0$
 --
 dropped the body
+does not uniquely resolve
 --
 get's instance loses its body when the return type goes through the
 recursive tuple_element machinery; banked 2026-08-05 (round 15) from
@@ -17,3 +18,6 @@ Fixed 2026-08-06 (round 16): multi-pack spec patterns absorb longer
 flat argument lists at both matching sites ([temp.spec.partial.match]
 /2), and the lockstep mem-initializer expansion substitutes non-type
 pack element VALUES ([temp.variadic]/9).
+The empty tuple<> printed "symbol '_Indx' does not uniquely resolve" for
+the base expansion __tuple_leaf<_Indx>... over an empty pack (see
+cpp11_nontype_base_pack).
