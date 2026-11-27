@@ -1,0 +1,23 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ f<const char \*>: SUCCESS$
+^\[main\.assertion\.2\] line \d+ f<char \*>: SUCCESS$
+^\[main\.assertion\.3\] line \d+ v<const char \*>: SUCCESS$
+^\[main\.assertion\.4\] line \d+ g<const int>: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+An explicit specialization's own decl-specifiers give the type that its
+declarator applies to ([temp.expl.spec]/1).  The template's were used
+instead, so `template <> const char *f<const char *>(const char *)' of
+`template <typename T> T f(T)' returned `T *', that is `const char **':
+"invalid implicit conversion from 'const char *' to 'const char **'" (gnulib's
+string.h, in gnutls28).  The same held for a variable template.  g++ 13 and
+clang++ 18 accept this program, and it fails only its WRONG assertion.

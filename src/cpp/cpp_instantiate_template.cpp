@@ -5525,6 +5525,13 @@ skip_pack_removal_ft:
       else
       {
         irept tmp = specialization;
+        // the explicit specialization's own decl-specifiers, see
+        // convert_template_function_or_member_specialization
+        const irept &specialization_type =
+          tmp.find("#explicit_specialization_type");
+        if(specialization_type.is_not_nil())
+          declaration_type = static_cast<const typet &>(specialization_type);
+        tmp.remove("#explicit_specialization_type");
         new_decl.declarators()[0].swap(tmp);
       }
     }

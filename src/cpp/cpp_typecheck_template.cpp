@@ -2604,6 +2604,8 @@ void cpp_typecheckt::convert_template_function_or_member_specialization(
 
         typet specialization;
         specialization.swap(declarator);
+        specialization.add("#explicit_specialization_type") =
+          declaration.type();
 
         instantiate_template(
           cpp_name.source_location(),
@@ -2721,6 +2723,13 @@ void cpp_typecheckt::convert_template_function_or_member_specialization(
 
     typet specialization;
     specialization.swap(declarator);
+    // N5008 [temp.expl.spec]/1: an explicit specialization is a declaration
+    // of its own; its decl-specifiers, not the template's, give the type
+    // the declarator applies to -- `template <> const char *f<const char
+    // *>(const char *)' of `template <typename T> T f(T)' returns `const
+    // char *', not the `T *' (`const char **') of the template's `T' with
+    // the specialization's `*'
+    specialization.add("#explicit_specialization_type") = declaration.type();
 
     instantiate_template(
       cpp_name.source_location(),
