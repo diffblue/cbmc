@@ -1,0 +1,22 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ value-initialized struct: SUCCESS$
+^\[main\.assertion\.2\] line \d+ value-initialized union: SUCCESS$
+^\[main\.assertion\.3\] line \d+ other constructor: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+The default member initializer of a class template is type-checked again for
+each constructor; for a value-initialized union, or a class with a union
+member, its value was then rejected: "unexpected expression: union".
+libstdc++'s wstring_convert has `state_type _M_state = state_type();' with
+mbstate_t, whose constructors failed to type-check (CBMC's own
+util/unicode.cpp, dog-fooding; the body used to be dropped).  g++ 13 and
+clang++ 18 accept this program, and it fails only its WRONG assertion.

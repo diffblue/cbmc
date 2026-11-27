@@ -1702,15 +1702,20 @@ void cpp_typecheckt::typecheck_expr_main(exprt &expr)
   if(expr.id() == ID_cpp_name)
     typecheck_expr_cpp_name(expr, cpp_typecheck_fargst());
   else if(
-    (expr.id() == ID_struct || expr.id() == ID_array) &&
+    (expr.id() == ID_struct || expr.id() == ID_union ||
+     expr.id() == ID_array) &&
     expr.type().id() != ID_nil && !expr.type().id().empty())
   {
     // A CONSTANT of class or array type -- the folded value of a constexpr
     // object substituted for its symbol, e.g. `constexpr Fixed f{42}` as
     // the argument of a class-type non-type template parameter (N5008
-    // [temp.param]/12, [temp.arg.nontype]/1); it is already type-checked and
-    // has nothing to resolve.  (The C front-end's handler treats a struct
-    // or array node as unexpected.)
+    // [temp.param]/12, [temp.arg.nontype]/1), or the value-initialized
+    // `S()' of a default member initializer `S m = S();', type-checked
+    // again for each constructor of a class template specialization (a
+    // union, or a class with a union member: `state_type _M_state =
+    // state_type();' with mbstate_t in libstdc++'s wstring_convert); it is
+    // already type-checked and has nothing to resolve.  (The C front-end's
+    // handler treats such a node as unexpected.)
   }
   else if(expr.id() == ID_string_constant)
   {
