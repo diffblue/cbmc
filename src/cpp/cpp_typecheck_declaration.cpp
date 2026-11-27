@@ -1026,6 +1026,24 @@ void cpp_typecheckt::convert(cpp_declarationt &declaration)
 
   make_abbreviated_function_template(declaration);
 
+  // see note_source_order
+  struct source_order_scopet
+  {
+    std::vector<std::size_t> &stack;
+    explicit source_order_scopet(
+      std::vector<std::size_t> &_stack,
+      std::size_t order)
+      : stack(_stack)
+    {
+      stack.push_back(order);
+    }
+    ~source_order_scopet()
+    {
+      stack.pop_back();
+    }
+  } source_order_scope{
+    declaration_source_order, declaration.get_size_t(ID_C_source_order)};
+
   // The function bodies must not be checked here,
   // but only at the very end when all declarations have been
   // processed (or considering forward declarations at least)

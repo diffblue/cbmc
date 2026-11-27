@@ -22,6 +22,7 @@ Author: Daniel Kroening, kroening@cs.cmu.edu
 #include "cpp_typecheck_resolve.h"
 #include "template_map.h"
 
+#include <algorithm>
 #include <limits>
 #include <list>
 #include <optional>
@@ -990,8 +991,14 @@ protected:
   std::size_t lookup_source_limit = std::numeric_limits<std::size_t>::max();
   /// the source order of the first declaration of each function
   std::unordered_map<irep_idt, std::size_t> source_order;
-  /// the source order of the definition of each function
+  /// the source order of the definition of each function; for a function
+  /// defined in a class, that of the outermost enclosing declaration (the
+  /// class's, whose parsing completes after that of its members): N5008
+  /// [class.mem.general]/8, the function body is a complete-class context,
+  /// where the friends declared later in the class are visible, too
   std::unordered_map<irep_idt, std::size_t> definition_source_order;
+  /// the source orders of the declarations being converted, outermost first
+  std::vector<std::size_t> declaration_source_order;
   void note_source_order(
     const irep_idt &identifier,
     const irept &declaration,
@@ -1002,7 +1009,12 @@ protected:
       return;
     source_order.emplace(identifier, order);
     if(is_definition)
-      definition_source_order[identifier] = order;
+    {
+      definition_source_order[identifier] =
+        declaration_source_order.empty()
+          ? order
+          : std::max(order, declaration_source_order.front());
+    }
   }
 
   typedef std::list<method_bodyt> method_bodiest;
