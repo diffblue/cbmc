@@ -2310,15 +2310,6 @@ void cpp_typecheckt::check_default_constructor_access(
 
     if(not_accessible)
     {
-      // System headers may rely on friend/visibility modelling that CBMC
-      // does not fully reconstruct; do not reject there (mirrors the
-      // resolver's system-header tolerance).
-      const std::string file = id2string(source_location.get_file());
-      if(
-        !file.empty() && (file.find("/include/") != std::string::npos ||
-                          file.find("\\include\\") != std::string::npos))
-        return;
-
       error().source_location = source_location;
       error() << "default constructor of '" << to_string(*element_type)
               << "' is not accessible" << eom;

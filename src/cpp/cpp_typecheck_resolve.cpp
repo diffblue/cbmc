@@ -8987,21 +8987,6 @@ resolved_after_strip:
 
     if(still_not_accessible)
     {
-      // In system headers, silently ignore access violations —
-      // they may result from incomplete modelling of friend
-      // declarations or visibility attributes.
-      const auto &loc = result.source_location();
-      const std::string file = id2string(loc.get_file());
-      if(
-        !file.empty() && (file.find("/include/") != std::string::npos ||
-                          file.find("\\include\\") != std::string::npos))
-      {
-        still_not_accessible = false;
-      }
-    }
-
-    if(still_not_accessible)
-    {
       if(!fail_with_exception)
         return nil_exprt();
 

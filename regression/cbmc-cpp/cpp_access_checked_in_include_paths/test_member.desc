@@ -1,0 +1,15 @@
+CORE
+member.cpp
+
+^file .*member\.hpp line \d+ function peek: member 'counter::value' is not accessible \(private\)$
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+A member access that violates access control is an error in a header whose
+path contains "include", as anywhere else; such files used to be exempt
+(for the friends of MSVC's bad_alloc).  The access is ill-formed on purpose,
+so this test is exempt from the rule that a reference compiler must accept
+the program: g++ 13 rejects it with the same diagnostic.

@@ -1,0 +1,15 @@
+CORE
+default_constructor.cpp
+
+^default constructor of 'struct element' is not accessible$
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+An inaccessible default constructor of a member array's element type is an
+error in a header whose path contains "/include/", as anywhere else; such
+files used to be exempt.  The access is ill-formed on purpose, so this test
+is exempt from the rule that a reference compiler must accept the program:
+g++ 13 rejects it with the same diagnostic.
