@@ -301,6 +301,25 @@ void cpp_internal_additions(std::ostream &out)
   out << "template<typename _Tp> _Tp __builtin_reduce_add(_Tp);\n";
   out << "template<typename _Tp> _Tp __builtin_reduce_mul(_Tp);\n";
 
+  // GCC 16's libstdc++ <cmath> and <limits> for std::float16_t (_Float16)
+  // and std::bfloat16_t (__bf16): copysign (C23 7.12.11.1) at run time,
+  // nextafter and a signaling NaN in `if consteval' branches and constant
+  // expressions only
+  if(config.ansi_c.float16_type)
+  {
+    out << "extern \"C\" _Float16 "
+           "__builtin_copysignf16(_Float16 x, _Float16 y)\n"
+        << "{ return " CPROVER_PREFIX "signf(x) == " CPROVER_PREFIX
+           "signf(y) ? x : -x; }\n";
+    out << "extern \"C\" _Float16 "
+           "__builtin_nextafterf16(_Float16, _Float16);\n";
+  }
+  if(config.ansi_c.bf16_type)
+  {
+    out << "extern \"C\" __bf16 __builtin_nextafterf16b(__bf16, __bf16);\n";
+    out << "extern \"C\" __bf16 __builtin_nansf16b(const char *);\n";
+  }
+
   // GCC 16's libstdc++ adjusts the reference count of an exception_ptr's
   // object with this built-in in the `if consteval' branches of its
   // constructors, destructor and assignments (constexpr exceptions, C++26

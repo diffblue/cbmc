@@ -1,0 +1,20 @@
+CORE gcc-only libstdcxx16 gcc16
+cmath.cpp
+--cpp23
+^\[main\.assertion\.1\] line \d+ copysign: SUCCESS$
+^\[main\.assertion\.2\] line \d+ nextafter: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+libstdc++ 16 defines std::copysign of std::float16_t with
+__builtin_copysignf16, and std::nextafter with __builtin_nextafterf16 in an
+`if consteval' branch; both built-ins were unknown, and the two bodies were
+dropped with a warning.  g++ 16 accepts this program, and it fails only its
+WRONG assertion.

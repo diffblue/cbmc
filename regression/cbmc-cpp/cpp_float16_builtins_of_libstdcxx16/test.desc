@@ -1,0 +1,17 @@
+CORE gnu-extensions
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ copysign: SUCCESS$
+^\[main\.assertion\.2\] line \d+ copysign positive: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+GCC's __builtin_copysignf16, which libstdc++ 16's <cmath> calls for
+std::copysign of std::float16_t (C23 7.12.11.1), was unknown.  g++ 13 and
+clang++ 18 accept this program, and it fails only its WRONG assertion.
