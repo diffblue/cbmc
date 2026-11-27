@@ -1,0 +1,20 @@
+CORE
+main.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ first: SUCCESS$
+^\[main\.assertion\.2\] line \d+ span: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+A member array of a const object has const elements ([expr.ref]/7.2,
+[basic.type.qualifier]/3).  The const was put on the array type only, so
+deducing T (&)[N] from p.d gave T = unsigned char, and std::span{p.d} with
+`const P p' found no viable guide (nghttp2's std::span{frame->ping.
+opaque_data}).  g++ 13 and clang++ 18 accept this program, and it fails only
+its WRONG assertion.

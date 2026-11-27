@@ -6938,6 +6938,19 @@ static exprt potentially_overlapping_member(
   return std::move(member);
 }
 
+/// N5008 [expr.ref]/7.2: a non-mutable member of a const object is const;
+/// for an array member that is its element type ([basic.type.qualifier]/3:
+/// cv-qualifiers applied to an array type attach to its elements), so that
+/// `const T (&)[N]' and the deduction of `T (&)[N]' see it -- `std::span{
+/// p.data}' with `const P p' deduced span<T> rather than span<const T>
+static void make_const_member_type(typet &type)
+{
+  typet *element = &type;
+  while(element->id() == ID_array)
+    element = &to_array_type(*element).element_type();
+  element->set(ID_C_constant, true);
+}
+
 bool cpp_typecheckt::get_component(
   const source_locationt &source_location,
   const exprt &object,
@@ -7019,12 +7032,10 @@ bool cpp_typecheckt::get_component(
       if(object.get_bool(ID_C_lvalue))
         member.set(ID_C_lvalue, true);
 
-      if(
-        object.type().get_bool(ID_C_constant) &&
-        !component.get_bool(ID_is_mutable))
-      {
-        member.type().set(ID_C_constant, true);
-      }
+      const bool const_member = object.type().get_bool(ID_C_constant) &&
+                                !component.get_bool(ID_is_mutable);
+      if(const_member)
+        make_const_member_type(member.type());
 
       member.add_source_location() = source_location;
 
@@ -7033,7 +7044,7 @@ bool cpp_typecheckt::get_component(
         member = potentially_overlapping_member(
           object,
           component,
-          member.type().get_bool(ID_C_constant),
+          const_member || member.type().get_bool(ID_C_constant),
           source_location,
           *this);
       }
@@ -7083,7 +7094,7 @@ bool cpp_typecheckt::get_component(
             object.get_bool(ID_C_constant) &&
             !component.get_bool(ID_is_mutable))
           {
-            member.type().set(ID_C_constant, true);
+            make_const_member_type(member.type());
           }
 
           member.add_source_location() = source_location;
