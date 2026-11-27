@@ -1,0 +1,25 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ raw then raw: SUCCESS$
+^\[main\.assertion\.2\] line \d+ suffix after raw then raw: SUCCESS$
+^\[main\.assertion\.3\] line \d+ plain then raw: SUCCESS$
+^\[main\.assertion\.4\] line \d+ a chain: SUCCESS$
+^\[main\.assertion\.5\] line \d+ a new-line in the second one: SUCCESS$
+^\[main\.assertion\.6\] line \d+ wide: SUCCESS$
+^\[main\.assertion\.7\] line \d+ char16_t prefix: SUCCESS$
+^\[main\.assertion\.8\] line \d+ char32_t prefix: SUCCESS$
+^\[main\.assertion\.9\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+A raw string literal that follows another string literal ([lex.string]/8,
+concatenated in translation phase 6) was lexed as a separate string token,
+which the parser rejected ("parse error before 'sv'" for nghttp2's
+R"(...)" R"(...)"sv).  g++ 13 and clang++ 18 accept this program, and it
+fails only its WRONG assertion.

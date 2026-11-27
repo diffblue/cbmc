@@ -356,6 +356,16 @@ enable_or_disable ("enable"|"disable")
                 }
 
 <STRING_LITERAL>{string_lit} { PARSER.string_literal.append(yytext); }
+<STRING_LITERAL>("L"|"u"|"U"|"u8")?"R\"" {
+                  // a raw string literal concatenated to the ones before
+                  // ([lex.string]/8, [lex.phases]/1.6): continue with its
+                  // delimiter and content, as for the first one
+                  std::string prefix(yytext);
+                  PARSER.string_literal += prefix.substr(0, prefix.find('R'));
+                  PARSER.raw_string_delimiter.clear();
+                  yy_pop_state();
+                  yy_push_state(RAW_STRING_DELIMITER);
+                }
 <STRING_LITERAL>{newline} { /* ignore */ }
 <STRING_LITERAL>{whitespace} { /* ignore */ }
 <STRING_LITERAL>{cpplineno} {
