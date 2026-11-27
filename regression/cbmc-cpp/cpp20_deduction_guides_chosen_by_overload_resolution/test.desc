@@ -1,0 +1,23 @@
+CORE
+main.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ spans: SUCCESS$
+^\[main\.assertion\.2\] line \d+ array and tuple: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+The deduction guides are candidates of an overload resolution
+([over.match.class.deduct]/1).  The first guide that deduced was used, so
+std::span of an array or a std::array had a dynamic extent.  A guide whose
+parameter is a reference to an array or a class template specialization did
+not deduce at all ([temp.deduct.call]/3), and a guide with a trailing function
+parameter pack was skipped: std::array b{1, 2, 3} failed with "not enough
+template arguments", std::tuple t{1, 'c', 2.0} with "found no match for symbol
+'tuple'".  g++ 13 and clang++ 18 accept this program, and it fails only its
+WRONG assertion.

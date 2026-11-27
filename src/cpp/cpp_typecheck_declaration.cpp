@@ -21,6 +21,8 @@ Author: Daniel Kroening, kroening@cs.cmu.edu
 #include "cpp_typecheck_fargs.h"
 #include "cpp_util.h"
 
+#include <algorithm>
+
 /// N5008 [over.match.class.deduct]/3: class template argument deduction for
 /// an alias template A whose defining-type-id is a simple-template-id
 /// `C<args>` uses guides derived from those of C, restricted by the
@@ -286,6 +288,7 @@ std::optional<typet> cpp_typecheckt::deduce_class_template_arguments(
   // aggregate VALUE has no second-round handler) is used as-is.
   std::vector<typet> arg_types;
   std::vector<bool> arg_is_lvalue;
+  std::vector<exprt> typed_args;
   for(const auto &a : args)
   {
     exprt arg = a;
@@ -310,6 +313,7 @@ std::optional<typet> cpp_typecheckt::deduce_class_template_arguments(
     }
     arg_types.push_back(arg.type());
     arg_is_lvalue.push_back(arg.get_bool(ID_C_lvalue));
+    typed_args.push_back(std::move(arg));
   }
 
   // N5008 [temp.deduct.call]/2-3 adjustments of A before deducing
@@ -361,6 +365,25 @@ std::optional<typet> cpp_typecheckt::deduce_class_template_arguments(
   // transform the arguments (`S(T) -> S<T*>`), add fixed arguments
   // (`P(T) -> P<T, int>`) or ignore leading parameters (`V(int, T) -> V<T>`),
   // none of which the positional fallback below can express.
+  //
+  // N5008 [over.match.class.deduct]/1: the guides are candidates of an
+  // overload resolution.  Of those that deduce and convert the arguments,
+  // the one with the better conversions ([over.match.best.general]/2.1)
+  // or else the more specialized one (/2.5, [temp.func.order]) is chosen:
+  // libstdc++'s `span(_Type (&)[_ArrayExtent]) -> span<_Type,
+  // _ArrayExtent>' over `span(_Range &&)' for an array.  When the
+  // conversions cannot be formed for any of them, the first guide that
+  // deduces is used.
+  struct guide_candidatet
+  {
+    typet guided;
+    const cpp_declarationt *guide;
+    irep_idt identifier;
+    // per argument, the rank and the cv tie-break of its conversion
+    std::vector<std::pair<unsigned, unsigned>> conversions;
+  };
+  std::vector<guide_candidatet> viable_guides;
+  std::optional<typet> first_deduced_guide;
   for(const auto *gid : id_set)
   {
     if(gid->id_class != cpp_idt::id_classt::TEMPLATE)
@@ -397,17 +420,38 @@ std::optional<typet> cpp_typecheckt::deduce_class_template_arguments(
         first_defaulted = pattern_types.size();
       }
     }
+    // N5008 [temp.deduct.call]/1: a trailing function parameter pack `P...'
+    // deduces P from each of the remaining arguments -- libstdc++'s
+    // `tuple(_UTypes...) -> tuple<_UTypes...>' and `array(_Tp, _Up...) ->
+    // array<..., 1 + sizeof...(_Up)>'.  Only a pack of a bare template
+    // parameter taken by value is supported.
+    std::optional<typet> pack_pattern;
+    if(has_trailing_function_parameter_pack(guide) && !pattern_types.empty())
+    {
+      pack_pattern = pattern_types.back();
+      pattern_types.pop_back();
+      first_defaulted = std::min(first_defaulted, pattern_types.size());
+      if(
+        pack_pattern->id() != ID_cpp_name ||
+        to_cpp_name(*pack_pattern).has_template_args() ||
+        to_cpp_name(*pack_pattern).is_qualified() ||
+        pattern_types.size() > arg_types.size())
+      {
+        continue;
+      }
+    }
     // N5008 [over.match.viable]/2.3: a guide with more parameters than
     // arguments is viable if each further parameter has a default argument
     // (libstdc++'s `vector(_InputIterator, _InputIterator, _Allocator =
     // _Allocator()) -> vector<...>'); those take no part in deduction
-    if(
+    else if(
       pattern_types.size() < arg_types.size() ||
       first_defaulted > arg_types.size())
     {
       continue;
     }
-    pattern_types.resize(arg_types.size());
+    else
+      pattern_types.resize(arg_types.size());
 
     auto scope_it = cpp_scopes.id_map.find(gid->identifier);
     if(scope_it == cpp_scopes.id_map.end() || scope_it->second == nullptr)
@@ -424,10 +468,37 @@ std::optional<typet> cpp_typecheckt::deduce_class_template_arguments(
 
       cpp_typecheck_resolvet resolver(*this);
       bool deduced_ok = true;
+      // the deduced elements of a trailing parameter pack
+      std::vector<typet> pack_elements;
       try
       {
         for(std::size_t i = 0; i < pattern_types.size(); ++i)
         {
+          // N5008 [temp.deduct.call]/3: "If P is a reference type, the type
+          // referred to by P is used for type deduction" -- libstdc++'s
+          // `span(_Type (&)[_ArrayExtent])' deduces from an array, and
+          // `span(array<_Type, _ArrayExtent> &)' from a std::array (a
+          // reference to a bare template parameter is matched as written,
+          // as for the constructors' guides below).
+          const typet &pattern = pattern_types[i];
+          const bool reference_to_compound =
+            pattern.id() == ID_frontend_pointer &&
+            (pattern.get_bool(ID_C_reference) ||
+             pattern.get_bool(ID_C_rvalue_reference)) &&
+            !(to_type_with_subtype(pattern).subtype().id() == ID_cpp_name &&
+              !to_cpp_name(to_type_with_subtype(pattern).subtype())
+                 .has_template_args() &&
+              !to_cpp_name(to_type_with_subtype(pattern).subtype())
+                 .is_qualified());
+          if(reference_to_compound)
+          {
+            typet argument = arg_types[i];
+            if(is_reference(argument) || is_rvalue_reference(argument))
+              argument = to_reference_type(argument).base_type();
+            resolver.guess_template_args(
+              to_type_with_subtype(pattern).subtype(), argument);
+            continue;
+          }
           // e.g. libc++'s guide
           //   take_view(_Range&&, ...) -> take_view<all_t<_Range>>
           // deduces _Range = int(&)[1] from an array lvalue (the
@@ -436,6 +507,28 @@ std::optional<typet> cpp_typecheckt::deduce_class_template_arguments(
             pattern_types[i],
             adjust_deduction_arg(
               pattern_types[i], arg_types[i], arg_is_lvalue[i]));
+        }
+        if(pack_pattern.has_value())
+        {
+          irep_idt pack_id;
+          for(const auto *id : cpp_scopes.current_scope().lookup(
+                to_cpp_name(*pack_pattern).get_base_name(),
+                cpp_scopet::RECURSIVE,
+                cpp_idt::id_classt::TEMPLATE_PARAMETER))
+          {
+            pack_id = id->identifier;
+          }
+          if(pack_id.empty())
+            throw 0;
+          for(std::size_t i = pattern_types.size(); i < arg_types.size(); ++i)
+          {
+            pack_elements.push_back(adjust_deduction_arg(
+              *pack_pattern, arg_types[i], arg_is_lvalue[i]));
+          }
+          template_map.set_pack_size(pack_id, pack_elements.size());
+          template_map.pack_args_map[pack_id] = pack_elements;
+          if(!pack_elements.empty())
+            template_map.type_map[pack_id] = pack_elements.front();
         }
       }
       catch(...)
@@ -522,12 +615,91 @@ std::optional<typet> cpp_typecheckt::deduce_class_template_arguments(
         catch(...)
         {
         }
+
+        // the conversions of the arguments to the guide's parameters
+        if(guided.has_value() && guided->id() == ID_struct_tag)
+        {
+          std::vector<std::pair<unsigned, unsigned>> conversions;
+          try
+          {
+            sfinae_contextt sfinae_guard{*this};
+            for(std::size_t i = 0; i < arg_types.size(); ++i)
+            {
+              typet parameter_type =
+                i < pattern_types.size()
+                  ? pattern_types[i]
+                  : pack_elements[i - pattern_types.size()];
+              typecheck_type(parameter_type);
+              unsigned rank = 0;
+              unsigned cv_distance = 0;
+              exprt converted;
+              if(!implicit_conversion_sequence(
+                   typed_args[i],
+                   parameter_type,
+                   converted,
+                   rank,
+                   &cv_distance))
+              {
+                break;
+              }
+              conversions.emplace_back(rank, cv_distance);
+            }
+          }
+          catch(...)
+          {
+          }
+          if(conversions.size() == arg_types.size())
+          {
+            viable_guides.push_back(
+              {*guided, &guide, gid->identifier, std::move(conversions)});
+          }
+        }
       }
     }
 
-    if(guided.has_value() && guided->id() == ID_struct_tag)
-      return guided;
+    if(
+      guided.has_value() && guided->id() == ID_struct_tag &&
+      !first_deduced_guide.has_value())
+    {
+      first_deduced_guide = guided;
+    }
   }
+
+  if(!viable_guides.empty())
+  {
+    // whether candidate a is better than candidate b
+    const auto better =
+      [this](const guide_candidatet &a, const guide_candidatet &b)
+    {
+      bool some_better = false;
+      for(std::size_t i = 0; i < a.conversions.size(); ++i)
+      {
+        if(a.conversions[i] > b.conversions[i])
+          return false;
+        if(a.conversions[i] < b.conversions[i])
+          some_better = true;
+      }
+      if(some_better)
+        return true;
+      return function_template_at_least_as_specialised(
+               *a.guide, *b.guide, a.identifier, b.identifier) &&
+             !function_template_at_least_as_specialised(
+               *b.guide, *a.guide, b.identifier, a.identifier);
+    };
+    for(const auto &candidate : viable_guides)
+    {
+      if(std::all_of(
+           viable_guides.begin(),
+           viable_guides.end(),
+           [&](const guide_candidatet &other)
+           { return &other == &candidate || better(candidate, other); }))
+      {
+        return candidate.guided;
+      }
+    }
+  }
+  if(first_deduced_guide.has_value())
+    return first_deduced_guide;
 
   // [over.match.class.deduct]/1 copy deduction candidate: when the
   // initializer is a single object whose type is (a reference to, possibly
