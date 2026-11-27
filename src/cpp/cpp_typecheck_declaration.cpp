@@ -500,11 +500,24 @@ std::optional<typet> cpp_typecheckt::deduce_class_template_arguments(
                          .has_unassigned())
       {
         // Instantiate the guide's return type with the deduced parameters.
+        // A substitution failure in it -- an unsatisfied constraint of an
+        // alias template, libstdc++'s `span(_Range &&) -> span<
+        // remove_reference_t<ranges::range_reference_t<_Range &>>>' for an
+        // argument that is no range -- removes the guide
+        // ([temp.deduct.general]/8, [over.match.class.deduct]/1).
         typet ret = guide.type();
+        const auto errors_before =
+          get_message_handler().get_message_count(messaget::M_ERROR);
         try
         {
+          sfinae_contextt sfinae_guard{*this};
           typecheck_type(ret);
-          guided = ret;
+          if(
+            get_message_handler().get_message_count(messaget::M_ERROR) ==
+            errors_before)
+          {
+            guided = ret;
+          }
         }
         catch(...)
         {

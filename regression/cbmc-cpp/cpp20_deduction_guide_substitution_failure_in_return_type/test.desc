@@ -1,0 +1,20 @@
+CORE
+main.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ the constructor's guide: SUCCESS$
+^\[main\.assertion\.2\] line \d+ the explicit guide: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+A substitution failure in the return type of a deduction guide, here an
+unsatisfied constraint of an alias template, removes the guide
+([temp.deduct.general]/8, [over.match.class.deduct]/1).  It was reported as an
+error instead: "constraints of alias template 'only_big' not satisfied", or
+'range_reference_t' for libstdc++'s span(_Range &&) guide (nghttp2).  g++ 13
+and clang++ 18 accept this program, and it fails only its WRONG assertion.
