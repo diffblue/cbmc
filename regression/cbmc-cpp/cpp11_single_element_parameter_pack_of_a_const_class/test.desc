@@ -1,0 +1,24 @@
+CORE
+main.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ deduced: SUCCESS$
+^\[main\.assertion\.2\] line \d+ explicit: SUCCESS$
+^\[main\.assertion\.3\] line \d+ constructor: SUCCESS$
+^\[main\.assertion\.4\] line \d+ optional: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+A function parameter pack A &&... with one element, const E, is one parameter
+of type const E && ([temp.variadic]/5).  The pack's name was replaced by the
+element's class name, without the const, so the parameter was E && and did
+not bind a const E rvalue: std::optional<E> from a const E rvalue failed with
+"found no match for symbol '_Base'" (CBMC's own goto-programs/
+remove_returns.cpp, dog-fooding).  The library body used to be dropped, and
+the result was wrong.  g++ 13 and clang++ 18 accept this program, and it fails
+only its WRONG assertion.

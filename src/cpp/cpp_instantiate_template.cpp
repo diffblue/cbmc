@@ -5015,6 +5015,7 @@ const symbolt &cpp_typecheckt::instantiate_template(
     if(!template_map.pack_args_map.empty())
     {
       std::map<std::string, irep_idt> pack_subst;
+      std::map<std::string, typet> pack_cv;
       for(const auto &pa : template_map.pack_args_map)
       {
         // N5008 [temp.variadic]/9: only a SINGLE-element pack may have its
@@ -5051,6 +5052,12 @@ const symbolt &cpp_typecheckt::instantiate_template(
           // because the `::` and `tag-` substrings inside template
           // arguments confuse the parsing.
           pack_subst[sn] = to_struct_tag_type(t).get_identifier();
+          // the element's cv-qualifiers, which the name does not carry:
+          // `A &&...' with A = {const E} is `const E &&' ([temp.variadic]/5;
+          // libstdc++'s _Optional_base(in_place_t, _Args &&...) for an
+          // optional<E> constructed from a const E rvalue)
+          if(t.get_bool(ID_C_constant) || t.get_bool(ID_C_volatile))
+            pack_cv[sn] = t;
         }
       }
       if(!pack_subst.empty() && !new_decl.declarators().empty())
@@ -5081,6 +5088,20 @@ const symbolt &cpp_typecheckt::instantiate_template(
           // construction, `tuple<tuple<int>> t(3)`).
           if(node.get_bool("#sizeof_pack"))
             return;
+          if(
+            node.id() == ID_cpp_name && node.get_sub().size() == 1 &&
+            node.get_sub().front().id() == ID_name)
+          {
+            const auto cv = pack_cv.find(
+              id2string(node.get_sub().front().get(ID_identifier)));
+            if(cv != pack_cv.end())
+            {
+              if(cv->second.get_bool(ID_C_constant))
+                node.set(ID_C_constant, true);
+              if(cv->second.get_bool(ID_C_volatile))
+                node.set(ID_C_volatile, true);
+            }
+          }
           if(
             node.id() == ID_name &&
             pack_subst.count(id2string(node.get(ID_identifier))))
