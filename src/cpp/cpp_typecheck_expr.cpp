@@ -11386,24 +11386,42 @@ void cpp_typecheckt::typecheck_function_call_arguments(
       }
       else
       {
-        exprt addr = address_of_exprt(*arg_it);
         const typet &ref_base = to_reference_type(parameter.type()).base_type();
-        if(
+        const bool other_class =
           arg_it->type().id() == ID_struct_tag &&
           ref_base.id() == ID_struct_tag &&
           to_struct_tag_type(arg_it->type()).get_identifier() !=
-            to_struct_tag_type(ref_base).get_identifier())
+            to_struct_tag_type(ref_base).get_identifier();
+        if(
+          other_class && !subtype_typecast(
+                           follow_tag(to_struct_tag_type(arg_it->type())),
+                           follow_tag(to_struct_tag_type(ref_base))))
         {
+          // N5008 [dcl.init.ref]/5.4.1: a class not reference-related to
+          // the referenced one is converted to a temporary of it by a
+          // user-defined conversion, which the reference binds to --
+          // `void g(pair<long, E> &&); g(pair<int, E>(1, e));' converts
+          // by pair's converting constructor.  Taking the address of the
+          // argument instead made g read a pair<int, E> as a
+          // pair<long, E> (push_back(make_pair(1, e)) on a vector of
+          // pair<long, E>).
+          implicit_typecast(*arg_it, parameter.type());
+          // the binding of a converted temporary is typed as an lvalue
+          // reference; the parameter is an rvalue reference to it
+          arg_it->type() = parameter.type();
+        }
+        else
+        {
+          exprt addr = address_of_exprt(*arg_it);
           // N5008 [dcl.init.ref]/5.3.1: `Base &&' bound to a Derived
           // prvalue -- the reference is to the BASE subobject: a
           // derived-to-base pointer adjustment, not a retyped address
           // (symex rejected the mistyped address_of).
-          make_ptr_typecast(addr, to_reference_type(parameter.type()));
+          if(other_class)
+            make_ptr_typecast(addr, to_reference_type(parameter.type()));
           addr.type() = parameter.type();
+          arg_it->swap(addr);
         }
-        else
-          addr.type() = parameter.type();
-        arg_it->swap(addr);
       }
     }
     else if(
