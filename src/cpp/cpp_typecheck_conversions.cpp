@@ -716,6 +716,40 @@ bool cpp_typecheckt::standard_conversion_pointer(
   return false;
 }
 
+/// True if the pointers to members \p from and \p to are to members of the
+/// same type, ignoring the class of the implicit object parameter of a member
+/// function; a const member function does not convert to a non-const one.
+static bool same_member_type(const typet &from, const typet &to)
+{
+  const typet &from_member = to_pointer_type(from).base_type();
+  const typet &to_member = to_pointer_type(to).base_type();
+  if(from_member == to_member)
+    return true;
+  if(from_member.id() != ID_code || to_member.id() != ID_code)
+    return false;
+
+  code_typet from_code = to_code_type(from_member);
+  code_typet to_code = to_code_type(to_member);
+  if(
+    from_code.parameters().empty() || !from_code.parameters()[0].get_this() ||
+    to_code.parameters().empty() || !to_code.parameters()[0].get_this())
+  {
+    return false;
+  }
+  const typet &from_this = from_code.parameters()[0].type();
+  const typet &to_this = to_code.parameters()[0].type();
+  if(
+    from_this.id() != ID_pointer || to_this.id() != ID_pointer ||
+    to_pointer_type(from_this).base_type().get_bool(ID_C_constant) !=
+      to_pointer_type(to_this).base_type().get_bool(ID_C_constant))
+  {
+    return false;
+  }
+  from_code.parameters().erase(from_code.parameters().begin());
+  to_code.parameters().erase(to_code.parameters().begin());
+  return from_code == to_code;
+}
+
 /// Pointer-to-member conversion
 ///
 /// A null pointer constant (4.10) can be converted to a pointer to
@@ -7247,7 +7281,7 @@ bool cpp_typecheckt::static_typecast(
       type.find(ID_to_member).is_not_nil() &&
       e.type().find(ID_to_member).is_not_nil())
     {
-      if(pointer_type.base_type() != to_pointer_type(e.type()).base_type())
+      if(!same_member_type(e.type(), type))
         return false;
 
       const struct_typet &from_struct = follow_tag(to_struct_tag_type(
@@ -7256,8 +7290,33 @@ bool cpp_typecheckt::static_typecast(
       const struct_typet &to_struct = follow_tag(to_struct_tag_type(
         static_cast<const typet &>(type.find(ID_to_member))));
 
+      // [expr.static.cast]/12: a pointer to member of a derived class D
+      // converts to one of a base class B, and refers to the original member
+      // (lower_member_function_pointers adjusts a pointer to member function)
       if(subtype_typecast(from_struct, to_struct))
       {
+        // A pointer to data member is the member's offset in D (see
+        // typecheck_expr_address_of), less in B by the offset of the B
+        // subobject; the null member pointer value stays null.
+        if(pointer_type.base_type().id() != ID_code)
+        {
+          const auto base_offset = base_subobject_offset(
+            static_cast<const typet &>(e.type().find(ID_to_member)),
+            static_cast<const typet &>(type.find(ID_to_member)));
+          if(!base_offset.has_value())
+            return false;
+          if(*base_offset != 0)
+          {
+            const exprt value = typecast_exprt{e, signed_size_type()};
+            const exprt shifted = minus_exprt{
+              value, from_integer(*base_offset, signed_size_type())};
+            const exprt null = typecast_exprt{
+              null_pointer_to_data_member(e.type()), signed_size_type()};
+            new_expr = typecast_exprt{
+              if_exprt{equal_exprt{value, null}, null, shifted}, type};
+            return true;
+          }
+        }
         new_expr = typecast_exprt::conditional_cast(e, type);
         return true;
       }

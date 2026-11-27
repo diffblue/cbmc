@@ -1,0 +1,16 @@
+CORE
+main.cpp
+--cpp11
+^\[main\.assertion\.1\] .* member of the base: SUCCESS$
+^\[main\.assertion\.2\] .* member of the derived class: SUCCESS$
+^\[main\.assertion\.3\] .* null: SUCCESS$
+^\[main\.assertion\.4\] .* member function: SUCCESS$
+^\*\* 1 of \d+ failed
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+static_cast from int C::* to int B::* for C : A, B kept the offset of the
+member in C, and one from int (C::*)() to int (A::*)() was rejected as the
+function types differ in the class of `this'.
