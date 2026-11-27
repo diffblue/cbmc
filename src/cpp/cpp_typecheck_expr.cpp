@@ -13927,9 +13927,13 @@ void cpp_typecheckt::typecheck_expr_lambda(exprt &expr)
         if(id_ptr->id_class != cpp_idt::id_classt::SYMBOL)
           continue;
         const symbolt *sym = symbol_table.lookup(id_ptr->identifier);
+        // [basic.def.odr]/5, [expr.prim.lambda.capture]/12: a constexpr
+        // local (a macro here) whose value the body uses is not odr-used
+        // and so not captured; capturing it by reference took the address
+        // of its value
         if(
           sym == nullptr || !sym->is_lvalue || sym->is_static_lifetime ||
-          sym->is_type || sym->type.id() == ID_code)
+          sym->is_type || sym->type.id() == ID_code || sym->is_macro)
           continue;
         // An automatic local variable odr-used under a capture-default.
         exprt cap_expr(ID_cpp_name);
