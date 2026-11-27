@@ -1,0 +1,18 @@
+CORE no-new-smt
+stored_member.c
+--unwind 3
+^\[main\.assertion\.1\] line \d+ stored in place: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+recursion unwinding assertion
+^warning: ignoring
+--
+A union value holding a member with a pointer, read as a member of another
+type that the stored member covers, was not rewritten to the stored member's
+bytes: the function pointer read through it was not a constant, every
+address-taken function of a compatible type was a target of the call, and the
+recursion through call_it was only cut by the unwinding bound.

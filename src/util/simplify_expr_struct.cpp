@@ -390,6 +390,26 @@ simplify_exprt::simplify_member(const member_exprt &expr)
           return std::move(*tmp);
       }
     }
+
+    // otherwise, read the member from the bytes of the stored member, at
+    // which all members start, when these simplify: e.g., a pointer stored
+    // into a member that is a byte array
+    const exprt &stored = to_union_expr(op).op();
+    const auto stored_size = pointer_offset_size(stored.type(), ns);
+    if(
+      target_size.has_value() && stored_size.has_value() &&
+      *stored_size >= *target_size)
+    {
+      auto extracted = simplify_byte_extract(make_byte_extract(
+        stored, from_integer(0, c_index_type()), expr.type()));
+      if(
+        extracted.has_changed() &&
+        !has_subexpr(extracted.expr, ID_byte_extract_little_endian) &&
+        !has_subexpr(extracted.expr, ID_byte_extract_big_endian))
+      {
+        return std::move(extracted.expr);
+      }
+    }
   }
   else if(op.id() == ID_typecast)
   {
