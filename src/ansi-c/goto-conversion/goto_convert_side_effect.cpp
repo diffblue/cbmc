@@ -562,7 +562,17 @@ goto_convertt::remove_temporary_object(side_effect_exprt &expr)
     const code_assignt assignment(
       new_symbol.symbol_expr(), to_unary_expr(expr).op());
 
+    // as for an initializer below: the temporaries of the value (those
+    // bound to the reference parameters of a call returning it, e.g., of
+    // bit-fields passed to std::tie) belong to the enclosing
+    // full-expression ([class.temporary]/4)
+    std::list<irep_idt> value_temporaries;
+    std::list<irep_idt> *const saved = nested_call_temporaries;
+    nested_call_temporaries = &value_temporaries;
     convert(assignment, side_effects.side_effects, mode);
+    nested_call_temporaries = saved;
+    side_effects.temporaries.splice(
+      side_effects.temporaries.begin(), value_temporaries);
   }
   else if(aggregate_value)
   {
