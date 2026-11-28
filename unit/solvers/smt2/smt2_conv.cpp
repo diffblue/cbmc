@@ -673,6 +673,40 @@ TEST_CASE(
   }
 }
 
+TEST_CASE("smt2_convt floor_mod", "[core][solvers][smt2]")
+{
+  SECTION("signed bit-vectors use bvsmod, unsigned ones bvurem")
+  {
+    signedbv_typet s8(8);
+    unsignedbv_typet u8(8);
+    const symbol_exprt a{"a", s8}, b{"b", s8}, c{"c", u8}, d{"d", u8};
+    REQUIRE(
+      get_assert(equal_exprt{floor_mod_exprt{a, b}, from_integer(2, s8)}) ==
+      "(assert (= (bvsmod a b) (_ bv2 8)))");
+    REQUIRE(
+      get_assert(equal_exprt{floor_mod_exprt{c, d}, from_integer(2, u8)}) ==
+      "(assert (= (bvurem c d) (_ bv2 8)))");
+  }
+
+  SECTION("integers adjust SMT-LIB's Euclidean mod for a negative divisor")
+  {
+    const typet string_type{ID_string};
+    const typet int_type{ID_integer};
+    const symbol_exprt s1{"s1", string_type};
+    const floor_mod_exprt m{
+      from_integer(7, int_type), from_integer(-3, int_type)};
+    const auto at =
+      string_builtin_app(ID_cprover_string_char_at_func, {s1, m}, string_type);
+    const auto in = string_builtin_app(
+      ID_cprover_string_contains_func, {at, s1}, bool_typet{});
+    REQUIRE(
+      get_assert(in) ==
+      "(assert (str.contains (str.at s1 (let ((?ma 7) (?mb (- 3))) (let ((?mr "
+      "(mod ?ma ?mb))) (ite (or (= ?mr 0) (> ?mb 0)) ?mr (+ ?mr ?mb))))) "
+      "s1))");
+  }
+}
+
 TEST_CASE(
   "smt2_convt declares a regex-typed value with the RegLan sort",
   "[core][solvers][smt2]")

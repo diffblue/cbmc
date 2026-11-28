@@ -47,6 +47,7 @@ class extractbits_exprt;
 class find_first_set_exprt;
 class floatbv_round_to_integral_exprt;
 class floatbv_typecast_exprt;
+class floor_mod_exprt;
 class function_application_exprt;
 class ieee_float_op_exprt;
 class if_exprt;
@@ -160,6 +161,7 @@ public:
   [[nodiscard]] resultt<> simplify_mult(const mult_exprt &);
   [[nodiscard]] resultt<> simplify_div(const div_exprt &);
   [[nodiscard]] resultt<> simplify_mod(const mod_exprt &);
+  [[nodiscard]] resultt<> simplify_floor_mod(const floor_mod_exprt &);
   [[nodiscard]] resultt<> simplify_plus(const plus_exprt &);
   [[nodiscard]] resultt<> simplify_minus(const minus_exprt &);
   [[nodiscard]] resultt<> simplify_floatbv_op(const ieee_float_op_exprt &);

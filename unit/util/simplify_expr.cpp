@@ -110,6 +110,40 @@ TEST_CASE("expr2bits and bits2expr respect bit order", "[core][util]")
     from_integer(0xe, four_bits));
 }
 
+TEST_CASE("Simplify floor_mod", "[core][util]")
+{
+  const signedbv_typet s8(8);
+  auto c = [&](int i) { return from_integer(i, s8); };
+
+  // the result has the sign of the divisor
+  auto check = [&](int a, int b, int expected)
+  {
+    exprt e = floor_mod_exprt{c(a), c(b)};
+    bool unmodified = simplify(e, empty_namespace);
+    REQUIRE(!unmodified);
+    REQUIRE(e == c(expected));
+  };
+
+  check(7, 3, 1);
+  check(-7, 3, 2);
+  check(7, -3, -2);
+  check(-7, -3, -1);
+  check(6, -3, 0);
+  check(0, -3, 0);
+  check(5, 1, 0);
+
+  // mathematical integers
+  const typet int_type{ID_integer};
+  exprt e =
+    floor_mod_exprt{from_integer(-7, int_type), from_integer(3, int_type)};
+  REQUIRE(!simplify(e, empty_namespace));
+  REQUIRE(e == from_integer(2, int_type));
+
+  // division by zero is left alone
+  exprt zero = floor_mod_exprt{c(7), c(0)};
+  REQUIRE(simplify(zero, empty_namespace));
+}
+
 TEST_CASE("Simplify extractbit", "[core][util]")
 {
   // this test does require a proper architecture to be set so that byte extract

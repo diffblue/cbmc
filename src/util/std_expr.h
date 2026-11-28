@@ -1333,6 +1333,74 @@ inline euclidean_mod_exprt &to_euclidean_mod_expr(exprt &expr)
   return static_cast<euclidean_mod_exprt &>(expr);
 }
 
+/// \brief Floored modulo: the remainder of the division that rounds
+/// towards negative infinity. The result is zero or has the sign of the
+/// divisor, whereas the result of \ref mod_exprt (truncating division,
+/// as in C) is zero or has the sign of the dividend, and the result of
+/// \ref euclidean_mod_exprt is never negative. The three agree when both
+/// operands are non-negative. This is Python's %, VHDL's mod, and
+/// SMT-LIB's bvsmod; e.g., -7 floor_mod 3 is 2, and 7 floor_mod -3 is
+/// -2. As for \ref mod_exprt, the result of a division by zero is not
+/// defined.
+class floor_mod_exprt : public binary_exprt
+{
+public:
+  floor_mod_exprt(exprt _lhs, exprt _rhs)
+    : binary_exprt(std::move(_lhs), ID_floor_mod, std::move(_rhs))
+  {
+  }
+
+  /// The dividend of a division is the number that is being divided
+  exprt &dividend()
+  {
+    return op0();
+  }
+
+  /// The dividend of a division is the number that is being divided
+  const exprt &dividend() const
+  {
+    return op0();
+  }
+
+  /// The divisor of a division is the number the dividend is being divided by
+  exprt &divisor()
+  {
+    return op1();
+  }
+
+  /// The divisor of a division is the number the dividend is being divided by
+  const exprt &divisor() const
+  {
+    return op1();
+  }
+};
+
+template <>
+inline bool can_cast_expr<floor_mod_exprt>(const exprt &base)
+{
+  return base.id() == ID_floor_mod;
+}
+
+/// \brief Cast an exprt to a \ref floor_mod_exprt
+///
+/// \a expr must be known to be \ref floor_mod_exprt.
+///
+/// \param expr: Source expression
+/// \return Object of type \ref floor_mod_exprt
+inline const floor_mod_exprt &to_floor_mod_expr(const exprt &expr)
+{
+  PRECONDITION(expr.id() == ID_floor_mod);
+  floor_mod_exprt::check(expr);
+  return static_cast<const floor_mod_exprt &>(expr);
+}
+
+/// \copydoc to_floor_mod_expr(const exprt &)
+inline floor_mod_exprt &to_floor_mod_expr(exprt &expr)
+{
+  PRECONDITION(expr.id() == ID_floor_mod);
+  floor_mod_exprt::check(expr);
+  return static_cast<floor_mod_exprt &>(expr);
+}
 
 /// \brief Equality
 class equal_exprt:public binary_relation_exprt

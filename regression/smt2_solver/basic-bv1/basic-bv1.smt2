@@ -14,6 +14,11 @@
 (define-fun b09 () Bool (= (bvsrem #x07 #x00) #x07)) ; signed remainder (div. by zero)
 (define-fun b10 () Bool (= (bvsmod #x07 #x03) #x01)) ; signed modulo
 (define-fun b11 () Bool (= (bvsmod #x07 #x00) #x07)) ; signed modulo (div. by zero)
+(define-fun b11a () Bool (= (bvsmod #xf9 #x03) #x02)) ; signed modulo, -7 mod 3 = 2
+(define-fun b11b () Bool (= (bvsmod #x07 #xfd) #xfe)) ; signed modulo, 7 mod -3 = -2
+(define-fun b11c () Bool (= (bvsmod #xf9 #xfd) #xff)) ; signed modulo, -7 mod -3 = -1
+(define-fun b11d () Bool (= (bvsrem #xf9 #x03) #xff)) ; signed remainder, -7 rem 3 = -1
+(define-fun b11e () Bool (= (bvsrem #x07 #xfd) #x01)) ; signed remainder, 7 rem -3 = 1
 (define-fun b12 () Bool (= (bvsdiv #x01 #x00) #xff)) ; signed division (div. by zero)
 (define-fun b13 () Bool (= (bvshl #x07 #x03) #x38)) ; shift left
 (define-fun b14 () Bool (= (bvlshr #xf0 #x03) #x1e)) ; unsigned (logical) shift right
@@ -72,7 +77,8 @@
 ; all must be true
 
 (assert (not (and
-  b01 b02 b03 b04 b05 b06 b07 b08 b09 b10 b11 b12 b13 b14 b15 b16 b17 b18 b19
+  b01 b02 b03 b04 b05 b06 b07 b08 b09 b10 b11 b11a b11b b11c b11d b11e
+  b12 b13 b14 b15 b16 b17 b18 b19
   d01
   power-test
   p1 p2 p3 p4 p5 p6 p7 p8)))

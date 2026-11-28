@@ -3194,6 +3194,10 @@ simplify_exprt::resultt<> simplify_exprt::simplify_node(const exprt &node)
   {
     r = simplify_mod(to_mod_expr(expr));
   }
+  else if(expr.id() == ID_floor_mod)
+  {
+    r = simplify_floor_mod(to_floor_mod_expr(expr));
+  }
   else if(expr.id()==ID_bitnot)
   {
     r = simplify_bitnot(to_bitnot_expr(expr));

@@ -1753,6 +1753,10 @@ void smt2_convt::convert_expr(const exprt &expr)
   {
     convert_euclidean_mod(to_euclidean_mod_expr(expr));
   }
+  else if(expr.id() == ID_floor_mod)
+  {
+    convert_floor_mod(to_floor_mod_expr(expr));
+  }
   else if(expr.id()==ID_mult)
   {
     convert_mult(to_mult_expr(expr));
@@ -4140,6 +4144,48 @@ void smt2_convt::convert_euclidean_mod(const euclidean_mod_exprt &expr)
   else
     UNEXPECTEDCASE(
       "unsupported type for euclidean_mod: " + expr.type().id_string());
+}
+
+void smt2_convt::convert_floor_mod(const floor_mod_exprt &expr)
+{
+  if(expr.type().id() == ID_unsignedbv || expr.type().id() == ID_signedbv)
+  {
+    // bvsmod is the signed remainder with the sign of the divisor
+    if(expr.type().id() == ID_unsignedbv)
+      out << "(bvurem ";
+    else
+      out << "(bvsmod ";
+
+    convert_expr(expr.op0());
+    out << " ";
+    convert_expr(expr.op1());
+    out << ")";
+  }
+  else if(expr.type().id() == ID_integer)
+  {
+    // SMT-LIB mod is Euclidean, i.e., never negative. The floored
+    // remainder is the same when the divisor is positive or the
+    // remainder is zero; otherwise it is the Euclidean remainder plus
+    // the divisor.
+    out << "(let ((?ma ";
+    convert_expr(expr.op0());
+    out << ") (?mb ";
+    convert_expr(expr.op1());
+    out << ")) (let ((?mr (mod ?ma ?mb)))";
+    out << " (ite (or (= ?mr 0) (> ?mb 0)) ?mr (+ ?mr ?mb))))";
+  }
+  else if(expr.type().id() == ID_natural)
+  {
+    // Naturals are non-negative, so SMT-LIB mod already matches.
+    out << "(mod ";
+    convert_expr(expr.op0());
+    out << " ";
+    convert_expr(expr.op1());
+    out << ")";
+  }
+  else
+    UNEXPECTEDCASE(
+      "unsupported type for floor_mod: " + expr.type().id_string());
 }
 
 void smt2_convt::convert_mod(const mod_exprt &expr)
