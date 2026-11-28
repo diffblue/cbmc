@@ -381,6 +381,31 @@ static const typet &init_list_referent(const typet &type)
   return type;
 }
 
+/// N5008 [over.ics.list]/5-8: whether an element \p op of a braced-init-list
+/// that is itself a braced-init-list list-initializes \p element_type: an
+/// aggregate or a class with a matching constructor, the conversion of a
+/// single member, or value-initialization by an empty list
+/// ([dcl.init.list]/3.5).
+static bool nested_brace_init_is_viable(
+  const exprt &op,
+  const typet &element_type,
+  cpp_typecheckt &cpp_typecheck)
+{
+  if(brace_init_is_viable(op, element_type, cpp_typecheck))
+    return true;
+  exprt new_expr;
+  unsigned rank = 0;
+  if(
+    op.operands().size() == 1 &&
+    cpp_typecheck.implicit_conversion_sequence(
+      to_unary_expr(op).op(), element_type, new_expr, rank))
+  {
+    return true;
+  }
+  return op.operands().empty() && (cpp_typecheck.cpp_is_pod(element_type) ||
+                                   element_type.id() == ID_struct_tag);
+}
+
 /// N5008 [over.ics.list]/6, [dcl.init.aggr]/14: a braced-init-list
 /// initializes an array of known bound when it has at most that many
 /// elements and each converts to the element type.
@@ -394,8 +419,17 @@ static bool brace_init_to_array_is_viable(
     return false;
   for(const auto &op : operand.operands())
   {
+    // an element that is itself a braced-init-list: `{}' value-initializes
+    // the element (std::to_array({make("a"), {}}), nghttp2)
     if(op.id() == ID_initializer_list)
-      return false; // nested aggregate elements: not modelled here
+    {
+      if(!nested_brace_init_is_viable(
+           op, array_type.element_type(), cpp_typecheck))
+      {
+        return false;
+      }
+      continue;
+    }
     exprt new_expr;
     unsigned rank = 0;
     if(!cpp_typecheck.implicit_conversion_sequence(
@@ -443,21 +477,8 @@ static bool brace_init_to_init_list_is_viable(
     exprt op_copy = op;
     if(op.id() == ID_initializer_list)
     {
-      if(brace_init_is_viable(op, elem_type, cpp_typecheck))
+      if(nested_brace_init_is_viable(op, elem_type, cpp_typecheck))
         continue;
-      if(
-        op.operands().size() == 1 &&
-        cpp_typecheck.implicit_conversion_sequence(
-          to_unary_expr(op).op(), elem_type, new_expr, rank))
-      {
-        continue;
-      }
-      if(
-        op.operands().empty() && (cpp_typecheck.cpp_is_pod(elem_type) ||
-                                  elem_type.id() == ID_struct_tag))
-      {
-        continue; // value-initialization ([dcl.init.list]/3.5)
-      }
       return false;
     }
     if(!cpp_typecheck.implicit_conversion_sequence(

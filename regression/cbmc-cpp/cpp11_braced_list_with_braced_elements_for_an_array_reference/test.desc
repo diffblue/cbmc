@@ -1,0 +1,20 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ non-template: SUCCESS$
+^\[main\.assertion\.2\] line \d+ deduced: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+An element of a braced-init-list for a reference to an array may itself be a
+braced-init-list, which list-initializes the array element
+([over.ics.list]/6, /8; `{}' value-initializes it).  Such a list was taken
+not to convert, so std::to_array({make("a"), make("b"), {}, {}}) found no
+viable candidate (nghttp2).  g++ 13 and clang++ 18 accept this program, and it
+fails only its WRONG assertion.
