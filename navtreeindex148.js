@@ -1,5 +1,6 @@
 var NAVTREEINDEX148 =
 {
+"structsmt__core__theoryt_1_1if__then__elset.html#a8fed6208ba2c2fd1fff3b0f77d325fda":[5,0,1142,7,0],
 "structsmt__core__theoryt_1_1if__then__elset.html#accfd4a5623c4dff2f02db891c1cdfe57":[5,0,1142,7,1],
 "structsmt__core__theoryt_1_1impliest.html":[5,0,1142,1],
 "structsmt__core__theoryt_1_1impliest.html#a4b7a46746815ffdc0824790dc0d0380e":[5,0,1142,1,1],
@@ -248,6 +249,5 @@ var NAVTREEINDEX148 =
 "structtemplate__parameter__symbol__typet.html":[5,0,1292],
 "structtemplate__parameter__symbol__typet.html#a1c8faef0cf9bb8a040a3f2b716c7d4e5":[5,0,1292,0],
 "structtemplate__parameter__symbol__typet.html#aabdb83b11abe4c5f7d31b01f8c82bb02":[5,0,1292,1],
-"structtemplate__parameter__symbol__typet.html#ad9c880bd351ec7d97cfa40a6c8058d68":[5,0,1292,2],
-"structtemplate__parametert.html":[5,0,1293]
+"structtemplate__parameter__symbol__typet.html#ad9c880bd351ec7d97cfa40a6c8058d68":[5,0,1292,2]
 };

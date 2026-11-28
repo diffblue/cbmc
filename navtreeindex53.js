@@ -1,5 +1,6 @@
 var NAVTREEINDEX53 =
 {
+"classpoints__tot.html":[5,0,943],
 "classpoints__tot.html#a1ac579ac8678ca00e79bebfff56be3cc":[5,0,943,3],
 "classpoints__tot.html#a5ff40df7dd8e592517c51cd3fe27bba5":[5,0,943,7],
 "classpoints__tot.html#a60ad4a2a3b7ee051d6e82e8af18b61a8":[5,0,943,1],
@@ -248,6 +249,5 @@ var NAVTREEINDEX53 =
 "classpropt.html#a4de2b26ac13f43030627a89d8d53970c":[5,0,967,26],
 "classpropt.html#a5159411e93dce18b8000ea2463df8580":[5,0,967,36],
 "classpropt.html#a5c9141f5f830de823eb0bacb642112e4":[5,0,967,3],
-"classpropt.html#a5fa176b9312e43f9b5cd5f1daeb42f0c":[5,0,967,27],
-"classpropt.html#a637d524efee4265aca026244ebebcf84":[5,0,967,11]
+"classpropt.html#a5fa176b9312e43f9b5cd5f1daeb42f0c":[5,0,967,27]
 };

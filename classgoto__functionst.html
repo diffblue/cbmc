@@ -131,6 +131,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:af56b085e89c313e706f336943b279602" id="r_af56b085e89c313e706f336943b279602"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af56b085e89c313e706f336943b279602">compute_target_numbers</a> ()</td></tr>
 <tr class="memitem:a39cc46b27777dd4d4155439ec6060951" id="r_a39cc46b27777dd4d4155439ec6060951"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a39cc46b27777dd4d4155439ec6060951">compute_incoming_edges</a> ()</td></tr>
 <tr class="memitem:ab0e44849e3d2a7afe582edb65c726b7e" id="r_ab0e44849e3d2a7afe582edb65c726b7e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab0e44849e3d2a7afe582edb65c726b7e">update</a> ()</td></tr>
+<tr class="memitem:ad696ab2eb02195f960a69e2c22a64c3f" id="r_ad696ab2eb02195f960a69e2c22a64c3f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad696ab2eb02195f960a69e2c22a64c3f">update</a> (<a class="el" href="classgoto__programt.html">goto_programt</a> &amp;body)</td></tr>
+<tr class="memdesc:ad696ab2eb02195f960a69e2c22a64c3f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Recompute the numbers of <code class="param">body</code> only, in the same order as <a class="el" href="#ab0e44849e3d2a7afe582edb65c726b7e">update()</a>.  <br /></td></tr>
 <tr class="memitem:a20a2e5d0cc3d814171ab5ac2956e91fd" id="r_a20a2e5d0cc3d814171ab5ac2956e91fd"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a20a2e5d0cc3d814171ab5ac2956e91fd">swap</a> (<a class="el" href="classgoto__functionst.html">goto_functionst</a> &amp;other)</td></tr>
 <tr class="memitem:af88eabbff2120bc113cc0118f9a3e033" id="r_af88eabbff2120bc113cc0118f9a3e033"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af88eabbff2120bc113cc0118f9a3e033">copy_from</a> (const <a class="el" href="classgoto__functionst.html">goto_functionst</a> &amp;other)</td></tr>
 <tr class="memitem:ad48e92daa212d5093e47cb2708b14822" id="r_ad48e92daa212d5093e47cb2708b14822"><td class="memItemLeft" align="right" valign="top">std::vector&lt; function_mapt::const_iterator &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad48e92daa212d5093e47cb2708b14822">sorted</a> () const</td></tr>
@@ -417,7 +419,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__functions_8h_source.html#l00108">108</a> of file <a class="el" href="goto__functions_8h_source.html">goto_functions.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__functions_8h_source.html#l00120">120</a> of file <a class="el" href="goto__functions_8h_source.html">goto_functions.h</a>.</p>
 
 </div>
 </div>
@@ -446,7 +448,7 @@ Private Attributes</h2></td></tr>
 
 <p>Get the identifier of the entry point to a goto model. </p>
 
-<p class="definition">Definition at line <a class="el" href="goto__functions_8h_source.html#l00097">97</a> of file <a class="el" href="goto__functions_8h_source.html">goto_functions.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__functions_8h_source.html#l00109">109</a> of file <a class="el" href="goto__functions_8h_source.html">goto_functions.h</a>.</p>
 
 </div>
 </div>
@@ -567,7 +569,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__functions_8h_source.html#l00103">103</a> of file <a class="el" href="goto__functions_8h_source.html">goto_functions.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__functions_8h_source.html#l00115">115</a> of file <a class="el" href="goto__functions_8h_source.html">goto_functions.h</a>.</p>
 
 </div>
 </div>
@@ -602,7 +604,7 @@ Private Attributes</h2></td></tr>
 </div>
 </div>
 <a id="ab0e44849e3d2a7afe582edb65c726b7e" name="ab0e44849e3d2a7afe582edb65c726b7e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab0e44849e3d2a7afe582edb65c726b7e">&#9670;&#160;</a></span>update()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab0e44849e3d2a7afe582edb65c726b7e">&#9670;&#160;</a></span>update() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -625,6 +627,36 @@ Private Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="goto__functions_8h_source.html#l00088">88</a> of file <a class="el" href="goto__functions_8h_source.html">goto_functions.h</a>.</p>
+
+</div>
+</div>
+<a id="ad696ab2eb02195f960a69e2c22a64c3f" name="ad696ab2eb02195f960a69e2c22a64c3f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad696ab2eb02195f960a69e2c22a64c3f">&#9670;&#160;</a></span>update() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void goto_functionst::update </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classgoto__programt.html">goto_programt</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>body</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Recompute the numbers of <code class="param">body</code> only, in the same order as <a class="el" href="#ab0e44849e3d2a7afe582edb65c726b7e">update()</a>. </p>
+<p>Unlike <a class="el" href="classgoto__programt.html#a2d19ab1e24b01874b1371c8272da146b" title="Update all indices.">goto_programt::update()</a>, location numbers come from the counter shared by all functions, so they stay unique in the program. The other functions keep their numbers. </p>
+
+<p class="definition">Definition at line <a class="el" href="goto__functions_8h_source.html#l00100">100</a> of file <a class="el" href="goto__functions_8h_source.html">goto_functions.h</a>.</p>
 
 </div>
 </div>
