@@ -403,6 +403,56 @@ simplify_exprt::resultt<> simplify_exprt::simplify_mod(const mod_exprt &expr)
   return unchanged(expr);
 }
 
+simplify_exprt::resultt<>
+simplify_exprt::simplify_floor_mod(const floor_mod_exprt &expr)
+{
+  if(!is_number(expr.type()))
+    return unchanged(expr);
+
+  // For non-negative operands, the floored and the truncated remainder agree.
+  if(expr.type().id() == ID_unsignedbv || expr.type().id() == ID_natural)
+  {
+    if(
+      expr.type() == expr.dividend().type() &&
+      expr.type() == expr.divisor().type())
+    {
+      return changed(simplify_mod(mod_exprt{expr.dividend(), expr.divisor()}));
+    }
+  }
+  else if(expr.type().id() == ID_signedbv || expr.type().id() == ID_integer)
+  {
+    if(
+      expr.type() == expr.dividend().type() &&
+      expr.type() == expr.divisor().type())
+    {
+      const auto dividend = numeric_cast<mp_integer>(expr.dividend());
+      const auto divisor = numeric_cast<mp_integer>(expr.divisor());
+
+      if(divisor.has_value() && *divisor == 0)
+        return unchanged(expr); // division by zero
+
+      if(
+        (divisor.has_value() && *divisor == 1) ||
+        (dividend.has_value() && *dividend == 0))
+      {
+        return from_integer(0, expr.type());
+      }
+
+      if(dividend.has_value() && divisor.has_value())
+      {
+        // mp_integer's % truncates towards zero; the floored remainder
+        // differs when it is non-zero and its sign is not the divisor's
+        mp_integer result = *dividend % *divisor;
+        if(result != 0 && (result < 0) != (*divisor < 0))
+          result += *divisor;
+        return from_integer(result, expr.type());
+      }
+    }
+  }
+
+  return unchanged(expr);
+}
+
 simplify_exprt::resultt<> simplify_exprt::simplify_plus(const plus_exprt &expr)
 {
   if(!is_number(expr.type()) && expr.type().id() != ID_pointer)

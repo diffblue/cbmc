@@ -1,0 +1,405 @@
+{
+ "symbolTable": {
+  "__CPROVER__start::1::r": {
+   "baseName": "r",
+   "isAuxiliary": false,
+   "isExported": false,
+   "isExtern": false,
+   "isFileLocal": true,
+   "isInput": false,
+   "isLvalue": true,
+   "isMacro": false,
+   "isOutput": false,
+   "isParameter": false,
+   "isProperty": false,
+   "isStateVar": false,
+   "isStaticLifetime": false,
+   "isThreadLocal": true,
+   "isType": false,
+   "isVolatile": false,
+   "isWeak": false,
+   "location": {
+    "id": "nil",
+    "sub": [],
+    "namedSub": {}
+   },
+   "mode": "C",
+   "module": "main",
+   "name": "__CPROVER__start::1::r",
+   "prettyName": "__CPROVER__start::1::r",
+   "prettyType": "signed int",
+   "prettyValue": "",
+   "type": {
+    "id": "signedbv",
+    "namedSub": {
+     "#c_type": {
+      "id": "signed_int"
+     },
+     "width": {
+      "id": "32"
+     }
+    }
+   },
+   "value": {
+    "id": "nil"
+   }
+  },
+  "__CPROVER__start::1::b": {
+   "baseName": "b",
+   "isAuxiliary": false,
+   "isExported": false,
+   "isExtern": false,
+   "isFileLocal": true,
+   "isInput": false,
+   "isLvalue": true,
+   "isMacro": false,
+   "isOutput": false,
+   "isParameter": false,
+   "isProperty": false,
+   "isStateVar": false,
+   "isStaticLifetime": false,
+   "isThreadLocal": true,
+   "isType": false,
+   "isVolatile": false,
+   "isWeak": false,
+   "location": {
+    "id": "nil",
+    "sub": [],
+    "namedSub": {}
+   },
+   "mode": "C",
+   "module": "main",
+   "name": "__CPROVER__start::1::b",
+   "prettyName": "__CPROVER__start::1::b",
+   "prettyType": "signed int",
+   "prettyValue": "",
+   "type": {
+    "id": "signedbv",
+    "namedSub": {
+     "#c_type": {
+      "id": "signed_int"
+     },
+     "width": {
+      "id": "32"
+     }
+    }
+   },
+   "value": {
+    "id": "nil"
+   }
+  },
+  "__CPROVER__start": {
+   "baseName": "__CPROVER__start",
+   "isAuxiliary": false,
+   "isExported": false,
+   "isExtern": false,
+   "isFileLocal": false,
+   "isInput": false,
+   "isLvalue": true,
+   "isMacro": false,
+   "isOutput": false,
+   "isParameter": false,
+   "isProperty": false,
+   "isStateVar": false,
+   "isStaticLifetime": false,
+   "isThreadLocal": false,
+   "isType": false,
+   "isVolatile": false,
+   "isWeak": false,
+   "location": {
+    "id": "nil",
+    "sub": [],
+    "namedSub": {}
+   },
+   "mode": "C",
+   "module": "main",
+   "name": "__CPROVER__start",
+   "prettyName": "__CPROVER__start",
+   "prettyType": "void (void)",
+   "prettyValue": "{\n  signed int a;\n  signed int b;\n  signed int r;\n  r = a % b;\n}",
+   "type": {
+    "id": "code",
+    "namedSub": {
+     "parameters": {
+      "id": ""
+     },
+     "return_type": {
+      "id": "empty",
+      "namedSub": {}
+     }
+    }
+   },
+   "value": {
+    "id": "code",
+    "namedSub": {
+     "statement": {
+      "id": "block"
+     },
+     "type": {
+      "id": "empty"
+     }
+    },
+    "sub": [
+     {
+      "id": "code",
+      "namedSub": {
+       "statement": {
+        "id": "decl"
+       },
+       "type": {
+        "id": "empty"
+       }
+      },
+      "sub": [
+       {
+        "id": "symbol",
+        "namedSub": {
+         "identifier": {
+          "id": "__CPROVER__start::1::a"
+         },
+         "type": {
+          "id": "signedbv",
+          "namedSub": {
+           "#c_type": {
+            "id": "signed_int"
+           },
+           "width": {
+            "id": "32"
+           }
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "code",
+      "namedSub": {
+       "statement": {
+        "id": "decl"
+       },
+       "type": {
+        "id": "empty"
+       }
+      },
+      "sub": [
+       {
+        "id": "symbol",
+        "namedSub": {
+         "identifier": {
+          "id": "__CPROVER__start::1::b"
+         },
+         "type": {
+          "id": "signedbv",
+          "namedSub": {
+           "#c_type": {
+            "id": "signed_int"
+           },
+           "width": {
+            "id": "32"
+           }
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "code",
+      "namedSub": {
+       "statement": {
+        "id": "decl"
+       },
+       "type": {
+        "id": "empty"
+       }
+      },
+      "sub": [
+       {
+        "id": "symbol",
+        "namedSub": {
+         "identifier": {
+          "id": "__CPROVER__start::1::r"
+         },
+         "type": {
+          "id": "signedbv",
+          "namedSub": {
+           "#c_type": {
+            "id": "signed_int"
+           },
+           "width": {
+            "id": "32"
+           }
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "code",
+      "namedSub": {
+       "statement": {
+        "id": "expression"
+       },
+       "type": {
+        "id": "empty"
+       }
+      },
+      "sub": [
+       {
+        "id": "side_effect",
+        "namedSub": {
+         "statement": {
+          "id": "assign"
+         },
+         "type": {
+          "id": "signedbv",
+          "namedSub": {
+           "#c_type": {
+            "id": "signed_int"
+           },
+           "width": {
+            "id": "32"
+           }
+          }
+         }
+        },
+        "sub": [
+         {
+          "id": "symbol",
+          "namedSub": {
+           "#lvalue": {
+            "id": "1"
+           },
+           "identifier": {
+            "id": "__CPROVER__start::1::r"
+           },
+           "type": {
+            "id": "signedbv",
+            "namedSub": {
+             "#c_type": {
+              "id": "signed_int"
+             },
+             "width": {
+              "id": "32"
+             }
+            }
+           }
+          }
+         },
+         {
+          "id": "floor_mod",
+          "namedSub": {
+           "type": {
+            "id": "signedbv",
+            "namedSub": {
+             "#c_type": {
+              "id": "signed_int"
+             },
+             "width": {
+              "id": "32"
+             }
+            }
+           }
+          },
+          "sub": [
+           {
+            "id": "symbol",
+            "namedSub": {
+             "#lvalue": {
+              "id": "1"
+             },
+             "identifier": {
+              "id": "__CPROVER__start::1::a"
+             },
+             "type": {
+              "id": "signedbv",
+              "namedSub": {
+               "#c_type": {
+                "id": "signed_int"
+               },
+               "width": {
+                "id": "32"
+               }
+              }
+             }
+            }
+           },
+           {
+            "id": "symbol",
+            "namedSub": {
+             "#lvalue": {
+              "id": "1"
+             },
+             "identifier": {
+              "id": "__CPROVER__start::1::b"
+             },
+             "type": {
+              "id": "signedbv",
+              "namedSub": {
+               "#c_type": {
+                "id": "signed_int"
+               },
+               "width": {
+                "id": "32"
+               }
+              }
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "__CPROVER__start::1::a": {
+   "baseName": "a",
+   "isAuxiliary": false,
+   "isExported": false,
+   "isExtern": false,
+   "isFileLocal": true,
+   "isInput": false,
+   "isLvalue": true,
+   "isMacro": false,
+   "isOutput": false,
+   "isParameter": false,
+   "isProperty": false,
+   "isStateVar": false,
+   "isStaticLifetime": false,
+   "isThreadLocal": true,
+   "isType": false,
+   "isVolatile": false,
+   "isWeak": false,
+   "location": {
+    "id": "nil",
+    "sub": [],
+    "namedSub": {}
+   },
+   "mode": "C",
+   "module": "main",
+   "name": "__CPROVER__start::1::a",
+   "prettyName": "__CPROVER__start::1::a",
+   "prettyType": "signed int",
+   "prettyValue": "",
+   "type": {
+    "id": "signedbv",
+    "namedSub": {
+     "#c_type": {
+      "id": "signed_int"
+     },
+     "width": {
+      "id": "32"
+     }
+    }
+   },
+   "value": {
+    "id": "nil"
+   }
+  }
+ }
+}

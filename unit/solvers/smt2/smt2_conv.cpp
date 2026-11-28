@@ -850,6 +850,44 @@ TEST_CASE(
   }
 }
 
+TEST_CASE("smt2_convt floor_mod", "[core][solvers][smt2]")
+{
+  SECTION("signed bit-vectors use bvsmod, unsigned ones bvurem")
+  {
+    signedbv_typet s8(8);
+    unsignedbv_typet u8(8);
+    const symbol_exprt a{"a", s8}, b{"b", s8}, c{"c", u8}, d{"d", u8};
+    REQUIRE(
+      get_assert(equal_exprt{floor_mod_exprt{a, b}, from_integer(2, s8)}) ==
+      "(assert (= (bvsmod a b) (_ bv2 8)))");
+    REQUIRE(
+      get_assert(equal_exprt{floor_mod_exprt{c, d}, from_integer(2, u8)}) ==
+      "(assert (= (bvurem c d) (_ bv2 8)))");
+  }
+
+  SECTION("integers adjust SMT-LIB's Euclidean mod for a negative divisor")
+  {
+    const typet int_type{ID_integer};
+    const symbol_exprt a{"a", int_type};
+    REQUIRE(
+      get_assert(equal_exprt{
+        floor_mod_exprt{a, from_integer(-3, int_type)},
+        from_integer(-2, int_type)}) ==
+      "(assert (= (let ((?ma a) (?mb (- 3))) (let ((?mr (mod ?ma ?mb))) (ite "
+      "(or (= ?mr 0) (> ?mb 0)) ?mr (+ ?mr ?mb)))) (- 2)))");
+  }
+
+  SECTION("naturals use plain SMT-LIB mod")
+  {
+    const typet nat_type{ID_natural};
+    const symbol_exprt n{"n", nat_type};
+    REQUIRE(
+      get_assert(equal_exprt{
+        floor_mod_exprt{n, from_integer(3, nat_type)},
+        from_integer(1, nat_type)}) == "(assert (= (mod n 3) 1))");
+  }
+}
+
 TEST_CASE(
   "smt2_convt declares a regex-typed value with the RegLan sort",
   "[core][solvers][smt2]")

@@ -181,18 +181,18 @@ void c_safety_checks_rec(
         guard(guards, condition), source_location));
     }
   }
-  else if(expr.id() == ID_mod)
+  else if(expr.id() == ID_mod || expr.id() == ID_floor_mod)
   {
-    const auto &mod_expr = to_mod_expr(expr);
-    if(
-      mod_expr.divisor().is_constant() &&
-      to_constant_expr(mod_expr.divisor()) != 0)
+    // mod_exprt or floor_mod_exprt
+    const auto &mod_expr = to_binary_expr(expr);
+    const exprt &divisor = mod_expr.op1();
+    if(divisor.is_constant() && to_constant_expr(divisor) != 0)
     {
     }
     else
     {
       auto zero = from_integer(0, mod_expr.type());
-      auto condition = notequal_exprt(mod_expr.divisor(), zero);
+      auto condition = notequal_exprt(divisor, zero);
       auto source_location = expr.source_location();
       condition.add_source_location() = expr.source_location();
       source_location.set_property_class("division-by-zero");

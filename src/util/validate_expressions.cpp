@@ -100,6 +100,14 @@ void call_on_expr(const exprt &expr, Args &&... args)
   {
     CALL_ON_EXPR(mod_exprt);
   }
+  else if(expr.id() == ID_euclidean_mod)
+  {
+    CALL_ON_EXPR(euclidean_mod_exprt);
+  }
+  else if(expr.id() == ID_floor_mod)
+  {
+    CALL_ON_EXPR(floor_mod_exprt);
+  }
   else if(expr.id() == ID_shl)
   {
     CALL_ON_EXPR(shl_exprt);
