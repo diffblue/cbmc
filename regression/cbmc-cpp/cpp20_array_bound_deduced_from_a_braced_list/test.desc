@@ -1,0 +1,21 @@
+CORE
+main.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ T \(&&\)\[N\]: SUCCESS$
+^\[main\.assertion\.2\] line \d+ const T \(&\)\[N\]: SUCCESS$
+^\[main\.assertion\.3\] line \d+ to_array: SUCCESS$
+^\[main\.assertion\.4\] line \d+ to_array<T>: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+For a parameter of type (reference to) P'[N] and a non-empty braced-init-list
+argument, P' is deduced from each element and N from the number of elements
+([temp.deduct.call]/1).  Neither was deduced, so std::to_array({1, 2, 3})
+failed with "template 'to_array' not found" (nghttp2, C++23).  g++ 13 and
+clang++ 18 accept this program, and it fails only its WRONG assertion.

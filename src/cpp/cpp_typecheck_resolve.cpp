@@ -12832,6 +12832,45 @@ void cpp_typecheck_resolvet::deduce_from_call_arguments(
           ++it;
           continue;
         }
+        // [temp.deduct.call]/1: for P' [N], each element of a non-empty list
+        // deduces from P' as a separate argument, and N is the number of
+        // elements -- std::to_array({1, 2, 3}) with to_array(_Tp (&&)[_Nm]);
+        // an element that is itself a braced list deduces nothing
+        if(p_base.id() == ID_array && !it->operands().empty())
+        {
+          const typet &element_pattern = to_array_type(p_base).element_type();
+          std::optional<typet> first_element;
+          for(const auto &element : it->operands())
+          {
+            if(element.id() == ID_initializer_list)
+              continue;
+            typet element_type = element.type();
+            if(is_reference(element_type) || is_rvalue_reference(element_type))
+              element_type = to_reference_type(element_type).base_type();
+            element_type.remove(ID_C_constant);
+            element_type.remove(ID_C_volatile);
+            if(element_type.id() == ID_array)
+            {
+              element_type =
+                pointer_type(to_array_type(element_type).element_type());
+            }
+            if(!first_element.has_value())
+              first_element = element_type;
+            guess_template_args(element_pattern, element_type);
+          }
+          if(first_element.has_value())
+          {
+            // deduce the bound (and the element type once more) from an
+            // array of the list's length
+            guess_template_args(
+              p_base,
+              array_typet{
+                *first_element,
+                from_integer(it->operands().size(), size_type())});
+          }
+          ++it;
+          continue;
+        }
       }
 
       // [temp.deduct.call]/3: forwarding reference — if the parameter is
