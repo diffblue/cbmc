@@ -16887,3 +16887,139 @@ Verified: binW236 (13 suites, profiles (z3 complex2 flaky), vacuity
 2669f5de73) and binW237 for the C++ suites (cbmc-cpp, cpp, libcxx,
 KNOWNBUG, systemc, vacuity, MSVC, macOS, GCC 16 image); other ctest CORE
 suites; JBMC; unit, lint, format, doxygen, iwyu.
+
+## Round 243 (2026-11-27): NEON builtins, two-word member pointers, drops
+
+Tasks of this round, outside this branch:
+- #9039 (tautschnig/neon_builtins) rebased onto develop da924fd0d3 in
+  /tmp/r258/neon, branch neon-rebase (140e5d608f, 2a9892939d, a92df799b4);
+  not pushed.  The file_converter commit is merged (#9041), the
+  clang_builtins.py commits are on develop (#9037).  Review fixes: the
+  header is clang_builtin_headers_neon.h (Clang's builtins); the script
+  parses the X-macro .inc files of LLVM <= 20 (131 builtins were missing,
+  and __gcc_v8uhi/__gcc_v16uhi were undefined); `h' is __fp16; 32-bit ARM
+  looks the NEON header up again.  Copilot's malformed-prototype comments
+  were already fixed; its lookup-order comment had a false premise (the
+  32-bit ARM header holds only iWMMXt builtins).
+- GCC's AArch64 built-ins, branch aarch64-gcc-builtins on neon-rebase
+  (792edce423 vector-scalar comparisons, 3d688ad1b1 _Float16/__bf16 for
+  GCC 8/10 on arm64, f04ac6cd0c built-in types, 87ceb0a3f0 3611 builtins
+  of GCC 11-16, probed by scripts/gcc_aarch64_builtins.py with the cross
+  compilers; tuple types injected at `#pragma GCC aarch64 "arm_neon.h"').
+  C arm_neon.h of GCC 11-16 verifies on that branch; the C++ side only on
+  this branch (copy /tmp/r259/rw), develop's C++ front end cannot parse it.
+On this branch:
+- fa77f1dba9, 5769f796a8 simplifier: a union member read from the bytes
+  of the stored member (unbounded recursion through a function pointer on
+  develop too), and a member (of a member ...) read from the value of a
+  byte update at a constant offset (std::function's _M_unused._M_object
+  after `_M_access<_Functor*>() = new ...'; this branch's field
+  sensitivity of unions represents the store that way).  Found because
+  std::bind in std::function ran out of memory once the pointer to member
+  in _Any_data became two words.  The first of them could go to develop.
+- f50e26caab vector_size after a declarator (`int v __attribute__((
+  vector_size(16)))' was a vector of ints of the wrong declarator).
+- 922c7327f8 static_cast of a pointer to member to one of a base class
+  (the this-adjustment).  ce2cf35277 two-word pointers to member
+  functions (Itanium: {ptr, adj}, 16 bytes; MSVC keeps one word): during
+  type checking a pointer type with ID_to_member and twice the width,
+  lowered at the end of the unit to struct __CPROVER_member_function_pointer;
+  virtual functions keep the address of the dispatch thunk in ptr.
+- c3e43fa689, 8d42bfb922: the two ~/cbmc_repro reports (friend operators
+  defined later in the class, bisected to 38a5bb8ae0; a capture-default
+  captured a constexpr local).
+- Dropped library bodies.  A no-drop build (drops as errors) on cbmc-cpp,
+  libc++, macOS, MSVC, the GCC 16 image and ~/cbmc_repro left these
+  causes, all fixed: 9ef2be8d42 the cast-or-call lookup of `(std::max)(a,
+  b)' deduced the arguments of max(initializer_list<T>) from the first
+  initializer_list specialization in the symbol table; c85b909362 GCC
+  16's __builtin_eh_ptr_adjust_ref; the end-of-unit sweep finished
+  unreferenced functions.  d0396cadcd then removes the drop path
+  (system-header guard and retry and wrong-body repair in
+  convert_function, the suppressing branch of the method-body drain, the
+  no-viable exemption, the stream-object drop, the reports); 73a2656e38
+  removes the access exemptions for paths containing "include";
+  8c55ca488b reports a base that is no class; ec29e5049f drops the base
+  expansion __tuple_leaf<_Indx>... of tuple<>.  Before d0396cadcd: the
+  dog-food sample found a44dd62a71 (unordered_set insert, a
+  using-declaration hidden by a reference-kind overload), and LLVM's
+  VersionTuple bit-fields 31e28bbe7f (deduce the declared type of a
+  bit-field) and 259fc596cb (goto conversion: the temporaries of a
+  materialized temporary's value lived too short; a core change);
+  eea1662198 GCC 16's _Float16/__bf16 built-ins in <cmath>.
+- ~/cpp-rework-gaps update (reproducers in the gcc16-clang image,
+  /tmp/r261/gaps/out250.txt): fixed 21 9633866345 (__builtin_constant_p
+  of a pointer), 22 11a3d32453 (__builtin_source_location: a static
+  std::source_location::__impl per location, re-created at a default
+  argument's call), 23/23b 3780d1063b (real-to-complex conversion ranked
+  below real conversions, as G++/Clang do), 24 b656ce58ee (the constant
+  evaluator knew only +=, -=, *=: `while(C < X) C <<= 1;'), 24b 28aa491c2c
+  (thunk bodies built in their final form; an invariant), 25 35da435daa (an
+  explicit specialization's own decl-specifiers: `const char *f<const char
+  *>' returned const char **; variable templates too), 26 f54350bef1
+  (explicit(bool) evaluated as a constant expression) with 8938a1c095 (a
+  wrong result: `T &&' bound to a prvalue of an unrelated class
+  reinterpreted it instead of converting it, by a converting constructor or
+  a conversion function; push_back(make_pair(6, B)) on a vector of
+  pair<long, E>, on binW239 too), 27 a2d0783d1e (a member array of a const
+  object has const elements) with e4dfbf225d (a deduction guide's
+  substitution failure is SFINAE) and 4a10299494 (guides chosen by
+  conversions, then partial ordering; reference parameters deduce from the
+  referred type; trailing function parameter packs: std::span{arr} is
+  span<T, N>, std::array b{1, 2, 3} and std::tuple t{1, 'c', 2.0} work, all
+  failed or were wrong on binW239), 28/28b 5821cc1a62 (P'[N] deduced from a
+  braced list: std::to_array) and dbdb648758 (braced elements of a list for
+  an array reference), 30 c6033aff1d (a raw string literal continuing a
+  concatenation; scanner, shared with C), 31 6e2decc477 (__is_assignable(
+  const T &, U) with a const operator=).  Not fixed: 10 (__mfp8, aarch64
+  only; the task-2 branch), 12/S10 (variant __emplace, is_constructible of
+  an aggregate), 29/29b (ranges sort with a lambda: after
+  sentinel_for<It, It> is checked, bidirectional_iterator<It> is false).
+- Dog-food (scripts/dogfood_goto_cc.sh --expand, 241 files; binW239 dfA
+  32 FAIL, binW243 dfB 32, binW247 dfD 18 of which 13 were the 60 s limit
+  or the simplify regression below; binW250 re-run of those 18 with
+  TIMEOUT=400: 4 FAIL).  The drop removal turned silent drops into errors
+  in remove_returns.cpp, symbol_table.cpp, unicode.cpp and path_storage.cpp,
+  and the access-exemption removal into the "not accessible" error of 20
+  goto-symex files.  All fixed: 3754f32609 a member named in an unevaluated
+  operand is not used (is_assignable's hypothetical assignment defined
+  framet::operator=, instantiating vector<active_loop_infot>::operator=);
+  1af7bdc68c a value-initialized union in a default member initializer
+  (wstring_convert's mbstate_t); 7ac4b487d6 an lvalue reference bound to
+  an xvalue by a conversion function (pair<S &, bool> from
+  make_pair(std::ref(s), b)); 697689f0dd a one-element parameter pack of
+  a const class kept its const (optional<E> from a const E rvalue);
+  0fa290267f no ADL for a type name, and ADL finds no types or template
+  parameters (`_Res(__x, __y)' found std::function's template parameter
+  _Res: every map of std::function failed; binW239 dropped
+  _M_get_insert_unique_pos and gave wrong results).  The last three were
+  wrong results on binW239.  8938a1c095 first broke util/simplify_expr*.cpp
+  (`t = simp(t)', the binding typed as an lvalue reference), fixed in it.
+Left: the silent recoveries listed in the previous report (per-member
+class-instantiation catch, cpp17_inline_class_member_recovery, library
+models that fail to type-check, empty-body stubs of the compiled
+library).  Dog-food failures, all on binW239 too: solver_hardness.cpp
+(std::hash<K> specialized after vector<unordered_map<K, V>> was named;
+the front end instantiates a class template specialization on naming,
+CBMC_ELAB_ON_NAMING=0 fixes the user-code reduction but not this file),
+goto_symex_state.cpp ('stack' does not uniquely resolve),
+irep_serialization.cpp (pair<bool, irept>::operator= "not accessible"),
+lower_byte_operators.cpp (a parse error).  test_unordered_set.desc is
+pinned to --cpp11: with GCC 16 headers and C++20 any unordered_set insert
+fails the precondition in equal_exprt from symex_assignt::assign_from_struct
+(binW239 too).
+Not fixed: std::mem_fn(&B::g)(obj, 3) ("found no match for 'operator()'";
+the trailing decltype `(std::forward<O>(o).*f)(a...)' fails in
+deduction, reduced in /tmp/r261/mf/f.cpp, user code too); an explicit
+specialization `template <> R f<>(...)' or `template <> R f(...)' is not
+used for f<T>(...) calls ("no body for callee", binW239 too).
+Verified: binW245 (4a10299494's front end before the later commits) on the
+13 suites (the cprover-smt2 profile and dfcc's two --cprover-smt2 tests
+with smt2_solver added to the snapshot), the paths, cprover-smt2 and z3
+profiles (z3 complex2, as since post232), vacuity (1063/3), MSVC, macOS
+(142), the GCC 16 image; binW250 (b656ce58ee) on cbmc-cpp (core, libc++,
+KNOWNBUG), cpp, systemc, MSVC, macOS, the GCC 16 image, ~/cbmc_repro
+(19/19); JBMC on fa37e716f2's tree (jbmc 714, jbmc-concurrency 37); unit
+on 4e15ab13cd's tree (19575 assertions); cpplint, doxygen 1.15, IWYU
+(25 changed files, no removals), clang++-18 -Werror (25 files),
+clang-format 15 and 18 per commit.

@@ -2327,3 +2327,13 @@ No dog-food change.  See .kiro/decltype_tuple_apply_findings.md, "Round 241".
 ## Round 242 2026-11-27
 
 No dog-food change.  See .kiro/decltype_tuple_apply_findings.md, "Round 242".
+
+## Round 243 2026-11-27
+
+Removing the dropping of library bodies that fail to type-check turned
+silent drops into errors in util/unicode.cpp, util/symbol_table.cpp,
+goto-programs/remove_returns.cpp and goto-symex/path_storage.cpp, and
+removing the access exemption for headers turned 20 goto-symex files into
+"not accessible" errors; all are fixed (three were wrong results before).
+Over the 241 files of --expand, 4 fail at the end of the round, all of them
+before it too.  See .kiro/decltype_tuple_apply_findings.md, "Round 243".
