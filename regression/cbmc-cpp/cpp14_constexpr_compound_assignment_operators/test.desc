@@ -1,0 +1,20 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ array bound: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+The constant evaluator took the operator of a compound assignment from the
+assignment's identifier, which gives `+', `-' and `*' for +=, -= and *=, but
+nothing usable for /=, %=, <<=, >>=, &=, |= and ^= (assign_div ...).  LLVM's
+SmallPtrSet bounds an array member by a constexpr function with
+`while(C < X) C <<= 1;': "expected constant expression, but got
+'Round(3ul)'" (postgresql-18).  g++ 13 and clang++ 18 accept this program,
+and it fails only its WRONG assertion.

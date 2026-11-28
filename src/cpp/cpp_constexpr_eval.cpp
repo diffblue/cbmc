@@ -1113,17 +1113,28 @@ public:
     }
     else if(e.operands().size() == 2)
     {
-      const std::string s = id2string(st);
-      if(s.size() < 7 || s.substr(0, 6) != "assign")
+      // the operator of a compound assignment ([expr.assign]/6): the
+      // identifiers of `+=', `-=' and `*=' are `assign' and the operator's,
+      // the others are named (`assign_shl' is `<<=': LLVM's SmallPtrSet
+      // rounds up its size by `while(C < X) C <<= 1;' in a constexpr
+      // function, postgresql-18); type checking made `>>=' an arithmetic
+      // or logical shift
+      static const std::map<irep_idt, irep_idt> compound_operators{
+        {ID_assign_plus, ID_plus},
+        {ID_assign_minus, ID_minus},
+        {ID_assign_mult, ID_mult},
+        {ID_assign_div, ID_div},
+        {ID_assign_mod, ID_mod},
+        {ID_assign_shl, ID_shl},
+        {ID_assign_ashr, ID_ashr},
+        {ID_assign_lshr, ID_lshr},
+        {ID_assign_bitand, ID_bitand},
+        {ID_assign_bitor, ID_bitor},
+        {ID_assign_bitxor, ID_bitxor}};
+      const auto compound = compound_operators.find(st);
+      if(compound == compound_operators.end())
         return false;
-      op = irep_idt{s.substr(6)}; // `assign+` -> `+`
-      if(
-        op != ID_plus && op != ID_minus && op != ID_mult && op != ID_div &&
-        op != ID_mod && op != ID_shl && op != ID_shr && op != ID_bitand &&
-        op != ID_bitor && op != ID_bitxor)
-      {
-        return false;
-      }
+      op = compound->second;
       rhs = eval(e.operands()[1]);
       if(!rhs.is_constant())
         return false;
