@@ -7539,6 +7539,22 @@ exprt cpp_typecheck_resolvet::resolve(
       break;
     }
   }
+  // ... nor when it finds only types: `_Res(__x, __y)' with a typedef
+  // `_Res' is an explicit type conversion, whose ADL pulled in the template
+  // parameter `_Res' of std::function, an argument's template argument
+  // (std::_Rb_tree::_M_get_insert_unique_pos for a map of std::function)
+  const bool ordinary_lookup_found_only_types =
+    !id_set.empty() &&
+    std::all_of(
+      id_set.begin(),
+      id_set.end(),
+      [](const cpp_idt *id)
+      {
+        return id->id_class == cpp_idt::id_classt::TYPEDEF ||
+               id->id_class == cpp_idt::id_classt::CLASS ||
+               id->id_class == cpp_idt::id_classt::ENUM ||
+               id->id_class == cpp_idt::id_classt::TEMPLATE_PARAMETER;
+      });
   const bool is_operator_name =
     id2string(base_name).compare(0, 8, "operator") == 0 &&
     cpp_typecheck.operator_expr_lookup_depth > 0;
@@ -7640,7 +7656,8 @@ exprt cpp_typecheck_resolvet::resolve(
   if(
     !qualified && !fargs.has_object &&
     !(ordinary_lookup_found_member && !is_operator_name) &&
-    !(ordinary_lookup_found_object && !is_operator_name))
+    !(ordinary_lookup_found_object && !is_operator_name) &&
+    !ordinary_lookup_found_only_types)
   {
     resolve_with_arguments(id_set, base_name, fargs);
     // [basic.lookup.argdep]/4: the associated namespaces are searched at the
@@ -15081,9 +15098,19 @@ void cpp_typecheck_resolvet::resolve_with_arguments(
     // argument's class made `value(step, 1)' ambiguous with the namespace
     // function value (CBMC's own xml_goto_trace.cpp: goto_trace_stept's
     // member full_lhs_value vs the function full_lhs_value, dog-fooding)
+    // CWG 218 (N5008 [basic.lookup.argdep]/4): argument-dependent lookup
+    // finds functions and function templates only -- not the template
+    // parameters or types of an associated class
+    const auto names_no_type = [](const cpp_idt *id)
+    {
+      return id->id_class != cpp_idt::id_classt::TYPEDEF &&
+             id->id_class != cpp_idt::id_classt::CLASS &&
+             id->id_class != cpp_idt::id_classt::ENUM &&
+             id->id_class != cpp_idt::id_classt::TEMPLATE_PARAMETER;
+    };
     for(cpp_idt *id : tmp_set)
     {
-      if(!id->is_member && !id->is_method)
+      if(!id->is_member && !id->is_method && names_no_type(id))
         id_set.insert(id);
     }
 
@@ -15106,7 +15133,11 @@ void cpp_typecheck_resolvet::resolve_with_arguments(
       if(ns->is_namespace() || ns->is_root_scope())
       {
         tmp_set = ns->lookup(base_name, cpp_scopet::SCOPE_ONLY);
-        id_set.insert(tmp_set.begin(), tmp_set.end());
+        for(cpp_idt *id : tmp_set)
+        {
+          if(names_no_type(id))
+            id_set.insert(id);
+        }
       }
       if(ns->is_root_scope())
         break;

@@ -1,0 +1,23 @@
+CORE
+main.cpp
+--unwind 4
+^\[main\.assertion\.1\] line \d+ explicit type conversion: SUCCESS$
+^\[main\.assertion\.2\] line \d+ map of std::function: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+Argument-dependent lookup does not apply when ordinary lookup finds a type
+([basic.lookup.argdep]/1), and it finds functions only (CWG 218).  For
+`_Res(__x, __y)', with a typedef _Res, ADL found the template parameter _Res
+of std::function<_Res(_ArgTypes...)>, a template argument of the node type,
+so _Rb_tree::_M_get_insert_unique_pos and _M_insert_unique failed to
+type-check for any std::map of std::function (CBMC's own goto-symex/
+path_storage.cpp, dog-fooding).  The library bodies used to be dropped.
+g++ 13 and clang++ 18 accept this program, and it fails only its WRONG
+assertion.
