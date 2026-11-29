@@ -4058,6 +4058,23 @@ void cpp_typecheckt::typecheck_compound_body(symbolt &symbol)
     }
   } depth_guard{compound_body_depth};
 
+  // the class is being defined: incomplete ([class.mem.general]/8)
+  struct being_defined_guardt
+  {
+    std::set<irep_idt> &classes;
+    const irep_idt name;
+    const bool inserted;
+    being_defined_guardt(std::set<irep_idt> &_classes, const irep_idt &_name)
+      : classes(_classes), name(_name), inserted(_classes.insert(_name).second)
+    {
+    }
+    ~being_defined_guardt()
+    {
+      if(inserted)
+        classes.erase(name);
+    }
+  } being_defined_guard{classes_being_defined, symbol.name};
+
   cpp_save_scopet saved_scope(cpp_scopes);
 
   // enter scope of compound

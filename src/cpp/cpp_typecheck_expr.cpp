@@ -2350,6 +2350,38 @@ void cpp_typecheckt::typecheck_expr_main(exprt &expr)
       }
     }
 
+    // N5008 [meta.unary.prop]: the operands of the assignability and
+    // constructibility traits shall be complete.  Within a template
+    // instantiation, one may be a class that is only being defined, as the
+    // front end instantiates class template specializations when it names
+    // them ([temp.inst]/2 does not): `forward_list_as_mapt<irep_idt, irept>'
+    // in the base-clause of irept instantiates std::pair<irep_idt, irept>,
+    // whose operator= is selected by is_copy_assignable<irept>.  The
+    // implicit members of such a class are not declared yet, and the
+    // trait's specialization keeps whatever is answered (false made
+    // pair<bool, irept> not assignable: CBMC's own
+    // util/irep_serialization.cpp, dog-fooding).  No valid program asks
+    // this before the class is complete, so answer as for a class whose
+    // implicit copy and move operations exist ([class.copy.ctor]/6,
+    // [class.copy.assign]/2); whether they are trivial or non-throwing is
+    // not guessed.
+    const auto being_defined = [this](const typet &type)
+    {
+      const typet &object = is_reference(type) || is_rvalue_reference(type)
+                              ? to_reference_type(type).base_type()
+                              : type;
+      return (object.id() == ID_struct_tag || object.id() == ID_union_tag) &&
+             classes_being_defined.count(
+               to_tag_type(object).get_identifier()) != 0;
+    };
+    if(
+      !instantiation_stack.empty() &&
+      (expr.id() == "__is_assignable" || expr.id() == "__is_constructible") &&
+      being_defined(t1) && (t2.is_nil() || being_defined(t2)))
+    {
+      expr = true_exprt{};
+      return;
+    }
     if(expr.id() == "__is_same")
     {
       // N5008 [meta.rel]/2: is_same<T, U> is true iff T and U denote the same

@@ -1155,6 +1155,9 @@ protected:
   /// Depth of typecheck_compound_body nesting: while positive, some class is
   /// being elaborated (and is incomplete); see convert_function.
   unsigned compound_body_depth = 0;
+  /// The classes whose bodies typecheck_compound_body is type-checking: they
+  /// are incomplete until it is done ([class.mem.general]/8)
+  std::set<irep_idt> classes_being_defined;
   bool suppress_elaborate = false;
 
   /// When true, typecheck_template_args does NOT expand pack-expansion
