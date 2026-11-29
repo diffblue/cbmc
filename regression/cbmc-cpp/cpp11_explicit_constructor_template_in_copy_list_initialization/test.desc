@@ -1,0 +1,21 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ wrapper: SUCCESS$
+^\[main\.assertion\.2\] line \d+ stack: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+An explicit constructor is no candidate for the copy-list-initialization of a
+parameter ([over.match.list]/1).  An explicit constructor template was one,
+so the implicit move constructor of std::stack<bool> was viable for {true}
+through `template <typename _Alloc, ...> explicit stack(const _Alloc &)', and
+`record_events({true})' was ambiguous with stack(deque &&) (CBMC's own
+goto-symex/goto_symex_state.cpp, dog-fooding).  g++ 13 and clang++ 18 accept
+this program, and it fails only its WRONG assertion.

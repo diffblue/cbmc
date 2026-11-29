@@ -1985,6 +1985,10 @@ public:
   /// elements of the list as the arguments).
   bool
   has_viable_init_list_constructor(const typet &type, const exprt &init_list);
+  /// Whether \p class_type has a non-explicit constructor template that
+  /// takes \p argument_count arguments: a candidate for the
+  /// copy-list-initialization of a parameter from a braced-init-list of that
+  /// many elements ([over.match.list]/1.2)
   bool has_constructor_template_for_arguments(
     const struct_tag_typet &class_type,
     std::size_t argument_count);

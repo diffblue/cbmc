@@ -2193,6 +2193,20 @@ bool cpp_typecheckt::has_constructor_template_for_arguments(
     const cpp_declarationt &decl = to_cpp_declaration(tmpl->type);
     if(decl.declarators().empty())
       return true;
+    // [over.match.list]/1: an explicit constructor selected in
+    // copy-list-initialization makes it ill-formed; as for the constructors
+    // that are no templates (brace_init_is_viable), it is no candidate here.
+    // libstdc++'s `template <typename _Alloc, ...> explicit stack(const
+    // _Alloc &)' made stack's move constructor viable for `{true}', and the
+    // mem-initializer `record_events({true})' of a std::stack<bool>
+    // ambiguous with stack(deque &&) (CBMC's own goto_symex_state.cpp,
+    // dog-fooding).
+    if(
+      decl.member_spec().is_explicit() &&
+      decl.member_spec().find(ID_C_explicit_condition).is_nil())
+    {
+      continue;
+    }
     const irept &params = decl.declarators().front().type().find(ID_parameters);
     std::size_t required = 0;
     std::size_t total = 0;
