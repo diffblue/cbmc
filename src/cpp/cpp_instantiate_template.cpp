@@ -1517,6 +1517,24 @@ void cpp_typecheckt::elaborate_class_template(const typet &type)
       return;
     }
     const symbolt &initial_template = lookup(initial_template_name);
+    // N5008 [temp.expl.spec]/7: an explicit specialization is declared
+    // before the first use that would cause an implicit instantiation --
+    // [temp.inst]/2 does not instantiate on naming, nor ([temp.inst]/3) the
+    // definitions of member classes, which this front end does: libstdc++'s
+    // vector<unordered_map<K, V>>::_Temporary_value::_Storage, a member of
+    // CBMC's own goto-symex/solver_hardness.h before its
+    // `template <> struct std::hash<K>'.  Convert an explicit specialization
+    // for this instance that is declared later, so that it is instantiated
+    // from it.
+    if(
+      to_struct_union_type(symbol.type).is_incomplete() &&
+      !later_explicit_specializations.empty())
+    {
+      const irep_idt &primary_name =
+        initial_template.type.get(ID_specialization_of);
+      convert_later_explicit_specialization(
+        symbol, primary_name.empty() ? initial_template : lookup(primary_name));
+    }
     // If the instance was created with a concept-constrained partial
     // specialization but is still empty, follow ID_specialization_of
     // to get the actual primary template. This re-does the

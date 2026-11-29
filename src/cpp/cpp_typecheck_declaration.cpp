@@ -1209,6 +1209,9 @@ void cpp_typecheckt::convert(cpp_declarationt &declaration)
   if(declaration.is_empty())
     return;
 
+  if(explicit_specialization_converted_early(declaration))
+    return;
+
   make_abbreviated_function_template(declaration);
 
   // see note_source_order

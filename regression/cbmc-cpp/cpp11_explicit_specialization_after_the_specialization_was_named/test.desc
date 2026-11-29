@@ -15,7 +15,7 @@ The front end instantiates a class template specialization when it is named
 (unlike [temp.inst]/2), so vec<table<key>> instantiated hasher<key> from the
 primary template before the explicit specialization hasher<key> was declared,
 and table<key>::hash found no operator(): "symbol 'operator()' is unknown".
-An explicit specialization declared after such an instantiation now
-instantiates the specialization again, from the explicit specialization
-([temp.expl.spec]/7).  g++ 13 and clang++ 18 accept this program, and it
-fails only its WRONG assertion.
+The explicit specialization declared later is now converted before
+hasher<key> is instantiated; one whose arguments cannot be type-checked there
+instantiates the specialization again ([temp.expl.spec]/7).  g++ 13 and
+clang++ 18 accept this program, and it fails only its WRONG assertion.

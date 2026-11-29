@@ -123,6 +123,9 @@ void cpp_typecheckt::typecheck()
   // default linkage is "automatic"
   current_linkage_spec = ID_auto;
 
+  for(const auto &item : cpp_parse_tree.items)
+    collect_explicit_specializations(item, "", current_linkage_spec);
+
   for(auto &item : cpp_parse_tree.items)
   {
     try

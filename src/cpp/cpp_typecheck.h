@@ -25,6 +25,7 @@ Author: Daniel Kroening, kroening@cs.cmu.edu
 #include <algorithm>
 #include <limits>
 #include <list>
+#include <map>
 #include <optional>
 #include <set>
 #include <unordered_map>
@@ -554,6 +555,66 @@ protected:
     const source_locationt &source_location,
     const symbolt &primary_template,
     const cpp_template_args_non_tct &template_args);
+
+  cpp_scopet::id_sett
+  primary_class_templates_to_specialize(const irep_idt &base_name);
+
+  /// \return the identifier of the specialization of \p primary_template
+  ///   for \p template_args, or the empty identifier
+  irep_idt class_template_instance_name(
+    const symbolt &primary_template,
+    const cpp_template_args_tct &template_args);
+
+  /// \return the identifier of the specialization that \p declaration, an
+  ///   explicit specialization in \p scope, declares, if it specializes
+  ///   \p primary_template, or the empty identifier
+  irep_idt explicit_specialization_instance_name(
+    const cpp_declarationt &declaration,
+    cpp_scopet &scope,
+    const symbolt &primary_template);
+
+  /// An explicit specialization of a class template (with its class body)
+  /// at namespace scope, not converted yet.
+  struct later_explicit_specializationt
+  {
+    cpp_declarationt declaration;
+    /// the namespace it is declared in (empty: the global namespace)
+    irep_idt namespace_identifier;
+    irep_idt linkage_spec;
+  };
+  /// The later explicit specializations, by the base name of the template
+  /// they specialize
+  std::multimap<irep_idt, later_explicit_specializationt>
+    later_explicit_specializations;
+  /// The ID_C_source_order of the explicit specializations converted before
+  /// their position (convert_later_explicit_specialization)
+  std::unordered_set<std::size_t> explicit_specializations_converted_early;
+
+  /// Record the explicit specializations of class templates in \p item (or
+  /// in it, if it is a namespace or linkage specification) in
+  /// later_explicit_specializations.
+  /// \param item: a namespace-scope item of the translation unit
+  /// \param namespace_prefix: the prefix of the namespace \p item is in
+  /// \param linkage_spec: the linkage specification \p item is in
+  void collect_explicit_specializations(
+    const cpp_itemt &item,
+    const std::string &namespace_prefix,
+    const irep_idt &linkage_spec);
+
+  /// \return whether \p declaration, an item of the translation unit, is an
+  ///   explicit specialization converted before its position
+  ///   (convert_later_explicit_specialization); else it is no longer one of
+  ///   later_explicit_specializations
+  bool
+  explicit_specialization_converted_early(const cpp_declarationt &declaration);
+
+  /// Convert, now, an explicit specialization of \p primary_template that
+  /// is declared later in the translation unit and that specializes it for
+  /// the arguments of the incomplete instance \p instance, which is about
+  /// to be instantiated ([temp.expl.spec]/7).
+  void convert_later_explicit_specialization(
+    const symbolt &instance,
+    const symbolt &primary_template);
 
   const symbolt &class_template_symbol(
     const source_locationt &source_location,

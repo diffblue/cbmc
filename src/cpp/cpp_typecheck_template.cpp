@@ -2368,66 +2368,12 @@ std::string cpp_typecheckt::function_template_identifier(
   return identifier;
 }
 
-void cpp_typecheckt::convert_class_template_specialization(
-  cpp_declarationt &declaration)
+/// \return the primary class templates named \p base_name in the current
+///   scope or, if there are none, in its inline namespaces; the current
+///   scope becomes the inline namespace they are in
+cpp_scopet::id_sett
+cpp_typecheckt::primary_class_templates_to_specialize(const irep_idt &base_name)
 {
-  cpp_save_scopet saved_scope(cpp_scopes);
-
-  typet &type = declaration.type();
-
-  PRECONDITION(type.id() == ID_struct || type.id() == ID_union);
-
-  cpp_namet &cpp_name = static_cast<cpp_namet &>(type.add(ID_tag));
-
-  irep_idt base_name;
-  cpp_template_args_non_tct template_args_non_tc;
-
-  if(cpp_name.is_qualified())
-  {
-    // N5008 [temp.expl.spec]/3: an explicit specialization may be named with a
-    // qualified-id, e.g. `template <> struct ns::G<char> { ... };`.  This is
-    // how std::hash (and similar library templates) are specialized for a
-    // user-defined type from outside namespace std.  Resolve the qualifier --
-    // entering the named scope so the primary template is found there -- and
-    // extract the base name and the template arguments of the final component.
-    cpp_typecheck_resolvet resolver(*this);
-    resolver.resolve_scope(cpp_name, base_name, template_args_non_tc);
-
-    if(template_args_non_tc.is_nil())
-    {
-      error().source_location = cpp_name.source_location();
-      error() << "bad template-class-specialization name" << eom;
-      throw 0;
-    }
-
-    // Replace the qualified, template-arg-bearing tag with a simple name so
-    // the remaining typechecking uses the resolved scope and base name.
-    cpp_name = cpp_namet(base_name, cpp_name.source_location());
-  }
-  else
-  {
-    if(
-      cpp_name.get_sub().size() != 2 || cpp_name.get_sub()[0].id() != ID_name ||
-      cpp_name.get_sub()[1].id() != ID_template_args)
-    {
-      // currently we are more restrictive
-      // than the standard
-      error().source_location = cpp_name.source_location();
-      error() << "bad template-class-specialization name" << eom;
-      throw 0;
-    }
-
-    base_name = cpp_name.get_sub()[0].get(ID_identifier);
-
-    // copy the template arguments
-    template_args_non_tc = to_cpp_template_args_non_tc(cpp_name.get_sub()[1]);
-
-    // Remove the template arguments from the name.
-    cpp_name.get_sub().pop_back();
-  }
-
-  // get the template symbol
-
   // remove any specializations and non-class templates (e.g., constructor
   // templates that share the class name)
   const auto primary_class_templates = [&](cpp_scopet &scope)
@@ -2487,6 +2433,70 @@ void cpp_typecheckt::convert_class_template_specialization(
     if(found_in != nullptr)
       cpp_scopes.go_to(*found_in);
   }
+
+  return id_set;
+}
+
+void cpp_typecheckt::convert_class_template_specialization(
+  cpp_declarationt &declaration)
+{
+  cpp_save_scopet saved_scope(cpp_scopes);
+
+  typet &type = declaration.type();
+
+  PRECONDITION(type.id() == ID_struct || type.id() == ID_union);
+
+  cpp_namet &cpp_name = static_cast<cpp_namet &>(type.add(ID_tag));
+
+  irep_idt base_name;
+  cpp_template_args_non_tct template_args_non_tc;
+
+  if(cpp_name.is_qualified())
+  {
+    // N5008 [temp.expl.spec]/3: an explicit specialization may be named with a
+    // qualified-id, e.g. `template <> struct ns::G<char> { ... };`.  This is
+    // how std::hash (and similar library templates) are specialized for a
+    // user-defined type from outside namespace std.  Resolve the qualifier --
+    // entering the named scope so the primary template is found there -- and
+    // extract the base name and the template arguments of the final component.
+    cpp_typecheck_resolvet resolver(*this);
+    resolver.resolve_scope(cpp_name, base_name, template_args_non_tc);
+
+    if(template_args_non_tc.is_nil())
+    {
+      error().source_location = cpp_name.source_location();
+      error() << "bad template-class-specialization name" << eom;
+      throw 0;
+    }
+
+    // Replace the qualified, template-arg-bearing tag with a simple name so
+    // the remaining typechecking uses the resolved scope and base name.
+    cpp_name = cpp_namet(base_name, cpp_name.source_location());
+  }
+  else
+  {
+    if(
+      cpp_name.get_sub().size() != 2 || cpp_name.get_sub()[0].id() != ID_name ||
+      cpp_name.get_sub()[1].id() != ID_template_args)
+    {
+      // currently we are more restrictive
+      // than the standard
+      error().source_location = cpp_name.source_location();
+      error() << "bad template-class-specialization name" << eom;
+      throw 0;
+    }
+
+    base_name = cpp_name.get_sub()[0].get(ID_identifier);
+
+    // copy the template arguments
+    template_args_non_tc = to_cpp_template_args_non_tc(cpp_name.get_sub()[1]);
+
+    // Remove the template arguments from the name.
+    cpp_name.get_sub().pop_back();
+  }
+
+  // get the template symbol
+  const auto id_set = primary_class_templates_to_specialize(base_name);
 
   // only one should be left
   if(id_set.empty())
@@ -2578,15 +2588,10 @@ void cpp_typecheckt::reinstantiate_from_explicit_specialization(
   {
     return;
   }
-  // the instance named as class_template_symbol names it, if it exists
-  const auto scope_it = cpp_scopes.id_map.find(primary_template.name);
-  if(scope_it == cpp_scopes.id_map.end() || scope_it->second == nullptr)
-    return;
   const irep_idt instance_name =
-    id2string(
-      static_cast<cpp_scopet *>(scope_it->second)->get_parent().prefix) +
-    "tag-" + id2string(primary_template.base_name) + template_suffix(args_tc);
-  symbolt *writable = symbol_table.get_writeable(instance_name);
+    class_template_instance_name(primary_template, args_tc);
+  symbolt *writable =
+    instance_name.empty() ? nullptr : symbol_table.get_writeable(instance_name);
   if(
     writable == nullptr ||
     (writable->type.id() != ID_struct && writable->type.id() != ID_union) ||
@@ -2606,6 +2611,259 @@ void cpp_typecheckt::reinstantiate_from_explicit_specialization(
     writable->type.id() == ID_union
       ? static_cast<typet>(union_tag_typet{instance_name})
       : static_cast<typet>(struct_tag_typet{instance_name}));
+}
+
+irep_idt cpp_typecheckt::class_template_instance_name(
+  const symbolt &primary_template,
+  const cpp_template_args_tct &template_args)
+{
+  // the instance as class_template_symbol names it
+  const auto scope_it = cpp_scopes.id_map.find(primary_template.name);
+  if(scope_it == cpp_scopes.id_map.end() || scope_it->second == nullptr)
+    return irep_idt{};
+  return id2string(
+           static_cast<cpp_scopet *>(scope_it->second)->get_parent().prefix) +
+         "tag-" + id2string(primary_template.base_name) +
+         template_suffix(template_args);
+}
+
+/// \return the base name of the class template that \p declaration
+///   explicitly specializes, if it is an explicit specialization of a class
+///   template with a class body, else the empty identifier
+static irep_idt
+explicit_class_specialization_base_name(const cpp_declarationt &declaration)
+{
+  if(
+    !declaration.is_template() || !declaration.is_class_template() ||
+    !declaration.template_type().template_parameters().empty() ||
+    declaration.type().find(ID_body).is_nil())
+  {
+    return irep_idt{};
+  }
+  const irept::subt &name = declaration.type().find(ID_tag).get_sub();
+  if(
+    name.size() < 2 || name.back().id() != ID_template_args ||
+    name[name.size() - 2].id() != ID_name)
+  {
+    return irep_idt{};
+  }
+  return name[name.size() - 2].get(ID_identifier);
+}
+
+void cpp_typecheckt::collect_explicit_specializations(
+  const cpp_itemt &item,
+  const std::string &namespace_prefix,
+  const irep_idt &linkage_spec)
+{
+  if(item.is_namespace_spec())
+  {
+    // as convert(cpp_namespace_spect &) names the namespace
+    const cpp_namespace_spect &namespace_spec = item.get_namespace_spec();
+    if(namespace_spec.alias().is_not_nil())
+      return;
+    const irep_idt &name = namespace_spec.get_namespace();
+    const std::string identifier =
+      namespace_prefix + (name.empty() ? "#anon_ns" : id2string(name));
+    for(const auto &namespace_item : namespace_spec.items())
+    {
+      collect_explicit_specializations(
+        namespace_item, identifier + "::", linkage_spec);
+    }
+  }
+  else if(item.is_linkage_spec())
+  {
+    // as convert(cpp_linkage_spect &) names the linkage
+    irep_idt linkage = item.get_linkage_spec().linkage().get(ID_value);
+    if(linkage == "C++")
+      linkage = ID_cpp;
+    for(const auto &linkage_item : item.get_linkage_spec().items())
+      collect_explicit_specializations(linkage_item, namespace_prefix, linkage);
+  }
+  else if(item.is_declaration())
+  {
+    const cpp_declarationt &declaration = to_cpp_declaration(item);
+    const irep_idt base_name =
+      explicit_class_specialization_base_name(declaration);
+    if(!base_name.empty() && declaration.get_size_t(ID_C_source_order) != 0)
+    {
+      later_explicit_specializations.emplace(
+        base_name,
+        later_explicit_specializationt{
+          declaration,
+          namespace_prefix.empty()
+            ? irep_idt{}
+            : irep_idt{namespace_prefix.substr(0, namespace_prefix.size() - 2)},
+          linkage_spec});
+    }
+  }
+}
+
+bool cpp_typecheckt::explicit_specialization_converted_early(
+  const cpp_declarationt &declaration)
+{
+  if(
+    later_explicit_specializations.empty() &&
+    explicit_specializations_converted_early.empty())
+  {
+    return false;
+  }
+  const irep_idt base_name =
+    explicit_class_specialization_base_name(declaration);
+  if(base_name.empty())
+    return false;
+  const std::size_t order = declaration.get_size_t(ID_C_source_order);
+  if(explicit_specializations_converted_early.erase(order) != 0)
+    return true;
+  // it is converted here: no longer later
+  const auto range = later_explicit_specializations.equal_range(base_name);
+  for(auto it = range.first; it != range.second; ++it)
+  {
+    if(it->second.declaration.get_size_t(ID_C_source_order) == order)
+    {
+      later_explicit_specializations.erase(it);
+      break;
+    }
+  }
+  return false;
+}
+
+irep_idt cpp_typecheckt::explicit_specialization_instance_name(
+  const cpp_declarationt &declaration,
+  cpp_scopet &scope,
+  const symbolt &primary_template)
+{
+  cpp_save_scopet saved_scope(cpp_scopes);
+  cpp_scopes.go_to(scope);
+  // nothing named here is instantiated ([temp.inst]/2), nor diagnosed: the
+  // names may not be declared yet
+  struct skip_elaborate_guardt
+  {
+    bool &flag;
+    const bool saved;
+    explicit skip_elaborate_guardt(bool &_flag) : flag(_flag), saved(_flag)
+    {
+      flag = true;
+    }
+    ~skip_elaborate_guardt()
+    {
+      flag = saved;
+    }
+  } skip_elaborate_guard{skip_typechecking_elaborate};
+  sfinae_contextt sfinae_guard{*this};
+  try
+  {
+    // as convert_class_template_specialization finds the template
+    cpp_namet cpp_name =
+      static_cast<const cpp_namet &>(declaration.type().find(ID_tag));
+    irep_idt base_name;
+    cpp_template_args_non_tct template_args;
+    if(cpp_name.is_qualified())
+    {
+      cpp_typecheck_resolvet resolver(*this);
+      resolver.resolve_scope(cpp_name, base_name, template_args);
+    }
+    else if(cpp_name.get_sub().size() == 2)
+    {
+      base_name = cpp_name.get_sub()[0].get(ID_identifier);
+      template_args = to_cpp_template_args_non_tc(cpp_name.get_sub()[1]);
+    }
+    if(template_args.is_nil() || base_name != primary_template.base_name)
+      return irep_idt{};
+    const auto id_set = primary_class_templates_to_specialize(base_name);
+    if(
+      id_set.size() != 1 ||
+      (*id_set.begin())->identifier != primary_template.name)
+    {
+      return irep_idt{};
+    }
+    return class_template_instance_name(
+      primary_template,
+      typecheck_template_args(
+        cpp_name.source_location(), primary_template, template_args));
+  }
+  catch(...)
+  {
+    return irep_idt{};
+  }
+}
+
+void cpp_typecheckt::convert_later_explicit_specialization(
+  const symbolt &instance,
+  const symbolt &primary_template)
+{
+  const auto range =
+    later_explicit_specializations.equal_range(primary_template.base_name);
+  for(auto it = range.first; it != range.second; ++it)
+  {
+    cpp_scopet *scope = &cpp_scopes.get_root_scope();
+    if(!it->second.namespace_identifier.empty())
+    {
+      const auto ns = cpp_scopes.id_map.find(it->second.namespace_identifier);
+      if(
+        ns == cpp_scopes.id_map.end() || ns->second == nullptr ||
+        !ns->second->is_namespace())
+      {
+        continue;
+      }
+      scope = static_cast<cpp_scopet *>(ns->second);
+    }
+    if(
+      explicit_specialization_instance_name(
+        it->second.declaration, *scope, primary_template) != instance.name)
+    {
+      continue;
+    }
+
+    // Convert it now, in its scope, as though it were declared here; its
+    // position will skip it.
+    cpp_declarationt declaration = it->second.declaration;
+    const irep_idt linkage_spec = it->second.linkage_spec;
+    later_explicit_specializations.erase(it);
+    cpp_save_scopet saved_scope(cpp_scopes);
+    cpp_saved_template_mapt saved_map(template_map);
+    template_map.clear();
+    struct saved_statet
+    {
+      cpp_typecheckt &typecheck;
+      const irep_idt linkage_spec;
+      const bool skip_typechecking_elaborate;
+      const bool suppress_elaborate;
+      instantiation_stackt instantiation_stack;
+      explicit saved_statet(cpp_typecheckt &_typecheck)
+        : typecheck(_typecheck),
+          linkage_spec(_typecheck.current_linkage_spec),
+          skip_typechecking_elaborate(_typecheck.skip_typechecking_elaborate),
+          suppress_elaborate(_typecheck.suppress_elaborate)
+      {
+        instantiation_stack.swap(typecheck.instantiation_stack);
+        typecheck.skip_typechecking_elaborate = false;
+        typecheck.suppress_elaborate = false;
+      }
+      ~saved_statet()
+      {
+        typecheck.current_linkage_spec = linkage_spec;
+        typecheck.skip_typechecking_elaborate = skip_typechecking_elaborate;
+        typecheck.suppress_elaborate = suppress_elaborate;
+        instantiation_stack.swap(typecheck.instantiation_stack);
+      }
+    } saved_state{*this};
+    cpp_scopes.go_to(*scope);
+    current_linkage_spec = linkage_spec;
+    // its position skips it, also if converting it fails
+    struct converted_guardt
+    {
+      std::unordered_set<std::size_t> &converted;
+      const std::size_t order;
+      ~converted_guardt()
+      {
+        converted.insert(order);
+      }
+    } converted_guard{
+      explicit_specializations_converted_early,
+      declaration.get_size_t(ID_C_source_order)};
+    convert(declaration);
+    return;
+  }
 }
 
 void cpp_typecheckt::convert_template_function_or_member_specialization(
