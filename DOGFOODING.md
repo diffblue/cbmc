@@ -2337,3 +2337,14 @@ removing the access exemption for headers turned 20 goto-symex files into
 "not accessible" errors; all are fixed (three were wrong results before).
 Over the 241 files of --expand, 4 fail at the end of the round, all of them
 before it too.  See .kiro/decltype_tuple_apply_findings.md, "Round 243".
+
+## Round 244 2026-11-29
+
+The 4 files that failed at the end of round 243 compile:
+util/lower_byte_operators.cpp (a condition that only starts like a
+declaration), goto-symex/goto_symex_state.cpp (an explicit constructor
+template in copy-list-initialization), util/irep_serialization.cpp
+(assignability of a class being defined) and goto-symex/solver_hardness.cpp
+(std::hash<K> specialized after vector<unordered_map<K, V>> instantiated it
+from the primary template).  Over the 241 files of --expand, none fails
+(TIMEOUT=400).  See .kiro/decltype_tuple_apply_findings.md, "Round 244".

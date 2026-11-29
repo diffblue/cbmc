@@ -17023,3 +17023,83 @@ KNOWNBUG), cpp, systemc, MSVC, macOS, the GCC 16 image, ~/cbmc_repro
 on 4e15ab13cd's tree (19575 assertions); cpplint, doxygen 1.15, IWYU
 (25 changed files, no removals), clang++-18 -Werror (25 files),
 clang-format 15 and 18 per commit.
+
+## Round 244 (2026-11-29): user report, open gaps, dog-fooding CBMC
+
+User tasks: (a) ~/address_arithmetic_constant, (b) the open gaps (silent
+recoveries, std::mem_fn, `template <> R f<>(...)'), (c) CBMC's own sources
+that goto-cc could not compile, (4) drop the desc patterns of the removed
+"dropped the body" message.
+- (a) already fixed by 8d42bfb922 (capture-defaults capture no constexpr
+  locals); d97e66ca0b tests the namespace-scope and compound-shift shapes.
+- (4) 0d6e505cdf: 1543 descs, the negative pattern only.
+- (c) all 241 files of scripts/dogfood_goto_cc.sh --expand compile:
+  9245e4359b (lower_byte_operators.cpp: a condition that only starts like a
+  declaration), 7018d43674 (goto_symex_state.cpp: an explicit constructor
+  template is no candidate of copy-list-initialization, `stack' no longer
+  ambiguous), 3a9653c2eb (irep_serialization.cpp: __is_assignable of a
+  class being defined), a1b8371790 + 7e7e134984 (solver_hardness.cpp).
+  The front end instantiates member class definitions with their class
+  ([temp.inst]/3 does not): vector<unordered_map<K, V>>::_Temporary_value::
+  _Storage's `_Tp _M_val' instantiated std::hash<K> from the primary
+  template before `template <> struct std::hash<K>'.  a1b8371790
+  re-instantiates the specialization when the explicit specialization is
+  declared, which does not reach the traits computed from it (the
+  static_assert in _M_hash_code).  7e7e134984 records the namespace-scope
+  explicit specializations of class templates before type checking and
+  converts one first when an incomplete instance with its arguments is
+  about to be elaborated ([temp.expl.spec]/7: a valid program declares it
+  before any use that would instantiate).  Tried and dropped: resetting
+  and re-elaborating the instances that depend on hash<K> (trait-like
+  ones, then all, with their class scopes cleared): stale alias-template
+  instances and bases computed from the traits remained (_Hashtable's
+  _Enable_default_constructor<false>).
+- (b) 413aad1333: [temp.expl.spec]/11, [temp.deduct.decl]: the arguments
+  of `template <> int *f<>(int *)' and `template <> long g(long)' are
+  deduced from the declaration's function type (as a call with arguments
+  of its parameter types, then checked against the declared parameter
+  types; the most specialized of several templates).  88dc4e5105:
+  std::mem_fn -- expand_trailing_return_packs renamed the nested calls'
+  `args' before the enclosing call's copies, `fwd<int &>(args$0)'.
+- (b) silent recoveries, measured with a logging build over cbmc-cpp
+  (core, libc++), the GCC 16 image and the dog-fooding: the per-member
+  catch in typecheck_compound_body dropped members of 5 shapes, now fixed
+  at their cause: 89e7e5bf40 qualified lookup found hidden friends (libc++
+  _IterOps<_RangeAlgPolicy>'s `ranges::iter_move'); 4aa6e20617 a failed
+  default template argument of a named parameter did not end deduction
+  (libstdc++ path(const _Source &, const locale &), file_status);
+  e118c2458b an xvalue argument was deduced from `T &&' (std::variant<>
+  from __3way_builtin_ptr_cmp; observable: a converting constructor made
+  the template viable); 0e46a808c8 CTAD from a braced list tried the
+  explicit guides before the initializer-list constructors (observable:
+  `vec v{1, 2}' with `vec(It, It) -> vec<long>').  Then b399c14f78: a
+  member declaration an instantiation cannot form is propagated (reported
+  if silent), no longer dropped; cpp17_inline_class_member_recovery, which
+  verified a program g++ rejects, is now
+  cpp17_member_of_an_instantiation_that_cannot_be_formed (CONVERSION
+  ERROR).  Deduction probes still take it as a substitution failure.
+  0965ef7509: no empty-body stand-ins (type_info::__do_upcast, std::any's
+  constructors, basic_string::_S_copy_chars, allocator_traits::deallocate;
+  none was in use, the header bodies convert); std::__glibcxx_assert_fail
+  (libstdc++ 16, _GLIBCXX_ASSERTIONS by default without -O) is an
+  assertion that fails followed by the abort; a model's locations are its
+  function's.  3a2adf6fe7: libc++ thread::join/detach models named the
+  macro _LIBCPP_NULL_THREAD and never type-checked; ~thread had no model.
+  Library models that fail to type-check otherwise: __throw_X tries X
+  first and falls back to std::exception (by design), libc++ sto*(wstring)
+  are retried narrowed (by design); a bodiless function stays visible as
+  "no body for callee".
+Left: gaps 10a/10c (__mfp8, aarch64), 12 (variant __emplace), 29/29b
+(ranges sort with a lambda); std::stack<bool> s({true, false}) does not
+uniquely resolve (binW238 too); the iterator_concept lazy typedef in an
+instantiation; under load, some dog-food files need more than 60 s.
+Verified on binW253 (02902560a7; the later rebase changed a test's
+formatting and spelled a model string with CPROVER_PREFIX, same bytes):
+the 13 suites, the paths, cprover-smt2 and z3 profiles (z3 complex2, as
+since post232), vacuity (1065: 1062 reached, 3 skipped), MSVC, macOS
+(142), the GCC 16 image (cbmc-cpp), cbmc-cpp core/libc++/KNOWNBUG, cpp,
+systemc, ~/cbmc_repro (19/19), the ~/cpp-rework-gaps reproducers (43/48,
+the 5 above), dog-fooding (241 files, TIMEOUT=400); JBMC (jbmc 714,
+jbmc-concurrency 37), unit (19575 assertions), cpplint, doxygen 1.15, IWYU
+(11 changed files, no removals), clang++-18 -Werror (12 files),
+clang-format 15 and 18 per commit.
