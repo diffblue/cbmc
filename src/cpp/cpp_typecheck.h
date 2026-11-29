@@ -1648,6 +1648,9 @@ protected:
   /// \p copy_initialization: `C x = e` ([over.match.copy]/1.1), where the
   /// notional constructors formed from explicit constructors are not
   /// candidates ([over.match.class.deduct]/5).
+  /// Set while deduce_class_template_arguments tries only the guides from
+  /// initializer-list constructors ([over.match.list]/1.1)
+  bool ctad_initializer_list_phase = false;
   std::optional<typet> deduce_class_template_arguments(
     const cpp_namet &class_template_name,
     const std::vector<exprt> &args,

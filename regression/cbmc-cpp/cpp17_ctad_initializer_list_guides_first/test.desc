@@ -1,0 +1,21 @@
+CORE
+main.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ two elements: SUCCESS$
+^\[main\.assertion\.2\] line \d+ the iterator constructor: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+static assertion failed
+^warning: ignoring
+^CONVERSION ERROR$
+--
+The explicit deduction guides were tried before the guides from
+initializer-list constructors, with the list's elements as the arguments:
+`vec v{1, 2}' was vec<long> through `vec(It, It) -> vec<long>'.  (Deducing
+std::vector's guide for `vec v{1, 2, 3}' instantiated its default template
+argument's traits<int>.)  g++ 13 and clang++ 18 accept this program, and it
+fails only its WRONG assertion.

@@ -382,10 +382,39 @@ std::optional<typet> cpp_typecheckt::deduce_class_template_arguments(
     // per argument, the rank and the cv tie-break of its conversion
     std::vector<std::pair<unsigned, unsigned>> conversions;
   };
+  // N5008 [over.match.class.deduct]/2, [over.match.list]/1.1: for a
+  // braced-init-list, the guides from initializer-list constructors are
+  // tried first, and the others only if none of those is viable (they are
+  // not even substituted: a default template argument of `vec(It, It, A)'
+  // naming `traits<It>::value_type' instantiated traits<int> for
+  // `vec v{1, 2, 3}')
+  if(braced_list && !ctad_initializer_list_phase)
+  {
+    struct phase_guardt
+    {
+      bool &flag;
+      explicit phase_guardt(bool &_flag) : flag(_flag)
+      {
+        flag = true;
+      }
+      ~phase_guardt()
+      {
+        flag = false;
+      }
+    } phase_guard{ctad_initializer_list_phase};
+    const std::optional<typet> from_initializer_list =
+      deduce_class_template_arguments(
+        class_template_name, typed_args, copy_initialization, braced_list);
+    if(from_initializer_list.has_value())
+      return from_initializer_list;
+  }
   std::vector<guide_candidatet> viable_guides;
   std::optional<typet> first_deduced_guide;
   for(const auto *gid : id_set)
   {
+    // the explicit guides are not initializer-list constructors
+    if(ctad_initializer_list_phase)
+      break;
     if(gid->id_class != cpp_idt::id_classt::TEMPLATE)
       continue;
     const symbolt *gsym = symbol_table.lookup(gid->identifier);
@@ -750,7 +779,9 @@ std::optional<typet> cpp_typecheckt::deduce_class_template_arguments(
       // An initializer-list constructor's guide deduces the list's element
       // type from each element (as an initializer_list<P> parameter does
       // from a braced list, [temp.deduct.call]/1).
-      for(int phase = braced_list ? 0 : 1; phase < 2; ++phase)
+      for(int phase = ctad_initializer_list_phase ? 0 : 1;
+          phase < (ctad_initializer_list_phase ? 1 : 2);
+          ++phase)
         for(const auto &mem : class_decl.type().find(ID_body).get_sub())
         {
           if(!deduced_types.empty())
@@ -977,6 +1008,10 @@ std::optional<typet> cpp_typecheckt::deduce_class_template_arguments(
         }
     }
   }
+
+  // only the initializer-list constructors' guides in that phase
+  if(ctad_initializer_list_phase && deduced_types.empty())
+    return {};
 
   // Aggregate deduction candidate (N5008 [over.match.class.deduct]/1,
   // C++20): if the class has no constructors of its own, a hypothetical
