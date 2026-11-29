@@ -1,0 +1,22 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ namespace scope: SUCCESS$
+^\[main\.assertion\.2\] line \d+ local: SUCCESS$
+^\[main\.assertion\.3\] line \d+ compound shift: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+address_arithmetic does not handle
+--
+A capture-default does not capture a namespace-scope variable
+([expr.prim.lambda.capture]/7), nor a local constexpr variable whose value is
+used ([basic.def.odr]/5).  `[&]' captured both by reference, taking the
+address of the variable's value, and symbolic execution stopped with
+"goto_symext::address_arithmetic does not handle constant".  g++ 13 and
+clang++ 18 accept this program, and it fails only its WRONG assertion.
