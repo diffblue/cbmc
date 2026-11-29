@@ -1,0 +1,21 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ the explicit specialization: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+The front end instantiates a class template specialization when it is named
+(unlike [temp.inst]/2), so vec<table<key>> instantiated hasher<key> from the
+primary template before the explicit specialization hasher<key> was declared,
+and table<key>::hash found no operator(): "symbol 'operator()' is unknown".
+An explicit specialization declared after such an instantiation now
+instantiates the specialization again, from the explicit specialization
+([temp.expl.spec]/7).  g++ 13 and clang++ 18 accept this program, and it
+fails only its WRONG assertion.

@@ -546,6 +546,15 @@ protected:
     bool &had_template_instantiation;
   };
 
+  /// Instantiate the specialization of \p primary_template for
+  /// \p template_args again, if one was instantiated from the primary
+  /// template before the explicit specialization for these arguments was
+  /// declared ([temp.expl.spec]/7)
+  void reinstantiate_from_explicit_specialization(
+    const source_locationt &source_location,
+    const symbolt &primary_template,
+    const cpp_template_args_non_tct &template_args);
+
   const symbolt &class_template_symbol(
     const source_locationt &source_location,
     const symbolt &template_symbol,

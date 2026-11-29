@@ -11,6 +11,7 @@ Author: Daniel Kroening, kroening@cs.cmu.edu
 
 #include <util/arith_tools.h>
 #include <util/base_exceptions.h> // IWYU pragma: keep
+#include <util/c_types.h>
 #include <util/simplify_expr.h>
 #include <util/std_code.h>
 #include <util/symbol_table_base.h>
@@ -2541,8 +2542,70 @@ void cpp_typecheckt::convert_class_template_specialization(
     declaration.partial_specialization_args() = template_args_non_tc;
     declaration.set_specialization_of(template_symbol.name);
 
+    const bool full_specialization =
+      declaration.template_type().template_parameters().empty() &&
+      declaration.type().find(ID_body).is_not_nil();
+
     typecheck_class_template(declaration);
+
+    // N5008 [temp.expl.spec]/7: an explicit specialization is declared
+    // before the first use that would cause an implicit instantiation.  The
+    // front end instantiates a specialization when it is named, which
+    // [temp.inst]/2 does not: `std::vector<std::unordered_map<K, V>>' as a
+    // member type, before `template <> struct std::hash<K>', instantiated
+    // std::hash<K> from the primary template, without operator() (CBMC's
+    // own goto-symex/solver_hardness.cpp, dog-fooding).  Instantiate such a
+    // specialization again, from the explicit specialization.
+    if(full_specialization)
+      reinstantiate_from_explicit_specialization(
+        cpp_name.source_location(), template_symbol, template_args_non_tc);
   }
+}
+
+void cpp_typecheckt::reinstantiate_from_explicit_specialization(
+  const source_locationt &source_location,
+  const symbolt &primary_template,
+  const cpp_template_args_non_tct &template_args)
+{
+  cpp_template_args_tct args_tc;
+  try
+  {
+    sfinae_contextt sfinae_guard{*this};
+    args_tc =
+      typecheck_template_args(source_location, primary_template, template_args);
+  }
+  catch(...)
+  {
+    return;
+  }
+  // the instance named as class_template_symbol names it, if it exists
+  const auto scope_it = cpp_scopes.id_map.find(primary_template.name);
+  if(scope_it == cpp_scopes.id_map.end() || scope_it->second == nullptr)
+    return;
+  const irep_idt instance_name =
+    id2string(
+      static_cast<cpp_scopet *>(scope_it->second)->get_parent().prefix) +
+    "tag-" + id2string(primary_template.base_name) + template_suffix(args_tc);
+  symbolt *writable = symbol_table.get_writeable(instance_name);
+  if(
+    writable == nullptr ||
+    (writable->type.id() != ID_struct && writable->type.id() != ID_union) ||
+    to_struct_union_type(writable->type).is_incomplete() ||
+    elaborations_in_progress.count(instance_name) != 0)
+  {
+    return;
+  }
+  // reset to the incomplete instance (as elaborate_class_template does for
+  // an instance whose base was dropped), and elaborate it again: it now
+  // matches the explicit specialization
+  erase_instance_members(*writable);
+  to_struct_union_type(writable->type).components().clear();
+  to_struct_union_type(writable->type).make_incomplete();
+  writable->type.set(ID_template_class_instance, true);
+  elaborate_class_template(
+    writable->type.id() == ID_union
+      ? static_cast<typet>(union_tag_typet{instance_name})
+      : static_cast<typet>(struct_tag_typet{instance_name}));
 }
 
 void cpp_typecheckt::convert_template_function_or_member_specialization(
