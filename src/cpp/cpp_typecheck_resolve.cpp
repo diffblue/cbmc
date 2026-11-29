@@ -7684,6 +7684,28 @@ exprt cpp_typecheck_resolvet::resolve(
   // __is_primary_template<iterator_traits<It>>.
   if(!qualified && fargs.in_use && !fargs.has_object)
     filter_hidden_friends(id_set, fargs);
+  // ... and not to qualified lookup (N5008 [dcl.meaning.general]/2,
+  // [basic.scope.scope]/2.9: a friend declaration binds no name): the
+  // `ranges::iter_move' in libc++'s
+  // _IterOps<_RangeAlgPolicy> names the customization point object, not
+  // filter_view's iterator's friend `iter_move' ("does not uniquely
+  // resolve", the member dropped)
+  else if(qualified)
+  {
+    for(auto it = id_set.begin(); it != id_set.end();)
+    {
+      const symbolt *symbol =
+        cpp_typecheck.symbol_table.lookup((*it)->identifier);
+      if(
+        symbol != nullptr &&
+        symbol->type.find(ID_C_hidden_friend_of).is_not_nil())
+      {
+        it = id_set.erase(it);
+      }
+      else
+        ++it;
+    }
+  }
 
   // Apply the [class.member.lookup]/4 hiding rule to the combined
   // candidate set: if the set contains members declared in distinct

@@ -1,0 +1,21 @@
+CORE
+main.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ the object: SUCCESS$
+^\[main\.assertion\.2\] line \d+ called: SUCCESS$
+^\[main\.assertion\.3\] line \d+ the friend, by ADL: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+does not uniquely resolve
+^warning: ignoring
+^CONVERSION ERROR$
+--
+Qualified lookup of `lib::f' found both the object in the inline namespace
+and the hidden friend of lib::S: "symbol 'f' does not uniquely resolve".  In
+libc++'s _IterOps<_RangeAlgPolicy>, `ranges::iter_move' failed this way in
+the instantiation, and the member was dropped.  g++ 13 and clang++ 18 accept
+this program, and it fails only its WRONG assertion.
