@@ -11425,25 +11425,16 @@ bool cpp_typecheck_resolvet::apply_default_template_arguments(
         {
           cpp_typecheck.get_message_handler().set_message_count(
             messaget::M_ERROR, sfinae_err_2);
-          // If this is an anonymous type parameter, the default
-          // argument is a SFINAE constraint (e.g.,
-          // typename = enable_if_t<...>).
-          const irep_idt &param_id = param.type().get(ID_identifier);
-          bool is_anonymous = param_id.empty();
-          if(!is_anonymous)
-          {
-            const std::string pid = id2string(param_id);
-            auto pos = pid.rfind("::");
-            const std::string local =
-              pos != std::string::npos ? pid.substr(pos + 2) : pid;
-            is_anonymous = local.empty() || local.find("anon") == 0;
-          }
-          if(is_anonymous)
-          {
-            // SFINAE constraint evaluation failed — reject the
-            // template (substitution failure is not an error).
-            return false;
-          }
+          // N5008 [temp.deduct.general]/5: the substitution of a default
+          // template argument failed, and so does deduction -- before the
+          // following defaults are substituted, which may rely on this one
+          // (libstdc++'s path(const _Source &, const locale &), whose
+          // `_Require2 = __value_type_is_char<_Source>' "must have already
+          // been checked by _Path<_Source>": for a file_status it
+          // instantiated __source_value_type_impl<file_status>, whose member
+          // typedef cannot be formed).  A named parameter's failure was
+          // tolerated, the candidate given up only after all the defaults.
+          return false;
         }
       }
       else if(param.has_default_argument() && param.id() != ID_type)

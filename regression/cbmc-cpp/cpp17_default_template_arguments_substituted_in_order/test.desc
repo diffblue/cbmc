@@ -1,0 +1,21 @@
+CORE
+main.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ the fallback: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+value_of instantiated
+^warning: ignoring
+^CONVERSION ERROR$
+--
+The default argument of the named parameter R fails, and so does deduction:
+the default of V is not substituted, and value_of<A> is not instantiated.  A
+named parameter's failure used to be tolerated until all the defaults had
+been substituted (libstdc++'s path(const _Source &, const locale &)
+instantiated __source_value_type_impl<file_status>, and dropped its member
+typedef); the result was the same, so this test passes either way.  g++ 13
+and clang++ 18 accept this program, and it fails only its WRONG assertion.
