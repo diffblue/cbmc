@@ -1,0 +1,14 @@
+CORE
+main.cpp
+--cpp17
+cannot instantiate the declaration of member 'x' of my_template$
+^CONVERSION ERROR$
+^EXIT=(1|6)$
+^SIGNAL=0$
+--
+^VERIFICATION SUCCESSFUL$
+--
+The instantiation of my_template<char> dropped the member it could not form
+and went on, and the program, which g++ 13 and clang++ 18 reject, was
+verified.  (cpp17_inline_class_member_recovery checked that a nested class
+whose base failed to instantiate did not drop the members that follow it.)

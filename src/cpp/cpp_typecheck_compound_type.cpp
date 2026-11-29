@@ -4336,17 +4336,10 @@ void cpp_typecheckt::typecheck_compound_body(symbolt &symbol)
   }
 
   Forall_operands(it, body)
-  { // N5008 [temp.inst]/11 (and the same pragmatic tolerance the
-    // member-template branch below already applies): during implicit
-    // instantiation of a class
-    // template, failure to process ONE member must not abort the
-    // remaining members.  Previously a mid-body throw (e.g. a
-    // qualified typedef-name member the front end cannot yet resolve)
-    // silently dropped every subsequent member -- including member
-    // class templates, whose absence from the instance scope later
-    // surfaced as a bogus program-wide "template scope '...' is
-    // ambiguous".  User code (empty instantiation stack) keeps strict
-    // error propagation.
+  { // a member declaration that cannot be formed is an error of the
+    // class, also in an instantiation (see the handler below); one that
+    // needs a class that is not complete yet is handled by the
+    // incomplete_dependency_exceptiont handlers
     const std::size_t member_errors_before =
       get_message_handler().get_message_count(messaget::M_ERROR);
     try
@@ -4384,27 +4377,7 @@ void cpp_typecheckt::typecheck_compound_body(symbolt &symbol)
           }
           // remember access mode
           declaration.set(ID_C_access, access);
-          // Per [temp.inst]/11: failure to convert one template member
-          // during class instantiation should not abort processing of
-          // siblings.  Catch and continue.
-          if(!instantiation_stack.empty())
-          {
-            const std::size_t errors_before =
-              get_message_handler().get_message_count(messaget::M_ERROR);
-            try
-            {
-              convert_template_declaration(declaration);
-            }
-            catch(...)
-            {
-              get_message_handler().set_message_count(
-                messaget::M_ERROR, errors_before);
-            }
-          }
-          else
-          {
-            convert_template_declaration(declaration);
-          }
+          convert_template_declaration(declaration);
           continue;
         }
 
@@ -4681,72 +4654,7 @@ void cpp_typecheckt::typecheck_compound_body(symbolt &symbol)
         }
         else
         {
-          // Per N5008 [class.mem.general]/3 + [temp.inst]: the
-          // member-specification declares the full set of members of
-          // the class.  A failure to elaborate one member's type must
-          // not silently drop sibling member-declarations or
-          // access-specifiers from the class body.  If the type is an
-          // inline class/struct/union/enum definition (i.e., a nested
-          // type whose definition is given here) and its elaboration
-          // throws — typically because a base-class template
-          // specialization in the inline definition fails to
-          // instantiate against CBMC's libstdc++ model — the existing
-          // unprotected call below would propagate the throw out of
-          // the body loop, causing every subsequent member declaration
-          // (and `cpp-public`/`cpp-protected` access specifiers) to be
-          // silently abandoned.  The visible symptom is the classic
-          // `symbol 'message_handler' is unknown` failure on CBMC's
-          // own `messaget` class: its `class mstreamt : public
-          // std::ostringstream` inline definition's elaboration aborts
-          // the body loop, so every later `protected:` plus its data
-          // members get dropped from the class scope.  Method bodies
-          // that reference the dropped data members then fail name
-          // lookup at typecheck-method-bodies time.
-          //
-          // Wrap the elaboration in a try/catch, mirroring the
-          // existing `kept_unresolved_cpp_name` pattern above: reset
-          // the error count and `continue;` to the next body item.
-          // The nested type is unusable downstream — references to it
-          // fail at their use site — but the body loop completes,
-          // sibling members register, and access transitions are
-          // preserved.
-          //
-          // Apply the recovery only when this is a NESTED inline
-          // definition AND it has a base-clause.  Inline definitions
-          // without bases (`class X { /* ... */ };`) cannot trigger
-          // the libstdc++ instantiation-chain failure that motivates
-          // the recovery, and keeping the strict behaviour for them
-          // means that genuine member-elaboration errors in plain
-          // user code still surface clearly.  This pattern matches
-          // the libstdc++ recovery use case (a nested class derived
-          // from a template specialization whose model is incomplete)
-          // without relaxing diagnostics for ordinary class members.
-          bool inline_def_with_base = false;
           if(
-            declaration.type().id() == ID_struct ||
-            declaration.type().id() == ID_union)
-          {
-            const irept &bases = declaration.type().find(ID_bases);
-            if(!bases.get_sub().empty())
-              inline_def_with_base = true;
-          }
-
-          if(instantiation_stack.empty() && inline_def_with_base)
-          {
-            const std::size_t errors_before =
-              get_message_handler().get_message_count(messaget::M_ERROR);
-            try
-            {
-              typecheck_type(declaration.type());
-            }
-            catch(...)
-            {
-              get_message_handler().set_message_count(
-                messaget::M_ERROR, errors_before);
-              continue;
-            }
-          }
-          else if(
             is_typedef && !instantiation_stack.empty() &&
             !declaration.declarators().empty() &&
             declaration.declarators().front().name().get_base_name() ==
@@ -4889,15 +4797,10 @@ void cpp_typecheckt::typecheck_compound_body(symbolt &symbol)
             continue;
           }
 
-          // Per [temp.res] and [temp.inst]/11: type-checking a member
-          // declaration during class template instantiation may fail
-          // because a dependent name cannot be resolved in the current
-          // instantiation context (for example
-          //   typedef typename __alloc_traits::pointer pointer;
-          // when __alloc_traits itself requires further instantiation).
-          // The failure is local to the member being processed; letting
-          // sibling members continue lets the class scope accumulate
-          // the typedefs/members that do not depend on the failing one.
+          // N5008 [temp.inst]/2: type-checking a member declaration during
+          // class template instantiation may need a class that is not
+          // complete yet (incomplete_dependency_exceptiont); unless the
+          // member needs it complete, that failure is local to the member.
           if(!instantiation_stack.empty())
           {
             const std::size_t errors_before =
@@ -4964,8 +4867,8 @@ void cpp_typecheckt::typecheck_compound_body(symbolt &symbol)
                 }
                 catch(...)
                 {
-                  get_message_handler().set_message_count(
-                    messaget::M_ERROR, errors_before);
+                  skip_typechecking_elaborate = old_skip;
+                  throw;
                 }
                 skip_typechecking_elaborate = old_skip;
               }
@@ -4980,11 +4883,6 @@ void cpp_typecheckt::typecheck_compound_body(symbolt &symbol)
                   is_typedef,
                   is_mutable);
               }
-            }
-            catch(...)
-            {
-              get_message_handler().set_message_count(
-                messaget::M_ERROR, errors_before);
             }
           }
           else if(kept_unresolved_cpp_name)
@@ -5372,10 +5270,38 @@ void cpp_typecheckt::typecheck_compound_body(symbolt &symbol)
     }
     catch(...)
     {
-      if(instantiation_stack.empty())
-        throw;
-      get_message_handler().set_message_count(
-        messaget::M_ERROR, member_errors_before);
+      // N5008 [temp.inst]/3: the implicit instantiation of a class template
+      // specialization instantiates the declarations of its members, and a
+      // member declaration that cannot be formed makes the program
+      // ill-formed -- it is not a substitution failure of the member alone
+      // ([temp.deduct.general]/8 concerns the immediate context of a
+      // deduction).  Dropping the member and going on hid the error, and a
+      // use of the member then failed (or found another declaration).  A
+      // failure that has not been reported is reported here.
+      if(
+        !instantiation_stack.empty() && sfinae_context_depth == 0 &&
+        get_message_handler().get_message_count(messaget::M_ERROR) ==
+          member_errors_before)
+      {
+        irep_idt member;
+        source_locationt location = it->source_location();
+        if(it->id() == ID_cpp_declaration)
+        {
+          const cpp_declarationt &declaration = to_cpp_declaration(*it);
+          if(!declaration.declarators().empty())
+          {
+            const cpp_namet &name = declaration.declarators().front().name();
+            member = name.get_base_name();
+            if(location.is_nil() || location.get_line().empty())
+              location = name.source_location();
+          }
+        }
+        show_instantiation_stack(error());
+        error().source_location = location;
+        error() << "cannot instantiate the declaration of member '" << member
+                << "' of " << symbol.base_name << eom;
+      }
+      throw;
     }
   }
 
