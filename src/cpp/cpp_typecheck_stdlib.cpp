@@ -26,6 +26,7 @@
 #include "cpp_typecheck.h"
 #include "itanium_abi_cpp_zero_initializer.h"
 
+#include <functional>
 #include <set>
 #include <sstream>
 
@@ -1923,6 +1924,12 @@ static const std::map<std::string, std::string> &library_source_models()
      " _State *__q = static_cast<_State *>(__p); __q->_M_run(); delete __q;"
      " return nullptr; };"
      " pthread_create(&_M_id._M_thread, nullptr, __run, __s); }"},
+    // libstdc++ src/c++11/assert_fail.cc: a precondition of the library is
+    // violated (with _GLIBCXX_ASSERTIONS, the default without optimization
+    // since GCC 15); it reports the failure and aborts
+    {"std::__glibcxx_assert_fail",
+     "{ " CPROVER_PREFIX "assert(0, \"libstdc++ precondition\");"
+     " " CPROVER_PREFIX "assume(0); }"},
     {"std::thread::join",
      "{ pthread_join(_M_id._M_thread, nullptr); _M_id = id(); }"},
     {"std::thread::detach", "{ _M_id = id(); }"},
@@ -2668,6 +2675,25 @@ bool cpp_typecheckt::define_by_model(
     exprt body = declaration.declarators().front().value();
 
     symbolt &symbol = symbol_table.get_writeable_ref(identifier);
+    // the model is the body of the library function: so are its locations
+    // (the names of the properties it has)
+    std::function<void(irept &)> relocate = [&symbol, &relocate](irept &n)
+    {
+      if(n.find(ID_C_source_location).is_not_nil())
+      {
+        source_locationt &location =
+          static_cast<source_locationt &>(n.add(ID_C_source_location));
+        location.set_function(symbol.name);
+      }
+      for(auto &sub : n.get_sub())
+        relocate(sub);
+      for(auto &named : n.get_named_sub())
+      {
+        if(named.first != ID_C_source_location)
+          relocate(named.second);
+      }
+    };
+    relocate(body);
     // a parameter the declaration leaves unnamed (libstdc++'s
     // `rethrow_exception(exception_ptr)') is __CPROVER_parameter<n> in the
     // model
@@ -3381,42 +3407,6 @@ void cpp_typecheckt::provide_stdlib_bodies()
       continue;
     }
 
-    if(base == "__do_upcast" && name.find("type_info") != std::string::npos)
-    {
-      // type_info::__do_upcast — RTTI helper, provide empty body
-      ensure_parameter_symbols(symbol, symbol_table);
-      symbol.value = code_blockt();
-      symbol.value.type() = symbol.type;
-      deferred_typechecking.erase(symbol.name);
-      continue;
-    }
-
-    if(name.find("std::any::any") != std::string::npos && symbol.value.is_nil())
-    {
-      // std::any constructor — deferred type-checking fails on GCC 12/15
-      // due to noexcept specifier with __is_nothrow_new_constructible.
-      // Provide empty body (any_cast will return nondet).
-      ensure_parameter_symbols(symbol, symbol_table);
-      symbol.value = code_blockt();
-      symbol.value.type() = symbol.type;
-      deferred_typechecking.erase(symbol.name);
-      continue;
-    }
-
-    // GCC 16+ system header functions that lack bodies.
-    if(
-      symbol.value.is_nil() &&
-      (name == "__glibcxx_assert_fail" || name == "std::__glibcxx_assert_fail"))
-    {
-      // libstdc++ assertion handler — provide empty body (assume no
-      // assertion failures in the standard library).
-      ensure_parameter_symbols(symbol, symbol_table);
-      symbol.value = code_blockt();
-      symbol.value.type() = symbol.type;
-      deferred_typechecking.erase(symbol.name);
-      continue;
-    }
-
     // libc++ (LLVM) defines these in libc++.so (src/ios.cpp,
     // src/locale.cpp), so CBMC sees no body and every stream's state is
     // nondeterministic.  Model them by their specified effects:
@@ -3910,20 +3900,6 @@ void cpp_typecheckt::provide_stdlib_bodies()
       deferred_typechecking.erase(symbol.name);
       continue;
     }
-    if(
-      base == "_S_copy_chars" && name.find("basic_string") != std::string::npos)
-    {
-      // _S_copy_chars(p, k1, k2) copies characters from [k1,k2) to p.
-      // For pointer iterators this is memcpy(p, k1, k2-k1).
-      // Provide an empty body — the copy is not needed for verification
-      // of string size/length properties.
-      ensure_parameter_symbols(symbol, symbol_table);
-      symbol.value = code_blockt();
-      symbol.value.type() = symbol.type;
-      deferred_typechecking.erase(symbol.name);
-      continue;
-    }
-
     if(base == "_S_relocate" && name.find("vector") != std::string::npos)
     {
       // _S_relocate(first, last, result, alloc) → copy [first,last) to
@@ -4081,17 +4057,6 @@ void cpp_typecheckt::provide_stdlib_bodies()
           }
         }
       }
-    }
-    else if(
-      base == "deallocate" &&
-      name.find("allocator_traits") != std::string::npos)
-    {
-      // allocator_traits::deallocate — make it a no-op for verification
-      code_blockt block;
-      ensure_parameter_symbols(symbol, symbol_table);
-      symbol.value = std::move(block);
-      symbol.value.type() = symbol.type;
-      deferred_typechecking.erase(symbol.name);
     }
     else if(
       (base == "logic_error" || base == "runtime_error" ||
