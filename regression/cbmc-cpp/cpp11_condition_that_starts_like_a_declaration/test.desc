@@ -1,0 +1,20 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ expression conditions: SUCCESS$
+^\[main\.assertion\.2\] line \d+ declaration conditions: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^PARSING ERROR$
+--
+A condition is a declaration only if it can be parsed as one completely
+([stmt.ambig], [stmt.pre]/1).  `if(m && box{2} >= x)' with a variable m was
+parsed as the declaration `m &&box{2}' of a reference named box, followed by
+a parse error (CBMC's own util/lower_byte_operators.cpp, dog-fooding).
+g++ 13 and clang++ 18 accept this program, and it fails only its WRONG
+assertion.

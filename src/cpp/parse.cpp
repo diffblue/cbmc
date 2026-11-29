@@ -14601,7 +14601,11 @@ bool Parser::rCondition(exprt &statement)
 
   cpp_declarationt declaration;
 
-  if(rSimpleDeclaration(declaration))
+  // [stmt.pre]/1, [stmt.ambig]: a condition is a declaration only if it can
+  // be parsed as one completely -- `if(m && B{2} >= x)' with m a variable
+  // starts like the declaration `m &&B{2}' of a reference B, but is an
+  // expression (CBMC's own util/lower_byte_operators.cpp, dog-fooding)
+  if(rSimpleDeclaration(declaration) && lex.LookAhead(0) == ')')
   {
     statement=codet(ID_decl);
     statement.add_to_operands(std::move(declaration));
