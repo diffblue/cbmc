@@ -1,0 +1,15 @@
+CORE libcxx
+main.cpp
+--cpp11 --stdlib libc++ --show-goto-functions
+^std::__1::thread::join\(this\) /\*
+^ *CALL std::__1::__libcpp_thread_join\(
+^std::__1::thread::detach\(this\) /\*
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+The models of join and detach named _LIBCPP_NULL_THREAD, a macro, and did
+not type-check (a model is not preprocessed); the two functions were left
+without a body.

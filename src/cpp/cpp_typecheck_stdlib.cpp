@@ -1934,10 +1934,15 @@ static const std::map<std::string, std::string> &library_source_models()
      "{ pthread_join(_M_id._M_thread, nullptr); _M_id = id(); }"},
     {"std::thread::detach", "{ _M_id = id(); }"},
     // libc++ src/thread.cpp: the same, for the thread libc++'s header
-    // started with __libcpp_thread_create (pthread_create)
+    // started with __libcpp_thread_create (pthread_create); a model is not
+    // preprocessed, so not _LIBCPP_NULL_THREAD but its value, a
+    // value-initialized __libcpp_thread_t
     {"libc++:std::__1::thread::join",
-     "{ __libcpp_thread_join(&__t_); __t_ = _LIBCPP_NULL_THREAD; }"},
-    {"libc++:std::__1::thread::detach", "{ __t_ = _LIBCPP_NULL_THREAD; }"},
+     "{ __libcpp_thread_join(&__t_); __t_ = __libcpp_thread_t(); }"},
+    {"libc++:std::__1::thread::detach", "{ __t_ = __libcpp_thread_t(); }"},
+    // [thread.thread.destr]/1: a joinable thread's destructor terminates
+    {"libc++:std::__1::thread::~thread",
+     "{ if(!__libcpp_thread_isnull(&__t_)) terminate(); }"},
     // libstdc++exp's <debugging> (N5008 [debugging.utility]): whether a
     // debugger is present is the environment's business, so either answer
     // is possible (/4: the default behaviour is implementation-defined);
