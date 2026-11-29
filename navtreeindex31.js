@@ -1,5 +1,6 @@
 var NAVTREEINDEX31 =
 {
+"classfind__is__fresh__calls__visitort.html#acf260491194d4390d7f3bfed2cc73d4e":[5,0,490,0],
 "classfixed__keys__map__wrappert.html":[5,0,491],
 "classfixed__keys__map__wrappert.html#a05bc8b952e59438c5be8bd506f8d2518":[5,0,491,5],
 "classfixed__keys__map__wrappert.html#a09074be75025e8ff9df2f0668f86ce8d":[5,0,491,24],
@@ -248,6 +249,5 @@ var NAVTREEINDEX31 =
 "classflow__insensitive__analysis__baset.html#a070719395d9a833b19d9e0b0869cc327":[5,0,506,8],
 "classflow__insensitive__analysis__baset.html#a14db47e265b5a6ba5e48023ac3834cc2":[5,0,506,29],
 "classflow__insensitive__analysis__baset.html#a1b2a93eaa44ac69acda4950154858ac3":[5,0,506,7],
-"classflow__insensitive__analysis__baset.html#a1b4394d29d1d8411066c2be672094075":[5,0,506,3],
-"classflow__insensitive__analysis__baset.html#a1e7a57d96790ae37b4a8278a1b442531":[5,0,506,30]
+"classflow__insensitive__analysis__baset.html#a1b4394d29d1d8411066c2be672094075":[5,0,506,3]
 };

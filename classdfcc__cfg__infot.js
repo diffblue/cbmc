@@ -7,6 +7,7 @@ var classdfcc__cfg__infot =
     [ "get_loops_toposorted", "classdfcc__cfg__infot.html#a748d1861b25208187db7b0684a010128", null ],
     [ "get_outer_loop_identifier", "classdfcc__cfg__infot.html#a1c7075c4d098296983bb7fd0e65abfba", null ],
     [ "get_outer_write_set", "classdfcc__cfg__infot.html#abc6b5481e5f664eb063a9a001b8a0df6", null ],
+    [ "get_scope_id", "classdfcc__cfg__infot.html#a957754227fefa9be929ddadc6866f098", null ],
     [ "get_top_level_tracked", "classdfcc__cfg__infot.html#a3dc8f254428fa2a740132aec19c46798", null ],
     [ "get_top_level_write_set", "classdfcc__cfg__infot.html#afddcac3ee895c3078d65517121a2aeac", null ],
     [ "get_tracked_set", "classdfcc__cfg__infot.html#a879fae9bc403c0071bbb25509bf3c486", null ],

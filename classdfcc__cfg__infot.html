@@ -147,6 +147,8 @@ Private Member Functions</h2></td></tr>
 <tr class="memdesc:a519cef9a0785239283213f8c65d7b3f1"><td class="mdescLeft">&#160;</td><td class="mdescRight">True iff <code class="param">id</code> is in the valid range for a loop id for this function.  <br /></td></tr>
 <tr class="memitem:ae12cf957524923724fb85aac4d93b57f" id="r_ae12cf957524923724fb85aac4d93b57f"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae12cf957524923724fb85aac4d93b57f">top_level_id</a> () const</td></tr>
 <tr class="memdesc:ae12cf957524923724fb85aac4d93b57f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the top level ID.  <br /></td></tr>
+<tr class="memitem:a957754227fefa9be929ddadc6866f098" id="r_a957754227fefa9be929ddadc6866f098"><td class="memItemLeft" align="right" valign="top">std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a957754227fefa9be929ddadc6866f098">get_scope_id</a> (<a class="el" href="classgoto__programt.html#a4fbd003af91fdc813da302d90a00513d">goto_programt::const_targett</a> target) const</td></tr>
+<tr class="memdesc:a957754227fefa9be929ddadc6866f098"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the id of the scope whose write set, local set and tracked set apply to <code class="param">target:</code> the innermost loop containing <code class="param">target</code> that is not [must_skip], or the top level id.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
@@ -287,7 +289,7 @@ Private Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00487">487</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00486">486</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
 
 </div>
 </div>
@@ -309,7 +311,7 @@ Private Attributes</h2></td></tr>
 
 <p>Returns the id of the first outer loop (including this one) that is not skipped, or the top level id. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00659">659</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00654">654</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
 
 </div>
 </div>
@@ -330,7 +332,7 @@ Private Attributes</h2></td></tr>
 
 <p>Returns the set of local variable for the scope where that target instruction is found. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00707">707</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00704">704</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
 
 </div>
 </div>
@@ -351,7 +353,7 @@ Private Attributes</h2></td></tr>
 
 <p>Returns the loop info for that loop_id. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00734">734</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00727">727</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
 
 </div>
 </div>
@@ -399,7 +401,7 @@ Private Attributes</h2></td></tr>
 
 <p>Finds the DFCC id of the loop that contains the given loop, returns nullopt when the loop has no outer loop. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00741">741</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00734">734</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
 
 </div>
 </div>
@@ -420,7 +422,36 @@ Private Attributes</h2></td></tr>
 
 <p>Returns the write set of the outer loop of that loop or the top level write set if that loop has no outer loop. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00724">724</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00717">717</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a957754227fefa9be929ddadc6866f098" name="a957754227fefa9be929ddadc6866f098"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a957754227fefa9be929ddadc6866f098">&#9670;&#160;</a></span>get_scope_id()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t dfcc_cfg_infot::get_scope_id </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classgoto__programt.html#a4fbd003af91fdc813da302d90a00513d">goto_programt::const_targett</a></td>          <td class="paramname"><span class="paramname"><em>target</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns the id of the scope whose write set, local set and tracked set apply to <code class="param">target:</code> the innermost loop containing <code class="param">target</code> that is not [must_skip], or the top level id. </p>
+
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00666">666</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
 
 </div>
 </div>
@@ -497,7 +528,7 @@ Private Attributes</h2></td></tr>
 
 <p>Returns the subset of local variable that are explicitly tracked in the write set for the scope where that target instruction is found. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00689">689</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00690">690</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
 
 </div>
 </div>
@@ -518,7 +549,7 @@ Private Attributes</h2></td></tr>
 
 <p>Returns the write set variable to use for the given instruction Returns the write set for the loop, or one of the outer loops, or top level, passing through all loops that are [must_skip]. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00671">671</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00676">676</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
 
 </div>
 </div>
@@ -547,7 +578,7 @@ Private Attributes</h2></td></tr>
 
 <p>True iff <code class="param">id</code> is in the valid range for a loop id for this function. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00771">771</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00764">764</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
 
 </div>
 </div>
@@ -576,7 +607,7 @@ Private Attributes</h2></td></tr>
 
 <p>True iff <code class="param">id</code> is in the valid range for a loop id for this function. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00766">766</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00759">759</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
 
 </div>
 </div>
@@ -605,7 +636,7 @@ Private Attributes</h2></td></tr>
 
 <p>True iff <code class="param">id</code> is in the valid range for a loop id or is equal to the top level id for this function. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00761">761</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00754">754</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
 
 </div>
 </div>
@@ -630,7 +661,7 @@ Private Attributes</h2></td></tr>
 <li>lhs depends on some non-local roots. </li>
 </ol>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00905">905</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00898">898</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
 
 </div>
 </div>
@@ -651,7 +682,7 @@ Private Attributes</h2></td></tr>
 
 <p>True iff a DECL ident must be tracked in the write set of the loop that contains the DECL. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00781">781</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00774">774</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
 
 </div>
 </div>
@@ -670,7 +701,7 @@ Private Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00615">615</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00610">610</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
 
 </div>
 </div>
@@ -699,7 +730,7 @@ Private Attributes</h2></td></tr>
 
 <p>Returns the top level ID. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00776">776</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00769">769</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
 
 </div>
 </div>
@@ -774,7 +805,7 @@ Private Attributes</h2></td></tr>
 
 <p>Map from loop identifier to loop info struct. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00350">350</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00355">355</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
 
 </div>
 </div>
@@ -824,7 +855,7 @@ Private Attributes</h2></td></tr>
 
 <p>Set of identifiers DECL at top level. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00344">344</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00349">349</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
 
 </div>
 </div>
@@ -850,7 +881,7 @@ Private Attributes</h2></td></tr>
 
 <p>Loop identifiers for top level loops (ie for loops that are not nested in in another loop). </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00341">341</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00346">346</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
 
 </div>
 </div>
@@ -876,7 +907,7 @@ Private Attributes</h2></td></tr>
 
 <p>Set of identifiers DECL at top level. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00347">347</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00352">352</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
 
 </div>
 </div>
@@ -926,7 +957,7 @@ Private Attributes</h2></td></tr>
 
 <p>Loop identifiers sorted from most deeply nested to less deeply nested. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00337">337</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00342">342</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
 
 </div>
 </div>
