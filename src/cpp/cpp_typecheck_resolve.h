@@ -18,6 +18,7 @@ Author: Daniel Kroening, kroening@cs.cmu.edu
 #include <optional>
 
 class cpp_namet;
+class code_typet;
 class cpp_typecheck_fargst;
 class cpp_declarationt;
 class cpp_declaratort;
@@ -82,6 +83,23 @@ public:
     const cpp_template_args_tct &arguments,
     std::size_t first);
   typet canonical_function_type(const typet &code);
+
+  /// N5008 [temp.deduct.decl]/1: deduce the template arguments of the
+  /// specialization of the function template \p template_symbol that a
+  /// declaration of function type \p declared_type (an explicit
+  /// specialization) refers to.
+  /// \param template_symbol: a function template
+  /// \param declared_type: the type-checked function type of the declaration
+  /// \param explicit_args: the explicitly specified template arguments
+  ///   (some unassigned), or nil
+  /// \param location: the location of the declaration
+  /// \return the template arguments, or nil if the template has no
+  ///   specialization of that type
+  cpp_template_args_tct deduce_template_args_from_declaration(
+    const symbolt &template_symbol,
+    const code_typet &declared_type,
+    const irept &explicit_args,
+    const source_locationt &location);
 
   void guess_template_args(
     const typet &template_parameter,

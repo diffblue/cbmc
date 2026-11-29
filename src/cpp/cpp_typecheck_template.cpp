@@ -3042,6 +3042,17 @@ void cpp_typecheckt::convert_template_function_or_member_specialization(
 
     cpp_name.get_sub().pop_back();
 
+    // N5008 [temp.expl.spec]/11: trailing template arguments that can be
+    // deduced ([temp.deduct.decl]) may be left unspecified --
+    // `template <> int *f<>(int *)' of `template <class T> T f(T)'
+    if(template_args.has_unassigned())
+    {
+      const cpp_template_args_tct deduced = deduce_from_explicit_specialization(
+        declaration, declarator, template_symbol, template_args);
+      if(deduced.is_not_nil())
+        template_args = deduced;
+    }
+
     typet specialization;
     specialization.swap(declarator);
     // N5008 [temp.expl.spec]/1: an explicit specialization is a declaration
@@ -3061,6 +3072,85 @@ void cpp_typecheckt::convert_template_function_or_member_specialization(
   }
   else
   {
+    // N5008 [temp.expl.spec]/11: without a template argument list, all the
+    // template arguments are deduced ([temp.deduct.decl]) -- `template <>
+    // int *f(int *)' declares f<int *> of `template <class T> T f(T)'.
+    if(
+      cpp_name.get_sub().size() == 1 &&
+      cpp_name.get_sub().front().id() == ID_name)
+    {
+      const irep_idt base_name = cpp_name.get_sub().front().get(ID_identifier);
+      std::vector<std::pair<const symbolt *, cpp_template_args_tct>> matches;
+      for(const auto *id : cpp_scopes.current_scope().lookup(
+            base_name, cpp_scopet::SCOPE_ONLY, cpp_idt::id_classt::TEMPLATE))
+      {
+        const symbolt &candidate = lookup(id->identifier);
+        if(
+          candidate.type.id() != ID_cpp_declaration ||
+          candidate.type.find(ID_specialization_of).is_not_nil() ||
+          to_cpp_declaration(candidate.type).is_class_template())
+        {
+          continue;
+        }
+        const cpp_template_args_tct deduced =
+          deduce_from_explicit_specialization(
+            declaration,
+            declarator,
+            candidate,
+            static_cast<const cpp_template_args_tct &>(get_nil_irep()));
+        if(deduced.is_not_nil())
+          matches.emplace_back(&candidate, deduced);
+      }
+      // [temp.deduct.decl]/2: of several matches, the most specialized one
+      // ([temp.func.order])
+      const auto more_specialized = [this](const symbolt &a, const symbolt &b)
+      {
+        return function_template_at_least_as_specialised(
+                 to_cpp_declaration(a.type),
+                 to_cpp_declaration(b.type),
+                 a.name,
+                 b.name) &&
+               !function_template_at_least_as_specialised(
+                 to_cpp_declaration(b.type),
+                 to_cpp_declaration(a.type),
+                 b.name,
+                 a.name);
+      };
+      const symbolt *match = nullptr;
+      cpp_template_args_tct match_args;
+      for(const auto &candidate : matches)
+      {
+        if(std::all_of(
+             matches.begin(),
+             matches.end(),
+             [&](const auto &other)
+             {
+               return other.first == candidate.first ||
+                      more_specialized(*candidate.first, *other.first);
+             }))
+        {
+          match = candidate.first;
+          match_args = candidate.second;
+        }
+      }
+      // without a most specialized one, keep the declaration an overload, as
+      // before
+      if(match != nullptr)
+      {
+        typet specialization;
+        specialization.swap(declarator);
+        specialization.add("#explicit_specialization_type") =
+          declaration.type();
+        instantiate_template(
+          cpp_name.source_location(),
+          *match,
+          match_args,
+          match_args,
+          specialization);
+        return;
+      }
+    }
+
     // Just overloading, but this is still a template
     // for disambiguation purposes!
     // http://www.gotw.ca/publications/mill17.htm
@@ -3071,6 +3161,32 @@ void cpp_typecheckt::convert_template_function_or_member_specialization(
     new_declaration.set(ID_C_template, ""); // todo, get identifier
 
     convert_non_template_declaration(new_declaration);
+  }
+}
+
+cpp_template_args_tct cpp_typecheckt::deduce_from_explicit_specialization(
+  const cpp_declarationt &declaration,
+  const cpp_declaratort &declarator,
+  const symbolt &template_symbol,
+  const cpp_template_args_tct &explicit_args)
+{
+  sfinae_contextt sfinae_guard{*this};
+  try
+  {
+    typet declared_type = declarator.merge_type(declaration.type());
+    typecheck_type(declared_type);
+    if(declared_type.id() != ID_code)
+      return static_cast<const cpp_template_args_tct &>(get_nil_irep());
+    cpp_typecheck_resolvet resolver{*this};
+    return resolver.deduce_template_args_from_declaration(
+      template_symbol,
+      to_code_type(declared_type),
+      explicit_args,
+      declarator.name().source_location());
+  }
+  catch(...)
+  {
+    return static_cast<const cpp_template_args_tct &>(get_nil_irep());
   }
 }
 

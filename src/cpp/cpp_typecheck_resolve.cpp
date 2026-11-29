@@ -13213,6 +13213,88 @@ void cpp_typecheck_resolvet::record_deduced_function_parameter_pack(
   }
 }
 
+/// \return whether \p a and \p b are the same type, with the same
+///   cv-qualifiers and references below the top level of a function
+///   parameter's type ([dcl.fct]/5 drops the top-level ones)
+static bool same_parameter_type(const typet &a, const typet &b, bool top)
+{
+  if(a != b)
+    return false;
+  if(
+    is_reference(a) != is_reference(b) ||
+    is_rvalue_reference(a) != is_rvalue_reference(b))
+  {
+    return false;
+  }
+  if(
+    !top && (a.get_bool(ID_C_constant) != b.get_bool(ID_C_constant) ||
+             a.get_bool(ID_C_volatile) != b.get_bool(ID_C_volatile)))
+  {
+    return false;
+  }
+  if(a.id() == ID_pointer || a.id() == ID_array)
+  {
+    return same_parameter_type(
+      to_type_with_subtype(a).subtype(),
+      to_type_with_subtype(b).subtype(),
+      false);
+  }
+  return true;
+}
+
+cpp_template_args_tct
+cpp_typecheck_resolvet::deduce_template_args_from_declaration(
+  const symbolt &template_symbol,
+  const code_typet &declared_type,
+  const irept &explicit_args,
+  const source_locationt &location)
+{
+  source_location = location;
+  original_scope = &cpp_typecheck.cpp_scopes.current_scope();
+
+  // [temp.deduct.decl]/1 deduces P, the template's function type, from A,
+  // the declaration's: as a call would from arguments of A's parameter
+  // types, lvalues for lvalue references, ...
+  exprt templ = symbol_exprt{template_symbol.name, template_symbol.type};
+  if(explicit_args.is_not_nil())
+    templ.add(ID_C_template_arguments) = explicit_args;
+  cpp_typecheck_fargst fargs;
+  fargs.in_use = true;
+  for(const auto &parameter : declared_type.parameters())
+  {
+    const typet &type = parameter.type();
+    const bool lvalue = is_reference(type);
+    symbol_exprt argument{
+      "deduction_from_declaration",
+      lvalue || is_rvalue_reference(type) ? to_reference_type(type).base_type()
+                                          : type};
+    if(lvalue)
+      argument.set(ID_C_lvalue, true);
+    fargs.operands.push_back(argument);
+  }
+  const exprt instance = guess_function_template_args(templ, fargs);
+  if(
+    instance.id() != ID_template_function_instance ||
+    instance.type().id() != ID_code)
+  {
+    return static_cast<const cpp_template_args_tct &>(get_nil_irep());
+  }
+
+  // ... and P after substitution is A
+  const code_typet::parameterst &deduced =
+    to_code_type(instance.type()).parameters();
+  const code_typet::parameterst &declared = declared_type.parameters();
+  if(deduced.size() != declared.size())
+    return static_cast<const cpp_template_args_tct &>(get_nil_irep());
+  for(std::size_t i = 0; i < deduced.size(); ++i)
+  {
+    if(!same_parameter_type(deduced[i].type(), declared[i].type(), true))
+      return static_cast<const cpp_template_args_tct &>(get_nil_irep());
+  }
+  return static_cast<const cpp_template_args_tct &>(
+    instance.type().find(ID_C_template_arguments));
+}
+
 exprt cpp_typecheck_resolvet::guess_function_template_args(
   const exprt &expr,
   const cpp_typecheck_fargst &fargs)

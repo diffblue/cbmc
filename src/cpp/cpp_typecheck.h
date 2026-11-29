@@ -559,6 +559,19 @@ protected:
   cpp_scopet::id_sett
   primary_class_templates_to_specialize(const irep_idt &base_name);
 
+  /// N5008 [temp.expl.spec]/11, [temp.deduct.decl]/1: the template
+  /// arguments of the specialization of the function template
+  /// \p template_symbol that the explicit specialization \p declaration
+  /// with \p declarator declares, given the explicitly specified
+  /// \p explicit_args (some unassigned), or nil
+  /// \return the template arguments, or nil if there is no such
+  ///   specialization
+  cpp_template_args_tct deduce_from_explicit_specialization(
+    const cpp_declarationt &declaration,
+    const cpp_declaratort &declarator,
+    const symbolt &template_symbol,
+    const cpp_template_args_tct &explicit_args);
+
   /// \return the identifier of the specialization of \p primary_template
   ///   for \p template_args, or the empty identifier
   irep_idt class_template_instance_name(

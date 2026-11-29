@@ -1,0 +1,29 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ f<> deduced: SUCCESS$
+^\[main\.assertion\.2\] line \d+ f<> called with f<int \*>: SUCCESS$
+^\[main\.assertion\.3\] line \d+ no template argument list: SUCCESS$
+^\[main\.assertion\.4\] line \d+ called with g<long>: SUCCESS$
+^\[main\.assertion\.5\] line \d+ reference parameter: SUCCESS$
+^\[main\.assertion\.6\] line \d+ trailing argument: SUCCESS$
+^\[main\.assertion\.7\] line \d+ the more specialized template: SUCCESS$
+^\[main\.assertion\.8\] line \d+ called with k<int>: SUCCESS$
+^\[main\.assertion\.9\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+no body for callee
+^warning: ignoring
+^CONVERSION ERROR$
+--
+An explicit specialization of a function template whose template arguments
+are deduced from its function type, `template <> int *f<>(int *)' or
+`template <> long g(long)', was not used: `f<>' left the argument unassigned,
+and without a template argument list the declaration became an overload that
+calls naming the template arguments (`g<long>(1l)') did not use.  The
+arguments are now deduced ([temp.expl.spec]/11, [temp.deduct.decl]); of
+several matching templates the most specialized one is used.  g++ 13 and
+clang++ 18 accept this program, and it fails only its WRONG assertion.
