@@ -11,7 +11,6 @@ static_assert condition is not a constant expression
 static assertion failed
 ^warning: ignoring
 Invariant check failed
-dropped the body
 --
 N5008 [dcl.init.list]/5-6, [expr.const]/4.1, [expr.add], [expr.eq]: a
 constexpr function over a std::initializer_list argument.  Non-vacuous: the

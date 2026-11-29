@@ -13,7 +13,6 @@ main.cpp
 ^warning: ignoring
 ^CONVERSION ERROR$
 is unknown$
-dropped the body
 --
 N5008 [temp.deduct.general]/8: type deduction fails when substituting the
 deduced arguments forms an invalid type, e.g. a reference to void.  The

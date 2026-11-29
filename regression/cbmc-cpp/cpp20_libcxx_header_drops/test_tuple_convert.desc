@@ -10,7 +10,6 @@ tuple_convert.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body of system-header function
 --
 libc++ (LLVM 18) <tuple>: `std::tuple<int> c(std::forward_as_tuple(3))'.
 tuple<int>'s element-wise constructor tuple(_Up &&...) is removed by its

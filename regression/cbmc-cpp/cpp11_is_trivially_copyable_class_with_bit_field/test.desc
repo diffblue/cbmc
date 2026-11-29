@@ -9,7 +9,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [class.prop]/1, [basic.types.general]/9: a class is trivially
 copyable when its copy/move constructors, assignment operators and

@@ -7,7 +7,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [expr.prim.fold] + [temp.variadic]/14: a fold expression over a
 function parameter pack in a MEMBER function template's body is now

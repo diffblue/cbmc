@@ -11,7 +11,6 @@ main.cpp
 ^SIGNAL=0$
 --
 ^warning: ignoring
-dropped the body
 --
 The pack had already been replaced by its one class element, but the
 parameter kept its ellipsis, which made `func<long, int(E...)>' a template

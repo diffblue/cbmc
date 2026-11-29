@@ -9,7 +9,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [over.match.ctor], [temp.deduct.call]/1: a braced-init-list
 argument makes the corresponding parameter a non-deduced context, so

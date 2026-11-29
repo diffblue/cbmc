@@ -9,7 +9,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [meta.unary.prop]/9: is_constructible<T, Args...> holds iff the
 variable definition `T t(declval<Args>()...);' is well-formed (only the

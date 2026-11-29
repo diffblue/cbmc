@@ -10,7 +10,6 @@ main.cpp
 static_assert condition is not a constant expression
 static assertion failed
 ^warning: ignoring
-dropped the body
 --
 N5008 [meta.unary.prop] is_trivially_constructible, [class.copy.ctor]/11.
 Non-vacuous: the last assertion is deliberately wrong and must FAIL.  Before

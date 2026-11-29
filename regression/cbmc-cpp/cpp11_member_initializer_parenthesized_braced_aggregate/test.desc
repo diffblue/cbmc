@@ -9,7 +9,6 @@ main.cpp
 ^warning: ignoring
 invalid implicit conversion
 is unknown
-dropped the body
 --
 The parenthesized aggregate initialization is not tried for a single braced
 list, and its probe no longer prints diagnostics.

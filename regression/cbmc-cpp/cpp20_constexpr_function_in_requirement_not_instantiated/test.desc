@@ -10,7 +10,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body of function
 --
 N5008 [expr.const]/29.6, [temp.inst]/8: the requirement `a - b' of
 subtractable<wrapper<incomplete>> names operator-<incomplete>, a constexpr

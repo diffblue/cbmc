@@ -7,7 +7,6 @@ main.cpp
 ^SIGNAL=0$
 --
 ^CONVERSION ERROR$
-dropped the body
 --
 [temp.variadic] + [expr.sizeof]/4: a deduced function-template parameter pack A
 used as a class-template argument (first_type<A...>) names the correct member

@@ -8,7 +8,6 @@ main.cpp
 ^SIGNAL=0$
 --
 ^CONVERSION ERROR$
-take_view\.h line 348: C\+\+ front-end dropped the body
 --
 libc++'s views::take(n) (take_view.h:348) returns
 `__range_adaptor_closure_t(std::__bind_back(*this, std::forward<_Np>(__n)))';

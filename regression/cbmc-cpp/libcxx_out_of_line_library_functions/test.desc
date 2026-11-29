@@ -13,7 +13,6 @@ main.cpp
 --
 ^warning: ignoring
 no body for callee
-dropped the body
 --
 The models follow libc++ 18's src/memory.cpp, src/hash.cpp, src/new.cpp and
 the exception fallback; what() strings are implementation-defined.

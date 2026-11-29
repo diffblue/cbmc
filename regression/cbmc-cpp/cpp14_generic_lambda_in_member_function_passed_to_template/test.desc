@@ -9,7 +9,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [expr.prim.lambda.closure]/4: a generic lambda passed to a function
 template is called with a double; its call operator is instantiated for

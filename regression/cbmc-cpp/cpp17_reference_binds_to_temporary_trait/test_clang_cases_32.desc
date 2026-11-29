@@ -11,7 +11,6 @@ clang_cases.cpp
 ^CONVERSION ERROR$
 static assertion failed
 is unknown$
-dropped the body
 --
 As test_clang_cases.desc, with a 32-bit long (as int): the binding of
 const int & to a long converts it although the representation is the same.

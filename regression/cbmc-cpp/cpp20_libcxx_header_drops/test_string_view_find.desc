@@ -9,7 +9,6 @@ string_view_find.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body of system-header function
 --
 libc++ (LLVM 18) std::string_view::find(char): __constexpr_memchr<const
 char, char> static_asserts clang's __is_trivially_equality_comparable and

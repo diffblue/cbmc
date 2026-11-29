@@ -8,7 +8,6 @@ main.cpp
 ^SIGNAL=0$
 --
 ^CONVERSION ERROR$
-atomic_futex\.h line 155: C\+\+ front-end dropped the body
 --
 N5008 [dcl.init.list]/3.5, [over.ics.list]: libstdc++'s
 __atomic_futex_unsigned::_M_load_and_test (atomic_futex.h:155) calls

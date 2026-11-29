@@ -10,7 +10,6 @@ main.cpp
 ^warning: ignoring
 ^CONVERSION ERROR$
 unexpected expression
-dropped the body
 --
 N5008 [stmt.pre]/6 + [conv.bool]: a condition that is a
 declaration `if(T a = x)' / `while(T a = x)' tests the declared object

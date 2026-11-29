@@ -7,7 +7,6 @@ main.cpp
 ^SIGNAL=0$
 --
 template scope 'rebind' is ambiguous
-dropped the body
 --
 N5008 [temp.names]/3, [temp.inst]/11: `T::template rebind<int>' names a
 member class template of a completed class template instance (39 lines,

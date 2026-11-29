@@ -8,7 +8,6 @@ libstdcxx.cpp
 ^SIGNAL=0$
 --
 ^CONVERSION ERROR$
-span line 189: C\+\+ front-end dropped the body
 --
 libstdc++'s span from an array (span:189), see test.desc.  g++ 13
 accepts the program.

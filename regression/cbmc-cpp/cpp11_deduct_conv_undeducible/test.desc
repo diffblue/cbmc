@@ -7,7 +7,6 @@ main.cpp
 --
 ^VERIFICATION SUCCESSFUL$
 ^warning: ignoring
-dropped the body
 --
 [temp.deduct.type]/4 + [temp.deduct.conv]: when the conversion-function
 template's return type does not mention the template parameter,

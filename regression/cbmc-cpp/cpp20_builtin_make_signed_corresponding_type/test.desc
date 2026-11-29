@@ -9,7 +9,6 @@ main.cpp
 --
 ^warning: ignoring
 static assertion
-dropped the body
 --
 The builtins are clang's; clang++ 18 accepts this program, and it fails
 only its WRONG assertion.

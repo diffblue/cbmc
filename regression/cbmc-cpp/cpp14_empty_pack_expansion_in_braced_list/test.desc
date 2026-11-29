@@ -12,7 +12,6 @@ main.cpp
 ^warning: ignoring
 ^CONVERSION ERROR$
 static assertion failed
-dropped the body
 --
 N5008 [temp.variadic]/16: the instantiation of a pack expansion over an EMPTY
 pack produces an empty list.  An empty type pack is recorded in the

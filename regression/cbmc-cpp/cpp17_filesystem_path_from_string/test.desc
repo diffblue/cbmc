@@ -9,7 +9,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [fs.path.construct]/4: path(const Source &) with a std::string source
 stores the string, so the path is not empty.  Fixed (round 163w): the

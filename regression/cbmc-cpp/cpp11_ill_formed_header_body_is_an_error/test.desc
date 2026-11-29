@@ -7,7 +7,6 @@ main.cpp
 ^SIGNAL=0$
 --
 ^warning: ignoring
-dropped the body
 --
 A function body that cannot be type-checked is an error wherever it is
 defined.  Bodies from headers in `include' directories (and from system

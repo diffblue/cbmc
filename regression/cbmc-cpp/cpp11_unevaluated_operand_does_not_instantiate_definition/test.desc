@@ -11,7 +11,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [temp.inst]/5 + [basic.def.odr]/3, 8: naming `swap(declval<T &>(),
 declval<T &>())' in an unevaluated operand (the decltype of a SFINAE

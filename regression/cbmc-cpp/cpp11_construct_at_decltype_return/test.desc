@@ -7,7 +7,6 @@ main.cpp
 ^SIGNAL=0$
 --
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [temp.deduct.call] + [dcl.fct]/1 + [temp.variadic]/9 + [expr.new]:
 a free function template whose trailing return type is

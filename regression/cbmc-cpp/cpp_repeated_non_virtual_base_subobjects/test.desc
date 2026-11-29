@@ -10,7 +10,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [class.mi]/3-4: a class can be an indirect non-virtual base more than
 once; each occurrence is a distinct subobject ("struct D : virtual B,

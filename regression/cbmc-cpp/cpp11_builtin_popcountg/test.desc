@@ -10,7 +10,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 Clang's `__builtin_popcountg(x)' (clang 19+; the type-generic GCC 14
 builtin): the number of 1 bits of an unsigned integer of any width.

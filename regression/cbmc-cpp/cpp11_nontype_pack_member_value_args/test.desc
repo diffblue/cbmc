@@ -8,7 +8,6 @@ main.cpp
 ^EXIT=0$
 ^SIGNAL=0$
 --
-dropped the body
 --
 N5008 [temp.arg.nontype] + [temp.variadic]/5-6.  Arguments matched by a non-type
 parameter pack (`template <bool...>`) are non-type template arguments, not

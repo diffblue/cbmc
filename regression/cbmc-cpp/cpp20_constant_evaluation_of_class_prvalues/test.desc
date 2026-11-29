@@ -11,7 +11,6 @@ main.cpp
 ^warning: ignoring
 ^CONVERSION ERROR$
 could not be evaluated
-dropped the body
 --
 The constant evaluator accepted only scalar results of non-constructor
 calls, did not evaluate a temporary returned by a function (`return

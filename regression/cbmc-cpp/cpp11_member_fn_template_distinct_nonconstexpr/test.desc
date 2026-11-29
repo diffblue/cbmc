@@ -10,7 +10,6 @@ main.cpp
 ^SIGNAL=0$
 --
 ^CONVERSION ERROR$
-dropped the body
 --
 [temp.type]/1 + [temp.inst]/5: each specialization of a member function
 template is a distinct entity, including non-constexpr ones.  When the template

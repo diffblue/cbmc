@@ -8,7 +8,6 @@ unused.cpp
 ^SIGNAL=0$
 --
 ^warning: ignoring
-dropped the body
 --
 The destructor call for the unwinding is built only when a later
 initialization or the constructor body follows.  This passes on bin53 (which

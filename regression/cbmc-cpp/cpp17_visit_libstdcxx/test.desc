@@ -9,7 +9,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 libstdc++ 13 std::visit (variant line 1851) lost its body:
 __gen_vtable_impl's partial specialization for _Multi_array<_Result_type

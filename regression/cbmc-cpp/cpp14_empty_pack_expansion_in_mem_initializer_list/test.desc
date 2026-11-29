@@ -10,7 +10,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [temp.variadic]/16 + [class.base.init]/1: a mem-initializer-list pack
 expansion `leaf<Ul, Tl>()...' over EMPTY packs Ul, Tl instantiates to no

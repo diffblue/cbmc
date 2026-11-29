@@ -10,7 +10,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [expr.unary.op]/9: "The operand of the logical negation operator ! is
 contextually converted to bool"; [conv.array] + [conv.bool]: a string

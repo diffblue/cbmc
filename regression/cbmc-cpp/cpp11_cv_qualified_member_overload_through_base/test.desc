@@ -11,7 +11,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [over.match.funcs.general]/4-5, [over.ics.rank]/3.2.6: for `d.load(0)'
 on a non-const `derived', the implicit object parameters are `const base &'

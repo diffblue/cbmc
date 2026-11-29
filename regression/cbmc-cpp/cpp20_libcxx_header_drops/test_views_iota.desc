@@ -9,7 +9,6 @@ views_iota.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body of system-header function
 --
 libc++ (LLVM 18) std::views::iota.  The layers that broke it: iterator_concept
 from derived_from on incomplete classes

@@ -10,7 +10,6 @@ libstdcxx.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 The libstdc++ shape of main.cpp (see test.desc): std::map<std::string,
 value> and std::set<std::list<int>::iterator, cmp> instantiate _Rb_tree's

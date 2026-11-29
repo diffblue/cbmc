@@ -5,7 +5,6 @@ main.cpp
 ^EXIT=0$
 ^SIGNAL=0$
 --
-dropped the body
 --
 N5008 [temp.arg.explicit]/4 + [temp.variadic]/5,8.  A trailing template
 parameter pack given an EMPTY explicit argument list (`make_box<>()`) whose

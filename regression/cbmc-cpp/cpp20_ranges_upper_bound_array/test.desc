@@ -10,7 +10,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [upper.bound] + [range.access]: `std::ranges::upper_bound(array,
 value)' -- the range overload of the niebloid on a built-in array, as

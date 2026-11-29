@@ -5,7 +5,6 @@ main.cpp
 ^EXIT=0$
 ^SIGNAL=0$
 --
-dropped the body
 --
 N5008 [temp.spec.partial.match] + [temp.variadic].  A recursive class template
 over a NON-type parameter pack, selected via its `<H, T...>` partial

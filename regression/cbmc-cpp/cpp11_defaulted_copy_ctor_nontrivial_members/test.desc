@@ -9,7 +9,6 @@ main.cpp
 ^CONVERSION ERROR$
 could not fully type-check
 no body for callee
-dropped the body
 --
 N5008 [dcl.fct.def.default]/5 + [class.copy.ctor]/14: an explicitly
 defaulted copy/move constructor is defined as the memberwise copy/move of

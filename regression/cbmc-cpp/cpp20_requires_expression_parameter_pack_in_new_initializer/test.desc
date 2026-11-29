@@ -9,7 +9,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 A requires-expression whose parameter pack is expanded in a new-initializer
 (`::new(loc) T(forward<Types>(_Args)...)', as in the MSVC STL's

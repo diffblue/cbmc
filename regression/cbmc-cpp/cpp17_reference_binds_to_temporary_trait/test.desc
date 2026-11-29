@@ -12,7 +12,6 @@ main.cpp
 ^warning: ignoring
 ^CONVERSION ERROR$
 is unknown$
-dropped the body
 --
 Clang's type trait `__reference_binds_to_temporary(T, U)' (true when a
 reference of type T initialized from an expression of type U binds to a

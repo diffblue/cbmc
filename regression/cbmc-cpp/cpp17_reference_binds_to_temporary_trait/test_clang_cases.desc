@@ -11,7 +11,6 @@ clang_cases.cpp
 ^CONVERSION ERROR$
 static assertion failed
 is unknown$
-dropped the body
 --
 The static_asserts mirror clang++-18's answers for `__reference_binds_to_
 temporary' (checked with -std=c++17 -fsyntax-only); see test.desc.

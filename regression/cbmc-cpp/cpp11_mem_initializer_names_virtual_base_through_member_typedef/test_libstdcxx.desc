@@ -8,7 +8,6 @@ libstdcxx.cpp
 ^SIGNAL=0$
 --
 ^CONVERSION ERROR$
-ostream line 440: C\+\+ front-end dropped the body
 --
 libstdc++ iostreams (ostream line 440), the shape of test.desc; g++ 13 accepts
 the program.

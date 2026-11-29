@@ -9,7 +9,6 @@ main.cpp
 ^warning: ignoring
 ^CONVERSION ERROR$
 static_assert condition is not a constant expression
-dropped the body
 --
 N5008 [temp.inst]/4: view_interface<ref_view<int[3]>> is instantiated as a
 BASE of ref_view<int[3]>; its auto-returning members were converted eagerly

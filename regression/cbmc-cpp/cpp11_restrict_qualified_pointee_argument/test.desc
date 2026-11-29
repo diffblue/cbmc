@@ -11,7 +11,6 @@ main.cpp
 ^warning: ignoring
 ^CONVERSION ERROR$
 found no match for symbol
-dropped the body
 --
 N5008 [conv.qual] concerns the cv-qualifiers const and volatile; GNU
 `__restrict' is not weighed in a qualification conversion by GCC or Clang.

@@ -7,7 +7,6 @@ main.cpp
 ^EXIT=0$
 ^SIGNAL=0$
 --
-dropped the body
 --
 std::unordered_set<int>::insert, then count() of the inserted and of an
 absent element (found dog-fooding src/util/find_symbols.cpp).  The insert

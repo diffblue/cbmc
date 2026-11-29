@@ -9,7 +9,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 GCC's __builtin_shuffle (a vector-extension builtin, no N5008 clause):
 element i of __builtin_shuffle(v, mask) is v[mask[i] % N].  The C front

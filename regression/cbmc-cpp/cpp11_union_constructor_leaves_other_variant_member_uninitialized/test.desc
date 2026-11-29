@@ -10,7 +10,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [class.base.init]/9.2: in a union's constructor, a variant member that
 is not designated by a mem-initializer-id is not initialized at all

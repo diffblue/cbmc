@@ -9,7 +9,6 @@ ostream_int.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body of system-header function
 no body for callee
 --
 libstdc++ 13 <sstream>: `o << 4' left o.str() empty: the specializations of

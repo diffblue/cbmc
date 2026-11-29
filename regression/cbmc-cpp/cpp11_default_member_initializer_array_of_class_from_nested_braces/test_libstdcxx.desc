@@ -6,7 +6,6 @@ libstdcxx.cpp
 ^SIGNAL=0$
 --
 ^CONVERSION ERROR$
-regex_scanner\.h line 91: C\+\+ front-end dropped the body
 --
 libstdc++'s regex _ScannerBase constructor (regex_scanner.h:91), dropped
 because its NSDMI array of std::pair from nested braces does not convert

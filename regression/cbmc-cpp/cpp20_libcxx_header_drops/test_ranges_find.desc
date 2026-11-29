@@ -9,7 +9,6 @@ ranges_find.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body of system-header function
 --
 libc++ (LLVM 18) std::ranges::find on an int array.  With <ranges> included
 CBMC took int * for a segmented iterator: the join_view specialization of

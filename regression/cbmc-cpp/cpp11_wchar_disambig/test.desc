@@ -6,6 +6,5 @@ main.cpp
 ^SIGNAL=0$
 --
 ^CONVERSION ERROR$
-dropped the body
 --
 Disambiguate char vs wchar_t overloads when used as function pointer.

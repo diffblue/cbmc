@@ -7,7 +7,6 @@ main.cpp
 statement="member_initializer"
 statement="default"
 statement="cpp-using"
-dropped the body
 --
 N5008 [temp.inst]/11: tuple's constructor template instantiated for no
 arguments is never odr-used, so its mem-initializer is never converted.

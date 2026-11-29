@@ -9,7 +9,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 The closure type's name was computed without the scope suffix of the
 variable template specialization, so it was not found; its members were

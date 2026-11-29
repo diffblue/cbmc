@@ -9,7 +9,6 @@ main.cpp
 ^SIGNAL=0$
 --
 ^warning: ignoring
-dropped the body
 --
 Clang's __is_trivially_equality_comparable: true for integral and pointer
 types, false for floating-point, enumeration, array, reference, void and

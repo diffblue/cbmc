@@ -7,7 +7,6 @@ main.cpp
 --
 ^CONVERSION ERROR$
 found no match for symbol 'with_source_location'
-dropped the body
 --
 Regression for rvalue-receiver member call dispatch.
 

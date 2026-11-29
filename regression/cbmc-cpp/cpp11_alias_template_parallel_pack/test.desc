@@ -7,7 +7,6 @@ main.cpp
 ^EXIT=0$
 ^SIGNAL=0$
 --
-dropped the body
 --
 N5008 [temp.variadic]/6, 8 + [temp.alias]/2.  A member alias template whose body
 expands two parallel packs (its own pack + the enclosing class's pack) -- the

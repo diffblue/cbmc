@@ -12,7 +12,6 @@ main.cpp
 --
 ^.*unreachable: &storage is never null.*: FAILURE$
 ^CONVERSION ERROR$
-dropped the body
 --
 C++ [stmt.pre]/4-6, [stmt.if]: an if-statement condition may be a
 declaration; the value tested is the declared variable contextually converted

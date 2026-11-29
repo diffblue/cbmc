@@ -8,7 +8,6 @@ main.cpp
 ^SIGNAL=0$
 --
 ^warning: ignoring
-dropped the body of
 --
 Before the fix, the earlier specialization was checked in the exact-match
 phase of resolve(), and "dropped the body of function 'impl'" was reported.

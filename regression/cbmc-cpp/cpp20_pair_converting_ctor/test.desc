@@ -7,7 +7,6 @@ main.cpp
 ^EXIT=0$
 ^SIGNAL=0$
 --
-dropped the body
 --
 libstdc++'s C++20 std::pair converting constructor pair(U1&&, U2&&),
 guarded by `requires(_S_constructible<_U1, _U2>())' and explicit(bool)

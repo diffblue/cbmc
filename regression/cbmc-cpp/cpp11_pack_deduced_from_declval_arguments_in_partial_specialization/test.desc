@@ -10,7 +10,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [temp.deduct.call]/1, [temp.variadic]/9: in libc++'s __has_construct
 partial specialization, `declval<A>().construct(declval<Args>()...)' calls

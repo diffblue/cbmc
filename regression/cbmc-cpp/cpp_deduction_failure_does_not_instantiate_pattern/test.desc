@@ -9,7 +9,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [temp.deduct.call]/4-5, [temp.inst]/2: deducing os<wchar_t, T> from an
 os<char, tr<char>> fails at wchar_t vs char, and nothing requires

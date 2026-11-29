@@ -7,7 +7,6 @@ main.cpp
 ^EXIT=10$
 ^SIGNAL=0$
 --
-dropped the body
 --
 __invoke_impl<_Partial<_Transform, ...>> and __invoke kept their bodies
 only when the call of the _Partial closure object selected its

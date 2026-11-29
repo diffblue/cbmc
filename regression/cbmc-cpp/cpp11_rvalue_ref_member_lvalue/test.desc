@@ -11,7 +11,6 @@ main.cpp
 ^SIGNAL=0$
 --
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [expr.ref]/7 (member access naming a reference member is an lvalue of
 the referenced type) and [over.match.viable]/4 (a candidate with no

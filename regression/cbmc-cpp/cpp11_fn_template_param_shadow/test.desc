@@ -9,7 +9,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [temp.deduct.general]/5 + [basic.scope.temp]/2: deduction binds only the
 deduced template's own parameters.  An enclosing function template's

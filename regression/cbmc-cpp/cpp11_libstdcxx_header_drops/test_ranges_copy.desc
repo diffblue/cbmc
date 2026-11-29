@@ -9,7 +9,6 @@ ranges_copy.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body of system-header function
 could not fully type-check
 --
 libstdc++ 13 <algorithm>: std::ranges::copy(first, last, out).  The

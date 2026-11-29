@@ -9,7 +9,6 @@ prefix_operators.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [expr.cast]/2, [dcl.ambig.res], [expr.unary.op]: for each prefix
 operator (-, *, !, ~) followed by a parenthesized non-type name and a

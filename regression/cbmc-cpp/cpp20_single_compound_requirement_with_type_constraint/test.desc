@@ -9,7 +9,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [expr.prim.req.compound]/1, [temp.constr.atomic]: `{ t.begin() }
 -> pointer_like;' requires `t.begin()' to be a valid expression whose type

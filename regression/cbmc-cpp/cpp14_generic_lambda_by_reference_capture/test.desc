@@ -14,7 +14,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [expr.prim.lambda.closure]/4, [expr.prim.lambda.capture]: a generic
 lambda's call operator is a member function template.  A generic lambda with

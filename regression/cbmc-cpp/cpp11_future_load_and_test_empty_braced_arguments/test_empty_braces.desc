@@ -9,7 +9,6 @@ empty_braces.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [dcl.init.list]/3.5, [over.ics.list]/7: `{}' for a parameter of class
 type std::duration<std::ratio<1>> value-initializes it.  The cvise

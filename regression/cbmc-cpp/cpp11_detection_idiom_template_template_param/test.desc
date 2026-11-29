@@ -10,7 +10,6 @@ main.cpp
 --
 ^CONVERSION ERROR$
 ^PARSING ERROR$
-dropped the body
 --
 N5008 [temp.arg.template], [temp.spec.partial.match], [temp.deduct]: the
 detection idiom's partial specialization has<Op, Arg, void_t<Op<Arg>>> must be

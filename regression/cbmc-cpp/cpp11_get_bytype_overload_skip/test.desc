@@ -9,7 +9,6 @@ main.cpp
 --
 ^CONVERSION ERROR$
 ^.*expected type, but got expression.*$
-dropped the body
 --
 N5008 [temp.arg.general]/1 + [temp.deduct.general]/2: a non-type template
 argument supplied for a type parameter is a substitution failure that, during

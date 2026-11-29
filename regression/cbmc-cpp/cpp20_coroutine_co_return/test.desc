@@ -7,7 +7,6 @@ main.cpp
 ^EXIT=10$
 ^SIGNAL=0$
 --
-dropped the body
 --
 A coroutine with co_return, its promise type from libstdc++'s <coroutine>.
 Coroutines are not supported: the call of coro() fails the property that

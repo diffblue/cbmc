@@ -10,7 +10,6 @@ bind_back.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body of system-header function
 --
 libc++ (LLVM 18) std::__bind_back (the core of std::views::take).  Checking
 tuple's constructor constraints used to instantiate the definition of a

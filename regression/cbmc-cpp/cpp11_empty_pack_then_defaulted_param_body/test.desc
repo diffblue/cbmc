@@ -8,7 +8,6 @@ main.cpp
 ^warning: ignoring
 ^CONVERSION ERROR$
 could not fully type-check
-dropped the body
 --
 N5008 [temp.param]/18 + [temp.variadic]/16: a member function template
 <class... Args, class Result = ...> called with zero arguments deduces Args

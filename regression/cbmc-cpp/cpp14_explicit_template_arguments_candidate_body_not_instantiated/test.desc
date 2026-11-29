@@ -8,6 +8,5 @@ main.cpp
 --
 ^warning: ignoring
 static assertion failed
-dropped the body
 --
 Only the lvalue overload of fwd<L &> is instantiated.

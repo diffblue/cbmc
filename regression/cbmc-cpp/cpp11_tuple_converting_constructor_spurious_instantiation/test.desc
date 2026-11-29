@@ -7,7 +7,6 @@ main.cpp
 ^SIGNAL=0$
 --
 ^warning: ignoring
-dropped the body of function
 --
 N5008 [temp.inst]/11, [meta.unary.prop]/9: checking is_constructible
 selects tuple<int>'s constructor template without instantiating its

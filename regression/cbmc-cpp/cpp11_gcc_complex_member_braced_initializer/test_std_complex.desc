@@ -10,7 +10,6 @@ std_complex.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body of system-header function
 --
 libstdc++ <complex>; see test.desc.  g++ 13 accepts this program, and it
 fails only its WRONG assertion.

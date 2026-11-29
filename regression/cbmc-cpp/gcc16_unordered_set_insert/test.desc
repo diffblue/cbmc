@@ -8,7 +8,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 Was KNOWNBUG with the headers of libstdc++ 16 (gcc 16) only: _Hashtable::find's
 `__location_type (__trans_tmp_3);' (a parenthesised declarator of a nested

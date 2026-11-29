@@ -10,7 +10,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [expr.prim.fold]/1: the assignment operators are fold-operators;
 /3: `(e1 op ... op e2)' is a binary fold.  libstdc++ 16's <format>

@@ -9,7 +9,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [ptr.launder]: std::launder(p) returns a pointer to the object at the
 address p represents; GCC and Clang implement it as the builtin

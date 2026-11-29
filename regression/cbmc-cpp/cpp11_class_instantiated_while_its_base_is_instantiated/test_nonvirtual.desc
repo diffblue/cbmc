@@ -9,7 +9,6 @@ nonvirtual.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body of function
 --
 As test.desc with ostream<C, T> deriving from ios<...> non-virtually (the
 assertion keeps its name).  `o.np' in main is then an "unresolved member

@@ -11,7 +11,6 @@ template_first.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [temp.mem]/1, [class.mfct]/2: test.desc with the two out-of-line
 definitions in the other order (the converting constructor template's

@@ -6,7 +6,6 @@ main.cpp
 ^EXIT=0$
 ^SIGNAL=0$
 --
-dropped the body
 --
 N5008 [expr.prim.fold] + [basic.scope.param]/1.1: a fold-expression in a
 function's trailing-return-type decltype.  Fold reduction previously

@@ -13,7 +13,6 @@ main.cpp
 ^warning: ignoring
 ^CONVERSION ERROR$
 is unknown$
-dropped the body
 --
 Clang's __c11_atomic_* intrinsics are what libc++'s <atomic> is built on
 (and <stdatomic.h> in C).  `T __c11_atomic_load(_Atomic(T) *, int)' and the

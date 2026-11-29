@@ -11,7 +11,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [tuple.helper], [temp.spec.partial.match]/1, [temp.deduct.general]/8:
 tuple_size<tuple<int, int>> selects the partial specialization for tuple<T...>

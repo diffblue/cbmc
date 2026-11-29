@@ -8,7 +8,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 Was KNOWNBUG with the headers of libstdc++ 16 (gcc 16) only: basic_string's
 four same-named `_M_construct' members got each other's out-of-line bodies

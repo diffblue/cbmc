@@ -10,7 +10,6 @@ libstdcxx.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 Round 163c: the stl_pair.h:543 drop is fixed (__is_constructible for
 classes, same-signature constructor templates); the remaining

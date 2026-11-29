@@ -9,7 +9,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 Class template argument deduction was attempted only when the initializer
 had arguments, so `less{}' was "found no match for symbol 'less'".

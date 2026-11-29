@@ -9,7 +9,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [temp.pre]/1, [basic.pre]/7: `v<E>', an instance of the variable
 template `template <long N> constexpr integral_constant<N> v{};', names

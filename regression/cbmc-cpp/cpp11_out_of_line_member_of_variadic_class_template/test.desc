@@ -11,7 +11,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [temp.mem]/1, [temp.variadic]/1: an out-of-line member definition
 repeats the class template's template-head, so it defines an ordinary

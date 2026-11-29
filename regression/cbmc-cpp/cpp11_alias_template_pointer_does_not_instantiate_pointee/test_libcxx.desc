@@ -10,7 +10,6 @@ libcxx.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 std::list<int>::push_back under libc++ 18 ([list.modifiers]).  The verdict
 is wrong: after `l.push_back(42)' size() and back() are nondet.

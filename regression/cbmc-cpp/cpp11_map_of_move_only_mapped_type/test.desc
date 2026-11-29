@@ -9,7 +9,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 std::map with a move-only mapped type ([container.reqmts], [associative.
 reqmts]: emplace needs only EmplaceConstructible; [temp.inst]/3-4: unused

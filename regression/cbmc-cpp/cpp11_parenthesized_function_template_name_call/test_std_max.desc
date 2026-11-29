@@ -10,7 +10,6 @@ std_max.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 The library shape: `(std::max)(size(), __n)' in libstdc++'s
 vector::_M_check_len instantiated `std::max(initializer_list<S>)' for the

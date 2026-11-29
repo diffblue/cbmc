@@ -9,7 +9,6 @@ main.cpp
 ^warning: ignoring
 ^CONVERSION ERROR$
 static_assert condition is not a constant expression
-dropped the body
 --
 Two defects.  The parser took the ptr-operator of `auto *f()` / `auto &f()`
 (stored, like a trailing return type, in the function type's subtype) for a

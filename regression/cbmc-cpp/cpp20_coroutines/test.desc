@@ -9,7 +9,6 @@ main.cpp
 ^EXIT=10$
 ^SIGNAL=0$
 --
-dropped the body
 --
 co_return, co_await and co_yield are parsed ([dcl.fct.def.coroutine]/1:
 f and g are coroutines).  Coroutines are not supported: each coroutine

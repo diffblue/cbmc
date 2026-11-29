@@ -11,7 +11,6 @@ main.cpp
 ^SIGNAL=0$
 --
 ^CONVERSION ERROR$
-dropped the body
 --
 [class.union.general]/4: a union may have a user-declared constructor and is
 then constructed via that constructor (not by conversion); its implicit copy

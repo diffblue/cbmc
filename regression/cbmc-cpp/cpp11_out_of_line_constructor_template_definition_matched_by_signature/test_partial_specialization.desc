@@ -9,7 +9,6 @@ partial_specialization.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [temp.spec.partial.member]/1, [class.base.init]/1: the copy
 constructors of two partial specializations (with and without a pack)

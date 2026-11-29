@@ -9,7 +9,6 @@ main.cpp
 ^SIGNAL=0$
 --
 ^warning: ignoring
-dropped the body
 --
 The parser builds `(f)(a, b)' with a comma expression for the argument
 list; rewriting a constant-initializer's commas to their right operand

@@ -11,7 +11,6 @@ libstdcxx.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [func.require]/1.4-1.6, [func.memfn]: std::invoke and std::mem_fn of a
 pointer to data member, and a namespace-scope pointer to data member.  On

@@ -12,7 +12,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [class.copy.elision], [stmt.return]/2: a by-value return of a class that
 is not trivially copyable is lowered (elide_cpp_returned_temporaries) to

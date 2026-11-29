@@ -12,7 +12,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [over.match.best.general]/2 + [temp.deduct.conv]: `static_cast<int>(b)' on
 a class with `explicit operator bool()' and a constrained `template <class T>

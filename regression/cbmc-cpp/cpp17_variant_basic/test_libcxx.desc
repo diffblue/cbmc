@@ -9,7 +9,6 @@ main.cpp
 --
 ^PARSING ERROR$
 ^CONVERSION ERROR$
-dropped the body
 --
 std::variant<int, double> with libc++: holds_alternative and get of the
 held int.  It depends on the expansion of a using-declaration pack, braced

@@ -10,7 +10,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body of function
 --
 N5008 [temp.variadic]/6.6, /16: `struct impl2 : leaf<T>...' with T = <>
 has no base.  An empty pack has no element list in the template map, only

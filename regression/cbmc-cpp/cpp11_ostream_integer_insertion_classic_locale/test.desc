@@ -10,7 +10,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [locale.category]/3, [facet.numpunct.virtuals]: the "C"-locale
 num_put<char> and numpunct<char> data live in libstdc++.so; the front end

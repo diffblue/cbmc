@@ -9,7 +9,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body of function
 --
 N5008 [temp.inst]/2-3: instantiating istream<char> instantiates its base
 ios<...>, whose typedef num_put<out_iter<char>> leads to out_iter's

@@ -11,7 +11,6 @@ unordered_set.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 The library shape: libstdc++'s _Insert declares insert(value_type &&) and
 brings _Insert_base's insert(const value_type &) in with a

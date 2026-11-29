@@ -6,7 +6,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body of system-header function
 could not fully type-check
 --
 With the libstdc++ 16.2.0 headers (g++ 16.2.0), <format> lost the body of

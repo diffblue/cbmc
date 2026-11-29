@@ -9,7 +9,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [expr.static.cast]/7 with [conv.array]: `static_cast<E *>(arr)' for
 an array lvalue `arr' of type E[N] applies the array-to-pointer

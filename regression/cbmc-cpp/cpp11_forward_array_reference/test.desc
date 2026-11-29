@@ -11,7 +11,6 @@ main.cpp
 ^warning: ignoring
 ^CONVERSION ERROR$
 type mismatch
-dropped the body
 --
 N5008 [expr.static.cast]/3 + [dcl.ref]/7: with T deduced as `const char
 (&)[4]' from a string literal argument, `static_cast<T &&>(t)' in

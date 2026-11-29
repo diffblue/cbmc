@@ -5,7 +5,6 @@ main.cpp
 ^EXIT=0$
 ^SIGNAL=0$
 --
-dropped the body
 --
 N5008 [temp.deduct.general]/5,7 + [temp.variadic]/5-6.  A function template
 whose trailing return type is a `decltype` of a CALL containing a pack

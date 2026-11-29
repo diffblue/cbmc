@@ -11,7 +11,6 @@ main.cpp
 ^CONVERSION ERROR$
 static assertion failed
 could not be evaluated
-dropped the body
 --
 N5008 [expr.const]/9: a constexpr variable is usable in constant expressions
 after its initializing declaration, whatever its storage duration;

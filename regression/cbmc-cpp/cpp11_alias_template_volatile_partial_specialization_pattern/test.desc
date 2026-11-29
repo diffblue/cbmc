@@ -11,7 +11,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [temp.alias]/2, [temp.spec.partial.match]/1, [temp.deduct.type]/8:
 the partial specialization pattern `A<ident<volatile T, int>>' is

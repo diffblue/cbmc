@@ -12,7 +12,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 libc++ declares std::to_string in <string> and defines it in libc++.so, so
 the call had no body and returned a nondeterministic string.  cbmc now

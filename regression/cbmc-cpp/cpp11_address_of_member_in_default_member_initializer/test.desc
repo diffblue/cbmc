@@ -9,7 +9,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [expr.unary.op]/4: the address of a member forms a pointer to member
 only for a qualified-id `&C::m'; [expr.prim.id.general]/2: in a default

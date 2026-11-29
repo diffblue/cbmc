@@ -10,7 +10,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [temp.variadic]/9, [basic.scope.param]/1.1: in `decltype(fat(static_cast<A
 &&>(a) ...))' the k-th element of the expansion names A_k and the k-th function

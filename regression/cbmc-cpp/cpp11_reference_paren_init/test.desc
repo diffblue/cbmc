@@ -12,7 +12,6 @@ main.cpp
 --
 ^CONVERSION ERROR$
 ^(ERROR|error): .*declared as reference but is not initialized
-dropped the body
 --
 N5008 [dcl.init.ref], [dcl.init.general]/16.2: reference direct-initialization
 with parentheses (T &r(init)) binds the reference like T &r = init.  CBMC

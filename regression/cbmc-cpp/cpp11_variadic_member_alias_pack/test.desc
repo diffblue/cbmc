@@ -6,7 +6,6 @@ main.cpp
 ^SIGNAL=0$
 --
 ^CONVERSION ERROR$
-dropped the body
 --
 Pack expansion of a nested-pack pattern in a template argument list
 ([temp.variadic]): Container<typename Trait<E>::member...> expands once per

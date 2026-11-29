@@ -11,7 +11,6 @@ cmath.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 libstdc++ 16 defines std::copysign of std::float16_t with
 __builtin_copysignf16, and std::nextafter with __builtin_nextafterf16 in an

@@ -10,7 +10,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [namespace.udecl]/3, [class.inhctor.init]/1: `using base::base;' in a
 class template names the constructors of its dependent base class (here

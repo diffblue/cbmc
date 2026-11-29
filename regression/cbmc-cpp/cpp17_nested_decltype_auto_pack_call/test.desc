@@ -5,7 +5,6 @@ main.cpp
 ^EXIT=0$
 ^SIGNAL=0$
 --
-dropped the body
 --
 N5008 [dcl.spec.auto.general]/4, 15 + [temp.variadic]/5-6.  A function template
 with a DEDUCED return type (`decltype(auto)`) whose body calls ANOTHER

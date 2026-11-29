@@ -10,7 +10,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [temp.constr.op]/2: a conjunction checks its first operand and is not
 satisfied if that is not, without substituting into the second.  The

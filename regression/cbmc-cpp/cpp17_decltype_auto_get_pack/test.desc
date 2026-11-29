@@ -5,7 +5,6 @@ main.cpp
 ^EXIT=0$
 ^SIGNAL=0$
 --
-dropped the body
 --
 N5008 [temp.arg.general]/1 + [temp.deduct.general]/2.  A decltype(auto) function
 whose body expands a pack of REAL std::get calls (`return

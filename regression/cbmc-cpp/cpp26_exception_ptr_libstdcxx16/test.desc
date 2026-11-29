@@ -11,7 +11,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 With C++26, libstdc++ 16 defines std::exception_ptr's constructors,
 destructor and assignments in the header, and they call

@@ -9,7 +9,6 @@ views_filter.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body of system-header function
 --
 libc++ (LLVM 18) std::views::filter: the same __tuple_impl layer as
 test_bind_back (cpp11_tuple_converting_constructor_spurious_instantiation).

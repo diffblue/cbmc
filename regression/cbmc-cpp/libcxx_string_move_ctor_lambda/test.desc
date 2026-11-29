@@ -10,7 +10,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 libc++ 18's basic_string(basic_string &&) initializes `__r_' through an
 immediately-invoked lambda `[](basic_string &__s) -> decltype(__s.__r_) &&

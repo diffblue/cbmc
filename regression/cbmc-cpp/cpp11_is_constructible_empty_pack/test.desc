@@ -10,7 +10,6 @@ main.cpp
 ^SIGNAL=0$
 --
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [meta.unary.prop], [temp.variadic]/16: is_constructible<T> with an empty
 argument pack is default-constructibility.  CBMC mis-evaluated the empty pack

@@ -9,7 +9,6 @@ libstdcxx.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 libstdc++ 13's <format>: the four inline std::vformat overloads
 (format:3784/3793/3802/3811) were dropped with "scope '__format' is

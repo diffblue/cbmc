@@ -15,7 +15,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 N5008 [dcl.init.general]/9.1: to value-initialize an object of class type,
 if the constructor selected to default-initialize it is not user-provided

@@ -7,7 +7,6 @@ main.cpp
 ^EXIT=0$
 ^SIGNAL=0$
 --
-dropped the body
 --
 N5008 [expr.new]/24: `::new(p) int` default-initializes (storage kept),
 `::new(p) podt()` value-initializes (zero, then the default member

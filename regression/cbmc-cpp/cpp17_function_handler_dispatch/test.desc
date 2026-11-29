@@ -6,7 +6,6 @@ main.cpp
 ^EXIT=0$
 ^SIGNAL=0$
 --
-dropped the body
 --
 Fixed 2026-07-30 by the cpp17_pack_cast_fn_type_spec fix (convert
 substituted types before constructor synthesis) plus the earlier

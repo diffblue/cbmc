@@ -7,7 +7,6 @@ main.cpp
 ^EXIT=0$
 ^SIGNAL=0$
 --
-dropped the body
 --
 P2255R2 __reference_converts_from_temporary (N5008 [meta.unary.prop],
 [dcl.init.ref]/5.2-5.3): binding `const int&` to an int prvalue

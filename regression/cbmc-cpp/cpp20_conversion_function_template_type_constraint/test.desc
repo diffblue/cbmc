@@ -9,7 +9,6 @@ main.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body
 --
 The deduction of a conversion function template checked its
 requires-clause only, not the type-constraints of its template

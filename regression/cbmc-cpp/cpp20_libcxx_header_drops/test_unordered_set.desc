@@ -11,7 +11,6 @@ unordered_set.cpp
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-dropped the body of system-header function
 no body for callee
 --
 libc++ (LLVM 18) std::unordered_set<int>: insert used __construct_node_hash

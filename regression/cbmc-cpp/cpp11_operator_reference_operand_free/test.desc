@@ -7,7 +7,6 @@ main.cpp
 ^EXIT=10$
 ^SIGNAL=0$
 --
-dropped the body
 --
 N5008 [over.match.oper]/3.2 (non-member candidate set ignores member functions)
 + [basic.lookup.argdep]/3, [expr.type]/1 (a reference argument's associated
