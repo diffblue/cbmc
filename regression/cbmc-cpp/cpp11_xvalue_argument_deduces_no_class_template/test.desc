@@ -1,0 +1,21 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ an lvalue: SUCCESS$
+^\[main\.assertion\.2\] line \d+ an xvalue: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+For an xvalue argument, the front end deduced from the type `const E *&&'
+rather than `const E *': the mismatch with `const V<T...> &' did not fail
+the deduction, T was taken to be an empty pack, and g<>(const V<> &) was
+viable through V's converting constructor template.  (libstdc++'s
+__3way_builtin_ptr_cmp, `operator<=>(static_cast<_Tp &&>(__t), ...)' for
+pointers, instantiated variant<> this way.)  g++ 13 and clang++ 18 accept
+this program, and it fails only its WRONG assertion.

@@ -12999,7 +12999,16 @@ void cpp_typecheck_resolvet::deduce_from_call_arguments(
             to_pointer_type(arg_type).base_type(), arg_actual_type);
         }
         else
+        {
+          // N5008 [expr.type]/1, as for a forwarding reference: an xvalue
+          // of type `const E *' (`static_cast<const E *&&>(p)') has type
+          // `const E *', which `const V<T...> &' cannot match
+          // ([temp.deduct.type]/8; the pack was left as an empty one and
+          // V<> instantiated)
+          if(is_rvalue_reference(arg_actual_type))
+            arg_actual_type = to_reference_type(arg_actual_type).base_type();
           guess_template_args(arg_type, arg_actual_type);
+        }
       }
     }
 
