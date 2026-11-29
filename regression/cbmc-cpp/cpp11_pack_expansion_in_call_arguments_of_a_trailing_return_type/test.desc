@@ -1,0 +1,22 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ lvalue arguments: SUCCESS$
+^\[main\.assertion\.2\] line \d+ an rvalue argument: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+The pack expansion `fwd<Args>(args)...' in the trailing return type of a
+member function template was instantiated as `fwd<B &>(args$0)' and
+`fwd<int &>(args$0)': the nested calls were renamed before the enclosing
+call's copies of the pattern, so each copy named the first function
+parameter, and `w(obj, three)' found no match for `operator()'.  The
+enclosing calls are now expanded first.  This is the shape of libstdc++'s
+std::mem_fn.  g++ 13 and clang++ 18 accept this program, and it fails only
+its WRONG assertion.

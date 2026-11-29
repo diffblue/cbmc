@@ -645,8 +645,92 @@ void cpp_typecheckt::expand_trailing_return_packs(
     for(auto &ns : n.get_named_sub())
       mi_rename(ns.second, base, repl);
   };
+  // a reference to a pack that is not in a nested pack expansion of \p n
+  std::function<irep_idt(const irept &)> ref_base_outside_expansions =
+    [&](const irept &n) -> irep_idt
+  {
+    if(n.id() == ID_name && pack_counts.count(n.get(ID_identifier)))
+      return n.get(ID_identifier);
+    for(const auto &s : n.get_sub())
+    {
+      if(s.get_bool(ID_ellipsis))
+        continue;
+      if(irep_idt r = ref_base_outside_expansions(s); !r.empty())
+        return r;
+    }
+    for(const auto &ns : n.get_named_sub())
+    {
+      if(irep_idt r = ref_base_outside_expansions(ns.second); !r.empty())
+        return r;
+    }
+    return irep_idt{};
+  };
+  // Outermost calls first: a pack expansion's pattern, and the copies of
+  // one, name the pack's k-th element in all their nested calls --
+  // `inv(p, fwd<Args>(args)...)', whose copies `fwd<B &>(args)' and
+  // `fwd<int &>(args)' the template map may already have made, are
+  // `fwd<B &>(args$0)' and `fwd<int &>(args$1)'.  (Renaming the nested
+  // calls' `args' first made both `args$0'.)
   std::function<void(irept &)> expand_trailing_calls = [&](irept &n)
   {
+    if(
+      n.id() == ID_side_effect && n.get(ID_statement) == ID_function_call &&
+      n.get_sub().size() >= 2)
+    {
+      irept::subt &args = n.get_sub()[1].get_sub();
+      irept::subt new_args;
+      bool changed = false;
+      // The template map's type-pack expansion may have run first,
+      // leaving one copy of the pattern per element, each still naming
+      // the parameter pack: rename the k-th copy to `base$k'.
+      std::map<irep_idt, std::size_t> copies_seen;
+      for(const auto &arg : args)
+      {
+        if(!arg.get_bool(ID_ellipsis))
+        {
+          const irep_idt base = ref_base_outside_expansions(arg);
+          if(base.empty())
+          {
+            new_args.push_back(arg);
+            continue;
+          }
+          changed = true;
+          irept copy = arg;
+          const std::size_t k = copies_seen[base]++ % pack_counts.at(base);
+          mi_rename(copy, base, id2string(base) + "$" + std::to_string(k));
+          new_args.push_back(copy);
+          continue;
+        }
+        const irep_idt base = mi_ref_base(arg);
+        if(base.empty())
+        {
+          new_args.push_back(arg);
+          continue;
+        }
+        changed = true;
+        for(std::size_t k = 0; k < pack_counts.at(base); ++k)
+        {
+          irept copy = arg;
+          copy.remove(ID_ellipsis);
+          mi_rename(copy, base, id2string(base) + "$" + std::to_string(k));
+          for(const auto &pa : template_map.pack_args_map)
+          {
+            if(pa.second.size() == pack_counts.at(base))
+            {
+              const std::string full = id2string(pa.first);
+              const auto pp = full.rfind("::");
+              replace_type_pack_ref(
+                copy,
+                pp != std::string::npos ? full.substr(pp + 2) : full,
+                pa.second[k]);
+            }
+          }
+          new_args.push_back(copy);
+        }
+      }
+      if(changed)
+        args.swap(new_args);
+    }
     for(auto &sub : n.get_sub())
       expand_trailing_calls(sub);
     for(auto &named : n.get_named_sub())
@@ -654,59 +738,6 @@ void cpp_typecheckt::expand_trailing_return_packs(
       if(named.first != ID_parameters)
         expand_trailing_calls(named.second);
     }
-    if(
-      n.id() != ID_side_effect || n.get(ID_statement) != ID_function_call ||
-      n.get_sub().size() < 2)
-    {
-      return;
-    }
-    irept::subt &args = n.get_sub()[1].get_sub();
-    irept::subt new_args;
-    bool changed = false;
-    // The template map's type-pack expansion may have run first,
-    // leaving one copy of the pattern per element, each still naming
-    // the parameter pack: rename the k-th copy to `base$k'.
-    std::map<irep_idt, std::size_t> copies_seen;
-    for(const auto &arg : args)
-    {
-      const irep_idt base = mi_ref_base(arg);
-      if(base.empty())
-      {
-        new_args.push_back(arg);
-        continue;
-      }
-      if(!arg.get_bool(ID_ellipsis))
-      {
-        changed = true;
-        irept copy = arg;
-        const std::size_t k = copies_seen[base]++ % pack_counts.at(base);
-        mi_rename(copy, base, id2string(base) + "$" + std::to_string(k));
-        new_args.push_back(copy);
-        continue;
-      }
-      changed = true;
-      for(std::size_t k = 0; k < pack_counts.at(base); ++k)
-      {
-        irept copy = arg;
-        copy.remove(ID_ellipsis);
-        mi_rename(copy, base, id2string(base) + "$" + std::to_string(k));
-        for(const auto &pa : template_map.pack_args_map)
-        {
-          if(pa.second.size() == pack_counts.at(base))
-          {
-            const std::string full = id2string(pa.first);
-            const auto pp = full.rfind("::");
-            replace_type_pack_ref(
-              copy,
-              pp != std::string::npos ? full.substr(pp + 2) : full,
-              pa.second[k]);
-          }
-        }
-        new_args.push_back(copy);
-      }
-    }
-    if(changed)
-      args.swap(new_args);
   };
   expand_trailing_calls(final_type);
 
