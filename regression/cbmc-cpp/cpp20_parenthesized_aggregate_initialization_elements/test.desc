@@ -1,0 +1,32 @@
+CORE
+main.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ N from void \(\*\)\(\): SUCCESS$
+^\[main\.assertion\.2\] line \d+ P from void \(\*\)\(\): SUCCESS$
+^\[main\.assertion\.3\] line \d+ P from int: SUCCESS$
+^\[main\.assertion\.4\] line \d+ Q from two ints: SUCCESS$
+^\[main\.assertion\.5\] line \d+ Q from three ints: SUCCESS$
+^\[main\.assertion\.6\] line \d+ D from B and int: SUCCESS$
+^\[main\.assertion\.7\] line \d+ W from E and int: SUCCESS$
+^\[main\.assertion\.8\] line \d+ W from E, int and int: SUCCESS$
+^\[main\.assertion\.9\] line \d+ Q q\(l, 2\.5\): SUCCESS$
+^\[main\.assertion\.10\] line \d+ W w\(E\{\}, 3\): SUCCESS$
+^\[main\.assertion\.11\] line \d+ D d\(\{\{1\}, 2\}\): SUCCESS$
+^\[main\.assertion\.12\] line \d+ M m\(\{7, 8\}\): SUCCESS$
+^\[main\.assertion\.13\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+Parenthesized aggregate initialization converted each expression to its
+element by a cast and ignored any expressions left over, so N, P and W were
+"constructible" from a function pointer or one expression too many.  An empty
+[[no_unique_address]] member took no expression, so `W w(E{}, 3)' was
+rejected, and `D d({{1}, 2})' initialized the base B from {{1}, 2} (an
+invariant failure in boolbv_width) instead of using the copy constructor.
+g++ 13 and clang++ 18 accept this program, and it fails only its WRONG
+assertion.

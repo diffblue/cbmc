@@ -245,7 +245,8 @@ public:
   std::optional<codet> cpp_constructor(
     const source_locationt &source_location,
     const exprt &object,
-    const exprt::operandst &operands);
+    const exprt::operandst &operands,
+    bool parenthesized = false);
 
 protected:
   cpp_scopest cpp_scopes;

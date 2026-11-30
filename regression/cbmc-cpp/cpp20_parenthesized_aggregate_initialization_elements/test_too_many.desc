@@ -1,0 +1,12 @@
+CORE
+main.cpp
+--cpp20 -DTOO_MANY
+^file .*main\.cpp line \d+ function main: too many initializers for aggregate 'struct Q'$
+^CONVERSION ERROR$
+^EXIT=(1|6)$
+^SIGNAL=0$
+--
+^VERIFICATION
+--
+`Q bad(1, 2, 3)' gives Q, which has two elements, three expressions; g++ 13
+and clang++ 18 reject it, and so must the front end ([dcl.init.aggr]/14).

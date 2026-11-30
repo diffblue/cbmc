@@ -2864,7 +2864,7 @@ void cpp_typecheckt::typecheck_expr_main(exprt &expr)
             sfinae_contextt sfinae_guard{*this};
             symbol_exprt object{irep_idt{}, t1};
             object.set(ID_C_lvalue, true);
-            cpp_constructor(expr.source_location(), object, operands);
+            cpp_constructor(expr.source_location(), object, operands, true);
           }
           catch(...)
           {
@@ -3043,7 +3043,7 @@ void cpp_typecheckt::typecheck_expr_main(exprt &expr)
               exprt arg = from;
               already_typechecked_exprt::make_already_typechecked(arg);
               constructible =
-                cpp_constructor(expr.source_location(), object, {arg})
+                cpp_constructor(expr.source_location(), object, {arg}, true)
                   .has_value();
             }
             catch(...)

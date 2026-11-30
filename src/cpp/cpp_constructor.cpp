@@ -24,11 +24,18 @@ Author: Daniel Kroening, kroening@cs.cmu.edu
 /// \param source_location: source location for generated code
 /// \param object: non-typechecked object
 /// \param operands: non-typechecked operands
+/// \param parenthesized: the operands are known to be a parenthesized
+///   expression-list (`T x(a, b)', or the `T t(declval<Args>()...)' of
+///   is_constructible).  Before C++20 only a constructor takes such a list
+///   (C++17 [dcl.init]/17.6.2); N5008 [dcl.init.general]/16.6.2.2 also
+///   initializes an aggregate from it.  The callers that pass false include
+///   braced-init-lists flattened to their elements.
 /// \return typechecked code
 std::optional<codet> cpp_typecheckt::cpp_constructor(
   const source_locationt &source_location,
   const exprt &object,
-  const exprt::operandst &operands)
+  const exprt::operandst &operands,
+  bool parenthesized)
 {
   exprt object_tc = object;
 
@@ -507,7 +514,23 @@ std::optional<codet> cpp_typecheckt::cpp_constructor(
     else
     {
     aggregate_initialization:
-      // C++20 aggregate parenthesized initialization
+      // N5008 [dcl.init.general]/16.6.2.2: an aggregate is initialized from
+      // a parenthesized expression-list since C++20 (P0960); before, only a
+      // constructor could take one (C++17 [dcl.init]/17.6.2), and a POD
+      // class has none taking two or more arguments.  A single braced list
+      // `T x({1, 2})' reaches here with its elements: it initializes a
+      // temporary that the copy constructor takes.
+      if(
+        parenthesized && operands.size() >= 2 &&
+        config.cpp.cpp_standard < configt::cppt::cpp_standardt::CPP20 &&
+        (object_tc.type().id() == ID_struct_tag ||
+         object_tc.type().id() == ID_union_tag))
+      {
+        error().source_location = source_location;
+        error() << "no constructor of '" << to_string(object_tc.type())
+                << "' takes " << operands_tc.size() << " arguments" << eom;
+        throw 0;
+      }
       if(object_tc.type().id() == ID_struct_tag)
       {
         const struct_typet &struct_type =
@@ -532,6 +555,15 @@ std::optional<codet> cpp_typecheckt::cpp_constructor(
               operands_tc[idx].id() == ID_already_typechecked
                 ? to_unary_expr(operands_tc[idx]).op()
                 : operands_tc[idx];
+            // an empty potentially-overlapping member, stored as a zero-sized
+            // array of its class (see
+            // make_empty_potentially_overlapping_members_zero_sized), is an
+            // element too ([dcl.init.aggr]/2); initializing it changes no bit
+            if(comp.find("#nua_type").is_not_nil())
+            {
+              ++idx;
+              continue;
+            }
             if(
               comp.type().id() == ID_array &&
               (op_probe.id() == ID_initializer_list ||
@@ -595,8 +627,10 @@ std::optional<codet> cpp_typecheckt::cpp_constructor(
             }
             else
             {
-              val =
-                typecast_exprt::conditional_cast(operands_tc[idx], comp.type());
+              // [dcl.init.general]/16.6.2.2, [dcl.init.aggr]/4.2: the element
+              // is copy-initialized -- an implicit conversion, not a cast
+              val = operands_tc[idx];
+              implicit_typecast(val, comp.type());
             }
           }
           else
@@ -621,6 +655,15 @@ std::optional<codet> cpp_typecheckt::cpp_constructor(
           typecheck_side_effect_assignment(assign);
           block.add(code_expressiont(std::move(assign)));
           ++idx;
+        }
+        // N5008 [dcl.init.general]/16.6.2.2, [dcl.init.aggr]/14: more
+        // initializers than elements make the program ill-formed
+        if(idx < operands_tc.size())
+        {
+          error().source_location = source_location;
+          error() << "too many initializers for aggregate '"
+                  << to_string(object_tc.type()) << "'" << eom;
+          throw 0;
         }
         return std::move(block);
       }
@@ -947,7 +990,31 @@ std::optional<codet> cpp_typecheckt::cpp_constructor(
         has_user_ctor = true;
         break;
       }
-      if(!has_user_ctor)
+      // before C++20, a parenthesized expression-list initializes a class
+      // only by a constructor (C++17 [dcl.init]/17.6.2): leave it to the
+      // constructor resolution below
+      const bool aggregate_from_parentheses =
+        !parenthesized ||
+        config.cpp.cpp_standard >= configt::cppt::cpp_standardt::CPP20;
+      bool by_copy_constructor = false;
+      if(
+        !has_user_ctor && aggregate_from_parentheses && parenthesized &&
+        operands_tc.size() == 1 &&
+        operands_tc.front().id() == ID_initializer_list)
+      {
+        // N5008 [dcl.init.general]/16.6.2: constructors come first, and the
+        // copy/move constructor takes a braced list that list-initializes
+        // the class ([over.ics.list]/8): `D d({{1}, 2})' with `struct D : B
+        // { int y; }' copies the temporary D{{1}, 2}; it is not B from
+        // {{1}, 2}.  Only if that fails (`M m({1, 2})' with a member
+        // std::vector<int> v) is the list the first element (/16.6.2.2).
+        exprt::operandst elements;
+        for(const auto &element : operands_tc.front().operands())
+          elements.push_back(already_typechecked_exprt{element});
+        by_copy_constructor = constructs_from(
+          to_struct_tag_type(object_tc.type()), elements, source_location);
+      }
+      if(!has_user_ctor && aggregate_from_parentheses && !by_copy_constructor)
       {
         code_blockt block;
         std::size_t idx = 0;
@@ -1120,6 +1187,12 @@ std::optional<codet> cpp_typecheckt::cpp_constructor(
                 operands_tc[idx].id() == ID_already_typechecked
                   ? to_unary_expr(operands_tc[idx]).op()
                   : operands_tc[idx];
+              // an empty potentially-overlapping member: see above
+              if(comp.find("#nua_type").is_not_nil())
+              {
+                ++idx;
+                continue;
+              }
               if(
                 comp.type().id() == ID_array &&
                 (op_probe.id() == ID_initializer_list ||
@@ -1244,8 +1317,9 @@ std::optional<codet> cpp_typecheckt::cpp_constructor(
               }
               else
               {
-                val = typecast_exprt::conditional_cast(
-                  operands_tc[idx], comp.type());
+                // copy-initialized: see above
+                val = operands_tc[idx];
+                implicit_typecast(val, comp.type());
               }
             }
             ++idx;
@@ -1269,6 +1343,14 @@ std::optional<codet> cpp_typecheckt::cpp_constructor(
             std::move(member), std::move(val), typet(), source_location);
           typecheck_side_effect_assignment(assign);
           block.add(code_expressiont(std::move(assign)));
+        }
+        // more initializers than elements: see above
+        if(idx < operands_tc.size())
+        {
+          error().source_location = source_location;
+          error() << "too many initializers for aggregate '"
+                  << to_string(object_tc.type()) << "'" << eom;
+          throw 0;
         }
         return std::move(block);
       }

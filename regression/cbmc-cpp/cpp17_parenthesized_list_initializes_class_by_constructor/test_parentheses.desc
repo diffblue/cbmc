@@ -1,0 +1,12 @@
+CORE
+main.cpp
+--cpp17 -DPARENTHESES
+^file .*main\.cpp line \d+ function main: no constructor of 'struct P' takes 2 arguments$
+^CONVERSION ERROR$
+^EXIT=(1|6)$
+^SIGNAL=0$
+--
+^VERIFICATION
+--
+`P bad(1, 2)' needs a constructor of P taking two arguments under C++17, and
+P has none; g++ 13 and clang++ 18 reject it.

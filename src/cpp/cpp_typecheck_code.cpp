@@ -4076,7 +4076,8 @@ void cpp_typecheckt::typecheck_decl(codet &code)
       auto constructor_call = cpp_constructor(
         symbol.location,
         object_expr,
-        paren_init_arguments(declarator.init_args().operands()));
+        paren_init_arguments(declarator.init_args().operands()),
+        true);
 
       if(constructor_call.has_value())
       {
