@@ -2233,6 +2233,24 @@ bool cpp_typecheckt::has_constructor_template_for_arguments(
   return false;
 }
 
+bool cpp_typecheckt::constructs_from(
+  const struct_tag_typet &class_type,
+  const exprt::operandst &arguments,
+  const source_locationt &source_location)
+{
+  try
+  {
+    sfinae_contextt sfinae_guard{*this};
+    exprt temporary;
+    new_temporary(source_location, class_type, arguments, temporary);
+    return true;
+  }
+  catch(...)
+  {
+    return false;
+  }
+}
+
 /// Whether \p symbol has a (user-declared) move constructor: a constructor
 /// whose first parameter is `X &&` (possibly cv-qualified) and whose other
 /// parameters have default arguments ([class.copy.ctor]/2)

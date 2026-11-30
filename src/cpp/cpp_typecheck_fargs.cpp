@@ -348,10 +348,25 @@ static bool brace_init_is_viable(
     // parameter constructor template (`template <class U = chk> holder(U)'
     // for a `const holder &' parameter, from `holder h({b, e})') made the
     // copy constructor viable, and it was chosen.
+    // N5008 [over.ics.list]/7: the implicit conversion sequence exists if
+    // overload resolution per [over.match.list] chooses a constructor --
+    // the arity alone does not decide it: `std::stack<bool> s({true,
+    // false})' found stack(stack &&) viable through the allocator-extended
+    // `template <class _Alloc, class = _Uses<_Alloc>> stack(const deque &,
+    // const _Alloc &)', which bool does not satisfy, and the call was
+    // ambiguous with stack(deque &&)
     if(base.id() != ID_struct_tag)
       return true;
-    return cpp_typecheck.has_constructor_template_for_arguments(
-      to_struct_tag_type(base), operand.operands().size());
+    if(!cpp_typecheck.has_constructor_template_for_arguments(
+         to_struct_tag_type(base), operand.operands().size()))
+    {
+      return false;
+    }
+    exprt::operandst arguments;
+    for(const auto &op : operand.operands())
+      arguments.push_back(already_typechecked_exprt{op});
+    return cpp_typecheck.constructs_from(
+      to_struct_tag_type(base), arguments, operand.source_location());
   }
   return false;
 }

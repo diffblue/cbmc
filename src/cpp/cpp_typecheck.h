@@ -2081,6 +2081,14 @@ public:
   bool has_constructor_template_for_arguments(
     const struct_tag_typet &class_type,
     std::size_t argument_count);
+  /// Whether overload resolution among the constructors of \p class_type
+  /// selects one for \p arguments (N5008 [over.match.list]/1.2, the
+  /// elements of a braced-init-list), in a substitution context: nothing is
+  /// reported, and nothing of the construction is kept
+  bool constructs_from(
+    const struct_tag_typet &class_type,
+    const exprt::operandst &arguments,
+    const source_locationt &source_location);
 
   /// Build the `std::initializer_list<U>` argument value for list-
   /// initialization of \p target_type from the braced-init-list
