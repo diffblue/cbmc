@@ -2386,14 +2386,29 @@ simplify_exprt::simplify_byte_update(const byte_update_exprt &expr)
   {
     auto el_size = pointer_offset_bits(array_type->element_type(), ns);
 
+    // The rewrite below nests one `with' per element of the value in the
+    // previous one, and simplify_rec and later passes (merge_ireps) recurse
+    // once per element: memcpy of 64 KiB into a byte array ran out of stack,
+    // and the memory grew quadratically with the size.  Only rewrite values of
+    // at most as many elements as field sensitivity represents individually
+    // by default, and only if they fit in the array: the bytes beyond its end
+    // are not updated anyway.
+    const mp_integer max_with_chain_elements = 64;
+    const auto array_size = numeric_cast<mp_integer>(array_type->size());
     if(
       el_size.has_value() && *el_size > bitst{0} &&
-      *val_size % *el_size == bitst{0})
+      *val_size % *el_size == bitst{0} &&
+      *val_size / *el_size <= max_with_chain_elements)
     {
       if(
         offset_int.has_value() &&
         bytes_to_bits(*offset_int, expr.get_bits_per_byte()) % *el_size ==
-          bitst{0})
+          bitst{0} &&
+        (!array_size.has_value() ||
+         (*offset_int >= bytest{0} &&
+          bytes_to_bits(*offset_int, expr.get_bits_per_byte()) / *el_size +
+              *val_size / *el_size <=
+            *array_size)))
       {
         mp_integer base_offset =
           bytes_to_bits(*offset_int, expr.get_bits_per_byte()) / *el_size;

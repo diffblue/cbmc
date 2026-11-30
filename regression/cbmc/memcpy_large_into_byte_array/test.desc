@@ -1,0 +1,22 @@
+CORE broken-smt-backend no-new-smt
+main.c
+
+^\[main\.assertion\.1\] line \d+ large copy: SUCCESS$
+^\[main\.assertion\.2\] line \d+ copy at an offset: SUCCESS$
+^\[main\.precondition_instance\.\d+\] line \d+ memcpy destination region writeable: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+simplify_byte_update rewrote an update of an array at a constant offset into
+one `with' per element of the value, each nested in the previous one, with no
+limit on the number of elements and whether they fit in the array.  For these
+copies of 64 KiB the simplifier, and with a larger stack the sharing of
+equal expressions, recursed once per element: CBMC ended with a segmentation
+fault (8 MiB stack) or did not finish.
+The SMT back ends lower the byte update of a large copy into one `with' per
+byte as well (lower_byte_update_byte_array_vector), and still run out of
+stack: broken-smt-backend, no-new-smt.
