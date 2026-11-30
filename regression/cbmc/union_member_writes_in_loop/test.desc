@@ -1,0 +1,23 @@
+CORE no-new-smt
+main.c
+
+^\[main\.assertion\.1\] line \d+ elements written in the loop: SUCCESS$
+^\[main\.assertion\.2\] line \d+ member written after the loop: SUCCESS$
+^\[main\.assertion\.3\] line \d+ element written in a loop in main: SUCCESS$
+^\[main\.assertion\.4\] line \d+ overlapping member: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+A write to an element of an array member of a union member, with an index
+that is a constant only after renaming (a loop counter), went to the field
+symbol of the element alone.  The symbol of the union as a whole kept the
+old bytes, and the next write to another member of the struct, which updates
+the union as a whole, took the elements' values from it: the elements
+written in the loop were lost.
+The incremental SMT back end does not support the concatenation that the
+update of the union is lowered to.
