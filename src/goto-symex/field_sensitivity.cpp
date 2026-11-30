@@ -448,6 +448,20 @@ void field_sensitivityt::initialize_union_members(
       target,
       allow_pointer_unsoundness);
   }
+
+  // A union read as a whole is read through its own symbol (get_fields), for
+  // example when memcpy copies its bytes into an array too large for field
+  // sensitivity: give that symbol the bytes of the widest member, too.
+  if(is_ssa_expr(l2_union) && union_value != l2_union)
+  {
+    assign_fields(
+      ns,
+      state,
+      fs_ssa->get_object_ssa(),
+      union_value,
+      target,
+      allow_pointer_unsoundness);
+  }
 }
 
 std::optional<exprt> field_sensitivityt::union_value_from_widest_member(

@@ -203,9 +203,11 @@ public:
   /// (and for the union as a whole), which assignments to the union keep
   /// consistent. A declaration, however, yields unconstrained values for all
   /// of these, while reads of the union may use the fields of any member that
-  /// covers the bytes being read. For each union in \p fields, the fields of a
-  /// declared object, assign the fields of all members other than the widest
-  /// one the corresponding bytes of the widest member.
+  /// covers the bytes being read, and reads of the union as a whole use its
+  /// own symbol. For each union in \p fields, the fields of a declared object,
+  /// assign the fields of all members other than the widest one, and the
+  /// symbol of the union as a whole, the corresponding bytes of the widest
+  /// member.
   /// \param ns: a namespace to resolve type symbols/tag types
   /// \param [in,out] state: symbolic execution state
   /// \param fields: the result of get_fields (with \p disjoined_fields_only

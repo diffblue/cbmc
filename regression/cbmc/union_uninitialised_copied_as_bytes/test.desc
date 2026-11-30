@@ -1,0 +1,23 @@
+CORE no-new-smt
+main.c
+
+^\[main\.assertion\.1\] line \d+ member copied: SUCCESS$
+^\[main\.assertion\.2\] line \d+ element copied: SUCCESS$
+^\[main\.assertion\.3\] line \d+ overlapping member copied: SUCCESS$
+^\[main\.assertion\.4\] line \d+ byte of an uninitialised union: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+An uninitialised union is represented by the symbols of the fields of each
+member and by a symbol for the union as a whole.  The declaration gave the
+fields of all members the bytes of the widest member, but left the symbol of
+the union unconstrained, and that symbol is read when the union is copied as
+a whole into an array too large for field sensitivity.  The copy then held
+other bytes than the original.
+The incremental SMT back end does not support the concatenation that the
+value of the union is lowered to.
