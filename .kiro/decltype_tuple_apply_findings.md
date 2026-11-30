@@ -17186,3 +17186,51 @@ cbmc-cpp core/libc++/KNOWNBUG, cpp, systemc, ~/cbmc_repro (19/19), the
 (241 files, TIMEOUT=400); JBMC (jbmc 714, jbmc-concurrency 37), unit (19575
 assertions), cpplint, doxygen 1.15, IWYU (6 changed files, no removals),
 clang++-18 -Werror (6 files), clang-format 15 and 18.
+
+## Round 247 (2026-11-30): C++20 aggregate casts, report set 4
+
+User tasks: the C++20 reject-valid left in round 246, and a new report set
+(a crash, two wrong results, two questions; the Python question ignored).
+- fa24ebb2f1: more initializers than struct members are an error again (C11
+  6.7.9p2, [dcl.init.aggr]/14), as on develop; the rework had made it a
+  warning (`P p{1, 2, 3}' and `P(1, 2, 3)' were accepted).
+- 775d494b9e: [expr.static.cast]/5 since C++20: `Q(1)', static_cast<Q>(1),
+  `(Q)1' and `U(1)' for an aggregate struct or union (static_typecast
+  direct-initializes them); paren_aggregate_cast_type probes for the
+  aggregate before T(args) tries the constructors, in a SFINAE context, so
+  their failure ("found no match for symbol 'P'") is no longer printed in
+  accepted programs.  No measurable cost on the largest C++20 tests.
+- 47835a0568: a declaration gives the symbol of a union as a whole the
+  bytes of its widest member (146a8a8738 reads a union as a whole through
+  that symbol): memcpy of an uninitialised union-holding struct into a byte
+  array beyond the field-sensitivity limit (> 64 bytes) copied other bytes.
+- 3e46da365b: field sensitivity no longer turns a write to a union member
+  into a write of the member's field symbol; symex_assignt updates the
+  union as a whole (8f80b7ce37).  Writes in a loop (index constant only
+  after renaming) were lost at the next write to another member, which
+  updates the union from its stale symbol.  develop fails the same way.
+- 90e22179ca: simplify_byte_update rewrites an array update at a constant
+  offset into nested `with' only for at most 64 elements that fit in the
+  array; 64 KiB memcpy crashed (stack), 8 KiB took 2.2 GB.  The SMT back
+  ends still crash on such updates (lower_byte_update_byte_array_vector
+  builds the same chain; the user's open PR #8840 fixes the z3 run):
+  the new test is broken-smt-backend, no-new-smt.  Union tests that the
+  incremental SMT back end cannot convert since 47835a0568 are no-new-smt.
+Questions answered (no change): solver cost of two equal calls (SAT builds
+two divider/multiplier circuits from the same literals and has no
+structural hashing; z3 and cvc5 decide W=64 SHARED/ASSIGN in 0.1 s, z3 SEP
+in 1.2 s; --refine and CaDiCaL do not help; uninterpreted division leaves
+the multiplier miter); UNKNOWN after a failed fatal check (designed, CFG
+reachability; k4's check in the second iteration runs after the failure).
+Open PR search: #9477, #9544 are on the branch; no open PR covers the
+three symex/simplifier defects; #8840 (byte_extract lowering) relates to
+the SMT part only.
+Verified on binW260 (2178dd24c3; later only a doc comment and test tags):
+the 13 suites, the paths, cprover-smt2 and z3 profiles (z3 complex2, as
+since post232), new-smt (4 union tests, now tagged), vacuity (1065: 1062
+reached, 3 skipped), MSVC, macOS (142), the GCC 16 image (cbmc-cpp),
+cbmc-cpp core/libc++/KNOWNBUG, cpp, systemc, ~/cbmc_repro (19/19), the
+~/cpp-rework-gaps reproducers (46/48, 10a/10c), dog-fooding
+(241 files, TIMEOUT=400); JBMC (jbmc 714, jbmc-concurrency 37), unit (19575
+assertions), cpplint, doxygen 1.15, IWYU (5 changed files, no removals),
+clang++-18 -Werror (5 files), clang-format 15 and 18 per commit.
