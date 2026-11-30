@@ -13317,6 +13317,59 @@ cpp_typecheck_resolvet::deduce_template_args_from_declaration(
     instance.type().find(ID_C_template_arguments));
 }
 
+/// N5008 [over.match.viable]/2: whether a function with the parameter list
+/// \p parameters (of a declarator, as parsed) has enough parameters to agree
+/// in number with \p arguments arguments -- exactly that many, fewer with
+/// an ellipsis, or more when all those after them have default arguments.
+/// A function parameter pack takes any number of arguments.
+static bool
+parameter_count_agrees(const irept::subt &parameters, std::size_t arguments)
+{
+  // [dcl.fct]/2: `(void)' is an empty parameter list
+  if(parameters.size() == 1 && parameters.front().id() == ID_cpp_declaration)
+  {
+    const cpp_declarationt &declaration =
+      to_cpp_declaration(static_cast<const exprt &>(parameters.front()));
+    if(
+      declaration.type().id() == ID_void &&
+      (declaration.declarators().empty() ||
+       (declaration.declarators().size() == 1 &&
+        declaration.declarators().front().type().is_nil() &&
+        declaration.declarators().front().name().id() == ID_nil)))
+    {
+      return arguments == 0;
+    }
+  }
+  std::size_t count = 0;
+  std::size_t required = 0;
+  for(const auto &parameter : parameters)
+  {
+    // a C-style ellipsis
+    if(parameter.id() == ID_ellipsis)
+      return arguments >= required;
+    if(parameter.id() != ID_cpp_declaration)
+      return true;
+    const cpp_declarationt &declaration =
+      to_cpp_declaration(static_cast<const exprt &>(parameter));
+    if(
+      declaration.type().get_bool(ID_ellipsis) ||
+      declaration.declarators().size() != 1)
+    {
+      return true;
+    }
+    const cpp_declaratort &declarator = declaration.declarators().front();
+    // a function parameter pack
+    if(
+      declarator.get_bool(ID_ellipsis) ||
+      declarator.type().get_bool(ID_ellipsis))
+      return true;
+    ++count;
+    if(declarator.value().is_nil())
+      required = count;
+  }
+  return required <= arguments && arguments <= count;
+}
+
 exprt cpp_typecheck_resolvet::guess_function_template_args(
   const exprt &expr,
   const cpp_typecheck_fargst &fargs)
@@ -13591,6 +13644,28 @@ exprt cpp_typecheck_resolvet::guess_function_template_args(
     fargs.has_object && it != fargs.operands.end() &&
     !explicit_object_parameter)
     ++it;
+
+  // N5008 [over.match.viable]/2-3: first, a viable function has enough
+  // parameters to agree in number with the arguments; second, its
+  // constraints are satisfied.  The constraints of a template whose
+  // parameters cannot take the arguments are not checked: deducing
+  // `template <forward_iterator I> S(I, I)' as a converting constructor
+  // for one argument checked forward_iterator<It> while
+  // sentinel_for<It, It> was being checked, from the `t == u' of its
+  // requires-expression, and the recursion made it false (g++ and clang++
+  // report the recursion when the constructor does take one argument).
+  // Arguments that are pack expansions are counted when expanded.
+  if(
+    fargs.in_use &&
+    std::none_of(
+      it,
+      fargs.operands.end(),
+      [](const exprt &argument) { return argument.get_bool(ID_ellipsis); }) &&
+    !parameter_count_agrees(
+      parameters, static_cast<std::size_t>(fargs.operands.end() - it)))
+  {
+    return nil_exprt();
+  }
 
   // Track pack expansion size for non-empty packs
   std::size_t pack_expansion_size = 0;

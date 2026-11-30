@@ -1,0 +1,23 @@
+CORE
+main.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ the member operator==: SUCCESS$
+^\[main\.assertion\.2\] line \d+ \(void\): SUCCESS$
+^\[main\.assertion\.3\] line \d+ an ellipsis: SUCCESS$
+^\[main\.assertion\.4\] line \d+ a default: SUCCESS$
+^\[main\.assertion\.5\] line \d+ a pack: SUCCESS$
+^\[main\.assertion\.6\] line \d+ a pack expansion argument: SUCCESS$
+^\[main\.assertion\.7\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^.*static.assert
+^warning: ignoring
+^CONVERSION ERROR$
+--
+The front end deduced S(I, I) for one argument and checked fwd<It> while
+eq<It> was being checked: "static_assert condition is not a constant
+expression".  g++ 13 and clang++ 18 accept this program, and it fails only
+its WRONG assertion.
