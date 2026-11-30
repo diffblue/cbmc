@@ -1,0 +1,15 @@
+CORE
+main.cpp
+--cpp20
+^CONVERSION ERROR$
+^EXIT=(1|6)$
+^SIGNAL=0$
+--
+^VERIFICATION SUCCESSFUL$
+--
+A member typedef named iterator_concept that could not be formed was kept
+unresolved instead (the shape of libstdc++'s `using iterator_concept =
+__detail::__iter_concept<_Iterator>'), unlike any other member.  Since the
+previous commits nothing relies on that, and the program, which g++ 13 and
+clang++ 18 reject, was rejected through a later error already; this test
+pins the rejection.
