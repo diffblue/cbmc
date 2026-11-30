@@ -1841,124 +1841,36 @@ void value_sett::do_end_function(
   assign(lhs, rhs, ns, false, false);
 }
 
-void value_sett::apply_code_rec(
-  const codet &code,
+void value_sett::apply_decl(const symbol_exprt &symbol, const namespacet &ns)
+{
+  const typet &symbol_type = symbol.type();
+
+  if(
+    symbol_type.id() == ID_pointer ||
+    (symbol_type.id() == ID_array &&
+     to_array_type(symbol_type).element_type().id() == ID_pointer))
+  {
+    const symbol_exprt symbol_l1 = is_ssa_expr(symbol)
+                                     ? remove_level_2(to_ssa_expr(symbol))
+                                     : to_symbol_expr(symbol);
+    // assign the address of the failed object
+    if(auto failed = get_failed_symbol(symbol_l1, ns))
+    {
+      address_of_exprt address_of_expr(*failed, to_pointer_type(symbol_type));
+      assign(symbol, address_of_expr, ns, false, false);
+    }
+    else
+      assign(symbol, exprt(ID_invalid), ns, false, false);
+  }
+}
+
+void value_sett::apply_set_return_value(
+  const exprt &value,
   const namespacet &ns)
 {
-  const irep_idt &statement=code.get_statement();
-
-  if(statement==ID_block)
-  {
-    for(const auto &op : code.operands())
-      apply_code_rec(to_code(op), ns);
-  }
-  else if(statement==ID_function_call)
-  {
-    // shouldn't be here
-    UNREACHABLE;
-  }
-  else if(statement==ID_assign)
-  {
-    const code_assignt &a = to_code_assign(code);
-    assign(a.lhs(), a.rhs(), ns, false, false);
-  }
-  else if(statement==ID_decl)
-  {
-    const code_declt &decl = to_code_decl(code);
-    const symbol_exprt &symbol = decl.symbol();
-    const typet &symbol_type = symbol.type();
-
-    if(
-      symbol_type.id() == ID_pointer ||
-      (symbol_type.id() == ID_array &&
-       to_array_type(symbol_type).element_type().id() == ID_pointer))
-    {
-      const symbol_exprt symbol_l1 = is_ssa_expr(symbol)
-                                       ? remove_level_2(to_ssa_expr(symbol))
-                                       : to_symbol_expr(symbol);
-      // assign the address of the failed object
-      if(auto failed = get_failed_symbol(symbol_l1, ns))
-      {
-        address_of_exprt address_of_expr(*failed, to_pointer_type(symbol_type));
-        assign(symbol, address_of_expr, ns, false, false);
-      }
-      else
-        assign(symbol, exprt(ID_invalid), ns, false, false);
-    }
-  }
-  else if(statement==ID_expression)
-  {
-    // can be ignored, we don't expect side effects here
-  }
-  else if(statement == ID_cpp_delete || statement == ID_cpp_delete_array)
-  {
-    // does nothing
-  }
-  else if(statement=="lock" || statement=="unlock")
-  {
-    // ignore for now
-  }
-  else if(statement==ID_asm)
-  {
-    // ignore for now, probably not safe
-  }
-  else if(statement==ID_nondet)
-  {
-    // doesn't do anything
-  }
-  else if(statement==ID_printf)
-  {
-    // doesn't do anything
-  }
-  else if(statement==ID_return)
-  {
-    const code_returnt &code_return = to_code_return(code);
-    // this is turned into an assignment
-    symbol_exprt lhs(
-      "value_set::return_value", code_return.return_value().type());
-    assign(lhs, code_return.return_value(), ns, false, false);
-  }
-  else if(statement==ID_array_set)
-  {
-  }
-  else if(statement==ID_array_copy)
-  {
-  }
-  else if(statement==ID_array_replace)
-  {
-  }
-  else if(statement == ID_array_equal)
-  {
-  }
-  else if(statement==ID_assume)
-  {
-    guard(to_code_assume(code).assumption(), ns);
-  }
-  else if(statement==ID_user_specified_predicate ||
-          statement==ID_user_specified_parameter_predicates ||
-          statement==ID_user_specified_return_predicates)
-  {
-    // doesn't do anything
-  }
-  else if(statement==ID_fence)
-  {
-  }
-  else if(can_cast_expr<code_inputt>(code) || can_cast_expr<code_outputt>(code))
-  {
-    // doesn't do anything
-  }
-  else if(statement==ID_dead)
-  {
-    // Ignore by default; could prune the value set.
-  }
-  else if(statement == ID_havoc_object)
-  {
-  }
-  else
-  {
-    UNIMPLEMENTED_FEATURE(
-      "value_sett: unexpected statement: " + id2string(statement));
-  }
+  // this is turned into an assignment
+  symbol_exprt lhs("value_set::return_value", value.type());
+  assign(lhs, value, ns, false, false);
 }
 
 void value_sett::guard(
