@@ -2356,3 +2356,11 @@ initialization, braced lists to classes with constructor templates, the
 parameter count before deduction, and default arguments of templates.
 Over the 241 files of --expand, none fails (TIMEOUT=400).  See
 .kiro/decltype_tuple_apply_findings.md, "Round 245".
+
+## Round 246 2026-11-30
+
+No dog-fooding failure to fix; before C++20, a parenthesized
+expression-list in a new-expression, a mem-initializer or static_cast no
+longer aggregate-initializes a class.  Over the 241 files of --expand,
+none fails (TIMEOUT=400).  See .kiro/decltype_tuple_apply_findings.md,
+"Round 246".

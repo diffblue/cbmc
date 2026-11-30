@@ -17154,3 +17154,35 @@ dog-fooding (241 files, TIMEOUT=400); JBMC (jbmc 714, jbmc-concurrency 37), unit
 (19575 assertions), cpplint, doxygen 1.15, IWYU (9 changed files, no
 removals), clang++-18 -Werror (9 files), clang-format 15 and 18 per
 commit.
+
+## Round 246 (2026-11-30): C++17 parenthesized lists outside declarations
+
+User task: the C++17 accept-invalid left in round 245.  A probe over 32
+forms against g++ 13 (-std=c++17 and -std=c++20) found these accepted
+under C++17 for aggregates: `new P(3, 4)' (also placement new, in a
+template, and so vector<P>::emplace_back(1, 2) and make_shared<P>(1, 2)),
+mem-initializers `p(1, 2)', `q(1)', `d(B{1}, 2)' of members and `P(1, 2)',
+`D(B{1}, 2)' of bases (non-template and template constructors), and
+static_cast<D>(B{1}).  fc646a9dbf: rMemberInit marks a parenthesized
+mem-initializer (ID_C_paren_init; synthesized ones stay unmarked);
+typecheck_member_initializer skips the element-wise paths (member
+agg_call, aggregate-base lowering) before C++20 and passes `parenthesized'
+to cpp_constructor; full_member_initialization leaves such a POD base to
+constructor resolution; typecheck_expr_new passes the parser's
+ID_C_value_initialization; static_typecast passes it through
+new_temporary.  Also fixed: `e({{5}, 6})' for a member D (C++17 and 20)
+initialized the base from the whole list (boolbv_width invariant), now the
+copy constructor.  In C++17 `d(X{})' with X::operator D() now initializes
+d by the conversion function directly (the old element-wise path assigned
+a copied temporary).
+Left (C++20 reject-valid, not addressed): `Q(1)', static_cast<Q>(1) and
+`(Q)1' for an aggregate Q are rejected ([expr.static.cast]/5: an
+aggregate whose first element takes E); the declaration `Q q(1)' works.
+Verified on binW257 (fc646a9dbf): the 13 suites, the paths, cprover-smt2
+and z3 profiles (z3 complex2, as since post232), vacuity (1065: 1062
+reached, 3 skipped), MSVC, macOS (142), the GCC 16 image (cbmc-cpp),
+cbmc-cpp core/libc++/KNOWNBUG, cpp, systemc, ~/cbmc_repro (19/19), the
+~/cpp-rework-gaps reproducers (46/48, 10a/10c), dog-fooding
+(241 files, TIMEOUT=400); JBMC (jbmc 714, jbmc-concurrency 37), unit (19575
+assertions), cpplint, doxygen 1.15, IWYU (6 changed files, no removals),
+clang++-18 -Werror (6 files), clang-format 15 and 18.
