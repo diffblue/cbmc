@@ -9561,6 +9561,64 @@ void cpp_typecheckt::typecheck_builtin_invoke(
   expr.swap(result);
 }
 
+std::optional<typet> cpp_typecheckt::paren_aggregate_cast_type(
+  const side_effect_expr_function_callt &expr)
+{
+  if(
+    config.cpp.cpp_standard < configt::cppt::cpp_standardt::CPP20 ||
+    expr.function().id() != ID_cpp_name || expr.arguments().empty())
+  {
+    return {};
+  }
+  exprt type_probe;
+  {
+    // a probe: the name need not denote a type
+    sfinae_contextt probe{*this};
+    try
+    {
+      cpp_typecheck_fargst no_fargs;
+      type_probe = resolve(
+        to_cpp_name(expr.function()),
+        cpp_typecheck_resolvet::wantt::TYPE,
+        no_fargs,
+        /*fail_with_exception=*/false);
+    }
+    catch(...)
+    {
+      type_probe.make_nil();
+    }
+  }
+  if(
+    type_probe.id() != ID_type || (type_probe.type().id() != ID_struct_tag &&
+                                   type_probe.type().id() != ID_union_tag))
+  {
+    return {};
+  }
+  const struct_union_typet &probe_type =
+    follow_tag(to_struct_or_union_tag_type(type_probe.type()));
+  // [dcl.init.aggr]/1: no user-declared or inherited constructors
+  bool user_ctor = probe_type.get_bool("has_template_constructor") ||
+                   probe_type.get_bool("has_inherited_constructor") ||
+                   probe_type.is_incomplete();
+  for(const auto &c : probe_type.components())
+  {
+    if(
+      user_ctor || c.type().id() != ID_code || c.get_bool(ID_from_base) ||
+      to_code_type(c.type()).return_type().id() != ID_constructor)
+      continue;
+    if(!c.type().get_bool("#is_implicit_ctor"))
+      user_ctor = true;
+  }
+  if(
+    user_ctor ||
+    paren_aggregate_in_progress.count(
+      to_struct_or_union_tag_type(type_probe.type()).get_identifier()) != 0)
+  {
+    return {};
+  }
+  return type_probe.type();
+}
+
 void cpp_typecheckt::typecheck_side_effect_function_call(
   side_effect_expr_function_callt &expr)
 {
@@ -10252,11 +10310,28 @@ void cpp_typecheckt::typecheck_side_effect_function_call(
   cpp_typecheck_fargst call_fargs(expr);
   if(!call_target_stack.empty())
     call_fargs.target = call_target_stack.back();
+  // C++20 P0960 (N5008 [expr.type.conv]/1.4 +
+  // [dcl.init.general]/16.6.2.2): constructors are considered first;
+  // when overload resolution finds no viable constructor and `T(args)'
+  // names an AGGREGATE class type, the expression-list initializes the
+  // aggregate's elements.  libstdc++'s C++20 forward_as_tuple body
+  // (`tuple<_Elements...>(__args...)`) was dropped without it, losing
+  // std::map's piecewise-constructed key.  The constructors' failure is
+  // not an error then, so they are tried in a SFINAE context: their
+  // diagnostic ("found no match for symbol 'P'") was printed although
+  // the program was accepted.
+  const std::optional<typet> paren_aggregate = paren_aggregate_cast_type(expr);
   const std::size_t errors_before_function_expr =
     get_message_handler().get_message_count(messaget::M_ERROR);
   try
   {
-    typecheck_function_expr(expr.function(), call_fargs);
+    if(!paren_aggregate.has_value())
+      typecheck_function_expr(expr.function(), call_fargs);
+    else
+    {
+      sfinae_contextt sfinae_guard{*this};
+      typecheck_function_expr(expr.function(), call_fargs);
+    }
   }
   catch(...)
   {
@@ -10266,55 +10341,15 @@ void cpp_typecheckt::typecheck_side_effect_function_call(
         messaget::M_ERROR, errors_before_function_expr);
       return;
     }
-    // C++20 P0960 (N5008 [expr.type.conv]/1.4 +
-    // [dcl.init.general]/16.6.2.2): constructors are considered first;
-    // when overload resolution finds no viable constructor and
-    // `T(args)` names an AGGREGATE class type, the expression-list
-    // initializes the aggregate's elements.  Retry through the
-    // explicit-constructor-call path, whose aggregate fallback
-    // implements this.  libstdc++'s C++20 forward_as_tuple body
-    // (`tuple<_Elements...>(__args...)`) was dropped without it,
-    // losing std::map's piecewise-constructed key.  Guarded against
-    // re-entry: the retry's own constructor-first attempt goes through
-    // cpp_constructor, whose synthesized call must not re-reroute.
-    if(
-      config.cpp.cpp_standard < configt::cppt::cpp_standardt::CPP20 ||
-      expr.function().id() != ID_cpp_name || expr.arguments().empty())
+    if(!paren_aggregate.has_value())
       throw;
-    exprt type_probe;
-    try
-    {
-      cpp_typecheck_fargst no_fargs;
-      type_probe = resolve(
-        to_cpp_name(expr.function()),
-        cpp_typecheck_resolvet::wantt::TYPE,
-        no_fargs,
-        /*fail_with_exception=*/false);
-    }
-    catch(...)
-    {
-      type_probe.make_nil();
-    }
-    if(type_probe.id() != ID_type || type_probe.type().id() != ID_struct_tag)
-      throw;
-    const struct_typet &probe_struct =
-      follow_tag(to_struct_tag_type(type_probe.type()));
-    bool user_ctor = probe_struct.get_bool("has_template_constructor") ||
-                     probe_struct.get_bool("has_inherited_constructor") ||
-                     probe_struct.is_incomplete();
-    for(const auto &c : probe_struct.components())
-    {
-      if(
-        user_ctor || c.type().id() != ID_code || c.get_bool(ID_from_base) ||
-        to_code_type(c.type()).return_type().id() != ID_constructor)
-        continue;
-      if(!c.type().get_bool("#is_implicit_ctor"))
-        user_ctor = true;
-    }
+    // Retry through the explicit-constructor-call path, whose aggregate
+    // fallback implements /16.6.2.2.  Guarded against re-entry: the
+    // retry's own constructor-first attempt goes through cpp_constructor,
+    // whose synthesized call must not re-reroute.
     const irep_idt probe_id =
-      to_struct_tag_type(type_probe.type()).get_identifier();
-    if(user_ctor || !paren_aggregate_in_progress.insert(probe_id).second)
-      throw;
+      to_struct_or_union_tag_type(*paren_aggregate).get_identifier();
+    paren_aggregate_in_progress.insert(probe_id);
     struct guardt
     {
       std::set<irep_idt> &set;
@@ -10327,7 +10362,7 @@ void cpp_typecheckt::typecheck_side_effect_function_call(
     get_message_handler().set_message_count(
       messaget::M_ERROR, errors_before_function_expr);
     exprt ctor_call("explicit-constructor-call");
-    ctor_call.type() = type_probe.type();
+    ctor_call.type() = *paren_aggregate;
     ctor_call.operands() = expr.arguments();
     ctor_call.add_source_location() = expr.source_location();
     typecheck_expr_explicit_constructor_call(ctor_call);

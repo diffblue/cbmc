@@ -1,0 +1,25 @@
+CORE
+main.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ Q from int: SUCCESS$
+^\[main\.assertion\.2\] line \d+ P from int: SUCCESS$
+^\[main\.assertion\.3\] line \d+ P from two ints: SUCCESS$
+^\[main\.assertion\.4\] line \d+ U from int: SUCCESS$
+^\[main\.assertion\.5\] line \d+ D from B: SUCCESS$
+^\[main\.assertion\.6\] line \d+ A<long> from two ints: SUCCESS$
+^\[main\.assertion\.7\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+found no match
+--
+A cast of an int to an aggregate class or union, `Q(7)', static_cast<Q>(4)
+and `(Q)5', was rejected ("invalid explicit cast").  `P(1, 2)', `D(B{6})'
+and the other functional casts were accepted but printed the failed
+constructor lookup ("found no match for symbol 'P'").  g++ 13 and clang++
+18 accept this program with -std=c++20, and it fails only its WRONG
+assertion.

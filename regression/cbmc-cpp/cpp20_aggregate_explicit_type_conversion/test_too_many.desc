@@ -1,0 +1,13 @@
+CORE
+main.cpp
+--cpp20 -DTOO_MANY
+^file .*main\.cpp line \d+ function main: member designator index 2 out of bounds \(struct has 2 components\)$
+^CONVERSION ERROR$
+^EXIT=(1|6)$
+^SIGNAL=0$
+--
+^VERIFICATION
+--
+`P(1, 2, 3)' gives P, which has two elements, three initializers; g++ 13 and
+clang++ 18 reject it ([dcl.init.aggr]/14).  The front end accepted it with
+a warning.

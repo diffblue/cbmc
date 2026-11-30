@@ -2328,6 +2328,12 @@ private:
   // cpp_constructor, whose synthesized `T(args)` call would otherwise
   // reroute again, recursing forever.
   std::set<irep_idt> paren_aggregate_in_progress;
+  /// The aggregate class type that the callee of the functional cast
+  /// \p expr, `T(args)`, names under C++20, which then initializes T's
+  /// elements from args if no constructor is viable (N5008
+  /// [dcl.init.general]/16.6.2.2); none otherwise.
+  std::optional<typet>
+  paren_aggregate_cast_type(const side_effect_expr_function_callt &expr);
   std::map<irep_idt, exprt> generic_lambda_map;
   /// The functions a lambda-expression is lowered to (its closure type's
   /// function call operator, called directly); N5008

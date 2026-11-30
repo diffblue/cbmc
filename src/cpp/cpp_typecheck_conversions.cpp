@@ -7238,8 +7238,14 @@ bool cpp_typecheckt::static_typecast(
   // explicit constructors are candidates ([over.match.ctor]/1) -- the
   // implicit conversion sequence above only considered converting ones
   // (`static_cast<reverse_iterator<int *>>(p)' in the MSVC STL's
-  // reverse_iterator::_Unwrapped)
-  if(type.id() == ID_struct_tag && !cpp_is_pod(type))
+  // reverse_iterator::_Unwrapped).  Since C++20 that also covers an
+  // aggregate whose first element E converts to (/5): `static_cast<Q>(1)',
+  // and so `Q(1)' and `(Q)1' ([expr.type.conv]/2, [expr.cast]/4), for
+  // `struct Q { int a; }' initialize a from 1 ([dcl.init.general]/16.6.2.2).
+  if(
+    (type.id() == ID_struct_tag && !cpp_is_pod(type)) ||
+    ((type.id() == ID_struct_tag || type.id() == ID_union_tag) &&
+     config.cpp.cpp_standard >= configt::cppt::cpp_standardt::CPP20))
   {
     const std::size_t errors_before =
       get_message_handler().get_message_count(messaget::M_ERROR);
