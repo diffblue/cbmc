@@ -473,17 +473,15 @@ exprt::operandst::const_iterator c_typecheck_baset::do_designated_initializer(
       const struct_typet::componentst &components =
         follow_tag(*struct_tag_type).components();
 
+      // C11 6.7.9p2, N5008 [dcl.init.aggr]/14: more initializers than
+      // members (`struct P { int x, y; } p = {1, 2, 3};') are an error
       if(index >= components.size())
       {
-        // This can happen when brace-initialization of a non-aggregate
-        // class type (e.g., std::string{ptr, len}) is incorrectly
-        // treated as aggregate initialization.  Downgrade to warning
-        // and stop processing this initializer.
-        warning().source_location = value.source_location();
-        warning() << "member designator index " << index
-                  << " out of bounds (struct has " << components.size()
-                  << " components)" << eom;
-        return ++init_it;
+        error().source_location = value.source_location();
+        error() << "member designator index " << index
+                << " out of bounds (struct has " << components.size()
+                << " components)" << eom;
+        throw 0;
       }
       DATA_INVARIANT(
         components[index].type().id() != ID_code,

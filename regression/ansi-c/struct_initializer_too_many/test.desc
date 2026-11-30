@@ -1,0 +1,13 @@
+CORE
+main.c
+
+^EXIT=(64|1)$
+^SIGNAL=0$
+^CONVERSION ERROR$
+member designator index 2 out of bounds \(struct has 2 components\)$
+--
+^warning: ignoring
+--
+The third initializer has no member to initialize.  The front end accepted
+it with a warning since the C++ front-end rework (develop rejects it); gcc
+13 warns ("excess elements in struct initializer").

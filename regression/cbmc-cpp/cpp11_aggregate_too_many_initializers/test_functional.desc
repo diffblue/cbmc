@@ -1,0 +1,12 @@
+CORE
+main.cpp
+--cpp11 -DFORM=3
+^file .*main\.cpp line \d+ function main: member designator index 2 out of bounds \(struct has 2 components\)$
+^CONVERSION ERROR$
+^EXIT=(1|6)$
+^SIGNAL=0$
+--
+^VERIFICATION
+--
+`P{1, 2, 3}' has three initializers for the two members of P; g++ 13 and
+clang++ 18 reject it.  The front end accepted it with a warning.
