@@ -2348,3 +2348,11 @@ template in copy-list-initialization), util/irep_serialization.cpp
 (std::hash<K> specialized after vector<unordered_map<K, V>> instantiated it
 from the primary template).  Over the 241 files of --expand, none fails
 (TIMEOUT=400).  See .kiro/decltype_tuple_apply_findings.md, "Round 244".
+
+## Round 245 2026-11-30
+
+No dog-fooding failure to fix; the changes are to parenthesized aggregate
+initialization, braced lists to classes with constructor templates, the
+parameter count before deduction, and default arguments of templates.
+Over the 241 files of --expand, none fails (TIMEOUT=400).  See
+.kiro/decltype_tuple_apply_findings.md, "Round 245".

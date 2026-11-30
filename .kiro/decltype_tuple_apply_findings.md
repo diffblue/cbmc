@@ -17103,3 +17103,54 @@ the 5 above), dog-fooding (241 files, TIMEOUT=400); JBMC (jbmc 714,
 jbmc-concurrency 37), unit (19575 assertions), cpplint, doxygen 1.15, IWYU
 (11 changed files, no removals), clang++-18 -Werror (12 files),
 clang-format 15 and 18 per commit.
+
+## Round 245 (2026-11-30): the viable open items
+
+User task: fix the open items judged viable, in the order #1, #2, #3, then
+#4 and #6, true to N5008.
+- #1 e6fa329672 (gaps 29/29b): guess_function_template_args checks the
+  parameter count ([over.match.viable]/2) before deduction and constraints
+  (/3); an ellipsis, a function parameter pack, defaulted parameters and
+  `(void)' are accounted for, a pack-expansion argument skips the check.
+- #2 0dd05e12d5: a braced list converts to a class with constructor
+  templates only if overload resolution per [over.match.list] chooses one
+  ([over.ics.list]/7): brace_init_is_viable calls constructs_from (a
+  temporary in a SFINAE context).  `std::stack<bool> s({true, false})' is
+  no longer ambiguous.
+- #3 9f5079cf78: the iterator_concept lazy-typedef exemption is gone (dead
+  since round 244); the test pins the rejection.
+- #4 00c5e47a13 (gap 12, S10): parenthesized aggregate initialization
+  ([dcl.init.general]/16.6.2.2) copy-initializes each element
+  (implicit_typecast, [dcl.init.aggr]/4.2), rejects expressions left over
+  (/14), lets an empty [[no_unique_address]] member (a zero-sized array)
+  take its expression (needed by libstdc++ 16's _Hashtable_ebo_helper),
+  and uses the copy constructor for `D d({{1}, 2})' when the list
+  initializes D ([over.ics.list]/8; it initialized the base from the whole
+  list, a boolbv_width invariant).  C++17 ([dcl.init]/17.6.2): only a
+  constructor takes a parenthesized list.  cpp_constructor has a
+  `parenthesized' argument, set by the declarator paths and the
+  is_constructible trait; its other callers include braced lists
+  flattened to their elements (`new point{1, 2}': gating on the operand
+  count alone failed cpp11_new_single_element_aggregate).
+- #6 23d05cbc58 (GCC 16 ranges::sort, gap 29 there): [temp.inst]/12-13,
+  [temp.deduct.general]/7: default arguments are not part of deduction and
+  are instantiated only when used.  typecheck_default_argument checks one
+  in a SFINAE context during an instantiation or deduction
+  (deduction_substitution_depth, set by substitute_function_type) and
+  keeps a failure as an operand-less ID_cpp_deferred_default_argument,
+  which typecheck_deferred_default_argument rejects at a call that uses
+  it.  ranges::make_heap's `_Comp __comp = {}' with _Comp_proj.
+Left: gaps 10a/10c (__mfp8: AArch64 only, g++ on x86-64 rejects them
+too); under C++17 `new P(3, 4)' and the mem-initializer `p(1, 2)' of an
+aggregate P are accepted (those callers do not pass `parenthesized');
+compile times (no hotspot in the profile).
+Verified on binW255 (the tree of 23d05cbc58 before moving the new
+parameter's doc into cpp_constructor.cpp's comment): the 13 suites, the
+paths, cprover-smt2 and z3 profiles (z3 complex2, as since post232),
+vacuity (1065: 1062 reached, 3 skipped), MSVC, macOS (142), the GCC 16
+image (cbmc-cpp, 2266 OK), cbmc-cpp core/libc++/KNOWNBUG, cpp, systemc,
+~/cbmc_repro (19/19), the ~/cpp-rework-gaps reproducers (46/48, 10a/10c),
+dog-fooding (241 files, TIMEOUT=400); JBMC (jbmc 714, jbmc-concurrency 37), unit
+(19575 assertions), cpplint, doxygen 1.15, IWYU (9 changed files, no
+removals), clang++-18 -Werror (9 files), clang-format 15 and 18 per
+commit.
