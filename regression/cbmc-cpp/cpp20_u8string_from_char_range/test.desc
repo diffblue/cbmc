@@ -1,0 +1,21 @@
+CORE libstdcxx
+main.cpp
+--cpp20 --unwind 4 --no-unwinding-assertions
+^\[main\.assertion\.1\] line \d+ size: SUCCESS$
+^\[main\.assertion\.2\] line \d+ elements: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+invalid implicit conversion
+--
+With libstdc++, converting the const char * arguments to std::u8string also
+tried basic_string(const char8_t *, size_type, const allocator &), a
+workaround for a missing converting constructor of std::string.  Its
+failure printed "invalid implicit conversion from 'const char *' to 'const
+char8_t *'" although the program was accepted.  g++ 13 and clang++ 18
+accept the program, and it fails only its WRONG assertion.

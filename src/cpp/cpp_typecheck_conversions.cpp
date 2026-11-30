@@ -3729,13 +3729,13 @@ bool cpp_typecheckt::user_defined_conversion_sequence(
               uninitialized_typet{},
               expr.source_location());
             // The call is speculative: a failure must leave no trace,
-            // neither the exception nor already-emitted diagnostics
-            // (which would still fail the type-checking run after the
-            // catch below swallows the exception).
-            const std::size_t errors_before =
-              get_message_handler().get_message_count(messaget::M_ERROR);
+            // neither the exception nor diagnostics (which printed an
+            // error, such as "invalid implicit conversion from 'const char
+            // *' to 'const char8_t *'" for std::u8string(first, last, a),
+            // in a program that was then accepted).
             try
             {
+              sfinae_contextt sfinae_guard{*this};
               typecheck_side_effect_function_call(ctor_expr);
               if(ctor_expr.get(ID_statement) == ID_temporary_object)
               {
@@ -3747,8 +3747,6 @@ bool cpp_typecheckt::user_defined_conversion_sequence(
             {
               // Fall through; conversion fails as before.
             }
-            get_message_handler().set_message_count(
-              messaget::M_ERROR, errors_before);
             break;
           }
         }
