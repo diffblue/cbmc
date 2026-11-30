@@ -1,0 +1,13 @@
+CORE
+main.cpp
+--cpp17 -DNEW
+^file .*main\.cpp line \d+ function new_p: no constructor of 'struct P' takes 2 arguments$
+^CONVERSION ERROR$
+^EXIT=(1|6)$
+^SIGNAL=0$
+--
+^VERIFICATION
+--
+`new P(3, 4)': the new-initializer direct-initializes the object
+([expr.new]/24.2), and the aggregate P has no constructor taking two
+arguments.  g++ 13 and clang++ 18 reject it under C++17.

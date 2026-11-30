@@ -851,10 +851,14 @@ protected:
     const irep_idt &component_name,
     exprt &member);
 
-  void new_temporary(const source_locationt &source_location,
-                     const typet &,
-                     const exprt::operandst &ops,
-                     exprt &temporary);
+  /// Create a temporary object of type \p type, initialized from \p ops
+  /// (cpp_constructor; \p parenthesized as there).
+  void new_temporary(
+    const source_locationt &source_location,
+    const typet &type,
+    const exprt::operandst &ops,
+    exprt &temporary,
+    bool parenthesized = false);
 
   void new_temporary(const source_locationt &source_location,
                      const typet &,

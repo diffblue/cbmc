@@ -11,6 +11,7 @@ Author: Daniel Kroening, kroening@cs.cmu.edu
 
 #include <util/arith_tools.h>
 #include <util/c_types.h>
+#include <util/config.h>
 #include <util/pointer_expr.h>
 #include <util/std_code.h>
 #include <util/symbol_table_base.h>
@@ -1580,6 +1581,18 @@ void cpp_typecheckt::full_member_initialization(
           }
           if(!names_this_base)
             continue;
+
+          // C++17 [dcl.init]/17.6.2: before C++20 a parenthesized
+          // expression-list initializes the base by a constructor only,
+          // which typecheck_member_initializer resolves (aggregate
+          // initialization from it is N5008 [dcl.init.general]/16.6.2.2)
+          if(
+            initializer.get_bool(ID_C_paren_init) &&
+            config.cpp.cpp_standard < configt::cppt::cpp_standardt::CPP20)
+          {
+            final_initializers.get_sub().push_back(initializer);
+            break;
+          }
 
           // N5008 [intro.object]/8, 10: an empty base subobject has zero size
           // and may share its address with other subobjects; the trivial

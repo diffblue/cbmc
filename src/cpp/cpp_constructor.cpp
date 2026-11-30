@@ -1610,7 +1610,8 @@ void cpp_typecheckt::new_temporary(
   const source_locationt &source_location,
   const typet &type,
   const exprt::operandst &ops,
-  exprt &temporary)
+  exprt &temporary,
+  bool parenthesized)
 {
   // create temporary object
   side_effect_exprt tmp_object_expr(ID_temporary_object, type, source_location);
@@ -1634,7 +1635,8 @@ void cpp_typecheckt::new_temporary(
 
   already_typechecked_exprt::make_already_typechecked(new_object);
 
-  auto new_code = cpp_constructor(source_location, new_object, ops);
+  auto new_code =
+    cpp_constructor(source_location, new_object, ops, parenthesized);
 
   // N5008 [expr.type.conv]/1.4 + [dcl.init.general]/16.4: `T()' and `T{}'
   // value-initialize the result object; [dcl.init.general]/9.1: a class

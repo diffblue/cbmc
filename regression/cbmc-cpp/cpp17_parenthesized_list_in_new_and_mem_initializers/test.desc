@@ -1,0 +1,22 @@
+CORE
+main.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ new: SUCCESS$
+^\[main\.assertion\.2\] line \d+ mem-initializers: SUCCESS$
+^\[main\.assertion\.3\] line \d+ base mem-initializers: SUCCESS$
+^\[main\.assertion\.4\] line \d+ default member initializers: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+The forms of this program are valid in C++17 and must still be accepted
+when the parenthesized forms of the test_*.desc variants are rejected.
+The mem-initializer `e({{5}, 6})' initialized the base B from {{5}, 6} (an
+invariant failure in boolbv_width) instead of using the copy constructor.
+g++ 13 and clang++ 18 accept the program, and it fails only its WRONG
+assertion.

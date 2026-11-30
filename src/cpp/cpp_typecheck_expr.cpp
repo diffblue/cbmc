@@ -6859,8 +6859,17 @@ void cpp_typecheckt::typecheck_expr_new(exprt &expr)
         expr.find_source_location()}};
     }
   }
+  // N5008 [expr.new]/24.2: the new-initializer direct-initializes the
+  // object; before C++20 only a constructor takes the parenthesized
+  // expression-list of `new T(a, b)' (C++17 [dcl.init]/17.6.2)
   if(!code.has_value())
-    code = cpp_constructor(expr.find_source_location(), object_expr, new_args);
+  {
+    code = cpp_constructor(
+      expr.find_source_location(),
+      object_expr,
+      new_args,
+      initializer.get_bool(ID_C_value_initialization));
+  }
 
   // N5008 [expr.new]/24: a new-initializer that is an EMPTY pair of
   // parentheses value-initializes the object ([dcl.init.general]/9); for

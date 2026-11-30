@@ -6035,6 +6035,12 @@ bool Parser::rMemberInit(exprt &init)
     // N5008 [dcl.init.general]/16.4: `member()` VALUE-initializes.
     if(init.operands().empty())
       init.set("#value_init", true);
+    // a parenthesized expression-list ([class.base.init]/7): before C++20
+    // it initializes a class only by a constructor (C++17
+    // [dcl.init]/17.6.2), unlike a braced-init-list or the initializers the
+    // type checker synthesizes
+    else
+      init.set(ID_C_paren_init, true);
   }
 
   if(lex.LookAhead(0)==TOK_ELLIPSIS)

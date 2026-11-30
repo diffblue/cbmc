@@ -12,6 +12,7 @@ Author: Daniel Kroening, kroening@cs.cmu.edu
 #include <util/arith_tools.h>
 #include <util/bitvector_expr.h>
 #include <util/c_types.h>
+#include <util/config.h>
 #include <util/expr_util.h>
 #include <util/pointer_expr.h>
 #include <util/simplify_expr.h>
@@ -2747,6 +2748,17 @@ void cpp_typecheckt::typecheck_member_initializer(codet &code)
             if(has_user_ctor)
               break; // the constructor-resolve path below handles it
 
+            // C++17 [dcl.init]/17.6.2: before C++20 a parenthesized
+            // expression-list initializes the base by a constructor only
+            // (aggregate initialization from it is N5008
+            // [dcl.init.general]/16.6.2.2)
+            if(
+              code.get_bool(ID_C_paren_init) &&
+              config.cpp.cpp_standard < configt::cppt::cpp_standardt::CPP20)
+            {
+              break;
+            }
+
             // N5008 [dcl.init.list]/3.2 + [dcl.init.general]/16.6.2: a
             // SINGLE initializer of the base's own type (or derived) is
             // copy-initialization -- the synthesized copy/move
@@ -3517,8 +3529,14 @@ void cpp_typecheckt::typecheck_member_initializer(codet &code)
         // aggregates ([dcl.init.aggr]/1: no user-declared constructor)
         // and skipped for a single same/derived-type operand, which is
         // copy-initialization ([dcl.init.general]/16.6.2).
+        // C++17 [dcl.init]/17.6.2: before C++20 only a constructor takes a
+        // parenthesized expression-list
+        const bool parenthesized = code.get_bool(ID_C_paren_init);
         std::optional<codet> agg_call;
-        if(!wrapped_ops.empty())
+        if(
+          !wrapped_ops.empty() &&
+          (!parenthesized ||
+           config.cpp.cpp_standard >= configt::cppt::cpp_standardt::CPP20))
         {
           exprt &inner_a =
             symbol_expr.id() == ID_already_typechecked
@@ -3614,10 +3632,12 @@ void cpp_typecheckt::typecheck_member_initializer(codet &code)
           }
         }
 
-        auto call =
-          agg_call.has_value()
-            ? agg_call
-            : cpp_constructor(code.source_location(), symbol_expr, wrapped_ops);
+        auto call = agg_call.has_value() ? agg_call
+                                         : cpp_constructor(
+                                             code.source_location(),
+                                             symbol_expr,
+                                             wrapped_ops,
+                                             parenthesized);
 
         if(call.has_value())
           code.swap(call.value());

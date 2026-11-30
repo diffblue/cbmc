@@ -1,0 +1,12 @@
+CORE
+main.cpp
+--cpp17 -DBASE
+^file .*main\.cpp line \d+: found no match for symbol 'P', candidates are:$
+^CONVERSION ERROR$
+^EXIT=(1|6)$
+^SIGNAL=0$
+--
+^VERIFICATION
+--
+The mem-initializer `P(1, 2)' of an aggregate base needs a constructor
+under C++17.  g++ 13 and clang++ 18 reject it.

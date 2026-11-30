@@ -1,0 +1,12 @@
+CORE
+main.cpp
+--cpp17 -DTEMPLATE
+^file .*main\.cpp line \d+ function make: no constructor of 'struct P' takes 2 arguments$
+^CONVERSION ERROR$
+^EXIT=(1|6)$
+^SIGNAL=0$
+--
+^VERIFICATION
+--
+`new T(5, 6)' in a template, instantiated with the aggregate P: as
+test_new.desc.  g++ 13 and clang++ 18 reject it under C++17.

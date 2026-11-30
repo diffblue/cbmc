@@ -1,0 +1,17 @@
+CORE
+main.cpp
+--cpp20 -DALL
+^\[main\.assertion\.5\] line \d+ C\+\+20 forms: SUCCESS$
+^\[main\.assertion\.6\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+Since C++20 an aggregate is initialized from a parenthesized
+expression-list ([dcl.init.general]/16.6.2.2), so all the forms that
+test_*.desc reject under C++17 are valid; g++ 13 and clang++ 18 accept
+the program with -std=c++20 -DALL.

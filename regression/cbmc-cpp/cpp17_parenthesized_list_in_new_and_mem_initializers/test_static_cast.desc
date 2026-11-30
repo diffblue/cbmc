@@ -1,0 +1,13 @@
+CORE
+main.cpp
+--cpp17 -DCAST
+^file .*main\.cpp line \d+ function cast_d: type mismatch on static_cast:$
+^CONVERSION ERROR$
+^EXIT=(1|6)$
+^SIGNAL=0$
+--
+^VERIFICATION
+--
+`static_cast<D>(B{1})' is the direct-initialization `D t(B{1})'
+([expr.static.cast]/5); D has no constructor taking a B under C++17.
+g++ 13 and clang++ 18 reject it.

@@ -1,0 +1,13 @@
+CORE
+main.cpp
+--cpp17 -DMEMBER_ONE
+^file .*main\.cpp line \d+: invalid implicit conversion from 'signed int' to 'struct Q'$
+^CONVERSION ERROR$
+^EXIT=(1|6)$
+^SIGNAL=0$
+--
+^VERIFICATION
+--
+The mem-initializer `q(1)' of an aggregate member needs a constructor of Q
+taking an int under C++17; the copy constructor's `const Q &' does not
+bind to 1.  g++ 13 and clang++ 18 reject it.

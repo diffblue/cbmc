@@ -1,0 +1,12 @@
+CORE
+main.cpp
+--cpp17 -DMEMBER
+^file .*main\.cpp line \d+: no constructor of 'struct P' takes 2 arguments$
+^CONVERSION ERROR$
+^EXIT=(1|6)$
+^SIGNAL=0$
+--
+^VERIFICATION
+--
+The mem-initializer `p(1, 2)' ([class.base.init]/7) of an aggregate member
+needs a constructor under C++17.  g++ 13 and clang++ 18 reject it.

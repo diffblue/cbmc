@@ -7247,8 +7247,14 @@ bool cpp_typecheckt::static_typecast(
     {
       sfinae_contextt sfinae_guard{*this};
       exprt temporary;
+      // `T t(e);': before C++20 only a constructor takes it (C++17
+      // [dcl.init]/17.6.2), not aggregate initialization
       new_temporary(
-        e.source_location(), type, already_typechecked_exprt{e}, temporary);
+        e.source_location(),
+        type,
+        exprt::operandst{already_typechecked_exprt{e}},
+        temporary,
+        true);
       get_message_handler().set_message_count(messaget::M_ERROR, errors_before);
       new_expr.swap(temporary);
       return true;
