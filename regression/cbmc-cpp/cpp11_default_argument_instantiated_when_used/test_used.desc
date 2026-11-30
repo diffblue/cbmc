@@ -1,0 +1,12 @@
+CORE
+main.cpp
+--cpp11 -DYDEF
+^file .*main\.cpp line \d+: default argument of type 'struct A' cannot be instantiated$
+^CONVERSION ERROR$
+^EXIT=(1|6)$
+^SIGNAL=0$
+--
+^VERIFICATION
+--
+`f(a)' uses the default argument `y = ydef(T())', and no ydef is declared;
+g++ 13 and clang++ 18 reject it ([temp.inst]/13, Example 8).

@@ -1,0 +1,20 @@
+CORE gcc-only gcc16 libstdcxx16
+main.cpp
+--cpp20 --unwind 6
+^\[main\.assertion\.1\] line \d+ sorted: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+With the headers of libstdc++ 16, ranges::sort(v) was rejected: "found no
+match for symbol 'operator()'" in __heap_select and __partial_sort, whose
+ranges::make_heap call passes a _Comp_proj comparator.  Template argument
+deduction type-checked make_heap's default argument `_Comp __comp = {}',
+which _Comp_proj, having no default constructor, cannot initialize.  The
+library-free shape is cpp11_default_argument_instantiated_when_used.  Runs
+where the host gcc is >= 16 (tag libstdcxx16).

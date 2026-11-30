@@ -221,6 +221,42 @@ bool cpp_typecheckt::select_pack_element(typet &type)
   return false;
 }
 
+void cpp_typecheckt::typecheck_default_argument(
+  code_typet::parametert &parameter)
+{
+  if(instantiation_stack.empty() && deduction_substitution_depth == 0)
+  {
+    typecheck_expr(parameter.default_value());
+    implicit_typecast(parameter.default_value(), parameter.type());
+    return;
+  }
+
+  // N5008 [temp.inst]/12-13: the default argument of a specialization is
+  // instantiated, and its semantic constraints checked, only when a call
+  // uses it, and [temp.deduct.general]/7 does not substitute into it.
+  // `template <class C> int f(C c = {})' with a C that has no default
+  // constructor can still be called as f(c): libstdc++'s ranges::sort
+  // calls ranges::make_heap(first, last, comp) with a _Comp_proj
+  // comparator.  A failure here failed the deduction, and the function was
+  // not viable.  Keep the failure for a call that uses the argument.
+  exprt value = parameter.default_value();
+  try
+  {
+    sfinae_contextt sfinae_guard{*this};
+    typecheck_expr(value);
+    implicit_typecast(value, parameter.type());
+  }
+  catch(...)
+  {
+    exprt ill_formed{ID_cpp_deferred_default_argument, parameter.type()};
+    ill_formed.add_source_location() =
+      parameter.default_value().source_location();
+    parameter.default_value() = std::move(ill_formed);
+    return;
+  }
+  parameter.default_value() = std::move(value);
+}
+
 void cpp_typecheckt::typecheck_type(typet &type)
 {
   // GCC 16+ headers may produce types with empty IDs from
@@ -855,8 +891,7 @@ void cpp_typecheckt::typecheck_type(typet &type)
         }
         else if(param.default_value().id() != ID_cpp_deferred_default_argument)
         {
-          typecheck_expr(param.default_value());
-          implicit_typecast(param.default_value(), param.type());
+          typecheck_default_argument(param);
         }
       }
     }

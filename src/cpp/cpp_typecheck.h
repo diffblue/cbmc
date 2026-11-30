@@ -296,6 +296,13 @@ protected:
   /// an ordinary context where an unresolved call is a genuine, diagnosable
   /// error.  Maintained by `sfinae_contextt` (a friend).
   unsigned sfinae_context_depth = 0;
+  /// Non-zero while the type of a function template is substituted for
+  /// template argument deduction (substitute_function_type).  N5008
+  /// [temp.deduct.general]/7: the deduction substitution loci are the
+  /// function type and the template parameter declarations, not the default
+  /// arguments, which are instantiated only for a call that uses them
+  /// ([temp.inst]/12); see typecheck_default_argument.
+  unsigned deduction_substitution_depth = 0;
   /// N5008 [temp.deduct.general]/8, [temp.constr.atomic]/3: only a failure in
   /// the immediate context of a substitution is a substitution failure.  A
   /// static_assert fails while a definition is instantiated (a function
@@ -1767,6 +1774,14 @@ protected:
   void
   typecheck_function_call_arguments(side_effect_expr_function_callt &) override;
   exprt typecheck_deferred_default_argument(const exprt &deferred);
+  /// Type-check the default argument of \p parameter (one not declared in
+  /// a class member-specification) and convert it to the parameter type.
+  /// N5008 [temp.inst]/12-13: the default argument of a templated function
+  /// is instantiated only for a call that uses it.  In a template
+  /// instantiation or deduction, one that cannot be formed becomes an
+  /// ID_cpp_deferred_default_argument without operands, which
+  /// typecheck_deferred_default_argument rejects at such a call.
+  void typecheck_default_argument(code_typet::parametert &parameter);
 
   void instantiate_generic_lambda(side_effect_expr_function_callt &);
 

@@ -11268,12 +11268,23 @@ void cpp_typecheckt::typecheck_side_effect_function_call(
 /// checks it in that scope -- with the class's template parameters bound
 /// when the class is a template specialization ([temp.inst]/5 names in the
 /// default argument refer to the specialization's arguments) -- and converts
-/// it to the parameter type ([dcl.init]).
+/// it to the parameter type ([dcl.init]).  A deferred default argument
+/// without operands is one that typecheck_default_argument could not
+/// instantiate: [temp.inst]/12 makes a call that uses it ill-formed.
 /// \param deferred: the deferred default argument
 /// \return the type-checked default argument
 exprt cpp_typecheckt::typecheck_deferred_default_argument(const exprt &deferred)
 {
   PRECONDITION(deferred.id() == ID_cpp_deferred_default_argument);
+  if(deferred.operands().empty())
+  {
+    // a default argument of a specialization that cannot be formed
+    // (typecheck_default_argument), used by this call
+    error().source_location = deferred.source_location();
+    error() << "default argument of type '" << to_string(deferred.type())
+            << "' cannot be instantiated" << eom;
+    throw 0;
+  }
   PRECONDITION(deferred.operands().size() == 1);
 
   exprt value = to_unary_expr(deferred).op();

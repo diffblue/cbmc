@@ -11981,15 +11981,20 @@ bool cpp_typecheck_resolvet::substitute_function_type(
       for(const auto &name : bound_parameter_packs)
         cpp_typecheck.requires_parameter_packs.erase(name);
     };
+    // N5008 [temp.deduct.general]/7: default arguments are not substituted
+    // (typecheck_default_argument)
+    ++cpp_typecheck.deduction_substitution_depth;
     try
     {
       cpp_typecheck.typecheck_type(function_type);
     }
     catch(...)
     {
+      --cpp_typecheck.deduction_substitution_depth;
       unbind();
       throw;
     }
+    --cpp_typecheck.deduction_substitution_depth;
     unbind();
     old_handler.set_message_count(messaget::M_ERROR, sfinae_errors);
   }
