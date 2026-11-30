@@ -1,4 +1,4 @@
-CORE
+CORE no-new-smt
 union_member.c
 
 ^EXIT=10$
@@ -8,3 +8,7 @@ union_member.c
 ^VERIFICATION FAILED$
 --
 ^warning: ignoring
+--
+A declared union's own symbol takes the bytes of its widest member, the
+array b, which the incremental SMT back end cannot convert ("type cast to
+bit vector from type: array").
