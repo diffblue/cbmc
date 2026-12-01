@@ -943,8 +943,12 @@ void remove_asmt::process_instruction_msc(
   {
     for(const auto &token : instruction)
     {
+      // a member of a struct or union, as in s.a, is part of the variable s
       if(token.id() == ID_symbol)
-        names.insert(token.get(ID_identifier));
+      {
+        const std::string &identifier = id2string(token.get(ID_identifier));
+        names.insert(identifier.substr(0, identifier.find('.')));
+      }
     }
   }
 
@@ -1002,30 +1006,36 @@ bool remove_asmt::handle_msc_command(
     if(pos + 1 != instruction.size() || instruction[pos].id() != ID_symbol)
       return false;
 
-    // a local variable (or parameter) takes precedence over a global one;
-    // if several local variables of that name exist (shadowing), it is not
-    // known which one is meant
+    // the variable of that name: a local variable (or parameter) of the
+    // function or a global one; if there are several of them (shadowing), it
+    // is not known which one is in scope
     const irep_idt &name = instruction[pos].get(ID_identifier);
     const std::string local_prefix = id2string(function_id) + "::";
-    std::optional<irep_idt> global, local;
+    std::optional<irep_idt> variable;
     for(const auto &entry : equal_range(symbol_table.symbol_base_map, name))
     {
-      if(entry.second == name)
-        global = entry.second;
-      else if(has_prefix(id2string(entry.second), local_prefix))
+      const symbolt &symbol = symbol_table.lookup_ref(entry.second);
+      if(
+        !symbol.is_lvalue || symbol.is_type || symbol.is_macro ||
+        symbol.type.id() == ID_code)
       {
-        if(local.has_value())
+        continue;
+      }
+      if(
+        entry.second == name ||
+        has_prefix(id2string(entry.second), local_prefix))
+      {
+        if(variable.has_value())
           return false;
-        local = entry.second;
+        variable = entry.second;
       }
     }
 
-    if(!local.has_value() && !global.has_value())
+    if(!variable.has_value())
       return false;
 
-    const exprt arg = address_of_exprt{
-      symbol_table.lookup_ref(local.has_value() ? *local : *global)
-        .symbol_expr()};
+    const exprt arg =
+      address_of_exprt{symbol_table.lookup_ref(*variable).symbol_expr()};
 
     asm_function_call(
       "__asm_" + id2string(command), {arg}, code.source_location(), tmp_dest);

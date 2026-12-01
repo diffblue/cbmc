@@ -49,7 +49,10 @@ operand, as in `dmb #11`.
 
 For GCC-style statements, the operand of `fstcw`, `fnstcw`, `fldcw`,
 `stmxcsr`, and `ldmxcsr` must be an operand reference (`%0`, `%1`, ...); for
-MSVC-style blocks, it must be the name of a variable. None of the
+MSVC-style blocks, it must be the name of a variable, and the only variable
+of that name among the local variables and parameters of the enclosing
+function and the global variables (as CBMC does not know which of them is
+in scope). None of the
 read-modify-write instructions that take a `lock` prefix is modeled, and
 neither is `xchg`, so statements using them are approximated.
 
@@ -130,7 +133,8 @@ MSVC-style blocks have no operand interface. If a block contains an
 instruction that is not modeled, each local variable (or parameter) of the
 enclosing function that the block names (all of them, if a name is
 shadowed) is treated like an output operand and like an input operand of
-pointer type, and the block is treated as having a `"memory"` clobber.
+pointer type, and the block is treated as having a `"memory"` clobber. A
+member access such as `s.a` names the variable `s`.
 
 ### Limitations
 
