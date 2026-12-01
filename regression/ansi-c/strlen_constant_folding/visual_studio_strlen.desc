@@ -1,0 +1,12 @@
+CORE
+visual_studio_strlen.c
+--i386-win32
+^EXIT=(1|64)$
+^SIGNAL=0$
+enum is not a constant
+^CONVERSION ERROR$
+--
+^warning: ignoring
+--
+Visual Studio does not treat strlen as a built-in function that it evaluates
+at compile time.
