@@ -799,11 +799,7 @@ exprt asm_arm_semanticst::read(
     return typecast_exprt::conditional_cast(operand.value, bv(width));
 
   case a32_operandt::kindt::MEMORY:
-    if(ctx.exclusive_open())
-    {
-      ctx.fail("memory access between load-exclusive and store-exclusive");
-      return ctx.nondet(bv(width));
-    }
+    ctx.abandon_exclusive();
     if(operand.lvalue.is_not_nil() && operand.natural_width == width)
       return ctx.to_bits(operand.lvalue, width);
     return ctx.memory(operand.address, width);
@@ -830,9 +826,7 @@ bool asm_arm_semanticst::write(
     return true;
 
   case a32_operandt::kindt::MEMORY:
-    if(ctx.exclusive_open())
-      return ctx.fail(
-        "memory access between load-exclusive and store-exclusive");
+    ctx.abandon_exclusive();
     if(operand.lvalue.is_not_nil() && operand.natural_width == width)
     {
       ctx.assign(
