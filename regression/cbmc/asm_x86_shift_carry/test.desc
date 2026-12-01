@@ -1,0 +1,17 @@
+CORE gcc-only
+main.i
+--arch x86_64
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 32 shlb by 8: FAILURE$
+^\[main\.assertion\.2\] line 33 shlb by 7: SUCCESS$
+^\[main\.assertion\.3\] line 35 shrw by 16: FAILURE$
+^\[main\.assertion\.4\] line 36 sarb by 8: SUCCESS$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+approximating inline assembly
+--
+The Intel SDM leaves CF undefined for shl and shr by a count of the operand
+width or more, which CBMC models as nondeterministic. All four assertions
+hold on the Intel Xeon Platinum 8124M that they were run on.

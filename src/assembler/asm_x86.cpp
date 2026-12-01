@@ -1403,9 +1403,12 @@ bool asm_x86_semanticst::lower_sized(
     exprt new_carry = carry;
     if(beyond_possible && base != "rol" && base != "ror")
     {
-      // counts larger than the width leave CF undefined
+      // The Intel SDM leaves CF undefined for shl and shr with counts of the
+      // width or more; for sar, it is the sign bit, but counts larger than
+      // the width are modeled as undefined as well.
       new_carry = if_exprt{
-        binary_relation_exprt{count, ID_gt, constant(w, 8)},
+        binary_relation_exprt{
+          count, base == "sar" ? ID_gt : ID_ge, constant(w, 8)},
         ctx.nondet(bool_typet{}),
         carry};
     }
