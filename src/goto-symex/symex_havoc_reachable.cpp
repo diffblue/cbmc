@@ -376,6 +376,15 @@ void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
   for(const auto &object : havocked)
     split_lvalue(object, ns, pointers, others);
 
+  // Use the symbols that field-sensitive symbolic execution has for these
+  // parts: reading a member or an element of the expression of a whole object
+  // would expand all fields of that object, for each part.
+  for(auto &pointer : pointers)
+    pointer =
+      state.field_sensitivity.apply(ns, state, std::move(pointer), true);
+  for(auto &other : others)
+    other = state.field_sensitivity.apply(ns, state, std::move(other), true);
+
   // Fresh temporaries. get_fresh_aux_symbol would search the symbol table for
   // each of the (possibly many) temporaries.
   auto new_temporary = [this, &state, &source_location](
