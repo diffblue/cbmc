@@ -21,6 +21,7 @@ Author: Michael Tautschnig
 #include "path_storage.h"
 
 #include <algorithm>
+#include <set>
 #include <unordered_map>
 #include <unordered_set>
 
@@ -269,6 +270,10 @@ void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
       entries[entry_object_identifier(item.second.identifier)].push_back(
         &item.second);
 
+    // the maps of targets visited so far, which pointers assigned an
+    // arbitrary value share
+    std::set<std::pair<const value_sett::object_map_dt *, bool>> visited;
+
     for(std::size_t i = 0; i < objects.size(); ++i)
     {
       const auto it = entries.find(object_identifier(objects[i]));
@@ -284,6 +289,8 @@ void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
           id2string(entry->identifier).substr(object_id.size()) + entry->suffix,
           ns);
         const bool is_pointer = type == nullptr || type->id() == ID_pointer;
+        if(!visited.insert({&entry->object_map.read(), is_pointer}).second)
+          continue;
         for(const auto &target : entry->object_map.read())
         {
           const exprt target_expr = state.value_set.to_expr(target);
@@ -310,25 +317,30 @@ void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
   for(const auto &object : havocked)
     split_lvalue(object, ns, pointers, others);
 
+  // Fresh temporaries. get_fresh_aux_symbol would search the symbol table for
+  // each of the (possibly many) temporaries.
+  auto new_temporary = [this, &state, &source_location](
+                         const std::string &prefix, const typet &type)
+  {
+    const std::string base_name =
+      prefix + "$" + std::to_string(path_storage.havoc_reachable_temporaries++);
+    auxiliary_symbolt symbol{
+      "symex::havoc_reachable::" + base_name, type, language_mode};
+    symbol.base_name = base_name;
+    symbol.location = source_location;
+    const symbol_exprt symbol_expr = symbol.symbol_expr();
+    const bool inserted = state.symbol_table.insert(std::move(symbol)).second;
+    CHECK_RETURN(inserted);
+    return symbol_expr;
+  };
+
   // record the pointers stored in the objects before changing them
   std::vector<exprt> candidates;
   for(const auto &pointer : pointers)
   {
-    // get_fresh_aux_symbol would search the symbol table for each of the
-    // (possibly many) temporaries
-    const std::string base_name =
-      "old_pointer$" +
-      std::to_string(path_storage.havoc_reachable_temporaries++);
-    auxiliary_symbolt old_value{
-      "symex::havoc_reachable::" + base_name, pointer.type(), language_mode};
-    old_value.base_name = base_name;
-    old_value.location = source_location;
-    const symbol_exprt old_value_expr = old_value.symbol_expr();
-    const bool inserted =
-      state.symbol_table.insert(std::move(old_value)).second;
-    CHECK_RETURN(inserted);
-    symex_assign(state, old_value_expr, pointer);
-    candidates.push_back(old_value_expr);
+    const symbol_exprt old_value = new_temporary("old_pointer", pointer.type());
+    symex_assign(state, old_value, pointer);
+    candidates.push_back(old_value);
   }
   for(const auto &object : objects)
   {
@@ -348,12 +360,42 @@ void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
       state, other, side_effect_expr_nondett{other.type(), source_location});
   }
 
+  // An arbitrary pointer: a temporary that is never assigned, and hence
+  // unconstrained, whose value set is that of a nondeterministic pointer (any
+  // object in the value set, or null). Assigning a nondeterministic pointer
+  // instead would compute this value set anew for each pointer, visiting the
+  // value sets of all pointers assigned before: the time would grow
+  // quadratically with the number of such pointers. Instead, the value set is
+  // computed once per statement, and shared.
+  std::optional<exprt> any_pointer;
+  auto arbitrary_pointer = [&](const typet &type)
+  {
+    if(!any_pointer.has_value())
+    {
+      const typet void_pointer = pointer_type(empty_typet{});
+      any_pointer =
+        state.rename<L1>(new_temporary("any_pointer", void_pointer), ns).get();
+      state.value_set.assign(
+        *any_pointer,
+        nondet_symbol_exprt{"symex::havoc_reachable::any", void_pointer},
+        ns,
+        true,
+        false);
+    }
+    const symbol_exprt result = new_temporary("arbitrary_pointer", type);
+    state.value_set.assign(
+      state.rename<L1>(result, ns).get(), *any_pointer, ns, true, false);
+    return result;
+  };
+
   // The statement may store any pointer it can obtain: the pointers stored
   // in the reachable objects, or the addresses of these objects. Restricting
   // the pointers to these values (or null) keeps the value sets, and hence
-  // dereferencing, precise. To bound the size of the value sets, each pointer
-  // is restricted to at most max_pointer_candidates of them, starting with
-  // its own previous value.
+  // dereferencing, precise. To bound the size of the formula and of the value
+  // sets, this is done only for pointers with at most max_pointer_candidates
+  // candidate values (including their own previous value). Restricting a
+  // pointer to some of its candidates would exclude values the statement may
+  // store, so the other pointers are assigned arbitrary values.
   bool too_many_candidates = false;
   for(std::size_t i = 0; i < pointers.size(); ++i)
   {
@@ -368,10 +410,17 @@ void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
         continue;
       if(chosen.size() == max_pointer_candidates)
       {
-        too_many_candidates = true;
+        chosen.clear();
         break;
       }
       chosen.push_back(&candidate);
+    }
+
+    if(chosen.empty())
+    {
+      too_many_candidates = true;
+      symex_assign(state, pointer, arbitrary_pointer(type));
+      continue;
     }
 
     exprt value = null_pointer_exprt{to_pointer_type(type)};
@@ -400,7 +449,7 @@ void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
   {
     log.warning() << "havocking the objects reachable at " << source_location
                   << ": some pointers have more than " << max_pointer_candidates
-                  << " possible values, and are restricted to "
-                  << max_pointer_candidates << " of them" << messaget::eom;
+                  << " possible values, and are assigned arbitrary values"
+                  << messaget::eom;
   }
 }

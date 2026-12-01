@@ -322,6 +322,13 @@ bool value_sett::make_union_would_change(
 
 bool value_sett::make_union(object_mapt &dest, const object_mapt &src) const
 {
+  // share the (possibly large) map instead of copying it element by element
+  if(dest.read().empty())
+  {
+    dest = src;
+    return !src.read().empty();
+  }
+
   bool result=false;
 
   for(object_map_dt::const_iterator it=src.read().begin();

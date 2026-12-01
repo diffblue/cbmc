@@ -157,11 +157,14 @@ member access such as `s.a` names the variable `s`.
   statement can reach only through pointers that CBMC does not track (for
   example, addresses computed from integers, or pointers stored in local
   variables of a caller whose address is not taken) keep their values.
-- A pointer stored in a changed object takes one of at most 64 of the
-  candidate values described above (its own previous value first); a warning
-  is printed if there are more candidates. Pointers in unions and in arrays
-  of more than 64 elements, or of a size that is not constant, are assigned
-  arbitrary values.
+- A pointer stored in a changed object is restricted to the candidate values
+  described above only if there are at most 64 of them (counting its own
+  previous value). Otherwise, it is assigned an arbitrary value, and a
+  warning is printed. Such a pointer may point to any object whose address is
+  stored anywhere, or be invalid: dereferencing it considers all these
+  objects, which is slow if there are many, and the pointer checks of the
+  dereference fail. Pointers in unions and in arrays of more than 64
+  elements, or of a size that is not constant, are assigned arbitrary values.
 - Constant objects are not changed.
 - Symbolic execution (`cbmc`) computes the reachable objects most
   precisely. The static analyses use their own pointer analyses: the value
