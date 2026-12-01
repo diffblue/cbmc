@@ -3372,6 +3372,17 @@ bool cpp_typecheckt::user_defined_conversion_sequence(
       // path_storage.cpp, dog-fooding); one nested level suffices for plain
       // std::optional / std::unique_ptr conversions.
       const irep_idt to_ctor_key = to_struct_tag_type(to).get_identifier();
+      // N5008 [over.ics.list]/7 with [over.match.list]/1: an EMPTY
+      // braced-init-list converts to a class with a default constructor by
+      // value-initialization (cpp_typecheck_fargst::match's
+      // brace_init_is_viable, implicit_typecast).  The trial below would
+      // instead direct-initialize `T({})' from one argument -- it found the
+      // explicit `vector(size_type, const allocator_type &)' for `f({})' with
+      // a `const std::vector<P> &' parameter, whose body then had to be
+      // converted although nothing calls it, and that failed for a P without
+      // a default constructor.
+      const bool from_empty_braced_list =
+        expr.id() == ID_initializer_list && expr.operands().empty();
       // The trial below runs full constructor overload resolution over the
       // class's constructor templates; the same (destination, source type,
       // value category) question is asked again and again while resolving
@@ -3384,6 +3395,7 @@ bool cpp_typecheckt::user_defined_conversion_sequence(
         (expr.type().get_bool(ID_C_constant) ? "c" : "") + "|" +
         std::to_string(struct_type_to.components().size());
       if(
+        !from_empty_braced_list &&
         template_conversions_in_progress.find(to_ctor_key) ==
           template_conversions_in_progress.end() &&
         (template_conversions_in_progress.empty() ||

@@ -1,0 +1,25 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ const reference: SUCCESS$
+^\[main\.assertion\.2\] line \d+ rvalue reference: SUCCESS$
+^\[main\.assertion\.3\] line \d+ constructor template: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [over.ics.list]/7, [over.match.list]/1: an empty braced-init-list
+argument converts to a class with a default constructor by
+value-initialization.  For a class with a constructor template, the
+conversion was tried as the direct-initialization `T({})', which chose an
+explicit constructor taking a size; that constructor was then rejected, but
+its body had been marked as used and failed to convert for an element type
+without a default constructor (`java_method_typet({}, ...)' with
+std::vector<parametert>, jbmc's java_entry_point.cpp, dog-fooding).
+g++ 13 and clang++ 18 accept this program, and it fails only its WRONG
+assertion.
