@@ -154,10 +154,17 @@ The AArch64 semantics cover:
 - branches within the statement and to the labels of `asm goto`, and flag
   outputs (`=@cc<cc>`);
 - barriers (`dmb`, `dsb`, `isb`), `mrs` and `msr` of the flags (`nzcv`),
-  `msr` of the interrupt masks (`daif`, `daifset`, `daifclr`), and hints
-  (`nop`, `yield`, `wfe`, ...); `mrs` of other system registers produces a
-  nondeterministic value, and `msr` of other system registers (such as
-  `fpcr`, which sets the rounding mode) is not modeled.
+  and `msr` of the interrupt masks (`daif`, `daifset`, `daifclr`); `mrs` of
+  other system registers produces a nondeterministic value, and `msr` of
+  other system registers (such as `fpcr`, which sets the rounding mode) is
+  not modeled;
+- instructions without effect on the C program state: `nop`, `yield`,
+  `wfe`, `wfi`, `sev`, `sevl`, `csdb`, `esb`, `sb`, `prfm`, and `hint #<n>`
+  with the number of one of these hints or of `dgh`, `psb csync`,
+  `tsb csync`, `gcsb dsync`, `clrbhb`, or a `bti` variant. Other numbers of
+  `hint`, such as those of the pointer authentication instructions (which
+  write x16, x17, or x30) and of `chkfeat` (which writes x16), are not
+  interpreted.
 
 A load-exclusive followed by a store-exclusive in the same statement, with
 no other memory access, branch, or label in between, is an atomic section.
