@@ -264,7 +264,12 @@ void msr_fields(
 ///   known not to be such code if it starts with `.syntax unified`, or if it
 ///   uses an instruction or form that Thumb-1 does not have.
 /// - `msr` of the control field may change the processor mode, and with it
-///   the registers r8 to r14 that are named, which is not modeled.
+///   the registers r8 to r14, which is not modeled. Such a statement must
+///   not name these registers, and it must not use operands, which the
+///   compiler may allocate to them, after the mode may have changed: it may
+///   only use them before the first such `msr`, including as its source, and
+///   only if no label precedes that `msr`, to which a later branch could
+///   return.
 std::unique_ptr<a32_statet>
 make_a32_state(const std::vector<asm_instructiont> &instructions)
 {
@@ -289,8 +294,15 @@ make_a32_state(const std::vector<asm_instructiont> &instructions)
 
   bool unified_at_start = false, before_first_instruction = true;
   bool divided = false, changes_mode = false, names_banked = false;
+  // whether operands are used before or after the mode may have changed, and
+  // whether a label precedes the first change
+  bool operand_before_change = false, operand_after_change = false;
+  bool label_before_change = false;
   for(const auto &instruction : instructions)
   {
+    if(!instruction.labels.empty() && !changes_mode)
+      label_before_change = true;
+
     const std::string &m = instruction.mnemonic;
     if(m == ".syntax")
     {
@@ -307,10 +319,34 @@ make_a32_state(const std::vector<asm_instructiont> &instructions)
       continue;
     before_first_instruction = false;
 
-    for(const auto &operand : instruction.operands)
+    a32_mnemonict decoded;
+    const bool is_decoded = decode(m, decoded);
+
+    bool changes_mode_here = false;
+    if(
+      is_decoded && decoded.base == "msr" && !instruction.operands.empty() &&
+      instruction.operands[0].size() == 1)
     {
-      for(const auto &token : operand)
+      std::string target = instruction.operands[0][0].text;
+      for(auto &c : target)
+        c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+      bool known, flags, control;
+      msr_fields(target, known, flags, control);
+      changes_mode_here = !known || control;
+    }
+
+    for(std::size_t i = 0; i < instruction.operands.size(); ++i)
+    {
+      for(const auto &token : instruction.operands[i])
       {
+        if(token.kind == asm_tokent::kindt::OPERAND)
+        {
+          // the source of msr is read before the mode changes
+          if(changes_mode || (changes_mode_here && i != 1))
+            operand_after_change = true;
+          else
+            operand_before_change = true;
+        }
         if(!token.is_identifier())
           continue;
         const std::string reg = canonical_a32_register(token.text);
@@ -318,6 +354,8 @@ make_a32_state(const std::vector<asm_instructiont> &instructions)
           names_banked = true;
       }
     }
+    if(changes_mode_here)
+      changes_mode = true;
 
     if(
       m.size() >= 2 && m.size() <= 5 && m[0] == 'i' && m[1] == 't' &&
@@ -328,8 +366,7 @@ make_a32_state(const std::vector<asm_instructiont> &instructions)
       continue;
     }
 
-    a32_mnemonict decoded;
-    if(!decode(m, decoded))
+    if(!is_decoded)
       continue;
     if(
       not_thumb1.count(decoded.base) != 0 ||
@@ -337,19 +374,6 @@ make_a32_state(const std::vector<asm_instructiont> &instructions)
       (decoded.sets_flags && decoded.base != "mov"))
     {
       state->maybe_thumb1_divided = false;
-    }
-
-    if(
-      decoded.base == "msr" && !instruction.operands.empty() &&
-      instruction.operands[0].size() == 1)
-    {
-      std::string target = instruction.operands[0][0].text;
-      for(auto &c : target)
-        c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-      bool known, flags, control;
-      msr_fields(target, known, flags, control);
-      if(!known || control)
-        changes_mode = true;
     }
   }
 
@@ -361,6 +385,14 @@ make_a32_state(const std::vector<asm_instructiont> &instructions)
     state->failure =
       "msr of the processor mode with named registers r8 to r14, which may be "
       "banked";
+  }
+  else if(
+    changes_mode &&
+    (operand_after_change || (label_before_change && operand_before_change)))
+  {
+    state->failure =
+      "msr of the processor mode, which banks r8 to r14, and operands used "
+      "after it, which may be allocated to these registers";
   }
 
   return state;
