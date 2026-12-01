@@ -13100,6 +13100,15 @@ std::optional<codet> Parser::rCompoundStatement()
   if(lex.get_token(ob)!='{')
     return {};
 
+  // N5008 [basic.scope.block]/1: a compound statement is a block scope.  The
+  // names it declares were entered into the enclosing scope, so a typedef in
+  // a function body (libstdc++'s `typedef _CharT char_type;' in
+  // __istream_extract) made `char_type' a type name everywhere after it, and
+  // `array_typet a(char_type, infinity_exprt(char_type))' with a variable
+  // char_type a function declaration (CBMC's own string_refinement.cpp).
+  save_scopet saved_scope(current_scope);
+  make_sub_scope(current_scope->get_anon_id(), new_scopet::kindt::BLOCK);
+
 #ifdef DEBUG
   std::cout << std::string(__indent, ' ') << "Parser::rCompoundStatement 2\n";
 #endif
