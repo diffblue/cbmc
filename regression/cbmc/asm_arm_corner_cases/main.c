@@ -153,5 +153,22 @@ int main(void)
   __asm__ volatile("add r0, r0, #1" : "+r"(r0));
   __CPROVER_assert(r0 == 5, "register variable"); // fails
 
+  // A change of the processor mode banks r8 to r14, to which the compiler
+  // may allocate operands: here the mov writes r8_fiq, not the operand.
+  {
+    register unsigned banked __asm__("r8") = 1;
+    unsigned fiq = 0x11, svc = 0x13;
+    __asm__ volatile("msr cpsr_c, %1\n mov %0, #2\n msr cpsr_c, %2"
+                     : "+r"(banked)
+                     : "r"(fiq), "r"(svc));
+    __CPROVER_assert(banked == 2, "operand after mode change"); // fails
+  }
+  // operands used before the mode changes are modeled
+  __asm__ volatile("mov %0, #1\n msr cpsr_c, %1"
+                   : "=&r"(r)
+                   : "r"(0x13)
+                   : "memory");
+  __CPROVER_assert(r == 1, "operand before mode change");
+
   return 0;
 }

@@ -166,8 +166,12 @@ their registers. Unless the statement starts with `.syntax unified` or uses
 an instruction or form that Thumb-1 lacks (conditional execution other than
 of branches, `it`, `s` suffixes other than `movs`, `ldrex`, `teq`, ...), the
 flags are nondeterministic after such an instruction. And `msr` of the
-control field may change the processor mode, which banks r8 to r14, so a
-statement that does so and names any of these registers is not interpreted.
+control field may change the processor mode, which banks r8 to r14. A
+statement that does so is not interpreted if it names any of these
+registers, or if it uses an operand, which the compiler may allocate to one
+of them, after the first such `msr`. Operands may be used before it, and as
+its source, unless a label precedes it, to which a later branch could
+return.
 An `it` instruction has no effect: the instructions of the IT block carry
 their conditions as suffixes, which the assemblers check against it.
 A conditional store-exclusive may not execute, so it does not clear the

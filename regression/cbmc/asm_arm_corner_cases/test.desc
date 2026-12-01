@@ -24,9 +24,12 @@ main.c
 ^\[main\.assertion\.19\] line 140 flags after add in unified syntax: SUCCESS$
 ^\[main\.assertion\.20\] line 149 store via register variable: FAILURE$
 ^\[main\.assertion\.21\] line 154 register variable: FAILURE$
+^\[main\.assertion\.22\] line 164 operand after mode change: FAILURE$
+^\[main\.assertion\.23\] line 171 operand before mode change: SUCCESS$
 approximating inline assembly statement at .* line 123 function main: unsupported operands of mov
 approximating inline assembly statement at .* line 147 function main: memory access at an address computed from a value that is not modeled
 approximating inline assembly statement at .* line 153 function main: writes register r0, which is neither an operand nor clobbered
+approximating inline assembly statement at .* line 161 function main: msr of the processor mode, which banks r8 to r14, and operands used after it
 ^VERIFICATION FAILED$
 --
 ^warning: ignoring

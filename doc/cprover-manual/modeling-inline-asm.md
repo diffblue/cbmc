@@ -229,8 +229,10 @@ Thumb-1 targets, Thumb-1 instructions such as `add` set the flags without an
 instruction or form that Thumb-1 does not have (such as conditional
 execution, `it`, or `ldrex`), the flags are nondeterministic after a
 data-processing instruction without `s` suffix. A statement that changes the
-interrupt masks or the processor mode with `msr` and names any of the
-registers r8 to r14, which are banked by mode, is not interpreted. Reading or
+interrupt masks or the processor mode with `msr` is not interpreted if it
+names any of the registers r8 to r14, which are banked by mode, or if it uses
+an operand, which the compiler may allocate to one of these registers, after
+the first such `msr` (the source of that `msr` may be an operand). Reading or
 writing `pc` is not modeled.
 
 ### Supported Instructions
