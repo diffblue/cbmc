@@ -170,5 +170,37 @@ int main(void)
                    : "memory");
   __CPROVER_assert(r == 1, "operand before mode change");
 
+  // ARMv8-M Baseline is a Thumb-1 target, for which GCC uses divided syntax,
+  // but it has movw and ldrex: the add may still be adds.
+  unsigned t;
+  __asm__("cmp %1, %1\n movw %0, #1\n add %0, %0, #1\n beq 1f\n mov %0, #7\n1:"
+          : "=&l"(r)
+          : "l"(0)
+          : "cc");
+  __CPROVER_assert(r == 2, "flags after add with movw"); // fails
+  __asm__(
+    "cmp %2, %2\n add %0, %2, #1\n beq 1f\n mov %0, #7\n"
+    "1: ldrex %1, [%3]"
+    : "=&l"(r), "=&l"(t)
+    : "l"(0), "l"(&x)
+    : "memory", "cc");
+  __CPROVER_assert(r == 1, "flags after add with ldrex"); // fails
+  // with explicit divided syntax, Thumb-2 code uses the Thumb-1 forms too,
+  // and the assembler accepts clz and rsbs
+  __asm__(
+    ".syntax divided\n cmp %1, %1\n clz %0, %1\n add %0, %0, #1\n"
+    " beq 1f\n mov %0, #7\n1:\n.syntax unified"
+    : "=&l"(r)
+    : "l"(0)
+    : "cc");
+  __CPROVER_assert(r == 33, "flags after add with clz"); // fails
+  __asm__(
+    ".syntax divided\n rsbs %1, %2, #0\n cmp %2, %2\n add %0, %2, #1\n"
+    " beq 1f\n mov %0, #7\n1:\n.syntax unified"
+    : "=&l"(r), "=&l"(t)
+    : "l"(0)
+    : "cc");
+  __CPROVER_assert(r == 1, "flags after add with rsbs"); // fails
+
   return 0;
 }
