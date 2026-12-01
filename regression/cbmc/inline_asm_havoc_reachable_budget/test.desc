@@ -1,4 +1,4 @@
-CORE gcc-only
+CORE gcc-only no-new-smt
 main.c
 
 ^EXIT=10$
@@ -16,3 +16,5 @@ are their pointers. 16 arrays (1008 pointers with 64 candidates each) and the
 first 16 elements of t16s are restricted to their candidates, which keeps them
 within the array of their type (or null). The other 47 pointers of t16s are
 assigned arbitrary values, which may point anywhere.
+The test is not run with the new SMT backend (no-new-smt), with which it took
+31 s (z3).
