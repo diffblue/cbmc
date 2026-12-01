@@ -72,8 +72,16 @@ instructions are listed in the tables below) if it:
 
 - contains an instruction, operand, prefix, or directive that the semantics
   do not support, or instructions in another section (such as exception
-  fixups, which run when an instruction faults); data in other sections (such
-  as the Linux kernel's jump tables) is ignored;
+  fixups, which run when an instruction faults);
+- contains data in another section that refers to one of its labels or, for
+  `asm goto`, to one of its C labels, other than in `.smp_locks` (the lock
+  prefixes that the Linux kernel removes on a single processor) and the
+  sections that the linker discards (`.discard.*`): such data records the
+  label for run-time patching, as do the Linux kernel's jump tables (static
+  branches), or as the place where execution continues when an instruction
+  faults, as do exception tables. The approximation of such an `asm goto`
+  statement jumps to any of its labels. Other data in other sections is
+  ignored;
 - writes a register that is neither bound to an operand nor clobbered: as
   CBMC does not track register variables (`register long x asm("rax")`),
   such a write may change a C variable;

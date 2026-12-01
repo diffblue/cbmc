@@ -625,12 +625,50 @@ bool remove_asmt::lower_gcc(
   return true;
 }
 
+/// \return The name of the section that the `.section` or `.pushsection`
+///   directive \p instruction switches to
+static std::string section_name(const asm_instructiont &instruction)
+{
+  std::string name;
+  if(!instruction.operands.empty())
+  {
+    for(const auto &token : instruction.operands.front())
+      name += token.text;
+  }
+  return name;
+}
+
+/// \return The label of the statement that \p token of data in another
+///   section refers to, if any. \p labels are the labels that the statement
+///   defines.
+static std::optional<std::string>
+label_reference(const asm_tokent &token, const std::set<std::string> &labels)
+{
+  if(token.kind == asm_tokent::kindt::C_LABEL)
+    return "%l" + std::to_string(token.index);
+  if(token.kind == asm_tokent::kindt::LOCAL_LABEL)
+    return token.text + (token.backward ? "b" : "f");
+  if(token.kind == asm_tokent::kindt::IDENTIFIER && labels.count(token.text))
+    return token.text;
+  return {};
+}
+
 /// Lowers each of \p instructions into \p ctx.
 ///
 /// Code in other sections (`.pushsection`/`.section` until `.popsection`/
-/// `.previous`) is not executed in sequence; data there (as in the Linux
-/// kernel's jump tables) is ignored, but instructions there (such as
+/// `.previous`) is not executed in sequence. Instructions there (such as
 /// exception fixups, which run when an instruction faults) are not modeled.
+/// Data there that refers to a label of the statement (or to a C label of
+/// `asm goto`) records the label for run-time patching, as do the Linux
+/// kernel's jump tables (`__jump_table`, by which a `jmp` may become a `nop`
+/// and vice versa), or as the continuation of a fault, as do exception tables
+/// (`__ex_table`); the effect of the statement then depends on data the
+/// instructions do not show, so it is not modeled. Exceptions are the lock
+/// prefixes recorded in `.smp_locks`, which the kernel replaces by a no-op
+/// prefix when it runs on a single processor, where this does not change the
+/// effect of the instruction, and sections that the linker discards
+/// (`.discard.*`, annotations for objtool). Other data in other sections has
+/// no effect on the statement.
 ///
 /// \param instructions: The instructions of the statement
 /// \param ctx: The lowering context of the statement
@@ -651,8 +689,13 @@ bool remove_asmt::lower_instructions(
     ".syntax",
     ".att_syntax"};
 
+  std::set<std::string> labels;
+  for(const auto &instruction : instructions)
+    labels.insert(instruction.labels.begin(), instruction.labels.end());
+
   std::vector<std::string> pending_prefixes;
-  std::size_t section_depth = 0;
+  // the names of the other sections that are active, innermost last
+  std::vector<std::string> sections;
 
   for(const auto &original : instructions)
   {
@@ -661,26 +704,47 @@ bool remove_asmt::lower_instructions(
 
     if(m == ".pushsection" || m == ".section")
     {
-      ++section_depth;
+      sections.push_back(section_name(instruction));
       continue;
     }
     if(m == ".popsection" || m == ".previous")
     {
-      if(section_depth == 0)
+      if(sections.empty())
       {
         failure = "unbalanced " + m;
         return false;
       }
-      --section_depth;
+      sections.pop_back();
       continue;
     }
-    if(section_depth != 0)
+    if(!sections.empty())
     {
-      if(m.empty() || instruction.is_directive())
+      if(!m.empty() && !instruction.is_directive())
+      {
+        failure = "instruction '" + instruction.text +
+                  "' in another section (such as an exception fixup)";
+        return false;
+      }
+      const std::string &section = sections.back();
+      if(section == ".smp_locks" || has_prefix(section, ".discard."))
         continue;
-      failure = "instruction '" + instruction.text +
-                "' in another section (such as an exception fixup)";
-      return false;
+      for(const auto &tokens : instruction.operands)
+      {
+        for(const auto &token : tokens)
+        {
+          const auto label = label_reference(token, labels);
+          if(label.has_value())
+          {
+            failure = "data in section " + section + " refers to label " +
+                      *label +
+                      " (as do jump tables, by which the code may be patched "
+                      "at run time, and exception tables, by which a fault "
+                      "may continue at the label)";
+            return false;
+          }
+        }
+      }
+      continue;
     }
 
     for(const auto &label : instruction.labels)
@@ -733,7 +797,7 @@ bool remove_asmt::lower_instructions(
     return false;
   }
 
-  if(section_depth != 0)
+  if(!sections.empty())
   {
     failure = "unterminated section";
     return false;
