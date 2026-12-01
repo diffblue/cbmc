@@ -5288,7 +5288,7 @@ struct operator_entryt
   {ID_gt, ">"},          {ID_ge, ">="},         {ID_spaceship, "<=>"},
   {ID_shl, "<<"},        {ID_shr, ">>"},        {ID_notequal, "!="},
   {ID_dereference, "*"}, {ID_ptrmember, "->"},  {ID_pointer_to_member, "->*"},
-  {ID_comma, ","},       {irep_idt(), nullptr}};
+  {ID_comma, ","},       {ID_unary_plus, "+"},  {irep_idt(), nullptr}};
 
 /// N5008 [over.match.oper]/3.4 (C++20): the rewritten and reversed
 /// candidates of a comparison `x @ y` -- `(x <=> y) @ 0`, `0 @ (y <=> x)`,
