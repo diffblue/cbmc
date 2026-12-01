@@ -8,12 +8,14 @@ int main()
   // GCC implements vcombine and (before GCC 15) vget_low/vget_high with
   // built-in functions, and GCC 13 and later declare vreinterpret (and GCC 15
   // and later vget_low/vget_high) only when processing arm_neon.h's pragma.
-  // Lanes are read with subscripts, as the vget_lane intrinsics call
+  // The vget_lane and vset_lane intrinsics check their lane with
   // __builtin_aarch64_im_lane_boundsi.
   uint8x8_t l = {1, 2, 3, 4, 5, 6, 7, 8};
   uint8x8_t h = {9, 10, 11, 12, 13, 14, 15, 16};
   uint8x16_t a = vcombine_u8(l, h);
   assert(a[0] == 1 && a[15] == 16);
+  assert(vgetq_lane_u8(a, 0) == 1 && vgetq_lane_u8(a, 15) == 16);
+  assert(vget_lane_u8(vset_lane_u8(42, l, 7), 7) == 42);
 
   uint8x8_t lo = vget_low_u8(a);
   uint8x8_t hi = vget_high_u8(a);
