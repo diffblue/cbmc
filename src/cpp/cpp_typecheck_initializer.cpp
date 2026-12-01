@@ -247,14 +247,30 @@ std::optional<exprt> cpp_typecheckt::default_member_initializer_value(
 /// Initialize an object with a value
 /// \return whether a non-static data member of \p struct_type (not of a
 ///   base) is of a non-POD class type
+/// \return whether \p type is an array, possibly multi-dimensional, of a
+///   class type that is not POD (by \p typecheck)
+static bool
+is_array_of_non_pod_class(const typet &type, const cpp_typecheckt &typecheck)
+{
+  const typet *element = &type;
+  while(element->id() == ID_array)
+    element = &to_array_type(*element).element_type();
+  return element != &type && element->id() == ID_struct_tag &&
+         !typecheck.cpp_is_pod(*element);
+}
+
 bool cpp_typecheckt::has_non_pod_class_member(const struct_union_typet &type)
 {
   for(const auto &c : type.components())
   {
+    // N5008 [dcl.init.aggr]/4.2: so is an array of such a class, whose
+    // elements are initialized in turn (std::array<mp_integer, 7>, CBMC's
+    // own shadow_memory_util unit test, dog-fooding)
     if(
       !c.get_bool(ID_from_base) && !c.get_bool(ID_is_type) &&
-      !c.get_bool(ID_is_static) && c.type().id() == ID_struct_tag &&
-      !cpp_is_pod(c.type()))
+      !c.get_bool(ID_is_static) &&
+      ((c.type().id() == ID_struct_tag && !cpp_is_pod(c.type())) ||
+       is_array_of_non_pod_class(c.type(), *this)))
     {
       return true;
     }
@@ -318,6 +334,25 @@ void cpp_typecheckt::aggregate_member_initialization(
       initializer = ops[idx++];
     else if(c.find(ID_C_default_value).is_not_nil())
       initializer = static_cast<const exprt &>(c.find(ID_C_default_value));
+
+    // an array of a non-POD class: its elements are initialized by their
+    // constructors from the initializer-clauses of the list
+    // ([dcl.init.aggr]/4.2), or value-initialized ([dcl.init.aggr]/5.2)
+    if(is_array_of_non_pod_class(c.type(), *this))
+    {
+      exprt::operandst arguments;
+      if(initializer.has_value() && initializer->id() == ID_initializer_list)
+      {
+        for(const auto &element : initializer->operands())
+          arguments.push_back(element);
+      }
+      else if(initializer.has_value())
+        arguments.push_back(*initializer);
+      auto code = cpp_constructor(source_location, checked_member, arguments);
+      if(code.has_value())
+        block.add(std::move(*code));
+      continue;
+    }
 
     if(c.type().id() == ID_struct_tag && !cpp_is_pod(c.type()))
     {
