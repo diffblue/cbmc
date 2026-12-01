@@ -1652,6 +1652,10 @@ void c_typecheck_baset::typecheck_typeof_type(typet &type)
     }
 
     type.swap(expr.type());
+
+    // the section a declaration places an object or a function in is not
+    // part of the type that typeof yields
+    type.remove(ID_C_section);
   }
 
   type.add_source_location()=source_location;
