@@ -71,6 +71,14 @@ static bool has_constant_address(const exprt &expr)
   return false;
 }
 
+bool asm_approximationt::has_state_dependent_address(const exprt &lvalue)
+{
+  const exprt *object = &lvalue;
+  while(object->id() == ID_member && object->type().id() == ID_c_bit_field)
+    object = &to_member_expr(*object).struct_op();
+  return !has_constant_address(*object);
+}
+
 void asm_approximationt::collect_addresses(
   const exprt &expr,
   const namespacet &ns,
@@ -420,9 +428,17 @@ void asm_approximationt::operator()(
       havoc_lvalue(local, source_location, dest);
   }
 
-  // 5. the outputs
+  // 5. the outputs, at their addresses before the statement and, as
+  // compilers differ in when they compute the address of an output (GCC at
+  // -O0 computes it after the statement has written the other outputs, other
+  // compilers and optimization levels before), at their addresses after it
   for(const auto &write : writes)
     havoc_lvalue(write, source_location, dest);
+  for(const auto &write : footprint.writes)
+  {
+    if(has_state_dependent_address(write))
+      havoc_lvalue(write, source_location, dest);
+  }
 
   // 6. the floating-point rounding mode, which the statement may change via
   // the control registers of the floating-point unit

@@ -105,7 +105,7 @@ protected:
   void approximate_asm(
     const irep_idt &function_id,
     const code_asmt &code,
-    const irep_idt &unknown_command,
+    const std::string &reason,
     const asm_footprintt &footprint,
     const std::string &writes_description,
     const std::string &addresses_description,
@@ -326,7 +326,7 @@ std::optional<irep_idt> remove_asmt::process_asm(
 ///
 /// \param function_id: Name of function being processed
 /// \param code: The inline assembly code statement
-/// \param unknown_command: The first command in \p code that is not modeled
+/// \param reason: Why \p code is approximated, for the warning
 /// \param footprint: What \p code may read and write
 /// \param writes_description: Description of the writes in \p footprint,
 ///   for the warning
@@ -336,7 +336,7 @@ std::optional<irep_idt> remove_asmt::process_asm(
 void remove_asmt::approximate_asm(
   const irep_idt &function_id,
   const code_asmt &code,
-  const irep_idt &unknown_command,
+  const std::string &reason,
   const asm_footprintt &footprint,
   const std::string &writes_description,
   const std::string &addresses_description,
@@ -369,11 +369,8 @@ void remove_asmt::approximate_asm(
   }
 
   log.warning() << "approximating inline assembly statement at "
-                << code.source_location() << ": "
-                << (unknown_command.empty()
-                      ? std::string{"an instruction"}
-                      : "instruction '" + id2string(unknown_command) + "'")
-                << " is not modeled, so " << havocked
+                << code.source_location() << ": " << reason << ", so "
+                << havocked
                 << (parts.size() == 1 ? " is assigned a nondeterministic value"
                                       : " are assigned nondeterministic values")
                 << "; other objects are assumed to be unchanged"
@@ -507,6 +504,41 @@ static std::vector<asm_approximationt::outputt> outputs_of_modeled(
   return result;
 }
 
+/// \return The reason for approximating a statement whose instruction
+///   \p unknown_command (if not empty) is not modeled, for the warning.
+static std::string not_modeled(const irep_idt &unknown_command)
+{
+  if(unknown_command.empty())
+    return "an instruction is not modeled";
+  return "instruction '" + id2string(unknown_command) + "' is not modeled";
+}
+
+/// \return Whether \p code has more than one output operand, one of which has
+///   an address that depends on the program state (see
+///   \ref asm_approximationt::has_state_dependent_address). As compilers
+///   differ in whether they compute that address before or after the
+///   statement writes its other outputs, assigning the outputs as described
+///   for \ref outputs_of_modeled would exclude behaviours.
+static bool output_addresses_may_change(const code_asm_gcct &code)
+{
+  const exprt::operandst &outputs = code.outputs().operands();
+  if(outputs.size() < 2)
+    return false;
+
+  for(const auto &output : outputs)
+  {
+    if(
+      output.operands().size() == 2 &&
+      asm_approximationt::has_state_dependent_address(
+        to_binary_expr(output).op1()))
+    {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 /// Translates the given inline assembly code (in gcc style) to non-assembly
 /// goto program instructions, approximating it conservatively if it
 /// contains an instruction that is not modeled. If all instructions are
@@ -541,7 +573,17 @@ void remove_asmt::process_instruction_gcc(
 
   const namespacet ns{symbol_table};
 
-  if(!unknown.has_value())
+  std::string reason;
+  if(unknown.has_value())
+    reason = not_modeled(*unknown);
+  else if(output_addresses_may_change(code))
+  {
+    reason =
+      "the address of an output operand depends on the program state, and "
+      "compilers differ in whether they compute it before or after writing "
+      "the other outputs";
+  }
+  else
   {
     approximate.assign_outputs(
       outputs_of_modeled(code, written_operands, ns),
@@ -605,7 +647,7 @@ void remove_asmt::process_instruction_gcc(
   approximate_asm(
     function_id,
     code,
-    *unknown,
+    reason,
     footprint,
     "its output operands",
     "the objects its operands point to",
@@ -935,7 +977,7 @@ void remove_asmt::process_instruction_msc(
   approximate_asm(
     function_id,
     code,
-    *unknown,
+    not_modeled(*unknown),
     footprint,
     "the local variables it names",
     "the objects these point to",
