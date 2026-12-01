@@ -147,6 +147,17 @@ pointers previously stored in the changed objects, and the reachable objects
 pointer within an array, and dereferencing the pointers afterwards remains
 precise.
 
+Two kinds of memory have no address that CBMC knows, and are changed as
+well. Dereferencing a pointer variable whose target is not known (for
+example, the result of a function without a body) yields a placeholder
+object for that variable; the placeholder objects of the reachable pointer
+variables are changed (the pointers stored in them are not candidate values
+of other pointers, as they are mostly not written). Memory at integer
+addresses (such as a memory-mapped register accessed as
+`*(volatile int *)0x1000`), which CBMC models as the array
+`__CPROVER_memory`, is changed if the statement may access arbitrary memory
+(item 3 above), or if a reachable pointer may point to an integer address.
+
 MSVC-style blocks have no operand interface. If a block contains an
 instruction that is not modeled, each local variable (or parameter) of the
 enclosing function that the block names (all of them, if a name is
@@ -158,8 +169,14 @@ member access such as `s.a` names the variable `s`.
 
 - The approximation only reaches the objects listed above. Objects that the
   statement can reach only through pointers that CBMC does not track (for
-  example, addresses computed from integers, or pointers stored in local
-  variables of a caller whose address is not taken) keep their values.
+  example, pointers stored in local variables of a caller whose address is
+  not taken) keep their values. If an operand whose target is not known is
+  not a pointer variable (or computed from one by pointer arithmetic and
+  casts), for example a pointer read from uninitialized memory, a warning is
+  printed, as the object it points to is not changed. As for C code, CBMC
+  does not consider that two pointers whose targets are not known may point
+  to the same object: changing the placeholder object of one of them does not
+  change that of the other.
 - A pointer stored in a changed object is restricted to the candidate values
   described above. The approximation thus assumes that the statement does
   not store other pointers in it: no pointer one past the end of an object or
@@ -210,7 +227,11 @@ member access such as `s.a` names the variable `s`.
   (`goto-instrument --race-check`) and the instrumentation of interrupt
   handlers (`--isr`) take the statement to write the reachable variables (all
   objects of static lifetime, if it may access arbitrary memory) found by the
-  value set analysis. The weak memory instrumentation (`--mm`) ignores the
+  value set analysis. The objects that the static analyses take the
+  statement to read and write (for the dependence graph, the race check, and
+  `--isr`) do not include `__CPROVER_memory` and the placeholder objects of
+  pointers whose targets are not known. The weak memory instrumentation
+  (`--mm`) ignores the
   statement: its writes are not delayed, but become visible to other threads
   at once.
 - Control flow out of a statement is not modeled: `asm goto` statements

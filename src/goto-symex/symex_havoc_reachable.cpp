@@ -21,6 +21,7 @@ Author: Michael Tautschnig
 
 #include "goto_symex.h"
 #include "path_storage.h"
+#include "symex_dereference_state.h"
 
 #include <algorithm>
 #include <functional>
@@ -142,53 +143,6 @@ static void split_lvalue(
   }
   else
     others.push_back(lvalue);
-}
-
-/// \return The type of the part of an object of type \p type that \p path
-///   denotes, where \p path is a sequence of "..component" and "[[index]]"
-///   (as in field-sensitive SSA identifiers) and ".component" and "[]" (as in
-///   value set suffixes), or nullptr if \p path cannot be resolved.
-static const typet *
-type_of_path(const typet &type, const std::string &path, const namespacet &ns)
-{
-  const typet *current = &type;
-  std::size_t pos = 0;
-  while(pos < path.size())
-  {
-    if(path.compare(pos, 2, "[]") == 0 || path.compare(pos, 2, "[[") == 0)
-    {
-      if(current->id() != ID_array)
-        return nullptr;
-      const std::size_t end =
-        path.compare(pos, 2, "[]") == 0 ? pos + 2 : path.find("]]", pos) + 2;
-      if(end < pos + 2)
-        return nullptr;
-      current = &to_array_type(*current).element_type();
-      pos = end;
-    }
-    else if(path[pos] == '.')
-    {
-      const std::size_t start =
-        path.compare(pos, 2, "..") == 0 ? pos + 2 : pos + 1;
-      std::size_t end = start;
-      while(end < path.size() && path[end] != '.' && path[end] != '[')
-        ++end;
-      if(current->id() != ID_struct_tag && current->id() != ID_union_tag)
-      {
-        return nullptr;
-      }
-      const struct_union_typet &struct_union_type =
-        ns.follow_tag(to_struct_or_union_tag_type(*current));
-      const irep_idt name = path.substr(start, end - start);
-      if(!struct_union_type.has_component(name))
-        return nullptr;
-      current = &struct_union_type.get_component(name).type();
-      pos = end;
-    }
-    else
-      return nullptr;
-  }
-  return current;
 }
 
 /// \return The size of the objects that pointers of type \p type point to:
@@ -491,6 +445,27 @@ static exprt move_within_object_of(
     typecast_exprt::conditional_cast(pointer, type)};
 }
 
+/// \return The pointer that \p pointer is computed from by pointer
+///   arithmetic and casts between pointer types.
+static const exprt &base_pointer(const exprt &pointer)
+{
+  if(
+    pointer.id() == ID_typecast &&
+    to_typecast_expr(pointer).op().type().id() == ID_pointer)
+  {
+    return base_pointer(to_typecast_expr(pointer).op());
+  }
+  if(pointer.id() == ID_plus || pointer.id() == ID_minus)
+  {
+    for(const auto &operand : pointer.operands())
+    {
+      if(operand.type().id() == ID_pointer)
+        return base_pointer(operand);
+    }
+  }
+  return pointer;
+}
+
 void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
 {
   const source_locationt &source_location = state.source.pc->source_location();
@@ -498,7 +473,13 @@ void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
   // the objects reachable, in the order they are found
   std::vector<exprt> objects;
   std::unordered_set<irep_idt> known;
+  // the objects among these that the statement cannot take the address of,
+  // as their address is unknown: they are no candidate values of pointers
+  std::unordered_set<irep_idt> without_address;
+  // whether some pointers have targets that the statement does not change
   bool unknown_target = false;
+  // whether some pointers may point to integer addresses
+  bool integer_address = false;
 
   auto add_object = [&objects, &known](const exprt &object)
   {
@@ -506,25 +487,49 @@ void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
       objects.push_back(object);
   };
 
-  auto add_target = [&add_object, &unknown_target](const exprt &target)
+  // Unknown targets of pointer variables are handled by the failed objects
+  // (see below); dereferencing other pointers with unknown targets yields a
+  // fresh object each time.
+  auto add_target =
+    [&add_object, &unknown_target, &integer_address](const exprt &target)
   {
-    if(target.id() == ID_unknown)
-    {
-      unknown_target = true;
-      return;
-    }
     if(target.id() != ID_object_descriptor)
       return;
     const exprt &root = to_object_descriptor_expr(target).root_object();
     if(root.id() == ID_symbol && root.type().id() != ID_code)
       add_object(root);
+    else if(root.id() == ID_integer_address)
+      integer_address = true;
     else if(
-      root.id() != ID_null_object && root.id() != ID_integer_address &&
-      root.id() != ID_string_constant && root.id() != ID_constant &&
-      root.type().id() != ID_code)
+      root.id() != ID_null_object && root.id() != ID_string_constant &&
+      root.id() != ID_constant && root.type().id() != ID_code)
     {
       unknown_target = true;
     }
+  };
+
+  // Dereferencing a pointer variable whose targets are unknown or invalid
+  // yields its "failed object" (see symex_dereference_statet), which the
+  // statement may change as well if the pointer is reachable. Dereferencing
+  // other pointers with unknown targets (such as members) yields a fresh
+  // object each time. Returns false if pointer is no pointer variable.
+  symex_dereference_statet symex_dereference_state{state, ns};
+  dereference_callbackt &dereference_state = symex_dereference_state;
+  auto add_failed_object = [&](const exprt &pointer)
+  {
+    const symbolt *failed =
+      dereference_state.get_or_create_failed_symbol(pointer);
+    if(failed == nullptr)
+      return false;
+    if(
+      failed->type.id() != ID_empty && failed->type.id() != ID_code &&
+      pointer_offset_size(failed->type, ns).has_value())
+    {
+      const exprt object = state.rename<L1>(failed->symbol_expr(), ns).get();
+      without_address.insert(object_identifier(object));
+      add_object(object);
+    }
+    return true;
   };
 
   // the objects the operands point to
@@ -534,8 +539,16 @@ void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
       continue;
     const exprt pointer =
       state.rename<L1>(clean_expr(operand, state, false), ns).get();
+    bool unknown = false;
     for(const auto &target : state.value_set.get_value_set(pointer, ns))
-      add_target(target);
+    {
+      if(target.id() == ID_unknown)
+        unknown = true;
+      else
+        add_target(target);
+    }
+    if(!add_failed_object(base_pointer(pointer)) && unknown)
+      unknown_target = true;
   }
 
   // the objects that can be named, and the address-taken local variables of
@@ -581,40 +594,50 @@ void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
 
     // the maps of targets visited so far, which pointers assigned an
     // arbitrary value share
-    std::set<std::pair<const value_sett::object_map_dt *, bool>> visited;
+    std::unordered_set<const value_sett::object_map_dt *> visited;
 
     for(std::size_t i = 0; i < objects.size(); ++i)
     {
+      if(objects[i].type().id() == ID_pointer)
+        add_failed_object(objects[i]);
+
       const auto it = entries.find(object_identifier(objects[i]));
       if(it == entries.end())
         continue;
-      const std::string object_id = id2string(it->first);
       for(const auto *entry : it->second)
       {
-        // an unknown value of a non-pointer part of the object is no
-        // unknown pointer target
-        const typet *type = type_of_path(
-          objects[i].type(),
-          id2string(entry->identifier).substr(object_id.size()) + entry->suffix,
-          ns);
-        const bool is_pointer = type == nullptr || type->id() == ID_pointer;
-        if(!visited.insert({&entry->object_map.read(), is_pointer}).second)
+        if(!visited.insert(&entry->object_map.read()).second)
           continue;
         for(const auto &target : entry->object_map.read())
-        {
-          const exprt target_expr = state.value_set.to_expr(target);
-          if(is_pointer || target_expr.id() != ID_unknown)
-            add_target(target_expr);
-        }
+          add_target(state.value_set.to_expr(target));
       }
     }
   }
 
+  // Memory at integer addresses, such as memory-mapped registers, is modeled
+  // by __CPROVER_memory, whose address is unknown as well.
+  const symbolt *memory_symbol = nullptr;
+  if(
+    (integer_address || code.get_bool(ID_arbitrary_memory)) &&
+    !ns.lookup(CPROVER_PREFIX "memory", memory_symbol))
+  {
+    const exprt memory =
+      state.rename<L1>(memory_symbol->symbol_expr(), ns).get();
+    without_address.insert(object_identifier(memory));
+    add_object(memory);
+  }
+
+  // Objects without address (failed objects) take their type from the type
+  // of the pointer, which may point to a constant even if the object is not.
   std::vector<exprt> havocked;
   for(const auto &object : objects)
   {
-    if(!is_constant_type(object.type()))
+    if(
+      !is_constant_type(object.type()) ||
+      without_address.count(object_identifier(object)))
+    {
       havocked.push_back(object);
+    }
   }
 
   // Split the objects into the pointers they contain and the remaining
@@ -623,8 +646,17 @@ void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
   // imprecise), so the pointers are assigned a nondeterministic choice among
   // candidate values instead.
   std::vector<exprt> pointers, others;
+  // Whether the previous value of each pointer is a candidate value of the
+  // other pointers: not if it is stored in an object without address, which
+  // mostly stands for the target of an invalid pointer, and whose pointers
+  // are mostly not written (and hence have unknown targets).
+  std::vector<bool> offered;
   for(const auto &object : havocked)
+  {
     split_lvalue(object, ns, pointers, others);
+    offered.resize(
+      pointers.size(), !without_address.count(object_identifier(object)));
+  }
 
   // Use the symbols that field-sensitive symbolic execution has for these
   // parts: reading a member or an element of the expression of a whole object
@@ -660,8 +692,15 @@ void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
     symex_assign(state, old_value, pointer);
     candidates.push_back(old_value);
   }
+  std::vector<exprt> candidate_objects;
   for(const auto &object : objects)
-    candidates.push_back(start_address(object));
+  {
+    if(!without_address.count(object_identifier(object)))
+    {
+      candidates.push_back(start_address(object));
+      candidate_objects.push_back(object);
+    }
+  }
 
   // the parts that are not pointers
   for(const auto &other : others)
@@ -694,7 +733,7 @@ void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
       }
       else
       {
-        const exprt &object = objects[i - pointers.size()];
+        const exprt &object = candidate_objects[i - pointers.size()];
         entry = pointer_targetst{};
         const auto size = pointer_offset_size(object.type(), ns);
         if(size.has_value())
@@ -846,14 +885,18 @@ void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
   // assigned arbitrary values once the pointers restricted to candidates
   // have max_pointer_choices candidates in total.
 
-  // the indices of the candidates by the type they point to, and of the
-  // candidates that are compatible with all pointers (see
-  // is_compatible_pointer)
+  // the indices of the candidates offered to all pointers, of these by the
+  // type they point to, and of those that are compatible with all pointers
+  // (see is_compatible_pointer)
+  std::vector<std::size_t> offered_candidates;
   std::unordered_map<typet, std::vector<std::size_t>, irep_hash>
     candidates_by_type;
   std::vector<std::size_t> generic_candidates;
   for(std::size_t j = 0; j < candidates.size(); ++j)
   {
+    if(j < pointers.size() && !offered[j])
+      continue;
+    offered_candidates.push_back(j);
     if(is_generic_pointer(candidates[j].type()))
       generic_candidates.push_back(j);
     else
@@ -870,52 +913,42 @@ void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
     const exprt &pointer = pointers[i];
     const typet &type = pointer.type();
 
-    // the compatible candidates (including the pointer's own previous
-    // value), in the order of their indices; none if there are too many
-    std::vector<std::size_t> compatible;
-    if(is_generic_pointer(type))
-    {
-      if(candidates.size() <= max_pointer_candidates)
-      {
-        for(std::size_t j = 0; j < candidates.size(); ++j)
-          compatible.push_back(j);
-      }
-    }
-    else
+    // the compatible candidates, in the order of their indices, which
+    // include the pointer's own previous value if it is offered
+    const std::vector<std::size_t> empty;
+    const std::vector<std::size_t> *same_type = &offered_candidates;
+    const std::vector<std::size_t> *other_type = &empty;
+    if(!is_generic_pointer(type))
     {
       const auto by_type =
         candidates_by_type.find(to_pointer_type(type).base_type());
-      const std::vector<std::size_t> empty;
-      const std::vector<std::size_t> &same_type =
-        by_type == candidates_by_type.end() ? empty : by_type->second;
-      if(same_type.size() + generic_candidates.size() <= max_pointer_candidates)
-      {
-        std::merge(
-          same_type.begin(),
-          same_type.end(),
-          generic_candidates.begin(),
-          generic_candidates.end(),
-          std::back_inserter(compatible));
-      }
+      same_type =
+        by_type == candidates_by_type.end() ? &empty : &by_type->second;
+      other_type = &generic_candidates;
     }
 
-    // its own previous value first
-    std::vector<const exprt *> chosen;
-    if(!compatible.empty())
-    {
-      chosen.push_back(&candidates[i]);
-      for(const std::size_t j : compatible)
-      {
-        if(j != i)
-          chosen.push_back(&candidates[j]);
-      }
-    }
-
-    if(chosen.empty())
+    if(
+      same_type->size() + other_type->size() + (offered[i] ? 0 : 1) >
+      max_pointer_candidates)
     {
       too_many_candidates = true;
       symex_assign(state, pointer, arbitrary_pointer(type));
       continue;
+    }
+
+    // its own previous value first
+    std::vector<std::size_t> compatible;
+    std::merge(
+      same_type->begin(),
+      same_type->end(),
+      other_type->begin(),
+      other_type->end(),
+      std::back_inserter(compatible));
+    std::vector<const exprt *> chosen{&candidates[i]};
+    for(const std::size_t j : compatible)
+    {
+      if(j != i)
+        chosen.push_back(&candidates[j]);
     }
 
     if(pointer_choices + chosen.size() > max_pointer_choices)
@@ -975,15 +1008,15 @@ void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
     symex_assign(state, pointer, value);
   }
 
-  // Unknown targets are common (for example, the pointers stored in memory
-  // that is allocated, but not yet written), and mean that the pointer may
-  // hold any value, including addresses of objects that are not in the set.
+  // The objects that dereferencing pointers with unknown targets yields are
+  // changed above where symbolic execution keeps them (the failed objects of
+  // pointer variables). Other targets are not.
   if(unknown_target)
   {
-    log.debug() << "havocking the objects reachable at " << source_location
-                << ": some pointers have unknown targets, objects only "
-                   "reachable through them keep their values"
-                << messaget::eom;
+    log.warning() << "havocking the objects reachable at " << source_location
+                  << ": some pointers have targets that are not known, and "
+                     "the objects they point to keep their values"
+                  << messaget::eom;
   }
 
   if(too_many_candidates)
