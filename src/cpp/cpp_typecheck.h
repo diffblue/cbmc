@@ -2173,6 +2173,14 @@ public:
     const struct_tag_typet &class_type,
     const exprt::operandst &arguments,
     const source_locationt &source_location);
+  /// N5008 [dcl.init.aggr]/1: whether the constructor \p constructor, a
+  /// component of its class, keeps the class from being an aggregate.  From
+  /// C++20 on, a user-declared constructor does; before, only a
+  /// user-provided one ([dcl.fct.def.default]/5: one not defaulted or
+  /// deleted on its first declaration) and, in C++17, an explicit one
+  /// (C++17 [dcl.init.aggr]/1.1).
+  bool constructor_prevents_aggregate(
+    const struct_union_typet::componentt &constructor) const;
   /// Whether the braced-init-list \p init_list list-initializes an object
   /// of class type \p class_type ([dcl.init.list]/3), in a substitution
   /// context: nothing is reported, and nothing of the initialization is

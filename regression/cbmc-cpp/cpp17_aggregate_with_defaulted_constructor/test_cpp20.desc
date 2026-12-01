@@ -1,0 +1,12 @@
+CORE
+main.cpp
+--cpp20
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [dcl.init.aggr]/1: from C++20 on, a class with a user-declared
+constructor is no aggregate, so `return {1, 2};' and `deleted_default d{3};'
+are ill-formed.  g++ 13 and clang++ 18 reject this program with -std=c++20.

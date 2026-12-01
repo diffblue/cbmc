@@ -53,8 +53,8 @@ std::optional<exprt> cpp_typecheckt::braced_return_aggregate_value(
   elaborate_class_template(return_type);
   const struct_typet &struct_type = follow_tag(to_struct_tag_type(return_type));
 
-  // [dcl.init.aggr]/1 (C++20 rule): an aggregate has no user-declared
-  // constructor.  Compiler-synthesized ones are marked #is_implicit_ctor;
+  // [dcl.init.aggr]/1: an aggregate has no user-declared (before C++20:
+  // user-provided) constructor, see constructor_prevents_aggregate;
   // template and inherited constructors are recorded as struct flags.
   if(
     struct_type.get_bool("has_template_constructor") ||
@@ -68,7 +68,7 @@ std::optional<exprt> cpp_typecheckt::braced_return_aggregate_value(
       continue;
     if(to_code_type(c.type()).return_type().id() != ID_constructor)
       continue;
-    if(c.type().get_bool("#is_implicit_ctor"))
+    if(!constructor_prevents_aggregate(c))
       continue;
     return {};
   }
@@ -2717,9 +2717,8 @@ void cpp_typecheckt::typecheck_member_initializer(codet &code)
             {
               continue;
             }
-            // [dcl.init.aggr]/1: any user-declared constructor
-            // disqualifies the aggregate (C++20 rule); only
-            // compiler-synthesized ones (#is_implicit_ctor) are ignored.
+            // [dcl.init.aggr]/1: a user-declared constructor (before
+            // C++20: a user-provided one) disqualifies the aggregate.
             const auto &base_struct =
               ns.follow_tag(to_struct_tag_type(b.type()));
             // ... and no virtual functions or virtual base classes
@@ -2741,7 +2740,7 @@ void cpp_typecheckt::typecheck_member_initializer(codet &code)
               if(
                 c.type().id() != ID_code || c.get_bool(ID_from_base) ||
                 to_code_type(c.type()).return_type().id() != ID_constructor ||
-                c.type().get_bool("#is_implicit_ctor"))
+                !constructor_prevents_aggregate(c))
               {
                 continue;
               }
@@ -3572,7 +3571,7 @@ void cpp_typecheckt::typecheck_member_initializer(codet &code)
               if(
                 c.type().id() == ID_code && !c.get_bool(ID_from_base) &&
                 to_code_type(c.type()).return_type().id() == ID_constructor &&
-                !c.type().get_bool("#is_implicit_ctor"))
+                constructor_prevents_aggregate(c))
               {
                 has_user_ctor = true;
                 break;

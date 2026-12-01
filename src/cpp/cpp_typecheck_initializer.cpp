@@ -11,6 +11,7 @@ Author: Daniel Kroening, kroening@cs.cmu.edu
 
 #include <util/arith_tools.h>
 #include <util/c_types.h>
+#include <util/config.h>
 #include <util/pointer_expr.h>
 #include <util/pointer_offset_size.h>
 #include <util/symbol_table_base.h>
@@ -392,13 +393,29 @@ bool cpp_typecheckt::has_user_declared_constructor(const struct_typet &type)
     if(
       !c.get_bool(ID_from_base) && c.type().id() == ID_code &&
       to_code_type(c.type()).return_type().id() == ID_constructor &&
-      !c.type().get_bool("#is_implicit_ctor"))
+      constructor_prevents_aggregate(c))
     {
       return true;
     }
   }
   return type.get_bool("has_template_constructor") ||
          type.get_bool("has_inherited_constructor");
+}
+
+bool cpp_typecheckt::constructor_prevents_aggregate(
+  const struct_union_typet::componentt &constructor) const
+{
+  const typet &type = constructor.type();
+  if(type.get_bool("#is_implicit_ctor"))
+    return false;
+  if(config.cpp.cpp_standard >= configt::cppt::cpp_standardt::CPP20)
+    return true;
+  // a deleted function is a component without access
+  const bool user_provided = !type.get_bool("#explicitly_defaulted") &&
+                             constructor.get(ID_access) != ID_noaccess;
+  return user_provided ||
+         (config.cpp.cpp_standard >= configt::cppt::cpp_standardt::CPP17 &&
+          constructor.get_bool(ID_is_explicit));
 }
 
 /// \return whether \p type is the placeholder `auto`, possibly with

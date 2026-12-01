@@ -977,15 +977,14 @@ std::optional<codet> cpp_typecheckt::cpp_constructor(
         const code_typet &ct = to_code_type(c.type());
         if(ct.return_type().id() != ID_constructor)
           continue;
-        // N5008 [dcl.init.aggr]/1 (C++20 rule): ANY user-declared
+        // N5008 [dcl.init.aggr]/1: from C++20 on ANY user-declared
         // constructor -- including a user-declared default or copy/move
-        // constructor -- disqualifies the aggregate.  Only the
-        // compiler-synthesized ones (marked #is_implicit_ctor) are
-        // ignored.  The previous shape-based skip (this-only and
-        // (this, reference) signatures) also skipped USER-declared
-        // default constructors, so `base_type(10)` inside Constructor13
-        // aggregate-initialized a class with user constructors.
-        if(c.type().get_bool("#is_implicit_ctor"))
+        // constructor -- disqualifies the aggregate.  The previous
+        // shape-based skip (this-only and (this, reference) signatures)
+        // also skipped USER-declared default constructors, so
+        // `base_type(10)` inside Constructor13 aggregate-initialized a
+        // class with user constructors.
+        if(!constructor_prevents_aggregate(c))
           continue;
         has_user_ctor = true;
         break;

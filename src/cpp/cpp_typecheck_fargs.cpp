@@ -155,7 +155,7 @@ static bool brace_init_is_viable(
       // dstringt field) are implicitly declared and marked
       // #is_implicit_ctor.  They still contribute a default
       // constructor for the empty-{} case below.
-      if(!c.type().get_bool("#is_implicit_ctor"))
+      if(cpp_typecheck.constructor_prevents_aggregate(c))
         has_user_ctor = true;
       const auto &params = to_code_type(c.type()).parameters();
       // Default ctor: only `this` parameter, or all extras

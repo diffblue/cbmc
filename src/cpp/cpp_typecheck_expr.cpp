@@ -849,7 +849,7 @@ bool cpp_typecheckt::class_property(const irep_idt &trait, const typet &t)
       }
       else if(return_id == ID_constructor)
       {
-        if(!code_type.get_bool("#is_implicit_ctor"))
+        if(constructor_prevents_aggregate(comp))
           has_user_ctor = true;
         // [basic.types.general]/10.5.3.4: a constexpr constructor that is not
         // a copy or move constructor (an implicit default constructor is
@@ -7543,7 +7543,7 @@ void cpp_typecheckt::typecheck_expr_explicit_constructor_call(exprt &expr)
       if(
         c.type().id() == ID_code &&
         to_code_type(c.type()).return_type().id() == ID_constructor &&
-        !c.get_bool(ID_from_base) && !c.type().get_bool("#is_implicit_ctor"))
+        !c.get_bool(ID_from_base) && constructor_prevents_aggregate(c))
       {
         has_user_ctor = true;
         break;
@@ -7697,7 +7697,7 @@ void cpp_typecheckt::typecheck_expr_explicit_constructor_call(exprt &expr)
         // constructors; treating those as disqualifying sent the braced
         // temporary `itert{&g}` of a destructor-bearing aggregate into
         // constructor overload resolution, which found no match.
-        if(c.type().get_bool("#is_implicit_ctor"))
+        if(!constructor_prevents_aggregate(c))
           continue;
         const auto &params = code_type.parameters();
         // A copy/move constructor takes a single (reference) parameter of the
@@ -7972,7 +7972,7 @@ void cpp_typecheckt::typecheck_expr_explicit_constructor_call(exprt &expr)
           user_ctor || c.type().id() != ID_code || c.get_bool(ID_from_base) ||
           to_code_type(c.type()).return_type().id() != ID_constructor)
           continue;
-        if(!c.type().get_bool("#is_implicit_ctor"))
+        if(constructor_prevents_aggregate(c))
           user_ctor = true;
       }
       if(!user_ctor)
@@ -9660,7 +9660,7 @@ std::optional<typet> cpp_typecheckt::paren_aggregate_cast_type(
       user_ctor || c.type().id() != ID_code || c.get_bool(ID_from_base) ||
       to_code_type(c.type()).return_type().id() != ID_constructor)
       continue;
-    if(!c.type().get_bool("#is_implicit_ctor"))
+    if(constructor_prevents_aggregate(c))
       user_ctor = true;
   }
   if(

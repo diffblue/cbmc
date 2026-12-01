@@ -5858,7 +5858,7 @@ void cpp_typecheckt::implicit_typecast(exprt &expr, const typet &type)
                 continue;
               if(to_code_type(c.type()).return_type().id() != ID_constructor)
                 continue;
-              if(c.type().get_bool("#is_implicit_ctor"))
+              if(!constructor_prevents_aggregate(c))
                 continue;
               has_user_ctor = true;
               break;
