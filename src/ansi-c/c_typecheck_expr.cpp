@@ -3811,13 +3811,20 @@ exprt c_typecheck_baset::do_special_functions(
 
     return tmp2;
   }
-  else if(identifier == "__builtin_strlen")
+  else if(
+    identifier == "__builtin_strlen" &&
+    (config.ansi_c.mode == configt::ansi_ct::flavourt::GCC ||
+     config.ansi_c.mode == configt::ansi_ct::flavourt::CLANG ||
+     config.ansi_c.mode == configt::ansi_ct::flavourt::ARM))
   {
     // GCC folds __builtin_strlen of a string literal, possibly at a constant
     // offset, to its length at compile time; the Linux kernel relies on this
     // in module_param _Static_asserts (e.g. sizeof(name)-1 ==
     // __builtin_strlen(name)).  Fold these cases here; otherwise return nil,
-    // which leaves the call to __builtin_strlen as it is.
+    // which leaves the call to __builtin_strlen as it is.  Only the modes
+    // that declare GCC's built-in functions (see builtin_factory) do so:
+    // Visual Studio's C compiler does not evaluate __builtin_strlen at
+    // compile time.
     if(expr.arguments().size() != 1)
     {
       error().source_location = f_op.source_location();
