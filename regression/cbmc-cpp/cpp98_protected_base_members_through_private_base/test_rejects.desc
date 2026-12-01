@@ -1,0 +1,11 @@
+CORE
+main.cpp
+-DOUTSIDE
+^file main\.cpp line \d+ function outside: member 'base::value\(.*\)' is not
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+value is a protected member of mid<char>, which a non-member cannot name.

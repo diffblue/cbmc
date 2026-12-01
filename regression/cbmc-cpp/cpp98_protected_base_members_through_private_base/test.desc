@@ -1,0 +1,20 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ members of a protected base: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [class.access.base]/1: through a protected base, the public and
+protected members of the base are protected members of the derived class.
+CBMC made them private, so through the private base mid<C> of top they were
+inaccessible members of top (noaccess), and top's members could not name
+them: `this->value()' was rejected, and since the naming class of a class
+member access is the class of the object expression, `this->get(x)' too
+(libc++'s num_get::__do_get_unsigned naming __num_get_base::__get_base).

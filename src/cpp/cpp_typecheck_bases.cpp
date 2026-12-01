@@ -569,16 +569,22 @@ void cpp_typecheckt::add_base_components(
 
   // Access of a base member, as inherited through an edge with the
   // given protection ([class.access.base]/1), preserving inaccessible
-  // (noaccess) members.
+  // (noaccess) members: through a public base, public and protected
+  // members keep their access; through a protected base, they are
+  // protected; through a private base, private.  (Protected inheritance
+  // made them private, so a class with a private base `mid' that has a
+  // protected base `base' -- libc++'s num_get and __num_get_base -- could
+  // not name base's public members.)
   auto inherited_access =
     [](const irep_idt &edge, const irep_idt &member) -> irep_idt
   {
-    if(member == ID_noaccess)
+    if(member == ID_noaccess || member == ID_private)
       return ID_noaccess;
     if(edge == ID_public)
-      return member == ID_private ? ID_noaccess : member;
-    // protected or private inheritance
-    return member == ID_private ? ID_noaccess : ID_private;
+      return member;
+    if(edge == ID_protected)
+      return ID_protected;
+    return ID_private;
   };
 
   // An EMPTY base class has no storage member of its own -- only the byte
