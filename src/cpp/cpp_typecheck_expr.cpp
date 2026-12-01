@@ -7693,7 +7693,28 @@ void cpp_typecheckt::typecheck_expr_explicit_constructor_call(exprt &expr)
         !has_non_copy_ctor && struct_type.bases().empty() &&
         has_non_pod_class_member(struct_type))
       {
-        const exprt::operandst ops_copy = expr.operands().front().operands();
+        // the elements were type-checked by the operand walk: type-checking
+        // a resolved call among them again re-binds its converted arguments
+        // (`return A{std::string{"p"} + "q", 3};', operator+(basic_string &&,
+        // const char *): "invalid implicit conversion from 'struct
+        // basic_string &' to 'struct basic_string &&'", CBMC's own
+        // cpp_typecheck_stdlib.cpp)
+        std::function<void(exprt &)> mark_typechecked = [&](exprt &e)
+        {
+          if(e.id() == ID_initializer_list)
+          {
+            for(auto &element : e.operands())
+              mark_typechecked(element);
+          }
+          else if(
+            e.id() == ID_designated_initializer && e.operands().size() == 1)
+            mark_typechecked(to_unary_expr(e).op());
+          else if(e.id() != ID_already_typechecked)
+            already_typechecked_exprt::make_already_typechecked(e);
+        };
+        exprt::operandst ops_copy = expr.operands().front().operands();
+        for(auto &op : ops_copy)
+          mark_typechecked(op);
         const struct_typet struct_copy = struct_type;
         exprt new_object{ID_new_object, expr.type()};
         new_object.set(ID_C_lvalue, true);

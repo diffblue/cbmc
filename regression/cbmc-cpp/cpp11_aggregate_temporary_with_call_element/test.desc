@@ -1,0 +1,20 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ aggregate with a call: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [dcl.init.aggr]/4.2: `layout{text{1} + 2, 3}' with a non-POD class
+member initializes the member from the call's result.  The elements, already
+type-checked, were type-checked again for the member's constructor, which
+re-bound the call's converted argument ("invalid implicit conversion from
+'struct text &' to 'struct text &&'"; std::string's operator+ in CBMC's own
+cpp_typecheck_stdlib.cpp, dog-fooding).  g++ 13 and clang++ 18 accept this
+program, and it fails only its WRONG assertion.
