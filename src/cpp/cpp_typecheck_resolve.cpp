@@ -10857,6 +10857,26 @@ void cpp_typecheck_resolvet::guess_template_args_compound(
   {
     // function_type is the pre-conversion form of code type.
     // Match return type and parameter types.
+    // N5008 [temp.func.order]/3, [temp.deduct.type]/10: in partial ordering
+    // the argument is in pre-conversion form, too, e.g. the function type of
+    // a pointer to member `R (C::*)(A) const' (Catch2's UnaryLambdaTraits);
+    // nothing was deduced from it
+    if(desired_type.id() == ID_function_type)
+    {
+      typet desired_code = desired_type;
+      try
+      {
+        cpp_convert_plain_type(
+          desired_code, cpp_typecheck.get_message_handler());
+      }
+      catch(...)
+      {
+        return;
+      }
+      if(desired_code.id() == ID_code)
+        guess_template_args(template_type, desired_code);
+      return;
+    }
     if(desired_type.id() == ID_code)
     {
       const code_typet &desired_code = to_code_type(desired_type);

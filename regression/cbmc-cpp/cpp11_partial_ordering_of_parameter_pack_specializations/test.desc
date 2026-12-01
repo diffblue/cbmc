@@ -1,0 +1,24 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ function type, one parameter: SUCCESS$
+^\[main\.assertion\.2\] line \d+ function type, two: SUCCESS$
+^\[main\.assertion\.3\] line \d+ pointer to member, one parameter: SUCCESS$
+^\[main\.assertion\.4\] line \d+ pointer to member, two parameters: SUCCESS$
+^\[main\.assertion\.5\] line \d+ closure type: SUCCESS$
+^\[main\.assertion\.6\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [temp.spec.partial.order], [temp.deduct.type]/10: in partial ordering,
+deducing a parameter P_i that is no function parameter pack from an A_i that
+was one fails, so fn<R(A)> is more specialized than fn<R(A...)>; CBMC chose
+the pack.  For a pointer to member function the argument's function type is
+in pre-conversion form, from which nothing was deduced, so neither was more
+specialized than the other (Catch2's UnaryLambdaTraits in CBMC's unit tests,
+dog-fooding).

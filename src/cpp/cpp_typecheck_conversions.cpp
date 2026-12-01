@@ -1868,6 +1868,64 @@ bool cpp_typecheckt::function_template_at_least_as_specialised(
   (void)F_scope_id;
 }
 
+/// N5008 [temp.deduct.type]/10: during partial ordering, if the parameter
+/// A_i of a function type in \p A was a function parameter pack and the
+/// corresponding parameter P_i of the function type in \p P is not one,
+/// type deduction fails (and A_i is ignored when P has no parameter for it).
+/// \return whether that is the case for the function types in \p P and
+///   \p A, also below pointers (to members), references and return types
+static bool deduction_of_pack_parameter_fails(const typet &P, const typet &A)
+{
+  if(P.id() != A.id())
+    return false;
+  // a function type is a code type, or still a function_type (whose return
+  // type is its subtype) below a pointer to member
+  if(P.id() == ID_code || P.id() == ID_function_type)
+  {
+    const auto is_pack = [](const irept &parameter)
+    {
+      if(parameter.id() == ID_cpp_declaration)
+      {
+        const auto &declaration = static_cast<const cpp_declarationt &>(
+          static_cast<const exprt &>(parameter));
+        return !declaration.declarators().empty() &&
+               declaration.declarators().front().get_has_ellipsis();
+      }
+      return parameter.get_bool(ID_ellipsis) ||
+             parameter.find(ID_type).get_bool(ID_ellipsis);
+    };
+    const auto &p_parameters = P.find(ID_parameters).get_sub();
+    const auto &a_parameters = A.find(ID_parameters).get_sub();
+    for(std::size_t k = 0; k < a_parameters.size() && k < p_parameters.size();
+        ++k)
+    {
+      if(is_pack(a_parameters[k]) && !is_pack(p_parameters[k]))
+        return true;
+    }
+    if(
+      P.id() == ID_code &&
+      deduction_of_pack_parameter_fails(
+        to_code_type(P).return_type(), to_code_type(A).return_type()))
+    {
+      return true;
+    }
+  }
+  const auto &p_subs = P.get_sub();
+  const auto &a_subs = A.get_sub();
+  if(p_subs.size() != a_subs.size())
+    return false;
+  for(std::size_t k = 0; k < p_subs.size(); ++k)
+  {
+    if(deduction_of_pack_parameter_fails(
+         static_cast<const typet &>(p_subs[k]),
+         static_cast<const typet &>(a_subs[k])))
+    {
+      return true;
+    }
+  }
+  return false;
+}
+
 bool cpp_typecheckt::partial_specialization_at_least_as_specialised(
   const cpp_declarationt &F,
   const cpp_declarationt &G,
@@ -2075,6 +2133,8 @@ bool cpp_typecheckt::partial_specialization_at_least_as_specialised(
           const irept *p_args = template_id_args(pattern);
           if(p_args == nullptr)
           {
+            if(deduction_of_pack_parameter_fails(pattern, argument))
+              return false;
             if(!names_g_parameter(pattern))
             {
               irept p_plain = pattern, a_plain = argument;
