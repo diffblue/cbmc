@@ -142,16 +142,18 @@ instructions.
 
 A load-exclusive followed by a store-exclusive is an atomic section from the
 load to the store (`asm_lowering_contextt::begin_exclusive`, `end_exclusive`)
-if there is no other memory access, branch, or label in between; otherwise
-the statement is not interpreted. The store-exclusive succeeds
-nondeterministically: the architecture permits spurious failures, and a
-store-exclusive without a load-exclusive in the same statement may succeed if
-a load-exclusive executed before. After `clrex` or a store-exclusive, a
-store-exclusive fails, unless a label or a load-exclusive comes in between:
-the monitor state is decided along the control flow, and a branch to the
-label may skip the instruction that cleared the monitor
-(`asm_lowering_contextt::define_label` forgets that the monitor is
-cleared).
+if there is no other memory access, branch, or label in between. Such an
+access, branch, or label abandons the region
+(`asm_lowering_contextt::abandon_exclusive`): the load-exclusive is then a
+plain load, and a later store-exclusive is not atomic with it. Without the
+atomic section the model admits more interleavings, so this is sound. The
+store-exclusive succeeds nondeterministically: the architecture permits
+spurious failures, and a store-exclusive without a load-exclusive in the same
+statement may succeed if a load-exclusive executed before. After `clrex` or a
+store-exclusive, a store-exclusive fails, unless a label or a load-exclusive
+comes in between: the monitor state is decided along the control flow, and a
+branch to the label may skip the instruction that cleared the monitor
+(`asm_lowering_contextt::define_label` forgets that the monitor is cleared).
 
 For `asm goto`, goto conversion creates a variable that selects the label to
 jump to (`code_asm_gcct::goto_target`) and dispatches on it after the

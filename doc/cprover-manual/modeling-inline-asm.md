@@ -172,6 +172,11 @@ The AArch64 semantics cover:
 
 A load-exclusive followed by a store-exclusive in the same statement, with
 no other memory access, branch, or label in between, is an atomic section.
+Otherwise the load-exclusive is a plain load, and a later store-exclusive is
+not atomic with it (for example, in a compare-and-swap loop that branches
+past the store-exclusive if the values differ): the architecture does not
+guarantee the reservation across another memory access, and a branch to a
+label between the two may bypass the load-exclusive.
 The store-exclusive succeeds or fails nondeterministically, as the
 architecture permits spurious failures, and so does a store-exclusive
 without a preceding load-exclusive in the statement (a load-exclusive may

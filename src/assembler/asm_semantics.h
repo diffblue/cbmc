@@ -130,6 +130,8 @@ public:
   /// between, by a store-exclusive is modeled as an atomic section that
   /// spans both instructions. The store-exclusive succeeds
   /// nondeterministically (the architecture permits spurious failures).
+  /// Another memory access, branch, or label abandons the region (see
+  /// \ref abandon_exclusive).
   /// \{
 
   /// Start an exclusive access region at the current instruction (a
@@ -145,6 +147,17 @@ public:
   /// End the open exclusive access region with the current instruction (a
   /// store-exclusive), which makes the region an atomic section.
   void end_exclusive();
+
+  /// End the open exclusive access region, if any, without making it an
+  /// atomic section, at another memory access, a branch, or a label: the
+  /// architecture does not guarantee the reservation then, or a branch may
+  /// bypass the load-exclusive. The load-exclusive is a plain load, and a
+  /// later store-exclusive succeeds or fails nondeterministically, without
+  /// being atomic with the load.
+  void abandon_exclusive()
+  {
+    exclusive_start.reset();
+  }
 
   /// The exclusive monitor is cleared (by `clrex`, or by a
   /// store-exclusive): a later store-exclusive fails, unless a label (which
