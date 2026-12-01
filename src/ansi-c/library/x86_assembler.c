@@ -2,21 +2,29 @@
 /* FUNCTION: __asm_fnstcw */
 
 extern int __CPROVER_rounding_mode;
+unsigned short __VERIFIER_nondet_unsigned_short(void);
 
 void __asm_fnstcw(void *dest)
 {
-  // the rounding mode is bits 10 and 11 in the control word
-  *(unsigned short *)dest = __CPROVER_rounding_mode << 10;
+  // The rounding mode is bits 10 and 11 in the control word. The other bits
+  // (exception masks, precision control) are not modeled.
+  unsigned int other = __VERIFIER_nondet_unsigned_short() & ~0x0c00u;
+  unsigned int rounding = (unsigned int)__CPROVER_rounding_mode << 10;
+  *(unsigned short *)dest = (unsigned short)(other | rounding);
 }
 
 /* FUNCTION: __asm_fstcw */
 
 extern int __CPROVER_rounding_mode;
+unsigned short __VERIFIER_nondet_unsigned_short(void);
 
 void __asm_fstcw(void *dest)
 {
-  // the rounding mode is bits 10 and 11 in the control word
-  *(unsigned short *)dest = __CPROVER_rounding_mode << 10;
+  // The rounding mode is bits 10 and 11 in the control word. The other bits
+  // (exception masks, precision control) are not modeled.
+  unsigned int other = __VERIFIER_nondet_unsigned_short() & ~0x0c00u;
+  unsigned int rounding = (unsigned int)__CPROVER_rounding_mode << 10;
+  *(unsigned short *)dest = (unsigned short)(other | rounding);
 }
 
 /* FUNCTION: __asm_fldcw */
