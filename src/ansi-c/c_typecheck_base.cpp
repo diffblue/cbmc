@@ -151,7 +151,16 @@ void c_typecheck_baset::typecheck_symbol(symbolt &symbol)
         throw 0;
       }
 
+      // GCC keeps the section of the first declaration that has one (Clang
+      // the last one)
+      irep_idt section = existing_symbol.type.get(ID_C_section);
+      if(section.empty())
+        section = symbol.type.get(ID_C_section);
+
       typecheck_redefinition_non_type(existing_symbol, symbol);
+
+      if(!section.empty())
+        existing_symbol.type.set(ID_C_section, section);
     }
   }
 }
@@ -825,7 +834,7 @@ void c_typecheck_baset::typecheck_declaration(
 
         // alias function need not have been declared yet, thus
         // can't lookup
-        // also cater for renaming/placement in sections
+        // also cater for asm renaming
         const auto &renaming_entry = asm_label_map.find(full_spec.alias);
         if(renaming_entry == asm_label_map.end())
           symbol.value = symbol_exprt::typeless(full_spec.alias);
@@ -848,30 +857,19 @@ void c_typecheck_baset::typecheck_declaration(
           id2string(symbol_for_renaming.location.get_file()));
       }
 
-      if(full_spec.section.empty())
-        apply_asm_label(full_spec.asm_label, symbol);
-      else
+      // __attribute__((section("name"))) places a function or an object in
+      // that section without changing its name, so other declarations
+      // without the attribute declare the same entity. Record the section as
+      // a comment (which type comparisons ignore) of the symbol's type.
+      if(
+        !full_spec.section.empty() && !symbol.is_type &&
+        (symbol.type.id() == ID_code || symbol.is_static_lifetime ||
+         full_spec.is_extern))
       {
-        // section name is not empty, do a bit of parsing
-        std::string asm_name = id2string(full_spec.section);
-
-        if(asm_name[0] == '.')
-        {
-          std::string::size_type primary_section = asm_name.find('.', 1);
-
-          if(primary_section != std::string::npos)
-            asm_name.resize(primary_section);
-        }
-
-        asm_name += "$$";
-
-        if(!full_spec.asm_label.empty())
-          asm_name+=id2string(full_spec.asm_label);
-        else
-          asm_name+=id2string(symbol.name);
-
-        apply_asm_label(asm_name, symbol);
+        symbol.type.set(ID_C_section, full_spec.section);
       }
+
+      apply_asm_label(full_spec.asm_label, symbol);
 
       irep_idt identifier=symbol.name;
       declarator.set_name(identifier);

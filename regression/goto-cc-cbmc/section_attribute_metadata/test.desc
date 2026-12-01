@@ -1,0 +1,22 @@
+CORE gcc-only
+main.c
+--show-symbol-table --json-ui
+activate-multi-line-match
+^EXIT=0$
+^SIGNAL=0$
+^      "declared_first": \{\n(        [^\n]*\n)*?            "#section": \{\n              "id": "\.data\.\.read_mostly"$
+^      "defined_first": \{\n(        [^\n]*\n)*?            "#section": \{\n              "id": "\.data\.\.ro_after_init"$
+^      "prototype_only": \{\n(        [^\n]*\n)*?            "#section": \{\n              "id": "\.init\.text"$
+^      "forward_declared": \{\n(        [^\n]*\n)*?            "#section": \{\n              "id": "\.ref\.text"$
+^      "interp": \{\n(        [^\n]*\n)*?            "#section": \{\n              "id": "\.interp"$
+^      "main::1::block_scope": \{\n(        [^\n]*\n)*?            "#section": \{\n              "id": "\.data\.\.once"$
+--
+^warning: ignoring
+^      "typeof_copy": \{\n(        [^\n]*\n)*?            "#section"
+\$\$
+--
+A section attribute does not rename the symbol (no "<section>$$<name>"); the
+section is recorded as "#section" in the type of the function or object, also
+when another declaration without the attribute comes first or follows, or when
+the initializer completes the type, and it survives the goto binary that goto-cc
+writes. typeof does not copy it.
