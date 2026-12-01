@@ -2395,3 +2395,23 @@ and template_by_first_parameter were made non-quadratic (the slowest file is
 interactions (the long-standing smt2 family, Catch2 GENERATE into
 std::array, json_arrayt's two-iterator constructor, structured_datat).  See
 .kiro/decltype_tuple_apply_findings.md, "Round 249".
+
+## Round 250 2026-12-01 (the remaining failures)
+
+Of the 33 files round 249 left failing, 23 compile now: over all 1222
+files, 1212 OK, 10 FAIL, 0 timeouts, 0 crashes.  Twenty-seven fixes, each
+with a regression test: elements of braced lists and built-in arguments
+type-checked once (aggregate temporaries, member initializers, the right
+operand of an assignment, __builtin_constant_p), list-initialization and
+initializer-list constructor viability with nested and empty lists,
+construction probes that odr-use nothing, the pre-C++20 aggregate rule,
+access through the naming class, explicit specialization of overloaded
+member templates, destructors of const objects, move assignment of
+classes with a deleted copy assignment base, partial ordering with packs,
+member operator templates of bases, functional casts to references,
+deduction from array parameters, and unary +/-/~ results.  goto-cc maps all
+of GCC's -std spellings.  The remaining failures are std::tuple and
+variadic-pack substitution bugs (a const pack element losing const, a
+_Tuple_impl member naming the wrong _Head_base) and four smt2/dfcc files
+not yet looked at.  See .kiro/decltype_tuple_apply_findings.md,
+"Round 250".

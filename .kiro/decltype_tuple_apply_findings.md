@@ -17382,3 +17382,144 @@ shards); gaps 46/48 (10a/10c AArch64-only); ~/cbmc_repro 19/19; unit 19575
 assertions; the --all dog-food sweep 1189/1222; cpplint, doxygen (0
 warnings), IWYU (no removals), clang++-18 -Werror on all 15 changed files,
 clang-format 15 and 18 per commit; anonymity scans 0.
+
+## Round 250 (2026-12-01): the remaining dog-food failures
+
+Task: look into the 33 dog-food failures left by round 249 (excess C
+initializers stay an error, by decision).  Twenty-seven fixes, each with a
+cbmc-cpp (or goto-gcc) regression test that fails on binW267 (or, for the
+last seven, binW275) and passes now; native g++-13 and clang++-18 accept
+every test program (or reject the ill-formed ones, as the test expects).
+
+Dog-food compile fixes:
+- the elements of an aggregate temporary were type-checked twice; a call
+  among them bound its converted argument again (11a5a56def).
+- a member typedef naming the enclosing class qualifies a member call in a
+  lambda (11f1034971).
+- a switch condition of class type converts through its conversion
+  function to an enumeration (947cb71816).
+- cv-qualifiers on a function type are ignored, [dcl.fct]/9 (22fbd00498,
+  `const T &' with T a function type, cover_goals_report_util).
+- the built-ins decided in typecheck_side_effect_function_call
+  (__builtin_constant_p, __builtin_launder, __builtin_isnan, ...)
+  type-checked their already type-checked arguments again; a call binding a
+  class rvalue to `T &&' among them then failed (8b48495167, Catch2's CHECK
+  under GCC: smt_to_smt2_string, convert_expr_to_smt).
+- unary +, - and ~ yield a cv-unqualified prvalue, [expr.type]/2: `-w' for a
+  `const long long w' made std::map's operator[] ambiguous (daddeb363f,
+  prop_minimize).
+- an explicit specialization `template <> X *S::cast<X>() const &' of one of
+  several member templates named cast selects the template by cv- and
+  ref-qualifiers, then by deduction, [temp.deduct.decl]/1 (21405fdd56,
+  smt_sorts).
+- the implicit move assignment operator checks the access of the base's
+  move assignment operator, not of its first operator= (e49db53c8a,
+  std::optional<std::ifstream> in symtab2gb_parse_options).
+- a destructor can be called for a const object, [class.dtor]/5 (76f464f09a,
+  std::make_shared<const T>, two variable-sensitivity unit files).
+- a construction probe (constructs_from) odr-uses nothing: it runs as an
+  unevaluated operand in an uncommitted odr_use_transactiont (e46b783cb2,
+  json_arrayt{a, b} instantiated the two-iterator constructor template,
+  json_parser).
+- the elements of a braced right operand of an assignment are marked as
+  type-checked where they appear (f59df1094d, protected member in
+  `argv = {...}', smt2_dec).
+- a nested braced element can make an initializer-list constructor not
+  viable: probe its list-initialization (list_initializes) for a class
+  element type (aae0607eee, json_arrayt{{lhs, rhs}},
+  json_goto_function_extended).
+- a braced member initializer's elements are type-checked once
+  (4830291a0a, default member initializer `p{std::make_unique<T>(lambda)}',
+  smt2_incremental_decision_procedure).
+- the aggregate rule follows the selected standard: before C++20 only a
+  user-provided (C++17: or explicit) constructor disqualifies; one place
+  decides, constructor_prevents_aggregate (713d482688, a class with a private
+  `= default' constructor returned as `return {a, b};', convert_expr_to_smt).
+- the access of a member named by a qualified name is judged in the naming
+  class, [class.access.base]/5 (6bc974c72b, restrict_function_pointers).
+- `T x{{}}' passes {} as the constructor argument, while for the parameter
+  it initializes the list is the empty initializer again (eab52d2a15,
+  structured_data; the first version also took `smt_get_value_responset{{}}'
+  for passing {} on to std::vector's size constructor, a regression the
+  W275 sweep caught in unit/.../smt_responses.cpp).
+- partial ordering against a function parameter pack deduces it per
+  position, [temp.deduct.type]/10 (fb6daaf0ac, Catch2's makeGenerators,
+  external_sat).
+- a built-in comparison converts a class operand by its conversion
+  function to an enumeration, too (bd4652e9a8, smt2_tokenizer's `t ==
+  OPEN').
+- member operator templates of base classes are member candidates
+  (118ae959b7, Clara's ComposableParserImpl::operator| in Catch2's
+  makeCommandLineParser).
+- a braced element of a braced argument list-initializes its constructor
+  parameter (f33b92af47, `f({"x", {}, {}})' for irept, smt2irep).
+- a functional cast to a reference type is the cast expression, which may
+  reinterpret (5cf0d7e3f0, Catch2's `T(std::forward<U>(val))' with T a
+  reference to char array, c_typecheck_base).
+- an aggregate's array member of a non-POD class has its elements
+  constructed (1cf5690daa, std::array<mp_integer, 7>{{...}},
+  shadow_memory_util).
+- deduction uses the adjusted (pointer) type of an array parameter,
+  [dcl.fct]/5 (5282ff168b, Catch2's Session::run(int, CharT const *const
+  argv[]) from main).
+
+Diagnostics and crashes found on the way:
+- the three "silent" failures (prop_minimize, smt_sorts,
+  symtab2gb_parse_options) printed their error without a source location;
+  each now has one (661a6c7f56 for operator[]; 21405fdd56, e49db53c8a).
+- `T{}' with T a reference type aborted on cpp_constructor's invariant
+  (f584bdad63).
+
+From ~/kiro-cpp-branches-vs-rework.md (written against round 244):
+- goto-cc mapped neither c++2b/gnu++2b nor c++1z/gnu++1z nor c++0x, and
+  c++1y selected C++11; a C -std on a C++ file left the C++ front end in
+  C++98.  All GCC spellings are mapped, the other language gets the
+  compiler's default (97c2d4e9ec, goto-gcc tests std_cxx2b,
+  std_c_option_on_cxx_file).
+- [temp.res.general]/5: `T::x *i;' at block scope (the standard's Example 6)
+  was a declaration and rejected the valid instantiation; `(T::x) - y' was a
+  cast where T::x is a type.  Both are expressions now, outside Visual
+  Studio mode (fda7d69a1e).  Still accepted: `(tbase<T>::type) - y' with a
+  dependent template-id qualifier -- deciding it needs the current
+  instantiation, and a wrong guess would reject valid code.
+
+Dog-food sweep (--all, TIMEOUT 900): 1212 of 1222 files compile, 10 fail,
+0 timeouts, 0 crashes (round 249: 1189/33).  The remaining failures (gdb_api
+is the missing generated test.inc):
+- causes found, not fixed:
+  - a type pack element `const S' loses its const in the instantiated body
+    of a variadic function template: `tl<A...>' becomes an ambiguous
+    argument naming tag-S (reductions fw3/fw8: `std::forward<A>(a)...' for
+    an xvalue of a const class finds no match).  api.cpp (std::_Construct
+    from `std::move' of a const string) and sharing_map (std::function's
+    _M_invoke).
+  - assigning a std::tuple of three std::function: `_M_assign' of
+    _Tuple_impl is substituted with its class's _Idx unbound ("invalid
+    implicit conversion from '<<type:>>' to 'std::size_t'"), and the
+    operator= body is dropped with only a "could not fully type-check"
+    message (convert_expr_to_smt's std::tie(...) = GENERATE_REF(...)).
+  - a std::tuple member function names its class's _Base or _Inherited
+    with the wrong (inner) instance's template arguments: _Tuple_impl's
+    `_M_head' reaches _Head_base<1, default_delete> for unique_ptr<
+    StreamBufImpl<...>> (unit_tests and lib_unit_tests, after the fixes
+    above), possibly also smt2_parser's "found no match for symbol
+    '_Inherited'".
+- not yet looked at: smt_responses (storert instantiation), smt_response_
+  validation (variant return-type deduction), smt2_parser ("types are
+  incompatible"), dfcc_infer_loop_assigns (_Node_handle_common access).
+- also seen: `decltype(R{})' for `R = const int &' is `const int', not
+  `const int &'; a friend of a class P derived from N may not yet name N's
+  protected static member through N ([class.access.base]/5.3 via P).
+
+All changes are in src/cpp and src/goto-cc; JBMC is unaffected.
+
+Verified on binW276 (5282ff168b): the 13 suites (cbmc-cpp core/libcxx/kb,
+cbmc, ansi-c, cpp, goto-instrument, unit-proofs, cbmc-library, systemc,
+new-smt, contracts, contracts-dfcc) pass; post profiles paths,
+cprover-smt2, z3 (only the pre-existing local complex2), check_vacuity
+(1062 reached, 3 skipped), MSVC (--winx64), macOS (142) pass; the GCC 16
+image cbmc-cpp passes (4 shards); gaps 46/48 (10a/10c AArch64-only);
+~/cbmc_repro 19/19; unit 19575 assertions; the --all dog-food sweep
+1212/1222; cpplint, doxygen (0 warnings), IWYU (no removals), clang++-18
+-Werror on all 11 changed files, clang-format 15 and 18 per commit;
+anonymity scans 0.
