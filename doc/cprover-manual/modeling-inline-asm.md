@@ -153,6 +153,13 @@ member access such as `s.a` names the variable `s`.
   are not changed.
 - Control flow out of a statement is not modeled: `asm goto` statements
   always continue with the next statement.
+- In C++ code, the C++ front end discards the operands and clobbers of
+  GCC-style statements. Such a statement is thus treated as basic assembly:
+  its outputs are not written (neither by the approximation nor as
+  described under Output Operands), and the objects its operands point to
+  are changed only if they are objects of static lifetime or address-taken
+  local variables. CBMC may hence prove properties of C++ code that fail
+  when compiled.
 - Atomicity and memory ordering of instructions that are not modeled are not
   modeled; such statements are not atomic and do not act as fences.
 - A loop that retries an approximated statement until it succeeds, such as a
