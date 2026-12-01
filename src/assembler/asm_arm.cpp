@@ -1899,9 +1899,9 @@ bool asm_arm_semanticst::lower_stack(
 {
   // The pushes and pops are balanced and in straight-line code
   // (make_a32_state), so that the stack memory they use is the statement's
-  // own, below the stack pointer, where no C object is.
-  if(ctx.exclusive_open())
-    return ctx.fail("memory access between load-exclusive and store-exclusive");
+  // own, below the stack pointer, where no C object is. Like any other
+  // memory access, they abandon an open exclusive access region.
+  ctx.abandon_exclusive();
   std::vector<a32_operandt> registers;
   std::vector<std::string> canonical;
   if(!parse_register_list(
