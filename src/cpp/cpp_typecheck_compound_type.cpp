@@ -4594,11 +4594,35 @@ void cpp_typecheckt::typecheck_compound_body(symbolt &symbol)
               // const_reverse_iterator;` -- resolve, rather than dropping it
               // and producing a spurious "symbol 'const_iterator' is
               // unknown".  Non-typedef self-references keep the previous
-              // skip-and-retry behaviour.
+              // skip-and-retry behaviour -- except for a data member: the
+              // class would silently lack it (its layout, its
+              // initialization), so that fails the instantiation.
               if(is_typedef)
               {
                 declaration.type() = saved_self_ref_type;
                 kept_unresolved_cpp_name = true;
+              }
+              else if(std::any_of(
+                        declaration.declarators().begin(),
+                        declaration.declarators().end(),
+                        [](const cpp_declaratort &d)
+                        {
+                          // as in the member loop below: a pointer may be
+                          // the return type of a member function
+                          return d.type().id() != ID_function_type &&
+                                 d.type().id() != ID_code &&
+                                 d.type().id() != ID_pointer &&
+                                 d.type().id() != ID_frontend_pointer;
+                        }))
+              {
+                if(sfinae_context_depth == 0)
+                {
+                  error().source_location = declaration.source_location();
+                  error() << "C++ front-end could not instantiate the type "
+                          << "of a data member of '" << symbol.base_name << "'"
+                          << eom;
+                }
+                throw 0;
               }
               else
                 continue;

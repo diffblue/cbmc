@@ -1825,9 +1825,21 @@ void cpp_typecheckt::complete_constructor_template_initializers(
   }
   catch(...)
   {
-    // leave the body as it is (the previous behaviour)
-    get_message_handler().set_message_count(messaget::M_ERROR, errors_before);
-    return;
+    // Without the completed list the constructor would not initialize the
+    // bases and members its mem-initializer-list does not name, and the
+    // body was left like that silently.  A SFINAE context (an eager
+    // conversion of the constructor during a substitution) rolls the error
+    // back; the constructor is then completed when it is converted again.
+    if(
+      get_message_handler().get_message_count(messaget::M_ERROR) ==
+      errors_before)
+    {
+      error().source_location = method_symbol.location;
+      error() << "C++ front-end could not complete the initialization of the "
+              << "bases and members by constructor '" << method_symbol.base_name
+              << "'" << eom;
+    }
+    throw;
   }
 
   code_blockt::operandst completed;
@@ -2315,9 +2327,20 @@ void cpp_typecheckt::typecheck_method_bodies()
         }
         catch(...)
         {
+          // The member is referenced by a converted body: without its own
+          // body the program would be verified with the calls havocked.
+          // Fail the translation unit, as the drain above does (its errors
+          // used to be discarded here).
+          if(
+            get_message_handler().get_message_count(messaget::M_ERROR) ==
+            errors_before)
+          {
+            error().source_location = method_symbol.location;
+            error() << "C++ front-end could not fully type-check '"
+                    << method_symbol.base_name << "' (unsupported construct)"
+                    << messaget::eom;
+          }
         }
-        get_message_handler().set_message_count(
-          messaget::M_ERROR, errors_before);
       }
     }
   }

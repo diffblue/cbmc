@@ -2116,10 +2116,13 @@ void cpp_typecheckt::typecheck_ifthenelse(code_ifthenelset &code)
       }
       catch(int)
       {
-        // Replace both branches with skip
-        code.then_case() = code_skipt();
-        if(code.has_else_case())
-          code.else_case() = code_skipt();
+        // Replacing both branches with skip, as was done here, dropped the
+        // statement of the branch that the program takes.
+        error().source_location = code.cond().source_location();
+        error() << "C++ front-end could not evaluate the condition of "
+                << "'if constexpr' to a constant, and a branch does not "
+                << "type-check" << eom;
+        throw 0;
       }
     }
   }
