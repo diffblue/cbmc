@@ -173,11 +173,9 @@ public:
 
   /// Initialise operand storage; must be called before lowering
   /// instructions.
-  /// \return false if an operand cannot be modelled
-  /// Initialise operand storage; must be called before lowering
-  /// instructions.
   /// \param instructions: the instructions of the statement, used to decide
-  ///   whether an input operand is read above its natural width
+  ///   whether the bits above the natural width of an input operand may be
+  ///   read
   /// \return false if an operand cannot be modelled
   bool prepare(const std::vector<asm_instructiont> &instructions);
 
@@ -299,12 +297,8 @@ public:
 
   /// \return true if a `%`-reference with the given \p modifier reads an
   ///   operand of natural width \p natural_width bits at a wider view, so that
-  ///   bits above \p natural_width are observed. For an input operand narrower
-  ///   than the register, those bits are unspecified (except where the
-  ///   architecture defines them), so when any reference to it widens, its
-  ///   register is initialised with non-deterministic upper bits rather than
-  ///   zero-extended. When none do, zero-extension is exact and keeps the
-  ///   register a constant when the input is one.
+  ///   bits above \p natural_width are observed. Used only by the default
+  ///   implementation of \ref reference_bits.
   virtual bool
   reference_widens(const std::string &modifier, std::size_t natural_width) const
   {
@@ -312,6 +306,45 @@ public:
     // a bare reference reads the natural width, a modifier may select a wider
     // view.
     return !modifier.empty();
+  }
+
+  /// \return The number of low-order bits of the register holding an operand
+  ///   of natural width \p natural_width that a `%`-reference with the given
+  ///   \p modifier may read: bits from this number up are not read.
+  ///
+  /// For an input operand narrower than the register, the bits above its
+  /// natural width are unspecified, so when they may be read (by a reference
+  /// to the operand, or to an output that shares its register, by name, by an
+  /// instruction that reads the register implicitly, or as part of an output
+  /// that shares its register), the register is initialised with
+  /// nondeterministic upper bits rather than zero-extended. When they are not
+  /// read, zero-extension is exact and keeps the register a constant when the
+  /// input is one. The default is derived from \ref reference_widens.
+  virtual std::size_t
+  reference_bits(const std::string &modifier, std::size_t natural_width) const
+  {
+    return reference_widens(modifier, natural_width) ? register_width()
+                                                     : natural_width;
+  }
+
+  /// \return The number of low-order bits of its canonical register (see
+  ///   \ref canonical_register) that the register name \p name reads, or 0 if
+  ///   \p name is not the name of a general-purpose register.
+  virtual std::size_t register_name_bits(const std::string &name) const
+  {
+    return canonical_register(name).empty() ? 0 : register_width();
+  }
+
+  /// \return The canonical names of the general-purpose registers that
+  ///   \p instruction may read without naming them in its operands (such as
+  ///   the accumulator of x86 `cmpxchg`). Architectures with constraints that
+  ///   bind an operand to a particular register must report them, as the
+  ///   register may hold an input narrower than the register (see
+  ///   \ref reference_bits).
+  virtual std::vector<std::string>
+  implicit_reads(const asm_instructiont &instruction) const
+  {
+    return {};
   }
 
   /// How a constraint letter is interpreted

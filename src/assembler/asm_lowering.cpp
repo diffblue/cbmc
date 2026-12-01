@@ -386,9 +386,25 @@ bool asm_lowering_contextt::prepare(
 {
   const std::size_t register_width = semantics.register_width();
 
-  // Which input operands are read above their natural width by some
-  // reference: those must keep non-deterministic upper bits (see below).
-  std::set<std::size_t> widened;
+  // The register that holds operand i: that of the output it is tied to, if
+  // any, and that of operands bound to the same register by their constraint.
+  auto register_of = [this](std::size_t i)
+  {
+    const std::size_t owner = operands.operands[i].tied_output.value_or(i);
+    const std::string &fixed = operands.operands[owner].fixed_register;
+    return fixed.empty() ? "operand " + std::to_string(owner)
+                         : "register " + fixed;
+  };
+
+  // The number of low-order bits of each register that may be read. Bits of
+  // an input operand's register above its natural width are unspecified: if
+  // they may be read, they must be nondeterministic (see below).
+  std::map<std::string, std::size_t> read_bits;
+  auto note_read = [&read_bits](const std::string &reg, std::size_t bits)
+  {
+    std::size_t &entry = read_bits[reg];
+    entry = std::max(entry, bits);
+  };
   for(const auto &instruction : instructions)
   {
     for(const auto &tokens : instruction.operands)
@@ -397,15 +413,37 @@ bool asm_lowering_contextt::prepare(
       {
         if(
           token.kind == asm_tokent::kindt::OPERAND &&
-          token.index < operands.operands.size())
+          token.index < operands.operands.size() &&
+          operands.operands[token.index].kind == asm_operandt::kindt::REGISTER)
         {
-          const std::size_t w =
-            width(operands.operands[token.index].expr.type());
-          if(w != 0 && semantics.reference_widens(token.modifier, w))
-            widened.insert(token.index);
+          note_read(
+            register_of(token.index),
+            semantics.reference_bits(
+              token.modifier,
+              width(operands.operands[token.index].expr.type())));
+        }
+        else if(token.kind == asm_tokent::kindt::IDENTIFIER)
+        {
+          // a register read by name
+          const std::string canonical =
+            semantics.canonical_register(token.text);
+          if(!canonical.empty())
+          {
+            note_read(
+              "register " + canonical,
+              semantics.register_name_bits(token.text));
+          }
         }
       }
     }
+    for(const auto &canonical : semantics.implicit_reads(instruction))
+      note_read("register " + canonical, register_width);
+  }
+  // the outputs, which are assigned from their registers
+  for(std::size_t i = 0; i < operands.number_of_outputs; ++i)
+  {
+    if(operands.operands[i].kind == asm_operandt::kindt::REGISTER)
+      note_read(register_of(i), width(operands.operands[i].expr.type()));
   }
 
   if(goto_target.is_not_nil())
@@ -454,11 +492,11 @@ bool asm_lowering_contextt::prepare(
         // The value, zero-extended to the register width.
         const exprt value = to_bits(operand.expr, register_width);
 
-        if(w < register_width && widened.count(i) != 0)
+        if(w < register_width && read_bits[register_of(i)] > w)
         {
-          // Some reference reads this operand above its natural width, where
-          // the bits are unspecified. Model them non-deterministically by
-          // keeping the (uninitialised) upper bits of the register.
+          // The bits above the operand's width, which are unspecified, may
+          // be read. Model them non-deterministically by keeping the
+          // (uninitialised) upper bits of the register.
           const mp_integer mask = power(2, w) - 1;
           prologue.add(goto_programt::make_assignment(
             s,
@@ -471,13 +509,13 @@ bool asm_lowering_contextt::prepare(
         }
         else
         {
-          // No reference reads above the operand's width, so zero-extension is
-          // exact. Unlike the merge above, the register is then a plain
-          // function of the input, so when the input is a constant the
-          // register stays a constant and symex constant propagation keeps
-          // working. (The merge would make, for example, a spinlock word
-          // written through the operand symbolic, forcing symex to unwind the
-          // lock's spin loops to the unwinding bound.)
+          // The bits above the operand's width are not read, so
+          // zero-extension is exact. Unlike the merge above, the register is
+          // then a plain function of the input, so when the input is a
+          // constant the register stays a constant and symex constant
+          // propagation keeps working. (The merge would make, for example, a
+          // spinlock word written through the operand symbolic, forcing symex
+          // to unwind the lock's spin loops to the unwinding bound.)
           prologue.add(goto_programt::make_assignment(s, value, location));
           unknown.erase(s.identifier());
         }

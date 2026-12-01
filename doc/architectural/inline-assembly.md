@@ -42,13 +42,19 @@ The interpretation of a statement has these parts:
 
 The code of a statement consists of a prologue that evaluates the inputs, the
 code of the instructions, and an epilogue that assigns the register outputs.
-Memory operands are accessed in place. A sub-register input is zero-extended
-to the register width unless a reference to it reads more bits (see
-`asm_semanticst::reference_widens`), in which case the upper bits are
-nondeterministic. Zero-extension keeps a constant input constant, which
-symbolic execution relies on: otherwise, for example, a spin lock on a lock
-word that is written through such an operand would make the lock word
-symbolic, and the spin loops would be unwound to the unwinding bound.
+Memory operands are accessed in place. The bits of a register above the
+width of the input operand it holds are unspecified. `prepare` determines
+whether they may be read: by a reference to the operand or to another operand
+that shares the register (an output the input is tied to, or an operand bound
+to the same register by its constraint), see
+`asm_semanticst::reference_bits`; by the name of the register
+(`register_name_bits`); by an instruction that reads the register without
+naming it (`implicit_reads`); or as part of an output that shares the
+register. If so, the upper bits are nondeterministic; otherwise the input is
+zero-extended. Zero-extension keeps a constant input constant, which symbolic
+execution relies on: otherwise, for example, a spin lock on a lock word that
+is written through such an operand would make the lock word symbolic, and the
+spin loops would be unwound to the unwinding bound.
 
 The code of the instructions has the checks for undefined behaviour of C
 disabled (via pragmas on its source location), as it models hardware
