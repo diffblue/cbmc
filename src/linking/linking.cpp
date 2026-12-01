@@ -22,6 +22,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <ansi-c/anonymous_tag.h>
 #include <langapi/language_util.h>
 
+#include "initializer_references.h"
 #include "linking_diagnostics.h"
 
 #include <deque>
@@ -1065,19 +1066,76 @@ void linkingt::copy_symbols(
       duplicate_non_type_symbol(old_symbol, new_symbol);
   }
 
-  // Apply type updates to initializers. This visits every symbol of the
-  // program linked so far, so skip it if no object type changed.
+  // Apply type updates to initializers
+  if(initializer_references != nullptr)
+  {
+    update_initializers(src_symbols);
+    return;
+  }
+
+  // This visits every symbol of the program linked so far, so skip it if no
+  // object type changed.
   if(!object_type_updates.empty())
   {
     for(auto it = main_symbol_table.begin(); it != main_symbol_table.end();
         ++it)
     {
-      if(
-        !it->second.is_type && !it->second.is_macro &&
-        it->second.value.is_not_nil())
-      {
+      if(initializer_referencest::is_initializer(it->second))
         object_type_updates(it.get_writeable_symbol().value);
+    }
+  }
+}
+
+void linkingt::update_initializers(
+  const std::map<irep_idt, symbolt> &src_symbols)
+{
+  PRECONDITION(initializer_references != nullptr);
+
+  if(!initializer_references->is_built())
+  {
+    // nothing to do, and nothing to record before there is
+    if(object_type_updates.empty())
+      return;
+
+    initializer_references->build(main_symbol_table);
+  }
+  else
+  {
+    // Record what this linking step changed: the main symbols it renamed,
+    // and the values that refer to them now refer to the new name ...
+    for(const auto &rename_entry : rename_main_symbol.expr_map)
+    {
+      initializer_references->rename(rename_entry.first, rename_entry.second);
+      if(const symbolt *renamed = main_symbol_table.lookup(rename_entry.second))
+        initializer_references->record(*renamed);
+    }
+
+    // ... and the symbols it added or merged with existing ones.
+    for(const auto &named_symbol : src_symbols)
+    {
+      if(
+        const symbolt *symbol =
+          main_symbol_table.lookup(named_symbol.second.name))
+      {
+        initializer_references->record(*symbol);
       }
+    }
+  }
+
+  std::unordered_set<irep_idt> referring_symbols;
+  for(const auto &update : object_type_updates.get_expr_map())
+  {
+    initializer_references->referring_symbols(update.first, referring_symbols);
+  }
+
+  for(const irep_idt &identifier : referring_symbols)
+  {
+    symbolt *symbol = main_symbol_table.get_writeable(identifier);
+    if(
+      symbol != nullptr && initializer_referencest::is_initializer(*symbol) &&
+      !object_type_updates.replace(symbol->value))
+    {
+      initializer_references->record(*symbol);
     }
   }
 }

@@ -129,7 +129,8 @@ static bool link_functions(
 std::optional<replace_symbolt::expr_mapt> link_goto_model(
   goto_modelt &dest,
   goto_modelt &&src,
-  message_handlert &message_handler)
+  message_handlert &message_handler,
+  initializer_referencest *initializer_references)
 {
   std::unordered_set<irep_idt> weak_symbols;
 
@@ -139,7 +140,7 @@ std::optional<replace_symbolt::expr_mapt> link_goto_model(
       weak_symbols.insert(symbol_pair.first);
   }
 
-  linkingt linking(dest.symbol_table, message_handler);
+  linkingt linking(dest.symbol_table, message_handler, initializer_references);
 
   if(linking.link(src.symbol_table))
   {
