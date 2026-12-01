@@ -7488,10 +7488,15 @@ static bool single_arithmetic_conversion_target(
     if(base.compare(0, 8, "operator") != 0)
       continue;
     // operator <ArithmeticType>() — return type is the conversion target.
+    // [over.built]/14: an enumeration takes part in the built-in relational
+    // and equality operators, too: `t == OPEN' for smt2_tokenizert::tokent's
+    // `operator token_kindt()' (CBMC's own smt2_tokenizer unit test,
+    // dog-fooding)
     const typet &rt = to_code_type(c.type()).return_type();
     bool is_arith = rt.id() == ID_signedbv || rt.id() == ID_unsignedbv ||
                     rt.id() == ID_floatbv || rt.id() == ID_fixedbv ||
-                    rt.id() == ID_bool || rt.id() == ID_c_bool;
+                    rt.id() == ID_bool || rt.id() == ID_c_bool ||
+                    rt.id() == ID_c_enum_tag;
     if(!is_arith)
       continue;
     if(found && target != rt)
