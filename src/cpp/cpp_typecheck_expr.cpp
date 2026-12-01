@@ -12280,6 +12280,15 @@ void cpp_typecheckt::typecheck_method_application(
       else
       {
         exprt this_arg = to_member_expr(member_expr).compound();
+        // N5008 [class.dtor]/5: a destructor can be invoked for a const,
+        // volatile or const volatile object -- `__pointer->~_Tp()' in
+        // libstdc++'s std::_Destroy with _Tp a const class, for
+        // std::make_shared<const T> (CBMC's own unit tests, dog-fooding)
+        if(func_type.return_type().id() == ID_destructor)
+        {
+          this_arg.type().remove(ID_C_constant);
+          this_arg.type().remove(ID_C_volatile);
+        }
         implicit_typecast(this_arg, this_type);
         // For multiple inheritance, the implicit_typecast may produce a
         // simple typecast from derived* to base* without adjusting the

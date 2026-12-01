@@ -1,0 +1,19 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ destroyed: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [class.dtor]/5: a destructor can be invoked for a const, volatile or
+const volatile object.  The object argument of an explicit destructor call
+did not convert to the destructor's `this' ("invalid implicit conversion from
+'const struct obj' to 'struct obj &'"), which rejected std::make_shared<const
+T> (libstdc++'s std::_Destroy; CBMC's own unit tests, dog-fooding).  g++ 13
+and clang++ 18 accept this program, and it fails only its WRONG assertion.
