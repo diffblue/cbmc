@@ -46,7 +46,16 @@ The interpretation of a statement has these parts:
 
 The code of a statement consists of a prologue that evaluates the inputs, the
 code of the instructions, and an epilogue that assigns the register outputs.
-Memory operands are accessed in place. The bits of a register above the
+Memory operands are accessed in place. For an operand whose constraint
+allows both a register and memory (`asm_operandt::may_be_memory`, as for
+`"rm"` and `"g"`), GCC may choose either, and the instructions may have a
+different effect: `remove_asmt::lower_gcc` lowers every combination of
+choices (`asm_operandst::memory_alternative`; an rvalue input in memory is
+a temporary object) and chooses one nondeterministically. Constraints with
+several alternatives are not interpreted. Where an operand may also be an
+immediate (`asm_operandt::may_be_immediate`), the semantics must fail on
+uses whose effect would differ for an immediate.
+The bits of a register above the
 width of the input operand it holds are unspecified. `prepare` determines
 whether they may be read: by a reference to the operand or to another operand
 that shares the register (an output the input is tied to, or an operand bound

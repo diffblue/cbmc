@@ -64,7 +64,12 @@ are assigned after the last instruction, and memory operands are accessed in
 place. Values that the architecture leaves undefined (such as some flags, or
 the destination of `bsf` with a zero source) are nondeterministic, and so are
 the bits of a register above the width of the input operand it holds, when
-an instruction may read them. The
+an instruction may read them. For an operand whose constraint allows both a
+register and memory (such as `"rm"` or `"g"`), the compiler may choose
+either, and the effect of an instruction may depend on the choice (a 32-bit
+write clears the upper half of a 64-bit register, but not of memory): both
+choices are modeled, and one of them is chosen nondeterministically. The
+
 checks for undefined behaviour of C (such as `--signed-overflow-check`) do
 not apply to the instructions, which have defined results on the hardware;
 the checks of memory accesses do.
@@ -79,6 +84,11 @@ instructions are listed in the tables below) if it:
   given by a register operand (other than the count of a shift): the
   assembler does not see the C type of a memory operand, and uses a default
   size instead;
+- has more than three operands that may be in a register or in memory, or a
+  constraint with several alternatives (such as `"r,m"`), or reads an
+  operand that may also be an immediate (such as `"ri"` or `"g"`) in a way
+  that depends on whether it is one (at a width other than its own, or as the
+  bit offset of `bt` into memory);
 - contains data in another section that refers to one of its labels or, for
   `asm goto`, to one of its C labels, other than in `.smp_locks` (the lock
   prefixes that the Linux kernel removes on a single processor) and the
