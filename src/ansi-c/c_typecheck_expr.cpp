@@ -2637,6 +2637,52 @@ void c_typecheck_baset::typecheck_side_effect_function_call(
     typecheck_function_call_arguments(expr);
 }
 
+exprt c_typecheck_baset::typecheck_builtin_counted_by_ref(
+  const side_effect_expr_function_callt &expr)
+{
+  const source_locationt &source_location = expr.source_location();
+
+  if(expr.arguments().size() != 1)
+  {
+    throw errort().with_location(source_location)
+      << "wrong number of arguments to '__builtin_counted_by_ref'";
+  }
+
+  // The argument is not converted: an array member must not decay.
+  const exprt &argument = expr.arguments().front();
+  if(argument.type().id() != ID_array && argument.type().id() != ID_pointer)
+  {
+    throw errort().with_location(source_location)
+      << "the argument to '__builtin_counted_by_ref' must be an array";
+  }
+
+  // The counter is a member of the structure that the flexible array member
+  // (or, with GCC 16, the pointer member) belongs to; typecheck_compound_body
+  // has checked that it exists and has integer type.
+  if(
+    argument.id() == ID_member &&
+    to_member_expr(argument).compound().type().id() == ID_struct_tag)
+  {
+    const member_exprt &member = to_member_expr(argument);
+    const struct_typet &struct_type =
+      follow_tag(to_struct_tag_type(member.compound().type()));
+    const irep_idt &counter =
+      struct_type.get_component(member.get_component_name())
+        .get(ID_C_counted_by);
+    if(!counter.empty())
+    {
+      exprt counter_member =
+        get_component_rec(member.compound(), counter, *this);
+      CHECK_RETURN(counter_member.is_not_nil());
+      return address_of_exprt{counter_member}.with_source_location(
+        source_location);
+    }
+  }
+
+  return null_pointer_exprt{pointer_type(void_type())}.with_source_location(
+    source_location);
+}
+
 exprt c_typecheck_baset::do_special_functions(
   side_effect_expr_function_callt &expr)
 {
@@ -3788,6 +3834,8 @@ exprt c_typecheck_baset::do_special_functions(
 
     return tmp2;
   }
+  else if(identifier == "__builtin_counted_by_ref")
+    return typecheck_builtin_counted_by_ref(expr);
   else if(identifier=="__builtin_classify_type")
   {
     // This is a gcc/clang extension that produces an integer

@@ -234,6 +234,14 @@ protected:
     const irep_idt &arith_op);
   exprt
   typecheck_saturating_arithmetic(const side_effect_expr_function_callt &expr);
+  /// GCC's and Clang's `__builtin_counted_by_ref(p->fam)`: the address of
+  /// the member that the `counted_by` attribute of \p expr's argument names,
+  /// or a null pointer of type `void *` if the argument has no such
+  /// attribute.
+  /// \param expr: the call, with type-checked arguments
+  /// \return the expression that replaces the call
+  exprt
+  typecheck_builtin_counted_by_ref(const side_effect_expr_function_callt &expr);
   virtual std::optional<symbol_exprt> typecheck_gcc_polymorphic_builtin(
     const irep_idt &identifier,
     const exprt::operandst &arguments,
@@ -262,6 +270,11 @@ protected:
   virtual void typecheck_type(typet &type);
   virtual void typecheck_compound_type(struct_union_typet &type);
   virtual void typecheck_compound_body(struct_union_typet &type);
+  /// Check that the `counted_by` attributes of the members of \p type name
+  /// a member of integer type of the same structure, and annotate flexible
+  /// array members and pointers only.
+  /// \param type: a type-checked structure or union
+  void check_counted_by_attributes(const struct_union_typet &type);
   virtual void typecheck_c_enum_type(typet &type);
   virtual void typecheck_c_enum_tag_type(c_enum_tag_typet &type);
   virtual void typecheck_code_type(code_typet &type);

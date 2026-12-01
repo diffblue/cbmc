@@ -24,6 +24,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "ansi_c_convert_type.h"
 #include "ansi_c_declaration.h"
 #include "c_qualifiers.h"
+#include "c_storage_spec.h"
 #include "c_typecheck_base.h"
 #include "gcc_conditional_expression.h"
 #include "gcc_types.h"
@@ -926,6 +927,83 @@ void c_typecheck_baset::typecheck_compound_type(struct_union_typet &type)
     type.set(ID_C_alignment, alignment);
 }
 
+/// The type of the member \p name of a structure or union with members
+/// \p components, which may be a member of an anonymous member.
+static std::optional<typet> member_type_rec(
+  const struct_union_typet::componentst &components,
+  const irep_idt &name,
+  const namespacet &ns)
+{
+  for(const auto &component : components)
+  {
+    if(component.get_name() == name)
+      return component.type();
+    else if(
+      component.get_anonymous() && (component.type().id() == ID_struct_tag ||
+                                    component.type().id() == ID_union_tag))
+    {
+      const auto &tag_type = to_struct_or_union_tag_type(component.type());
+      if(
+        auto type =
+          member_type_rec(ns.follow_tag(tag_type).components(), name, ns))
+      {
+        return type;
+      }
+    }
+  }
+
+  return {};
+}
+
+void c_typecheck_baset::check_counted_by_attributes(
+  const struct_union_typet &type)
+{
+  for(const auto &component : type.components())
+  {
+    const irep_idt &counter = component.get(ID_C_counted_by);
+    if(counter.empty())
+      continue;
+
+    // GCC 15 permits counted_by on flexible array members only, GCC 16 and
+    // Clang also on pointer members
+    if(
+      type.id() != ID_struct ||
+      (!component.type().get_bool(ID_C_flexible_array_member) &&
+       component.type().id() != ID_pointer))
+    {
+      throw errort().with_location(component.source_location())
+        << "'counted_by' attribute is not allowed for member '"
+        << component.get_name()
+        << "', which is neither a flexible array member nor a pointer";
+    }
+
+    // the counter is a member of the same structure, possibly of an
+    // anonymous member of it
+    const std::optional<typet> counter_type =
+      member_type_rec(type.components(), counter, *this);
+    if(!counter_type.has_value())
+    {
+      throw errort().with_location(component.source_location())
+        << "argument '" << counter
+        << "' to the 'counted_by' attribute is not a member of the same "
+           "structure as '"
+        << component.get_name() << "'";
+    }
+
+    const typet &t = counter_type->id() == ID_c_bit_field
+                       ? to_c_bit_field_type(*counter_type).underlying_type()
+                       : *counter_type;
+    if(
+      t.id() != ID_signedbv && t.id() != ID_unsignedbv && t.id() != ID_c_bool &&
+      t.id() != ID_c_enum_tag)
+    {
+      throw errort().with_location(component.source_location())
+        << "argument '" << counter
+        << "' to the 'counted_by' attribute does not have integer type";
+    }
+  }
+}
+
 void c_typecheck_baset::typecheck_compound_body(
   struct_union_typet &type)
 {
@@ -954,6 +1032,9 @@ void c_typecheck_baset::typecheck_compound_body(
     }
     else
     {
+      // attributes such as counted_by, which type checking discards
+      const c_storage_spect declaration_spec{declaration.type()};
+
       // do first half of type
       typecheck_type(declaration.type());
       already_typechecked_typet::make_already_typechecked(declaration.type());
@@ -962,6 +1043,11 @@ void c_typecheck_baset::typecheck_compound_body(
       {
         struct_union_typet::componentt new_component(
           declarator.get_base_name(), declaration.full_type(declarator));
+
+        c_storage_spect member_spec{new_component.type()};
+        member_spec |= declaration_spec;
+        if(!member_spec.counted_by.empty())
+          new_component.set(ID_C_counted_by, member_spec.counted_by);
 
         // There may be a declarator, which we use as location for
         // the component. Otherwise, use location of the declaration.
@@ -1112,6 +1198,8 @@ void c_typecheck_baset::typecheck_compound_body(
       component_type.set(ID_C_flexible_array_member, true);
     }
   }
+
+  check_counted_by_attributes(type);
 
   // We may add some minimal padding inside and at
   // the end of structs and
