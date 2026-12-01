@@ -1,0 +1,19 @@
+CORE
+main.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ recursive: SUCCESS$
+^\[main\.assertion\.2\] line \d+ function: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [temp.arg.template]/1, [temp.variadic]/1: each argument of a template
+template parameter pack names a class template.  Only the first one was
+resolved as such; the others were type-checked as types, which failed
+("found no match for symbol 'two'").  g++ 13 and clang++ 18 accept this
+program, and it fails only its WRONG assertion.

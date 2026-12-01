@@ -5425,9 +5425,41 @@ cpp_template_args_tct cpp_typecheckt::typecheck_template_args(
     // main loop).  This is the shape of libstdc++'s `__and_<is_X<...>...>`
     // constraint packs.
     const bool nontype_pack = parameters.back().id() != ID_type;
+    // [temp.arg.template]/1: an argument of a template template parameter
+    // pack names a class template, as the main loop resolves the first one
+    // (unqualified, or forwarding an enclosing template template parameter)
+    const bool template_pack =
+      !nontype_pack && parameters.back().get_bool(ID_is_template);
     for(std::size_t i = parameters.size(); i < args.size(); i++)
     {
       exprt &arg = args[i];
+      if(
+        template_pack && (arg.id() == ID_ambiguous || arg.id() == ID_type) &&
+        arg.type().id() == ID_template_parameter_symbol_type)
+      {
+        arg = type_exprt(to_template_parameter_symbol_type(arg.type()));
+        continue;
+      }
+      if(
+        template_pack && (arg.id() == ID_ambiguous || arg.id() == ID_type) &&
+        arg.type().id() == ID_cpp_name &&
+        to_cpp_name(arg.type()).is_simple_name())
+      {
+        const auto id_set = cpp_scopes.current_scope().lookup(
+          to_cpp_name(arg.type()).get_base_name(),
+          cpp_scopet::RECURSIVE,
+          cpp_idt::id_classt::TEMPLATE);
+        if(id_set.size() == 1)
+        {
+          irep_idt tmpl_id = (*id_set.begin())->identifier;
+          if(const auto *tmpl_sym = symbol_table.lookup(tmpl_id))
+            tmpl_id = tmpl_sym->name;
+          const source_locationt location = arg.source_location();
+          arg = type_exprt(template_parameter_symbol_typet(tmpl_id));
+          arg.type().add_source_location() = location;
+          continue;
+        }
+      }
       if(nontype_pack)
       {
         // Treat the argument as a non-type template argument (an
@@ -5467,9 +5499,21 @@ cpp_template_args_tct cpp_typecheckt::typecheck_template_args(
   // Typecheck remaining arguments beyond the parameter list.
   // These correspond to variadic pack expansion arguments when the
   // primary template has a parameter pack (class... Args).
+  const bool template_template_pack =
+    !parameters.empty() && parameters.back().get_bool(ID_ellipsis) &&
+    parameters.back().id() == ID_type &&
+    parameters.back().get_bool(ID_is_template);
   for(std::size_t i = parameters.size(); i < args.size(); i++)
   {
     exprt &arg = args[i];
+    // a template resolved above: typecheck_type would take its name for a
+    // type
+    if(
+      template_template_pack && arg.id() == ID_type &&
+      arg.type().id() == ID_template_parameter_symbol_type)
+    {
+      continue;
+    }
     if(arg.id() == ID_type || arg.id() == ID_ambiguous)
     {
       if(arg.id() == ID_ambiguous)
