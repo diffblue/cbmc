@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # scripts/dogfood_goto_cc.sh
 #
-# Dog-fooding harness: compile a curated subset of CBMC's own .cpp
-# files with goto-cc, produce a summary of OK / OK_NOISY (errors
-# leak but .gb produced) / FAIL / CRASH.
+# Dog-fooding harness: compile CBMC's own source files with goto-cc,
+# produce a summary of OK / OK_NOISY (errors leak but .gb produced) /
+# FAIL / TIMEOUT / CRASH.
 #
 # Usage:
-#   scripts/dogfood_goto_cc.sh [--baseline] [--expand]
+#   scripts/dogfood_goto_cc.sh [--baseline|--expand|--all]
 #     --baseline  only run files from DOGFOOD_BASELINE below; PASS
 #                 if every file in the baseline is OK_CLEAN.  (Used
 #                 as the CI regression target.)
@@ -18,13 +18,36 @@
 #                 file named by DOGFOOD_FILES (paths relative to the repo;
 #                 takes precedence over DOGFOOD_DIRS) -- used to re-run
 #                 exactly the set of an earlier sweep for a comparison.
-#                 With DOGFOOD_OUTDIR set, each file's full goto-cc output
-#                 is written to $DOGFOOD_OUTDIR/<path with / -> _>.txt.
+#     --all       run every translation unit of CBMC in COMPILE_COMMANDS
+#                 (src, jbmc, unit, regression drivers, and the sources the
+#                 build generates, such as the parsers), each with the -I,
+#                 -D and -std flags of its own compile command.  Sources of
+#                 third-party dependencies that the build fetches (paths
+#                 matching the extended regular expression DOGFOOD_EXCLUDE,
+#                 default `-src/`, e.g. minisat2-src) are left out.  Never
+#                 exits non-zero.  DOGFOOD_FILES restricts the set further.
+#                 For all of CBMC including JBMC, configure the build with
+#                 -DWITH_JBMC=ON.
 #   default behaviour is like --expand but limited to the N smallest
 #   files (N=DOGFOOD_SAMPLE_N, default 30).
 #
-# The script infers the per-file include path from
-# build/compile_commands.json.
+# The modes other than --all take the include path of
+# src/util/irep_hash.cpp from COMPILE_COMMANDS and compile with
+# -std=c++17.
+#
+# Environment:
+#   GOTO_CC           goto-cc binary (default build/bin/goto-cc)
+#   COMPILE_COMMANDS  compile_commands.json (default
+#                     build/compile_commands.json)
+#   TIMEOUT           seconds per file (default 60); a file that takes
+#                     longer is reported as TIMEOUT
+#   JOBS              number of files compiled in parallel (default 1)
+#   DOGFOOD_MEMLIMIT  address-space limit per goto-cc process in KiB
+#                     (ulimit -v; default: none)
+#   DOGFOOD_OUTDIR    if set, each file's full goto-cc output is written to
+#                     $DOGFOOD_OUTDIR/<path with / -> _>.txt, and
+#                     $DOGFOOD_OUTDIR/results.tsv lists status, seconds,
+#                     number of errors and file, one file per line
 set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -44,10 +67,58 @@ DOGFOOD_SAMPLE_N="${DOGFOOD_SAMPLE_N:-30}"
 # after hand-dog-fooding of goto-conversion and goto-symex sources found
 # distinct front-end bugs (std::optional members, decider callers).
 DOGFOOD_DIRS="${DOGFOOD_DIRS:-src/util src/goto-programs src/goto-symex src/langapi src/json src/xmllang}"
+DOGFOOD_EXCLUDE="${DOGFOOD_EXCLUDE:--src/}"
 
 GOTO_CC="${GOTO_CC:-$REPO_ROOT/build/bin/goto-cc}"
 COMPILE_COMMANDS="${COMPILE_COMMANDS:-$REPO_ROOT/build/compile_commands.json}"
 TIMEOUT="${TIMEOUT:-60}"
+JOBS="${JOBS:-1}"
+
+# Compile one file: `--worker JOBS_FILE N' compiles the file of line N of
+# JOBS_FILE (the file, a tab, and its goto-cc flags quoted for the shell)
+# and prints one tab-separated line: status, seconds, number of errors, the
+# file, and the first error.  The main invocation below runs the workers
+# through xargs, JOBS at a time.
+if [ "${1:-}" = "--worker" ]; then
+  line=$(sed -n "${3}p" "$2")
+  cpp="${line%%$'\t'*}"
+  # the flags come from the build's compile commands, quoted by the
+  # generator below
+  eval "set -- ${line#*$'\t'}"
+  out_gb=$(mktemp "${TMPDIR:-/tmp}/dogfood.XXXXXX.gb")
+  rm -f "$out_gb"
+  start=$(date +%s.%N)
+  out=$(
+    if [ -n "${DOGFOOD_MEMLIMIT:-}" ]; then ulimit -v "$DOGFOOD_MEMLIMIT"; fi
+    timeout "$TIMEOUT" "$GOTO_CC" "$@" -c "$cpp" -o "$out_gb" 2>&1
+  )
+  exit_code=$?
+  seconds=$(awk -v s="$start" -v e="$(date +%s.%N)" 'BEGIN { print e - s }')
+  has_gb=$([ -f "$out_gb" ] && echo yes || echo no)
+  rm -f "$out_gb"
+  if [ -n "${DOGFOOD_OUTDIR:-}" ]; then
+    printf '%s\n' "$out" > "$DOGFOOD_OUTDIR/$(echo "$cpp" | tr '/' '_').txt"
+  fi
+  errors=$(echo "$out" | grep -cE "error:|CONVERSION ERROR|PARSING ERROR")
+  first=$(echo "$out" | grep -E "error:|CONVERSION ERROR|PARSING ERROR" \
+            | head -1 | sed 's|.*error: ||' | cut -c1-70)
+  # SIGSEGV, or SIGABRT (a failed invariant)
+  if [ $exit_code -eq 139 ] || [ $exit_code -eq 134 ] ||
+     echo "$out" | grep -q "dumped core"; then
+    status=CRASH
+  elif [ $exit_code -eq 124 ]; then
+    status=TIMEOUT
+  elif [ "$has_gb" = "yes" ] && [ "$errors" -eq 0 ]; then
+    status=OK
+  elif [ "$has_gb" = "yes" ]; then
+    status=OK_NOISY
+  else
+    status=FAIL
+  fi
+  printf '%s\t%.1f\t%s\t%s\t%s\n' \
+    "$status" "$seconds" "$errors" "$cpp" "$first"
+  exit 0
+fi
 
 if [ ! -x "$GOTO_CC" ]; then
   echo "error: goto-cc not found at $GOTO_CC (build first?)" >&2
@@ -63,8 +134,9 @@ mode="default"
 case "${1:-}" in
   --baseline) mode="baseline" ;;
   --expand)   mode="expand"   ;;
+  --all)      mode="all"      ;;
   "")         mode="default"  ;;
-  *)          echo "usage: $0 [--baseline|--expand]" >&2; exit 2 ;;
+  *)          echo "usage: $0 [--baseline|--expand|--all]" >&2; exit 2 ;;
 esac
 
 # Extract the -I flags that CMake uses for cbmc.  Use irep_hash.cpp as
@@ -91,6 +163,12 @@ collect_files() {
     | grep -v total
 }
 
+cd "$REPO_ROOT"
+
+# One line per file: the file, a tab, and its goto-cc flags.
+jobs_file=$(mktemp "${TMPDIR:-/tmp}/dogfood_jobs.XXXXXX")
+trap 'rm -f "$jobs_file"' EXIT
+
 case "$mode" in
   baseline)
     files=("${DOGFOOD_BASELINE[@]}")
@@ -102,66 +180,103 @@ case "$mode" in
       mapfile -t files < <(find $DOGFOOD_DIRS -name '*.cpp' | sort)
     fi
     ;;
+  all)
+    files=()
+    ;;
   *)
     mapfile -t files < <(collect_files "$DOGFOOD_SAMPLE_N")
     ;;
 esac
 
-ok_clean=0; ok_noisy=0; fail=0; crash=0
-failed_baseline=0
-declare -a failures
+if [ "$mode" = "all" ]; then
+  python3 - "$COMPILE_COMMANDS" "$REPO_ROOT" "$DOGFOOD_EXCLUDE" \
+    "${DOGFOOD_FILES:-}" > "$jobs_file" <<'PY'
+import json, os, re, shlex, sys
+commands, root, exclude, only = sys.argv[1:5]
+with open(commands) as f:
+    cmds = json.load(f)
+wanted = None
+if only:
+    with open(only) as f:
+        wanted = {l.strip() for l in f if l.strip()}
+seen = set()
+for c in sorted(cmds, key=lambda c: c["file"]):
+    path = os.path.normpath(os.path.join(c["directory"], c["file"]))
+    if re.search(exclude, path) or path in seen:
+        continue
+    seen.add(path)
+    rel = os.path.relpath(path, root)
+    name = rel if not rel.startswith("..") else path
+    if wanted is not None and name not in wanted:
+        continue
+    toks = shlex.split(c["command"]) if "command" in c else c["arguments"]
+    flags = []
+    i = 0
+    while i < len(toks):
+        t = toks[i]
+        if t in ("-I", "-D", "-isystem", "-include") and i + 1 < len(toks):
+            arg = toks[i + 1]
+            if t in ("-I", "-isystem", "-include"):
+                arg = os.path.normpath(os.path.join(c["directory"], arg))
+            flags += [t, arg]
+            i += 2
+            continue
+        if t.startswith("-I") or t.startswith("-isystem"):
+            prefix = "-I" if t.startswith("-I") else "-isystem"
+            arg = t[len(prefix):]
+            flags.append(prefix + os.path.normpath(os.path.join(c["directory"], arg)))
+        elif t.startswith("-D") or t.startswith("-std="):
+            flags.append(t)
+        i += 1
+    print(name + "\t" + " ".join(shlex.quote(f) for f in flags))
+PY
+else
+  for f in "${files[@]}"; do
+    printf '%s\t-std=c++17 %s\n' "$f" "$INCLUDES" >> "$jobs_file"
+  done
+fi
 
-cd "$REPO_ROOT"
+results=$(mktemp "${TMPDIR:-/tmp}/dogfood_results.XXXXXX")
+trap 'rm -f "$jobs_file" "$results"' EXIT
+export GOTO_CC TIMEOUT DOGFOOD_MEMLIMIT DOGFOOD_OUTDIR
+if [ -n "${DOGFOOD_OUTDIR:-}" ]; then
+  mkdir -p "$DOGFOOD_OUTDIR"
+fi
 
-for cpp in "${files[@]}"; do
-  rm -f /tmp/dogfood_out.gb
-  out=$(timeout "$TIMEOUT" "$GOTO_CC" -std=c++17 $INCLUDES -c "$cpp" \
-          -o /tmp/dogfood_out.gb 2>&1)
-  exit_code=$?
-  has_gb=$([ -f /tmp/dogfood_out.gb ] && echo yes || echo no)
-  # Keep the full goto-cc output per file when DOGFOOD_OUTDIR is set, so
-  # the error signatures behind OK_NOISY/FAIL can be harvested afterwards
-  # (the summary line only carries the count / first line).
-  if [ -n "${DOGFOOD_OUTDIR:-}" ]; then
-    mkdir -p "$DOGFOOD_OUTDIR"
-    printf '%s\n' "$out" > "$DOGFOOD_OUTDIR/$(echo "$cpp" | tr '/' '_').txt"
-  fi
-  errors=$(echo "$out" | grep -cE "error:|CONVERSION ERROR|PARSING ERROR")
-  if [ $exit_code -eq 139 ] || echo "$out" | grep -q "dumped core"; then
-    echo "CRASH    $cpp"
-    crash=$((crash+1))
-    failures+=("CRASH: $cpp")
-    if [ "$mode" = "baseline" ]; then failed_baseline=$((failed_baseline+1)); fi
-  elif [ "$has_gb" = "yes" ] && [ "$errors" -eq 0 ]; then
-    echo "OK       $cpp"
-    ok_clean=$((ok_clean+1))
-  elif [ "$has_gb" = "yes" ]; then
-    echo "OK_NOISY $cpp ($errors errors)"
-    ok_noisy=$((ok_noisy+1))
-    if [ "$mode" = "baseline" ]; then failed_baseline=$((failed_baseline+1)); fi
-  else
-    first=$(echo "$out" | grep -E "error:|CONVERSION ERROR|PARSING ERROR" \
-              | head -1 | sed 's|.*error: ||' | cut -c1-70)
-    echo "FAIL     $cpp: $first"
-    fail=$((fail+1))
-    failures+=("FAIL: $cpp")
-    if [ "$mode" = "baseline" ]; then failed_baseline=$((failed_baseline+1)); fi
-  fi
-  rm -f /tmp/dogfood_out.gb
-done
+seq 1 "$(wc -l < "$jobs_file")" \
+  | xargs -P "$JOBS" -I{} "$0" --worker "$jobs_file" {} \
+  | tee "$results" \
+  | while IFS=$'\t' read -r status seconds errors file first; do
+      case "$status" in
+        OK)       echo "OK       $file" ;;
+        OK_NOISY) echo "OK_NOISY $file ($errors errors)" ;;
+        FAIL)     echo "FAIL     $file: $first" ;;
+        TIMEOUT)  echo "TIMEOUT  $file (${seconds}s)" ;;
+        CRASH)    echo "CRASH    $file" ;;
+      esac
+    done
 
-total=${#files[@]}
+if [ -n "${DOGFOOD_OUTDIR:-}" ]; then
+  cut -f1-4 "$results" | sort -t$'\t' -k4 > "$DOGFOOD_OUTDIR/results.tsv"
+fi
+
+count() { awk -F'\t' -v s="$1" '$1 == s' "$results" | wc -l; }
+total=$(wc -l < "$jobs_file")
 echo ""
 echo "Dog-food summary (mode=$mode, $total files)"
-echo "  OK (clean):  $ok_clean"
-echo "  OK (noisy):  $ok_noisy"
-echo "  FAIL:        $fail"
-echo "  CRASH:       $crash"
+echo "  OK (clean):  $(count OK)"
+echo "  OK (noisy):  $(count OK_NOISY)"
+echo "  FAIL:        $(count FAIL)"
+echo "  TIMEOUT:     $(count TIMEOUT)"
+echo "  CRASH:       $(count CRASH)"
 
-if [ "$mode" = "baseline" ] && [ $failed_baseline -ne 0 ]; then
-  echo ""
-  echo "BASELINE FAILURES:"
-  for f in "${failures[@]}"; do echo "  $f"; done
-  exit 1
+if [ "$mode" = "baseline" ]; then
+  failed=$(awk -F'\t' '$1 != "OK" {print $1 ": " $4}' "$results")
+  if [ -n "$failed" ]; then
+    echo ""
+    echo "BASELINE FAILURES:"
+    echo "$failed" | sed 's/^/  /'
+    exit 1
+  fi
 fi
 exit 0
