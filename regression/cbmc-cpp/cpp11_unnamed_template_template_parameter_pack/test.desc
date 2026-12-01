@@ -1,0 +1,19 @@
+CORE
+main.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ empty: SUCCESS$
+^\[main\.assertion\.2\] line \d+ three: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^PARSING ERROR$
+--
+N5008 [temp.param]/1: the identifier of a template template parameter pack
+is optional.  `template <template <typename...> class...> struct L' was a
+parse error (Catch2's TEMPLATE_TEST_CASE, the unit tests of CBMC,
+dog-fooding).  g++ 13 and clang++ 18 accept this program, and it fails only
+its WRONG assertion.

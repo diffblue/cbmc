@@ -2465,6 +2465,11 @@ bool Parser::rTempArgDeclaration(cpp_declarationt &declaration)
       cpp_tokent tk2;
       lex.get_token(tk2);
       declarator.set_has_ellipsis();
+      // N5008 [temp.param]/1: the identifier of a template template
+      // parameter pack is optional, too (`template <template <class...>
+      // class...> struct L', Catch2's TEMPLATE_TEST_CASE)
+      if(lex.LookAhead(0) == ',' || lex.LookAhead(0) == '>')
+        return true;
     }
 
     if(is_identifier(lex.LookAhead(0)))
