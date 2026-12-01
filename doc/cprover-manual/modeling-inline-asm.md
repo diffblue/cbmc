@@ -3,8 +3,13 @@
 ## Modeling Inline Assembly
 
 CBMC supports GCC-style (`asm`/`__asm__`) and MSVC-style (`__asm {}`)
-inline assembly syntax. Before verification, the `remove_asm` pass replaces
-each inline-assembly statement by goto-program instructions:
+inline assembly syntax. Blocks in braces (`asm { ... }`, `__asm { ... }`,
+and `__asm__ { ... }`, which Clang and Apple's GCC accept with
+`-fasm-blocks`) and functions whose body is a block of assembly (as in
+`void asm f(int *p) { ... }`, which Apple's GCC and CodeWarrior accept) use
+Intel syntax and name C variables; CBMC treats them as MSVC-style blocks in
+all modes. Before verification, the `remove_asm` pass replaces each
+inline-assembly statement by goto-program instructions:
 
 - If CBMC models every instruction of the statement (see the tables below),
   the statement is translated into the corresponding fences or calls to
@@ -110,10 +115,10 @@ instruction that is not modeled, then
 5. the rounding mode is assigned a nondeterministic value.
 
 MSVC-style blocks have no operand interface. If a block contains an
-instruction that is not modeled, each local variable of the enclosing
-function that the block names (all of them, if a name is shadowed) is
-treated like an output operand and like an input operand of pointer type,
-and the block is treated as having a `"memory"` clobber.
+instruction that is not modeled, each local variable (or parameter) of the
+enclosing function that the block names (all of them, if a name is
+shadowed) is treated like an output operand and like an input operand of
+pointer type, and the block is treated as having a `"memory"` clobber.
 
 ### Limitations
 

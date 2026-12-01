@@ -2496,13 +2496,13 @@ compound_statement:
         | compound_scope '{' TOK_ASM_STRING '}'
         {
           // a block of assembly following the asm keyword, as in
-          // asm int f() { ... }: gcc-style basic assembly
+          // asm int f() { ... } (gcc -fasm-blocks, CodeWarrior): like an
+          // MSVC block, it uses Intel syntax and names C variables
           $$=$2;
           statement($$, ID_asm);
-          parser_stack($$).set(ID_flavor, ID_gcc);
+          parser_stack($$).set(ID_flavor, ID_msc);
           parser_stack($$).set(ID_C_end_location, parser_stack($4).source_location());
-          parser_stack($$).operands().resize(5);
-          to_multi_ary_expr(parser_stack($$)).op0()=parser_stack($3);
+          mto($$, $3);
           PARSER.pop_scope();
         }
         ;
@@ -2735,11 +2735,12 @@ gcc_asm_statement:
         }
         | TOK_GCC_ASM_PAREN volatile_or_goto_opt '{' TOK_ASM_STRING '}'
         {
+          // asm { ... } (gcc -fasm-blocks, CodeWarrior): like an MSVC block,
+          // it uses Intel syntax and names C variables
           $$=$1;
           statement($$, ID_asm);
-          parser_stack($$).set(ID_flavor, ID_gcc);
-          parser_stack($$).operands().resize(5);
-          to_multi_ary_expr(parser_stack($$)).op0()=parser_stack($4);
+          parser_stack($$).set(ID_flavor, ID_msc);
+          mto($$, $4);
         }
         ;
 
