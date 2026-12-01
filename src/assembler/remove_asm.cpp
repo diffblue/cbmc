@@ -16,6 +16,7 @@ Date:   December 2014
 #include "remove_asm.h"
 
 #include <util/c_types.h>
+#include <util/config.h>
 #include <util/message.h>
 #include <util/namespace.h>
 #include <util/pointer_expr.h>
@@ -94,7 +95,7 @@ protected:
     const code_asmt &,
     goto_programt &dest);
 
-  instructionst parse(const irep_idt &assembly);
+  instructionst parse(const irep_idt &assembly, const irep_idt &flavor);
 
   std::optional<irep_idt> process_asm(
     const code_asmt &code,
@@ -257,12 +258,25 @@ static codet make_fence(
 
 /// Parses the text of an inline assembly statement.
 /// \param assembly: The assembly text
+/// \param flavor: The flavor of the statement (gcc or msc)
 /// \return The instructions, each a sequence of tokens
-remove_asmt::instructionst remove_asmt::parse(const irep_idt &assembly)
+remove_asmt::instructionst
+remove_asmt::parse(const irep_idt &assembly, const irep_idt &flavor)
 {
   std::istringstream str(id2string(assembly));
   assembler_parsert assembler_parser{message_handler};
   assembler_parser.in = &str;
+  // `#` starts a comment anywhere on x86 (which MSVC-style blocks are for),
+  // Power, MIPS, RISC-V, s390, and LoongArch; on ARM and AArch64, it does so
+  // only at the start of a line or statement and otherwise introduces an
+  // immediate. For other targets, the latter is assumed, as it may only make
+  // a statement be approximated rather than lose instructions.
+  const std::string arch = id2string(config.ansi_c.arch);
+  assembler_parser.hash_comment_anywhere =
+    flavor == ID_msc || arch == "i386" || arch == "x86_64" || arch == "x32" ||
+    arch == "powerpc" || arch == "ppc64" || arch == "ppc64le" ||
+    has_prefix(arch, "mips") || arch == "riscv64" || arch == "s390" ||
+    arch == "s390x" || arch == "loongarch64";
   assembler_parser.parse();
   return std::move(assembler_parser.instructions);
 }
@@ -544,7 +558,7 @@ void remove_asmt::process_instruction_gcc(
   goto_programt &dest)
 {
   const instructionst instructions =
-    parse(to_string_constant(code.asm_text()).value());
+    parse(to_string_constant(code.asm_text()).value(), ID_gcc);
 
   goto_programt modeled;
   std::set<std::size_t> written_operands;
@@ -683,6 +697,97 @@ static const exprt &gcc_operand(const code_asm_gcct &code, std::size_t index)
   return to_binary_expr(operand).op1();
 }
 
+/// \return The value of the immediate operand `#N` (decimal or hexadecimal)
+///   that the tokens of \p instruction starting at \p pos form, if these are
+///   the only remaining tokens.
+static std::optional<std::size_t> arm_immediate(
+  std::size_t pos,
+  const assembler_parsert::instructiont &instruction)
+{
+  if(pos + 1 >= instruction.size() || instruction[pos].id() != "#")
+    return {};
+
+  // the scanner returns digits as single tokens, and the x of a hexadecimal
+  // number and the hexadecimal digits following it as an identifier
+  std::string text;
+  for(++pos; pos < instruction.size(); ++pos)
+  {
+    const irept &token = instruction[pos];
+    text += id2string(
+      token.id() == ID_symbol ? token.get(ID_identifier) : token.id());
+  }
+
+  int base = 10;
+  std::string digits = text;
+  if(text.size() > 2 && text[0] == '0' && (text[1] == 'x' || text[1] == 'X'))
+  {
+    base = 16;
+    digits = text.substr(2);
+  }
+  if(
+    digits.empty() || digits.size() > 8 ||
+    !std::all_of(
+      digits.begin(),
+      digits.end(),
+      [base](char c)
+      {
+        const unsigned char u = static_cast<unsigned char>(c);
+        return base == 16 ? isxdigit(u) != 0 : isdigit(u) != 0;
+      }))
+  {
+    return {};
+  }
+
+  return std::stoul(digits, nullptr, base);
+}
+
+/// \return The name of the option of an ARM `dmb` or `dsb` barrier given by
+///   the tokens of \p instruction starting at \p pos, which are a name or an
+///   immediate (`#11` is `ish`), if these are the only remaining tokens and
+///   the immediate is not reserved.
+static std::optional<std::string> arm_barrier_option(
+  std::size_t pos,
+  const assembler_parsert::instructiont &instruction)
+{
+  if(pos + 1 == instruction.size() && instruction[pos].id() == ID_symbol)
+    return id2string(instruction[pos].get(ID_identifier));
+
+  const auto immediate = arm_immediate(pos, instruction);
+  if(!immediate.has_value())
+    return {};
+
+  // the encodings of the options; the others are reserved
+  switch(*immediate)
+  {
+  case 1:
+    return "oshld";
+  case 2:
+    return "oshst";
+  case 3:
+    return "osh";
+  case 5:
+    return "nshld";
+  case 6:
+    return "nshst";
+  case 7:
+    return "nsh";
+  case 9:
+    return "ishld";
+  case 10:
+    return "ishst";
+  case 11:
+    return "ish";
+  case 13:
+    return "ld";
+  case 14:
+    return "st";
+  case 15:
+    return "sy";
+  default:
+    return {};
+  }
+}
+
 /// Translates a single recognized gcc-style command into \p tmp_dest.
 ///
 /// \param command: The instruction mnemonic to translate
@@ -735,9 +840,10 @@ bool remove_asmt::handle_gcc_command(
       return fence(true, true, true, true, true);
 
     // the barrier option selects the accesses being ordered
-    if(pos + 1 != instruction.size() || instruction[pos].id() != ID_symbol)
+    const auto barrier_option = arm_barrier_option(pos, instruction);
+    if(!barrier_option.has_value())
       return false;
-    const std::string &option = id2string(instruction[pos].get(ID_identifier));
+    const std::string &option = *barrier_option;
     if(option == "sy" || option == "ish" || option == "osh" || option == "nsh")
       return fence(true, true, true, true, true);
     else if(has_suffix(option, "ld")) // loads before loads and stores
@@ -750,13 +856,8 @@ bool remove_asmt::handle_gcc_command(
 
   if(command == "isb") // ARM
   {
-    if(
-      !no_operands &&
-      (pos + 1 != instruction.size() || instruction[pos].id() != ID_symbol ||
-       instruction[pos].get(ID_identifier) != "sy"))
-    {
+    if(!no_operands && arm_barrier_option(pos, instruction) != "sy")
       return false;
-    }
     // doesn't do anything by itself, needs to be combined with branch
     return fence(false, false, false, false, false);
   }
@@ -804,7 +905,7 @@ void remove_asmt::process_instruction_msc(
   goto_programt &dest)
 {
   const instructionst instructions =
-    parse(to_string_constant(code.op0()).value());
+    parse(to_string_constant(code.op0()).value(), ID_msc);
 
   const auto unknown = process_asm(
     code,

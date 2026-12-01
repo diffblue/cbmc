@@ -27,6 +27,13 @@ Operands below); without outputs, as in the compiler barrier
 
 ### Supported Instructions
 
+CBMC splits the assembler text into instructions at newlines and `;`. On
+x86 (and in MSVC-style blocks), Power, MIPS, RISC-V, s390, and LoongArch,
+`#` starts a comment that extends to the end of the line. For the other
+targets (see `--arch`), including ARM and AArch64, `#` starts a comment only
+at the start of a line or statement; elsewhere it introduces an immediate
+operand, as in `dmb #11`.
+
 #### x86
 
 | Instruction | Effect in CBMC |
@@ -53,6 +60,11 @@ neither is `xchg`, so statements using them are approximated.
 | `dmb`, `dsb` | Full fence without an option or with option `sy`, `ish`, `osh`, or `nsh`; with an option ending in `ld` (such as `ishld`), loads are ordered before later loads and stores; with an option ending in `st` (such as `ishst`), stores are ordered before later stores |
 | `isb` | Empty fence; no observable effect unless combined with a branch |
 | `nop`, `yield` | No effect |
+
+The barrier options can also be given as immediates: `#15` is `sy`, `#14`
+`st`, `#13` `ld`, `#11` `ish`, `#10` `ishst`, `#9` `ishld`, `#7` `nsh`, `#6`
+`nshst`, `#5` `nshld`, `#3` `osh`, `#2` `oshst`, and `#1` `oshld`. The other
+values are reserved, and barriers with them are not modeled.
 
 #### Power
 

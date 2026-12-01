@@ -69,7 +69,16 @@ string_lit      ("L"|"u"|"U"|"u8")?["]{s_char}*["]
                   yyless(0); /* start again with this character */
                 }
 
-<GRAMMAR>"#"    { PARSER.new_instruction(); BEGIN(LINE_COMMENT); } /* begin comment state */
+<GRAMMAR>"#"    { // a comment, or the start of an immediate operand on ARM
+                  if(PARSER.hash_comment_anywhere ||
+                     PARSER.at_instruction_start())
+                  {
+                    PARSER.new_instruction();
+                    BEGIN(LINE_COMMENT);
+                  }
+                  else
+                    PARSER.add_token(irept("#"));
+                }
 
 <LINE_COMMENT>{
    \n           { BEGIN(GRAMMAR); } /* end comment state, back GRAMMAR */
