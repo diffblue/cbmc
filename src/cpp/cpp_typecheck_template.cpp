@@ -3565,14 +3565,18 @@ cpp_template_args_tct cpp_typecheckt::typecheck_template_args(
         break;
       }
     }
-    bool later_pack = false;
+    // [temp.arg.explicit]/9 + [temp.deduct.call]/1: likewise a parameter
+    // after the pack that has no default argument is deduced from the call
+    // (`template <class... _Types, class _Tp> __variant_cast(_Tp &&)' called
+    // as `__variant_cast<_Types...>(*this)', libstdc++'s std::variant)
+    bool later_deduced = false;
     for(std::size_t i = pack_index + 1; i < params.size(); ++i)
     {
-      if(params[i].get_bool(ID_ellipsis))
-        later_pack = true;
+      if(params[i].get_bool(ID_ellipsis) || !params[i].has_default_argument())
+        later_deduced = true;
     }
     if(
-      later_pack && !declaration.is_class_template() &&
+      later_deduced && !declaration.is_class_template() &&
       !declaration.is_template_alias() &&
       template_args.arguments().size() > pack_index)
     {
