@@ -196,17 +196,6 @@ void cpp_typecheckt::typecheck_compound_bases(struct_typet &type)
     }
     else
     {
-      // N5008 [class.derived.general]/2: during template instantiation, failure
-      // to resolve ONE base-specifier (e.g. the
-      // `__is_destructible_impl<...>::type` SFINAE machinery of a libstdc++
-      // trait) must not abandon the OTHER bases: the sibling bases are
-      // independently valid, and dropping them all left e.g.
-      // std::optional<std::string> without its _Optional_base -- its
-      // constructors' member initializers then crashed the front end on a
-      // derived-to-base cast between "unrelated" structs (make_ptr_typecast
-      // precondition).  Recover per base: nil this entry (the same graceful
-      // degradation the non-throwing failure paths below use) and continue with
-      // the next.  User-code base errors outside instantiation still throw.
       // N5008 [temp.param]/7.1, [temp.dep.type]/3 + [temp.res.general]: within
       // an instantiated declaration a template parameter denotes its bound
       // argument.  When the base-specifier is a BARE template parameter
@@ -234,31 +223,16 @@ void cpp_typecheckt::typecheck_compound_bases(struct_typet &type)
           }
         }
       }
-      if(base_from_map)
-      {
-        // resolved via the template map
-      }
-      else if(instantiation_stack.empty())
+      // N5008 [class.derived.general]/2: a base-specifier denotes a class.
+      // One of a class template specialization that does not resolve makes
+      // the instantiation fail (in a SFINAE context, which discards the
+      // candidate whose substitution instantiated the class).  Leaving the
+      // base out instead, as was done here, created the class without that
+      // base, its members and its constructor call.
+      if(!base_from_map)
       {
         base_symbol_expr = resolve(
           name, cpp_typecheck_resolvet::wantt::TYPE, cpp_typecheck_fargst());
-      }
-      else
-      {
-        const std::size_t errors_before =
-          get_message_handler().get_message_count(messaget::M_ERROR);
-        try
-        {
-          base_symbol_expr = resolve(
-            name, cpp_typecheck_resolvet::wantt::TYPE, cpp_typecheck_fargst());
-        }
-        catch(...)
-        {
-          get_message_handler().set_message_count(
-            messaget::M_ERROR, errors_before);
-          base = get_nil_irep();
-          continue;
-        }
       }
     }
 
