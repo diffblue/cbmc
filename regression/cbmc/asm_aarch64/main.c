@@ -259,11 +259,14 @@ void asm_case_16(unsigned long long *io)
   m[0] = (unsigned long)io[0];
   m[1] = (unsigned long)io[1];
   unsigned long b = (unsigned long)io[2];
+  unsigned long a = (unsigned long)io[3];
   unsigned long *p = m;
   __asm__ __volatile__("ldp %0, %1, [%0]" : "+r"(p), "=r"(b) : : "memory");
+  a = (unsigned long)p;
   io[0] = (unsigned long long)m[0];
   io[1] = (unsigned long long)m[1];
   io[2] = (unsigned long long)b;
+  io[3] = (unsigned long long)a;
 }
 
 int main(void)
@@ -728,30 +731,39 @@ int main(void)
       "aarch64 ldpsw sign-extends two words, vector 2");
   }
   {
-    unsigned long long io[3] = {
-      0x8bb0203c63f4822eULL, 0x2bc27e528f6dfd28ULL, 0x105c864ba75fa96aULL};
+    unsigned long long io[4] = {
+      0x8bb0203c63f4822eULL,
+      0x2bc27e528f6dfd28ULL,
+      0x105c864ba75fa96aULL,
+      0x8f43bdf7e2b5b16ULL};
     asm_case_16(io);
     __CPROVER_assert(
       io[0] == 0x8bb0203c63f4822eULL && io[1] == 0x2bc27e528f6dfd28ULL &&
-        io[2] == 0x2bc27e528f6dfd28ULL,
+        io[2] == 0x2bc27e528f6dfd28ULL && io[3] == 0x8bb0203c63f4822eULL,
       "aarch64 ldp into the base register, vector 0");
   }
   {
-    unsigned long long io[3] = {
-      0x8f43bdf7e2b5b16ULL, 0xc301696ae878eea2ULL, 0x653e09f78221d081ULL};
+    unsigned long long io[4] = {
+      0xc301696ae878eea2ULL,
+      0x653e09f78221d081ULL,
+      0x7fd174cb93801745ULL,
+      0x7fffffffffffffffULL};
     asm_case_16(io);
     __CPROVER_assert(
-      io[0] == 0x8f43bdf7e2b5b16ULL && io[1] == 0xc301696ae878eea2ULL &&
-        io[2] == 0xc301696ae878eea2ULL,
+      io[0] == 0xc301696ae878eea2ULL && io[1] == 0x653e09f78221d081ULL &&
+        io[2] == 0x653e09f78221d081ULL && io[3] == 0xc301696ae878eea2ULL,
       "aarch64 ldp into the base register, vector 1");
   }
   {
-    unsigned long long io[3] = {
-      0x7fd174cb93801745ULL, 0x7fffffffffffffffULL, 0xffULL};
+    unsigned long long io[4] = {
+      0xffULL,
+      0xd896febde135c547ULL,
+      0x3dc4f8714ad7d0a4ULL,
+      0x478f66bdd008ceb8ULL};
     asm_case_16(io);
     __CPROVER_assert(
-      io[0] == 0x7fd174cb93801745ULL && io[1] == 0x7fffffffffffffffULL &&
-        io[2] == 0x7fffffffffffffffULL,
+      io[0] == 0xffULL && io[1] == 0xd896febde135c547ULL &&
+        io[2] == 0xd896febde135c547ULL && io[3] == 0xffULL,
       "aarch64 ldp into the base register, vector 2");
   }
   // the only assertion that fails: the end of main is reachable

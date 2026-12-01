@@ -174,7 +174,9 @@ AARCH64 = [
     Case('aarch64 ldp into the base register',
          '__asm__ __volatile__("ldp %0, %1, [%0]" : "+r"(p), "=r"(b) : : '
          '"memory");',
-         [(U64, 'm', 2), (U64, 'b', None)], prologue='unsigned long *p = m;'),
+         [(U64, 'm', 2), (U64, 'b', None), (U64, 'a', None)],
+         prologue='unsigned long *p = m;',
+         epilogue='a = (unsigned long)p;'),
 ]
 
 # cas needs its compare value to sometimes match memory; supply fixed vectors
