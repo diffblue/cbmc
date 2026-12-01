@@ -1,0 +1,25 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ map from \{\}: SUCCESS$
+^\[main\.assertion\.2\] line \d+ aggregate from \{\}: SUCCESS$
+^\[main\.assertion\.3\] line \d+ member from \{\}: SUCCESS$
+^\[main\.assertion\.4\] line \d+ vector from \{\}: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [over.match.list]/1.2: in `sd empty_data{{}};' the element {} is the
+argument of sd's constructor, which initializes the std::map parameter from
+it.  The constructor call took the single empty list for an empty
+initializer of the object, which value-initializes it, and found no default
+constructor (CBMC's own structured_data unit test, `structured_datat
+empty_data{{}};', dog-fooding).  For the parameter the {} initializes, it is
+the empty initializer again: response{{}} value-initializes its std::vector
+(CBMC's own smt_responses unit test).  g++ 13 and clang++ 18 accept this
+program, and it fails only its WRONG assertion.

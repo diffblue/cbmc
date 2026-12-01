@@ -56,6 +56,17 @@ std::optional<codet> cpp_typecheckt::cpp_constructor(
     operands.size() == 1 && operands.front().id() == ID_initializer_list &&
     operands.front().operands().empty() &&
     !operands.front().get_bool(ID_C_paren_init) &&
+    // the element {} of `T x{{}}', passed on as the constructor's argument
+    // ([over.match.list]/1.2, marked for [over.best.ics.general]/4.5), is no
+    // empty initializer of the object: `structured_datat d{{}};' constructs
+    // from an empty std::map (CBMC's own structured_data unit test,
+    // dog-fooding).  The mark names T: for the parameter the element then
+    // initializes, an object of another class, the list is its (empty)
+    // initializer -- `smt_get_value_responset{{}}' value-initializes its
+    // std::vector parameter.
+    (object_tc.type().id() != ID_struct_tag ||
+     operands.front().get(ID_C_no_user_defined_conversion_to) !=
+       to_struct_tag_type(object_tc.type()).get_identifier()) &&
     (object_tc.type().id() == ID_struct_tag ||
      object_tc.type().id() == ID_union_tag))
   {
