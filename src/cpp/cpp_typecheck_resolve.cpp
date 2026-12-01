@@ -12918,6 +12918,51 @@ void cpp_typecheck_resolvet::deduce_from_call_arguments(
           ++it;
           continue;
         }
+        // [temp.deduct.call]/1: for initializer_list<P'>, each element of the
+        // list deduces from P' as a separate argument (std::max({a, b, c})
+        // with max(initializer_list<_Tp>), CBMC's unit tests); an element that
+        // is itself a braced list deduces nothing
+        if(p_base.id() == ID_cpp_name && !it->operands().empty())
+        {
+          const typet *element_pattern = nullptr;
+          for(const auto &sub : p_base.get_sub())
+          {
+            if(sub.id() != ID_template_args)
+              continue;
+            const auto &arguments =
+              static_cast<const cpp_template_args_non_tct &>(sub).arguments();
+            if(
+              arguments.size() == 1 && (arguments.front().id() == ID_type ||
+                                        arguments.front().id() == ID_ambiguous))
+            {
+              element_pattern = &arguments.front().type();
+            }
+          }
+          if(element_pattern != nullptr)
+          {
+            for(const auto &element : it->operands())
+            {
+              if(element.id() == ID_initializer_list)
+                continue;
+              typet element_type = element.type();
+              if(
+                is_reference(element_type) || is_rvalue_reference(element_type))
+              {
+                element_type = to_reference_type(element_type).base_type();
+              }
+              element_type.remove(ID_C_constant);
+              element_type.remove(ID_C_volatile);
+              if(element_type.id() == ID_array)
+              {
+                element_type =
+                  pointer_type(to_array_type(element_type).element_type());
+              }
+              guess_template_args(*element_pattern, element_type);
+            }
+            ++it;
+            continue;
+          }
+        }
       }
 
       // [temp.deduct.call]/3: forwarding reference — if the parameter is
