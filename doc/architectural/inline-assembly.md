@@ -180,7 +180,11 @@ to r14. A statement that does so is not interpreted if it names any of these
 registers, or if it uses an operand, which the compiler may allocate to one
 of them, after the first such `msr`. Operands may be used before it, and as
 its source, unless a label precedes it, to which a later branch could
-return.
+return. The mode itself is not modeled, so that a statement that leaves the
+processor in another mode (`msr cpsr_c, #0x1f`, say) is interpreted as if
+the mode were unchanged: the C code after it, which uses the banked `sp` and
+`lr` of the new mode, and the output operands, which the compiler may read
+from banked registers, are modeled as in the original mode.
 An `it` instruction has no effect: the instructions of the IT block carry
 their conditions as suffixes, which the assemblers check against it.
 A conditional store-exclusive may not execute, so it does not clear the
