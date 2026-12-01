@@ -596,27 +596,63 @@ void cpp_typecheckt::default_assignop_value(
 
     const symbolt &symb = lookup(b.type());
 
-    // Check that the base class's copy assignment operator is accessible
-    // from the derived class.
+    // Check that the base class's copy assignment operator -- its move
+    // assignment operator, if it declares one, for a move assignment
+    // ([class.copy.assign]/12: the base is assigned as by an xvalue) -- is
+    // accessible from the derived class.  Checking the first operator=
+    // instead rejected the move assignment of std::optional<std::ifstream>,
+    // whose base _Enable_copy_move deletes its copy assignment operator (a
+    // deleted function is a component without access; CBMC's own
+    // symtab2gb_parse_options.cpp, dog-fooding).
     const struct_typet &base_struct = to_struct_type(symb.type);
-    cpp_scopet *saved_scope = cpp_scopes.current_scope_ptr;
-    cpp_scopes.current_scope_ptr = &cpp_scopes.get_scope(symbol.name);
+    const struct_union_typet::componentt *copy_assignment = nullptr;
+    const struct_union_typet::componentt *move_assignment = nullptr;
     for(const auto &comp : base_struct.components())
     {
       if(
-        comp.get_base_name() == "operator=" && !comp.get_bool(ID_is_static) &&
-        !comp.get_bool(ID_from_base) && comp.type().id() == ID_code)
+        comp.get_base_name() != "operator=" || comp.get_bool(ID_is_static) ||
+        comp.get_bool(ID_from_base) || comp.type().id() != ID_code)
       {
-        if(check_component_access(comp, base_struct))
-        {
-          cpp_scopes.current_scope_ptr = saved_scope;
-          error().source_location = source_location;
-          error() << "base class '" << symb.base_name
-                  << "' has inaccessible copy assignment operator" << eom;
-          throw 0;
-        }
-        break;
+        continue;
       }
+      // [class.copy.assign]/1, /3: one parameter of type B, `cv B &' or
+      // (for a move assignment operator) `cv B &&', after `this'
+      const auto &parameters = to_code_type(comp.type()).parameters();
+      if(parameters.size() != 2)
+        continue;
+      const typet &parameter_type = parameters[1].type();
+      const bool from_rvalue = is_rvalue_reference(parameter_type);
+      const typet &assigned_type =
+        is_reference(parameter_type) || from_rvalue
+          ? to_reference_type(parameter_type).base_type()
+          : parameter_type;
+      if(
+        assigned_type.id() != ID_struct_tag ||
+        to_struct_tag_type(assigned_type).get_identifier() != symb.name)
+      {
+        continue;
+      }
+      if(from_rvalue && move_assignment == nullptr)
+        move_assignment = &comp;
+      else if(!from_rvalue && copy_assignment == nullptr)
+        copy_assignment = &comp;
+    }
+    const struct_union_typet::componentt *assignment =
+      is_move && move_assignment != nullptr ? move_assignment : copy_assignment;
+    cpp_scopet *saved_scope = cpp_scopes.current_scope_ptr;
+    cpp_scopes.current_scope_ptr = &cpp_scopes.get_scope(symbol.name);
+    if(
+      assignment != nullptr && check_component_access(*assignment, base_struct))
+    {
+      cpp_scopes.current_scope_ptr = saved_scope;
+      // an implicitly-declared operator= has no location of its own
+      error().source_location =
+        source_location.is_nil() ? symbol.location : source_location;
+      error() << "base class '" << symb.base_name << "' of '"
+              << symbol.base_name << "' has inaccessible "
+              << (assignment == move_assignment ? "move" : "copy")
+              << " assignment operator" << eom;
+      throw 0;
     }
     cpp_scopes.current_scope_ptr = saved_scope;
 
