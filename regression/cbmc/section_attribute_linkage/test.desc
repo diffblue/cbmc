@@ -1,4 +1,4 @@
-CORE
+CORE gcc-only
 main.c
 other.c
 ^EXIT=0$
@@ -6,3 +6,5 @@ other.c
 ^VERIFICATION SUCCESSFUL$
 --
 ^warning: ignoring
+--
+The section attribute in other.c is GCC syntax, which Visual Studio rejects.
