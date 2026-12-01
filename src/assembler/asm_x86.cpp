@@ -66,10 +66,13 @@ struct x86_operandt
 
   // MEMORY
   exprt address;
-  /// segment-relative: an address space the C program does not see
+  /// segment-relative (%fs or %gs): relative to a segment base that is not
+  /// modeled, so reads are nondeterministic and stores are modeled only
+  /// where they change no C object (see `write`)
   bool environment = false;
-  /// for memory operands bound to a C lvalue: that lvalue, typed
-  exprt lvalue;
+  /// for memory operands bound to a C lvalue: that lvalue, typed; nil
+  /// otherwise
+  exprt lvalue = nil_exprt{};
   /// width of the C lvalue, 0 if unknown
   std::size_t natural_width = 0;
 };
@@ -887,7 +890,32 @@ bool asm_x86_semanticst::write(
 
   case x86_operandt::kindt::MEMORY:
     if(operand.environment)
-      return true; // not visible to the C program
+    {
+      // The segment base is not modeled. With a base of zero (as for %gs in
+      // x86-64 Linux user space), a store to a C lvalue changes it.
+      if(operand.lvalue.is_not_nil())
+      {
+        return ctx.fail(
+          "segment-relative store to a C object, which the segment base may "
+          "or may not offset");
+      }
+      // Otherwise, by GCC's operand contract, the store changes no C object
+      // unless the statement declares that it may, by a "memory" clobber or
+      // a memory output.
+      bool may_change_objects = ctx.operands.clobbers_memory();
+      for(const auto &op : ctx.operands.operands)
+      {
+        may_change_objects |=
+          op.is_output && op.kind == asm_operandt::kindt::MEMORY;
+      }
+      if(may_change_objects)
+      {
+        return ctx.fail(
+          "segment-relative store, which may change a C object (the "
+          "statement has a \"memory\" clobber or a memory output)");
+      }
+      return true;
+    }
     if(operand.lvalue.is_not_nil() && operand.natural_width == width)
     {
       ctx.assign(
