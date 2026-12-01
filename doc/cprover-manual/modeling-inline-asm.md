@@ -221,7 +221,10 @@ syntax:
   the flags (`apsr`, `cpsr`), the interrupt masks (`msr` of `cpsr_c`,
   `cpsid`, `cpsie`), hints (`nop`, `yield`, `wfe`, `pld`, ...), and CP15
   cache and TLB maintenance and thread ID registers (`mcr`); `mrs` of other
-  special registers and `mrc` produce nondeterministic values.
+  special registers and `mrc` produce nondeterministic values. Of the cache
+  maintenance operations, those that invalidate data or unified caches
+  without cleaning them (`mcr p15, 0, Rt, c7, c6, 1`, for example) are not
+  modeled, as they may discard data that is not written back to memory.
 
 In divided syntax, which GCC uses for inline assembly in A32 code and for
 Thumb-1 targets, Thumb-1 instructions such as `add` set the flags without an

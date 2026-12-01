@@ -210,5 +210,15 @@ int main(void)
           : "cc");
   __CPROVER_assert(r == 5, "carry after movs"); // fails
 
+  // Invalidating a data cache line without cleaning it may discard a dirty
+  // line, so that memory reverts to an older value, unlike cleaning and
+  // invalidating it.
+  x = 1;
+  __asm__ volatile("mcr p15, 0, %0, c7, c6, 1" : : "r"(&x) : "memory");
+  __CPROVER_assert(x == 1, "invalidate data cache line"); // fails
+  x = 1;
+  __asm__ volatile("mcr p15, 0, %0, c7, c14, 1" : : "r"(&x) : "memory");
+  __CPROVER_assert(x == 1, "clean and invalidate data cache line");
+
   return 0;
 }
