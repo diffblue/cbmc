@@ -178,18 +178,19 @@ std::vector<symbol_exprt> static_lifetime_objects(
   return result;
 }
 
+bool is_generic_pointer(const typet &type)
+{
+  const typet &base = to_pointer_type(type).base_type();
+  return base.id() == ID_empty ||
+         ((base.id() == ID_signedbv || base.id() == ID_unsignedbv) &&
+          to_bitvector_type(base).get_width() == 8);
+}
+
 bool is_compatible_pointer(const typet &location, const typet &candidate)
 {
-  const typet &location_base = to_pointer_type(location).base_type();
-  const typet &candidate_base = to_pointer_type(candidate).base_type();
-  auto is_generic = [](const typet &base)
-  {
-    return base.id() == ID_empty ||
-           ((base.id() == ID_signedbv || base.id() == ID_unsignedbv) &&
-            to_bitvector_type(base).get_width() == 8);
-  };
-  return location_base == candidate_base || is_generic(location_base) ||
-         is_generic(candidate_base);
+  return to_pointer_type(location).base_type() ==
+           to_pointer_type(candidate).base_type() ||
+         is_generic_pointer(location) || is_generic_pointer(candidate);
 }
 
 /// \return The size of the objects that pointers of type \p type point to:

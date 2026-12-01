@@ -37,6 +37,11 @@ static const std::size_t max_pointer_candidates = 64;
 /// restricted to candidate values.
 static const std::size_t max_array_elements = 64;
 
+/// The maximum total number of candidate values of the pointers that one
+/// statement restricts to candidate values; the other pointers are assigned
+/// arbitrary values.
+static const std::size_t max_pointer_choices = 1 << 16;
+
 /// \return The identifier of the (L1-renamed) object \p object, or the empty
 ///   identifier if \p object is not a symbol.
 static irep_idt object_identifier(const exprt &object)
@@ -836,25 +841,74 @@ void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
   // for pointers with at most max_pointer_candidates candidate values
   // (including their own previous value). Restricting a pointer to some of
   // its candidates would exclude values the statement may store, so the
-  // other pointers are assigned arbitrary values.
-  bool too_many_candidates = false;
+  // other pointers are assigned arbitrary values. To bound the size of the
+  // formula for statements that change many pointers, pointers are also
+  // assigned arbitrary values once the pointers restricted to candidates
+  // have max_pointer_choices candidates in total.
+
+  // the indices of the candidates by the type they point to, and of the
+  // candidates that are compatible with all pointers (see
+  // is_compatible_pointer)
+  std::unordered_map<typet, std::vector<std::size_t>, irep_hash>
+    candidates_by_type;
+  std::vector<std::size_t> generic_candidates;
+  for(std::size_t j = 0; j < candidates.size(); ++j)
+  {
+    if(is_generic_pointer(candidates[j].type()))
+      generic_candidates.push_back(j);
+    else
+    {
+      candidates_by_type[to_pointer_type(candidates[j].type()).base_type()]
+        .push_back(j);
+    }
+  }
+
+  bool too_many_candidates = false, too_many_choices = false;
+  std::size_t pointer_choices = 0;
   for(std::size_t i = 0; i < pointers.size(); ++i)
   {
     const exprt &pointer = pointers[i];
     const typet &type = pointer.type();
-    std::vector<const exprt *> chosen{&candidates[i]};
-    for(const auto &candidate : candidates)
+
+    // the compatible candidates (including the pointer's own previous
+    // value), in the order of their indices; none if there are too many
+    std::vector<std::size_t> compatible;
+    if(is_generic_pointer(type))
     {
-      if(
-        &candidate == &candidates[i] ||
-        !is_compatible_pointer(type, candidate.type()))
-        continue;
-      if(chosen.size() == max_pointer_candidates)
+      if(candidates.size() <= max_pointer_candidates)
       {
-        chosen.clear();
-        break;
+        for(std::size_t j = 0; j < candidates.size(); ++j)
+          compatible.push_back(j);
       }
-      chosen.push_back(&candidate);
+    }
+    else
+    {
+      const auto by_type =
+        candidates_by_type.find(to_pointer_type(type).base_type());
+      const std::vector<std::size_t> empty;
+      const std::vector<std::size_t> &same_type =
+        by_type == candidates_by_type.end() ? empty : by_type->second;
+      if(same_type.size() + generic_candidates.size() <= max_pointer_candidates)
+      {
+        std::merge(
+          same_type.begin(),
+          same_type.end(),
+          generic_candidates.begin(),
+          generic_candidates.end(),
+          std::back_inserter(compatible));
+      }
+    }
+
+    // its own previous value first
+    std::vector<const exprt *> chosen;
+    if(!compatible.empty())
+    {
+      chosen.push_back(&candidates[i]);
+      for(const std::size_t j : compatible)
+      {
+        if(j != i)
+          chosen.push_back(&candidates[j]);
+      }
     }
 
     if(chosen.empty())
@@ -863,6 +917,14 @@ void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
       symex_assign(state, pointer, arbitrary_pointer(type));
       continue;
     }
+
+    if(pointer_choices + chosen.size() > max_pointer_choices)
+    {
+      too_many_choices = true;
+      symex_assign(state, pointer, arbitrary_pointer(type));
+      continue;
+    }
+    pointer_choices += chosen.size();
 
     // The candidates that may point into an object in which more than one
     // object of the pointer's target type fits: the statement may store a
@@ -929,6 +991,15 @@ void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
     log.warning() << "havocking the objects reachable at " << source_location
                   << ": some pointers have more than " << max_pointer_candidates
                   << " possible values, and are assigned arbitrary values"
+                  << messaget::eom;
+  }
+
+  if(too_many_choices)
+  {
+    log.warning() << "havocking the objects reachable at " << source_location
+                  << ": the pointers have more than " << max_pointer_choices
+                  << " possible values in total, and some are assigned "
+                     "arbitrary values"
                   << messaget::eom;
   }
 }
