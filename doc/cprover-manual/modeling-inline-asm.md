@@ -230,11 +230,11 @@ In divided syntax, which GCC uses for inline assembly in A32 code and for
 Thumb-1 targets, Thumb-1 instructions such as `add` set the flags without an
 `s` suffix. Unless the statement starts with `.syntax unified`, or uses an
 instruction or form that the assembler does not accept in divided syntax for
-Thumb-1 targets (such as conditional execution, `it`, or `clz`; ARMv8-M
-Baseline has `movw`, `movt`, `cbz`, `cbnz`, and `ldrex`), the flags are
-nondeterministic after a data-processing instruction without `s` suffix, and
-after `movs`, which is then `adds` with `#0`. They are so in any case if the
-statement selects divided syntax with `.syntax divided`, which applies to
+Thumb-1 targets (such as conditional execution, `it`, `.w`, or `clz`;
+ARMv8-M Baseline has `movw`, `movt`, `cbz`, `cbnz`, and `ldrex`), the flags
+are nondeterministic after a data-processing instruction without `s` suffix,
+and after `movs`, which is then `adds` with `#0`. They are so in any case if
+the statement selects divided syntax with `.syntax divided`, which applies to
 Thumb-2 code as well.
 
 A statement that changes the interrupt masks or the processor mode with `msr`

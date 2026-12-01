@@ -17,6 +17,7 @@ Author: Michael Tautschnig
 #include <util/config.h>
 #include <util/mathematical_types.h>
 #include <util/pointer_expr.h>
+#include <util/suffix.h>
 
 #include "asm_arm_flags.h"
 #include "asm_bv_util.h"
@@ -157,6 +158,42 @@ bool decode(const std::string &m, a32_mnemonict &result)
   return false;
 }
 
+/// \return \p s in lower case
+std::string to_lower(std::string s)
+{
+  std::transform(
+    s.begin(),
+    s.end(),
+    s.begin(),
+    [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+  return s;
+}
+
+/// \return \p mnemonic without a width qualifier (`.n` or `.w`), which
+///   selects an encoding in unified syntax
+std::string normalise_mnemonic(const std::string &mnemonic)
+{
+  if(
+    mnemonic.size() > 2 &&
+    (has_suffix(mnemonic, ".n") || has_suffix(mnemonic, ".w")))
+  {
+    return mnemonic.substr(0, mnemonic.size() - 2);
+  }
+  return mnemonic;
+}
+
+/// \return True iff \p mnemonic is that of an IT instruction (`it`, `itt`,
+///   `ite`, ..., up to four conditional instructions)
+bool is_it_mnemonic(const std::string &mnemonic)
+{
+  return mnemonic.size() >= 2 && mnemonic.size() <= 5 && mnemonic[0] == 'i' &&
+         mnemonic[1] == 't' &&
+         std::all_of(
+           mnemonic.begin() + 2,
+           mnemonic.end(),
+           [](char c) { return c == 't' || c == 'e'; });
+}
+
 /// What the instruction semantics need to know about the statement as a
 /// whole
 class a32_statet : public asm_semantics_statet
@@ -173,9 +210,7 @@ public:
 ///   empty string if \p raw is not one (`pc` is not modeled)
 std::string canonical_a32_register(const std::string &raw)
 {
-  std::string name = raw;
-  for(auto &c : name)
-    c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+  const std::string name = to_lower(raw);
 
   static const std::map<std::string, std::string> aliases = {
     {"sb", "r9"},
@@ -292,8 +327,8 @@ make_a32_state(const std::vector<asm_instructiont> &instructions)
     if(!instruction.labels.empty() && !changes_mode)
       label_before_change = true;
 
-    const std::string &m = instruction.mnemonic;
-    if(m == ".syntax")
+    const std::string &raw = instruction.mnemonic;
+    if(raw == ".syntax")
     {
       const bool unified = instruction.operands.size() == 1 &&
                            instruction.operands[0].size() == 1 &&
@@ -304,9 +339,14 @@ make_a32_state(const std::vector<asm_instructiont> &instructions)
         divided = true;
       continue;
     }
-    if(m.empty() || instruction.is_directive())
+    if(raw.empty() || instruction.is_directive())
       continue;
     before_first_instruction = false;
+
+    // the width qualifiers exist in unified syntax only
+    const std::string m = normalise_mnemonic(raw);
+    if(m != raw)
+      state->maybe_thumb1_divided = false;
 
     a32_mnemonict decoded;
     const bool is_decoded = decode(m, decoded);
@@ -316,11 +356,9 @@ make_a32_state(const std::vector<asm_instructiont> &instructions)
       is_decoded && decoded.base == "msr" && !instruction.operands.empty() &&
       instruction.operands[0].size() == 1)
     {
-      std::string target = instruction.operands[0][0].text;
-      for(auto &c : target)
-        c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
       bool known, flags, control;
-      msr_fields(target, known, flags, control);
+      msr_fields(
+        to_lower(instruction.operands[0][0].text), known, flags, control);
       changes_mode_here = !known || control;
     }
 
@@ -346,10 +384,7 @@ make_a32_state(const std::vector<asm_instructiont> &instructions)
     if(changes_mode_here)
       changes_mode = true;
 
-    if(
-      m.size() >= 2 && m.size() <= 5 && m[0] == 'i' && m[1] == 't' &&
-      std::all_of(
-        m.begin() + 2, m.end(), [](char c) { return c == 't' || c == 'e'; }))
+    if(is_it_mnemonic(m))
     {
       state->maybe_thumb1_divided = false;
       continue;
@@ -663,9 +698,7 @@ bool asm_arm_semanticst::parse_operand(
       return true;
     }
     operand.kind = a32_operandt::kindt::NAME;
-    operand.name = first.text;
-    for(auto &c : operand.name)
-      c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    operand.name = to_lower(first.text);
     return true;
   }
 
@@ -754,27 +787,17 @@ bool asm_arm_semanticst::lower(
   if(!state->failure.empty())
     return ctx.fail(state->failure);
 
-  std::string m = instruction.mnemonic;
-
   if(!instruction.prefixes.empty())
     return ctx.fail("unexpected prefix");
 
   // the width qualifiers of unified syntax select an encoding
-  if(
-    m.size() > 2 && (m.compare(m.size() - 2, 2, ".n") == 0 ||
-                     m.compare(m.size() - 2, 2, ".w") == 0))
-  {
-    m.erase(m.size() - 2);
-  }
+  const std::string m = normalise_mnemonic(instruction.mnemonic);
 
   // An IT block makes the next (up to four) instructions conditional. Each
   // of these carries its condition as a suffix, which the assemblers check
   // against the IT instruction, so that the IT instruction itself has no
   // further effect.
-  if(
-    m.size() >= 2 && m.size() <= 5 && m[0] == 'i' && m[1] == 't' &&
-    std::all_of(
-      m.begin() + 2, m.end(), [](char c) { return c == 't' || c == 'e'; }))
+  if(is_it_mnemonic(m))
   {
     if(
       instruction.operands.size() != 1 || instruction.operands[0].size() != 1 ||
@@ -782,9 +805,7 @@ bool asm_arm_semanticst::lower(
     {
       return ctx.fail("unsupported " + m);
     }
-    std::string condition = instruction.operands[0][0].text;
-    for(auto &c : condition)
-      c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    const std::string condition = to_lower(instruction.operands[0][0].text);
     if(asm_arm::condition_codes().count(condition) == 0)
       return ctx.fail("unsupported " + m);
     return true;

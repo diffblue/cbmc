@@ -1,0 +1,15 @@
+CORE gcc-only no-new-smt
+main.c
+--arch arm
+^EXIT=0$
+^SIGNAL=0$
+^\[width_qualifiers\.assertion\.1\] line 17 add\.w: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+approximating inline assembly statement
+--
+The properties marked "fails" in main.c may be violated on hardware; all
+others hold on hardware. The results were validated with qemu-arm, for code
+compiled by GCC for A32 and T32 (-marm and -mthumb, with the functions that
+have a target attribute in that instruction set only).

@@ -165,8 +165,9 @@ the flags without an `s` suffix (`add r0, r1, #1` is `adds`), depending on
 their registers. Unless the statement starts with `.syntax unified` or uses
 an instruction or form that GNU as does not accept in divided syntax for
 Thumb-1 targets (conditional execution other than of branches, `it`, `s`
-suffixes other than `movs`, `teq`, `clz`, ...), the flags are
-nondeterministic after such an instruction; `movw`, `movt`, `cbz`, `cbnz`,
+suffixes other than `movs`, the width qualifiers `.n` and `.w`, `teq`,
+`clz`, ...), the flags are nondeterministic after such an instruction;
+`movw`, `movt`, `cbz`, `cbnz`,
 and the exclusive loads and stores are no such evidence, as ARMv8-M Baseline
 has them. An explicit `.syntax divided` anywhere in the statement selects
 these forms in Thumb-2 code too, where the assembler also accepts the other
