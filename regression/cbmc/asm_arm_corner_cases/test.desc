@@ -31,15 +31,18 @@ main.c
 ^\[main\.assertion\.26\] line 196 flags after add with clz: FAILURE$
 ^\[main\.assertion\.27\] line 203 flags after add with rsbs: FAILURE$
 ^\[main\.assertion\.28\] line 211 carry after movs: FAILURE$
+^\[main\.assertion\.29\] line 218 invalidate data cache line: FAILURE$
+^\[main\.assertion\.30\] line 221 clean and invalidate data cache line: SUCCESS$
 approximating inline assembly statement at .* line 123 function main: unsupported operands of mov
 approximating inline assembly statement at .* line 147 function main: memory access at an address computed from a value that is not modeled
 approximating inline assembly statement at .* line 153 function main: writes register r0, which is neither an operand nor clobbered
 approximating inline assembly statement at .* line 161 function main: msr of the processor mode, which banks r8 to r14, and operands used after it
+approximating inline assembly statement at .* line 217 function main: cache invalidation without cleaning
 ^VERIFICATION FAILED$
 --
 ^warning: ignoring
 approximating inline assembly statement at .* function add_ll_sc
-approximating inline assembly statement at .* line (167|176|181|190|197|207) 
+approximating inline assembly statement at .* line (167|176|181|190|197|207|220) 
 --
 The properties marked "fails" in main.c may be violated on hardware; all
 others hold on hardware. The results were validated with qemu-arm, for A32

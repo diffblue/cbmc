@@ -1340,8 +1340,35 @@ bool asm_arm_semanticst::lower_system(
       ctx.fence(false, false, false, false, false);
       return true;
     }
-    // cache maintenance
-    return true;
+    // Cache maintenance that does not change memory: invalidating
+    // instruction caches and branch predictors, and cleaning, or cleaning
+    // and invalidating, data or unified caches (and the CP15 wait for
+    // interrupt of ARMv6). Invalidating data or unified caches without
+    // cleaning them (c6 and c7) may discard data that is not written back,
+    // so that memory reverts to older values.
+    static const std::map<std::string, std::set<unsigned>> no_effect = {
+      {"c0", {4}},
+      {"c1", {0, 6}},
+      {"c5", {0, 1, 2, 6, 7}},
+      {"c10", {0, 1, 2}},
+      {"c11", {0, 1, 2}},
+      {"c13", {1}},
+      {"c14", {0, 1, 2}},
+      {"c15", {0, 1, 2}}};
+    const auto operation = no_effect.find(crm);
+    if(
+      operation != no_effect.end() && opc2 >= 0 && opc2 <= 7 &&
+      operation->second.count(numeric_cast_v<unsigned>(opc2)) != 0)
+    {
+      return true;
+    }
+    if(crm == "c6" || crm == "c7")
+    {
+      return ctx.fail(
+        "cache invalidation without cleaning, which may discard data that is "
+        "not written back");
+    }
+    return ctx.fail("unsupported coprocessor operation");
   }
   // TLB maintenance
   if(crn == "c8")
