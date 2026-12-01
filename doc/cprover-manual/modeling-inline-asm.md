@@ -57,7 +57,7 @@ neither is `xchg`, so statements using them are approximated.
 
 | Instruction | Effect in CBMC |
 |---|---|
-| `dmb`, `dsb` | Full fence without an option or with option `sy`, `ish`, `osh`, or `nsh`; with an option ending in `ld` (such as `ishld`), loads are ordered before later loads and stores; with an option ending in `st` (such as `ishst`), stores are ordered before later stores |
+| `dmb`, `dsb` | Full fence without an option or with option `sy`, `ish`, `osh`, or `nsh`; with an option ending in `ld` (such as `ishld`), loads are ordered before later loads and stores; with an option ending in `st` (such as `ishst`), stores are ordered before later stores, and a `dsb` also orders them before later loads, as it waits for the stores to complete before any later instruction executes |
 | `isb` | Empty fence; no observable effect unless combined with a branch |
 | `nop`, `yield` | No effect |
 

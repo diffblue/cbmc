@@ -12,11 +12,13 @@ int main(void)
   asm volatile("sfence");
 
   // ARM barriers: dmb/dsb are full fences unless the option restricts them
-  // to loads (ld) or stores (st); isb is an empty fence.
+  // to loads (ld) or stores (st); a dsb with a st option also orders stores
+  // before later loads; isb is an empty fence.
   asm volatile("dmb");
   asm volatile("dsb sy");
   asm volatile("dmb ish" ::: "memory");
   asm volatile("dmb ishld");
+  asm volatile("dmb ishst");
   asm volatile("dsb ishst");
   asm volatile("isb");
 
