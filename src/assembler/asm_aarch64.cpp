@@ -193,6 +193,10 @@ protected:
     const asm_instructiont &instruction,
     asm_lowering_contextt &ctx) const;
 
+  bool lower_hint(
+    const asm_instructiont &instruction,
+    asm_lowering_contextt &ctx) const;
+
 public:
   std::string canonical_register(const std::string &name) const override;
 };
@@ -263,6 +267,57 @@ bool asm_aarch64_semanticst::lower_barrier(
     ctx.fence(true, false, false, false, true);
   else
     return ctx.fail("unsupported option of " + m);
+  return true;
+}
+
+/// Lower `hint #imm`. The hint space also holds instructions that write
+/// general-purpose registers: the pointer authentication instructions
+/// (`xpaclri`, `pacia1716`, `paciasp`, ...: x16, x17, or x30) and `chkfeat`
+/// (x16); numbers not allocated yet may be allocated to such instructions.
+/// Hence only the numbers of the hints that leave registers and memory
+/// unchanged are no-ops.
+bool asm_aarch64_semanticst::lower_hint(
+  const asm_instructiont &instruction,
+  asm_lowering_contextt &ctx) const
+{
+  a64_operandt operand;
+  if(
+    instruction.operands.size() != 1 ||
+    !parse_operand(instruction.operands[0], ctx, operand) ||
+    operand.kind != a64_operandt::kindt::IMMEDIATE)
+  {
+    return ctx.fail("unsupported operand of hint");
+  }
+
+  const auto number = numeric_cast<std::size_t>(operand.value);
+  if(!number.has_value())
+    return ctx.fail("unsupported operand of hint");
+
+  static const std::set<std::size_t> no_effect = {
+    0,  // nop
+    1,  // yield
+    2,  // wfe
+    3,  // wfi
+    4,  // sev
+    5,  // sevl
+    6,  // dgh
+    16, // esb
+    17, // psb csync
+    18, // tsb csync
+    19, // gcsb dsync
+    20, // csdb
+    22, // clrbhb
+    32, // bti
+    34, // bti c
+    36, // bti j
+    38  // bti jc
+  };
+  if(no_effect.count(*number) == 0)
+  {
+    return ctx.fail(
+      "hint #" + std::to_string(*number) +
+      " may write registers (as pointer authentication and chkfeat do)");
+  }
   return true;
 }
 
@@ -838,11 +893,13 @@ bool asm_aarch64_semanticst::lower(
   // state
   if(
     m == "nop" || m == "yield" || m == "wfe" || m == "wfi" || m == "sev" ||
-    m == "sevl" || m == "prfm" || m == "hint" || m == "csdb" || m == "esb" ||
-    m == "sb")
+    m == "sevl" || m == "prfm" || m == "csdb" || m == "esb" || m == "sb")
   {
     return true;
   }
+
+  if(m == "hint")
+    return lower_hint(instruction, ctx);
 
   if(m == "clrex")
   {
