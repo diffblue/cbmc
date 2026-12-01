@@ -80,6 +80,11 @@ instructions are listed in the tables below) if it:
 - contains an instruction, operand, prefix, or directive that the semantics
   do not support, or instructions in another section (such as exception
   fixups, which run when an instruction faults);
+- is in Intel syntax: the x86 semantics read AT&T syntax only. `goto-cc`
+  records the dialect that `-masm=intel` selects on each statement, so that
+  this also applies when another tool processes the goto binary; a template
+  that switches to Intel syntax with `.intel_syntax` is not interpreted
+  either;
 - contains an instruction without a size suffix whose operand size is not
   given by a register operand (other than the count of a shift): the
   assembler does not see the C type of a memory operand, and uses a default

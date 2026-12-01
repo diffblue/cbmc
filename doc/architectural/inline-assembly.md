@@ -78,6 +78,13 @@ apply to the C expressions of the operands.
 The following rules keep the interpretation sound. A statement that violates
 one of them is not interpreted:
 
+- The template must be in the dialect that the semantics read (AT&T on
+  x86). `goto-cc` sets `config.ansi_c.asm_dialect` from `-masm`, and the C
+  front end (`c_typecheck_baset::typecheck_asm`) records it on each
+  GCC-style statement as `ID_asm_dialect`, so that it survives into goto
+  binaries; `remove_asmt::lower_gcc` does not interpret statements in
+  another dialect, and `lower_instructions` does not interpret templates
+  that switch to Intel syntax with `.intel_syntax`.
 - Every instruction, prefix, operand form, and directive must be understood.
 - Instructions in another section (`.pushsection`/`.section`) are not
   executed in sequence; they may be executed when another instruction faults
