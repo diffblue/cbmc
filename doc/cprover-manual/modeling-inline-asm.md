@@ -212,7 +212,8 @@ member access such as `s.a` names the variable `s`.
   or be invalid: dereferencing it considers all these objects, which is slow
   if there are many, and the pointer checks of the dereference fail.
   Pointers in unions and in arrays of more than 64 elements, or of a size
-  that is not constant, are assigned arbitrary values.
+  that is not constant, are assigned arbitrary values as well, and a warning
+  is printed.
 - Constant objects are not changed.
 - Symbolic execution (`cbmc`) computes the reachable objects most
   precisely. The static analyses use their own pointer analyses: the value

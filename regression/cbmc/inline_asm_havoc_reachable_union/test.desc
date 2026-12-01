@@ -1,0 +1,24 @@
+CORE gcc-only
+main.c
+--no-standard-checks
+^EXIT=10$
+^SIGNAL=0$
+^havocking the objects reachable at file main\.c line 39 function main: some pointers are stored in unions or in arrays of more than 64 elements \(or of a size that is not constant\), and are assigned arbitrary values$
+^\[main\.assertion\.1\] line 42 first member of a union: FAILURE$
+^\[main\.assertion\.2\] line 45 second member of a union: FAILURE$
+^\[main\.assertion\.3\] line 48 union in a struct: FAILURE$
+^\[main\.assertion\.4\] line 51 struct in a union: FAILURE$
+^\[main\.assertion\.5\] line 54 large array: FAILURE$
+^\[main\.assertion\.6\] line 57 large array of unions: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+The havoc_reachable statement assigns unions, and arrays of more than 64
+elements, a nondeterministic value as a whole. The value set of a pointer in a
+union then had only unknown targets (and that of an element of a large array
+kept its previous targets), so that dereferencing it after the statement could
+not yield y, and the assertions held. The pointers in these objects are now
+assigned arbitrary values, whose value set contains all reachable objects of a
+compatible type. Without --no-standard-checks, the pointer checks of these
+dereferences fail.

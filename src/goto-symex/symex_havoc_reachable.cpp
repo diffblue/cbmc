@@ -17,6 +17,8 @@ Author: Michael Tautschnig
 #include <util/pointer_predicates.h>
 #include <util/std_code.h>
 
+#include <goto-programs/rewrite_union.h>
+
 #include <pointer-analysis/reachable_objects.h>
 
 #include "goto_symex.h"
@@ -143,6 +145,42 @@ static void split_lvalue(
   }
   else
     others.push_back(lvalue);
+}
+
+/// Appends to \p leaves the pointers to data that \p lvalue contains,
+/// descending into structs, unions and arrays. For an array, the element at
+/// an index returned by \p new_index stands for all elements.
+/// \param lvalue: An object or a part of an object
+/// \param ns: Namespace
+/// \param new_index: Returns a fresh nondeterministic value of a given type
+/// \param [out] leaves: The pointers
+static void pointer_leaves(
+  const exprt &lvalue,
+  const namespacet &ns,
+  const std::function<exprt(const typet &)> &new_index,
+  std::vector<exprt> &leaves)
+{
+  const typet &type = lvalue.type();
+  if(is_data_pointer(type))
+    leaves.push_back(lvalue);
+  else if(!contains_data_pointer(type, ns))
+    return;
+  else if(type.id() == ID_array)
+  {
+    pointer_leaves(
+      index_exprt{lvalue, new_index(to_array_type(type).index_type())},
+      ns,
+      new_index,
+      leaves);
+  }
+  else if(type.id() == ID_struct_tag || type.id() == ID_union_tag)
+  {
+    for(const auto &component :
+        ns.follow_tag(to_struct_or_union_tag_type(type)).components())
+    {
+      pointer_leaves(member_exprt{lvalue, component}, ns, new_index, leaves);
+    }
+  }
 }
 
 /// \return The size of the objects that pointers of type \p type point to:
@@ -1038,6 +1076,29 @@ void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
     symex_assign(state, pointer, value);
   }
 
+  // The pointers in the parts that are not split into their pointers (unions,
+  // and arrays that are large or of a size that is not constant): assigning
+  // such a part a nondeterministic value gives its pointers unknown targets
+  // (or keeps their previous targets, for arrays), which dereferencing does
+  // not resolve to the objects the statement may store pointers to. Assign
+  // the pointers arbitrary values instead, whose value set contains these
+  // objects. The element of an array at a nondeterministic index stands for
+  // all its elements (assignments to array elements add to the value set).
+  bool unsplit_pointers = false;
+  for(const auto &other : others)
+  {
+    std::vector<exprt> leaves;
+    pointer_leaves(other, ns, new_value, leaves);
+    for(auto &leaf : leaves)
+    {
+      unsplit_pointers = true;
+      const exprt pointer = arbitrary_pointer(leaf.type());
+      // members of unions are accessed by byte extraction
+      rewrite_union(leaf);
+      symex_assign(state, leaf, pointer);
+    }
+  }
+
   // The objects that dereferencing pointers with unknown targets yields are
   // changed above where symbolic execution keeps them (the failed objects of
   // pointer variables). Other targets are not.
@@ -1054,6 +1115,17 @@ void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
     log.warning() << "havocking the objects reachable at " << source_location
                   << ": some pointers have more than " << max_pointer_candidates
                   << " possible values, and are assigned arbitrary values"
+                  << messaget::eom;
+  }
+
+  if(unsplit_pointers)
+  {
+    log.warning() << "havocking the objects reachable at " << source_location
+                  << ": some pointers are stored in unions or in arrays of "
+                     "more than "
+                  << max_array_elements
+                  << " elements (or of a size that is not constant), and are "
+                     "assigned arbitrary values"
                   << messaget::eom;
   }
 
