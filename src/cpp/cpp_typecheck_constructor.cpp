@@ -2290,6 +2290,14 @@ bool cpp_typecheckt::constructs_from(
   try
   {
     sfinae_contextt sfinae_guard{*this};
+    // a probe, whose construction is thrown away: it odr-uses nothing
+    // ([basic.def.odr]/4), so the definition of the constructor it selects
+    // is not instantiated ([temp.inst]/11).  Instantiating it made
+    // `json_arrayt{a, b}' fail in the body of json_arrayt's two-iterator
+    // constructor template, which the probe of the move constructor's
+    // argument {a, b} selected (CBMC's own unit tests, dog-fooding).
+    unevaluated_operandt unevaluated{*this};
+    odr_use_transactiont odr_uses{*this};
     exprt temporary;
     new_temporary(source_location, class_type, arguments, temporary);
     return true;

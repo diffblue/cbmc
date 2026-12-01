@@ -1,0 +1,19 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ initializer-list constructor: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [basic.def.odr]/4, [temp.inst]/11: whether the move constructor's
+argument {a, b} constructs a json_arrayt was probed by constructing one, which
+selected the constructor template and odr-used it, so its ill-formed
+definition was instantiated ("found no match for symbol 'arrayt'" in CBMC's own
+json.h, dog-fooding).  g++ 13 and clang++ 18 accept this program, and it fails
+only its WRONG assertion.
