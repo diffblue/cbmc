@@ -71,7 +71,9 @@ X86_64 = [
          '__asm__ __volatile__("lock; cmpxchgl %3,%1" : "=@ccz"(ok), "+m"(m), '
          '"+a"(expected) : "r"(desired) : "cc");',
          [(U32, 'ok', None), (U32, 'm', None), (U32, 'expected', None),
-          (U32, 'desired', None)]),
+          (U32, 'desired', None)],
+         # random values almost never match: exchange in the first two
+         inputs=[[7, 5, 5, 9], [7, 0xdeadbeef, 0xdeadbeef, 0], [7, 5, 6, 9]]),
     Case('x86 xchg swaps a register and memory',
          '__asm__ __volatile__("xchgl %0,%1" : "+r"(r), "+m"(m));',
          [(U32, 'r', None), (U32, 'm', None)]),

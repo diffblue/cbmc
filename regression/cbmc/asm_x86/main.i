@@ -353,33 +353,25 @@ int main(void)
       "x86 bswap reverses byte order, vector 2");
   }
   {
-    unsigned long long io[4] = {
-      0x80000000ULL, 0x85c6eecdbd37c64dULL, 0xe051fbafdcfbbb5eULL, 0x7fULL};
+    unsigned long long io[4] = {0x7ULL, 0x5ULL, 0x5ULL, 0x9ULL};
     asm_case_9(io);
     __CPROVER_assert(
-      io[0] == 0x0ULL && io[1] == 0xbd37c64dULL && io[2] == 0xbd37c64dULL &&
-        io[3] == 0x7fULL,
+      io[0] == 0x1ULL && io[1] == 0x9ULL && io[2] == 0x5ULL && io[3] == 0x9ULL,
       "x86 cmpxchg exchanges on a match (atomic_cmpset), vector 0");
   }
   {
-    unsigned long long io[4] = {
-      0x1ULL, 0x7fULL, 0x7e0269edac79ca6eULL, 0xffffffffffffffffULL};
+    unsigned long long io[4] = {0x7ULL, 0xdeadbeefULL, 0xdeadbeefULL, 0x0ULL};
     asm_case_9(io);
     __CPROVER_assert(
-      io[0] == 0x0ULL && io[1] == 0x7fULL && io[2] == 0x7fULL &&
-        io[3] == 0xffffffffULL,
+      io[0] == 0x1ULL && io[1] == 0x0ULL && io[2] == 0xdeadbeefULL &&
+        io[3] == 0x0ULL,
       "x86 cmpxchg exchanges on a match (atomic_cmpset), vector 1");
   }
   {
-    unsigned long long io[4] = {
-      0xffULL,
-      0xfc5d96cc82bdb472ULL,
-      0x7fffffffffffffffULL,
-      0x2355aca2a0edf46dULL};
+    unsigned long long io[4] = {0x7ULL, 0x5ULL, 0x6ULL, 0x9ULL};
     asm_case_9(io);
     __CPROVER_assert(
-      io[0] == 0x0ULL && io[1] == 0x82bdb472ULL && io[2] == 0x82bdb472ULL &&
-        io[3] == 0xa0edf46dULL,
+      io[0] == 0x0ULL && io[1] == 0x5ULL && io[2] == 0x5ULL && io[3] == 0x9ULL,
       "x86 cmpxchg exchanges on a match (atomic_cmpset), vector 2");
   }
   {
