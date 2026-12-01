@@ -11,11 +11,12 @@ Intel syntax and name C variables; CBMC treats them as MSVC-style blocks in
 all modes. Before verification, the `remove_asm` pass replaces each
 inline-assembly statement by goto-program instructions:
 
-- On x86 (`--arch i386` or `--arch x86_64`, the default on x86 hosts), a
-  GCC-style statement is **interpreted** if CBMC's x86 instruction semantics
-  support all of its instructions (see "x86 Instruction Semantics" below):
-  it is translated into goto-program instructions with the same effect on the
-  C program state.
+- On x86 (`--arch i386`, `--arch x86_64`, or `--arch x32`, which uses the
+  x86-64 instructions with 32-bit pointers; the default on x86 hosts is one
+  of these), a GCC-style statement is **interpreted** if CBMC's x86
+  instruction semantics support all of its instructions (see "x86
+  Instruction Semantics" below): it is translated into goto-program
+  instructions with the same effect on the C program state.
 - Otherwise, if CBMC models every instruction of the statement (see
   "Supported Instructions" below, on any architecture), the statement is
   translated into the corresponding fences or calls to library functions,
@@ -45,7 +46,8 @@ commonly uses in inline assembly, with AT&T syntax:
   `xchg`, `bswap`, `cmov<cc>`, `set<cc>`, sign extensions of the accumulator
   (`cltq`, `cwtl`, `cltd`, `cqto`, ...);
 - arithmetic and logic, with the flags they set: `add`, `adc`, `sub`, `sbb`,
-  `and`, `or`, `xor`, `not`, `neg`, `inc`, `dec`, `cmp`, `test`;
+  `and`, `or`, `xor`, `not`, `neg`, `inc`, `dec`, `cmp`, `test`, and the
+  carry flag instructions `clc`, `stc`, and `cmc`;
 - shifts and rotates (`shl`, `sal`, `shr`, `sar`, `rol`, `ror`), bit tests
   (`bt`, `bts`, `btr`, `btc`), and bit scans and counts (`bsf`, `bsr`,
   `tzcnt`, `lzcnt`, `popcnt`);
@@ -55,7 +57,7 @@ commonly uses in inline assembly, with AT&T syntax:
   (`asm goto`), and flag outputs (`=@cc<cc>`);
 - fences (`mfence`, `lfence`, `sfence`), the x87 control word (`fstcw`,
   `fnstcw`, `fldcw`), and instructions without effect on the C program state
-  (`nop`, `pause`, `cli`, `sti`, `hlt`, `wrmsr`); `cpuid`, `rdtsc`,
+  (`nop`, `pause`, `cli`, `sti`, `hlt`, `wrmsr`, `out`); `cpuid`, `rdtsc`,
   `rdtscp`, `rdmsr`, and `in` produce nondeterministic values.
 
 Operands follow GCC's rules: inputs are evaluated before the first
