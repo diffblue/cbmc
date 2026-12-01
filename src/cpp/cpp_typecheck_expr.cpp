@@ -13699,6 +13699,8 @@ void cpp_typecheckt::typecheck_expr_index(exprt &expr)
 /// dfcc_instrument_loop.cpp, dog-fooding) or the function-to-pointer
 /// conversion of a function; the result is the pointer.  C (C11 6.5.3.3/1)
 /// allows arithmetic operands only, which c_typecheck_baset implements.
+/// The result of unary `+`, `-` and `~` is a prvalue ([expr.unary.op]/7,
+/// 8, 10) of a non-class type, which is not cv-qualified ([expr.type]/2).
 void cpp_typecheckt::typecheck_expr_unary_arithmetic(exprt &expr)
 {
   exprt &operand = to_unary_expr(expr).op();
@@ -13724,12 +13726,20 @@ void cpp_typecheckt::typecheck_expr_unary_arithmetic(exprt &expr)
     {
       exprt result = operand;
       result.remove(ID_C_lvalue);
+      result.type().remove(ID_C_constant);
+      result.type().remove(ID_C_volatile);
       result.add_source_location() = expr.source_location();
       expr.swap(result);
       return;
     }
   }
   c_typecheck_baset::typecheck_expr_unary_arithmetic(expr);
+  // the operand's cv-qualifiers stay with the type of `-w' for a `const long
+  // long w': a `long long &&' parameter then took it for no better match than
+  // a `const long long &' one, an ambiguous call of std::map's operator[]
+  // (CBMC's own prop_minimize.cpp, dog-fooding)
+  expr.type().remove(ID_C_constant);
+  expr.type().remove(ID_C_volatile);
 }
 
 void cpp_typecheckt::typecheck_expr_comma(exprt &expr)
