@@ -88,5 +88,10 @@ int main(void)
   __CPROVER_assert(p != &g69, "many candidates");
   __CPROVER_assert(p == &g00, "previous value");
   __CPROVER_assert(sp == &s1 || sp == &s2 || sp == 0, "few candidates");
+  // the assembly may have stored &g69 in p, although no pointer pointed to
+  // g69 before
+  g69 = 0;
+  *p = 1;
+  __CPROVER_assert(g69 == 0, "write through the pointer");
   return 0;
 }
