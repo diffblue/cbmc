@@ -1408,14 +1408,18 @@ void value_set_fit::havoc_reachable(const codet &code, const namespacet &ns)
     roots.insert(roots.end(), stored.begin(), stored.end());
   }
 
-  const reachable_objectst reachable = find_reachable_objects(
-    code.operands(),
-    roots,
-    [this, &ns](const exprt &pointer) { return get_value_set(pointer, ns); },
-    ns);
+  const get_pointer_targetst get_targets = [this, &ns](const exprt &pointer)
+  { return get_value_set(pointer, ns); };
+  const reachable_objectst reachable =
+    find_reachable_objects(code.operands(), roots, get_targets, ns);
 
   for(const auto &pointer : reachable.pointers)
-    assign(pointer, reachable_pointer_value(pointer, reachable), ns);
+  {
+    assign(
+      pointer,
+      reachable_pointer_value(pointer, reachable, get_targets, ns),
+      ns);
+  }
 }
 
 void value_set_fit::apply_code(const codet &code, const namespacet &ns)

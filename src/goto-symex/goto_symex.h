@@ -753,9 +753,10 @@ protected:
   /// objects of static lifetime and the address-taken local variables of all
   /// functions on the call stack), and to all objects reachable from these
   /// according to the value set. Pointers stored in these objects are
-  /// restricted to pointers previously stored in them, the addresses of the
-  /// objects, or null, unless there are too many of these candidates: such
-  /// pointers are assigned arbitrary values.
+  /// restricted to their previous values, null, and pointers to positions
+  /// within the objects that the pointers previously stored in them and the
+  /// addresses of the objects point to, unless there are too many of these
+  /// candidates: such pointers are assigned arbitrary values.
   /// \param state: Symbolic execution state
   /// \param code: The `havoc_reachable` statement
   void symex_havoc_reachable(statet &state, const codet &code);
