@@ -6982,11 +6982,17 @@ exprt cpp_typecheck_resolvet::resolve(
   // this changes the scope
   resolve_scope(cpp_name, base_name, template_args);
   // N5008 [class.access.base]/5: the naming class of a qualified name
-  // `N::m' is N, the class its nested-name-specifier names
+  // `N::m' is N, the class its nested-name-specifier names; that of an
+  // unqualified member name in a class member access `x.m' is the class of
+  // the object expression, in which m is looked up ([basic.lookup.qual]/2,
+  // [class.member.lookup]), and whose scope typecheck_expr_member entered
   const cpp_scopet *const qualifying_scope =
     cpp_name.is_qualified() &&
         cpp_typecheck.cpp_scopes.current_scope().is_class()
       ? &cpp_typecheck.cpp_scopes.current_scope()
+    : !cpp_name.is_qualified() && fargs.member_access &&
+        original_scope->is_class()
+      ? original_scope
       : nullptr;
 
   // N5008 [class.access.general]/6, [class.access.base]/4: access -- e.g.

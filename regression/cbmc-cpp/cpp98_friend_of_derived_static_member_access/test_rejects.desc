@@ -1,0 +1,12 @@
+CORE
+main.cpp
+-DNOT_A_FRIEND
+^file main\.cpp line \d+ function not_a_friend: member 'B::sf\(.*\)' is not
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [class.access.base]/5: a function that is no friend of D (nor of B)
+may not name the protected member sf in d.sf.

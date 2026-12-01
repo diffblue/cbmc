@@ -1,0 +1,20 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ static member: SUCCESS$
+^\[main\.assertion\.2\] line \d+ non-static member: SUCCESS$
+^\[main\.assertion\.3\] line \d+ private base: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [class.access.base]/5: in the class member access d.sf, sf is named
+in the class of the object expression, D.  As a member of D the protected
+static member function of the public base B is protected, so a friend of D
+may name it (5.3).  The access check judged it as named in B, the class
+declaring it, and rejected it (CBMC's gdb_api unit test, dog-fooding).
