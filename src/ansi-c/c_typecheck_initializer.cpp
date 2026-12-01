@@ -830,9 +830,11 @@ designatort c_typecheck_baset::make_designator(
       }
       else
       {
-        // We will search for anonymous members, in a loop. This isn't supported
-        // by GCC (unless the anonymous member is within an unnamed union or
-        // struct), but Visual Studio does allow it.
+        // We will search for anonymous members, in a loop. Members of an
+        // anonymous member of tagged struct or union type are found as well:
+        // typecheck_compound_body only keeps such an anonymous member where
+        // it is permitted (Visual Studio, -fms-extensions), and member access
+        // (get_component_rec) also descends into it.
 
         bool found=false, repeat;
         typet tmp_type=entry.type;
@@ -858,11 +860,6 @@ designatort c_typecheck_baset::make_designator(
               c.get_anonymous() &&
               (c.type().id() == ID_struct_tag ||
                c.type().id() == ID_union_tag) &&
-              (config.ansi_c.mode ==
-                 configt::ansi_ct::flavourt::VISUAL_STUDIO ||
-               follow_tag(to_struct_or_union_tag_type(c.type()))
-                 .find(ID_tag)
-                 .is_nil()) &&
               has_component_rec(c.type(), component_name, *this))
             {
               entry.index=number;
