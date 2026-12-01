@@ -1,0 +1,22 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ value-initialized temporaries: SUCCESS$
+^\[main\.assertion\.2\] line \d+ copy assignment: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+^Invariant check failed
+--
+N5008 [dcl.init.list]/3.10: `T{}' with T a reference type initializes a
+temporary of the referenced type that the reference is bound to, which is
+ill-formed for an lvalue reference to a non-const type.  Such an expression
+reached cpp_constructor, which aborted on its not-a-reference invariant
+(`decltype(T{}(0))' in a default template argument, seen while reducing
+std::tie assignments of CBMC's own unit tests).  g++ 13 and clang++ 18
+accept this program, and it fails only its WRONG assertion.

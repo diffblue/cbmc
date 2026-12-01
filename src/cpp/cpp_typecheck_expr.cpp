@@ -7505,6 +7505,49 @@ void cpp_typecheckt::typecheck_expr_explicit_constructor_call(exprt &expr)
             << to_string(expr.type()) << "'" << eom;
     throw 0;
   }
+  // N5008 [dcl.init.list]/3.10: `T{}` with T a reference type initializes a
+  // prvalue of the referenced type from the list, which the reference is
+  // bound to; an lvalue reference to a non-const type cannot be bound to
+  // it ([dcl.init.ref]/5.3).  It reached cpp_constructor and aborted on its
+  // not-a-reference invariant (`decltype(T{}(0))' in a default template
+  // argument, T deduced as `const X &').
+  if(
+    expr.operands().size() == 1 &&
+    expr.operands().front().id() == ID_initializer_list &&
+    expr.operands().front().operands().empty() && is_reference(expr.type()))
+  {
+    const typet &referenced = to_reference_type(expr.type()).base_type();
+    if(
+      !is_rvalue_reference(expr.type()) &&
+      (!referenced.get_bool(ID_C_constant) ||
+       referenced.get_bool(ID_C_volatile)))
+    {
+      error().source_location = expr.find_source_location();
+      error() << "a temporary cannot be bound to '" << to_string(expr.type())
+              << "'" << eom;
+      throw 0;
+    }
+    typet value_type = referenced;
+    value_type.remove(ID_C_constant);
+    value_type.remove(ID_C_volatile);
+    const bool lvalue_reference = !is_rvalue_reference(expr.type());
+    exprt value = expr;
+    value.type() = std::move(value_type);
+    typecheck_expr(value);
+    if(!lvalue_reference)
+    {
+      expr.swap(value);
+      return;
+    }
+    // an lvalue of type `const X' ([expr.type]/1), the temporary
+    side_effect_exprt temporary{
+      ID_temporary_object, referenced, expr.source_location()};
+    temporary.add_to_operands(std::move(value));
+    temporary.set(ID_C_lvalue, true);
+    temporary.set(ID_mode, ID_cpp);
+    expr.swap(temporary);
+    return;
+  }
 
   // N5008 [dcl.init.general]/16.6.2.2 (C++20 parenthesized aggregate
   // initialization): `T(a1, ..., an)` with T an aggregate and no viable
