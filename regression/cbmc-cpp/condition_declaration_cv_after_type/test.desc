@@ -1,0 +1,18 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ cv after the type: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^PARSING ERROR$
+--
+The decl-specifier-seq of a condition declaration may have its
+cv-qualifiers after the type name ([dcl.type.general]/2, [stmt.pre]/1):
+`if(box const &b = box(3))' was a parse error (Catch2's SECTION macro, the
+unit tests of CBMC, dog-fooding).  g++ 13 and clang++ 18 accept this
+program, and it fails only its WRONG assertion.

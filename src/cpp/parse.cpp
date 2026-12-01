@@ -2809,10 +2809,10 @@ bool Parser::rSimpleDeclaration(cpp_declarationt &declaration)
     set_location(integral, auto_tk);
   }
 
-  if(cv_q.is_not_nil() && integral.is_not_nil())
-    merge_types(cv_q, integral);
-  else if(cv_q.is_not_nil() && integral.is_nil())
-    integral.swap(cv_q);
+  // N5008 [dcl.type.general]/2: cv-qualifiers may also follow the type name
+  // in the decl-specifier-seq (`if(S const &s = f())', Catch2's SECTION)
+  if(!optCvQualify(cv_q))
+    return false;
 
   /* no type-specifier so far -> can't be a declaration */
   if(integral.is_nil())
