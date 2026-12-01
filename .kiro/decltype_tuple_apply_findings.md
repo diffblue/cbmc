@@ -17269,3 +17269,116 @@ clang++-18 -Werror (5 files), clang-format 15 and 18 per commit.
 Verified on binW261 (a0abd1d120): cbmc-cpp core/libc++/KNOWNBUG, cpp,
 systemc, MSVC, macOS (142), the GCC 16 image (cbmc-cpp), the rescan (only
 (2) left), cpplint, clang++-18 -Werror, clang-format 15 and 18.
+## Round 249 (2026-12-01): silent-drop fixes and dog-fooding all of CBMC
+
+Two tasks: (1) fix the silent dropping of code in the C++ front end's
+error-recovery paths; (2) extend dog-fooding so goto-cc compiles all of
+CBMC, profiling files that time out.
+
+Silent drops (the catch-site census of round 248, now acted on; see the
+cbmc-stray-error-scan memory for the technique):
+- extern "C" items whose conversion failed had their error count reset --
+  the program was verified WITHOUT the declarations.  Now a failed item
+  fails the translation unit, like one at namespace scope; both loops also
+  report a declaration whose conversion threw with no diagnostic
+  (report_failed_item).  42666241a5.
+- an unresolved base-specifier of a class template instance was dropped
+  (base = nil, error count reset): the class was built without that base,
+  its members and its constructor call.  Now the failure propagates; it
+  fires only inside SFINAE, from the bogus `__not_<nil>' instantiations.
+  95537962e0.
+- five never-firing drop sites turned into reported errors (or, for the
+  data member in SFINAE, a propagated failure): the final method-body
+  drain, constructor-template mem-initializer completion
+  (complete_constructor_template_initializers), a non-constant
+  `if constexpr' with a failing branch, an alignas that does not fold, a
+  self-referential data member whose type will not instantiate.  93349f7397.
+No regression tests for the five (no input reaches them); the first two
+have tests (extern_c_declaration_that_does_not_type_check).
+
+Dog-fooding (scripts/dogfood_goto_cc.sh --all, a3126ff760; see the
+cbmc-testpl-sharding-and-dogfood-harness memory): compiles every
+compile_commands.json entry with its own flags, JOBS in parallel, TIMEOUT
+-> TIMEOUT status, DOGFOOD_MEMLIMIT, results.tsv.  First sweep with the
+round-248 goto-cc: 1222 files, 952 OK, 270 FAIL, 0 timeout, 0 crash
+(TIMEOUT 600; slowest ~190 s, so nothing to profile for timeouts -- the
+profiling below is for speed instead).  The fixes below took it to 1189
+OK, 33 FAIL.  Each has a regression test that fails on binW261 and passes
+now, and native g++-13/clang++-18 accept it.
+
+Dog-food compile fixes:
+- condition declaration `if(S const &s = f())': rSimpleDeclaration only
+  took cv-qualifiers before the type, so Catch2's SECTION (every unit-test
+  source) was a parse error.  9adf187cdf.
+- an empty `{}' argument/initializer for a class with a constructor
+  template chose an explicit size constructor (vector(size_type)), wrong
+  value and an uninstantiable body: skip the constructor-template trial for
+  an empty list (330f9a1779), value-initialize a by-value parameter from it
+  (b4aff27fa2).
+- the initializer-list constructor probe printed the failed element
+  conversion even when another constructor was chosen (f565537f32,
+  `s = {first, last}').
+- std::pair piecewise constructor got the wrong out-of-line body for tuples
+  of >=4 elements: a pack in a template argument list is not a function
+  parameter pack (658ac4e104).
+- __builtin_constant_p of a class object (Catch2 REQUIRE, 22 unit files):
+  answer 0 (82b8cb9a96).
+- unnamed template template parameter packs `template <template <class...>
+  class...>' (Catch2 TEMPLATE_TEST_CASE) parsed (9d44b9747c); all arguments
+  of such a pack resolved as templates, not just the first (477f8d56fe).
+- a rejected conversion trial odr-uses nothing: the hooks that queue a
+  deferred body now record their queueing in an odr_use_transactiont, which
+  the trial rolls back unless committed (e112b8d28c, `std::vector<P>{n, p}'
+  in remove_asm.cpp and ansi_c_entry_point.cpp).
+- a compound statement is a block scope for the parser: a typedef in a
+  function body (libstdc++'s __istream_extract `typedef _CharT char_type')
+  no longer makes the name a type everywhere after it, which had turned
+  `arr a(char_type, inf(char_type))' into a function declaration
+  (4e723c8394); the vexing-parse reinterpretation in cpp_declarator_converter
+  also handles a `T(x)' argument.
+- unary + calls an overloaded operator+ (c9e7ae4523, Catch2 FAIL()'s
+  `+ StreamEndStop()').
+- a single-element braced list of the parameter's class ranks as the
+  element's conversion, [over.ics.list]/7 (4d6ef67c9a, make_value_set({v})).
+- a template parameter after a pack is deduced from the call
+  (34ab2fc575, std::variant's __variant_cast<_Types...>(*this)).
+- unqualified lookup goes on past declarations made invisible by
+  lookup_source_limit (2a9fcc8bf3, Catch2's two marginComparison in unnamed
+  namespaces).
+- deduce from the elements of a braced list for initializer_list<P'>
+  (383f243ecb, std::max({a, b, c})).
+
+Performance (profiling the slowest file, jbmc_parse_options.cpp ~160 s;
+perf record --call-graph dwarf, the top self-time was irept::get/find
+under base_subobjects and template_by_first_parameter):
+- base_subobjects called member_offset per component on a base path, each a
+  full prefix sum: quadratic.  Compute all component offsets in one pass
+  (90c874f677); its profile share 11 % -> 7 %, goto binary unchanged.
+- template_by_first_parameter rescanned the whole symbol table on a miss
+  (346 scans of up to 120000 symbols): index each template symbol as it is
+  created (e8111b6151); 8 scans remain, binary unchanged.
+The file is ~5 % faster; it was never close to the timeout.  No file was
+profiled for a timeout because none timed out.
+
+Remaining 33 dog-food failures (unchanged, deeper STL interactions): the
+long-standing smt2 family (smt2irep, smt2_parser, smt_sorts, smt_responses,
+smt_response_validation, prop_minimize, smt2_dec, cover_goals_report_util,
+dfcc_infer_loop_assigns, cpp_typecheck_stdlib), Catch2 GENERATE into a
+std::array (shadow_memory_util, ieee_float), json_arrayt's two-iterator
+constructor with non-iterator arguments (json_parser), structured_datat,
+std::make_shared of an abstract-object const (variable-sensitivity), a
+missing generated test.inc (gdb_api, a snapshot artifact), and a handful of
+single cases.
+
+All changes are in src/cpp; JBMC (Java) does not use the C++ front end and
+is unaffected.
+
+Verified on binW267 (383f243ecb): the 13 suites (cbmc-cpp core/libcxx/kb,
+cbmc, ansi-c, cpp, goto-instrument, unit-proofs, cbmc-library, systemc,
+new-smt, contracts, contracts-dfcc) all pass; post profiles paths,
+cprover-smt2, z3 (only the pre-existing local complex2), check_vacuity,
+MSVC (--winx64), macOS (142) pass; the GCC 16 image cbmc-cpp passes (4
+shards); gaps 46/48 (10a/10c AArch64-only); ~/cbmc_repro 19/19; unit 19575
+assertions; the --all dog-food sweep 1189/1222; cpplint, doxygen (0
+warnings), IWYU (no removals), clang++-18 -Werror on all 15 changed files,
+clang-format 15 and 18 per commit; anonymity scans 0.

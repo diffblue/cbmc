@@ -2372,3 +2372,26 @@ aggregates, excess struct initializers, unions under field sensitivity and
 large byte updates in the simplifier.  Over the 241 files of --expand,
 none fails (TIMEOUT=400).  See .kiro/decltype_tuple_apply_findings.md,
 "Round 247".
+
+## Round 249 2026-12-01 (compile all of CBMC)
+
+scripts/dogfood_goto_cc.sh gained `--all`: compile every translation unit
+of compile_commands.json with its own -I/-D/-isystem/-include/-std flags,
+JOBS in parallel, a TIMEOUT status, DOGFOOD_MEMLIMIT, and results.tsv.
+Over all 1222 files of a WITH_JBMC=ON build (src, jbmc, unit, generated
+parsers), the round-248 goto-cc compiled 952; the fixes of this round took
+it to 1189, with 0 timeouts (slowest ~190 s, TIMEOUT 600) and 0 crashes.
+Fixes, each with a cbmc-cpp regression test: condition declaration
+`if(S const &s = ...)' (Catch2 SECTION), empty `{}' for a class with a
+constructor template, the initializer-list constructor probe, std::pair
+piecewise with >=4-element tuples, __builtin_constant_p of a class object,
+unnamed and multi-argument template template parameter packs, a rejected
+conversion trial odr-using nothing, a block-scope typedef leaking as a type
+name, overloaded unary +, a single-element braced list of the parameter's
+class, a parameter deduced after a pack, unqualified lookup past invisible
+declarations, and deduction from initializer_list elements.  base_subobjects
+and template_by_first_parameter were made non-quadratic (the slowest file is
+~5 % faster; it never timed out).  The 33 still-failing files are deeper STL
+interactions (the long-standing smt2 family, Catch2 GENERATE into
+std::array, json_arrayt's two-iterator constructor, structured_datat).  See
+.kiro/decltype_tuple_apply_findings.md, "Round 249".
