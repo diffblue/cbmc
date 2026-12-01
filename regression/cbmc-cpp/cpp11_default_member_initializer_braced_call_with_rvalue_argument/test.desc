@@ -1,0 +1,20 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ constructed: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+The elements of a braced member initializer, here the default member
+initializer of env::h, were type-checked a second time when they became the
+constructor's arguments ([over.match.list]/1.2).  The call make(tag{3}) then
+bound its converted argument, an xvalue, to `tag &&' once more ("invalid
+implicit conversion from 'struct tag &' to 'struct tag &&'"; CBMC's own
+smt2_incremental_decision_procedure.cpp, dog-fooding).  g++ 13 and clang++ 18
+accept this program, and it fails only its WRONG assertion.

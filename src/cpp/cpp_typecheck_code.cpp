@@ -3484,7 +3484,23 @@ void cpp_typecheckt::typecheck_member_initializer(codet &code)
           {
             exprt::operandst elements = code.op0().operands();
             for(auto &element : elements)
-              typecheck_expr(element);
+            {
+              // a call that is resolved already (typed, its callee no longer
+              // a name) has converted arguments: an rvalue bound to `T &&'
+              // is an xvalue now, and type-checking it again bound it once
+              // more ("invalid implicit conversion from 'T &' to 'T &&'" for
+              // a default member initializer `holder h{make(tag{3})};',
+              // CBMC's own smt2_incremental_decision_procedure.cpp,
+              // dog-fooding)
+              const bool resolved_call =
+                element.id() == ID_side_effect &&
+                element.get(ID_statement) == ID_function_call &&
+                to_side_effect_expr_function_call(element).function().id() !=
+                  ID_cpp_name &&
+                element.type().is_not_nil() && !element.type().id().empty();
+              if(!resolved_call)
+                typecheck_expr(element);
+            }
             code.operands() = std::move(elements);
           }
         }
