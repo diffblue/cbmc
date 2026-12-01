@@ -4,6 +4,15 @@ main.c
 ^EXIT=0$
 ^SIGNAL=0$
 ^\[width_qualifiers\.assertion\.1\] line 17 add\.w: SUCCESS$
+^\[shift_carry\.assertion\.1\] line 27 lsls #1: SUCCESS$
+^\[shift_carry\.assertion\.2\] line 29 lsrs #32: SUCCESS$
+^\[shift_carry\.assertion\.3\] line 31 asrs #3: SUCCESS$
+^\[shift_carry\.assertion\.4\] line 33 rors #1: SUCCESS$
+^\[shift_carry\.assertion\.5\] line 36 lsls by 32: SUCCESS$
+^\[shift_carry\.assertion\.6\] line 38 lsrs by 33: SUCCESS$
+^\[shift_carry\.assertion\.7\] line 40 asrs by 200: SUCCESS$
+^\[shift_carry\.assertion\.8\] line 42 rors by 64: SUCCESS$
+^\[shift_carry\.assertion\.9\] line 46 lsrs by 0: SUCCESS$
 ^VERIFICATION SUCCESSFUL$
 --
 ^warning: ignoring
