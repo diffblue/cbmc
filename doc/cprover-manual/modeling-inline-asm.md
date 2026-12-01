@@ -8,15 +8,17 @@ each inline-assembly statement by goto-program instructions:
 
 - If CBMC models every instruction of the statement (see the tables below),
   the statement is translated into the corresponding fences or calls to
-  library functions.
+  library functions, followed by assignments to its output operands.
 - Otherwise the statement is **approximated conservatively**: everything the
   statement may change, as far as CBMC can tell from its operands, is
   assigned a nondeterministic value, and a warning that names the first
   instruction that is not modeled is printed. The modeled instructions of
   such a statement are not translated either.
 
-A statement with an empty assembly template, such as the compiler barrier
-`asm volatile("" ::: "memory")`, does nothing.
+A statement with an empty assembly template has no instructions, so CBMC
+models it. Such a statement only writes its output operands (see Output
+Operands below); without outputs, as in the compiler barrier
+`asm volatile("" ::: "memory")`, it does nothing.
 
 ### Supported Instructions
 
@@ -59,6 +61,30 @@ neither is `xchg`, so statements using them are approximated.
 
 Only the x86 fences, `fstcw`, `fnstcw`, `fldcw`, `stmxcsr`, `ldmxcsr`,
 `nop`, and `pause` are modeled in MSVC-style blocks.
+
+### Output Operands
+
+If CBMC models every instruction of a GCC-style statement, the output
+operands with an `=` constraint are written as follows, after the
+instructions:
+
+- An output that a modeled instruction writes (the operand of `fstcw`,
+  `fnstcw`, or `stmxcsr`) receives the value that the instruction stores.
+- An output that is tied to an input operand by a matching constraint (an
+  input constraint that is the number of the output, as in
+  `asm("" : "=r"(x) : "0"(y))`, or its symbolic name in brackets, as in
+  `"[out]"`) receives the value of that input, as none of the modeled
+  instructions changes the register that holds both. This requires that the
+  types of input and output are the same, or are integer, enumeration, or
+  pointer types of the same width; otherwise the output is treated as not
+  tied.
+- Any other output is assigned a nondeterministic value: none of the
+  modeled instructions writes it, so it receives whatever the register (or
+  memory location) that the compiler chose for it holds.
+
+All inputs and the addresses of all outputs are evaluated before any output
+is written. In-out operands (those with a `+` constraint) keep their values
+unless a modeled instruction writes them.
 
 ### Conservative Approximation
 

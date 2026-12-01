@@ -19,6 +19,7 @@ Date:   December 2014
 #include <util/message.h>
 #include <util/namespace.h>
 #include <util/pointer_expr.h>
+#include <util/pointer_offset_size.h>
 #include <util/prefix.h>
 #include <util/range.h>
 #include <util/std_code.h>
@@ -31,6 +32,7 @@ Date:   December 2014
 #include "asm_approximation.h"
 #include "assembler_parser.h"
 
+#include <algorithm>
 #include <cctype>
 #include <functional>
 #include <optional>
@@ -114,6 +116,7 @@ protected:
     std::size_t pos,
     const assembler_parsert::instructiont &instruction,
     const code_asm_gcct &code,
+    std::set<std::size_t> &written_operands,
     goto_programt &tmp_dest);
 
   bool handle_msc_command(
@@ -399,9 +402,138 @@ void remove_asmt::approximate_asm(
                 << messaget::eom;
 }
 
+/// \return The constraint of the operand \p operand of a gcc-style statement,
+///   or the empty string if it has none.
+static std::string gcc_constraint(const exprt &operand)
+{
+  if(operand.operands().size() != 2)
+    return {};
+  const exprt &constraint = to_binary_expr(operand).op0();
+  if(constraint.id() != ID_string_constant)
+    return {};
+  return id2string(to_string_constant(constraint).value());
+}
+
+/// \return The index of the output among \p outputs that an input with
+///   constraint \p constraint is tied to by a matching constraint (a number,
+///   or the symbolic name of the output in brackets), if any.
+static std::optional<std::size_t>
+matched_output(const std::string &constraint, const exprt::operandst &outputs)
+{
+  if(
+    !constraint.empty() && constraint.size() <= 2 &&
+    std::all_of(
+      constraint.begin(),
+      constraint.end(),
+      [](char c) { return isdigit(static_cast<unsigned char>(c)) != 0; }))
+  {
+    const std::size_t index = std::stoul(constraint);
+    if(index < outputs.size())
+      return index;
+    return {};
+  }
+
+  if(
+    constraint.size() > 2 && constraint.front() == '[' &&
+    constraint.back() == ']')
+  {
+    const std::string name = constraint.substr(1, constraint.size() - 2);
+    for(std::size_t i = 0; i < outputs.size(); ++i)
+    {
+      if(id2string(outputs[i].get(ID_identifier)) == name)
+        return i;
+    }
+  }
+
+  return {};
+}
+
+/// \return Whether converting a value of type \p from to type \p to keeps
+///   its bits, so that the converted value is what a register that holds the
+///   value as an input of type \p from holds as an output of type \p to.
+static bool
+same_register_value(const typet &from, const typet &to, const namespacet &ns)
+{
+  if(from == to)
+    return true;
+
+  auto is_bit_vector = [](const typet &type)
+  {
+    return type.id() == ID_signedbv || type.id() == ID_unsignedbv ||
+           type.id() == ID_pointer || type.id() == ID_c_enum_tag;
+  };
+  if(!is_bit_vector(from) || !is_bit_vector(to))
+    return false;
+
+  const auto from_width = pointer_offset_bits(from, ns);
+  return from_width.has_value() && from_width == pointer_offset_bits(to, ns);
+}
+
+/// \return The output operands of \p code, a statement whose instructions
+///   are all modeled, that the translation of the instructions does not
+///   write, but the statement does: those with an `=` constraint whose
+///   indices are not in \p written_operands. An output that is tied to an
+///   input by a matching constraint receives the value of that input, as the
+///   instructions do not change the register that holds both, provided that
+///   the value of the input can be converted to the type of the output
+///   without changing its bits. The other outputs receive nondeterministic
+///   values. In-out operands (`+`) keep their values.
+static std::vector<asm_approximationt::outputt> outputs_of_modeled(
+  const code_asm_gcct &code,
+  const std::set<std::size_t> &written_operands,
+  const namespacet &ns)
+{
+  const exprt::operandst &outputs = code.outputs().operands();
+
+  std::vector<std::optional<asm_approximationt::outputt>> assigned{
+    outputs.size()};
+  for(std::size_t i = 0; i < outputs.size(); ++i)
+  {
+    if(
+      outputs[i].operands().size() == 2 &&
+      gcc_constraint(outputs[i]).find('+') == std::string::npos &&
+      written_operands.find(i) == written_operands.end())
+    {
+      assigned[i] =
+        asm_approximationt::outputt{to_binary_expr(outputs[i]).op1(), {}};
+    }
+  }
+
+  // inputs tied to the outputs; an output tied to more than one input is
+  // assigned a nondeterministic value
+  std::vector<std::size_t> ties(outputs.size(), 0);
+  for(const auto &input : code.inputs().operands())
+  {
+    const auto index = matched_output(gcc_constraint(input), outputs);
+    if(!index.has_value() || !assigned[*index].has_value())
+      continue;
+
+    auto &output = *assigned[*index];
+    const exprt &value = to_binary_expr(input).op1();
+    if(
+      ++ties[*index] == 1 &&
+      same_register_value(value.type(), output.lvalue.type(), ns))
+    {
+      output.value = value;
+    }
+    else
+      output.value.reset();
+  }
+
+  std::vector<asm_approximationt::outputt> result;
+  for(auto &output : assigned)
+  {
+    if(output.has_value())
+      result.push_back(std::move(*output));
+  }
+  return result;
+}
+
 /// Translates the given inline assembly code (in gcc style) to non-assembly
 /// goto program instructions, approximating it conservatively if it
-/// contains an instruction that is not modeled.
+/// contains an instruction that is not modeled. If all instructions are
+/// modeled, the outputs that the instructions do not write are assigned as
+/// described for \ref outputs_of_modeled.
 ///
 /// \param function_id: Name of function being processed
 /// \param code: The inline assembly code statement to translate
@@ -414,21 +546,35 @@ void remove_asmt::process_instruction_gcc(
   const instructionst instructions =
     parse(to_string_constant(code.asm_text()).value());
 
+  goto_programt modeled;
+  std::set<std::size_t> written_operands;
   const auto unknown = process_asm(
     code,
     instructions,
-    dest,
-    [this, &code](
+    modeled,
+    [this, &code, &written_operands](
       const irep_idt &command,
       std::size_t pos,
       const assembler_parsert::instructiont &instruction,
       goto_programt &tmp_dest)
-    { return handle_gcc_command(command, pos, instruction, code, tmp_dest); });
-
-  if(!unknown.has_value())
-    return;
+    {
+      return handle_gcc_command(
+        command, pos, instruction, code, written_operands, tmp_dest);
+    });
 
   const namespacet ns{symbol_table};
+
+  if(!unknown.has_value())
+  {
+    approximate.assign_outputs(
+      outputs_of_modeled(code, written_operands, ns),
+      modeled,
+      function_id,
+      code.source_location(),
+      dest);
+    return;
+  }
+
   asm_footprintt footprint;
 
   for(const auto &output : code.outputs().operands())
@@ -489,10 +635,11 @@ void remove_asmt::process_instruction_gcc(
     dest);
 }
 
-/// \return The operand of \p code referred to as `%N` by the tokens of
-///   \p instruction starting at \p pos, if these are the only remaining
-///   tokens. Operands are numbered as in gcc: outputs first, then inputs.
-static std::optional<exprt> gcc_operand(
+/// \return The index of the operand of \p code referred to as `%N` by the
+///   tokens of \p instruction starting at \p pos, if these are the only
+///   remaining tokens. Operands are numbered as in gcc: outputs first, then
+///   inputs.
+static std::optional<std::size_t> gcc_operand_index(
   const code_asm_gcct &code,
   std::size_t pos,
   const assembler_parsert::instructiont &instruction)
@@ -509,19 +656,31 @@ static std::optional<exprt> gcc_operand(
     index = index * 10 + static_cast<std::size_t>(digit[0] - '0');
   }
 
+  std::size_t remaining = index;
   for(const auto *list : {&code.outputs(), &code.inputs()})
   {
     for(const auto &operand : list->operands())
     {
       if(operand.operands().size() != 2)
         return {};
-      if(index == 0)
-        return to_binary_expr(operand).op1();
-      --index;
+      if(remaining == 0)
+        return index;
+      --remaining;
     }
   }
 
   return {};
+}
+
+/// \return The expression of the operand of \p code with index \p index, as
+///   returned by \ref gcc_operand_index.
+static const exprt &gcc_operand(const code_asm_gcct &code, std::size_t index)
+{
+  const auto &outputs = code.outputs().operands();
+  const exprt &operand = index < outputs.size()
+                           ? outputs[index]
+                           : code.inputs().operands()[index - outputs.size()];
+  return to_binary_expr(operand).op1();
 }
 
 /// Translates a single recognized gcc-style command into \p tmp_dest.
@@ -530,6 +689,8 @@ static std::optional<exprt> gcc_operand(
 /// \param pos: Index of the token following the command in \p instruction
 /// \param instruction: The parsed instruction tokens
 /// \param code: The inline assembly code statement being translated
+/// \param [out] written_operands: The indices of the operands of \p code
+///   that the translation writes are added to this set
 /// \param tmp_dest: The goto program to append the translation to
 /// \return Whether the command was recognized (and hence modeled)
 bool remove_asmt::handle_gcc_command(
@@ -537,6 +698,7 @@ bool remove_asmt::handle_gcc_command(
   std::size_t pos,
   const assembler_parsert::instructiont &instruction,
   const code_asm_gcct &code,
+  std::set<std::size_t> &written_operands,
   goto_programt &tmp_dest)
 {
   const source_locationt &source_location = code.source_location();
@@ -554,14 +716,16 @@ bool remove_asmt::handle_gcc_command(
     command == "fstcw" || command == "fnstcw" || command == "fldcw" ||
     command == "stmxcsr" || command == "ldmxcsr") // x86
   {
-    const auto operand = gcc_operand(code, pos, instruction);
-    if(!operand.has_value())
+    const auto index = gcc_operand_index(code, pos, instruction);
+    if(!index.has_value())
       return false;
     asm_function_call(
       "__asm_" + id2string(command),
-      {address_of_exprt{*operand}},
+      {address_of_exprt{gcc_operand(code, *index)}},
       source_location,
       tmp_dest);
+    if(command != "fldcw" && command != "ldmxcsr")
+      written_operands.insert(*index);
     return true;
   }
 

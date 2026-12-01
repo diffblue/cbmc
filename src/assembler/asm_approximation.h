@@ -87,6 +87,35 @@ public:
     const source_locationt &source_location,
     goto_programt &dest);
 
+  /// An output operand that a statement whose instructions are all modeled
+  /// writes, but none of these instructions does: the lvalue and the value it
+  /// receives, or no value if the value is not known.
+  struct outputt
+  {
+    exprt lvalue;
+    std::optional<exprt> value;
+  };
+
+  /// Appends to \p dest instructions that
+  /// 1. record the values of \p outputs and the addresses of their lvalues
+  ///    in temporaries, unless these do not depend on the program state;
+  /// 2. execute \p instructions, the translation of the instructions of the
+  ///    statement, which are moved to \p dest;
+  /// 3. assign the lvalues of \p outputs their values, or nondeterministic
+  ///    values if no value is given.
+  /// \param outputs: The outputs to assign
+  /// \param instructions: The translation of the instructions
+  /// \param function_id: Name of the enclosing function, which temporaries
+  ///   are added to
+  /// \param source_location: Location of the statement
+  /// \param dest: Goto program to append the instructions to
+  void assign_outputs(
+    const std::vector<outputt> &outputs,
+    goto_programt &instructions,
+    const irep_idt &function_id,
+    const source_locationt &source_location,
+    goto_programt &dest);
+
   /// \return The local variables of \p body whose address is taken, sorted by
   ///   name and excluding objects of static lifetime and constant objects.
   static std::vector<symbol_exprt>
@@ -107,6 +136,30 @@ private:
   std::optional<std::vector<symbol_exprt>> static_objects;
 
   const std::vector<symbol_exprt> &get_static_objects();
+
+  /// Appends to \p dest the declaration of a fresh temporary of the function
+  /// \p function_id, whose name starts with \p base_name, and the assignment
+  /// of \p value to it, and adds the temporary to \p temporaries.
+  /// \return The temporary
+  symbol_exprt snapshot(
+    const exprt &value,
+    const std::string &base_name,
+    const irep_idt &function_id,
+    const source_locationt &source_location,
+    std::vector<symbol_exprt> &temporaries,
+    goto_programt &dest);
+
+  /// \return \p lvalue, but at the address it has now: if the address of
+  ///   \p lvalue depends on the program state, the address is recorded in a
+  ///   temporary as described for \ref snapshot. For a bit field, whose
+  ///   address cannot be taken, the address of the enclosing object is
+  ///   recorded.
+  exprt at_current_address(
+    const exprt &lvalue,
+    const irep_idt &function_id,
+    const source_locationt &source_location,
+    std::vector<symbol_exprt> &temporaries,
+    goto_programt &dest);
 };
 
 #endif // CPROVER_ASSEMBLER_ASM_APPROXIMATION_H

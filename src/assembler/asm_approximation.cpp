@@ -230,6 +230,126 @@ static void havoc_pointee(
   skip->complete_goto(dest.add(goto_programt::make_skip(source_location)));
 }
 
+symbol_exprt asm_approximationt::snapshot(
+  const exprt &value,
+  const std::string &base_name,
+  const irep_idt &function_id,
+  const source_locationt &source_location,
+  std::vector<symbol_exprt> &temporaries,
+  goto_programt &dest)
+{
+  // the temporary is assigned, and must not be subject to --nondet-volatile
+  typet type = value.type();
+  type.remove(ID_C_constant);
+  type.remove(ID_C_volatile);
+  const symbolt &tmp = get_fresh_aux_symbol(
+    type,
+    id2string(function_id),
+    base_name,
+    source_location,
+    ID_C,
+    symbol_table);
+  const symbol_exprt tmp_expr = tmp.symbol_expr();
+  temporaries.push_back(tmp_expr);
+  dest.add(goto_programt::make_decl(tmp_expr, source_location));
+  dest.add(goto_programt::make_assignment(
+    tmp_expr, typecast_exprt::conditional_cast(value, type), source_location));
+  return tmp_expr;
+}
+
+exprt asm_approximationt::at_current_address(
+  const exprt &lvalue,
+  const irep_idt &function_id,
+  const source_locationt &source_location,
+  std::vector<symbol_exprt> &temporaries,
+  goto_programt &dest)
+{
+  exprt result = lvalue;
+  std::vector<member_exprt> bit_field_members;
+  while(result.id() == ID_member && result.type().id() == ID_c_bit_field)
+  {
+    bit_field_members.push_back(to_member_expr(result));
+    result = to_member_expr(result).struct_op();
+  }
+
+  if(!has_constant_address(result))
+  {
+    result = dereference_exprt{snapshot(
+      address_of_exprt{result},
+      "asm_address",
+      function_id,
+      source_location,
+      temporaries,
+      dest)};
+  }
+
+  for(auto it = bit_field_members.rbegin(); it != bit_field_members.rend();
+      ++it)
+  {
+    result = member_exprt{result, it->get_component_name(), it->type()};
+  }
+
+  return result;
+}
+
+void asm_approximationt::assign_outputs(
+  const std::vector<outputt> &outputs,
+  goto_programt &instructions,
+  const irep_idt &function_id,
+  const source_locationt &source_location,
+  goto_programt &dest)
+{
+  std::vector<symbol_exprt> temporaries;
+
+  // 1. the values and addresses before the statement executes
+  std::vector<std::pair<exprt, std::optional<exprt>>> assignments;
+  for(const auto &output : outputs)
+  {
+    std::optional<exprt> value;
+    if(output.value.has_value())
+    {
+      const exprt &v = *output.value;
+      if(
+        v.is_constant() ||
+        (v.id() == ID_address_of &&
+         has_constant_address(to_address_of_expr(v).object())))
+      {
+        value = v;
+      }
+      else
+      {
+        value = snapshot(
+          v, "asm_value", function_id, source_location, temporaries, dest);
+      }
+    }
+    assignments.emplace_back(
+      at_current_address(
+        output.lvalue, function_id, source_location, temporaries, dest),
+      std::move(value));
+  }
+
+  // 2. the instructions
+  dest.destructive_append(instructions);
+
+  // 3. the outputs
+  for(const auto &assignment : assignments)
+  {
+    if(assignment.second.has_value())
+    {
+      dest.add(goto_programt::make_assignment(
+        assignment.first,
+        typecast_exprt::conditional_cast(
+          *assignment.second, assignment.first.type()),
+        source_location));
+    }
+    else
+      havoc_lvalue(assignment.first, source_location, dest);
+  }
+
+  for(auto it = temporaries.rbegin(); it != temporaries.rend(); ++it)
+    dest.add(goto_programt::make_dead(*it, source_location));
+}
+
 void asm_approximationt::operator()(
   const asm_footprintt &footprint,
   const std::vector<symbol_exprt> &address_taken_locals,
@@ -250,21 +370,6 @@ void asm_approximationt::operator()(
 
   // 2. record the values of addresses before any of them is changed, as the
   // instructions below may change the objects these are stored in
-  auto snapshot = [&](const exprt &value) -> exprt
-  {
-    const symbolt &tmp = get_fresh_aux_symbol(
-      value.type(),
-      id2string(function_id),
-      "asm_address",
-      source_location,
-      ID_C,
-      symbol_table);
-    const symbol_exprt tmp_expr = tmp.symbol_expr();
-    temporaries.push_back(tmp_expr);
-    dest.add(goto_programt::make_decl(tmp_expr, source_location));
-    dest.add(goto_programt::make_assignment(tmp_expr, value, source_location));
-    return tmp_expr;
-  };
 
   // pointers, and the values of the pointers stored in objects of static
   // lifetime if the statement may access arbitrary memory
@@ -290,32 +395,16 @@ void asm_approximationt::operator()(
         continue;
       }
     }
-    pointers.push_back(snapshot(address));
+    pointers.push_back(snapshot(
+      address, "asm_address", function_id, source_location, temporaries, dest));
   }
 
-  // the lvalues written, with addresses evaluated before the statement; for
-  // bit fields, whose address cannot be taken, record the address of the
-  // enclosing object
+  // the lvalues written, with addresses evaluated before the statement
   std::vector<exprt> writes;
   for(const auto &write : footprint.writes)
   {
-    exprt lvalue = write;
-    std::vector<member_exprt> bit_field_members;
-    while(lvalue.id() == ID_member && lvalue.type().id() == ID_c_bit_field)
-    {
-      bit_field_members.push_back(to_member_expr(lvalue));
-      lvalue = to_member_expr(lvalue).struct_op();
-    }
-
-    if(!has_constant_address(lvalue))
-      lvalue = dereference_exprt{snapshot(address_of_exprt{lvalue})};
-
-    for(auto it = bit_field_members.rbegin(); it != bit_field_members.rend();
-        ++it)
-    {
-      lvalue = member_exprt{lvalue, it->get_component_name(), it->type()};
-    }
-    writes.push_back(lvalue);
+    writes.push_back(at_current_address(
+      write, function_id, source_location, temporaries, dest));
   }
 
   // 3. the objects pointed to
