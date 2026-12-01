@@ -58,6 +58,16 @@ protected:
 void cpp_convert_typet::set_attributes(typet &type) const
 {
   ansi_c_convert_typet::set_attributes(type);
+  // N5008 [dcl.fct]/9: cv-qualifiers added on top of a function type are
+  // ignored; there are no cv-qualified function types.  `const T &' with T a
+  // function type (the `std::fixed' manipulator passed to a template
+  // operator<<, CBMC's own cover_goals_report_util.cpp) made the referenced
+  // function type const, which then matched no pointer to function.
+  if(type.id() == ID_code)
+  {
+    type.remove(ID_C_constant);
+    type.remove(ID_C_volatile);
+  }
   for(typet *element = &type; element->id() == ID_array;)
   {
     element = &to_array_type(*element).element_type();
