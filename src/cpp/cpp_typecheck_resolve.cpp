@@ -12685,6 +12685,15 @@ void cpp_typecheck_resolvet::deduce_from_call_arguments(
       // sorts of trouble.
       cpp_convert_plain_type(arg_type, cpp_typecheck.get_message_handler());
 
+      // N5008 [dcl.fct]/5: a parameter of type "array of T" is adjusted to
+      // "pointer to T", and deduction uses the adjusted type ([temp.deduct
+      // .call]/1).  Deducing from the array type, `template <class C> int
+      // k(C p[])' did not match a `char *' argument, nor Catch2's
+      // `template <class CharT> int run(int, CharT const *const argv[])'
+      // main's `char **argv' (CBMC's own unit_tests.cpp, dog-fooding).
+      if(arg_type.id() == ID_array)
+        arg_type = pointer_type(to_array_type(arg_type).element_type());
+
       // Per [temp.deduct.call]/1: resolve remaining simple cpp_name
       // types to actual types for deduction via scope lookup.
       if(
