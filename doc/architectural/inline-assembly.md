@@ -147,7 +147,11 @@ the statement is not interpreted. The store-exclusive succeeds
 nondeterministically: the architecture permits spurious failures, and a
 store-exclusive without a load-exclusive in the same statement may succeed if
 a load-exclusive executed before. After `clrex` or a store-exclusive, a
-store-exclusive fails.
+store-exclusive fails, unless a label or a load-exclusive comes in between:
+the monitor state is decided along the control flow, and a branch to the
+label may skip the instruction that cleared the monitor
+(`asm_lowering_contextt::define_label` forgets that the monitor is
+cleared).
 
 For `asm goto`, goto conversion creates a variable that selects the label to
 jump to (`code_asm_gcct::goto_target`) and dispatches on it after the

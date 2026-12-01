@@ -147,10 +147,13 @@ public:
   void end_exclusive();
 
   /// The exclusive monitor is cleared (by `clrex`, or by a
-  /// store-exclusive): a later store-exclusive in this statement fails.
+  /// store-exclusive): a later store-exclusive fails, unless a label (which
+  /// a branch may reach with the monitor set) or a load-exclusive comes
+  /// first.
   void clear_exclusive();
 
-  /// \return True iff the exclusive monitor is known to be cleared.
+  /// \return True iff the exclusive monitor is known to be cleared on all
+  ///   paths to the current position.
   bool exclusive_cleared() const
   {
     return monitor_cleared;
@@ -260,6 +263,8 @@ protected:
   /// where the exclusive access region ended by the current instruction
   /// started
   std::optional<goto_programt::targett> ended_exclusive_start;
+  /// whether the exclusive monitor is cleared on all paths to the current
+  /// position (see \ref exclusive_cleared)
   bool monitor_cleared = false;
   /// the canonical names of the hardware registers that are written
   std::set<std::string> written_registers;
