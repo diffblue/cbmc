@@ -9792,6 +9792,19 @@ void cpp_typecheckt::typecheck_side_effect_function_call(
   {
     const auto &name = to_cpp_name(expr.function());
     const irep_idt &bn = name.get_base_name();
+    // The operand walk (typecheck_expr_operands) has type-checked the
+    // arguments of the built-ins below already.  Type-checking a resolved
+    // call among them again converts its converted arguments once more: a
+    // class rvalue bound to a `T &&' parameter is an xvalue by then, an
+    // lvalue to the conversion, and `__builtin_constant_p(g(T{}))' with
+    // `int g(T &&)' failed with "invalid implicit conversion from 'T &' to
+    // 'T &&'" (Catch2's CHECK under GCC, dog-fooding).  The generic path
+    // below takes an argument with a type as type-checked, too.
+    const auto typecheck_argument = [this](exprt &arg)
+    {
+      if(arg.type().is_nil() || arg.type().id().empty())
+        typecheck_expr(arg);
+    };
     // Clang's library-support intrinsics: per clang's documentation
     // __builtin_operator_new/__builtin_operator_delete behave exactly
     // like a call to '::operator new(args)' / '::operator delete(args)'
@@ -9806,7 +9819,7 @@ void cpp_typecheckt::typecheck_side_effect_function_call(
     if(bn == "__builtin_operator_new" && !expr.arguments().empty())
     {
       exprt size_arg = expr.arguments().front();
-      typecheck_expr(size_arg);
+      typecheck_argument(size_arg);
       side_effect_exprt alloc{
         ID_allocate,
         {std::move(size_arg), false_exprt()},
@@ -9818,7 +9831,7 @@ void cpp_typecheckt::typecheck_side_effect_function_call(
     if(bn == "__builtin_operator_delete")
     {
       for(auto &arg : expr.arguments())
-        typecheck_expr(arg);
+        typecheck_argument(arg);
       exprt nil = nil_exprt{};
       exprt as_void("already_typechecked");
       // no-op: evaluate to a void constant expression
@@ -9844,7 +9857,7 @@ void cpp_typecheckt::typecheck_side_effect_function_call(
         throw 0;
       }
       exprt arg = expr.arguments().front();
-      typecheck_expr(arg);
+      typecheck_argument(arg);
       // [conv.array], [conv.func]: the argument is a prvalue pointer
       add_implicit_dereference(arg);
       if(arg.type().id() == ID_array)
@@ -9878,7 +9891,7 @@ void cpp_typecheckt::typecheck_side_effect_function_call(
         throw 0;
       }
       exprt arg = expr.arguments().front();
-      typecheck_expr(arg);
+      typecheck_argument(arg);
       add_implicit_dereference(arg);
       if(arg.type().id() != ID_unsignedbv)
       {
@@ -9901,7 +9914,7 @@ void cpp_typecheckt::typecheck_side_effect_function_call(
       side_effect_expr_function_callt call = expr;
       for(auto &arg : call.arguments())
       {
-        typecheck_expr(arg);
+        typecheck_argument(arg);
         add_implicit_dereference(arg);
       }
       call.function() = symbol_exprt{bn, typet{}};
@@ -9936,7 +9949,7 @@ void cpp_typecheckt::typecheck_side_effect_function_call(
       exprt arg = expr.arguments().front();
       {
         unevaluated_operandt unevaluated{*this};
-        typecheck_expr(arg);
+        typecheck_argument(arg);
       }
       add_implicit_dereference(arg);
       if(
@@ -9975,7 +9988,7 @@ void cpp_typecheckt::typecheck_side_effect_function_call(
        bn == "__builtin_isnan" || bn == "__builtin_isnormal") &&
       expr.arguments().size() == 1)
     {
-      typecheck_expr(expr.arguments()[0]);
+      typecheck_argument(expr.arguments()[0]);
       exprt arg = expr.arguments()[0];
       exprt result;
       if(bn == "__builtin_isfinite")
