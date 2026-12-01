@@ -6977,6 +6977,13 @@ exprt cpp_typecheck_resolvet::resolve(
 
   // this changes the scope
   resolve_scope(cpp_name, base_name, template_args);
+  // N5008 [class.access.base]/5: the naming class of a qualified name
+  // `N::m' is N, the class its nested-name-specifier names
+  const cpp_scopet *const qualifying_scope =
+    cpp_name.is_qualified() &&
+        cpp_typecheck.cpp_scopes.current_scope().is_class()
+      ? &cpp_typecheck.cpp_scopes.current_scope()
+      : nullptr;
 
   // N5008 [class.access.general]/6, [class.access.base]/4: access -- e.g.
   // of the base class an argument is converted to while a qualified name
@@ -8950,6 +8957,35 @@ resolved_after_strip:
   cpp_scopet *access_scope =
     fargs.naming_scope != nullptr ? fargs.naming_scope : original_scope;
 
+  // The class a member is named in ([class.access.base]/5): the qualifying
+  // class of a qualified name, if the member is one of its components (an
+  // inherited member is a copy marked ID_from_base, with its access in that
+  // class), else the class declaring the member.  Judging
+  // `derived::parse' in a friend of derived by base, which declares the
+  // protected static member function, rejected it (CBMC's own
+  // restrict_function_pointers unit test, dog-fooding).
+  const auto naming_class = [&](const irep_idt &member) -> const struct_typet *
+  {
+    if(qualifying_scope != nullptr)
+    {
+      const symbolt *qualifying_class =
+        cpp_typecheck.symbol_table.lookup(qualifying_scope->identifier);
+      if(
+        qualifying_class != nullptr && qualifying_class->type.id() == ID_struct)
+      {
+        const struct_typet &struct_type =
+          to_struct_type(qualifying_class->type);
+        if(struct_type.has_component(member))
+          return &struct_type;
+      }
+    }
+    const symbolt *class_sym =
+      member_class_symbol(cpp_typecheck.symbol_table, member);
+    if(class_sym != nullptr && class_sym->type.id() == ID_struct)
+      return &to_struct_type(class_sym->type);
+    return nullptr;
+  };
+
   // Access control check for class members resolved via qualified names.
   // The get_component path sets ID_C_not_accessible, but qualified name
   // resolution bypasses get_component, so we check here.
@@ -8969,11 +9005,9 @@ resolved_after_strip:
       auto pos = id_str.rfind("::");
       if(pos != std::string::npos)
       {
-        const symbolt *class_sym =
-          member_class_symbol(cpp_typecheck.symbol_table, result_id);
-        if(class_sym != nullptr && class_sym->type.id() == ID_struct)
+        if(const struct_typet *named_in = naming_class(result_id))
         {
-          const struct_typet &struct_type = to_struct_type(class_sym->type);
+          const struct_typet &struct_type = *named_in;
           for(const auto &comp : struct_type.components())
           {
             if(comp.get_name() == result_id)
@@ -9031,11 +9065,9 @@ resolved_after_strip:
         auto pos = id_str.rfind("::");
         if(pos != std::string::npos)
         {
-          const symbolt *class_sym =
-            member_class_symbol(cpp_typecheck.symbol_table, comp_name);
-          if(class_sym != nullptr && class_sym->type.id() == ID_struct)
+          if(const struct_typet *named_in = naming_class(comp_name))
           {
-            const struct_typet &struct_type = to_struct_type(class_sym->type);
+            const struct_typet &struct_type = *named_in;
             for(const auto &comp : struct_type.components())
             {
               if(comp.get_name() == comp_name)

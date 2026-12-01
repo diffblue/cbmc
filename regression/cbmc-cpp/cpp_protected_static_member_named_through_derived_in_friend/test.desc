@@ -1,0 +1,20 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ friend of the derived class: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+is not accessible
+^CONVERSION ERROR$
+--
+N5008 [class.access.base]/5.3: the naming class of `derived::parse' is
+derived, where the inherited parse is protected, and a friend of derived may
+name it.  The access of a member named by a qualified name was judged in the
+class declaring it, base, where test is no friend ("member
+'base::parse(signed_int)' is not accessible").  g++ 13 and clang++ 18 accept
+this program, and it fails only its WRONG assertion.
