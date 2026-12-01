@@ -5704,7 +5704,10 @@ bool cpp_typecheckt::operator_is_overloaded(exprt &expr)
       typet op0_operator_type = to_multi_ary_expr(expr).op0().type();
       if(is_reference(op0_operator_type))
         op0_operator_type = to_reference_type(op0_operator_type).base_type();
-      if(op0_operator_type.id() == ID_struct_tag)
+      // a union is a class, too ([class.pre]/1), with member operators
+      if(
+        op0_operator_type.id() == ID_struct_tag ||
+        op0_operator_type.id() == ID_union_tag)
       {
         const irep_idt &struct_identifier =
           op0_operator_type.get(ID_identifier);
@@ -5732,8 +5735,8 @@ bool cpp_typecheckt::operator_is_overloaded(exprt &expr)
         // non-member non-template operator@ before instantiating the member
         // template's body ([over.match.best.general]/2.4, [temp.inst]).
         bool member_has_template_op = false;
-        const struct_typet &class_type =
-          follow_tag(struct_tag_typet{struct_identifier});
+        const struct_union_typet &class_type =
+          follow_tag(to_struct_or_union_tag_type(op0_operator_type));
         for(const auto &c : class_type.components())
         {
           // Inherited operators are member candidates too: the qualified
@@ -10686,8 +10689,12 @@ void cpp_typecheckt::typecheck_side_effect_function_call(
       return;
     }
   }
-  else if(expr.function().type().id() == ID_struct_tag)
+  else if(
+    expr.function().type().id() == ID_struct_tag ||
+    expr.function().type().id() == ID_union_tag)
   {
+    // [over.call]/1: a call of an object of class type, a union being one
+    // ([class.pre]/1), calls its operator()
     const cpp_namet cppname("operator()", expr.source_location());
 
     // The function expression evaluates to a struct value (e.g., F()).

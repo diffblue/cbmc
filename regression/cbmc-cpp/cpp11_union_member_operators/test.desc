@@ -1,0 +1,25 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ operator==: SUCCESS$
+^\[main\.assertion\.2\] line \d+ operator\[\]: SUCCESS$
+^\[main\.assertion\.3\] line \d+ operator\(\): SUCCESS$
+^\[main\.assertion\.4\] line \d+ operator\+=: SUCCESS$
+^\[main\.assertion\.5\] line \d+ unary operator-: SUCCESS$
+^\[main\.assertion\.6\] line \d+ unary operator\*: SUCCESS$
+^\[main\.assertion\.7\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [class.pre]/1, [over.match.oper]/3.1, [over.call]/1: a union is a
+class, so for an operator applied to a union the union's member operator
+functions are candidates, and a call of a union object calls its operator().
+Only structs were considered: `*h.alloc' with libstdc++'s
+_Node_handle_common::_Optional_alloc, a union with a member operator*, was
+"not a pointer" (_Rb_tree::_M_reinsert_node_unique of a std::map in CBMC's
+dfcc_infer_loop_assigns.cpp, dog-fooding).
