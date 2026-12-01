@@ -74,7 +74,7 @@ values are reserved, and barriers with them are not modeled.
 | Instruction | Effect in CBMC |
 |---|---|
 | `sync`, `hwsync` | Full memory barrier |
-| `lwsync` | Lightweight sync (all fences except write-after-read) |
+| `lwsync` | Lightweight sync: orders loads before later loads and stores, and stores before later stores, but not stores before later loads |
 | `eieio` | Orders stores before later stores |
 | `isync` | Empty fence; no observable effect unless combined with a branch |
 | `nop` | No effect |
@@ -172,6 +172,14 @@ member access such as `s.a` names the variable `s`.
 - CBMC does not check whether the instructions are valid for the target
   architecture: for example, `sync` is modeled as a Power barrier regardless
   of the `--arch` option.
+- CBMC has a single rounding mode, `__CPROVER_rounding_mode`, which applies
+  to all floating-point operations, while x86 processors have one for x87
+  operations (set by `fldcw`) and one for SSE operations (set by
+  `ldmxcsr`). Both instructions set CBMC's rounding mode, and `fstcw`,
+  `fnstcw`, and `stmxcsr` all read it. On x86-64, where `float` and `double`
+  arithmetic uses SSE, `fldcw` thus changes how CBMC rounds these operations
+  although the processor does not, and CBMC may prove properties that fail
+  on hardware. C libraries set both control registers in `fesetround`.
 - You can use `goto-instrument --show-goto-functions` (or
   `cbmc --show-goto-functions`) to inspect how an inline-assembly statement
   was translated.
