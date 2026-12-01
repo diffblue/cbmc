@@ -5,7 +5,14 @@ Each case is one inline assembly statement, with the C variables it reads and
 writes. The harness compiles and runs it on hardware (or an emulator) to
 discover the expected results, then emits a CBMC regression test that pins
 them. A case must therefore be deterministic: no reads of uninitialised
-storage, timers, or I/O.
+storage, timers, or I/O, and no results that the architecture leaves undefined
+(such as undefined flags, or the result of x86 bsr of 0). A wrong semantics is
+only detected for the outputs that a case copies back to io, and for the
+sampled inputs.
+
+The random input vectors of a case are seeded with 1000 plus its index in its
+list: append new cases, so that the vectors of the existing cases stay the
+same.
 """
 
 from dataclasses import dataclass, field
@@ -18,9 +25,11 @@ class Case:
     statement: str
     # (C type, name, array length or None) for each variable, in io order
     variables: List[Tuple[str, str, Optional[int]]]
-    # explicit input vectors (each a list of values, in io order)
+    # explicit input vectors (each a list of values, in io order), which are
+    # all used, whatever ASM_DIFF_MAX_VECTORS is
     inputs: List[List[int]] = field(default_factory=list)
-    # number of input vectors (explicit plus random)
+    # number of input vectors: random ones are added to the explicit ones up
+    # to this number, or up to ASM_DIFF_MAX_VECTORS if that is lower
     vectors: int = 8
     prologue: str = ''
     # code after the statement, for example to copy a result that the
