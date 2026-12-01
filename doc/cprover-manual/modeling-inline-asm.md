@@ -207,12 +207,12 @@ member access such as `s.a` names the variable `s`.
   (counting the pointer's own previous value), and only until the pointers
   that one statement restricts to their candidates have 65536 candidate
   values in total. Otherwise, the pointer is assigned an arbitrary value,
-  and a warning is printed. Such a pointer may
-  point to any object whose address is stored anywhere, or be invalid:
-  dereferencing it considers all these objects, which is slow if there are
-  many, and the pointer checks of the dereference fail. Pointers in unions and
-  in arrays of more than 64 elements, or of a size that is not constant, are
-  assigned arbitrary values.
+  and a warning is printed. Such a pointer may point to any object whose
+  address is stored anywhere, to any reachable object of a compatible type,
+  or be invalid: dereferencing it considers all these objects, which is slow
+  if there are many, and the pointer checks of the dereference fail.
+  Pointers in unions and in arrays of more than 64 elements, or of a size
+  that is not constant, are assigned arbitrary values.
 - Constant objects are not changed.
 - Symbolic execution (`cbmc`) computes the reachable objects most
   precisely. The static analyses use their own pointer analyses: the value

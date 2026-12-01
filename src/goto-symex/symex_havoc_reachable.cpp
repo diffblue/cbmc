@@ -836,17 +836,20 @@ void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
 
   // An arbitrary pointer: a temporary that is never assigned, and hence
   // unconstrained, whose value set is that of a nondeterministic pointer (any
-  // object in the value set, or null). Assigning a nondeterministic pointer
-  // instead would compute this value set anew for each pointer, visiting the
-  // value sets of all pointers assigned before: the time would grow
-  // quadratically with the number of such pointers. Instead, the value set is
-  // computed once per statement, and shared.
+  // object in the value set, or null), plus the reachable objects of a
+  // compatible type, whose addresses the statement may store even if no
+  // pointer points to them. Assigning a nondeterministic pointer instead
+  // would compute this value set anew for each pointer, visiting the value
+  // sets of all pointers assigned before: the time would grow quadratically
+  // with the number of such pointers. Instead, the value set is computed once
+  // per statement (and target type), and shared.
+  const typet void_pointer = pointer_type(empty_typet{});
   std::optional<exprt> any_pointer;
+  std::unordered_map<typet, exprt, irep_hash> any_pointer_by_type;
   auto arbitrary_pointer = [&](const typet &type)
   {
     if(!any_pointer.has_value())
     {
-      const typet void_pointer = pointer_type(empty_typet{});
       any_pointer =
         state.rename<L1>(new_temporary("any_pointer", void_pointer), ns).get();
       state.value_set.assign(
@@ -856,9 +859,36 @@ void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
         true,
         false);
     }
+    const typet key = is_generic_pointer(type)
+                        ? typet{empty_typet{}}
+                        : to_pointer_type(type).base_type();
+    auto any_of_type = any_pointer_by_type.find(key);
+    if(any_of_type == any_pointer_by_type.end())
+    {
+      const exprt pointer =
+        state.rename<L1>(new_temporary("any_pointer", void_pointer), ns).get();
+      state.value_set.assign(pointer, *any_pointer, ns, true, false);
+      value_sett::object_mapt compatible;
+      for(std::size_t j = pointers.size(); j < candidates.size(); ++j)
+      {
+        if(is_compatible_pointer(type, candidates[j].type()))
+        {
+          state.value_set.insert(
+            compatible,
+            candidate_objects[j - pointers.size()],
+            value_sett::offsett{});
+        }
+      }
+      state.value_set.update_entry(
+        value_sett::entryt{to_ssa_expr(pointer).get_identifier(), ""},
+        void_pointer,
+        compatible,
+        true);
+      any_of_type = any_pointer_by_type.emplace(key, pointer).first;
+    }
     const symbol_exprt result = new_temporary("arbitrary_pointer", type);
     state.value_set.assign(
-      state.rename<L1>(result, ns).get(), *any_pointer, ns, true, false);
+      state.rename<L1>(result, ns).get(), any_of_type->second, ns, true, false);
     return result;
   };
 
