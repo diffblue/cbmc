@@ -401,11 +401,14 @@ bool asm_aarch64_semanticst::parse_immediate_tokens(
   if(token.kind == asm_tokent::kindt::OPERAND)
   {
     const asm_operandt &bound = ctx.operands.operands.at(token.index);
-    if(bound.kind == asm_operandt::kindt::IMMEDIATE)
-      value = ctx.operand_immediate(token.index);
-    else
+    if(bound.kind != asm_operandt::kindt::IMMEDIATE)
       return ctx.fail(
         "operand %" + std::to_string(token.index) + " is not an immediate");
+    // %c prints the constant like a plain reference; other modifiers (such
+    // as %n, which negates it) change what is printed
+    if(!token.modifier.empty() && token.modifier != "c")
+      return ctx.fail("unsupported operand modifier %" + token.modifier);
+    value = ctx.operand_immediate(token.index);
     if(negative)
       value = unary_minus_exprt{value};
     return true;
@@ -512,6 +515,18 @@ bool asm_aarch64_semanticst::parse_operand(
       return true;
 
     case asm_operandt::kindt::IMMEDIATE:
+      if(
+        (first.modifier == "w" || first.modifier == "x") &&
+        numeric_cast<mp_integer>(ctx.operand_immediate(first.index)) == 0)
+      {
+        // %w and %x print the constant 0 as wzr and xzr
+        operand.kind = a64_operandt::kindt::REGISTER;
+        operand.zero_register = true;
+        operand.width = first.modifier == "x" ? 64 : 32;
+        return true;
+      }
+      if(!first.modifier.empty() && first.modifier != "c")
+        return ctx.fail("unsupported operand modifier %" + first.modifier);
       operand.kind = a64_operandt::kindt::IMMEDIATE;
       operand.value = ctx.operand_immediate(first.index);
       return true;
