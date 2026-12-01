@@ -81,6 +81,97 @@ TEST_CASE("split_asm_template", "[core][assembler][asm_template]")
     REQUIRE_FALSE(error.empty());
   }
 
+  SECTION("references to C labels")
+  {
+    asm_operandst operands;
+    operands.operands.resize(1);
+    operands.labels = {"main::1::done"};
+    operands.label_names = {"done"};
+
+    REQUIRE(split_asm_template(
+      "jz %l1\n\tjmp %l[done]", syntax, &operands, instructions, error));
+    REQUIRE(instructions.size() == 2);
+    for(const auto &instruction : instructions)
+    {
+      REQUIRE(instruction.operands.size() == 1);
+      const asm_tokent &label = instruction.operands[0][0];
+      REQUIRE(label.kind == asm_tokent::kindt::C_LABEL);
+      REQUIRE(label.index == 0);
+    }
+
+    // labels are numbered after the operands
+    REQUIRE_FALSE(
+      split_asm_template("jmp %l0", syntax, &operands, instructions, error));
+  }
+
+  SECTION("local labels")
+  {
+    REQUIRE(split_asm_template(
+      "1: jmp 1f\n1: jnz 1b\n0: jmp 0b", syntax, nullptr, instructions, error));
+    REQUIRE(instructions.size() == 3);
+
+    REQUIRE(instructions[0].labels == std::vector<std::string>{"1"});
+    const asm_tokent &forward = instructions[0].operands[0][0];
+    REQUIRE(forward.kind == asm_tokent::kindt::LOCAL_LABEL);
+    REQUIRE(forward.text == "1");
+    REQUIRE_FALSE(forward.backward);
+
+    const asm_tokent &backward = instructions[1].operands[0][0];
+    REQUIRE(backward.kind == asm_tokent::kindt::LOCAL_LABEL);
+    REQUIRE(backward.text == "1");
+    REQUIRE(backward.backward);
+
+    // 0b is a reference to the local label 0, not a binary number
+    const asm_tokent &zero = instructions[2].operands[0][0];
+    REQUIRE(zero.kind == asm_tokent::kindt::LOCAL_LABEL);
+    REQUIRE(zero.text == "0");
+    REQUIRE(zero.backward);
+  }
+
+  SECTION("%= and modifiers")
+  {
+    asm_operandst operands;
+    operands.operands.resize(2);
+
+    REQUIRE(split_asm_template(
+      "addl $%n1, %0\n\t.long %=", syntax, &operands, instructions, error));
+    REQUIRE(instructions.size() == 2);
+
+    const asm_token_listt &immediate = instructions[0].operands[0];
+    REQUIRE(immediate.size() == 2);
+    REQUIRE(immediate[0].is_punctuation('$'));
+    REQUIRE(immediate[1].kind == asm_tokent::kindt::OPERAND);
+    REQUIRE(immediate[1].index == 1);
+    REQUIRE(immediate[1].modifier == "n");
+
+    // a number unique to the instance of the statement
+    REQUIRE(instructions[1].mnemonic == ".long");
+    REQUIRE(instructions[1].operands[0][0].kind == asm_tokent::kindt::NUMBER);
+  }
+
+  SECTION("numbers as GAS reads them")
+  {
+    REQUIRE(split_asm_template(
+      "movl $010, %eax; movl $0x1F, %eax; movl $0b101, %eax; movl $10, %eax",
+      syntax,
+      nullptr,
+      instructions,
+      error));
+    REQUIRE(instructions.size() == 4);
+    const mp_integer expected[] = {8, 31, 5, 10};
+    for(std::size_t i = 0; i < 4; ++i)
+    {
+      const asm_token_listt &immediate = instructions[i].operands[0];
+      REQUIRE(immediate.size() == 2);
+      REQUIRE(immediate[1].kind == asm_tokent::kindt::NUMBER);
+      REQUIRE(immediate[1].number == expected[i]);
+    }
+
+    // 8 is not an octal digit
+    REQUIRE_FALSE(split_asm_template(
+      "movl $08, %eax", syntax, nullptr, instructions, error));
+  }
+
   SECTION("basic assembly: % is not special")
   {
     REQUIRE(
