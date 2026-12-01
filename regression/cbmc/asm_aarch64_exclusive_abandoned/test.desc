@@ -1,0 +1,21 @@
+CORE gcc-only
+main.c
+--arch arm64 --unwind 2 --no-unwinding-assertions
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 49 cmpwait does not write: SUCCESS$
+^\[main\.assertion\.2\] line 51 cmpxchg returns the old value: SUCCESS$
+^\[main\.assertion\.3\] line 52 cmpxchg stores if equal: SUCCESS$
+^\[main\.assertion\.4\] line 53 cmpxchg returns the value: SUCCESS$
+^\[main\.assertion\.5\] line 54 cmpxchg does not store if different: SUCCESS$
+^\[main\.assertion\.6\] line 66 plain store: SUCCESS$
+^\[main\.assertion\.7\] line 67 status matches the store: SUCCESS$
+^\[main\.assertion\.8\] line 68 store-exclusive succeeds: FAILURE$
+^\[main\.assertion\.9\] line 69 store-exclusive fails: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+approximating inline assembly
+--
+The statements are interpreted. On qemu-aarch64, the store-exclusive after the
+plain store succeeds; the architecture permits it to fail.

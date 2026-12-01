@@ -716,9 +716,9 @@ bool asm_lowering_contextt::prepare(
 
 void asm_lowering_contextt::define_label(const std::string &name)
 {
-  // a jump into an exclusive access region would bypass its start
-  if(exclusive_open())
-    fail("label between load-exclusive and store-exclusive");
+  // a jump to the label would bypass the start of an open exclusive access
+  // region
+  abandon_exclusive();
   // a branch to the label may skip the instruction that cleared the
   // exclusive monitor
   monitor_cleared = false;
@@ -752,8 +752,9 @@ bool asm_lowering_contextt::branch(
   const exprt &condition)
 {
   note_reads(condition);
-  if(exclusive_open())
-    return fail("branch between load-exclusive and store-exclusive");
+  // the atomic section of an exclusive access region cannot extend to the
+  // branch target
+  abandon_exclusive();
 
   if(target.kind == asm_tokent::kindt::C_LABEL)
   {
