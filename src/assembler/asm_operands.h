@@ -40,6 +40,12 @@ struct asm_operandt
   };
 
   kindt kind = kindt::REGISTER;
+  /// whether the constraint allows memory: for an operand of kind REGISTER,
+  /// GCC may choose either, see \ref asm_operandst::memory_alternative
+  bool may_be_memory = false;
+  /// whether the constraint allows an immediate (for inputs only): for an
+  /// operand of kind REGISTER, GCC may print the constant instead
+  bool may_be_immediate = false;
   bool is_output = false;
   /// true for inputs and for `+` outputs
   bool is_read = false;
@@ -54,6 +60,9 @@ struct asm_operandt
   std::string flag_condition;
   /// for inputs with a matching constraint: the output they initialise
   std::optional<std::size_t> tied_output;
+
+  /// \return Whether \p expr designates an object (rather than a value)
+  bool is_lvalue() const;
 };
 
 /// The operand interface of a GCC-style inline assembly statement, numbered as
@@ -82,6 +91,14 @@ public:
 
   /// \return the index of the label with base name \p name, if any
   std::optional<std::size_t> find_label(const irep_idt &name) const;
+
+  /// Choose the memory alternative for register operand \p index, whose
+  /// constraint allows memory as well (see \ref asm_operandt::may_be_memory),
+  /// and for the inputs tied to it.
+  /// \param index: the operand
+  /// \param [out] error: why GCC cannot choose memory, if it cannot
+  /// \return true on success
+  bool memory_alternative(std::size_t index, std::string &error);
 
   /// Interpret the operands of \p code.
   /// \param code: the statement

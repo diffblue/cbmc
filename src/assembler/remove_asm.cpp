@@ -18,6 +18,7 @@ Date:   December 2014
 #include <util/arith_tools.h>
 #include <util/c_types.h>
 #include <util/config.h>
+#include <util/fresh_symbol.h>
 #include <util/message.h>
 #include <util/namespace.h>
 #include <util/pointer_expr.h>
@@ -102,6 +103,14 @@ protected:
   bool lower_gcc(
     const irep_idt &function_id,
     const code_asm_gcct &code,
+    goto_programt &dest,
+    std::string &failure);
+
+  bool lower_alternative(
+    const irep_idt &function_id,
+    const code_asm_gcct &code,
+    asm_operandst &operands,
+    const std::vector<asm_instructiont> &instructions,
     goto_programt &dest,
     std::string &failure);
 
@@ -599,6 +608,121 @@ bool remove_asmt::lower_gcc(
     return false;
   }
 
+  // GCC may choose a register or memory for the operands whose constraint
+  // allows both (such as "rm" and "g"), and the effect of the instructions may
+  // depend on the choice: for example, a 32-bit write clears the upper half of
+  // a 64-bit register, but not of memory. Lower every combination of choices,
+  // and choose one of them nondeterministically.
+  std::vector<std::size_t> choices;
+  for(std::size_t i = 0; i < operands.operands.size(); ++i)
+  {
+    const asm_operandt &operand = operands.operands[i];
+    if(
+      operand.kind == asm_operandt::kindt::REGISTER && operand.may_be_memory &&
+      !operand.tied_output.has_value())
+    {
+      choices.push_back(i);
+    }
+  }
+  const std::size_t max_choices = 3;
+  if(choices.size() > max_choices)
+  {
+    failure = "more than " + std::to_string(max_choices) +
+              " operands may be in a register or in memory";
+    return false;
+  }
+
+  std::list<goto_programt> alternatives;
+  for(std::size_t mask = 0; mask < (std::size_t{1} << choices.size()); ++mask)
+  {
+    asm_operandst alternative = operands;
+    for(std::size_t j = 0; j < choices.size(); ++j)
+    {
+      if(
+        (mask & (std::size_t{1} << j)) != 0 &&
+        !alternative.memory_alternative(choices[j], failure))
+      {
+        return false;
+      }
+    }
+    alternatives.emplace_back();
+    if(!lower_alternative(
+         function_id,
+         code,
+         alternative,
+         instructions,
+         alternatives.back(),
+         failure))
+    {
+      return false;
+    }
+  }
+
+  if(alternatives.size() == 1)
+  {
+    dest.destructive_append(alternatives.front());
+    return true;
+  }
+
+  const source_locationt &location = code.source_location();
+  const symbolt *function_symbol = symbol_table.lookup(function_id);
+  const symbol_exprt choice =
+    get_fresh_aux_symbol(
+      bool_typet{},
+      id2string(function_id),
+      "asm_alternative",
+      location,
+      function_symbol == nullptr || function_symbol->mode.empty()
+        ? ID_C
+        : function_symbol->mode,
+      symbol_table)
+      .symbol_expr();
+  goto_programt end;
+  const auto end_target = end.add(goto_programt::make_skip(location));
+  dest.add(goto_programt::make_decl(choice, location));
+  while(!alternatives.empty())
+  {
+    if(alternatives.size() > 1)
+    {
+      // skip this alternative nondeterministically
+      goto_programt next;
+      const auto next_target = next.add(goto_programt::make_skip(location));
+      dest.add(goto_programt::make_assignment(
+        choice, side_effect_expr_nondett{bool_typet{}, location}, location));
+      dest.add(goto_programt::make_goto(next_target, choice, location));
+      dest.destructive_append(alternatives.front());
+      dest.add(goto_programt::make_goto(end_target, location));
+      dest.destructive_append(next);
+    }
+    else
+      dest.destructive_append(alternatives.front());
+    alternatives.pop_front();
+  }
+  dest.destructive_append(end);
+  dest.add(goto_programt::make_dead(choice, location));
+
+  return true;
+}
+
+/// Translates the gcc-style statement \p code, whose operands are
+/// \p operands and whose template consists of \p instructions, using the
+/// instruction semantics of the architecture.
+///
+/// \param function_id: Name of function being processed
+/// \param code: The inline assembly code statement to translate
+/// \param operands: The operands of \p code, with the kind of each chosen
+/// \param instructions: The instructions of the template of \p code
+/// \param dest: The goto program to append the translation to
+/// \param [out] failure: Why \p code is not modeled, if it is not
+/// \return Whether all of \p code is modeled
+bool remove_asmt::lower_alternative(
+  const irep_idt &function_id,
+  const code_asm_gcct &code,
+  asm_operandst &operands,
+  const std::vector<asm_instructiont> &instructions,
+  goto_programt &dest,
+  std::string &failure)
+{
   asm_lowering_contextt ctx{
     symbol_table, function_id, code.source_location(), operands, *semantics};
   if(code.has_goto_target())

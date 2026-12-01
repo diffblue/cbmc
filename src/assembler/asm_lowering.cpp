@@ -525,11 +525,20 @@ bool asm_lowering_contextt::prepare(
 
     case asm_operandt::kindt::MEMORY:
     {
-      const symbol_exprt a = temporary(
-        pointer_type(operand.expr.type()), "addr" + std::to_string(i));
+      exprt object = operand.expr;
+      if(!operand.is_output && !operand.is_lvalue())
+      {
+        // an input that GCC places in memory of its own (for a constraint
+        // such as "rm"), with the checks that apply to the C expression
+        object = temporary(operand.expr.type(), "mem" + std::to_string(i));
+        prologue.add(goto_programt::make_assignment(
+          object, operand.expr, statement_location));
+      }
+      const symbol_exprt a =
+        temporary(pointer_type(object.type()), "addr" + std::to_string(i));
       addresses.emplace(i, a);
-      prologue.add(goto_programt::make_assignment(
-        a, address_of_exprt{operand.expr}, location));
+      prologue.add(
+        goto_programt::make_assignment(a, address_of_exprt{object}, location));
       break;
     }
 

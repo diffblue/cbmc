@@ -41,6 +41,43 @@ std::optional<std::size_t> asm_operandst::find_label(const irep_idt &name) const
   return {};
 }
 
+bool asm_operandt::is_lvalue() const
+{
+  return expr.get_bool(ID_C_lvalue) || expr.id() == ID_symbol ||
+         expr.id() == ID_dereference || expr.id() == ID_index ||
+         expr.id() == ID_member;
+}
+
+bool asm_operandst::memory_alternative(std::size_t index, std::string &error)
+{
+  asm_operandt &operand = operands.at(index);
+  PRECONDITION(
+    operand.kind == asm_operandt::kindt::REGISTER && operand.may_be_memory &&
+    !operand.tied_output.has_value());
+
+  operand.kind = asm_operandt::kindt::MEMORY;
+  operand.fixed_register.clear();
+
+  for(auto &input : operands)
+  {
+    if(input.tied_output == index)
+    {
+      // GCC requires the input to be the same object
+      if(input.expr != operand.expr)
+      {
+        error =
+          "input operand tied to an output that may be in memory is a "
+          "different object";
+        return false;
+      }
+      input.kind = asm_operandt::kindt::MEMORY;
+      input.fixed_register.clear();
+    }
+  }
+
+  return true;
+}
+
 static std::string string_of(const exprt &expr)
 {
   if(expr.id() == ID_string_constant)
@@ -101,7 +138,11 @@ static bool parse_constraint(
     const char c = constraint[pos];
 
     if(c == ',')
-      break; // only the first alternative is used
+    {
+      // GCC may choose any alternative, consistently for all operands
+      error = "constraint \"" + constraint + "\" with several alternatives";
+      return false;
+    }
 
     if(std::isdigit(static_cast<unsigned char>(c)))
     {
@@ -210,6 +251,8 @@ static bool parse_constraint(
   if(operand.tied_output.has_value())
   {
     operand.kind = operands.operands[*operand.tied_output].kind;
+    operand.may_be_memory = false;
+    operand.may_be_immediate = false;
     // an input tied to a memory output is that memory; GCC rejects anything
     // else
     if(
@@ -226,12 +269,19 @@ static bool parse_constraint(
   {
     operand.kind = asm_operandt::kindt::REGISTER;
     operand.fixed_register = fixed;
+    operand.may_be_memory = mem || any;
+    operand.may_be_immediate = (imm || any) && !operand.is_output;
   }
   else if(reg || any)
   {
-    // the compiler may choose a register whenever one is allowed; the effect
-    // on the C value is the same either way
+    // The compiler may choose a register whenever one is allowed. Where it
+    // may also choose memory (see asm_operandst::memory_alternative) or an
+    // immediate, the effect of the instructions may differ: the lowering
+    // models both register and memory, and the semantics fail where an
+    // immediate would make a difference.
     operand.kind = asm_operandt::kindt::REGISTER;
+    operand.may_be_memory = mem || any;
+    operand.may_be_immediate = (imm || any) && !operand.is_output;
   }
   else if(mem)
     operand.kind = asm_operandt::kindt::MEMORY;
@@ -245,22 +295,29 @@ static bool parse_constraint(
 
   // as an rvalue in a register, an array decays to the address of its first
   // element, and a function to its address
-  if(operand.kind == asm_operandt::kindt::REGISTER && !operand.is_output)
+  if(
+    operand.kind == asm_operandt::kindt::REGISTER && !operand.is_output &&
+    (operand.expr.type().id() == ID_array ||
+     operand.expr.type().id() == ID_code))
   {
+    if(operand.may_be_memory)
+    {
+      // in memory, the operand is the array or function itself
+      error = "array or function operand that may be in a register or memory";
+      return false;
+    }
     if(operand.expr.type().id() == ID_array)
     {
       operand.expr = address_of_exprt{
         index_exprt{operand.expr, from_integer(0, c_index_type())}};
     }
-    else if(operand.expr.type().id() == ID_code)
+    else
       operand.expr = address_of_exprt{operand.expr};
   }
 
   if(
     operand.kind == asm_operandt::kindt::MEMORY && !operand.is_output &&
-    !operand.expr.get_bool(ID_C_lvalue) && operand.expr.id() != ID_symbol &&
-    operand.expr.id() != ID_dereference && operand.expr.id() != ID_index &&
-    operand.expr.id() != ID_member)
+    !operand.is_lvalue())
   {
     error = "memory input operand is not an lvalue";
     return false;

@@ -58,6 +58,8 @@ struct x86_operandt
   std::size_t width = 0;
   /// true for the 8-bit registers %ah..%dh and the h modifier
   bool high_byte = false;
+  /// for a reference to an operand of the statement: its index
+  std::optional<std::size_t> index;
 
   // IMMEDIATE
   exprt value;
@@ -90,6 +92,49 @@ const std::set<std::string> &condition_codes()
     "ne", "nz", "be", "na",  "a",   "nbe", "s",  "ns", "p", "pe",
     "np", "po", "l",  "nge", "ge",  "nl",  "le", "ng", "g", "nle"};
   return codes;
+}
+
+/// \return Whether all immediates that the x86 constraint \p constraint
+///   allows are at least 0 and less than \p limit
+bool immediates_below(const std::string &constraint, std::size_t limit)
+{
+  for(const char c : constraint)
+  {
+    switch(c)
+    {
+    case 'I': // 0 to 31
+      if(limit <= 31)
+        return false;
+      break;
+    case 'J': // 0 to 63
+      if(limit <= 63)
+        return false;
+      break;
+    case 'M': // 0 to 3
+      if(limit <= 3)
+        return false;
+      break;
+    case 'i':
+    case 'n':
+    case 's':
+    case 'E':
+    case 'F':
+    case 'K':
+    case 'L':
+    case 'N':
+    case 'O':
+    case 'e':
+    case 'Z':
+    case 'G':
+    case 'C':
+    case 'g':
+    case 'X':
+      return false;
+    default:
+      break;
+    }
+  }
+  return true;
 }
 
 std::size_t suffix_width(char c)
@@ -480,6 +525,7 @@ bool asm_x86_semanticst::parse_register(
 
     operand.kind = x86_operandt::kindt::REGISTER;
     operand.storage = ctx.operand_storage(token.index);
+    operand.index = token.index;
     const std::string &m = token.modifier;
     if(m.empty())
     {
@@ -584,8 +630,14 @@ bool asm_x86_semanticst::parse_memory(
       asm_operandt::kindt::MEMORY)
   {
     const std::size_t index = tokens[pos].index;
-    if(!tokens[pos].modifier.empty())
+    // GCC prints a memory operand the same way with a size modifier
+    const std::string &modifier = tokens[pos].modifier;
+    if(
+      !modifier.empty() && modifier != "b" && modifier != "h" &&
+      modifier != "w" && modifier != "k" && modifier != "q")
+    {
       return ctx.fail("unsupported memory operand modifier");
+    }
     operand.address = ctx.operand_address(index);
     operand.lvalue = dereference_exprt{ctx.operand_address(index)};
     operand.natural_width = ctx.operand_width(index);
@@ -769,6 +821,19 @@ exprt asm_x86_semanticst::read(
   switch(operand.kind)
   {
   case x86_operandt::kindt::REGISTER:
+    if(
+      operand.index.has_value() &&
+      ctx.operands.operands.at(*operand.index).may_be_immediate &&
+      (operand.offset != 0 ||
+       width > reference_bits("", ctx.operand_width(*operand.index))))
+    {
+      // GCC may print the constant instead of the register, and the
+      // instruction then extends it to the width it reads in another way
+      // than a register (or reads its low byte instead of bits 8 to 15)
+      ctx.fail(
+        "operand %" + std::to_string(*operand.index) +
+        ", which may be an immediate, is read at a width other than its own");
+    }
     if(operand.offset == 0 && width == register_width())
       return operand.storage;
     return extract(operand.storage, operand.offset, width);
@@ -1363,6 +1428,18 @@ bool asm_x86_semanticst::lower_sized(
     {
       if(target.environment)
         return ctx.fail("bit string operation on segment memory");
+      if(
+        ops[0].index.has_value() &&
+        ctx.operands.operands.at(*ops[0].index).may_be_immediate &&
+        !immediates_below(
+          ctx.operands.operands.at(*ops[0].index).constraint, w))
+      {
+        // GCC may print the constant instead of the register: an immediate
+        // bit offset is taken modulo the operand size
+        return ctx.fail(
+          "the bit offset of " + base +
+          " may be an immediate, which may exceed the operand size");
+      }
       // the bit offset addresses a bit string starting at the operand:
       // the word is at address + (offset >> log2(w)) * (w / 8)
       const std::size_t pw = config.ansi_c.pointer_width;
