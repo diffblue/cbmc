@@ -1,0 +1,19 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ protected member in an assigned list: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+is not accessible
+^CONVERSION ERROR$
+--
+The elements of a braced right operand of an assignment, type-checked where
+they appear, were type-checked again while the list was converted to the
+parameter of V's copy assignment operator, in V's scope ("member 'dec::bias'
+is not accessible (protected)").  g++ 13 and clang++ 18 accept this program,
+and it fails only its WRONG assertion.

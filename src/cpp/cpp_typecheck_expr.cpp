@@ -12526,6 +12526,35 @@ void cpp_typecheckt::typecheck_side_effect_assignment(side_effect_exprt &expr)
   member.set(ID_component_cpp_name, cpp_name);
   member.add_to_operands(already_typechecked_exprt{to_binary_expr(expr).op0()});
 
+  // N5008 [class.access.general]/6: access to a name is judged where it
+  // appears.  The operand walk type-checked the elements of a braced right
+  // operand ([expr.assign]/9) here; mark them, as
+  // typecheck_braced_argument_elements does for a braced function argument.
+  // Converting the list to the operator's parameter, in the scope of the
+  // parameter's class, type-checked them again: `argv = {bias, f()}' with a
+  // protected member bias and a std::vector<std::string> argv failed with
+  // "member 'bias' is not accessible (protected)" (CBMC's own smt2_dec.cpp,
+  // dog-fooding).
+  exprt &rhs = to_binary_expr(expr).op1();
+  if(rhs.id() == ID_initializer_list)
+  {
+    for(auto &element : rhs.operands())
+    {
+      if(
+        element.id() == ID_initializer_list ||
+        element.id() == ID_already_typechecked ||
+        element.id() == ID_designated_initializer ||
+        element.type().id().empty() || element.type().is_nil())
+      {
+        continue;
+      }
+      element.set(ID_C_braced_element_typechecked, true);
+      typet element_type = element.type();
+      already_typechecked_exprt::make_already_typechecked(element);
+      element.type() = std::move(element_type);
+    }
+  }
+
   side_effect_expr_function_callt new_expr(
     std::move(member),
     {to_binary_expr(expr).op1()},
