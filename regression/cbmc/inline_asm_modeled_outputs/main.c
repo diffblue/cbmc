@@ -28,11 +28,6 @@ int main(void)
   asm("" : "=r"(p), "=r"(q) : "0"(q), "1"(p));
   __CPROVER_assert(p == 2 && q == 1, "swapped");
 
-  // the addresses of the outputs are those before the statement
-  int idx = 0, arr[2] = {0, 0};
-  asm("" : "=r"(idx), "=r"(arr[idx]) : "0"(1), "1"(9));
-  __CPROVER_assert(idx == 1 && arr[0] == 9 && arr[1] == 0, "addresses");
-
   // the upper bits of a wider output are not known
   long long wide = 0;
   int narrow = 3;

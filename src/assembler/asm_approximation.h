@@ -68,7 +68,10 @@ public:
   ///    nondeterministic values to the objects of static lifetime, to the
   ///    objects that pointers stored in objects of static lifetime point to,
   ///    and to \p address_taken_locals;
-  /// 5. assign nondeterministic values to the writes;
+  /// 5. assign nondeterministic values to the writes, at the addresses they
+  ///    had before the statement and, for writes whose address depends on the
+  ///    program state, also at the addresses they have after it, as compilers
+  ///    differ in when they compute these addresses;
   /// 6. assign a nondeterministic rounding mode.
   /// Objects that are reachable only through other pointers (for example, a
   /// caller's local variables or heap objects not referenced by an object of
@@ -120,6 +123,13 @@ public:
   ///   name and excluding objects of static lifetime and constant objects.
   static std::vector<symbol_exprt>
   address_taken_locals(const goto_programt &body, const namespacet &ns);
+
+  /// \return True iff the address of the lvalue \p lvalue (of the object
+  ///   that contains it, for a bit field) depends on the program state, as
+  ///   for `a[i]` or `*p`. Compilers differ in whether they compute the
+  ///   address of such an output operand before or after the statement has
+  ///   written its other outputs.
+  static bool has_state_dependent_address(const exprt &lvalue);
 
   /// Appends to \p dest the expressions contained in \p expr that may hold
   /// addresses, as described for \ref asm_footprintt::addresses.

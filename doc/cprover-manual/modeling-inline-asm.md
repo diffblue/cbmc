@@ -103,7 +103,11 @@ instructions:
   memory location) that the compiler chose for it holds.
 
 All inputs and the addresses of all outputs are evaluated before any output
-is written. In-out operands (those with a `+` constraint) keep their values
+is written. A statement with more than one output, one of which has an
+address that depends on the program state (as `arr[idx]` does), is
+approximated instead: compilers differ in whether they compute that address
+before or after writing the other outputs (GCC at `-O0` computes it after).
+In-out operands (those with a `+` constraint) keep their values
 unless a modeled instruction writes them.
 
 ### Conservative Approximation
@@ -126,7 +130,8 @@ instruction that is not modeled, then
    members) point to, and all local variables of the enclosing function whose
    address is taken are assigned nondeterministic values;
 4. the output operands are assigned nondeterministic values, at the
-   addresses they had before the statement;
+   addresses they had before the statement and, for outputs whose address
+   depends on the program state, also at the addresses they have after it;
 5. the rounding mode is assigned a nondeterministic value.
 
 Step 2 uses `__CPROVER_havoc_object`. The abstract domains of
