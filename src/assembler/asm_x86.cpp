@@ -423,6 +423,11 @@ protected:
     return op;
   }
 
+  /// The operand size of an instruction with suffix width \p suffix (0 if
+  /// none) and \p operands: as for GAS, the suffix or else the size of a
+  /// register operand. GAS does not see the C type of a memory operand: for
+  /// an instruction without suffix and register operands, it uses a default
+  /// size (which depends on the instruction) or rejects it. 0 in this case.
   static std::size_t
   operation_width(const std::vector<x86_operandt> &operands, std::size_t suffix)
   {
@@ -432,11 +437,6 @@ protected:
     {
       if(op.kind == x86_operandt::kindt::REGISTER && op.width != 0)
         return op.width;
-    }
-    for(const auto &op : operands)
-    {
-      if(op.kind == x86_operandt::kindt::MEMORY && op.natural_width != 0)
-        return op.natural_width;
     }
     return 0;
   }
@@ -1036,7 +1036,13 @@ bool asm_x86_semanticst::lower(
   {
     const std::size_t from = operation_width({operands[0]}, 0),
                       to = operation_width({operands[1]}, 0);
-    if(from == 0 || to == 0 || from >= to)
+    if(from == 0 || to == 0)
+    {
+      return ctx.fail(
+        "no suffix or register operand gives the operand sizes of " + m +
+        " (GAS does not take them from the C type of a memory operand)");
+    }
+    if(from >= to)
       return ctx.fail("unsupported " + m);
     const exprt src = read(ctx, operands[0], from);
     return write(
@@ -1065,19 +1071,24 @@ bool asm_x86_semanticst::lower(
   if(suffix == 64 && !x86_64)
     return ctx.fail("64-bit operation on i386");
 
-  // the size is that of the destination for shifts (whose count may be %cl)
-  // and for in (whose port may be %dx)
+  // the size is that of the destination for shifts (whose count may be %cl,
+  // which does not give the size) and for in (whose port may be %dx)
   std::vector<x86_operandt> by_size = operands;
   if(
-    base == "shl" || base == "sal" || base == "shr" || base == "sar" ||
-    base == "rol" || base == "ror" || base == "in")
+    !by_size.empty() && (base == "shl" || base == "sal" || base == "shr" ||
+                         base == "sar" || base == "rol" || base == "ror"))
   {
-    std::reverse(by_size.begin(), by_size.end());
+    by_size = {by_size.back()};
   }
+  else if(base == "in")
+    std::reverse(by_size.begin(), by_size.end());
   const std::size_t width = operation_width(by_size, suffix);
   if(width == 0 && base != "lea")
+  {
     return ctx.fail(
-      "cannot determine the operand size of '" + instruction.text + "'");
+      "no suffix or register operand gives the operand size (GAS does not "
+      "take it from the C type of a memory operand)");
+  }
 
   if(base == "xchg")
   {
