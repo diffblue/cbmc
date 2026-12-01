@@ -187,8 +187,10 @@ member access such as `s.a` names the variable `s`.
   in general, as dereferencing a pointer that may point to them is costly
   (25 times slower for four pointers into an array of 256 `int`).
 - The candidate values are only used if there are at most 64 of them
-  (counting the pointer's own previous value). Otherwise, the pointer is
-  assigned an arbitrary value, and a warning is printed. Such a pointer may
+  (counting the pointer's own previous value), and only until the pointers
+  that one statement restricts to their candidates have 65536 candidate
+  values in total. Otherwise, the pointer is assigned an arbitrary value,
+  and a warning is printed. Such a pointer may
   point to any object whose address is stored anywhere, or be invalid:
   dereferencing it considers all these objects, which is slow if there are
   many, and the pointer checks of the dereference fail. Pointers in unions and

@@ -94,6 +94,10 @@ exprt reachable_pointer_value(
   const namespacet &ns,
   bool include_previous_value);
 
+/// \return True iff \p type is a pointer to void or to bytes, which
+///   \ref is_compatible_pointer considers compatible with all pointers.
+bool is_generic_pointer(const typet &type);
+
 /// \return True iff a pointer of type \p candidate may be stored in a pointer
 ///   of type \p location without changing what kind of object it points to:
 ///   the pointed-to types are the same, or one of them is `void` or a byte.
