@@ -540,9 +540,26 @@ bool asm_x86_semanticst::parse_immediate(
     if(bound.kind != asm_operandt::kindt::IMMEDIATE)
       return ctx.fail(
         "operand %" + std::to_string(token.index) + " is not an immediate");
+    // after a $, only the modifiers that print the bare constant make sense
+    // (without one, GCC prints the $ of the immediate as well); %n prints it
+    // negated
+    if(token.modifier == "n")
+      negative = !negative;
+    else if(token.modifier != "c" && token.modifier != "P")
+    {
+      return ctx.fail(
+        "unsupported modifier '" + token.modifier + "' of an immediate");
+    }
     value = ctx.operand_immediate(token.index);
     if(negative)
+    {
+      if(value.type().id() == ID_pointer)
+      {
+        value =
+          typecast_exprt{value, signedbv_typet{config.ansi_c.pointer_width}};
+      }
       value = unary_minus_exprt{value};
+    }
     return true;
   }
 
@@ -592,12 +609,15 @@ bool asm_x86_semanticst::parse_memory(
   else if(
     pos < tokens.size() && tokens[pos].kind == asm_tokent::kindt::OPERAND &&
     (tokens[pos].modifier == "c" || tokens[pos].modifier == "P" ||
-     tokens[pos].modifier.empty()) &&
+     tokens[pos].modifier == "n" || tokens[pos].modifier.empty()) &&
     ctx.operands.operands.at(tokens[pos].index).kind ==
       asm_operandt::kindt::IMMEDIATE)
   {
-    displacement_expr = ctx.operand_immediate(tokens[pos].index);
-    if(negative)
+    displacement_expr = typecast_exprt::conditional_cast(
+      ctx.operand_immediate(tokens[pos].index),
+      signedbv_typet{config.ansi_c.pointer_width});
+    // %n prints the constant negated
+    if(negative != (tokens[pos].modifier == "n"))
       displacement_expr = unary_minus_exprt{displacement_expr};
     ++pos;
   }
