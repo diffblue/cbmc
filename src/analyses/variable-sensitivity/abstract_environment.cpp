@@ -366,9 +366,15 @@ bool abstract_environmentt::merge(
   if(env.bottom)
     return false;
 
+  bool modified = false;
+  if(env.havocked && !havocked)
+  {
+    havocked = true;
+    modified = true;
+  }
+
   // For each element in the intersection of map and env.map merge
   // If the result of the merge is top, remove from the map
-  bool modified = false;
   for(const auto &entry : env.map.get_delta_view(map))
   {
     auto merge_result = abstract_objectt::merge(
@@ -397,6 +403,7 @@ void abstract_environmentt::havoc(const std::string &havoc_string)
   }
   for(auto &top : tops)
     map.replace(top.first, std::move(top.second));
+  havocked = true;
 }
 
 void abstract_environmentt::make_top()
@@ -410,6 +417,7 @@ void abstract_environmentt::make_bottom()
 {
   map.clear();
   bottom = true;
+  havocked = false;
 }
 
 bool abstract_environmentt::is_bottom() const
