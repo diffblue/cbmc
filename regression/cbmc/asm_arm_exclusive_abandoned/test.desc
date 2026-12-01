@@ -11,6 +11,8 @@ main.c
 ^\[main\.assertion\.6\] line 53 status matches the store: SUCCESS$
 ^\[main\.assertion\.7\] line 55 store-exclusive succeeds: FAILURE$
 ^\[main\.assertion\.8\] line 56 store-exclusive fails: FAILURE$
+^\[main\.assertion\.9\] line 68 pushed and popped: SUCCESS$
+^\[main\.assertion\.10\] line 69 status matches the push: SUCCESS$
 ^VERIFICATION FAILED$
 --
 ^warning: ignoring

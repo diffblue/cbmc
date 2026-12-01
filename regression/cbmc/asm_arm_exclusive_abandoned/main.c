@@ -56,5 +56,17 @@ int main(void)
   __CPROVER_assert(status == 1, "store-exclusive fails");    // fails
 #endif
 
+  // a push and a pop between the load-exclusive and the store-exclusive
+  __asm__ volatile(
+    "ldrex %0, [%2]\n"
+    " push {%0}\n"
+    " pop {%0}\n"
+    " strex %1, %3, [%2]"
+    : "=&r"(t), "=&r"(status)
+    : "r"(&n), "r"(9)
+    : "memory");
+  __CPROVER_assert(t == 7, "pushed and popped");
+  __CPROVER_assert((status == 0) == (n == 9), "status matches the push");
+
   return 0;
 }
