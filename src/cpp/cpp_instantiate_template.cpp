@@ -6793,9 +6793,18 @@ skip_pack_removal_ft:
               // is a member of the class it is declared in -- a same-named
               // definition of ANOTHER class template (basic_string_view's
               // rfind for basic_string's) is not this member's, however
-              // well its parameter list matches.
-              if(tsp.second.base_name != template_symbol.base_name)
+              // well its parameter list matches.  Class templates of the
+              // same name in other classes or namespaces are other
+              // templates, too ([basic.scope.scope]/4): the definitions
+              // must be those recorded with this class template or, for a
+              // partial specialization, with its primary template, which
+              // keeps them (typecheck_class_template_member).
+              if(
+                tsp.first != template_symbol.name &&
+                tsp.first != template_symbol.type.get(ID_specialization_of))
+              {
                 continue;
+              }
               // Found body. Apply class template substitution.
               const template_typet &md_tt = md.template_type();
               std::size_t n_md = md_tt.template_parameters().size();
