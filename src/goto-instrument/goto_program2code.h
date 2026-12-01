@@ -134,6 +134,18 @@ protected:
 
   void convert_labels(goto_programt::const_targett target, code_blockt &dest);
 
+  /// Appends the code of the OTHER instruction \p target to \p dest. An asm
+  /// goto statement is preceded by an assignment of 0 ("no jump") to the
+  /// variable that selects the label it jumps to (see
+  /// \ref code_asm_gcct::goto_target): in C, the statement jumps to the label
+  /// directly, so the dispatch on the variable after the statement is reached
+  /// only when the statement falls through.
+  /// \param target: The OTHER instruction
+  /// \param [out] dest: The block to append to
+  /// \return \p target
+  goto_programt::const_targett
+  convert_other(goto_programt::const_targett target, code_blockt &dest);
+
   goto_programt::const_targett convert_assign(
     goto_programt::const_targett target,
     goto_programt::const_targett upper_bound,
