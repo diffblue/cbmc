@@ -5691,7 +5691,16 @@ void cpp_typecheckt::implicit_typecast(exprt &expr, const typet &type)
               // below, which produces a `struct_exprt` of the
               // initializer-list struct.
               exprt init_list_value = orig_expr;
-              implicit_typecast(init_list_value, init_list_param_type);
+              {
+                // N5008 [over.match.list]/1.1: the initializer-list
+                // constructor is a candidate only if each element converts
+                // to U; if one does not (`{first, last}' with iterators for
+                // a container of strings) the other constructors are tried
+                // with the elements as arguments, so the failed conversion
+                // must not leave an error message behind.
+                sfinae_contextt sfinae_guard{*this};
+                implicit_typecast(init_list_value, init_list_param_type);
+              }
               // Mark it as already typechecked so that
               // `cpp_constructor`'s `typecheck_expr(op)` call on
               // the argument does not re-traverse into the raw

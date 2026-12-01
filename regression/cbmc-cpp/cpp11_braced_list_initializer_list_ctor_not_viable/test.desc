@@ -1,0 +1,24 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ assignment: SUCCESS$
+^\[main\.assertion\.2\] line \d+ copy-list-initialization: SUCCESS$
+^\[main\.assertion\.3\] line \d+ argument: SUCCESS$
+^\[main\.assertion\.4\] line \d+ return: SUCCESS$
+^\[main\.assertion\.5\] line \d+ initializer-list constructor: SUCCESS$
+^\[main\.assertion\.6\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+invalid implicit conversion
+--
+N5008 [over.match.list]/1: the initializer-list constructor is a candidate
+only if the elements convert to its element type.  Where they do not
+(`s = {first, last}' with iterators, for a container of strings) the error
+of the failed conversion was printed although the other constructors were
+then tried and one was selected (jbmc's java_bytecode_language.cpp,
+dog-fooding).  g++ 13 and clang++ 18 accept this program, and it fails only
+its WRONG assertion.
