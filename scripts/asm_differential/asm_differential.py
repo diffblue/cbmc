@@ -12,8 +12,15 @@ Usage:
   asm_differential.py ARCH OUTPUT_DIR
 
 ARCH is x86_64, aarch64 or arm. Requirements: gcc (x86_64),
-aarch64-linux-gnu-gcc (aarch64), clang (arm), and the Python package unicorn
-(pip install unicorn) for the emulated architectures.
+aarch64-linux-gnu-gcc or else clang (aarch64), clang (arm), and the Python
+packages unicorn and pyelftools (pip install unicorn pyelftools) for the
+emulated architectures. The output is formatted with clang-format-18, or else
+clang-format, if one of them is available.
+
+The random input vectors of the case with index i in its list are seeded with
+1000 + i, so new cases must be appended to keep the vectors of the existing
+ones. ASM_DIFF_MAX_VECTORS, if set, caps the number of vectors of each case,
+but explicit inputs are always used.
 """
 
 import os
@@ -274,11 +281,12 @@ def main():
         f.write('\n'.join(lines) + '\n')
 
     # keep the committed test clang-format clean, if the formatter is present,
-    # using the style of the repository (the output may be outside of it)
+    # using the style of the repository (the output may be outside of it);
+    # prefer the version that CI uses
     style = os.path.join(
         os.path.dirname(os.path.abspath(__file__)), '..', '..',
         '.clang-format')
-    for formatter in ('clang-format-15', 'clang-format'):
+    for formatter in ('clang-format-18', 'clang-format'):
         if have(formatter):
             subprocess.check_call(
                 [formatter, '--style=file:' + os.path.normpath(style), '-i',
