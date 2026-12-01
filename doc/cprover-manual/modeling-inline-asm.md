@@ -39,8 +39,8 @@ operand, as in `dmb #11`.
 | Instruction | Effect in CBMC |
 |---|---|
 | `mfence` | Full memory fence |
-| `lfence` | Full memory fence (currently modeled identically to `mfence`) |
-| `sfence` | Full memory fence (currently modeled identically to `mfence`) |
+| `lfence` | Orders loads before later loads and stores; a store may still be delayed beyond a later load |
+| `sfence` | Orders stores before later stores; a store may still be delayed beyond a later load |
 | `fstcw` / `fnstcw` | Stores the rounding mode (`__CPROVER_rounding_mode`) to bits 10 and 11 of the operand; the other bits of the control word are zero |
 | `fldcw` | Sets the rounding mode from bits 10 and 11 of the operand |
 | `stmxcsr` | Stores the rounding mode to bits 13 and 14 of the operand; the other bits of the SSE control and status register are nondeterministic |

@@ -65,12 +65,16 @@ void __asm_mfence(void)
 
 void __asm_sfence(void)
 {
-  __CPROVER_fence("WWfence", "RRfence", "RWfence", "WRfence");
+  // orders stores before later stores only; stores may still be delayed
+  // beyond later loads
+  __CPROVER_fence("WWfence");
 }
 
 /* FUNCTION: __asm_lfence */
 
 void __asm_lfence(void)
 {
-  __CPROVER_fence("WWfence", "RRfence", "RWfence", "WRfence");
+  // orders loads before later loads and stores only; stores may still be
+  // delayed beyond later loads
+  __CPROVER_fence("RRfence", "RWfence");
 }
