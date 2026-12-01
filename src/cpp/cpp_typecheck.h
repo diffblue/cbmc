@@ -1527,6 +1527,7 @@ protected:
   void typecheck_member_initializer(codet &);
   void typecheck_decl(codet &) override;
   bool expression_statement_is_declaration(codet &code);
+  bool declaration_statement_is_expression(codet &code);
   void record_constexpr_object_value(
     const symbolt &symbol,
     const cpp_declaratort &declarator);

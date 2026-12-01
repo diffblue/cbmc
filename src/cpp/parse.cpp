@@ -5276,6 +5276,13 @@ bool Parser::rDeclarator(
 
     d_inner.swap(declarator2.type());
     name.swap(declarator2.name());
+    // N5008 [stmt.ambig]/1: `T(x)(y);' is a declaration only if T is a
+    // type-name, which for a template-id `f<A>' whose template-name the
+    // parser does not know only the type checker can tell; record the
+    // parentheses around the declarator-id for it
+    // (cpp_typecheckt::declaration_statement_is_expression)
+    if(d_inner.is_nil() && name.is_not_nil())
+      name.set("#parenthesized_declarator_id", true);
   }
   else if(
     kind != kCastDeclarator &&

@@ -1,0 +1,21 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ statement: SUCCESS$
+^\[main\.assertion\.2\] line \d+ qualified: SUCCESS$
+^\[main\.assertion\.3\] line \d+ deduced return type: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [stmt.ambig]/1-2: `fwd<V>(v)(i);' is a declaration of v only if fwd<V>
+is a type-name.  The parser records type names only, so it took the
+statement for a declaration of v direct-initialized from i, and the type
+checker found no class template fwd.  The same for `n::fwd<V>(v)(i);', the
+shape of `std::forward<Fun>(fun)(args...);' in Catch2.  When deducing a
+return type needs such a body, the deduction failed, too.

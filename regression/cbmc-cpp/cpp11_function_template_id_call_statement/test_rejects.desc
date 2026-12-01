@@ -1,0 +1,12 @@
+CORE
+main.cpp
+-DNOT_A_DECLARATION
+^file main\.cpp line \d+ function declares: template 'fwd' not found$
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+`fwd<V> w(i);' (no parentheses around w) can only be a declaration, which
+is ill-formed as fwd<V> is no type.

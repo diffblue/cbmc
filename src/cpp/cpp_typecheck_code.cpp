@@ -3827,6 +3827,124 @@ bool cpp_typecheckt::expression_statement_is_declaration(codet &code)
   return true;
 }
 
+/// N5008 [stmt.ambig]/1-2: `T(x)(args);` is a declaration only if T is a
+/// type-name.  For a template-id `f<A>' whose template-name the parser does
+/// not know (it records only type-like names) it parses a declaration of x,
+/// direct-initialized from args; when f names function templates only, the
+/// statement is the expression statement `f<A>(x)(args);' (std::__invoke's
+/// `std::forward<_Fn>(__fn)(std::forward<_Args>(__args)...);').  The parser
+/// marks the parenthesized declarator-id, without which (`f<A> x(args);')
+/// it would be no expression.
+bool cpp_typecheckt::declaration_statement_is_expression(codet &code)
+{
+  if(code.operands().size() != 1 || code.op0().id() != ID_cpp_declaration)
+    return false;
+  const cpp_declarationt &declaration = to_cpp_declaration(code.op0());
+  if(
+    declaration.is_typedef() || declaration.declarators().size() != 1 ||
+    !declaration.storage_spec().is_empty() ||
+    declaration.type().id() != ID_cpp_name)
+  {
+    return false;
+  }
+  const cpp_declaratort &declarator = declaration.declarators().front();
+  const cpp_namet &object_name = declarator.name();
+  if(
+    !object_name.get_bool("#parenthesized_declarator_id") ||
+    !object_name.is_simple_name() || declarator.type().is_not_nil() ||
+    declarator.value().is_not_nil())
+  {
+    return false;
+  }
+  const irept &init_args = declarator.find("init_args");
+  const cpp_namet &function_name =
+    to_cpp_name(static_cast<const irept &>(declaration.type()));
+  // a template-id, possibly qualified (`std::forward<F>')
+  const auto &sub = function_name.get_sub();
+  if(
+    sub.size() < 2 || sub.back().id() != ID_template_args ||
+    sub[sub.size() - 2].id() != ID_name)
+  {
+    return false;
+  }
+  for(std::size_t i = 0; i + 2 < sub.size(); ++i)
+  {
+    if(sub[i].id() != ID_name && sub[i].id() != ID_scope_resolution)
+      return false;
+  }
+  // every template the name denotes is a function template
+  {
+    cpp_scopet::id_sett ids;
+    {
+      cpp_save_scopet saved_scope{cpp_scopes};
+      irep_idt base_name;
+      cpp_template_args_non_tct template_args;
+      try
+      {
+        // an unknown qualifier is no function template: no diagnostic
+        sfinae_contextt sfinae_guard{*this};
+        cpp_typecheck_resolvet resolver{*this};
+        cpp_scopet &scope =
+          resolver.resolve_scope(function_name, base_name, template_args);
+        ids = scope.lookup(
+          base_name,
+          function_name.is_qualified() ? cpp_scopet::QUALIFIED
+                                       : cpp_scopet::RECURSIVE);
+      }
+      catch(...)
+      {
+        return false;
+      }
+    }
+    if(ids.empty())
+      return false;
+    for(const auto *id : ids)
+    {
+      if(id->id_class != cpp_idt::id_classt::TEMPLATE)
+        return false;
+      const symbolt *symbol = symbol_table.lookup(id->identifier);
+      if(
+        symbol == nullptr || symbol->type.id() != ID_cpp_declaration ||
+        to_cpp_declaration(symbol->type).is_class_template() ||
+        to_cpp_declaration(symbol->type).is_template_alias())
+      {
+        return false;
+      }
+      const auto &template_declarators =
+        to_cpp_declaration(symbol->type).declarators();
+      if(
+        template_declarators.size() != 1 ||
+        template_declarators.front().type().id() != ID_function_type)
+      {
+        return false;
+      }
+    }
+  }
+  const source_locationt location = code.source_location();
+  exprt object =
+    static_cast<const exprt &>(static_cast<const irept &>(object_name));
+  object.remove("#parenthesized_declarator_id");
+  exprt call = side_effect_expr_function_callt{
+    static_cast<const exprt &>(static_cast<const irept &>(function_name)),
+    {std::move(object)},
+    typet{},
+    location};
+  // `(x)(args)': the declarator's initializer, if any, is the argument list
+  // of a call of the result
+  if(init_args.is_not_nil())
+  {
+    exprt::operandst arguments;
+    for(const auto &argument : init_args.get_sub())
+      arguments.push_back(static_cast<const exprt &>(argument));
+    call = side_effect_expr_function_callt{
+      std::move(call), std::move(arguments), typet{}, location};
+  }
+  code_expressiont expression_statement{std::move(call)};
+  expression_statement.add_source_location() = location;
+  code.swap(expression_statement);
+  return true;
+}
+
 /// N5008 [stmt.dcl]/3: the dynamic initialization of a block-scope
 /// variable with static storage duration is performed the first time control
 /// passes through its declaration; if it exits by an exception, it is not
@@ -3907,6 +4025,12 @@ void cpp_typecheckt::typecheck_decl(codet &code)
   }
 
   PRECONDITION(code.op0().id() == ID_cpp_declaration);
+
+  if(declaration_statement_is_expression(code))
+  {
+    typecheck_code(code);
+    return;
+  }
 
   cpp_declarationt &declaration = to_cpp_declaration(code.op0());
 
