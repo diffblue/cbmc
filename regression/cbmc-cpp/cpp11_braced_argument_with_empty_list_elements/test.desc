@@ -1,0 +1,19 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ constructed from the list: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [over.match.list]/1.2, [over.ics.list]: the by-value parameter node
+is copy-list-initialized from {"x", {}, {}} by node's three-parameter
+constructor; each {} list-initializes its std::vector parameter.  The
+viability check took an element that is itself a braced list for having no
+conversion, so f({"x", {}, {}}) found no match.  g++ 13 and clang++ 18
+accept this program, and it fails only its WRONG assertion.

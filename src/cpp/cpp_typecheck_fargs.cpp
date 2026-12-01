@@ -87,6 +87,11 @@ excluded_by_over_best_ics_4_5(const exprt &operand, const typet &type)
          to_struct_tag_type(target).get_identifier() == excluded;
 }
 
+static bool nested_brace_init_is_viable(
+  const exprt &op,
+  const typet &element_type,
+  cpp_typecheckt &cpp_typecheck);
+
 static bool brace_init_is_viable(
   const exprt &operand,
   const typet &target_type,
@@ -313,6 +318,26 @@ static bool brace_init_is_viable(
         exprt new_expr;
         unsigned rank = 0;
         exprt op_copy = operand.operands()[i];
+        // N5008 [over.ics.list]: an element that is itself a braced list
+        // list-initializes the parameter (the referenced type of a
+        // reference, /9); `{}' value-initializes a scalar (/10).  Taken for
+        // no conversion, `f({"x", {}, {}})' for irept's three-parameter
+        // constructor found no match (CBMC's own smt2irep unit test,
+        // dog-fooding).
+        if(op_copy.id() == ID_initializer_list)
+        {
+          typet parameter_type = params[i + 1].type();
+          if(
+            is_reference(parameter_type) || is_rvalue_reference(parameter_type))
+            parameter_type = to_reference_type(parameter_type).base_type();
+          if(!nested_brace_init_is_viable(
+               op_copy, parameter_type, cpp_typecheck))
+          {
+            args_compatible = false;
+            break;
+          }
+          continue;
+        }
         if(!cpp_typecheck.implicit_conversion_sequence(
              op_copy, params[i + 1].type(), new_expr, rank))
         {
