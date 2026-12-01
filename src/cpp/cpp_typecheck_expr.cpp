@@ -3761,82 +3761,24 @@ void cpp_typecheckt::typecheck_expr_trinary(if_exprt &expr)
 
   implicit_typecast_bool(expr.op0()); // [conv.general]/4, [expr.cond]/1
 
-  if(expr.op1().type().id() == ID_empty || expr.op1().type().id() == ID_empty)
+  if(expr.op1().type().id() == ID_empty || expr.op2().type().id() == ID_empty)
   {
-    if(expr.op1().get_bool(ID_C_lvalue))
+    // N5008 [expr.cond]/2: if either operand has type void, either
+    // (2.1) exactly one of them is a (possibly parenthesized)
+    // throw-expression, and the result is of the type and value category of
+    // the other, or (2.2) both have type void, and so has the result, a
+    // prvalue.  (Since CWG 1560 the other operand of a throw-expression
+    // undergoes no lvalue-to-rvalue, array-to-pointer or function-to-pointer
+    // conversion.)
+    const bool throw1 = expr.op1().get(ID_statement) == ID_throw;
+    const bool throw2 = expr.op2().get(ID_statement) == ID_throw;
+    if(throw1 != throw2)
     {
-      exprt e1(expr.op1());
-      if(!standard_conversion_lvalue_to_rvalue(e1, expr.op1()))
-      {
-        error().source_location = e1.find_source_location();
-        error() << "lvalue to rvalue conversion" << eom;
-        throw 0;
-      }
+      const exprt &other = throw1 ? expr.op2() : expr.op1();
+      expr.type() = other.type();
+      if(other.get_bool(ID_C_lvalue))
+        expr.set(ID_C_lvalue, true);
     }
-
-    if(expr.op1().type().id() == ID_array)
-    {
-      exprt e1(expr.op1());
-      if(!standard_conversion_array_to_pointer(e1, expr.op1()))
-      {
-        error().source_location = e1.find_source_location();
-        error() << "array to pointer conversion" << eom;
-        throw 0;
-      }
-    }
-
-    if(expr.op1().type().id() == ID_code)
-    {
-      exprt e1(expr.op1());
-      if(!standard_conversion_function_to_pointer(e1, expr.op1()))
-      {
-        error().source_location = e1.find_source_location();
-        error() << "function to pointer conversion" << eom;
-        throw 0;
-      }
-    }
-
-    if(expr.op2().get_bool(ID_C_lvalue))
-    {
-      exprt e2(expr.op2());
-      if(!standard_conversion_lvalue_to_rvalue(e2, expr.op2()))
-      {
-        error().source_location = e2.find_source_location();
-        error() << "lvalue to rvalue conversion" << eom;
-        throw 0;
-      }
-    }
-
-    if(expr.op2().type().id() == ID_array)
-    {
-      exprt e2(expr.op2());
-      if(!standard_conversion_array_to_pointer(e2, expr.op2()))
-      {
-        error().source_location = e2.find_source_location();
-        error() << "array to pointer conversion" << eom;
-        throw 0;
-      }
-    }
-
-    if(expr.op2().type().id() == ID_code)
-    {
-      exprt e2(expr.op2());
-      if(!standard_conversion_function_to_pointer(e2, expr.op2()))
-      {
-        error().source_location = expr.find_source_location();
-        error() << "function to pointer conversion" << eom;
-        throw 0;
-      }
-    }
-
-    if(
-      expr.op1().get(ID_statement) == ID_throw &&
-      expr.op2().get(ID_statement) != ID_throw)
-      expr.type() = expr.op2().type();
-    else if(
-      expr.op2().get(ID_statement) == ID_throw &&
-      expr.op1().get(ID_statement) != ID_throw)
-      expr.type() = expr.op1().type();
     else if(
       expr.op1().type().id() == ID_empty && expr.op2().type().id() == ID_empty)
       expr.type() = void_type();

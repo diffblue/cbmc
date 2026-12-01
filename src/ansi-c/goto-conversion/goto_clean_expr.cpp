@@ -563,17 +563,24 @@ goto_convertt::clean_expr_resultt goto_convertt::clean_expr(
         source_location,
         mode);
 
-      code_assignt assignment_true;
-      assignment_true.lhs() = new_symbol.symbol_expr();
-      assignment_true.rhs() = if_expr.true_case();
-      assignment_true.add_source_location() = source_location;
-      convert(assignment_true, tmp_true.side_effects, mode);
+      // a branch that is a throw-expression leaves no value (see above)
+      if(if_expr.true_case().is_not_nil())
+      {
+        code_assignt assignment_true;
+        assignment_true.lhs() = new_symbol.symbol_expr();
+        assignment_true.rhs() = if_expr.true_case();
+        assignment_true.add_source_location() = source_location;
+        convert(assignment_true, tmp_true.side_effects, mode);
+      }
 
-      code_assignt assignment_false;
-      assignment_false.lhs() = new_symbol.symbol_expr();
-      assignment_false.rhs() = if_expr.false_case();
-      assignment_false.add_source_location() = source_location;
-      convert(assignment_false, tmp_false.side_effects, mode);
+      if(if_expr.false_case().is_not_nil())
+      {
+        code_assignt assignment_false;
+        assignment_false.lhs() = new_symbol.symbol_expr();
+        assignment_false.rhs() = if_expr.false_case();
+        assignment_false.add_source_location() = source_location;
+        convert(assignment_false, tmp_false.side_effects, mode);
+      }
 
       // overwrites expr
       expr = new_symbol.symbol_expr();
