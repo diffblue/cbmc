@@ -71,6 +71,8 @@ def function_source(index, case):
     if case.prologue:
         lines.append('  ' + case.prologue)
     lines.append('  ' + case.statement)
+    if case.epilogue:
+        lines.append('  ' + case.epilogue)
     k = 0
     for ctype, name, length in case.variables:
         if length is None:

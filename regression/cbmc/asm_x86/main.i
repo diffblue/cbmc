@@ -147,6 +147,8 @@ void asm_case_12(unsigned long long *io)
     unsigned int lo, hi;
   } s = {(unsigned)io[0], (unsigned)io[1]};
   __asm__ __volatile__("orl %1,%0" : "+m"(s.hi) : "r"(v) : "cc");
+  lo = s.lo;
+  hi = s.hi;
   io[0] = (unsigned long long)lo;
   io[1] = (unsigned long long)hi;
   io[2] = (unsigned long long)v;
@@ -430,7 +432,8 @@ int main(void)
       0x67474bfe2512affeULL, 0x0ULL, 0xd9b9851fa699e71cULL};
     asm_case_12(io);
     __CPROVER_assert(
-      io[0] == 0x2512affeULL && io[1] == 0x0ULL && io[2] == 0xa699e71cULL,
+      io[0] == 0x2512affeULL && io[1] == 0xa699e71cULL &&
+        io[2] == 0xa699e71cULL,
       "x86 memory operand with a struct field offset, vector 0");
   }
   {
@@ -438,7 +441,7 @@ int main(void)
       0x32c9fc24972fa9f7ULL, 0x6a5b23a370b4c97bULL, 0x80000000ULL};
     asm_case_12(io);
     __CPROVER_assert(
-      io[0] == 0x972fa9f7ULL && io[1] == 0x70b4c97bULL &&
+      io[0] == 0x972fa9f7ULL && io[1] == 0xf0b4c97bULL &&
         io[2] == 0x80000000ULL,
       "x86 memory operand with a struct field offset, vector 1");
   }
@@ -447,7 +450,7 @@ int main(void)
       0x9c5bc4ac7a21b60aULL, 0x63ce12b6f4f5b47cULL, 0xd2f4c3415c4eb1fdULL};
     asm_case_12(io);
     __CPROVER_assert(
-      io[0] == 0x7a21b60aULL && io[1] == 0xf4f5b47cULL &&
+      io[0] == 0x7a21b60aULL && io[1] == 0xfcffb5fdULL &&
         io[2] == 0x5c4eb1fdULL,
       "x86 memory operand with a struct field offset, vector 2");
   }

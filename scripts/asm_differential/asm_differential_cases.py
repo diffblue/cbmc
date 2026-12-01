@@ -23,6 +23,9 @@ class Case:
     # number of input vectors (explicit plus random)
     vectors: int = 8
     prologue: str = ''
+    # code after the statement, for example to copy a result that the
+    # statement wrote to a variable that is not in io into one that is
+    epilogue: str = ''
     # optionally adjust a random vector so the case stays deterministic
     constrain: Optional[Callable[[List[int]], List[int]]] = None
 
@@ -80,6 +83,7 @@ X86_64 = [
          [(U32, 'lo', None), (U32, 'hi', None), (U32, 'v', None)],
          prologue='struct { unsigned int lo, hi; } s = {(unsigned)io[0], '
                   '(unsigned)io[1]};',
+         epilogue='lo = s.lo; hi = s.hi;',
          vectors=4),
 ]
 
