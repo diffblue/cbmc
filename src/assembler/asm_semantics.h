@@ -81,6 +81,14 @@ public:
   /// at the start of the statement.
   symbol_exprt temporary(const typet &type, const std::string &suffix);
 
+  /// A fresh block-local variable (see \ref temporary) that is assigned
+  /// \p value, for use only by the code that lowers the current instruction,
+  /// after this assignment. Its value thus never flows from one execution of
+  /// the instruction to another, or out of the instruction, which lets
+  /// \ref retry_branch ignore it.
+  symbol_exprt
+  instruction_temporary(const exprt &value, const std::string &suffix);
+
   /// A hardware register, identified by its canonical (full-width) name. Its
   /// storage is block-local: the value is non-deterministic unless an operand
   /// with a fixed-register constraint initialises it.
@@ -193,7 +201,9 @@ public:
   /// - the code from \p target to the branch is restartable: it has no
   ///   other labels or branches, no calls, no writes to memory other than
   ///   the store-exclusive's, writes the registers and temporaries it writes
-  ///   unconditionally, and does not read any of them before writing it,
+  ///   unconditionally, and does not read any of them before writing it
+  ///   (temporaries created by \ref instruction_temporary are ignored, as
+  ///   their values do not leave their instruction),
   /// then an attempt that takes the branch has no effect, and the
   /// executions that retry reach the same states as one that succeeds at
   /// the last attempt. The branch is then replaced by the assumption that it
@@ -313,6 +323,8 @@ protected:
   bool monitor_cleared = false;
   /// the canonical names of the hardware registers that are written
   std::set<std::string> written_registers;
+  /// the temporaries created by \ref instruction_temporary
+  std::set<irep_idt> instruction_temporaries;
 
   /// the code of the store-exclusive recorded last
   struct store_exclusivet

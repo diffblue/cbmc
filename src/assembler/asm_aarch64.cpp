@@ -611,11 +611,7 @@ bool asm_aarch64_semanticst::lower_memory(
   asm_lowering_contextt &ctx) const
 {
   auto temp = [&](const exprt &value, const std::string &suffix)
-  {
-    const symbol_exprt t = ctx.temporary(value.type(), suffix);
-    ctx.assign(t, value);
-    return t;
-  };
+  { return ctx.instruction_temporary(value, suffix); };
 
   auto memory_operand = [&](std::size_t i)
   { return i < ops.size() && ops[i].kind == a64_operandt::kindt::MEMORY; };
@@ -997,11 +993,7 @@ bool asm_aarch64_semanticst::lower(
   { return i < ops.size() && ops[i].kind == a64_operandt::kindt::REGISTER; };
 
   auto temp = [&](const exprt &value, const std::string &suffix)
-  {
-    const symbol_exprt t = ctx.temporary(value.type(), suffix);
-    ctx.assign(t, value);
-    return t;
-  };
+  { return ctx.instruction_temporary(value, suffix); };
 
   if(m == "mrs")
   {

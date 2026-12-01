@@ -81,6 +81,16 @@ asm_lowering_contextt::temporary(const typet &type, const std::string &suffix)
   return symbol.symbol_expr();
 }
 
+symbol_exprt asm_lowering_contextt::instruction_temporary(
+  const exprt &value,
+  const std::string &suffix)
+{
+  const symbol_exprt t = temporary(value.type(), suffix);
+  instruction_temporaries.insert(t.identifier());
+  assign(t, value);
+  return t;
+}
+
 symbol_exprt
 asm_lowering_contextt::hardware_register(const std::string &canonical)
 {
@@ -817,13 +827,16 @@ bool asm_lowering_contextt::restartable(goto_programt::targett label) const
   std::set<const goto_programt::instructiont *> conditional_ends;
   bool store_seen = false, in_store = false;
   std::set<irep_idt> read_first, written, conditionally_written;
+  // An instruction temporary is read only by its instruction, after the
+  // instruction wrote it: its value never flows from one attempt to the next
+  // or out of the loop, even if it is written conditionally.
   auto reads = [&](const exprt &expr)
   {
     find_symbols_sett symbols;
     find_symbols(expr, symbols);
     for(const auto &id : symbols)
     {
-      if(written.count(id) == 0)
+      if(written.count(id) == 0 && instruction_temporaries.count(id) == 0)
         read_first.insert(id);
     }
   };
@@ -860,7 +873,8 @@ bool asm_lowering_contextt::restartable(goto_programt::targett label) const
       if(lhs.id() == ID_symbol)
       {
         const irep_idt &id = to_symbol_expr(lhs).identifier();
-        (conditional ? conditionally_written : written).insert(id);
+        if(instruction_temporaries.count(id) == 0)
+          (conditional ? conditionally_written : written).insert(id);
       }
       else
       {

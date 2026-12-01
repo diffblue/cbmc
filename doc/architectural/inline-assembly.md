@@ -163,7 +163,11 @@ conditional branches with `retry_branch`: a backward branch that is taken only
 if the recorded store failed (checked by substituting the code after the store
 into the condition and simplifying it with the store succeeding), and whose
 loop is restartable (`restartable`), becomes the assumption that it is not
-taken.
+taken. `restartable` ignores the temporaries that the semantics create with
+`asm_lowering_contextt::instruction_temporary`, which only the instruction
+that writes them reads: a conditional instruction (such as `moveq`) writes
+them only when it executes, but they carry no value from one attempt to the
+next.
 
 AArch32 needs two statement-wide properties (`make_a32_state` in
 `asm_arm.cpp`). In divided syntax, which GCC uses for inline assembly in A32
