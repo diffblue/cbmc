@@ -1,0 +1,18 @@
+CORE gcc-only
+main.c
+--arch arm64
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 28 x is not 0: FAILURE$
+^\[main\.assertion\.2\] line 29 x is not 1: FAILURE$
+^\[main\.assertion\.3\] line 30 x is not 2: FAILURE$
+^\[main\.assertion\.4\] line 31 x is at most 2: SUCCESS$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+approximating inline assembly
+unwinding assertion
+--
+The retry loop is replaced by its last attempt (it needs no unwinding), which
+keeps the interleavings of the read of y in that attempt with the other
+thread's writes: x may be 0, 1, or 2 on hardware.

@@ -1,0 +1,17 @@
+CORE gcc-only
+arm.c
+--arch arm --unwind 3
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 28 flag of an earlier attempt: FAILURE$
+^\[main\.assertion\.2\] line 30 x is 7 or 8: SUCCESS$
+^\[t\.unwind\.0\] line 9 unwinding assertion loop 0: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+approximating inline assembly
+--
+flag is written only in the attempts that load 5, so the loop is not replaced
+by its last attempt: on hardware, the first attempt may load 5 and set flag,
+and its store fail after the other thread wrote 7, so that the attempt that
+succeeds loads 7 and stores 8 with flag set.
