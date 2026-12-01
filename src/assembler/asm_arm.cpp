@@ -262,7 +262,10 @@ void msr_fields(
 ///   for Thumb-1 targets, Thumb-1 data-processing instructions without an `s`
 ///   suffix may set the flags (`add r0, r1, r2` is `adds`). The statement is
 ///   known not to be such code if it starts with `.syntax unified`, or if it
-///   uses an instruction or form that Thumb-1 does not have.
+///   uses an instruction or form that GNU as does not accept in divided
+///   syntax for Thumb-1 targets, unless the statement selects divided syntax
+///   explicitly. ARMv8-M Baseline, a Thumb-1 target, has `movw`, `movt`,
+///   `cbz`, `cbnz`, and the exclusive loads and stores.
 /// - `msr` of the control field may change the processor mode, and with it
 ///   the registers r8 to r14, which is not modeled. Such a statement must
 ///   not name these registers, and it must not use operands, which the
@@ -276,21 +279,7 @@ make_a32_state(const std::vector<asm_instructiont> &instructions)
   auto state = std::make_unique<a32_statet>();
 
   static const std::set<std::string> not_thumb1 = {
-    "teq",
-    "clz",
-    "rbit",
-    "movw",
-    "movt",
-    "cbz",
-    "cbnz",
-    "ldrex",
-    "ldrexb",
-    "ldrexh",
-    "strex",
-    "strexb",
-    "strexh",
-    "mrc",
-    "mcr"};
+    "teq", "clz", "rbit", "mrc", "mcr"};
 
   bool unified_at_start = false, before_first_instruction = true;
   bool divided = false, changes_mode = false, names_banked = false;
@@ -379,6 +368,11 @@ make_a32_state(const std::vector<asm_instructiont> &instructions)
 
   if(unified_at_start && !divided)
     state->maybe_thumb1_divided = false;
+  // In Thumb code, an explicit .syntax divided selects the Thumb-1 forms
+  // even on a Thumb-2 target, where the assembler also accepts instructions
+  // and forms that Thumb-1 lacks.
+  if(divided)
+    state->maybe_thumb1_divided = true;
 
   if(changes_mode && names_banked)
   {

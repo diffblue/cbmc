@@ -163,11 +163,17 @@ AArch32 needs two statement-wide properties (`make_a32_state` in
 code and for Thumb-1 targets, the Thumb-1 data-processing instructions set
 the flags without an `s` suffix (`add r0, r1, #1` is `adds`), depending on
 their registers. Unless the statement starts with `.syntax unified` or uses
-an instruction or form that Thumb-1 lacks (conditional execution other than
-of branches, `it`, `s` suffixes other than `movs`, `ldrex`, `teq`, ...), the
-flags are nondeterministic after such an instruction. And `msr` of the
-control field may change the processor mode, which banks r8 to r14. A
-statement that does so is not interpreted if it names any of these
+an instruction or form that GNU as does not accept in divided syntax for
+Thumb-1 targets (conditional execution other than of branches, `it`, `s`
+suffixes other than `movs`, `teq`, `clz`, ...), the flags are
+nondeterministic after such an instruction; `movw`, `movt`, `cbz`, `cbnz`,
+and the exclusive loads and stores are no such evidence, as ARMv8-M Baseline
+has them. An explicit `.syntax divided` anywhere in the statement selects
+these forms in Thumb-2 code too, where the assembler also accepts the other
+instructions, so the flags are then nondeterministic in any case.
+
+And `msr` of the control field may change the processor mode, which banks r8
+to r14. A statement that does so is not interpreted if it names any of these
 registers, or if it uses an operand, which the compiler may allocate to one
 of them, after the first such `msr`. Operands may be used before it, and as
 its source, unless a label precedes it, to which a later branch could
