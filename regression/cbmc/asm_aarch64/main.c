@@ -494,5 +494,7 @@ int main(void)
     __CPROVER_assert(
       io[0] == 0xabcd1234ULL, "aarch64 movz/movk build a constant, vector 0");
   }
+  // the only assertion that fails: the end of main is reachable
+  __CPROVER_assert(0, "end of main is reachable");
   return 0;
 }

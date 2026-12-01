@@ -1,9 +1,11 @@
 CORE gcc-only
 main.c
 --arch arm64 --unwind 2 --no-unwinding-assertions
-^EXIT=0$
+^EXIT=10$
 ^SIGNAL=0$
-^VERIFICATION SUCCESSFUL$
+^\[main\.assertion\.\d+\] line \d+ end of main is reachable: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
 --
 ^warning: ignoring
 approximating inline assembly
@@ -12,4 +14,6 @@ The AArch64 inline assembly in main.c is interpreted exactly: if CBMC
 approximated any statement, the assertions, which check values observed with
 an emulator, would fail. A store-exclusive may fail spuriously, so the retry
 loops of load-exclusive/store-exclusive sequences are bounded; the executions
-that retry more often reach the same states.
+that retry more often reach the same states. The assertion at the end of main
+is the only one that fails: it shows that the end of main is reachable, so
+that the other assertions do not hold vacuously.
