@@ -31,6 +31,7 @@ Author: Daniel Kroening, kroening@cs.cmu.edu
 #include <functional>
 #include <map>
 #include <set>
+#include <tuple>
 
 /// \return the name of template parameter \p parameter (`C` of
 ///   `template\::3\::C`, or `anon\#1` for an unnamed one)
@@ -3012,9 +3013,9 @@ void cpp_typecheckt::convert_template_function_or_member_specialization(
       // the now-unqualified name (as an in-class definition would be)
       cpp_scopes.go_to(target_scope);
       irept template_args_node = cpp_name.get_sub().back();
+      const source_locationt location = cpp_name.source_location();
       cpp_name.get_sub().clear();
-      cpp_name.get_sub().push_back(irept{ID_name});
-      cpp_name.get_sub().back().set(ID_identifier, base_name);
+      cpp_name.get_sub().push_back(cpp_namet::namet{base_name, location});
       cpp_name.get_sub().push_back(template_args_node);
     }
     else
@@ -3030,14 +3031,22 @@ void cpp_typecheckt::convert_template_function_or_member_specialization(
       error() << "template function '" << base_name << "' not found" << eom;
       throw 0;
     }
-    else if(id_set.size() > 1)
+    const symbolt *selected = nullptr;
+    if(id_set.size() > 1)
     {
-      error().source_location = cpp_name.source_location();
-      error() << "template function '" << base_name << "' is ambiguous" << eom;
-      throw 0;
+      selected =
+        select_specialized_function_template(declaration, declarator, id_set);
+      if(selected == nullptr)
+      {
+        error().source_location = cpp_name.source_location();
+        error() << "explicit specialization matches no template function '"
+                << base_name << "', or several" << eom;
+        throw 0;
+      }
     }
 
-    const symbolt &template_symbol = lookup((*id_set.begin())->identifier);
+    const symbolt &template_symbol =
+      selected != nullptr ? *selected : lookup((*id_set.begin())->identifier);
 
     cpp_template_args_tct template_args = typecheck_template_args(
       declaration.source_location(),
@@ -3192,6 +3201,88 @@ cpp_template_args_tct cpp_typecheckt::deduce_from_explicit_specialization(
   {
     return static_cast<const cpp_template_args_tct &>(get_nil_irep());
   }
+}
+
+const symbolt *cpp_typecheckt::select_specialized_function_template(
+  const cpp_declarationt &declaration,
+  const cpp_declaratort &declarator,
+  const cpp_scopest::id_sett &candidates)
+{
+  // the cv-qualifiers and ref-qualifier of a declarator, which are part of
+  // its function type ([dcl.fct]/1)
+  const auto qualifiers = [](const cpp_declaratort &d, const typet &decl_type)
+  {
+    const typet &method_qualifier =
+      static_cast<const typet &>(d.method_qualifier());
+    return std::make_tuple(
+      has_const(method_qualifier),
+      has_volatile(method_qualifier),
+      d.merge_type(decl_type).get(ID_C_ref_qualifier));
+  };
+  const auto declared_qualifiers = qualifiers(declarator, declaration.type());
+  std::vector<const symbolt *> qualified;
+  for(const auto *id : candidates)
+  {
+    const symbolt *candidate = symbol_table.lookup(id->identifier);
+    if(
+      candidate == nullptr || candidate->type.id() != ID_cpp_declaration ||
+      !candidate->type.get_bool(ID_is_template) ||
+      candidate->type.find(ID_specialization_of).is_not_nil())
+    {
+      continue;
+    }
+    const cpp_declarationt &template_declaration =
+      to_cpp_declaration(candidate->type);
+    if(
+      template_declaration.is_class_template() ||
+      template_declaration.declarators().size() != 1)
+    {
+      continue;
+    }
+    const cpp_declaratort &template_declarator =
+      template_declaration.declarators().front();
+    if(
+      qualifiers(template_declarator, template_declaration.type()) ==
+      declared_qualifiers)
+    {
+      qualified.push_back(candidate);
+    }
+  }
+  if(qualified.size() <= 1)
+    return qualified.empty() ? nullptr : qualified.front();
+
+  // the function types, with the template arguments
+  const cpp_template_args_non_tct &explicit_args =
+    to_cpp_template_args_non_tc(declarator.name().get_sub().back());
+  const symbolt *match = nullptr;
+  for(const symbolt *candidate : qualified)
+  {
+    cpp_template_args_tct template_args;
+    const std::size_t errors_before =
+      get_message_handler().get_message_count(messaget::M_ERROR);
+    try
+    {
+      sfinae_contextt sfinae_guard{*this};
+      template_args = typecheck_template_args(
+        declaration.source_location(), *candidate, explicit_args);
+    }
+    catch(...)
+    {
+      get_message_handler().set_message_count(messaget::M_ERROR, errors_before);
+      continue;
+    }
+    get_message_handler().set_message_count(messaget::M_ERROR, errors_before);
+    if(deduce_from_explicit_specialization(
+         declaration, declarator, *candidate, template_args)
+         .is_nil())
+    {
+      continue;
+    }
+    if(match != nullptr)
+      return nullptr;
+    match = candidate;
+  }
+  return match;
 }
 
 /// Whether \p name names a concept ([temp.concept]) visible from the current

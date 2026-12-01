@@ -1,0 +1,23 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ lvalue overload: SUCCESS$
+^\[main\.assertion\.2\] line \d+ rvalue overload: SUCCESS$
+^\[main\.assertion\.3\] line \d+ int overload: SUCCESS$
+^\[main\.assertion\.4\] line \d+ pointer overload: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [temp.deduct.decl]/1: an explicit specialization with a template
+argument list specializes the function template whose function type, with
+those arguments, is the declaration's.  With several templates of the name,
+such as `cast() const &' and `cast() &&' (CBMC's own smt_sorts.cpp,
+dog-fooding), the front end reported "template function 'cast' is
+ambiguous", and without a source location.  g++ 13 and clang++ 18 accept
+this program, and it fails only its WRONG assertion.

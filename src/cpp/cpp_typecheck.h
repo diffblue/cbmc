@@ -588,6 +588,19 @@ protected:
     const symbolt &template_symbol,
     const cpp_template_args_tct &explicit_args);
 
+  /// N5008 [temp.deduct.decl]/1: of the function templates \p candidates
+  /// found for the name of the explicit specialization \p declaration with
+  /// \p declarator (which has a template argument list), the one it
+  /// specializes: the one whose function type, with those arguments, is
+  /// the declaration's.  Member templates may differ in their cv- and
+  /// ref-qualifiers only ([dcl.fct]/1: these are part of the function
+  /// type), as `cast() const &` and `cast() &&` do.
+  /// \return the template, or nullptr if none or several match
+  const symbolt *select_specialized_function_template(
+    const cpp_declarationt &declaration,
+    const cpp_declaratort &declarator,
+    const cpp_scopest::id_sett &candidates);
+
   /// \return the identifier of the specialization of \p primary_template
   ///   for \p template_args, or the empty identifier
   irep_idt class_template_instance_name(
