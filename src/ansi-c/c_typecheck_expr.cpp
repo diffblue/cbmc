@@ -2637,6 +2637,29 @@ void c_typecheck_baset::typecheck_side_effect_function_call(
     typecheck_function_call_arguments(expr);
 }
 
+exprt c_typecheck_baset::fold_strlen_of_string_literal(
+  side_effect_expr_function_callt &expr)
+{
+  PRECONDITION(expr.arguments().size() == 1);
+
+  typecheck_function_call_arguments(expr);
+
+  // Folding would discard the side effects of the argument.
+  if(has_subexpr(expr.arguments()[0], ID_side_effect))
+    return nil_exprt{};
+
+  exprt arg = expr.arguments()[0];
+  simplify(arg, *this);
+
+  if(const auto length = string_literal_length(arg))
+  {
+    return from_integer(*length, expr.type())
+      .with_source_location(expr.source_location());
+  }
+  else
+    return nil_exprt{};
+}
+
 exprt c_typecheck_baset::do_special_functions(
   side_effect_expr_function_callt &expr)
 {
@@ -3802,22 +3825,27 @@ exprt c_typecheck_baset::do_special_functions(
       throw 0;
     }
 
-    typecheck_function_call_arguments(expr);
-
-    // Folding would discard the side effects of the argument.
-    if(has_subexpr(expr.arguments()[0], ID_side_effect))
-      return nil_exprt{};
-
-    exprt arg = expr.arguments()[0];
-    simplify(arg, *this);
-
-    if(const auto length = string_literal_length(arg))
-    {
-      return from_integer(*length, expr.type())
-        .with_source_location(source_location);
-    }
-    else
-      return nil_exprt{};
+    return fold_strlen_of_string_literal(expr);
+  }
+  else if(
+    identifier == "strlen" && expr.arguments().size() == 1 &&
+    expr.type() == size_type() &&
+    (config.ansi_c.mode == configt::ansi_ct::flavourt::GCC ||
+     config.ansi_c.mode == configt::ansi_ct::flavourt::CLANG) &&
+    !config.ansi_c.no_builtin &&
+    config.ansi_c.no_builtin_functions.find(identifier) ==
+      config.ansi_c.no_builtin_functions.end())
+  {
+    // GCC and Clang treat strlen as a built-in function unless -fno-builtin,
+    // -fno-builtin-strlen or -ffreestanding is given (GCC manual, "Other
+    // Built-in Functions"), and fold it as __builtin_strlen, also in static
+    // initializers, _Static_assert and enumerators (Linux:
+    // drivers/firmware/xilinx/zynqmp-debug.c), even if the program defines
+    // strlen. A declaration with another return type than size_t is not
+    // the built-in function (GCC warns about conflicting types). Visual
+    // Studio does not evaluate strlen at compile time; for Clang's C++ front
+    // end see cpp_typecheckt::do_special_functions.
+    return fold_strlen_of_string_literal(expr);
   }
   else if(identifier=="__builtin_classify_type")
   {

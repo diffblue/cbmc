@@ -225,6 +225,13 @@ protected:
   virtual void typecheck_function_call_arguments(
     side_effect_expr_function_callt &expr);
   virtual exprt do_special_functions(side_effect_expr_function_callt &expr);
+
+  /// The length of the string literal that the argument of a call of
+  /// strlen or __builtin_strlen points into, as a constant of the call's
+  /// type, if the argument has no side effects; nil otherwise.
+  /// \param expr: a call with one argument
+  /// \return the length or nil
+  exprt fold_strlen_of_string_literal(side_effect_expr_function_callt &expr);
   exprt typecheck_builtin_overflow(
     side_effect_expr_function_callt &expr,
     const irep_idt &arith_op);
