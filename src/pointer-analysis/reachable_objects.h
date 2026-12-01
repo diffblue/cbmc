@@ -74,13 +74,20 @@ const std::size_t max_reachable_pointer_candidates = 64;
 /// \return An expression whose value set is what the pointer \p pointer,
 ///   stored in one of the objects of \p reachable, may point to after these
 ///   objects have been changed: its previous value, the address of any of the
-///   reachable objects of a compatible type, or null. With more than
-///   \ref max_reachable_pointer_candidates such objects, the pointer may point
-///   to any (unknown) object instead. This is a nondeterministic choice, and
-///   only meaningful to pointer analyses.
+///   reachable objects of a compatible type, or null, where pointers into
+///   objects larger than the pointer's target type may have any offset. With
+///   more than \ref max_reachable_pointer_candidates such objects, the
+///   pointer may point to any (unknown) object instead. This is a
+///   nondeterministic choice, and only meaningful to pointer analyses.
+/// \param pointer: A pointer stored in one of the objects of \p reachable
+/// \param reachable: The result of \ref find_reachable_objects
+/// \param get_targets: The pointer analysis
+/// \param ns: Namespace
 exprt reachable_pointer_value(
   const exprt &pointer,
-  const reachable_objectst &reachable);
+  const reachable_objectst &reachable,
+  const get_pointer_targetst &get_targets,
+  const namespacet &ns);
 
 /// \return True iff a pointer of type \p candidate may be stored in a pointer
 ///   of type \p location without changing what kind of object it points to:

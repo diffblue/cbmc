@@ -16,6 +16,7 @@ Author: Michael Tautschnig
 #include <util/cprover_prefix.h>
 #include <util/namespace.h>
 #include <util/pointer_expr.h>
+#include <util/pointer_offset_size.h>
 #include <util/symbol_table_base.h>
 
 #include <algorithm>
@@ -191,12 +192,51 @@ bool is_compatible_pointer(const typet &location, const typet &candidate)
          is_generic(candidate_base);
 }
 
+/// \return The size of the objects that pointers of type \p type point to:
+///   1 for `void *` and for pointers to objects of unknown size.
+static mp_integer pointee_size(const typet &type, const namespacet &ns)
+{
+  const typet &base_type = to_pointer_type(type).base_type();
+  if(base_type.id() == ID_empty)
+    return 1;
+  const auto size = pointer_offset_size(base_type, ns);
+  return size.has_value() && *size > bytest{0} ? size->get() : mp_integer{1};
+}
+
+/// \return True iff \p object may contain more than one object of
+///   \p element_size bytes, or its size is not known.
+static bool is_larger_than(
+  const exprt &object,
+  const mp_integer &element_size,
+  const namespacet &ns)
+{
+  const auto size = pointer_offset_size(object.type(), ns);
+  return !size.has_value() || size->get() > element_size;
+}
+
 exprt reachable_pointer_value(
   const exprt &pointer,
-  const reachable_objectst &reachable)
+  const reachable_objectst &reachable,
+  const get_pointer_targetst &get_targets,
+  const namespacet &ns)
 {
   const typet &type = pointer.type();
   const nondet_symbol_exprt choice{"value_set::havoc_reachable", bool_typet{}};
+
+  // The statement may also store pointers to other positions within objects
+  // larger than the pointer's target type (pointer arithmetic, interior
+  // pointers): these are pointers with an unknown offset.
+  const mp_integer element_size = pointee_size(type, ns);
+  const typet char_pointer = pointer_type(char_type());
+  auto moved = [&type, &char_pointer](const exprt &candidate)
+  {
+    return typecast_exprt::conditional_cast(
+      plus_exprt{
+        typecast_exprt::conditional_cast(candidate, char_pointer),
+        nondet_symbol_exprt{
+          "value_set::havoc_reachable_offset", signed_size_type()}},
+      type);
+  };
 
   std::vector<exprt> candidates;
   for(const auto &object : reachable.objects)
@@ -212,13 +252,33 @@ exprt reachable_pointer_value(
       // a sound and compact alternative.
       if(candidates.size() == max_reachable_pointer_candidates)
         return if_exprt{choice, pointer, exprt{ID_unknown, type}};
-      candidates.push_back(typecast_exprt::conditional_cast(address, type));
+      if(is_larger_than(object, element_size, ns))
+        candidates.push_back(moved(address));
+      else
+        candidates.push_back(typecast_exprt::conditional_cast(address, type));
     }
   }
 
   exprt value = null_pointer_exprt{to_pointer_type(type)};
   for(auto it = candidates.rbegin(); it != candidates.rend(); ++it)
     value = if_exprt{choice, *it, value};
+
+  // the previous value, possibly moved within the objects it points to
+  const std::vector<exprt> targets = get_targets(pointer);
+  if(std::any_of(
+       targets.begin(),
+       targets.end(),
+       [&element_size, &ns](const exprt &target)
+       {
+         if(target.id() != ID_object_descriptor)
+           return true;
+         const exprt &root = to_object_descriptor_expr(target).root_object();
+         return root.id() != ID_null_object &&
+                is_larger_than(root, element_size, ns);
+       }))
+  {
+    value = if_exprt{choice, moved(pointer), value};
+  }
 
   return if_exprt{choice, pointer, value};
 }

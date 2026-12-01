@@ -13,6 +13,8 @@ Author: Michael Tautschnig
 #include <util/arith_tools.h>
 #include <util/c_types.h>
 #include <util/pointer_expr.h>
+#include <util/pointer_offset_size.h>
+#include <util/pointer_predicates.h>
 #include <util/std_code.h>
 
 #include <pointer-analysis/reachable_objects.h>
@@ -180,6 +182,63 @@ type_of_path(const typet &type, const std::string &path, const namespacet &ns)
       return nullptr;
   }
   return current;
+}
+
+/// \return The size of the objects that pointers of type \p type point to:
+///   1 for `void *` and for pointers to objects of unknown size.
+static mp_integer pointee_size(const typet &type, const namespacet &ns)
+{
+  const typet &base_type = to_pointer_type(type).base_type();
+  if(base_type.id() == ID_empty)
+    return 1;
+  const auto size = pointer_offset_size(base_type, ns);
+  return size.has_value() && *size > bytest{0} ? size->get() : mp_integer{1};
+}
+
+/// \return The size of the largest object that a pointer with value set
+///   \p targets may point into (ignoring null), or an empty optional if that
+///   is not known.
+static std::optional<mp_integer>
+largest_target(const std::vector<exprt> &targets, const namespacet &ns)
+{
+  mp_integer result = 0;
+  for(const auto &target : targets)
+  {
+    if(target.id() != ID_object_descriptor)
+      return {};
+    const exprt &root = to_object_descriptor_expr(target).root_object();
+    if(root.id() == ID_null_object)
+      continue;
+    if(root.id() == ID_integer_address)
+      return {};
+    const auto size = pointer_offset_size(root.type(), ns);
+    if(!size.has_value())
+      return {};
+    result = std::max(result, size->get());
+  }
+  return result;
+}
+
+/// \return A condition under which \p pointer, obtained by adding \p offset
+///   bytes to a pointer, points into an object (not null) such that an object
+///   of \p element_size bytes fits at that position.
+static exprt
+fits(const exprt &pointer, const exprt &offset, const mp_integer &element_size)
+{
+  const typet &type = offset.type();
+  const exprt position = pointer_offset_exprt{pointer, type};
+  const exprt size =
+    typecast_exprt{object_size_exprt{pointer, size_type()}, type};
+  return and_exprt{
+    {not_exprt{equal_exprt{
+       pointer_object(pointer),
+       pointer_object(null_pointer_exprt{to_pointer_type(pointer.type())})}},
+     // the offset is small enough not to wrap around
+     binary_relation_exprt{offset, ID_le, size},
+     binary_relation_exprt{offset, ID_ge, unary_minus_exprt{size}},
+     binary_relation_exprt{position, ID_ge, from_integer(0, type)},
+     binary_relation_exprt{
+       plus_exprt{position, from_integer(element_size, type)}, ID_le, size}}};
 }
 
 void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
@@ -360,6 +419,53 @@ void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
       state, other, side_effect_expr_nondett{other.type(), source_location});
   }
 
+  // The size of the largest object each candidate may point into, computed
+  // on demand: the value sets of the previous values may be large.
+  std::vector<std::optional<std::optional<mp_integer>>> extents(
+    candidates.size());
+  auto extent = [&](const exprt *candidate) -> const std::optional<mp_integer> &
+  {
+    const std::size_t i = candidate - candidates.data();
+    if(!extents[i].has_value())
+    {
+      if(i < pointers.size())
+      {
+        extents[i] = largest_target(
+          state.value_set.get_value_set(
+            state.rename<L1>(candidates[i], ns).get(), ns),
+          ns);
+      }
+      else
+      {
+        const auto size =
+          pointer_offset_size(objects[i - pointers.size()].type(), ns);
+        extents[i] = size.has_value() ? std::optional<mp_integer>{size->get()}
+                                      : std::nullopt;
+      }
+    }
+    return *extents[i];
+  };
+
+  // a choice among the candidates in movable, plus offset bytes
+  auto move_pointer = [this, &source_location](
+                        const std::vector<const exprt *> &movable,
+                        const exprt &offset,
+                        const typet &type)
+  {
+    const typet char_pointer = pointer_type(char_type());
+    exprt base =
+      typecast_exprt::conditional_cast(*movable.back(), char_pointer);
+    for(auto it = std::next(movable.rbegin()); it != movable.rend(); ++it)
+    {
+      base = if_exprt{
+        path_storage.build_symex_nondet(bool_typet{}, source_location),
+        typecast_exprt::conditional_cast(**it, char_pointer),
+        std::move(base)};
+    }
+    return typecast_exprt::conditional_cast(
+      plus_exprt{std::move(base), offset}, type);
+  };
+
   // An arbitrary pointer: a temporary that is never assigned, and hence
   // unconstrained, whose value set is that of a nondeterministic pointer (any
   // object in the value set, or null). Assigning a nondeterministic pointer
@@ -389,13 +495,19 @@ void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
   };
 
   // The statement may store any pointer it can obtain: the pointers stored
-  // in the reachable objects, or the addresses of these objects. Restricting
-  // the pointers to these values (or null) keeps the value sets, and hence
-  // dereferencing, precise. To bound the size of the formula and of the value
-  // sets, this is done only for pointers with at most max_pointer_candidates
-  // candidate values (including their own previous value). Restricting a
-  // pointer to some of its candidates would exclude values the statement may
-  // store, so the other pointers are assigned arbitrary values.
+  // in the reachable objects, or the addresses of these objects, possibly
+  // with an offset. Restricting the pointers to these values (or null) keeps
+  // the value sets, and hence dereferencing, precise. The offset is
+  // nondeterministic, but must leave room for an object of the pointer's
+  // target type: the statement is assumed not to store pointers to positions
+  // at which no such object fits, such as one past the end of an object. As
+  // offsets make dereferencing costly, they are only added to candidates
+  // that may point into objects that are larger than the target type.
+  // To bound the size of the formula and of the value sets, this is done only
+  // for pointers with at most max_pointer_candidates candidate values
+  // (including their own previous value). Restricting a pointer to some of
+  // its candidates would exclude values the statement may store, so the
+  // other pointers are assigned arbitrary values.
   bool too_many_candidates = false;
   for(std::size_t i = 0; i < pointers.size(); ++i)
   {
@@ -423,14 +535,53 @@ void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
       continue;
     }
 
+    // The candidates that may point into an object in which more than one
+    // object of the pointer's target type fits: the statement may store a
+    // pointer to any position in that object (pointer arithmetic, interior
+    // pointers).
+    const mp_integer element_size = pointee_size(type, ns);
+    std::vector<const exprt *> fixed, movable;
+    for(const exprt *candidate : chosen)
+    {
+      const auto &candidate_extent = extent(candidate);
+      if(!candidate_extent.has_value() || *candidate_extent > element_size)
+        movable.push_back(candidate);
+      else if(candidate != &candidates[i])
+        fixed.push_back(candidate);
+    }
+
+    // a choice among: the previous value, the fixed candidates, a position
+    // within the objects the movable candidates point into, and null
     exprt value = null_pointer_exprt{to_pointer_type(type)};
-    for(auto it = chosen.rbegin(); it != chosen.rend(); ++it)
+    for(auto it = fixed.rbegin(); it != fixed.rend(); ++it)
     {
       value = if_exprt{
         path_storage.build_symex_nondet(bool_typet{}, source_location),
         typecast_exprt::conditional_cast(**it, type),
         std::move(value)};
     }
+    if(!movable.empty())
+    {
+      // the position must leave room for an object of the target type,
+      // unless it is the one the candidate points to
+      const symbol_exprt moved = new_temporary("moved_pointer", type);
+      const exprt offset =
+        path_storage.build_symex_nondet(signed_size_type(), source_location);
+      symex_assign(state, moved, move_pointer(movable, offset, type));
+      const exprt choice =
+        path_storage.build_symex_nondet(bool_typet{}, source_location);
+      value = if_exprt{choice, moved, std::move(value)};
+      symex_assume(
+        state,
+        or_exprt{
+          not_exprt{choice},
+          equal_exprt{offset, from_integer(0, offset.type())},
+          fits(moved, offset, element_size)});
+    }
+    value = if_exprt{
+      path_storage.build_symex_nondet(bool_typet{}, source_location),
+      typecast_exprt::conditional_cast(candidates[i], type),
+      std::move(value)};
     symex_assign(state, pointer, value);
   }
 

@@ -139,10 +139,12 @@ pointers stored in the objects (following pointers transitively), so this
 includes, for example, all nodes of a linked list whose head is stored in a
 variable of static lifetime. The pointers stored in the objects that are
 changed are not made arbitrary: each of them is assigned a nondeterministic
-choice among the pointers previously stored in these objects, the addresses
-of the reachable objects (of a compatible type), and null. The statement can
-thus relink a list, and dereferencing the pointers afterwards remains
-precise.
+choice among its previous value, null, and a pointer to any position within
+the objects that the following candidates point to, at which an object of the
+pointer's target type fits: the pointers previously stored in the changed
+objects, and the reachable objects (of a compatible type). The statement can
+thus relink a list or advance a pointer within an array, and dereferencing
+the pointers afterwards remains precise.
 
 MSVC-style blocks have no operand interface. If a block contains an
 instruction that is not modeled, each local variable (or parameter) of the
@@ -158,13 +160,23 @@ member access such as `s.a` names the variable `s`.
   example, addresses computed from integers, or pointers stored in local
   variables of a caller whose address is not taken) keep their values.
 - A pointer stored in a changed object is restricted to the candidate values
-  described above only if there are at most 64 of them (counting its own
-  previous value). Otherwise, it is assigned an arbitrary value, and a
-  warning is printed. Such a pointer may point to any object whose address is
-  stored anywhere, or be invalid: dereferencing it considers all these
-  objects, which is slow if there are many, and the pointer checks of the
-  dereference fail. Pointers in unions and in arrays of more than 64
-  elements, or of a size that is not constant, are assigned arbitrary values.
+  described above. The approximation thus assumes that the statement does
+  not store other pointers in it: no pointer one past the end of an object or
+  to a position at which an object of the pointer's target type does not fit
+  entirely, no pointer to an object that is not reachable, no pointer into an
+  object of a different type unless a pointer of a compatible type previously
+  pointed into it, and no pointer computed from an integer. Dereferencing a
+  pointer that may point to other positions than the start of an object, such
+  as `p[1]` for a pointer `p` into an array, may fail the pointer checks after
+  the statement, as the statement may have moved `p` to the last element.
+- The candidate values are only used if there are at most 64 of them
+  (counting the pointer's own previous value). Otherwise, the pointer is
+  assigned an arbitrary value, and a warning is printed. Such a pointer may
+  point to any object whose address is stored anywhere, or be invalid:
+  dereferencing it considers all these objects, which is slow if there are
+  many, and the pointer checks of the dereference fail. Pointers in unions and
+  in arrays of more than 64 elements, or of a size that is not constant, are
+  assigned arbitrary values.
 - Constant objects are not changed.
 - Symbolic execution (`cbmc`) computes the reachable objects most
   precisely. The static analyses use their own pointer analyses: the value
