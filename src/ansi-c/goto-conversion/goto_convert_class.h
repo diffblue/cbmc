@@ -360,6 +360,26 @@ protected:
   void
   convert_asm(const code_asmt &code, goto_programt &dest, const irep_idt &mode);
 
+  /// Appends to \p dest the jumps of an `asm goto` statement, which follow
+  /// the OTHER instruction of the statement. The translation of the statement
+  /// (see remove_asm) sets \p goto_target to the 1-based index in \p labels of
+  /// the label it jumps to, or to 0 if it does not jump (see
+  /// \ref code_asm_gcct::goto_target). For each label i, this emits an
+  /// ordinary goto to `labels[i]`, guarded by `goto_target == i + 1`, which is
+  /// converted like any other goto, so that leaving scopes is handled as
+  /// usual. \p goto_target is dead on all paths that leave the dispatch.
+  /// \param goto_target: The variable that selects the label
+  /// \param labels: The labels of the statement, in the order they are listed
+  /// \param source_location: The location of the statement
+  /// \param [out] dest: The program to append to
+  /// \param mode: The language mode
+  void convert_asm_goto_dispatch(
+    const symbol_exprt &goto_target,
+    const std::vector<irep_idt> &labels,
+    const source_locationt &source_location,
+    goto_programt &dest,
+    const irep_idt &mode);
+
   void convert(const codet &code, goto_programt &dest, const irep_idt &mode);
 
   void copy(
