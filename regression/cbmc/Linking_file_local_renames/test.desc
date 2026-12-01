@@ -1,0 +1,11 @@
+CORE
+main.c
+file1.c file2.c file3.c file4.c file5.c
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Each file defines a static function helper: linking renames the ones of
+file1.c to file5.c, the files linked after main.c.

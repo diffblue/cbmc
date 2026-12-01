@@ -1,0 +1,16 @@
+CORE
+main.c
+file1.c file2.c file3.c file4.c file5.c --list-goto-functions
+^EXIT=0$
+^SIGNAL=0$
+^helper /\* helper \*/$
+^helper /\* helper\$link1 \*/$
+^helper /\* helper\$link2 \*/$
+^helper /\* helper\$link3 \*/$
+^helper /\* helper\$link4 \*/$
+^helper /\* helper\$link5 \*/$
+--
+helper\$link([06-9]|[1-9][0-9])
+--
+Linking renames the static functions helper of the files linked after
+main.c to helper$link1 to helper$link5, in the order of the files.

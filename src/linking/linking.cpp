@@ -43,22 +43,46 @@ static const typet &follow_tags_symbols(
 irep_idt
 linkingt::rename(const symbol_table_baset &src_symbol_table, const irep_idt &id)
 {
-  unsigned cnt=0;
+  const std::string prefix = id2string(id) + "$link";
+  const auto in_main = [this, &prefix](std::size_t number)
+  { return main_symbol_table.has_symbol(prefix + std::to_string(number)); };
 
-  while(true)
+  // Earlier linking steps renamed symbols called id to prefix1, prefix2, ...,
+  // each time taking the first number that was free. Find a number that is
+  // free in the main symbol table while its predecessor is not (or is 0) by
+  // exponential and binary search, rather than trying 1, 2, ... in turn,
+  // which took time quadratic in the number of symbols renamed from id (such
+  // as the copies of a static inline function of a header that many of the
+  // files being linked use). Where the numbers taken are 1 to n, which they
+  // are unless the main symbol table has other symbols of these names, this
+  // is n + 1, the first free number, as before.
+  std::size_t taken = 0;  // 0 or a number in the main symbol table
+  std::size_t unused = 1; // a number not in the main symbol table
+  while(in_main(unused))
   {
-    irep_idt new_identifier=
-      id2string(id)+"$link"+std::to_string(++cnt);
+    taken = unused;
+    unused *= 2;
+  }
+  while(unused - taken > 1)
+  {
+    const std::size_t middle = taken + (unused - taken) / 2;
+    if(in_main(middle))
+      taken = middle;
+    else
+      unused = middle;
+  }
 
-    if(main_symbol_table.symbols.find(new_identifier)!=
-       main_symbol_table.symbols.end())
+  for(std::size_t cnt = unused;; ++cnt)
+  {
+    irep_idt new_identifier = prefix + std::to_string(cnt);
+
+    if(main_symbol_table.has_symbol(new_identifier))
       continue; // already in main symbol table
 
     if(!renamed_ids.insert(new_identifier).second)
       continue; // used this for renaming already
 
-    if(src_symbol_table.symbols.find(new_identifier)!=
-       src_symbol_table.symbols.end())
+    if(src_symbol_table.has_symbol(new_identifier))
       continue; // used by some earlier linking call already
 
     return new_identifier;
