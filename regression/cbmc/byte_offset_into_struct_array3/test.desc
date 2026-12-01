@@ -1,0 +1,13 @@
+CORE broken-cprover-smt-backend no-new-smt
+main.c
+
+^\[main.assertion.1\] line 17 x\[n\]\.row\[1\]\[0\] written: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+The write to d[0] at byte offset n * 16 + 8 into x used to be resolved as
+x[0].row[1][n * 16], an index past that row, so it was lost and the
+assertion failed.
