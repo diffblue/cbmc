@@ -9914,7 +9914,9 @@ void cpp_typecheckt::typecheck_side_effect_function_call(
     // constant, else 0 (always a valid answer); exp is not evaluated.  Its
     // declaration takes an int, to which an argument of pointer or array
     // type does not convert (glib's g_task_set_name macro), so such an
-    // argument is decided here.
+    // argument is decided here.  So is one of class type (Catch2's
+    // REQUIRE(x) with a std::optional x, CATCH_INTERNAL_IGNORE_BUT_WARN):
+    // not a constant, as GCC answers too.
     if(bn == "__builtin_constant_p" && expr.arguments().size() == 1)
     {
       exprt arg = expr.arguments().front();
@@ -9923,6 +9925,15 @@ void cpp_typecheckt::typecheck_side_effect_function_call(
         typecheck_expr(arg);
       }
       add_implicit_dereference(arg);
+      if(
+        arg.type().id() == ID_struct_tag || arg.type().id() == ID_union_tag ||
+        arg.type().id() == ID_struct || arg.type().id() == ID_union)
+      {
+        exprt result = from_integer(0, signed_int_type());
+        result.add_source_location() = expr.source_location();
+        expr.swap(result);
+        return;
+      }
       if(arg.type().id() == ID_pointer || arg.type().id() == ID_array)
       {
         exprt simplified = arg;
