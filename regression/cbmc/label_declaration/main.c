@@ -32,7 +32,7 @@ vla:
   assert(a[n - 1] == n);
 
   // C23 6.8.2: labels may appear at the end of a compound statement (Visual
-  // Studio does not permit this)
+  // Studio permits this only with /std:clatest)
   {
     if(n == 1)
       goto end;

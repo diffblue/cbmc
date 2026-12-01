@@ -1,7 +1,7 @@
 CORE
 visual-studio-end-label.i
 --winx64
-^file visual-studio-end-label\.i line 9 function main: label at end of compound statement before '\}'$
+^file visual-studio-end-label\.i line 14 function main: label at end of compound statement requires C23$
 ^PARSING ERROR$
 ^EXIT=6$
 ^SIGNAL=0$
@@ -9,5 +9,7 @@ visual-studio-end-label.i
 ^warning: ignoring
 --
 C23 permits labels at the end of a compound statement, and GCC and Clang accept
-them in all modes. Visual Studio does not, and CBMC's Visual Studio mode
-(--winx64) rejects them as well.
+them in all modes. Visual Studio (cl 19.51 and later) accepts them only with
+/std:clatest and otherwise reports error C5299; CBMC's Visual Studio mode
+(--winx64) likewise requires C23. The .i file is not preprocessed, so the test
+uses Visual Studio mode on any host.
