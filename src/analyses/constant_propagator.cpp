@@ -191,6 +191,17 @@ void constant_propagator_domaint::transform(
   {
     values.set_to_top(from->dead_symbol());
   }
+  else if(
+    from->is_other() && from->get_other().get_statement() == ID_havoc_object)
+  {
+    // the object the pointer points to may be any of the objects of static
+    // lifetime and the address-taken variables, as the domain does not track
+    // pointers
+    if(have_dirty)
+      values.set_dirty_to_top(cp->dirty, ns);
+    else
+      values.set_to_top();
+  }
   else if(from->is_function_call())
   {
     const exprt &function = from->call_function();
