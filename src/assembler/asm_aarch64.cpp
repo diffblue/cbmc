@@ -263,8 +263,12 @@ bool asm_aarch64_semanticst::lower_barrier(
     ctx.fence(true, true, true, true, true);
   else if(has_suffix(option, "ld")) // loads before loads and stores
     ctx.fence(false, true, true, false, true);
-  else if(has_suffix(option, "st")) // stores before stores
-    ctx.fence(true, false, false, false, true);
+  else if(has_suffix(option, "st"))
+  {
+    // dmb: stores before stores. No instruction after a dsb executes before
+    // the dsb completes, so a dsb also orders the stores before later loads.
+    ctx.fence(true, false, false, m == "dsb", true);
+  }
   else
     return ctx.fail("unsupported option of " + m);
   return true;

@@ -1,0 +1,14 @@
+CORE gcc-only
+main.c
+--arch arm64 --mm tso
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 27 store buffering: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+approximating inline assembly
+--
+dsb ishst orders the stores before it before the loads after it, as no
+instruction after a dsb executes before the dsb completes (Arm ARM, "Data
+Synchronization Barrier"). The memory model tso relaxes only that order.

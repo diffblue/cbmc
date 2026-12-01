@@ -153,11 +153,15 @@ The AArch64 semantics cover:
   store-exclusive (`ldxr`, `ldaxr`, `stxr`, `stlxr`, `clrex`);
 - branches within the statement and to the labels of `asm goto`, and flag
   outputs (`=@cc<cc>`);
-- barriers (`dmb`, `dsb`, `isb`), `mrs` and `msr` of the flags (`nzcv`),
-  and `msr` of the interrupt masks (`daif`, `daifset`, `daifclr`); `mrs` of
-  other system registers produces a nondeterministic value, and `msr` of
-  other system registers (such as `fpcr`, which sets the rounding mode) is
-  not modeled;
+- barriers: `dmb` and `dsb` order the accesses that their option selects
+  (no option or one of `sy`, `ish`, `osh`, `nsh` orders all accesses, an
+  option ending in `ld` orders loads before later loads and stores, and an
+  option ending in `st` orders stores before later stores and, for `dsb`,
+  before later loads), and `isb` orders nothing by itself;
+- `mrs` and `msr` of the flags (`nzcv`), and `msr` of the interrupt masks
+  (`daif`, `daifset`, `daifclr`); `mrs` of other system registers produces
+  a nondeterministic value, and `msr` of other system registers (such as
+  `fpcr`, which sets the rounding mode) is not modeled;
 - instructions without effect on the C program state: `nop`, `yield`,
   `wfe`, `wfi`, `sev`, `sevl`, `csdb`, `esb`, `sb`, `prfm`, and `hint #<n>`
   with the number of one of these hints or of `dgh`, `psb csync`,
