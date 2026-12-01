@@ -1,0 +1,20 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ elements: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [over.match.list]/1: for json_arrayt{{lhs, rhs}} the initializer-list
+constructor taking jsont elements is not viable with the whole list as its
+argument, since {lhs, rhs} initializes no jsont; it is then called with the
+element {lhs, rhs}.  A nested braced element was taken to make the
+constructor viable, and json_arrayt{{lhs, rhs}} found no match (CBMC's own
+json_goto_function_extended.cpp, dog-fooding).  g++ 13 and clang++ 18 accept
+this program, and it fails only its WRONG assertion.

@@ -2173,6 +2173,12 @@ public:
     const struct_tag_typet &class_type,
     const exprt::operandst &arguments,
     const source_locationt &source_location);
+  /// Whether the braced-init-list \p init_list list-initializes an object
+  /// of class type \p class_type ([dcl.init.list]/3), in a substitution
+  /// context: nothing is reported, and nothing of the initialization is
+  /// kept
+  bool
+  list_initializes(const struct_tag_typet &class_type, const exprt &init_list);
 
   /// Build the `std::initializer_list<U>` argument value for list-
   /// initialization of \p target_type from the braced-init-list

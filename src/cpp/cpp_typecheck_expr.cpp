@@ -7344,12 +7344,24 @@ bool cpp_typecheckt::has_viable_init_list_constructor(
     for(const auto &el : init_list.operands())
     {
       // A nested braced-init-list element list-initializes the element
-      // type; leave that to the constructor to validate
-      // (implicit_conversion_sequence does not model list-initialization).
-      // Only a non-braced element that is not convertible to the element
-      // type makes the initializer-list constructor non-viable.
+      // type ([dcl.init.list]/5); implicit_conversion_sequence does not
+      // model list-initialization, so try it for an element of class type.
+      // `json_arrayt{{lhs, rhs}}' with json_arrayt's initializer-list
+      // constructor taking jsont elements: {lhs, rhs} initializes no jsont,
+      // so by phase 1.2 the inner list is the constructor's argument
+      // (CBMC's own json_goto_function_extended.cpp, dog-fooding).  Other
+      // element types are left to the constructor to validate.
       if(el.id() == ID_initializer_list)
+      {
+        if(
+          elem_u.id() == ID_struct_tag &&
+          !list_initializes(to_struct_tag_type(elem_u), el))
+        {
+          viable = false;
+          break;
+        }
         continue;
+      }
       exprt tc = el;
       unsigned rank = 0;
       try
@@ -7387,6 +7399,32 @@ bool cpp_typecheckt::has_viable_init_list_constructor(
   }
 
   return false;
+}
+
+bool cpp_typecheckt::list_initializes(
+  const struct_tag_typet &class_type,
+  const exprt &init_list)
+{
+  try
+  {
+    sfinae_contextt sfinae_guard{*this};
+    // a probe, as constructs_from
+    unevaluated_operandt unevaluated{*this};
+    odr_use_transactiont odr_uses{*this};
+    // a copy-list-initialization: the list initializes an element
+    // ([dcl.init.list]/5)
+    exprt list = init_list;
+    list.remove(ID_C_direct_list_init);
+    exprt initialization{"explicit-constructor-call", class_type};
+    initialization.add_to_operands(std::move(list));
+    initialization.add_source_location() = init_list.source_location();
+    typecheck_expr(initialization);
+    return true;
+  }
+  catch(...)
+  {
+    return false;
+  }
 }
 
 void cpp_typecheckt::typecheck_expr_explicit_constructor_call(exprt &expr)
