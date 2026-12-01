@@ -1388,7 +1388,8 @@ bool asm_arm_semanticst::lower_system(
     }
     // The other fields (the Q and GE flags, the interrupt masks, and the
     // processor mode) have no effect on the modeled state; see make_a32_state
-    // for the registers that a change of mode affects.
+    // for the registers that a change of mode affects. A mode that persists
+    // after the statement, with its banked sp and lr, is not modeled.
     return true;
   }
 
