@@ -1,0 +1,14 @@
+CORE
+main.cpp
+
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [temp.res.general]/4-5: a qualified name whose nested-name-specifier is
+a type template parameter denotes a type outside a type-only context, such as
+the type-id of a C-style cast, only after `typename'.  `(T::x) - i' is a
+difference, and g<Foo> is ill-formed as Foo::x is a type.  The front end took
+it for a cast and accepted the program.  g++ 13 and clang++ 18 reject it.

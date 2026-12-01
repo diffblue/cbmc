@@ -396,6 +396,7 @@ protected:
 
   bool MaybeTypeNameOrClassTemplate(cpp_tokent &);
   bool nested_declarator_names_a_type(const irept &name);
+  bool names_member_of_type_template_parameter(const irept &name);
   /// see cpp_cast_ambiguity.h: whether the type-id of `( type-id )` in
   /// rCastExpr is a name that may not be a type
   enum class cast_type_idt
@@ -9617,6 +9618,11 @@ Parser::cast_type_idt Parser::classify_cast_type_id(const typet &tname)
   if(t->id() != ID_cpp_name || t->get_bool(ID_typename))
     return cast_type_idt::TYPE;
 
+  // the type-id of a C-style cast is no type-only context: `(T::type) - y'
+  // in a template is a difference
+  if(names_member_of_type_template_parameter(*t))
+    return cast_type_idt::NOT_A_TYPE;
+
   cast_type_idt kind = cast_type_idt::NAME;
   const auto &sub = t->get_sub();
   if(
@@ -14867,6 +14873,13 @@ Parser::rOtherDeclStatement(cpp_storage_spect &storage_spec, typet &cv_q)
       return {};
   }
 
+  // a block-scope declaration is no type-only context: `T::x *i;' in a
+  // function template multiplies T::x by i ([temp.res.general], Example 6);
+  // taking it for the declaration of a pointer i rejected the valid f<Bar>
+  // with "found no match for symbol 'x'"
+  if(names_member_of_type_template_parameter(type_name))
+    return {};
+
   // for the `T(x);' disambiguation in rDeclarator ([stmt.ambig]): is the
   // decl-specifier a name the parser knows as a type?
   decl_specifier_is_known_type = false;
@@ -14929,6 +14942,28 @@ Parser::rOtherDeclStatement(cpp_storage_spect &storage_spec, typet &cv_q)
     static_cast<symbol_exprt &>(static_cast<exprt &>(declaration)));
   set_location(statement, tk);
   return std::move(statement);
+}
+
+/// N5008 [temp.res.general]/4-5: a qualified name whose nested-name-specifier
+/// is a type template parameter, `T::x`, names a member of an unknown
+/// specialization, which outside a type-only context denotes a type only
+/// after `typename`.  Visual Studio, permissive by default, defers this to
+/// the instantiation.
+/// \return whether \p name is such a name, without `typename`
+bool Parser::names_member_of_type_template_parameter(const irept &name)
+{
+  if(msvc_concepts || name.id() != ID_cpp_name || name.get_bool(ID_typename))
+    return false;
+  const auto &sub = name.get_sub();
+  if(
+    sub.size() < 3 || sub[0].id() != ID_name ||
+    sub[1].id() != ID_scope_resolution)
+  {
+    return false;
+  }
+  const new_scopet *found = lookup_id(sub[0].get(ID_identifier));
+  return found != nullptr &&
+         found->kind == new_scopet::kindt::TYPE_TEMPLATE_PARAMETER;
 }
 
 /// Whether the unqualified name a parenthesised nested declarator parsed
