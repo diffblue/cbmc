@@ -17234,3 +17234,38 @@ cbmc-cpp core/libc++/KNOWNBUG, cpp, systemc, ~/cbmc_repro (19/19), the
 (241 files, TIMEOUT=400); JBMC (jbmc 714, jbmc-concurrency 37), unit (19575
 assertions), cpplint, doxygen 1.15, IWYU (5 changed files, no removals),
 clang++-18 -Werror (5 files), clang-format 15 and 18 per commit.
+
+## Round 248 (2026-11-30): push to #9544, audit of printed-but-ignored errors
+
+- 3e46da365b was cherry-picked onto PR #9544 (kiro/union-fixes, develop +
+  ffd59b1c12) as d24a66be7f and pushed (fast-forward).  On that base the
+  fix also turns cbmc/union_performance1 into an update of the whole union,
+  which the incremental SMT back end cannot convert: tagged no-new-smt in
+  the pushed commit.  Checked there: the new test fails without the fix,
+  the reporter's files pass, cbmc (default, paths, cprover-smt2, z3,
+  KNOWNBUG; new-smt after the tag), cbmc-cpp, contracts, contracts-dfcc,
+  goto-instrument, cpplint, clang-format 15/18.
+- Audit (scan.py: every CORE test run with --json-ui; an ERROR message in a
+  run with exit 0 or 10 is printed-but-ignored), over cbmc-cpp with
+  libstdc++ 13 and 16, libc++ and the MSVC STL (--winx64), and cbmc,
+  systemc, cpp and ansi-c; dog-fooding prints no "error:" (all clean).
+  Found: (1) user_defined_conversion_sequence's speculative
+  basic_string(const char *, size_type, alloc) call ran outside a SFINAE
+  context (std::u8string(first, last, a), libstdc++'s path::u8string):
+  a0abd1d120.  (2) CBMC's C library models that fail to type-check print
+  errors and the run continues, the functions then having no body (a
+  failed "no body for callee" property): the user's conflicting `void
+  *malloc(unsigned)' (cbmc/Malloc3, String_Abstraction15), and --winx64 on
+  a Linux host, where the models are preprocessed with glibc/gcc headers
+  (`__builtin_va_list', `__attribute__') but parsed in Visual Studio
+  mode, so memcpy, strlen etc. have no models (the reason the MSVC STL
+  descs insert definitions of them).  develop does the same; not changed.
+  Latent sites (static review; none fired with a printed error in the
+  scans): catch-and-reset recoveries that drop a base in an instantiation
+  (cpp_typecheck_bases.cpp), items of an extern "C" block
+  (cpp_typecheck_linkage_spec.cpp), a constructor's member initializers
+  (cpp_typecheck_method_bodies.cpp, full_member_initialization) or a
+  deferred body; if one fires with a silent throw, the drop is silent.
+Verified on binW261 (a0abd1d120): cbmc-cpp core/libc++/KNOWNBUG, cpp,
+systemc, MSVC, macOS (142), the GCC 16 image (cbmc-cpp), the rescan (only
+(2) left), cpplint, clang++-18 -Werror, clang-format 15 and 18.
