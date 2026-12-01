@@ -258,6 +258,13 @@ def main():
             lines.append('    __CPROVER_assert(%s, "%s, vector %d");' % (
                 checks, case.name, j))
             lines.append('  }')
+    # Without this assertion, an assumption that made the end of main
+    # unreachable (for example, a retry loop that never exits) would make all
+    # assertions above hold vacuously. test.desc expects it to fail, and to be
+    # the only one that fails.
+    lines.append('  // the only assertion that fails: the end of main is '
+                 'reachable')
+    lines.append('  __CPROVER_assert(0, "end of main is reachable");')
     lines.append('  return 0;\n}')
     # The x86 test is preprocessed source: preprocessing it for x86 would
     # fail on hosts of other architectures.

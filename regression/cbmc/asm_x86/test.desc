@@ -1,13 +1,17 @@
 CORE gcc-only no-new-smt
 main.i
 --arch x86_64
-^EXIT=0$
+^EXIT=10$
 ^SIGNAL=0$
-^VERIFICATION SUCCESSFUL$
+^\[main\.assertion\.\d+\] line \d+ end of main is reachable: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
 --
 ^warning: ignoring
 approximating inline assembly
 --
-The x86 inline assembly in main.c is interpreted exactly: if CBMC approximated
+The x86 inline assembly in main.i is interpreted exactly: if CBMC approximated
 any statement (assigning nondeterministic values to its outputs), the
-assertions, which check values observed on x86-64 hardware, would fail.
+assertions, which check values observed on x86-64 hardware, would fail. The
+assertion at the end of main is the only one that fails: it shows that the end
+of main is reachable, so that the other assertions do not hold vacuously.

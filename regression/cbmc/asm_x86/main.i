@@ -454,5 +454,7 @@ int main(void)
         io[2] == 0x5c4eb1fdULL,
       "x86 memory operand with a struct field offset, vector 2");
   }
+  // the only assertion that fails: the end of main is reachable
+  __CPROVER_assert(0, "end of main is reachable");
   return 0;
 }

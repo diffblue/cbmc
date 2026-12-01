@@ -47,8 +47,10 @@ statement, the C variables it reads and writes (in the order the harness
 stores them), and optionally fixed input vectors or a `constrain` callback for
 inputs that must satisfy a precondition (for example a shift count below the
 width). A case must be deterministic: it must not read uninitialised storage,
-a timer, or I/O. Regenerate the test and check that CBMC verifies it (see the
-`test.desc` next to it); a failing assertion is a bug in CBMC's semantics or a
+a timer, or I/O. Regenerate the test and run it (see the `test.desc` next to
+it). The assertion at the end of `main` must be the only one that fails: it
+shows that the end of `main` is reachable, so that the other assertions do not
+hold vacuously. Any other failing assertion is a bug in CBMC's semantics or a
 statement that CBMC approximates.
 
 The generated tests only cover statements that CBMC interprets exactly.
