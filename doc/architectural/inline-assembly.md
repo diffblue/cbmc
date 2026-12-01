@@ -62,7 +62,16 @@ one of them is not interpreted:
 - Every instruction, prefix, operand form, and directive must be understood.
 - Instructions in another section (`.pushsection`/`.section`) are not
   executed in sequence; they may be executed when another instruction faults
-  (exception fixups). Data in other sections is ignored.
+  (exception fixups). Data in another section that refers to a label of the
+  statement, or to a C label of `asm goto`, records the label for run-time
+  patching (the Linux kernel's jump tables, `__jump_table`, by which a `jmp`
+  becomes a `nop` or vice versa) or as the continuation of a fault (exception
+  tables, `__ex_table`): the statement may then jump where its instructions
+  do not show. Such references are allowed only in `.smp_locks`, which
+  records lock prefixes that the kernel replaces by a no-op prefix on a
+  single processor, and in the sections that the linker discards
+  (`.discard.*`). Other data in other sections is ignored. This check is in
+  `remove_asmt::lower_instructions` and applies to all architectures.
 - A write to a hardware register that is neither bound to an operand by its
   constraint nor clobbered may be a write to a register variable
   (`register long x asm("rax")`), which the front end does not record.
