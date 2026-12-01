@@ -218,7 +218,8 @@ exprt reachable_pointer_value(
   const exprt &pointer,
   const reachable_objectst &reachable,
   const get_pointer_targetst &get_targets,
-  const namespacet &ns)
+  const namespacet &ns,
+  bool include_previous_value)
 {
   const typet &type = pointer.type();
   const nondet_symbol_exprt choice{"value_set::havoc_reachable", bool_typet{}};
@@ -251,7 +252,11 @@ exprt reachable_pointer_value(
       // the pointers may point to each of the objects); an unknown target is
       // a sound and compact alternative.
       if(candidates.size() == max_reachable_pointer_candidates)
-        return if_exprt{choice, pointer, exprt{ID_unknown, type}};
+      {
+        const exprt unknown{ID_unknown, type};
+        return include_previous_value ? if_exprt{choice, pointer, unknown}
+                                      : unknown;
+      }
       if(is_larger_than(object, element_size, ns))
         candidates.push_back(moved(address));
       else
@@ -264,21 +269,19 @@ exprt reachable_pointer_value(
     value = if_exprt{choice, *it, value};
 
   // the previous value, possibly moved within the objects it points to
-  const std::vector<exprt> targets = get_targets(pointer);
-  if(std::any_of(
-       targets.begin(),
-       targets.end(),
-       [&element_size, &ns](const exprt &target)
-       {
-         if(target.id() != ID_object_descriptor)
-           return true;
-         const exprt &root = to_object_descriptor_expr(target).root_object();
-         return root.id() != ID_null_object &&
-                is_larger_than(root, element_size, ns);
-       }))
+  std::set<exprt> moved_targets;
+  for(const auto &target : get_targets(pointer))
   {
-    value = if_exprt{choice, moved(pointer), value};
+    if(target.id() != ID_object_descriptor)
+      continue;
+    const exprt &root = to_object_descriptor_expr(target).root_object();
+    if(
+      root.id() != ID_null_object && is_larger_than(root, element_size, ns) &&
+      moved_targets.insert(root).second)
+    {
+      value = if_exprt{choice, moved(address_of_exprt{root}), value};
+    }
   }
 
-  return if_exprt{choice, pointer, value};
+  return include_previous_value ? if_exprt{choice, pointer, value} : value;
 }

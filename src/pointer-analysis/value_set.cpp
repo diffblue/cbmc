@@ -1887,7 +1887,7 @@ void value_sett::havoc_reachable(const codet &code, const namespacet &ns)
   {
     assign(
       pointer,
-      reachable_pointer_value(pointer, reachable, get_targets, ns),
+      reachable_pointer_value(pointer, reachable, get_targets, ns, true),
       ns,
       false,
       false);
