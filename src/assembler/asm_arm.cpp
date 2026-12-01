@@ -860,9 +860,12 @@ bool asm_arm_semanticst::lower(
       return false;
 
     // In divided syntax for Thumb-1, data-processing instructions without
-    // an `s` suffix may set the flags (depending on the registers).
+    // an `s` suffix may set the flags (depending on the registers), and
+    // `movs` is `adds` with #0 (which clears C and V) or, if a register is
+    // r8 or above, `mov`, which keeps the flags.
     if(
-      state->maybe_thumb1_divided && !decoded.sets_flags &&
+      state->maybe_thumb1_divided &&
+      (!decoded.sets_flags || decoded.base == "mov") &&
       flag_setting_operations().count(decoded.base) != 0)
     {
       for(const char *f : {"n", "z", "c", "v"})

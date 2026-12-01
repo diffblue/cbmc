@@ -202,5 +202,13 @@ int main(void)
     : "cc");
   __CPROVER_assert(r == 1, "flags after add with rsbs"); // fails
 
+  // in divided syntax for Thumb-1 targets, movs is adds with #0, which
+  // clears C
+  __asm__("cmp %1, %1\n movs %0, %2\n bcs 1f\n mov %0, #7\n1:"
+          : "=&l"(r)
+          : "l"(0), "l"(5)
+          : "cc");
+  __CPROVER_assert(r == 5, "carry after movs"); // fails
+
   return 0;
 }
