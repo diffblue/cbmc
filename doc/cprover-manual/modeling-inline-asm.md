@@ -187,7 +187,13 @@ member access such as `s.a` names the variable `s`.
   variables (constant propagation: all objects of static lifetime and all
   address-taken variables). `--full-slice` does not slice programs that
   contain approximated inline assembly with pointer operands, a `"memory"`
-  clobber, or no operands (basic assembly).
+  clobber, or no operands (basic assembly). The race check
+  (`goto-instrument --race-check`) and the instrumentation of interrupt
+  handlers (`--isr`) take the statement to write the reachable variables (all
+  objects of static lifetime, if it may access arbitrary memory) found by the
+  value set analysis. The weak memory instrumentation (`--mm`) ignores the
+  statement: its writes are not delayed, but become visible to other threads
+  at once.
 - Control flow out of a statement is not modeled: `asm goto` statements
   always continue with the next statement.
 - In C++ code, the C++ front end discards the operands and clobbers of
