@@ -1,0 +1,26 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ assigned to y: SUCCESS$
+^\[main\.assertion\.2\] line \d+ assigned to z: SUCCESS$
+^\[main\.assertion\.3\] line \d+ reference bound to z: SUCCESS$
+^\[main\.assertion\.4\] line \d+ address of y: SUCCESS$
+^\[main\.assertion\.5\] line \d+ incremented z: SUCCESS$
+^\[main\.assertion\.6\] line \d+ converted to a class prvalue: SUCCESS$
+^\[main\.assertion\.7\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [expr.cond]/1, /4.1: only the selected operand is evaluated, and a
+conditional expression whose operands are lvalues of the same type is an
+lvalue designating the selected one.  Goto conversion copied the value of an
+operand with side effects (here a call) into a temporary, so assignments and
+references to the result changed the copy, and the address of the result
+evaluated both operands.  `i == 0 ? b : 0' is a prvalue (/4.3.3, /6), as the
+0 is converted to a temporary of b's class type: it must not designate that
+temporary, whose lifetime ends with the branch.

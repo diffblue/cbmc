@@ -11,6 +11,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "goto_convert_class.h"
 
+#include <util/c_types.h>
 #include <util/config.h>
 #include <util/expr_util.h>
 #include <util/fresh_symbol.h>
@@ -515,7 +516,45 @@ goto_convertt::clean_expr_resultt goto_convertt::clean_expr(
     clean_expr_resultt tmp_false(
       clean_expr(if_expr.false_case(), mode, result_is_used));
 
-    if(result_is_used)
+    // C++ (N5008 [expr.cond]/4-5): a conditional expression that is an lvalue
+    // designates the object of the selected operand.  A copy of its value
+    // would make an assignment to the result, a reference bound to it or its
+    // address refer to the copy: keep a pointer to the selected object.  An
+    // operand that is a throw-expression ([expr.cond]/2.1) leaves no value
+    // after cleaning (nil); its branch does not complete.  A bit-field
+    // ([expr.cond]/5) has no address, and keeps the copy.
+    if(
+      result_is_used && expr.get_bool(ID_C_lvalue) &&
+      expr.type().id() != ID_c_bit_field && expr.type().id() != ID_empty)
+    {
+      symbolt &new_symbol = new_tmp_symbol(
+        pointer_type(expr.type()),
+        "if_expr",
+        side_effects.side_effects,
+        source_location,
+        mode);
+
+      if(if_expr.true_case().is_not_nil())
+      {
+        code_assignt assignment_true{
+          new_symbol.symbol_expr(), address_of_exprt{if_expr.true_case()}};
+        assignment_true.add_source_location() = source_location;
+        convert(assignment_true, tmp_true.side_effects, mode);
+      }
+
+      if(if_expr.false_case().is_not_nil())
+      {
+        code_assignt assignment_false{
+          new_symbol.symbol_expr(), address_of_exprt{if_expr.false_case()}};
+        assignment_false.add_source_location() = source_location;
+        convert(assignment_false, tmp_false.side_effects, mode);
+      }
+
+      // overwrites expr
+      expr = dereference_exprt{new_symbol.symbol_expr()};
+      expr.set(ID_C_lvalue, true);
+    }
+    else if(result_is_used)
     {
       symbolt &new_symbol = new_tmp_symbol(
         expr.type(),
@@ -645,7 +684,12 @@ goto_convertt::clean_expr_resultt goto_convertt::clean_expr(
     destruct_locals(side_effects.temporaries, side_effects.side_effects, ns);
     side_effects.temporaries.clear();
 
-    if(expr.is_not_nil())
+    if(expr.id() == ID_dereference)
+    {
+      side_effects.add_temporary(
+        to_symbol_expr(to_dereference_expr(expr).pointer()).identifier());
+    }
+    else if(expr.is_not_nil())
       side_effects.add_temporary(to_symbol_expr(expr).identifier());
 
     return side_effects;
@@ -923,6 +967,16 @@ goto_convertt::clean_expr_address_of(exprt &expr, const irep_idt &mode)
   {
     dereference_exprt &deref_expr = to_dereference_expr(expr);
     side_effects.add(clean_expr(deref_expr.pointer(), mode));
+  }
+  else if(
+    expr.id() == ID_if && expr.get_bool(ID_C_lvalue) &&
+    (needs_cleaning(to_if_expr(expr).true_case()) ||
+     needs_cleaning(to_if_expr(expr).false_case())))
+  {
+    // the address of a C++ lvalue conditional expression: only the selected
+    // operand is evaluated ([expr.cond]/1), which clean_expr arranges,
+    // yielding the selected object
+    side_effects.add(clean_expr(expr, mode));
   }
   else if(expr.id() == ID_comma)
   {

@@ -4159,7 +4159,11 @@ void cpp_typecheckt::typecheck_expr_trinary(if_exprt &expr)
     }
   }
 
-  if(expr.op1().get_bool(ID_C_lvalue) && expr.op2().get_bool(ID_C_lvalue))
+  // N5008 [expr.cond]/4.1, /5-6: the result is an lvalue only if both
+  // operands are lvalues; a class prvalue the front end materialized (an
+  // operand converted to the other's class type, /4.3.3) is not one, and an
+  // lvalue result would designate that temporary
+  if(value_category(expr.op1()) == 1 && value_category(expr.op2()) == 1)
     expr.set(ID_C_lvalue, true);
 
   return;
