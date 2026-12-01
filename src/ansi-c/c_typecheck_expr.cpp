@@ -3845,7 +3845,22 @@ exprt c_typecheck_baset::do_special_functions(
     // the built-in function (GCC warns about conflicting types). Visual
     // Studio does not evaluate strlen at compile time; for Clang's C++ front
     // end see cpp_typecheckt::do_special_functions.
-    return fold_strlen_of_string_literal(expr);
+    exprt result = fold_strlen_of_string_literal(expr);
+    // GCC's C front end folds the call only after parsing it, unlike calls
+    // of __builtin_strlen, so that the result is not an integer constant
+    // expression: an array whose size uses it is a variable-length array
+    // (see typecheck_array_type), while static assertions, enumerators,
+    // case labels, bit-field widths and static initializers accept it
+    // (with -pedantic, GCC warns that it is not a constant expression).
+    // Clang and g++ treat the result as a constant expression; C++ array
+    // types do not check this flag.
+    if(
+      result.is_not_nil() &&
+      config.ansi_c.mode == configt::ansi_ct::flavourt::GCC)
+    {
+      result.set(ID_C_not_integer_constant_expression, true);
+    }
+    return result;
   }
   else if(identifier=="__builtin_classify_type")
   {

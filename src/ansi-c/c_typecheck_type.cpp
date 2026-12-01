@@ -13,6 +13,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/c_types.h>
 #include <util/config.h>
 #include <util/cprover_prefix.h>
+#include <util/expr_util.h>
 #include <util/fresh_symbol.h>
 #include <util/mathematical_types.h>
 #include <util/pointer_expr.h>
@@ -628,7 +629,15 @@ void c_typecheck_baset::typecheck_array_type(array_typet &type)
     add_rounding_mode(tmp_size);
     simplify(tmp_size, *this);
 
-    if(tmp_size.is_constant())
+    // A value that the compiler computes at compile time, but that is not an
+    // integer constant expression, such as GCC's built-in strlen of a string
+    // literal, makes this a variable-length array, as in GCC.
+    const bool not_integer_constant_expression = has_subexpr(
+      size,
+      [](const exprt &e)
+      { return e.get_bool(ID_C_not_integer_constant_expression); });
+
+    if(tmp_size.is_constant() && !not_integer_constant_expression)
     {
       mp_integer s;
       if(to_integer(to_constant_expr(tmp_size), s))
