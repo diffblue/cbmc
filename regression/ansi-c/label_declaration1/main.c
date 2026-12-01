@@ -41,7 +41,7 @@ l10:
     (void)z;
 #ifndef _MSC_VER
     // C23 6.8.2: labels may appear at the end of a compound statement (Visual
-    // Studio does not permit this)
+    // Studio permits this only with /std:clatest)
   default:
 #endif
   }

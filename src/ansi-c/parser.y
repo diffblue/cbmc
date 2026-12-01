@@ -2539,14 +2539,20 @@ compound_statement:
         }
         ;
 
-/* C23 6.8.2 permits labels at the end of a compound statement; GCC accepts
-   this in all modes, Visual Studio does not (in no /std mode). */
+/* C23 6.8.2 permits labels at the end of a compound statement; GCC and Clang
+   accept them in all modes. Visual Studio accepts them since cl 19.51
+   (Visual Studio 2026 18.6) with /std:clatest; in other modes cl reports error
+   C5299 ("a label appearing at the end of a compound statement requires at
+   least '/std:clatest'"), and earlier versions reject them in all modes. */
 block_end_labels:
           end_labels
         {
-          if(PARSER.mode == configt::ansi_ct::flavourt::VISUAL_STUDIO)
+          if(
+            PARSER.mode == configt::ansi_ct::flavourt::VISUAL_STUDIO &&
+            !PARSER.c23)
           {
-            yyansi_cerror("label at end of compound statement");
+            PARSER.parse_error(
+              "label at end of compound statement requires C23", "");
             YYABORT;
           }
         }

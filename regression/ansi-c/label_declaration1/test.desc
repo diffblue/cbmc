@@ -10,5 +10,6 @@ main.c
 --
 C23 permits labels in front of declarations and at the end of compound
 statements, and GCC (since version 11) and Clang accept both in all modes.
-Visual Studio accepts labels in front of declarations, but not at the end of a
-compound statement; goto-cl does the same.
+Visual Studio accepts labels in front of declarations, but labels at the end of
+a compound statement only with /std:clatest, and CBMC's Visual Studio mode only
+in C23; the latter are left out where _MSC_VER is defined.
