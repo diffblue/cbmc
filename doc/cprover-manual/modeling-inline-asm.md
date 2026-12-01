@@ -62,7 +62,9 @@ Operands follow GCC's rules: inputs are evaluated before the first
 instruction (and are subject to the checks CBMC performs), register outputs
 are assigned after the last instruction, and memory operands are accessed in
 place. Values that the architecture leaves undefined (such as some flags, or
-the destination of `bsf` with a zero source) are nondeterministic. The
+the destination of `bsf` with a zero source) are nondeterministic, and so are
+the bits of a register above the width of the input operand it holds, when
+an instruction may read them. The
 checks for undefined behaviour of C (such as `--signed-overflow-check`) do
 not apply to the instructions, which have defined results on the hardware;
 the checks of memory accesses do.

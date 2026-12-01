@@ -180,22 +180,52 @@ public:
     return it == registers.end() ? std::string{} : it->second.canonical;
   }
 
-  bool reference_widens(const std::string &modifier, std::size_t natural_width)
-    const override
+  std::size_t reference_bits(
+    const std::string &modifier,
+    std::size_t natural_width) const override
   {
-    std::size_t read = natural_width <= 8    ? 8
-                       : natural_width <= 16 ? 16
-                       : natural_width <= 32 ? 32
-                                             : 64;
-    if(modifier == "b" || modifier == "h")
-      read = 8;
-    else if(modifier == "w")
-      read = 16;
-    else if(modifier == "k")
-      read = 32;
-    else if(modifier == "q")
-      read = 64;
-    return read > natural_width;
+    if(modifier.empty())
+    {
+      // the register of the operand's size
+      return natural_width <= 8    ? 8
+             : natural_width <= 16 ? 16
+             : natural_width <= 32 ? 32
+                                   : 64;
+    }
+    if(modifier == "b")
+      return 8;
+    if(modifier == "h")
+      return 16; // bits 8 to 15
+    if(modifier == "w")
+      return 16;
+    if(modifier == "k")
+      return 32;
+    return register_width();
+  }
+
+  std::size_t register_name_bits(const std::string &name) const override
+  {
+    const std::string bare =
+      !name.empty() && name[0] == '%' ? name.substr(1) : name;
+    const auto it = registers.find(bare);
+    return it == registers.end() ? 0 : it->second.offset + it->second.width;
+  }
+
+  std::vector<std::string>
+  implicit_reads(const asm_instructiont &instruction) const override
+  {
+    // the accumulator, read by sign extensions and as the expected value of
+    // cmpxchg; the other implicit reads of the instructions that are
+    // modelled do not affect the modelled values
+    const std::string &m = instruction.mnemonic;
+    if(
+      m == "cltq" || m == "cdqe" || m == "cwtl" || m == "cwde" || m == "cltd" ||
+      m == "cdq" || m == "cqto" || m == "cqo" ||
+      m.compare(0, 7, "cmpxchg") == 0)
+    {
+      return {"rax"};
+    }
+    return {};
   }
 
   constraint_classt classify_constraint(
