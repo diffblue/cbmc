@@ -13676,10 +13676,14 @@ exprt cpp_typecheck_resolvet::guess_function_template_args(
           // `function<_Rp(_ArgTypes...)>` instantiate to
           // `std::function<(cpp_declaration(...))->(...)>::template.X`);
           // the `::` inside those parens is NOT a scope separator of
-          // the class name.  Track both bracket kinds at depth.
+          // the class name.  Track both bracket kinds at depth.  The `->'
+          // of such a function type (`fn<()->(signed_int)>') closes no
+          // bracket: counting it put "tag-" inside the template arguments,
+          // and the class template arguments went unbound.
           if(c == '<' || c == '(')
             ++depth;
-          else if(c == '>' || c == ')')
+          else if(
+            (c == '>' && (i == 0 || class_name[i - 1] != '-')) || c == ')')
             --depth;
           else if(depth == 0 && c == ':' && class_name[i + 1] == ':')
             insert_pos = i + 2;

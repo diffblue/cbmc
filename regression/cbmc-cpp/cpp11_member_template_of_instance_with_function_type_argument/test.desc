@@ -1,0 +1,21 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ assigned: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [temp.deduct.call]/4.3, [temp.mem]: deducing U... of the member
+template n::impl<1, fn<int()>, fn<int(int)>>::assign from a derived class
+uses the class's arguments for I.  The class was found from the member
+template's identifier, in which the `->' of the function types
+(`fn<()->(signed_int)>') was taken for the end of a template argument list,
+so I went unbound and tup::operator= failed to type-check (the copy
+assignment of a std::tuple of std::function in CBMC's convert_expr_to_smt
+unit test, dog-fooding).
