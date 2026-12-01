@@ -1,0 +1,22 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ default constructor: SUCCESS$
+^\[main\.assertion\.2\] line \d+ no size constructor: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [dcl.init.list]/3.5, [over.match.list]/1: an empty braced-init-list
+for a by-value parameter of a class with an initializer-list constructor
+value-initializes the parameter.  It was passed to the constructors as one
+argument, `T({})', which chose counter(int) (a wrong value), and for seq<P>
+the explicit size constructor, whose body then failed to convert
+(`code_typet{{}, void_type()}', CBMC's own ansi_c_entry_point.cpp,
+dog-fooding).  g++ 13 and clang++ 18 accept this program, and it fails only
+its WRONG assertion.

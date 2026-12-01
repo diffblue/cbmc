@@ -11621,6 +11621,21 @@ void cpp_typecheckt::typecheck_function_call_arguments(
             element_ops,
             temporary);
         }
+        else if(
+          arg_it->id() == ID_initializer_list && arg_it->operands().empty())
+        {
+          // N5008 [dcl.init.list]/3.5: an empty list value-initializes the
+          // parameter, which cpp_constructor does for the list itself.
+          // Wrapped as already type-checked, it was one argument, `T({})',
+          // and for a std::vector<P> parameter that chose the explicit
+          // vector(size_type, const allocator_type &), whose body could not
+          // be converted for a P without a default constructor.
+          new_temporary(
+            arg_it->source_location(),
+            parameter.type(),
+            exprt::operandst{*arg_it},
+            temporary);
+        }
         else
         {
           new_temporary(
