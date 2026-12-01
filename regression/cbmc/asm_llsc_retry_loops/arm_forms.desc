@@ -1,0 +1,18 @@
+CORE gcc-only no-new-smt
+arm_forms.c
+--arch arm --unwind 3
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 20 cmp #1, beq: SUCCESS$
+^\[main\.assertion\.2\] line 31 tst #1, bne: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+approximating inline assembly
+unwinding assertion
+--
+Each branch is taken only if the store-exclusive fails: substituting the code
+after the store into the condition and assuming that the store succeeds
+simplifies the condition to false. The loops are thus replaced by their last
+attempt, and there is no loop to unwind. The assertions hold under qemu-arm
+for A32 code compiled by GCC and Clang.
