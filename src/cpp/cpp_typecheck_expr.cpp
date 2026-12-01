@@ -14343,6 +14343,29 @@ void cpp_typecheckt::typecheck_expr_lambda(exprt &expr)
           }
         };
         add_class(enclosing_struct);
+        // a member typedef naming one of these classes qualifies as well
+        // (`supert::get(e)', CBMC's own string_refinement.cpp)
+        std::set<irep_idt> class_ids;
+        std::function<void(const struct_typet &)> add_id =
+          [&](const struct_typet &cls)
+        {
+          class_ids.insert(cls.get(ID_name));
+          for(const auto &b : cls.bases())
+          {
+            if(b.type().id() == ID_struct_tag)
+              add_id(follow_tag(b.type()));
+          }
+        };
+        add_id(enclosing_struct);
+        for(const auto &c : enclosing_struct.components())
+        {
+          if(
+            c.get_bool(ID_is_type) && c.type().id() == ID_struct_tag &&
+            class_ids.count(to_struct_tag_type(c.type()).get_identifier()) != 0)
+          {
+            lambda_qualifying_classes.insert(c.get_base_name());
+          }
+        }
       }
       for(const irep_idt &name : qualified_candidates)
       {

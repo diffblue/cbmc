@@ -1,0 +1,20 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ qualified base member in a lambda: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [expr.prim.id.general]/2: in a lambda that captures `this', a
+qualified call `B::f(x)' of a member function of the enclosing class or a
+base is `(*this).B::f(x)' with the enclosing object.  A qualifier naming the
+base through a member typedef (`supert::get(y)') used the closure as the
+object ("invalid implicit conversion from '...__lambda_0_closure' to 'const
+struct base &'"; CBMC's own string_refinement.cpp, dog-fooding).  g++ 13 and
+clang++ 18 accept this program, and it fails only its WRONG assertion.
