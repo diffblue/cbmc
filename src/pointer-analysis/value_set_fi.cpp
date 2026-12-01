@@ -1401,7 +1401,18 @@ void value_set_fit::havoc_reachable(const codet &code, const namespacet &ns)
         if(object.id() != ID_object_descriptor)
           continue;
         const exprt &root = to_object_descriptor_expr(object).root_object();
-        if(root.id() == ID_symbol && root.type().id() != ID_code)
+        if(root.type().id() == "#REF#")
+        {
+          // a reference to the values of another variable, which are
+          // visited as that variable's entry (see flatten_rec)
+          if(values.find(root.get(ID_identifier)) == values.end())
+          {
+            stored.insert(symbol_exprt{
+              root.get(ID_identifier),
+              to_type_with_subtype(root.type()).subtype()});
+          }
+        }
+        else if(root.id() == ID_symbol && root.type().id() != ID_code)
           stored.insert(root);
       }
     }
@@ -1417,7 +1428,7 @@ void value_set_fit::havoc_reachable(const codet &code, const namespacet &ns)
   {
     assign(
       pointer,
-      reachable_pointer_value(pointer, reachable, get_targets, ns),
+      reachable_pointer_value(pointer, reachable, get_targets, ns, false),
       ns);
   }
 }
