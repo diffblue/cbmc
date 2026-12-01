@@ -123,6 +123,13 @@ void cpp_typecheckt::remove_empty_pack_expansion_args(exprt &body)
   strip(static_cast<irept &>(body));
 }
 
+/// \return whether the pack element \p type is cv-qualified (such as
+///   const S), so that naming it by its class's tag would lose the qualifiers
+static bool is_qualified_pack_element(const typet &type)
+{
+  return type.get_bool(ID_C_constant) || type.get_bool(ID_C_volatile);
+}
+
 /// \return the names of the template parameter packs and function parameter
 ///   packs that the lambda-expression \p lambda declares
 ///   (`[]<std::size_t... I>(auto... a)`: I and a)
@@ -1306,7 +1313,7 @@ void cpp_typecheckt::prepare_deferred_method_body(symbolt &method_symbol)
       auto p = full.rfind("::");
       const std::string sn = p != std::string::npos ? full.substr(p + 2) : full;
       const typet &t = pa.second.front();
-      if(t.id() == ID_struct_tag)
+      if(t.id() == ID_struct_tag && !is_qualified_pack_element(t))
       {
         // Use the full struct_tag identifier; resolve_scope can find
         // it directly via id_map / symbol_table.  Naive string-based
@@ -1372,7 +1379,7 @@ void cpp_typecheckt::prepare_deferred_method_body(symbolt &method_symbol)
       auto p = full.rfind("::");
       const std::string sn = p != std::string::npos ? full.substr(p + 2) : full;
       const typet &t = pa.second.front();
-      if(t.id() == ID_struct_tag)
+      if(t.id() == ID_struct_tag && !is_qualified_pack_element(t))
       {
         std::string tag = id2string(to_struct_tag_type(t).get_identifier());
         if(tag.substr(0, 4) == "tag-")
