@@ -215,6 +215,13 @@ member access such as `s.a` names the variable `s`.
   that is not constant, are assigned arbitrary values as well, and a warning
   is printed.
 - Constant objects are not changed.
+- Objects of static lifetime that the CPROVER library adds to the program
+  (such as `optind` for `getopt`) are changed like the objects of the
+  program. Objects whose names start with `__CPROVER_` hold CBMC's internal
+  state (for example, the bookkeeping of dynamic memory) and are not
+  changed, except the rounding mode and `__CPROVER_memory` (see above). This
+  includes `__CPROVER_errno`, which models `errno`: the approximation assumes
+  that the statement does not change `errno`.
 - Symbolic execution (`cbmc`) computes the reachable objects most
   precisely. The static analyses use their own pointer analyses: the value
   set analyses (as used by `goto-instrument`) and the reaching definitions and
