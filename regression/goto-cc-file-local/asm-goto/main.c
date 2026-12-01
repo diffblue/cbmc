@@ -1,7 +1,8 @@
 // asm goto in a file-local (static) function, as in the Linux kernel's
 // arch_static_branch (static keys). goto-cc --export-file-local-symbols
 // renames the symbols of such functions, which must include the variable that
-// selects the label the asm goto jumps to.
+// selects the label the asm goto jumps to: else symbolic execution fails to
+// find it, or the jump is lost and control always reaches "return 0".
 struct static_key
 {
   int enabled;
@@ -39,6 +40,7 @@ struct static_key kc;
 int main(void)
 {
   int x = arch_static_branch(&kc, 1) ? 1 : 0;
-  __CPROVER_assert(x <= 1, "x");
+  __CPROVER_assert(x <= 1, "x");                 // holds
+  __CPROVER_assert(x == 0, "jump is not taken"); // fails: the jump may be taken
   return 0;
 }
