@@ -563,6 +563,37 @@ bool cpp_typecheck_fargst::match(
     parameters.pop_back();
   }
 
+  // N5008 [expr.type.conv]/2: the functional cast T(x) to a reference type
+  // T is the cast expression (T)x, which also reinterprets ([expr.cast]/4.4):
+  // the "constructor" make_constructors synthesizes for the reference type
+  // takes any single argument, at a worse rank than an implicit conversion.
+  // Requiring an implicit conversion rejected Catch2's `T(std::forward<U>(
+  // val))' with T = `const char (&)[27]' and a `const char [28]' val (CBMC's
+  // own c_typecheck_base unit test, dog-fooding); the cast itself is checked
+  // when the call becomes an explicit type conversion.
+  if(
+    code_type.get_bool(irep_idt{"#functional_cast"}) && ops.size() == 1 &&
+    parameters.size() == 1)
+  {
+    exprt converted;
+    unsigned rank = 0;
+    exprt argument = ops.front();
+    bool implicit = false;
+    try
+    {
+      implicit = cpp_typecheck.implicit_conversion_sequence(
+        argument, parameters.front().type(), converted, rank);
+    }
+    catch(...)
+    {
+      implicit = false;
+    }
+    distance = implicit ? rank : 1000;
+    if(cv_per_argument != nullptr)
+      cv_per_argument->push_back(0);
+    return true;
+  }
+
   if(parameters.size() > ops.size())
   {
     // Check for default values.

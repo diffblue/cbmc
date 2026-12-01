@@ -1,0 +1,19 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ reinterpreted: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [expr.type.conv]/2, [expr.cast]/4.4: with a single expression, the
+functional cast T(val) is the cast expression (T)val, here a reinterpret_cast
+of a `const char [5]' lvalue to `const char (&)[3]'.  Overload resolution
+required an implicit conversion to the reference type and found no match
+("found no match for symbol 'T'").  g++ 13 and clang++ 18 accept this
+program, and it fails only its WRONG assertion.

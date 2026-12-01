@@ -3595,8 +3595,12 @@ void cpp_typecheck_resolvet::make_constructors(
       // libstdc++'s `_M_invoker(_M_functor, _ArgTypes(__args)...)` in
       // std::function::operator() with _ArgTypes = int&.  There is no
       // zero-argument form: a reference must be bound ([dcl.init.ref]).
-      const code_typet t(
+      code_typet t(
         {code_typet::parametert(identifier.type())}, identifier.type());
+      // [expr.type.conv]/2: with a single expression, T(x) is the cast
+      // expression (T)x, which may be a reinterpret_cast ([expr.cast]/4.4);
+      // see cpp_typecheck_fargst::match
+      t.set(irep_idt{"#functional_cast"}, true);
       exprt pod_constructor(ID_pod_constructor, t);
       new_identifiers.push_back(pod_constructor);
     }
