@@ -7533,6 +7533,46 @@ void cpp_typecheckt::implicit_typecast_arithmetic(exprt &expr)
   if(keep_scoped_enumeration_switch_condition)
   {
     keep_scoped_enumeration_switch_condition = false;
+    // N5008 [stmt.switch]/2: a condition of class type is contextually
+    // implicitly converted to an integral or enumeration type, by its single
+    // non-explicit conversion function to such a type -- also to an
+    // enumeration (smt2_tokenizert::tokent's `operator token_kindt()', CBMC's
+    // own smt2_parser.cpp); the case labels convert to that type
+    {
+      typet class_type_of = expr.type();
+      if(is_reference(class_type_of))
+        class_type_of = to_reference_type(class_type_of).base_type();
+      if(class_type_of.id() == ID_struct_tag)
+      {
+        std::optional<typet> target;
+        bool ambiguous = false;
+        for(const auto &c :
+            follow_tag(to_struct_tag_type(class_type_of)).components())
+        {
+          if(
+            c.type().id() != ID_code || !c.get_bool(ID_is_cast_operator) ||
+            c.get_bool(ID_is_explicit))
+          {
+            continue;
+          }
+          typet rt = to_code_type(c.type()).return_type();
+          rt.remove(ID_C_constant);
+          rt.remove(ID_C_volatile);
+          if(
+            rt.id() != ID_signedbv && rt.id() != ID_unsignedbv &&
+            rt.id() != ID_bool && rt.id() != ID_c_bool &&
+            rt.id() != ID_c_enum_tag)
+          {
+            continue;
+          }
+          if(target.has_value() && *target != rt)
+            ambiguous = true;
+          target = rt;
+        }
+        if(target.has_value() && !ambiguous)
+          implicit_typecast(expr, *target);
+      }
+    }
     // (also a bit-field of the enumeration type, read as that type)
     const typet &type = expr.type().id() == ID_c_bit_field
                           ? to_c_bit_field_type(expr.type()).underlying_type()
