@@ -132,12 +132,20 @@ std::optional<replace_symbolt::expr_mapt> link_goto_model(
   message_handlert &message_handler,
   initializer_referencest *initializer_references)
 {
+  // The functions of src whose name is a weak symbol of dest, which
+  // link_functions lets them replace. Take note before linking, which may
+  // change whether the symbol is weak. Only the functions of src can collide
+  // with those of dest under the name they have in src: linking renames
+  // functions of src to names that dest does not have. Looking at these
+  // functions alone, rather than at all symbols of dest, keeps the cost of
+  // linking a goto model independent of the size of dest.
   std::unordered_set<irep_idt> weak_symbols;
 
-  for(const auto &symbol_pair : dest.symbol_table.symbols)
+  for(const auto &gf_entry : src.goto_functions.function_map)
   {
-    if(symbol_pair.second.is_weak)
-      weak_symbols.insert(symbol_pair.first);
+    const symbolt *symbol = dest.symbol_table.lookup(gf_entry.first);
+    if(symbol != nullptr && symbol->is_weak)
+      weak_symbols.insert(gf_entry.first);
   }
 
   linkingt linking(dest.symbol_table, message_handler, initializer_references);
