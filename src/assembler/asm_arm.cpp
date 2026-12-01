@@ -1268,11 +1268,7 @@ bool asm_arm_semanticst::lower_operation(
                               ops[i].kind == a32_operandt::kindt::IMMEDIATE);
   };
   auto temp = [&](const exprt &value, const std::string &suffix)
-  {
-    const symbol_exprt t = ctx.temporary(value.type(), suffix);
-    ctx.assign(t, value);
-    return t;
-  };
+  { return ctx.instruction_temporary(value, suffix); };
   // the carry out of the shifter for an immediate depends on its encoding
   auto nondet_carry = [&]()
   { ctx.assign(ctx.flag("c"), ctx.nondet(bool_typet{})); };

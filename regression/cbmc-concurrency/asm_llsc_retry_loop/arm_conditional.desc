@@ -1,0 +1,18 @@
+CORE gcc-only
+arm_conditional.c
+--arch arm
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 30 flag of the last attempt: SUCCESS$
+^\[main\.assertion\.2\] line 31 x written after t: FAILURE$
+^\[main\.assertion\.3\] line 32 x written before t: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+approximating inline assembly
+unwinding assertion
+--
+flag is written in every attempt, so the loop is replaced by its last attempt
+(it needs no unwinding), and flag is that of the attempt that succeeds. On
+hardware, flag == 1 and x == 8 is impossible: the attempt that stores 8
+loaded 7. The other two combinations are possible.
