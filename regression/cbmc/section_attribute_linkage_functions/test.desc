@@ -1,0 +1,16 @@
+CORE gcc-only
+main.c
+a_definitions.c z_definitions.c
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+no body for callee
+--
+A section attribute makes the C front end rename a function or object to
+<section>$$<name>, while declarations without the attribute (in other files, or
+before the attribute in the same file) use <name>. The linker must link both,
+for objects and for functions, whether the definition is linked before or after
+the declaration, and also within the file that has the definition, for static
+functions and objects as well.

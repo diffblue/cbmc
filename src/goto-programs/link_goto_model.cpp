@@ -16,6 +16,8 @@ Author: Michael Tautschnig, Daniel Kroening
 #include <util/rename_symbol.h>
 #include <util/symbol.h>
 
+#include <linking/linking.h>
+
 #include "goto_model.h"
 
 #include <unordered_set>
@@ -161,6 +163,53 @@ std::optional<replace_symbolt::expr_mapt> link_goto_model(
   return linking.object_type_updates.get_expr_map();
 }
 
+/// Replace references to the functions and objects that
+/// \ref link_section_renamed_symbols removed from the symbol table of
+/// \p goto_model in its goto functions, and remove the goto functions of the
+/// removed functions.
+static void link_section_renamed_functions(goto_modelt &goto_model)
+{
+  casting_replace_symbolt replacements;
+  replacements.get_expr_map() =
+    link_section_renamed_symbols(goto_model.symbol_table);
+  if(replacements.empty())
+    return;
+
+  goto_functionst::function_mapt &function_map =
+    goto_model.goto_functions.function_map;
+  for(const auto &replacement : replacements.get_expr_map())
+    function_map.erase(replacement.first);
+
+  for(auto &gf_entry : function_map)
+  {
+    for(auto &instruction : gf_entry.second.body.instructions)
+    {
+      const bool call_changed =
+        instruction.is_function_call() &&
+        !replacements.replace(instruction.call_function());
+
+      instruction.transform(
+        [&replacements](exprt expr)
+        {
+          const bool changed = !replacements.replace(expr);
+          return changed ? std::optional<exprt>{expr} : std::nullopt;
+        });
+
+      // a declaration may have another return type than the definition
+      if(call_changed && instruction.call_lhs().is_not_nil())
+      {
+        const typet &return_type =
+          to_code_type(instruction.call_function().type()).return_type();
+        if(instruction.call_lhs().type() != return_type)
+        {
+          instruction.call_lhs() =
+            typecast_exprt{instruction.call_lhs(), return_type};
+        }
+      }
+    }
+  }
+}
+
 void finalize_linking(
   goto_modelt &dest,
   const replace_symbolt::expr_mapt &type_updates)
@@ -171,6 +220,9 @@ void finalize_linking(
 
   goto_functionst &dest_functions = dest.goto_functions;
   symbol_tablet &dest_symbol_table = dest.symbol_table;
+
+  // section-renamed functions and objects, once all goto binaries are linked
+  link_section_renamed_functions(dest);
 
   // apply macros
   rename_symbolt macro_application;

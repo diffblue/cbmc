@@ -129,6 +129,10 @@ bool ansi_c_languaget::typecheck(
     return true;
   }
 
+  // a static function or object that a declaration with a section attribute
+  // renamed, and that this file uses by its name before that declaration
+  link_section_renamed_symbols(new_symbol_table, true);
+
   remove_internal_symbols(
     new_symbol_table, message_handler, keep_file_local, keep);
 

@@ -23,7 +23,9 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "linking_diagnostics.h"
 
+#include <algorithm>
 #include <deque>
+#include <map>
 
 static const typet &follow_tags_symbols(
   const namespacet &ns,
@@ -1061,31 +1063,6 @@ bool linkingt::link(const symbol_table_baset &src_symbol_table)
 
   std::unordered_set<irep_idt> needs_to_be_renamed;
 
-  // Handle section-attributed symbols: when a symbol has been renamed due to
-  // __attribute__((section("name"))) (resulting in a "name$$base" identifier),
-  // ensure that any matching extern declaration using just the base name is
-  // renamed to the section-prefixed name.
-  for(const auto &src_sym_pair : src_symbol_table.symbols)
-  {
-    const std::string &name_str = id2string(src_sym_pair.first);
-    std::size_t pos = name_str.find("$$");
-    if(pos == std::string::npos)
-      continue;
-
-    // Only handle non-type symbols with static lifetime (global variables)
-    if(src_sym_pair.second.is_type || !src_sym_pair.second.is_static_lifetime)
-      continue;
-
-    irep_idt base_name(name_str.substr(pos + 2));
-    auto m_it = main_symbol_table.symbols.find(base_name);
-    if(
-      m_it != main_symbol_table.symbols.end() && !m_it->second.is_type &&
-      m_it->second.is_extern)
-    {
-      rename_main_symbol.insert_expr(base_name, src_sym_pair.first);
-    }
-  }
-
   for(const auto &symbol_pair : src_symbol_table.symbols)
   {
     symbol_table_baset::symbolst::const_iterator m_it =
@@ -1157,5 +1134,186 @@ bool linking(
 {
   linkingt linking(dest_symbol_table, message_handler);
 
-  return linking.link(new_symbol_table);
+  if(linking.link(new_symbol_table))
+    return true;
+
+  link_section_renamed_symbols(dest_symbol_table);
+
+  return false;
+}
+
+/// Whether \p symbol is a function or an object that other translation units
+/// can refer to by name, or, if \p file_local, one that its own translation
+/// unit can.
+static bool has_linkage(const symbolt &symbol, bool file_local)
+{
+  return !symbol.is_type && !symbol.is_macro &&
+         (file_local || !symbol.is_file_local) &&
+         (symbol.type.id() == ID_code || symbol.is_static_lifetime);
+}
+
+/// How much of a definition \p symbol, a function or an object, is: 2 for a
+/// function with a body or an object with an initializer, 1 for a tentative
+/// definition of an object (without initializer, not extern), which another
+/// definition replaces (C11 6.9.2), 0 for a declaration.
+static int definition_rank(const symbolt &symbol)
+{
+  if(symbol.value.is_not_nil())
+    return 2;
+  else if(symbol.type.id() != ID_code && !symbol.is_extern)
+    return 1;
+  else
+    return 0;
+}
+
+/// Of the declarations and definitions \p candidates of one function or
+/// object, choose the one that the others refer to: of those of the highest
+/// \ref definition_rank, the only one, or the only one that is not weak; or,
+/// if there is no definition, the first section-renamed declaration.
+/// \param candidates: declarations and definitions, all of them functions or
+///   all of them objects, the section-renamed ones first, in the order of
+///   their identifiers
+/// \return the chosen symbol, or nullptr if there are several definitions
+///   (that are not weak) of the highest rank
+static const symbolt *
+choose_section_renamed_target(const std::vector<const symbolt *> &candidates)
+{
+  int highest_rank = 0;
+  for(const symbolt *candidate : candidates)
+    highest_rank = std::max(highest_rank, definition_rank(*candidate));
+
+  if(highest_rank == 0)
+    return candidates.front();
+
+  const symbolt *definition = nullptr;
+  const symbolt *strong_definition = nullptr;
+  std::size_t definitions = 0, strong_definitions = 0;
+
+  for(const symbolt *candidate : candidates)
+  {
+    if(definition_rank(*candidate) != highest_rank)
+      continue;
+
+    ++definitions;
+    definition = candidate;
+    if(!candidate->is_weak)
+    {
+      ++strong_definitions;
+      strong_definition = candidate;
+    }
+  }
+
+  if(strong_definitions == 1)
+    return strong_definition;
+  else if(definitions == 1)
+    return definition;
+  else
+    return nullptr;
+}
+
+replace_symbolt::expr_mapt
+link_section_renamed_symbols(symbol_table_baset &symbol_table, bool file_local)
+{
+  // The C front end gives a function or object that a declaration with
+  // __attribute__((section("name"))) declares the identifier "name$$base",
+  // where name is the section up to its second dot, if any (see
+  // c_typecheck_baset::typecheck_declaration). Other declarations of base, in
+  // other translation units or in the same one before the attribute, use the
+  // identifier base. GCC does not change the symbol name, so all these
+  // declare the same function or object.
+  std::map<irep_idt, std::vector<irep_idt>> section_renamed;
+
+  for(const auto &symbol_pair : symbol_table.symbols)
+  {
+    if(!has_linkage(symbol_pair.second, file_local))
+      continue;
+
+    const std::string &identifier = id2string(symbol_pair.first);
+    const std::size_t separator = identifier.find("$$");
+    if(separator == std::string::npos || separator + 2 == identifier.size())
+      continue;
+
+    section_renamed[identifier.substr(separator + 2)].push_back(
+      symbol_pair.first);
+  }
+
+  replace_symbolt::expr_mapt replacements;
+
+  for(auto &entry : section_renamed)
+  {
+    std::sort(entry.second.begin(), entry.second.end());
+
+    std::vector<const symbolt *> candidates;
+    for(const irep_idt &identifier : entry.second)
+      candidates.push_back(&symbol_table.lookup_ref(identifier));
+
+    const symbolt *plain = symbol_table.lookup(entry.first);
+    if(plain != nullptr && has_linkage(*plain, file_local))
+      candidates.push_back(plain);
+
+    if(candidates.size() < 2)
+      continue;
+
+    // a function and an object of the same name are not one symbol, nor are
+    // a static one and one that is not
+    const bool is_function = candidates.front()->type.id() == ID_code;
+    const bool is_file_local = candidates.front()->is_file_local;
+    if(!std::all_of(
+         candidates.begin(),
+         candidates.end(),
+         [is_function, is_file_local](const symbolt *candidate)
+         {
+           return (candidate->type.id() == ID_code) == is_function &&
+                  candidate->is_file_local == is_file_local;
+         }))
+    {
+      continue;
+    }
+
+    const symbolt *target = choose_section_renamed_target(candidates);
+    if(target == nullptr)
+      continue;
+
+    // replace the declarations and tentative definitions, and weak
+    // definitions if the target is not weak, by the target
+    for(const symbolt *candidate : candidates)
+    {
+      if(
+        candidate != target &&
+        (definition_rank(*candidate) < definition_rank(*target) ||
+         (candidate->is_weak && !target->is_weak)))
+      {
+        replacements.emplace(candidate->name, target->symbol_expr());
+      }
+    }
+  }
+
+  if(replacements.empty())
+    return replacements;
+
+  casting_replace_symbolt replace_declarations;
+  replace_declarations.get_expr_map() = replacements;
+
+  for(const auto &replacement : replacements)
+    symbol_table.remove(replacement.first);
+
+  for(auto it = symbol_table.begin(); it != symbol_table.end(); ++it)
+  {
+    if(it->second.is_type)
+      continue;
+
+    exprt value = it->second.value;
+    typet type = it->second.type;
+    const bool value_unchanged = replace_declarations.replace(value);
+    const bool type_unchanged =
+      replace_declarations.replace_symbolt::replace(type);
+    if(!value_unchanged || !type_unchanged)
+    {
+      symbolt &symbol = it.get_writeable_symbol();
+      symbol.value = std::move(value);
+      symbol.type = std::move(type);
+    }
+  }
+
+  return replacements;
 }
