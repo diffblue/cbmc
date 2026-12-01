@@ -32,7 +32,11 @@ The interpretation of a statement has these parts:
   `ID_identifier`.
 - `split_asm_template` (`asm_template.h`) splits the template into
   instructions, and resolves `%N`, `%[name]`, `%lN`, and local label
-  references.
+  references. It reads numbers as GAS does: `0x` is hexadecimal, `0b`
+  binary (unless it refers to the local label 0), and a leading `0` octal.
+  The modifiers of operand references are left to the semantics, which fail
+  on modifiers they do not understand (on x86, `%c`, `%P`, and `%n`, which
+  negates, are the modifiers of immediates).
 - `asm_lowering_contextt` (`asm_semantics.h`) holds the goto code being
   built: the storage of register operands, hardware registers, and flags (all
   block-local temporaries), labels, and helpers to read and write registers

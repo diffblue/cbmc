@@ -233,30 +233,54 @@ static bool tokenize(
 
     if(std::isdigit(static_cast<unsigned char>(c)))
     {
+      // as GAS reads numbers: 0x (hexadecimal), 0b (binary, unless it is a
+      // reference to the local label 0), and a leading 0 (octal)
       std::size_t start = i;
-      bool hex = false;
+      unsigned base = 10;
+      std::size_t digits_start = i;
+      auto is_digit = [&base](char d)
+      {
+        if(base == 16)
+          return std::isxdigit(static_cast<unsigned char>(d)) != 0;
+        return d >= '0' && d < static_cast<char>('0' + std::min(base, 10u));
+      };
       if(
-        c == '0' && i + 1 < text.size() &&
-        (text[i + 1] == 'x' || text[i + 1] == 'X'))
+        c == '0' && i + 2 < text.size() &&
+        (text[i + 1] == 'x' || text[i + 1] == 'X') &&
+        std::isxdigit(static_cast<unsigned char>(text[i + 2])))
       {
-        hex = true;
+        base = 16;
+      }
+      else if(
+        c == '0' && i + 2 < text.size() &&
+        (text[i + 1] == 'b' || text[i + 1] == 'B') &&
+        (text[i + 2] == '0' || text[i + 2] == '1'))
+      {
+        base = 2;
+      }
+
+      if(base != 10)
+      {
         i += 2;
-        while(i < text.size() &&
-              std::isxdigit(static_cast<unsigned char>(text[i])))
-          ++i;
+        digits_start = i;
       }
-      else
+      else if(
+        c == '0' && i + 1 < text.size() &&
+        std::isdigit(static_cast<unsigned char>(text[i + 1])))
       {
-        while(i < text.size() &&
-              std::isdigit(static_cast<unsigned char>(text[i])))
-          ++i;
+        base = 8;
+        ++i;
+        digits_start = i;
       }
+
+      while(i < text.size() && is_digit(text[i]))
+        ++i;
 
       const std::string digits = text.substr(start, i - start);
 
       // GNU local label references: 1b, 1f
       if(
-        !hex && i < text.size() && (text[i] == 'b' || text[i] == 'f') &&
+        base == 10 && i < text.size() && (text[i] == 'b' || text[i] == 'f') &&
         (i + 1 == text.size() || !is_identifier_char(text[i + 1], syntax)))
       {
         asm_tokent token{asm_tokent::kindt::LOCAL_LABEL, digits};
@@ -274,7 +298,7 @@ static bool tokenize(
 
       asm_tokent token{asm_tokent::kindt::NUMBER, digits};
       token.number =
-        hex ? string2integer(digits.substr(2), 16) : string2integer(digits, 10);
+        string2integer(text.substr(digits_start, i - digits_start), base);
       tokens.push_back(token);
       continue;
     }
