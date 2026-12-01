@@ -363,7 +363,10 @@ void variable_sensitivity_domaint::transform_function_call(
     }
     else
     {
-      // we have an actual call
+      // we have an actual call: record whether the callee havocs anything
+      // (see merge_three_way_function_return)
+      abstract_state.clear_havocked();
+
       const symbolt &symbol = ns.lookup(function_id);
       const code_typet &code_type = to_code_type(symbol.type);
       const code_typet::parameterst &declaration_parameters =
@@ -434,6 +437,11 @@ void variable_sensitivity_domaint::merge_three_way_function_return(
 
   const variable_sensitivity_domaint &cast_function_end =
     static_cast<const variable_sensitivity_domaint &>(function_end);
+
+  // The function may have changed any variable, including those that are
+  // not in the map at its entry (and thus not among the modified symbols).
+  if(cast_function_end.abstract_state.has_been_havocked())
+    abstract_state.havoc("havoc in a called function");
 
   const std::vector<irep_idt> &modified_symbol_names =
     abstract_environmentt::modified_symbols(
