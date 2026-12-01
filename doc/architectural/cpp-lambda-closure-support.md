@@ -199,6 +199,13 @@ green.
     access), are in a member-function context, have an explicit object
     parameter, or whose body contains a nested lambda keep the call-site
     instantiation (`generic_lambda_map`) lowering.
+  * **Nested lambdas.**  A non-generic lambda whose body uses a nested lambda
+    (Catch2's `auto warningSet = [&]() {...}();`) is lowered to its closure
+    class.  Only one that returns a nested lambda (a closure-typed return:
+    the body is type-checked twice, giving the nested lambda two closure
+    types) keeps the function-pointer lowering
+    (`cpp11_lambda_returning_lambda`).  Added
+    `cpp11_lambda_with_nested_lambda_has_closure_type` (CORE).
 
 ## 6. Risks and integration points
 

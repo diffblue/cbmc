@@ -14113,6 +14113,37 @@ void cpp_typecheckt::typecheck_expr_lambda(exprt &expr)
   // function-pointer lowering for now; the nested lambda itself still uses the
   // closure path (later phases handle returned/escaping closures uniformly).
   bool lambda_body_has_nested_lambda = false;
+  // N5008 [expr.prim.lambda.closure]/1: the type of the lambda-expression
+  // is its closure type, also when its body contains another lambda.  Only a
+  // nested lambda in the operand of one of the body's return statements
+  // makes the return type closure-typed (the body is type-checked twice, and
+  // the two closure types of the nested lambda differ); one that is merely
+  // used in the body (Catch2's `auto warningSet = [&]() {...}();') is not.
+  // In a member function, a nested lambda in the closure's operator() would
+  // take the closure's `this' for the class's: a call of a member function
+  // of the class there was a call on the closure object.  Keep such lambdas
+  // on the function-pointer lowering (lambda_in_member_context, below).
+  bool lambda_body_returns_nested_lambda = false;
+  {
+    std::function<void(const irept &, bool)> scan_returns =
+      [&](const irept &node, bool in_return)
+    {
+      if(node.id() == "lambda")
+      {
+        // the return statements of the nested lambda's body are its own
+        if(in_return)
+          lambda_body_returns_nested_lambda = true;
+        return;
+      }
+      const bool is_return = in_return || (node.id() == ID_code &&
+                                           node.get(ID_statement) == ID_return);
+      for(const auto &s : node.get_sub())
+        scan_returns(s, is_return);
+      for(const auto &n : node.get_named_sub())
+        scan_returns(n.second, is_return);
+    };
+    scan_returns(saved_lambda_body, false);
+  }
   {
     std::function<void(const irept &)> scan = [&](const irept &node)
     {
@@ -15051,7 +15082,8 @@ void cpp_typecheckt::typecheck_expr_lambda(exprt &expr)
   // function template (Phase F).
   if(
     !lambda_has_explicit_this && !member_context_unsupported &&
-    !lambda_body_has_nested_lambda)
+    !(lambda_in_member_context ? lambda_body_has_nested_lambda
+                               : lambda_body_returns_nested_lambda))
   {
     // The closure type must be identical across repeated type-checks of the
     // same lambda-expression (e.g. during auto return type deduction, which
