@@ -719,6 +719,28 @@ bool cpp_typecheck_fargst::match(
       distance += rank;
     }
     else if(
+      operand.id() == ID_initializer_list && type.id() == ID_struct_tag &&
+      operand.operands().size() == 1 &&
+      to_unary_expr(operand).op().type().id() == ID_struct_tag &&
+      (to_unary_expr(operand).op().type() == type ||
+       cpp_typecheck.subtype_typecast(
+         cpp_typecheck.follow_tag(
+           to_struct_tag_type(to_unary_expr(operand).op().type())),
+         cpp_typecheck.follow_tag(to_struct_tag_type(type)))) &&
+      !cpp_typecheck.has_viable_init_list_constructor(type, operand) &&
+      cpp_typecheck.implicit_conversion_sequence(
+        to_unary_expr(operand).op(), type, new_expr, rank, cv_distance))
+    {
+      // N5008 [over.ics.list]/7: a list of one element of class type X, or
+      // of a class derived from X, for a parameter of type X that is not
+      // initialized by an initializer-list constructor: Exact Match or
+      // Conversion rank, as for the element itself.  Ranked as any other
+      // user-defined conversion below, `f({e})' with the overloads f(exprt)
+      // and f(const std::vector<exprt> &) was ambiguous (CBMC's unit
+      // tests, make_value_set({v}, ...)).
+      distance += rank;
+    }
+    else if(
       operand.id() == ID_initializer_list && is_reference(type) &&
       operand.operands().size() == 1 &&
       cpp_typecheck.implicit_conversion_sequence(

@@ -1,0 +1,22 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ derived: SUCCESS$
+^\[main\.assertion\.2\] line \d+ same class: SUCCESS$
+^\[main\.assertion\.3\] line \d+ two elements: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [over.ics.list]/7: for a parameter of class type X not initialized by
+an initializer-list constructor, a list of one element of type X or of a
+class derived from X has the rank of the element's conversion.  It was
+ranked as a user-defined conversion, and `pick({l})' was ambiguous with
+pick(const nodes &) (make_value_set({v}, ...) in CBMC's unit tests,
+dog-fooding).  g++ 13 and clang++ 18 accept this program, and it fails only
+its WRONG assertion.
