@@ -193,11 +193,22 @@ writes the same registers and flags in every attempt), the executions that
 retry reach the same states as the one whose last attempt succeeds. CBMC then
 replaces the branch that retries by the assumption that it is not taken
 (which implies that the store succeeded), so that the statement contains no
-loop. This requires the branch to be taken
-only when the store fails (`cbnz` of the status, or `bne` after `teq` or
-`cmp` of the status with 0) and the loop to contain no other label or branch.
-Other retry loops remain loops: symbolic execution needs an unwinding bound
-for them, and their unwinding assertions fail.
+loop. This requires the branch to be taken only when the store fails: CBMC
+substitutes the code between the store-exclusive and the branch into the
+branch condition, and checks that the condition simplifies to false when the
+store succeeds (and the status is 0). This holds, for example, for `cbnz` of
+the status, `tbnz` of its bit 0, `bne` (`b.ne`) after `teq` or `cmp` of the
+status with 0 or after `tst` of it with 1, and `beq` (`b.eq`) or `bhs`
+(`b.hs`) after `cmp` of the status with 1. The loop must also contain no
+other label or branch and no call. Other retry loops remain loops: symbolic
+execution needs an unwinding bound for them, and their unwinding assertions
+fail.
+
+As the replaced loops are no longer loops, the loops of a function that
+contains them are numbered differently than in versions of CBMC that kept
+them as loops (see `--show-loops`): an `--unwindset` option written for such
+a version, which names loops by their numbers (as in `main.2:5`), may now
+refer to a different loop, or to none.
 
 A store-exclusive fails if the exclusive monitor is cleared, by `clrex` or
 by an earlier store-exclusive. CBMC decides the monitor state along the
