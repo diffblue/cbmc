@@ -1,0 +1,10 @@
+CORE gcc-only
+main.cpp
+-c -o main.gb
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+g++ treats strlen as a built-in function and evaluates it at compile time when
+its argument is a string literal, also in static assertions and enumerators.

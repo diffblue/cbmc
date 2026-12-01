@@ -460,6 +460,12 @@ protected:
   void typecheck_side_effect_function_call(
     side_effect_expr_function_callt &) override;
 
+  /// As c_typecheck_baset::do_special_functions, except that strlen is not
+  /// evaluated at compile time in Clang mode, as clang++ does not.
+  /// \param expr: a type-checked function call
+  /// \return the value of the call, or nil to keep the call
+  exprt do_special_functions(side_effect_expr_function_callt &expr) override;
+
   void typecheck_method_application(side_effect_expr_function_callt &);
 
 public:
