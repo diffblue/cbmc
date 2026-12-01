@@ -1690,6 +1690,35 @@ bool cpp_typecheckt::function_template_at_least_as_specialised(
     };
     for(const auto &[a_index, p_index] : pairs)
     {
+      // N5008 [temp.deduct.type]/10: for a function parameter pack of G each
+      // remaining parameter type of F deduces the NEXT positions of the
+      // packs it expands, independently of the earlier ones.  Deducing them
+      // all into one binding made `f(T &&, Gs &&...)' compared with `f(as<T>,
+      // U &&, Gs &&...)' conflict (Gs from U, then from F's Gs), so neither
+      // was more specialized and Catch2's makeGenerators(as<T>{}, ...) was
+      // ambiguous (CBMC's own external_sat unit test, dog-fooding).
+      if(is_pack_at(G_params, G_packs, p_index))
+      {
+        for(const auto &parameter : G.template_type().template_parameters())
+        {
+          if(!parameter.get_bool(ID_ellipsis))
+            continue;
+          if(parameter.id() == ID_type)
+          {
+            const irep_idt &id = parameter.type().get(ID_identifier);
+            typet unassigned{ID_unassigned};
+            unassigned.set(ID_identifier, id);
+            template_map.type_map[id] = std::move(unassigned);
+          }
+          else
+          {
+            const irep_idt &id = parameter.get(ID_identifier);
+            exprt unassigned{ID_unassigned, parameter.type()};
+            unassigned.set(ID_identifier, id);
+            template_map.expr_map[id] = std::move(unassigned);
+          }
+        }
+      }
       typet A = F_params[a_index].type();
       typet P = G_params[p_index].type();
       // N5008 [temp.deduct.partial]/9: when both types were reference

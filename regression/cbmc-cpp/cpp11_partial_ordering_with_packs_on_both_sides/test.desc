@@ -1,0 +1,23 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ one more argument: SUCCESS$
+^\[main\.assertion\.2\] line \d+ two more arguments: SUCCESS$
+^\[main\.assertion\.3\] line \d+ no as: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [temp.func.order], [temp.deduct.type]/10: the second make is more
+specialized, as each remaining parameter type of it deduces the next
+position of the first one's pack Gs.  Deducing all of them into one binding
+of Gs (from U, then from Gs) conflicted, so neither was more specialized and
+the calls were ambiguous ("symbol 'make' does not uniquely resolve";
+Catch2's makeGenerators in CBMC's own external_sat unit test,
+dog-fooding).  g++ 13 and clang++ 18 accept this program, and it fails only
+its WRONG assertion.
