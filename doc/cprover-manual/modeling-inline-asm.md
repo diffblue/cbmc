@@ -52,9 +52,9 @@ For GCC-style statements, the operand of `fstcw`, `fnstcw`, `fldcw`,
 MSVC-style blocks, it must be the name of a variable, and the only variable
 of that name among the local variables and parameters of the enclosing
 function and the global variables (as CBMC does not know which of them is
-in scope). None of the
-read-modify-write instructions that take a `lock` prefix is modeled, and
-neither is `xchg`, so statements using them are approximated.
+in scope). Neither the `lock` prefix nor the read-modify-write instructions
+that take it are modeled, and neither is `xchg`, so statements using them
+are approximated.
 
 #### ARM
 

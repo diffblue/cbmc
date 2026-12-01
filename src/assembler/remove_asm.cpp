@@ -98,7 +98,6 @@ protected:
   instructionst parse(const irep_idt &assembly, const irep_idt &flavor);
 
   std::optional<irep_idt> process_asm(
-    const code_asmt &code,
     const instructionst &instructions,
     goto_programt &dest,
     const handle_commandt &handle_command);
@@ -282,13 +281,12 @@ remove_asmt::parse(const irep_idt &assembly, const irep_idt &flavor)
 }
 
 /// Shared scaffolding for translating gcc-style and msc-style inline assembly.
-/// For each instruction in \p instructions, handles the `lock` prefix and
-/// `xchg` (which start an atomic section containing a full fence), delegates
-/// the actual command translation to \p handle_command, and closes the atomic
-/// section. The translation is appended to \p dest only if all instructions
-/// are recognized by \p handle_command.
+/// Delegates the translation of each instruction in \p instructions to
+/// \p handle_command. The translation is appended to \p dest only if all
+/// instructions are recognized by \p handle_command. A `lock` prefix is the
+/// command of its instruction, and is not recognized: none of the
+/// instructions that take it is modeled.
 ///
-/// \param code: The inline assembly code statement being translated
 /// \param instructions: The parsed assembly text
 /// \param dest: The goto program to append the new instructions to
 /// \param handle_command: Translates a single command into \p tmp_dest and
@@ -296,61 +294,27 @@ remove_asmt::parse(const irep_idt &assembly, const irep_idt &flavor)
 /// \return The first command that is not recognized, if any; nothing is
 ///   appended to \p dest in this case.
 std::optional<irep_idt> remove_asmt::process_asm(
-  const code_asmt &code,
   const instructionst &instructions,
   goto_programt &dest,
   const handle_commandt &handle_command)
 {
   goto_programt tmp_dest;
-  bool x86_32_locked_atomic = false;
 
   for(const auto &instruction : instructions)
   {
     if(instruction.empty())
       continue;
 
-    // deal with prefixes
     irep_idt command;
     std::size_t pos = 0;
-
-    if(
-      instruction.front().id() == ID_symbol &&
-      instruction.front().get(ID_identifier) == "lock")
+    if(instruction.front().id() == ID_symbol)
     {
-      x86_32_locked_atomic = true;
+      command = instruction.front().get(ID_identifier);
       pos++;
-    }
-
-    // done?
-    if(pos == instruction.size())
-      continue;
-
-    if(instruction[pos].id() == ID_symbol)
-    {
-      command = instruction[pos].get(ID_identifier);
-      pos++;
-    }
-
-    if(command == "xchg" || command == "xchgl")
-      x86_32_locked_atomic = true;
-
-    if(x86_32_locked_atomic)
-    {
-      tmp_dest.add(goto_programt::make_atomic_begin(code.source_location()));
-      tmp_dest.add(goto_programt::make_other(
-        make_fence(code.source_location(), true, true, true, true, false),
-        code.source_location()));
     }
 
     if(!handle_command(command, pos, instruction, tmp_dest))
       return command;
-
-    if(x86_32_locked_atomic)
-    {
-      tmp_dest.add(goto_programt::make_atomic_end(code.source_location()));
-
-      x86_32_locked_atomic = false;
-    }
   }
 
   dest.destructive_append(tmp_dest);
@@ -563,7 +527,6 @@ void remove_asmt::process_instruction_gcc(
   goto_programt modeled;
   std::set<std::size_t> written_operands;
   const auto unknown = process_asm(
-    code,
     instructions,
     modeled,
     [this, &code, &written_operands](
@@ -913,7 +876,6 @@ void remove_asmt::process_instruction_msc(
     parse(to_string_constant(code.op0()).value(), ID_msc);
 
   const auto unknown = process_asm(
-    code,
     instructions,
     dest,
     [this, &code, &function_id](
