@@ -1,0 +1,20 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ global unnamed namespace: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [basic.lookup.unqual]/1: unqualified lookup goes on in the enclosing
+scopes when the declarations of a scope are not visible.  The function of
+the unnamed namespace in N, declared after the definition of A::eq, was not
+visible in its body, but it ended the lookup, so that of the global unnamed
+namespace was not found ("symbol 'close' is unknown"; Catch2's two
+marginComparison, CBMC's unit tests, dog-fooding).  g++ 13 and clang++ 18
+accept this program, and it fails only its WRONG assertion.

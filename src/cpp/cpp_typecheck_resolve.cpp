@@ -7642,12 +7642,41 @@ exprt cpp_typecheck_resolvet::resolve(
   };
   if(!qualified && fargs.in_use)
   {
+    bool dropped = false;
     for(auto it = id_set.begin(); it != id_set.end();)
     {
       if(declared_too_late(*it))
+      {
         it = id_set.erase(it);
+        dropped = true;
+      }
       else
         ++it;
+    }
+    // [basic.lookup.unqual]/1: the lookup goes on in the enclosing scopes
+    // when the declarations found in a scope are not visible.  A function of
+    // an unnamed namespace in an enclosing namespace, declared after the
+    // class, hid one of the global unnamed namespace (Catch2's two
+    // `marginComparison', its Approx::equalityComparisonImpl).
+    if(
+      id_set.empty() && dropped && template_args.is_nil() &&
+      !fargs.member_access)
+    {
+      for(cpp_scopet *scope = &cpp_typecheck.cpp_scopes.current_scope();
+          !scope->is_root_scope();)
+      {
+        scope = &scope->get_parent();
+        id_set = scope->lookup(base_name, cpp_scopet::RECURSIVE);
+        for(auto it = id_set.begin(); it != id_set.end();)
+        {
+          if(declared_too_late(*it))
+            it = id_set.erase(it);
+          else
+            ++it;
+        }
+        if(!id_set.empty())
+          break;
+      }
     }
   }
 
