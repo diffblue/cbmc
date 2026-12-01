@@ -378,6 +378,9 @@ protected:
 
   /// See template_by_first_parameter
   symbolt *template_by_first_parameter(const std::string &param_id);
+  /// Record the new template symbol \p symbol in the index of
+  /// template_by_first_parameter
+  void index_template_by_first_parameter(const symbolt &symbol);
   std::unordered_map<std::string, irep_idt> templates_by_first_parameter;
   /// number of rescans (statistics)
   std::size_t templates_by_first_parameter_scanned = 0;

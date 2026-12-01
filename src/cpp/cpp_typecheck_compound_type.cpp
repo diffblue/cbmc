@@ -7978,13 +7978,38 @@ void cpp_typecheckt::make_ptr_typecast(
   expr = typecast_exprt(expr, dest_type);
 }
 
+/// The identifier of the first template parameter of the template symbol
+/// \p symbol, or the empty identifier
+static irep_idt first_template_parameter(const symbolt &symbol)
+{
+  const auto &tt =
+    static_cast<const template_typet &>(symbol.type.find(ID_template_type));
+  if(tt.template_parameters().empty())
+    return irep_idt{};
+  const auto &cp = tt.template_parameters().front();
+  return cp.id() == ID_type ? cp.type().get(ID_identifier)
+                            : cp.get(ID_identifier);
+}
+
+void cpp_typecheckt::index_template_by_first_parameter(const symbolt &symbol)
+{
+  if(!symbol.type.get_bool(ID_is_template))
+    return;
+  const irep_idt first = first_template_parameter(symbol);
+  if(!first.empty())
+    templates_by_first_parameter[id2string(first)] = symbol.name;
+}
+
 /// The template symbol whose first template parameter has the identifier
 /// \p param_id, or nullptr.  Template-parameter identifiers carry their
 /// (numbered) template scope, so at most one template declares a given one.
 /// A whole-symbol-table scan per completed class-template instance took a
 /// third of the type-checking time of large translation units
 /// (goto_instrument_parse_options.cpp); the answers are cached and
-/// confirmed on use, and a miss rescans.
+/// confirmed on use, and a miss rescans.  The templates declared later are
+/// added to the cache as they are created (index_template_by_first_parameter):
+/// the member templates of each new class template instance missed, and the
+/// rescans took a tenth of the type-checking time of jbmc_parse_options.cpp.
 symbolt *
 cpp_typecheckt::template_by_first_parameter(const std::string &param_id)
 {
@@ -8000,16 +8025,8 @@ cpp_typecheckt::template_by_first_parameter(const std::string &param_id)
   {
     // the template's parameters may have been replaced since (a
     // declaration followed by the definition): confirm
-    const auto &tt =
-      static_cast<const template_typet &>(s->type.find(ID_template_type));
-    if(!tt.template_parameters().empty())
-    {
-      const auto &cp = tt.template_parameters().front();
-      const irep_idt cp_id = cp.id() == ID_type ? cp.type().get(ID_identifier)
-                                                : cp.get(ID_identifier);
-      if(id2string(cp_id) == param_id)
-        return s;
-    }
+    if(id2string(first_template_parameter(*s)) == param_id)
+      return s;
   }
   // a miss (or a stale entry): rescan -- template symbols change their
   // parameters when a declaration is followed by the definition
@@ -8019,13 +8036,7 @@ cpp_typecheckt::template_by_first_parameter(const std::string &param_id)
   {
     if(!tsp.second.type.get_bool(ID_is_template))
       continue;
-    const auto &cand_tt = static_cast<const template_typet &>(
-      tsp.second.type.find(ID_template_type));
-    if(cand_tt.template_parameters().empty())
-      continue;
-    const auto &cp = cand_tt.template_parameters().front();
-    const irep_idt cp_id =
-      cp.id() == ID_type ? cp.type().get(ID_identifier) : cp.get(ID_identifier);
+    const irep_idt cp_id = first_template_parameter(tsp.second);
     if(!cp_id.empty())
       templates_by_first_parameter.emplace(id2string(cp_id), tsp.first);
   }

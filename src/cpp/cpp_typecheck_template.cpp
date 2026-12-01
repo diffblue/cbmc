@@ -458,6 +458,7 @@ void cpp_typecheckt::typecheck_class_template(cpp_declarationt &declaration)
             << "symbol_table.move() failed" << eom;
     throw 0;
   }
+  index_template_by_first_parameter(*new_symbol);
 
   // put into current scope
   cpp_idt &id = cpp_scopes.put_into_scope(*new_symbol);
@@ -574,6 +575,7 @@ void cpp_typecheckt::typecheck_template_alias(cpp_declarationt &declaration)
     error() << "typecheck_template_alias: symbol_table.move() failed" << eom;
     throw 0;
   }
+  index_template_by_first_parameter(*new_symbol);
 
   // put into scope
   cpp_idt &id = cpp_scopes.put_into_scope(*new_symbol);
@@ -1056,6 +1058,7 @@ void cpp_typecheckt::typecheck_function_template(cpp_declarationt &declaration)
             << "symbol_table.move() failed" << eom;
     throw 0;
   }
+  index_template_by_first_parameter(*new_symbol);
 
   // put into scope
   cpp_idt &id = cpp_scopes.put_into_scope(*new_symbol);
@@ -1172,6 +1175,7 @@ void cpp_typecheckt::typecheck_variable_template(cpp_declarationt &declaration)
     error() << "typecheck_variable_template: symbol_table.move() failed" << eom;
     throw 0;
   }
+  index_template_by_first_parameter(*new_symbol);
 
   cpp_idt &id = cpp_scopes.put_into_scope(*new_symbol);
   id.id_class = cpp_idt::id_classt::TEMPLATE;
