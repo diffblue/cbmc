@@ -1,0 +1,11 @@
+CORE gcc-only
+wrong_arguments.c
+
+^EXIT=(1|64)$
+^SIGNAL=0$
+wrong number of arguments specified for 'nonstring' attribute
+^CONVERSION ERROR$
+--
+^warning: ignoring
+--
+GCC 15 rejects an argument to an attribute that takes none.

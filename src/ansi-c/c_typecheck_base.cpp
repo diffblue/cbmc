@@ -813,6 +813,20 @@ void c_typecheck_baset::typecheck_declaration(
       // now check other half of type
       typecheck_type(symbol.type);
 
+      bool is_nonstring = false;
+      if(full_spec.is_nonstring)
+      {
+        if(symbol.is_type || symbol.type.id() == ID_code)
+        {
+          warning().source_location = symbol.location;
+          warning() << "'nonstring' attribute does not apply to "
+                    << (symbol.is_type ? "types" : "functions") << eom;
+        }
+        else
+          is_nonstring =
+            check_nonstring_attribute(symbol.type, symbol.location);
+      }
+
       if(!full_spec.alias.empty())
       {
         if(symbol.value.is_not_nil())
@@ -875,6 +889,9 @@ void c_typecheck_baset::typecheck_declaration(
 
       irep_idt identifier=symbol.name;
       declarator.set_name(identifier);
+
+      if(is_nonstring)
+        nonstring_objects.insert(identifier);
 
       typecheck_symbol(symbol);
 

@@ -38,6 +38,7 @@ public:
     is_inline=false;
     is_weak=false;
     is_used = false;
+    is_nonstring = false;
     alias.clear();
     asm_label.clear();
     section.clear();
@@ -53,19 +54,18 @@ public:
   irep_idt asm_label;
   irep_idt section;
 
+  // __attribute__((nonstring)) of a variable or member
+  bool is_nonstring;
+
   bool operator==(const c_storage_spect &other) const
   {
-    return is_typedef==other.is_typedef &&
-           is_extern==other.is_extern &&
-           is_static==other.is_static &&
-           is_register==other.is_register &&
-           is_thread_local==other.is_thread_local &&
-           is_inline==other.is_inline &&
-           is_weak==other.is_weak &&
-           is_used == other.is_used &&
-           alias==other.alias &&
-           asm_label==other.asm_label &&
-           section==other.section;
+    return is_typedef == other.is_typedef && is_extern == other.is_extern &&
+           is_static == other.is_static && is_register == other.is_register &&
+           is_thread_local == other.is_thread_local &&
+           is_inline == other.is_inline && is_weak == other.is_weak &&
+           is_used == other.is_used && alias == other.alias &&
+           asm_label == other.asm_label && section == other.section &&
+           is_nonstring == other.is_nonstring;
   }
 
   bool operator!=(const c_storage_spect &other) const
@@ -83,6 +83,7 @@ public:
     is_thread_local |=other.is_thread_local;
     is_weak         |=other.is_weak;
     is_used         |=other.is_used;
+    is_nonstring |= other.is_nonstring;
     if(alias.empty())
       alias=other.alias;
     if(asm_label.empty())

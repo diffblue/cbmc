@@ -9,9 +9,9 @@ int main(void)
 {
   struct s a;
 
-  // __builtin_has_attribute is conservatively modelled as false (CBMC does
-  // not track GCC attributes).  Both the bare-name and name-with-arguments
-  // forms must parse.
+  // a.buf is not declared nonstring; CBMC does not record counted_by, so
+  // that __builtin_has_attribute warns and assumes it is absent.  Both the
+  // bare-name and name-with-arguments forms must parse.
   int b1 = __builtin_has_attribute(a.buf, nonstring);
   int b2 = __builtin_has_attribute(a.buf, counted_by(8));
 
