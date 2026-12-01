@@ -36,8 +36,10 @@ Author: CM Wintersteiger, 2006
 #include "hybrid_binary.h"
 #include "linker_script_merge.h"
 
+#include <algorithm>
 #include <filesystem>
 #include <fstream> // IWYU pragma: keep
+#include <initializer_list>
 #include <iostream>
 #include <numeric>
 
@@ -650,57 +652,63 @@ int gcc_modet::doit()
 
   if(cmdline.isset("std"))
   {
-    std::string std_string=cmdline.get_value("std");
+    const std::string std_string = cmdline.get_value("std");
+    const auto is_one_of = [&std_string](std::initializer_list<const char *> l)
+    {
+      return std::any_of(
+        l.begin(),
+        l.end(),
+        [&std_string](const char *spelling) { return std_string == spelling; });
+    };
 
-    if(std_string=="gnu89" || std_string=="c89")
+    // the spellings GCC's manual lists for -std ("Options Controlling C
+    // Dialect"), including the provisional names of a standard (c++1z for
+    // C++17, c++2b for C++23)
+    bool c_standard_set = true;
+    if(is_one_of(
+         {"gnu89", "c89", "gnu90", "c90", "iso9899:1990", "iso9899:199409"}))
       config.ansi_c.set_c89();
-
-    if(std_string=="gnu99" || std_string=="c99" || std_string=="iso9899:1999" ||
-       std_string=="gnu9x" || std_string=="c9x" || std_string=="iso9899:199x")
+    else if(is_one_of(
+              {"gnu99", "c99", "iso9899:1999", "gnu9x", "c9x", "iso9899:199x"}))
       config.ansi_c.set_c99();
-
-    if(std_string=="gnu11" || std_string=="c11" ||
-       std_string=="gnu1x" || std_string=="c1x")
+    else if(is_one_of({"gnu11", "c11", "gnu1x", "c1x", "iso9899:2011"}))
       config.ansi_c.set_c11();
-
-    if(
-      std_string == "gnu17" || std_string == "c17" || std_string == "gnu18" ||
-      std_string == "c18")
-    {
+    else if(is_one_of(
+              {"gnu17", "c17", "gnu18", "c18", "iso9899:2017", "iso9899:2018"}))
       config.ansi_c.set_c17();
-    }
-
-    if(
-      std_string == "gnu2x" || std_string == "c2x" || std_string == "gnu23" ||
-      std_string == "c23")
-    {
+    else if(is_one_of({"gnu2x", "c2x", "gnu23", "c23"}))
       config.ansi_c.set_c23();
-    }
+    else
+      c_standard_set = false;
 
-    if(std_string=="c++11" || std_string=="c++1x" ||
-       std_string=="gnu++11" || std_string=="gnu++1x" ||
-       std_string=="c++1y" ||
-       std_string=="gnu++1y")
+    bool cpp_standard_set = true;
+    if(is_one_of({"c++98", "gnu++98"}))
+      config.cpp.set_cpp98();
+    else if(is_one_of({"c++03", "gnu++03"}))
+      config.cpp.set_cpp03();
+    else if(is_one_of(
+              {"c++11", "gnu++11", "c++0x", "gnu++0x", "c++1x", "gnu++1x"}))
       config.cpp.set_cpp11();
-
-    if(std_string=="gnu++14" || std_string=="c++14")
+    else if(is_one_of({"c++14", "gnu++14", "c++1y", "gnu++1y"}))
       config.cpp.set_cpp14();
-
-    if(std_string == "gnu++17" || std_string == "c++17")
+    else if(is_one_of({"c++17", "gnu++17", "c++1z", "gnu++1z"}))
       config.cpp.set_cpp17();
-
-    if(
-      std_string == "gnu++20" || std_string == "c++20" ||
-      std_string == "gnu++2a" || std_string == "c++2a")
+    else if(is_one_of({"c++20", "gnu++20", "c++2a", "gnu++2a"}))
       config.cpp.set_cpp20();
-
-    if(std_string == "gnu++23" || std_string == "c++23")
+    else if(is_one_of({"c++23", "gnu++23", "c++2b", "gnu++2b"}))
       config.cpp.set_cpp23();
-
-    if(
-      std_string == "gnu++26" || std_string == "c++26" ||
-      std_string == "gnu++2c" || std_string == "c++2c")
+    else if(is_one_of({"c++26", "gnu++26", "c++2c", "gnu++2c"}))
       config.cpp.set_cpp26();
+    else
+      cpp_standard_set = false;
+
+    // a C standard is no option for a C++ compilation, nor a C++ standard
+    // for a C one: GCC warns and compiles the other language in its default
+    // dialect, as without -std
+    if(!c_standard_set)
+      config.ansi_c.c_standard = gcc_version.default_c_standard;
+    if(!cpp_standard_set)
+      config.cpp.cpp_standard = gcc_version.default_cxx_standard;
   }
   else
   {

@@ -1,0 +1,12 @@
+CORE
+main.cpp
+-std=c++2b -c -o main.gb
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+error
+--
+c++2b, GCC's provisional name of C++23 (as c++1z is C++17's), selected no C++
+standard, so the C++ front end ran in its built-in default dialect, C++98,
+and rejected constexpr and noexcept ("parse error before 'int f ( )'").

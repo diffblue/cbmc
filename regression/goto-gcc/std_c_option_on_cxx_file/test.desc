@@ -1,0 +1,13 @@
+CORE gcc-only
+main.cpp
+-std=gnu11 -c -o main.gb
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+error
+--
+A C standard is no option for a C++ compilation: G++ warns and compiles in
+its default C++ dialect.  The C++ front end instead ran in its built-in
+default dialect, C++98, and rejected constexpr and noexcept ("parse error
+before 'int f ( )'").  Clang rejects the option, hence gcc-only.
