@@ -30,6 +30,7 @@ main.c
 ^\[main\.assertion\.25\] line 187 flags after add with ldrex: FAILURE$
 ^\[main\.assertion\.26\] line 196 flags after add with clz: FAILURE$
 ^\[main\.assertion\.27\] line 203 flags after add with rsbs: FAILURE$
+^\[main\.assertion\.28\] line 211 carry after movs: FAILURE$
 approximating inline assembly statement at .* line 123 function main: unsupported operands of mov
 approximating inline assembly statement at .* line 147 function main: memory access at an address computed from a value that is not modeled
 approximating inline assembly statement at .* line 153 function main: writes register r0, which is neither an operand nor clobbered
@@ -38,7 +39,7 @@ approximating inline assembly statement at .* line 161 function main: msr of the
 --
 ^warning: ignoring
 approximating inline assembly statement at .* function add_ll_sc
-approximating inline assembly statement at .* line (167|176|181|190|197) 
+approximating inline assembly statement at .* line (167|176|181|190|197|207) 
 --
 The properties marked "fails" in main.c may be violated on hardware; all
 others hold on hardware. The results were validated with qemu-arm, for A32
@@ -48,4 +49,5 @@ divided syntax" holds in A32 and T32 code, but is violated for Thumb-1
 targets, where the add sets the flags. So are "flags after add with movw" and
 "flags after add with ldrex", as validated with code compiled by GCC for
 -march=armv8-m.base, while "flags after add with clz" and "flags after add
-with rsbs" are violated in T32 code.
+with rsbs" are violated in T32 code. "carry after movs" is violated in code
+compiled by GCC for -march=armv5t or -march=armv8-m.base.

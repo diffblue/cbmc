@@ -170,7 +170,9 @@ nondeterministic after such an instruction; `movw`, `movt`, `cbz`, `cbnz`,
 and the exclusive loads and stores are no such evidence, as ARMv8-M Baseline
 has them. An explicit `.syntax divided` anywhere in the statement selects
 these forms in Thumb-2 code too, where the assembler also accepts the other
-instructions, so the flags are then nondeterministic in any case.
+instructions, so the flags are then nondeterministic in any case. In such
+code, `movs` between low registers is `adds` with `#0`, which clears C and V,
+so the flags are nondeterministic after `movs` as well.
 
 And `msr` of the control field may change the processor mode, which banks r8
 to r14. A statement that does so is not interpreted if it names any of these
