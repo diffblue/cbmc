@@ -22,6 +22,7 @@ Author: Michael Tautschnig
 #include <util/std_code.h>
 #include <util/symbol_table_base.h>
 
+#include "asm_approximation.h"
 #include "asm_semantics.h"
 
 #include <algorithm>
@@ -850,6 +851,30 @@ bool asm_lowering_contextt::finish(goto_programt &dest)
         "writes register " + reg +
         ", which is neither an operand nor clobbered (and may hold a register "
         "variable)");
+    }
+  }
+
+  // Register and flag outputs are assigned after the instructions. Compilers
+  // differ in whether they compute the address of such an output, if that
+  // depends on the program state (as for `a[i]`), before the statement or
+  // after writing the other outputs (GCC at -O0 computes it after), so the
+  // statement is not interpreted if another output or a "memory" clobber may
+  // change that address.
+  if(operands.number_of_outputs > 1 || operands.clobbers_memory())
+  {
+    for(std::size_t i = 0; i < operands.number_of_outputs; ++i)
+    {
+      const asm_operandt &operand = operands.operands[i];
+      if(
+        (operand.kind == asm_operandt::kindt::REGISTER ||
+         operand.kind == asm_operandt::kindt::FLAG_OUTPUT) &&
+        asm_approximationt::has_state_dependent_address(operand.expr))
+      {
+        return fail(
+          "the address of output operand " + std::to_string(i) +
+          " depends on the program state, and compilers differ in whether "
+          "they compute it before or after writing the other outputs");
+      }
     }
   }
 
