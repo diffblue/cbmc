@@ -1,0 +1,14 @@
+CORE
+main.cpp
+
+^file main\.cpp line 3: symbol 'undeclared_t' is unknown$
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^VERIFICATION
+--
+A declaration in an `extern "C"' block that does not type-check makes the
+program ill-formed: the error was printed, but the error count was reset,
+and the program was verified without the declaration.  g++ 13 and clang++
+18 reject this program.

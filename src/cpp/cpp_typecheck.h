@@ -391,6 +391,11 @@ protected:
   void convert(cpp_namespace_spect &);
   void convert(cpp_usingt &);
   void convert(cpp_itemt &);
+  /// Called when converting the namespace-scope declaration \p item threw.
+  /// The remaining declarations are still converted, and a diagnostic,
+  /// counted from \p errors_before, fails the translation unit; without one
+  /// the declaration would be dropped silently, so report it.
+  void report_failed_item(const cpp_itemt &item, std::size_t errors_before);
   void convert(cpp_declarationt &);
   void make_abbreviated_function_template(cpp_declarationt &);
   bool is_static_constant_initializer(const exprt &) const;

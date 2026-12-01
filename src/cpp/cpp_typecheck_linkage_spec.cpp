@@ -33,13 +33,13 @@ void cpp_typecheckt::convert(cpp_linkage_spect &linkage_spec)
     }
     catch(int)
     {
-      // Continue processing remaining items so that later
-      // declarations (e.g., forward declarations, typedefs)
-      // are still registered in the symbol table.
-      // Restore the error count: the failed item's error was
-      // already reported but should not cause a hard failure
-      // of the entire translation unit.
-      get_message_handler().set_message_count(messaget::M_ERROR, errors_before);
+      // N5008 [dcl.link]/5: a linkage-specification does not establish a
+      // scope; its declarations are those of the enclosing namespace.  As
+      // for those (typecheck), the later ones are still converted, and a
+      // failed one fails the translation unit.  The error count used to be
+      // reset here, which let a program whose declarations in an
+      // `extern "C"' block did not type-check be verified without them.
+      report_failed_item(*it, errors_before);
     }
   }
 

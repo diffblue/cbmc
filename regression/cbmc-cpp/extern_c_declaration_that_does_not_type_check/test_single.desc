@@ -1,0 +1,12 @@
+CORE
+single.cpp
+
+^file single\.cpp line 1: symbol 'undeclared_t' is unknown$
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^VERIFICATION
+--
+The same for a linkage specification of a single declaration.  g++ 13 and
+clang++ 18 reject this program.

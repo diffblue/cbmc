@@ -128,13 +128,15 @@ void cpp_typecheckt::typecheck()
 
   for(auto &item : cpp_parse_tree.items)
   {
+    const std::size_t errors_before =
+      get_message_handler().get_message_count(messaget::M_ERROR);
     try
     {
       convert(item);
     }
     catch(int)
     {
-      // diagnostics were emitted; the error count fails the translation
+      report_failed_item(item, errors_before);
     }
   }
 
@@ -546,6 +548,19 @@ void cpp_typecheckt::typecheck_contracts()
     if(added_return_value)
       symbol_table.remove(CPROVER_PREFIX "return_value");
   }
+}
+
+void cpp_typecheckt::report_failed_item(
+  const cpp_itemt &item,
+  std::size_t errors_before)
+{
+  if(
+    get_message_handler().get_message_count(messaget::M_ERROR) != errors_before)
+  {
+    return;
+  }
+  error().source_location = item.source_location();
+  error() << "C++ front-end could not type-check this declaration" << eom;
 }
 
 bool cpp_typecheck(
