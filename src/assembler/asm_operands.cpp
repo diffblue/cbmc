@@ -103,7 +103,9 @@ static bool parse_constraint(
       operand.is_read = false;
     else if(c == '+')
       operand.is_read = true;
-    else if(c == '&' || c == '%' || c == '?' || c == '!' || c == '*')
+    else if(c == '&')
+      operand.earlyclobber = true;
+    else if(c == '%' || c == '?' || c == '!' || c == '*')
     {
     }
     else

@@ -98,6 +98,14 @@ instructions are listed in the tables below) if it:
   faults, as do exception tables. The approximation of such an `asm goto`
   statement jumps to any of its labels. Other data in other sections is
   ignored;
+- relies on more than GCC's operand contract guarantees: it writes an
+  input-only operand that is held in a register (GCC assumes the register
+  unchanged, and may hold two inputs with the same value in one register),
+  or it reads an input operand held in a register, or the address of a
+  memory operand, after it wrote an output operand without the earlyclobber
+  modifier `&` (GCC may allocate both to the same register; for an output
+  that holds its own value when the statement starts, as with `+`, only
+  operands of the same width are considered);
 - writes a register that is neither bound to an operand nor clobbered: as
   CBMC does not track register variables (`register long x asm("rax")`),
   such a write may change a C variable;

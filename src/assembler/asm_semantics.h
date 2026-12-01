@@ -237,6 +237,50 @@ protected:
 
   void mark_unknown(const irep_idt &identifier);
 
+  /// \name GCC's operand contract
+  /// GCC may allocate an output without the earlyclobber modifier `&` to the
+  /// register of an input, or to a register that holds the address of a
+  /// memory operand, assuming that the instructions read all inputs before
+  /// they write any output; and it assumes that the instructions do not
+  /// change input-only operands. The operand storage of the lowering does not
+  /// model such sharing, so statements that rely on either assumption are not
+  /// modeled.
+  /// \{
+
+  /// the number of instructions begun so far (\ref begin_instruction); the
+  /// index of the instruction being lowered is one less
+  std::size_t instructions_begun = 0;
+  /// the storage of outputs without `&`, by symbol, with the operand index
+  std::map<irep_idt, std::size_t> outputs_to_watch;
+  /// the storage of register inputs that no output shares, and the addresses
+  /// of memory operands, by symbol, with the operand index
+  std::map<irep_idt, std::size_t> inputs_to_watch;
+  /// for each operand in \ref outputs_to_watch: the first instruction that
+  /// writes it
+  std::map<std::size_t, std::size_t> first_write;
+  /// for each operand in \ref inputs_to_watch: the last instruction that reads
+  /// it
+  std::map<std::size_t, std::size_t> last_read;
+  /// the index of the first instruction after each label definition
+  std::map<const goto_programt::instructiont *, std::size_t> label_index;
+  /// the last instruction with a backward branch, and the first instruction
+  /// that a backward branch jumps to, if there are backward branches
+  std::optional<std::size_t> last_backward_branch, first_backward_target;
+
+  /// \return The index of the instruction being lowered
+  std::size_t current_instruction() const
+  {
+    return instructions_begun == 0 ? 0 : instructions_begun - 1;
+  }
+  /// Note the reads of operands in \p expr by the current instruction.
+  void note_reads(const exprt &expr);
+  /// Note a branch from instruction \p branch to \p target.
+  void note_branch(std::size_t branch, goto_programt::const_targett target);
+  /// Fail if an output may share its register with an input or an address
+  /// that an instruction reads after an instruction wrote the output.
+  bool check_operand_contract();
+  /// \}
+
   /// Fail if a branch to \p target with \ref unknown being \p at_branch
   /// would make a value unknown at \p target that was taken as known when
   /// lowering the code at \p target.
@@ -265,6 +309,8 @@ protected:
     bool numeric;
     /// \ref unknown at the branch
     std::set<irep_idt> unknown;
+    /// the instruction with the branch, see \ref instructions_begun
+    std::size_t instruction_index;
   };
   std::vector<pending_brancht> pending;
   goto_programt::targett exit_label;
