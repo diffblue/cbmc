@@ -1,0 +1,25 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ tup<unnamed enum, int>: SUCCESS$
+^\[main\.assertion\.2\] line \d+ D::v hides B::v: SUCCESS$
+^\[main\.assertion\.3\] line \d+ D::T hides B::T: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [class.member.lookup], [basic.scope.hiding]: a member of a derived class
+hides a same-named member of a base.  Only the members of anonymous unions and
+structs ([class.union.anon]) keep their simple names; CBMC also gave simple
+names to the members of every class whose scope prefix contained "#anon":
+specializations with an unnamed enumeration among their arguments
+(`#anonE#VARIABLE#BINDING') and classes in an unnamed namespace.  The
+derived class's member then had the same name as its base's: the base's
+typedef `inherited' was found in tup's mem-initializer (std::forward_as_tuple
+of an unnamed enumerator in CBMC's smt2_parser.cpp, dog-fooding), and the
+data member D::v failed an invariant in symex.

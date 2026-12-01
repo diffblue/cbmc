@@ -1686,12 +1686,20 @@ void cpp_typecheckt::typecheck_compound_declarator(
 
   irep_idt identifier;
 
-  // the below is a temporary hack
-  // if(is_method || is_static)
-  if(
-    id2string(cpp_scopes.current_scope().prefix).find("#anon") ==
-      std::string::npos ||
-    is_method || is_static)
+  // N5008 [class.union.anon]/1: the members of an anonymous union (and of an
+  // anonymous struct, a GNU extension), named "#anon_<n>", are members of
+  // the scope it is declared in, and keep their simple names.  Only the scope
+  // OF such a class counts: looking for "#anon" anywhere in the scope's
+  // prefix also matched the members of a class template specialization
+  // whose arguments name an unnamed enumeration (`tup<#anonE#...>') and of
+  // classes in an unnamed namespace (#anon_ns), whose members then had the
+  // names of their bases' same-named members: the base's typedef was found
+  // for the derived class's (std::tuple's _Inherited with libstdc++), and a
+  // data member hiding a base's one failed an invariant in symex.
+  const bool in_anonymous_class =
+    id2string(cpp_scopes.current_scope().base_name).compare(0, 6, "#anon_") ==
+    0;
+  if(!in_anonymous_class || is_method || is_static)
   {
     // Identifiers for methods include the scope prefix.
     // Identifiers for static members include the scope prefix.
