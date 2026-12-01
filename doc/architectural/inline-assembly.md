@@ -184,7 +184,12 @@ return.
 An `it` instruction has no effect: the instructions of the IT block carry
 their conditions as suffixes, which the assemblers check against it.
 A conditional store-exclusive may not execute, so it does not clear the
-exclusive monitor.
+exclusive monitor. As the exclusive access region and the monitor are
+tracked while lowering, not on the paths that execute the instructions, a
+statement with a conditional load-exclusive, or with a conditional
+store-exclusive and another store-exclusive, is not interpreted (a
+conditional load-exclusive would open the region on both paths, and a
+conditional store-exclusive ends it on both).
 
 For `asm goto`, goto conversion creates a variable that selects the label to
 jump to (`code_asm_gcct::goto_target`) and dispatches on it after the

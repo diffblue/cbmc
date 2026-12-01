@@ -1,6 +1,23 @@
 // A load-exclusive/store-exclusive sequence is atomic; plain loads and
 // stores are not.
-unsigned x, y, done;
+unsigned x, y, z, done;
+
+// compare and swap with a conditional store-exclusive, as in Linux
+unsigned cmpxchg(unsigned *p, unsigned old, unsigned new)
+{
+  unsigned res, prev;
+  __asm__ volatile(
+    "ldrex %1, [%2]\n"
+    " mov %0, #0\n"
+    " teq %1, %3\n"
+    " it eq\n"
+    " strexeq %0, %4, [%2]"
+    : "=&r"(res), "=&r"(prev)
+    : "r"(p), "r"(old), "r"(new)
+    : "cc", "memory");
+  __CPROVER_assume(res == 0);
+  return prev;
+}
 
 void t(void)
 {
@@ -21,6 +38,8 @@ void t(void)
     : "=&r"(tmp)
     : "r"(&y)
     : "memory");
+  unsigned old = z;
+  __CPROVER_assume(cmpxchg(&z, old, old + 1) == old);
 }
 
 int main(void)
@@ -31,5 +50,6 @@ __CPROVER_ASYNC_1:
   __CPROVER_assume(done);
   __CPROVER_assert(x == 2, "ll/sc increment");
   __CPROVER_assert(y == 2, "plain increment"); // fails
+  __CPROVER_assert(z == 2, "compare and swap increment");
   return 0;
 }
