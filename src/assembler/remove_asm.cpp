@@ -593,6 +593,15 @@ bool remove_asmt::lower_gcc(
     return false;
   }
 
+  // the semantics read the default dialect (AT&T on x86)
+  const irep_idt &dialect = code.get(ID_asm_dialect);
+  if(!dialect.empty() && dialect != "att")
+  {
+    failure = "the template is in the " + id2string(dialect) +
+              " dialect (-masm=" + id2string(dialect) + ")";
+    return false;
+  }
+
   asm_operandst operands;
   if(!operands.parse(code, semantics.get(), failure))
     return false;
@@ -825,6 +834,13 @@ bool remove_asmt::lower_instructions(
   {
     asm_instructiont instruction = original;
     const std::string &m = instruction.mnemonic;
+
+    // in any section, as the syntax applies to what follows
+    if(m == ".intel_syntax")
+    {
+      failure = "'" + instruction.text + "' switches to Intel syntax";
+      return false;
+    }
 
     if(m == ".pushsection" || m == ".section")
     {
