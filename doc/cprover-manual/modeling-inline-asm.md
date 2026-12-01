@@ -208,7 +208,10 @@ syntax:
   `neg`, `and`, `orr`, `eor`, `bic`, `lsl`, `lsr`, `asr`, `ror`, `mul`,
   `cmp`, `cmn`, `tst`, `teq`, `clz`, `rev`, `rev16`, `rbit`, `uxtb`, `uxth`,
   `sxtb`, `sxth`, with register or immediate operands (not shifted
-  registers);
+  registers); the shifts with an `s` suffix set C to the last bit shifted
+  out, while C is nondeterministic after `muls`, and after `movs`, `mvns`,
+  and the logical operations with an immediate operand (for which C depends
+  on the encoding of the immediate);
 - loads and stores of single registers (`ldr`, `ldrb`, `ldrh`, `ldrsb`,
   `ldrsh`, `str`, `strb`, `strh`) with an immediate or register offset (not
   with writeback), and load-exclusive/store-exclusive (`ldrex`, `strex`,

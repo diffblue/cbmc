@@ -194,6 +194,52 @@ bool is_it_mnemonic(const std::string &mnemonic)
            [](char c) { return c == 't' || c == 'e'; });
 }
 
+/// \return Bit \p index of \p x, where \p index is a value less than the
+///   width of \p x
+exprt bit_at(const exprt &x, const exprt &index)
+{
+  return extractbit_exprt{lshr_exprt{x, index}, 0};
+}
+
+/// The carry out of the shifter for a shift with an `s` suffix
+/// \param op: `lsl`, `lsr`, `asr`, or `ror`
+/// \param x: the value shifted (32 bits)
+/// \param amount: the shift amount (32 bits), of which the bottom byte counts
+///   (an immediate amount is 0 to 32)
+/// \param carry: the carry flag before the shift, which a shift by 0 keeps
+/// \return The carry flag after the shift: the last bit shifted out, which
+///   is 0 for `lsl` and `lsr` by more than 32
+exprt shift_carry(
+  const std::string &op,
+  const exprt &x,
+  const exprt &amount,
+  const exprt &carry)
+{
+  const exprt n = bitand_exprt{amount, constant(255, 32)};
+  const exprt at_most_32 = binary_relation_exprt{n, ID_le, constant(32, 32)};
+  exprt out;
+  if(op == "lsl")
+    out = and_exprt{at_most_32, bit_at(x, minus_exprt{constant(32, 32), n})};
+  else if(op == "lsr")
+    out = and_exprt{at_most_32, bit_at(x, minus_exprt{n, constant(1, 32)})};
+  else if(op == "asr")
+  {
+    // the sign for shifts by 32 or more
+    out = bit_at(
+      x,
+      minus_exprt{if_exprt{at_most_32, n, constant(32, 32)}, constant(1, 32)});
+  }
+  else
+  {
+    // bit 31 for nonzero multiples of 32
+    const exprt k = bitand_exprt{n, constant(31, 32)};
+    out = bit_at(
+      x,
+      minus_exprt{if_exprt{is_zero(k), constant(32, 32), k}, constant(1, 32)});
+  }
+  return if_exprt{is_zero(n), carry, out};
+}
+
 /// What the instruction semantics need to know about the statement as a
 /// whole
 class a32_statet : public asm_semantics_statet
@@ -1142,18 +1188,20 @@ bool asm_arm_semanticst::lower_operation(
         // the flags of x + ~y + C
         asm_arm::set_add_flags(ctx, x, bitnot_exprt{y}, carry, result, 32);
       }
+      else if(b == "lsl" || b == "lsr" || b == "asr" || b == "ror")
+      {
+        // V is unchanged
+        asm_arm::set_nz(ctx, result, 32);
+        ctx.assign(ctx.flag("c"), shift_carry(b, x, y, ctx.flag("c")));
+      }
       else
       {
-        // Logical operations and shifts: C is the carry out of the
-        // shifter, which is not modeled (unchanged for a register operand
-        // without shift); V is unchanged.
+        // Logical operations: C is the carry out of the shifter, which is
+        // unchanged for a register operand without shift and depends on the
+        // encoding of an immediate; V is unchanged.
         asm_arm::set_nz(ctx, result, 32);
-        if(
-          ops[2].kind == a32_operandt::kindt::IMMEDIATE || b == "lsl" ||
-          b == "lsr" || b == "asr" || b == "ror")
-        {
+        if(ops[2].kind == a32_operandt::kindt::IMMEDIATE)
           nondet_carry();
-        }
       }
     }
     return write(ctx, ops[0], 32, result);
