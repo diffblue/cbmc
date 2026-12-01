@@ -49,6 +49,8 @@ struct asm_operandt
   bool is_output = false;
   /// true for inputs and for `+` outputs
   bool is_read = false;
+  /// for outputs: whether the constraint has the earlyclobber modifier `&`
+  bool earlyclobber = false;
   /// the symbolic name used in `%[name]`, if any
   irep_idt name;
   std::string constraint;

@@ -106,6 +106,21 @@ one of them is not interpreted:
   forward branches to it; a backward branch must not make a value unknown
   that its target took as known.
 - An input tied to a memory output must be the same object.
+- GCC's operand contract must hold, as the operand storage does not model
+  registers that GCC gives to several operands
+  (`asm_lowering_contextt::check_operand_contract`): no instruction may
+  write an input-only register operand (GCC assumes it unchanged, and may
+  hold two inputs of the same value in one register), and no instruction
+  may read a register input or the address of a memory operand after an
+  instruction (in sequence, or in an earlier iteration of a loop formed by
+  a backward branch) wrote an output without the earlyclobber modifier `&`,
+  as GCC may allocate that output to the same register. An output that
+  holds its own value when the statement starts (`+`, or tied to an input)
+  shares a register only with an operand that GCC knows to have the same
+  value, which its register allocator only knows for operands of the same
+  machine mode; so for such an output, only operands of its width (or of
+  the width of an input tied to it) are considered. These checks are
+  independent of the architecture.
 
 An instruction that is atomic on the hardware (on x86: lock-prefixed
 instructions and `xchg` with a memory operand) is an atomic section of its

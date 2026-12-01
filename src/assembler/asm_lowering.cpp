@@ -14,6 +14,7 @@ Author: Michael Tautschnig
 #include <util/bitvector_types.h>
 #include <util/c_types.h>
 #include <util/config.h>
+#include <util/expr_iterator.h>
 #include <util/expr_util.h>
 #include <util/fresh_symbol.h>
 #include <util/pointer_expr.h>
@@ -183,6 +184,25 @@ void asm_lowering_contextt::assign(const exprt &lhs, const exprt &rhs)
       written_registers.insert(entry.first);
   }
 
+  note_reads(rhs);
+  if(lhs.id() == ID_symbol)
+  {
+    const irep_idt &identifier = to_symbol_expr(lhs).identifier();
+    const auto output = outputs_to_watch.find(identifier);
+    if(output != outputs_to_watch.end())
+      first_write.emplace(output->second, current_instruction());
+    const auto input = inputs_to_watch.find(identifier);
+    if(input != inputs_to_watch.end())
+    {
+      fail(
+        "writes input operand %" + std::to_string(input->second) +
+        ", which GCC assumes to be unchanged (and may hold in the register of "
+        "another input with the same value)");
+    }
+  }
+  else
+    note_reads(lhs);
+
   const bool unknown_value = depends_on_unknown(rhs);
   if(lhs.id() == ID_symbol)
   {
@@ -201,8 +221,89 @@ void asm_lowering_contextt::assign(const exprt &lhs, const exprt &rhs)
   body.add(goto_programt::make_assignment(lhs, rhs, location));
 }
 
+void asm_lowering_contextt::note_reads(const exprt &expr)
+{
+  if(inputs_to_watch.empty())
+    return;
+  for(auto it = expr.depth_cbegin(); it != expr.depth_cend(); ++it)
+  {
+    if(it->id() != ID_symbol)
+      continue;
+    const auto input = inputs_to_watch.find(to_symbol_expr(*it).identifier());
+    if(input != inputs_to_watch.end())
+      last_read[input->second] = current_instruction();
+  }
+}
+
+void asm_lowering_contextt::note_branch(
+  std::size_t branch,
+  goto_programt::const_targett target)
+{
+  const auto entry = label_index.find(&*target);
+  INVARIANT(entry != label_index.end(), "branch targets are label definitions");
+  if(entry->second > branch)
+    return; // forward
+  last_backward_branch = std::max(last_backward_branch.value_or(0), branch);
+  first_backward_target =
+    std::min(first_backward_target.value_or(entry->second), entry->second);
+}
+
+bool asm_lowering_contextt::check_operand_contract()
+{
+  for(const auto &write : first_write)
+  {
+    const asm_operandt &output = operands.operands[write.first];
+    // A live-in output (with a + constraint, or initialised by an input)
+    // holds its own value when the statement starts; GCC gives its register
+    // to another operand only if it knows that both hold the same value, which
+    // its register allocator only knows for values of the same machine mode.
+    const symbol_exprt &output_storage = storage.at(write.first);
+    bool live_in = output.is_read;
+    std::set<std::size_t> live_in_widths{width(output.expr.type())};
+    for(std::size_t i = operands.number_of_outputs;
+        i < operands.operands.size();
+        ++i)
+    {
+      const auto s = storage.find(i);
+      if(s != storage.end() && s->second == output_storage)
+      {
+        live_in = true;
+        live_in_widths.insert(width(operands.operands[i].expr.type()));
+      }
+    }
+
+    for(const auto &read : last_read)
+    {
+      const asm_operandt &input = operands.operands[read.first];
+      const bool is_address = input.kind == asm_operandt::kindt::MEMORY;
+      const std::size_t input_width =
+        is_address ? config.ansi_c.pointer_width : width(input.expr.type());
+      if(live_in && live_in_widths.count(input_width) == 0)
+        continue;
+
+      // the read follows the write in sequence, or in a later iteration of a
+      // loop formed by a backward branch
+      const bool later =
+        read.second > write.second || (last_backward_branch.has_value() &&
+                                       write.second <= *last_backward_branch &&
+                                       read.second >= *first_backward_target);
+      if(later)
+      {
+        return fail(
+          "output operand %" + std::to_string(write.first) +
+          ", which has no earlyclobber modifier '&', is written before " +
+          (is_address ? "the address of memory operand %" : "input operand %") +
+          std::to_string(read.first) +
+          " is read, and GCC may allocate both to the same register");
+      }
+    }
+  }
+  return true;
+}
+
 void asm_lowering_contextt::begin_instruction()
 {
+  ++instructions_begun;
   atomic = false;
   if(body.instructions.empty())
     instruction_start.reset();
@@ -225,6 +326,7 @@ void asm_lowering_contextt::end_instruction()
 
 void asm_lowering_contextt::assume(const exprt &condition)
 {
+  note_reads(condition);
   body.add(goto_programt::make_assumption(condition, location));
 }
 
@@ -272,7 +374,10 @@ void asm_lowering_contextt::call(
 
   exprt::operandst args;
   for(const auto &arg : arguments)
+  {
+    note_reads(arg);
     args.push_back(typecast_exprt::conditional_cast(arg, void_pointer));
+  }
 
   code_typet type{
     code_typet::parameterst{args.size(), code_typet::parametert{void_pointer}},
@@ -553,6 +658,32 @@ bool asm_lowering_contextt::prepare(
     }
   }
 
+  // the operands that GCC's operand contract is about (see
+  // check_operand_contract)
+  std::set<irep_idt> output_registers;
+  for(std::size_t i = 0; i < operands.number_of_outputs; ++i)
+  {
+    const asm_operandt &operand = operands.operands[i];
+    if(operand.kind != asm_operandt::kindt::REGISTER)
+      continue;
+    output_registers.insert(storage.at(i).identifier());
+    if(!operand.earlyclobber)
+      outputs_to_watch.emplace(storage.at(i).identifier(), i);
+  }
+  for(std::size_t i = 0; i < operands.operands.size(); ++i)
+  {
+    const asm_operandt &operand = operands.operands[i];
+    if(operand.kind == asm_operandt::kindt::MEMORY)
+      inputs_to_watch.emplace(addresses.at(i).identifier(), i);
+    else if(
+      i >= operands.number_of_outputs &&
+      operand.kind == asm_operandt::kindt::REGISTER &&
+      output_registers.count(storage.at(i).identifier()) == 0)
+    {
+      inputs_to_watch.emplace(storage.at(i).identifier(), i);
+    }
+  }
+
   return true;
 }
 
@@ -576,6 +707,7 @@ void asm_lowering_contextt::define_label(const std::string &name)
     }
   }
   unknown_at_label[&*t] = unknown;
+  label_index[&*t] = instructions_begun;
   if(numeric)
     numeric_labels[name].push_back(t);
   else
@@ -586,6 +718,7 @@ bool asm_lowering_contextt::branch(
   const asm_tokent &target,
   const exprt &condition)
 {
+  note_reads(condition);
   if(target.kind == asm_tokent::kindt::C_LABEL)
   {
     if(goto_target.is_nil())
@@ -611,6 +744,7 @@ bool asm_lowering_contextt::branch(
         return fail("undefined label " + target.text + "b");
       if(!check_unknown_at_target(definitions.back(), unknown))
         return false;
+      note_branch(current_instruction(), definitions.back());
       body.add(
         goto_programt::make_goto(definitions.back(), condition, location));
       return true;
@@ -622,7 +756,8 @@ bool asm_lowering_contextt::branch(
        definitions.size(),
        true,
        true,
-       unknown});
+       unknown,
+       current_instruction()});
     return true;
   }
 
@@ -634,7 +769,8 @@ bool asm_lowering_contextt::branch(
        0,
        true,
        false,
-       unknown});
+       unknown,
+       current_instruction()});
     return true;
   }
 
@@ -644,6 +780,7 @@ bool asm_lowering_contextt::branch(
 goto_programt::targett
 asm_lowering_contextt::begin_conditional(const exprt &condition)
 {
+  note_reads(condition);
   ++conditional_depth;
   return body.add(
     goto_programt::make_incomplete_goto(not_exprt{condition}, location));
@@ -679,8 +816,12 @@ bool asm_lowering_contextt::finish(goto_programt &dest)
     }
     if(!check_unknown_at_target(target, branch.unknown))
       return false;
+    note_branch(branch.instruction_index, target);
     branch.instruction->complete_goto(target);
   }
+
+  if(!check_operand_contract())
+    return false;
 
   for(auto &branch : exit_branches)
     branch->complete_goto(exit_label);
