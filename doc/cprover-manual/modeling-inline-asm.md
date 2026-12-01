@@ -139,12 +139,13 @@ pointers stored in the objects (following pointers transitively), so this
 includes, for example, all nodes of a linked list whose head is stored in a
 variable of static lifetime. The pointers stored in the objects that are
 changed are not made arbitrary: each of them is assigned a nondeterministic
-choice among its previous value, null, and a pointer to any position within
-the objects that the following candidates point to, at which an object of the
-pointer's target type fits: the pointers previously stored in the changed
-objects, and the reachable objects (of a compatible type). The statement can
-thus relink a list or advance a pointer within an array, and dereferencing
-the pointers afterwards remains precise.
+choice among its previous value, null, the following candidates, and a
+pointer to any aligned position (see below) within the objects that the
+candidates point to, at which an object of the pointer's target type fits: the
+pointers previously stored in the changed objects, and the reachable objects
+(of a compatible type). The statement can thus relink a list or advance a
+pointer within an array, and dereferencing the pointers afterwards remains
+precise.
 
 MSVC-style blocks have no operand interface. If a block contains an
 instruction that is not modeled, each local variable (or parameter) of the
@@ -169,6 +170,22 @@ member access such as `s.a` names the variable `s`.
   pointer that may point to other positions than the start of an object, such
   as `p[1]` for a pointer `p` into an array, may fail the pointer checks after
   the statement, as the statement may have moved `p` to the last element.
+- A pointer that the statement may move within an object is also assumed to
+  be aligned: its offset from the start of the object is a multiple of the
+  alignment of the pointer's target type, which is its size for scalars
+  whose size is a power of two (and 1 for other scalars), the alignment of
+  the elements for arrays, and the largest alignment of the members for
+  structs and unions (1 if they are packed); a smaller alignment given with
+  `__attribute__((aligned))` is used instead. The statement is thus assumed
+  not to store pointers such as `(int *)((char *)a + 1)` for an `int` array
+  `a`, although the processor may be able to access them. Pointers of type
+  `char *` and `void *` may point to any byte. Objects that contain a packed
+  struct or union, or a type whose given alignment is smaller than that of its
+  members, are exempt: pointers may point to any byte in them. The
+  assumption also applies to objects of unknown type, such as the objects
+  behind pointers whose targets are unknown. Arbitrary positions are not used
+  in general, as dereferencing a pointer that may point to them is costly
+  (25 times slower for four pointers into an array of 256 `int`).
 - The candidate values are only used if there are at most 64 of them
   (counting the pointer's own previous value). Otherwise, the pointer is
   assigned an arbitrary value, and a warning is printed. Such a pointer may

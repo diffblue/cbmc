@@ -23,6 +23,8 @@ Author: Michael Tautschnig
 #include "path_storage.h"
 
 #include <algorithm>
+#include <functional>
+#include <iterator>
 #include <set>
 #include <unordered_map>
 #include <unordered_set>
@@ -195,50 +197,293 @@ static mp_integer pointee_size(const typet &type, const namespacet &ns)
   return size.has_value() && *size > bytest{0} ? size->get() : mp_integer{1};
 }
 
-/// \return The size of the largest object that a pointer with value set
-///   \p targets may point into (ignoring null), or an empty optional if that
-///   is not known.
-static std::optional<mp_integer>
-largest_target(const std::vector<exprt> &targets, const namespacet &ns)
+/// \return The address of the start of \p object, as a pointer to its
+///   first element if it is an array (as value sets represent it).
+static exprt start_address(const exprt &object)
 {
-  mp_integer result = 0;
+  if(object.type().id() == ID_array)
+    return address_of_exprt{
+      index_exprt{object, from_integer(0, c_index_type())}};
+  return address_of_exprt{object};
+}
+
+/// \return The alignment given in the source for \p type, or 0 if none is
+///   given.
+static mp_integer given_alignment(const typet &type)
+{
+  const auto alignment = numeric_cast<mp_integer>(
+    static_cast<const exprt &>(type.find(ID_C_alignment)));
+  return alignment.has_value() && *alignment > 0 ? *alignment : mp_integer{0};
+}
+
+/// \return A lower bound of the alignment of objects of type \p type, as
+///   CBMC lays out objects: scalars are aligned to their size (if it is a
+///   power of two), arrays to their elements, and structs and unions that
+///   are not packed to their most strictly aligned member, unless the source
+///   gives a smaller alignment. Larger alignments given in the source are
+///   ignored, so that the bound also holds for objects of a type without
+///   that alignment that the pointer points into.
+static mp_integer alignment_of(const typet &type, const namespacet &ns)
+{
+  if(type.get_bool(ID_C_packed))
+    return 1;
+  mp_integer result = 1;
+  if(type.id() == ID_array)
+    result = alignment_of(to_array_type(type).element_type(), ns);
+  else if(type.id() == ID_struct_tag || type.id() == ID_union_tag)
+  {
+    const struct_union_typet &struct_union_type =
+      ns.follow_tag(to_struct_or_union_tag_type(type));
+    if(struct_union_type.get_bool(ID_C_packed))
+      return 1;
+    for(const auto &component : struct_union_type.components())
+    {
+      if(component.type().id() != ID_c_bit_field && !component.get_is_padding())
+        result = std::max(result, alignment_of(component.type(), ns));
+    }
+    const mp_integer given = given_alignment(struct_union_type);
+    if(given > 0)
+      result = std::min(result, given);
+  }
+  else if(type.id() == ID_c_enum_tag)
+    result = alignment_of(ns.follow_tag(to_c_enum_tag_type(type)), ns);
+  else if(type.id() == ID_c_enum)
+    result = alignment_of(to_c_enum_type(type).underlying_type(), ns);
+  else if(
+    type.id() == ID_signedbv || type.id() == ID_unsignedbv ||
+    type.id() == ID_floatbv || type.id() == ID_fixedbv ||
+    type.id() == ID_c_bool || type.id() == ID_pointer)
+  {
+    const auto size = pointer_offset_size(type, ns);
+    if(size.has_value() && *size > bytest{0})
+    {
+      const mp_integer &s = size->get();
+      // a power of two
+      if(bitwise_and(s, s - 1) == 0)
+        result = s;
+    }
+  }
+  const mp_integer given = given_alignment(type);
+  return given > 0 ? std::min(result, given) : result;
+}
+
+/// \return True iff CBMC lays out the members and elements of objects of
+///   type \p type at positions that are multiples of their \ref alignment_of
+///   relative to the start of the object: \p type contains no packed struct
+///   or union, and no type with a given alignment that is smaller than the
+///   alignment of its members or of its size. In other objects, objects of
+///   any type may be at any position.
+/// \param type: The type of an object
+/// \param ns: Namespace
+/// \param [in,out] cache: The result for the struct and union tags visited
+static bool has_natural_layout(
+  const typet &type,
+  const namespacet &ns,
+  std::unordered_map<irep_idt, bool> &cache)
+{
+  if(type.get_bool(ID_C_packed))
+    return false;
+  if(type.id() == ID_array)
+  {
+    const typet &element_type = to_array_type(type).element_type();
+    return has_natural_layout(element_type, ns, cache) &&
+           alignment_of(type, ns) == alignment_of(element_type, ns);
+  }
+  if(type.id() == ID_struct_tag || type.id() == ID_union_tag)
+  {
+    const irep_idt &identifier =
+      to_struct_or_union_tag_type(type).get_identifier();
+    const auto entry = cache.find(identifier);
+    if(entry != cache.end())
+      return entry->second;
+    // a recursive type contains itself only through pointers
+    cache[identifier] = true;
+    const struct_union_typet &struct_union_type =
+      ns.follow_tag(to_struct_or_union_tag_type(type));
+    bool result = !struct_union_type.get_bool(ID_C_packed);
+    mp_integer members = 1;
+    for(const auto &component : struct_union_type.components())
+    {
+      if(!result)
+        break;
+      if(component.type().id() == ID_c_bit_field || component.get_is_padding())
+        continue;
+      result = has_natural_layout(component.type(), ns, cache);
+      members = std::max(members, alignment_of(component.type(), ns));
+    }
+    const mp_integer given = given_alignment(struct_union_type);
+    if(given > 0 && given < members)
+      result = false;
+    if(given_alignment(type) > 0 && given_alignment(type) < members)
+      result = false;
+    cache[identifier] = result;
+    return result;
+  }
+  const mp_integer given = given_alignment(type);
+  if(given > 0)
+  {
+    typet without_alignment = type;
+    without_alignment.remove(ID_C_alignment);
+    return given >= alignment_of(without_alignment, ns);
+  }
+  return true;
+}
+
+/// The objects that a pointer may point into, with their sizes.
+struct pointer_targetst
+{
+  /// Whether all targets are known objects of known size.
+  bool known = true;
+  /// Whether all targets of unknown size, if their type is known, have a
+  /// natural layout (see \ref has_natural_layout).
+  bool natural_layout = true;
+  std::vector<std::pair<exprt, mp_integer>> objects;
+};
+
+/// \return The objects (other than null) that a pointer with value set
+///   \p targets may point into.
+/// \param targets: A value set
+/// \param ns: Namespace
+/// \param [in,out] layouts: Cache for \ref has_natural_layout
+static pointer_targetst targets_of(
+  const std::vector<exprt> &targets,
+  const namespacet &ns,
+  std::unordered_map<irep_idt, bool> &layouts)
+{
+  pointer_targetst result;
   for(const auto &target : targets)
   {
     if(target.id() != ID_object_descriptor)
-      return {};
+    {
+      result.known = false;
+      continue;
+    }
     const exprt &root = to_object_descriptor_expr(target).root_object();
     if(root.id() == ID_null_object)
       continue;
-    if(root.id() == ID_integer_address)
-      return {};
-    const auto size = pointer_offset_size(root.type(), ns);
-    if(!size.has_value())
-      return {};
-    result = std::max(result, size->get());
+    const auto size = root.id() == ID_integer_address
+                        ? std::optional<bytest>{}
+                        : pointer_offset_size(root.type(), ns);
+    if(size.has_value())
+      result.objects.emplace_back(root, size->get());
+    else
+    {
+      result.known = false;
+      if(
+        root.id() != ID_integer_address &&
+        !has_natural_layout(root.type(), ns, layouts))
+      {
+        result.natural_layout = false;
+      }
+    }
   }
   return result;
 }
 
-/// \return A condition under which \p pointer, obtained by adding \p offset
-///   bytes to a pointer, points into an object (not null) such that an object
-///   of \p element_size bytes fits at that position.
-static exprt
-fits(const exprt &pointer, const exprt &offset, const mp_integer &element_size)
+/// \return A pointer of type \p type to a position within one of the
+///   \p objects (with their sizes) at which an object of \p element_size
+///   bytes fits and that is a multiple of \p element_alignment, or to the
+///   start of one of the objects. Positions are expressed relative to the
+///   start of the objects, so that the solver only needs to consider the bits
+///   that the sizes require.
+/// \param objects: Objects with their sizes
+/// \param element_size: Size of the objects that \p type points to
+/// \param element_alignment: Alignment of the objects that \p type points to
+/// \param type: A pointer type
+/// \param new_choice: Returns a fresh nondeterministic Boolean
+/// \param new_value: Returns a fresh nondeterministic value of a given type
+static exprt move_within_objects(
+  const std::vector<std::pair<exprt, mp_integer>> &objects,
+  const mp_integer &element_size,
+  const mp_integer &element_alignment,
+  const typet &type,
+  const std::function<exprt()> &new_choice,
+  const std::function<exprt(const typet &)> &new_value)
 {
-  const typet &type = offset.type();
-  const exprt position = pointer_offset_exprt{pointer, type};
+  PRECONDITION(!objects.empty());
+  const typet char_pointer = pointer_type(char_type());
+  const typet offset_type = signed_size_type();
+
+  exprt start = nil_exprt{}, size = nil_exprt{};
+  mp_integer largest = 0;
+  for(auto it = objects.rbegin(); it != objects.rend(); ++it)
+  {
+    const exprt object_start =
+      typecast_exprt{start_address(it->first), char_pointer};
+    const exprt object_size = from_integer(it->second, offset_type);
+    largest = std::max(largest, it->second);
+    if(start.is_nil())
+    {
+      start = object_start;
+      size = object_size;
+    }
+    else
+    {
+      const exprt choice = new_choice();
+      start = if_exprt{choice, object_start, std::move(start)};
+      size = if_exprt{choice, object_size, std::move(size)};
+    }
+  }
+
+  // positions that are multiples of the alignment, which needs few bits
+  const std::size_t width =
+    largest > element_size
+      ? address_bits((largest - element_size) / element_alignment + 1)
+      : 1;
+  exprt position =
+    typecast_exprt{new_value(unsignedbv_typet{width}), offset_type};
+  if(element_alignment > 1)
+    position =
+      mult_exprt{position, from_integer(element_alignment, offset_type)};
+  return if_exprt{
+    binary_relation_exprt{
+      position,
+      ID_le,
+      minus_exprt{size, from_integer(element_size, offset_type)}},
+    typecast_exprt::conditional_cast(plus_exprt{start, position}, type),
+    typecast_exprt::conditional_cast(start, type)};
+}
+
+/// \return A pointer of type \p type to a position within the object that
+///   \p pointer (a symbol) points to at which an object of \p element_size
+///   bytes fits and that is a multiple of \p element_alignment, or
+///   \p pointer itself, using the object size of \p pointer.
+/// \param pointer: A symbol of pointer type
+/// \param element_size: Size of the objects that \p type points to
+/// \param element_alignment: Alignment of the objects that \p type points to
+/// \param type: A pointer type
+/// \param value: A nondeterministic value of type `signed_size_type()`
+static exprt move_within_object_of(
+  const symbol_exprt &pointer,
+  const mp_integer &element_size,
+  const mp_integer &element_alignment,
+  const typet &type,
+  const exprt &value)
+{
+  const typet &offset_type = value.type();
+  const exprt position =
+    element_alignment > 1
+      ? exprt{mult_exprt{value, from_integer(element_alignment, offset_type)}}
+      : value;
   const exprt size =
-    typecast_exprt{object_size_exprt{pointer, size_type()}, type};
-  return and_exprt{
+    typecast_exprt{object_size_exprt{pointer, size_type()}, offset_type};
+  const exprt fits = and_exprt{
     {not_exprt{equal_exprt{
        pointer_object(pointer),
        pointer_object(null_pointer_exprt{to_pointer_type(pointer.type())})}},
-     // the offset is small enough not to wrap around
-     binary_relation_exprt{offset, ID_le, size},
-     binary_relation_exprt{offset, ID_ge, unary_minus_exprt{size}},
-     binary_relation_exprt{position, ID_ge, from_integer(0, type)},
+     binary_relation_exprt{position, ID_ge, from_integer(0, offset_type)},
      binary_relation_exprt{
-       plus_exprt{position, from_integer(element_size, type)}, ID_le, size}}};
+       position,
+       ID_le,
+       minus_exprt{size, from_integer(element_size, offset_type)}}}};
+  return if_exprt{
+    fits,
+    typecast_exprt::conditional_cast(
+      plus_exprt{
+        pointer,
+        minus_exprt{position, pointer_offset_exprt{pointer, offset_type}}},
+      type),
+    typecast_exprt::conditional_cast(pointer, type)};
 }
 
 void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
@@ -411,15 +656,7 @@ void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
     candidates.push_back(old_value);
   }
   for(const auto &object : objects)
-  {
-    if(object.type().id() == ID_array)
-    {
-      candidates.push_back(
-        address_of_exprt{index_exprt{object, from_integer(0, c_index_type())}});
-    }
-    else
-      candidates.push_back(address_of_exprt{object});
-  }
+    candidates.push_back(start_address(object));
 
   // the parts that are not pointers
   for(const auto &other : others)
@@ -428,51 +665,129 @@ void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
       state, other, side_effect_expr_nondett{other.type(), source_location});
   }
 
-  // The size of the largest object each candidate may point into, computed
-  // on demand: the value sets of the previous values may be large.
-  std::vector<std::optional<std::optional<mp_integer>>> extents(
+  // whether the types of objects have a natural layout, by struct tag
+  std::unordered_map<irep_idt, bool> layouts;
+
+  // The objects each candidate may point into, computed on demand: the value
+  // sets of the previous values may be large.
+  std::vector<std::optional<pointer_targetst>> candidate_targets_cache(
     candidates.size());
-  auto extent = [&](const exprt *candidate) -> const std::optional<mp_integer> &
+  auto candidate_targets =
+    [&](const exprt *candidate) -> const pointer_targetst &
   {
     const std::size_t i = candidate - candidates.data();
-    if(!extents[i].has_value())
+    auto &entry = candidate_targets_cache[i];
+    if(!entry.has_value())
     {
       if(i < pointers.size())
       {
-        extents[i] = largest_target(
+        entry = targets_of(
           state.value_set.get_value_set(
             state.rename<L1>(candidates[i], ns).get(), ns),
-          ns);
+          ns,
+          layouts);
       }
       else
       {
-        const auto size =
-          pointer_offset_size(objects[i - pointers.size()].type(), ns);
-        extents[i] = size.has_value() ? std::optional<mp_integer>{size->get()}
-                                      : std::nullopt;
+        const exprt &object = objects[i - pointers.size()];
+        entry = pointer_targetst{};
+        const auto size = pointer_offset_size(object.type(), ns);
+        if(size.has_value())
+          entry->objects.emplace_back(object, size->get());
+        else
+        {
+          entry->known = false;
+          entry->natural_layout =
+            has_natural_layout(object.type(), ns, layouts);
+        }
       }
     }
-    return *extents[i];
+    return *entry;
   };
 
-  // a choice among the candidates in movable, plus offset bytes
-  auto move_pointer = [this, &source_location](
+  auto new_choice = [this, &source_location]()
+  { return path_storage.build_symex_nondet(bool_typet{}, source_location); };
+  auto new_value = [this, &source_location](const typet &type)
+  { return path_storage.build_symex_nondet(type, source_location); };
+
+  // A pointer of type type to a position within the objects that the
+  // candidates in movable point into, at which an object of element_size
+  // bytes fits, or the start of one of these objects. In objects with a
+  // natural layout, the position is a multiple of element_alignment
+  // relative to the start of the object; in others, it is arbitrary.
+  auto move_pointer = [&](
                         const std::vector<const exprt *> &movable,
-                        const exprt &offset,
-                        const typet &type)
+                        const typet &type,
+                        const mp_integer &element_size,
+                        const mp_integer &element_alignment)
   {
-    const typet char_pointer = pointer_type(char_type());
-    exprt base =
-      typecast_exprt::conditional_cast(*movable.back(), char_pointer);
-    for(auto it = std::next(movable.rbegin()); it != movable.rend(); ++it)
+    // the objects with a natural layout, and the others
+    std::vector<std::pair<exprt, mp_integer>> aligned, unaligned;
+    std::set<exprt> seen;
+    std::vector<const exprt *> unknown;
+    bool unknown_aligned = true;
+    for(const exprt *candidate : movable)
     {
-      base = if_exprt{
-        path_storage.build_symex_nondet(bool_typet{}, source_location),
-        typecast_exprt::conditional_cast(**it, char_pointer),
-        std::move(base)};
+      const pointer_targetst &targets = candidate_targets(candidate);
+      if(!targets.known)
+      {
+        unknown.push_back(candidate);
+        unknown_aligned = unknown_aligned && targets.natural_layout;
+      }
+      for(const auto &object : targets.objects)
+      {
+        if(!seen.insert(object.first).second)
+          continue;
+        if(has_natural_layout(object.first.type(), ns, layouts))
+          aligned.push_back(object);
+        else
+          unaligned.push_back(object);
+      }
     }
-    return typecast_exprt::conditional_cast(
-      plus_exprt{std::move(base), offset}, type);
+
+    std::optional<exprt> result;
+    for(const auto &group :
+        {std::make_pair(&aligned, element_alignment),
+         std::make_pair(&unaligned, mp_integer{1})})
+    {
+      if(group.first->empty())
+        continue;
+      const exprt moved = move_within_objects(
+        *group.first, element_size, group.second, type, new_choice, new_value);
+      result =
+        result.has_value() ? if_exprt{new_choice(), moved, *result} : moved;
+    }
+
+    // candidates with unknown targets: move them within whatever object
+    // they point to
+    if(!unknown.empty())
+    {
+      const typet char_pointer = pointer_type(char_type());
+      exprt base =
+        typecast_exprt::conditional_cast(*unknown.back(), char_pointer);
+      for(auto it = std::next(unknown.rbegin()); it != unknown.rend(); ++it)
+      {
+        base = if_exprt{
+          new_choice(),
+          typecast_exprt::conditional_cast(**it, char_pointer),
+          std::move(base)};
+      }
+      // a temporary keeps the simplifier from distributing the following
+      // over the choice among the candidates
+      const symbol_exprt pointer =
+        new_temporary("movable_pointer", char_pointer);
+      symex_assign(state, pointer, base);
+      const exprt moved = move_within_object_of(
+        pointer,
+        element_size,
+        unknown_aligned ? element_alignment : mp_integer{1},
+        type,
+        new_value(signed_size_type()));
+      result =
+        result.has_value() ? if_exprt{new_choice(), moved, *result} : moved;
+    }
+
+    return *result;
   };
 
   // An arbitrary pointer: a temporary that is never assigned, and hence
@@ -506,12 +821,17 @@ void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
   // The statement may store any pointer it can obtain: the pointers stored
   // in the reachable objects, or the addresses of these objects, possibly
   // with an offset. Restricting the pointers to these values (or null) keeps
-  // the value sets, and hence dereferencing, precise. The offset is
-  // nondeterministic, but must leave room for an object of the pointer's
-  // target type: the statement is assumed not to store pointers to positions
-  // at which no such object fits, such as one past the end of an object. As
-  // offsets make dereferencing costly, they are only added to candidates
-  // that may point into objects that are larger than the target type.
+  // the value sets, and hence dereferencing, precise. A pointer moved within
+  // an object points to the start of the object plus a nondeterministic
+  // position that leaves room for an object of the pointer's target type:
+  // the statement is assumed not to store pointers to positions at which no
+  // such object fits, such as one past the end of an object. In objects with
+  // a natural layout, the position is a multiple of the alignment of the
+  // target type: the statement is assumed not to store misaligned pointers
+  // (positions at arbitrary bytes make dereferencing an array of int after
+  // the statement 25 times slower). As positions make dereferencing costly,
+  // they are only added to candidates that may point into objects that are
+  // larger than the target type.
   // To bound the size of the formula and of the value sets, this is done only
   // for pointers with at most max_pointer_candidates candidate values
   // (including their own previous value). Restricting a pointer to some of
@@ -549,13 +869,23 @@ void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
     // pointer to any position in that object (pointer arithmetic, interior
     // pointers).
     const mp_integer element_size = pointee_size(type, ns);
+    const mp_integer element_alignment =
+      alignment_of(to_pointer_type(type).base_type(), ns);
     std::vector<const exprt *> fixed, movable;
     for(const exprt *candidate : chosen)
     {
-      const auto &candidate_extent = extent(candidate);
-      if(!candidate_extent.has_value() || *candidate_extent > element_size)
+      const pointer_targetst &targets = candidate_targets(candidate);
+      if(
+        !targets.known ||
+        std::any_of(
+          targets.objects.begin(),
+          targets.objects.end(),
+          [&element_size](const std::pair<exprt, mp_integer> &object)
+          { return object.second > element_size; }))
+      {
         movable.push_back(candidate);
-      else if(candidate != &candidates[i])
+      }
+      if(candidate != &candidates[i])
         fixed.push_back(candidate);
     }
 
@@ -571,21 +901,10 @@ void goto_symext::symex_havoc_reachable(statet &state, const codet &code)
     }
     if(!movable.empty())
     {
-      // the position must leave room for an object of the target type,
-      // unless it is the one the candidate points to
-      const symbol_exprt moved = new_temporary("moved_pointer", type);
-      const exprt offset =
-        path_storage.build_symex_nondet(signed_size_type(), source_location);
-      symex_assign(state, moved, move_pointer(movable, offset, type));
-      const exprt choice =
-        path_storage.build_symex_nondet(bool_typet{}, source_location);
-      value = if_exprt{choice, moved, std::move(value)};
-      symex_assume(
-        state,
-        or_exprt{
-          not_exprt{choice},
-          equal_exprt{offset, from_integer(0, offset.type())},
-          fits(moved, offset, element_size)});
+      value = if_exprt{
+        path_storage.build_symex_nondet(bool_typet{}, source_location),
+        move_pointer(movable, type, element_size, element_alignment),
+        std::move(value)};
     }
     value = if_exprt{
       path_storage.build_symex_nondet(bool_typet{}, source_location),

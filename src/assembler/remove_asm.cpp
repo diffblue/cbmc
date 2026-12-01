@@ -371,6 +371,14 @@ void remove_asmt::approximate_asm(
                 << (parts.size() == 1 ? " is assigned a nondeterministic value"
                                       : " are assigned nondeterministic values")
                 << "; other objects are assumed to be unchanged"
+                << (footprint.addresses.empty() && !footprint.arbitrary_memory
+                      ? ""
+                      : ", and the pointers stored in the changed objects are "
+                        "assumed to be null, previous values of such "
+                        "pointers, or pointers into the reachable objects at "
+                        "offsets that are multiples of the alignment of their "
+                        "target type and at which an object of that type "
+                        "fits")
                 << messaget::eom;
 }
 
