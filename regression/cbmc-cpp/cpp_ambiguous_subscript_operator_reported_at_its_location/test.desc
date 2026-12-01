@@ -1,0 +1,14 @@
+CORE
+main.cpp
+
+^file main\.cpp line 18 function main: symbol 'operator\[\]' does not uniquely resolve:$
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+The call of an overloaded operator[] that a subscript expression of class type
+becomes carried no source location, so a failure to resolve it was reported
+without one (CBMC's own prop_minimize.cpp, dog-fooding).  g++ 13 and clang++
+18 reject this program, as the call is ambiguous.

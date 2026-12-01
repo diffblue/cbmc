@@ -3687,6 +3687,8 @@ void cpp_typecheckt::typecheck_expr_main(exprt &expr)
       // Build operator[] call
       exprt op_name(ID_cpp_name);
       irept op_node(ID_operator);
+      // where overload resolution reports a failure (cpp_namet's location)
+      op_node.add(ID_C_source_location) = expr.source_location();
       op_name.get_sub().push_back(op_node);
       irept bracket_node("[]");
       op_name.get_sub().push_back(bracket_node);
