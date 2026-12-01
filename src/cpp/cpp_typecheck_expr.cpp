@@ -5814,10 +5814,16 @@ bool cpp_typecheckt::operator_is_overloaded(exprt &expr)
         // function template: if so, a non-member non-template operator@ that is
         // a perfect match must be preferred *before* the member is resolved,
         // since resolving a member template instantiates its body.
+        // QUALIFIED takes in the base classes' scopes ([class.member.lookup]),
+        // where a member operator template of a base is: Clara's
+        // `template <class T> auto operator|(T const &) const -> Parser' of
+        // ComposableParserImpl<DerivedT>, for `ExeName(...) | Help(...)' in
+        // Catch2's makeCommandLineParser (CBMC's own unit_tests.cpp,
+        // dog-fooding).
         {
           cpp_scopet &member_scope = cpp_scopes.get_scope(struct_identifier);
           const auto member_ops =
-            member_scope.lookup(op_name, cpp_scopet::SCOPE_ONLY);
+            member_scope.lookup(op_name, cpp_scopet::QUALIFIED);
           if(!member_ops.empty())
             has_member_op = true;
           for(const auto &id_ptr : member_ops)
