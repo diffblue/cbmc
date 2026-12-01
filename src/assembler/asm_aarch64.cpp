@@ -26,17 +26,10 @@ Author: Michael Tautschnig
 #include <map>
 #include <set>
 
-using asm_bv::bool_to_bv;
-using asm_bv::borrow_sub;
 using asm_bv::bv;
-using asm_bv::carry_add;
 using asm_bv::constant;
-using asm_bv::even_parity_low_byte;
 using asm_bv::extract;
 using asm_bv::is_zero;
-using asm_bv::msb;
-using asm_bv::overflow_add;
-using asm_bv::overflow_sub;
 using asm_bv::replace_bits;
 using asm_bv::resize;
 using asm_bv::sign_extend;
