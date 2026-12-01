@@ -252,4 +252,9 @@ void unbalanced(void)
   __asm__ volatile("push {r4}");
   __asm__ volatile("push {r4}\n1: pop {r4}");
   __asm__ volatile("pop {pc}");
+  // a change of the processor mode banks sp, which push and pop use
+  __asm__ volatile("push {r4}\n msr cpsr_c, %0\n pop {r4}"
+                   :
+                   : "r"(0x11)
+                   : "r4");
 }

@@ -488,13 +488,13 @@ bool is_stack_operation(
 ///   syntax for Thumb-1 targets, unless the statement selects divided syntax
 ///   explicitly. ARMv8-M Baseline, a Thumb-1 target, has `movw`, `movt`,
 ///   `cbz`, `cbnz`, and the exclusive loads and stores.
-/// - `msr` of the control field may change the processor mode, and with it
-///   the registers r8 to r14, which is not modeled. Such a statement must
-///   not name these registers, and it must not use operands, which the
-///   compiler may allocate to them, after the mode may have changed: it may
-///   only use them before the first such `msr`, including as its source, and
-///   only if no label precedes that `msr`, to which a later branch could
-///   return.
+/// - `msr` of the control field may change the processor mode, and with it the
+///   registers r8 to r14, which is not modeled. Such a statement must not name
+///   these registers, nor use push or pop, which address the stack through sp
+///   (r13), and it must not use operands, which the compiler may allocate to
+///   them, after the mode may have changed: it may only use them before the
+///   first such `msr`, including as its source, and only if no label precedes
+///   that `msr`, to which a later branch could return.
 /// - The exclusive access region and the exclusive monitor are tracked while
 ///   lowering (see \ref asm_lowering_contextt::begin_exclusive), which is
 ///   exact for a conditional store-exclusive only if it is the only
@@ -537,8 +537,9 @@ make_a32_state(const std::vector<asm_instructiont> &instructions)
   bool label_before_change = false;
   bool conditional_load_exclusive = false, conditional_store_exclusive = false;
   std::size_t store_exclusives = 0;
-  // the number of registers pushed
+  // the number of registers pushed, and whether there is a push or pop
   std::size_t depth = 0;
+  bool uses_stack = false;
   std::string stack_failure;
   for(const auto &instruction : instructions)
   {
@@ -640,6 +641,7 @@ make_a32_state(const std::vector<asm_instructiont> &instructions)
     }
     if(stack_operation)
     {
+      uses_stack = true;
       std::vector<a32_list_entryt> entries;
       if(
         decoded.condition != "al" ||
@@ -688,6 +690,11 @@ make_a32_state(const std::vector<asm_instructiont> &instructions)
     state->failure =
       "msr of the processor mode with named registers r8 to r14, which may be "
       "banked";
+  }
+  else if(changes_mode && uses_stack)
+  {
+    state->failure =
+      "msr of the processor mode with push or pop, which use the banked sp";
   }
   else if(
     changes_mode &&

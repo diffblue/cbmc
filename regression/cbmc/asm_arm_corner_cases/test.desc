@@ -47,6 +47,7 @@ approximating inline assembly statement at .* line 226 function main: conditiona
 approximating inline assembly statement at .* line 252 function unbalanced: registers pushed and not popped
 approximating inline assembly statement at .* line 253 function unbalanced: label while registers are pushed
 approximating inline assembly statement at .* line 254 function unbalanced: push or pop that is conditional or of registers that are not modeled
+approximating inline assembly statement at .* line 256 function unbalanced: msr of the processor mode with push or pop, which use the banked sp
 ^VERIFICATION FAILED$
 --
 ^warning: ignoring

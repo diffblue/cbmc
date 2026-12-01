@@ -249,14 +249,15 @@ Thumb-2 code as well.
 
 A statement that changes the interrupt masks or the processor mode with `msr`
 is not interpreted if it names any of the registers r8 to r14, which are
-banked by mode, or if it uses an operand, which the compiler may allocate to
+banked by mode, if it uses `push` or `pop`, which address the stack through
+the banked `sp`, or if it uses an operand, which the compiler may allocate to
 one of these registers, after the first such `msr` (the source of that `msr`
-may be an operand). The processor mode itself is not modeled: a statement
-that leaves the processor in another mode, such as `msr cpsr_c, #0x1f`, is
-interpreted as if the mode were unchanged, although the code after it uses
-the banked registers of the new mode (`sp` and `lr`, and r8 to r12 in FIQ
-mode), including the registers from which the compiler reads output
-operands. Reading or writing `pc` is not modeled.
+may be an operand). The processor mode itself is not modeled: a statement that
+leaves the processor in another mode, such as `msr cpsr_c, #0x1f`, is
+interpreted as if the mode were unchanged, although the code after it uses the
+banked registers of the new mode (`sp` and `lr`, and r8 to r12 in FIQ mode),
+including the registers from which the compiler reads output operands. Reading
+or writing `pc` is not modeled.
 
 The registers that `push` saves are kept on a stack of the statement's own:
 the memory below the stack pointer belongs to no C object. This requires the
