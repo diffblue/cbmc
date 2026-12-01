@@ -848,8 +848,13 @@ bool remove_asmt::handle_gcc_command(
       return fence(true, true, true, true, true);
     else if(has_suffix(option, "ld")) // loads before loads and stores
       return fence(false, true, true, false, true);
-    else if(has_suffix(option, "st")) // stores before stores
-      return fence(true, false, false, false, true);
+    else if(has_suffix(option, "st"))
+    {
+      // stores before stores; a dsb also waits for the stores to complete
+      // before any later instruction executes, which orders them before
+      // later loads, too
+      return fence(true, false, false, command == "dsb", true);
+    }
     else
       return false;
   }

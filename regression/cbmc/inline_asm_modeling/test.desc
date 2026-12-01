@@ -12,6 +12,7 @@ main.c
 ^ *FENCE WW RR RW$
 ^ *FENCE RR RW$
 ^ *FENCE WW$
+^ *FENCE WW WR$
 ^ *FENCE$
 --
 ^warning: ignoring
@@ -21,8 +22,9 @@ ATOMIC_BEGIN
 Pins the documented translation of recognized inline-assembly instructions by
 the remove_asm pass (see doc/cprover-manual/modeling-inline-asm.md):
 x86 mfence/lfence/sfence -> __asm_* fence helper calls; ARM dmb/dsb and Power
-sync -> full fence (WW RR RW WR); ARM dmb/dsb with an ld option -> RR RW, with
-an st option -> WW; Power lwsync -> fence without WR; Power eieio -> WW; ARM
-isb / Power isync -> empty fence; nop/pause/yield -> nothing; fstcw/fldcw ->
-__CPROVER_rounding_mode helpers called with the address of the operand.
+sync -> full fence (WW RR RW WR); ARM dmb/dsb with an ld option -> RR RW, dmb
+with an st option -> WW, dsb with an st option -> WW WR; Power lwsync -> fence
+without WR; Power eieio -> WW; ARM isb / Power isync -> empty fence;
+nop/pause/yield -> nothing; fstcw/fldcw -> __CPROVER_rounding_mode helpers
+called with the address of the operand.
 See GitHub issue diffblue/cbmc#6374.
