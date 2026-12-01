@@ -308,6 +308,11 @@ void msr_fields(
 ///   only use them before the first such `msr`, including as its source, and
 ///   only if no label precedes that `msr`, to which a later branch could
 ///   return.
+/// - The exclusive access region and the exclusive monitor are tracked while
+///   lowering (see \ref asm_lowering_contextt::begin_exclusive), which is
+///   exact for a conditional store-exclusive only if it is the only
+///   store-exclusive of the statement, and never for a conditional
+///   load-exclusive.
 std::unique_ptr<a32_statet>
 make_a32_state(const std::vector<asm_instructiont> &instructions)
 {
@@ -322,6 +327,8 @@ make_a32_state(const std::vector<asm_instructiont> &instructions)
   // whether a label precedes the first change
   bool operand_before_change = false, operand_after_change = false;
   bool label_before_change = false;
+  bool conditional_load_exclusive = false, conditional_store_exclusive = false;
+  std::size_t store_exclusives = 0;
   for(const auto &instruction : instructions)
   {
     if(!instruction.labels.empty() && !changes_mode)
@@ -399,6 +406,15 @@ make_a32_state(const std::vector<asm_instructiont> &instructions)
     {
       state->maybe_thumb1_divided = false;
     }
+
+    if(decoded.base.compare(0, 5, "ldrex") == 0 && decoded.condition != "al")
+      conditional_load_exclusive = true;
+    if(decoded.base.compare(0, 5, "strex") == 0)
+    {
+      ++store_exclusives;
+      if(decoded.condition != "al")
+        conditional_store_exclusive = true;
+    }
   }
 
   if(unified_at_start && !divided)
@@ -422,6 +438,19 @@ make_a32_state(const std::vector<asm_instructiont> &instructions)
     state->failure =
       "msr of the processor mode, which banks r8 to r14, and operands used "
       "after it, which may be allocated to these registers";
+  }
+  else if(
+    conditional_load_exclusive ||
+    (conditional_store_exclusive && store_exclusives > 1))
+  {
+    // The exclusive access region and the exclusive monitor are tracked
+    // while lowering, not on the paths that execute the instructions: a
+    // conditional load-exclusive opens the region on both paths, and a
+    // conditional store-exclusive ends it on both paths, without clearing
+    // the monitor, which another store-exclusive of the statement observes.
+    state->failure =
+      "conditional load-exclusive, or conditional store-exclusive and "
+      "another store-exclusive";
   }
 
   return state;

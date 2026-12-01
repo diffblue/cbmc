@@ -67,8 +67,8 @@ int main(void)
                    : "memory");
   __CPROVER_assert(m == 1 && res == 1, "store-exclusive after clrex");
 
-  // a conditional store-exclusive that does not execute leaves the monitor
-  // set, so that the next one may succeed
+  // a conditional store-exclusive followed by another one is not modeled: if
+  // the first does not execute, the monitor stays set for the second one
   m = 1;
   __asm__ volatile(
     "ldrex %0, [%1]\n cmp %3, #0\n ite eq\n strexeq %0, %2, [%1]\n"
@@ -219,6 +219,28 @@ int main(void)
   x = 1;
   __asm__ volatile("mcr p15, 0, %0, c7, c14, 1" : : "r"(&x) : "memory");
   __CPROVER_assert(x == 1, "clean and invalidate data cache line");
+
+  // A conditional load-exclusive is not modeled: if it does not execute, the
+  // monitor stays clear, so that the store-exclusive fails.
+  m = 1;
+  __asm__ volatile(
+    "clrex\n cmp %3, #0\n it eq\n ldrexeq %0, [%2]\n strex %1, %4, [%2]"
+    : "+&r"(r), "=&r"(res)
+    : "r"(&m), "r"(1), "r"(2)
+    : "memory", "cc");
+  __CPROVER_assert(m == 1 && res == 1, "conditional load-exclusive");
+  // compare and swap with a conditional store-exclusive, which is the only
+  // store-exclusive of the statement
+  m = 1;
+  __asm__ volatile(
+    "ldrex %1, [%2]\n mov %0, #0\n teq %1, %3\n it eq\n"
+    " strexeq %0, %4, [%2]"
+    : "=&r"(res), "=&r"(r)
+    : "r"(&m), "r"(1), "r"(42)
+    : "memory", "cc");
+  __CPROVER_assert(r == 1, "compare and swap reads");
+  __CPROVER_assert((res == 0) == (m == 42), "compare and swap status");
+  __CPROVER_assert(m == 42, "compare and swap stores"); // fails
 
   return 0;
 }

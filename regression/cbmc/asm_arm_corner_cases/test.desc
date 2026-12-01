@@ -13,7 +13,7 @@ main.c
 ^\[main\.assertion\.8\] line 60 status matches the store: SUCCESS$
 ^\[main\.assertion\.9\] line 68 store-exclusive after clrex: SUCCESS$
 ^\[main\.assertion\.10\] line 79 conditional store-exclusive: FAILURE$
-^\[main\.assertion\.11\] line 80 status matches the conditional store: SUCCESS$
+^\[main\.assertion\.11\] line 80 status matches the conditional store: FAILURE$
 ^\[main\.assertion\.12\] line 89 shifts: SUCCESS$
 ^\[main\.assertion\.13\] line 98 subs/sbc: SUCCESS$
 ^\[main\.assertion\.14\] line 107 rev16 rbit clz: SUCCESS$
@@ -33,16 +33,22 @@ main.c
 ^\[main\.assertion\.28\] line 211 carry after movs: FAILURE$
 ^\[main\.assertion\.29\] line 218 invalidate data cache line: FAILURE$
 ^\[main\.assertion\.30\] line 221 clean and invalidate data cache line: SUCCESS$
+^\[main\.assertion\.31\] line 231 conditional load-exclusive: FAILURE$
+^\[main\.assertion\.32\] line 241 compare and swap reads: SUCCESS$
+^\[main\.assertion\.33\] line 242 compare and swap status: SUCCESS$
+^\[main\.assertion\.34\] line 243 compare and swap stores: FAILURE$
+approximating inline assembly statement at .* line 73 function main: conditional load-exclusive, or conditional store-exclusive and another store-exclusive
 approximating inline assembly statement at .* line 123 function main: unsupported operands of mov
 approximating inline assembly statement at .* line 147 function main: memory access at an address computed from a value that is not modeled
 approximating inline assembly statement at .* line 153 function main: writes register r0, which is neither an operand nor clobbered
 approximating inline assembly statement at .* line 161 function main: msr of the processor mode, which banks r8 to r14, and operands used after it
 approximating inline assembly statement at .* line 217 function main: cache invalidation without cleaning
+approximating inline assembly statement at .* line 226 function main: conditional load-exclusive, or conditional store-exclusive and another store-exclusive
 ^VERIFICATION FAILED$
 --
 ^warning: ignoring
 approximating inline assembly statement at .* function add_ll_sc
-approximating inline assembly statement at .* line (167|176|181|190|197|207|220) 
+approximating inline assembly statement at .* line (167|176|181|190|197|207|220|235) 
 --
 The properties marked "fails" in main.c may be violated on hardware; all
 others hold on hardware. The results were validated with qemu-arm, for A32
@@ -53,4 +59,6 @@ targets, where the add sets the flags. So are "flags after add with movw" and
 "flags after add with ldrex", as validated with code compiled by GCC for
 -march=armv8-m.base, while "flags after add with clz" and "flags after add
 with rsbs" are violated in T32 code. "carry after movs" is violated in code
-compiled by GCC for -march=armv5t or -march=armv8-m.base.
+compiled by GCC for -march=armv5t or -march=armv8-m.base. "status matches the
+conditional store" and "conditional load-exclusive" hold on hardware, but the
+statements are approximated.

@@ -213,8 +213,10 @@ syntax:
   `ldrsh`, `str`, `strb`, `strh`) with an immediate or register offset (not
   with writeback), and load-exclusive/store-exclusive (`ldrex`, `strex`,
   their byte and halfword forms, and `clrex`), as on AArch64 (see above);
-  a conditional store-exclusive that does not execute leaves the exclusive
-  monitor as it was;
+  a conditional store-exclusive, as in compare-and-swap sequences, is
+  modeled if it is the only store-exclusive of the statement, but a
+  statement with a conditional load-exclusive, or with a conditional
+  store-exclusive and another store-exclusive, is not interpreted;
 - branches within the statement and to the labels of `asm goto` (`b`,
   `b<cc>`, `cbz`, `cbnz`), and flag outputs (`=@cc<cc>`);
 - barriers (`dmb`, `dsb`, `isb`, and their CP15 forms), `mrs` and `msr` of
