@@ -1,4 +1,4 @@
-CORE
+CORE gcc-only
 neon.c
 --arch arm
 ^\[main.assertion.1\] line \d+ reachable: FAILURE$
@@ -9,3 +9,5 @@ is not declared
 ^CONVERSION ERROR$
 --
 Clang's 32-bit <arm_neon.h> calls the same __builtin_neon_* builtins.
+gcc-only: neon.c declares its vector types with GCC's vector_size attribute,
+which the Visual Studio front end does not parse.

@@ -1,4 +1,4 @@
-CORE
+CORE broken-cprover-smt-backend no-new-smt
 main.i
 --arch arm64 --os linux
 ^\[main.assertion.1\] line \d+ reachable: FAILURE$
@@ -10,3 +10,10 @@ is not declared
 --
 The types that GCC declares for AArch64, also at #pragma GCC aarch64, and its
 builtins.
+broken-cprover-smt-backend: the NEON tuple types are structs with an array of
+vectors, for which the SMT2 back-end produced ill-typed SMT-LIB when
+flattening the struct (concat of arrays), and CPROVER's SMT2 solver then fails
+on let-bound variables in array values. Both are fixed separately; remove the
+tag once those fixes are merged.
+no-new-smt: the incremental SMT back end does not support arrays in structs
+("Extract can only be applied to bit vector terms").
