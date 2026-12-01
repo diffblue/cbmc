@@ -1225,6 +1225,49 @@ protected:
 
   // Deferred method bodies for lazy template elaboration.
   std::map<irep_idt, method_bodyt> deferred_method_bodies;
+  /// [temp.inst]/4: the member \p identifier is odr-used -- queue its
+  /// deferred body, if any, for conversion (recorded in odr_use_log)
+  void odr_use_deferred_method(const irep_idt &identifier);
+  /// The members whose deferred bodies were queued while a trial
+  /// conversion, see odr_use_transactiont, was running
+  std::vector<irep_idt> *odr_use_log = nullptr;
+  /// A trial whose result may be discarded: the deferred bodies that the
+  /// expressions it type-checks queue (odr_use_deferred_method) are deferred
+  /// again unless the trial is committed.  An odr-use by an expression that
+  /// is then thrown away is none ([basic.def.odr]/4), and converting such a
+  /// body may fail (`vector(size_type)` for an element type without a
+  /// default constructor, [temp.inst]/11).
+  class odr_use_transactiont
+  {
+  public:
+    explicit odr_use_transactiont(cpp_typecheckt &_typecheck)
+      : typecheck(_typecheck), outer(_typecheck.odr_use_log)
+    {
+      typecheck.odr_use_log = &log;
+    }
+    odr_use_transactiont(const odr_use_transactiont &) = delete;
+    odr_use_transactiont &operator=(const odr_use_transactiont &) = delete;
+    /// keep the queued bodies (an enclosing transaction records them)
+    void commit()
+    {
+      if(outer != nullptr)
+        outer->insert(outer->end(), log.begin(), log.end());
+      log.clear();
+    }
+    ~odr_use_transactiont()
+    {
+      typecheck.odr_use_log = outer;
+      typecheck.undo_odr_uses(log);
+    }
+
+  private:
+    cpp_typecheckt &typecheck;
+    std::vector<irep_idt> *outer;
+    std::vector<irep_idt> log;
+  };
+  /// Defer the bodies queued by odr_use_deferred_method for the members
+  /// \p identifiers again, as far as they are still queued
+  void undo_odr_uses(const std::vector<irep_idt> &identifiers);
   /// The non-user-provided defaulted members deferred until odr-used
   /// ([dcl.fct.def.default]/5); a conversion of one of them happens because
   /// it is odr-used, so a failure is an error ([dcl.fct.def.delete]/2)

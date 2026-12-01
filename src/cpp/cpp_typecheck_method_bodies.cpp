@@ -2606,6 +2606,34 @@ void cpp_typecheckt::bind_class_instance_parameters(
   }
 }
 
+void cpp_typecheckt::odr_use_deferred_method(const irep_idt &identifier)
+{
+  auto it = deferred_method_bodies.find(identifier);
+  if(it == deferred_method_bodies.end())
+    return;
+  method_bodies.push_back(std::move(it->second));
+  deferred_method_bodies.erase(it);
+  if(odr_use_log != nullptr)
+    odr_use_log->push_back(identifier);
+}
+
+void cpp_typecheckt::undo_odr_uses(const std::vector<irep_idt> &identifiers)
+{
+  for(auto id_it = identifiers.rbegin(); id_it != identifiers.rend(); ++id_it)
+  {
+    // the queued entry, unless the drain has taken it already
+    for(auto it = method_bodies.rbegin(); it != method_bodies.rend(); ++it)
+    {
+      if(it->method_symbol->name == *id_it)
+      {
+        deferred_method_bodies.emplace(*id_it, std::move(*it));
+        method_bodies.erase(std::next(it).base());
+        break;
+      }
+    }
+  }
+}
+
 void cpp_typecheckt::add_method_body(symbolt *_method_symbol)
 {
 #ifdef DEBUG

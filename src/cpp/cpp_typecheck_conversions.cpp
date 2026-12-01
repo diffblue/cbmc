@@ -3411,6 +3411,10 @@ bool cpp_typecheckt::user_defined_conversion_sequence(
         // SFINAE-guarded — substitution failure means "no viable
         // conversion sequence", not a compilation error.  The
         // conversion is simply dropped from the candidate set.
+        // [basic.def.odr]/4: the constructor this trial may select and
+        // reject below (an explicit non-template one, `vector(size_type)'
+        // for the first element of `std::vector<P>{n, p}') is not odr-used
+        odr_use_transactiont odr_uses{*this};
         try
         {
           sfinae_contextt sfinae_guard{*this};
@@ -3602,6 +3606,7 @@ bool cpp_typecheckt::user_defined_conversion_sequence(
             // constructor's effect as a single user-defined conversion
             // ([over.match.copy], [class.conv.ctor]/2) with no explicit
             // constructor and no second user-defined conversion.
+            odr_uses.commit();
             new_expr.swap(tmp_expr);
             return true;
           }

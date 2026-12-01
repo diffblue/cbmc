@@ -9017,14 +9017,7 @@ void cpp_typecheckt::typecheck_expr_cpp_name(
     // [basic.def.odr]/3, 8: a member named in an unevaluated operand is not
     // odr-used, so its definition is not instantiated ([temp.inst]/4)
     if(!component.empty() && unevaluated_operand_depth == 0)
-    {
-      auto it = deferred_method_bodies.find(component);
-      if(it != deferred_method_bodies.end())
-      {
-        method_bodies.push_back(std::move(it->second));
-        deferred_method_bodies.erase(it);
-      }
-    }
+      odr_use_deferred_method(component);
   }
 
   add_implicit_dereference(expr);
@@ -11021,23 +11014,11 @@ void cpp_typecheckt::typecheck_side_effect_function_call(
   if(expr.function().id() == ID_member && unevaluated_operand_depth == 0)
   {
     const irep_idt &component = expr.function().get(ID_component_name);
-    auto it = deferred_method_bodies.find(component);
-    if(it != deferred_method_bodies.end())
-    {
-      method_bodies.push_back(std::move(it->second));
-      deferred_method_bodies.erase(it);
-    }
+    odr_use_deferred_method(component);
   }
   const auto sym_expr = expr_try_dynamic_cast<symbol_exprt>(expr.function());
   if(sym_expr != nullptr && unevaluated_operand_depth == 0)
-  {
-    auto it = deferred_method_bodies.find(sym_expr->get_identifier());
-    if(it != deferred_method_bodies.end())
-    {
-      method_bodies.push_back(std::move(it->second));
-      deferred_method_bodies.erase(it);
-    }
-  }
+    odr_use_deferred_method(sym_expr->get_identifier());
 
   // constexpr function evaluation
   if(auto sym_expr = expr_try_dynamic_cast<symbol_exprt>(expr.function()))
@@ -12814,14 +12795,7 @@ void cpp_typecheckt::typecheck_expr_function_identifier(exprt &expr)
       add_method_body(&function_symbol);
     }
 
-    {
-      auto it = deferred_method_bodies.find(function_symbol.name);
-      if(it != deferred_method_bodies.end())
-      {
-        method_bodies.push_back(std::move(it->second));
-        deferred_method_bodies.erase(it);
-      }
-    }
+    odr_use_deferred_method(function_symbol.name);
   }
 
   c_typecheck_baset::typecheck_expr_function_identifier(expr);

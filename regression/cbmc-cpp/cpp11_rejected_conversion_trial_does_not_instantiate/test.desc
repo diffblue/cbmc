@@ -1,0 +1,21 @@
+CORE
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ two elements: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [basic.def.odr]/4, [temp.inst]/11: a constructor that a trial
+conversion selects and then rejects is not odr-used.  Converting n to
+`const seq &' for the allocator-extended copy constructor tried `seq(n)',
+which chose the explicit seq(unsigned long); the trial was rejected, but
+that constructor's body was converted, and failed for a P without a default
+constructor (`std::vector<parametert>{n, p}' in CBMC's own remove_asm.cpp,
+dog-fooding).  g++ 13 and clang++ 18 accept this program, and it fails only
+its WRONG assertion.
