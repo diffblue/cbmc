@@ -129,6 +129,12 @@ instruction that is not modeled, then
    addresses they had before the statement;
 5. the rounding mode is assigned a nondeterministic value.
 
+Step 2 uses `__CPROVER_havoc_object`. The abstract domains of
+`goto-analyzer` do not track what pointers point to; for such a statement,
+the constant propagation domain forgets the values of the objects of static
+lifetime and of the address-taken variables, and the interval and
+variable-sensitivity domains forget all values.
+
 MSVC-style blocks have no operand interface. If a block contains an
 instruction that is not modeled, each local variable (or parameter) of the
 enclosing function that the block names (all of them, if a name is

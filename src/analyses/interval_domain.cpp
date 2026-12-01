@@ -127,6 +127,10 @@ void interval_domaint::transform(
   case SKIP:         // No action required
     break;
   case OTHER:
+    // the object the pointer points to may be any of the variables, as the
+    // domain does not track pointers
+    if(instruction.get_other().get_statement() == ID_havoc_object)
+      make_top();
 #if 0
     DATA_INVARIANT(false, "Unclear what is a safe over-approximation of OTHER");
 #endif
