@@ -1,0 +1,23 @@
+KNOWNBUG
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ partial specialization's member: SUCCESS$
+^\[main\.assertion\.2\] line \d+ primary's member: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [temp.spec.partial.member]/1, [temp.class.general]/3: `template <class
+T> int st<T *>::f()' defines the member f of the partial specialization
+st<T *>.  typecheck_class_template_member records the out-of-line member
+definitions of partial specializations with the primary template, and the
+instance of a partial specialization takes the first recorded definition
+with a matching signature: when the primary's definition comes first,
+st<int *>::f returns 1, a silent wrong result (with the definitions in the
+other order it is right).  A fix needs to tell the definitions apart by the
+template arguments of their nested-name-specifier (`st<T>' vs `st<T *>').
