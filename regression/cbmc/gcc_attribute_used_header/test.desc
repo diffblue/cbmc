@@ -1,0 +1,14 @@
+CORE gcc-only
+main.c
+a.c b.c
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+conflicting
+^warning: ignoring
+--
+A static object marked __attribute__((used)) that a header defines is a
+different object in each translation unit. goto-cc made such objects global
+under a name derived from the header's file name, so linking reported
+"conflicting array sizes" for the two objects here.
