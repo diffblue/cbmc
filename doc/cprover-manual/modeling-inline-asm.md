@@ -119,6 +119,10 @@ instructions are listed in the tables below) if it:
   a statement with a `"memory"` clobber or a memory output. Other
   segment-relative stores change no C object, as GCC's operand contract
   requires, and segment-relative loads produce nondeterministic values;
+- has more than one output operand, or a `"memory"` clobber, and a register
+  output whose address depends on the program state (as `arr[idx]` does):
+  compilers differ in whether they compute that address before the
+  statement or after writing the other outputs;
 - writes a register that is neither bound to an operand nor clobbered: as
   CBMC does not track register variables (`register long x asm("rax")`),
   such a write may change a C variable;
