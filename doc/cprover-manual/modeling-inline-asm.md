@@ -111,6 +111,12 @@ instructions are listed in the tables below) if it:
   modifier `&` (GCC may allocate both to the same register; for an output
   that holds its own value when the statement starts, as with `+`, only
   operands of the same width are considered);
+- stores to memory relative to the `%fs` or `%gs` segment, whose base CBMC
+  does not model (with a zero base, as for `%gs` in x86-64 Linux user space,
+  the store changes the object at the address), at a memory operand, or in
+  a statement with a `"memory"` clobber or a memory output. Other
+  segment-relative stores change no C object, as GCC's operand contract
+  requires, and segment-relative loads produce nondeterministic values;
 - writes a register that is neither bound to an operand nor clobbered: as
   CBMC does not track register variables (`register long x asm("rax")`),
   such a write may change a C variable;

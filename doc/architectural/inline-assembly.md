@@ -113,6 +113,10 @@ one of them is not interpreted:
   forward branches to it; a backward branch must not make a value unknown
   that its target took as known.
 - An input tied to a memory output must be the same object.
+- The base of the x86 segments `%fs` and `%gs` is not modeled: a
+  segment-relative store may change a C object, unless it is not at a memory
+  operand and the statement has neither a `"memory"` clobber nor a memory
+  output (GCC's operand contract then excludes it).
 - GCC's operand contract must hold, as the operand storage does not model
   registers that GCC gives to several operands
   (`asm_lowering_contextt::check_operand_contract`): no instruction may
