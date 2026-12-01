@@ -7690,10 +7690,17 @@ skip_pack_removal_ft:
         // [temp.variadic]/5: a function parameter pack of the definition
         // stands for any number of parameters of the declaration -- none
         // for an empty pack (`construct<>()' against `construct(R
-        // &&...)')
+        // &&...)').  A pack expansion in a template argument list of a
+        // parameter's type does not make it one: the last parameter of
+        // std::pair's piecewise delegation target,
+        // `_Index_tuple<_Indexes2...>', made that definition match the three
+        // parameters of the piecewise constructor, whose instance then got
+        // the target's body.
         std::function<bool(const irept &)> has_ellipsis =
           [&has_ellipsis](const irept &node)
         {
+          if(node.id() == ID_template_args)
+            return false;
           if(node.get_bool(ID_ellipsis))
             return true;
           for(const auto &sub : node.get_sub())
