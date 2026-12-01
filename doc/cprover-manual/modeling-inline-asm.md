@@ -202,7 +202,10 @@ status with 0 or after `tst` of it with 1, and `beq` (`b.eq`) or `bhs`
 (`b.hs`) after `cmp` of the status with 1. The loop must also contain no
 other label or branch and no call. Other retry loops remain loops: symbolic
 execution needs an unwinding bound for them, and their unwinding assertions
-fail.
+fail. A replaced loop still counts as a loop for GCC's operand contract (see
+above), as the hardware may retry: if an attempt writes an output operand
+without `&` before a later attempt reads an input operand, the statement is
+approximated.
 
 As the replaced loops are no longer loops, the loops of a function that
 contains them are numbered differently than in versions of CBMC that kept

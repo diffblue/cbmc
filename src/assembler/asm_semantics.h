@@ -207,7 +207,9 @@ public:
   /// then an attempt that takes the branch has no effect, and the
   /// executions that retry reach the same states as one that succeeds at
   /// the last attempt. The branch is then replaced by the assumption that it
-  /// is not taken. Otherwise, it is lowered as by \ref branch.
+  /// is not taken; it still counts as a backward branch for GCC's operand
+  /// contract (see \ref check_operand_contract), as the hardware may retry.
+  /// Otherwise, it is lowered as by \ref branch.
   bool retry_branch(const asm_tokent &target, const exprt &condition);
   /// \}
 

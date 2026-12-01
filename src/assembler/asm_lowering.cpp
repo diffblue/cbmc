@@ -941,6 +941,9 @@ bool asm_lowering_contextt::retry_branch(
   }
 
   // The attempts that fail have no effect: consider the one that succeeds.
+  // The hardware still loops, so an output that the loop writes before the
+  // next attempt reads an input may break GCC's operand contract.
+  note_branch(current_instruction(), *label);
   assume(not_exprt{condition});
   return true;
 }
