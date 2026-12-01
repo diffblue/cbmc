@@ -1,0 +1,12 @@
+CORE
+c11.i
+/std:clatest /std:c17 --verbosity 2 /c /Folast-wins-c17.obj
+^EXIT=0$
+^SIGNAL=0$
+--
+^unknown language standard
+^PARSING ERROR$
+^CONVERSION ERROR$
+--
+As in cl, the last /std option wins: C17, in which thread_local and typeof
+are identifiers.
