@@ -179,6 +179,13 @@ again), the executions with more retries reach the same states, so that
 bounding the loop (with `--unwindset`, without unwinding assertions) does not
 miss any state.
 
+A store-exclusive fails if the exclusive monitor is cleared, by `clrex` or
+by an earlier store-exclusive. CBMC decides the monitor state along the
+control flow: it takes the monitor to be cleared after `clrex` or a
+store-exclusive only until the next label, as a branch to the label may skip
+the clearing instruction; after a label, a store-exclusive succeeds or fails
+nondeterministically.
+
 ### Supported Instructions
 
 CBMC splits the assembler text into instructions at newlines and `;`, except

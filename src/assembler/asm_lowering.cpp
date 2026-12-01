@@ -719,6 +719,9 @@ void asm_lowering_contextt::define_label(const std::string &name)
   // a jump into an exclusive access region would bypass its start
   if(exclusive_open())
     fail("label between load-exclusive and store-exclusive");
+  // a branch to the label may skip the instruction that cleared the
+  // exclusive monitor
+  monitor_cleared = false;
   const auto t = body.add(goto_programt::make_skip(location));
   // Join the forward branches to the label lowered so far. Backward branches,
   // lowered later, are checked against the result (check_unknown_at_target).
