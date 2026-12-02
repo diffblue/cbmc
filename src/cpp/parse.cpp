@@ -5140,6 +5140,8 @@ bool Parser::rDeclarator(
   int t;
   // trailing requires-clause carried to the final declarator assembly
   exprt trailing_requires = nil_exprt{};
+  // a ctor-initializer following the parameters of a function declarator
+  irept member_initializers{ID_nil};
 
 #ifdef DEBUG
   indenter _i;
@@ -5590,13 +5592,12 @@ bool Parser::rDeclarator(
         std::cout << std::string(__indent, ' ') << "Parser::rDeclarator2 11\n";
 #endif
 
-        irept mi;
-        if(rMemberInitializers(mi))
-        {
-          // TODO: these are only meant to show up in a
-          // constructor!
-        }
-        else
+        // N5008 [dcl.fct.def.general]/4: a ctor-initializer is used only in
+        // a constructor, which rConstructorDecl parses.  Keep it on the
+        // declarator, so that the type checker rejects it on any other
+        // function (move_member_initializers); dropping it here made CBMC
+        // accept `void f() : x(1) {}'.
+        if(!rMemberInitializers(member_initializers))
           return false;
       }
 
@@ -5721,6 +5722,9 @@ bool Parser::rDeclarator(
 
   if(trailing_requires.is_not_nil())
     declarator.add(ID_C_requires_clause).swap(trailing_requires);
+
+  if(member_initializers.is_not_nil())
+    declarator.member_initializers().swap(member_initializers);
 
   declarator.type().swap(d_outer);
 

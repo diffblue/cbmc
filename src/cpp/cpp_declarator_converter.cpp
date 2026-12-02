@@ -886,6 +886,17 @@ symbolt &cpp_declarator_convertert::convert_new_symbol(
     linkage_spec == ID_auto ? ID_cpp : linkage_spec};
   symbol.base_name = base_name;
   symbol.value = declarator.value();
+  // N5008 [dcl.fct.def.general]/4: a ctor-initializer is used only in a
+  // constructor; move_member_initializers diagnoses it on the first
+  // declaration of any other function (`void g() : x(1) {}')
+  if(
+    final_type.id() == ID_code &&
+    to_code_type(final_type).return_type().id() != ID_constructor &&
+    declarator.find(ID_member_initializers).is_not_nil())
+  {
+    cpp_typecheck.move_member_initializers(
+      declarator.member_initializers(), to_code_type(final_type), symbol.value);
+  }
   symbol.location = declarator.name().source_location();
   symbol.is_extern = storage_spec.is_extern();
   // [dcl.link]/8: a declaration directly in a linkage-specification

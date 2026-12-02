@@ -1,0 +1,13 @@
+CORE
+reject_out_of_class_definition.cpp
+
+line \d+: only constructors are allowed to have member initializers$
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [dcl.fct.def.general]/4: a ctor-initializer is used only in a
+constructor, not in the out-of-class definition of the member function S::f;
+g++ 13 and clang++ 18 reject it.

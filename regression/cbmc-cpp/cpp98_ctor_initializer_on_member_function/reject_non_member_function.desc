@@ -1,0 +1,13 @@
+CORE
+reject_non_member_function.cpp
+
+line \d+: only constructors are allowed to have member initializers$
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [dcl.fct.def.general]/4: a ctor-initializer is used only in a
+constructor, not in the definition of the function g; g++ 13 and clang++ 18
+reject it.
