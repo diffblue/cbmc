@@ -1,8 +1,12 @@
-KNOWNBUG
+CORE
 main.cpp
 --winx64
 ^\[.*assertion\.\d+\] line \d+ __if_exists element kept: SUCCESS$
 ^\[.*assertion\.\d+\] line \d+ __if_not_exists element kept: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ elements dropped: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ comma after group: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ nested lists: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ other initializers: SUCCESS$
 ^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
 ^\*\* 1 of \d+ failed
 ^VERIFICATION FAILED$
@@ -13,5 +17,5 @@ main.cpp
 ^CONVERSION ERROR$
 --
 Microsoft extension: __if_exists(name) { ... } in an initializer list keeps its
-elements if name is declared, __if_not_exists if it is not.  The parser
-(rInitializeExpr) drops the elements.
+elements if name is declared, __if_not_exists if it is not; the elements of
+the other one are not compiled.

@@ -328,6 +328,9 @@ protected:
 
   bool rFunctionArguments(exprt &);
   bool rInitializeExpr(exprt &);
+  /// Whether the last braced initializer list that rInitializeExpr parsed
+  /// ends with a comma (`{ 1, 2, }')
+  bool braced_initializer_list_ends_with_comma = false;
   static void mark_direct_list_init(exprt &);
 
   bool rEnumSpec(typet &);
@@ -432,6 +435,7 @@ protected:
   std::optional<codet> rMSC_leaveStatement();
   std::optional<codet> rMSCAsmStatement();
   std::optional<codet> rMSC_if_existsStatement();
+  bool rMSC_if_existsInitializer(exprt &, bool &);
   bool rTypePredicate(exprt &);
   bool rMSCuuidof(exprt &);
   bool rMSC_if_existsExpr(exprt &);
@@ -7281,7 +7285,7 @@ bool Parser::rArgDeclaration(cpp_declarationt &declaration)
   {
     lex.get_token(tk);
     if(!rInitializeExpr(declaration.declarators().back().value()))
-       return false;
+      return false;
   }
 
   return true;
@@ -7328,32 +7332,21 @@ bool Parser::rInitializeExpr(exprt &expr)
   expr.id(ID_initializer_list);
   set_location(expr, tk);
 
-  int t=lex.LookAhead(0);
+  int t = lex.LookAhead(0);
+  bool ends_with_comma = false;
 
-  while(t!='}')
+  while(t != '}')
   {
     exprt tmp;
+    ends_with_comma = false;
 
-    if(t==TOK_MSC_IF_EXISTS ||
-       t==TOK_MSC_IF_NOT_EXISTS)
+    // Visual C++'s `__if_exists' group of elements
+    if(t == TOK_MSC_IF_EXISTS || t == TOK_MSC_IF_NOT_EXISTS)
     {
-      // TODO
-      exprt name;
-      lex.get_token(tk);
-      if(lex.get_token(tk)!='(')
+      if(!rMSC_if_existsInitializer(expr, ends_with_comma))
         return false;
-      if(!rVarName(name))
-        return false;
-      if(lex.get_token(tk)!=')')
-        return false;
-      if(lex.get_token(tk)!='{')
-        return false;
-      if(!rInitializeExpr(name))
-        return false;
-      if(lex.LookAhead(0)==',')
-        lex.get_token(tk);
-      if(lex.get_token(tk)!='}')
-        return false;
+      t = lex.LookAhead(0);
+      continue;
     }
 
     // C++20 designated initializer `.member = expr` / `.member{expr}`
@@ -7488,6 +7481,7 @@ bool Parser::rInitializeExpr(exprt &expr)
     {
       lex.get_token(tk);
       t = lex.LookAhead(0);
+      ends_with_comma = t == '}';
     }
     else
     {
@@ -7502,7 +7496,66 @@ bool Parser::rInitializeExpr(exprt &expr)
 
   lex.get_token(tk);
 
+  braced_initializer_list_ends_with_comma = ends_with_comma;
   return true;
+}
+
+/*
+  Visual C++ (and clang++ -fms-extensions), in a braced.init.list:
+  __if_exists ( id.expression ) braced.init.list
+  __if_not_exists ( id.expression ) braced.init.list
+*/
+/// Parse an `__if_exists' or `__if_not_exists' group of elements of the
+/// braced initializer list \p list, and a comma that follows it, and add the
+/// group to the operands of \p list.  The elements of the group belong to
+/// the list if the name is declared (`__if_not_exists': if it is not); the
+/// type checker decides (cpp_typecheckt::expand_msc_if_exists_initializers).
+/// As in clang++ -fms-extensions, a comma separates the elements from the
+/// next ones unless the elements end with one.
+/// \param [in,out] list: the braced initializer list
+/// \param [out] ends_with_comma: whether the group ends the list with a
+///   comma
+/// \return false on a syntax error
+bool Parser::rMSC_if_existsInitializer(exprt &list, bool &ends_with_comma)
+{
+  cpp_tokent keyword, tk;
+  lex.get_token(keyword);
+  if(keyword.kind != TOK_MSC_IF_EXISTS && keyword.kind != TOK_MSC_IF_NOT_EXISTS)
+    return false;
+
+  exprt name;
+  if(lex.get_token(tk) != '(' || !rVarName(name))
+    return false;
+  exprt elements;
+  if(
+    lex.get_token(tk) != ')' || lex.LookAhead(0) != '{' ||
+    !rInitializeExpr(elements))
+  {
+    return false;
+  }
+  const bool elements_end_with_comma = braced_initializer_list_ends_with_comma;
+
+  exprt group{
+    keyword.kind == TOK_MSC_IF_EXISTS ? ID_msc_if_exists
+                                      : ID_msc_if_not_exists};
+  group.add_to_operands(std::move(name), std::move(elements));
+  set_location(group, keyword);
+  list.add_to_operands(std::move(group));
+  parse_tree.has_msc_if_exists_initializer = true;
+
+  if(elements_end_with_comma)
+  {
+    ends_with_comma = true;
+    return true;
+  }
+  else if(lex.LookAhead(0) == ',')
+  {
+    lex.get_token(tk);
+    ends_with_comma = lex.LookAhead(0) == '}';
+    return true;
+  }
+  else
+    return lex.LookAhead(0) == '}';
 }
 
 /*

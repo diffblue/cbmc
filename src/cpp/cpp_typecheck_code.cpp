@@ -479,6 +479,9 @@ void cpp_typecheckt::typecheck_return(code_frontend_returnt &code)
 
 void cpp_typecheckt::typecheck_code(codet &code)
 {
+  if(cpp_parse_tree.has_msc_if_exists_initializer)
+    expand_msc_if_exists_initializers(code);
+
   const irep_idt &statement = code.get_statement();
 
   if(statement == "contract_assert")
@@ -4600,4 +4603,90 @@ void cpp_typecheckt::typecheck_msc_if_exists(codet &code)
       statements.add_to_operands(std::move(statement));
   }
   code.swap(statements);
+}
+
+/// Whether \p irep, not counting nested statements, has a braced initializer
+/// list with a Visual C++ `__if_exists' or `__if_not_exists' group.
+static bool has_msc_if_exists_initializer(const irept &irep)
+{
+  if(irep.id() == ID_initializer_list)
+  {
+    for(const auto &element : irep.get_sub())
+    {
+      if(
+        element.id() == ID_msc_if_exists ||
+        element.id() == ID_msc_if_not_exists)
+      {
+        return true;
+      }
+    }
+  }
+
+  for(const auto &sub : irep.get_sub())
+  {
+    if(sub.id() != ID_code && has_msc_if_exists_initializer(sub))
+      return true;
+  }
+
+  for(const auto &named_sub : irep.get_named_sub())
+  {
+    if(
+      !irept::is_comment(named_sub.first) && named_sub.second.id() != ID_code &&
+      has_msc_if_exists_initializer(named_sub.second))
+    {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+void cpp_typecheckt::expand_msc_if_exists_initializers(irept &irep)
+{
+  // only visit (and so unshare) what has a group
+  if(!has_msc_if_exists_initializer(irep))
+    return;
+
+  for(auto &sub : irep.get_sub())
+  {
+    if(sub.id() != ID_code)
+      expand_msc_if_exists_initializers(sub);
+  }
+
+  for(auto &named_sub : irep.get_named_sub())
+  {
+    if(!irept::is_comment(named_sub.first) && named_sub.second.id() != ID_code)
+      expand_msc_if_exists_initializers(named_sub.second);
+  }
+
+  if(irep.id() != ID_initializer_list)
+    return;
+
+  // Visual C++: `__if_exists(name) { initializer-list }' contributes its
+  // elements to the enclosing braced initializer list if name is declared
+  // here, `__if_not_exists' if it is not (the parser's
+  // rInitializeExpr made the group)
+  irept::subt elements;
+  for(auto &element : irep.get_sub())
+  {
+    if(element.id() != ID_msc_if_exists && element.id() != ID_msc_if_not_exists)
+    {
+      elements.push_back(std::move(element));
+      continue;
+    }
+
+    exprt &group = static_cast<exprt &>(element);
+    DATA_INVARIANT(
+      group.operands().size() == 2 &&
+        group.operands()[1].id() == ID_initializer_list,
+      "an __if_exists group has a name and a list of elements");
+    if(
+      msc_name_exists(to_cpp_name(group.operands()[0])) ==
+      (group.id() == ID_msc_if_exists))
+    {
+      for(auto &grouped : group.operands()[1].operands())
+        elements.push_back(std::move(grouped));
+    }
+  }
+  irep.get_sub().swap(elements);
 }

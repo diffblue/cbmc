@@ -73,6 +73,11 @@ symbolt &cpp_declarator_convertert::convert(
   }
 
   PRECONDITION(declarator.id() == ID_cpp_declarator);
+
+  // Visual C++'s `__if_exists' groups in braced initializer lists
+  if(cpp_typecheck.cpp_parse_tree.has_msc_if_exists_initializer)
+    cpp_typecheck.expand_msc_if_exists_initializers(declarator);
+
   final_type = declarator.merge_type(declaration_type);
   CHECK_RETURN(final_type.is_not_nil());
 

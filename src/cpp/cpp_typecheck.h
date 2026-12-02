@@ -1554,6 +1554,12 @@ protected:
   /// `__if_not_exists', is declared in the current scope.
   bool msc_name_exists(const cpp_namet &name);
 
+  /// Splice the elements of the Visual C++ `__if_exists(name) { ... }' and
+  /// `__if_not_exists' groups in the braced initializer lists of \p irep
+  /// (but not of nested statements, which are expanded when they are
+  /// type-checked) into their lists, or drop them.
+  void expand_msc_if_exists_initializers(irept &irep);
+
   const struct_typet &this_struct_type();
 
   /// The destructor call for \p object; \p base_subobject when it is a base

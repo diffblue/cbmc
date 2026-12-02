@@ -1,0 +1,13 @@
+CORE
+reject_taken_elements.cpp
+--winx64
+symbol 'undeclared_variable' is unknown$
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Microsoft extension: the elements of __if_not_exists(absent) are compiled, and
+undeclared_variable is not declared; clang++ 18 -fms-extensions and g++ 13
+reject it.

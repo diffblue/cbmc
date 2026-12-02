@@ -804,6 +804,11 @@ void cpp_typecheckt::typecheck_compound_declarator(
 {
   bool is_cast_operator = declaration.type().id() == "cpp-cast-operator";
 
+  // Visual C++'s `__if_exists' groups in braced initializer lists (a default
+  // member initializer), with the class's members declared so far in scope
+  if(cpp_parse_tree.has_msc_if_exists_initializer)
+    expand_msc_if_exists_initializers(declarator);
+
   if(is_cast_operator)
   {
     PRECONDITION(

@@ -24,6 +24,11 @@ public:
   typedef std::list<cpp_itemt> itemst;
   itemst items;
 
+  /// Whether a braced initializer list has a Visual C++ `__if_exists' or
+  /// `__if_not_exists' group, which the type checker expands
+  /// (cpp_typecheckt::expand_msc_if_exists_initializers)
+  bool has_msc_if_exists_initializer = false;
+
   void swap(cpp_parse_treet &cpp_parse_tree);
   void clear();
 };
