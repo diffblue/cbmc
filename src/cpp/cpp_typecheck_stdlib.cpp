@@ -1555,7 +1555,7 @@ make_prime_need_rehash_body(const symbolt &symbol, const namespacet &ns)
   const struct_typet &pair_st = ns.follow_tag(to_struct_tag_type(ret_type));
 
   // build a pair value: start from zero-initialized, then set
-  // first/second by component position
+  // first/second by operand position
   auto make_pair_value =
     [&](const exprt &first_value, const exprt &second_value) -> exprt
   {
@@ -1563,17 +1563,28 @@ make_prime_need_rehash_body(const symbolt &symbol, const namespacet &ns)
     if(!zero.has_value() || zero->id() != ID_struct)
       return nil_exprt();
     struct_exprt pair_value = to_struct_expr(*zero);
-    const auto &comps = pair_st.components();
-    for(std::size_t i = 0; i < comps.size() && i < pair_value.operands().size();
-        ++i)
+    // The zero initializer has operands only for the non-static data members
+    // (and padding); the class's components also list its member functions,
+    // static members and member typedefs while it is type-checked.
+    std::size_t op_index = 0;
+    for(const auto &comp : pair_st.components())
     {
-      const std::string bn = id2string(comps[i].get_base_name());
+      if(
+        comp.type().id() == ID_code || comp.get_bool(ID_is_type) ||
+        comp.get_bool(ID_is_static))
+      {
+        continue;
+      }
+      if(op_index >= pair_value.operands().size())
+        return nil_exprt();
+      const std::string bn = id2string(comp.get_base_name());
       if(bn == "first")
-        pair_value.operands()[i] =
-          typecast_exprt::conditional_cast(first_value, comps[i].type());
+        pair_value.operands()[op_index] =
+          typecast_exprt::conditional_cast(first_value, comp.type());
       else if(bn == "second")
-        pair_value.operands()[i] =
-          typecast_exprt::conditional_cast(second_value, comps[i].type());
+        pair_value.operands()[op_index] =
+          typecast_exprt::conditional_cast(second_value, comp.type());
+      ++op_index;
     }
     return std::move(pair_value);
   };

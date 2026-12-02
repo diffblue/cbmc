@@ -1,4 +1,4 @@
-KNOWNBUG libstdcxx
+CORE libstdcxx
 main.cpp
 --cpp20 --unwind 4
 ^\[.*assertion\.\d+\] line \d+ one element after insert: SUCCESS$
@@ -12,7 +12,8 @@ main.cpp
 ^warning: ignoring
 ^CONVERSION ERROR$
 --
-With --cpp17 this verifies; with --cpp20 symbolic execution fails the
-precondition of equal_exprt (from symex_assignt::assign_from_struct): the two
-sides of an assignment in the libstdc++ hash table code have different types in
-C++20 mode.
+The synthesized body of libstdc++'s _Prime_rehash_policy::_M_need_rehash
+returns a std::pair<bool, std::size_t>.  It used to set the pair's members by
+their index among all components of the class, which also lists member
+functions and typedefs, so in C++20 mode the bool ended up in the size_t
+member and symbolic execution failed an invariant.
