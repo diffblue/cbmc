@@ -1,0 +1,12 @@
+CORE
+reject_missing_argument.cpp
+
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [over.match.viable]/2: only the trailing function parameter pack may
+match no argument; `const T &' has no argument and no default.  g++ 13 and
+clang++ 18 reject the program.

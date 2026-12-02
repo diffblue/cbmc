@@ -30,6 +30,7 @@ Author: Daniel Kroening, kroening@cs.cmu.edu
 #include "cpp_template_qualifiers.h"
 #include "cpp_type2name.h"
 #include "cpp_typecheck_resolve.h"
+#include "cpp_util.h"
 #include "expr2cpp.h"
 
 #include <algorithm>
@@ -4138,12 +4139,8 @@ void cpp_typecheckt::remove_empty_function_parameter_pack(
       continue;
     }
     const typet merged = pd.declarators().front().merge_type(pd.type());
-    const irept *t = &merged;
-    while(t->id() != ID_cpp_name && !t->get_sub().empty())
-      t = &t->get_sub().front();
     // (no type name: the pattern may expand a non-type pack, below)
-    if(t->id() == ID_cpp_name && !t->get_sub().empty())
-      pack_short = id2string(t->get_sub().front().get(ID_identifier));
+    pack_short = id2string(leading_type_name_identifier(merged));
     for(const auto &nsub : pd.declarators().front().name().get_sub())
       if(nsub.id() == ID_name)
         pack_var = nsub.get(ID_identifier);
@@ -4966,12 +4963,8 @@ const symbolt &cpp_typecheckt::instantiate_template(
                    !d.get_bool(ID_ellipsis)))
                   continue;
                 const auto &pd = static_cast<const cpp_declarationt &>(p);
-                const irept *t = &pd.type();
-                while(t->id() != ID_cpp_name && !t->get_sub().empty())
-                  t = &t->get_sub().front();
-                std::string own;
-                if(t->id() == ID_cpp_name && !t->get_sub().empty())
-                  own = id2string(t->get_sub().front().get(ID_identifier));
+                const std::string own =
+                  id2string(leading_type_name_identifier(pd.type()));
                 return own.empty() || ep_names.count(own) != 0;
               }
               return false;
@@ -5237,12 +5230,8 @@ skip_pack_removal:
                    !d.get_bool(ID_ellipsis)))
                   continue;
                 const auto &pd = static_cast<const cpp_declarationt &>(p);
-                const irept *t = &pd.type();
-                while(t->id() != ID_cpp_name && !t->get_sub().empty())
-                  t = &t->get_sub().front();
-                std::string own;
-                if(t->id() == ID_cpp_name && !t->get_sub().empty())
-                  own = id2string(t->get_sub().front().get(ID_identifier));
+                const std::string own =
+                  id2string(leading_type_name_identifier(pd.type()));
                 return own.empty() || ep_names.count(own) != 0;
               }
               return false;
@@ -7531,13 +7520,8 @@ skip_pack_removal_ft:
                       // among the empty ones -- `_Up&&... __u` (two
                       // elements) must survive `_Ul`/`_Tl` being empty.
                       const auto &pd = static_cast<const cpp_declarationt &>(p);
-                      const irept *t = &pd.type();
-                      while(t->id() != ID_cpp_name && !t->get_sub().empty())
-                        t = &t->get_sub().front();
-                      std::string own;
-                      if(t->id() == ID_cpp_name && !t->get_sub().empty())
-                        own =
-                          id2string(t->get_sub().front().get(ID_identifier));
+                      const std::string own =
+                        id2string(leading_type_name_identifier(pd.type()));
                       return own.empty() || ep_names.count(own) != 0;
                     }
                     // Also check for template_parameter_symbol_typet
@@ -8068,12 +8052,8 @@ skip_pack_removal_ft:
                  !fpd.declarators().front().type().get_bool(ID_ellipsis) &&
                  !fpd.type().get_bool(ID_ellipsis)))
                 continue;
-              const irept *t = &fpd.type();
-              while(t->id() != ID_cpp_name && !t->get_sub().empty())
-                t = &t->get_sub().front();
-              std::string own;
-              if(t->id() == ID_cpp_name && !t->get_sub().empty())
-                own = id2string(t->get_sub().front().get(ID_identifier));
+              const std::string own =
+                id2string(leading_type_name_identifier(fpd.type()));
               if(own != m_pack_short)
                 continue;
               for(const auto &nsub : fpd.declarators().front().name().get_sub())
@@ -8111,12 +8091,8 @@ skip_pack_removal_ft:
                     continue;
                   // own-pack match only ([dcl.fct]/24: `B...` with B a
                   // non-pack is C varargs, not this pack's declarator)
-                  const irept *ot = &opd.type();
-                  while(ot->id() != ID_cpp_name && !ot->get_sub().empty())
-                    ot = &ot->get_sub().front();
-                  std::string oown;
-                  if(ot->id() == ID_cpp_name && !ot->get_sub().empty())
-                    oown = id2string(ot->get_sub().front().get(ID_identifier));
+                  const std::string oown =
+                    id2string(leading_type_name_identifier(opd.type()));
                   if(oown != m_pack_short)
                     continue;
                   for(const auto &nsub :
@@ -9262,11 +9238,7 @@ skip_pack_removal_ft:
            !d.declarators().front().get_bool(ID_ellipsis)))
           continue;
         const typet merged = d.declarators().front().merge_type(d.type());
-        const irept *t = &merged;
-        while(t->id() != ID_cpp_name && !t->get_sub().empty())
-          t = &t->get_sub().front();
-        if(t->id() == ID_cpp_name && !t->get_sub().empty())
-          fn_pack_short = t->get_sub().front().get(ID_identifier);
+        fn_pack_short = leading_type_name_identifier(merged);
         std::function<void(const irept &)> collect = [&](const irept &n)
         {
           if(n.id() == ID_name)

@@ -11873,12 +11873,8 @@ bool cpp_typecheck_resolvet::substitute_function_type(
                  !opd.declarators().front().type().get_bool(ID_ellipsis) &&
                  !opd.type().get_bool(ID_ellipsis)))
                 continue;
-              const irept *t = &opd.type();
-              while(t->id() != ID_cpp_name && !t->get_sub().empty())
-                t = &t->get_sub().front();
-              std::string own;
-              if(t->id() == ID_cpp_name && !t->get_sub().empty())
-                own = id2string(t->get_sub().front().get(ID_identifier));
+              const std::string own =
+                id2string(leading_type_name_identifier(opd.type()));
               if(own.empty() || empty_pack_short_names.count(own) == 0)
                 continue;
               for(const auto &nsub : opd.declarators().front().name().get_sub())
@@ -11902,12 +11898,8 @@ bool cpp_typecheck_resolvet::substitute_function_type(
                    !pd.type().get_bool(ID_ellipsis)))
                   return false;
                 // the pack parameter's type names its template pack
-                const irept *t = &pd.type();
-                while(t->id() != ID_cpp_name && !t->get_sub().empty())
-                  t = &t->get_sub().front();
-                std::string own;
-                if(t->id() == ID_cpp_name && !t->get_sub().empty())
-                  own = id2string(t->get_sub().front().get(ID_identifier));
+                const std::string own =
+                  id2string(leading_type_name_identifier(pd.type()));
                 if(own.empty() || empty_pack_short_names.count(own) == 0)
                   return false;
                 for(const auto &nsub :
@@ -12237,12 +12229,8 @@ void cpp_typecheck_resolvet::expand_function_parameter_pack(
               const auto &d = decl.declarators().front();
               if(!d.get_bool(ID_ellipsis) && !d.type().get_bool(ID_ellipsis))
                 return false;
-              const irept *t = &decl.type();
-              while(t->id() != ID_cpp_name && !t->get_sub().empty())
-                t = &t->get_sub().front();
-              std::string own;
-              if(t->id() == ID_cpp_name && !t->get_sub().empty())
-                own = id2string(t->get_sub().front().get(ID_identifier));
+              const std::string own =
+                id2string(leading_type_name_identifier(decl.type()));
               return own == id2string(pack_param_name);
             }
           }
