@@ -94,8 +94,10 @@ protected:
   symbol_exprt current_exc_ptr{irep_idt{}, typet{}};
   symbol_exprt current_exc_type{irep_idt{}, typet{}};
   // the exception object being rethrown, so that the handlers it leaves do
-  // not destroy it (null when none)
+  // not destroy it (null when none), and its type tag, which the rethrow
+  // propagates after the handlers it leaves have exited
   symbol_exprt rethrown_ptr{irep_idt{}, typet{}};
+  symbol_exprt rethrown_type{irep_idt{}, typet{}};
   // thrown class types with a destructor: tag -> (destructor, class type)
   std::map<mp_integer, std::pair<symbol_exprt, typet>> tag_destructor;
   // the number of exceptions whose stack unwinding is running a destructor
@@ -182,6 +184,10 @@ public:
   ///   the dispatch after the call propagates it.
   /// Run after the throws and calls are instrumented.
   void lower_exception_ptr_intrinsics(goto_functionst &goto_functions);
+
+  /// Remove the entry markers of the handlers that no exception can reach
+  /// (prepare_handler lowers the others).
+  void remove_handler_entry_markers(goto_functionst &goto_functions);
 
   /// Call std::terminate where an exception leaves a function through which
   /// it must not propagate: the entry point (no handler was found,
@@ -305,6 +311,8 @@ void remove_cpp_exceptionst::lower_handler_exits(
       if(statement == "cpp_note_rethrow")
       {
         *it = goto_programt::make_assignment(rethrown_ptr, exc_ptr, loc);
+        body.insert_after(
+          it, goto_programt::make_assignment(rethrown_type, exc_type, loc));
         continue;
       }
       // cpp_end_catch: the handler is no longer active.  Unless the
@@ -315,20 +323,35 @@ void remove_cpp_exceptionst::lower_handler_exits(
       const null_pointer_exprt null{to_pointer_type(exc_ptr.type())};
       goto_programt tail;
       goto_programt::targett done = tail.add(goto_programt::make_skip(loc));
+      // N5008 [except.handle]/10: the exception that was the currently
+      // handled one when the handler was activated is again, also when the
+      // handler exits by a rethrow (the handler's entry saved it,
+      // prepare_handler); an exception_ptr's last release destroys an
+      // exception object that is no longer handled
+      const bool restores = it->code().operands().size() == 2;
+      if(restores)
+      {
+        tail.add(goto_programt::make_assignment(
+          current_exc_ptr, to_symbol_expr(it->code().op0()), loc));
+        tail.add(goto_programt::make_assignment(
+          current_exc_type, to_symbol_expr(it->code().op1()), loc));
+      }
       goto_programt deactivate;
       goto_programt::targett deactivate_target =
         deactivate.add(goto_programt::make_skip(loc));
-      // no longer the currently handled exception ([except.handle]/10), so
-      // current_exception() is null and an exception_ptr's last release
-      // destroys it (the handler of an enclosing one is not restored: an
-      // approximation)
-      deactivate.add(goto_programt::make_assignment(
-        current_exc_ptr,
-        if_exprt{
-          equal_exprt{current_exc_ptr, exc_ptr},
-          null_pointer_exprt{to_pointer_type(current_exc_ptr.type())},
-          current_exc_ptr},
-        loc));
+      // no longer the currently handled exception ([except.handle]/10) --
+      // for a handler of a goto program without the saved exception, an
+      // enclosing handler's is not restored (an approximation)
+      if(!restores)
+      {
+        deactivate.add(goto_programt::make_assignment(
+          current_exc_ptr,
+          if_exprt{
+            equal_exprt{current_exc_ptr, exc_ptr},
+            null_pointer_exprt{to_pointer_type(current_exc_ptr.type())},
+            current_exc_ptr},
+          loc));
+      }
       if(exc_ptr != current_exc_ptr)
         deactivate.add(goto_programt::make_assignment(exc_ptr, null, loc));
       goto_programt dispatch;
@@ -380,6 +403,24 @@ void remove_cpp_exceptionst::lower_handler_exits(
       dispatch.destructive_append(tail);
       *it = goto_programt::make_skip(loc);
       body.destructive_insert(std::next(it), dispatch);
+    }
+  }
+}
+
+void remove_cpp_exceptionst::remove_handler_entry_markers(
+  goto_functionst &goto_functions)
+{
+  for(auto &[name, function] : goto_functions.function_map)
+  {
+    (void)name;
+    for(auto &instruction : function.body.instructions)
+    {
+      if(
+        instruction.is_other() &&
+        instruction.code().get_statement() == "cpp_begin_catch")
+      {
+        instruction.turn_into_skip();
+      }
     }
   }
 }
@@ -724,6 +765,10 @@ bool remove_cpp_exceptionst::prepare(goto_functionst &goto_functions)
     CPROVER_PREFIX "cpp_rethrown_exception",
     void_ptr,
     null_pointer_exprt(void_ptr));
+  rethrown_type = make_global(
+    CPROVER_PREFIX "cpp_rethrown_exception_type",
+    signed_int_type(),
+    from_integer(0, signed_int_type()));
   return true;
 }
 
@@ -771,9 +816,13 @@ void remove_cpp_exceptionst::set_inflight_exception(
     // A rethrow lexically inside a handler is tagged with that handler's id;
     // re-propagate from that handler's own slot so a nested/sibling handler
     // cannot have clobbered it.  Untagged rethrows (e.g. in a callee, or in a
-    // catch(...) with no catch variable) fall back to the shared globals.
-    symbol_exprt src_type = current_exc_type;
-    symbol_exprt src_ptr = current_exc_ptr;
+    // catch(...) with no catch variable) propagate the exception that was
+    // the currently handled one at the rethrow, which its note recorded
+    // (lower_handler_exits): the exits of the handlers it leaves, which ran
+    // since, made the enclosing handlers' exception the currently handled
+    // one again ([except.handle]/10).
+    symbol_exprt src_type = rethrown_type;
+    symbol_exprt src_ptr = rethrown_ptr;
     const irep_idt handler_id = value.get("#rethrow_handler");
     if(!handler_id.empty())
     {
@@ -921,9 +970,42 @@ void remove_cpp_exceptionst::instrument_unwind_call(
 
 void remove_cpp_exceptionst::prepare_handler(
   goto_programt &goto_program,
-  const goto_programt::targett &handler)
+  const goto_programt::targett &handler_entry)
 {
-  const source_locationt loc = handler->source_location();
+  const source_locationt loc = handler_entry->source_location();
+
+  // the entry marker of goto conversion: the temporaries that keep the
+  // exception that was the currently handled one when the handler is
+  // activated ([except.handle]/10), restored when it exits
+  // (lower_handler_exits).  They are declared in place of the marker, and
+  // saved below, before the handler's exception becomes the currently
+  // handled one.
+  // a handler of a rethrown exception destroys it ([except.throw]/4): the
+  // exception is no longer being rethrown; one being rethrown while a
+  // destructor that the rethrow runs handles another exception still is
+  const if_exprt handled_rethrow{
+    equal_exprt{rethrown_ptr, inflight_ptr},
+    null_pointer_exprt{to_pointer_type(rethrown_ptr.type())},
+    rethrown_ptr};
+
+  goto_programt::targett handler = handler_entry;
+  goto_programt save_enclosing;
+  if(
+    handler->is_other() &&
+    handler->code().get_statement() == "cpp_begin_catch" &&
+    handler->code().operands().size() == 2)
+  {
+    const symbol_exprt saved_ptr = to_symbol_expr(handler->code().op0());
+    const symbol_exprt saved_type = to_symbol_expr(handler->code().op1());
+    *handler = goto_programt::make_decl(saved_ptr, loc);
+    handler = goto_program.insert_after(
+      handler, goto_programt::make_decl(saved_type, loc));
+    ++handler;
+    save_enclosing.add(
+      goto_programt::make_assignment(saved_ptr, current_exc_ptr, loc));
+    save_enclosing.add(
+      goto_programt::make_assignment(saved_type, current_exc_type, loc));
+  }
 
   if(handler->is_decl())
   {
@@ -958,13 +1040,8 @@ void remove_cpp_exceptionst::prepare_handler(
       goto_program.insert_after(
         it,
         goto_programt::make_assignment(inflight_ptr, clear_inflight(), loc));
-      // a handler of a rethrown exception destroys it ([except.throw]/4)
       goto_program.insert_after(
-        it,
-        goto_programt::make_assignment(
-          rethrown_ptr,
-          null_pointer_exprt{to_pointer_type(rethrown_ptr.type())},
-          loc));
+        it, goto_programt::make_assignment(rethrown_ptr, handled_rethrow, loc));
       goto_program.insert_after(
         it, goto_programt::make_assignment(slot.first, inflight_ptr, loc));
       goto_program.insert_after(
@@ -974,6 +1051,7 @@ void remove_cpp_exceptionst::prepare_handler(
       goto_program.insert_after(
         it,
         goto_programt::make_assignment(current_exc_type, inflight_type, loc));
+      goto_program.destructive_insert(std::next(it), save_enclosing);
       return;
     }
   }
@@ -996,16 +1074,14 @@ void remove_cpp_exceptionst::prepare_handler(
     goto_programt::make_assignment(inflight_ptr, clear_inflight(), loc));
   goto_program.insert_after(
     handler,
-    goto_programt::make_assignment(
-      rethrown_ptr,
-      null_pointer_exprt{to_pointer_type(rethrown_ptr.type())},
-      loc));
+    goto_programt::make_assignment(rethrown_ptr, handled_rethrow, loc));
   goto_program.insert_after(
     handler,
     goto_programt::make_assignment(current_exc_ptr, inflight_ptr, loc));
   goto_program.insert_after(
     handler,
     goto_programt::make_assignment(current_exc_type, inflight_type, loc));
+  goto_program.destructive_insert(std::next(handler), save_enclosing);
 }
 
 void remove_cpp_exceptions(goto_modelt &goto_model, message_handlert &msg)
@@ -1027,6 +1103,7 @@ void remove_cpp_exceptions(goto_modelt &goto_model, message_handlert &msg)
     return; // no exceptions: nothing to do
   pass.lower_handler_exits(goto_model.goto_functions);
   pass(goto_model.goto_functions);
+  pass.remove_handler_entry_markers(goto_model.goto_functions);
   pass.lower_exception_ptr_intrinsics(goto_model.goto_functions);
   pass.terminate_on_escape(goto_model.goto_functions);
   pass.initialize_globals(goto_model.goto_functions);

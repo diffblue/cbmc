@@ -11,7 +11,9 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "goto_convert_class.h"
 
+#include <util/c_types.h>
 #include <util/cprover_prefix.h>
+#include <util/fresh_symbol.h>
 #include <util/pointer_expr.h>
 #include <util/prefix.h>
 #include <util/std_expr.h>
@@ -164,8 +166,37 @@ void goto_convertt::convert_try_catch(
       // that as a destructor of the handler's scope; remove_cpp_exceptions
       // lowers it, skipping it for an exception being rethrown.
       const node_indext handler_node = targets.scope_stack.get_current_node();
+      // N5008 [except.handle]/10: the currently handled exception is that of
+      // the most recently activated handler that is still active, so when
+      // the handler exits, the exception that was the currently handled one
+      // when it was activated is again.  The handler keeps that exception
+      // (and its type tag) in two temporaries, which the markers of its
+      // entry and of its exits name; remove_cpp_exceptions lowers both.
+      const symbolt &enclosing_exception_symbol = get_fresh_aux_symbol(
+        pointer_type(empty_typet{}),
+        tmp_symbol_prefix,
+        "enclosing_exception",
+        block.source_location(),
+        mode,
+        symbol_table);
+      const symbol_exprt enclosing_exception =
+        enclosing_exception_symbol.symbol_expr();
+      const symbolt &enclosing_exception_type_symbol = get_fresh_aux_symbol(
+        signed_int_type(),
+        tmp_symbol_prefix,
+        "enclosing_exception_type",
+        block.source_location(),
+        mode,
+        symbol_table);
+      const symbol_exprt enclosing_exception_type =
+        enclosing_exception_type_symbol.symbol_expr();
+      codet begin_catch{"cpp_begin_catch"};
+      begin_catch.operands() = {enclosing_exception, enclosing_exception_type};
+      begin_catch.add_source_location() = block.source_location();
+      tmp.add(goto_programt::make_other(begin_catch, block.source_location()));
       codet end_catch{"cpp_end_catch"};
       end_catch.set("#cpp_handler", handler);
+      end_catch.operands() = {enclosing_exception, enclosing_exception_type};
       end_catch.add_source_location() = block.source_location();
       targets.scope_stack.add(end_catch, {});
       convert(block, tmp, mode);

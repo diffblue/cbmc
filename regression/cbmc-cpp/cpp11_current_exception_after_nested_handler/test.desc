@@ -1,4 +1,4 @@
-KNOWNBUG libstdcxx
+CORE libstdcxx
 main.cpp
 
 ^\[.*assertion\.\d+\] line \d+ current_exception is the outer exception: SUCCESS$
@@ -11,7 +11,6 @@ main.cpp
 ^warning: ignoring
 ^CONVERSION ERROR$
 --
-N5008 [except.handle]/10, [propagation]/8: when the nested handler exits, the
+N5008 [except.handle]/10, [propagation]/9: when the nested handler exits, the
 outer handler's exception is the currently handled exception again, so
-std::current_exception() refers to it.  In CBMC it is null (the rethrow reaches
-catch(...)); `throw;' works.
+std::current_exception() refers to it.

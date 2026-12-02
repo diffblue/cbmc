@@ -1,0 +1,20 @@
+CORE libstdcxx
+rethrow_and_loop.cpp
+--unwind 4
+^\[.*assertion\.\d+\] line \d+ throw; rethrows A: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ no exception is handled: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ handlers in a loop: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ the rethrown exception: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ the outer exception again: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [except.handle]/10, [expr.throw]/3: after a nested handler exits, the
+enclosing handler's exception is the currently handled one again, which
+`throw;' rethrows and std::current_exception() refers to.
