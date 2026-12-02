@@ -17625,3 +17625,107 @@ image cbmc-cpp passes (4 shards, test lists regenerated to include the new
 tests); gaps 46/48; ~/cbmc_repro 19/19; unit 19575 assertions; cpplint,
 doxygen (0 warnings), IWYU (no removals), clang++-18 -Werror on all 11
 changed files, clang-format 15 and 18 per commit; anonymity scans 0.
+
+## Round 252 (2026-12-02): every known bug as a KNOWNBUG test
+
+Task: make sure that every known bug, open item and feature gap of the C++
+front end has a KNOWNBUG regression test, then minimise the tests.  Four
+inventories (the gaps memory, ~/cpp-rework-gaps, the open items of these
+notes, and the unsupported-construct diagnostics, TODOs and design
+documents) re-ran each item on binW281 and classified it as FIXED, STILL
+OPEN or UNCLEAR.  Every STILL OPEN item now has a test; each test program
+runs natively with g++-13 and clang++-18 (or both reject it, for the
+ill-formed ones) and ends with a `WRONG (must FAIL)' assertion.
+
+New KNOWNBUG tests (7a3b441bef..e5620a2648, d88608c436):
+- C++ rules CBMC gets wrong (24): braced cast to a reference with one
+  element (cpp_constructor invariant), decltype of such a cast, copy
+  captures in a lambda returning a lambda, empty `const Ts &...' packs,
+  enumerators named through a template parameter, range-for with ADL
+  begin/end, a ud-suffix on a string literal other than the last,
+  constinit variables treated as const, alias CTAD with a pack or a
+  non-type argument, subsumption of trailing requires-clauses, a
+  declaration as a for condition, function template addresses as
+  constructor / operator() arguments and for an overloaded callee,
+  functional casts selecting from an overload set, `++'/`--' of
+  bit-fields, member classes not instantiated with their class,
+  `arr->f()', out-of-line operators of nested classes of class templates
+  (the silent `return; // TODO' in typecheck_class_template_member),
+  two-phase lookup (dependent and non-dependent calls), typeid of a
+  polymorphic glvalue, the dynamic type's operator delete.
+- GNU and Visual C++ extensions (6): alias attribute, `x ?: y' as an
+  lvalue, `__alignof__(expr)', `__if_exists' in a braced initializer and
+  as a statement (symex invariant), AArch64 `__mfp8' and vector types.
+- allocation, linkage and library models (6): a declared-only class
+  placement operator new ("not found", exit 6), an explicit call of
+  `::operator new[](n)' (one argument to the two-argument __new_array),
+  anonymous struct members returned from C, the current exception after
+  a nested handler, the per-thread rounding mode, std::unordered_set
+  insert with --cpp20 (fixed in this round, see below).
+- ill-formed programs CBMC accepts, and diagnostics (7): reinterpret_cast
+  of an overload set (also through SFINAE), a const volatile reference
+  bound to an rvalue, an object of incomplete class type, a ctor-initializer
+  on a member function, a dependent qualified name without `typename' in a
+  cast, the error location in preprocessed input, the spurious
+  "unsupported construct" after a user error.
+- regression/cbmc: side effects in the operand of a computed goto;
+  `--arrays-uf-always' descs for Array_operations2, SIMD1 and trace-values.
+- cpp11_constexpr_conversion_of_non_constant_object: a constexpr member
+  function called on a non-constant object is a constant expression when
+  it reads no member ([expr.const]/10); CBMC's evaluate_constexpr_call
+  binds `this' only to constexpr objects and struct constants.  This is
+  the root cause of the std::variant copy failure (the last dog-food
+  failure): libstdc++'s _Copy_ctor_base visitor does `constexpr size_t
+  __j = __rhs_index;' with an integral_constant parameter, so `if
+  constexpr (__j != variant_npos)' is not decided and `in_place_index<__j>'
+  fails.  A generic lambda with `if constexpr' over such a __j and a
+  template argument in one branch reproduces the exact message.  The
+  earlier cvise reductions could not show it because clang++ cannot parse
+  g++-preprocessed libstdc++ (and vice versa), so "both compilers accept
+  it" was not usable as an interestingness test.
+- wchar_functions_no_model passed: now CORE (07e2f758e5).
+
+Fixed: the synthesized _Prime_rehash_policy::_M_need_rehash built its
+std::pair<bool, size_t> result by component index, counting member
+functions, typedefs and static members for which the zero initializer has
+no operands; with --cpp20 the bool landed in the size_t member and symex
+failed the equal_exprt precondition (c104639506;
+cpp20_unordered_set_insert is CORE).
+
+Minimised (4c140f9cdf): the spurious "unsupported construct" message
+follows any template instantiation in the body (had_template_instantiation
+in typecheck_method_bodies), so a call of a one-line function template
+replaces <string>; reinterpret_cast of an overload set is a direct
+ill-formed cast (the SFINAE form is sfinae.desc); the placement-new test
+is one class; the empty-pack test lost a duplicate case; the operator
+delete test lost unused members.
+
+Documentation (091f8d64ad): STANDARD_COVERAGE.md's gaps table and concepts
+section were stale (dynamic_cast, CTAD, consteval, <=> and inheritance are
+supported, __cpp_concepts is defined); three comments called CORE tests
+KNOWNBUG; the deferred-body drain's documentation sat on the wrong
+function and ended in a resolved "open issue".
+
+Not recorded on purpose: array-theory bugs (KNOWNBUG tests in PR #9515;
+the --refine simplifier assertion is PR #9510), symex not terminating for
+malloc_may_fail_unresolved_read_after_callee without --unwind (its CORE
+desc explains it; a KNOWNBUG would hang), "pointer handling for
+concurrency is unsound" for a local pthread_t (symex, also in C), C
+library models that fail to type-check (by design), z3's complex2.
+UNCLEAR items that need environments not available here (MSVC STL
+artifacts, libc++ 19 images, GCC 15 headers, Debian corpus sources) stay
+in the inventories (/tmp/r278/{a,b,c,d}/REPORT.md).
+
+Verified on binW282 (c104639506; the later commits change only tests and
+comments): the 13 suites (cbmc-cpp core/libcxx/kb, cbmc, ansi-c, cpp,
+goto-instrument, unit-proofs, cbmc-library, systemc, new-smt, contracts,
+contracts-dfcc) pass; the KNOWNBUG profile confirms that all 51 cbmc-cpp
+KNOWNBUG descs runnable here still show their bugs, and so do the 41
+in regression/cbmc; post profiles paths,
+cprover-smt2, z3 (only the pre-existing local complex2), check_vacuity
+(1062 reached, 3 skipped), MSVC (--winx64), macOS (142) pass; the GCC 16
+image cbmc-cpp passes (4 shards, lists regenerated); ~/cbmc_repro 6/6;
+unit 19575 assertions; cpplint, doxygen (0 warnings), clang++-18 -Werror on
+cpp_typecheck_stdlib.cpp, clang-format 15 and 18 per commit; anonymity
+scans 0.  Not re-run: the dog-food sweep, gaps and the corpus (the only
+code change is in a library model used by symbolic execution).

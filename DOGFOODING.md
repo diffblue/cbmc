@@ -2433,3 +2433,14 @@ last failure, smt_response_validation.cpp (copying a std::variant of
 non-trivially copyable alternatives), and a wrong member body for out-of-line
 members of partial specializations have KNOWNBUG tests.  See
 .kiro/decltype_tuple_apply_findings.md, "Round 251".
+
+## Round 252 2026-12-02 (the root cause of the last failure)
+
+smt_response_validation.cpp, the one file of 1222 that does not compile,
+fails because CBMC does not evaluate a constexpr member function called on
+a non-constant object as a constant expression ([expr.const]/10):
+libstdc++'s std::variant copy constructor does `constexpr size_t __j =
+__rhs_index;' with an integral_constant parameter.  The header-free test
+cpp11_constexpr_conversion_of_non_constant_object (KNOWNBUG) shows it.
+Every other known C++ front-end bug and gap now has a KNOWNBUG test too.
+See .kiro/decltype_tuple_apply_findings.md, "Round 252".
