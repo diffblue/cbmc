@@ -63,7 +63,7 @@ See section 4.4 above.
 | Rule | Status | Location | Notes | Tests |
 |------|--------|----------|-------|-------|
 | [expr.post] postfix expressions | ✅ | parse.cpp `rPostfixExpr` | | |
-| [expr.typeid] typeid | ⚠️ | parse.cpp `rTypeidExpr` | Parsed; limited runtime support | Typeid* |
+| [expr.typeid] typeid | ⚠️ | parse.cpp `rTypeidExpr` | The static type is used, also for a glvalue of polymorphic class type ([expr.typeid]/3) | cpp17_typeid_basic, cpp98_typeid_of_polymorphic_glvalue (KNOWNBUG) |
 | [expr.cast] explicit type conversion | ✅ | parse.cpp `rCastExpr` | static_cast, dynamic_cast, const_cast, reinterpret_cast | |
 | [expr.unary] unary expressions | ✅ | parse.cpp `rUnaryExpr` | | |
 | [expr.unary.noexcept] noexcept operator | ✅ | parse.cpp `rNoexceptExpr`, cpp_typecheck_expr.cpp | Builtins/literals, `noexcept`-declared functions, destructors recognised as noexcept; non-`noexcept` calls and throw-expressions as potentially-throwing | cpp11_noexcept_operator |
@@ -338,7 +338,7 @@ See section 4.4 above.
 | [temp.deduct.call]/1 P/A comparison | ✅ | cpp_typecheck_resolve.cpp `guess_function_template_args` | | |
 | [temp.deduct.call]/3 forwarding reference | ✅ | cpp_typecheck_resolve.cpp | T&& with lvalue → T& | cpp11_forwarding_ref_deduction |
 | [temp.deduct.call]/2 cv-qualification | ✅ | cpp_typecheck_resolve.cpp | cv-stripping, array decay | |
-| [temp.deduct.funcaddr] address deduction | ⚠️ | cpp_typecheck_resolve.cpp | Works when target type is a class-template instantiation (e.g. std::endl passed to operator&lt;&lt;); plain function-pointer target types with scalar parameters not yet deduced | cpp11_deduct_funcaddr (KNOWNBUG) |
+| [temp.deduct.funcaddr] address deduction | ⚠️ | cpp_typecheck_resolve.cpp | Works for the parameter of a function (also std::endl passed to operator&lt;&lt;); not for a constructor's or an operator()'s parameter, nor for the candidates of an overload set | cpp11_deduct_funcaddr, cpp98_function_template_address_* (KNOWNBUG) |
 | [temp.deduct.partial] partial ordering | ⚠️ | cpp_typecheck_resolve.cpp | | |
 | [temp.deduct.type]/1 P/A matching | ✅ | cpp_typecheck_resolve.cpp `guess_template_args` (type) | | |
 | [temp.deduct.type]/3.3 class specialization | ✅ | cpp_typecheck_resolve.cpp | cpp_name with template_args | |
@@ -361,65 +361,33 @@ See section 4.4 above.
 
 ## Known gaps (not implemented)
 
+The regression tests tagged KNOWNBUG in `regression/cbmc-cpp` record the
+known bugs and gaps, one test each; the larger features are:
+
 | Feature | Standard section | Status | Notes |
 |---------|-----------------|--------|-------|
-| RTTI (dynamic_cast runtime) | [expr.dynamic.cast] | ❌ | Parsed but not modeled at runtime |
-| Deduction guides (CTAD) | [temp.deduct.guide] | ❌ | C++17 |
-| Coroutines | [dcl.fct.def.coroutine] | ❌ | Stubs for type-checking only |
-| Modules | [module] | ❌ | C++20 |
-| consteval | [dcl.constexpr] | ❌ | C++20 |
-| constinit | [dcl.constinit] | ❌ | C++20 |
-| Three-way comparison (<=> full) | [expr.spaceship] | ⚠️ | Parsed; partial type support |
-| Virtual inheritance (full) | [class.mi] | ⚠️ | Basic support; diamond issues |
-| Multiple inheritance (full) | [class.mi] | ⚠️ | Basic vtable; complex cases may fail |
-| C++20 concepts grammar | [temp.concept], [temp.constr.constr] | ⚠️ | See "Concepts limitations" below |
+| Coroutines | [dcl.fct.def.coroutine] | ❌ | Stubs for type-checking only; cpp20_probe_coroutine, cpp20_coroutine_generator_semantics (KNOWNBUG) |
+| Modules | [module] | ❌ | cpp20_probe_modules (KNOWNBUG) |
+| constinit | [dcl.constinit] | ⚠️ | A constinit variable is treated as const; cpp20_constinit_variable_is_not_const (KNOWNBUG) |
+| Reflection | [meta] (C++26) | ❌ | cpp26_reflection_meta_query, cpp26_reflection_splice_type (KNOWNBUG) |
+| Constraint subsumption | [temp.constr.order] | ⚠️ | See "Concepts limitations" below |
 
 ---
 
 ## Concepts limitations [temp.concept], [temp.constr]
 
-CBMC's concepts support is partial.  Defining `__cpp_concepts`
-breaks parsing of some libstdc++ headers, so the macro is not
-defined by default and libstdc++ falls back to its pre-C++20
-SFINAE / `void_t` paths for detection idioms.  Specifically:
-
-- `parse.cpp:1418-1500` parses the requires-clause skeleton
-  (the `requires` keyword followed by a constraint expression),
-  but the secondary `requires requires { ... }` form used in
-  libstdc++'s `<type_traits>:2655` (positive case of
-  `__detected_or` under `__cpp_concepts`) is not parsed
-  correctly; pre-defining `__cpp_concepts 202002L` triggers
-  parse errors at `type_traits` line 2652 and many others.
-
-- The constraint evaluator in
-  `cpp_instantiate_template.cpp:1246-1305` handles
-  type/simple/compound/nested requirements when they ARE
-  parsed, but the requires-expression bodies that come from
-  libstdc++ headers reach it only when the user writes them
-  directly (because libstdc++ skips them under
-  `!__cpp_concepts`).
+In C++20 mode CBMC defines `__cpp_concepts` as `202002L`, so the standard
+library headers use their concepts code paths.  Remaining limitations:
 
 - Concept-template-template parameters are not yet supported
   ([temp.arg.template]/3.3 — "A denotes a concept and P is a
   concept template parameter").
 
-- Subsumption ordering between constraints
-  ([temp.constr.order]) is implemented at the level of
-  primary-template comparison only; cross-specialization
-  ordering is not.
-
-The user-facing implication: until `__cpp_concepts` is fully
-supported, prefer the `void_t`-based detection idiom in any
-constraints CBMC needs to verify.  If you really need concept
-syntax in a test case, write the constraint at the user level
-(not inside libstdc++ headers) and the existing requires-clause
-machinery should evaluate it.
-
-Tracking: when fixing this, note that the strip-tag fix in
-`cpp_instantiate_template.cpp` (commit `b0561165bf`) made
-namespaced template constexpr eval work — that's a prerequisite
-for many concept-evaluation paths since `requires { typename
-T::N; }` needs the same eager-conversion machinery.
+- Subsumption ([temp.constr.order], [temp.func.order]/6.2.2) orders
+  function templates constrained by type-constraints or by a
+  requires-clause after the template head, and partial specializations,
+  but not function templates constrained by trailing requires-clauses
+  (cpp20_subsumption_of_trailing_requires_clauses, KNOWNBUG).
 
 ---
 
@@ -448,5 +416,5 @@ T::N; }` needs the same eager-conversion machinery.
 
 ---
 
-*Last updated: 2026-05-10*
+*Last updated: 2026-12-02*
 *Standard reference: N5008 (C++26 draft)*

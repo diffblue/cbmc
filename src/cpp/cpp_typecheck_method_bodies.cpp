@@ -1018,34 +1018,6 @@ void cpp_typecheckt::expand_replicated_parameter_pack_uses(
   }
 }
 
-/// Drain the deferred method-body queue.
-///
-/// Standard mapping (N5008 [temp.point]/1, [temp.point]/7, [temp.inst]/5):
-/// this is CBMC's approximation of the *point of instantiation* model.  A
-/// referenced function-template specialization needs only its *declaration*
-/// instantiated at the reference ([temp.inst]/10); its *definition* is
-/// instantiated at the POI that "immediately follows the namespace scope
-/// declaration or definition that refers to the specialization".  Running this
-/// drain *after* the namespace-scope `convert` loop (see
-/// `cpp_typecheckt::typecheck`), with `while(!method_bodies.empty())` so that
-/// bodies queued while converting another body are processed in a later
-/// iteration, gives those definitions a clean, top-level context -- effectively
-/// a "POI at end of translation unit".  Both member-function-template *and*
-/// free-function-template specializations reach this queue (the latter via
-/// `convert_non_template_declaration` -> `cpp_declarator_convertert` ->
-/// `add_method_body` for non-`auto` bodies); the only definitions converted
-/// inline are `auto`-return and `constexpr` ones that must fold/deduce
-/// eagerly.
-///
-/// OPEN ISSUE (see doc/architectural/cpp-frontend-review-2026-06-23-
-/// instantiation-context.md, "Correction"): definition *deferral* works.  The
-/// remaining "nested body conversion" degradation (e.g. the
-/// `cpp11_derived_to_base_pack_call_in_body` KNOWNBUG) is in *call resolution*
-/// performed while a body is being drained here: a derived-to-base
-/// ([temp.deduct.call]/4.3) call whose callee has a trailing parameter pack is
-/// dropped (the callee instance is left unbindable) for every enclosing body
-/// except `main`'s -- an as-yet-unexplained `main`-specific exemption that is
-/// the key clue for the real fix.
 /// Shared preprocessing for a deferred method body about to be converted:
 /// restore an instantiated member function template's template map
 /// ([temp.inst]/4, from `\#fn_template_type` / `\#fn_template_args`), expand
@@ -1858,6 +1830,24 @@ void cpp_typecheckt::complete_constructor_template_initializers(
   method_symbol.value.set("#member_initialization_complete", true);
 }
 
+/// Drain the deferred method-body queue.
+///
+/// Standard mapping (N5008 [temp.point]/1, [temp.point]/7, [temp.inst]/5):
+/// this is CBMC's approximation of the *point of instantiation* model.  A
+/// referenced function-template specialization needs only its *declaration*
+/// instantiated at the reference ([temp.inst]/10); its *definition* is
+/// instantiated at the POI that "immediately follows the namespace scope
+/// declaration or definition that refers to the specialization".  Running this
+/// drain *after* the namespace-scope `convert` loop (see
+/// `cpp_typecheckt::typecheck`), with `while(!method_bodies.empty())` so that
+/// bodies queued while converting another body are processed in a later
+/// iteration, gives those definitions a clean, top-level context -- effectively
+/// a "POI at end of translation unit".  Both member-function-template *and*
+/// free-function-template specializations reach this queue (the latter via
+/// `convert_non_template_declaration` -> `cpp_declarator_convertert` ->
+/// `add_method_body` for non-`auto` bodies); the only definitions converted
+/// inline are `auto`-return and `constexpr` ones that must fold/deduce
+/// eagerly.
 void cpp_typecheckt::typecheck_method_bodies()
 {
   instantiation_stackt old_instantiation_stack;

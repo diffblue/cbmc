@@ -7084,7 +7084,7 @@ exprt cpp_typecheck_resolvet::resolve(
     // from the map before indexing, otherwise the N-th "argument" is
     // the expansion node itself and its type-check rejects the whole
     // candidate (the libc++ std::get<I>(tuple&) return type,
-    // KNOWNBUG cpp11_type_pack_element_return).
+    // cpp11_type_pack_element_return).
     const std::vector<typet> element_types =
       type_arguments_with_packs_expanded(template_args, 1);
 
@@ -7595,7 +7595,7 @@ exprt cpp_typecheck_resolvet::resolve(
   // declared AFTER the template wrongly becomes a candidate -- selecting
   // a partial specialization whose `decltype(f(...))` pattern names a
   // later-declared `f` (libc++ pointer_traits' _HasToAddress /
-  // to_address ordering; KNOWNBUG cpp20_spec_match_two_phase).
+  // to_address ordering; cpp20_spec_match_two_phase).
   //
   // Approximate the definition-point rule by declaration ORDER within
   // the same file: a candidate declared later in the SAME file as the
