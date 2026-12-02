@@ -15356,6 +15356,56 @@ void cpp_typecheck_resolvet::resolve_with_arguments(
   // finds std::transform only through the basic_string argument.
   // Recurse over the recorded template arguments (visited-set bounded).
   std::set<irep_idt> visited;
+
+  // N5008 [basic.lookup.argdep]/4: the associated namespaces are the
+  // innermost enclosing non-inline namespaces of the associated entities,
+  // together with their inline namespace sets ([namespace.def.general]/6) --
+  // not the namespaces enclosing those: a `begin' of the global namespace is
+  // no candidate for an argument of class n::R
+  const auto innermost_non_inline_namespace = [](cpp_scopet &scope)
+  {
+    cpp_scopet *ns = &scope;
+    while(!ns->is_root_scope() &&
+          (!ns->is_namespace() || ns->is_inline_namespace))
+    {
+      ns = &ns->get_parent();
+    }
+    return ns;
+  };
+  // CWG 218 (N5008 [basic.lookup.argdep]/4): argument-dependent lookup
+  // finds functions and function templates only -- not the template
+  // parameters or types of an associated class, nor an object (libc++'s
+  // customization point objects in an inline namespace next to the hidden
+  // friends of the same name)
+  const auto found_by_adl = [this](const cpp_idt *id)
+  {
+    if(
+      id->id_class == cpp_idt::id_classt::TYPEDEF ||
+      id->id_class == cpp_idt::id_classt::CLASS ||
+      id->id_class == cpp_idt::id_classt::ENUM ||
+      id->id_class == cpp_idt::id_classt::TEMPLATE_PARAMETER)
+    {
+      return false;
+    }
+    if(id->id_class != cpp_idt::id_classt::SYMBOL)
+      return true;
+    const symbolt *symbol = cpp_typecheck.symbol_table.lookup(id->identifier);
+    return symbol == nullptr || symbol->is_type ||
+           symbol->type.id() == ID_code ||
+           symbol->type.get_bool(ID_is_template) ||
+           symbol->type.id() == ID_template;
+  };
+  std::function<void(cpp_scopet &)> search_namespace = [&](cpp_scopet &ns)
+  {
+    for(cpp_idt *id : ns.lookup(base_name, cpp_scopet::SCOPE_ONLY))
+    {
+      if(found_by_adl(id))
+        id_set.insert(id);
+    }
+    for(cpp_scopet *inline_namespace : ns.inline_namespaces())
+      search_namespace(*inline_namespace);
+  };
+
   std::function<void(const typet &)> add_associated_class =
     [&](const typet &type)
   {
@@ -15412,19 +15462,8 @@ void cpp_typecheck_resolvet::resolve_with_arguments(
       auto enum_scope_it = cpp_typecheck.cpp_scopes.id_map.find(enum_name);
       if(enum_scope_it == cpp_typecheck.cpp_scopes.id_map.end())
         return;
-      for(cpp_scopet *ns = static_cast<cpp_scopet *>(enum_scope_it->second);
-          ns != nullptr;
-          ns = &ns->get_parent())
-      {
-        if(ns->is_namespace() || ns->is_root_scope())
-        {
-          auto tmp_set = ns->lookup(base_name, cpp_scopet::SCOPE_ONLY);
-          id_set.insert(tmp_set.begin(), tmp_set.end());
-          break; // innermost enclosing namespace only
-        }
-        if(ns->is_root_scope())
-          break;
-      }
+      search_namespace(*innermost_non_inline_namespace(
+        *static_cast<cpp_scopet *>(enum_scope_it->second)));
       return;
     }
 
@@ -15503,50 +15542,16 @@ void cpp_typecheck_resolvet::resolve_with_arguments(
     // argument's class made `value(step, 1)' ambiguous with the namespace
     // function value (CBMC's own xml_goto_trace.cpp: goto_trace_stept's
     // member full_lhs_value vs the function full_lhs_value, dog-fooding)
-    // CWG 218 (N5008 [basic.lookup.argdep]/4): argument-dependent lookup
-    // finds functions and function templates only -- not the template
-    // parameters or types of an associated class
-    const auto names_no_type = [](const cpp_idt *id)
-    {
-      return id->id_class != cpp_idt::id_classt::TYPEDEF &&
-             id->id_class != cpp_idt::id_classt::CLASS &&
-             id->id_class != cpp_idt::id_classt::ENUM &&
-             id->id_class != cpp_idt::id_classt::TEMPLATE_PARAMETER;
-    };
     for(cpp_idt *id : tmp_set)
     {
-      if(!id->is_member && !id->is_method && names_no_type(id))
+      if(!id->is_member && !id->is_method && found_by_adl(id))
         id_set.insert(id);
     }
 
-    // Search all enclosing namespaces (proper ADL, including
-    // inline namespaces like std::__cxx11) AND the root namespace.
-    //
-    // [basic.lookup.argdep]/3.2, 4 says the associated namespaces of a
-    // class type include the namespace of which the class is a
-    // member.  For a class declared at global scope (e.g.,
-    // `struct BigInt { ... };` in `bigint.hh`), that namespace is
-    // the root namespace.  An earlier termination at
-    // `is_root_scope()` would skip the root namespace, so a free
-    // operator declared at global scope (e.g.,
-    // `bool operator<(const BigInt &, const BigInt &)`) would not
-    // participate in ADL when an unqualified-but-shadowed lookup
-    // (e.g., inside the body of an unrelated `operator<` member
-    // function) failed to locate it via the regular scope walk.
-    for(cpp_scopet *ns = &scope; ns != nullptr; ns = &ns->get_parent())
-    {
-      if(ns->is_namespace() || ns->is_root_scope())
-      {
-        tmp_set = ns->lookup(base_name, cpp_scopet::SCOPE_ONLY);
-        for(cpp_idt *id : tmp_set)
-        {
-          if(names_no_type(id))
-            id_set.insert(id);
-        }
-      }
-      if(ns->is_root_scope())
-        break;
-    }
+    // [basic.lookup.argdep]/4: the innermost enclosing non-inline namespace
+    // of the class (the global namespace for a class declared there) and its
+    // inline namespace set; the friends were found above
+    search_namespace(*innermost_non_inline_namespace(scope));
   };
 
   for(const auto &arg : fargs.operands)

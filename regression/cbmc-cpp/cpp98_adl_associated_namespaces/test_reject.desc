@@ -1,0 +1,11 @@
+CORE
+reject.cpp
+
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [basic.lookup.argdep]/4: the global namespace does not enclose n::R
+innermost, so ::f is no candidate; g++ 13 and clang++ 18 reject the call.

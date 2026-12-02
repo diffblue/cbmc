@@ -1,0 +1,18 @@
+CORE
+main.cpp
+
+^\[.*assertion\.\d+\] line \d+ enclosing namespace of an inline one: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ inline namespace of the namespace: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ global namespace of a global class: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [basic.lookup.argdep]/4: the associated namespaces are the innermost
+enclosing non-inline namespaces of the associated entities and their inline
+namespace sets, also where ordinary lookup finds a function of the same name.
