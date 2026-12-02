@@ -7658,27 +7658,38 @@ exprt cpp_typecheck_resolvet::resolve(
   // N5008 [basic.lookup.unqual]/4, [class.mem.general]/9.1: a namespace-scope
   // function declared after the class whose member function body is being
   // converted is not visible there (cpp_typecheckt::lookup_source_limit)
-  const auto declared_too_late = [this](const cpp_idt *id)
+  const auto declared_after = [this](const cpp_idt *id, std::size_t limit)
   {
     if(
-      cpp_typecheck.lookup_source_limit ==
-        std::numeric_limits<std::size_t>::max() ||
-      !id->has_parent() ||
+      limit == std::numeric_limits<std::size_t>::max() || !id->has_parent() ||
       (!id->get_parent().is_namespace() &&
        id->get_parent().id_class != cpp_idt::id_classt::ROOT_SCOPE))
     {
       return false;
     }
     const auto order = cpp_typecheck.source_order.find(id->identifier);
-    return order != cpp_typecheck.source_order.end() &&
-           order->second > cpp_typecheck.lookup_source_limit;
+    return order != cpp_typecheck.source_order.end() && order->second > limit;
+  };
+  const auto declared_too_late = [&](const cpp_idt *id)
+  { return declared_after(id, cpp_typecheck.lookup_source_limit); };
+  // N5008 [temp.res.general]/1, [temp.dep.candidate]/1: in a template
+  // specialization, ordinary lookup also excludes the functions declared
+  // after the template's definition (ordinary_lookup_source_limit);
+  // argument-dependent lookup below does not
+  const auto not_visible_to_ordinary_lookup = [&](const cpp_idt *id)
+  {
+    return declared_after(
+      id,
+      std::min(
+        cpp_typecheck.lookup_source_limit,
+        cpp_typecheck.ordinary_lookup_source_limit));
   };
   if(!qualified && fargs.in_use)
   {
     bool dropped = false;
     for(auto it = id_set.begin(); it != id_set.end();)
     {
-      if(declared_too_late(*it))
+      if(not_visible_to_ordinary_lookup(*it))
       {
         it = id_set.erase(it);
         dropped = true;
@@ -7702,7 +7713,7 @@ exprt cpp_typecheck_resolvet::resolve(
         id_set = scope->lookup(base_name, cpp_scopet::RECURSIVE);
         for(auto it = id_set.begin(); it != id_set.end();)
         {
-          if(declared_too_late(*it))
+          if(not_visible_to_ordinary_lookup(*it))
             it = id_set.erase(it);
           else
             ++it;

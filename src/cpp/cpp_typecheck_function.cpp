@@ -882,6 +882,24 @@ void cpp_typecheckt::convert_function(symbolt &symbol)
   if(symbol.value.get_bool("#cpp_converted"))
     return;
 
+  // N5008 [temp.dep.candidate]/1: the definition context of a template is
+  // that of the template whose body is converted; a function converted
+  // eagerly while another body is converted has its own (see
+  // ordinary_lookup_source_limit), so the other body's restriction does not
+  // apply to it
+  struct ordinary_lookup_limit_guardt
+  {
+    std::size_t &slot;
+    const std::size_t saved;
+    ~ordinary_lookup_limit_guardt()
+    {
+      slot = saved;
+    }
+  } ordinary_lookup_limit_guard{
+    ordinary_lookup_source_limit, ordinary_lookup_source_limit};
+  if(lookup_limits_function != symbol.name)
+    ordinary_lookup_source_limit = std::numeric_limits<std::size_t>::max();
+
   // Released on every exit path -- an early return, or a failure thrown out
   // of the body conversion.  A name left behind made every later attempt to
   // convert the body (the method-body drain, after a first try inside a

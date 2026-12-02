@@ -1,4 +1,4 @@
-KNOWNBUG
+CORE
 main.cpp
 
 ^\[.*assertion\.\d+\] line \d+ dependent call: later h\(int\) not visible: SUCCESS$
@@ -13,5 +13,4 @@ main.cpp
 --
 N5008 [temp.dep.candidate]/1: for the dependent call h(t), ordinary lookup
 finds the declarations visible at the definition of f; argument-dependent
-lookup adds none for int.  So h(int), declared later, is no candidate and
-h(double) is called.  CBMC calls h(int).
+lookup adds none for int, so h(double) is called.

@@ -1097,6 +1097,8 @@ protected:
     instantiation_stackt instantiation_stack;
     /// see lookup_source_limit
     bool limit_lookup_to_source_order = false;
+    /// see ordinary_lookup_source_limit
+    bool limit_ordinary_lookup_to_definition = false;
   };
 
   /// N5008 [basic.lookup.unqual]/4, [basic.lookup.argdep]/4,
@@ -1109,6 +1111,42 @@ protected:
   /// functions declared with a larger source order are excluded from
   /// unqualified (and argument-dependent) function lookup.
   std::size_t lookup_source_limit = std::numeric_limits<std::size_t>::max();
+  /// N5008 [temp.res.general]/1, [temp.dep.candidate]/1: in a template
+  /// specialization, ordinary unqualified lookup of a function name finds
+  /// the declarations visible at the template's definition only, while
+  /// argument-dependent lookup also finds those visible at the point of
+  /// instantiation.  While the body of a template specialization whose
+  /// definition has the source order L is converted, namespace-scope
+  /// functions declared with a larger source order are excluded from
+  /// ordinary unqualified function lookup (argument-dependent lookup is not
+  /// restricted).  A non-dependent call is thereby bound as at the
+  /// definition, too, except for argument-dependent lookup.
+  std::size_t ordinary_lookup_source_limit =
+    std::numeric_limits<std::size_t>::max();
+  /// the function whose body the lookup limits above were set for; a body
+  /// converted while it is converted (eagerly, for a deduced return type or
+  /// a constant) is not restricted by its ordinary_lookup_source_limit
+  irep_idt lookup_limits_function;
+  /// sets lookup_source_limit and ordinary_lookup_source_limit for the
+  /// conversion of the body of \p method_body, and restores them when
+  /// destroyed
+  class body_lookup_limitst
+  {
+  public:
+    /// \param _typecheck: the type checker whose limits are set
+    /// \param method_body: the queued body about to be converted
+    body_lookup_limitst(
+      cpp_typecheckt &_typecheck,
+      const method_bodyt &method_body);
+    /// restores the limits in effect before
+    ~body_lookup_limitst();
+
+  private:
+    cpp_typecheckt &typecheck;
+    const std::size_t saved_limit;
+    const std::size_t saved_ordinary_limit;
+    const irep_idt saved_function;
+  };
   /// the source order of the first declaration of each function
   std::unordered_map<irep_idt, std::size_t> source_order;
   /// the source order of the definition of each function; for a function

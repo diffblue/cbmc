@@ -1830,6 +1830,41 @@ void cpp_typecheckt::complete_constructor_template_initializers(
   method_symbol.value.set("#member_initialization_complete", true);
 }
 
+cpp_typecheckt::body_lookup_limitst::body_lookup_limitst(
+  cpp_typecheckt &_typecheck,
+  const method_bodyt &method_body)
+  : typecheck(_typecheck),
+    saved_limit(_typecheck.lookup_source_limit),
+    saved_ordinary_limit(_typecheck.ordinary_lookup_source_limit),
+    saved_function(_typecheck.lookup_limits_function)
+{
+  typecheck.lookup_limits_function = method_body.method_symbol->name;
+  typecheck.lookup_source_limit = std::numeric_limits<std::size_t>::max();
+  typecheck.ordinary_lookup_source_limit =
+    std::numeric_limits<std::size_t>::max();
+  if(
+    !method_body.limit_lookup_to_source_order &&
+    !method_body.limit_ordinary_lookup_to_definition)
+  {
+    return;
+  }
+  const auto order =
+    typecheck.definition_source_order.find(method_body.method_symbol->name);
+  if(order == typecheck.definition_source_order.end())
+    return;
+  if(method_body.limit_lookup_to_source_order)
+    typecheck.lookup_source_limit = order->second;
+  else
+    typecheck.ordinary_lookup_source_limit = order->second;
+}
+
+cpp_typecheckt::body_lookup_limitst::~body_lookup_limitst()
+{
+  typecheck.lookup_source_limit = saved_limit;
+  typecheck.ordinary_lookup_source_limit = saved_ordinary_limit;
+  typecheck.lookup_limits_function = saved_function;
+}
+
 /// Drain the deferred method-body queue.
 ///
 /// Standard mapping (N5008 [temp.point]/1, [temp.point]/7, [temp.inst]/5):
@@ -1889,22 +1924,7 @@ void cpp_typecheckt::typecheck_method_bodies()
     template_map.swap(method_body.template_map);
     instantiation_stack.swap(method_body.instantiation_stack);
     // restored at the end of this iteration (any exit)
-    struct lookup_limit_guardt
-    {
-      std::size_t &slot;
-      const std::size_t saved;
-      ~lookup_limit_guardt()
-      {
-        slot = saved;
-      }
-    } lookup_limit_guard{lookup_source_limit, lookup_source_limit};
-    lookup_source_limit = std::numeric_limits<std::size_t>::max();
-    if(method_body.limit_lookup_to_source_order)
-    {
-      const auto order = definition_source_order.find(method_symbol.name);
-      if(order != definition_source_order.end())
-        lookup_source_limit = order->second;
-    }
+    const body_lookup_limitst lookup_limits{*this, method_body};
 
     method_bodies.erase(method_bodies.begin());
 
@@ -2285,6 +2305,8 @@ void cpp_typecheckt::typecheck_method_bodies()
 
       template_map.swap(method_body.template_map);
       instantiation_stack.swap(method_body.instantiation_stack);
+      // restored at the end of this iteration (any exit)
+      const body_lookup_limitst lookup_limits{*this, method_body};
 
       method_bodies.erase(method_bodies.begin());
 
@@ -2411,6 +2433,8 @@ bool cpp_typecheckt::convert_deferred_method_now(const irep_idt &identifier)
     cpp_saved_template_mapt saved_map(template_map);
     template_map = entry->template_map;
     instantiation_stack.swap(entry->instantiation_stack);
+    // the body's own lookup context, as in the drain
+    const body_lookup_limitst lookup_limits{*this, *entry};
     const std::size_t errors_before =
       get_message_handler().get_message_count(messaget::M_ERROR);
     const unsigned saved_verbosity = get_message_handler().get_verbosity();
@@ -2822,6 +2846,11 @@ void cpp_typecheckt::add_method_body(symbolt *_method_symbol)
     {
       body.limit_lookup_to_source_order = true;
     }
+    // N5008 [temp.res.general]/1, [temp.dep.candidate]/1: their ordinary
+    // unqualified lookup, though, finds only the declarations visible at the
+    // template definition (see ordinary_lookup_source_limit)
+    else if(!is_constexpr_function(_method_symbol->name))
+      body.limit_ordinary_lookup_to_definition = true;
     if(defer)
       deferred_method_bodies.emplace(_method_symbol->name, std::move(body));
     else

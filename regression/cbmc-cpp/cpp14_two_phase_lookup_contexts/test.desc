@@ -1,0 +1,22 @@
+CORE
+main.cpp
+
+^\[.*assertion\.\d+\] line \d+ ordinary lookup at the definition: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ ADL at the instantiation: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ member defined in the class: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ member defined out of line: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ declared before the definition: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ eagerly converted specialization: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ operator found by ADL: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [temp.dep.candidate]/1, [temp.res.general]/1: in function templates,
+members of class templates and an eagerly converted specialization, ordinary
+lookup sees the declarations before the definition, ADL also later ones.

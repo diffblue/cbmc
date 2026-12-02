@@ -1,0 +1,12 @@
+CORE
+reject_not_visible.cpp
+
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+^VERIFICATION
+--
+g++ 13 and clang++ 18 reject the program: no g is visible at the definition
+of f.

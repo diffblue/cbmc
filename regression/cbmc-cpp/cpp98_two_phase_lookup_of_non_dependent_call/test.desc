@@ -1,4 +1,4 @@
-KNOWNBUG
+CORE
 main.cpp
 
 ^\[.*assertion\.\d+\] line \d+ non-dependent call bound at definition: SUCCESS$
@@ -12,5 +12,4 @@ main.cpp
 ^CONVERSION ERROR$
 --
 N5008 [temp.res.general]/1, [temp.nondep]: g(1) does not depend on T, so it is
-bound at the definition of f, where only g(double) is declared.  CBMC looks it
-up at the instantiation and calls g(int).
+bound at the definition of f, where only g(double) is declared.
