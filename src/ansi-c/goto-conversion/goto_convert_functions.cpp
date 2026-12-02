@@ -10,6 +10,7 @@ Date: June 2003
 
 #include "goto_convert_functions.h"
 
+#include <util/arith_tools.h>
 #include <util/prefix.h>
 #include <util/std_code.h>
 #include <util/symbol_table_builder.h>
@@ -243,8 +244,17 @@ void goto_convert_functionst::convert_function(
         exprt arg = symbol_exprt(param_id, params[0].type());
         arg = typecast_exprt::conditional_cast(
           arg, impl_type.parameters()[0].type());
+        exprt::operandst arguments{std::move(arg)};
+        // [new.delete.array]/1: operator new[](n) allocates n bytes, the
+        // storage that __new_array(count, size) provides for count objects
+        // of size 1
+        if(impl_type.parameters().size() == 2)
+        {
+          arguments.push_back(
+            from_integer(1, impl_type.parameters()[1].type()));
+        }
         code_function_callt call(
-          tmp.symbol_expr(), impl_sym.symbol_expr(), {std::move(arg)});
+          tmp.symbol_expr(), impl_sym.symbol_expr(), std::move(arguments));
         goto_programt::targett t1 =
           f.body.add(goto_programt::make_function_call(call, symbol.location));
         (void)t1;
