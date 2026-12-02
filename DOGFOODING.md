@@ -2415,3 +2415,21 @@ variadic-pack substitution bugs (a const pack element losing const, a
 _Tuple_impl member naming the wrong _Head_base) and four smt2/dfcc files
 not yet looked at.  See .kiro/decltype_tuple_apply_findings.md,
 "Round 250".
+
+## Round 251 2026-12-01 (the last failures)
+
+Of the 10 files round 250 left failing, 9 compile now: over all 1222
+files, 1221 OK, 1 FAIL, 0 timeouts, 0 crashes.  gdb_api.cpp only needed
+the generated memory-analyzer/test.inc in the snapshot build, and then
+showed a real failure.  Twelve fixes, each with a regression test: member
+definitions of same-named class templates, const one-element packs,
+protected inheritance, the naming class in class member access, lvalue
+conditionals with side effects and with throw-expression operands,
+function-type template arguments in member template deduction, union
+member operators, member names in scopes that mention unnamed enums or
+namespaces, partial ordering against function parameter packs, closures
+for lambdas that use nested lambdas, and `f<A>(x)(y);' statements.  The
+last failure, smt_response_validation.cpp (copying a std::variant of
+non-trivially copyable alternatives), and a wrong member body for out-of-line
+members of partial specializations have KNOWNBUG tests.  See
+.kiro/decltype_tuple_apply_findings.md, "Round 251".

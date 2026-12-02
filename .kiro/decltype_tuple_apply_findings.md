@@ -17523,3 +17523,105 @@ image cbmc-cpp passes (4 shards); gaps 46/48 (10a/10c AArch64-only);
 1212/1222; cpplint, doxygen (0 warnings), IWYU (no removals), clang++-18
 -Werror on all 11 changed files, clang-format 15 and 18 per commit;
 anonymity scans 0.
+
+## Round 251 (2026-12-01): the last dog-food failures
+
+Task: make sure the 10 dog-food failures left by round 250 have KNOWNBUG
+tests, reducing the failing files in the background (cvise on goto-cc -E
+output, interestingness: g++-13 accepts it and goto-cc reports the
+original first error).  Nine of the ten are fixed; gdb_api.cpp failed only
+because the snapshot build lacked the generated memory-analyzer/test.inc
+(file_converter of test.c), and with it showed a real failure, fixed here.
+Each fix has a cbmc-cpp regression test that fails on binW276 and passes
+now; g++-13 and clang++-18 run every test program natively (or reject the
+ill-formed variants, as the test_rejects descs expect).
+
+Fixes:
+- the out-of-line definitions of members of same-named class templates
+  (A::st and B::st, a::st and b::st) were matched by base name: an instance
+  created before its own definitions got the other template's member body,
+  a silent wrong result (97725c3cf9; smt_responses' storert::downcast).
+- a one-element type pack of a const class lost the const in a function
+  template's body: the pack name was replaced by the class's tag
+  (2a66a31600; `std::forward<A>(a)' with A = const T, api.cpp and
+  sharing_map.cpp; `tl<A...>' gave tl<S>, a silent wrong result).
+- members inherited through a protected base are protected, not private
+  ([class.access.base]/1, 8c57482ed0; libc++'s num_get/__num_get_base).
+- the naming class of an unqualified member in a class member access is the
+  class of the object expression ([class.access.base]/5, 4dce0d2454;
+  gdb_api's friend calling a protected static member of the base).  The
+  two commits above go together: the protected-base bug was only hidden for
+  static members, and the libc++ suite caught it (istream extraction).
+- goto conversion of a C++ lvalue conditional with side effects keeps a
+  pointer to the selected object, and cleans `&(c ? x : f())' as a whole
+  (f967bbca50; `(c ? y : g()) = 5' assigned to a copy).  The C++ front end
+  no longer marks `c ? b : 0' (0 converted to b's class) as an lvalue.
+- a conditional with a throw-expression third operand: a 2011 typo tested
+  the second operand twice; the other operand keeps its value category
+  (CWG 1560) and the throw branch assigns nothing (9eef4a7f8c;
+  smt2_parser's `... ? ID_floatbv_div : throw error(...)').
+- the class of a member function template is found from its identifier;
+  the `->' of a function type among the class's template arguments was
+  taken for a closing bracket (c2965c94e7; std::tuple<std::function<...>,
+  ...>::operator=, convert_expr_to_smt).
+- member operators and operator() of unions are candidates (3b15f798ed;
+  _Node_handle_common::_Optional_alloc's operator*, dfcc_infer_loop_assigns).
+- data members and typedefs get simple names only in anonymous unions and
+  structs, not in every scope whose prefix contains "#anon" (specializations
+  with an unnamed enumeration among their arguments, classes in unnamed
+  namespaces): their members collided with the bases' (7eeab075a5;
+  std::forward_as_tuple of an unnamed enumerator in smt2_parser, Catch2's
+  unique_ptr<StreamBufImpl> in an unnamed namespace in the two Catch2 main
+  files; a data member hiding a base's in an unnamed namespace crashed
+  symex).
+- partial ordering: an A_i that was a function parameter pack fails against
+  a P_i that is none, and a pre-conversion function type (below a pointer to
+  member) is converted before deducing from it (8d5d98cdca; Catch2's
+  UnaryLambdaTraits).
+- a lambda whose body only uses a nested lambda is a closure; a lambda
+  returning a nested lambda, or one in a member function with a nested
+  lambda, keeps the function-pointer lowering (decd7c493b; clara's
+  setWarning).  The first version also changed member-function lambdas;
+  the full sweep caught template_map.cpp, cpp_typecheck_type.cpp and
+  smt_to_smt2_string.cpp, whose nested lambdas took the closure's `this'.
+- `f<A>(x)(y);' with f a function template is an expression statement, not a
+  declaration of x: the parser marks a parenthesized declarator-id, and the
+  type checker turns such a declaration back into the call when the
+  template-id names function templates only (9c6c7bcc72; also
+  `std::forward<F>(f)(x);').
+
+KNOWNBUG tests:
+- cpp17_variant_copy_of_non_trivial_alternative (1de23c0e25): copying or
+  moving a std::variant whose alternatives are not trivially copyable fails
+  to type-check (smt_response_validation.cpp, the last dog-food failure):
+  "could not evaluate the condition of 'if constexpr'", "cannot deduce the
+  return type from an operand of undeduced type", no match for
+  std::__invoke_impl.  Hand-written models of _Copy_ctor_base's visitation
+  (generic [this] lambda, __raw_idx_visit, decltype(auto) __visit_invoke)
+  type-check; two cvise runs (also anchored on the lambda and
+  __invoke_impl) ended in code g++ accepts but clang++ rejects (GCC-only
+  builtins, uninstantiated ill-formed templates), so the root cause is open.
+  Reductions: /tmp/r277/red/var_reduced_252.ii.
+- cpp98_member_definition_of_partial_specialization (eb14a4a11e): the
+  out-of-line member definitions of a partial specialization are kept with
+  the primary template, and the instance takes the first one whose signature
+  matches: with the primary's definition first, st<int *>::f gets the
+  primary's body (silent wrong result).  Found while fixing the same-named
+  case.
+
+Still open: `decltype(R{})' with `R = const int &' is `const int'.
+
+Dog-food sweep (--all, TIMEOUT 900, binW281): 1221 of 1222 files compile;
+only smt_response_validation.cpp fails (the KNOWNBUG above); 0 timeouts,
+0 crashes; no file that compiled in round 250 regressed.  The sweep on
+binW280 (before the member-function guard of decd7c493b) had 1218/1222.
+
+Verified on binW281 (1de23c0e25): the 13 suites (cbmc-cpp core/libcxx/kb,
+cbmc, ansi-c, cpp, goto-instrument, unit-proofs, cbmc-library, systemc,
+new-smt, contracts, contracts-dfcc) pass; post profiles paths,
+cprover-smt2, z3 (only the pre-existing local complex2), check_vacuity
+(1062 reached, 3 skipped), MSVC (--winx64), macOS (142) pass; the GCC 16
+image cbmc-cpp passes (4 shards, test lists regenerated to include the new
+tests); gaps 46/48; ~/cbmc_repro 19/19; unit 19575 assertions; cpplint,
+doxygen (0 warnings), IWYU (no removals), clang++-18 -Werror on all 11
+changed files, clang-format 15 and 18 per commit; anonymity scans 0.
