@@ -1198,6 +1198,10 @@ protected:
   /// ([expr.const]/10.3).  They are ordinary functions otherwise: called at
   /// run time, goto-converted like any other.
   std::unordered_set<irep_idt> constexpr_functions;
+  /// GCC's __attribute__((alias("target"))): the functions declared as
+  /// aliases, mapped to the assembler names of their targets
+  /// (resolve_function_aliases)
+  std::map<irep_idt, irep_idt> function_aliases;
   bool is_constexpr_function(const irep_idt &identifier) const
   {
     return constexpr_functions.count(identifier) != 0;
@@ -2450,6 +2454,7 @@ public:
     const exprt &this_expr);
   void resolve_runtime_dynamic_casts(exprt &expr);
   void resolve_runtime_dynamic_casts();
+  void resolve_function_aliases();
 
   bool reinterpret_typecast(
     const exprt &expr,

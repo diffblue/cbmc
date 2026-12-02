@@ -72,6 +72,11 @@ protected:
     symbolt &symbol,
     cpp_declaratort &declarator);
 
+  void record_alias(
+    const cpp_storage_spect &storage_spec,
+    const symbolt &symbol,
+    const cpp_declaratort &declarator);
+
   void operator_overloading_rules(const symbolt &symbol);
   void main_function_rules(const symbolt &symbol);
 

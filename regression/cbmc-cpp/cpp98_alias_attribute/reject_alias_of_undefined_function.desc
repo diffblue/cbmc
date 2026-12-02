@@ -1,0 +1,10 @@
+CORE gnu-extensions
+reject_alias_of_undefined_function.cpp
+
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+--
+GCC and Clang reject an alias of a function the translation unit does not
+define.

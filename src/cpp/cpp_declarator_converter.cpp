@@ -108,6 +108,11 @@ symbolt &cpp_declarator_convertert::convert(
 
   cpp_storage_spect final_storage_spec = storage_spec;
   final_storage_spec |= cpp_storage_spect(final_type);
+  // GCC attributes after the parameter list of a function declarator
+  // (`int a(int) __attribute__((alias("t")));'), which the parser records
+  // with its cv-qualifiers
+  final_storage_spec |= cpp_storage_spect{
+    static_cast<const typet &>(declarator.method_qualifier())};
 
   cpp_template_args_non_tct template_args;
 
@@ -450,8 +455,14 @@ symbolt &cpp_declarator_convertert::convert(
     const auto maybe_symbol =
       cpp_typecheck.symbol_table.get_writeable(final_identifier);
     if(!maybe_symbol)
-      return convert_new_symbol(final_storage_spec, member_spec, declarator);
+    {
+      symbolt &new_symbol =
+        convert_new_symbol(final_storage_spec, member_spec, declarator);
+      record_alias(final_storage_spec, new_symbol, declarator);
+      return new_symbol;
+    }
     symbolt &symbol = *maybe_symbol;
+    record_alias(final_storage_spec, symbol, declarator);
 
     if(!final_storage_spec.is_extern())
       symbol.is_extern = false;
@@ -499,6 +510,28 @@ symbolt &cpp_declarator_convertert::convert(
 
     return symbol;
   }
+}
+
+/// GCC's __attribute__((alias("t"))) in \p storage_spec: the function
+/// \p symbol that \p declarator declares is another name for the function
+/// whose assembler name is t (cpp_typecheckt::resolve_function_aliases).
+void cpp_declarator_convertert::record_alias(
+  const cpp_storage_spect &storage_spec,
+  const symbolt &symbol,
+  const cpp_declaratort &declarator)
+{
+  if(storage_spec.alias().empty() || !is_code || is_typedef)
+    return;
+  if(declarator.value().is_not_nil())
+  {
+    // as in the C front end (GCC: "defined both normally and as 'alias'
+    // attribute")
+    cpp_typecheck.error().source_location = declarator.name().source_location();
+    cpp_typecheck.error() << "alias attribute cannot be used with a body"
+                          << messaget::eom;
+    throw 0;
+  }
+  cpp_typecheck.function_aliases[symbol.name] = storage_spec.alias();
 }
 
 void cpp_declarator_convertert::combine_types(

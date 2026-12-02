@@ -404,6 +404,8 @@ void cpp_typecheckt::typecheck()
 
   provide_stdlib_bodies();
 
+  resolve_function_aliases();
+
   clean_up();
 
   lower_member_function_pointers();
@@ -826,6 +828,117 @@ void cpp_typecheckt::clear_not_typechecked()
   {
     if(it->second.value.id() == ID_cpp_not_typechecked)
       it.get_writeable_symbol().value.make_nil();
+  }
+}
+
+/// Whether \p irep, including its named subs (the C++ front end keeps parts
+/// of new- and delete-expressions there), refers to a symbol of \p targets.
+static bool refers_to_alias(
+  const irept &irep,
+  const std::unordered_map<irep_idt, symbol_exprt> &targets)
+{
+  if(irep.id() == ID_symbol && targets.count(irep.get(ID_identifier)) != 0)
+    return true;
+  for(const auto &sub : irep.get_sub())
+    if(refers_to_alias(sub, targets))
+      return true;
+  for(const auto &named_sub : irep.get_named_sub())
+    if(refers_to_alias(named_sub.second, targets))
+      return true;
+  return false;
+}
+
+/// Replace every reference in \p irep to a function of \p targets by a
+/// reference to the function it maps to.
+static void replace_alias_references(
+  irept &irep,
+  const std::unordered_map<irep_idt, symbol_exprt> &targets)
+{
+  if(irep.id() == ID_symbol)
+  {
+    const auto it = targets.find(irep.get(ID_identifier));
+    if(it != targets.end())
+    {
+      exprt &expr = static_cast<exprt &>(irep);
+      const source_locationt source_location = expr.source_location();
+      expr = it->second;
+      if(source_location.is_not_nil())
+        expr.add_source_location() = source_location;
+      return;
+    }
+  }
+  for(auto &sub : irep.get_sub())
+    if(refers_to_alias(sub, targets))
+      replace_alias_references(sub, targets);
+  for(auto &named_sub : irep.get_named_sub())
+    if(refers_to_alias(named_sub.second, targets))
+      replace_alias_references(named_sub.second, targets);
+}
+
+/// GCC's __attribute__((alias("t"))) on a function declaration declares
+/// another name for the function whose assembler name is t, which the
+/// translation unit defines: a call of the alias runs t, and both have the
+/// same address.  As the C front end does (c_typecheck_baset::typecheck_symbol
+/// follows the alias), every reference to such an alias is replaced by a
+/// reference to its target, once all function bodies are known.  The
+/// assembler name of a function with C language linkage is its name; those
+/// of other functions are mangled (Itanium C++ ABI), which is not modelled:
+/// an alias of such a name remains a function without a body.
+void cpp_typecheckt::resolve_function_aliases()
+{
+  std::unordered_map<irep_idt, symbol_exprt> targets;
+  for(const auto &alias : function_aliases)
+  {
+    const symbolt *alias_symbol = symbol_table.lookup(alias.first);
+    if(alias_symbol == nullptr)
+      continue;
+    if(alias_symbol->value.is_not_nil())
+    {
+      // GCC: "defined both normally and as 'alias' attribute"
+      error().source_location = alias_symbol->location;
+      error() << "alias '" << alias_symbol->display_name()
+              << "' must not be defined" << eom;
+      continue;
+    }
+    const symbolt *target = symbol_table.lookup(alias.second);
+    if(target == nullptr || target->is_type || target->type.id() != ID_code)
+    {
+      warning().source_location = alias_symbol->location;
+      warning() << "alias target '" << alias.second << "' of '"
+                << alias_symbol->display_name()
+                << "' is not a function with C language linkage" << eom;
+      continue;
+    }
+    if(target->value.is_nil())
+    {
+      // GCC and Clang reject an alias of a function that the translation
+      // unit does not define
+      error().source_location = alias_symbol->location;
+      error() << "alias '" << alias_symbol->display_name()
+              << "' of undefined function '" << alias.second << "'" << eom;
+      continue;
+    }
+    if(alias_symbol->type != target->type)
+    {
+      warning().source_location = alias_symbol->location;
+      warning() << "alias '" << alias_symbol->display_name()
+                << "' and its target '" << alias.second
+                << "' have different types" << eom;
+      continue;
+    }
+    targets.emplace(alias.first, target->symbol_expr());
+  }
+  if(targets.empty())
+    return;
+
+  for(auto it = symbol_table.begin(); it != symbol_table.end(); ++it)
+  {
+    if(
+      it->second.value.is_not_nil() &&
+      refers_to_alias(it->second.value, targets))
+    {
+      replace_alias_references(it.get_writeable_symbol().value, targets);
+    }
   }
 }
 

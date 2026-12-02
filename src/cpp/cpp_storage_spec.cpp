@@ -8,6 +8,7 @@ Author: Michael Tautschnig
 
 #include "cpp_storage_spec.h"
 
+#include <util/string_constant.h>
 #include <util/type.h>
 
 void cpp_storage_spect::read(const typet &type)
@@ -35,4 +36,11 @@ void cpp_storage_spect::read(const typet &type)
     set_weak();
   else if(type.id() == ID_constexpr)
     set_constexpr();
+  else if(
+    type.id() == ID_alias && type.has_subtype() &&
+    to_type_with_subtype(type).subtype().id() == ID_string_constant)
+  {
+    // GCC's __attribute__((alias("target")))
+    set_alias(to_string_constant(to_type_with_subtype(type).subtype()).value());
+  }
 }

@@ -1,0 +1,16 @@
+CORE gnu-extensions
+forward_target.cpp
+
+^\[.*assertion\.\d+\] line \d+ same address: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ call through pointer to alias: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+GCC's alias attribute: the alias and its target, defined later, are the same
+function, with the same address.

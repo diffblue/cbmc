@@ -51,6 +51,11 @@ public:
   {
     return get_bool(ID_constexpr);
   }
+  /// The target of GCC's __attribute__((alias("target"))), or empty.
+  const irep_idt &alias() const
+  {
+    return get(ID_alias);
+  }
 
   void set_static()       { set(ID_static, true); }
   void set_extern()       { set(ID_extern, true); }
@@ -67,12 +72,16 @@ public:
   {
     set(ID_constexpr, true);
   }
+  void set_alias(const irep_idt &target)
+  {
+    set(ID_alias, target);
+  }
 
   bool is_empty() const
   {
     return !is_static() && !is_extern() && !is_auto() && !is_register() &&
            !is_mutable() && !is_thread_local() && !is_asm() && !is_weak() &&
-           !is_constexpr();
+           !is_constexpr() && alias().empty();
   }
 
   cpp_storage_spect &operator|=(const cpp_storage_spect &other)
@@ -95,6 +104,8 @@ public:
       set_weak();
     if(other.is_constexpr())
       set_constexpr();
+    if(!other.alias().empty())
+      set_alias(other.alias());
 
     return *this;
   }

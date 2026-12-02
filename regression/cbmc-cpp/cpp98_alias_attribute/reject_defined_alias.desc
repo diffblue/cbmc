@@ -1,0 +1,9 @@
+CORE gnu-extensions
+reject_defined_alias.cpp
+
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+--
+GCC and Clang reject the definition of a function declared as an alias.
