@@ -677,7 +677,7 @@ void goto_convertt::convert(
   else if(statement == ID_goto)
     convert_goto(to_code_goto(code), dest);
   else if(statement == ID_gcc_computed_goto)
-    convert_gcc_computed_goto(code, dest);
+    convert_gcc_computed_goto(code, dest, mode);
   else if(statement == ID_skip)
     convert_skip(code, dest);
   else if(statement == ID_ifthenelse)
@@ -2019,11 +2019,56 @@ void goto_convertt::convert_goto(const code_gotot &code, goto_programt &dest)
 
 void goto_convertt::convert_gcc_computed_goto(
   const codet &code,
-  goto_programt &dest)
+  goto_programt &dest,
+  const irep_idt &mode)
 {
+  // GNU C labels as values: `goto *e;' evaluates e, including its side
+  // effects (`goto *table[pc++];'), once.  When e has side effects its value
+  // is kept in a temporary, which finish_computed_gotos compares with the
+  // address of every label after the temporaries of e have been destroyed.
+  // The temporary has function scope (it is declared at the beginning of the
+  // function, as alloca's in do_alloca): the comparisons include backward
+  // jumps, and the states symbolic execution merges after them come from
+  // different iterations of the loop they form, which must all see the same
+  // object.
+  codet computed_goto = code;
+  exprt &target = to_dereference_expr(computed_goto.op0()).pointer();
+  if(needs_cleaning(target))
+  {
+    clean_expr_resultt side_effects = clean_expr(target, mode);
+    dest.destructive_append(side_effects.side_effects);
+
+    const symbolt &new_symbol = get_fresh_aux_symbol(
+      target.type(),
+      tmp_symbol_prefix,
+      "tmp_computed_goto_target",
+      code.source_location(),
+      mode,
+      symbol_table);
+    const symbol_exprt target_symbol = new_symbol.symbol_expr();
+    goto_programt decl;
+    decl.add(goto_programt::make_decl(target_symbol, code.source_location()));
+    if(targets.prefix != nullptr)
+    {
+      targets.prefix->destructive_insert(
+        targets.prefix->instructions.begin(), decl);
+    }
+    else
+      dest.destructive_append(decl);
+
+    convert(
+      code_assignt{target_symbol, target, code.source_location()}, dest, mode);
+    target = target_symbol;
+    destruct_locals(side_effects.temporaries, dest, ns);
+  }
+
   // this instruction will turn into OTHER during post-processing
   goto_programt::targett t = dest.add(goto_programt::instructiont(
-    code, code.source_location(), NO_INSTRUCTION_TYPE, nil_exprt(), {}));
+    computed_goto,
+    code.source_location(),
+    NO_INSTRUCTION_TYPE,
+    nil_exprt(),
+    {}));
 
   // remember it to do this later
   targets.computed_gotos.push_back(t);

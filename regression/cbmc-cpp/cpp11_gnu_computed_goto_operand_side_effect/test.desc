@@ -1,0 +1,15 @@
+CORE gnu-extensions
+main.cpp
+--cpp11 --unwind 10
+^\[.*assertion\.\d+\] line \d+ threaded dispatch with pc\+\+ in the goto: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+GNU labels as values: `goto *e;' evaluates e once, including its side effects
+(here pc++), and jumps to the label whose address is the value.

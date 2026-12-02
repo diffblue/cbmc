@@ -1,4 +1,4 @@
-KNOWNBUG gcc-only
+CORE gcc-only
 main.c
 --unwind 10
 ^\[.*assertion\.\d+\] line \d+ threaded dispatch with pc\+\+ in the goto: SUCCESS$
@@ -11,7 +11,5 @@ main.c
 ^warning: ignoring
 ^CONVERSION ERROR$
 --
-GNU C extension: `goto *e;' evaluates e, including its side effects (here
-pc++).  Goto conversion warns "ignoring side_effect" and drops the increment,
-so the dispatch never advances (and without --unwind symbolic execution does
-not terminate); the C++ front end behaves the same.
+GNU C extension: `goto *e;' evaluates e once, including its side effects (here
+pc++), and jumps to the label whose address is the value.
