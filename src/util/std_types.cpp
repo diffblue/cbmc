@@ -305,3 +305,46 @@ constant_exprt &vector_typet::size()
 {
   return static_cast<constant_exprt &>(add(ID_size));
 }
+
+/// True if \p t1 and \p t2 are structs (or tags of structs) whose data
+/// members, in declaration order, have the same types or are themselves such
+/// structs: the layout-compatible classes of C++ [class.mem.general]/27.  A
+/// value of one such type has the object representation of a value of the
+/// other.  The C and the C++ front ends name the members of the same struct
+/// differently (C++ qualifies them with the class, and the two name an
+/// anonymous member differently), so the types of a struct that C and C++
+/// code exchange by value differ: such a value is converted by
+/// reinterpreting its bytes, not member by member (whose names do not
+/// match).
+bool layout_compatible_structs(
+  const typet &t1,
+  const typet &t2,
+  const namespacet &ns)
+{
+  if(
+    (t1.id() != ID_struct && t1.id() != ID_struct_tag) ||
+    (t2.id() != ID_struct && t2.id() != ID_struct_tag))
+  {
+    return false;
+  }
+  const struct_typet &s1 = t1.id() == ID_struct_tag
+                             ? ns.follow_tag(to_struct_tag_type(t1))
+                             : to_struct_type(t1);
+  const struct_typet &s2 = t2.id() == ID_struct_tag
+                             ? ns.follow_tag(to_struct_tag_type(t2))
+                             : to_struct_type(t2);
+  if(
+    s1.is_incomplete() || s2.is_incomplete() ||
+    s1.components().size() != s2.components().size())
+  {
+    return false;
+  }
+  for(std::size_t i = 0; i < s1.components().size(); ++i)
+  {
+    const typet &c1 = s1.components()[i].type();
+    const typet &c2 = s2.components()[i].type();
+    if(c1 != c2 && !layout_compatible_structs(c1, c2, ns))
+      return false;
+  }
+  return true;
+}

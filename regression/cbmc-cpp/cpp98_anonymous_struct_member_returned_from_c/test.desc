@@ -1,4 +1,4 @@
-KNOWNBUG
+CORE
 main.cpp
 c.c
 ^\[.*assertion\.\d+\] line \d+ returned a: SUCCESS$
@@ -14,9 +14,6 @@ c.c
 ^warning: ignoring
 ^CONVERSION ERROR$
 --
-The C and C++ front ends name the members of an anonymous struct differently
-(C: $anon0, C++: #anon_member1), so the two struct T types conflict when
-linking.  Accesses through pointers and passing by value work around it; a
-struct returned by value from C leaves the members of the anonymous struct
-unconstrained.  Naming the members alike in both front ends would make the
-types identical.
+A struct with an anonymous struct member, returned by value from C and passed
+by value to C: the C and C++ types of struct T are layout-compatible
+([class.mem.general]/27), and all members keep their values.

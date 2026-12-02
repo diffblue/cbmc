@@ -11,9 +11,22 @@ Author: Michael Tautschnig
 
 #include "casting_replace_symbol.h"
 
+#include <util/arith_tools.h>
+#include <util/byte_operators.h>
+#include <util/c_types.h>
 #include <util/pointer_expr.h>
 #include <util/std_code.h>
 #include <util/std_expr.h>
+
+exprt convert_linked_value(
+  const exprt &value,
+  const typet &type,
+  const namespacet &ns)
+{
+  if(layout_compatible_structs(value.type(), type, ns))
+    return make_byte_extract(value, from_integer(0, c_index_type()), type);
+  return typecast_exprt{value, type};
+}
 
 bool casting_replace_symbolt::replace(exprt &dest) const
 {
@@ -52,7 +65,7 @@ bool casting_replace_symbolt::replace(exprt &dest) const
         to_code_type(call->function().type()).return_type())
       {
         call->type() = to_code_type(call->function().type()).return_type();
-        dest = typecast_exprt(*call, type.return_type());
+        dest = convert_linked_value(*call, type.return_type(), ns);
         result = true;
       }
 

@@ -165,7 +165,8 @@ void finalize_linking(
   goto_modelt &dest,
   const replace_symbolt::expr_mapt &type_updates)
 {
-  casting_replace_symbolt object_type_updates;
+  const namespacet ns{dest.symbol_table};
+  casting_replace_symbolt object_type_updates{dest.symbol_table};
   object_type_updates.get_expr_map().insert(
     type_updates.begin(), type_updates.end());
 
@@ -221,13 +222,12 @@ void finalize_linking(
           if(changed && instruction.call_lhs().is_not_nil())
           {
             object_type_updates(instruction.call_lhs());
-            if(
-              instruction.call_lhs().type() !=
-              to_code_type(instruction.call_function().type()).return_type())
+            const typet &return_type =
+              to_code_type(instruction.call_function().type()).return_type();
+            if(instruction.call_lhs().type() != return_type)
             {
-              instruction.call_lhs() = typecast_exprt{
-                instruction.call_lhs(),
-                to_code_type(instruction.call_function().type()).return_type()};
+              instruction.call_lhs() =
+                convert_linked_value(instruction.call_lhs(), return_type, ns);
             }
           }
         }

@@ -1072,4 +1072,9 @@ bool is_constant_or_has_constant_components(
   const typet &type,
   const namespacet &ns);
 
+bool layout_compatible_structs(
+  const typet &t1,
+  const typet &t2,
+  const namespacet &ns);
+
 #endif // CPROVER_UTIL_STD_TYPES_H
