@@ -1,4 +1,4 @@
-KNOWNBUG
+CORE
 main.cpp
 
 ^\[.*assertion\.\d+\] line \d+ operator\(\) defined out of line: SUCCESS$
@@ -14,8 +14,6 @@ main.cpp
 ^warning: ignoring
 ^CONVERSION ERROR$
 --
-N5008 [temp.mem.class], [class.nest]/3, [temp.mem]/1: the out-of-line
-definitions define the members.  typecheck_class_template_member handles only
-some qualified-name shapes (Outer<T>::Nested::f works); these take its silent
-`return; // TODO' branch, the definitions are dropped, and the calls have no
-body.
+N5008 [temp.mem.class], [class.nest]/3, [temp.mem]/1: out-of-line
+definitions of operators and conversion functions of a nested class and of a
+member class template of a class template define those members.

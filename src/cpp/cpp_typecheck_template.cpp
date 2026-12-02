@@ -1272,10 +1272,21 @@ void cpp_typecheckt::define_member_template_of_class(
   const cpp_namet &cpp_name = declarator.name();
   const auto &subs = cpp_name.get_sub();
 
+  // the unqualified-id follows the last `::': a name, `operator X' or
+  // `~name' ([expr.prim.id.unqual])
+  std::size_t unqualified_begin = 0;
+  for(std::size_t i = 0; i < subs.size(); ++i)
+  {
+    if(subs[i].id() == ID_scope_resolution)
+      unqualified_begin = i + 1;
+  }
+  if(unqualified_begin < 2 || unqualified_begin >= subs.size())
+    return;
+
   // resolve the qualifying class scope, component by component
   cpp_scopet *scope = &cpp_scopes.current_scope();
   bool only_namespaces = true;
-  for(std::size_t i = 0; i + 2 < subs.size(); ++i)
+  for(std::size_t i = 0; i + 1 < unqualified_begin; ++i)
   {
     if(subs[i].id() == ID_scope_resolution)
       continue;
@@ -1308,14 +1319,15 @@ void cpp_typecheckt::define_member_template_of_class(
     cpp_scopes.go_to(*scope);
     cpp_declarationt in_namespace = declaration;
     cpp_namet terminal;
-    terminal.get_sub().push_back(subs.back());
+    terminal.get_sub().insert(
+      terminal.get_sub().end(), subs.begin() + unqualified_begin, subs.end());
     terminal.set(ID_C_source_location, cpp_name.source_location());
     in_namespace.declarators()[0].name() = terminal;
     typecheck_function_template(in_namespace);
     return;
   }
 
-  const irep_idt method_name = subs.back().get(ID_identifier);
+  const irep_idt method_name = cpp_name.get_base_name();
   const auto tmpl_ids = scope->lookup(
     method_name, cpp_scopet::QUALIFIED, cpp_idt::id_classt::TEMPLATE);
 
@@ -1426,47 +1438,68 @@ void cpp_typecheckt::typecheck_class_template_member(
 
   PRECONDITION(cpp_name.is_qualified() || cpp_name.has_template_args());
 
+  // The declarator-id is a nested-name-specifier followed by an
+  // unqualified-id ([dcl.meaning.general]/1, [expr.prim.id.unqual]): a name,
+  // `operator X' (an operator-function-id or a conversion-function-id) or
+  // `~name'.  Its shape decides which template the definition is recorded
+  // with; split it at the last `::'.
+  const irept::subt &name_sub = cpp_name.get_sub();
+  std::size_t unqualified_begin = 0;
+  for(std::size_t i = 0; i < name_sub.size(); ++i)
+  {
+    if(name_sub[i].id() == ID_scope_resolution)
+      unqualified_begin = i + 1;
+  }
+  const std::size_t unqualified_size = name_sub.size() - unqualified_begin;
+  const bool unqualified_id_ok =
+    unqualified_begin > 0 &&
+    ((unqualified_size == 1 && name_sub[unqualified_begin].id() == ID_name) ||
+     (unqualified_size == 2 &&
+      name_sub[unqualified_begin].id() == ID_operator) ||
+     (unqualified_size == 2 && name_sub[unqualified_begin].id() == "~" &&
+      name_sub[unqualified_begin + 1].id() == ID_name));
+  // the nested-name-specifier, without its trailing `::', has the
+  // components \p ids
+  const auto qualifier_is = [&](std::initializer_list<irep_idt> ids)
+  {
+    if(!unqualified_id_ok || unqualified_begin != ids.size() + 1)
+      return false;
+    std::size_t i = 0;
+    for(const irep_idt &id : ids)
+    {
+      if(name_sub[i++].id() != id)
+        return false;
+    }
+    return true;
+  };
+  // Outer<args>::Nested::...::  -- classes nested in a class template
+  bool nested_in_class_template = unqualified_id_ok && unqualified_begin >= 5 &&
+                                  name_sub[0].id() == ID_name &&
+                                  name_sub[1].id() == ID_template_args;
+  for(std::size_t i = 2; nested_in_class_template && i + 1 < unqualified_begin;
+      i += 2)
+  {
+    nested_in_class_template = name_sub[i].id() == ID_scope_resolution &&
+                               name_sub[i + 1].id() == ID_name;
+  }
+
   // must be of the form: name1<template_args>::name2
   // or:                  name1<template_args>::operator X
   // or:                  name1<template_args>::~name2
   // or:                  name1::name2 (non-template class)
-  if(
-    cpp_name.get_sub().size() == 4 && cpp_name.get_sub()[0].id() == ID_name &&
-    cpp_name.get_sub()[1].id() == ID_template_args &&
-    cpp_name.get_sub()[2].id() == ID_scope_resolution &&
-    cpp_name.get_sub()[3].id() == ID_name)
+  if(qualifier_is({ID_name, ID_template_args}))
   {
   }
-  else if(
-    cpp_name.get_sub().size() == 5 && cpp_name.get_sub()[0].id() == ID_name &&
-    cpp_name.get_sub()[1].id() == ID_template_args &&
-    cpp_name.get_sub()[2].id() == ID_scope_resolution &&
-    cpp_name.get_sub()[3].id() == ID_operator)
-  {
-  }
-  else if(
-    cpp_name.get_sub().size() == 5 && cpp_name.get_sub()[0].id() == ID_name &&
-    cpp_name.get_sub()[1].id() == ID_template_args &&
-    cpp_name.get_sub()[2].id() == ID_scope_resolution &&
-    cpp_name.get_sub()[3].id() == "~" && cpp_name.get_sub()[4].id() == ID_name)
-  {
-  }
-  else if(
-    cpp_name.get_sub().size() >= 3 &&
-    cpp_name.get_sub().back().id() == ID_name && !cpp_name.has_template_args())
+  else if(unqualified_id_ok && !cpp_name.has_template_args())
   {
     // A member function template of a NON-template class, defined outside
-    // the class body: `A::f', `ns::A::f' or `A::Nested::f'.
+    // the class body: `A::f', `ns::A::f', `A::Nested::f' or
+    // `A::operator()'.
     define_member_template_of_class(declaration);
     return;
   }
-  else if(
-    cpp_name.get_sub().size() == 6 && cpp_name.get_sub()[0].id() == ID_name &&
-    cpp_name.get_sub()[1].id() == ID_scope_resolution &&
-    cpp_name.get_sub()[2].id() == ID_name &&
-    cpp_name.get_sub()[3].id() == ID_template_args &&
-    cpp_name.get_sub()[4].id() == ID_scope_resolution &&
-    cpp_name.get_sub()[5].id() == ID_name)
+  else if(qualifier_is(
+            {ID_name, ID_scope_resolution, ID_name, ID_template_args}))
   {
     // Out-of-line definition of a member of a NESTED class template:
     //   Outer::Inner<args>::method
@@ -1477,44 +1510,27 @@ void cpp_typecheckt::typecheck_class_template_member(
     // without recording it the member's body would exist nowhere and the
     // member would be uninstantiable when ODR-used ([temp.inst]/4).
   }
-  else if(
-    cpp_name.get_sub().size() == 6 && cpp_name.get_sub()[0].id() == ID_name &&
-    cpp_name.get_sub()[1].id() == ID_template_args &&
-    cpp_name.get_sub()[2].id() == ID_scope_resolution &&
-    cpp_name.get_sub()[3].id() == ID_name &&
-    cpp_name.get_sub()[4].id() == ID_scope_resolution &&
-    cpp_name.get_sub()[5].id() == ID_name)
+  else if(nested_in_class_template)
   {
     // Out-of-line definition of a member of a nested (non-template) class of a
-    // class template:  Outer<args>::Nested::member (e.g.
-    // basic_ostream<C,T>::sentry::sentry, [ostream.sentry]).  N5008
+    // class template:  Outer<args>::Nested::member or
+    // Outer<args>::Nested::Deeper::member (e.g.
+    // basic_ostream<C,T>::sentry::sentry, [ostream.sentry]), its destructor
+    // (basic_ostream<C,T>::sentry::~sentry, which flushes the stream when
+    // unitbuf is set, [ostream.sentry]/4) or an operator or conversion
+    // function of it (Outer<T>::Nested::operator()).  N5008
     // [temp.mem.class]/[class.nest]: this defines the member of the nested
     // class of the class template; record it in the OUTER class template's
     // template_methods below so each instantiation converts it.  Previously
-    // this shape fell into the silent-return branch and the definition was
+    // these shapes fell into the silent-return branch and the definition was
     // dropped ("no body for callee sentry::sentry").
   }
-  else if(
-    cpp_name.get_sub().size() == 7 && cpp_name.get_sub()[0].id() == ID_name &&
-    cpp_name.get_sub()[1].id() == ID_template_args &&
-    cpp_name.get_sub()[2].id() == ID_scope_resolution &&
-    cpp_name.get_sub()[3].id() == ID_name &&
-    cpp_name.get_sub()[4].id() == ID_scope_resolution &&
-    cpp_name.get_sub()[5].id() == "~" && cpp_name.get_sub()[6].id() == ID_name)
-  {
-    // the same for the nested class's destructor: Outer<args>::Nested::~Nested
-    // (basic_ostream<C,T>::sentry::~sentry, which flushes the stream when
-    // unitbuf is set, [ostream.sentry]/4).  This shape, too, fell into the
-    // silent-return branch: the destructor of every such object had no body.
-  }
-  else if(
-    cpp_name.get_sub().size() == 7 && cpp_name.get_sub()[0].id() == ID_name &&
-    cpp_name.get_sub()[1].id() == ID_template_args &&
-    cpp_name.get_sub()[2].id() == ID_scope_resolution &&
-    cpp_name.get_sub()[3].id() == ID_name &&
-    cpp_name.get_sub()[4].id() == ID_template_args &&
-    cpp_name.get_sub()[5].id() == ID_scope_resolution &&
-    cpp_name.get_sub()[6].id() == ID_name)
+  else if(qualifier_is(
+            {ID_name,
+             ID_template_args,
+             ID_scope_resolution,
+             ID_name,
+             ID_template_args}))
   {
     // N5008 [temp.mem]/1 + [class.nest]/2: out-of-line definition of a
     // member of a member CLASS TEMPLATE of a class template, written with
@@ -1534,7 +1550,9 @@ void cpp_typecheckt::typecheck_class_template_member(
     // bodiless as before.
     const irep_idt outer_name = cpp_name.get_sub()[0].get(ID_identifier);
     const irep_idt inner_name = cpp_name.get_sub()[3].get(ID_identifier);
-    const irep_idt member_name = cpp_name.get_sub()[6].get(ID_identifier);
+    // a name, `operator X' or `~name' ([expr.prim.id.unqual]), spelled as
+    // the in-class declarator's get_base_name()
+    const irep_idt member_name = cpp_name.get_base_name();
     const auto outer_ids = cpp_scopes.current_scope().lookup(
       outer_name, cpp_scopet::RECURSIVE, cpp_idt::id_classt::TEMPLATE);
     for(const auto *outer_id : outer_ids)
@@ -1640,10 +1658,7 @@ void cpp_typecheckt::typecheck_class_template_member(
                                ? qualifier_namespace
                                : &cpp_scopes.current_scope();
   irep_idt class_tmpl_base_name = cpp_name.get_sub().front().get(ID_identifier);
-  if(
-    cpp_name.get_sub().size() == 6 &&
-    cpp_name.get_sub()[1].id() == ID_scope_resolution &&
-    cpp_name.get_sub()[3].id() == ID_template_args)
+  if(qualifier_is({ID_name, ID_scope_resolution, ID_name, ID_template_args}))
   {
     const irep_idt &outer_name = cpp_name.get_sub()[0].get(ID_identifier);
     const auto outer_ids = cpp_scopes.current_scope().lookup(

@@ -1,0 +1,22 @@
+CORE
+main.cpp
+
+^\[.*assertion\.\d+\] line \d+ conversion function of a member class template: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ overloaded operator\(\): SUCCESS$
+^\[.*assertion\.\d+\] line \d+ destructor of a member class template: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ operator of a doubly nested class: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ member template operator\(\) of a class: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ operator\(\) of a nested class template: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+no body for callee
+--
+N5008 [temp.mem.class], [class.nest]/3, [temp.mem]/1: out-of-line
+definitions of destructors, operators and conversion functions of nested
+classes and member templates define those members.
