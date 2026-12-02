@@ -1,7 +1,7 @@
 KNOWNBUG
 main.cpp
 
-^\[.*assertion\.\d+\] line \d+ derived::create ran the constructor: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ the constructor ran: SUCCESS$
 ^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
 no body for callee
 ^VERIFICATION FAILED$
@@ -10,10 +10,11 @@ no body for callee
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
-^EXIT=70$
 not found
+^Numeric exception
 --
-N5008 [expr.new]/12-15: new(marker) derived(v) calls the class-specific
+N5008 [expr.new]/12-15: new(alloc_marker{}) S calls the class-specific
 placement allocation function, here declared only (its definition is in a
-library).  Goto conversion stops with "function 'base::operatorcpp_new(...)'
-not found" (exit 70) instead of treating it as any function without a body.
+library).  Goto conversion stops with "function 'S::operatorcpp_new(...)' not
+found" and "Numeric exception : 0" (exit 6) instead of treating it as any
+function without a body.

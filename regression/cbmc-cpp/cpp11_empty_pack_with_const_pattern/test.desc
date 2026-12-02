@@ -2,7 +2,6 @@ KNOWNBUG
 main.cpp
 
 ^\[.*assertion\.\d+\] line \d+ count\(\) with const Ts &\.\.\.: SUCCESS$
-^\[.*assertion\.\d+\] line \d+ first\(2\) with an empty const Ts &\.\.\.: SUCCESS$
 ^\[.*assertion\.\d+\] line \d+ count_v\(\) with const Ts\.\.\.: SUCCESS$
 ^\[.*assertion\.\d+\] line \d+ recursive member template: SUCCESS$
 ^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
@@ -17,5 +16,5 @@ main.cpp
 N5008 [temp.deduct.call]/1, [temp.arg.explicit]/4: a trailing function
 parameter pack that matches no argument deduces an empty template parameter
 pack.  With a const-qualified pattern CBMC reports "found no match for symbol
-'count'" (the recursive member template is the shape of a hash-combining
-function in a library header).
+'count'".  The recursive member template is the shape of a hash-combining
+function: its last recursive call deduces an empty pack.

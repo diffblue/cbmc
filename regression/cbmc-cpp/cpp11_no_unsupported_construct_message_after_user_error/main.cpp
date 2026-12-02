@@ -1,9 +1,11 @@
-// An unknown name after an assignment of a std::string: the error is the only
+// An unknown name after a call of a function template: the error is the only
 // message.
-#include <string>
-void f(char *buf)
+template <class T>
+void g(T)
 {
-  std::string s;
-  s = buf;
-  undefined_function(buf);
+}
+void f()
+{
+  g(1);
+  undefined_function();
 }

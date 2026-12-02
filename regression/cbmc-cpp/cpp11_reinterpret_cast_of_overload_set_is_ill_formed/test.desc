@@ -1,20 +1,14 @@
 KNOWNBUG
 main.cpp
 
-^\[.*assertion\.\d+\] line \d+ reinterpret_cast<F>\(overload set\) is ill-formed: SUCCESS$
-^\[.*assertion\.\d+\] line \d+ control: static_cast<F>\(overload set\): SUCCESS$
-^\[.*assertion\.\d+\] line \d+ control: reinterpret_cast<F>\(single\): SUCCESS$
-^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
-^\*\* 1 of \d+ failed
-^VERIFICATION FAILED$
-^EXIT=10$
+^CONVERSION ERROR$
+^EXIT=6$
 ^SIGNAL=0$
 --
 ^warning: ignoring
-^CONVERSION ERROR$
 --
 N5008 [over.over]/1 lists no reinterpret_cast target, so
 reinterpret_cast<F>(mc) with an overload set mc is ill-formed (g++: "overloaded
-function with no contextual type information"); the test checks it through
-SFINAE, so the program is valid.  CBMC accepts the cast and the partial
-specialization is selected.
+function with no contextual type information").  CBMC accepts the cast.
+sfinae.desc checks the same through SFINAE, where CBMC selects the wrong
+partial specialization.
