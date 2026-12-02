@@ -1,4 +1,4 @@
-KNOWNBUG
+CORE
 main.c
 
 ^EXIT=0$
@@ -8,9 +8,9 @@ main.c
 ^warning: ignoring
 no body for callee
 --
-The CPROVER library has no model for any of the <wchar.h> wide-character
-array and string functions (wmemcpy, wmemmove, wmemset, wmemcmp, wmemchr,
-wcslen, ...): calls to them are "no body for callee" and return or write
-nondeterministic values.  libstdc++'s char_traits<wchar_t> uses them, so
-std::char_traits<wchar_t>::copy and std::wstring operations are
-nondeterministic.  gcc runs this program without assertion failure.
+The CPROVER library models the <wchar.h> wide-character array and string
+functions (wmemcpy, wmemmove, wmemset, wmemcmp, wmemchr, wcslen, ...); without
+models, calls to them were "no body for callee" and returned or wrote
+nondeterministic values, which made libstdc++'s char_traits<wchar_t> and
+std::wstring operations nondeterministic.  gcc runs this program without
+assertion failure.
