@@ -1,0 +1,11 @@
+CORE
+reject_missing_enumerator.cpp
+
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+^VERIFICATION
+--
+g++ 13 and clang++ 18 reject the program: CC has no enumerator C.

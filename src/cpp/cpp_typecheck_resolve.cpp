@@ -4173,10 +4173,13 @@ cpp_scopet &cpp_typecheck_resolvet::resolve_scope(
               break;
             }
           }
-          if(mapped.is_not_nil() && mapped.id() == ID_struct_tag)
+          // N5008 [basic.lookup.qual.general]/1, [dcl.enum]/11: a class, a
+          // union or an enumeration (`E::B' names an enumerator)
+          if(
+            mapped.id() == ID_struct_tag || mapped.id() == ID_union_tag ||
+            mapped.id() == ID_c_enum_tag)
           {
-            const irep_idt &scope_id =
-              to_struct_tag_type(mapped).get_identifier();
+            const irep_idt &scope_id = to_tag_type(mapped).get_identifier();
             auto it = cpp_typecheck.cpp_scopes.id_map.find(scope_id);
             if(
               it != cpp_typecheck.cpp_scopes.id_map.end() &&
@@ -4565,13 +4568,26 @@ cpp_scopet &cpp_typecheck_resolvet::resolve_scope(
           if(first.id_class == cpp_idt::id_classt::TEMPLATE_PARAMETER)
           {
             exprt e = convert_template_parameter(first);
-            if(e.id() == ID_type && e.type().id() == ID_struct_tag)
-            {
+            // N5008 [basic.lookup.qual.general]/1, [dcl.enum]/11: the
+            // argument may be a class, a union or an enumeration; `E::B'
+            // then names the enumerator B of the enumeration E, scoped or
+            // not (each enumeration has its scope, see
+            // cpp_typecheck_enum_type)
+            const bool names_tag =
+              e.id() == ID_type &&
+              (e.type().id() == ID_struct_tag ||
+               e.type().id() == ID_union_tag || e.type().id() == ID_c_enum_tag);
+            if(names_tag)
               cpp_typecheck.elaborate_class_template(e.type());
-              const irep_idt &scope_id =
-                to_struct_tag_type(e.type()).get_identifier();
-              cpp_typecheck.cpp_scopes.go_to(
-                cpp_typecheck.cpp_scopes.get_scope(scope_id));
+            const auto tag_scope = names_tag
+                                     ? cpp_typecheck.cpp_scopes.id_map.find(
+                                         to_tag_type(e.type()).get_identifier())
+                                     : cpp_typecheck.cpp_scopes.id_map.end();
+            if(
+              tag_scope != cpp_typecheck.cpp_scopes.id_map.end() &&
+              tag_scope->second->is_scope)
+            {
+              cpp_typecheck.cpp_scopes.go_to(*tag_scope->second);
               template_args.make_nil();
               final_base_name.clear();
               pos++;

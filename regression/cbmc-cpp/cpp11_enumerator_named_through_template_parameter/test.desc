@@ -1,4 +1,4 @@
-KNOWNBUG
+CORE
 main.cpp
 
 ^\[.*assertion\.\d+\] line \d+ E::B for a scoped enumeration: SUCCESS$
@@ -15,7 +15,6 @@ main.cpp
 ^CONVERSION ERROR$
 could not fully type-check
 --
-N5008 [basic.lookup.qual.general]/1, [dcl.enum]/11: E::B with E an enumeration
-type names its enumerator, also through a template parameter and in a partial
-specialization's argument (the shape of a trait for bitmask enumerations).
-CBMC reports only "could not fully type-check ... (unsupported construct)".
+N5008 [basic.lookup.qual.general]/1, [dcl.enum]/11: E::B with E a template
+parameter bound to an enumeration (scoped or not) names its enumerator, also
+in a partial specialization's template argument.
