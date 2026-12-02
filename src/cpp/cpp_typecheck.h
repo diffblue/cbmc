@@ -498,6 +498,19 @@ protected:
 
   void typecheck_class_template_member(cpp_declarationt &declaration);
   void define_member_template_of_class(cpp_declarationt &declaration);
+  /// N5008 [temp.class.general]/3, [temp.spec.partial.member]/1: the class
+  /// template whose member the out-of-line definition with the declarator-id
+  /// \p declarator_name and the template-head \p definition_head defines:
+  /// \p primary when the template arguments of the nested-name-specifier are
+  /// the template parameters in order, otherwise the one of the
+  /// \p partial_specializations (of \p primary) with the same template
+  /// argument list, the template parameters compared by position.
+  /// \return the identifier of the template, empty if none matches
+  irep_idt owning_class_template(
+    const symbolt &primary,
+    const std::vector<irep_idt> &partial_specializations,
+    const cpp_namet &declarator_name,
+    const template_typet &definition_head);
 
   std::string class_template_identifier(
     const irep_idt &base_name,

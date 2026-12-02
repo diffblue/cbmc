@@ -1395,6 +1395,124 @@ void cpp_typecheckt::define_member_template_of_class(
   }
 }
 
+/// The template parameter \p tp's name as written (without scope prefix):
+/// a template parameter is either type-checked (an `ID_type` / symbol
+/// carrying the qualified identifier) or, in a parsed declaration, still a
+/// cpp_declaration with a named declarator.
+static std::string template_parameter_short_name(const template_parametert &tp)
+{
+  if(tp.id() == ID_cpp_declaration)
+  {
+    const auto &d =
+      static_cast<const cpp_declarationt &>(static_cast<const irept &>(tp));
+    if(d.declarators().empty())
+      return "";
+    return id2string(d.declarators().front().name().get_base_name());
+  }
+  const irep_idt id =
+    tp.id() == ID_type ? tp.type().get(ID_identifier) : tp.get(ID_identifier);
+  const std::string ids = id2string(id);
+  const auto pos = ids.rfind("::");
+  return pos != std::string::npos ? ids.substr(pos + 2) : ids;
+}
+
+/// The parsed template arguments \p args with the names of the template
+/// parameters \p params replaced by their positions (`#0`, `#1`, ...):
+/// N5008 [temp.class.general]/3, [temp.over.link]/6 -- argument lists that
+/// differ only in the names of the template parameters are equivalent.
+static irept
+positional_template_args(const irept &args, const template_typet &params)
+{
+  std::map<std::string, std::string> rename;
+  std::size_t index = 0;
+  for(const auto &tp : params.template_parameters())
+  {
+    const std::string name = template_parameter_short_name(tp);
+    if(!name.empty())
+      rename.emplace(name, "#" + std::to_string(index));
+    ++index;
+  }
+  irept copy = args;
+  std::function<void(irept &)> walk = [&](irept &n)
+  {
+    if(n.id() == ID_name)
+    {
+      const auto it = rename.find(id2string(n.get(ID_identifier)));
+      if(it != rename.end())
+        n.set(ID_identifier, it->second);
+    }
+    for(auto &sub : n.get_sub())
+      walk(sub);
+    for(auto &named : n.get_named_sub())
+    {
+      if(!irept::is_comment(named.first))
+        walk(named.second);
+    }
+  };
+  walk(copy);
+  return copy;
+}
+
+irep_idt cpp_typecheckt::owning_class_template(
+  const symbolt &primary,
+  const std::vector<irep_idt> &partial_specializations,
+  const cpp_namet &declarator_name,
+  const template_typet &definition_head)
+{
+  const irept *qualifier_args = nullptr;
+  for(const auto &sub : declarator_name.get_sub())
+  {
+    if(sub.id() == ID_template_args)
+    {
+      qualifier_args = &sub;
+      break;
+    }
+  }
+  if(qualifier_args == nullptr)
+    return irep_idt{};
+  const irept args = positional_template_args(
+    qualifier_args->find(ID_arguments), definition_head);
+
+  // the primary template: the arguments are the template parameters in
+  // order ([temp.class.general]/3); a parameter pack is followed by `...'
+  {
+    const auto &primary_params =
+      to_cpp_declaration(primary.type).template_type().template_parameters();
+    const auto &arguments = args.get_sub();
+    bool identity = arguments.size() == primary_params.size();
+    for(std::size_t i = 0; identity && i < arguments.size(); ++i)
+    {
+      const irept *arg = &arguments[i];
+      while(arg->id() == ID_ambiguous || arg->id() == ID_type)
+        arg = &arg->find(ID_type);
+      identity =
+        arg->id() == ID_cpp_name && arg->get_sub().size() == 1 &&
+        arg->get_sub().front().id() == ID_name &&
+        arg->get_sub().front().get(ID_identifier) == "#" + std::to_string(i);
+    }
+    if(identity)
+      return primary.name;
+  }
+
+  // [temp.spec.partial.member]/1: the template argument list of a member of
+  // a partial specialization is that of the partial specialization
+  for(const irep_idt &partial : partial_specializations)
+  {
+    const symbolt &partial_symbol = lookup(partial);
+    if(partial_symbol.type.get(ID_specialization_of) != primary.name)
+      continue;
+    const cpp_declarationt &partial_declaration =
+      to_cpp_declaration(partial_symbol.type);
+    const irept partial_args = positional_template_args(
+      partial_declaration.partial_specialization_args().find(ID_arguments),
+      partial_declaration.template_type());
+    if(partial_args == args)
+      return partial;
+  }
+
+  return irep_idt{};
+}
+
 void cpp_typecheckt::typecheck_class_template_member(
   cpp_declarationt &declaration)
 {
@@ -1695,7 +1813,9 @@ void cpp_typecheckt::typecheck_class_template_member(
     cpp_scopet::id_classt::TEMPLATE); // must be template
 
   // remove any specializations and non-class templates (e.g., constructor
-  // templates that share the class name)
+  // templates that share the class name); keep the partial specializations
+  // aside, the definition may be one of a member of theirs
+  std::vector<irep_idt> partial_specializations;
   for(auto it = id_set.begin(); it != id_set.end();)
   {
     auto next = it;
@@ -1705,6 +1825,16 @@ void cpp_typecheckt::typecheck_class_template_member(
       sym.type.find(ID_specialization_of).is_not_nil() ||
       !to_cpp_declaration(sym.type).is_class_template())
     {
+      if(
+        sym.type.find(ID_specialization_of).is_not_nil() &&
+        to_cpp_declaration(sym.type).is_class_template() &&
+        !to_cpp_declaration(sym.type)
+           .template_type()
+           .template_parameters()
+           .empty())
+      {
+        partial_specializations.push_back(sym.name);
+      }
       id_set.erase(it);
     }
     it = next;
@@ -1738,7 +1868,25 @@ void cpp_typecheckt::typecheck_class_template_member(
   }
 
   const cpp_idt &cpp_id = **(id_set.begin());
-  symbolt &template_symbol = symbol_table.get_writeable_ref(cpp_id.identifier);
+  const symbolt &primary_template = lookup(cpp_id.identifier);
+
+  // N5008 [temp.class.general]/3, [temp.spec.partial.member]/1: the
+  // template-id in the nested-name-specifier names the class template whose
+  // member is defined -- the primary template when its template arguments
+  // are the template parameters in order (`st<T>'), otherwise the partial
+  // specialization with the same template argument list (`st<T *>').
+  // Record the definition with that template: the instances of a template
+  // get the definitions recorded with it (instantiate_template).
+  const irep_idt owner = owning_class_template(
+    primary_template,
+    partial_specializations,
+    cpp_name,
+    declaration.template_type());
+  // (instantiate_template reads the mark)
+  if(owner == primary_template.name)
+    declaration.set(irep_idt{"#defines_member_of_primary"}, true);
+  symbolt &template_symbol = symbol_table.get_writeable_ref(
+    owner.empty() ? primary_template.name : owner);
 
   exprt &template_methods =
     static_cast<exprt &>(template_symbol.value.add(ID_template_methods));
@@ -1773,6 +1921,11 @@ void cpp_typecheckt::typecheck_class_template_member(
     // parameters than the class template args.
     if(n_method_params > n_class_params)
     {
+      // the instances of a partial specialization are not named after its
+      // own template arguments (inst_id below); their member templates get
+      // the definition when instantiated (instantiate_template)
+      if(!owner.empty() && owner != primary_template.name)
+        continue;
       // Partially instantiate: substitute class template params,
       // keep method-only params, register as function template
       // in the instantiated class scope.

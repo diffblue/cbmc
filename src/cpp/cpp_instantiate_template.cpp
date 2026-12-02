@@ -6478,6 +6478,10 @@ skip_pack_removal_ft:
         {
           cs->type.set(irep_idt{"#spec_template_packs"}, spec_bindings);
         }
+        // the class template (primary or partial specialization) this is an
+        // instance of: its members' out-of-line definitions are those
+        // recorded with it ([temp.spec.partial.member]/1)
+        cs->type.set(irep_idt{"#class_template"}, template_symbol.name);
       }
     };
 
@@ -6626,7 +6630,34 @@ skip_pack_removal_ft:
       // filters out methods of partial specializations (e.g.,
       // vector<bool, _Alloc>::_M_insert_range) when instantiating the
       // primary template (e.g., vector<unsigned int, allocator<...>>).
-      if(!method_decl.declarators().empty())
+      // N5008 [temp.spec.partial.member]/1: a definition known to define a
+      // member of this template -- one of the primary template's (marked
+      // so) or one recorded with this partial specialization -- is this
+      // template's; its qualifier spells the partial specialization's
+      // pattern (`st<T *>'), not the arguments of the instance.
+      const bool member_of_this_template =
+        method_decl.get_bool(irep_idt{"#defines_member_of_primary"}) ||
+        template_symbol.type.find(ID_specialization_of).is_not_nil();
+      // The member functions of an instance of a partial specialization get
+      // their out-of-line definitions when the deferred members are moved
+      // to method_bodies below, where the parameter packs of the
+      // specialization's arguments are expanded (`fn<R(Args...)>::f(Args...
+      // args)' for fn<int(int, int)>); converting the definition here,
+      // qualifier included, does not expand them.  Members of its nested
+      // classes (`st<T *>::N::h') are not among those deferred members.
+      if(
+        template_symbol.type.find(ID_specialization_of).is_not_nil() &&
+        !method_decl.declarators().empty() &&
+        method_decl.declarators().front().type().id() == ID_function_type &&
+        std::count_if(
+          method_decl.declarators().front().name().get_sub().begin(),
+          method_decl.declarators().front().name().get_sub().end(),
+          [](const irept &sub)
+          { return sub.id() == ID_scope_resolution; }) == 1)
+      {
+        continue;
+      }
+      if(!method_decl.declarators().empty() && !member_of_this_template)
       {
         const auto &name = method_decl.declarators().front().name();
         bool skip = false;
@@ -6798,10 +6829,20 @@ skip_pack_removal_ft:
               // templates, too ([basic.scope.scope]/4): the definitions
               // must be those recorded with this class template or, for a
               // partial specialization, with its primary template, which
-              // keeps them (typecheck_class_template_member).
+              // keeps those it cannot tell apart
+              // (typecheck_class_template_member).  N5008
+              // [temp.spec.partial.member]/1: one known to define a member
+              // of the primary template (`st<T>::f') is not a member of the
+              // partial specialization (`st<T *>').
               if(
                 tsp.first != template_symbol.name &&
                 tsp.first != template_symbol.type.get(ID_specialization_of))
+              {
+                continue;
+              }
+              if(
+                tsp.first != template_symbol.name &&
+                md.get_bool(irep_idt{"#defines_member_of_primary"}))
               {
                 continue;
               }
@@ -7123,6 +7164,27 @@ skip_pack_removal_ft:
       }
     } imft_guard{instantiating_member_function_template, saved_imft};
     symbolt &symb = symbol_table.get_writeable_ref(class_name);
+    // N5008 [temp.class.general]/3, [temp.spec.partial.member]/1: the
+    // out-of-line definition \p md, recorded with the class template
+    // \p owner, may define a member of the enclosing class: a member of a
+    // partial specialization is defined by the definitions recorded with it,
+    // or with its primary template if typecheck_class_template_member could
+    // not tell which template they belong to; a member of a primary
+    // template is not defined by those of a partial specialization.  Without
+    // a record of the enclosing class's template, any is accepted.
+    const irep_idt enclosing_class_template =
+      symb.type.get(irep_idt{"#class_template"});
+    const auto defines_member_of_enclosing_class =
+      [&](const irep_idt &owner, const cpp_declarationt &md)
+    {
+      if(enclosing_class_template.empty() || owner == enclosing_class_template)
+        return true;
+      const symbolt *class_template =
+        symbol_table.lookup(enclosing_class_template);
+      return class_template != nullptr &&
+             owner == class_template->type.get(ID_specialization_of) &&
+             !md.get_bool(irep_idt{"#defines_member_of_primary"});
+    };
     // N5008 [temp.mem]/1 + [temp.inst]/3.1, 4: a member template of a class
     // template specialization is instantiated with BOTH the enclosing
     // class's bindings and its own.  The map built above holds the member
@@ -7221,6 +7283,8 @@ skip_pack_removal_ft:
             if(md.declarators()[0].name().get_base_name() != method_base)
               continue;
             if(md.declarators()[0].find(ID_value).is_nil())
+              continue;
+            if(!defines_member_of_enclosing_class(sp.first, md))
               continue;
             // Verify this is a member function template
             const template_typet &md_tt = md.template_type();
@@ -7795,7 +7859,8 @@ skip_pack_removal_ft:
             md.declarators()[0].name().get_base_name() != member_base_name ||
             md.declarators()[0].find(ID_value).is_nil() ||
             md.find(ID_template_type).is_nil() || !signature_matches(md) ||
-            !owned_by_member_class(tsp.first))
+            !owned_by_member_class(tsp.first) ||
+            !defines_member_of_enclosing_class(tsp.first, md))
           {
             continue;
           }
@@ -7835,6 +7900,8 @@ skip_pack_removal_ft:
           if(md.find(ID_template_type).is_nil())
             continue;
           if(!owned_by_member_class(tsp.first))
+            continue;
+          if(!defines_member_of_enclosing_class(tsp.first, md))
             continue;
           if(
             md.template_type().template_parameters().size() <

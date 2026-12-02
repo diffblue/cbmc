@@ -1,0 +1,25 @@
+CORE
+main.cpp
+
+^\[.*assertion\.\d+\] line \d+ member function: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ static data member: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ member template: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ constructor: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ member of a nested class: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ instantiated before the definition: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ non-type arguments: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ pack in the argument list: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ pointer pattern: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+no body for callee
+--
+N5008 [temp.spec.partial.member]/1, [temp.class.general]/3: out-of-line
+definitions name the primary template or a partial specialization by their
+template argument lists, and define the members of that template.
