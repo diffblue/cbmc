@@ -1,0 +1,19 @@
+CORE
+main.cpp
+
+^\[.*assertion\.\d+\] line \d+ difference: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ cast with typename: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ current instantiation in the class: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ current instantiation out of line: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ block-scope statements: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [temp.res.general]/4-6, [temp.dep.type]/1, /5: tdata<T>::type without
+typename is an expression; A<T> in A's members is the current instantiation.

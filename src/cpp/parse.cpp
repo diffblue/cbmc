@@ -25,6 +25,7 @@ Author: Daniel Kroening, kroening@cs.cmu.edu
 #include "cpp_parser.h"
 #include "cpp_token_buffer.h"
 
+#include <algorithm>
 #include <cctype>
 #include <cstring>
 #include <functional>
@@ -442,6 +443,9 @@ protected:
 
   std::size_t number_of_errors;
   irep_idt current_function;
+  /// the names in the nested-name-specifiers of the declarator-ids of the
+  /// function definitions whose bodies are being parsed, outermost first
+  std::vector<irep_idt> definition_qualifier_names;
 
   void merge_types(const typet &src, typet &dest);
   void apply_pragma_pack(cpp_declarationt &declaration, int pack);
@@ -13138,15 +13142,24 @@ bool Parser::rFunctionBody(cpp_declaratort &declarator)
     const irep_idt enclosing_function = current_function;
     current_function=cpp_name.get_base_name();
 
-    if(auto body = rCompoundStatement())
-      declarator.value() = std::move(*body);
-    else
+    // N5008 [temp.dep.type]/1.2, /1.4: in the definition of a member of a
+    // class template, the class named by the declarator-id's
+    // nested-name-specifier is the current instantiation
+    // (names_member_of_type_template_parameter)
+    const std::size_t enclosing_qualifiers = definition_qualifier_names.size();
+    const auto &name_sub = cpp_name.get_sub();
+    for(std::size_t i = 0; i + 1 < name_sub.size(); ++i)
     {
-      current_function = enclosing_function;
-      return false;
+      if(name_sub[i].id() == ID_name)
+        definition_qualifier_names.push_back(name_sub[i].get(ID_identifier));
     }
 
+    auto body = rCompoundStatement();
+    definition_qualifier_names.resize(enclosing_qualifiers);
     current_function = enclosing_function;
+    if(!body)
+      return false;
+    declarator.value() = std::move(*body);
 
     return true;
   }
@@ -15013,25 +15026,92 @@ Parser::rOtherDeclStatement(cpp_storage_spect &storage_spec, typet &cv_q)
 }
 
 /// N5008 [temp.res.general]/4-5: a qualified name whose nested-name-specifier
-/// is a type template parameter, `T::x`, names a member of an unknown
-/// specialization, which outside a type-only context denotes a type only
-/// after `typename`.  Visual Studio, permissive by default, defers this to
-/// the instantiation.
+/// is a type template parameter, `T::x`, or a template-id with a template
+/// argument that depends on a template parameter, `tbase<T>::x`, names a
+/// member of an unknown specialization ([temp.dep.type]/5), which outside a
+/// type-only context denotes a type only after `typename`.  Visual Studio,
+/// permissive by default, defers this to the instantiation.
 /// \return whether \p name is such a name, without `typename`
 bool Parser::names_member_of_type_template_parameter(const irept &name)
 {
   if(msvc_concepts || name.id() != ID_cpp_name || name.get_bool(ID_typename))
     return false;
   const auto &sub = name.get_sub();
+  if(sub.size() < 3 || sub[0].id() != ID_name)
+    return false;
+  if(sub[1].id() == ID_scope_resolution)
+  {
+    const new_scopet *found = lookup_id(sub[0].get(ID_identifier));
+    return found != nullptr &&
+           found->kind == new_scopet::kindt::TYPE_TEMPLATE_PARAMETER;
+  }
+  // N5008 [temp.dep.type]/7, [temp.dep.type]/9: `tbase<T>::x' with a
+  // template argument that depends on a template parameter names a member
+  // of an unknown specialization, too -- unless tbase<T> is the current
+  // instantiation ([temp.dep.type]/1), which the parser does not tell apart
+  // from other specializations of an enclosing class template (or of one it
+  // cannot name, a partial specialization): those are left alone
   if(
-    sub.size() < 3 || sub[0].id() != ID_name ||
-    sub[1].id() != ID_scope_resolution)
+    sub.size() < 4 || sub[1].id() != ID_template_args ||
+    sub[2].id() != ID_scope_resolution)
   {
     return false;
   }
-  const new_scopet *found = lookup_id(sub[0].get(ID_identifier));
-  return found != nullptr &&
-         found->kind == new_scopet::kindt::TYPE_TEMPLATE_PARAMETER;
+  const irep_idt &template_name = sub[0].get(ID_identifier);
+  const new_scopet *found = lookup_id(template_name);
+  if(
+    found == nullptr || (found->kind != new_scopet::kindt::CLASS_TEMPLATE &&
+                         found->kind != new_scopet::kindt::TYPEDEF))
+  {
+    return false;
+  }
+  for(const new_scopet *scope = current_scope; scope != nullptr;
+      scope = scope->parent)
+  {
+    if(
+      (scope->kind == new_scopet::kindt::CLASS_TEMPLATE ||
+       scope->kind == new_scopet::kindt::TAG) &&
+      (scope->id == template_name ||
+       id2string(scope->id).compare(0, 5, "#anon") == 0))
+    {
+      return false;
+    }
+  }
+  if(
+    std::find(
+      definition_qualifier_names.begin(),
+      definition_qualifier_names.end(),
+      template_name) != definition_qualifier_names.end())
+  {
+    return false;
+  }
+  std::function<bool(const irept &)> depends = [&](const irept &node)
+  {
+    if(node.id() == ID_name)
+    {
+      const new_scopet *n = lookup_id(node.get(ID_identifier));
+      if(
+        n != nullptr &&
+        (n->kind == new_scopet::kindt::TYPE_TEMPLATE_PARAMETER ||
+         n->kind == new_scopet::kindt::NON_TYPE_TEMPLATE_PARAMETER ||
+         n->kind == new_scopet::kindt::TEMPLATE_TEMPLATE_PARAMETER))
+      {
+        return true;
+      }
+    }
+    for(const auto &s : node.get_sub())
+    {
+      if(depends(s))
+        return true;
+    }
+    for(const auto &named : node.get_named_sub())
+    {
+      if(!irept::is_comment(named.first) && depends(named.second))
+        return true;
+    }
+    return false;
+  };
+  return depends(sub[1]);
 }
 
 /// Whether the unqualified name a parenthesised nested declarator parsed
