@@ -13093,10 +13093,11 @@ void cpp_typecheckt::typecheck_expr(exprt &expr)
   // &(*)(const exprt &)>(to_symbol_expr)' (CBMC's own
   // statement_list_parser.cpp, dog-fooding), also of a C-style cast
   // ([expr.cast]): gnulib's `(void const *(*)(void const *, int,
-  // size_t))(::memchr)' selects one of the C++ library's memchr overloads
+  // size_t))(::memchr)' selects one of the C++ library's memchr overloads.
+  // A reinterpret_cast ([expr.reinterpret.cast]) is no such target: the
+  // operand must denote a function on its own.
   if(
-    (expr.id() == ID_static_cast || expr.id() == ID_reinterpret_cast ||
-     expr.id() == "explicit-typecast") &&
+    (expr.id() == ID_static_cast || expr.id() == "explicit-typecast") &&
     expr.operands().size() == 1 &&
     (to_unary_expr(expr).op().id() == ID_cpp_name ||
      (to_unary_expr(expr).op().id() == ID_address_of &&

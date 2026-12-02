@@ -1,4 +1,4 @@
-KNOWNBUG
+CORE
 main.cpp
 
 ^CONVERSION ERROR$
@@ -8,7 +8,6 @@ main.cpp
 ^warning: ignoring
 --
 N5008 [over.over]/1 lists no reinterpret_cast target, so
-reinterpret_cast<F>(mc) with an overload set mc is ill-formed (g++: "overloaded
-function with no contextual type information").  CBMC accepts the cast.
-sfinae.desc checks the same through SFINAE, where CBMC selects the wrong
-partial specialization.
+reinterpret_cast<F>(mc) with an overload set mc is ill-formed (g++:
+"overloaded function with no contextual type information").  sfinae.desc
+checks the same through SFINAE.

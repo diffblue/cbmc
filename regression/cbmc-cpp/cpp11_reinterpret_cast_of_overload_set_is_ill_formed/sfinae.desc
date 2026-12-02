@@ -1,4 +1,4 @@
-KNOWNBUG
+CORE
 sfinae.cpp
 
 ^\[.*assertion\.\d+\] line \d+ reinterpret_cast<F>\(overload set\) is ill-formed: SUCCESS$
@@ -15,5 +15,4 @@ sfinae.cpp
 --
 N5008 [over.over]/1 lists no reinterpret_cast target, so
 reinterpret_cast<F>(mc) with an overload set mc is ill-formed; the test checks
-it through SFINAE, so the program is valid.  CBMC accepts the cast and the
-partial specialization is selected.
+it through SFINAE, so the program is valid and the primary template is used.
