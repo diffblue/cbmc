@@ -384,10 +384,12 @@ library headers use their concepts code paths.  Remaining limitations:
   concept template parameter").
 
 - Subsumption ([temp.constr.order], [temp.func.order]/6.2.2) orders
-  function templates constrained by type-constraints or by a
-  requires-clause after the template head, and partial specializations,
-  but not function templates constrained by trailing requires-clauses
-  (cpp20_subsumption_of_trailing_requires_clauses, KNOWNBUG).
+  function templates constrained by type-constraints, by a requires-clause
+  after the template head or by a trailing requires-clause
+  (cpp20_subsumption_of_trailing_requires_clauses), and partial
+  specializations.  Two viable function templates whose constraints are
+  satisfied but neither of which subsumes the other are not reported as an
+  ambiguous call ([over.match.best.general]/2); the first one is called.
 
 ---
 

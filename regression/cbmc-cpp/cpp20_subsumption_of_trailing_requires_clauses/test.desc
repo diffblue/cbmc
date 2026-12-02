@@ -1,4 +1,4 @@
-KNOWNBUG
+CORE
 main.cpp
 --cpp20
 ^\[.*assertion\.\d+\] line \d+ type-constraint form: SUCCESS$
@@ -14,9 +14,8 @@ main.cpp
 ^warning: ignoring
 ^CONVERSION ERROR$
 --
-N5008 [temp.func.order]/6.2.2, [temp.constr.order],
-[over.match.best.general]/2.6: of two otherwise equivalent function templates,
-the one whose (trailing) requires-clause subsumes the other's is more
-specialized, so g('a') calls the Tiny overload.  The type-constraint and the
-template-head forms work; with trailing requires-clauses CBMC calls the Small
-overload.
+N5008 [temp.over.link]/7, [temp.func.order]/6.2.2, [temp.constr.order]: of
+two function templates that differ only in their constraints, the one whose
+constraints subsume the other's is more specialized, for constraints given as
+type-constraints, as a requires-clause after the template head and as a
+trailing requires-clause.

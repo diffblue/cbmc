@@ -3871,6 +3871,14 @@ bool cpp_typecheckt::function_template_signatures_equivalent(
     forward.template_type().find(ID_C_requires_clause) !=
     candidate.template_type().find(ID_C_requires_clause))
     return false;
+  // ... and equivalent trailing requires-clauses ([temp.over.link]/7)
+  if(
+    !forward.declarators().empty() && !candidate.declarators().empty() &&
+    forward.declarators().front().find(ID_C_requires_clause) !=
+      candidate.declarators().front().find(ID_C_requires_clause))
+  {
+    return false;
+  }
   for(std::size_t i = 0; i < fp.size(); ++i)
   {
     if(fp[i].get("#C_concept_constraint") != cp[i].get("#C_concept_constraint"))

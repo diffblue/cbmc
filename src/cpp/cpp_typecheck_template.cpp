@@ -691,6 +691,102 @@ static void carry_over_default_arguments(
   }
 }
 
+/// N5008 [temp.over.link]/6-7, [temp.spec.partial.general]/2: templates that
+/// differ in their constraints are distinct.  A suffix that identifies the
+/// constraint-expression \p req_expr in a template's identifier: the whole
+/// expression -- including negations and the requirements' TYPE operands,
+/// which live in named sub-nodes -- is rendered, so that no two constraints
+/// collide.
+static std::string constraint_identifier_suffix(const irept &req_expr)
+{
+  // The rendering must be stable across the constraint's life: its
+  // expression is type-checked in place when the constraint is
+  // evaluated (names become symbols and constants), and the identifier
+  // is recomputed at every redeclaration lookup.  Render the tree's
+  // node ids and identifiers only -- the structure, the operators and
+  // the names -- never types or values.
+  std::string rendering;
+  std::function<void(const irept &)> render = [&](const irept &node)
+  {
+    rendering += id2string(node.id());
+    const irep_idt &nm = node.get(ID_identifier);
+    if(!nm.empty())
+      rendering += "=" + id2string(nm);
+    rendering += '(';
+    // N5008 [temp.over.link]/5, [basic.lookup]: a name denotes the
+    // same entity however it is qualified; a redeclaration may spell
+    // the concept `__char' and the definition `__format::__char'
+    // (libstdc++ 16's <format>, `__formatter_ptr').  Render a
+    // qualified name by its last component and template arguments.
+    if(node.id() == ID_cpp_name)
+    {
+      const auto &subs = node.get_sub();
+      std::size_t last_name = subs.size();
+      for(std::size_t i = 0; i < subs.size(); ++i)
+        if(subs[i].id() == ID_name)
+          last_name = i;
+      for(std::size_t i = 0; i < subs.size(); ++i)
+      {
+        if(i < last_name && subs[i].id() != ID_template_args)
+          continue;
+        render(subs[i]);
+        rendering += ',';
+      }
+      rendering += ')';
+      return;
+    }
+    for(const auto &sub : node.get_sub())
+    {
+      render(sub);
+      rendering += ',';
+    }
+    for(const auto &ns : node.get_named_sub())
+    {
+      const std::string key = id2string(ns.first);
+      // N5008 [temp.friend]/9: a friend template whose constraint
+      // depends on an enclosing template's parameter is a distinct
+      // template in each specialization of the enclosing class.  The
+      // enclosing argument is substituted into the clause as a tag type
+      // (cpp_typecheck_compound_type) in a template argument's `type';
+      // render it, it is stable.
+      if(
+        ns.first == ID_type &&
+        (ns.second.id() == ID_struct_tag || ns.second.id() == ID_union_tag ||
+         ns.second.id() == ID_c_enum_tag))
+      {
+        rendering += "type:" + id2string(ns.second.id()) + "=" +
+                     id2string(ns.second.get(ID_identifier)) + ",";
+        continue;
+      }
+      if(key.empty() || key[0] == '#' || ns.first == ID_type)
+        continue;
+      rendering += key + ':';
+      render(ns.second);
+      rendering += ',';
+    }
+    rendering += ')';
+  };
+  render(req_expr);
+  // Identifiers are parsed downstream (scope prefixes, `tag-` insertion,
+  // signature suffixes); keep the structural rendering out of them and
+  // append its hash, prefixed by the constraint's leading names for
+  // readability.
+  std::string names;
+  std::function<void(const irept &)> leading_names = [&](const irept &n)
+  {
+    if(names.size() > 60)
+      return;
+    const irep_idt &nm = n.get(ID_identifier);
+    if(n.id() == ID_name && !nm.empty())
+      names += (names.empty() ? "" : "&&") + id2string(nm);
+    for(const auto &sub : n.get_sub())
+      leading_names(sub);
+  };
+  leading_names(req_expr);
+  return "#req_" + names + "_" +
+         std::to_string(std::hash<std::string>{}(rendering));
+}
+
 void cpp_typecheckt::typecheck_function_template(cpp_declarationt &declaration)
 {
   PRECONDITION(declaration.declarators().size() == 1);
@@ -834,6 +930,16 @@ void cpp_typecheckt::typecheck_function_template(cpp_declarationt &declaration)
     template_identifier += "$const";
   if(has_volatile(static_cast<const typet &>(declarator.method_qualifier())))
     template_identifier += "$volatile";
+  // N5008 [temp.over.link]/7: function templates with the same signature
+  // but different trailing requires-clauses ([dcl.decl.general]/4) are not
+  // equivalent -- distinct, overloaded templates that partial ordering ranks
+  // by their constraints ([temp.func.order]/6.2.2).  With one identifier the
+  // second was only kept as an alternative tried when the first one's
+  // constraints were not satisfied.
+  const irept &trailing_requires = declarator.find(ID_C_requires_clause);
+  if(trailing_requires.is_not_nil() && trailing_requires.id() != ID_nil)
+    template_identifier +=
+      "#trailing" + constraint_identifier_suffix(trailing_requires);
   irep_idt symbol_name = template_identifier;
 
   bool has_value = declarator.find(ID_value).is_not_nil();
@@ -2356,100 +2462,11 @@ std::string cpp_typecheckt::class_template_identifier(
   // specializations with the same argument pattern but different
   // requires-clauses are distinct (libstdc++'s three
   // `__iter_concept_impl<_Iter>` specializations differ only in their
-  // constraints).  Render the whole constraint-expression -- including
-  // negations and the requirements' TYPE operands, which live in named
-  // sub-nodes -- into the identifier, so that no two constraints collide.
+  // constraints).
   {
     const auto &req_expr = template_type.find(ID_C_requires_clause);
     if(req_expr.is_not_nil() && req_expr.id() != ID_nil)
-    {
-      // The rendering must be stable across the constraint's life: its
-      // expression is type-checked in place when the constraint is
-      // evaluated (names become symbols and constants), and the identifier
-      // is recomputed at every redeclaration lookup.  Render the tree's
-      // node ids and identifiers only -- the structure, the operators and
-      // the names -- never types or values.
-      std::string rendering;
-      std::function<void(const irept &)> render = [&](const irept &node)
-      {
-        rendering += id2string(node.id());
-        const irep_idt &nm = node.get(ID_identifier);
-        if(!nm.empty())
-          rendering += "=" + id2string(nm);
-        rendering += '(';
-        // N5008 [temp.over.link]/5, [basic.lookup]: a name denotes the
-        // same entity however it is qualified; a redeclaration may spell
-        // the concept `__char' and the definition `__format::__char'
-        // (libstdc++ 16's <format>, `__formatter_ptr').  Render a
-        // qualified name by its last component and template arguments.
-        if(node.id() == ID_cpp_name)
-        {
-          const auto &subs = node.get_sub();
-          std::size_t last_name = subs.size();
-          for(std::size_t i = 0; i < subs.size(); ++i)
-            if(subs[i].id() == ID_name)
-              last_name = i;
-          for(std::size_t i = 0; i < subs.size(); ++i)
-          {
-            if(i < last_name && subs[i].id() != ID_template_args)
-              continue;
-            render(subs[i]);
-            rendering += ',';
-          }
-          rendering += ')';
-          return;
-        }
-        for(const auto &sub : node.get_sub())
-        {
-          render(sub);
-          rendering += ',';
-        }
-        for(const auto &ns : node.get_named_sub())
-        {
-          const std::string key = id2string(ns.first);
-          // N5008 [temp.friend]/9: a friend template whose constraint
-          // depends on an enclosing template's parameter is a distinct
-          // template in each specialization of the enclosing class.  The
-          // enclosing argument is substituted into the clause as a tag type
-          // (cpp_typecheck_compound_type) in a template argument's `type';
-          // render it, it is stable.
-          if(
-            ns.first == ID_type &&
-            (ns.second.id() == ID_struct_tag ||
-             ns.second.id() == ID_union_tag || ns.second.id() == ID_c_enum_tag))
-          {
-            rendering += "type:" + id2string(ns.second.id()) + "=" +
-                         id2string(ns.second.get(ID_identifier)) + ",";
-            continue;
-          }
-          if(key.empty() || key[0] == '#' || ns.first == ID_type)
-            continue;
-          rendering += key + ':';
-          render(ns.second);
-          rendering += ',';
-        }
-        rendering += ')';
-      };
-      render(req_expr);
-      // Identifiers are parsed downstream (scope prefixes, `tag-` insertion,
-      // signature suffixes); keep the structural rendering out of them and
-      // append its hash, prefixed by the constraint's leading names for
-      // readability.
-      std::string names;
-      std::function<void(const irept &)> leading_names = [&](const irept &n)
-      {
-        if(names.size() > 60)
-          return;
-        const irep_idt &nm = n.get(ID_identifier);
-        if(n.id() == ID_name && !nm.empty())
-          names += (names.empty() ? "" : "&&") + id2string(nm);
-        for(const auto &sub : n.get_sub())
-          leading_names(sub);
-      };
-      leading_names(req_expr);
-      identifier += "#req_" + names + "_" +
-                    std::to_string(std::hash<std::string>{}(rendering));
-    }
+      identifier += constraint_identifier_suffix(req_expr);
     // Also check constraint count string for type-trait-based requires
     const irep_idt &req_str = template_type.get(ID_C_requires_clause);
     if(!req_str.empty() && isdigit(id2string(req_str)[0]))

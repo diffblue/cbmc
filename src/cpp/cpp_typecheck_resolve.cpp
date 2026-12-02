@@ -423,9 +423,22 @@ constraint_normalt concept_normal(
   return {{id2string(name)}};
 }
 
+/// N5008 [dcl.decl.general]/4, [temp.constr.decl]/3.3: the trailing
+/// requires-clause of the function template \p decl (recorded on its
+/// declarator), or nil when it has none.
+const irept &trailing_requires_clause(const cpp_declarationt &decl)
+{
+  static const irept nil_clause{ID_nil};
+  if(decl.declarators().empty())
+    return nil_clause;
+  const irept &req = decl.declarators().front().find(ID_C_requires_clause);
+  return req.id() == ID_nil ? nil_clause : req;
+}
+
 // Associated-constraint normal form of a (function) template declaration: the
 // conjunction of its per-parameter concept constraints (abbreviated
-// `template <Concept T>`) and its requires-clause.  An empty result denotes an
+// `template <Concept T>`), its requires-clause and its trailing
+// requires-clause ([temp.constr.decl]/3).  An empty result denotes an
 // unconstrained declaration (the "true" constraint).
 constraint_normalt template_constraint_normal(
   const symbol_table_baset &symbol_table,
@@ -443,6 +456,10 @@ constraint_normalt template_constraint_normal(
   if(req.is_not_nil() && req.id() != ID_nil)
     parts.push_back(concept_normal_expr(
       symbol_table, static_cast<const exprt &>(req), dnf, 0));
+  const irept &trailing = trailing_requires_clause(decl);
+  if(trailing.id() != ID_nil)
+    parts.push_back(concept_normal_expr(
+      symbol_table, static_cast<const exprt &>(trailing), dnf, 0));
   if(parts.empty())
     return {};
   // A declaration's associated constraints are the conjunction of its
@@ -575,7 +592,8 @@ bool template_is_constrained(const cpp_declarationt &decl)
     if(!p.get("#C_concept_constraint").empty())
       return true;
   const irept &req = decl.template_type().find(ID_C_requires_clause);
-  return req.is_not_nil() && req.id() != ID_nil;
+  return (req.is_not_nil() && req.id() != ID_nil) ||
+         trailing_requires_clause(decl).id() != ID_nil;
 }
 
 // Historical constraint-name spelling of a template declaration, used only for
