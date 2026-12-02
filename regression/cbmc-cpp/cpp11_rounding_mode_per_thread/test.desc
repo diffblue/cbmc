@@ -1,4 +1,4 @@
-KNOWNBUG
+CORE
 main.cpp
 
 ^\[.*assertion\.\d+\] line \d+ main's rounding mode: SUCCESS$
@@ -12,7 +12,5 @@ main.cpp
 ^warning: ignoring
 ^CONVERSION ERROR$
 --
-The floating-point environment is per thread ([cfenv.syn]/1, C11 7.6/2):
-fesetround in another thread does not change main's rounding mode.  The C front
-end declares __CPROVER_rounding_mode thread-local; the C++ front end does not
-(cpp_internal_additions.cpp).
+[cfenv.thread]/1: the floating-point environment has thread storage
+duration, so fesetround in another thread does not change main's rounding mode.

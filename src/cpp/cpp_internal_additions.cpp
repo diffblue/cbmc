@@ -128,9 +128,10 @@ void cpp_internal_additions(std::ostream &out)
   out << "void __delete(void *);" << '\n';
   out << "void __delete_array(void *);" << '\n';
 
-  // float
-  // TODO: should be thread_local
-  out << "int " << configt::rounding_mode_identifier() << " = "
+  // float: the floating-point environment is per thread ([cfenv.syn]/1,
+  // C11 7.6/2), as in the C front end's declaration
+  out << "int " CPROVER_PREFIX "thread_local "
+      << configt::rounding_mode_identifier() << " = "
       << std::to_string(config.ansi_c.rounding_mode) << ';' << '\n';
 
   // pipes, write, read, close
