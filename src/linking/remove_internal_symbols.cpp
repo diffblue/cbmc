@@ -41,13 +41,28 @@ static void get_symbols(
 
     find_symbols_sett new_symbols;
 
-    // ID of named subs of loop contracts, and the bound of a C++
-    // new-expression for an array (side effect cpp_new[])
-    std::vector<irep_idt> loop_contracts_subs{
-      ID_C_spec_loop_invariant, ID_C_spec_decreases, ID_initializer, ID_size};
+    // IDs of named subs that hold expressions which goto conversion turns
+    // into code: those of loop contracts, and those of the C++ new- and
+    // delete-expressions (side effects cpp_new and cpp_new[], statements
+    // cpp_delete and cpp_delete[]): the bound of an array, the initializers,
+    // the call of the allocation function, the deallocation function and its
+    // further arguments, the destructor call, and the most derived object.
+    // A function that only these name, such as a class-specific allocation
+    // function declared without a definition, must not be removed.
+    static const std::vector<irep_idt> named_subs{
+      ID_C_spec_loop_invariant,
+      ID_C_spec_decreases,
+      ID_initializer,
+      ID_size,
+      "#element_initializers",
+      ID_allocation_function,
+      ID_deallocation_function,
+      ID_arguments,
+      ID_destructor,
+      "#deallocated_object"};
 
-    find_type_and_expr_symbols(symbol.type, new_symbols, loop_contracts_subs);
-    find_type_and_expr_symbols(symbol.value, new_symbols, loop_contracts_subs);
+    find_type_and_expr_symbols(symbol.type, new_symbols, named_subs);
+    find_type_and_expr_symbols(symbol.value, new_symbols, named_subs);
 
     for(const auto &s : new_symbols)
     {

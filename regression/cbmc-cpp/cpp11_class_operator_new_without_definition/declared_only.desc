@@ -1,0 +1,18 @@
+CORE
+declared_only.cpp
+
+no body for callee S::operatorcpp_delete
+no body for callee make
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+not found
+^Numeric exception
+--
+N5008 [expr.delete]/7-8, [expr.new]/24: the class-specific deallocation
+function and the function called by an element initializer are declared only;
+their calls are calls of functions without a body.

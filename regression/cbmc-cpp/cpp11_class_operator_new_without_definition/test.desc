@@ -1,4 +1,4 @@
-KNOWNBUG
+CORE
 main.cpp
 
 ^\[.*assertion\.\d+\] line \d+ the constructor ran: SUCCESS$
@@ -15,6 +15,4 @@ not found
 --
 N5008 [expr.new]/12-15: new(alloc_marker{}) S calls the class-specific
 placement allocation function, here declared only (its definition is in a
-library).  Goto conversion stops with "function 'S::operatorcpp_new(...)' not
-found" and "Numeric exception : 0" (exit 6) instead of treating it as any
-function without a body.
+library); goto conversion treats it as any function without a body.
