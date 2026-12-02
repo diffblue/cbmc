@@ -1,4 +1,4 @@
-KNOWNBUG
+CORE
 main.cpp
 
 ^file main\.cpp line \d+ function f: symbol 'undefined_function' is unknown$
@@ -10,10 +10,5 @@ main.cpp
 could not fully type-check
 unsupported construct
 --
-The program is ill-formed (undefined_function is undeclared), and CBMC reports
-that.  After it, it also reports "C++ front-end could not fully type-check 'f'
-(unsupported construct)", which calls an invalid program an unsupported
-construct.  This happens whenever the body instantiated a template before the
-error: typecheck_method_bodies then treats the failure as one absorbed inside
-a template instantiation (had_template_instantiation) even though it was
-already diagnosed.
+An error diagnosed in a body that instantiated a template is the only
+message: no "unsupported construct" message follows it.

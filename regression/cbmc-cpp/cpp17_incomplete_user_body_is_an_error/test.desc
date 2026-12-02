@@ -3,7 +3,7 @@ main.cpp
 --cpp17
 ^EXIT=6$
 ^SIGNAL=0$
-could not fully type-check 'main'
+invalid implicit conversion from 'struct Wrap' to 'unsigned long int'$
 ^CONVERSION ERROR$
 --
 ^warning: ignoring

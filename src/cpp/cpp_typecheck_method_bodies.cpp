@@ -1994,22 +1994,28 @@ void cpp_typecheckt::typecheck_method_bodies()
           method_symbol.value.make_nil();
           continue;
         }
+        const bool diagnosed = get_message_handler().get_message_count(
+                                 messaget::M_ERROR) != errors_before;
         // A failure inside a template instantiation that committed no
         // diagnostic of its own (it was absorbed on the way) is reported
         // below, and the translation unit fails.
-        if(had_template_instantiation)
+        if(had_template_instantiation && !diagnosed)
           goto tolerated_incomplete_body;
+        // N5008 [intro.compliance.general]/2.3: a failure that already
+        // committed its diagnostic needs no second one -- the translation
+        // unit fails through the error count.  It need not have come from
+        // the template instantiation (`g(1); undefined_function();').  The
+        // body is kept as for an undiagnosed failure (see below), only the
+        // "unsupported construct" message is not added.
+        if(had_template_instantiation)
+          goto incomplete_body;
         // A failure that already COMMITTED a diagnostic (the error
         // count moved) and did not come through a template
         // instantiation is a genuine rejection: let it propagate so
         // the run ends with CONVERSION ERROR ([intro.compliance.general]/2.3
         // -- the rejects-invalid tests depend on it).
-        if(
-          get_message_handler().get_message_count(messaget::M_ERROR) !=
-          errors_before)
-        {
+        if(diagnosed)
           throw;
-        }
         // The remaining case is a SILENT escape (no committed
         // diagnostic, no template frame): it used to `throw;` out of
         // cpp_typecheckt::typecheck() entirely and hit
@@ -2034,6 +2040,9 @@ void cpp_typecheckt::typecheck_method_bodies()
                 << "' (unsupported construct); its body is left "
                 << "incomplete, so verification involving it would be "
                 << "unsound" << messaget::eom;
+      }
+      incomplete_body:
+      {
         // If the failure left the body STRUCTURALLY broken -- a
         // value-returning function containing a `return` whose
         // operand was lost mid-type-check -- goto conversion's
