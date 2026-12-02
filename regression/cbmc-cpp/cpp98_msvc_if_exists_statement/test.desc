@@ -1,7 +1,11 @@
-KNOWNBUG
+CORE
 main.cpp
 --winx64
 ^\[.*assertion\.\d+\] line \d+ __if_exists statements: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ skipped statements: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ qualified names: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ dependent names: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ declaration visible after: SUCCESS$
 ^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
 ^\*\* 1 of \d+ failed
 ^VERIFICATION FAILED$
@@ -11,6 +15,6 @@ main.cpp
 ^warning: ignoring
 ^CONVERSION ERROR$
 --
-Microsoft extension: the compound statement of __if_exists(name) runs if name
-is declared, that of __if_not_exists if it is not.  CBMC fails an invariant in
-symbolic execution (symex_other.cpp).
+Microsoft extension: the statements of __if_exists(name) run if name is
+declared, those of __if_not_exists if it is not, in the enclosing block; the
+others are not compiled.

@@ -528,8 +528,7 @@ void cpp_typecheckt::typecheck_code(codet &code)
     code.add(ID_C_unwind_destructor) = original;
   }
   else if(statement == ID_msc_if_exists || statement == ID_msc_if_not_exists)
-  {
-  }
+    typecheck_msc_if_exists(code);
   else if(statement == ID_decl_block)
   {
     // type checked already
@@ -4544,4 +4543,61 @@ void cpp_typecheckt::typecheck_block(code_blockt &code)
   }
 
   c_typecheck_baset::typecheck_block(code);
+}
+
+bool cpp_typecheckt::msc_name_exists(const cpp_namet &name)
+{
+  // the lookup of a name ([basic.lookup]) as cpp_typecheck_resolvet::resolve
+  // starts it; a qualifier that names nothing makes the name not exist, which
+  // is no error
+  cpp_save_scopet saved_scope{cpp_scopes};
+  sfinae_contextt quiet{*this};
+  try
+  {
+    cpp_typecheck_resolvet resolver{*this};
+    irep_idt base_name;
+    cpp_template_args_non_tct template_args;
+    cpp_scopet &scope = resolver.resolve_scope(name, base_name, template_args);
+    return !scope
+              .lookup(
+                base_name,
+                name.is_qualified() ? cpp_scopet::QUALIFIED
+                                    : cpp_scopet::RECURSIVE)
+              .empty();
+  }
+  catch(...)
+  {
+    return false;
+  }
+}
+
+/// Visual C++ (and clang++ -fms-extensions): the statements of
+/// `__if_exists(name) { statements }' are compiled if name is declared at
+/// this point, those of `__if_not_exists' if it is not, and the others are
+/// not type-checked at all.  The braces do not make a block: the statements
+/// are part of the enclosing block, so that their declarations are visible
+/// after them; a decl_block keeps them in the current scope.
+void cpp_typecheckt::typecheck_msc_if_exists(codet &code)
+{
+  PRECONDITION(code.operands().size() == 2);
+  PRECONDITION(code.op1().id() == ID_code);
+
+  const bool exists = msc_name_exists(to_cpp_name(code.op0()));
+  if(exists != (code.get_statement() == ID_msc_if_exists))
+  {
+    code_skipt skip;
+    skip.add_source_location() = code.source_location();
+    code.swap(skip);
+    return;
+  }
+
+  codet statements{ID_decl_block};
+  statements.add_source_location() = code.source_location();
+  for(auto &statement : code.op1().operands())
+  {
+    typecheck_code(to_code(statement));
+    if(statement.is_not_nil())
+      statements.add_to_operands(std::move(statement));
+  }
+  code.swap(statements);
 }

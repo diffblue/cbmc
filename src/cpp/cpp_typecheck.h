@@ -1547,6 +1547,13 @@ protected:
   /// whose condition is a declaration (typecheck_for).
   std::size_t for_continue_label_count = 0;
 
+  /// Visual C++'s `__if_exists(name) { statements }' and `__if_not_exists'.
+  void typecheck_msc_if_exists(codet &code);
+
+  /// Whether \p name, the operand of Visual C++'s `__if_exists' or
+  /// `__if_not_exists', is declared in the current scope.
+  bool msc_name_exists(const cpp_namet &name);
+
   const struct_typet &this_struct_type();
 
   /// The destructor call for \p object; \p base_subobject when it is a base
