@@ -1,0 +1,12 @@
+CORE
+reject_arity.cpp
+--cpp14
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+^VERIFICATION
+--
+g++ 13 and clang++ 18 reject the program: `two<decltype(vs)...>' with three
+elements names a template with two parameters.

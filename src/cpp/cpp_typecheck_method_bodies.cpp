@@ -893,8 +893,18 @@ void cpp_typecheckt::expand_replicated_parameter_pack_uses(
         // here would wrongly turn `sum(fsum(rest...))` into
         // `sum(fsum(rest$0), fsum(rest$1))`.  Such nested expansions are
         // reached by the recursion below and expanded at their own level.
+        // A type template argument `decltype(vs)...` (a `type' or
+        // `ambiguous' node) carries the ellipsis of its pack expansion on
+        // the argument's type, as typecheck_template_args expects
+        // ([temp.variadic]/5: a template-argument-list may contain pack
+        // expansions); its pattern is that type.
+        const bool type_argument_expansion =
+          (child.id() == ID_type || child.id() == ID_ambiguous) &&
+          child.find(ID_type).get_bool(ID_ellipsis);
         irep_idt base;
-        if(
+        if(type_argument_expansion)
+          base = ref_base(child.find(ID_type));
+        else if(
           child.get_bool(ID_ellipsis) ||
           (is_arg_list && child.id() == ID_cpp_name))
           base = ref_base(child);
@@ -905,6 +915,8 @@ void cpp_typecheckt::expand_replicated_parameter_pack_uses(
           {
             irept copy = child;
             copy.remove(ID_ellipsis);
+            if(type_argument_expansion)
+              copy.add(ID_type).remove(ID_ellipsis);
             rename(copy, base, id2string(base) + "$" + std::to_string(k));
             // N5008 [temp.variadic]/9: the k-th element of the expansion
             // substitutes the k-th element of EVERY pack the pattern

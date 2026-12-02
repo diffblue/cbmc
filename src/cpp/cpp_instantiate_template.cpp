@@ -10103,6 +10103,80 @@ skip_pack_removal_ft:
             }
           }
 
+          // N5008 [temp.variadic]/5, /9: a pack expansion in a template
+          // argument list whose pattern names the function parameter pack,
+          // `f<decltype(fwd<A>(a))...>()' (a type argument, the ellipsis on
+          // its type) or `f<sizeof(a)...>()' (an expression argument),
+          // expands to one template argument per element, the k-th naming
+          // a$k and, in lockstep, the k-th element of the type pack.
+          // Without this the recursion below reached the call in the
+          // pattern and expanded ITS argument in place (one
+          // `decltype(fwd<A>(a$0, a$1))...'), and no candidate matched.
+          if(
+            node.id() == ID_template_args &&
+            node.find(ID_arguments).is_not_nil())
+          {
+            // rename the pack in a pattern, except where a nested pack
+            // expansion ([temp.variadic]/8) or `sizeof...' names it
+            std::function<void(irept &, const irep_idt &, bool)> rename;
+            rename = [&rename,
+                      &is_pack_name](irept &n, const irep_idt &name, bool root)
+            {
+              if(
+                (!root && n.get_bool(ID_ellipsis)) ||
+                n.get_bool("#sizeof_pack"))
+              {
+                return;
+              }
+              if(is_pack_name(n))
+              {
+                for(auto &s : n.get_sub())
+                  if(s.id() == ID_name)
+                  {
+                    s.set(ID_identifier, name);
+                    break;
+                  }
+                return;
+              }
+              for(auto &s : n.get_sub())
+                rename(s, name, false);
+              for(auto &ns : n.get_named_sub())
+                rename(ns.second, name, false);
+            };
+            irept::subt &targs = node.add(ID_arguments).get_sub();
+            irept::subt new_targs;
+            for(auto &a : targs)
+            {
+              const bool type_pattern =
+                (a.id() == ID_type || a.id() == ID_ambiguous) &&
+                a.find(ID_type).get_bool(ID_ellipsis);
+              const irept &pattern = type_pattern ? a.find(ID_type) : a;
+              if(
+                (!type_pattern && !a.get_bool(ID_ellipsis)) ||
+                !expands_pack_name(pattern, true))
+              {
+                new_targs.push_back(a);
+                continue;
+              }
+              for(std::size_t k = 0; k < expanded_names.size(); ++k)
+              {
+                irept copy = a;
+                irept &copy_pattern = type_pattern ? copy.add(ID_type) : copy;
+                rename(copy_pattern, expanded_names[k], true);
+                copy_pattern.remove(ID_ellipsis);
+                copy.remove(ID_ellipsis);
+                if(
+                  !type_pack_name.empty() && k < pack_elem_types.size() &&
+                  pack_elem_types[k].is_not_nil())
+                {
+                  subst_type_pack(copy, pack_elem_types[k]);
+                }
+                new_targs.push_back(copy);
+              }
+            }
+            targs.swap(new_targs);
+          }
+
           // N5008 [temp.variadic]/6.5 + [dcl.init.aggr]/... : a pack expansion
           // in a BRACED / aggregate initializer, e.g. `box{fwd(e)...}` (the
           // shape of std::make_tuple / the tuple forwarding constructor,
