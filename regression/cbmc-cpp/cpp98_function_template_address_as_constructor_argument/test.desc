@@ -1,0 +1,17 @@
+KNOWNBUG
+main.cpp
+
+^\[.*assertion\.\d+\] line \d+ \(a\) constructor argument: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [over.over]/1, [temp.deduct.funcaddr]/1: the target type of &id_sum is
+the type of the constructor's parameter int (*)(int, int), from which T = int
+is deduced.  CBMC reports "found no match for symbol 'id_sum'"; for a plain
+function parameter it works.

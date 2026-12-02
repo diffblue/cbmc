@@ -1,0 +1,21 @@
+KNOWNBUG
+main.cpp
+
+^\[.*assertion\.\d+\] line \d+ E::B for a scoped enumeration: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ E::UB for an unscoped enumeration: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ sizeof\(E::LARGEST\) in a partial specialization: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ control: no LARGEST: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not fully type-check
+--
+N5008 [basic.lookup.qual.general]/1, [dcl.enum]/11: E::B with E an enumeration
+type names its enumerator, also through a template parameter and in a partial
+specialization's argument (the shape of a trait for bitmask enumerations).
+CBMC reports only "could not fully type-check ... (unsupported construct)".

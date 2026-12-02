@@ -1,0 +1,18 @@
+KNOWNBUG
+main.cpp
+
+^\[.*assertion\.\d+\] line \d+ dynamic type: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ not the static type: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ distinct types: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ top-level cv ignored: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [expr.typeid]/3: typeid(*p) with p pointing to a D (B is polymorphic)
+refers to the type_info of D.  CBMC uses the static type B.

@@ -1,0 +1,18 @@
+KNOWNBUG
+main.cpp
+
+^\[.*assertion\.\d+\] line \d+ pre-increment of a bit-field: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ post-decrement of an unsigned bit-field: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [expr.pre.incr]/1, [expr.post.incr]/1: the operand of ++ or -- is a
+modifiable lvalue of arithmetic type, which a bit-field is.  The C++ front end
+rejects it ("member operator requires struct/union type ... 'signed int : 3'"):
+is_number in cpp_typecheck_expr.cpp does not include bit-field types.

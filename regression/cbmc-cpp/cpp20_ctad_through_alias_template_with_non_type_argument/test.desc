@@ -1,0 +1,17 @@
+KNOWNBUG
+main.cpp
+--cpp20
+^\[.*assertion\.\d+\] line \d+ alias fixing a non-type argument: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [over.match.class.deduct]/3: deduction through Arr3, an alias of Arr<T,
+3>, deduces Arr<long, 3>.  CBMC reports a CONVERSION ERROR
+(cpp_typecheck_declaration.cpp: "a pack or a non-type parameter is not
+handled").

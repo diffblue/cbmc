@@ -1,0 +1,22 @@
+KNOWNBUG
+main.cpp
+--cpp20
+^\[.*assertion\.\d+\] line \d+ type-constraint form: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ requires-clause after the template head: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ trailing requires-clause: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ only Small: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [temp.func.order]/6.2.2, [temp.constr.order],
+[over.match.best.general]/2.6: of two otherwise equivalent function templates,
+the one whose (trailing) requires-clause subsumes the other's is more
+specialized, so g('a') calls the Tiny overload.  The type-constraint and the
+template-head forms work; with trailing requires-clauses CBMC calls the Small
+overload.

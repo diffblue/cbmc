@@ -1,0 +1,21 @@
+KNOWNBUG
+main.cpp
+
+^\[.*assertion\.\d+\] line \d+ operator\(\) defined out of line: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ conversion function defined out of line: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ operator\+ defined out of line: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ operator\(\) of a member class template: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [temp.mem.class], [class.nest]/3, [temp.mem]/1: the out-of-line
+definitions define the members.  typecheck_class_template_member handles only
+some qualified-name shapes (Outer<T>::Nested::f works); these take its silent
+`return; // TODO' branch, the definitions are dropped, and the calls have no
+body.
