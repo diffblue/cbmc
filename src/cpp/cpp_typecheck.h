@@ -23,6 +23,7 @@ Author: Daniel Kroening, kroening@cs.cmu.edu
 #include "template_map.h"
 
 #include <algorithm>
+#include <functional>
 #include <limits>
 #include <list>
 #include <map>
@@ -2432,6 +2433,17 @@ public:
   /// (cpp_typecheck_dynamic_cast.cpp), resolved once every class is known
   exprt runtime_dynamic_cast(const exprt &check);
   exprt runtime_dynamic_cast_check(const exprt &operand, const typet &type);
+  /// A candidate most derived class (most_derived_classes): its symbol, and
+  /// for each of its subobjects of the pointed-to class, the condition that
+  /// the pointer points to that subobject of an object of the class.
+  struct most_derived_classt
+  {
+    const symbolt &symbol;
+    std::vector<std::pair<base_subobjectt, exprt>> subobjects;
+  };
+  std::optional<std::vector<most_derived_classt>> most_derived_classes(
+    const exprt &v,
+    const std::function<bool(const struct_typet &)> &candidate);
   void typecheck_builtin_invoke(side_effect_expr_function_callt &expr);
   exprt evaluate_once(
     const exprt &value,
