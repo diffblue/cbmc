@@ -16,6 +16,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/cprover_prefix.h>
 #include <util/expr_util.h>
 #include <util/mathematical_expr.h>
+#include <util/replace_symbol.h>
 #include <util/std_types.h>
 #include <util/symbol_table_base.h>
 
@@ -24,6 +25,33 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "ansi_c_declaration.h"
 #include "c_storage_spec.h"
 #include "expr2c.h"
+
+bool c_typecheck_baset::typecheck_main()
+{
+  if(typecheckt::typecheck_main())
+    return true;
+
+  apply_pending_array_type_updates();
+  return false;
+}
+
+void c_typecheck_baset::apply_pending_array_type_updates()
+{
+  if(pending_array_type_updates.empty())
+    return;
+
+  for(auto it = symbol_table.begin(); it != symbol_table.end(); ++it)
+  {
+    if(
+      !it->second.is_type && !it->second.is_macro &&
+      it->second.value.is_not_nil())
+    {
+      pending_array_type_updates(it.get_writeable_symbol().value);
+    }
+  }
+
+  pending_array_type_updates.clear();
+}
 
 std::string c_typecheck_baset::to_string(const exprt &expr)
 {
@@ -316,6 +344,16 @@ static bool is_instantiation_of_flexible_array(
          (old_array_type.size().is_nil() || old_array_type.size() == 0);
 }
 
+void c_typecheck_baset::record_pending_array_type_update(const symbolt &symbol)
+{
+  // unchecked_replace_symbolt keys on the identifier and replaces the whole
+  // symbol expression, so storing the refined expression under its own name
+  // rewrites the stale type of previously typechecked references. The
+  // doubled argument keeps the type check in replace_symbolt::set satisfied.
+  const symbol_exprt refined = symbol.symbol_expr();
+  pending_array_type_updates.set(refined, refined);
+}
+
 void c_typecheck_baset::typecheck_redefinition_non_type(
   symbolt &old_symbol,
   symbolt &new_symbol)
@@ -344,6 +382,10 @@ void c_typecheck_baset::typecheck_redefinition_non_type(
     // update the type to enable the use of sizeof(x) on the
     // right-hand side of a definition of x
     old_symbol.type=new_symbol.type;
+
+    // references made in code that was already typechecked still carry the
+    // size-less type; queue the refined type for the final rewrite pass
+    record_pending_array_type_update(old_symbol);
   }
 
   // do initializer, this may change the type
@@ -521,7 +563,9 @@ void c_typecheck_baset::typecheck_redefinition_non_type(
       to_array_type(final_old).element_type() ==
         to_array_type(final_new).element_type())
     {
+      // the size may only become known through the initializer
       old_symbol.type=new_symbol.type;
+      record_pending_array_type_update(old_symbol);
     }
     else if(
       final_old.id() == ID_pointer &&
