@@ -13,6 +13,7 @@ Author: Daniel Kroening, kroening@cs.cmu.edu
 #include <util/bitvector_expr.h>
 #include <util/c_types.h>
 #include <util/config.h>
+#include <util/cprover_prefix.h>
 #include <util/expr_util.h>
 #include <util/pointer_expr.h>
 #include <util/simplify_expr.h>
@@ -2130,6 +2131,54 @@ void cpp_typecheckt::typecheck_ifthenelse(code_ifthenelset &code)
     c_typecheck_baset::typecheck_ifthenelse(code);
 }
 
+void cpp_typecheckt::lower_declaration_condition(code_whilet &code)
+{
+  PRECONDITION(code.cond().id() == ID_code);
+
+  codet decl = to_code(code.cond());
+  typecheck_code(decl);
+
+  // The typechecked declaration may be wrapped in a decl_block.
+  codet actual_decl = decl;
+  if(actual_decl.get_statement() == ID_decl_block)
+  {
+    // for an object of class type the block also holds the constructor
+    // call (`if(auto r = get())' with an optional<S> r): take the
+    // declaration itself
+    bool found = false;
+    for(const auto &op : actual_decl.operands())
+    {
+      if(to_code(op).get_statement() == ID_decl)
+      {
+        actual_decl = to_code(op);
+        found = true;
+        break;
+      }
+    }
+    DATA_INVARIANT(found, "condition declaration declares an object");
+  }
+
+  // Extract the declared variable from the declaration
+  const auto &decl_symbol = to_code_frontend_decl(actual_decl).symbol();
+
+  // Build: if(!var) break;  -- the `!' is type-checked with the new body
+  // and converts its operand to bool itself ([expr.unary.op]/9), so the
+  // variable is left unconverted here (see typecheck_ifthenelse).
+  code_breakt break_stmt;
+  break_stmt.add_source_location() = code.source_location();
+  exprt negated{ID_not, typet{}};
+  negated.add_to_operands(exprt{decl_symbol});
+  negated.add_source_location() = code.source_location();
+  code_ifthenelset if_break(std::move(negated), std::move(break_stmt));
+
+  // Build the new body: { decl; if(!var) break; old_body; }
+  code_blockt new_body({std::move(decl), std::move(if_break), code.body()});
+  new_body.add_source_location() = code.source_location();
+
+  code.cond() = true_exprt();
+  code.body() = std::move(new_body);
+}
+
 void cpp_typecheckt::typecheck_while(code_whilet &code)
 {
   // In addition to the C syntax, C++ also allows a declaration
@@ -2144,54 +2193,135 @@ void cpp_typecheckt::typecheck_while(code_whilet &code)
     cpp_save_scopet saved_scope(cpp_scopes);
     cpp_scopes.new_block_scope();
 
-    codet decl = to_code(code.cond());
-    typecheck_code(decl);
-
-    // The typechecked declaration may be wrapped in a decl_block.
-    codet actual_decl = decl;
-    if(actual_decl.get_statement() == ID_decl_block)
-    {
-      // for an object of class type the block also holds the constructor
-      // call (`if(auto r = get())' with an optional<S> r): take the
-      // declaration itself
-      bool found = false;
-      for(const auto &op : actual_decl.operands())
-      {
-        if(to_code(op).get_statement() == ID_decl)
-        {
-          actual_decl = to_code(op);
-          found = true;
-          break;
-        }
-      }
-      DATA_INVARIANT(found, "condition declaration declares an object");
-    }
-
-    // Extract the declared variable from the declaration
-    const auto &decl_symbol = to_code_frontend_decl(actual_decl).symbol();
-
-    // Build: if(!var) break;  -- the `!' is type-checked with the new body
-    // and converts its operand to bool itself ([expr.unary.op]/9), so the
-    // variable is left unconverted here (see typecheck_ifthenelse).
-    code_breakt break_stmt;
-    break_stmt.add_source_location() = code.source_location();
-    exprt negated{ID_not, typet{}};
-    negated.add_to_operands(exprt{decl_symbol});
-    negated.add_source_location() = code.source_location();
-    code_ifthenelset if_break(std::move(negated), std::move(break_stmt));
-
-    // Build the new body: { decl; if(!var) break; old_body; }
-    code_blockt new_body({std::move(decl), std::move(if_break), code.body()});
-    new_body.add_source_location() = code.source_location();
-
-    code.cond() = true_exprt();
-    code.body() = std::move(new_body);
+    lower_declaration_condition(code);
 
     // Delegate to C typecheck_while for body typechecking and flags
     c_typecheck_baset::typecheck_while(code);
   }
   else
     c_typecheck_baset::typecheck_while(code);
+}
+
+/// Whether \p expr has a `continue' statement that is not nested in an
+/// iteration statement of \p expr ([stmt.cont]/1).
+static bool has_loop_continue(const exprt &expr)
+{
+  if(expr.id() == ID_code)
+  {
+    const irep_idt &statement = to_code(expr).get_statement();
+    if(statement == ID_continue)
+      return true;
+    if(statement == ID_while || statement == ID_dowhile || statement == ID_for)
+      return false;
+  }
+
+  for(const auto &op : expr.operands())
+  {
+    if(has_loop_continue(op))
+      return true;
+  }
+
+  return false;
+}
+
+/// Replace each `continue' statement in the type-checked \p expr that is not
+/// nested in an iteration statement of \p expr by `goto label'.
+static void replace_loop_continue(exprt &expr, const irep_idt &label)
+{
+  if(expr.id() == ID_code && to_code(expr).get_statement() == ID_continue)
+  {
+    code_gotot goto_label{label};
+    goto_label.add_source_location() = expr.source_location();
+    expr = std::move(goto_label);
+    return;
+  }
+
+  // only visit (and so unshare) the operands that have such a statement
+  for(auto &op : expr.operands())
+  {
+    if(has_loop_continue(op))
+      replace_loop_continue(op, label);
+  }
+}
+
+/// N5008 [stmt.for]/1: `for(init; T x = e; inc) S' is equivalent to
+/// `{ init while(T x = e) { S inc; } }', except that init is in the scope of
+/// the condition, and a `continue' in S runs inc before the condition is
+/// evaluated again.  By [stmt.while]/2 the variable is created and destroyed
+/// in each iteration, and it is alive while inc runs ([basic.scope.block]/1:
+/// inc may name it).  goto conversion's for loop runs inc after the body's
+/// scope, so lower the statement to
+///   { init; while(true) { T x = e; if(!x) break; S' L: ; inc; } }
+/// where S' is S with each `continue' of this loop replaced by `goto L'.
+void cpp_typecheckt::typecheck_for(codet &code)
+{
+  if(code.operands().size() != 4 || code.op1().id() != ID_code)
+  {
+    c_typecheck_baset::typecheck_for(code);
+    return;
+  }
+
+  code_fort &for_code = to_code_for(code);
+  const source_locationt location = for_code.source_location();
+
+  // one scope for the init-statement and the condition
+  cpp_save_scopet saved_scope(cpp_scopes);
+  cpp_scopes.new_block_scope();
+
+  code_blockt result;
+  result.add_source_location() = location;
+  result.set(
+    ID_C_end_location,
+    for_code.body().get_statement() == ID_block
+      ? to_code_block(for_code.body()).end_location()
+      : for_code.body().source_location());
+
+  if(for_code.init().is_not_nil())
+  {
+    codet init = to_code(for_code.init());
+    typecheck_code(init);
+    result.add(std::move(init));
+  }
+
+  code_whilet loop{for_code.cond(), for_code.body()};
+  loop.add_source_location() = location;
+  // loop contracts
+  for(const irep_idt &spec :
+      {ID_C_spec_loop_invariant,
+       ID_C_spec_decreases,
+       ID_C_spec_assigns,
+       ID_C_spec_frees})
+  {
+    if(for_code.find(spec).is_not_nil())
+      loop.add(spec) = for_code.find(spec);
+  }
+
+  lower_declaration_condition(loop);
+  c_typecheck_baset::typecheck_while(loop);
+
+  // the type-checked body is { decl; if(!x) break; S }
+  code_blockt &body = to_code_block(loop.body());
+  if(has_loop_continue(body))
+  {
+    const irep_idt label = CPROVER_PREFIX "for_continue_" +
+                           std::to_string(++for_continue_label_count);
+    replace_loop_continue(body, label);
+    code_labelt continue_target{label, code_skipt{}};
+    continue_target.add_source_location() = location;
+    body.add(std::move(continue_target));
+  }
+
+  if(for_code.iter().is_not_nil())
+  {
+    exprt iter = for_code.iter();
+    typecheck_expr(iter);
+    code_expressiont iteration{std::move(iter)};
+    iteration.add_source_location() = iteration.expression().source_location();
+    body.add(std::move(iteration));
+  }
+
+  result.add(std::move(loop));
+  code.swap(result);
 }
 
 /// N5008 [stmt.switch]/2: a case label is a converted constant expression

@@ -1534,8 +1534,18 @@ protected:
   void typecheck_block(code_blockt &) override;
   void typecheck_ifthenelse(code_ifthenelset &) override;
   void typecheck_while(code_whilet &) override;
+  void typecheck_for(codet &) override;
   void typecheck_switch(codet &) override;
   void typecheck_switch_case(code_switch_caset &) override;
+
+  /// Rewrite the loop \p code, whose condition is a declaration, into
+  /// `while(true) { decl; if(!var) break; body }' (N5008 [stmt.while]/2),
+  /// type-checking the declaration in the current scope.
+  void lower_declaration_condition(code_whilet &code);
+
+  /// Number of labels made for the `continue' statements of a for statement
+  /// whose condition is a declaration (typecheck_for).
+  std::size_t for_continue_label_count = 0;
 
   const struct_typet &this_struct_type();
 

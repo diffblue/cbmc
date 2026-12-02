@@ -287,7 +287,7 @@ protected:
     cpp_storage_spect &,
     cpp_member_spect &,
     typet &);
-  bool rCondition(exprt &);
+  bool rCondition(exprt &, int terminator = ')');
   bool rSimpleDeclaration(cpp_declarationt &);
 
   bool isConstructorDecl();
@@ -14159,12 +14159,13 @@ std::optional<codet> Parser::rForStatement()
     lex.Restore(pos);
   }
 
+  // N5008 [stmt.for]/1: the condition is a condition ([stmt.pre]/1), which
+  // may be a declaration, as in while and if statements
   exprt exp2;
 
   if(lex.LookAhead(0)==';')
     exp2.make_nil();
-  else
-    if(!rCommaExpression(exp2))
+  else if(!rCondition(exp2, ';'))
     return {};
 
   if(lex.get_token(tk3)!=';')
@@ -14630,7 +14631,10 @@ std::optional<codet> Parser::rExprStatement()
   }
 }
 
-bool Parser::rCondition(exprt &statement)
+/// Parse a condition ([stmt.pre]/1): an expression, or a declaration with an
+/// initializer.  \p terminator is the token that follows the condition, `)'
+/// in if, switch and while statements and `;' in a for statement.
+bool Parser::rCondition(exprt &statement, int terminator)
 {
   cpp_token_buffert::post pos=lex.Save();
 
@@ -14642,7 +14646,7 @@ bool Parser::rCondition(exprt &statement)
   // be parsed as one completely -- `if(m && B{2} >= x)' with m a variable
   // starts like the declaration `m &&B{2}' of a reference B, but is an
   // expression (CBMC's own util/lower_byte_operators.cpp, dog-fooding)
-  if(rSimpleDeclaration(declaration) && lex.LookAhead(0) == ')')
+  if(rSimpleDeclaration(declaration) && lex.LookAhead(0) == terminator)
   {
     statement=codet(ID_decl);
     statement.add_to_operands(std::move(declaration));

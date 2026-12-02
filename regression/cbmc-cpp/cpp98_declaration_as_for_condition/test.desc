@@ -1,9 +1,14 @@
-KNOWNBUG
+CORE
 main.cpp
---unwind 5
+--unwind 5 --unwinding-assertions
 ^\[.*assertion\.\d+\] line \d+ loop runs while x != 0: SUCCESS$
 ^\[.*assertion\.\d+\] line \d+ sum of 3 \+ 2 \+ 1: SUCCESS$
 ^\[.*assertion\.\d+\] line \d+ bool condition declaration: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ continue runs the increment: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ increment names the variable: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ created and destroyed in each iteration: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ break destroys the variable: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ in a function template: SUCCESS$
 ^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
 ^\*\* 1 of \d+ failed
 ^VERIFICATION FAILED$
@@ -13,8 +18,6 @@ main.cpp
 ^warning: ignoring
 ^CONVERSION ERROR$
 --
-N5008 [stmt.for]/1, [stmt.pre]/1: the condition of a for statement is a
-condition, which may be a declaration, as for while and if.  The parser
-(rForStatement) reads it as an expression only: "parse error before 'x = f ('".
-A rewrite must keep x alive while the increment runs and keep `continue' going
-to the increment.
+N5008 [stmt.for]/1, [stmt.pre]/4, [stmt.while]/2: the condition of a for
+statement may be a declaration; its variable lives in each iteration until
+after the increment, which a continue statement runs.

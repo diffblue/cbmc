@@ -1,0 +1,11 @@
+CORE
+reject_name_after_loop.cpp
+
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [basic.scope.block]/1: the scope of x, declared in the condition of the
+for statement, ends with the statement; g++ 13 and clang++ 18 reject its use.

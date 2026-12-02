@@ -1,0 +1,11 @@
+CORE
+reject_not_bool.cpp
+
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [stmt.pre]/6: the condition's variable of type S is contextually
+converted to bool, which is ill-formed; g++ 13 and clang++ 18 reject it.
