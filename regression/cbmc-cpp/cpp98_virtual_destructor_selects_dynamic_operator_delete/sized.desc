@@ -1,0 +1,18 @@
+CORE
+sized.cpp
+
+^\[.*assertion\.\d+\] line \d+ B::operator delete is called: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ with the address of the D object: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ with the size of D: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ a B object with the size of B: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [expr.delete]/10: an inherited sized operator delete gets the address
+and the size of the most derived object.

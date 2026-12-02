@@ -1,0 +1,16 @@
+CORE
+same_type.cpp
+
+^\[.*assertion\.\d+\] line \d+ a B: B's: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ a D through a D \*: D's: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [expr.delete]/8.1: the dynamic type equals the static type, a base
+and a derived class each with its own operator delete.

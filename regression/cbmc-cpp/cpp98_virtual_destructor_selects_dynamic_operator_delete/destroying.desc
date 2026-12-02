@@ -1,0 +1,17 @@
+CORE
+destroying.cpp
+--cpp20
+^\[.*assertion\.\d+\] line \d+ D::operator delete: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ E: destroying delete, one ~E: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ F: W's, with the W base: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [class.free]/4, [expr.delete]/5, /10: a destroying operator delete
+of the dynamic type (or of its base W) runs instead of the destructor.

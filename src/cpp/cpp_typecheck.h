@@ -1844,6 +1844,17 @@ protected:
   /// N5008 [expr.delete]/7-10: select the deallocation function of the
   /// delete-expression \p expr.
   void resolve_deallocation_function(exprt &expr, const typet &deleted_type);
+  bool has_virtual_destructor(const typet &type);
+  std::optional<exprt> class_deallocation(
+    const symbolt &d_symbol,
+    const source_locationt &source_location);
+  bool resolve_dynamic_deallocation(exprt &expr);
+  bool resolve_dynamic_deallocations(exprt &expr);
+  void resolve_dynamic_deallocations();
+  /// Whether a delete-expression was marked for
+  /// resolve_dynamic_deallocation since resolve_dynamic_deallocations last
+  /// looked for such expressions.
+  bool dynamic_deallocations_pending = false;
   /// \return whether the search for \p base_name in the scope of the class
   ///   \p class_id finds a declaration ([class.member.lookup])
   bool

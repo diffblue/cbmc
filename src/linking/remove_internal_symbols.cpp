@@ -46,9 +46,11 @@ static void get_symbols(
     // delete-expressions (side effects cpp_new and cpp_new[], statements
     // cpp_delete and cpp_delete[]): the bound of an array, the initializers,
     // the call of the allocation function, the deallocation function and its
-    // further arguments, the destructor call, and the most derived object.
-    // A function that only these name, such as a class-specific allocation
-    // function declared without a definition, must not be removed.
+    // further arguments, the destructor call, the most derived object, and
+    // the deallocation functions for the dynamic types of the deleted
+    // object.  A function that only these name, such as a class-specific
+    // allocation function declared without a definition, must not be
+    // removed.
     static const std::vector<irep_idt> named_subs{
       ID_C_spec_loop_invariant,
       ID_C_spec_decreases,
@@ -59,7 +61,8 @@ static void get_symbols(
       ID_deallocation_function,
       ID_arguments,
       ID_destructor,
-      "#deallocated_object"};
+      "#deallocated_object",
+      "#dynamic_deallocations"};
 
     find_type_and_expr_symbols(symbol.type, new_symbols, named_subs);
     find_type_and_expr_symbols(symbol.value, new_symbols, named_subs);

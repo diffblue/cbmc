@@ -8318,6 +8318,18 @@ void cpp_typecheckt::typecheck_expr_delete(exprt &expr)
     {
       expr.add("#deallocated_object") = std::move(deallocated);
     }
+    // N5008 [expr.delete]/8.1: unless the expression begins with `::', the
+    // deallocation function for a class with a virtual destructor is the
+    // one selected at the point of definition of the dynamic type's
+    // destructor ([class.dtor]/15); resolve_dynamic_deallocations adds the
+    // cases once every class of the translation unit is known
+    if(
+      !expr.get_bool(ID_C_global_scope) &&
+      has_virtual_destructor(to_pointer_type(operand.type()).base_type()))
+    {
+      expr.set("#dynamic_deallocation", true);
+      dynamic_deallocations_pending = true;
+    }
   }
 }
 

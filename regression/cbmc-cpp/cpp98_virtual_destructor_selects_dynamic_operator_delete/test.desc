@@ -1,4 +1,4 @@
-KNOWNBUG
+CORE
 main.cpp
 
 ^\[.*assertion\.\d+\] line \d+ D::operator delete is called: SUCCESS$
@@ -12,7 +12,6 @@ main.cpp
 ^warning: ignoring
 ^CONVERSION ERROR$
 --
-N5008 [class.dtor]/16, [expr.delete]/10: for a virtual destructor the
-deallocation function is looked up at the definition of the dynamic type's
-destructor, so `delete b' with b pointing to a D calls D::operator delete.
-CBMC calls B's, the one of the static type.
+N5008 [expr.delete]/8.1, [class.dtor]/15: with a virtual destructor the
+deallocation function is the one selected for the dynamic type, so
+`delete b' with b pointing to a D calls D::operator delete, not B's.

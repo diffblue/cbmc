@@ -1240,19 +1240,51 @@ void goto_convertt::convert_cpp_delete(const codet &code, goto_programt &dest)
     deallocated = object.symbol_expr();
   }
 
+  // N5008 [expr.delete]/8.1: for a class with a virtual destructor, the
+  // deallocation function selected for the dynamic type
+  // (cpp_typecheckt::resolve_dynamic_deallocation): the number of the case
+  // that applies (0 for none), read before the destructor runs, which
+  // changes the vtable pointer
+  const irept::subt &dynamic_cases =
+    code.find("#dynamic_deallocations").get_sub();
+  std::optional<symbol_exprt> dynamic_case;
+  const exprt is_null =
+    equal_exprt{tmp_op, null_pointer_exprt{to_pointer_type(tmp_op.type())}};
+  exprt skip_destructor_condition = is_null;
+  if(!dynamic_cases.empty())
+  {
+    dynamic_case = get_fresh_aux_symbol(
+                     unsigned_int_type(),
+                     tmp_symbol_prefix,
+                     "deallocation_case",
+                     code.source_location(),
+                     ID_cpp,
+                     symbol_table)
+                     .symbol_expr();
+    dest.add(goto_programt::make_decl(*dynamic_case, code.source_location()));
+    exprt value = from_integer(0, unsigned_int_type());
+    exprt::operandst destroying{is_null};
+    for(std::size_t i = dynamic_cases.size(); i > 0; --i)
+    {
+      const exprt &dynamic = static_cast<const exprt &>(dynamic_cases[i - 1]);
+      exprt condition = dynamic.operands()[0];
+      replace_new_object(tmp_op, condition);
+      const exprt number = from_integer(i, unsigned_int_type());
+      value = if_exprt{condition, number, value};
+      // [expr.delete]/5: a destroying operator delete runs no destructor
+      if(dynamic.get_bool("#destroying_delete"))
+        destroying.push_back(equal_exprt{*dynamic_case, number});
+    }
+    value = if_exprt{is_null, from_integer(0, unsigned_int_type()), value};
+    dest.add(goto_programt::make_assignment(
+      *dynamic_case, std::move(value), code.source_location()));
+    skip_destructor_condition = disjunction(destroying);
+  }
+
   // we call the destructor, and then free
   const exprt &destructor =
     static_cast<const exprt &>(code.find(ID_destructor));
   const exprt &cookie = static_cast<const exprt &>(code.find("#array_cookie"));
-
-  irep_idt delete_identifier;
-
-  if(code.get_statement() == ID_cpp_delete_array)
-    delete_identifier = "__delete_array";
-  else if(code.get_statement() == ID_cpp_delete)
-    delete_identifier = "__delete";
-  else
-    UNREACHABLE;
 
   // N5008 [expr.delete]/5: the destructor is invoked only if the value of
   // the operand is not a null pointer value (`delete p' with p null does
@@ -1263,8 +1295,7 @@ void goto_convertt::convert_cpp_delete(const codet &code, goto_programt &dest)
   if(guard_destructor)
   {
     skip_destructor = dest.add(goto_programt::make_incomplete_goto(
-      equal_exprt{tmp_op, null_pointer_exprt{to_pointer_type(tmp_op.type())}},
-      code.source_location()));
+      skip_destructor_condition, code.source_location()));
   }
 
   if(destructor.is_not_nil())
@@ -1363,22 +1394,80 @@ void goto_convertt::convert_cpp_delete(const codet &code, goto_programt &dest)
     skip_destructor->complete_goto(after_destructor);
   }
 
-  // N5008 [expr.delete]/9-10: the class-specific deallocation function that
-  // the C++ front end selected, called with the address of the deleted
-  // object (that of the allocated block, for an array with a cookie) and
-  // the further arguments it takes; [expr.delete]/6: not called for a null
-  // pointer value (it is unspecified whether it is)
+  // the dynamic type's deallocation function, if a case applies
+  std::vector<goto_programt::targett> to_dynamic_case;
+  for(std::size_t i = 1; i <= dynamic_cases.size(); ++i)
+  {
+    to_dynamic_case.push_back(dest.add(goto_programt::make_incomplete_goto(
+      equal_exprt{*dynamic_case, from_integer(i, unsigned_int_type())},
+      code.source_location())));
+  }
+
+  convert_cpp_deallocation(code, tmp_op, deallocated, dest);
+
+  if(!dynamic_cases.empty())
+  {
+    std::vector<goto_programt::targett> to_end;
+    to_end.push_back(
+      dest.add(goto_programt::make_incomplete_goto(code.source_location())));
+    for(std::size_t i = 0; i < dynamic_cases.size(); ++i)
+    {
+      to_dynamic_case[i]->complete_goto(
+        dest.add(goto_programt::make_skip(code.source_location())));
+      const exprt &dynamic = static_cast<const exprt &>(dynamic_cases[i]);
+      const symbol_exprt &function = to_symbol_expr(dynamic.operands()[1]);
+      const auto &parameters = to_code_type(function.type()).parameters();
+      // [expr.delete]/10: the address of the most derived object, converted
+      // for a destroying operator delete, and the further arguments
+      exprt pointer = dynamic.operands()[2];
+      replace_new_object(deallocated, pointer);
+      exprt::operandst arguments{
+        typecast_exprt::conditional_cast(pointer, parameters.front().type())};
+      arguments.insert(
+        arguments.end(),
+        std::next(dynamic.operands().begin(), 3),
+        dynamic.operands().end());
+      code_function_callt deallocation_call{function, std::move(arguments)};
+      deallocation_call.add_source_location() = code.source_location();
+      convert(deallocation_call, dest, ID_cpp);
+      to_end.push_back(
+        dest.add(goto_programt::make_incomplete_goto(code.source_location())));
+    }
+    const goto_programt::targett end =
+      dest.add(goto_programt::make_skip(code.source_location()));
+    for(auto &jump : to_end)
+      jump->complete_goto(end);
+  }
+
+  destruct_locals(side_effects.temporaries, dest, ns);
+}
+
+/// N5008 [expr.delete]/9-10: the call of the deallocation function that the
+/// C++ front end selected for the delete-expression \p code: a
+/// class-specific one, called with the address of the deleted object
+/// \p deallocated (that of the allocated block, for an array with a
+/// cookie) and the further arguments it takes, or else the built-in
+/// `__delete' or `__delete_array'.  [expr.delete]/6: a class-specific one
+/// is not called for a null pointer value \p operand (it is unspecified
+/// whether it is).
+void goto_convertt::convert_cpp_deallocation(
+  const codet &code,
+  const exprt &operand,
+  const exprt &deallocated,
+  goto_programt &dest)
+{
+  const exprt &cookie = static_cast<const exprt &>(code.find("#array_cookie"));
   const irept &deallocation_function = code.find(ID_deallocation_function);
   if(deallocation_function.is_not_nil())
   {
     const symbol_exprt &function =
       to_symbol_expr(static_cast<const exprt &>(deallocation_function));
     const auto &parameters = to_code_type(function.type()).parameters();
-    exprt pointer = code.get_bool("#destroying_delete") ? tmp_op : deallocated;
+    exprt pointer = code.get_bool("#destroying_delete") ? operand : deallocated;
     if(cookie.is_not_nil())
     {
       pointer = minus_exprt{
-        typecast_exprt{tmp_op, pointer_type(char_type())},
+        typecast_exprt{operand, pointer_type(char_type())},
         typecast_exprt::conditional_cast(cookie, signed_size_type())};
     }
     exprt::operandst arguments{
@@ -1392,14 +1481,14 @@ void goto_convertt::convert_cpp_delete(const codet &code, goto_programt &dest)
     {
       const std::size_t size_index =
         code.get_bool("#destroying_delete") ? 2 : 1;
-      const typet &element_type = to_pointer_type(tmp_op.type()).base_type();
+      const typet &element_type = to_pointer_type(operand.type()).base_type();
       const auto element_size = size_of_expr(element_type, ns);
-      exprt size = object_size(tmp_op);
+      exprt size = object_size(operand);
       if(cookie.is_not_nil() && element_size.has_value())
       {
         size = plus_exprt{
           mult_exprt{
-            array_cookie_count(tmp_op),
+            array_cookie_count(operand),
             typecast_exprt::conditional_cast(*element_size, size_type())},
           typecast_exprt::conditional_cast(cookie, size_type())};
       }
@@ -1409,19 +1498,20 @@ void goto_convertt::convert_cpp_delete(const codet &code, goto_programt &dest)
 
     goto_programt::targett skip_deallocation =
       dest.add(goto_programt::make_incomplete_goto(
-        equal_exprt{tmp_op, null_pointer_exprt{to_pointer_type(tmp_op.type())}},
+        equal_exprt{
+          operand, null_pointer_exprt{to_pointer_type(operand.type())}},
         code.source_location()));
     code_function_callt deallocation_call{function, std::move(arguments)};
     deallocation_call.add_source_location() = code.source_location();
     convert(deallocation_call, dest, ID_cpp);
     skip_deallocation->complete_goto(
       dest.add(goto_programt::make_skip(code.source_location())));
-
-    destruct_locals(side_effects.temporaries, dest, ns);
     return;
   }
 
   // now do "free"
+  const irep_idt delete_identifier =
+    code.get_statement() == ID_cpp_delete_array ? "__delete_array" : "__delete";
   exprt delete_symbol = ns.lookup(delete_identifier).symbol_expr();
 
   DATA_INVARIANT(
@@ -1436,8 +1526,6 @@ void goto_convertt::convert_cpp_delete(const codet &code, goto_programt &dest)
   delete_call.add_source_location() = code.source_location();
 
   convert(delete_call, dest, ID_cpp);
-
-  destruct_locals(side_effects.temporaries, dest, ns);
 }
 
 void goto_convertt::convert_assert(

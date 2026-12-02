@@ -1,0 +1,18 @@
+CORE
+three_levels.cpp
+
+^\[.*assertion\.\d+\] line \d+ a C via an A \*: B's: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ a C via a B \*: B's: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ a B via an A \*: B's: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ an A via an A \*: A's: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [expr.delete]/8.1, [class.dtor]/15: the operator delete found in the
+scope of the dynamic type of a three-level hierarchy, through either base.

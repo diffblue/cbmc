@@ -479,13 +479,15 @@ goto_convertt::remove_cpp_delete(side_effect_exprt &expr)
   if(expr.find("#deallocated_object").is_not_nil())
     tmp.add("#deallocated_object") = expr.find("#deallocated_object");
   // the deallocation function selected by the C++ front end
-  // (cpp_typecheckt::resolve_deallocation_function)
+  // (cpp_typecheckt::resolve_deallocation_function), and those for the
+  // dynamic types (cpp_typecheckt::resolve_dynamic_deallocation)
   for(const irep_idt &id :
       {ID_deallocation_function,
        ID_arguments,
        irep_idt{"#array_cookie"},
        irep_idt{"#deallocation_sized"},
-       irep_idt{"#destroying_delete"}})
+       irep_idt{"#destroying_delete"},
+       irep_idt{"#dynamic_deallocations"}})
   {
     if(expr.find(id).is_not_nil())
       tmp.add(id) = expr.find(id);

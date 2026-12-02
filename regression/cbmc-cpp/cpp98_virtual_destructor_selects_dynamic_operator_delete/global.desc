@@ -1,0 +1,17 @@
+CORE
+global.cpp
+
+^\[.*assertion\.\d+\] line \d+ a D: the global one: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ an E: E's: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ a B: the global one: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [expr.delete]/8: classes without their own operator delete use the
+global one, a sibling class with one uses its own.

@@ -343,7 +343,10 @@ void cpp_typecheckt::typecheck()
     typecheck_method_bodies();
   drop_unreferenced_held_back_bodies();
 
-  // every class of the translation unit is known now
+  // every class of the translation unit is known now; the deallocation
+  // functions of the delete-expressions may instantiate bodies with further
+  // dynamic_casts
+  resolve_dynamic_deallocations();
   resolve_runtime_dynamic_casts();
 
   // N5008 [dcl.fct.def.default]/5, [dcl.fct.def.default]/5: an

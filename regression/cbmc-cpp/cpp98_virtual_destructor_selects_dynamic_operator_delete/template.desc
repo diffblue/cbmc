@@ -1,0 +1,16 @@
+CORE
+template.cpp
+
+^\[.*assertion\.\d+\] line \d+ D<int>::operator delete: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ P<int>::operator delete\(void \*\): SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [class.dtor]/15, [temp.inst]/4: the operator delete of a class
+template specialization deleted through its base is instantiated.

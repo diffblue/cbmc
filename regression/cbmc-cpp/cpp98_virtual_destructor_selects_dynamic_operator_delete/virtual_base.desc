@@ -1,0 +1,18 @@
+CORE
+virtual_base.cpp
+
+^\[.*assertion\.\d+\] line \d+ through an abstract base: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ through a virtual base: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ through the second base: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [expr.delete]/8.1, /10: the dynamic type's operator delete through an
+abstract base, a virtual base, and the second base of a class with virtual
+bases.

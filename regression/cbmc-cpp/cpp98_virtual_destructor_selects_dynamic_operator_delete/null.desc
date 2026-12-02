@@ -1,0 +1,16 @@
+CORE
+null.cpp
+
+^\[.*assertion\.\d+\] line \d+ nothing is called: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ D::operator delete for a D: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [expr.delete]/5-6: deleting a null pointer to a class with a virtual
+destructor calls neither the destructor nor a deallocation function.

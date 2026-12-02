@@ -16,6 +16,7 @@ Author: Kiro
 #include <util/pointer_expr.h>
 #include <util/pointer_offset_size.h>
 #include <util/std_code.h>
+#include <util/std_expr.h>
 #include <util/std_types.h>
 #include <util/symbol_table_base.h>
 
@@ -25,6 +26,7 @@ Author: Kiro
 #include "cpp_typecheck.h"
 
 #include <algorithm>
+#include <unordered_set>
 
 /// \return whether \p type is std::size_t, the type of the first parameter
 ///   of an allocation function ([basic.stc.dynamic.allocation]/1)
@@ -614,9 +616,9 @@ exprt::operandst cpp_typecheckt::usual_deallocation_arguments(
 /// built-in lowering, which matches the omitted allocation of a
 /// new-expression ([expr.delete]/6.3).  A class-specific one is recorded
 /// as ID_deallocation_function, with the arguments it takes besides the
-/// pointer.  The selection at the point of definition of a virtual
-/// destructor ([expr.delete]/8.1) is not modelled: the search uses the
-/// static type.
+/// pointer.  For a class with a virtual destructor this is the selection
+/// for an object of the static type; resolve_dynamic_deallocation adds the
+/// selections for the other dynamic types ([expr.delete]/8.1).
 void cpp_typecheckt::resolve_deallocation_function(
   exprt &expr,
   const typet &deleted_type)
@@ -696,5 +698,266 @@ void cpp_typecheckt::resolve_deallocation_function(
         array_cookie_size(alignment(element_type, *this).get());
       expr.add("#array_cookie") = from_integer(cookie, size_type());
     }
+  }
+}
+
+/// \return whether \p type is a class type with a virtual destructor
+///   ([class.dtor]/11: declared virtual, or overriding a virtual destructor
+///   of a base class)
+bool cpp_typecheckt::has_virtual_destructor(const typet &type)
+{
+  if(type.id() != ID_struct_tag)
+    return false;
+  const struct_typet &class_type = follow_tag(to_struct_tag_type(type));
+  for(const auto &component : class_type.components())
+  {
+    if(
+      component.type().id() == ID_code &&
+      to_code_type(component.type()).return_type().id() == ID_destructor &&
+      component.get_bool(ID_is_virtual))
+    {
+      return true;
+    }
+  }
+  return false;
+}
+
+/// N5008 [class.dtor]/15: the non-array deallocation function determined at
+/// the point of definition of the virtual destructor of the class
+/// \p d_symbol, as if for `delete this' in a non-virtual destructor of the
+/// class: the usual deallocation function that a search in the scope of the
+/// class finds ([expr.delete]/8.2), else a global one, which is replaceable
+/// and keeps the built-in lowering (`__delete'), as in
+/// resolve_deallocation_function.  [expr.delete]/10: it receives the address
+/// of the most derived object, a D object, and the size and alignment of D.
+/// \return the case for an object of class D as `#dynamic_deallocations'
+///   records it (see resolve_dynamic_deallocation), with `true' as its
+///   condition; nothing if the search finds no usual deallocation function,
+///   or several (then the program is ill-formed, [class.dtor]/15), or a
+///   destroying operator delete of a class that is not a unique base of D
+std::optional<exprt> cpp_typecheckt::class_deallocation(
+  const symbolt &d_symbol,
+  const source_locationt &source_location)
+{
+  const struct_tag_typet d_type{d_symbol.name};
+  const auto scope_it = cpp_scopes.id_map.find(d_symbol.name);
+  if(scope_it == cpp_scopes.id_map.end())
+    return {};
+  const auto found = static_cast<cpp_scopet &>(*scope_it->second)
+                       .lookup("operatorcpp_delete", cpp_scopet::QUALIFIED);
+  // the address of the deleted object, the most derived one: a placeholder
+  // that goto conversion replaces (convert_cpp_delete)
+  const exprt deleted_object{ID_new_object, pointer_type(empty_typet{})};
+
+  exprt result{ID_cpp_dynamic_deallocation};
+  if(found.empty())
+  {
+    result.add_to_operands(
+      true_exprt{}, lookup("__delete").symbol_expr(), exprt{deleted_object});
+    return result;
+  }
+
+  std::optional<usual_deallocationt> selected;
+  exprt::operandst arguments;
+  try
+  {
+    sfinae_contextt sfinae_guard{*this};
+    selected =
+      select_usual_deallocation_function(found, d_type, true, source_location);
+    if(selected.has_value())
+    {
+      arguments =
+        usual_deallocation_arguments(*selected, d_type, source_location);
+    }
+  }
+  catch(...)
+  {
+    return {};
+  }
+  if(!selected.has_value())
+    return {};
+
+  const auto &parameters = to_code_type(selected->symbol->type).parameters();
+  exprt pointer =
+    typecast_exprt::conditional_cast(deleted_object, parameters.front().type());
+  if(selected->destroying)
+  {
+    // [basic.stc.dynamic.deallocation]/3: the first parameter of a
+    // destroying operator delete of class E has type E *; the D object
+    // converted to its E base
+    const typet &e_type =
+      to_pointer_type(parameters.front().type()).base_type();
+    if(e_type.id() != ID_struct_tag)
+      return {};
+    const auto e_subobjects = base_subobjects(
+      to_struct_type(d_symbol.type),
+      to_struct_tag_type(e_type).get_identifier());
+    if(e_subobjects.size() != 1)
+      return {};
+    pointer = typecast_exprt{
+      plus_exprt{
+        typecast_exprt{deleted_object, pointer_type(unsigned_char_type())},
+        from_integer(e_subobjects.front().offset, signed_size_type())},
+      parameters.front().type()};
+    result.set("#destroying_delete", true);
+  }
+  result.add_to_operands(
+    true_exprt{}, selected->symbol->symbol_expr(), std::move(pointer));
+  for(auto &argument : arguments)
+    result.add_to_operands(std::move(argument));
+  return result;
+}
+
+/// N5008 [expr.delete]/8.1, /10, [class.dtor]/15: the single-object
+/// delete-expression \p expr, whose operand points to a class T with a
+/// virtual destructor, calls the deallocation function selected at the
+/// point of definition of the destructor of the dynamic type D
+/// (class_deallocation) with the address of the D object and, for a sized
+/// or aligned one, the size and alignment of D.  resolve_deallocation_function
+/// selected the function for an object of type T.  For each class D of the
+/// translation unit derived from T (or T itself) whose selection differs,
+/// the case is added to `#dynamic_deallocations': a node
+/// ID_cpp_dynamic_deallocation with the condition that the operand points to
+/// a T subobject of a D object (most_derived_classes, over a placeholder for
+/// the operand), the function, the first argument (over a placeholder for
+/// the address of the most derived object) and the further arguments, and
+/// `#destroying_delete' for a destroying operator delete, which runs no
+/// destructor ([expr.delete]/5).  Goto conversion evaluates the conditions
+/// before the destructor runs.
+///
+/// An object of a class that the translation unit does not define, or one
+/// whose selection class_deallocation does not determine, uses T's
+/// selection.  So does every object when the classes cannot be told apart
+/// by their vtable pointers, and an object whose class selects a function
+/// that is not a destroying operator delete when T's selection is one (the
+/// destructor call has been dropped).
+/// \return whether a case was added
+bool cpp_typecheckt::resolve_dynamic_deallocation(exprt &expr)
+{
+  expr.remove("#dynamic_deallocation");
+  const exprt &operand = to_unary_expr(expr).op();
+  const exprt placeholder{ID_new_object, operand.type()};
+  const auto classes = most_derived_classes(
+    placeholder, [](const struct_typet &) { return true; });
+  if(!classes.has_value())
+    return false;
+  // two classes whose objects cannot be told apart
+  std::unordered_set<exprt, irep_hash> conditions_seen;
+  for(const auto &d_class : *classes)
+  {
+    for(const auto &subobject : d_class.subobjects)
+    {
+      if(!conditions_seen.insert(subobject.second).second)
+        return false;
+    }
+  }
+
+  const source_locationt &source_location = expr.source_location();
+  const bool static_destroying = expr.get_bool("#destroying_delete");
+  // T's selection, as class_deallocation would record it
+  const exprt &static_function =
+    static_cast<const exprt &>(expr.find(ID_deallocation_function));
+  const exprt static_function_or_builtin = static_function.is_nil()
+                                             ? lookup("__delete").symbol_expr()
+                                             : static_function;
+  const irept::subt &static_arguments = expr.find(ID_arguments).get_sub();
+
+  irept cases;
+  for(const auto &d_class : *classes)
+  {
+    auto dynamic = class_deallocation(d_class.symbol, source_location);
+    if(!dynamic.has_value())
+      continue;
+    const bool destroying = dynamic->get_bool("#destroying_delete");
+    const exprt::operandst &operands = dynamic->operands();
+    if(
+      destroying == static_destroying &&
+      operands[1] == static_function_or_builtin &&
+      std::equal(
+        operands.begin() + 3,
+        operands.end(),
+        static_arguments.begin(),
+        static_arguments.end()))
+    {
+      continue;
+    }
+    if(static_destroying && !destroying)
+      continue;
+    exprt::operandst is_d;
+    for(const auto &subobject : d_class.subobjects)
+      is_d.push_back(subobject.second);
+    dynamic->operands()[0] = disjunction(is_d);
+    cases.get_sub().push_back(std::move(*dynamic));
+  }
+  if(cases.get_sub().empty())
+    return false;
+  expr.add("#dynamic_deallocations") = std::move(cases);
+  return true;
+}
+
+/// Whether \p expr contains a delete-expression marked for
+/// resolve_dynamic_deallocation.
+static bool has_dynamic_deallocation(const exprt &expr)
+{
+  if(expr.get_bool("#dynamic_deallocation"))
+    return true;
+  for(const auto &op : expr.operands())
+  {
+    if(has_dynamic_deallocation(op))
+      return true;
+  }
+  return false;
+}
+
+/// Apply resolve_dynamic_deallocation to the marked delete-expressions in
+/// \p expr.
+/// \return whether a case was added
+bool cpp_typecheckt::resolve_dynamic_deallocations(exprt &expr)
+{
+  bool added = false;
+  for(auto &op : expr.operands())
+  {
+    if(has_dynamic_deallocation(op) && resolve_dynamic_deallocations(op))
+      added = true;
+  }
+  if(expr.get_bool("#dynamic_deallocation"))
+    added = resolve_dynamic_deallocation(expr) || added;
+  return added;
+}
+
+/// Resolve the marked delete-expressions (resolve_dynamic_deallocation) once
+/// every class of the translation unit is known.  The deallocation
+/// functions the cases name are odr-used ([class.dtor]/15,
+/// [basic.def.odr]/7): instantiate those that are members of class template
+/// specializations ([temp.inst]/4), and resolve the delete-expressions that
+/// their bodies, and the bodies they instantiate in turn, contain.
+void cpp_typecheckt::resolve_dynamic_deallocations()
+{
+  while(dynamic_deallocations_pending)
+  {
+    dynamic_deallocations_pending = false;
+    std::vector<irep_idt> names;
+    for(const auto &entry : symbol_table)
+    {
+      if(
+        !entry.second.is_type && entry.second.value.is_not_nil() &&
+        has_dynamic_deallocation(entry.second.value))
+      {
+        names.push_back(entry.first);
+      }
+    }
+    bool added = false;
+    for(const auto &name : names)
+    {
+      if(resolve_dynamic_deallocations(
+           symbol_table.get_writeable_ref(name).value))
+      {
+        added = true;
+      }
+    }
+    if(!added)
+      break;
+    typecheck_method_bodies();
+    do_not_typechecked();
   }
 }

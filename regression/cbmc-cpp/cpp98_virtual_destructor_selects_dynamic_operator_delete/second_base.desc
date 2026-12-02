@@ -1,0 +1,20 @@
+CORE
+second_base.cpp
+
+^\[.*assertion\.\d+\] line \d+ Y is not at offset 0: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ Z is destroyed: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ Z::operator delete: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ with the address of the Z object: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ with the size of Z: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ Y::operator delete: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [expr.delete]/8.1, /10: deleting through a non-first base calls the
+most derived class's sized operator delete with its address and size.
