@@ -7361,7 +7361,17 @@ exprt cpp_typecheck_resolvet::resolve(
                                            ? cpp_scopet::QUALIFIED
                                            : cpp_scopet::RECURSIVE;
 
-  if(template_args.is_nil())
+  // N5008 [stmt.ranged]/1.3.3: the begin and end of a range-based for over a
+  // class without member begin and end "undergo argument-dependent lookup";
+  // ordinary unqualified lookup is not performed (Note 1)
+  const bool argument_dependent_only =
+    !qualified && cpp_name.is_argument_dependent_lookup_only();
+
+  if(argument_dependent_only)
+  {
+    // the set stays empty until argument-dependent lookup below adds to it
+  }
+  else if(template_args.is_nil())
   {
     id_set =
       cpp_typecheck.cpp_scopes.current_scope().lookup(base_name, lookup_kind);

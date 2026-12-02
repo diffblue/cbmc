@@ -209,6 +209,10 @@ std::optional<typet> cpp_typecheckt::deduce_class_template_arguments(
   for(const auto &sub : class_template_name.get_sub())
     if(sub.id() == ID_template_args)
       return {};
+  // argument-dependent lookup finds no class template
+  // ([basic.lookup.argdep]/4: only functions and function templates)
+  if(class_template_name.is_argument_dependent_lookup_only())
+    return {};
 
   // The name must denote a class template.  A class that is itself not a
   // template but has a constructor template (e.g. libstdc++'s

@@ -1,0 +1,12 @@
+CORE
+reject_ordinary_lookup.cpp
+--unwind 5
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [stmt.ranged]/1.3.3, Note 1: begin and end are not found by ordinary
+unqualified lookup (the using-declarations of m::begin and m::end).  g++ 13
+and clang++ 18 reject the program.

@@ -894,9 +894,51 @@ void cpp_typecheckt::typecheck_code(codet &code)
           return call;
         };
 
+        // N5008 [stmt.ranged]/1.3.3: otherwise `begin(__range)' and
+        // `end(__range)', with begin and end found by argument-dependent
+        // lookup only
+        auto build_adl_call = [&](const irep_idt &function_base_name)
+          -> side_effect_expr_function_callt
+        {
+          cpp_namet function_name{function_base_name, loc};
+          function_name.set_argument_dependent_lookup_only();
+          // the argument is type-checked first: argument-dependent lookup
+          // needs its type
+          exprt range_argument =
+            cpp_namet{symbol_table.lookup_ref(range_id).base_name, loc}
+              .as_expr();
+          typecheck_expr(range_argument);
+          side_effect_expr_function_callt call(
+            function_name.as_expr(),
+            {std::move(range_argument)},
+            uninitialized_typet{},
+            loc);
+          typecheck_side_effect_function_call(call);
+          return call;
+        };
+
+        // [stmt.ranged]/1.3.2: the member form when searches in the scope of
+        // the class ([class.member.lookup], with its bases) for begin and end
+        // each find a declaration
+        bool member_begin_end = true;
+        if(range_type.id() == ID_struct_tag || range_type.id() == ID_union_tag)
+        {
+          elaborate_class_template(range_type);
+          const irep_idt &class_id = to_tag_type(range_type).get_identifier();
+          if(cpp_scopes.id_map.find(class_id) != cpp_scopes.id_map.end())
+          {
+            cpp_scopet &class_scope = cpp_scopes.get_scope(class_id);
+            member_begin_end =
+              !class_scope.lookup("begin", cpp_scopet::QUALIFIED).empty() &&
+              !class_scope.lookup("end", cpp_scopet::QUALIFIED).empty();
+          }
+        }
+
         side_effect_expr_function_callt begin_call_se =
-          build_member_call("begin");
-        side_effect_expr_function_callt end_call_se = build_member_call("end");
+          member_begin_end ? build_member_call("begin")
+                           : build_adl_call("begin");
+        side_effect_expr_function_callt end_call_se =
+          member_begin_end ? build_member_call("end") : build_adl_call("end");
         exprt begin_call{std::move(begin_call_se)};
         exprt end_call{std::move(end_call_se)};
 

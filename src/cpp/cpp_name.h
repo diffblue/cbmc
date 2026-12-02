@@ -121,6 +121,19 @@ public:
     return get_sub().size()>=1 && get_sub().front().id()=="~";
   }
 
+  /// N5008 [stmt.ranged]/1.3.3: the name is looked up by argument-dependent
+  /// lookup only ([basic.lookup.argdep]); ordinary unqualified lookup is not
+  /// performed.
+  bool is_argument_dependent_lookup_only() const
+  {
+    return get_bool("#argument_dependent_lookup_only");
+  }
+
+  void set_argument_dependent_lookup_only()
+  {
+    set("#argument_dependent_lookup_only", true);
+  }
+
   bool has_template_args() const
   {
     for(const auto &irep : get_sub())
