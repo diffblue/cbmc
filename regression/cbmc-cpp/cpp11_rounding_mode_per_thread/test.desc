@@ -1,0 +1,18 @@
+KNOWNBUG
+main.cpp
+
+^\[.*assertion\.\d+\] line \d+ main's rounding mode: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ 1/25 rounded to nearest: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+The floating-point environment is per thread ([cfenv.syn]/1, C11 7.6/2):
+fesetround in another thread does not change main's rounding mode.  The C front
+end declares __CPROVER_rounding_mode thread-local; the C++ front end does not
+(cpp_internal_additions.cpp).

@@ -1,0 +1,19 @@
+KNOWNBUG
+main.cpp
+
+^\[.*assertion\.\d+\] line \d+ derived::create ran the constructor: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+no body for callee
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+^EXIT=70$
+not found
+--
+N5008 [expr.new]/12-15: new(marker) derived(v) calls the class-specific
+placement allocation function, here declared only (its definition is in a
+library).  Goto conversion stops with "function 'base::operatorcpp_new(...)'
+not found" (exit 70) instead of treating it as any function without a body.
