@@ -14,12 +14,10 @@ main.cpp
 N5008 [variant.ctor]/7-12: copying a variant copy-constructs the active
 alternative.  libstdc++'s _Copy_ctor_base and _Move_ctor_base do so through
 __raw_idx_visit with the generic lambda `[this](auto &&__rhs_mem, auto
-__rhs_index) mutable {...}', called through std::__invoke from
-__gen_vtable_impl::__visit_invoke, whose return type (decltype(auto)) is
-deduced from that call.  CBMC reports "could not evaluate the condition of
-'if constexpr'", "cannot deduce the return type from an operand of
-undeduced type", and no match for std::__invoke_impl (CBMC's
-smt_response_validation.cpp, dog-fooding).  Hand-written models of this
-shape type-check; automatic reductions of the libstdc++ code have so far
-only kept code that g++ accepts but clang++ rejects, so the root cause is
-not known yet.
+__rhs_index) mutable {...}', whose body starts with `constexpr size_t __j =
+__rhs_index;' and then uses `if constexpr (__j != variant_npos)' and
+`in_place_index<__j>'.  CBMC does not evaluate the conversion of the
+integral_constant parameter as a constant (see
+cpp11_constexpr_conversion_of_non_constant_object), so it reports "could not
+evaluate the condition of 'if constexpr'" and then fails to deduce the
+lambda's return type.

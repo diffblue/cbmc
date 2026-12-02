@@ -1,0 +1,21 @@
+KNOWNBUG
+main.cpp
+
+^\[.*assertion\.\d+\] line \d+ constant from a parameter's conversion: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [expr.const]/10: calling a constexpr member function on an object that
+is not usable in constant expressions is a core constant expression as long as
+the evaluation reads none of its members.  CBMC's evaluate_constexpr_call
+(cpp_constexpr_eval.cpp) only binds `this' to constexpr objects and struct
+constants, so the static_assert fails and the template argument is reported
+as "expected constant expression, but got 'operator(unsigned_long_int)(&idx)'".
+libstdc++'s std::variant copy and move constructors rely on this:
+`constexpr size_t __j = __rhs_index;' with an integral_constant parameter.
