@@ -60,3 +60,84 @@ SCENARIO("Validation of well-formed SSA steps", "[core][goto-symex][validate]")
     }
   }
 }
+
+SCENARIO(
+  "Shared writes are added when the first thread is spawned",
+  "[core][goto-symex][shared_write]")
+{
+  goto_programt goto_program;
+  goto_program.add_instruction(END_FUNCTION);
+  symex_targett::sourcet source("main", goto_program);
+  const signedbv_typet int_type{32};
+  const ssa_exprt w1{symbol_exprt{"w1", int_type}};
+  const ssa_exprt w2{symbol_exprt{"w2", int_type}};
+  const ssa_exprt w3{symbol_exprt{"w3", int_type}};
+  const ssa_exprt w4{symbol_exprt{"w4", int_type}};
+  symex_target_equationt equation(null_message_handler);
+
+  // the kinds of the steps, and the objects of the shared writes
+  auto steps = [&equation]()
+  {
+    std::vector<std::string> result;
+    for(const auto &step : equation.SSA_steps)
+    {
+      if(step.is_shared_write())
+        result.push_back(id2string(step.ssa_lhs.get_identifier()));
+      else if(step.is_location())
+        result.push_back("location");
+      else if(step.is_spawn())
+        result.push_back("spawn");
+      else
+        result.push_back("other");
+    }
+    return result;
+  };
+
+  GIVEN("Shared writes between other steps and no thread")
+  {
+    equation.location(true_exprt{}, source);
+    equation.shared_write(true_exprt{}, w1, 0, source);
+    equation.location(true_exprt{}, source);
+    equation.shared_write(true_exprt{}, w2, 0, source);
+    equation.shared_write(true_exprt{}, w3, 0, source);
+    equation.location(true_exprt{}, source);
+
+    THEN("They are not steps")
+    {
+      REQUIRE(
+        steps() ==
+        std::vector<std::string>{"location", "location", "location"});
+    }
+
+    WHEN("A thread is spawned and then shared writes are recorded")
+    {
+      equation.spawn(true_exprt{}, source);
+      equation.shared_write(true_exprt{}, w4, 0, source);
+
+      THEN("The earlier ones are where they were recorded, in their order")
+      {
+        REQUIRE(
+          steps() == std::vector<std::string>{
+                       "location",
+                       "w1",
+                       "location",
+                       "w2",
+                       "w3",
+                       "location",
+                       "spawn",
+                       "w4"});
+      }
+    }
+  }
+
+  GIVEN("A shared write as the first step")
+  {
+    equation.shared_write(true_exprt{}, w1, 0, source);
+    equation.spawn(true_exprt{}, source);
+
+    THEN("It comes first, before the spawn")
+    {
+      REQUIRE(steps() == std::vector<std::string>{"w1", "spawn"});
+    }
+  }
+}
