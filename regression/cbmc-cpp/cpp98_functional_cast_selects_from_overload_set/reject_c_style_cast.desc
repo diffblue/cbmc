@@ -1,0 +1,11 @@
+CORE
+reject_c_style_cast.cpp
+
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [over.over]/2: no function of the overload set mc has F's target
+type; g++ 13 and clang++ 18 reject the C-style cast.

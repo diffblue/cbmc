@@ -9173,6 +9173,18 @@ exprt cpp_typecheckt::deduce_funcaddr_against_target(
       addr.add_source_location() = name_or_addressof.source_location();
       if(!had_address_of)
         addr.set(ID_C_implicit, true);
+      // [over.over]/2: the function selected for the target is one whose
+      // type is identical to the target's function type, after possibly
+      // applying the function pointer conversion ([conv.fctptr]) -- the
+      // synthesized call above also accepts a function whose parameters
+      // its arguments convert to (`f(long)' for a target `int (*)(int)')
+      exprt converted;
+      unsigned rank = 0;
+      if(!standard_conversion_sequence(
+           addr, pointer_type(target_fn), converted, rank))
+      {
+        return nil_exprt{};
+      }
       return std::move(addr);
     }
   }
