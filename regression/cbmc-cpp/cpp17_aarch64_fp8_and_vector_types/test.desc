@@ -1,0 +1,18 @@
+KNOWNBUG
+main.cpp
+--arch arm64
+^\[.*assertion\.\d+\] line \d+ sizeof\(__mfp8\) == 1: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ sizeof\(__Int8x8_t\) == 8: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+GCC 16 for AArch64 declares the FP8 type __mfp8 and the vector types __Int8x8_t
+etc. as built-in types; its <arm_neon.h> uses them.  CBMC reports "symbol
+'__mfp8' is unknown".  (No native check on x86-64: g++ for x86-64 rejects them
+too.)

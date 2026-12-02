@@ -1,0 +1,17 @@
+KNOWNBUG
+main.cpp
+--winx64
+^\[.*assertion\.\d+\] line \d+ __if_exists element kept: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ __if_not_exists element kept: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+Microsoft extension: __if_exists(name) { ... } in an initializer list keeps its
+elements if name is declared, __if_not_exists if it is not.  The parser
+(rInitializeExpr) drops the elements.

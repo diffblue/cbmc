@@ -1,0 +1,16 @@
+KNOWNBUG
+main.cpp
+--winx64
+^\[.*assertion\.\d+\] line \d+ __if_exists statements: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+Microsoft extension: the compound statement of __if_exists(name) runs if name
+is declared, that of __if_not_exists if it is not.  CBMC fails an invariant in
+symbolic execution (symex_other.cpp).

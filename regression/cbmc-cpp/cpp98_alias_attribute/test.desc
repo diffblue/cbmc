@@ -1,0 +1,16 @@
+KNOWNBUG gnu-extensions
+main.cpp
+
+^\[.*assertion\.\d+\] line \d+ call through alias runs t: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+GCC's alias attribute: `a' is another name for t, so the call a(1) runs t's
+body.  The C front end implements the attribute (c_typecheck_base.cpp); the C++
+front end ignores it, and the call of a has no body ("no body for callee").
