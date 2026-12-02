@@ -1,0 +1,24 @@
+KNOWNBUG
+trace-values.c
+--arrays-uf-always --no-malloc-may-fail --trace
+^EXIT=10$
+^SIGNAL=0$
+^  s=\{ \.f=-?\d+, \.array=\{ -?\d+, -?\d+, -?\d+ \} \} \(\{ [01 ]+, \{ [01 ]+, [01 ]+, [01 ]+ \} \}\)$
+^  global_var=1 .*$
+^  static_var=2 .*$
+^  local_var=3 .*$
+^  my_nested\[0.*\].array\[1.*\]=4 .*$
+^  my_nested\[1.*\].f=5 .*$
+^  junk\$object=7 .*$
+^  dynamic_object\[1.*\]=8 .*$
+^  my_nested\[1.*\](=\{ )?.f=0[ ,]
+^  my_nested\[1.*\](=\{ .f=0, )?.array=\{ 0, 4, 0 \}
+^  s\.f=42 \([0 ]+ 00101010\)$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+^  local_var=[^3]+ .*$
+--
+With --arrays-uf-always the trace prints my_nested[1].array as the unevaluated
+expression my_nested#1[[1]]..array (?), not as { 0, 4, 0 }.  The expectations
+are those of trace-values.desc.
