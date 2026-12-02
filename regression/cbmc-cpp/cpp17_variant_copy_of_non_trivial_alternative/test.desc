@@ -1,6 +1,6 @@
-KNOWNBUG libstdcxx
+CORE libstdcxx
 main.cpp
---cpp17 --unwind 2 --no-unwinding-assertions
+--cpp17 --unwind 2
 ^\[main\.assertion\.1\] line \d+ copied and moved: SUCCESS$
 ^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
 ^\*\* 1 of \d+ failed
@@ -12,12 +12,8 @@ main.cpp
 ^CONVERSION ERROR$
 --
 N5008 [variant.ctor]/7-12: copying a variant copy-constructs the active
-alternative.  libstdc++'s _Copy_ctor_base and _Move_ctor_base do so through
-__raw_idx_visit with the generic lambda `[this](auto &&__rhs_mem, auto
-__rhs_index) mutable {...}', whose body starts with `constexpr size_t __j =
-__rhs_index;' and then uses `if constexpr (__j != variant_npos)' and
-`in_place_index<__j>'.  CBMC does not evaluate the conversion of the
-integral_constant parameter as a constant (see
-cpp11_constexpr_conversion_of_non_constant_object), so it reports "could not
-evaluate the condition of 'if constexpr'" and then fails to deduce the
-lambda's return type.
+alternative.  libstdc++'s _Copy_ctor_base and _Move_ctor_base do so through a
+generic visitor lambda that starts with `constexpr size_t __j =
+__rhs_index;', __rhs_index being an integral_constant parameter, and then uses
+__j in `if constexpr' and as a template argument (see
+cpp11_constexpr_conversion_of_non_constant_object).

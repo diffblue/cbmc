@@ -193,6 +193,39 @@ static exprt constexpr_this_object_value(
   return nil_exprt();
 }
 
+/// N5008 [expr.const]/10, [expr.prim.id.unqual]: whether \p object_address,
+/// the object operand of a member function call, is the address of an object
+/// of class type that a constant expression may name without reading it: a
+/// variable that is not a reference (a function parameter `idx' in
+/// `constexpr size_t j = idx;'), or a data member or an element (with a
+/// constant index) of one, possibly converted to a base class.
+static bool is_address_of_named_object(
+  const exprt &object_address,
+  const symbol_table_baset &symbol_table)
+{
+  const exprt *address = &object_address;
+  while(address->id() == ID_typecast && address->type().id() == ID_pointer)
+    address = &to_typecast_expr(*address).op();
+  if(address->id() != ID_address_of)
+    return false;
+  const exprt &object = to_address_of_expr(*address).object();
+  if(object.type().id() != ID_struct_tag && object.type().id() != ID_union_tag)
+    return false;
+  const exprt *e = &object;
+  while(e->id() == ID_member || e->id() == ID_index)
+  {
+    if(e->id() == ID_index && !to_index_expr(*e).index().is_constant())
+      return false;
+    e = &e->operands()[0];
+  }
+  if(e->id() != ID_symbol)
+    return false;
+  const symbolt *symbol =
+    symbol_table.lookup(to_symbol_expr(*e).get_identifier());
+  return symbol != nullptr && !symbol->is_type &&
+         symbol->type.id() != ID_code && !symbol->type.get_bool(ID_C_volatile);
+}
+
 // N5008 [expr.add]/4, [expr.unary.op]/1, [expr.const]: a pointer INTO an
 // array whose elements are constants -- a string literal, an array constant,
 // or a static object with an array constant value (a constexpr array, the
@@ -2037,6 +2070,21 @@ static exprt evaluate_constexpr_call(
     }
   }
 
+  // N5008 [expr.const]/10: a member function called on an object that is
+  // not usable in constant expressions -- a function parameter `idx' of a
+  // class with a constexpr conversion function in `constexpr size_t j =
+  // idx;' (libstdc++'s variant visitors), or an object of the calling
+  // function -- is a core constant expression as long as the evaluation
+  // neither reads ([expr.const]/10.9) nor modifies ([expr.const]/10.18) any
+  // of the object's subobjects; naming the object is allowed.  `this' is
+  // then left unbound: an access through it does not evaluate, so the
+  // evaluation fails exactly when the body depends on the object.
+  const bool unbound_this =
+    !is_constructor && this_value == nullptr && this_object_value.is_nil() &&
+    !func_type_probe.parameters().empty() &&
+    func_type_probe.parameters().front().get_this() && !arguments.empty() &&
+    is_address_of_named_object(arguments.front(), symbol_table);
+
   // N5008 [expr.const]: every argument must be a constant expression --
   // here, an expression tree without symbol references (a scalar constant,
   // an aggregate of constants such as a `constexpr` object of class type, or
@@ -2044,8 +2092,12 @@ static exprt evaluate_constexpr_call(
   // apart from the object operand handled above.
   for(std::size_t i = 0; i < arguments.size(); ++i)
   {
-    if(i == 0 && (is_constructor || this_object_value.is_not_nil()))
+    if(
+      i == 0 &&
+      (is_constructor || this_object_value.is_not_nil() || unbound_this))
+    {
       continue;
+    }
     if(!is_constexpr_call_argument(arguments[i], symbol_table))
       return nil_exprt();
   }
@@ -2150,7 +2202,7 @@ static exprt evaluate_constexpr_call(
     vars[this_id] = this_object_value;
   }
   const bool skip_this_argument =
-    is_constructor || this_object_value.is_not_nil();
+    is_constructor || this_object_value.is_not_nil() || unbound_this;
   for(std::size_t i = skip_this_argument ? 1 : 0; i < params.size(); ++i)
   {
     if(arguments[i].id() == ID_address_of)

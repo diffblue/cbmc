@@ -1,0 +1,9 @@
+CORE
+reads_member.cpp
+
+^file .* function h: static_assert condition is not a constant expression$
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
