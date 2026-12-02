@@ -1,4 +1,4 @@
-KNOWNBUG
+CORE
 main.cpp
 --cpp20
 ^\[.*assertion\.\d+\] line \d+ pack alias: SUCCESS$
@@ -11,7 +11,5 @@ main.cpp
 ^warning: ignoring
 ^CONVERSION ERROR$
 --
-N5008 [over.match.class.deduct]/3: deduction through Q, an alias of P<Ts...>,
-deduces P<int, double>.  CBMC handles aliases with type parameters only
-(cpp_typecheck_declaration.cpp: "a pack or a non-type parameter is not
-handled").
+N5008 [over.match.class.deduct]/3-4: deduction through Q, an alias of
+P<Ts...>, deduces P<int, double>; Ts is deducible from the result.

@@ -1791,6 +1791,9 @@ protected:
   void typecheck_expr_explicit_typecast(exprt &);
   void typecheck_expr_explicit_constructor_call(exprt &);
 
+  /// Set while deduce_class_template_arguments tries only the guides from
+  /// initializer-list constructors ([over.match.list]/1.1)
+  bool ctad_initializer_list_phase = false;
   /// C++17 class template argument deduction ([over.match.class.deduct]).
   /// If \p class_template_name is written without template arguments and names
   /// a class template, deduce the template arguments from the (not necessarily
@@ -1799,14 +1802,16 @@ protected:
   /// \p copy_initialization: `C x = e` ([over.match.copy]/1.1), where the
   /// notional constructors formed from explicit constructors are not
   /// candidates ([over.match.class.deduct]/5).
-  /// Set while deduce_class_template_arguments tries only the guides from
-  /// initializer-list constructors ([over.match.list]/1.1)
-  bool ctad_initializer_list_phase = false;
+  /// \p prebound: for the guides of an alias template
+  /// ([over.match.class.deduct]/3), the arguments of the class template's
+  /// parameters (by position) that the alias's defining-type-id fixes; a nil
+  /// entry, or one past its end, is deduced.
   std::optional<typet> deduce_class_template_arguments(
     const cpp_namet &class_template_name,
     const std::vector<exprt> &args,
     bool copy_initialization = false,
-    bool braced_list = false);
+    bool braced_list = false,
+    const exprt::operandst &prebound = {});
   /// Class template argument deduction for an alias template among
   /// \p id_set (N5008 [over.match.class.deduct]/3-4): see the definition.
   std::optional<typet> deduce_alias_template_arguments(

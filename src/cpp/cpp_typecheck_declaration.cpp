@@ -10,6 +10,7 @@ Author: Daniel Kroening, kroening@cs.cmu.edu
 /// C++ Language Type Checking
 
 #include <util/c_types.h>
+#include <util/simplify_expr.h>
 #include <util/symbol.h>
 #include <util/symbol_table_base.h>
 
@@ -22,18 +23,25 @@ Author: Daniel Kroening, kroening@cs.cmu.edu
 #include "cpp_util.h"
 
 #include <algorithm>
+#include <functional>
+#include <set>
 
 /// N5008 [over.match.class.deduct]/3: class template argument deduction for
 /// an alias template A whose defining-type-id is a simple-template-id
 /// `C<args>` uses guides derived from those of C, restricted by the
 /// constraint that A's arguments are deducible from the guide's result
-/// ([over.match.class.deduct]/4).  Implemented as: deduce C's arguments
-/// from \p args, then deduce A's template parameters by matching `C<args>`
-/// against the result, and accept the result only when A<those arguments>
-/// denotes it.  A guide of C whose result does not have the form of A's
-/// defining-type-id is thereby rejected, as by the constraint; a guide that
-/// C's own deduction ranks below another but whose substituted form would
-/// be viable for A is not considered (deduction then fails where a full
+/// ([over.match.class.deduct]/4).  Implemented as: the arguments of the
+/// pattern `C<args>` that do not depend on A's template parameters (`3' in
+/// `Arr<T, 3>') are the deduced template arguments of the guides' return type
+/// and are substituted into the guides formed from C's constructors; C's
+/// remaining arguments are deduced from \p args; then A's template
+/// parameters (types, non-types and a trailing pack expansion) are deduced
+/// by matching `C<args>` against the result, and the result is accepted only
+/// when A<those arguments> denotes it.  A guide of C whose result does not
+/// have the form of A's defining-type-id is thereby rejected, as by the
+/// constraint.  Not implemented: substituting into explicit deduction guides
+/// of C, and a guide that C's own deduction ranks below another but whose
+/// substituted form would be viable for A (deduction then fails where a full
 /// implementation of /3 could succeed, it never deduces a different type).
 std::optional<typet> cpp_typecheckt::deduce_alias_template_arguments(
   const cpp_scopet::id_sett &id_set,
@@ -69,24 +77,77 @@ std::optional<typet> cpp_typecheckt::deduce_alias_template_arguments(
     const irept::subt &pattern_args =
       pattern.get_sub().back().find(ID_arguments).get_sub();
 
-    // the alias's type template parameters (a pack or a non-type parameter
-    // is not handled)
-    std::vector<irep_idt> parameters;
-    bool supported = true;
+    // the alias's template parameters
+    struct alias_parametert
+    {
+      irep_idt name;
+      bool is_type;
+      bool is_pack;
+    };
+    std::vector<alias_parametert> parameters;
     for(const auto &parameter : alias.template_type().template_parameters())
     {
-      if(parameter.id() != ID_type || parameter.get_bool(ID_ellipsis))
-      {
-        supported = false;
-        break;
-      }
-      const std::string name = id2string(parameter.type().get(ID_identifier));
+      const bool is_type = parameter.id() == ID_type;
+      const std::string name = id2string(
+        is_type ? parameter.type().get(ID_identifier)
+                : parameter.get(ID_identifier));
       const auto sep = name.rfind("::");
       parameters.push_back(
-        sep == std::string::npos ? name : name.substr(sep + 2));
+        {sep == std::string::npos ? name : name.substr(sep + 2),
+         is_type,
+         parameter.get_bool(ID_ellipsis)});
     }
-    if(!supported || parameters.empty())
+    if(parameters.empty())
       continue;
+
+    // the parameter a pattern argument consists of, if any; a parsed template
+    // argument that may be a type or an expression is `ambiguous', its type
+    // is the candidate type-id
+    const auto parameter_named =
+      [&parameters](const irept &pa) -> std::optional<std::size_t>
+    {
+      const irept &pa_name =
+        pa.id() == ID_type || pa.id() == ID_ambiguous ? pa.find(ID_type) : pa;
+      if(
+        pa_name.id() != ID_cpp_name || pa_name.get_sub().size() != 1 ||
+        pa_name.get_sub().front().id() != ID_name)
+      {
+        return {};
+      }
+      const irep_idt &n = pa_name.get_sub().front().get(ID_identifier);
+      for(std::size_t p = 0; p < parameters.size(); ++p)
+      {
+        if(parameters[p].name == n)
+          return p;
+      }
+      return {};
+    };
+    const auto is_pack_expansion = [](const irept &pa) {
+      return pa.get_bool(ID_ellipsis) || pa.find(ID_type).get_bool(ID_ellipsis);
+    };
+    std::function<bool(const irept &)> mentions_parameter =
+      [&](const irept &node)
+    {
+      if(node.id() == ID_name)
+      {
+        for(const auto &p : parameters)
+        {
+          if(p.name == node.get(ID_identifier))
+            return true;
+        }
+      }
+      for(const auto &sub : node.get_sub())
+      {
+        if(mentions_parameter(sub))
+          return true;
+      }
+      for(const auto &named : node.get_named_sub())
+      {
+        if(mentions_parameter(named.second))
+          return true;
+      }
+      return false;
+    };
 
     // the arguments are expressions of this context
     std::vector<exprt> typed_args;
@@ -97,6 +158,52 @@ std::optional<typet> cpp_typecheckt::deduce_alias_template_arguments(
         typecheck_expr(arg);
       typed_args.push_back(arg);
     }
+
+    // [over.match.class.deduct]/3: deducing the template arguments of the
+    // return type C<...> of C's guides from the defining-type-id fixes those
+    // that do not depend on A's parameters; a pack expansion ends the
+    // deduction (a non-trailing one makes it fail, [temp.deduct.type]/9)
+    exprt::operandst prebound;
+    bool supported = true;
+    {
+      cpp_save_scopet save_scope(cpp_scopes);
+      const auto scope_it = cpp_scopes.id_map.find(id->identifier);
+      if(scope_it != cpp_scopes.id_map.end() && scope_it->second != nullptr)
+        cpp_scopes.go_to(scope_it->second->get_parent());
+      for(const auto &pa : pattern_args)
+      {
+        if(is_pack_expansion(pa))
+          break;
+        if(mentions_parameter(pa))
+          prebound.push_back(nil_exprt{});
+        else if(pa.id() == ID_constant)
+          prebound.push_back(static_cast<const exprt &>(pa));
+        else if(pa.id() == ID_type)
+        {
+          exprt type_argument{ID_type};
+          type_argument.type() = static_cast<const typet &>(pa.find(ID_type));
+          try
+          {
+            typecheck_type(type_argument.type());
+          }
+          catch(...)
+          {
+            supported = false;
+            break;
+          }
+          prebound.push_back(std::move(type_argument));
+        }
+        else
+        {
+          // deduced with the others; the check below rejects a mismatch
+          prebound.push_back(nil_exprt{});
+        }
+      }
+    }
+    while(!prebound.empty() && prebound.back().is_nil())
+      prebound.pop_back();
+    if(!supported)
+      continue;
 
     // deduce C's arguments in the alias's scope
     std::optional<typet> deduced;
@@ -110,7 +217,7 @@ std::optional<typet> cpp_typecheckt::deduce_alias_template_arguments(
       try
       {
         deduced = deduce_class_template_arguments(
-          class_name, typed_args, copy_initialization);
+          class_name, typed_args, copy_initialization, false, prebound);
       }
       catch(...)
       {
@@ -122,7 +229,7 @@ std::optional<typet> cpp_typecheckt::deduce_alias_template_arguments(
 
     // [over.match.class.deduct]/4: deduce A's arguments from the result --
     // a pattern argument that is one of A's parameters takes the result's
-    // corresponding argument
+    // corresponding argument, a trailing pack expansion the remaining ones
     const symbolt *class_symbol =
       symbol_table.lookup(to_struct_tag_type(*deduced).get_identifier());
     if(class_symbol == nullptr)
@@ -133,37 +240,43 @@ std::optional<typet> cpp_typecheckt::deduce_alias_template_arguments(
       continue;
     const auto &result_args =
       static_cast<const cpp_template_args_tct &>(result_args_irep).arguments();
-    if(result_args.size() < pattern_args.size())
-      continue;
-    std::map<irep_idt, typet> bound;
+    std::vector<std::optional<exprt::operandst>> bound(parameters.size());
     for(std::size_t i = 0; i < pattern_args.size(); ++i)
     {
-      const irept &pa = pattern_args[i];
-      // a parsed template argument that may be a type or an expression is
-      // `ambiguous'; its type is the candidate type-id
-      const irept &pa_name =
-        pa.id() == ID_type || pa.id() == ID_ambiguous ? pa.find(ID_type) : pa;
-      if(
-        pa_name.id() == ID_cpp_name && pa_name.get_sub().size() == 1 &&
-        pa_name.get_sub().front().id() == ID_name &&
-        result_args[i].id() == ID_type)
+      const auto p = parameter_named(pattern_args[i]);
+      if(!p.has_value())
+        continue;
+      exprt::operandst value;
+      if(parameters[*p].is_pack)
       {
-        const irep_idt n = pa_name.get_sub().front().get(ID_identifier);
         if(
-          std::find(parameters.begin(), parameters.end(), n) !=
-          parameters.end())
+          !is_pack_expansion(pattern_args[i]) || i + 1 != pattern_args.size() ||
+          i > result_args.size())
         {
-          const auto it = bound.find(n);
-          if(it != bound.end() && it->second != result_args[i].type())
-          {
-            supported = false;
-            break;
-          }
-          bound[n] = result_args[i].type();
+          supported = false;
+          break;
         }
+        value.assign(result_args.begin() + i, result_args.end());
       }
+      else if(
+        i >= result_args.size() ||
+        (result_args[i].id() == ID_type) != parameters[*p].is_type)
+      {
+        supported = false;
+        break;
+      }
+      else
+        value.push_back(result_args[i]);
+      if(bound[*p].has_value() && *bound[*p] != value)
+      {
+        supported = false;
+        break;
+      }
+      bound[*p] = std::move(value);
     }
-    if(!supported || bound.size() != parameters.size())
+    const auto is_bound = [](const std::optional<exprt::operandst> &b)
+    { return b.has_value(); };
+    if(!supported || !std::all_of(bound.begin(), bound.end(), is_bound))
       continue;
 
     // A<deduced arguments> must denote the result (the non-parameter parts
@@ -171,11 +284,10 @@ std::optional<typet> cpp_typecheckt::deduce_alias_template_arguments(
     cpp_namet alias_id = cpp_namet{alias_symbol->base_name};
     irept template_args{ID_template_args};
     irept &arguments = template_args.add(ID_arguments);
-    for(const auto &p : parameters)
+    for(const auto &b : bound)
     {
-      exprt type_argument{ID_type};
-      type_argument.type() = bound.at(p);
-      arguments.get_sub().push_back(type_argument);
+      for(const auto &argument : *b)
+        arguments.get_sub().push_back(argument);
     }
     alias_id.get_sub().push_back(template_args);
     typet alias_type =
@@ -202,7 +314,8 @@ std::optional<typet> cpp_typecheckt::deduce_class_template_arguments(
   const cpp_namet &class_template_name,
   const std::vector<exprt> &args,
   bool copy_initialization,
-  bool braced_list)
+  bool braced_list,
+  const exprt::operandst &prebound)
 {
   // [dcl.type.simple]/3: deduction only applies to a class-template-id
   // written *without* a template-argument-list.
@@ -358,6 +471,69 @@ std::optional<typet> cpp_typecheckt::deduce_class_template_arguments(
     return at;
   };
 
+  // N5008 [over.match.class.deduct]/3: for an alias template, the template
+  // arguments that its defining-type-id fixes (\p prebound) are substituted
+  // into the guides formed from the constructors before deduction; bind them
+  // in the template map that deduction starts from
+  const auto bind_prebound = [this, &prebound](const template_typet &tt)
+  {
+    const auto &tparams = tt.template_parameters();
+    for(std::size_t i = 0; i < prebound.size() && i < tparams.size(); ++i)
+    {
+      if(prebound[i].is_nil())
+        continue;
+      exprt value = prebound[i];
+      const typet &parameter_type = tparams[i].type();
+      if(
+        tparams[i].id() != ID_type && value.id() != ID_type &&
+        (parameter_type.id() == ID_signedbv ||
+         parameter_type.id() == ID_unsignedbv ||
+         parameter_type.id() == ID_bool || parameter_type.id() == ID_c_bool))
+      {
+        value = typecast_exprt::conditional_cast(value, parameter_type);
+        simplify(value, *this);
+      }
+      template_map.set(tparams[i], value);
+    }
+  };
+  // ... a guide parameter whose type then depends on no template parameter
+  // left to deduce takes no part in deduction; its argument converts to it
+  const auto fixed_by_prebound =
+    [&prebound](const typet &pattern, const template_typet &tt)
+  {
+    if(prebound.empty())
+      return false;
+    std::set<irep_idt> free_names;
+    const auto &tparams = tt.template_parameters();
+    for(std::size_t i = 0; i < tparams.size(); ++i)
+    {
+      if(i < prebound.size() && prebound[i].is_not_nil())
+        continue;
+      const std::string id = id2string(
+        tparams[i].id() == ID_type ? tparams[i].type().get(ID_identifier)
+                                   : tparams[i].get(ID_identifier));
+      const auto sep = id.rfind("::");
+      free_names.insert(sep == std::string::npos ? id : id.substr(sep + 2));
+    }
+    std::function<bool(const irept &)> mentions_free = [&](const irept &node)
+    {
+      if(node.id() == ID_name && free_names.count(node.get(ID_identifier)) != 0)
+        return true;
+      for(const auto &sub : node.get_sub())
+      {
+        if(mentions_free(sub))
+          return true;
+      }
+      for(const auto &named : node.get_named_sub())
+      {
+        if(mentions_free(named.second))
+          return true;
+      }
+      return false;
+    };
+    return !mentions_free(pattern);
+  };
+
   // Explicit deduction guides ([temp.deduct.guide], [over.match.class.deduct]):
   // a guide is one of the entries the class name resolves to whose declarator
   // was flagged at parse time (its constructor-like declaration carried a
@@ -408,7 +584,11 @@ std::optional<typet> cpp_typecheckt::deduce_class_template_arguments(
     } phase_guard{ctad_initializer_list_phase};
     const std::optional<typet> from_initializer_list =
       deduce_class_template_arguments(
-        class_template_name, typed_args, copy_initialization, braced_list);
+        class_template_name,
+        typed_args,
+        copy_initialization,
+        braced_list,
+        prebound);
     if(from_initializer_list.has_value())
       return from_initializer_list;
   }
@@ -763,7 +943,9 @@ std::optional<typet> cpp_typecheckt::deduce_class_template_arguments(
   // a template parameter -- e.g. `Wrap(T *p)` must deduce `Wrap<int>` from an
   // `int *` argument, where the positional fallback would wrongly pick
   // `Wrap<int *>`.
-  std::vector<typet> deduced_types;
+  // the deduced template arguments: types (ID_type) and, for a non-type
+  // parameter, its value
+  exprt::operandst deduced_types;
   bool skipped_explicit_constructor = false;
   {
     const symbolt *csym = symbol_table.lookup(template_id->identifier);
@@ -924,6 +1106,7 @@ std::optional<typet> cpp_typecheckt::deduce_class_template_arguments(
           cpp_saved_template_mapt saved_map(template_map);
           cpp_scopes.go_to(*scope_it->second);
           template_map.build_unassigned(class_decl.template_type());
+          bind_prebound(class_decl.template_type());
 
           cpp_typecheck_resolvet resolver(*this);
           bool deduced_ok = true;
@@ -944,6 +1127,8 @@ std::optional<typet> cpp_typecheckt::deduce_class_template_arguments(
               // deduces T from an lvalue W<int>.  (A reference to a bare
               // template parameter, `T &' / `T &&', is matched as written.)
               const typet &pattern = patterns[i];
+              if(fixed_by_prebound(pattern, class_decl.template_type()))
+                continue;
               const auto is_plain_name = [](const typet &t)
               {
                 return t.id() == ID_cpp_name &&
@@ -985,7 +1170,7 @@ std::optional<typet> cpp_typecheckt::deduce_class_template_arguments(
             // and let the class template supply the rest
             const auto &tparams =
               class_decl.template_type().template_parameters();
-            std::vector<typet> dt;
+            exprt::operandst dt;
             bool usable = true;
             for(std::size_t i = 0; i < ta.arguments().size(); ++i)
             {
@@ -999,12 +1184,13 @@ std::optional<typet> cpp_typecheckt::deduce_class_template_arguments(
                     usable = false;
                 break;
               }
-              if(a.id() != ID_type)
+              // a non-type parameter's argument is a constant
+              if(a.id() != ID_type && !a.is_constant())
               {
                 usable = false;
                 break;
               }
-              dt.push_back(a.type());
+              dt.push_back(a);
             }
             if(usable && !dt.empty())
               deduced_types = std::move(dt);
@@ -1083,12 +1269,20 @@ std::optional<typet> cpp_typecheckt::deduce_class_template_arguments(
         cpp_saved_template_mapt saved_map(template_map);
         cpp_scopes.go_to(*scope_it->second);
         template_map.build_unassigned(class_decl.template_type());
+        bind_prebound(class_decl.template_type());
         cpp_typecheck_resolvet resolver(*this);
         bool deduced_ok = true;
         try
         {
           for(std::size_t i = 0; i < adjusted_args.size(); ++i)
-            resolver.guess_template_args(member_patterns[i], adjusted_args[i]);
+          {
+            if(!fixed_by_prebound(
+                 member_patterns[i], class_decl.template_type()))
+            {
+              resolver.guess_template_args(
+                member_patterns[i], adjusted_args[i]);
+            }
+          }
         }
         catch(...)
         {
@@ -1105,7 +1299,7 @@ std::optional<typet> cpp_typecheckt::deduce_class_template_arguments(
           // and let the class template supply the rest
           const auto &tparams =
             class_decl.template_type().template_parameters();
-          std::vector<typet> dt;
+          exprt::operandst dt;
           bool usable = true;
           for(std::size_t i = 0; i < ta.arguments().size(); ++i)
           {
@@ -1119,12 +1313,13 @@ std::optional<typet> cpp_typecheckt::deduce_class_template_arguments(
                   usable = false;
               break;
             }
-            if(a.id() != ID_type)
+            // a non-type parameter's argument is a constant
+            if(a.id() != ID_type && !a.is_constant())
             {
               usable = false;
               break;
             }
-            dt.push_back(a.type());
+            dt.push_back(a);
           }
           if(usable && !dt.empty())
             deduced_types = std::move(dt);
@@ -1148,25 +1343,35 @@ std::optional<typet> cpp_typecheckt::deduce_class_template_arguments(
   if(deduced_types.empty() && skipped_explicit_constructor)
     return {};
 
+  // (no positional guesses for the guides of an alias template: its fixed
+  // arguments would not take part)
+  if(deduced_types.empty() && !prebound.empty())
+    return {};
+
   if(deduced_types.empty())
   {
+    const auto type_argument = [](const typet &type)
+    {
+      exprt type_arg(ID_type);
+      type_arg.type() = type;
+      return type_arg;
+    };
     if(has_pack)
-      deduced_types = arg_types;
+    {
+      for(const auto &t : arg_types)
+        deduced_types.push_back(type_argument(t));
+    }
     else
     {
       for(std::size_t i = 0; i < n_type_params && i < arg_types.size(); ++i)
-        deduced_types.push_back(arg_types[i]);
+        deduced_types.push_back(type_argument(arg_types[i]));
     }
   }
 
   irept template_args(ID_template_args);
   irept &args_sub = template_args.add(ID_arguments);
-  for(const auto &t : deduced_types)
-  {
-    exprt type_arg(ID_type);
-    type_arg.type() = t;
-    args_sub.get_sub().push_back(type_arg);
-  }
+  for(const auto &a : deduced_types)
+    args_sub.get_sub().push_back(a);
 
   cpp_namet new_name = class_template_name;
   new_name.get_sub().push_back(template_args);

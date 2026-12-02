@@ -1,0 +1,11 @@
+CORE
+reject_not_deducible.cpp
+--cpp20
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [over.match.class.deduct]/3: the guide from Arr's constructor deduces
+no argument for N; g++ 13 and clang++ 18 reject the declaration.
