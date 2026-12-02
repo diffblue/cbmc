@@ -4877,6 +4877,22 @@ bool cpp_typecheckt::implicit_conversion_sequence(
   while(e.id() == ID_already_typechecked)
     e = to_already_typechecked_expr(e).get_expr();
 
+  // N5008 [over.over]/1.3-1.4, Note 4: an argument that names an overload set
+  // (or a function template) selects its function by the parameter type, the
+  // target -- for each candidate on its own.  The selected function is then
+  // converted like any other argument; no match makes the candidate not
+  // viable ([over.match.viable]/4).
+  if(is_unresolved_overload_set(e))
+  {
+    exprt resolved;
+    if(!resolve_overload_set_for_target(e, type, resolved))
+    {
+      rank = backup_rank;
+      return false;
+    }
+    e = std::move(resolved);
+  }
+
   add_implicit_dereference(e);
 
   // N5008 [temp.inst]/2, [over.best.ics]: an expression of class type

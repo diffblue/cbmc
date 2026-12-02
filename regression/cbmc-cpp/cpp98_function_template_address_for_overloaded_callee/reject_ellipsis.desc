@@ -1,0 +1,11 @@
+CORE
+reject_ellipsis.cpp
+
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [over.over]/1: an overload set passed for the ellipsis has no target;
+g++ 13 and clang++ 18 reject the call.

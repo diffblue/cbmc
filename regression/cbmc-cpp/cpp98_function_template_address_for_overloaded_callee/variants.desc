@@ -1,0 +1,20 @@
+CORE
+variants.cpp
+
+^\[.*assertion\.\d+\] line \d+ address of an overload set: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ overload set without &: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ trial deduction: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ trial deduction without &: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ a single function deduces F: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [over.over]/1.3, [temp.deduct.call]/6.2: overload sets of non-template
+functions as arguments, also of a function template whose parameter T is
+deduced from another argument.

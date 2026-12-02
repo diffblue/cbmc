@@ -1,0 +1,11 @@
+CORE
+reject_no_match.cpp
+
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [over.over]/2-3: no specialization of id_mul has the type
+long (long); g++ 13 and clang++ 18 reject the call.

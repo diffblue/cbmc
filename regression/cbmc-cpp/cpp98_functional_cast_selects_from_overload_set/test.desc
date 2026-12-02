@@ -1,4 +1,4 @@
-KNOWNBUG
+CORE
 main.cpp
 
 ^\[.*assertion\.\d+\] line \d+ F\(::mc\) selects the const overload: SUCCESS$
@@ -12,7 +12,6 @@ main.cpp
 ^warning: ignoring
 ^CONVERSION ERROR$
 --
-N5008 [over.over]/1 (the target of an explicit type conversion,
+N5008 [over.over]/1.6 (the target of an explicit type conversion,
 [expr.type.conv]): F(::mc) and F(mc) select the overload of mc whose type is
-F's target.  CBMC reports "symbol 'mc' does not uniquely resolve"; `(F)mc' and
-static_cast work.
+F's target.

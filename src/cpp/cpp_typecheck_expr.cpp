@@ -9185,6 +9185,97 @@ exprt cpp_typecheckt::deduce_funcaddr_against_target(
   return nil_exprt{};
 }
 
+void cpp_typecheckt::report_unresolved_arguments(
+  const exprt::operandst &arguments)
+{
+  // (diagnostics are discarded in a SFINAE context anyway)
+  if(sfinae_context_depth != 0)
+    return;
+  for(const auto &argument : arguments)
+  {
+    if(!is_unresolved_overload_set(argument))
+      continue;
+    exprt copy = argument;
+    try
+    {
+      typecheck_expr(copy);
+    }
+    catch(...)
+    {
+      // the error has been reported
+    }
+  }
+}
+
+bool cpp_typecheckt::is_unresolved_overload_set(const exprt &expr)
+{
+  if(!expr.type().is_nil() && !expr.type().id().empty())
+    return false;
+  if(expr.id() == ID_address_of)
+  {
+    return expr.operands().size() == 1 &&
+           to_unary_expr(expr).op().id() == ID_cpp_name;
+  }
+  return expr.id() == ID_cpp_name;
+}
+
+bool cpp_typecheckt::resolve_overload_set_for_target(
+  const exprt &expr,
+  const typet &target,
+  exprt &resolved)
+{
+  PRECONDITION(is_unresolved_overload_set(expr));
+
+  // [over.over]/4: a non-member function matches a target of function
+  // pointer type or reference to function type (the pointer to member
+  // function form, `&X::f', is resolved with the explicit target types of
+  // typecheck_expr_address_of only)
+  const bool reference = is_reference(target) || is_rvalue_reference(target);
+  typet pointer_target;
+  if(reference)
+  {
+    const typet &referenced = to_reference_type(target).base_type();
+    if(referenced.id() != ID_code || expr.id() == ID_address_of)
+      return false; // `&f' is a pointer prvalue
+    pointer_target = pointer_type(referenced);
+  }
+  else if(
+    target.id() == ID_pointer && target.find(ID_to_member).is_nil() &&
+    to_pointer_type(target).base_type().id() == ID_code)
+  {
+    pointer_target = target;
+  }
+  else
+    return false;
+
+  // [over.over]/2-3: a non-template function, or the specialization that
+  // deduction from the target type generates ([temp.deduct.funcaddr]/1);
+  // a set without a match is no error here, the candidate is not viable
+  exprt address;
+  {
+    sfinae_contextt sfinae_guard{*this};
+    try
+    {
+      address = deduce_funcaddr_against_target(expr, pointer_target);
+    }
+    catch(...)
+    {
+      return false;
+    }
+  }
+  if(address.id() != ID_address_of)
+    return false;
+
+  // [over.over]/2 asks for the function type to be identical to the
+  // target's (up to the function pointer conversion); the conversion of the
+  // result to the target, by the caller, enforces it
+  if(reference)
+    resolved = to_address_of_expr(address).object();
+  else
+    resolved = std::move(address);
+  return true;
+}
+
 /// The value of `__builtin_source_location()` at \p source_location: the
 /// address of a static object of type std::source_location::__impl that
 /// holds the location (file, function, line and column).
@@ -10086,12 +10177,11 @@ void cpp_typecheckt::typecheck_side_effect_function_call(
     }
     if(arg.type().id().empty() || arg.type().is_nil())
     {
-      // [temp.deduct.funcaddr]: an argument of the form `&f` or
-      // just `f` where `f` names a function template cannot be
-      // typechecked in isolation — the deduction requires the
-      // target parameter type of the outer call.  Defer this arg
-      // to the post-function-resolution retry pass below so its
-      // failure here doesn't abort the whole expression.
+      // [over.over]/1.3, [temp.deduct.funcaddr]/1: an argument of the
+      // form `&f' or just `f' where `f' names an overload set or a
+      // function template cannot be typechecked in isolation -- the
+      // target is the parameter type of each candidate, which overload
+      // resolution supplies (is_unresolved_overload_set).
       bool is_funcaddr_template_candidate = false;
       {
         const exprt *probe = &arg;
@@ -10146,63 +10236,6 @@ void cpp_typecheckt::typecheck_side_effect_function_call(
           result.add_source_location() = expr.source_location();
           expr.swap(result);
           return;
-        }
-      }
-    }
-  }
-
-  // Forward-deduce template-function-address arguments against
-  // target parameter types per [temp.deduct.funcaddr]/1.  Probe the
-  // callee to obtain its parameter types (when resolvable without
-  // fargs); for each deferred argument that's a `cpp_name` /
-  // `&cpp_name`, retry the typecheck with the matching parameter as
-  // the target, which routes to `deduce_funcaddr_against_target`
-  // via `typecheck_expr(exprt &, const target_typet &)`.
-  if(expr.function().id() == ID_cpp_name && !expr.arguments().empty())
-  {
-    bool any_deferred = false;
-    for(const auto &a : expr.arguments())
-      if(a.type().is_nil() || a.type().id().empty())
-      {
-        any_deferred = true;
-        break;
-      }
-
-    if(any_deferred)
-    {
-      cpp_typecheck_fargst probe_fargs;
-      exprt probe_fn = expr.function();
-      try
-      {
-        // N5008 [basic.def.odr]/3, [temp.inst]/11: naming the callee to
-        // read its parameter types is no odr-use of it.  Without fargs the
-        // explicit template arguments are applied to every candidate
-        // (`fwd<A>' names both std::forward overloads); their definitions
-        // are held back until a call selects one (speculative_instances) --
-        // the rvalue overload's static_assert failed for an lvalue A.
-        unevaluated_operandt not_odr_used{*this};
-        probe_fn = resolve(
-          to_cpp_name(probe_fn),
-          cpp_typecheck_resolvet::wantt::VAR,
-          probe_fargs,
-          /*fail_with_exception=*/false);
-      }
-      catch(...)
-      {
-        probe_fn.make_nil();
-      }
-
-      if(probe_fn.is_not_nil() && probe_fn.type().id() == ID_code)
-      {
-        const auto &params = to_code_type(probe_fn.type()).parameters();
-        for(std::size_t i = 0; i < params.size() && i < expr.arguments().size();
-            ++i)
-        {
-          exprt &arg = expr.arguments()[i];
-          if(!arg.type().is_nil() && !arg.type().id().empty())
-            continue;
-
-          typecheck_expr(arg, target_typet{params[i].type()});
         }
       }
     }
@@ -10418,7 +10451,10 @@ void cpp_typecheckt::typecheck_side_effect_function_call(
       return;
     }
     if(!paren_aggregate.has_value())
+    {
+      report_unresolved_arguments(expr.arguments());
       throw;
+    }
     // Retry through the explicit-constructor-call path, whose aggregate
     // fallback implements /16.6.2.2.  Guarded against re-entry: the
     // retry's own constructor-first attempt goes through cpp_constructor,
@@ -11432,6 +11468,15 @@ void cpp_typecheckt::typecheck_function_call_arguments(
   exprt &f_op = expr.function();
   const code_typet &code_type = to_code_type(f_op.type());
   const code_typet::parameterst &parameters = code_type.parameters();
+
+  // N5008 [over.over]/1: an overload set passed for the ellipsis has no
+  // target type; type-checking it on its own reports that it does not
+  // denote a unique function
+  for(std::size_t i = parameters.size(); i < expr.arguments().size(); ++i)
+  {
+    if(is_unresolved_overload_set(expr.arguments()[i]))
+      typecheck_expr(expr.arguments()[i]);
+  }
 
   // N5008 [expr.call]/6: when a function is called, the type of a parameter
   // shall not be an incomplete class type (a parameter passed by value);
@@ -13188,55 +13233,10 @@ void cpp_typecheckt::typecheck_expr(exprt &expr)
   else if(expr.id() == ID_arguments)
   {
     expand_type_pack_arguments(expr);
-    // Arguments list for a function call.  Typecheck each argument
-    // individually, catching and deferring failures: an argument
-    // of the form `&f` or `f` where `f` names a function template
-    // cannot be typechecked in isolation here because the deduction
-    // needs the outer call's parameter types
-    // ([temp.deduct.funcaddr]).  Leave such arguments untyped so
-    // the containing typecheck_side_effect_function_call can retry
-    // them with target-type context.  For arguments with an already
-    // typechecked body (`ID_already_typechecked`) just continue; for
-    // all others, attempt the full typecheck and let any C++
-    // exception propagate unless the operand is a function-address
-    // candidate we can retry later.
+    // Arguments list for a function call: an argument naming an overload
+    // set waits for its target type (typecheck_call_argument)
     for(auto &op : expr.operands())
-    {
-      const bool may_need_target_type = [&]() -> bool
-      {
-        const exprt *probe = &op;
-        if(probe->id() == ID_address_of && probe->operands().size() == 1)
-          probe = &to_unary_expr(*probe).op();
-        if(probe->id() != ID_cpp_name)
-          return false;
-        // an unqualified identifier that names nothing names no function
-        // template either: it fails the same way with a target type, so
-        // report its error once, here, rather than here and in the retry
-        const auto &components = to_cpp_name(*probe).get_sub();
-        return components.size() != 1 || components.front().id() != ID_name ||
-               !cpp_scopes.current_scope()
-                  .lookup(
-                    components.front().get(ID_identifier),
-                    cpp_scopet::RECURSIVE)
-                  .empty();
-      }();
-
-      if(!may_need_target_type)
-      {
-        typecheck_expr(op);
-        continue;
-      }
-
-      // Function-address template candidate — try, but defer on failure.
-      try
-      {
-        typecheck_expr(op);
-      }
-      catch(...)
-      {
-        op.type().make_nil();
-      }
-    }
+      typecheck_call_argument(op);
   }
   else if(
     expr.id() == "simple_requirement" || expr.id() == "compound_requirement" ||
@@ -13263,6 +13263,50 @@ void cpp_typecheckt::typecheck_expr(exprt &expr)
 
   if(override_constantness)
     expr.type().set(ID_C_constant, false);
+}
+
+void cpp_typecheckt::typecheck_call_argument(exprt &argument)
+{
+  const exprt *name = &argument;
+  if(name->id() == ID_address_of && name->operands().size() == 1)
+    name = &to_unary_expr(*name).op();
+  if(name->id() != ID_cpp_name)
+  {
+    typecheck_expr(argument);
+    return;
+  }
+  // an unqualified identifier that names nothing names no overload set
+  // either: it fails the same way with a target type, so report its error
+  // here, once
+  const auto &components = to_cpp_name(*name).get_sub();
+  if(
+    components.size() == 1 && components.front().id() == ID_name &&
+    cpp_scopes.current_scope()
+      .lookup(components.front().get(ID_identifier), cpp_scopet::RECURSIVE)
+      .empty())
+  {
+    typecheck_expr(argument);
+    return;
+  }
+
+  // N5008 [over.over]/1.3, [temp.deduct.funcaddr]/1: `f' or `&f' naming an
+  // overload set or a function template denotes a function only for a target
+  // type -- the type of the parameter it initializes, which overload
+  // resolution supplies per candidate (implicit_conversion_sequence).  An
+  // attempt to resolve the name on its own is no error, then: it reports
+  // nothing, and the argument is left as it was written, with a nil type
+  // (is_unresolved_overload_set).
+  const exprt original = argument;
+  try
+  {
+    sfinae_contextt sfinae_guard{*this};
+    typecheck_expr(argument);
+  }
+  catch(...)
+  {
+    argument = original;
+    argument.type().make_nil();
+  }
 }
 
 bool cpp_typecheckt::is_qualified_member_address(const exprt &expr)

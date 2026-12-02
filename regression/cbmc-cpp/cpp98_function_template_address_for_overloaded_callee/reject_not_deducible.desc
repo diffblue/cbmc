@@ -1,0 +1,11 @@
+CORE
+reject_not_deducible.cpp
+
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [temp.deduct.call]/6.2: trial deduction of F succeeds for both
+functions of mc, so F is not deduced; g++ 13 and clang++ 18 reject the call.

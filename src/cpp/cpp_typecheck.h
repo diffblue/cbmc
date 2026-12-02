@@ -1992,6 +1992,34 @@ protected:
     const exprt &name_or_addressof,
     const typet &target_fn_pointer_type);
 
+  /// Type-check the call argument \p argument, leaving an argument `f' or
+  /// `&f' that names an overload set or a function template unresolved (see
+  /// is_unresolved_overload_set) when it denotes no function on its own.
+  void typecheck_call_argument(exprt &argument);
+
+  /// When no candidate of a call takes its unresolved arguments (see
+  /// typecheck_call_argument), type-check each of \p arguments that is one on
+  /// its own, which reports why it denotes no function: an unknown name, or
+  /// an overload set.
+  void report_unresolved_arguments(const exprt::operandst &arguments);
+
+  /// Whether \p expr is a call argument `f' or `&f' that names an overload
+  /// set or a function template and was left unresolved because it has no
+  /// target type of its own ([over.over]/1): a name with a nil type.
+  static bool is_unresolved_overload_set(const exprt &expr);
+
+  /// N5008 [over.over]/1.3-1.4, /2-5: select the function that the
+  /// unresolved overload set \p expr (is_unresolved_overload_set) denotes
+  /// for the target type \p target -- a pointer to function or a reference to
+  /// function.
+  /// \param [out] resolved: the address of the selected function (for a
+  ///   pointer target) or the function itself (for a reference target)
+  /// \return false if no function of the set matches the target
+  bool resolve_overload_set_for_target(
+    const exprt &expr,
+    const typet &target,
+    exprt &resolved);
+
   void typecheck_method_application(side_effect_expr_function_callt &);
 
 public:

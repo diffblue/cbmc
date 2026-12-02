@@ -825,7 +825,9 @@ std::optional<codet> cpp_typecheckt::cpp_constructor(
       // overload resolution below runs in ([class.access.general]/6)
       if(op.id() == ID_initializer_list)
         typecheck_braced_argument_elements(op);
-      typecheck_expr(op);
+      // N5008 [over.over]/1.3: an overload set awaits the constructor's
+      // parameter type
+      typecheck_call_argument(op);
       add_implicit_dereference(op);
     }
 

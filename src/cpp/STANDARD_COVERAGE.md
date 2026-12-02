@@ -338,7 +338,7 @@ See section 4.4 above.
 | [temp.deduct.call]/1 P/A comparison | ✅ | cpp_typecheck_resolve.cpp `guess_function_template_args` | | |
 | [temp.deduct.call]/3 forwarding reference | ✅ | cpp_typecheck_resolve.cpp | T&& with lvalue → T& | cpp11_forwarding_ref_deduction |
 | [temp.deduct.call]/2 cv-qualification | ✅ | cpp_typecheck_resolve.cpp | cv-stripping, array decay | |
-| [temp.deduct.funcaddr] address deduction | ⚠️ | cpp_typecheck_resolve.cpp | Works for the parameter of a function (also std::endl passed to operator&lt;&lt;); not for a constructor's or an operator()'s parameter, nor for the candidates of an overload set | cpp11_deduct_funcaddr, cpp98_function_template_address_* (KNOWNBUG) |
+| [temp.deduct.funcaddr] address deduction | ⚠️ | cpp_typecheck_expr.cpp `deduce_funcaddr_against_target`, cpp_typecheck_conversions.cpp `implicit_conversion_sequence` | An overload set or function template as an argument is resolved for the parameter of each candidate ([over.over]/1.3-1.4: functions, constructors, operator(), overloaded callees; also std::endl passed to operator&lt;&lt;) and for a copy-initialization or explicit type conversion; not for the direct-initialization of a pointer (`FP p(&f)`) or the initialization of a reference to function; a template parameter that occurs only in the return type is not deduced | cpp11_deduct_funcaddr, cpp98_function_template_address_* |
 | [temp.deduct.partial] partial ordering | ⚠️ | cpp_typecheck_resolve.cpp | | |
 | [temp.deduct.type]/1 P/A matching | ✅ | cpp_typecheck_resolve.cpp `guess_template_args` (type) | | |
 | [temp.deduct.type]/3.3 class specialization | ✅ | cpp_typecheck_resolve.cpp | cpp_name with template_args | |
