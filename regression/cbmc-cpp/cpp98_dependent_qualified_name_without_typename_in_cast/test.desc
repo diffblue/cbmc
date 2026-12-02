@@ -1,0 +1,14 @@
+KNOWNBUG
+main.cpp
+
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [temp.res.general]/4-6: a qualified name that depends on a template
+parameter names a type only after `typename', so `(tbase<T>::type) - y' is a
+subtraction; for T = int tbase<T>::type is a type, and the instantiation is
+ill-formed (g++ and clang++ reject it).  CBMC takes it for the cast of -y (with
+a data member `type' the subtraction is right).

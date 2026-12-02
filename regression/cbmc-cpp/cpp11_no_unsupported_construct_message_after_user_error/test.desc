@@ -1,0 +1,17 @@
+KNOWNBUG libstdcxx
+main.cpp
+
+^file main\.cpp line \d+ function f: symbol 'undefined_function' is unknown$
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+could not fully type-check
+unsupported construct
+--
+The program is ill-formed (undefined_function is undeclared), and CBMC reports
+that.  After it, it also reports "C++ front-end could not fully type-check 'f'
+(unsupported construct)", which calls an invalid program an unsupported
+construct; it is not printed without the preceding std::string assignment,
+whose overload resolution tries candidates that fail in SFINAE contexts.

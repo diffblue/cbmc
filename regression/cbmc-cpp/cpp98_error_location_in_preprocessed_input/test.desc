@@ -1,0 +1,14 @@
+KNOWNBUG
+main.ii
+
+^file main\.ii line 8 function main: symbol 'undefined_name' is unknown$
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+builtin-architecture-strings
+--
+A diagnostic for a preprocessed file (.ii) without line markers names the file
+and its line.  CBMC reports it twice, at <builtin-architecture-strings> and a
+line of the built-in declarations.

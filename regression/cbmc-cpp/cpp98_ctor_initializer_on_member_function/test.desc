@@ -1,0 +1,13 @@
+KNOWNBUG
+main.cpp
+
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [class.base.init]/1, [dcl.fct.def.general]/1: a ctor-initializer is part
+of the function-body of a constructor only; on S::f it is ill-formed (g++ and
+clang++ reject it).  CBMC accepts it (parse.cpp: "TODO: these are only meant to
+show up in a constructor").
