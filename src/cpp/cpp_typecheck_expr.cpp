@@ -13207,7 +13207,18 @@ void cpp_typecheckt::typecheck_expr(exprt &expr)
         const exprt *probe = &op;
         if(probe->id() == ID_address_of && probe->operands().size() == 1)
           probe = &to_unary_expr(*probe).op();
-        return probe->id() == ID_cpp_name;
+        if(probe->id() != ID_cpp_name)
+          return false;
+        // an unqualified identifier that names nothing names no function
+        // template either: it fails the same way with a target type, so
+        // report its error once, here, rather than here and in the retry
+        const auto &components = to_cpp_name(*probe).get_sub();
+        return components.size() != 1 || components.front().id() != ID_name ||
+               !cpp_scopes.current_scope()
+                  .lookup(
+                    components.front().get(ID_identifier),
+                    cpp_scopet::RECURSIVE)
+                  .empty();
       }();
 
       if(!may_need_target_type)
