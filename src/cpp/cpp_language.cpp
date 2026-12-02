@@ -13,6 +13,7 @@ Author: Daniel Kroening, kroening@cs.cmu.edu
 
 #include <util/config.h>
 #include <util/get_base_name.h>
+#include <util/string_utils.h>
 #include <util/symbol_table.h>
 
 #include <ansi-c/ansi_c_entry_point.h>
@@ -103,6 +104,15 @@ bool cpp_languaget::parse(
   std::ostringstream o_preprocessed;
 
   cpp_internal_additions(o_preprocessed);
+
+  // The built-in declarations set the file name with line markers of their
+  // own (<built-in-additions>, <builtin-architecture-strings>).  Reset it to
+  // the input file, as the C front end does by parsing the two separately:
+  // the preprocessor's output starts with line markers, but an
+  // already-preprocessed input (.ii, .ipp) need not have any, and its
+  // diagnostics named a line of <builtin-architecture-strings>.
+  if(!path.empty())
+    o_preprocessed << "#line 1 \"" << escape(path) << "\"\n";
 
   if(preprocess(instream, path, o_preprocessed, message_handler))
     return true;
