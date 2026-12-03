@@ -86,7 +86,11 @@ string_lit      ("L"|"u"|"U"|"u8")?["]{s_char}*["]
 }
 
 <GRAMMAR>{newline} { PARSER.new_instruction(); }
-<GRAMMAR>";"    { PARSER.new_instruction(); }
+<GRAMMAR>";"    { // a comment in MASM syntax, else a separator
+                  PARSER.new_instruction();
+                  if(PARSER.semicolon_comment)
+                    BEGIN(LINE_COMMENT);
+                }
 <GRAMMAR>{whitespace} { } /* skipped */
 
  /*** keywords ***/
