@@ -1,14 +1,14 @@
-KNOWNBUG
+CORE
 main.cpp
 -DILL_FORMED
+^file main\.cpp line 20 function main: bad reference initializer$
 ^CONVERSION ERROR$
 ^EXIT=6$
 ^SIGNAL=0$
 --
 ^warning: ignoring
 --
-N5008 [dcl.init.ref]/5: only an lvalue reference to a const, non-volatile type
-(or an rvalue reference) binds to an rvalue, so `const S volatile &b = S(6)' is
-ill-formed (g++ and clang++ reject it).  The check in
-cpp_typecheck_conversions.cpp looks at const but not at volatile, and CBMC
-accepts the program.  Without ILL_FORMED the program is valid.
+N5008 [dcl.init.ref]/5.3: only an lvalue reference to a const, non-volatile
+type (or an rvalue reference) binds to an rvalue, so `const S volatile &b =
+S(6)' is ill-formed (g++ and clang++ reject it).  valid.desc checks the
+program without that declaration.

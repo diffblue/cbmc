@@ -4565,7 +4565,8 @@ bool cpp_typecheckt::reference_binding(
   // is interpreted as a non-const lvalue ref.
   if(
     !is_rvalue_reference(reference_type) &&
-    !reference_type.base_type().get_bool(ID_C_constant) &&
+    (!reference_type.base_type().get_bool(ID_C_constant) ||
+     reference_type.base_type().get_bool(ID_C_volatile)) &&
     !reference_type.get_bool(ID_C_this) && expr.id() == ID_dereference &&
     expr.get_bool(ID_C_implicit) &&
     is_rvalue_reference(to_dereference_expr(expr).pointer().type()) &&
@@ -4614,9 +4615,13 @@ bool cpp_typecheckt::reference_binding(
     is_lvalue_expression(expr) ||
     (reference_type.get_bool(ID_C_this) && expr.get_bool(ID_C_lvalue));
 
-  if(
-    expr_is_lvalue || reference_type.base_type().get_bool(ID_C_constant) ||
-    is_rvalue_reference(reference_type))
+  // [dcl.init.ref]/5.3: other than an rvalue reference, only an lvalue
+  // reference to a const, non-volatile type binds to an rvalue
+  const bool binds_rvalues =
+    is_rvalue_reference(reference_type) ||
+    (reference_type.base_type().get_bool(ID_C_constant) &&
+     !reference_type.base_type().get_bool(ID_C_volatile));
+  if(expr_is_lvalue || binds_rvalues)
   {
     if(reference_compatible(expr, reference_type, rank, cv_distance))
     {
