@@ -1,0 +1,12 @@
+CORE
+reject_non_constant_variable.cpp
+--cpp20
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [dcl.constinit]/2, [expr.const]/10.9: the initializer reads a variable
+that is not usable in constant expressions.  g++ 13 and clang++ 18 reject the
+program.

@@ -30,7 +30,8 @@ cpp_declarator_convertert::cpp_declarator_convertert(
     friend_class_scope(nullptr),
     linkage_spec(_cpp_typecheck.current_linkage_spec),
     cpp_typecheck(_cpp_typecheck),
-    is_code(false)
+    is_code(false),
+    is_constinit(false)
 {
 }
 
@@ -113,6 +114,7 @@ symbolt &cpp_declarator_convertert::convert(
   // with its cv-qualifiers
   final_storage_spec |= cpp_storage_spect{
     static_cast<const typet &>(declarator.method_qualifier())};
+  is_constinit = final_storage_spec.is_constinit();
 
   cpp_template_args_non_tct template_args;
 
@@ -818,14 +820,7 @@ void cpp_declarator_convertert::handle_initializer(
       symbol.type.remove(ID_C_class);
 
     if(!is_code)
-    {
-      // N5008 [temp.concept]/1, [temp.constr.op]: a concept's
-      // initializer is its constraint-expression
-      if(declarator.get_bool("#concept"))
-        cpp_typecheck.convert_concept_initializer(symbol);
-      else
-        cpp_typecheck.convert_initializer(symbol);
-    }
+      convert_variable_initializer(symbol, declarator);
   }
   else
   {
@@ -848,6 +843,29 @@ void cpp_declarator_convertert::handle_initializer(
     throw 0;
 #endif
   }
+}
+
+void cpp_declarator_convertert::convert_variable_initializer(
+  symbolt &symbol,
+  const cpp_declaratort &declarator)
+{
+  // N5008 [temp.concept]/1, [temp.constr.op]: a concept's initializer is its
+  // constraint-expression
+  if(declarator.get_bool("#concept"))
+  {
+    cpp_typecheck.convert_concept_initializer(symbol);
+    return;
+  }
+
+  // N5008 [dcl.constinit]/2, [expr.const]/28.5: the initializer of a
+  // constinit variable is manifestly constant-evaluated
+  if(is_constinit)
+    cpp_typecheck.constinit_variables.insert(symbol.name);
+
+  cpp_typecheck.convert_initializer(symbol);
+
+  if(is_constinit)
+    cpp_typecheck.check_constinit_initializer(symbol);
 }
 
 void cpp_declarator_convertert::get_final_identifier()
@@ -1049,6 +1067,21 @@ symbolt &cpp_declarator_convertert::convert_new_symbol(
                            (!at_namespace_scope && !storage_spec.is_extern()) ||
                            (at_namespace_scope && storage_spec.is_static()) ||
                            symbol.is_parameter;
+  }
+
+  // N5008 [dcl.constinit]/1: "The constinit specifier shall be applied only
+  // to a declaration of a variable with static or thread storage duration"
+  if(
+    storage_spec.is_constinit() &&
+    (is_code || is_typedef || symbol.is_parameter ||
+     (!symbol.is_static_lifetime && !storage_spec.is_thread_local() &&
+      !storage_spec.is_extern())))
+  {
+    cpp_typecheck.error().source_location = symbol.location;
+    cpp_typecheck.error() << "constinit can only be applied to a variable "
+                             "with static or thread storage duration"
+                          << messaget::eom;
+    throw 0;
   }
 
   // N5008 [stmt.dcl]/3: a block-scope variable with static storage duration
@@ -1255,11 +1288,7 @@ symbolt &cpp_declarator_convertert::convert_new_symbol(
         new_symbol->value = declarator.init_args().operands().front();
         declarator.remove(ID_init_args);
       }
-      // N5008 [temp.concept]/1, [temp.constr.op] (see handle_initializer)
-      if(declarator.get_bool("#concept"))
-        cpp_typecheck.convert_concept_initializer(*new_symbol);
-      else
-        cpp_typecheck.convert_initializer(*new_symbol);
+      convert_variable_initializer(*new_symbol, declarator);
 
       // N5008 [dcl.constexpr]/6: a constexpr object of class type is a
       // constant whose members are readable in constant expressions.  The

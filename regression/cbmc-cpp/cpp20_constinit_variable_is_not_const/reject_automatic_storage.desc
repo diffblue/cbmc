@@ -1,0 +1,11 @@
+CORE
+reject_automatic_storage.cpp
+--cpp20
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [dcl.constinit]/1: constinit shall be applied only to a variable with
+static or thread storage duration.  g++ 13 and clang++ 18 reject the program.

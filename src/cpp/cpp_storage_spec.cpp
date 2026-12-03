@@ -36,6 +36,8 @@ void cpp_storage_spect::read(const typet &type)
     set_weak();
   else if(type.id() == ID_constexpr)
     set_constexpr();
+  else if(type.id() == ID_constinit)
+    set_constinit();
   else if(
     type.id() == ID_alias && type.has_subtype() &&
     to_type_with_subtype(type).subtype().id() == ID_string_constant)

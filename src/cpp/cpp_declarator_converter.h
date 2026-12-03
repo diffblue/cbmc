@@ -59,6 +59,8 @@ protected:
   cpp_scopet *scope;
   irep_idt final_identifier;
   bool is_code;
+  /// The declaration has the constinit specifier ([dcl.constinit]).
+  bool is_constinit;
 
   void get_final_identifier();
   irep_idt get_pretty_name();
@@ -71,6 +73,12 @@ protected:
   void handle_initializer(
     symbolt &symbol,
     cpp_declaratort &declarator);
+
+  /// Convert the initializer of the variable \p symbol (its value), and
+  /// check the constant initialization a constinit variable requires.
+  void convert_variable_initializer(
+    symbolt &symbol,
+    const cpp_declaratort &declarator);
 
   void record_alias(
     const cpp_storage_spect &storage_spec,

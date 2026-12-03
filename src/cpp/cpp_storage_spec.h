@@ -51,6 +51,12 @@ public:
   {
     return get_bool(ID_constexpr);
   }
+  /// N5008 [dcl.constinit]: the variable has constant initialization; unlike
+  /// constexpr, constinit does not make it const.
+  bool is_constinit() const
+  {
+    return get_bool(ID_constinit);
+  }
   /// The target of GCC's __attribute__((alias("target"))), or empty.
   const irep_idt &alias() const
   {
@@ -72,6 +78,10 @@ public:
   {
     set(ID_constexpr, true);
   }
+  void set_constinit()
+  {
+    set(ID_constinit, true);
+  }
   void set_alias(const irep_idt &target)
   {
     set(ID_alias, target);
@@ -81,7 +91,7 @@ public:
   {
     return !is_static() && !is_extern() && !is_auto() && !is_register() &&
            !is_mutable() && !is_thread_local() && !is_asm() && !is_weak() &&
-           !is_constexpr() && alias().empty();
+           !is_constexpr() && !is_constinit() && alias().empty();
   }
 
   cpp_storage_spect &operator|=(const cpp_storage_spect &other)
@@ -104,6 +114,8 @@ public:
       set_weak();
     if(other.is_constexpr())
       set_constexpr();
+    if(other.is_constinit())
+      set_constinit();
     if(!other.alias().empty())
       set_alias(other.alias());
 

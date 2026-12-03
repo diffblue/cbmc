@@ -1,9 +1,12 @@
-KNOWNBUG
+CORE
 main.cpp
 --cpp20
 ^\[.*assertion\.\d+\] line \d+ constinit object is modifiable: SUCCESS$
 ^\[.*assertion\.\d+\] line \d+ constinit from consteval is modifiable: SUCCESS$
 ^\[.*assertion\.\d+\] line \d+ constexpr from consteval: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ initialized from a const variable: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ constinit pointer is modifiable: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ block-scope static constinit: SUCCESS$
 ^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
 ^\*\* 1 of \d+ failed
 ^VERIFICATION FAILED$
@@ -14,5 +17,4 @@ main.cpp
 ^CONVERSION ERROR$
 --
 N5008 [dcl.constinit]/1-2: a constinit variable has static or thread storage
-duration and constant initialization; it is not const.  CBMC rejects the
-assignments ("'3' not an lvalue"): it treats the variable as a constant.
+duration and constant initialization; it is not const.

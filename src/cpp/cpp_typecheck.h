@@ -408,6 +408,13 @@ protected:
   void propagate_constants(exprt &expr, const symbol_table_baset &symbol_table);
 
   void convert_initializer(symbolt &symbol);
+  /// N5008 [dcl.constinit]/2: fold the converted initializer of the
+  /// constinit variable \p symbol to a constant, or reject it when it is
+  /// evidently not a constant expression -- a call of a function that is not
+  /// constexpr, a read of a variable that is not const, a side effect.  (An
+  /// initializer the constant evaluator could not fold but that may be
+  /// constant is kept.)
+  void check_constinit_initializer(symbolt &symbol);
   bool deduce_initializer_list_placeholder(const irep_idt &symbol_id);
   bool has_non_pod_class_member(const struct_union_typet &type);
   bool has_user_declared_constructor(const struct_typet &type);
@@ -1206,6 +1213,9 @@ protected:
   /// keeps them real objects (not macros), but their initializers are still
   /// manifestly constant-evaluated (N5008 [dcl.constexpr]/6, [expr.const]).
   std::set<irep_idt> constexpr_objects;
+  /// The variables declared constinit (N5008 [dcl.constinit]): their
+  /// initializers are manifestly constant-evaluated, but they are not const.
+  std::set<irep_idt> constinit_variables;
   /// N5008 [dcl.constexpr]/1: the functions declared constexpr (or
   /// consteval), which a constant expression may call
   /// ([expr.const]/10.3).  They are ordinary functions otherwise: called at

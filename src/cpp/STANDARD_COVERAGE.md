@@ -96,6 +96,7 @@ See section 4.4 above.
 | [dcl.pre] declaration grammar | ✅ | parse.cpp `rDeclaration` | | |
 | [dcl.spec] declaration specifiers | ✅ | parse.cpp `rDeclSpecifiers` | | |
 | [dcl.stc] storage class specifiers | ✅ | parse.cpp `rStorageSpec` | static, extern, thread_local, mutable | |
+| [dcl.constinit] constinit | ⚠️ | cpp_declarator_converter.cpp `convert_variable_initializer`, cpp_typecheck_initializer.cpp `check_constinit_initializer` | Not const; static or thread storage duration required; an initializer that is evidently not constant is rejected (one the constant evaluator cannot fold, and a constructor call, are not checked) | cpp20_constinit_variable_is_not_const |
 | [dcl.typedef] typedef/using declarations | ✅ | parse.cpp `rTypedefDecl`, `rUsingDecl` | C++11 alias declarations | |
 | [dcl.type] type specifiers | ✅ | parse.cpp `rTypeSpecifier` | | |
 | [dcl.type.simple] simple type specifiers | ✅ | parse.cpp `rSimpleTypeSpecifier` | | |
@@ -368,7 +369,6 @@ known bugs and gaps, one test each; the larger features are:
 |---------|-----------------|--------|-------|
 | Coroutines | [dcl.fct.def.coroutine] | ❌ | Stubs for type-checking only; cpp20_probe_coroutine, cpp20_coroutine_generator_semantics (KNOWNBUG) |
 | Modules | [module] | ❌ | cpp20_probe_modules (KNOWNBUG) |
-| constinit | [dcl.constinit] | ⚠️ | A constinit variable is treated as const; cpp20_constinit_variable_is_not_const (KNOWNBUG) |
 | Reflection | [meta] (C++26) | ❌ | cpp26_reflection_meta_query, cpp26_reflection_splice_type (KNOWNBUG) |
 | Constraint subsumption | [temp.constr.order] | ⚠️ | See "Concepts limitations" below |
 

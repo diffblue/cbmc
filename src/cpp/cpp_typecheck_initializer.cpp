@@ -14,6 +14,8 @@ Author: Daniel Kroening, kroening@cs.cmu.edu
 #include <util/config.h>
 #include <util/pointer_expr.h>
 #include <util/pointer_offset_size.h>
+#include <util/prefix.h>
+#include <util/simplify_expr.h>
 #include <util/symbol_table_base.h>
 
 #include "cpp_convert_type.h"
@@ -23,6 +25,7 @@ Author: Daniel Kroening, kroening@cs.cmu.edu
 #include "cpp_typecheck_fargs.h"
 #include "itanium_abi_cpp_zero_initializer.h"
 
+#include <functional>
 #include <optional>
 
 std::optional<exprt> cpp_typecheckt::build_init_list_argument(
@@ -566,6 +569,147 @@ bool cpp_typecheckt::deduce_initializer_list_placeholder(
   return true;
 }
 
+/// A sub-expression of the converted initializer \p expr that makes it not a
+/// constant expression (N5008 [expr.const]/10), or nullptr: a call of a
+/// function that is not constexpr ([expr.const]/10.3), an lvalue-to-rvalue
+/// conversion of a variable that is neither const nor constexpr
+/// ([expr.const]/10.9), an assignment or increment ([expr.const]/10.16), a
+/// new-expression ([expr.const]/10.18), the address of an object with
+/// automatic storage duration, which a variable with static storage duration
+/// cannot hold ([expr.const]/4-6: not constexpr-representable).
+/// \param expr: the initializer
+/// \param symbol_table: holds the symbols \p expr refers to
+/// \param constant_object: whether a variable is usable in constant
+///   expressions although its type is not const-qualified
+/// \param constexpr_callee: whether a constant expression may call a function
+static const exprt *non_constant_subexpression(
+  const exprt &expr,
+  const symbol_table_baset &symbol_table,
+  const std::function<bool(const irep_idt &)> &constant_object,
+  const std::function<bool(const irep_idt &)> &constexpr_callee)
+{
+  const auto recurse = [&](const exprt &e)
+  {
+    return non_constant_subexpression(
+      e, symbol_table, constant_object, constexpr_callee);
+  };
+  if(expr.id() == ID_address_of)
+  {
+    const exprt *root = &to_address_of_expr(expr).object();
+    while(root->id() == ID_member || root->id() == ID_index)
+      root = &to_multi_ary_expr(*root).op0();
+    if(root->id() != ID_symbol)
+      return nullptr;
+    const symbolt *symbol =
+      symbol_table.lookup(to_symbol_expr(*root).get_identifier());
+    if(
+      symbol != nullptr && !symbol->is_type && symbol->type.id() != ID_code &&
+      !symbol->is_static_lifetime && !symbol->is_extern && !symbol->is_macro)
+    {
+      return &expr;
+    }
+    return nullptr;
+  }
+  if(expr.id() == ID_symbol)
+  {
+    const symbolt *symbol =
+      symbol_table.lookup(to_symbol_expr(expr).get_identifier());
+    if(
+      symbol == nullptr || symbol->is_type || symbol->is_macro ||
+      symbol->type.id() == ID_code || symbol->type.get_bool(ID_C_constant) ||
+      constant_object(symbol->name))
+    {
+      return nullptr;
+    }
+    return &expr;
+  }
+  if(expr.id() == ID_side_effect)
+  {
+    const irep_idt &statement = to_side_effect_expr(expr).get_statement();
+    if(statement == ID_function_call)
+    {
+      const exprt &function =
+        to_side_effect_expr_function_call(expr).function();
+      if(function.id() != ID_symbol)
+        return &expr;
+      const irep_idt &callee = to_symbol_expr(function).get_identifier();
+      // the compiler built-ins are evaluated by GCC and Clang in constant
+      // expressions (`__builtin_strlen("ab")')
+      if(
+        !constexpr_callee(callee) &&
+        !has_prefix(id2string(callee), "__builtin_"))
+      {
+        return &expr;
+      }
+      for(const auto &argument :
+          to_side_effect_expr_function_call(expr).arguments())
+      {
+        if(const exprt *culprit = recurse(argument))
+          return culprit;
+      }
+      return nullptr;
+    }
+    if(
+      statement == ID_assign || statement == ID_assign_plus ||
+      statement == ID_assign_minus || statement == ID_assign_mult ||
+      statement == ID_assign_div || statement == ID_preincrement ||
+      statement == ID_predecrement || statement == ID_postincrement ||
+      statement == ID_postdecrement || statement == ID_cpp_new ||
+      statement == ID_cpp_new_array || statement == ID_allocate ||
+      statement == ID_nondet)
+    {
+      return &expr;
+    }
+  }
+  for(const auto &op : expr.operands())
+  {
+    if(const exprt *culprit = recurse(op))
+      return culprit;
+  }
+  return nullptr;
+}
+
+void cpp_typecheckt::check_constinit_initializer(symbolt &symbol)
+{
+  // N5008 [dcl.constinit]/2: "If a variable declared with the constinit
+  // specifier has dynamic initialization ([basic.start.dynamic]), the
+  // program is ill-formed".  A variable without an initializer is
+  // zero-initialized ([basic.start.static]/2); a constructor call is not
+  // checked here.
+  if(symbol.value.is_nil() || symbol.value.id() == ID_code)
+    return;
+
+  // [basic.start.static]/2: constant initialization is static
+  // initialization, which precedes all dynamic initialization -- also that
+  // of the const variables the initializer reads (`const int k = 3;
+  // constinit int b = k + 1;'): fold the value to the constant it is
+  // ([expr.const]/28.5: the initializer is manifestly constant-evaluated)
+  exprt folded = symbol.value;
+  propagate_constants(folded, symbol_table);
+  simplify(folded, *this);
+  if(is_static_constant_initializer(folded))
+  {
+    symbol.value = std::move(folded);
+    return;
+  }
+
+  const exprt value = simplify_expr(symbol.value, *this);
+  const exprt *culprit = non_constant_subexpression(
+    value,
+    symbol_table,
+    [this](const irep_idt &id) { return constexpr_objects.count(id) != 0; },
+    [this](const irep_idt &id)
+    { return is_constexpr_function(id) || lambda_functions.count(id) != 0; });
+  if(culprit != nullptr)
+  {
+    error().source_location = symbol.location;
+    error() << "constinit variable '" << symbol.base_name
+            << "' does not have a constant initializer: '"
+            << to_string(*culprit) << "' is not a constant expression" << eom;
+    throw 0;
+  }
+}
+
 void cpp_typecheckt::convert_initializer(symbolt &symbol)
 {
   const irep_idt sym_id = symbol.name;
@@ -635,9 +779,10 @@ void cpp_typecheckt::convert_initializer(symbolt &symbol)
   // [expr.const]: the initializer of a constexpr (or constinit) variable -- and
   // of a const variable usable in constant expressions -- is manifestly
   // constant-evaluated, so __builtin_is_constant_evaluated() is true within it
-  // ([meta.const.eval]/1).  Such variables are flagged is_macro by the
-  // declarator converter (constexpr storage); mark the context accordingly
-  // while the initializer is type-checked.
+  // ([meta.const.eval]/1).  Constexpr variables are flagged is_macro by the
+  // declarator converter (constexpr storage), constinit ones are recorded in
+  // constinit_variables; mark the context accordingly while the initializer
+  // is type-checked.
   // A constexpr ARRAY or class object is not a macro but its initializer is
   // manifestly constant-evaluated all the same ([dcl.constexpr]/6): `constexpr
   // _CCC __type_kinds[] = {_StrongOrd, __type_to_enum<_Ts>()...}' (libc++'s
@@ -645,7 +790,8 @@ void cpp_typecheckt::convert_initializer(symbolt &symbol)
   // is usable in constant expressions ([expr.const]/9).
   std::optional<constant_expression_contextt> constexpr_init_guard;
   if(
-    (symbol.is_macro || constexpr_objects.count(symbol.name) != 0) &&
+    (symbol.is_macro || constexpr_objects.count(symbol.name) != 0 ||
+     constinit_variables.count(symbol.name) != 0) &&
     !symbol.is_type)
   {
     constexpr_init_guard.emplace(*this);

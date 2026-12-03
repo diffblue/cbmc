@@ -3545,10 +3545,15 @@ bool Parser::optStorageSpec(cpp_storage_spect &storage_spec)
     case TOK_CONSTEXPR:
       storage_spec.set_constexpr();
       break;
-    // C++20 consteval/constinit: treat as constexpr for verification
+    // C++20 consteval: an immediate function is a constexpr function
+    // ([dcl.constexpr]/2) whose calls are constant-evaluated
     case TOK_CONSTEVAL:
-    case TOK_CONSTINIT:
       storage_spec.set_constexpr();
+      break;
+    // N5008 [dcl.constinit]/1-2: constinit requires constant initialization
+    // but, unlike constexpr, does not make the variable const
+    case TOK_CONSTINIT:
+      storage_spec.set_constinit();
       break;
     default: UNREACHABLE;
     }
