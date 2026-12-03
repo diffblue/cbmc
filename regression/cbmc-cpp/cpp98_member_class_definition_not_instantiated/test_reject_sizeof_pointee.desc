@@ -1,0 +1,12 @@
+CORE
+reject_sizeof_pointee.cpp
+
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+^VERIFICATION
+--
+g++ 13 and clang++ 18 reject the program: sizeof(*p) instantiates
+incomplete_use<int>, which is ill-formed.

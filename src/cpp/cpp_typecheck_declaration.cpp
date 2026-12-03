@@ -1685,6 +1685,37 @@ codet cpp_typecheckt::convert_anonymous_union(cpp_declarationt &declaration)
   return new_code;
 }
 
+bool cpp_typecheckt::declarators_require_complete_type(
+  const cpp_declarationt &declaration)
+{
+  if(declaration.declarators().empty())
+    return true;
+  for(const auto &d : declaration.declarators())
+  {
+    // a function declaration, not a definition ([dcl.fct.def.general]/2)
+    if(d.type().id() == ID_function_type)
+    {
+      if(d.value().is_not_nil() || d.find(ID_member_initializers).is_not_nil())
+        return true;
+      continue;
+    }
+    // `*p', `&r', `**pp': [basic.compound]/3, [dcl.ref]/1 -- not a pointer
+    // to an array or function, nor a pointer to member
+    const typet *t = &d.type();
+    if(t->id() != ID_frontend_pointer && t->id() != ID_pointer)
+      return true;
+    while(t->id() == ID_frontend_pointer || t->id() == ID_pointer)
+    {
+      if(t->find(ID_to_member).is_not_nil() || t->get_sub().size() != 1)
+        return true;
+      t = &static_cast<const typet &>(t->get_sub().front());
+    }
+    if(t->is_not_nil())
+      return true;
+  }
+  return false;
+}
+
 void cpp_typecheckt::convert_non_template_declaration(
   cpp_declarationt &declaration)
 {
@@ -1895,17 +1926,8 @@ void cpp_typecheckt::convert_non_template_declaration(
           // declared, whose eager instantiation failed on `sizeof(late)'
           // and escaped the type checker ("Unknown exception type!"); the
           // definition of make() after `late' is complete instantiates it.
-          bool only_function_declarations = !declaration.declarators().empty();
-          for(const auto &d : declaration.declarators())
-          {
-            if(
-              d.type().id() != ID_function_type || d.value().is_not_nil() ||
-              d.find(ID_member_initializers).is_not_nil())
-            {
-              only_function_declarations = false;
-            }
-          }
-          if(only_function_declarations)
+          // Nor does a pointer or reference declarator (`X<int> *p').
+          if(!declarators_require_complete_type(declaration))
           {
             const bool old_skip = skip_typechecking_elaborate;
             skip_typechecking_elaborate = true;
@@ -1929,18 +1951,9 @@ void cpp_typecheckt::convert_non_template_declaration(
 
   // Elaborate any class template instance _unless_ we do a typedef.
   // These are only elaborated on usage!  A function declaration's return
-  // type is elaborated on use as well (above).
-  bool only_function_declarations = !declaration.declarators().empty();
-  for(const auto &d : declaration.declarators())
-  {
-    if(
-      d.type().id() != ID_function_type || d.value().is_not_nil() ||
-      d.find(ID_member_initializers).is_not_nil())
-    {
-      only_function_declarations = false;
-    }
-  }
-  if(!is_typedef && !only_function_declarations)
+  // type and the type a pointer or reference declarator points to are
+  // elaborated on use as well (above).
+  if(!is_typedef && declarators_require_complete_type(declaration))
     elaborate_class_template(declaration_type);
 
   // mark as 'already typechecked'

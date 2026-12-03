@@ -4265,7 +4265,24 @@ void cpp_typecheckt::typecheck_decl(codet &code)
       }
     }
     if(!ctad_done)
-      typecheck_type(type);
+    {
+      // N5008 [temp.inst]/2: naming a class template specialization in a
+      // declaration of pointers or references to it (`X<int> *p') does not
+      // instantiate it (see convert_non_template_declaration)
+      const bool old_skip = skip_typechecking_elaborate;
+      if(!declarators_require_complete_type(declaration))
+        skip_typechecking_elaborate = true;
+      try
+      {
+        typecheck_type(type);
+      }
+      catch(...)
+      {
+        skip_typechecking_elaborate = old_skip;
+        throw;
+      }
+      skip_typechecking_elaborate = old_skip;
+    }
   }
 
   CHECK_RETURN(type.is_not_nil());

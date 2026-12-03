@@ -480,6 +480,12 @@ protected:
     template_typet &new_type);
 
   void convert_template_declaration(cpp_declarationt &declaration);
+  /// Whether the declarators of \p declaration require its decl-specifier
+  /// type to be complete (N5008 [basic.def.odr], [temp.inst]/2): false if
+  /// each declares a function without defining it, or a pointer or reference
+  /// to that type.
+  static bool
+  declarators_require_complete_type(const cpp_declarationt &declaration);
 
   void convert_non_template_declaration(cpp_declarationt &declaration);
 
