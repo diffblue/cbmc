@@ -1,7 +1,12 @@
-KNOWNBUG
+CORE
 main.cpp
 
 ^\[.*assertion\.\d+\] line \d+ R\{i\} reads i: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ decltype\(R\{i\}\) is const int &: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ decltype\(X\{7\}\) is int &&: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ X\{7\} is 7: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ CP\{1, 2\} binds to a temporary: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ D\{2\} binds to a converted temporary: SUCCESS$
 ^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
 ^\*\* 1 of \d+ failed
 ^VERIFICATION FAILED$
@@ -11,6 +16,9 @@ main.cpp
 ^warning: ignoring
 ^CONVERSION ERROR$
 --
-N5008 [expr.type.conv]/2, [dcl.init.list]/3.10: R{i} with an lvalue reference
-type R binds the reference to i.  CBMC fails an invariant in cpp_constructor
-(!is_reference(object_tc.type())); only the empty `R{}' is handled.
+N5008 [expr.type.conv]/1.3: T{...} with a reference type T has the effect of
+direct-initializing an invented variable t of type T and using t, an lvalue
+or an xvalue.  [dcl.init.list]/3.9: a single element whose type the
+referenced type is reference-related to initializes the reference; /3.10:
+otherwise the reference binds to a temporary copy-list-initialized from the
+list.  reject_temporary.desc checks a binding [dcl.init.ref]/5.3 forbids.

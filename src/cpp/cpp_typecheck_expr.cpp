@@ -7560,22 +7560,56 @@ void cpp_typecheckt::typecheck_expr_explicit_constructor_call(exprt &expr)
             << to_string(expr.type()) << "'" << eom;
     throw 0;
   }
-  // N5008 [dcl.init.list]/3.10: `T{}` with T a reference type initializes a
-  // prvalue of the referenced type from the list, which the reference is
-  // bound to; an lvalue reference to a non-const type cannot be bound to
-  // it ([dcl.init.ref]/5.3).  It reached cpp_constructor and aborted on its
-  // not-a-reference invariant (`decltype(T{}(0))' in a default template
-  // argument, T deduced as `const X &').
+  // N5008 [expr.type.conv]/1.3: `T{...}' with T a reference type has the
+  // effect of direct-initializing an invented variable t of type T from the
+  // braced-init-list and using t: an lvalue for an lvalue reference T, an
+  // xvalue for an rvalue reference to an object type.  [dcl.init.list]/3.9:
+  // a single element whose type the referenced type is reference-related to
+  // initializes the reference itself (`R{i}' with R = `const int &' binds
+  // to i); /3.10: otherwise a prvalue of the referenced type is
+  // copy-list-initialized from the list and the reference is bound to it,
+  // which an lvalue reference to a non-const or volatile type cannot be
+  // ([dcl.init.ref]/5.3).  Such a list reached cpp_constructor and aborted
+  // on its not-a-reference invariant (`decltype(T{}(0))' in a default
+  // template argument, T deduced as `const X &'; `R{i}').
   if(
     expr.operands().size() == 1 &&
     expr.operands().front().id() == ID_initializer_list &&
-    expr.operands().front().operands().empty() && is_reference(expr.type()))
+    is_reference(expr.type()))
   {
-    const typet &referenced = to_reference_type(expr.type()).base_type();
+    const reference_typet reference = to_reference_type(expr.type());
+    const typet &referenced = reference.base_type();
+    const source_locationt location = expr.source_location();
+    // the object the reference t, bound to \p address, designates
+    const auto designate = [&](exprt address)
+    {
+      address.type() = reference;
+      dereference_exprt result{std::move(address), referenced};
+      result.set(ID_C_implicit, true);
+      result.set(ID_C_lvalue, true);
+      result.add_source_location() = location;
+      return result;
+    };
+    exprt &list = expr.operands().front();
     if(
-      !is_rvalue_reference(expr.type()) &&
-      (!referenced.get_bool(ID_C_constant) ||
-       referenced.get_bool(ID_C_volatile)))
+      list.operands().size() == 1 &&
+      list.operands().front().id() != ID_initializer_list)
+    {
+      exprt element = list.operands().front();
+      typecheck_expr(element);
+      add_implicit_dereference(element);
+      if(reference_related(element, reference))
+      {
+        reference_initializer(element, reference);
+        exprt result = designate(std::move(element));
+        expr.swap(result);
+        return;
+      }
+      list.operands().front() = already_typechecked_exprt{std::move(element)};
+    }
+    if(
+      !is_rvalue_reference(reference) && (!referenced.get_bool(ID_C_constant) ||
+                                          referenced.get_bool(ID_C_volatile)))
     {
       error().source_location = expr.find_source_location();
       error() << "a temporary cannot be bound to '" << to_string(expr.type())
@@ -7585,22 +7619,14 @@ void cpp_typecheckt::typecheck_expr_explicit_constructor_call(exprt &expr)
     typet value_type = referenced;
     value_type.remove(ID_C_constant);
     value_type.remove(ID_C_volatile);
-    const bool lvalue_reference = !is_rvalue_reference(expr.type());
     exprt value = expr;
     value.type() = std::move(value_type);
     typecheck_expr(value);
-    if(!lvalue_reference)
-    {
-      expr.swap(value);
-      return;
-    }
-    // an lvalue of type `const X' ([expr.type]/1), the temporary
-    side_effect_exprt temporary{
-      ID_temporary_object, referenced, expr.source_location()};
+    side_effect_exprt temporary{ID_temporary_object, referenced, location};
     temporary.add_to_operands(std::move(value));
-    temporary.set(ID_C_lvalue, true);
     temporary.set(ID_mode, ID_cpp);
-    expr.swap(temporary);
+    exprt result = designate(address_of_exprt{std::move(temporary)});
+    expr.swap(result);
     return;
   }
 

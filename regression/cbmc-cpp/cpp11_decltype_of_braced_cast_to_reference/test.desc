@@ -1,4 +1,4 @@
-KNOWNBUG
+CORE
 main.cpp
 
 ^\[.*assertion\.\d+\] line \d+ alias: const int &: SUCCESS$
@@ -13,6 +13,6 @@ main.cpp
 ^warning: ignoring
 ^CONVERSION ERROR$
 --
-N5008 [expr.type.conv]/2: T{} with an lvalue reference type T is an lvalue of
-the referenced type, so decltype(R{}) is const int & ([dcl.type.decltype]/1.5,
-g++ and clang++).  CBMC makes it const int.
+N5008 [expr.type.conv]/1.3: T{} with an lvalue reference type T is an lvalue
+of the referenced type, bound to a temporary ([dcl.init.list]/3.10), so
+decltype(R{}) is const int & ([dcl.type.decltype]/1.5).
