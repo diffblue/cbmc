@@ -1,0 +1,8 @@
+CORE
+reject_bool_decrement.cpp
+--cpp14
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring

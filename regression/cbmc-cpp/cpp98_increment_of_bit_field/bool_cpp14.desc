@@ -1,0 +1,16 @@
+CORE
+bool_cpp14.cpp
+--cpp14
+^\[.*assertion\.\d+\] line \d+ post-increment of a bool: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ pre-increment of a bool: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+C++14 [expr.post.incr]/1, [expr.pre.incr]/1 (deprecated, removed in C++17):
+incrementing a bool sets it to true.

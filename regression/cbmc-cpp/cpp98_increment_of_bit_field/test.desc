@@ -1,8 +1,12 @@
-KNOWNBUG
+CORE
 main.cpp
 
 ^\[.*assertion\.\d+\] line \d+ pre-increment of a bit-field: SUCCESS$
 ^\[.*assertion\.\d+\] line \d+ post-decrement of an unsigned bit-field: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ value of a post-increment: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ a pre-increment is an lvalue: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ a compound assignment is one: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ an assignment is one: SUCCESS$
 ^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
 ^\*\* 1 of \d+ failed
 ^VERIFICATION FAILED$
@@ -13,6 +17,7 @@ main.cpp
 ^CONVERSION ERROR$
 --
 N5008 [expr.pre.incr]/1, [expr.post.incr]/1: the operand of ++ or -- is a
-modifiable lvalue of arithmetic type, which a bit-field is.  The C++ front end
-rejects it ("member operator requires struct/union type ... 'signed int : 3'"):
-is_number in cpp_typecheck_expr.cpp does not include bit-field types.
+modifiable lvalue of arithmetic type, which a bit-field is, and ++x is x += 1.
+The results of prefix increments and of assignments are lvalues that
+designate the bit-field ([expr.assign]/1); a bit-field has no address
+([class.bit]/3), so the lvalue is the bit-field itself after the assignment.

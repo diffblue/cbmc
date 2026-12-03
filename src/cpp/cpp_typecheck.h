@@ -1990,6 +1990,10 @@ protected:
   void typecheck_expr_delete(exprt &);
   void typecheck_expr_side_effect(side_effect_exprt &) override;
   void typecheck_side_effect_assignment(side_effect_exprt &) override;
+  /// N5008 [expr.assign]/1, [expr.pre.incr]/1: make the lvalue that the
+  /// built-in assignment or prefix increment \p operand designates explicit,
+  /// for an operand that is itself modified (`(x += 2) += 3')
+  void use_side_effect_result_as_lvalue(exprt &operand);
   void typecheck_side_effect_inc_dec(side_effect_exprt &);
   void typecheck_expr_typecast(exprt &) override;
   void typecheck_expr_index(exprt &) override;

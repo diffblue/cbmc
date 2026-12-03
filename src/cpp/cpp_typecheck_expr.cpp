@@ -12622,10 +12622,12 @@ void cpp_typecheckt::typecheck_method_application(
 /// the address of the side effect is taken.  When such a side effect is
 /// itself the operand that is modified, `(x += 2) += 3` or `++(++x)`, make
 /// that explicit as `*&(x += 2)`.
-static void use_side_effect_as_lvalue(exprt &operand)
+/// \return false if the side effect designates a bit-field whose operand has
+///   side effects itself, which cannot be represented
+static bool use_side_effect_as_lvalue(exprt &operand)
 {
   if(operand.id() != ID_side_effect || !operand.get_bool(ID_C_lvalue))
-    return;
+    return true;
   const irep_idt &statement = operand.get(ID_statement);
   if(
     statement != ID_assign && statement != ID_assign_plus &&
@@ -12636,21 +12638,59 @@ static void use_side_effect_as_lvalue(exprt &operand)
     statement != ID_assign_bitxor && statement != ID_assign_bitor &&
     statement != ID_preincrement && statement != ID_predecrement)
   {
-    return;
+    return true;
   }
   const typet type = operand.type();
   const source_locationt location = operand.source_location();
+  // [expr.assign]/1, [expr.pre.incr]/1: the result designates the left
+  // operand; for a bit-field ([class.bit]/3: it has no address) it is the
+  // operand itself, after the assignment, as the right operand of a comma
+  // expression ([expr.comma]/1: an lvalue if its right operand is).  (The C
+  // typing of a compound assignment converts a bit-field operand to its
+  // underlying type.)
+  const exprt *designated = &to_multi_ary_expr(operand).op0();
+  while(designated->id() == ID_typecast &&
+        to_typecast_expr(*designated).op().type().id() == ID_c_bit_field)
+  {
+    designated = &to_typecast_expr(*designated).op();
+  }
+  if(designated->type().id() == ID_c_bit_field)
+  {
+    if(has_subexpr(*designated, ID_side_effect))
+      return false;
+    exprt bit_field = *designated;
+    const typet bit_field_type = bit_field.type();
+    binary_exprt comma{
+      std::move(operand), ID_comma, std::move(bit_field), bit_field_type};
+    comma.set(ID_C_lvalue, true);
+    comma.add_source_location() = location;
+    operand = std::move(comma);
+    return true;
+  }
   address_of_exprt address{operand, pointer_type(type)};
   dereference_exprt object{std::move(address), type};
   object.set(ID_C_lvalue, true);
   object.add_source_location() = location;
   operand = std::move(object);
+  return true;
+}
+
+void cpp_typecheckt::use_side_effect_result_as_lvalue(exprt &operand)
+{
+  if(!use_side_effect_as_lvalue(operand))
+  {
+    error().source_location = operand.source_location();
+    error() << "C++ front-end does not support modifying the result of an "
+            << "assignment to a bit-field whose operand has side effects"
+            << eom;
+    throw 0;
+  }
 }
 
 void cpp_typecheckt::typecheck_side_effect_assignment(side_effect_exprt &expr)
 {
   if(expr.operands().size() == 2)
-    use_side_effect_as_lvalue(to_binary_expr(expr).op0());
+    use_side_effect_result_as_lvalue(to_binary_expr(expr).op0());
   if(expr.operands().size() != 2)
   {
     error().source_location = expr.find_source_location();
@@ -12889,9 +12929,46 @@ void cpp_typecheckt::typecheck_side_effect_inc_dec(side_effect_exprt &expr)
 
   const typet &tmp_type = op.type();
 
-  if(is_number(tmp_type) || tmp_type.id() == ID_pointer)
+  // N5008 [expr.pre.incr]/1, [expr.post.incr]/1: the operand has an
+  // arithmetic type other than cv bool -- also a bit-field of one
+  // ([class.bit]) -- or is a pointer to a completely-defined object type.
+  // Up to C++14, incrementing (not decrementing) a bool set it to true
+  // (C++14 [expr.pre.incr]/1, [expr.post.incr]/1, deprecated, removed by
+  // P0002R1).
+  const auto is_arithmetic_operand = [&](const typet &type)
   {
-    use_side_effect_as_lvalue(op);
+    if(is_number(type))
+      return true;
+    const irep_idt &statement = expr.get_statement();
+    return (type.id() == ID_c_bool || type.id() == ID_bool) &&
+           (statement == ID_preincrement || statement == ID_postincrement) &&
+           config.cpp.cpp_standard < configt::cppt::cpp_standardt::CPP17;
+  };
+  const bool is_bit_field_operand =
+    tmp_type.id() == ID_c_bit_field &&
+    is_arithmetic_operand(to_c_bit_field_type(tmp_type).underlying_type());
+
+  if(
+    is_arithmetic_operand(tmp_type) || is_bit_field_operand ||
+    tmp_type.id() == ID_pointer)
+  {
+    use_side_effect_result_as_lvalue(op);
+    const irep_idt st = expr.get_statement();
+    // [expr.pre.incr]/1: `++x' is equivalent to `x += 1' (`--x' to
+    // `x -= 1'), an lvalue that is the bit-field itself for a bit-field
+    // operand; the C typing of a bit-field increment converts the operand to
+    // the underlying type, whose result is no lvalue
+    if(is_bit_field_operand && (st == ID_preincrement || st == ID_predecrement))
+    {
+      side_effect_exprt assignment{
+        st == ID_preincrement ? ID_assign_plus : ID_assign_minus,
+        {op, from_integer(1, signed_int_type())},
+        tmp_type,
+        expr.source_location()};
+      typecheck_side_effect_assignment(assignment);
+      expr.swap(assignment);
+      return;
+    }
     // standard stuff
     c_typecheck_baset::typecheck_expr_side_effect(expr);
     // [expr.pre.incr]/1, [expr.assign]/1: in C++ a pre-increment or
@@ -12899,7 +12976,6 @@ void cpp_typecheckt::typecheck_side_effect_inc_dec(side_effect_exprt &expr)
     // lvalue (the shared C base does not set this because in C they are
     // prvalues).  decltype((++x)) is therefore an lvalue-reference, which
     // C++20 compound-requirements (`{ ++i } -> same_as<I&>`) depend on.
-    const irep_idt &st = expr.get(ID_statement);
     if(st == ID_preincrement || st == ID_predecrement)
       expr.set(ID_C_lvalue, true);
     return;
