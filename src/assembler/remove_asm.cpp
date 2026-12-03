@@ -276,6 +276,8 @@ remove_asmt::parse(const irep_idt &assembly, const irep_idt &flavor)
     arch == "powerpc" || arch == "ppc64" || arch == "ppc64le" ||
     has_prefix(arch, "mips") || arch == "riscv64" || arch == "s390" ||
     arch == "s390x" || arch == "loongarch64";
+  // In MSVC-style blocks, `;` starts a comment, as in MASM.
+  assembler_parser.semicolon_comment = flavor == ID_msc;
   assembler_parser.parse();
   return std::move(assembler_parser.instructions);
 }

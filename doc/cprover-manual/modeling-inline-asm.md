@@ -27,12 +27,13 @@ Operands below); without outputs, as in the compiler barrier
 
 ### Supported Instructions
 
-CBMC splits the assembler text into instructions at newlines and `;`. On
-x86 (and in MSVC-style blocks), Power, MIPS, RISC-V, s390, and LoongArch,
-`#` starts a comment that extends to the end of the line. For the other
-targets (see `--arch`), including ARM and AArch64, `#` starts a comment only
-at the start of a line or statement; elsewhere it introduces an immediate
-operand, as in `dmb #11`.
+CBMC splits the assembler text into instructions at newlines and `;`, except
+in MSVC-style blocks, where `;` starts a comment that extends to the end of
+the line, as in MASM. On x86 (and in MSVC-style blocks), Power, MIPS, RISC-V,
+s390, and LoongArch, `#` starts a comment that extends to the end of the line.
+For the other targets (see `--arch`), including ARM and AArch64, `#` starts a
+comment only at the start of a line or statement; elsewhere it introduces an
+immediate operand, as in `dmb #11`.
 
 #### x86
 

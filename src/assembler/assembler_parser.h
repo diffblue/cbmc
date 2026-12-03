@@ -50,6 +50,11 @@ public:
   /// as it never drops the text of an instruction.
   bool hash_comment_anywhere = false;
 
+  /// Whether `;` starts a comment that extends to the end of the line, as in
+  /// MSVC-style blocks (MASM syntax). Otherwise, `;` separates instructions,
+  /// as in GNU as.
+  bool semicolon_comment = false;
+
   explicit assembler_parsert(message_handlert &message_handler)
     : parsert(message_handler)
   {
