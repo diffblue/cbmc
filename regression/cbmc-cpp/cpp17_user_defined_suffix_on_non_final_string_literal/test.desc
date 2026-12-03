@@ -1,8 +1,11 @@
-KNOWNBUG
+CORE
 main.cpp
 --cpp17
 ^\[.*assertion\.\d+\] line \d+ "a"_len "bc"_len: SUCCESS$
 ^\[.*assertion\.\d+\] line \d+ "a"_len "bcd": SUCCESS$
+^\[.*assertion\.\d+\] line \d+ suffix on a middle literal: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ raw string literal: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ wide string literal: code units: SUCCESS$
 ^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
 ^\*\* 1 of \d+ failed
 ^VERIFICATION FAILED$
@@ -12,6 +15,6 @@ main.cpp
 ^warning: ignoring
 ^CONVERSION ERROR$
 --
-N5008 [lex.ext]/8: if any of the concatenated string-literals has a ud-suffix
-(all with the same one), the suffix applies to the result.  CBMC accepts the
-suffix only on the last literal: "parse error".
+N5008 [lex.ext]/5, /8: the string-literals concatenated with a
+user-defined-string-literal may carry the same ud-suffix; the operand of the
+literal operator is the concatenation, with its length in code units.

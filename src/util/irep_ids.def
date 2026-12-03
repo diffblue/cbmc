@@ -1024,6 +1024,7 @@ IREP_ID_ONE(make_signed)
 
 IREP_ID_TWO(C_ref_qualifier, #ref_qualifier)
 IREP_ID_TWO(C_constexpr_object, #constexpr_object)
+IREP_ID_TWO(C_ud_suffix, #ud_suffix)
 // Projects depending on this code base that wish to extend the list of
 // available ids should provide a file local_irep_ids.def in their source tree
 // and add -D'LOCAL_IREP_IDS=<project/local_irep_ids.def>' to their compiler

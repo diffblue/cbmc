@@ -1,0 +1,12 @@
+CORE
+reject_different_suffixes.cpp
+--cpp17
+^PARSING ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [lex.ext]/8: all the user-defined-string-literals of a concatenation
+shall have the same ud-suffix (a lexical error).  g++ 13 and clang++ 18 reject
+the program.

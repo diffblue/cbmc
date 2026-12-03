@@ -1,0 +1,12 @@
+CORE
+reject_suffix_after_whitespace.cpp
+--cpp17
+^PARSING ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [lex.ext]/1, [lex.pptoken]/3: `"abc" _x' is a string-literal followed by
+an identifier, not a user-defined-string-literal.  g++ 13 and clang++ 18
+reject the program.

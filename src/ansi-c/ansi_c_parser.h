@@ -33,6 +33,7 @@ public:
       no_unique_address_seen(false),
       msvc_no_unique_address_seen(false),
       parenthesis_counter(0),
+      string_literal_closed(false),
       mode(modet::NONE),
       cpp98(false),
       cpp11(false),
@@ -69,6 +70,11 @@ public:
   std::string string_literal;
   std::string raw_string_delimiter;
   std::string raw_string_pending_close;
+  // C++ [lex.ext]/8: the ud-suffix of the string literals being concatenated
+  // (empty for none), and whether the input continues directly after the
+  // closing quote of one of them, where a ud-suffix may follow
+  std::string string_literal_ud_suffix;
+  bool string_literal_closed;
   std::list<exprt> pragma_pack;
 
   typedef configt::ansi_ct::flavourt modet;

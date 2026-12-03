@@ -6677,24 +6677,27 @@ bool Parser::rOperatorName(irept &name)
     if(t == TOK_STRING)
     {
       lex.get_token(tk);
-      // The suffix identifier follows the empty string literal.
-      // Standard library UDL operators may use keyword-like names
-      // (e.g., operator""if for complex literals).
+      // N5008 [over.literal]/1: the literal-operator-id is a
+      // user-defined-string-literal (`operator""_x', the scanner records its
+      // ud-suffix) or the empty string literal followed by the suffix
+      // identifier.  Standard library UDL operators may use keyword-like
+      // names (e.g., operator""if for complex literals).
+      std::string suffix_name = tk.data.get_string(ID_C_ud_suffix);
       int next = lex.LookAhead(0);
-      if(is_identifier(next) || next == TOK_IF)
+      if(suffix_name.empty() && (is_identifier(next) || next == TOK_IF))
       {
         cpp_tokent suffix_tk;
         lex.get_token(suffix_tk);
-        std::string suffix_name;
         if(next == TOK_IF)
           suffix_name = "if";
         else
           suffix_name = suffix_tk.data.get_string(ID_C_base_name);
-        name = irept("\"\"" + suffix_name);
-        set_location(name, tk);
-        return true;
       }
-      return false;
+      if(suffix_name.empty())
+        return false;
+      name = irept("\"\"" + suffix_name);
+      set_location(name, tk);
+      return true;
     }
     return rCastOperatorName(name);
   }
@@ -11902,40 +11905,41 @@ bool Parser::rPrimaryExpr(exprt &exp)
     exp.swap(tk.data);
     set_location(exp, tk);
 
-    // C++11 user-defined string literal: "abc"_suffix
-    // Also handle standard library UDL suffixes (s for string, sv for
-    // string_view).
-    if(is_identifier(lex.LookAhead(0)))
+    // N5008 [lex.ext]/5, /8: a user-defined-string-literal `"abc"_suffix',
+    // also one concatenated from several string-literals of which any may
+    // have the ud-suffix (`"a"_x "bc"', `"a" "bc"_x'), is the call
+    // `operator""_suffix(str, len)' with str the concatenation and len its
+    // length in code units, excluding the terminating null character.  The
+    // scanner concatenates the literals and records the suffix.
+    if(exp.find(ID_C_ud_suffix).is_not_nil())
     {
-      cpp_tokent suffix_tk;
-      lex.LookAhead(0, suffix_tk);
-      bool is_udl = !suffix_tk.text.empty() && suffix_tk.text[0] == '_';
-      if(!is_udl && (suffix_tk.text == "s" || suffix_tk.text == "sv"))
-        is_udl = true;
-      if(is_udl)
-      {
-        lex.get_token(suffix_tk);
-        irept op_node(ID_operator);
-        set_location(op_node, tk);
-        irept suffix_node("\"\"" + suffix_tk.text);
-        set_location(suffix_node, tk);
+      const std::string suffix = exp.get_string(ID_C_ud_suffix);
+      exp.remove(ID_C_ud_suffix);
 
-        exprt name_expr(ID_cpp_name);
-        name_expr.get_sub().push_back(op_node);
-        name_expr.get_sub().push_back(suffix_node);
-        set_location(name_expr, tk);
+      irept op_node(ID_operator);
+      set_location(op_node, tk);
+      irept suffix_node("\"\"" + suffix);
+      set_location(suffix_node, tk);
 
-        // String UDL: operator""_suffix(str, len)
-        exprt len = from_integer(exp.get(ID_value).size(), signed_int_type());
-        set_location(len, tk);
-        side_effect_expr_function_callt fc(
-          std::move(name_expr),
-          {std::move(exp), std::move(len)},
-          typet{},
-          source_locationt{});
-        set_location(fc, tk);
-        exp.swap(fc);
-      }
+      exprt name_expr(ID_cpp_name);
+      name_expr.get_sub().push_back(op_node);
+      name_expr.get_sub().push_back(suffix_node);
+      set_location(name_expr, tk);
+
+      // a narrow (or UTF-8) literal is a string constant holding its code
+      // units; any other one is an array constant including the terminator
+      const std::size_t length = exp.id() == ID_string_constant
+                                   ? exp.get(ID_value).size()
+                                   : exp.operands().size() - 1;
+      exprt len = from_integer(length, signed_int_type());
+      set_location(len, tk);
+      side_effect_expr_function_callt fc(
+        std::move(name_expr),
+        {std::move(exp), std::move(len)},
+        typet{},
+        source_locationt{});
+      set_location(fc, tk);
+      exp.swap(fc);
     }
 
 #ifdef DEBUG

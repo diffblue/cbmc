@@ -337,6 +337,7 @@ enable_or_disable ("enable"|"disable")
                   }
                   PARSER.string_literal.clear();
                   PARSER.string_literal = encoding;
+                  PARSER.string_literal_ud_suffix.clear();
                   // Store encoding in string_literal, delimiter in a temp
                   PARSER.raw_string_delimiter.clear();
                   loc();
@@ -347,6 +348,8 @@ enable_or_disable ("enable"|"disable")
 <GRAMMAR,GCC_ATTRIBUTE3>{string_lit} {
                   PARSER.string_literal.clear();
                   PARSER.string_literal.append(yytext);
+                  PARSER.string_literal_ud_suffix.clear();
+                  PARSER.string_literal_closed = true;
                   loc();
                   // String literals can be continued in
                   // the next line
@@ -355,7 +358,10 @@ enable_or_disable ("enable"|"disable")
                   (void)yy_top_state();
                 }
 
-<STRING_LITERAL>{string_lit} { PARSER.string_literal.append(yytext); }
+<STRING_LITERAL>{string_lit} {
+                  PARSER.string_literal.append(yytext);
+                  PARSER.string_literal_closed = true;
+                }
 <STRING_LITERAL>("L"|"u"|"U"|"u8")?"R\"" {
                   // a raw string literal concatenated to the ones before
                   // ([lex.string]/8, [lex.phases]/1.6): continue with its
@@ -366,20 +372,65 @@ enable_or_disable ("enable"|"disable")
                   yy_pop_state();
                   yy_push_state(RAW_STRING_DELIMITER);
                 }
-<STRING_LITERAL>{newline} { /* ignore */ }
-<STRING_LITERAL>{whitespace} { /* ignore */ }
+<STRING_LITERAL>{newline} { PARSER.string_literal_closed = false; }
+<STRING_LITERAL>{whitespace} { PARSER.string_literal_closed = false; }
 <STRING_LITERAL>{cpplineno} {
+                  PARSER.string_literal_closed = false;
                   preprocessor_line(yytext, PARSER);
                   PARSER.set_line_no(PARSER.get_line_no()-1);
                 }
-<STRING_LITERAL>{cppstart}.* { /* ignore */ }
-<STRING_LITERAL>"/*" { yy_push_state(STRING_LITERAL_COMMENT); /* C comment, ignore */ }
-<STRING_LITERAL>"//".*\n { /* C++ comment, ignore */ }
+<STRING_LITERAL>{cppstart}.* { PARSER.string_literal_closed = false; }
+<STRING_LITERAL>"/*" {
+                  PARSER.string_literal_closed = false;
+                  yy_push_state(STRING_LITERAL_COMMENT); /* C comment, ignore */
+                }
+<STRING_LITERAL>"//".*\n { PARSER.string_literal_closed = false; }
+<STRING_LITERAL>{identifier} {
+                  if(PARSER.cpp11 && PARSER.string_literal_closed)
+                  {
+                    // C++ [lex.ext]/1, /8: a user-defined-string-literal;
+                    // the string-literals concatenated with it may have a
+                    // ud-suffix each, which must all be the same, and the
+                    // suffix applies to the concatenation
+                    PARSER.string_literal_closed = false;
+                    if(PARSER.string_literal_ud_suffix.empty())
+                      PARSER.string_literal_ud_suffix = yytext;
+                    else if(PARSER.string_literal_ud_suffix != yytext)
+                    {
+                      yyansi_cerror(
+                        "concatenation of string literals with different "
+                        "ud-suffixes");
+                      return TOK_SCANNER_ERROR;
+                    }
+                  }
+                  else
+                  {
+                    // not a ud-suffix: the literal ends, as below
+                    source_locationt l =
+                      parser_stack(yyansi_clval).source_location();
+                    parser_stack(yyansi_clval) = convert_string_literal(
+                      PARSER.string_literal, PARSER.cpp20);
+                    parser_stack(yyansi_clval).add_source_location().swap(l);
+                    if(!PARSER.string_literal_ud_suffix.empty())
+                    {
+                      parser_stack(yyansi_clval).set(
+                        ID_C_ud_suffix, PARSER.string_literal_ud_suffix);
+                    }
+                    yy_pop_state(); // back to normal
+                    yyless(0); // put back
+                    return TOK_STRING;
+                  }
+                }
 <STRING_LITERAL>. { // anything else: back to normal
                   source_locationt l=parser_stack(yyansi_clval).source_location();
                   parser_stack(yyansi_clval)=convert_string_literal(
                     PARSER.string_literal, PARSER.cpp20);
                   parser_stack(yyansi_clval).add_source_location().swap(l);
+                  if(!PARSER.string_literal_ud_suffix.empty())
+                  {
+                    parser_stack(yyansi_clval).set(
+                      ID_C_ud_suffix, PARSER.string_literal_ud_suffix);
+                  }
                   yy_pop_state(); // back to normal
                   yyless(0); // put back
                   return TOK_STRING;
@@ -409,6 +460,7 @@ enable_or_disable ("enable"|"disable")
                       // End of raw string
                       PARSER.raw_string_pending_close.clear();
                       PARSER.string_literal += "\"";
+                      PARSER.string_literal_closed = true;
                       yy_pop_state();
                       yy_push_state(STRING_LITERAL);
                     }
