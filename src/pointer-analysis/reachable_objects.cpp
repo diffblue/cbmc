@@ -151,6 +151,24 @@ reachable_objectst find_reachable_objects(
   return result;
 }
 
+/// \return True iff \p symbol is an object that CPROVER uses internally, for
+///   example for the bookkeeping of dynamic memory. Objects of the C library
+///   model that stand for state that the program can access are not internal,
+///   although their names start with `__CPROVER_`: `errno`, the result of
+///   `getpwnam` and `getpwuid`, and the floating-point control word of
+///   `_controlfp`.
+static bool is_internal_object(const symbolt &symbol)
+{
+  static const std::set<irep_idt> program_state = {
+    CPROVER_PREFIX "errno",
+    CPROVER_PREFIX "passwd",
+    CPROVER_PREFIX "fpu_control_word"};
+  if(program_state.count(symbol.name) != 0)
+    return false;
+  return symbol.name.starts_with(CPROVER_PREFIX) ||
+         symbol.base_name.starts_with(CPROVER_PREFIX);
+}
+
 std::vector<symbol_exprt> static_lifetime_objects(
   const symbol_table_baset &symbol_table,
   const namespacet &ns)
@@ -162,8 +180,7 @@ std::vector<symbol_exprt> static_lifetime_objects(
     if(
       symbol.is_static_lifetime && !symbol.is_type && !symbol.is_macro &&
       symbol.is_lvalue && is_complete_type(symbol.type, ns) &&
-      !symbol.name.starts_with(CPROVER_PREFIX) &&
-      !symbol.base_name.starts_with(CPROVER_PREFIX))
+      !is_internal_object(symbol))
     {
       result.push_back(symbol.symbol_expr());
     }

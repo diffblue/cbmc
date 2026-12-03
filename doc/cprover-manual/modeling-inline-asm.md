@@ -219,9 +219,11 @@ member access such as `s.a` names the variable `s`.
   (such as `optind` for `getopt`) are changed like the objects of the
   program. Objects whose names start with `__CPROVER_` hold CBMC's internal
   state (for example, the bookkeeping of dynamic memory) and are not
-  changed, except the rounding mode and `__CPROVER_memory` (see above). This
-  includes `__CPROVER_errno`, which models `errno`: the approximation assumes
-  that the statement does not change `errno`.
+  changed, except the rounding mode, `__CPROVER_memory` (see above), and the
+  objects of the library that stand for state the program can access:
+  `__CPROVER_errno` (`errno`), `__CPROVER_passwd` (the result of `getpwnam`
+  and `getpwuid`), and `__CPROVER_fpu_control_word` (the control word of
+  `_controlfp`).
 - Symbolic execution (`cbmc`) computes the reachable objects most
   precisely. The static analyses use their own pointer analyses: the value
   set analyses (as used by `goto-instrument`) and the reaching definitions and
