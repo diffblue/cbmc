@@ -5231,8 +5231,12 @@ void cpp_typecheckt::typecheck_function_expr(
     typecheck_expr_operands(expr);
     add_implicit_dereference(to_unary_expr(expr).op());
 
-    // is operator-> overloaded?
-    if(to_unary_expr(expr).op().type().id() != ID_pointer)
+    // is operator-> overloaded?  N5008 [expr.ref]/2, [over.ref]: only for
+    // an operand of class type; an array is converted to a pointer to its
+    // first element ([conv.array]) in typecheck_expr_ptrmember
+    if(
+      to_unary_expr(expr).op().type().id() != ID_pointer &&
+      to_unary_expr(expr).op().type().id() != ID_array)
     {
       std::string op_name = "operator->";
 

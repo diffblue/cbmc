@@ -1,8 +1,10 @@
-KNOWNBUG
+CORE
 main.cpp
 
 ^\[.*assertion\.\d+\] line \d+ ma->f\(\) on M\[3\]: SUCCESS$
 ^\[.*assertion\.\d+\] line \d+ one->f\(\) on const M\[1\]: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ grid\[1\]->f\(\) on a row: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ ref->f\(\) on a reference to an array: SUCCESS$
 ^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
 ^\*\* 1 of \d+ failed
 ^VERIFICATION FAILED$
@@ -13,5 +15,5 @@ main.cpp
 ^CONVERSION ERROR$
 --
 N5008 [expr.ref]/2, [conv.array]: in `ma->f()' the array ma is converted to a
-pointer to its first element.  Data members work; a member function call
-reports "member operator requires struct/union type ... 'struct M [3l]'".
+pointer to its first element; only an operand of class type uses an
+overloaded operator-> ([over.ref]).
