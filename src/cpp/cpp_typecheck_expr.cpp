@@ -1671,6 +1671,26 @@ bool cpp_typecheckt::compound_requirement_is_satisfied(const exprt &expr)
 }
 
 /// Called after the operands are done
+void cpp_typecheckt::complete_trait_operand(const typet &type)
+{
+  const typet *t = &type;
+  while(true)
+  {
+    if(t->id() == ID_array)
+      t = &to_array_type(*t).element_type();
+    else if(is_reference(*t) || is_rvalue_reference(*t))
+      t = &to_reference_type(*t).base_type();
+    else
+      break;
+  }
+  if(
+    (t->id() == ID_struct_tag || t->id() == ID_union_tag) &&
+    classes_being_defined.count(to_tag_type(*t).get_identifier()) == 0)
+  {
+    elaborate_class_template(*t);
+  }
+}
+
 void cpp_typecheckt::typecheck_expr_main(exprt &expr)
 {
   // N5008 [expr.prim.fold]/1: an expanded fold over an assignment operator
@@ -2348,6 +2368,14 @@ void cpp_typecheckt::typecheck_expr_main(exprt &expr)
       {
         t2 = typet{ID_nil};
       }
+    }
+    // [meta.unary.prop]/3, [meta.rel]/2: the operands of these traits (but
+    // not those of is_same) shall be complete
+    if(expr.id() != "__is_same")
+    {
+      complete_trait_operand(t1);
+      if(t2.is_not_nil())
+        complete_trait_operand(t2);
     }
 
     // N5008 [meta.unary.prop]: the operands of the assignability and
@@ -3311,6 +3339,7 @@ void cpp_typecheckt::typecheck_expr_main(exprt &expr)
     else if(!expr.find("type_arg1").is_nil())
       t = static_cast<const typet &>(expr.find("type_arg1"));
     typecheck_type(t);
+    complete_trait_operand(t);
     // A class is abstract if it has at least one pure virtual function.
     if(t.id() == ID_struct_tag)
     {
@@ -3372,6 +3401,41 @@ void cpp_typecheckt::typecheck_expr_main(exprt &expr)
     else if(!expr.find("type_arg1").is_nil())
       t = static_cast<const typet &>(expr.find("type_arg1"));
     typecheck_type(t);
+    // N5008 [meta.unary.prop]/3: the type properties require a complete
+    // type; the primary and composite type categories ([meta.unary.cat],
+    // [meta.unary.comp]) and cv-qualification do not
+    static const std::set<irep_idt> type_categories{
+      "__is_class",
+      "__is_union",
+      "__is_enum",
+      "__is_integral",
+      "__is_void",
+      "__is_floating_point",
+      "__is_arithmetic",
+      "__is_null_pointer",
+      "__is_pointer",
+      "__is_reference",
+      "__is_lvalue_reference",
+      "__is_rvalue_reference",
+      "__is_function",
+      "__is_array",
+      "__is_member_pointer",
+      "__is_member_function_pointer",
+      "__is_member_object_pointer",
+      "__is_signed",
+      "__is_unsigned",
+      "__is_const",
+      "__is_volatile",
+      "__is_scoped_enum",
+      "__is_object",
+      "__is_bounded_array",
+      "__is_unbounded_array",
+      "__is_referenceable",
+      "__is_compound",
+      "__is_fundamental",
+      "__is_scalar"};
+    if(type_categories.count(expr.id()) == 0)
+      complete_trait_operand(t);
     if(expr.id() == "__is_class")
       expr =
         (t.id() == ID_struct_tag) ? exprt(true_exprt()) : exprt(false_exprt());
@@ -13975,6 +14039,10 @@ void cpp_typecheckt::typecheck_expr_rel(binary_relation_exprt &expr)
     {
       continue;
     }
+    // [temp.inst]/2: whether C1 is derived from C2 depends on the classes'
+    // definitions -- instantiate them if they are specializations
+    elaborate_class_template(from_base);
+    elaborate_class_template(to_base);
     const struct_typet &from_struct = follow_tag(to_struct_tag_type(from_base));
     const struct_typet &to_struct = follow_tag(to_struct_tag_type(to_base));
     if(!subtype_typecast(from_struct, to_struct))

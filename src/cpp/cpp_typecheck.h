@@ -698,6 +698,12 @@ protected:
   /// specialization named as the pointee.
   void typecheck_arithmetic_pointer(exprt &expr) override;
 
+  /// N5008 [meta.unary.prop]/3, [meta.rel]: the type property and relation
+  /// traits require complete operand types.  Instantiate the class template
+  /// specialization or member class \p type designates (through references
+  /// and arrays), unless that class is being defined.
+  void complete_trait_operand(const typet &type);
+
   const symbolt &instantiate_template(
     const source_locationt &source_location,
     const symbolt &symbol,

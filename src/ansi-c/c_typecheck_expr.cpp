@@ -773,6 +773,10 @@ void c_typecheck_baset::typecheck_expr_builtin_offsetof(exprt &expr)
       {
         PRECONDITION(type.id() == ID_union_tag || type.id() == ID_struct_tag);
 
+        // C++ (N5008 [support.types.layout]/1, [temp.inst]/2): the class
+        // must be complete, a class template specialization is instantiated
+        elaborate_class_template(type);
+
         const struct_union_typet &struct_union_type =
           follow_tag(to_struct_or_union_tag_type(type));
 

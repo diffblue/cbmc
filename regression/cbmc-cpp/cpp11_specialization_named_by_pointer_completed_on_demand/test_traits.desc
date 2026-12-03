@@ -1,0 +1,21 @@
+CORE
+traits.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ is_final: SUCCESS$
+^\[main\.assertion\.2\] line \d+ is_trivial: SUCCESS$
+^\[main\.assertion\.3\] line \d+ has_virtual_destructor: SUCCESS$
+^\[main\.assertion\.4\] line \d+ offsetof: SUCCESS$
+^\[main\.assertion\.5\] line \d+ is_trivially_copyable: SUCCESS$
+^\[main\.assertion\.6\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [meta.unary.prop]/3, [support.types.layout]/1: type property traits
+and offsetof instantiate a class template specialization named only by a
+typedef.  The base build answered __is_final and __is_trivial with false and
+rejected offsetof.

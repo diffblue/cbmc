@@ -4329,6 +4329,21 @@ bool cpp_typecheckt::reference_binding(
 
   unsigned backup_rank = rank;
 
+  // N5008 [dcl.init.ref]/4-5, [temp.inst]/2: whether the classes are
+  // reference-related (one derived from the other) or the initializer is
+  // converted depends on their definitions -- instantiate class template
+  // specializations (`B<int> &r = *pd;' with pd of type D<int> *)
+  if(
+    (expr.type().id() == ID_struct_tag || expr.type().id() == ID_union_tag) &&
+    (reference_type.base_type().id() == ID_struct_tag ||
+     reference_type.base_type().id() == ID_union_tag) &&
+    to_tag_type(expr.type()).get_identifier() !=
+      to_tag_type(reference_type.base_type()).get_identifier())
+  {
+    elaborate_class_template(expr.type());
+    elaborate_class_template(reference_type.base_type());
+  }
+
   // N5008 [dcl.init.ref]/5.1.1 and 5.3.1: a reference to function type
   // binds directly to a function lvalue whose type is reference-compatible
   // ([dcl.init.ref]/4: the same function type, or a noexcept function type
