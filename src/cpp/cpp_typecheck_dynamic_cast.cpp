@@ -19,6 +19,7 @@ Author: Kiro
 #include "cpp_typecheck.h"
 
 #include <algorithm>
+#include <set>
 
 /// The vtable pointer component of class \p cls at byte offset \p offset,
 /// or nullptr.
@@ -36,6 +37,29 @@ static const struct_typet::componentt *vtable_pointer_at(
       return &c;
   }
   return nullptr;
+}
+
+/// The vtable pointer of class \p cls that the subobject of a pointer to
+/// \p cls reads to find the most derived object (the first one in the
+/// layout), or nullptr; its byte offset in \p offset.
+static const struct_typet::componentt *first_vtable_pointer(
+  const struct_typet &cls,
+  bytest &offset,
+  const namespacet &ns)
+{
+  const struct_typet::componentt *vptr = nullptr;
+  for(const auto &c : cls.components())
+  {
+    if(!c.get_bool(ID_is_vtptr))
+      continue;
+    const auto o = member_offset(cls, c.get_name(), ns);
+    if(o.has_value() && (vptr == nullptr || *o < offset))
+    {
+      vptr = &c;
+      offset = *o;
+    }
+  }
+  return vptr;
 }
 
 /// N5008 [class.virtual], [intro.object]/2: the candidates for the most
@@ -58,19 +82,9 @@ cpp_typecheckt::most_derived_classes(
   const symbolt &a_symbol = lookup(a_tag);
   const struct_typet &a_struct = to_struct_type(a_symbol.type);
   // the vtable pointer of the A subobject: A's first one
-  const struct_typet::componentt *a_vptr = nullptr;
   bytest a_vptr_offset{0};
-  for(const auto &c : a_struct.components())
-  {
-    if(!c.get_bool(ID_is_vtptr))
-      continue;
-    const auto o = member_offset(a_struct, c.get_name(), ns);
-    if(o.has_value() && (a_vptr == nullptr || *o < a_vptr_offset))
-    {
-      a_vptr = &c;
-      a_vptr_offset = *o;
-    }
-  }
+  const struct_typet::componentt *a_vptr =
+    first_vtable_pointer(a_struct, a_vptr_offset, ns);
   if(a_vptr == nullptr)
     return {};
 
@@ -229,32 +243,162 @@ exprt cpp_typecheckt::runtime_dynamic_cast(const exprt &check)
   return result;
 }
 
-/// Replace every `cpp_runtime_dynamic_cast` in \p expr (see
-/// dynamic_typecast) by its run-time check.
-/// Whether \p expr contains a `cpp_runtime_dynamic_cast`, also as the
-/// deallocated object of a delete-expression
-static bool has_runtime_dynamic_cast(const exprt &expr)
+/// N5008 [expr.typeid]/4: the `std::type_info` object of the dynamic type of
+/// the glvalue `*v`, for a pointer v to a polymorphic class A (see
+/// dynamic_type_info).  As for dynamic_cast (runtime_dynamic_cast), the most
+/// derived object is recognized by the value of the vtable pointer of the A
+/// subobject: for each class D of the translation unit and each of its A
+/// subobjects, the value a complete D object installs there means the
+/// dynamic type D.  [class.cdtor]/5: while a base B of a complete object is
+/// constructed or destroyed, the A subobject's vtable pointer holds B's
+/// tables (a construction vtable when B has virtual bases), and the dynamic
+/// type is B.  A value two classes share (a repeated base subobject that
+/// uses the table of its direct base's complete object) yields either.  For
+/// a vtable pointer matching no class of the translation unit (an object of
+/// a class defined elsewhere) the result is the static type A, the previous
+/// model.
+/// \return the expression replacing \p query, a pointer to `const
+///   std::type_info`
+exprt cpp_typecheckt::runtime_typeid(const exprt &query)
 {
-  if(expr.id() == ID_cpp_runtime_dynamic_cast)
+  const exprt &v = to_unary_expr(query).op();
+  const pointer_typet &result_type = to_pointer_type(query.type());
+  const irep_idt a_tag =
+    to_struct_tag_type(to_pointer_type(v.type()).base_type()).get_identifier();
+  const source_locationt &location = query.source_location();
+  const namespacet ns{symbol_table};
+
+  const auto type_info_address = [&](const irep_idt &class_id)
+  {
+    return typecast_exprt::conditional_cast(
+      address_of_exprt{type_info_object(struct_tag_typet{class_id}, location)},
+      result_type);
+  };
+
+  const struct_typet &a_struct = to_struct_type(lookup(a_tag).type);
+  bytest a_vptr_offset{0};
+  const struct_typet::componentt *a_vptr =
+    first_vtable_pointer(a_struct, a_vptr_offset, ns);
+  if(a_vptr == nullptr)
+    return type_info_address(a_tag);
+  const exprt v_vptr = member_exprt{
+    dereference_exprt{v, struct_tag_typet{a_tag}},
+    a_vptr->get_name(),
+    a_vptr->type()};
+
+  // the classes each vtable pointer value identifies, in a fixed order
+  std::vector<std::pair<exprt, std::set<irep_idt>>> cases;
+  const auto add_case = [&cases](const exprt &value, const irep_idt &class_id)
+  {
+    for(auto &c : cases)
+    {
+      if(c.first == value)
+      {
+        c.second.insert(class_id);
+        return;
+      }
+    }
+    cases.emplace_back(value, std::set<irep_idt>{class_id});
+  };
+  std::vector<irep_idt> classes;
+  for(const auto &entry : symbol_table)
+  {
+    const symbolt &d_symbol = entry.second;
+    if(
+      d_symbol.is_type && d_symbol.type.id() == ID_struct &&
+      !to_struct_type(d_symbol.type).is_incomplete() &&
+      !base_subobjects(to_struct_type(d_symbol.type), a_tag).empty())
+    {
+      classes.push_back(d_symbol.name);
+    }
+  }
+  std::sort(
+    classes.begin(),
+    classes.end(),
+    [](const irep_idt &a, const irep_idt &b)
+    { return id2string(a) < id2string(b); });
+  for(const irep_idt &d_tag : classes)
+  {
+    const symbolt &d_symbol = lookup(d_tag);
+    const struct_typet &d_struct = to_struct_type(d_symbol.type);
+    for(const auto &a_subobject : base_subobjects(d_struct, a_tag))
+    {
+      const auto *d_vptr =
+        vtable_pointer_at(d_struct, a_subobject.offset + a_vptr_offset, ns);
+      if(d_vptr == nullptr)
+        continue;
+      const exprt vptr_value = vtable_pointer_value(d_symbol, *d_vptr);
+      if(vptr_value.is_not_nil())
+        add_case(vptr_value, d_tag);
+    }
+    // [class.cdtor]/5: the construction vtables of D's bases that have
+    // virtual bases (Itanium C++ ABI 2.6.2)
+    for(const irep_idt &b_tag : construction_vtable_bases(d_tag))
+    {
+      if(std::find(classes.begin(), classes.end(), b_tag) == classes.end())
+        continue;
+      for(const auto &install : construction_vtable_installs(d_symbol, b_tag))
+        add_case(install.second, b_tag);
+    }
+  }
+
+  exprt result = type_info_address(a_tag);
+  for(auto it = cases.rbegin(); it != cases.rend(); ++it)
+  {
+    exprt dynamic_type = nil_exprt{};
+    for(const irep_idt &class_id : it->second)
+    {
+      dynamic_type = dynamic_type.is_nil()
+                       ? type_info_address(class_id)
+                       : if_exprt{
+                           side_effect_expr_nondett{bool_typet{}, location},
+                           type_info_address(class_id),
+                           dynamic_type};
+    }
+    result = if_exprt{
+      equal_exprt{
+        v_vptr, typecast_exprt::conditional_cast(it->first, v_vptr.type())},
+      dynamic_type,
+      result};
+  }
+  result.add_source_location() = location;
+  return result;
+}
+
+/// Whether \p expr contains a run-time type query (`cpp_runtime_dynamic_cast`,
+/// `cpp_runtime_typeid`), also as the deallocated object of a
+/// delete-expression
+static bool has_runtime_type_query(const exprt &expr)
+{
+  if(
+    expr.id() == ID_cpp_runtime_dynamic_cast ||
+    expr.id() == ID_cpp_runtime_typeid)
+  {
     return true;
+  }
   const irept &deallocated = expr.find("#deallocated_object");
   if(deallocated.is_not_nil())
     return true;
   for(const auto &op : expr.operands())
-    if(has_runtime_dynamic_cast(op))
+    if(has_runtime_type_query(op))
       return true;
   return false;
 }
 
-void cpp_typecheckt::resolve_runtime_dynamic_casts(exprt &expr)
+void cpp_typecheckt::resolve_runtime_type_queries(exprt &expr)
 {
   for(auto &op : expr.operands())
-    resolve_runtime_dynamic_casts(op);
+    resolve_runtime_type_queries(op);
   // a delete-expression's deallocated object (typecheck_expr_delete), a
   // named sub-expression
   if(expr.find("#deallocated_object").is_not_nil())
-    resolve_runtime_dynamic_casts(
+    resolve_runtime_type_queries(
       static_cast<exprt &>(expr.add("#deallocated_object")));
+  if(expr.id() == ID_cpp_runtime_typeid)
+  {
+    expr = runtime_typeid(expr);
+    return;
+  }
   if(expr.id() != ID_cpp_runtime_dynamic_cast)
     return;
   exprt resolved = runtime_dynamic_cast(expr);
@@ -271,18 +415,18 @@ void cpp_typecheckt::resolve_runtime_dynamic_casts(exprt &expr)
   expr = std::move(resolved);
 }
 
-void cpp_typecheckt::resolve_runtime_dynamic_casts()
+void cpp_typecheckt::resolve_runtime_type_queries()
 {
   std::vector<irep_idt> names;
   for(const auto &entry : symbol_table)
   {
     if(
       !entry.second.is_type && entry.second.value.is_not_nil() &&
-      has_runtime_dynamic_cast(entry.second.value))
+      has_runtime_type_query(entry.second.value))
     {
       names.push_back(entry.first);
     }
   }
   for(const auto &name : names)
-    resolve_runtime_dynamic_casts(symbol_table.get_writeable_ref(name).value);
+    resolve_runtime_type_queries(symbol_table.get_writeable_ref(name).value);
 }

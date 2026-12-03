@@ -8100,50 +8100,50 @@ void cpp_typecheckt::typecheck_expr_explicit_constructor_call(exprt &expr)
   }
 }
 
+/// N5008 [class.virtual]/1: whether the class \p type declares or inherits a
+/// virtual function, i.e., is polymorphic.  (A class with virtual bases but no
+/// virtual function has a vtable pointer, but is not polymorphic.)
+static bool
+is_polymorphic_class(const struct_tag_typet &type, const namespacet &ns)
+{
+  const struct_typet &class_type = ns.follow_tag(type);
+  for(const auto &component : class_type.components())
+  {
+    if(component.type().id() == ID_code && component.get_bool(ID_is_virtual))
+      return true;
+  }
+  for(const auto &base : class_type.bases())
+  {
+    if(
+      base.type().id() == ID_struct_tag &&
+      is_polymorphic_class(to_struct_tag_type(base.type()), ns))
+    {
+      return true;
+    }
+  }
+  return false;
+}
+
 /// Type-check a `typeid` expression ([expr.typeid]).
 ///
 /// The result is an lvalue of type `const std::type_info` that refers to a
 /// unique-per-type object ([type.info]): two `type_info` objects compare
-/// equal if and only if they denote the same type.  We model this by mapping
-/// each type (after stripping references and top-level cv-qualifiers, per
-/// [expr.typeid]) to a single static `std::type_info` object whose `__name`
-/// member points at a distinct string, so that libstdc++'s
-/// `type_info::operator==` (which compares `__name`) yields type identity.
+/// equal if and only if they denote the same type (type_info_object).
 ///
-/// For the `typeid(expression)` form, the static type of the operand is used;
-/// a non-polymorphic operand is unevaluated.  The dynamic type of a
-/// polymorphic glvalue is not modelled and is approximated by its static
-/// type.
+/// For the `typeid(expression)` form, N5008 [expr.typeid]/4: a glvalue of
+/// polymorphic class type is evaluated and the result refers to the
+/// type_info of its dynamic type (dynamic_type_info); [expr.typeid]/5: any
+/// other operand is unevaluated and the static type is used.
 void cpp_typecheckt::typecheck_expr_typeid(exprt &expr)
 {
-  // [expr.typeid]/8: the program is ill-formed unless <typeinfo> has been
-  // included before the use of typeid.
-  // the MSVC STL declares type_info in the global namespace (vcruntime's
-  // `class type_info', and `using ::type_info;' in std)
-  const struct_tag_typet ti_type{
-    symbol_table.has_symbol("std::tag-type_info")
-      ? irep_idt{"std::tag-type_info"}
-      : irep_idt{"tag-type_info"}};
-  if(!symbol_table.has_symbol(ti_type.get_identifier()))
-  {
-    error().source_location = expr.find_source_location();
-    error() << "typeid requires <typeinfo> to be included" << eom;
-    throw 0;
-  }
-
   const source_locationt source_location = expr.find_source_location();
 
-  // Determine the type T whose std::type_info is requested.
+  // Determine the type T whose std::type_info is requested, or the operand
+  // of typeid(expression).
   typet t;
+  std::optional<exprt> operand;
   if(expr.has_operands())
-  {
-    // typeid(expression): use the static type of the operand.  Per
-    // [expr.typeid]/5 a non-polymorphic operand is an unevaluated operand,
-    // so we only retain its type and discard the operand itself.
-    exprt &op = to_unary_expr(expr).op();
-    typecheck_expr(op);
-    t = op.type();
-  }
+    operand = to_unary_expr(expr).op();
   else
   {
     // typeid(type-id) -- but the operand may have been mis-parsed as a
@@ -8157,9 +8157,11 @@ void cpp_typecheckt::typecheck_expr_typeid(exprt &expr)
         to_cpp_name(static_cast<const irept &>(type_arg)),
         cpp_typecheck_resolvet::wantt::BOTH,
         fargs);
-      // Whether `resolved` is a type or an (unevaluated) expression, its
-      // type is the static type whose std::type_info is requested.
-      t = resolved.type();
+      if(resolved.id() == ID_type)
+        t = resolved.type();
+      else
+        operand =
+          static_cast<const exprt &>(static_cast<const irept &>(type_arg));
     }
     else
     {
@@ -8168,10 +8170,47 @@ void cpp_typecheckt::typecheck_expr_typeid(exprt &expr)
     }
   }
 
+  if(operand.has_value())
+  {
+    typecheck_expr(*operand);
+    add_implicit_dereference(*operand);
+    t = operand->type();
+    if(
+      operand->get_bool(ID_C_lvalue) && t.id() == ID_struct_tag &&
+      is_polymorphic_class(to_struct_tag_type(t), *this))
+    {
+      expr = dynamic_type_info(*operand, source_location);
+      return;
+    }
+  }
+
+  expr = type_info_object(t, source_location);
+}
+
+exprt cpp_typecheckt::type_info_object(
+  const typet &type,
+  const source_locationt &source_location)
+{
+  // [expr.typeid]/8: the program is ill-formed unless <typeinfo> has been
+  // included before the use of typeid.
+  // the MSVC STL declares type_info in the global namespace (vcruntime's
+  // `class type_info', and `using ::type_info;' in std)
+  const struct_tag_typet ti_type{
+    symbol_table.has_symbol("std::tag-type_info")
+      ? irep_idt{"std::tag-type_info"}
+      : irep_idt{"tag-type_info"}};
+  if(!symbol_table.has_symbol(ti_type.get_identifier()))
+  {
+    error().source_location = source_location;
+    error() << "typeid requires <typeinfo> to be included" << eom;
+    throw 0;
+  }
+
   // [expr.typeid]/6-7: typeid ignores top-level cv-qualifiers, and references
   // are stripped to the referred-to type.  Types that differ only in these
   // share the same type_info object.
-  if(is_reference(t))
+  typet t = type;
+  if(is_reference(t) || is_rvalue_reference(t))
     t = to_reference_type(t).base_type();
   t.remove(ID_C_constant);
   t.remove(ID_C_volatile);
@@ -8272,7 +8311,71 @@ void cpp_typecheckt::typecheck_expr_typeid(exprt &expr)
   symbol_exprt result{sym_id, const_ti_type};
   result.set(ID_C_lvalue, true);
   result.add_source_location() = source_location;
-  expr = std::move(result);
+  return std::move(result);
+}
+
+exprt cpp_typecheckt::dynamic_type_info(
+  const exprt &e,
+  const source_locationt &source_location)
+{
+  const exprt static_type_info = type_info_object(e.type(), source_location);
+  const pointer_typet result_type = pointer_type(static_type_info.type());
+
+  // N5008 [expr.typeid]/3: "If an expression operand of typeid is a
+  // possibly-parenthesized unary-expression whose unary-operator is * and
+  // whose operand evaluates to a null pointer value, the typeid expression
+  // throws an exception of a type that would match a handler of type
+  // std::bad_typeid"
+  const bool unary_star =
+    e.id() == ID_dereference && !e.get_bool(ID_C_implicit);
+  const exprt pointer =
+    unary_star ? to_dereference_expr(e).pointer() : address_of_exprt{e};
+  const symbolt *bad_typeid = symbol_table.lookup("std::tag-bad_typeid");
+  std::optional<exprt> throw_bad_typeid;
+  if(unary_star && bad_typeid != nullptr && bad_typeid->type.id() == ID_struct)
+  {
+    exprt exception;
+    new_temporary(
+      source_location,
+      struct_tag_typet{bad_typeid->name},
+      exprt::operandst{},
+      exception);
+    side_effect_exprt throw_expr{ID_throw, empty_typet{}, source_location};
+    throw_expr.add_to_operands(std::move(exception));
+    throw_expr.set(
+      ID_exception_list,
+      cpp_exception_list(struct_tag_typet{bad_typeid->name}, *this));
+    throw_bad_typeid = std::move(throw_expr);
+  }
+
+  // the operand is evaluated once; the type_info object is chosen by
+  // runtime_typeid once every class of the translation unit is known
+  exprt type_info_pointer = evaluate_once(
+    pointer,
+    [&](const exprt &v)
+    {
+      exprt query{ID_cpp_runtime_typeid, result_type};
+      query.add_to_operands(v);
+      query.add_source_location() = source_location;
+      if(!throw_bad_typeid.has_value())
+        return query;
+      exprt failure{ID_comma, result_type};
+      failure.add_to_operands(
+        exprt{*throw_bad_typeid}, null_pointer_exprt{result_type});
+      exprt result = if_exprt{
+        notequal_exprt{v, null_pointer_exprt{to_pointer_type(v.type())}},
+        std::move(query),
+        std::move(failure),
+        result_type};
+      result.add_source_location() = source_location;
+      return result;
+    });
+
+  dereference_exprt result{
+    std::move(type_info_pointer), static_type_info.type()};
+  result.set(ID_C_lvalue, true);
+  result.add_source_location() = source_location;
+  return std::move(result);
 }
 
 void cpp_typecheckt::typecheck_expr_this(exprt &expr)

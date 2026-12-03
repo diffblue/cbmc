@@ -2291,6 +2291,17 @@ static const std::map<std::string, std::string> &library_source_models()
     {"std::bad_array_new_length::bad_array_new_length", "{ }"},
     {"std::bad_array_new_length::~bad_array_new_length", "{ }"},
     {"std::bad_array_new_length::what", "{ return \"bad_array_new_length\"; }"},
+    // libsupc++ tinfo.cc, libc++abi stdlib_typeinfo.cpp: N5008 [bad.cast],
+    // [bad.typeid], the exceptions a dynamic_cast to a reference type
+    // ([expr.dynamic.cast]/10) and a typeid of `*p' for a null p
+    // ([expr.typeid]/3) throw; what() returns an implementation-defined
+    // NTBS
+    {"std::bad_cast::bad_cast", "{ }"},
+    {"std::bad_cast::~bad_cast", "{ }"},
+    {"std::bad_cast::what", "{ return \"std::bad_cast\"; }"},
+    {"std::bad_typeid::bad_typeid", "{ }"},
+    {"std::bad_typeid::~bad_typeid", "{ }"},
+    {"std::bad_typeid::what", "{ return \"std::bad_typeid\"; }"},
   };
   return models;
 }

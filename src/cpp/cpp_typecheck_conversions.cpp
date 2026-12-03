@@ -6686,7 +6686,7 @@ exprt cpp_typecheckt::evaluate_once(
 }
 
 /// The run-time check of `dynamic_cast<\p type>(\p operand)` (resolved by
-/// resolve_runtime_dynamic_casts).  The check used to be skipped for an
+/// resolve_runtime_type_queries).  The check used to be skipped for an
 /// operand with side effects (`dynamic_cast<C *>(std::addressof(e))`, a call
 /// in libc++'s rethrow_if_nested), and a cross cast then reinterpreted the
 /// pointer.
@@ -6824,7 +6824,7 @@ bool cpp_typecheckt::dynamic_typecast(
   // derived-to-base conversion.  [expr.dynamic.cast]/6-9: otherwise, for a
   // polymorphic operand, the result depends on the most derived object --
   // a run-time check, resolved once every class of the translation unit
-  // is known (resolve_runtime_dynamic_casts).
+  // is known (resolve_runtime_type_queries).
   if(
     type.id() == ID_pointer && !is_reference(type) &&
     to_pointer_type(type).base_type().id() == ID_struct_tag &&

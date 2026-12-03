@@ -1,10 +1,17 @@
-KNOWNBUG
+CORE
 main.cpp
 
 ^\[.*assertion\.\d+\] line \d+ dynamic type: SUCCESS$
 ^\[.*assertion\.\d+\] line \d+ not the static type: SUCCESS$
 ^\[.*assertion\.\d+\] line \d+ distinct types: SUCCESS$
 ^\[.*assertion\.\d+\] line \d+ top-level cv ignored: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ both base subobjects: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ not polymorphic: static type: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ evaluated once: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ name\(\): SUCCESS$
+^\[.*assertion\.\d+\] line \d+ before\(\): SUCCESS$
+^\[.*assertion\.\d+\] line \d+ in a constructor: its class: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ null pointer: bad_typeid: SUCCESS$
 ^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
 ^\*\* 1 of \d+ failed
 ^VERIFICATION FAILED$
@@ -14,5 +21,6 @@ main.cpp
 ^warning: ignoring
 ^CONVERSION ERROR$
 --
-N5008 [expr.typeid]/3: typeid(*p) with p pointing to a D (B is polymorphic)
-refers to the type_info of D.  CBMC uses the static type B.
+N5008 [expr.typeid]/3-5, [class.cdtor]/5: typeid of a glvalue of polymorphic
+class type evaluates it and denotes the dynamic type; a null *p throws
+std::bad_typeid; other operands give the static type.

@@ -345,9 +345,9 @@ void cpp_typecheckt::typecheck()
 
   // every class of the translation unit is known now; the deallocation
   // functions of the delete-expressions may instantiate bodies with further
-  // dynamic_casts
+  // run-time type queries
   resolve_dynamic_deallocations();
-  resolve_runtime_dynamic_casts();
+  resolve_runtime_type_queries();
 
   // N5008 [dcl.fct.def.default]/5, [dcl.fct.def.default]/5: an
   // implicitly-defined special member that is never odr-used is not defined at

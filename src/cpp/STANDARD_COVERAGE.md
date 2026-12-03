@@ -63,7 +63,7 @@ See section 4.4 above.
 | Rule | Status | Location | Notes | Tests |
 |------|--------|----------|-------|-------|
 | [expr.post] postfix expressions | ✅ | parse.cpp `rPostfixExpr` | | |
-| [expr.typeid] typeid | ⚠️ | parse.cpp `rTypeidExpr` | The static type is used, also for a glvalue of polymorphic class type ([expr.typeid]/3) | cpp17_typeid_basic, cpp98_typeid_of_polymorphic_glvalue (KNOWNBUG) |
+| [expr.typeid] typeid | ⚠️ | parse.cpp `rTypeidExpr`, cpp_typecheck_expr.cpp `dynamic_type_info`, cpp_typecheck_dynamic_cast.cpp `runtime_typeid` | A glvalue of polymorphic class type gives its dynamic type, found from the vtable pointer among the classes of the translation unit (a class defined in another one gives the static type); a null `*p` throws std::bad_typeid ([expr.typeid]/3) | cpp17_typeid_basic, cpp98_typeid_of_polymorphic_glvalue |
 | [expr.cast] explicit type conversion | ✅ | parse.cpp `rCastExpr` | static_cast, dynamic_cast, const_cast, reinterpret_cast | |
 | [expr.unary] unary expressions | ✅ | parse.cpp `rUnaryExpr` | | |
 | [expr.unary.noexcept] noexcept operator | ✅ | parse.cpp `rNoexceptExpr`, cpp_typecheck_expr.cpp | Builtins/literals, `noexcept`-declared functions, destructors recognised as noexcept; non-`noexcept` calls and throw-expressions as potentially-throwing | cpp11_noexcept_operator |

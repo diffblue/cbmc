@@ -1893,6 +1893,12 @@ protected:
   void typecheck_expr_reference_to(exprt &);
   void typecheck_expr_this(exprt &);
   void typecheck_expr_typeid(exprt &);
+  /// The `std::type_info` object of type \p type ([expr.typeid]/6-7: after
+  /// removing references and top-level cv-qualifiers), a const lvalue
+  exprt type_info_object(const typet &type, const source_locationt &);
+  /// N5008 [expr.typeid]/3-4: `typeid(e)` for a glvalue \p e of polymorphic
+  /// class type, the type_info object of e's dynamic type
+  exprt dynamic_type_info(const exprt &e, const source_locationt &);
   void typecheck_expr_new(exprt &);
   /// N5008 [expr.new]/12-30: select the allocation function of the
   /// new-expression \p expr and the deallocation function it calls if the
@@ -2532,8 +2538,16 @@ public:
     const symbolt &symbol,
     code_typet &function_type,
     const exprt &this_expr);
-  void resolve_runtime_dynamic_casts(exprt &expr);
-  void resolve_runtime_dynamic_casts();
+  /// N5008 [expr.typeid]/4: the type_info object of the dynamic type of a
+  /// glvalue of polymorphic class type (cpp_typecheck_dynamic_cast.cpp),
+  /// resolved once every class is known
+  exprt runtime_typeid(const exprt &query);
+  /// Replace the run-time type queries -- the checks of dynamic_cast
+  /// (dynamic_typecast) and the dynamic types of typeid (dynamic_type_info)
+  /// -- in \p expr, respectively in every symbol's value, once every class of
+  /// the translation unit is known.
+  void resolve_runtime_type_queries(exprt &expr);
+  void resolve_runtime_type_queries();
   void resolve_function_aliases();
 
   bool reinterpret_typecast(
