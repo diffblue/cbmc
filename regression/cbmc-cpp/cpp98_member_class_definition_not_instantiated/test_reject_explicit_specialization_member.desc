@@ -1,0 +1,13 @@
+CORE
+reject_explicit_specialization_member.cpp
+
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+^VERIFICATION
+--
+g++ 13 and clang++ 18 reject the program: the member class of the explicit
+specialization outer<char> names an unknown type; it is defined, not
+instantiated on demand ([temp.expl.spec]).

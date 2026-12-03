@@ -1430,6 +1430,17 @@ void cpp_typecheckt::elaborate_class_template(const typet &type)
   if(to_tag_type(type).get_identifier().empty())
     return;
 
+  // N5008 [temp.inst]/4: a member class of a class template specialization
+  // is instantiated where its completeness is required -- every context that
+  // requires a complete class type calls this function
+  if(
+    !deferred_member_classes.empty() &&
+    deferred_member_classes.count(to_tag_type(type).get_identifier()) != 0)
+  {
+    complete_deferred_member_class(to_tag_type(type).get_identifier());
+    return;
+  }
+
   if(suppress_elaborate && !force_elaborate)
   {
     if(type.id() == ID_struct_tag || type.id() == ID_union_tag)

@@ -1,0 +1,12 @@
+CORE
+reject_member_object.cpp
+
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+^VERIFICATION
+--
+g++ 13 and clang++ 18 reject the program: defining an object of
+outer<int>::member instantiates its definition, which is ill-formed for int.

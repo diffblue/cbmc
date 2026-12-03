@@ -1,0 +1,36 @@
+CORE
+main.cpp
+--cpp11 --pointer-check --bounds-check
+^\[main\.assertion\.1\] line \d+ object definition: SUCCESS$
+^\[main\.assertion\.2\] line \d+ sizeof: SUCCESS$
+^\[main\.assertion\.3\] line \d+ alignof: SUCCESS$
+^\[main\.assertion\.4\] line \d+ pointer arithmetic: SUCCESS$
+^\[main\.assertion\.5\] line \d+ subscript: SUCCESS$
+^\[main\.assertion\.6\] line \d+ member access through a pointer: SUCCESS$
+^\[main\.assertion\.7\] line \d+ new: SUCCESS$
+^\[main\.assertion\.8\] line \d+ derived-to-base conversion: SUCCESS$
+^\[main\.assertion\.9\] line \d+ base-to-derived conversion: SUCCESS$
+^\[main\.assertion\.10\] line \d+ array: SUCCESS$
+^\[main\.assertion\.11\] line \d+ parameter: SUCCESS$
+^\[main\.assertion\.12\] line \d+ return type: SUCCESS$
+^\[main\.assertion\.13\] line \d+ qualified name: SUCCESS$
+^\[main\.assertion\.14\] line \d+ member type: SUCCESS$
+^\[main\.assertion\.15\] line \d+ data member of the class: SUCCESS$
+^\[main\.assertion\.16\] line \d+ converting constructor: SUCCESS$
+^\[main\.assertion\.17\] line \d+ delete: SUCCESS$
+^\[main\.assertion\.18\] line \d+ throw: SUCCESS$
+^\[main\.assertion\.19\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [temp.inst]/3.1, /4: the definition of a member class of a class
+template specialization is instantiated where it is required to be complete:
+object and array definitions, sizeof, alignof, pointer arithmetic, member
+access, new, delete, conversions between base and derived, parameter and
+return types of function definitions, qualified names, a data member of the
+enclosing class, a converting constructor, throw.

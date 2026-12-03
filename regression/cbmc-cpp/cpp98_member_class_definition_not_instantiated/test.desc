@@ -1,4 +1,4 @@
-KNOWNBUG
+CORE
 main.cpp
 
 ^\[.*assertion\.\d+\] line \d+ outer<int> without outer<int>::member: SUCCESS$
@@ -12,8 +12,7 @@ main.cpp
 ^warning: ignoring
 ^CONVERSION ERROR$
 --
-N5008 [temp.inst]/3: the implicit instantiation of a class template
-specialization does not instantiate the definitions of its member classes;
-[temp.inst]/2: a pointer to a specialization does not require it to be
-complete.  Both ill-formed definitions are never instantiated, so the program
-is valid; CBMC instantiates them and reports a CONVERSION ERROR.
+N5008 [temp.inst]/3: instantiating outer<int> does not instantiate the
+definition of its member class; [temp.inst]/2: declaring a pointer to
+incomplete_use<int> does not instantiate incomplete_use<int>.  Both
+definitions are ill-formed for int and never instantiated.

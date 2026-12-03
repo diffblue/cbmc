@@ -1,0 +1,21 @@
+CORE
+operators.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ member operator: SUCCESS$
+^\[main\.assertion\.2\] line \d+ function call operator: SUCCESS$
+^\[main\.assertion\.3\] line \d+ structured binding: SUCCESS$
+^\[main\.assertion\.4\] line \d+ offsetof: SUCCESS$
+^\[main\.assertion\.5\] line \d+ range for: SUCCESS$
+^\[main\.assertion\.6\] line \d+ pointer to member: SUCCESS$
+^\[main\.assertion\.7\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [over.match.oper]/3, [dcl.struct.bind]/4, [support.types.layout]/1,
+[stmt.ranged]/1, [expr.delete]/7: these require the member class named only
+by pointer typedefs to be complete, and instantiate its definition.

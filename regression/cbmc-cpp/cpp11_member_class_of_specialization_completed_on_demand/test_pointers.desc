@@ -1,0 +1,35 @@
+CORE
+pointers.cpp
+--cpp11 --pointer-check --bounds-check
+^\[main\.assertion\.1\] line \d+ namespace-scope pointer: SUCCESS$
+^\[main\.assertion\.2\] line \d+ namespace-scope reference: SUCCESS$
+^\[main\.assertion\.3\] line \d+ pointer arithmetic: SUCCESS$
+^\[main\.assertion\.4\] line \d+ subscript: SUCCESS$
+^\[main\.assertion\.5\] line \d+ member access: SUCCESS$
+^\[main\.assertion\.6\] line \d+ member function call: SUCCESS$
+^\[main\.assertion\.7\] line \d+ copy of the pointee: SUCCESS$
+^\[main\.assertion\.8\] line \d+ sizeof: SUCCESS$
+^\[main\.assertion\.9\] line \d+ delete: SUCCESS$
+^\[main\.assertion\.10\] line \d+ derived-to-base: SUCCESS$
+^\[main\.assertion\.11\] line \d+ base-to-derived: SUCCESS$
+^\[main\.assertion\.12\] line \d+ comparison through the base: SUCCESS$
+^\[main\.assertion\.13\] line \d+ argument by value: SUCCESS$
+^\[main\.assertion\.14\] line \d+ argument by reference: SUCCESS$
+^\[main\.assertion\.15\] line \d+ pointer difference: SUCCESS$
+^\[main\.assertion\.16\] line \d+ increment: SUCCESS$
+^\[main\.assertion\.17\] line \d+ conversion function: SUCCESS$
+^\[main\.assertion\.18\] line \d+ reference: SUCCESS$
+^\[main\.assertion\.19\] line \d+ throw: SUCCESS$
+^\[main\.assertion\.20\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [temp.inst]/2-4: member classes of class template specializations
+named only by (typedefs of) pointer and reference declarations are
+instantiated where they are required to be complete; the sizes and offsets
+show the complete type is used.

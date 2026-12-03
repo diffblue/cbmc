@@ -1385,6 +1385,41 @@ protected:
   /// The classes whose bodies typecheck_compound_body is type-checking: they
   /// are incomplete until it is done ([class.mem.general]/8)
   std::set<irep_idt> classes_being_defined;
+
+  /// N5008 [temp.inst]/3.1, /4: the definition of a member class of a class
+  /// template specialization, recorded when the enclosing class is
+  /// instantiated (defer_member_class_definition) and instantiated when a
+  /// context requires the member class to be complete
+  /// (elaborate_class_template, complete_deferred_member_class).
+  struct deferred_member_classt
+  {
+    /// the class-specifier, with its body, as written in the template
+    typet definition;
+    /// the enclosing class, in whose scope the definition is converted
+    irep_idt enclosing_class;
+    /// the class type's ID_tag as set when the class was first declared
+    irep_idt tag;
+    /// the template parameter bindings of the enclosing instantiation
+    template_mapt template_map;
+    instantiation_stackt instantiation_stack;
+  };
+  /// keyed by the member class's symbol name
+  std::map<irep_idt, deferred_member_classt> deferred_member_classes;
+  /// the member classes complete_deferred_member_class is instantiating
+  std::set<irep_idt> member_classes_being_completed;
+  /// If the definition \p type of the class \p symbol_name, a member of the
+  /// class whose scope is \p dest_scope, is that of a member class of a class
+  /// template specialization and declares nothing else (\p tag_only), record
+  /// it in deferred_member_classes and return true.
+  bool defer_member_class_definition(
+    const irep_idt &symbol_name,
+    const typet &type,
+    const cpp_scopet &dest_scope,
+    bool tag_only);
+  /// Instantiate the recorded definition of the member class
+  /// \p symbol_name (see deferred_member_classt).
+  void complete_deferred_member_class(const irep_idt &symbol_name);
+
   bool suppress_elaborate = false;
 
   /// When true, typecheck_template_args does NOT expand pack-expansion

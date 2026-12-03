@@ -161,6 +161,116 @@ cpp_scopet &cpp_typecheckt::tag_scope(
   return *scope;
 }
 
+bool cpp_typecheckt::defer_member_class_definition(
+  const irep_idt &symbol_name,
+  const typet &type,
+  const cpp_scopet &dest_scope,
+  bool tag_only)
+{
+  // `struct member { ... };' in the scope of its class: not `struct member {
+  // ... } m;', whose data member requires the definition, nor an anonymous
+  // struct or union, whose definition is instantiated with its class
+  // (N5008 [temp.inst]/3.2)
+  if(
+    !tag_only || type.get_bool(ID_C_is_anonymous) ||
+    type.find(ID_tag).is_nil() || &dest_scope != &cpp_scopes.current_scope() ||
+    !dest_scope.is_class() || member_classes_being_completed.count(symbol_name))
+  {
+    return false;
+  }
+  const symbolt *enclosing = symbol_table.lookup(dest_scope.identifier);
+  if(
+    enclosing == nullptr ||
+    (enclosing->type.id() != ID_struct && enclosing->type.id() != ID_union))
+  {
+    return false;
+  }
+  // [temp.inst]/3.1: the enclosing class is a class template specialization
+  // (not an explicit specialization, `template <> struct X<int>', which is
+  // a class whose member classes are defined, not instantiated), or a member
+  // class of one ([temp.pre]/8: a templated class)
+  bool templated = enclosing->type.get_bool("#templated_member_class");
+  if(!templated && enclosing->type.get_bool(ID_template_class_instance))
+  {
+    const symbolt *class_template =
+      symbol_table.lookup(enclosing->type.get(ID_identifier));
+    templated = class_template != nullptr &&
+                class_template->type.get_bool(ID_is_template) &&
+                !to_cpp_declaration(class_template->type)
+                   .template_type()
+                   .template_parameters()
+                   .empty();
+  }
+  if(!templated)
+    return false;
+  deferred_member_classt &record = deferred_member_classes[symbol_name];
+  record.definition = type;
+  record.enclosing_class = enclosing->name;
+  record.template_map = template_map;
+  record.instantiation_stack = instantiation_stack;
+  return true;
+}
+
+void cpp_typecheckt::complete_deferred_member_class(const irep_idt &symbol_name)
+{
+  const auto record_it = deferred_member_classes.find(symbol_name);
+  if(record_it == deferred_member_classes.end())
+    return;
+  const deferred_member_classt record = std::move(record_it->second);
+  deferred_member_classes.erase(record_it);
+
+  const symbolt *symbol = symbol_table.lookup(symbol_name);
+  const auto scope_it = cpp_scopes.id_map.find(record.enclosing_class);
+  if(
+    symbol == nullptr ||
+    (symbol->type.id() != ID_struct && symbol->type.id() != ID_union) ||
+    !to_struct_union_type(symbol->type).is_incomplete() ||
+    scope_it == cpp_scopes.id_map.end() || scope_it->second == nullptr ||
+    !scope_it->second->is_scope)
+  {
+    return;
+  }
+  const typet incomplete_type = symbol->type;
+
+  // [temp.point]/4: instantiated in the context of the enclosing
+  // specialization's instantiation
+  cpp_save_scopet saved_scope(cpp_scopes);
+  cpp_saved_template_mapt saved_map(template_map);
+  template_map = record.template_map;
+  struct restore_contextt
+  {
+    cpp_typecheckt &typecheck;
+    const irep_idt name;
+    instantiation_stackt stack;
+    ~restore_contextt()
+    {
+      typecheck.instantiation_stack.swap(stack);
+      typecheck.member_classes_being_completed.erase(name);
+    }
+  } restore_context{*this, symbol_name, record.instantiation_stack};
+  instantiation_stack.swap(restore_context.stack);
+  member_classes_being_completed.insert(symbol_name);
+  cpp_scopes.go_to(static_cast<cpp_scopet &>(*scope_it->second));
+
+  typet definition = record.definition;
+  // the member classes of this class are members of a templated class, too
+  definition.set("#templated_member_class", true);
+  try
+  {
+    typecheck_type(definition);
+  }
+  catch(...)
+  {
+    // a definition that cannot be instantiated leaves the class incomplete
+    // (the error has been reported); do not keep a half-converted layout
+    if(symbolt *writeable = symbol_table.get_writeable(symbol_name))
+      writeable->type = incomplete_type;
+    throw;
+  }
+  if(!record.tag.empty())
+    symbol_table.get_writeable_ref(symbol_name).type.set(ID_tag, record.tag);
+}
+
 void cpp_typecheckt::typecheck_compound_type(struct_union_typet &type)
 {
   // first save qualifiers
@@ -241,6 +351,17 @@ void cpp_typecheckt::typecheck_compound_type(struct_union_typet &type)
     if(has_body)
     {
       if(
+        symbol.type.id() == type.id() &&
+        to_struct_union_type(symbol.type).is_incomplete() &&
+        !symbol.type.get_bool(ID_template_class_instance) &&
+        defer_member_class_definition(
+          symbol_name, type, *dest_scope, tag_only_declaration))
+      {
+        // N5008 [temp.inst]/3.1: a member class declared before its
+        // definition in the class template; the definition is instantiated
+        // when required (complete_deferred_member_class)
+      }
+      else if(
         symbol.type.id() == type.id() &&
         to_struct_union_type(symbol.type).is_incomplete())
       {
@@ -485,7 +606,20 @@ void cpp_typecheckt::typecheck_compound_type(struct_union_typet &type)
     id.class_identifier = new_symbol->name;
     id.id_class = cpp_idt::id_classt::CLASS;
 
-    if(has_body)
+    // N5008 [temp.inst]/3.1: the implicit instantiation of a class template
+    // specialization instantiates the declarations, not the definitions, of
+    // its member classes; a definition is instantiated where the member
+    // class is required to be complete ([temp.inst]/4,
+    // complete_deferred_member_class)
+    const bool deferred =
+      has_body && defer_member_class_definition(
+                    new_symbol->name, type, *dest_scope, tag_only_declaration);
+
+    if(deferred)
+      deferred_member_classes[new_symbol->name].tag =
+        new_symbol->type.get(ID_tag);
+
+    if(has_body && !deferred)
       typecheck_compound_body(*new_symbol);
     else
     {
