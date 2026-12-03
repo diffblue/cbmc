@@ -10502,6 +10502,38 @@ bool Parser::rAlignofExpr(exprt &exp)
   if(lex.get_token(tk)!=TOK_ALIGNOF)
     return false;
 
+  // GNU extension: `__alignof__' (also `__alignof') takes an expression as
+  // well, also without parentheses, like sizeof ([expr.sizeof]/1); its
+  // operand is unevaluated.  N5008 [expr.alignof]/1: `alignof' takes a
+  // type-id only.
+  const bool gnu_spelling = tk.text.size() >= 2 && tk.text[0] == '_' &&
+                            tk.text[1] == '_' && tk.text != "__builtin_alignof";
+  if(gnu_spelling)
+  {
+    if(lex.LookAhead(0) == '(')
+    {
+      typet tname;
+      cpp_tokent op, cp;
+      cpp_token_buffert::post pos = lex.Save();
+      lex.get_token(op);
+      if(rTypeName(tname) && lex.get_token(cp) == ')')
+      {
+        exp = exprt(ID_alignof);
+        exp.add(ID_type_arg).swap(tname);
+        set_location(exp, tk);
+        return true;
+      }
+      lex.Restore(pos);
+    }
+    exprt operand;
+    if(!rUnaryExpr(operand))
+      return false;
+    exp = exprt(ID_alignof);
+    exp.add_to_operands(std::move(operand));
+    set_location(exp, tk);
+    return true;
+  }
+
   typet tname;
   cpp_tokent op, cp;
 

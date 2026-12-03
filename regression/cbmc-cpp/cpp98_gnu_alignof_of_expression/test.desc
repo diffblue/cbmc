@@ -1,9 +1,12 @@
-KNOWNBUG gnu-extensions
+CORE gnu-extensions
 main.cpp
 
 ^\[.*assertion\.\d+\] line \d+ __alignof__\(x > 0\): SUCCESS$
 ^\[.*assertion\.\d+\] line \d+ __alignof__\(x \+ 1\): SUCCESS$
 ^\[.*assertion\.\d+\] line \d+ __alignof__ x: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ __alignof__\(d\): SUCCESS$
+^\[.*assertion\.\d+\] line \d+ __alignof__\(x\+\+\): SUCCESS$
+^\[.*assertion\.\d+\] line \d+ the operand is not evaluated: SUCCESS$
 ^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
 ^\*\* 1 of \d+ failed
 ^VERIFICATION FAILED$
@@ -14,5 +17,4 @@ main.cpp
 ^CONVERSION ERROR$
 --
 GNU extension: __alignof__ takes an expression, also without parentheses, like
-sizeof; for `x > 0' it is that of bool.  CBMC accepts only a name or a type-id:
-"parse error before '0 ) == 1'".
+sizeof; for `x > 0' it is that of bool.  Its operand is not evaluated.
