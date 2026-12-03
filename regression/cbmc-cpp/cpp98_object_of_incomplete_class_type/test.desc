@@ -1,12 +1,13 @@
-KNOWNBUG
+CORE
 main.cpp
 
+^file main\.cpp line \d+ function main: variable .s. has incomplete type
 ^CONVERSION ERROR$
 ^EXIT=6$
 ^SIGNAL=0$
 --
 ^warning: ignoring
 --
-N5008 [basic.def]/5, [dcl.elab]: `struct S s;' declares the class S, which is
-incomplete, and defines an object of it, which is ill-formed (g++ and clang++
-reject it).  CBMC accepts the program and verifies it.
+N5008 [basic.def]/5, [dcl.type.elab]: `struct S s;' declares the class S,
+which is incomplete, and defines an object of it, which is ill-formed (g++
+and clang++ reject it).

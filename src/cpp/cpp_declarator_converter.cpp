@@ -933,6 +933,25 @@ symbolt &cpp_declarator_convertert::convert_new_symbol(
     if(object_type->id() == ID_struct_tag || object_type->id() == ID_union_tag)
     {
       cpp_typecheck.elaborate_class_template(*object_type);
+      // [basic.def]/5: a program is ill-formed if the definition of an
+      // object gives it an incomplete type (`struct S s;' declares S).  A
+      // declaration directly in a linkage-specification may be no
+      // definition ([dcl.link]/8), so it is not checked here.
+      const symbolt *class_symbol = cpp_typecheck.symbol_table.lookup(
+        to_tag_type(*object_type).get_identifier());
+      if(
+        linkage_spec == ID_auto && class_symbol != nullptr &&
+        (class_symbol->type.id() == ID_struct ||
+         class_symbol->type.id() == ID_union) &&
+        to_struct_union_type(class_symbol->type).is_incomplete())
+      {
+        cpp_typecheck.error().source_location =
+          declarator.name().source_location();
+        cpp_typecheck.error()
+          << "variable '" << base_name << "' has incomplete type '"
+          << cpp_typecheck.to_string(final_type) << "'" << messaget::eom;
+        throw 0;
+      }
     }
   }
 

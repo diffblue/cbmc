@@ -1,0 +1,18 @@
+CORE
+valid.cpp
+
+^\[.*assertion\.\d+\] line \d+ by value after completion: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ extern and static member: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ pointer to the incomplete type: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [basic.def]/5: a declaration that is no definition -- extern, a static
+data member in its class, a function parameter in a declaration -- and a
+pointer may name an incomplete class type.

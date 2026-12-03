@@ -1,0 +1,9 @@
+CORE
+namespace_scope.cpp
+
+^file namespace_scope\.cpp line \d+: variable .s. has incomplete type
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
