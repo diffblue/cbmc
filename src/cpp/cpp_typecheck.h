@@ -1849,6 +1849,8 @@ protected:
   void typecheck_expr_ptrmember(exprt &, const cpp_typecheck_fargst &);
   void typecheck_cast_expr(exprt &);
   void typecheck_expr_trinary(if_exprt &) override;
+  void typecheck_side_effect_gcc_conditional_expression(
+    side_effect_exprt &) override;
   void typecheck_expr_binary_arithmetic(exprt &) override;
   void typecheck_expr_explicit_typecast(exprt &);
   void typecheck_expr_explicit_constructor_call(exprt &);

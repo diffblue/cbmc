@@ -3819,6 +3819,38 @@ void cpp_typecheckt::typecheck_expr_main(exprt &expr)
     c_typecheck_baset::typecheck_expr_main(expr);
 } // NOLINT(readability/fn_size)
 
+/// GNU extension `x ?: y': `x ? x : y' with x evaluated once.  In C++ the
+/// result has the value category of that conditional expression
+/// ([expr.cond]/4): with lvalue operands of the same type it is an lvalue,
+/// which `(a ?: b) = 3' and `int &r = a ?: b' use (g++ and clang++ accept
+/// them).  When x has no side effects and is not volatile, evaluating it
+/// twice is not observable, and the extension is that conditional
+/// expression.  Otherwise it stays the side effect, a prvalue.
+void cpp_typecheckt::typecheck_side_effect_gcc_conditional_expression(
+  side_effect_exprt &expr)
+{
+  exprt::operandst &operands = expr.operands();
+  if(operands.size() != 2)
+  {
+    c_typecheck_baset::typecheck_side_effect_gcc_conditional_expression(expr);
+    return;
+  }
+  if_exprt if_expr{operands[0], operands[0], operands[1]};
+  if_expr.add_source_location() = expr.source_location();
+  typecheck_expr_trinary(if_expr);
+  if(
+    if_expr.get_bool(ID_C_lvalue) &&
+    !has_subexpr(operands[0], ID_side_effect) &&
+    !operands[0].type().get_bool(ID_C_volatile))
+  {
+    expr.swap(if_expr);
+    return;
+  }
+  operands[0] = if_expr.true_case();
+  operands[1] = if_expr.false_case();
+  expr.type() = if_expr.type();
+}
+
 void cpp_typecheckt::typecheck_expr_trinary(if_exprt &expr)
 {
   PRECONDITION(expr.operands().size() == 3);

@@ -1,0 +1,16 @@
+CORE gnu-extensions
+values.cpp
+
+^\[.*assertion\.\d+\] line \d+ x evaluated once: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ a call evaluated once: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ y when x is zero: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+GNU extension: `x ?: y' is `x ? x : y' with x evaluated once.
