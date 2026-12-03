@@ -132,7 +132,8 @@ protected:
     bool operator==(const reverse_keyt &) const;
   };
 
-  // Hash for reverse_keyt so the unique table can be a hash table.
+  /// Hash of a reverse_keyt, combining var, low and high, so that the unique
+  /// table can be a hash table
   struct reverse_key_hasht
   {
     std::size_t operator()(const reverse_keyt &) const;

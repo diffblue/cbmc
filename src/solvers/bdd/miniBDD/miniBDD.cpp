@@ -475,11 +475,10 @@ bool mini_bdd_mgrt::reverse_keyt::operator==(
 std::size_t mini_bdd_mgrt::reverse_key_hasht::operator()(
   const mini_bdd_mgrt::reverse_keyt &key) const
 {
-  // Mix var, low and high into a single hash. The multiplier
-  // 0x9e3779b1 is the 32-bit approximation of 2^32 / phi (the golden
-  // ratio); multiplying by it spreads the bits of the operands, the same
-  // constant and scheme used by Boost's hash_combine and Knuth's
-  // multiplicative hashing.
+  // Mix var, low and high into one value: multiply the value so far by an
+  // odd constant, then add the next component. 0x9e3779b1 (2654435761) is
+  // the prime closest to 2^32 / phi, a common multiplier in multiplicative
+  // hashing (Knuth, TAOCP vol. 3, section 6.4).
   std::size_t h = key.var;
   h = h * 0x9e3779b1 + key.low;
   h = h * 0x9e3779b1 + key.high;
