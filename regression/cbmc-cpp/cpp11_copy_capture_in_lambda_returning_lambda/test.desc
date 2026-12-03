@@ -1,8 +1,13 @@
-KNOWNBUG
+CORE
 main.cpp
-
+--cpp14
 ^\[.*assertion\.\d+\] line \d+ inner lambda copies the outer copy: SUCCESS$
 ^\[.*assertion\.\d+\] line \d+ outer copy with a nested captureless lambda: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ three levels, capture-default: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ nested copy taken at its creation: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ generic outer lambda: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ nested capture by reference: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ nested captures of captured entities: SUCCESS$
 ^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
 ^\*\* 1 of \d+ failed
 ^VERIFICATION FAILED$
@@ -12,7 +17,6 @@ main.cpp
 ^warning: ignoring
 ^CONVERSION ERROR$
 --
-N5008 [expr.prim.lambda.capture]/10-11: x in the body of a lambda capturing it
-by copy names the closure's member.  A lambda that returns a nested lambda
-keeps CBMC's function-pointer lowering (cpp-lambda-closure-support.md, "Nested
-lambdas"), which reads the enclosing function's live x instead.
+N5008 [expr.prim.lambda.capture]/11, /14: in a lambda that returns or uses a
+nested lambda, a by-copy capture is the closure's member, which a nested
+lambda captures in turn (by copy or by reference).

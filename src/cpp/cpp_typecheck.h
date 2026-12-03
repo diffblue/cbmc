@@ -2631,6 +2631,9 @@ private:
   /// auto return type deduction), and the closure type must be identical each
   /// time, so it is created once and reused.
   std::map<std::string, irep_idt> lambda_closure_map;
+  /// The closure types of lambda-expressions (the values of
+  /// lambda_closure_map)
+  std::set<irep_idt> lambda_closure_types;
   bool support_float16_type;
 
   /// Counter that is non-zero while type-checking an expression that

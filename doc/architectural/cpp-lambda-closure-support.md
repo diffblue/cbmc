@@ -197,15 +197,30 @@ green.
     state.  Added `cpp11_lambda_generic_closure` (CORE).  Generic lambdas that
     capture by reference (a deduced return type mishandles a reference-member
     access), are in a member-function context, have an explicit object
-    parameter, or whose body contains a nested lambda keep the call-site
-    instantiation (`generic_lambda_map`) lowering.
-  * **Nested lambdas.**  A non-generic lambda whose body uses a nested lambda
-    (Catch2's `auto warningSet = [&]() {...}();`) is lowered to its closure
-    class.  Only one that returns a nested lambda (a closure-typed return:
-    the body is type-checked twice, giving the nested lambda two closure
-    types) keeps the function-pointer lowering
-    (`cpp11_lambda_returning_lambda`).  Added
-    `cpp11_lambda_with_nested_lambda_has_closure_type` (CORE).
+    parameter, or (in a member function) whose body contains a nested lambda
+    keep the call-site instantiation (`generic_lambda_map`) lowering.
+  * **Nested lambdas.**  A non-generic lambda whose body uses or returns a
+    nested lambda (Catch2's `auto warningSet = [&]() {...}();`,
+    `[x] { return [x] { return x; }; }`) is lowered to its closure class.
+    Its body is type-checked twice, as the lowered function (which deduces
+    the return type) and as the closure's operator(), in different scopes;
+    the nested lambda-expressions are keyed on the enclosing lambda's
+    closure key (`#lambda_closure_key`) rather than on the scope, so both
+    type-checks give a nested lambda one closure type and the deduced return
+    type is the one operator() returns.  In the operator() of a closure, a
+    nested lambda captures the entities the enclosing lambda captures (the
+    closure's members, by copy or by reference per its own captures and
+    capture-default), not the closure object through `this`
+    ([expr.prim.lambda.capture]/14).  Tests:
+    `cpp11_lambda_with_nested_lambda_has_closure_type`,
+    `cpp11_copy_capture_in_lambda_returning_lambda` (CORE).  A generic
+    lambda with a nested lambda is lowered to its closure class as well
+    (Phase F); its nested lambdas are keyed on the scope of each
+    specialization of its operator() template.  Still on the
+    function-pointer lowering: a lambda with a nested lambda in a member
+    function (the nested lambda would take the closure's `this` for the
+    class's); its by-copy captures are read when the lowered function is
+    called.
 
 ## 6. Risks and integration points
 

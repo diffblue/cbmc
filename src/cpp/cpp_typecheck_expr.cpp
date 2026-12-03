@@ -14334,8 +14334,32 @@ void cpp_typecheckt::typecheck_expr_lambda(exprt &expr)
     expr.find("lambda_capture").get_sub().empty() &&
     expr.find("lambda_capture").get("default").empty();
   const irept saved_lambda_parameters = expr.find(ID_parameters);
-  const irept saved_lambda_body = expr.find("body");
+  irept saved_lambda_body = expr.find("body");
   const irept saved_lambda_return_type = expr.find(ID_return_type);
+  // The closure type must be identical across repeated type-checks of the
+  // same lambda-expression (e.g. during auto return type deduction, which
+  // type-checks the body twice, possibly in different scopes).  Key it on
+  // the parser's per-lambda number and create it only once.  (The source
+  // location is the fallback for a lambda built without the parser; it has
+  // no column, so two lambdas on one line would share a closure.)
+  // N5008 [expr.prim.lambda.closure]/1, [temp.spec.general]/1: in a
+  // template each specialization's lambda-expression is a distinct
+  // expression with its own closure type -- the lambda in size_of<long>
+  // must not reuse size_of<char>'s, whose operator() was checked with
+  // C = char.  The parser's number is shared by the specializations, so
+  // the key also names the enclosing scope (the function specialization).
+  // A lambda nested in the body of a non-generic lambda is keyed on the
+  // enclosing lambda's key instead (see below): that body is type-checked
+  // twice, as the lowered function and as the closure's operator(), in
+  // different scopes, and both must give the nested lambda one closure type.
+  const std::string loc_key =
+    expr.find("#lambda_closure_key").is_not_nil()
+      ? id2string(expr.get("#lambda_closure_key"))
+      : id2string(cpp_scopes.current_scope().prefix) + "#" +
+          (expr.find("#lambda_uid").is_not_nil()
+             ? "uid:" + id2string(expr.get("#lambda_uid"))
+             : id2string(loc.get_file()) + ":" + id2string(loc.get_line()) +
+                 ":" + id2string(loc.get_column()));
   // A C++23 deducing-this lambda has an explicit object parameter; keep it on
   // the function-pointer lowering for now (Phase A is captureless,
   // non-generic, implicit-object lambdas).
@@ -14353,48 +14377,43 @@ void cpp_typecheckt::typecheck_expr_lambda(exprt &expr)
   // (see doc/architectural/cpp-lambda-closure-support.md).
   const bool lambda_is_mutable = expr.get_bool("mutable");
   const exprt lambda_enclosing_this = cpp_scopes.current_scope().this_expr;
-  const bool lambda_in_member_context = lambda_enclosing_this.is_not_nil();
+  // N5008 [expr.prim.lambda.capture]/11, /14: in the body of a lambda that
+  // is the operator() of its closure type, the names of the entities the
+  // lambda captures denote those entities (odr-uses access the closure's
+  // members); the closure is not a class whose members a nested lambda
+  // captures through `this' ([expr.prim.this]/2: a lambda-expression does
+  // not introduce a class scope).  A nested lambda there captures the
+  // entities (or the closure's members for them), as in the lowered
+  // function.
+  const struct_typet *enclosing_closure = nullptr;
+  if(
+    lambda_enclosing_this.is_not_nil() &&
+    lambda_enclosing_this.type().id() == ID_pointer &&
+    to_pointer_type(lambda_enclosing_this.type()).base_type().id() ==
+      ID_struct_tag &&
+    lambda_closure_types.count(
+      to_struct_tag_type(
+        to_pointer_type(lambda_enclosing_this.type()).base_type())
+        .get_identifier()) != 0)
+  {
+    enclosing_closure = &follow_tag(to_struct_tag_type(
+      to_pointer_type(lambda_enclosing_this.type()).base_type()));
+  }
+  const bool lambda_in_member_context =
+    lambda_enclosing_this.is_not_nil() && enclosing_closure == nullptr;
   bool lambda_has_star_this = false;
   for(const auto &cap : expr.find("lambda_capture").get_sub())
     if(cap.get_bool("this") && cap.get_bool("star_this"))
       lambda_has_star_this = true;
-  // A lambda whose body returns/contains another lambda has a closure-typed
-  // return; the function-pointer lowering's deduced return type is then not
-  // usable for the synthesised operator().  Keep such a lambda on the
-  // function-pointer lowering for now; the nested lambda itself still uses the
-  // closure path (later phases handle returned/escaping closures uniformly).
-  bool lambda_body_has_nested_lambda = false;
   // N5008 [expr.prim.lambda.closure]/1: the type of the lambda-expression
-  // is its closure type, also when its body contains another lambda.  Only a
-  // nested lambda in the operand of one of the body's return statements
-  // makes the return type closure-typed (the body is type-checked twice, and
-  // the two closure types of the nested lambda differ); one that is merely
-  // used in the body (Catch2's `auto warningSet = [&]() {...}();') is not.
-  // In a member function, a nested lambda in the closure's operator() would
-  // take the closure's `this' for the class's: a call of a member function
-  // of the class there was a call on the closure object.  Keep such lambdas
-  // on the function-pointer lowering (lambda_in_member_context, below).
-  bool lambda_body_returns_nested_lambda = false;
-  {
-    std::function<void(const irept &, bool)> scan_returns =
-      [&](const irept &node, bool in_return)
-    {
-      if(node.id() == "lambda")
-      {
-        // the return statements of the nested lambda's body are its own
-        if(in_return)
-          lambda_body_returns_nested_lambda = true;
-        return;
-      }
-      const bool is_return = in_return || (node.id() == ID_code &&
-                                           node.get(ID_statement) == ID_return);
-      for(const auto &s : node.get_sub())
-        scan_returns(s, is_return);
-      for(const auto &n : node.get_named_sub())
-        scan_returns(n.second, is_return);
-    };
-    scan_returns(saved_lambda_body, false);
-  }
+  // is its closure type, also when its body contains another lambda, and
+  // also when it returns one (its nested lambdas are keyed on its closure
+  // key, so both type-checks of its body give them one closure type).  In a
+  // member function, a nested lambda in the closure's operator() would take
+  // the closure's `this' for the class's: a call of a member function of the
+  // class there was a call on the closure object.  Keep such lambdas on the
+  // function-pointer lowering (lambda_in_member_context, below).
+  bool lambda_body_has_nested_lambda = false;
   {
     std::function<void(const irept &)> scan = [&](const irept &node)
     {
@@ -14532,6 +14551,39 @@ void cpp_typecheckt::typecheck_expr_lambda(exprt &expr)
     }
   }
 
+  // N5008 [expr.prim.lambda.closure]/1: a lambda-expression nested in the
+  // body of this non-generic lambda has one closure type for each closure
+  // type of this lambda, but the body is type-checked twice -- as the
+  // lowered function and as the closure's operator() -- in different
+  // scopes: key the nested lambdas on loc_key instead of the scope.  (A
+  // generic lambda's operator() is a template; the nested closure types of
+  // its specializations differ, and keep their scope-based keys.)
+  if(!is_generic_lambda && lambda_body_has_nested_lambda)
+  {
+    std::function<void(irept &)> annotate = [&](irept &node)
+    {
+      if(node.id() == "lambda")
+      {
+        const irept &uid = node.find("#lambda_uid");
+        const source_locationt &nested_loc =
+          static_cast<const exprt &>(node).source_location();
+        node.set(
+          "#lambda_closure_key",
+          loc_key + "/" +
+            (uid.is_not_nil() ? "uid:" + uid.id_string()
+                              : id2string(nested_loc.get_line()) + ":" +
+                                  id2string(nested_loc.get_column())));
+        return;
+      }
+      for(auto &sub : node.get_sub())
+        annotate(sub);
+      for(auto &named : node.get_named_sub())
+        annotate(named.second);
+    };
+    annotate(expr.add("body"));
+    annotate(saved_lambda_body);
+  }
+
   // Collect captures
   const irept &capture_list = expr.find("lambda_capture");
   std::map<irep_idt, exprt> capture_values;
@@ -14614,6 +14666,39 @@ void cpp_typecheckt::typecheck_expr_lambda(exprt &expr)
         continue;
       const auto ids =
         cpp_scopes.current_scope().lookup(name, cpp_scopet::RECURSIVE);
+      // N5008 [expr.prim.lambda.capture]/14: in the operator() of an
+      // enclosing lambda's closure, the name of an entity that lambda
+      // captures (a member of the closure) denotes the entity; the nested
+      // lambda captures the member for an entity captured by copy (/14.1),
+      // the entity itself for one captured by reference (/14.2, the
+      // reference member denotes it)
+      if(enclosing_closure != nullptr)
+      {
+        bool names_capture = false;
+        for(const auto *id_ptr : ids)
+          names_capture = names_capture || id_ptr->is_member;
+        for(const auto &c : enclosing_closure->components())
+        {
+          if(
+            names_capture && c.get_base_name() == name &&
+            c.type().id() != ID_code && !c.get_bool(ID_is_static) &&
+            !c.get_bool(ID_is_type) && !c.get_is_padding())
+          {
+            exprt cap_expr(ID_cpp_name);
+            irept name_node(ID_name);
+            name_node.set(ID_identifier, name);
+            cap_expr.get_sub().push_back(name_node);
+            cap_expr.add_source_location() = loc;
+            typecheck_expr(cap_expr);
+            capture_values[name] = cap_expr;
+            if(default_by_ref)
+              by_ref_captures.insert(name);
+            break;
+          }
+        }
+        if(capture_values.count(name) != 0)
+          continue;
+      }
       for(const auto *id_ptr : ids)
       {
         if(id_ptr->id_class != cpp_idt::id_classt::SYMBOL)
@@ -14873,8 +14958,11 @@ void cpp_typecheckt::typecheck_expr_lambda(exprt &expr)
   // A generic lambda is lowered to a closure with a member function template
   // operator() (Phase F) unless it has an explicit object parameter, uses
   // `this' explicitly or odr-uses a member function (member_context_
-  // unsupported), or its body contains a nested lambda -- those keep the
-  // call-site instantiation (function-pointer) lowering below.  N5008
+  // unsupported), or it is in a member function and its body contains a
+  // nested lambda (see the closure path below) -- those keep the call-site
+  // instantiation (function-pointer) lowering below.  (A nested lambda in
+  // another lambda's body is in the operator() of that lambda's closure,
+  // enclosing_closure, whose specializations' scopes key it.)  N5008
   // [expr.prim.lambda.closure]/4: the call operator is a template,
   // instantiated for the argument types of each call; the function-pointer
   // lowering fixes every `auto' to `signed int', so a generic lambda passed
@@ -14884,7 +14972,8 @@ void cpp_typecheckt::typecheck_expr_lambda(exprt &expr)
   // members of the closure and work in the template operator().
   const bool generic_closure_eligible =
     is_generic_lambda && !lambda_has_explicit_this &&
-    !member_context_unsupported && !lambda_body_has_nested_lambda;
+    !member_context_unsupported &&
+    !(lambda_in_member_context && lambda_body_has_nested_lambda);
 
   // Collect parameters
   const irept &params_irep = expr.find(ID_parameters);
@@ -15333,27 +15422,9 @@ void cpp_typecheckt::typecheck_expr_lambda(exprt &expr)
   // function template (Phase F).
   if(
     !lambda_has_explicit_this && !member_context_unsupported &&
-    !(lambda_in_member_context ? lambda_body_has_nested_lambda
-                               : lambda_body_returns_nested_lambda))
+    !(lambda_in_member_context && lambda_body_has_nested_lambda))
   {
-    // The closure type must be identical across repeated type-checks of the
-    // same lambda-expression (e.g. during auto return type deduction, which
-    // type-checks the body twice, possibly in different scopes).  Key it on
-    // the parser's per-lambda number and create it only once.  (The source
-    // location is the fallback for a lambda built without the parser; it has
-    // no column, so two lambdas on one line would share a closure.)
-    // N5008 [expr.prim.lambda.closure]/1, [temp.spec.general]/1: in a
-    // template each specialization's lambda-expression is a distinct
-    // expression with its own closure type -- the lambda in size_of<long>
-    // must not reuse size_of<char>'s, whose operator() was checked with
-    // C = char.  The parser's number is shared by the specializations, so
-    // the key also names the enclosing scope (the function specialization).
-    const std::string loc_key =
-      id2string(cpp_scopes.current_scope().prefix) + "#" +
-      (expr.find("#lambda_uid").is_not_nil()
-         ? "uid:" + id2string(expr.get("#lambda_uid"))
-         : id2string(loc.get_file()) + ":" + id2string(loc.get_line()) + ":" +
-             id2string(loc.get_column()));
+    // the closure type of this lambda-expression (loc_key, above)
     irep_idt closure_sym_name = lambda_closure_map[loc_key];
 
     // Collect the by-copy captures in a fixed (sorted) order shared between the
@@ -15618,17 +15689,24 @@ void cpp_typecheckt::typecheck_expr_lambda(exprt &expr)
         body.push_back(conv_decl);
       }
 
+      // the name typecheck_compound_type gives it: in an instantiation the
+      // current scope carries the specialization's suffix.  It is a closure
+      // type already while its operator() is type-checked (nested lambdas,
+      // enclosing_closure).
+      closure_sym_name = id2string(cpp_scopes.current_scope().prefix) + "tag-" +
+                         closure_tag +
+                         id2string(cpp_scopes.current_scope().suffix);
+      lambda_closure_types.insert(closure_sym_name);
+
       cpp_declarationt closure_declaration;
       closure_declaration.type() = closure_struct;
       convert(closure_declaration);
 
-      // the name typecheck_compound_type gives it: in an instantiation the
-      // current scope carries the specialization's suffix
-      closure_sym_name = id2string(cpp_scopes.current_scope().prefix) + "tag-" +
-                         closure_tag +
-                         id2string(cpp_scopes.current_scope().suffix);
       if(!symbol_table.has_symbol(closure_sym_name))
+      {
+        lambda_closure_types.erase(closure_sym_name);
         closure_sym_name.clear();
+      }
       else
         lambda_closure_map[loc_key] = closure_sym_name;
     }
