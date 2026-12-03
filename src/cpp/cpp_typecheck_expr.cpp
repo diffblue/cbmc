@@ -800,6 +800,9 @@ bool cpp_typecheckt::class_property(const irep_idt &trait, const typet &t)
   if(su.get_bool(ID_incomplete))
     return false;
 
+  // has_vtptr: a vtable pointer, also for virtual bases only;
+  // has_virtual_function: [class.virtual]/1, a polymorphic class
+  bool has_virtual_function = false;
   bool has_vtptr = false, has_virtual_dtor = false, has_virtual_base = false,
        has_data_member = false, has_reference_member = false,
        has_user_ctor = false, has_nontrivial_dtor = false,
@@ -815,7 +818,7 @@ bool cpp_typecheckt::class_property(const irep_idt &trait, const typet &t)
         has_virtual_base = true;
       const typet &base_type = static_cast<const typet &>(base.find(ID_type));
       if(trait == "__is_polymorphic" && class_property(trait, base_type))
-        has_vtptr = true;
+        has_virtual_function = true;
       if(
         (trait == "__is_standard_layout" || trait == "__is_pod" ||
          trait == "__is_literal_type") &&
@@ -873,7 +876,10 @@ bool cpp_typecheckt::class_property(const irep_idt &trait, const typet &t)
         }
       }
       if(comp.get_bool(ID_is_virtual))
+      {
         has_vtptr = true;
+        has_virtual_function = true;
+      }
       continue;
     }
     // a non-static data member (own or from a base); an empty
@@ -911,7 +917,7 @@ bool cpp_typecheckt::class_property(const irep_idt &trait, const typet &t)
     return is_class && !has_data_member && !has_vtptr && !has_virtual_base;
   }
   if(trait == "__is_polymorphic")
-    return is_class && has_vtptr; // [class.virtual]/1
+    return is_class && has_virtual_function; // [class.virtual]/1
   if(trait == "__has_virtual_destructor")
     return has_virtual_dtor; // [class.dtor]/11
   if(trait == "__is_standard_layout")

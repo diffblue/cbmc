@@ -1,0 +1,20 @@
+CORE
+main.cpp
+
+^\[.*assertion\.\d+\] line \d+ a virtual base only: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ a virtual function: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ inherited through a virtual base: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ a virtual destructor: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ a class with a virtual base is not empty: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [class.virtual]/1, [meta.unary.prop]: a class that declares or inherits
+a virtual function is polymorphic; a class with a virtual base but no
+virtual function has a vtable pointer, but is not polymorphic.
