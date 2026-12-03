@@ -6,6 +6,7 @@ Author: Diffblue Ltd.
 
 \*******************************************************************/
 
+#include <util/arith_tools.h>
 #include <util/bitvector_types.h>
 #include <util/namespace.h>
 #include <util/symbol_table.h>
@@ -138,6 +139,100 @@ SCENARIO(
     THEN("It comes first, before the spawn")
     {
       REQUIRE(steps() == std::vector<std::string>{"w1", "spawn"});
+    }
+  }
+}
+
+SCENARIO(
+  "Deferred initialisations are added when the first thread is spawned",
+  "[core][goto-symex][shared_write]")
+{
+  goto_programt goto_program;
+  goto_program.add_instruction(END_FUNCTION);
+  symex_targett::sourcet source("main", goto_program);
+  const signedbv_typet int_type{32};
+  const ssa_exprt w1{symbol_exprt{"w1", int_type}};
+  const ssa_exprt w2{symbol_exprt{"w2", int_type}};
+  const ssa_exprt o{symbol_exprt{"o", int_type}};
+  ssa_exprt o1 = o;
+  o1.set_level_2(1);
+  ssa_exprt o2 = o;
+  o2.set_level_2(2);
+  const exprt zero = from_integer(0, int_type);
+  symex_target_equationt equation(null_message_handler);
+
+  // the kinds of the steps, with their objects or left-hand sides
+  auto steps = [&equation]()
+  {
+    std::vector<std::string> result;
+    for(const auto &step : equation.SSA_steps)
+    {
+      if(step.is_shared_write())
+        result.push_back("write " + id2string(step.ssa_lhs.get_identifier()));
+      else if(step.is_assignment())
+        result.push_back("assign " + id2string(step.ssa_lhs.get_identifier()));
+      else if(step.is_location())
+        result.push_back("location");
+      else if(step.is_spawn())
+        result.push_back("spawn");
+      else
+        result.push_back("other");
+    }
+    return result;
+  };
+
+  GIVEN("An initialisation recorded between shared writes at one position")
+  {
+    equation.location(true_exprt{}, source);
+    equation.shared_write(true_exprt{}, w1, 0, source);
+    equation.deferred_initialisation(
+      true_exprt{}, o, symex_targett::assignment_typet::HIDDEN, source);
+    equation.shared_write(true_exprt{}, w2, 0, source);
+    equation.location(true_exprt{}, source);
+
+    THEN("It is recorded, and has no steps")
+    {
+      REQUIRE(equation.get_deferred_initialisations().size() == 1);
+      REQUIRE(equation.get_deferred_initialisations().front().position == 1);
+      REQUIRE(steps() == std::vector<std::string>{"location", "location"});
+    }
+
+    WHEN("Its steps are added and a thread is spawned")
+    {
+      const auto initialisation =
+        equation.get_deferred_initialisations().front();
+      equation.deferred_initialisation_step(initialisation, o1, zero);
+      equation.deferred_initialisation_step(initialisation, o2, zero);
+      equation.spawn(true_exprt{}, source);
+
+      THEN("They are where it was recorded, among the shared writes")
+      {
+        REQUIRE(
+          steps() == std::vector<std::string>{
+                       "location",
+                       "write w1",
+                       "write " + id2string(o1.get_identifier()),
+                       "assign " + id2string(o1.get_identifier()),
+                       "write " + id2string(o2.get_identifier()),
+                       "assign " + id2string(o2.get_identifier()),
+                       "write w2",
+                       "location",
+                       "spawn"});
+        REQUIRE(equation.get_deferred_initialisations().empty());
+      }
+    }
+
+    WHEN("A thread is spawned without its steps")
+    {
+      equation.spawn(true_exprt{}, source);
+
+      THEN("Only the shared writes are added")
+      {
+        REQUIRE(
+          steps() ==
+          std::vector<std::string>{
+            "location", "write w1", "write w2", "location", "spawn"});
+      }
     }
   }
 }

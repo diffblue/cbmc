@@ -69,6 +69,51 @@ public:
     const sourcet &source,
     assignment_typet assignment_type);
 
+  /// An object that symbolic execution initialised without SSA steps (see
+  /// goto_symext::symex_allocate): the values of its fields are held by
+  /// the constant propagation of the state only, which suffices while there
+  /// is one thread. Should a thread be spawned, the threads need write events
+  /// for them: symbolic execution then adds the steps that write them (see
+  /// deferred_initialisation_step()) before it calls spawn().
+  struct deferred_initialisationt
+  {
+    /// the number of steps before it
+    std::size_t position;
+    /// its order among the deferred shared writes and initialisations
+    std::size_t sequence;
+    exprt guard;
+    /// the object (L1)
+    ssa_exprt object;
+    assignment_typet assignment_type;
+    sourcet source;
+  };
+
+  /// Record that \p object (L1) was initialised without SSA steps, at this
+  /// point of the equation and under \p guard. Only possible before the
+  /// first spawn.
+  void deferred_initialisation(
+    const exprt &guard,
+    const ssa_exprt &object,
+    assignment_typet assignment_type,
+    const sourcet &source);
+
+  /// The objects recorded by deferred_initialisation() since the last
+  /// spawn() (there are none after the first one), in their order.
+  const std::vector<deferred_initialisationt> &
+  get_deferred_initialisations() const
+  {
+    return deferred_initialisations;
+  }
+
+  /// Add the steps that write \p ssa_rhs to \p ssa_lhs (L2), a field of the
+  /// object of \p initialisation: a shared write and an assignment, where
+  /// they would have been had the object been initialised with steps. They
+  /// are added by the next spawn(), which must follow.
+  void deferred_initialisation_step(
+    const deferred_initialisationt &initialisation,
+    const ssa_exprt &ssa_lhs,
+    const exprt &ssa_rhs);
+
   /// \copydoc symex_targett::decl()
   virtual void decl(
     const exprt &guard,
@@ -272,6 +317,9 @@ public:
   {
     SSA_steps.clear();
     deferred_shared_writes.clear();
+    deferred_initialisations.clear();
+    deferred_initialisation_steps.clear();
+    deferred_count = 0;
     spawned = false;
   }
 
@@ -301,20 +349,37 @@ protected:
   {
     /// the number of steps before it
     std::size_t position;
+    /// its order among the deferred shared writes and initialisations
+    std::size_t sequence;
     exprt guard;
     ssa_exprt ssa_object;
     unsigned atomic_section_id;
     sourcet source;
   };
   /// The shared writes recorded before the first spawn, in their order;
-  /// put into SSA_steps by add_deferred_shared_writes() when a thread is
-  /// spawned, and dropped if none is.
+  /// put into SSA_steps by add_deferred_steps() when a thread is spawned,
+  /// and dropped if none is.
   std::vector<deferred_shared_writet> deferred_shared_writes;
+  /// See deferred_initialisation()
+  std::vector<deferred_initialisationt> deferred_initialisations;
+  /// The steps of deferred_initialisation_step(), with the position and
+  /// sequence of their deferred initialisation
+  struct deferred_initialisation_stept
+  {
+    std::size_t position;
+    std::size_t sequence;
+    SSA_stept step;
+  };
+  std::vector<deferred_initialisation_stept> deferred_initialisation_steps;
+  /// The number of shared writes and initialisations deferred so far (gives
+  /// their sequence)
+  std::size_t deferred_count = 0;
   /// Whether a thread was spawned (and shared writes are added at once).
   bool spawned = false;
-  /// Insert the deferred shared writes into SSA_steps where they would have
-  /// been had they been added when they were recorded.
-  void add_deferred_shared_writes();
+  /// Insert the deferred shared writes and the steps of deferred
+  /// initialisations into SSA_steps where they would have been had they
+  /// been added when they were recorded.
+  void add_deferred_steps();
 
   // for unique I/O identifiers
   std::size_t io_count = 0;

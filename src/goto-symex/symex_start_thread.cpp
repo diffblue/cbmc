@@ -29,7 +29,10 @@ void goto_symext::symex_start_thread(statet &state)
       "this would require amendments to ordering constraints",
       state.source.pc->source_location());
 
-  // record this
+  // record this; the threads need write events of the objects initialised
+  // without SSA steps so far
+  if(!target.get_deferred_initialisations().empty())
+    add_deferred_initialisations(state);
   target.spawn(state.guard.as_expr(), state.source);
 
   const goto_programt::instructiont &instruction=*state.source.pc;
