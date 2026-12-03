@@ -14,8 +14,10 @@ Author: Daniel Kroening, kroening@cs.cmu.edu
 #include <util/c_types.h>
 #include <util/config.h>
 #include <util/cprover_prefix.h>
+#include <util/expr_util.h>
 #include <util/mathematical_expr.h>
 #include <util/pointer_expr.h>
+#include <util/simplify_expr.h>
 #include <util/source_location.h>
 #include <util/std_code.h>
 #include <util/symbol_table.h>
@@ -622,6 +624,44 @@ bool cpp_typecheck(
   return message_handler.get_message_count(messaget::M_ERROR) != errors_before;
 }
 
+/// Whether evaluating \p expr reads the value of a variable
+/// ([conv.lval]): naming an object to take its address does not, nor does
+/// naming a function.
+static bool reads_variable(const exprt &expr, const namespacet &ns);
+
+/// Whether the designator \p object of an address-of expression reads the
+/// value of a variable: only its subscripts and the pointers it dereferences
+/// do.
+static bool designator_reads_variable(const exprt &object, const namespacet &ns)
+{
+  if(object.id() == ID_symbol)
+    return false;
+  if(object.id() == ID_member)
+    return designator_reads_variable(to_member_expr(object).compound(), ns);
+  if(object.id() == ID_index)
+  {
+    return designator_reads_variable(to_index_expr(object).array(), ns) ||
+           reads_variable(to_index_expr(object).index(), ns);
+  }
+  if(object.id() == ID_dereference)
+    return reads_variable(to_dereference_expr(object).pointer(), ns);
+  return reads_variable(object, ns);
+}
+
+static bool reads_variable(const exprt &expr, const namespacet &ns)
+{
+  if(expr.id() == ID_address_of)
+    return designator_reads_variable(to_address_of_expr(expr).object(), ns);
+  if(expr.id() == ID_symbol)
+    return expr.type().id() != ID_code;
+  for(const auto &op : expr.operands())
+  {
+    if(reads_variable(op, ns))
+      return true;
+  }
+  return false;
+}
+
 /// Initialization of static objects:
 ///
 /// "Objects with static storage duration (3.7.1) shall be zero-initialized
@@ -680,8 +720,32 @@ void cpp_typecheckt::static_and_dynamic_initialization()
       const bool needs_default_ctor =
         symbol.value.is_nil() && has_default_member_initializer(symbol.type);
 
+      // N5008 [basic.start.static]/2: a variable is constant-initialized
+      // when its initializer is a constant expression -- also one reading
+      // a const variable usable in constant expressions ([expr.const]/4,
+      // `const int k = 3; int b = k + 1;') -- and then initialized
+      // statically, before any dynamic initialization.  __CPROVER_initialize
+      // assigns static initializers in an order of its own, so such an
+      // initializer must not read another variable: fold the values of the
+      // const variables into it.  An initializer that still reads a
+      // variable (`int aa = zz + 1;' with zz not const) is dynamic
+      // initialization, which [basic.start.dynamic]/3 orders as the
+      // definitions within the translation unit.
       if(!has_side_effect && !needs_default_ctor)
-        continue;
+      {
+        if(symbol.value.is_nil())
+          continue;
+        exprt folded = symbol.value;
+        propagate_constants(folded, symbol_table);
+        simplify(folded, *this);
+        if(
+          !has_subexpr(folded, ID_side_effect) &&
+          !reads_variable(folded, *this))
+        {
+          symbol.value = std::move(folded);
+          continue;
+        }
+      }
     }
 
     DATA_INVARIANT(symbol.is_static_lifetime, "should be static");

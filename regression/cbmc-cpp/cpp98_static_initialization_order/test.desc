@@ -1,0 +1,23 @@
+CORE
+main.cpp
+
+^\[.*assertion\.\d+\] line \d+ constant-initialized from a const variable: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ reads the zero-initialized later variable: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ in the order of definition: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ an address constant: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ an array: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ an aggregate: SUCCESS$
+^\[.*assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [basic.start.static]/2: a variable whose initializer is a constant
+expression (also one reading a const variable usable in constant expressions,
+[expr.const]/4) is constant-initialized, before any dynamic initialization;
+[basic.start.dynamic]/3: the others are initialized in the order of their
+definitions, and an earlier one reads a later one zero-initialized.

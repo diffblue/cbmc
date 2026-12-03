@@ -466,6 +466,17 @@ symbolt &cpp_declarator_convertert::convert(
     symbolt &symbol = *maybe_symbol;
     record_alias(final_storage_spec, symbol, declarator);
 
+    // N5008 [basic.start.dynamic]/3: the definition of a variable declared
+    // extern before decides its place in the order of initialization
+    if(
+      !final_storage_spec.is_extern() && symbol.is_extern &&
+      symbol.is_static_lifetime && !symbol.is_type &&
+      symbol.type.id() != ID_code &&
+      cpp_typecheck.cpp_scopes.current_scope().id_class !=
+        cpp_idt::id_classt::BLOCK_SCOPE)
+    {
+      cpp_typecheck.dynamic_initializations.push_back(symbol.name);
+    }
     if(!final_storage_spec.is_extern())
       symbol.is_extern = false;
 
@@ -1107,8 +1118,10 @@ symbolt &cpp_declarator_convertert::convert_new_symbol(
   // is initialized when control first passes through its declaration (the
   // declaration statement does that), not by the dynamic initialization of
   // non-block variables ([basic.start.dynamic])
+  // ([basic.start.dynamic]/3: in the order of the DEFINITIONS -- an extern
+  // declaration is none, its definition records the variable below)
   if(
-    symbol.is_static_lifetime &&
+    symbol.is_static_lifetime && !symbol.is_extern &&
     cpp_typecheck.cpp_scopes.current_scope().id_class !=
       cpp_idt::id_classt::BLOCK_SCOPE)
   {
