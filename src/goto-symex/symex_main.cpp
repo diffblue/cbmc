@@ -444,6 +444,29 @@ std::unique_ptr<goto_symext::statet> goto_symext::initialize_entry_point_state(
 
   path_storage.dirty.populate_dirty_for_function(
     entry_point_id, *start_function);
+
+  // Thread-locals are accessed, at least by their initialization, before
+  // symex enters the function taking their address. Java methods are loaded
+  // lazily, so leave them to the incremental analysis.
+  for(const auto &symbol_pair : outer_symbol_table.symbols)
+  {
+    const symbolt &symbol = symbol_pair.second;
+    if(
+      symbol.type.id() != ID_code ||
+      (symbol.mode != ID_C && symbol.mode != ID_cpp))
+    {
+      continue;
+    }
+    try
+    {
+      path_storage.dirty.populate_dirty_for_function(
+        symbol.name, get_goto_function(symbol.name));
+    }
+    catch(const std::out_of_range &)
+    {
+      // no body
+    }
+  }
   state->dirty = &path_storage.dirty;
 
   // Only enable loop analysis when complexity is enabled.

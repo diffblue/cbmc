@@ -13,6 +13,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <util/exception_utils.h>
 #include <util/expr_initializer.h>
+#include <util/expr_iterator.h>
 
 #include "expr_skeleton.h"
 #include "path_storage.h"
@@ -145,6 +146,7 @@ void goto_symext::symex_start_thread(statet &state)
     }
 
     exprt::operandst lhs_conditions;
+    state.record_events.push(false);
     symex_assignt{
       shadow_memory,
       state,
@@ -154,5 +156,29 @@ void goto_symext::symex_start_thread(statet &state)
       language_mode,
       target}
       .assign_symbol(lhs, expr_skeletont{}, rhs, lhs_conditions);
+    state.record_events.pop();
+
+    // As for locals above, record shared writes in the new thread, one per
+    // indivisible field.
+    const ssa_exprt lhs_l1 = state.rename_ssa<L1>(lhs, ns).get();
+    const exprt fields =
+      state.field_sensitivity.get_fields(ns, state, lhs_l1, true);
+    state.source.thread_nr = new_thread_nr;
+    for(const auto &field : pre_traversal(fields))
+    {
+      if(
+        is_ssa_expr(field) &&
+        state.write_is_shared(to_ssa_expr(field), ns) ==
+          goto_symex_statet::write_is_shared_resultt::SHARED)
+      {
+        target.shared_write(
+          state.guard.as_expr(),
+          state.get_level2()(state.rename_ssa<L1>(to_ssa_expr(field), ns))
+            .get(),
+          0,
+          state.source);
+      }
+    }
+    state.source.thread_nr = current_thread_nr;
   }
 }
