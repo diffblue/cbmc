@@ -60,9 +60,11 @@ reachable_objectst find_reachable_objects(
   const namespacet &ns);
 
 /// \return The objects of static lifetime in \p symbol_table, excluding
-///   objects of incomplete type and objects used internally by CPROVER,
-///   sorted by name. Constant objects are included, as they may contain
-///   pointers to objects that can be modified.
+///   objects of incomplete type and objects used internally by CPROVER
+///   (but including the objects of the C library model that stand for state
+///   the program can access, such as `__CPROVER_errno`), sorted by name.
+///   Constant objects are included, as they may contain pointers to objects
+///   that can be modified.
 std::vector<symbol_exprt> static_lifetime_objects(
   const symbol_table_baset &symbol_table,
   const namespacet &ns);
