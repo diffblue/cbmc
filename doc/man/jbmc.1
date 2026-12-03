@@ -317,7 +317,10 @@ unwind all loops at most nr times
 \fB\-\-unwindset\fR [\fIT\fR:]\fIL\fR:\fIB\fR,...
 unwind loop \fIL\fR with a bound of \fIB\fR, optionally restricted to thread
 \fIT\fR, and overriding what may be set as default unwinding via
-\fB\-\-unwind\fR (use \fB\-\-show\-loops\fR to get the loop IDs)
+\fB\-\-unwind\fR (use \fB\-\-show\-loops\fR to get the loop IDs).
+\fIL\fR may be a loop ID such as \fBmain.0\fR, which counts all loops of
+\fBmain\fR, or \fBmain.L\-0\fR, which does not count pseudo\-loops such as
+\fBdo { ... } while(0)\fR
 .TP
 \fB\-\-incremental\-loop\fR L
 check properties after each unwinding
