@@ -1140,6 +1140,7 @@ var hierarchy =
     [ "new_scopet", "classnew__scopet.html", null ],
     [ "nfat&lt; T &gt;", "structnfat.html", null ],
     [ "string_dependenciest::node_hash", "structstring__dependenciest_1_1node__hash.html", null ],
+    [ "mini_bdd_applyt::node_pair_hasht", "structmini__bdd__applyt_1_1node__pair__hasht.html", null ],
     [ "cfg_dominators_templatet&lt; P, T, post_dom &gt;::nodet", "structcfg__dominators__templatet_1_1nodet.html", null ],
     [ "local_cfgt::nodet", "classlocal__cfgt_1_1nodet.html", null ],
     [ "string_dependenciest::nodet", "classstring__dependenciest_1_1nodet.html", null ],

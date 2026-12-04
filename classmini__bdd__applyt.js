@@ -1,6 +1,7 @@
 var classmini__bdd__applyt =
 [
-    [ "Gt", "classmini__bdd__applyt.html#a654ed951a75a010a33a172993f1baa67", null ],
+    [ "node_pair_hasht", "structmini__bdd__applyt_1_1node__pair__hasht.html", "structmini__bdd__applyt_1_1node__pair__hasht" ],
+    [ "Gt", "classmini__bdd__applyt.html#ac79e5bca4cd080e8d676b36fc87c07dd", null ],
     [ "mini_bdd_applyt", "classmini__bdd__applyt.html#af604328d9af55ba403bd28f16649bd31", null ],
     [ "APP_non_rec", "classmini__bdd__applyt.html#aafdb507cdb006bbca13a9c7f4ccff1da", null ],
     [ "APP_rec", "classmini__bdd__applyt.html#ad6d3e5a6588a5d7da26d4d78e1f6ff9a", null ],

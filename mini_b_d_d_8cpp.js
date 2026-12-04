@@ -1,8 +1,10 @@
 var mini_b_d_d_8cpp =
 [
     [ "mini_bdd_applyt", "classmini__bdd__applyt.html", "classmini__bdd__applyt" ],
+    [ "mini_bdd_applyt::node_pair_hasht", "structmini__bdd__applyt_1_1node__pair__hasht.html", "structmini__bdd__applyt_1_1node__pair__hasht" ],
     [ "restrictt", "classrestrictt.html", "classrestrictt" ],
     [ "and_fkt", "mini_b_d_d_8cpp.html#a0a2d9c3c827e07ef4dbedc1843a25d3f", null ],
+    [ "combine_hash", "mini_b_d_d_8cpp.html#ab6ebf08ee77afcd17c125c05c495870c", null ],
     [ "cubes", "mini_b_d_d_8cpp.html#ab4dbd455e1910e5ee28c54756aab4c70", null ],
     [ "cubes", "mini_b_d_d_8cpp.html#a764c2431301ff1c420b69ba04e56264d", null ],
     [ "equal_fkt", "mini_b_d_d_8cpp.html#a1c326c01bc2c03a0c3db5179915f6088", null ],
