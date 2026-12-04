@@ -1,0 +1,20 @@
+CORE gcc-only
+main.c
+--arch riscv64
+^EXIT=10$
+^SIGNAL=0$
+^approximating inline assembly statement at file main\.c line 8 function main: the address of an output operand depends on the program state, and compilers differ in whether they compute it before or after writing the other outputs, so
+^\[main\.assertion\.1\] line 9 address before writing idx: FAILURE$
+^\[main\.assertion\.2\] line 12 address after writing idx: FAILURE$
+^\[main\.assertion\.3\] line 19 address after writing j: FAILURE$
+^\[main\.assertion\.4\] line 20 address before writing j: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+The address of an output such as arr[idx] depends on another output, idx.
+GCC at -O0 computes it after writing idx, GCC at -O2 and Clang before. A
+statement whose instructions are all modeled used to write the output at the
+address before the statement only, and the approximation of a statement with
+an instruction that is not modeled used to change only the object at that
+address; both excluded the behaviour of GCC at -O0.
