@@ -21,7 +21,7 @@ Author: Daniel Kroening, kroening@kroening.com
  * \date   Mon Sep 28 00:00:00 BST 2009
 */
 
-#include <list>
+#include <deque>
 #include <map>
 #include <stack>
 #include <string>
@@ -118,7 +118,13 @@ public:
   var_tablet var_table;
 
 protected:
-  typedef std::list<mini_bdd_nodet> nodest;
+  // Nodes are addressed by pointer from reverse_map, free and mini_bddt, so
+  // existing elements must never move: nodes are only ever appended with
+  // push_back and never erased (dead nodes are recycled via `free`). This
+  // rules out std::vector. std::deque keeps addresses stable under push_back
+  // and, with libstdc++ and libc++, allocates nodes in blocks rather than one
+  // at a time as std::list does, which improves locality.
+  typedef std::deque<mini_bdd_nodet> nodest;
   nodest nodes;
   mini_bddt true_bdd, false_bdd;
 
