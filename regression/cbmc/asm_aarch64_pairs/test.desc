@@ -1,0 +1,34 @@
+CORE gcc-only
+main.c
+--arch arm64
+^EXIT=10$
+^SIGNAL=0$
+^\[interpreted\.assertion\.1\] line 20 ldp into the first base register: SUCCESS$
+^\[interpreted\.assertion\.2\] line 31 ldp into the second base: SUCCESS$
+^\[interpreted\.assertion\.3\] line 42 ldp of words: SUCCESS$
+^\[interpreted\.assertion\.4\] line 53 ldpsw: SUCCESS$
+^\[interpreted\.assertion\.5\] line 64 stp of words: SUCCESS$
+^\[interpreted\.assertion\.6\] line 72 stp of xzr: SUCCESS$
+^\[interpreted\.assertion\.7\] line 79 stp of the base register: SUCCESS$
+^\[interpreted\.assertion\.8\] line 91 ldnp and stnp: SUCCESS$
+^\[interpreted\.assertion\.9\] line 100 ldp of a memory operand: SUCCESS$
+^\[approximated\.assertion\.1\] line 115 ldp with pre-index: FAILURE$
+^\[approximated\.assertion\.2\] line 126 stp post-index: FAILURE$
+^\[approximated\.assertion\.3\] line 136 ldp of d registers: FAILURE$
+^\*\* 3 of \d+ failed
+approximating inline assembly statement at .* line 111 function approximated: unsupported addressing mode \(writeback\?\) in
+approximating inline assembly statement at .* line 122 function approximated: unsupported operands of stp in
+approximating inline assembly statement at .* line 132 function approximated: unsupported operands of ldp in
+approximating inline assembly statement at .* line 145 function not_executed: ldp of the same register twice in 'ldp %0, %0,
+approximating inline assembly statement at .* line 146 function not_executed: ldp of the same register twice in 'ldp x4, x4,
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+approximating inline assembly statement at .* function interpreted
+--
+The assertions hold on hardware: the results were validated with qemu-aarch64,
+for code compiled by Clang (without not_executed(), which assemblers reject as
+ldp of the same register twice is constrained unpredictable). CBMC interprets
+the statements of interpreted() and proves its assertions. It does not
+interpret those of approximated() and not_executed(), for the reasons that the
+approximation messages give, so it fails the assertions of approximated().

@@ -1,0 +1,24 @@
+CORE gcc-only no-new-smt
+arm_shapes.c
+--arch arm --unwind 3
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.unwind\.0\] line 14 unwinding assertion loop 0: FAILURE$
+^\[main\.assertion\.1\] line 25 E: conditional write: SUCCESS$
+^\[main\.unwind\.1\] line 31 unwinding assertion loop 1: FAILURE$
+^\[main\.assertion\.2\] line 41 H: cmpeq after teq: SUCCESS$
+^\[main\.assertion\.3\] line 42 H: x != 0: FAILURE$
+^\*\* 3 of \d+ failed
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+approximating inline assembly
+^\[main\.unwind\.2\]
+--
+Retry loops that must remain loops: E writes flag only in some attempts, so
+that its value may come from an earlier attempt, and in H, bne also retries
+after a successful store. Each statement is one loop, whose unwinding
+assertion fails. The assertion marked "fails" in arm_shapes.c is violated on
+hardware (H stores 0 in its second attempt); the others hold. qemu-arm agrees
+for A32 code compiled by GCC and Clang. If H were replaced by its last
+attempt, the end of main would be unreachable, and "H: x != 0" would hold.
