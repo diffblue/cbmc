@@ -383,11 +383,38 @@ void goto_symext::symex_function_call_post_clean(
   symex_transition(state, goto_function.body.instructions.begin(), false);
 }
 
+/// Drop the L2 names of \p fields (as returned by
+/// field_sensitivityt::get_fields) and of their sub-fields, unless the
+/// object's address is taken: such objects may still be read after their
+/// function returned (string abstraction returns pointers to local dummy
+/// objects, see regression/cbmc/String_Abstraction19).
+static void drop_field_names(
+  goto_symext::statet &state,
+  const path_storaget &path_storage,
+  const exprt &fields)
+{
+  if(is_ssa_expr(fields))
+  {
+    const ssa_exprt &ssa = to_ssa_expr(fields);
+    if(!path_storage.dirty(ssa.get_object_name()))
+      state.drop_l1_name(ssa.identifier());
+    return;
+  }
+  if(can_cast_expr<field_sensitive_ssa_exprt>(fields))
+    drop_field_names(
+      state,
+      path_storage,
+      to_field_sensitive_ssa_expr(fields).get_object_ssa());
+  for(const exprt &op : fields.operands())
+    drop_field_names(state, path_storage, op);
+}
+
 /// pop one call frame
 static void pop_frame(
   goto_symext::statet &state,
   const path_storaget &path_storage,
-  bool doing_path_exploration)
+  bool doing_path_exploration,
+  const namespacet &ns)
 {
   PRECONDITION(!state.call_stack().empty());
 
@@ -430,6 +457,16 @@ static void pop_frame(
     }
   }
 
+  // the L2 names of divided objects are those of their fields, which the
+  // loop above does not find
+  for(const ssa_exprt &object : frame.divisible_local_objects)
+  {
+    drop_field_names(
+      state,
+      path_storage,
+      state.field_sensitivity.get_fields(ns, state, object, false));
+  }
+
   state.call_stack().pop();
 }
 
@@ -450,7 +487,7 @@ void goto_symext::symex_end_of_function(statet &state)
   auto return_value_symbol = state.call_stack().top().return_value_symbol;
 
   // now get rid of the frame
-  pop_frame(state, path_storage, symex_config.doing_path_exploration);
+  pop_frame(state, path_storage, symex_config.doing_path_exploration, ns);
 
   // after dropping the frame, assign the return value, if any
   if(state.reachable && call_lhs.is_not_nil())
