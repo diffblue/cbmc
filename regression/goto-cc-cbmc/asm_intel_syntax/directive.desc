@@ -1,0 +1,13 @@
+CORE gcc-only
+directive.i
+--arch x86_64
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 18 AT&T syntax: FAILURE$
+approximating inline assembly statement at .* line 7 function directive: '\.intel_syntax noprefix' switches to Intel syntax
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+A template that switches to Intel syntax (in which the statement subtracts b
+from a) is approximated.

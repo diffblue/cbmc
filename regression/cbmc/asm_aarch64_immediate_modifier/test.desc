@@ -1,0 +1,18 @@
+CORE gcc-only
+main.c
+--arch arm64
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 11 add #%n2 adds 5: FAILURE$
+^\[main\.assertion\.2\] line 14 add #%2: SUCCESS$
+^\[main\.assertion\.3\] line 17 add %c2: SUCCESS$
+^\[main\.assertion\.4\] line 20 orr with xzr: SUCCESS$
+^\[main\.assertion\.5\] line 24 mov from wzr: SUCCESS$
+approximating inline assembly statement at .* line 10 function main: unsupported operand modifier %n
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+approximating inline assembly statement at .* line (13|16|19|23)
+--
+With %n, the first statement subtracts 5 on hardware (qemu-aarch64: r is 95);
+CBMC approximates it. The other statements are interpreted.
