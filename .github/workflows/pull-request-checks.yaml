@@ -26,6 +26,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends -yq gcc gdb g++ maven jq flex bison libxml2-utils ccache cmake z3
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Confirm z3 solver is available and log the version installed
         run: z3 --version
       - name: Install cvc5
@@ -117,6 +119,8 @@ jobs:
           sudo apt-get install --no-install-recommends -yq clang-19 clang++-19 gdb maven jq flex bison libxml2-utils cpanminus ccache z3
           make -C src minisat2-download cadical-download
           cpanm Thread::Pool::Simple
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Confirm z3 solver is available and log the version installed
         run: z3 --version
       - name: Install cvc5
@@ -248,6 +252,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends -yq cmake ninja-build gcc gdb g++ maven flex bison libxml2-utils dpkg-dev ccache doxygen graphviz z3
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Confirm z3 solver is available and log the version installed
         run: z3 --version
       - name: Install cvc5
@@ -331,6 +337,8 @@ jobs:
           sudo apt-get install --no-install-recommends -yq clang clang-14 gdb maven jq flex bison libxml2-utils cpanminus ccache z3
           make -C src minisat2-download cadical-download
           cpanm Thread::Pool::Simple
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Confirm z3 solver is available and log the version installed
         run: z3 --version
       - name: Install cvc5
@@ -402,6 +410,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends -yq cmake ninja-build gcc gdb g++ maven flex bison libxml2-utils dpkg-dev ccache doxygen graphviz z3
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Confirm z3 solver is available and log the version installed
         run: z3 --version
       - name: Install cvc5
@@ -466,6 +476,8 @@ jobs:
             --slave /usr/bin/g++ g++ /usr/bin/g++-14 \
             --slave /usr/bin/gcov gcov /usr/bin/gcov-14
           sudo ln -sf cpp-14 /usr/bin/cpp
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Confirm z3 solver is available and log the version installed
         run: z3 --version
       - name: Install cvc5
@@ -517,6 +529,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends -yq cmake ninja-build gcc gdb g++ maven flex bison libxml2-utils dpkg-dev ccache doxygen graphviz z3
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Confirm z3 solver is available and log the version installed
         run: z3 --version
       - name: Install cvc5
@@ -575,6 +589,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends -yq cmake ninja-build gcc gdb g++ maven flex bison libxml2-utils ccache doxygen z3 g++-multilib
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Confirm z3 solver is available and log the version installed
         run: z3 --version
       - name: Install cvc5
@@ -631,6 +647,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends -yq cmake ninja-build gcc g++ maven flex bison libxml2-utils ccache z3
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Restore ccache
         uses: actions/cache/restore@v6
         with:
@@ -684,6 +702,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends -yq cmake ninja-build gcc g++ maven flex bison libxml2-utils ccache z3
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Restore ccache
         uses: actions/cache/restore@v6
         with:
@@ -721,6 +741,8 @@ jobs:
           # maven is already installed and upgrading to a newer version yields
           # symlink conflicts as previously reported in https://github.com/actions/runner-images/issues/4020
           brew install flex bison parallel ccache z3
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Confirm z3 solver is available and log the version installed
         run: z3 --version
       - name: Install cvc5
@@ -779,6 +801,8 @@ jobs:
           submodules: recursive
       - name: Fetch dependencies
         run: brew install ninja maven flex bison ccache z3
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Confirm z3 solver is available and log the version installed
         run: z3 --version
       - name: Install cvc5
@@ -875,6 +899,8 @@ jobs:
           Require-Tool win_bison
           nuget install clcache -OutputDirectory "c:\tools" -ExcludeVersion -Version 4.1.0
           echo "c:\tools\clcache\clcache-4.1.0" >> $env:GITHUB_PATH
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Install Z3
         uses: ./.github/actions/install-z3
         with:
@@ -987,6 +1013,8 @@ jobs:
           nuget install clcache -OutputDirectory "c:\tools" -ExcludeVersion -Version 4.1.0
           echo "c:\tools\clcache\clcache-4.1.0" >> $env:GITHUB_PATH
           echo "c:\Strawberry\" >> $env:GITHUB_PATH
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Install Z3
         uses: ./.github/actions/install-z3
         with:
@@ -1100,6 +1128,8 @@ jobs:
           Require-Tool win_bison
           nuget install clcache -OutputDirectory "c:\tools" -ExcludeVersion -Version 4.1.0
           echo "c:\tools\clcache\clcache-4.1.0" >> $env:GITHUB_PATH
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Restore ccache
         id: restore-ccache
         uses: actions/cache/restore@v6

@@ -41,6 +41,8 @@ jobs:
       run: |
         sudo apt-get update
         sudo apt-get install --no-install-recommends -yq maven flex bison
+    - name: Set up Maven
+      uses: ./.github/actions/setup-maven
 
     - name: Build
       run: |
