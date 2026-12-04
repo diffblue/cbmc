@@ -1,0 +1,19 @@
+CORE
+main.c
+
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 7 x unchanged: FAILURE$
+^\[main\.assertion\.2\] line 15 y unchanged: FAILURE$
+^\[main\.assertion\.3\] line 19 z unchanged: SUCCESS$
+^approximating inline assembly statement at file main\.c line 6 function main: instruction 'mov' is not modeled, so the local variables it names,
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+Invariant check failed
+--
+In gcc mode, an asm block in braces (as with gcc and clang -fasm-blocks) was
+treated as gcc-style basic assembly, which only changes objects of static
+lifetime and address-taken local variables, so x and y kept their values.
+Such a block uses Intel syntax and names C variables, as an MSVC block does,
+so it now has the msc flavor and changes the local variables it names.

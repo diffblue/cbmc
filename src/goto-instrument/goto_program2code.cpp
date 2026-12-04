@@ -181,8 +181,7 @@ goto_programt::const_targett goto_program2codet::convert_instruction(
       return target;
 
     case OTHER:
-      dest.add(target->get_other());
-      return target;
+      return convert_other(target, dest);
 
     case ASSIGN:
       return convert_assign(target, upper_bound, dest);
@@ -286,6 +285,27 @@ void goto_program2codet::convert_labels(
 
   if(latest_block!=&dest)
     latest_block->add(code_skipt());
+}
+
+goto_programt::const_targett goto_program2codet::convert_other(
+  goto_programt::const_targett target,
+  code_blockt &dest)
+{
+  const codet &code = target->get_other();
+
+  // asm goto: in C, the statement jumps to the label directly, so the dispatch
+  // that follows it must not jump
+  const bool is_asm_gcc =
+    code.get_statement() == ID_asm && to_code_asm(code).get_flavor() == ID_gcc;
+  if(is_asm_gcc && to_code_asm_gcc(code).has_goto_target())
+  {
+    const exprt &goto_target = to_code_asm_gcc(code).goto_target();
+    exprt no_jump = from_integer(0, goto_target.type());
+    dest.add(code_frontend_assignt{goto_target, std::move(no_jump)});
+  }
+
+  dest.add(code);
+  return target;
 }
 
 goto_programt::const_targett goto_program2codet::convert_assign(

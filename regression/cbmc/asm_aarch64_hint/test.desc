@@ -1,0 +1,24 @@
+CORE gcc-only
+main.c
+--arch arm64
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 14 pacia1716 leaves x17 unchanged: FAILURE$
+^\[main\.assertion\.2\] line 21 pacib1716 leaves x17 unchanged: FAILURE$
+^\[main\.assertion\.3\] line 28 xpaclri: FAILURE$
+^\[main\.assertion\.4\] line 35 chkfeat leaves x16 unchanged: FAILURE$
+^\[main\.assertion\.5\] line 41 hints without effect: SUCCESS$
+approximating inline assembly statement at .* line 10 function main: hint #8 may write registers
+approximating inline assembly statement at .* line 17 function main: hint #10 may write registers
+approximating inline assembly statement at .* line 24 function main: hint #7 may write registers
+approximating inline assembly statement at .* line 31 function main: hint #40 may write registers
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+approximating inline assembly statement at .* line 38
+--
+The pointer authentication hints and chkfeat are not interpreted, so the
+statements using them are approximated; the other hints of the test are
+no-ops. On qemu-aarch64 (-cpu max), the first three properties are violated;
+qemu does not implement chkfeat, which clears bit 0 of x16 if the guarded
+control stack is enabled.
