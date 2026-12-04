@@ -1,0 +1,20 @@
+CORE gcc-only no-new-smt
+main.c
+
+^EXIT=10$
+^SIGNAL=0$
+^havocking the objects reachable at file main\.c line 33 function main: the pointers have more than 65536 possible values in total, and some are assigned arbitrary values$
+^\[main\.assertion\.1\] line 34 first array: SUCCESS$
+^\[main\.assertion\.2\] line 37 within the bound: SUCCESS$
+^\[main\.assertion\.3\] line 40 beyond the bound: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+The objects of static lifetime are visited in the order of their names, and so
+are their pointers. 16 arrays (1008 pointers with 64 candidates each) and the
+first 16 elements of t16s are restricted to their candidates, which keeps them
+within the array of their type (or null). The other 47 pointers of t16s are
+assigned arbitrary values, which may point anywhere.
+The test is not run with the new SMT backend (no-new-smt), with which it took
+31 s (z3).

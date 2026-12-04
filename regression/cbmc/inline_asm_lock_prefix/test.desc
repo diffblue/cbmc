@@ -1,0 +1,16 @@
+CORE gcc-only
+main.c
+
+^EXIT=10$
+^SIGNAL=0$
+^approximating inline assembly statement at file main\.c line 6 function main: instruction 'lock' is not modeled
+^approximating inline assembly statement at file main\.c line 11 function main: instruction 'lock' is not modeled
+^\[main\.assertion\.1\] line 7 locked increment: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+A lock prefix used to start an atomic section with a full fence around the
+instruction it prefixes, which was translated only if it was modeled. As
+none of the instructions that take a lock prefix is modeled, the prefix is
+now not modeled either.

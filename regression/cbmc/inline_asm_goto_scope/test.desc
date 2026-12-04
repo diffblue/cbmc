@@ -1,0 +1,21 @@
+CORE gcc-only
+main.c
+--validate-goto-model --validate-ssa-equation
+^EXIT=10$
+^SIGNAL=0$
+^\[forward\.assertion\.1\] line 22 forward: jumped before r = 1: SUCCESS$
+^\[forward\.pointer_dereference\.\d+\] line 24 dereference failure: dead object in \*q: FAILURE$
+^\[main\.assertion\.1\] line 44 forward: falls through: FAILURE$
+^\[main\.assertion\.2\] line 45 forward: jumps out of the block: FAILURE$
+^\[main\.assertion\.3\] line 46 forward: one of the two: SUCCESS$
+^\[main\.assertion\.4\] line 49 backward: falls through: FAILURE$
+^\[main\.assertion\.5\] line 50 backward: jumps back twice: FAILURE$
+^\[main\.assertion\.6\] line 51 backward: at most twice: SUCCESS$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+goto conversion lowers the jumps of an asm goto statement to ordinary gotos,
+so that leaving a block ends the lifetime of its local variables (here y, which
+a dereference after the forward jump finds dead) and a jump back to a label
+before the statement forms a loop (here taken at most twice).
