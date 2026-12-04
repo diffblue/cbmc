@@ -192,6 +192,65 @@ int pthread_mutex_trylock(pthread_mutex_t *mutex)
   return return_value;
 }
 
+/* FUNCTION: pthread_once */
+
+#ifndef __CPROVER_PTHREAD_H_INCLUDED
+#  include <pthread.h>
+#  define __CPROVER_PTHREAD_H_INCLUDED
+#endif
+
+// POSIX: the first call with once_control calls init_routine; the other
+// calls with it, also those of other threads, do not, and return only once
+// init_routine has returned. The state is the first byte of once_control,
+// relative to that of PTHREAD_ONCE_INIT: 0 not called, 1 init_routine runs,
+// 2 it has returned.
+int pthread_once(pthread_once_t *once_control, void (*init_routine)(void))
+{
+__CPROVER_HIDE:;
+  // (static: a local whose address is taken would be a dead object at the
+  // end, a pointer that threads share)
+  static const pthread_once_t once_init = PTHREAD_ONCE_INIT;
+  const unsigned char not_called = *(const unsigned char *)&once_init;
+  const unsigned char running = (unsigned char)(not_called + 1);
+  const unsigned char done = (unsigned char)(not_called + 2);
+
+  // (the state through once_control itself: a pointer variable would make
+  // symex of programs with threads fail)
+  __CPROVER_bool first;
+  __CPROVER_atomic_begin();
+  first = *(unsigned char *)once_control == not_called;
+  if(first)
+    *(unsigned char *)once_control = running;
+  __CPROVER_atomic_end();
+
+  if(first)
+  {
+    init_routine();
+    __CPROVER_atomic_begin();
+    *(unsigned char *)once_control = done;
+    __CPROVER_atomic_end();
+  }
+  else
+  {
+    // (waits until init_routine has returned)
+    __CPROVER_atomic_begin();
+    __CPROVER_assume(*(unsigned char *)once_control == done);
+    __CPROVER_atomic_end();
+  }
+
+  __CPROVER_fence(
+    "WWfence",
+    "RRfence",
+    "RWfence",
+    "WRfence",
+    "WWcumul",
+    "RRcumul",
+    "RWcumul",
+    "WRcumul");
+
+  return 0;
+}
+
 /* FUNCTION: pthread_mutex_unlock */
 
 #ifndef __CPROVER_PTHREAD_H_INCLUDED
