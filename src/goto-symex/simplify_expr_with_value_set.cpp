@@ -20,6 +20,40 @@ Author: Michael Tautschnig
 
 #include "goto_symex_can_forward_propagate.h"
 
+#include <algorithm>
+
+/// \p expr without typecasts from one pointer type to another: these do not
+/// change the object pointed to.
+static const exprt &skip_pointer_typecast(const exprt &expr)
+{
+  const exprt *result = &expr;
+  while(result->id() == ID_typecast &&
+        to_typecast_expr(*result).op().type().id() == ID_pointer)
+  {
+    result = &to_typecast_expr(*result).op();
+  }
+  return *result;
+}
+
+/// Whether the value-set element \p value_set_element names a known object,
+/// that is, not an unknown or invalid object, not a failed symbol, and not
+/// an integer address: the back ends take the object of a pointer converted
+/// from an integer from the bits of the integer, which may be any object,
+/// including the invalid one.
+static bool is_known_object(const exprt &value_set_element)
+{
+  if(
+    value_set_element.id() == ID_unknown ||
+    value_set_element.id() == ID_invalid)
+  {
+    return false;
+  }
+  const exprt &root_object =
+    to_object_descriptor_expr(value_set_element).root_object();
+  return !is_failed_symbol(root_object) &&
+         root_object.id() != ID_integer_address;
+}
+
 /// Try to evaluate a simple pointer comparison.
 /// \param operation: ID_equal or ID_not_equal
 /// \param symbol_expr: The symbol expression in the condition
@@ -163,8 +197,9 @@ simplify_expr_with_value_sett::simplify_inequality_pointer_object(
   PRECONDITION(expr.id() == ID_equal || expr.id() == ID_notequal);
   PRECONDITION(expr.is_boolean());
 
-  auto collect_objects = [this](const exprt &pointer)
+  auto collect_objects = [this](const exprt &pointer_expr)
   {
+    const exprt &pointer = skip_pointer_typecast(pointer_expr);
     std::set<exprt> objects;
     if(auto address_of = expr_try_dynamic_cast<address_of_exprt>(pointer))
     {
@@ -180,25 +215,20 @@ simplify_expr_with_value_sett::simplify_inequality_pointer_object(
 
       for(const auto &value_set_element : value_set_elements)
       {
-        if(
-          value_set_element.id() == ID_unknown ||
-          value_set_element.id() == ID_invalid ||
-          is_failed_symbol(
-            to_object_descriptor_expr(value_set_element).root_object()))
+        if(!is_known_object(value_set_element))
         {
           objects.clear();
           break;
         }
-        else if(value_set_element.id() == ID_null_object)
-        {
-          // make sure all NULL objects being considered look the same
+
+        const exprt &root_object =
+          to_object_descriptor_expr(value_set_element).root_object();
+        // value sets give the null object the type that the pointer points
+        // to, but all null pointers point to the same object
+        if(root_object.id() == ID_null_object)
           objects.insert(exprt{ID_null_object, empty_typet{}});
-        }
         else
-        {
-          objects.insert(
-            to_object_descriptor_expr(value_set_element).root_object());
-        }
+          objects.insert(root_object);
       }
     }
     else if(
@@ -295,56 +325,63 @@ simplify_expr_with_value_sett::simplify_pointer_offset(
     simplify_rec(typecast_exprt::conditional_cast(*offset, expr.type())));
 }
 
-simplify_exprt::resultt<> simplify_expr_with_value_sett::simplify_object_size(
-  const object_size_exprt &expr)
+/// The value-set elements of the pointer \p pointer, seen through typecasts
+/// between pointer types, or an empty optional if \p pointer is no SSA symbol
+/// of pointer type.
+static std::optional<std::vector<exprt>> pointer_value_set_elements(
+  const exprt &pointer,
+  const value_sett &value_set,
+  const namespacet &ns)
 {
-  const exprt &ptr = expr.pointer();
-
-  if(ptr.type().id() != ID_pointer)
-    return unchanged(expr);
-
+  const exprt &ptr = skip_pointer_typecast(pointer);
   const ssa_exprt *ssa_symbol_expr = expr_try_dynamic_cast<ssa_exprt>(ptr);
 
-  if(!ssa_symbol_expr)
-    return simplify_exprt::simplify_object_size(expr);
+  if(!ssa_symbol_expr || ptr.type().id() != ID_pointer)
+    return {};
 
   ssa_exprt l1_expr{*ssa_symbol_expr};
   l1_expr.remove_level_2();
-  const std::vector<exprt> value_set_elements =
-    value_set.get_value_set(l1_expr, ns);
+  return value_set.get_value_set(l1_expr, ns);
+}
+
+simplify_exprt::resultt<> simplify_expr_with_value_sett::simplify_object_size(
+  const object_size_exprt &expr)
+{
+  const auto value_set_elements =
+    pointer_value_set_elements(expr.pointer(), value_set, ns);
+
+  if(!value_set_elements.has_value() || value_set_elements->empty())
+    return simplify_exprt::simplify_object_size(expr);
 
   std::optional<exprt> object_size;
 
-  for(const auto &value_set_element : value_set_elements)
+  for(const auto &value_set_element : *value_set_elements)
   {
+    if(!is_known_object(value_set_element))
+      return simplify_exprt::simplify_object_size(expr);
+
+    // The size of an object does not depend on the offset into it.  Only
+    // objects of their own have a size: the back ends leave the size of the
+    // null object and of integer addresses unconstrained.
+    const exprt &root_object =
+      to_object_descriptor_expr(value_set_element).root_object();
     if(
-      value_set_element.id() == ID_unknown ||
-      value_set_element.id() == ID_invalid ||
-      is_failed_symbol(
-        to_object_descriptor_expr(value_set_element).root_object()) ||
-      to_object_descriptor_expr(value_set_element).offset().id() == ID_unknown)
+      root_object.id() != ID_symbol && root_object.id() != ID_string_constant &&
+      root_object.id() != ID_array)
     {
-      object_size.reset();
-      break;
+      return simplify_exprt::simplify_object_size(expr);
     }
 
-    auto this_object_size_opt = size_of_expr(
-      to_object_descriptor_expr(value_set_element).root_object().type(), ns);
-    if(
-      !this_object_size_opt.has_value() ||
-      (object_size.has_value() && *this_object_size_opt != *object_size))
-    {
-      object_size.reset();
-      break;
-    }
-    else if(!object_size.has_value())
-    {
-      object_size = this_object_size_opt;
-    }
+    auto this_object_size_opt = size_of_expr(root_object.type(), ns);
+    if(!this_object_size_opt.has_value())
+      return simplify_exprt::simplify_object_size(expr);
+
+    exprt this_object_size = simplify_rec(*this_object_size_opt).expr;
+    if(!object_size.has_value())
+      object_size = std::move(this_object_size);
+    else if(this_object_size != *object_size)
+      return simplify_exprt::simplify_object_size(expr);
   }
-
-  if(!object_size.has_value())
-    return simplify_exprt::simplify_object_size(expr);
 
   return changed(
     simplify_rec(typecast_exprt::conditional_cast(*object_size, expr.type())));
@@ -354,39 +391,18 @@ simplify_exprt::resultt<>
 simplify_expr_with_value_sett::simplify_is_invalid_pointer(
   const unary_exprt &expr)
 {
-  const exprt &ptr = expr.op();
+  const auto value_set_elements =
+    pointer_value_set_elements(expr.op(), value_set, ns);
 
-  if(ptr.type().id() != ID_pointer)
-    return unchanged(expr);
-
-  const ssa_exprt *ssa_symbol_expr = expr_try_dynamic_cast<ssa_exprt>(ptr);
-
-  if(!ssa_symbol_expr)
-    return simplify_exprt::simplify_is_invalid_pointer(expr);
-
-  ssa_exprt l1_expr{*ssa_symbol_expr};
-  l1_expr.remove_level_2();
-  const std::vector<exprt> value_set_elements =
-    value_set.get_value_set(l1_expr, ns);
-
-  bool all_valid = !value_set_elements.empty();
-
-  for(const auto &value_set_element : value_set_elements)
+  // A pointer is invalid only if the value set has an unknown or invalid
+  // element, or a failed symbol; the offset does not matter.
+  if(
+    !value_set_elements.has_value() || value_set_elements->empty() ||
+    !std::all_of(
+      value_set_elements->begin(), value_set_elements->end(), is_known_object))
   {
-    if(
-      value_set_element.id() == ID_unknown ||
-      value_set_element.id() == ID_invalid ||
-      is_failed_symbol(
-        to_object_descriptor_expr(value_set_element).root_object()) ||
-      to_object_descriptor_expr(value_set_element).offset().id() == ID_unknown)
-    {
-      all_valid = false;
-      break;
-    }
+    return simplify_exprt::simplify_is_invalid_pointer(expr);
   }
 
-  if(all_valid)
-    return changed(static_cast<exprt>(false_exprt{}));
-  else
-    return simplify_exprt::simplify_is_invalid_pointer(expr);
+  return changed(static_cast<exprt>(false_exprt{}));
 }
