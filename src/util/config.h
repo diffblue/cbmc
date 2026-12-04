@@ -278,6 +278,12 @@ public:
     /// which is more specific than \ref os.
     irep_idt os_name;
 
+    /// The dialect of GCC-style inline assembly as selected by `-masm` (for
+    /// x86: "att" or "intel"); empty for the default (AT&T on x86). The C
+    /// front end records it on each GCC-style asm statement (as
+    /// `ID_asm_dialect`).
+    irep_idt asm_dialect;
+
     // architecture-specific integer value of null pointer constant
     bool NULL_is_zero;
 

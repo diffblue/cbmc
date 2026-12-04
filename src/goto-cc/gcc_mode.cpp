@@ -473,6 +473,10 @@ int gcc_modet::doit()
     arch_changed = true;
   }
 
+  // the dialect of inline assembly (x86)
+  if(cmdline.isset("masm"))
+    config.ansi_c.asm_dialect = cmdline.get_value("masm");
+
   // ARM-specific
   if(cmdline.isset("mbig-endian") || cmdline.isset("mbig"))
     config.ansi_c.endianness=configt::ansi_ct::endiannesst::IS_BIG_ENDIAN;

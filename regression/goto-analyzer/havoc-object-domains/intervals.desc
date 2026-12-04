@@ -1,0 +1,13 @@
+CORE
+main.c
+--verify --intervals
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 7 pointee: UNKNOWN$
+^\[main\.assertion\.3\] line 17 conditional pointee: UNKNOWN$
+--
+^warning: ignoring
+--
+__CPROVER_havoc_object, which the approximation of inline assembly uses for
+the objects its pointer operands point to, may change any variable. The
+domain ignored it.
