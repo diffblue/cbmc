@@ -1,0 +1,618 @@
+[
+  {
+    "name": "linked_list",
+    "elapsed": 1.343919654666666,
+    "timings": {
+      "Symex": 0.11576233333333333,
+      "Symex_stddev": 0.0020752730744008955,
+      "Postprocess Equation": 0.000466423,
+      "Postprocess Equation_stddev": 0.00012463146615923284,
+      "Solver": 0.00360261,
+      "Solver_stddev": 2.637857274380089e-05,
+      "Convert SSA": 0.0881999,
+      "Convert SSA_stddev": 0.004582453800094442,
+      "Post-process": 0.00358582,
+      "Post-process_stddev": 2.4690882932775086e-05,
+      "sliced_assignments": 5,
+      "sliced_assignments_stddev": 0.0,
+      "decision procedure": 0.0929588,
+      "decision procedure_stddev": 0.0048340417385455015,
+      "program_steps": 4433,
+      "program_steps_stddev": 0.0
+    },
+    "functions": [
+      {
+        "pct": 10.71,
+        "samples": 39,
+        "module": "cbmc",
+        "symbol": "irept::operator==(irept const&) const"
+      },
+      {
+        "pct": 3.85,
+        "samples": 14,
+        "module": "libc.so.6",
+        "symbol": "cfree"
+      },
+      {
+        "pct": 3.3,
+        "samples": 12,
+        "module": "libstdc++.so.6.0.33",
+        "symbol": "std::basic_ostream<char, std::char_traits<char> >& std::__ostream_insert<char, std::char_traits<char> >(std::basic_ostream<char, std::char_traits<char> >&, char const*, long)"
+      },
+      {
+        "pct": 3.02,
+        "samples": 11,
+        "module": "libc.so.6",
+        "symbol": "malloc"
+      },
+      {
+        "pct": 3.02,
+        "samples": 11,
+        "module": "libstdc++.so.6.0.33",
+        "symbol": "std::basic_streambuf<char, std::char_traits<char> >::xsputn(char const*, long)"
+      },
+      {
+        "pct": 3.02,
+        "samples": 11,
+        "module": "[unknown]",
+        "symbol": "0xffffffffb6f804be"
+      },
+      {
+        "pct": 2.75,
+        "samples": 10,
+        "module": "cbmc",
+        "symbol": "sharing_treet<irept, forward_list_as_mapt<dstringt, irept> >::remove_ref(tree_nodet<irept, forward_list_as_mapt<dstringt, irept>, true>*)"
+      },
+      {
+        "pct": 2.47,
+        "samples": 9,
+        "module": "libstdc++.so.6.0.33",
+        "symbol": "std::ostream& std::ostream::_M_insert<long>(long)"
+      },
+      {
+        "pct": 2.2,
+        "samples": 8,
+        "module": "libstdc++.so.6.0.33",
+        "symbol": "std::ostream::sentry::sentry(std::ostream&)"
+      },
+      {
+        "pct": 2.2,
+        "samples": 8,
+        "module": "libstdc++.so.6.0.33",
+        "symbol": "0x0000000000146961"
+      },
+      {
+        "pct": 1.92,
+        "samples": 7,
+        "module": "[unknown]",
+        "symbol": "0xffffffffb6b61f10"
+      },
+      {
+        "pct": 1.65,
+        "samples": 6,
+        "module": "cbmc",
+        "symbol": "cnft::process_clause(std::vector<literalt, std::allocator<literalt> > const&, std::vector<literalt, std::allocator<literalt> >&) const"
+      },
+      {
+        "pct": 1.65,
+        "samples": 6,
+        "module": "cbmc",
+        "symbol": "dimacs_cnft::write_dimacs_clause(std::vector<literalt, std::allocator<literalt> > const&, std::ostream&, bool)"
+      },
+      {
+        "pct": 1.65,
+        "samples": 6,
+        "module": "cbmc",
+        "symbol": "sharing_treet<irept, forward_list_as_mapt<dstringt, irept> >::detach()"
+      },
+      {
+        "pct": 1.65,
+        "samples": 6,
+        "module": "libc.so.6",
+        "symbol": "0x00000000001a1679"
+      },
+      {
+        "pct": 1.37,
+        "samples": 5,
+        "module": "cbmc",
+        "symbol": "irept::find(dstringt const&) const"
+      },
+      {
+        "pct": 1.37,
+        "samples": 5,
+        "module": "cbmc",
+        "symbol": "irept::get(dstringt const&) const"
+      },
+      {
+        "pct": 1.1,
+        "samples": 4,
+        "module": "libstdc++.so.6.0.33",
+        "symbol": "std::num_put<char, std::ostreambuf_iterator<char, std::char_traits<char> > >::do_put(std::ostreambuf_iterator<char, std::char_traits<char> >, std::ios_base&, char, long) const"
+      },
+      {
+        "pct": 1.1,
+        "samples": 4,
+        "module": "libstdc++.so.6.0.33",
+        "symbol": "std::ostreambuf_iterator<char, std::char_traits<char> > std::num_put<char, std::ostreambuf_iterator<char, std::char_traits<char> > >::_M_insert_int<long>(std::ostreambuf_iterator<char, std::char_traits<char> >, std::ios_base&, char, long) const"
+      },
+      {
+        "pct": 0.82,
+        "samples": 3,
+        "module": "cbmc",
+        "symbol": "std::_Sp_counted_base<(__gnu_cxx::_Lock_policy)2>::_M_release()"
+      },
+      {
+        "pct": 0.82,
+        "samples": 3,
+        "module": "cbmc",
+        "symbol": "yyansi_clex()"
+      },
+      {
+        "pct": 0.82,
+        "samples": 3,
+        "module": "libc.so.6",
+        "symbol": "0x00000000000a9bbb"
+      },
+      {
+        "pct": 0.82,
+        "samples": 3,
+        "module": "libc.so.6",
+        "symbol": "0x00000000000a9d21"
+      },
+      {
+        "pct": 0.82,
+        "samples": 3,
+        "module": "libc.so.6",
+        "symbol": "0x00000000000ab285"
+      },
+      {
+        "pct": 0.82,
+        "samples": 3,
+        "module": "libc.so.6",
+        "symbol": "0x00000000000ab2bc"
+      },
+      {
+        "pct": 0.82,
+        "samples": 3,
+        "module": "[unknown]",
+        "symbol": "0xffffffffb7ee1171"
+      },
+      {
+        "pct": 0.55,
+        "samples": 2,
+        "module": "cbmc",
+        "symbol": "SSA_stept::SSA_stept(symex_targett::sourcet const&, goto_trace_stept::typet)"
+      },
+      {
+        "pct": 0.55,
+        "samples": 2,
+        "module": "cbmc",
+        "symbol": "cnf_clause_listt::lcnf(std::vector<literalt, std::allocator<literalt> > const&)"
+      },
+      {
+        "pct": 0.55,
+        "samples": 2,
+        "module": "cbmc",
+        "symbol": "constant_exprt::check(exprt const&, validation_modet)"
+      },
+      {
+        "pct": 0.55,
+        "samples": 2,
+        "module": "cbmc",
+        "symbol": "sort_and_join(exprt&, bool)"
+      }
+    ],
+    "perf_data": "profile-results/run_2/linked_list/perf.data",
+    "bench_dir": "profile-results/run_2/linked_list",
+    "runs": 3,
+    "elapsed_stddev": 0.5777538498081162
+  },
+  {
+    "name": "array_ops",
+    "elapsed": 3.012448605333333,
+    "timings": {
+      "Symex": 1.7024433333333333,
+      "Symex_stddev": 0.008712177301532292,
+      "Postprocess Equation": 0.002911696666666667,
+      "Postprocess Equation_stddev": 0.0010391294873274136,
+      "Solver": 2.2626666666666668e-05,
+      "Solver_stddev": 6.884243773526135e-06,
+      "Convert SSA": 0.0981794,
+      "Convert SSA_stddev": 0.006953061768746194,
+      "Post-process": 7.898333333333334e-06,
+      "Post-process_stddev": 6.528432149707411e-06,
+      "sliced_assignments": 10,
+      "sliced_assignments_stddev": 0.0,
+      "decision procedure": 0.0985633,
+      "decision procedure_stddev": 0.007014470134657354,
+      "program_steps": 16448,
+      "program_steps_stddev": 0.0
+    },
+    "functions": [
+      {
+        "pct": 8.01,
+        "samples": 155,
+        "module": "cbmc",
+        "symbol": "sharing_treet<irept, forward_list_as_mapt<dstringt, irept> >::remove_ref(tree_nodet<irept, forward_list_as_mapt<dstringt, irept>, true>*)"
+      },
+      {
+        "pct": 7.44,
+        "samples": 144,
+        "module": "libc.so.6",
+        "symbol": "malloc"
+      },
+      {
+        "pct": 5.42,
+        "samples": 105,
+        "module": "cbmc",
+        "symbol": "irept::find(dstringt const&) const"
+      },
+      {
+        "pct": 4.65,
+        "samples": 90,
+        "module": "libc.so.6",
+        "symbol": "cfree"
+      },
+      {
+        "pct": 4.34,
+        "samples": 84,
+        "module": "cbmc",
+        "symbol": "irept::get(dstringt const&) const"
+      },
+      {
+        "pct": 3.77,
+        "samples": 73,
+        "module": "cbmc",
+        "symbol": "sharing_treet<irept, forward_list_as_mapt<dstringt, irept> >::detach()"
+      },
+      {
+        "pct": 2.48,
+        "samples": 48,
+        "module": "libstdc++.so.6.0.33",
+        "symbol": "std::basic_ostream<char, std::char_traits<char> >& std::__ostream_insert<char, std::char_traits<char> >(std::basic_ostream<char, std::char_traits<char> >&, char const*, long)"
+      },
+      {
+        "pct": 2.12,
+        "samples": 41,
+        "module": "cbmc",
+        "symbol": "std::_Hashtable<std::basic_string_view<char, std::char_traits<char> >, std::pair<std::basic_string_view<char, std::char_traits<char> > const, unsigned int>, std::allocator<std::pair<std::basic_string_view<char, std::char_traits<char> > const, unsigned int> >, std::__detail::_Select1st, std::equal_to<std::basic_string_view<char, std::char_traits<char> > >, string_view_hasht, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits<true, false, true> >::_M_find_before_node(unsigned long, std::basic_string_view<char, std::char_traits<char> > const&, unsigned long) const [clone .isra.0]"
+      },
+      {
+        "pct": 1.96,
+        "samples": 38,
+        "module": "libc.so.6",
+        "symbol": "0x00000000000ab738"
+      },
+      {
+        "pct": 1.39,
+        "samples": 27,
+        "module": "libstdc++.so.6.0.33",
+        "symbol": "std::basic_ios<char, std::char_traits<char> >::_M_cache_locale(std::locale const&)"
+      },
+      {
+        "pct": 1.34,
+        "samples": 26,
+        "module": "cbmc",
+        "symbol": "irept::add(dstringt const&)"
+      },
+      {
+        "pct": 1.34,
+        "samples": 26,
+        "module": "libstdc++.so.6.0.33",
+        "symbol": "std::basic_streambuf<char, std::char_traits<char> >::xsputn(char const*, long)"
+      },
+      {
+        "pct": 1.29,
+        "samples": 25,
+        "module": "cbmc",
+        "symbol": "irept::add(dstringt const&, irept)"
+      },
+      {
+        "pct": 1.24,
+        "samples": 24,
+        "module": "libstdc++.so.6.0.33",
+        "symbol": "operator new(unsigned long)"
+      },
+      {
+        "pct": 0.98,
+        "samples": 19,
+        "module": "libstdc++.so.6.0.33",
+        "symbol": "std::ostream::sentry::sentry(std::ostream&)"
+      },
+      {
+        "pct": 0.93,
+        "samples": 18,
+        "module": "cbmc",
+        "symbol": "irept::operator==(irept const&) const"
+      },
+      {
+        "pct": 0.93,
+        "samples": 18,
+        "module": "libc.so.6",
+        "symbol": "0x00000000000ab2bc"
+      },
+      {
+        "pct": 0.88,
+        "samples": 17,
+        "module": "cbmc",
+        "symbol": "hash_string(std::basic_string_view<char, std::char_traits<char> >)"
+      },
+      {
+        "pct": 0.83,
+        "samples": 16,
+        "module": "libc.so.6",
+        "symbol": "0x00000000000ab2b1"
+      },
+      {
+        "pct": 0.77,
+        "samples": 15,
+        "module": "libstdc++.so.6.0.33",
+        "symbol": "std::__cxx11::basic_stringbuf<char, std::char_traits<char>, std::allocator<char> >::overflow(int)"
+      },
+      {
+        "pct": 0.72,
+        "samples": 14,
+        "module": "cbmc",
+        "symbol": "dstringt::operator<<(std::ostream&) const"
+      },
+      {
+        "pct": 0.72,
+        "samples": 14,
+        "module": "cbmc",
+        "symbol": "merge_irept::merged(irept const&)"
+      },
+      {
+        "pct": 0.72,
+        "samples": 14,
+        "module": "libstdc++.so.6.0.33",
+        "symbol": "std::ostream::put(char)"
+      },
+      {
+        "pct": 0.67,
+        "samples": 13,
+        "module": "cbmc",
+        "symbol": "ssa_exprt::check(exprt const&, validation_modet)"
+      },
+      {
+        "pct": 0.67,
+        "samples": 13,
+        "module": "cbmc",
+        "symbol": "std::_Hashtable<std::basic_string_view<char, std::char_traits<char> >, std::pair<std::basic_string_view<char, std::char_traits<char> > const, unsigned int>, std::allocator<std::pair<std::basic_string_view<char, std::char_traits<char> > const, unsigned int> >, std::__detail::_Select1st, std::equal_to<std::basic_string_view<char, std::char_traits<char> > >, string_view_hasht, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits<true, false, true> >::find(std::basic_string_view<char, std::char_traits<char> > const&)"
+      },
+      {
+        "pct": 0.62,
+        "samples": 12,
+        "module": "cbmc",
+        "symbol": "constant_exprt::check(exprt const&, validation_modet)"
+      },
+      {
+        "pct": 0.62,
+        "samples": 12,
+        "module": "cbmc",
+        "symbol": "sharing_mapt<dstringt, std::pair<ssa_exprt, unsigned long>, false, std::hash<dstringt>, std::equal_to<dstringt> >::get_leaf_node(dstringt const&) const"
+      },
+      {
+        "pct": 0.62,
+        "samples": 12,
+        "module": "libstdc++.so.6.0.33",
+        "symbol": "std::locale::locale()"
+      },
+      {
+        "pct": 0.62,
+        "samples": 12,
+        "module": "libstdc++.so.6.0.33",
+        "symbol": "std::ostream& std::ostream::_M_insert<long>(long)"
+      },
+      {
+        "pct": 0.57,
+        "samples": 11,
+        "module": "cbmc",
+        "symbol": "simplify_exprt::simplify_node_preorder(exprt const&)"
+      }
+    ],
+    "perf_data": "profile-results/run_2/array_ops/perf.data",
+    "bench_dir": "profile-results/run_2/array_ops",
+    "runs": 3,
+    "elapsed_stddev": 0.0001286581951888373
+  },
+  {
+    "name": "structs",
+    "elapsed": 1.010161369333332,
+    "timings": {
+      "Symex": 0.016967766666666665,
+      "Symex_stddev": 0.00010274299651720162,
+      "Postprocess Equation": 1.8901333333333335e-05,
+      "Postprocess Equation_stddev": 5.976463614323551e-06,
+      "program_steps": 312,
+      "program_steps_stddev": 0.0,
+      "sliced_assignments": 0,
+      "sliced_assignments_stddev": 0.0
+    },
+    "functions": [
+      {
+        "pct": 5.71,
+        "samples": 4,
+        "module": "cbmc",
+        "symbol": "irept::add(dstringt const&)"
+      },
+      {
+        "pct": 5.71,
+        "samples": 4,
+        "module": "libc.so.6",
+        "symbol": "cfree"
+      },
+      {
+        "pct": 4.29,
+        "samples": 3,
+        "module": "cbmc",
+        "symbol": "yyansi_clex()"
+      },
+      {
+        "pct": 4.29,
+        "samples": 3,
+        "module": "libc.so.6",
+        "symbol": "malloc"
+      },
+      {
+        "pct": 2.86,
+        "samples": 2,
+        "module": "cbmc",
+        "symbol": "irept::find(dstringt const&) const"
+      },
+      {
+        "pct": 2.86,
+        "samples": 2,
+        "module": "[unknown]",
+        "symbol": "0xffffffffb7ee1171"
+      },
+      {
+        "pct": 1.43,
+        "samples": 1,
+        "module": "cbmc",
+        "symbol": "c_typecheck_baset::typecheck_compound_type(struct_union_typet&)"
+      },
+      {
+        "pct": 1.43,
+        "samples": 1,
+        "module": "cbmc",
+        "symbol": "convert_integer_literal(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)"
+      },
+      {
+        "pct": 1.43,
+        "samples": 1,
+        "module": "cbmc",
+        "symbol": "dstringt::operator<<(std::ostream&) const"
+      },
+      {
+        "pct": 1.43,
+        "samples": 1,
+        "module": "cbmc",
+        "symbol": "irept::add(dstringt const&, irept)"
+      },
+      {
+        "pct": 1.43,
+        "samples": 1,
+        "module": "cbmc",
+        "symbol": "irept::get_bool(dstringt const&) const"
+      },
+      {
+        "pct": 1.43,
+        "samples": 1,
+        "module": "cbmc",
+        "symbol": "make_identifier()"
+      },
+      {
+        "pct": 1.43,
+        "samples": 1,
+        "module": "cbmc",
+        "symbol": "sharing_treet<irept, forward_list_as_mapt<dstringt, irept> >::detach()"
+      },
+      {
+        "pct": 1.43,
+        "samples": 1,
+        "module": "cbmc",
+        "symbol": "sharing_treet<irept, forward_list_as_mapt<dstringt, irept> >::remove_ref(tree_nodet<irept, forward_list_as_mapt<dstringt, irept>, true>*)"
+      },
+      {
+        "pct": 1.43,
+        "samples": 1,
+        "module": "cbmc",
+        "symbol": "std::_Hashtable<exprt, exprt, std::allocator<exprt>, std::__detail::_Identity, std::equal_to<exprt>, irep_hash, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits<true, true, true> >::find(exprt const&)"
+      },
+      {
+        "pct": 1.43,
+        "samples": 1,
+        "module": "cbmc",
+        "symbol": "to_integer(constant_exprt const&, BigInt&)"
+      },
+      {
+        "pct": 1.43,
+        "samples": 1,
+        "module": "cbmc",
+        "symbol": "yyansi_cparse()"
+      },
+      {
+        "pct": 1.43,
+        "samples": 1,
+        "module": "libc.so.6",
+        "symbol": "0x0000000000057bbb"
+      },
+      {
+        "pct": 1.43,
+        "samples": 1,
+        "module": "libc.so.6",
+        "symbol": "0x00000000000a9b90"
+      },
+      {
+        "pct": 1.43,
+        "samples": 1,
+        "module": "libc.so.6",
+        "symbol": "0x00000000000a9b98"
+      },
+      {
+        "pct": 1.43,
+        "samples": 1,
+        "module": "libc.so.6",
+        "symbol": "0x00000000000a9d42"
+      },
+      {
+        "pct": 1.43,
+        "samples": 1,
+        "module": "libc.so.6",
+        "symbol": "0x00000000000ab240"
+      },
+      {
+        "pct": 1.43,
+        "samples": 1,
+        "module": "libc.so.6",
+        "symbol": "0x00000000000ab29b"
+      },
+      {
+        "pct": 1.43,
+        "samples": 1,
+        "module": "libc.so.6",
+        "symbol": "0x00000000000ab2bf"
+      },
+      {
+        "pct": 1.43,
+        "samples": 1,
+        "module": "libc.so.6",
+        "symbol": "0x00000000000ab738"
+      },
+      {
+        "pct": 1.43,
+        "samples": 1,
+        "module": "libc.so.6",
+        "symbol": "0x00000000001a197f"
+      },
+      {
+        "pct": 1.43,
+        "samples": 1,
+        "module": "libstdc++.so.6.0.33",
+        "symbol": "operator delete(void*)@plt"
+      },
+      {
+        "pct": 1.43,
+        "samples": 1,
+        "module": "libstdc++.so.6.0.33",
+        "symbol": "std::_Rb_tree_rebalance_for_erase(std::_Rb_tree_node_base*, std::_Rb_tree_node_base&)"
+      },
+      {
+        "pct": 1.43,
+        "samples": 1,
+        "module": "libstdc++.so.6.0.33",
+        "symbol": "std::basic_ios<char, std::char_traits<char> >::_M_cache_locale(std::locale const&)"
+      },
+      {
+        "pct": 1.43,
+        "samples": 1,
+        "module": "libstdc++.so.6.0.33",
+        "symbol": "std::basic_streambuf<char, std::char_traits<char> >::xsgetn(char*, long)"
+      }
+    ],
+    "perf_data": "profile-results/run_2/structs/perf.data",
+    "bench_dir": "profile-results/run_2/structs",
+    "runs": 3,
+    "elapsed_stddev": 2.907468177680111e-05
+  }
+]
