@@ -2590,9 +2590,13 @@ std::string expr2ct::convert_code_asm(
 
   if(src.get_flavor()==ID_gcc)
   {
-    if(src.operands().size()==5)
+    // The optional sixth operand, the variable that selects the label an asm
+    // goto statement jumps to, is internal to CBMC: in C, the statement jumps
+    // to the label directly.
+    if(src.operands().size() == 5 || src.operands().size() == 6)
     {
-      dest+="asm(";
+      const exprt &labels = src.operands()[4];
+      dest += labels.operands().empty() ? "asm(" : "asm goto(";
       dest+=convert(src.op0());
       if(!src.operands()[1].operands().empty() ||
          !src.operands()[2].operands().empty() ||
@@ -2641,6 +2645,20 @@ std::string expr2ct::convert_code_asm(
             dest += convert(to_unary_expr(*it).op());
           else
             dest+=convert(*it);
+        }
+
+        // labels (asm goto)
+        if(!labels.operands().empty())
+        {
+          dest += " : ";
+          bool first = true;
+          for(const auto &label : labels.operands())
+          {
+            if(!first)
+              dest += ", ";
+            first = false;
+            dest += clean_identifier(label.get(ID_identifier));
+          }
         }
       }
       dest+=");";

@@ -1,0 +1,25 @@
+CORE gcc-only
+main.i
+--arch x86_64
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 73 jump label disabled path: FAILURE$
+^\[main\.assertion\.2\] line 75 jump label enabled path: FAILURE$
+^\[main\.assertion\.3\] line 78 store does not fault: FAILURE$
+^\[main\.assertion\.4\] line 81 bit 70 set: SUCCESS$
+^\[main\.assertion\.5\] line 92 discarded annotation: SUCCESS$
+^\[main\.assertion\.6\] line 100 data without label references: SUCCESS$
+approximating inline assembly statement at .* line 15 function arch_static_branch_jump: data in section __jump_table refers to label 1b
+approximating inline assembly statement at .* line 36 function put_user: data in section __ex_table refers to label 1b
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+approximating inline assembly statement at .* function (set_bit|main)
+--
+Data in another section that refers to a label of the statement records the
+label for run-time patching (jump tables) or as the continuation of a fault
+(exception tables), so these statements are approximated: on hardware, the
+static branch goes either way, depending on how the kernel patched it, and
+the store may fault. The lock prefixes recorded in .smp_locks, discarded
+sections, and data that refers to no label do not change the effect of the
+statement, which is interpreted.
