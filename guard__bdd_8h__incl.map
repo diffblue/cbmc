@@ -1,23 +1,24 @@
 <map id="/home/runner/work/cbmc/cbmc/src/analyses/guard_bdd.h" name="/home/runner/work/cbmc/cbmc/src/analyses/guard_bdd.h">
-<area shape="rect" id="Node000001" title="Guard Data Structure Implementation using BDDs." alt="" coords="35,5,264,50"/>
-<area shape="rect" id="Node000002" href="$bdd_8h.html" title="Choice between the different interface to BDD libraries." alt="" coords="82,98,218,126"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="150,48,152,83,147,82,149,53"/>
-<area shape="rect" id="Node000003" href="$bdd__mini_b_d_d_8h.html" title="Interface to miniBDD functions that are used in CBMC BDD functions should only be accessed through th..." alt="" coords="88,174,211,201"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="151,124,152,159,147,157,149,129"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="5,258,129,286"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="135,204,93,249,89,245,138,200"/>
-<area shape="rect" id="Node000005" href="$mini_b_d_d_8h.html" title="A minimalistic BDD library, following Bryant&#39;s original paper and Andersen&#39;s lecture notes." alt="" coords="153,249,312,294"/>
-<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="163,199,202,238,197,238,162,205"/>
-<area shape="rect" id="Node000006" title=" " alt="" coords="25,342,66,370"/>
-<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="184,297,82,342,80,337,182,292"/>
-<area shape="rect" id="Node000007" title=" " alt="" coords="90,342,140,370"/>
-<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="204,294,147,335,145,331,199,295"/>
-<area shape="rect" id="Node000008" title=" " alt="" coords="164,342,220,370"/>
-<area shape="poly" id="edge7_Node000005_Node000008" title=" " alt="" coords="224,293,207,330,204,326,220,296"/>
-<area shape="rect" id="Node000009" title=" " alt="" coords="244,342,303,370"/>
-<area shape="poly" id="edge8_Node000005_Node000009" title=" " alt="" coords="245,292,263,329,258,327,242,297"/>
-<area shape="rect" id="Node000010" title=" " alt="" coords="326,342,389,370"/>
-<area shape="poly" id="edge9_Node000005_Node000010" title=" " alt="" coords="266,292,328,333,322,333,264,297"/>
-<area shape="rect" id="Node000011" title=" " alt="" coords="413,342,516,370"/>
-<area shape="poly" id="edge10_Node000005_Node000011" title=" " alt="" coords="294,292,416,336,410,337,293,297"/>
+<area shape="rect" id="Node000001" title="Guard Data Structure Implementation using BDDs." alt="" coords="79,5,308,50"/>
+<area shape="rect" id="Node000002" href="$bdd_8h.html" title="Choice between the different interface to BDD libraries." alt="" coords="126,98,262,126"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="194,48,196,83,191,82,193,53"/>
+<area shape="rect" id="Node000003" href="$bdd__mini_b_d_d_8h.html" title="Interface to miniBDD functions that are used in CBMC BDD functions should only be accessed through th..." alt="" coords="132,174,255,201"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="195,124,196,159,191,157,193,129"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="5,342,129,370"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="186,203,88,331,84,328,181,201"/>
+<area shape="rect" id="Node000005" href="$mini_b_d_d_8h.html" title="A minimalistic BDD library, following Bryant&#39;s original paper and Andersen&#39;s lecture notes." alt="" coords="202,249,361,294"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="208,199,250,238,245,239,207,205"/>
+<area shape="poly" id="edge9_Node000005_Node000004" title=" " alt="" coords="227,296,116,339,115,334,222,293"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="153,342,194,370"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="256,294,204,335,202,330,251,295"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="218,342,268,370"/>
+<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="274,293,257,330,254,326,269,296"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="292,342,348,370"/>
+<area shape="poly" id="edge7_Node000005_Node000008" title=" " alt="" coords="293,292,310,329,305,327,290,297"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="372,342,431,370"/>
+<area shape="poly" id="edge8_Node000005_Node000009" title=" " alt="" coords="314,292,373,333,367,333,312,297"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="454,342,517,370"/>
+<area shape="poly" id="edge10_Node000005_Node000010" title=" " alt="" coords="336,292,443,336,438,337,335,297"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="541,342,644,370"/>
+<area shape="poly" id="edge11_Node000005_Node000011" title=" " alt="" coords="362,291,531,337,526,338,361,297"/>
 </map>

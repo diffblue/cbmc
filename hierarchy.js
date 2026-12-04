@@ -1365,6 +1365,7 @@ var hierarchy =
     [ "restrictt", "classrestrictt.html", null ],
     [ "incremental_goto_checkert::resultt", "structincremental__goto__checkert_1_1resultt.html", null ],
     [ "simplify_exprt::resultt&lt; T &gt;", "structsimplify__exprt_1_1resultt.html", null ],
+    [ "mini_bdd_mgrt::reverse_key_hasht", "structmini__bdd__mgrt_1_1reverse__key__hasht.html", null ],
     [ "mini_bdd_mgrt::reverse_keyt", "structmini__bdd__mgrt_1_1reverse__keyt.html", null ],
     [ "smt_bit_vector_theoryt::rotate_leftt", "structsmt__bit__vector__theoryt_1_1rotate__leftt.html", null ],
     [ "smt_bit_vector_theoryt::rotate_rightt", "structsmt__bit__vector__theoryt_1_1rotate__rightt.html", null ],
