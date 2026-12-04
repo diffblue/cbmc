@@ -234,6 +234,11 @@ protected:
   /// \p argument to be a constant at compile time (see
   /// c_typecheck_compile_time_builtins.cpp).
   bool builtin_constant_p(const exprt &argument) const;
+  /// The value of `__builtin_object_size(pointer, type)` (GCC manual, "Object
+  /// Size Checking") that the front end of the compiler that the
+  /// configuration selects gives, if it knows the target of \p pointer.
+  std::optional<mp_integer>
+  builtin_object_size(const exprt &pointer, const mp_integer &type) const;
   /// The result of `__builtin_constant_p(argument)` outside constant
   /// expressions: 0 or 1 where compilers may give either answer, marked with
   /// the front-end answer for constant expressions (see

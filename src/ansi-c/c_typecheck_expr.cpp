@@ -3780,8 +3780,8 @@ exprt c_typecheck_baset::do_special_functions(
     // These are gcc extensions to provide information about
     // object sizes at compile time
     // http://gcc.gnu.org/onlinedocs/gcc/Object-Size-Checking.html
-    // Our behavior is as if it was never possible to determine the object that
-    // the pointer pointed to.
+    // The answer is the remaining size where the front end knows the target
+    // of the pointer (builtin_object_size), and "don't know" otherwise.
 
     if(expr.arguments().size()!=2)
     {
@@ -3808,19 +3808,21 @@ exprt c_typecheck_baset::do_special_functions(
       throw 0;
     }
 
-    exprt tmp;
+    if(arg1 < 0 || arg1 > 3)
+    {
+      error().source_location = f_op.source_location();
+      error() << "__builtin_object_size expects 0, 1, 2 or 3 as second "
+              << "argument, but got " << arg1 << eom;
+      throw 0;
+    }
 
-    // the following means "don't know"
-    if(arg1==0 || arg1==1)
-    {
-      tmp=from_integer(-1, size_type());
-      tmp.add_source_location()=f_op.source_location();
-    }
-    else
-    {
-      tmp=from_integer(0, size_type());
-      tmp.add_source_location()=f_op.source_location();
-    }
+    const auto known = builtin_object_size(expr.arguments()[0], arg1);
+
+    // otherwise, the following means "don't know"
+    const mp_integer unknown =
+      arg1 == 0 || arg1 == 1 ? mp_integer{-1} : mp_integer{0};
+    exprt tmp = from_integer(known.value_or(unknown), size_type());
+    tmp.add_source_location() = f_op.source_location();
 
     return tmp;
   }

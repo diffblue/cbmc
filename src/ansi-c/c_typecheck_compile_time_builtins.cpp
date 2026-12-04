@@ -9,23 +9,27 @@ Author: Kiro
 /// \file
 /// ANSI-C Language Type Checking: the built-in functions that ask what the
 /// compiler knows about an expression at compile time, __builtin_constant_p
-/// (GCC manual, "Other Built-in Functions Provided by GCC").
+/// (GCC manual, "Other Built-in Functions Provided by GCC") and
+/// __builtin_object_size (GCC manual, "Object Size Checking").
 ///
 /// The answers of GCC and Clang depend on the compiler version and on the
 /// optimisation level where the optimisers learn more than the front end
-/// does (the argument of an inlined function).  builtin_constant_pt gives
-/// the answer of the front end of the compiler that the configuration
-/// selects (modelled after gcc 13 and clang 18 without optimisation), which
-/// constant expressions need.  Outside constant expressions the answer is
-/// exact only where all compilers agree, and otherwise nondeterministic
-/// (see builtin_constant_p_answer).
+/// does (the argument of an inlined function, the target of a pointer
+/// variable).  builtin_constant_pt and builtin_object_sizet give the
+/// answers of the front end of the compiler that the configuration selects
+/// (modelled after gcc 13 and clang 18 without optimisation), which constant
+/// expressions need.  Outside constant expressions the answers are exact
+/// only where all compilers agree, and otherwise nondeterministic (see
+/// builtin_constant_p_answer).
 
 #include <util/arith_tools.h>
 #include <util/bitvector_types.h>
+#include <util/c_types.h>
 #include <util/config.h>
 #include <util/expr_util.h>
 #include <util/ieee_float.h>
 #include <util/pointer_expr.h>
+#include <util/pointer_offset_size.h>
 #include <util/simplify_expr.h>
 #include <util/std_expr.h>
 
@@ -407,6 +411,335 @@ bool c_typecheck_baset::builtin_constant_p(const exprt &argument) const
   fold_nan_builtins(e);
   return builtin_constant_pt{
     *this, config.ansi_c.mode == configt::ansi_ct::flavourt::CLANG}(e);
+}
+
+namespace
+{
+/// What the front end knows about the target of a pointer: the object, the
+/// offset of the pointer into it, and the closest surrounding subobject (GCC
+/// manual, "Object Size Checking").  The subobject is the member or the array
+/// that the designator of the target names: `s.b` for `&s.b[2]`, `buf` for
+/// `&buf[3]`, `s.a` for `&s.a`.
+struct pointer_targett
+{
+  mp_integer object_size;
+  mp_integer offset;
+  /// whether the subobject is known
+  bool designated = true;
+  /// offset of the subobject in the object, its size, and the type of its
+  /// elements (its own type if it is no array)
+  mp_integer subobject_offset;
+  std::optional<mp_integer> subobject_size;
+  typet element_type;
+};
+
+/// Decides `__builtin_object_size(pointer, type)` for the compiler that the
+/// configuration selects, where its front end knows the target of the
+/// pointer: the address of an object or of a member or element of one with
+/// constant indices, and pointer arithmetic with constants on such an
+/// address.  Both compilers do not know the targets of pointer variables or
+/// of conditional expressions with a condition that is not constant, and
+/// give no answer for an argument with side effects.  Without optimisation
+/// GCC
+///  - knows no subobject (types 1 and 3) after pointer arithmetic;
+///  - knows nothing after pointer arithmetic with a negative offset, and
+///    after the dereference of a pointer converted to another type;
+///  - knows nothing about compound literals.
+/// Clang keeps the subobject while pointer arithmetic counts the elements of
+/// an array and stays within it, and otherwise answers the size of the
+/// remaining object (type 1) or 0 (type 3).  For a conditional expression it
+/// answers the maximum (types 0 and 1) or the minimum (type 2) of the
+/// answers for its operands, and 0 for type 3.
+class builtin_object_sizet
+{
+public:
+  builtin_object_sizet(const namespacet &ns, bool clang) : ns(ns), clang(clang)
+  {
+  }
+
+  /// The value of `__builtin_object_size(pointer, type)`, if the front end
+  /// knows the target of \p pointer.
+  std::optional<mp_integer>
+  operator()(const exprt &pointer, const mp_integer &type) const
+  {
+    if(has_subexpr(pointer, ID_side_effect))
+      return {};
+    return object_size(pointer, type);
+  }
+
+private:
+  const namespacet &ns;
+  const bool clang;
+
+  std::optional<mp_integer>
+  object_size(const exprt &pointer, const mp_integer &type) const
+  {
+    // a conversion between pointer types does not change the target
+    if(
+      pointer.id() == ID_typecast &&
+      to_typecast_expr(pointer).op().type().id() == ID_pointer)
+    {
+      return object_size(to_typecast_expr(pointer).op(), type);
+    }
+
+    if(const auto if_expr = expr_try_dynamic_cast<if_exprt>(pointer))
+      return conditional_object_size(*if_expr, type);
+
+    const auto target = pointer_target(pointer);
+    if(!target.has_value())
+      return {};
+
+    if(!clang && !target->designated && (type == 1 || type == 3))
+      return {};
+
+    if(target->offset < 0 || target->offset > target->object_size)
+      return mp_integer{0};
+    const mp_integer remaining = target->object_size - target->offset;
+
+    // types 0 and 2 count the bytes to the end of the object
+    if(type == 0 || type == 2)
+      return remaining;
+
+    // types 1 and 3 count the bytes to the end of the subobject; when the
+    // subobject is unknown, type 1 is an upper bound and type 3 a lower one
+    if(!target->designated || !target->subobject_size.has_value())
+      return type == 1 ? remaining : mp_integer{0};
+    const mp_integer subobject_remaining =
+      target->subobject_offset + *target->subobject_size - target->offset;
+    return std::max(mp_integer{0}, std::min(remaining, subobject_remaining));
+  }
+
+  std::optional<mp_integer>
+  conditional_object_size(const if_exprt &if_expr, const mp_integer &type) const
+  {
+    const exprt condition = simplify_expr(if_expr.cond(), ns);
+    if(condition.is_constant())
+    {
+      return object_size(
+        condition != 0 && condition != false ? if_expr.true_case()
+                                             : if_expr.false_case(),
+        type);
+    }
+    if(!clang)
+      return {};
+    const auto true_case = object_size(if_expr.true_case(), type);
+    const auto false_case = object_size(if_expr.false_case(), type);
+    if(!true_case.has_value() || !false_case.has_value())
+      return {};
+    if(type == 3)
+      return mp_integer{0};
+    return type == 2 ? std::min(*true_case, *false_case)
+                     : std::max(*true_case, *false_case);
+  }
+
+  static typet unqualified(typet type)
+  {
+    type.remove(ID_C_constant);
+    type.remove(ID_C_volatile);
+    type.remove(ID_C_restricted);
+    return type;
+  }
+
+  std::optional<mp_integer> size(const typet &type) const
+  {
+    const auto bytes = pointer_offset_size(type, ns);
+    if(!bytes.has_value())
+      return {};
+    return bytes->get();
+  }
+
+  std::optional<mp_integer> constant_integer(const exprt &e) const
+  {
+    return numeric_cast<mp_integer>(simplify_expr(e, ns));
+  }
+
+  /// The target of the pointer \p pointer.
+  std::optional<pointer_targett> pointer_target(const exprt &pointer) const
+  {
+    if(pointer.type().id() != ID_pointer)
+      return {};
+
+    if(pointer.id() == ID_typecast)
+    {
+      // a conversion between pointer types does not change the target
+      const exprt &op = to_typecast_expr(pointer).op();
+      if(op.type().id() != ID_pointer)
+        return {};
+      return pointer_target(op);
+    }
+
+    if(pointer.id() == ID_address_of)
+      return lvalue_target(to_address_of_expr(pointer).object());
+
+    if(pointer.id() == ID_comma)
+      return pointer_target(to_binary_expr(pointer).op1());
+
+    if(pointer.id() == ID_plus || pointer.id() == ID_minus)
+      return pointer_arithmetic_target(to_binary_expr(pointer));
+
+    return {};
+  }
+
+  /// The target of `p + n` or `p - n`.
+  std::optional<pointer_targett>
+  pointer_arithmetic_target(const binary_exprt &binary) const
+  {
+    const bool pointer_first = binary.op0().type().id() == ID_pointer;
+    const exprt &base = pointer_first ? binary.op0() : binary.op1();
+    const auto count =
+      constant_integer(pointer_first ? binary.op1() : binary.op0());
+    if(!count.has_value() || (binary.id() == ID_minus && !pointer_first))
+      return {};
+
+    auto target = pointer_target(base);
+    if(!target.has_value())
+      return {};
+
+    // pointer arithmetic on void * is a GCC extension that counts bytes
+    const typet &pointee = to_pointer_type(base.type()).base_type();
+    const auto element_size =
+      pointee.id() == ID_empty ? std::optional<mp_integer>{1} : size(pointee);
+    if(!element_size.has_value() || *element_size == 0)
+      return {};
+
+    const mp_integer delta =
+      (binary.id() == ID_minus ? -*count : *count) * *element_size;
+    if(delta == 0)
+      return target;
+    if(!clang && delta < 0)
+      return {};
+    target->offset += delta;
+
+    // Clang keeps the subobject while the arithmetic counts its elements and
+    // stays within it, up to one past its end
+    if(
+      clang && target->designated &&
+      unqualified(pointee) == unqualified(target->element_type) &&
+      target->subobject_size.has_value())
+    {
+      const mp_integer index = target->offset - target->subobject_offset;
+      target->designated = index >= 0 && index <= *target->subobject_size &&
+                           index % *element_size == 0;
+    }
+    else
+      target->designated = false;
+    return target;
+  }
+
+  /// The target of `&lvalue`.
+  std::optional<pointer_targett> lvalue_target(const exprt &lvalue) const
+  {
+    if(
+      lvalue.id() == ID_symbol || lvalue.id() == ID_string_constant ||
+      lvalue.id() == ID_array || (clang && lvalue.id() == ID_compound_literal))
+    {
+      if(lvalue.type().id() == ID_code)
+        return {};
+      const auto object_size = size(lvalue.type());
+      if(!object_size.has_value())
+        return {};
+      pointer_targett target;
+      target.object_size = *object_size;
+      target.offset = 0;
+      target.subobject_offset = 0;
+      target.subobject_size = *object_size;
+      target.element_type = lvalue.type();
+      return target;
+    }
+
+    if(lvalue.id() == ID_dereference)
+    {
+      // `*p' designates the element that p points to; the subobject is
+      // unknown if p points to another type
+      const exprt &pointer = to_dereference_expr(lvalue).pointer();
+      auto target = pointer_target(pointer);
+      if(!target.has_value())
+        return {};
+      if(
+        unqualified(to_pointer_type(pointer.type()).base_type()) !=
+        unqualified(target->element_type))
+      {
+        if(!clang)
+          return {};
+        target->designated = false;
+      }
+      return target;
+    }
+
+    // the left operand has no side effect
+    if(lvalue.id() == ID_comma)
+      return lvalue_target(to_binary_expr(lvalue).op1());
+
+    if(lvalue.id() == ID_member)
+      return member_target(to_member_expr(lvalue));
+
+    if(lvalue.id() == ID_index)
+      return index_target(to_index_expr(lvalue));
+
+    return {};
+  }
+
+  /// The target of `&compound.member`: the member is the subobject.
+  std::optional<pointer_targett> member_target(const member_exprt &member) const
+  {
+    auto target = lvalue_target(member.compound());
+    if(!target.has_value())
+      return {};
+    const typet &compound_type = member.compound().type();
+    if(compound_type.id() == ID_struct || compound_type.id() == ID_struct_tag)
+    {
+      const struct_typet &struct_type =
+        compound_type.id() == ID_struct_tag
+          ? ns.follow_tag(to_struct_tag_type(compound_type))
+          : to_struct_type(compound_type);
+      const auto offset =
+        member_offset(struct_type, member.get_component_name(), ns);
+      if(!offset.has_value())
+        return {};
+      target->offset += offset->get();
+    }
+    else if(
+      compound_type.id() != ID_union && compound_type.id() != ID_union_tag)
+    {
+      return {};
+    }
+    target->subobject_offset = target->offset;
+    target->subobject_size = size(member.type());
+    target->element_type = member.type();
+    return target;
+  }
+
+  /// The target of `&array[index]`: the array is the subobject.
+  std::optional<pointer_targett>
+  index_target(const index_exprt &index_expr) const
+  {
+    const auto index = constant_integer(index_expr.index());
+    if(!index.has_value() || index_expr.array().type().id() != ID_array)
+      return {};
+    auto target = lvalue_target(index_expr.array());
+    if(!target.has_value())
+      return {};
+    const typet &element_type =
+      to_array_type(index_expr.array().type()).element_type();
+    const auto element_size = size(element_type);
+    if(!element_size.has_value())
+      return {};
+    target->subobject_offset = target->offset;
+    target->subobject_size = size(index_expr.array().type());
+    target->element_type = element_type;
+    target->offset += *index * *element_size;
+    return target;
+  }
+};
+} // namespace
+
+std::optional<mp_integer> c_typecheck_baset::builtin_object_size(
+  const exprt &pointer,
+  const mp_integer &type) const
+{
+  return builtin_object_sizet{
+    *this,
+    config.ansi_c.mode == configt::ansi_ct::flavourt::CLANG}(pointer, type);
 }
 
 // The answers outside constant expressions.
