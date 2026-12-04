@@ -21,7 +21,7 @@ Author: Daniel Kroening, kroening@kroening.com
  * \date   Mon Sep 28 00:00:00 BST 2009
 */
 
-#include <list>
+#include <deque>
 #include <map>
 #include <stack>
 #include <string>
@@ -118,7 +118,11 @@ public:
   var_tablet var_table;
 
 protected:
-  typedef std::list<mini_bdd_nodet> nodest;
+  // Nodes are addressed by pointer from reverse_map and from mini_bddt.
+  // push_back must not move existing elements, which rules out std::vector.
+  // std::deque has the same guarantee and packs nodes into blocks, so
+  // successive nodes share cache lines. std::list does not.
+  typedef std::deque<mini_bdd_nodet> nodest;
   nodest nodes;
   mini_bddt true_bdd, false_bdd;
 
