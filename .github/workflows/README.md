@@ -48,3 +48,14 @@ job, which builds CBMC with coverage information on, and then runs the tests,
 finally uploading the results to [Codecov](https://about.codecov.io) which
 then updates pull request with coverage statistics after the job has finished
 running.
+
+## Maven downloads
+
+Building the Java models library and the classes of the JBMC regression tests
+downloads Maven plugins and their dependencies. Maven Central answers with
+HTTP 429 ("Too Many Requests") when an IP address downloads too much, and
+GitHub-hosted runners share their addresses with other users' jobs. Every job
+that runs Maven therefore uses the `setup-maven` action in
+`.github/actions/setup-maven` after installing Maven: it makes Maven download
+from Google's mirror of Maven Central, with Maven Central as fallback, and
+caches the local Maven repository. Add it to new jobs that build JBMC.
