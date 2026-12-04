@@ -1,0 +1,22 @@
+CORE gcc-only
+main.c
+
+^EXIT=10$
+^SIGNAL=0$
+^havocking the objects reachable at file main\.c line 87 function main: some pointers have more than 64 possible values, and are assigned arbitrary values$
+^\[main\.assertion\.1\] line 88 many candidates: FAILURE$
+^\[main\.assertion\.2\] line 89 previous value: FAILURE$
+^\[main\.assertion\.3\] line 90 few candidates: SUCCESS$
+^\[main\.assertion\.4\] line 95 write through the pointer: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+Symbolic execution restricts each pointer stored in an object that the
+havoc_reachable statement changes to its candidate values (previous values,
+addresses of reachable objects, null) only if there are at most 64 of them.
+Restricting p to the first 64 candidates would exclude &g69, which the
+assembly may store in p.
+The value set of such an arbitrary pointer must contain the reachable objects
+of a compatible type, such as g69, even if no pointer pointed to them:
+otherwise, writing through p cannot change g69.

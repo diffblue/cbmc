@@ -1,0 +1,19 @@
+CORE gcc-only
+main.c
+
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 7 initial rounding mode: SUCCESS$
+^\[main\.assertion\.2\] line 10 rounding mode set by fldcw: SUCCESS$
+^\[main\.assertion\.3\] line 16 fnstcw rounding mode: SUCCESS$
+^\[main\.assertion\.4\] line 17 precision control: FAILURE$
+^\[main\.assertion\.5\] line 19 exception masks: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+inline assembly statement at
+--
+The x87 control word instructions are modeled using the operand they refer
+to. fstcw and fnstcw store the rounding mode in bits 10 and 11; they used to
+store 0 in the other bits, which made CBMC prove properties that fail on
+hardware.
