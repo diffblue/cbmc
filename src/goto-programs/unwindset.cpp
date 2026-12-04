@@ -57,8 +57,9 @@ void unwindsett::parse_unwindset_one_loop(
     // The loop id can take four forms:
     // 1) Just a function name to limit recursion.
     // 2) F.N where F is a function name and N is a loop number.
-    // 3) F.L-N where F is a function name and N is the index of a loop that is
-    //    not a pseudo-loop (see real_loops).
+    // 3) F.L-N or F.L-N-S where F is a function name, N is the index of a
+    //    loop that is not a pseudo-loop (see real_loops), and S is a sketch
+    //    of that loop (see loop_sketch).
     // 4) F.L where F is a function name and L is a label.
     const symbol_table_baset &symbol_table = goto_model.get_symbol_table();
     const symbolt *maybe_fn = symbol_table.lookup(id);
@@ -116,15 +117,23 @@ void unwindsett::parse_unwindset_one_loop(
 
       if(has_prefix(loop_nr_label, real_loop_id_prefix))
       {
-        const auto index = real_loop_index(loop_nr_label);
-        if(!index.has_value())
+        const auto real_id = parse_real_loop_id(loop_nr_label);
+        if(!real_id.has_value())
         {
           throw invalid_command_line_argument_exceptiont{
             "invalid loop identifier " + id, "unwindset"};
         }
 
-        const auto loops = real_loops(ns, goto_function.body);
-        if(*index >= loops.size())
+        const auto resolution =
+          resolve_real_loop_id(ns, function_id, goto_function.body, *real_id);
+        if(resolution.warning.has_value())
+        {
+          messaget log{message_handler};
+          log.warning() << "loop identifier " << id
+                        << " provided with unwindset: " << *resolution.warning
+                        << messaget::eom;
+        }
+        if(!resolution.loop.has_value())
         {
           messaget log{message_handler};
           log.warning() << "loop identifier " << id
@@ -133,7 +142,8 @@ void unwindsett::parse_unwindset_one_loop(
           return;
         }
 
-        id = function_id + "." + std::to_string(loops[*index]->loop_number);
+        id =
+          function_id + "." + std::to_string((*resolution.loop)->loop_number);
       }
       else if(isdigit(loop_nr_label[0]))
       {
