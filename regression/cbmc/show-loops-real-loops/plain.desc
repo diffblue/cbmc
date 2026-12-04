@@ -5,10 +5,10 @@ activate-multi-line-match
 ^EXIT=0$
 ^SIGNAL=0$
 Loop main\.0:\n  file main\.c line 11 function main\n  pseudo-loop, never iterates\n
-Loop main\.1:\n  file main\.c line 14 function main\n  real loop main\.L-0\n
-Loop main\.2:\n  file main\.c line 12 function main\n  real loop main\.L-1\n
+Loop main\.1:\n  file main\.c line 14 function main\n  real loop main\.L-0-[0-9a-f]{16}\n
+Loop main\.2:\n  file main\.c line 12 function main\n  real loop main\.L-1-[0-9a-f]{16}\n
 Loop main\.3:\n  file main\.c line 17 function main\n  pseudo-loop, never iterates\n
-Loop main\.4:\n  file main\.c line 19 function main\n  real loop main\.L-2\n
+Loop main\.4:\n  file main\.c line 19 function main\n  real loop main\.L-2-[0-9a-f]{16}\n
 --
 ^warning: ignoring
 --

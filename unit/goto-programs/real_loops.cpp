@@ -56,16 +56,34 @@ SCENARIO("real_loops", "[core][goto-programs][real_loops]")
   }
 }
 
-SCENARIO("real_loop_index", "[core][goto-programs][real_loops]")
+SCENARIO("real-loop IDs", "[core][goto-programs][real_loops]")
 {
   REQUIRE(real_loop_id("main", 3) == "main.L-3");
-  REQUIRE(real_loop_index("L-0") == 0);
-  REQUIRE(real_loop_index("L-12") == 12);
-  REQUIRE_FALSE(real_loop_index("L-").has_value());
-  REQUIRE_FALSE(real_loop_index("L-x").has_value());
-  REQUIRE_FALSE(real_loop_index("L--1").has_value());
-  REQUIRE_FALSE(real_loop_index("L-1x").has_value());
-  REQUIRE_FALSE(real_loop_index("L1").has_value());
-  REQUIRE_FALSE(real_loop_index("1").has_value());
-  REQUIRE_FALSE(real_loop_index("label").has_value());
+  REQUIRE(real_loop_id("main", 3, 0xff) == "main.L-3-00000000000000ff");
+
+  const auto plain = parse_real_loop_id("L-12");
+  REQUIRE(plain.has_value());
+  REQUIRE(plain->index == 12);
+  REQUIRE_FALSE(plain->sketch.has_value());
+
+  const auto with_sketch = parse_real_loop_id("L-3-0123456789ABCdef");
+  REQUIRE(with_sketch.has_value());
+  REQUIRE(with_sketch->index == 3);
+  REQUIRE(with_sketch->sketch == 0x0123456789abcdef);
+
+  for(const char *invalid :
+      {"L-",
+       "L-x",
+       "L--1",
+       "L-1x",
+       "L1",
+       "1",
+       "label",
+       "L-3-",
+       "L-3-0123",
+       "L-3-0123456789abcdef0",
+       "L-3-0123456789abcdeg"})
+  {
+    REQUIRE_FALSE(parse_real_loop_id(invalid).has_value());
+  }
 }

@@ -320,7 +320,11 @@ unwind loop \fIL\fR with a bound of \fIB\fR, optionally restricted to thread
 \fB\-\-unwind\fR (use \fB\-\-show\-loops\fR to get the loop IDs).
 \fIL\fR may be a loop ID such as \fBmain.0\fR, which counts all loops of
 \fBmain\fR, or \fBmain.L\-0\fR, which does not count pseudo\-loops such as
-\fBdo { ... } while(0)\fR
+\fBdo { ... } while(0)\fR.
+The latter may be followed by the sketch that \fB\-\-show\-loops\fR
+prints, as in \fBmain.L\-0\-0123456789abcdef\fR, to find the loop again
+after other loops were inserted before it or the loop was edited; a
+warning then gives the current loop ID
 .TP
 \fB\-\-incremental\-loop\fR L
 check properties after each unwinding

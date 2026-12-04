@@ -48,6 +48,7 @@ ExcludedTests = list(map(lambda s: os.path.join(test_base_dir, s[0], s[1]), [
     ['show-loops-real-loops', 'plain.desc'],
     ['show-loops-real-loops', 'xml.desc'],
     ['show-loops-real-loops', 'json.desc'],
+    ['unwindset-loop-sketch', 'show-loops.desc'],
     # this one wants show-properties instead producing a trace
     ['show_properties1', 'test.desc'],
     # program-only instead of trace
