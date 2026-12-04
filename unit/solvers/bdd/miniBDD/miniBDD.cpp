@@ -386,3 +386,67 @@ SCENARIO("miniBDD restrict", "[core][solver][miniBDD]")
     REQUIRE(exists(parity, vars.back().var()).is_true());
   }
 }
+
+/// \return The value of \p f for \p assignment, whose bit `i - 1` is the
+///   value of the variable with index i
+static bool evaluate(const mini_bddt &f, unsigned assignment)
+{
+  const mini_bddt *node = &f;
+  while(!node->is_constant())
+  {
+    node =
+      ((assignment >> (node->var() - 1)) & 1) ? &node->high() : &node->low();
+  }
+  return node->is_true();
+}
+
+SCENARIO("miniBDD unique table", "[core][solver][miniBDD]")
+{
+  GIVEN("A manager with three variables")
+  {
+    mini_bdd_mgrt mgr;
+    mini_bddt a = mgr.Var("a");
+    mini_bddt b = mgr.Var("b");
+    mini_bddt c = mgr.Var("c");
+    const std::size_t baseline = mgr.number_of_nodes();
+
+    THEN("Equivalent functions share a node, and released nodes are freed")
+    {
+      // later rounds reuse the nodes that earlier rounds released
+      for(int round = 0; round < 3; ++round)
+      {
+        mini_bddt f1 = (a & b) | c;
+        mini_bddt f2 = !(!c & !(b & a));
+        REQUIRE(f1.node_number() == f2.node_number());
+      }
+      REQUIRE(mgr.number_of_nodes() == baseline);
+    }
+
+    THEN("mk returns the node that exists for its arguments")
+    {
+      mini_bddt n1 = mgr.mk(a.var(), b, c);
+      mini_bddt n2 = mgr.mk(a.var(), b, c);
+      REQUIRE(n1.node_number() == n2.node_number());
+    }
+
+    THEN("A reused node is found under its new arguments only")
+    {
+      unsigned released;
+      {
+        mini_bddt f = a & b;
+        released = f.node_number();
+      }
+      // the node of a & b, now free, is reused for a | c
+      mini_bddt g = a | c;
+      REQUIRE(g.node_number() == released);
+      mini_bddt h = a & b;
+      REQUIRE(h.node_number() != g.node_number());
+      REQUIRE((a | c).node_number() == g.node_number());
+      for(unsigned x = 0; x < 8; ++x)
+      {
+        REQUIRE(evaluate(g, x) == ((x & 1) || (x & 4)));
+        REQUIRE(evaluate(h, x) == ((x & 1) && (x & 2)));
+      }
+    }
+  }
+}
