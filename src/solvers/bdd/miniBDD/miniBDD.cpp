@@ -208,7 +208,20 @@ protected:
   mini_bddt APP_rec(const mini_bddt &x, const mini_bddt &y);
   mini_bddt APP_non_rec(const mini_bddt &x, const mini_bddt &y);
 
-  typedef std::map<std::pair<unsigned, unsigned>, mini_bddt> Gt;
+  /// Hash of a pair of node numbers, the key of the computed table
+  struct node_pair_hasht
+  {
+    std::size_t operator()(const std::pair<unsigned, unsigned> &key) const
+    {
+      return combine_hash(key.first, key.second);
+    }
+  };
+
+  // Computed table: the result for each pair of node numbers. It is
+  // consulted at every step, so it is a hash table rather than a tree.
+  typedef std::
+    unordered_map<std::pair<unsigned, unsigned>, mini_bddt, node_pair_hasht>
+      Gt;
   Gt G;
 };
 
