@@ -14,6 +14,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <util/mp_arith.h>
 #include <util/namespace.h>
+#include <util/replace_symbol.h>
 #include <util/std_code.h>
 #include <util/symbol.h>
 #include <util/typecheck.h>
@@ -65,7 +66,12 @@ public:
 
   virtual ~c_typecheck_baset() { }
 
-  virtual void typecheck()=0;
+  void typecheck() override = 0;
+
+  /// Run typecheck() and, if it succeeded, apply the deferred array-type
+  /// updates collected during typechecking.
+  bool typecheck_main() override;
+
   virtual void typecheck_expr(exprt &expr);
   virtual void typecheck_spec_assigns(exprt::operandst &targets);
   /// Typecheck the loop invariants attached to \p code and convert each of
@@ -83,6 +89,10 @@ protected:
 
   typedef std::unordered_map<irep_idt, typet> id_type_mapt;
   id_type_mapt parameter_map;
+
+  /// Queued rewrites of symbol expressions saved with a size-less array type
+  /// before the size was refined; applied by typecheck_main().
+  unchecked_replace_symbolt pending_array_type_updates;
 
   // overload to use language specific syntax
   virtual std::string to_string(const exprt &expr);
@@ -290,6 +300,13 @@ protected:
   void move_symbol(symbolt &symbol, symbolt *&new_symbol);
   void move_symbol(symbolt &symbol)
   { symbolt *new_symbol; move_symbol(symbol, new_symbol); }
+
+  /// Queue the rewrite of references to symbol made before its array size was
+  /// refined.
+  void record_pending_array_type_update(const symbolt &symbol);
+
+  /// Rewrite the recorded symbol values and clear pending_array_type_updates.
+  void apply_pending_array_type_updates();
 
   // top-level stuff
   void typecheck_declaration(ansi_c_declarationt &);
