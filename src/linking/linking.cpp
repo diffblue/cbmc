@@ -730,10 +730,20 @@ void linkingt::duplicate_non_type_symbol(
     return;
   }
 
+  // a section attribute of either declaration places the symbol in a section
+  // (keep the first one, as GCC does within a translation unit)
+  const irep_idt old_section = old_symbol.type.get(ID_C_section);
+  const irep_idt new_section = new_symbol.type.get(ID_C_section);
+
   if(is_code_old_symbol)
     duplicate_code_symbol(old_symbol, new_symbol);
   else
     duplicate_object_symbol(old_symbol, new_symbol);
+
+  if(!old_section.empty())
+    old_symbol.type.set(ID_C_section, old_section);
+  else if(!new_section.empty())
+    old_symbol.type.set(ID_C_section, new_section);
 
   // care about flags
 
