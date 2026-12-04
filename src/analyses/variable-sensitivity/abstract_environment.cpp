@@ -384,7 +384,19 @@ bool abstract_environmentt::merge(
 void abstract_environmentt::havoc(const std::string &havoc_string)
 {
   // TODO(tkiley): error reporting
-  make_top();
+  // Each value becomes top. The values are replaced rather than removed (as
+  // make_top does), as merge only merges the values of the variables that
+  // both environments have: a variable removed here would keep the value it
+  // has in an environment that this one is merged with.
+  bottom = false;
+  std::vector<std::pair<map_keyt, abstract_object_pointert>> tops;
+  for(const auto &entry : map.get_view())
+  {
+    if(!entry.second->is_top())
+      tops.emplace_back(entry.first, entry.second->make_top());
+  }
+  for(auto &top : tops)
+    map.replace(top.first, std::move(top.second));
 }
 
 void abstract_environmentt::make_top()
