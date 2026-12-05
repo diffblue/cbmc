@@ -1,0 +1,11 @@
+CORE
+main.i
+--arch arm64 --os linux
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+On arm64 Linux, __builtin_va_copy assigned the source va_list struct converted
+to a pointer to the position member of the destination.

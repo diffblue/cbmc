@@ -1,0 +1,11 @@
+CORE
+main.i
+--arch arm64 --os linux
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+AAPCS64 defines va_list as struct __va_list, but GCC and Clang do not declare
+that tag in the translation unit, so programs may define it themselves.
