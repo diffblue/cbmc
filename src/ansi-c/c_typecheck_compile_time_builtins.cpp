@@ -20,23 +20,26 @@ Author: Kiro
 /// (modelled after gcc 13 and clang 18 without optimisation), which constant
 /// expressions need.  Outside constant expressions the answers are exact
 /// only where all compilers agree, and otherwise nondeterministic (see
-/// builtin_constant_p_answer).
+/// builtin_constant_p_answer and builtin_object_size_answer).
 
 #include <util/arith_tools.h>
 #include <util/bitvector_types.h>
 #include <util/c_types.h>
 #include <util/config.h>
+#include <util/cprover_prefix.h>
 #include <util/expr_util.h>
 #include <util/ieee_float.h>
 #include <util/pointer_expr.h>
 #include <util/pointer_offset_size.h>
 #include <util/simplify_expr.h>
 #include <util/std_expr.h>
+#include <util/symbol_table_base.h>
 
 #include "c_typecheck_base.h"
 #include "gcc_conditional_expression.h"
 
 #include <algorithm>
+#include <functional>
 #include <set>
 
 namespace
@@ -422,6 +425,9 @@ namespace
 /// `&buf[3]`, `s.a` for `&s.a`.
 struct pointer_targett
 {
+  /// the object: a symbol, a string literal, an array constant or a compound
+  /// literal
+  exprt root;
   mp_integer object_size;
   mp_integer offset;
   /// whether the subobject is known
@@ -465,6 +471,14 @@ public:
     if(has_subexpr(pointer, ID_side_effect))
       return {};
     return object_size(pointer, type);
+  }
+
+  /// The target of \p pointer, if the front end knows its object.
+  std::optional<pointer_targett> target(const exprt &pointer) const
+  {
+    if(has_subexpr(pointer, ID_side_effect))
+      return {};
+    return pointer_target(pointer);
   }
 
 private:
@@ -639,6 +653,7 @@ private:
       if(!object_size.has_value())
         return {};
       pointer_targett target;
+      target.root = lvalue;
       target.object_size = *object_size;
       target.offset = 0;
       target.subobject_offset = 0;
@@ -996,6 +1011,154 @@ bool has_evaluated_side_effect(const exprt &e, bool read, const namespacet &ns)
     [&](const exprt &op)
     { return has_evaluated_side_effect(op, read_operands, ns); });
 }
+
+/// Whether \p e contains the answer of a __builtin_dynamic_object_size,
+/// which need not be a compile-time constant.
+bool has_dynamic_object_size(const exprt &e)
+{
+  if(
+    e.find(ID_C_constant_expression_value).is_not_nil() &&
+    e.get_bool(ID_C_dynamic))
+  {
+    return true;
+  }
+  return std::any_of(
+    e.operands().begin(), e.operands().end(), has_dynamic_object_size);
+}
+
+/// The pointer \p pointer as a base pointer plus a constant number of bytes,
+/// where the base pointer can be evaluated without dereferencing a pointer,
+/// pointer arithmetic or side effects: the address of a variable, or the
+/// value of a pointer variable.
+std::optional<std::pair<exprt, mp_integer>>
+base_and_offset(const exprt &pointer, const namespacet &ns)
+{
+  if(pointer.type().id() != ID_pointer)
+    return {};
+
+  auto size = [&ns](const typet &type) -> std::optional<mp_integer>
+  {
+    if(type.id() == ID_empty)
+      return mp_integer{1};
+    const auto bytes = pointer_offset_size(type, ns);
+    if(!bytes.has_value())
+      return {};
+    return bytes->get();
+  };
+
+  std::function<std::optional<std::pair<exprt, mp_integer>>(const exprt &)>
+    lvalue = [&](const exprt &e) -> std::optional<std::pair<exprt, mp_integer>>
+  {
+    if(
+      e.id() == ID_symbol || e.id() == ID_string_constant || e.id() == ID_array)
+    {
+      if(e.type().id() == ID_code)
+        return {};
+      return std::pair<exprt, mp_integer>{address_of_exprt{e}, 0};
+    }
+    if(e.id() == ID_dereference)
+      return base_and_offset(to_dereference_expr(e).pointer(), ns);
+    if(e.id() == ID_comma)
+      return lvalue(to_binary_expr(e).op1());
+    if(e.id() == ID_member)
+    {
+      const member_exprt &member = to_member_expr(e);
+      auto result = lvalue(member.compound());
+      if(!result.has_value())
+        return {};
+      const typet &type = member.compound().type();
+      if(type.id() == ID_struct || type.id() == ID_struct_tag)
+      {
+        const struct_typet &struct_type =
+          type.id() == ID_struct_tag ? ns.follow_tag(to_struct_tag_type(type))
+                                     : to_struct_type(type);
+        const auto offset =
+          member_offset(struct_type, member.get_component_name(), ns);
+        if(!offset.has_value())
+          return {};
+        result->second += offset->get();
+      }
+      else if(type.id() != ID_union && type.id() != ID_union_tag)
+        return {};
+      return result;
+    }
+    if(e.id() == ID_index)
+    {
+      const index_exprt &index_expr = to_index_expr(e);
+      const auto index =
+        numeric_cast<mp_integer>(simplify_expr(index_expr.index(), ns));
+      const auto element_size = size(e.type());
+      if(!index.has_value() || !element_size.has_value())
+        return {};
+      auto result = lvalue(index_expr.array());
+      if(!result.has_value())
+        return {};
+      result->second += *index * *element_size;
+      return result;
+    }
+    return {};
+  };
+
+  if(pointer.id() == ID_typecast)
+  {
+    const exprt &op = to_typecast_expr(pointer).op();
+    if(op.type().id() != ID_pointer)
+      return {};
+    return base_and_offset(op, ns);
+  }
+  if(pointer.id() == ID_symbol)
+    return std::pair<exprt, mp_integer>{pointer, 0};
+  if(pointer.id() == ID_address_of)
+    return lvalue(to_address_of_expr(pointer).object());
+  if(pointer.id() == ID_comma)
+    return base_and_offset(to_binary_expr(pointer).op1(), ns);
+  if(pointer.id() == ID_plus || pointer.id() == ID_minus)
+  {
+    const binary_exprt &binary = to_binary_expr(pointer);
+    const bool pointer_first = binary.op0().type().id() == ID_pointer;
+    if(pointer.id() == ID_minus && !pointer_first)
+      return {};
+    const exprt &base = pointer_first ? binary.op0() : binary.op1();
+    const auto count = numeric_cast<mp_integer>(
+      simplify_expr(pointer_first ? binary.op1() : binary.op0(), ns));
+    const auto element_size = size(to_pointer_type(base.type()).base_type());
+    if(!count.has_value() || !element_size.has_value())
+      return {};
+    auto result = base_and_offset(base, ns);
+    if(!result.has_value())
+      return {};
+    result->second +=
+      (pointer.id() == ID_minus ? -*count : *count) * *element_size;
+    return result;
+  }
+  return {};
+}
+
+/// \p value as a constant of the unsigned type \p type, modulo its range.
+exprt unsigned_constant(const mp_integer &value, const typet &type)
+{
+  const mp_integer modulus = power(2, to_bitvector_type(type).get_width());
+  mp_integer result = value % modulus;
+  if(result < 0)
+    result += modulus;
+  return from_integer(result, type);
+}
+
+/// Whether \p pointer has the form `&a[k][0]` where `a` is an array of
+/// arrays that is no member: this is also what the decayed row `a[k]`
+/// becomes, for which GCC takes the whole array `a` as the subobject (types
+/// 1 and 3) while Clang takes the row.
+bool is_row_of_array(const exprt &pointer)
+{
+  const exprt &address = skip_typecast(pointer);
+  if(address.id() != ID_address_of)
+    return false;
+  const exprt &object = to_address_of_expr(address).object();
+  if(object.id() != ID_index || to_index_expr(object).index() != 0)
+    return false;
+  const exprt &row = to_index_expr(object).array();
+  return row.id() == ID_index && to_index_expr(row).array().id() != ID_member;
+}
 } // namespace
 
 void c_typecheck_baset::resolve_compile_time_answers(exprt &expr)
@@ -1025,9 +1188,12 @@ exprt c_typecheck_baset::builtin_constant_p_answer(
   if(has_evaluated_side_effect(e, true, *this))
     return from_integer(0, type).with_source_location(source_location);
 
-  // the answers of nested __builtin_constant_p are compile-time constants
+  // the answers of nested __builtin_constant_p and __builtin_object_size
+  // are compile-time constants, those of __builtin_dynamic_object_size need
+  // not be
+  const bool dynamic = has_dynamic_object_size(e);
   resolve_compile_time_answers(e);
-  if(constant_expressiont{*this}(e))
+  if(!dynamic && constant_expressiont{*this}(e))
     return from_integer(1, type).with_source_location(source_location);
 
   // 0 or 1; in constant expressions the front-end answer
@@ -1036,5 +1202,85 @@ exprt c_typecheck_baset::builtin_constant_p_answer(
   result.add_source_location() = source_location;
   result.add(ID_C_constant_expression_value) =
     from_integer(builtin_constant_p(e) ? 1 : 0, type);
+  return result;
+}
+
+exprt c_typecheck_baset::builtin_object_size_answer(
+  const exprt &pointer,
+  const mp_integer &type,
+  bool dynamic,
+  const source_locationt &source_location)
+{
+  const mp_integer unknown =
+    type == 0 || type == 1 ? mp_integer{-1} : mp_integer{0};
+  auto constant = [&](const mp_integer &value)
+  {
+    exprt result = from_integer(value, size_type());
+    result.add_source_location() = source_location;
+    if(dynamic)
+      result.set(ID_C_dynamic, true);
+    return result;
+  };
+
+  // documented: an argument with side effects is not evaluated, and the
+  // answer is "don't know"
+  if(has_evaluated_side_effect(pointer, true, *this))
+    return constant(unknown);
+
+  // where the target is known to GCC's front end, all 65 configurations
+  // (55 for __builtin_dynamic_object_size) give the same answer, apart from
+  // the subobject of a row of an array of arrays
+  const auto exact = builtin_object_sizet{*this, false}(pointer, type);
+  if(
+    exact.has_value() &&
+    !((type == 1 || type == 3) && is_row_of_array(pointer)))
+    return constant(*exact);
+
+  const bool clang = config.ansi_c.mode == configt::ansi_ct::flavourt::CLANG;
+  const exprt front_end_answer = from_integer(
+    builtin_object_sizet{*this, clang}(pointer, type).value_or(unknown),
+    size_type());
+
+  exprt result;
+  const auto target = builtin_object_sizet{*this, true}.target(pointer);
+  const auto base =
+    target.has_value()
+      ? std::optional<std::pair<
+          exprt,
+          mp_integer>>{{address_of_exprt{target->root}, target->offset}}
+      : base_and_offset(pointer, *this);
+  const irep_idt model = CPROVER_PREFIX "builtin_object_size";
+  if(
+    base.has_value() &&
+    (symbol_table.has_symbol(model) || !builtin_factory(model)))
+  {
+    // the end of the subobject where it is certain, else (size_t)-1
+    mp_integer subobject_end = -1;
+    if(
+      target.has_value() && target->designated &&
+      target->subobject_size.has_value())
+    {
+      subobject_end = target->subobject_offset + *target->subobject_size;
+    }
+    const symbolt &function = lookup(model);
+    const code_typet &code_type = to_code_type(function.type);
+    side_effect_expr_function_callt call{
+      function.symbol_expr(),
+      {typecast_exprt::conditional_cast(
+         base->first, code_type.parameters()[0].type()),
+       unsigned_constant(base->second, code_type.parameters()[1].type()),
+       unsigned_constant(subobject_end, code_type.parameters()[2].type()),
+       from_integer(type, code_type.parameters()[3].type())},
+      code_type.return_type(),
+      source_location};
+    result = typecast_exprt::conditional_cast(call, size_type());
+  }
+  else
+    result = side_effect_expr_nondett{size_type(), source_location};
+
+  result.add_source_location() = source_location;
+  result.add(ID_C_constant_expression_value) = front_end_answer;
+  if(dynamic)
+    result.set(ID_C_dynamic, true);
   return result;
 }

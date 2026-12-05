@@ -247,6 +247,16 @@ protected:
     const exprt &argument,
     const typet &type,
     const source_locationt &source_location) const;
+  /// The result of `__builtin_object_size(pointer, type)` or, if \p dynamic,
+  /// `__builtin_dynamic_object_size(pointer, type)` outside constant
+  /// expressions: exact where all compilers agree, otherwise any value that
+  /// compilers may give, marked with the front-end answer for constant
+  /// expressions.
+  exprt builtin_object_size_answer(
+    const exprt &pointer,
+    const mp_integer &type,
+    bool dynamic,
+    const source_locationt &source_location);
   /// Replace the results of __builtin_constant_p and __builtin_object_size
   /// in \p expr by the answers that the front end gives, which constant
   /// expressions need.

@@ -3780,8 +3780,8 @@ exprt c_typecheck_baset::do_special_functions(
     // These are gcc extensions to provide information about
     // object sizes at compile time
     // http://gcc.gnu.org/onlinedocs/gcc/Object-Size-Checking.html
-    // The answer is the remaining size where the front end knows the target
-    // of the pointer (builtin_object_size), and "don't know" otherwise.
+    // The answer is exact where all compilers agree, and otherwise any value
+    // that they may give (builtin_object_size_answer).
 
     if(expr.arguments().size()!=2)
     {
@@ -3816,15 +3816,11 @@ exprt c_typecheck_baset::do_special_functions(
       throw 0;
     }
 
-    const auto known = builtin_object_size(expr.arguments()[0], arg1);
-
-    // otherwise, the following means "don't know"
-    const mp_integer unknown =
-      arg1 == 0 || arg1 == 1 ? mp_integer{-1} : mp_integer{0};
-    exprt tmp = from_integer(known.value_or(unknown), size_type());
-    tmp.add_source_location() = f_op.source_location();
-
-    return tmp;
+    return builtin_object_size_answer(
+      expr.arguments()[0],
+      arg1,
+      identifier == "__builtin_dynamic_object_size",
+      f_op.source_location());
   }
   else if(identifier=="__builtin_choose_expr")
   {
