@@ -245,6 +245,18 @@ protected:
   typecheck_shadow_memory_builtin(const side_effect_expr_function_callt &expr);
   virtual exprt
   typecheck_shuffle_vector(const side_effect_expr_function_callt &expr);
+  /// GCC's arm_neon.h implements most NEON intrinsics with built-in functions,
+  /// and GCC 13 and later declare some intrinsics only when they process
+  /// `#pragma GCC aarch64 "arm_neon.h"`. builtin_factory declares these
+  /// without a body (see gcc_builtin_headers_aarch64.h). Give those that
+  /// rearrange the bits of vectors their meaning: vreinterpret*, vget_low_*,
+  /// vget_high_*, vcombine_* and the built-ins get_low*, get_high*,
+  /// vget_lo_half*, vget_hi_half* and combine* that implement them.
+  /// \param expr: a call, with type-checked function and arguments
+  /// \return the value of the call, or nil if \p expr is a call of another
+  ///   function
+  exprt
+  typecheck_gcc_aarch64_neon_intrinsic(side_effect_expr_function_callt &expr);
   void disallow_subexpr_by_id(
     const exprt &,
     const irep_idt &,
