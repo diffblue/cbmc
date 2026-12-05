@@ -1,0 +1,13 @@
+CORE
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+All null pointers point to the same object.  The value set of a null pointer
+has the null object typed with the type the pointer points to; comparing the
+objects of two null pointers of different types must not take these for
+different objects.

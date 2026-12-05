@@ -1,0 +1,15 @@
+CORE
+main.c
+--program-only
+^\(\d+\) ASSERT\(
+^EXIT=0$
+^SIGNAL=0$
+--
+^\(\d+\) ASSERT\(.*__CPROVER_OBJECT_SIZE\(p!.*== 10
+^\(\d+\) ASSERT\(.*IS_INVALID_POINTER\(p!
+^\(\d+\) ASSERT\(.*__CPROVER_OBJECT_SIZE\(q!.*== sizeof
+^\(\d+\) ASSERT\(.*IS_INVALID_POINTER\(q!
+^warning: ignoring
+--
+Symbolic execution folds the object sizes and the validity checks of p and q
+with the help of the value sets, so that the solver does not see them.
