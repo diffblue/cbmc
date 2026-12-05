@@ -29,7 +29,6 @@ Author: Remi Delmas, delmarsd@amazon.com
 #include <ansi-c/goto-conversion/goto_convert_functions.h>
 #include <goto-instrument/generate_function_bodies.h>
 #include <goto-instrument/unwind.h>
-#include <linking/static_lifetime_init.h>
 
 #include "dfcc_utils.h"
 

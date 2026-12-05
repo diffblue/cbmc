@@ -22,6 +22,7 @@ Date:   December 2016
 
 #include "goto_functions.h"
 #include "goto_model.h"
+#include "initialize_function.h"
 
 void slice_global_inits(
   goto_modelt &goto_model,

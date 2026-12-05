@@ -12,6 +12,7 @@ Author: Remi Delmas, delmarsd@amazon.com
 #include <util/prefix.h>
 #include <util/string_utils.h>
 
+#include <goto-programs/initialize_function.h>
 #include <goto-programs/remove_skip.h>
 #include <goto-programs/remove_unused_functions.h>
 
