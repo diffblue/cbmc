@@ -1,0 +1,13 @@
+CORE no-new-smt
+main.c
+
+^EXIT=10$
+^SIGNAL=0$
+^\[main.assertion.1\] line \d+ assertion a\[1\].node\[0\] != 5: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+The write to p[0] at byte offset i * 16 + 8 into a used to be resolved as
+a[0].node[i * 16], an index past that member, so it was lost and the
+assertion was reported as holding.

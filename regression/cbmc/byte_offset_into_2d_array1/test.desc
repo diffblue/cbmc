@@ -1,0 +1,16 @@
+KNOWNBUG
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The read at byte offset i * 8 + j * 4 into a is resolved as a[i][j],
+which for j >= 2 is past the row, giving an unconstrained value.
+get_subexpression_at_offset() resolves K * i + x (and, for C + x, the
+member at offset C) by recursing with x into the selected element (or
+member), which is right for a typed, in-bounds access but not for a byte
+offset that crosses it.  Resolving such a sum soundly without byte_extract
+needs a bound on x, or dividing x across the levels.
