@@ -15,6 +15,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <list>
 #include <optional>
+#include <set>
 
 class cmdlinet;
 class symbol_table_baset;
@@ -170,6 +171,11 @@ public:
     bool fp16_type;               // __fp16 (GCC >= 4.5 on ARM, Clang >= 6)
     bool single_precision_constant;
     bool allow_anonymous_struct_embedding; // -fms-extensions (partial)
+    // -fno-builtin, also implied by -ffreestanding: library functions such
+    // as strlen are not treated as built-in functions
+    bool no_builtin = false;
+    // -fno-builtin-<function>: these are not treated as built-in functions
+    std::set<irep_idt> no_builtin_functions;
     enum class c_standardt
     {
       C89,

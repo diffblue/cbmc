@@ -2637,6 +2637,29 @@ void c_typecheck_baset::typecheck_side_effect_function_call(
     typecheck_function_call_arguments(expr);
 }
 
+exprt c_typecheck_baset::fold_strlen_of_string_literal(
+  side_effect_expr_function_callt &expr)
+{
+  PRECONDITION(expr.arguments().size() == 1);
+
+  typecheck_function_call_arguments(expr);
+
+  // Folding would discard the side effects of the argument.
+  if(has_subexpr(expr.arguments()[0], ID_side_effect))
+    return nil_exprt{};
+
+  exprt arg = expr.arguments()[0];
+  simplify(arg, *this);
+
+  if(const auto length = string_literal_length(arg))
+  {
+    return from_integer(*length, expr.type())
+      .with_source_location(expr.source_location());
+  }
+  else
+    return nil_exprt{};
+}
+
 exprt c_typecheck_baset::do_special_functions(
   side_effect_expr_function_callt &expr)
 {
@@ -3787,6 +3810,64 @@ exprt c_typecheck_baset::do_special_functions(
     tmp2.add_source_location()=source_location;
 
     return tmp2;
+  }
+  else if(
+    identifier == "__builtin_strlen" &&
+    (config.ansi_c.mode == configt::ansi_ct::flavourt::GCC ||
+     config.ansi_c.mode == configt::ansi_ct::flavourt::CLANG ||
+     config.ansi_c.mode == configt::ansi_ct::flavourt::ARM))
+  {
+    // GCC folds __builtin_strlen of a string literal, possibly at a constant
+    // offset, to its length at compile time; the Linux kernel relies on this
+    // in module_param _Static_asserts (e.g. sizeof(name)-1 ==
+    // __builtin_strlen(name)).  Fold these cases here; otherwise return nil,
+    // which leaves the call to __builtin_strlen as it is.  Only the modes
+    // that declare GCC's built-in functions (see builtin_factory) do so:
+    // Visual Studio's C compiler does not evaluate __builtin_strlen at
+    // compile time.
+    if(expr.arguments().size() != 1)
+    {
+      error().source_location = f_op.source_location();
+      error() << "__builtin_strlen expects one argument" << eom;
+      throw 0;
+    }
+
+    return fold_strlen_of_string_literal(expr);
+  }
+  else if(
+    identifier == "strlen" && expr.arguments().size() == 1 &&
+    expr.type() == size_type() &&
+    (config.ansi_c.mode == configt::ansi_ct::flavourt::GCC ||
+     config.ansi_c.mode == configt::ansi_ct::flavourt::CLANG) &&
+    !config.ansi_c.no_builtin &&
+    config.ansi_c.no_builtin_functions.find(identifier) ==
+      config.ansi_c.no_builtin_functions.end())
+  {
+    // GCC and Clang treat strlen as a built-in function unless -fno-builtin,
+    // -fno-builtin-strlen or -ffreestanding is given (GCC manual, "Other
+    // Built-in Functions"), and fold it as __builtin_strlen, also in static
+    // initializers, _Static_assert and enumerators (Linux:
+    // drivers/firmware/xilinx/zynqmp-debug.c), even if the program defines
+    // strlen. A declaration with another return type than size_t is not
+    // the built-in function (GCC warns about conflicting types). Visual
+    // Studio does not evaluate strlen at compile time; for Clang's C++ front
+    // end see cpp_typecheckt::do_special_functions.
+    exprt result = fold_strlen_of_string_literal(expr);
+    // GCC's C front end folds the call only after parsing it, unlike calls
+    // of __builtin_strlen, so that the result is not an integer constant
+    // expression: an array whose size uses it is a variable-length array
+    // (see typecheck_array_type), while static assertions, enumerators,
+    // case labels, bit-field widths and static initializers accept it
+    // (with -pedantic, GCC warns that it is not a constant expression).
+    // Clang and g++ treat the result as a constant expression; C++ array
+    // types do not check this flag.
+    if(
+      result.is_not_nil() &&
+      config.ansi_c.mode == configt::ansi_ct::flavourt::GCC)
+    {
+      result.set(ID_C_not_integer_constant_expression, true);
+    }
+    return result;
   }
   else if(identifier=="__builtin_classify_type")
   {

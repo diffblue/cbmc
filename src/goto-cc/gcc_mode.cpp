@@ -602,6 +602,19 @@ int gcc_modet::doit()
   if(cmdline.isset("fms-extensions"))
     config.ansi_c.allow_anonymous_struct_embedding = true;
 
+  // -fno-builtin, and -ffreestanding, which implies it, stop GCC from
+  // treating library functions such as strlen as built-in functions, which
+  // it may evaluate at compile time; -fno-builtin-<function> does so for one
+  // function (GCC manual, "Options Controlling C Dialect")
+  if(cmdline.isset("fno-builtin") || cmdline.isset("ffreestanding"))
+    config.ansi_c.no_builtin = true;
+  for(const auto &option : cmdline.option_names())
+  {
+    if(has_prefix(option, "fno-builtin-"))
+      config.ansi_c.no_builtin_functions.insert(
+        option.substr(std::string{"fno-builtin-"}.size()));
+  }
+
   // -fsingle-precision-constant makes floating-point constants "float"
   // instead of double
   if(cmdline.isset("fsingle-precision-constant"))
