@@ -325,8 +325,13 @@ int gcc_modet::doit()
   // if we are gcc or bcc, then get the version number
   gcc_version.get(native_tool_name);
 
-  if((cmdline.isset('v') && cmdline.have_infile_arg()) ||
-     (cmdline.isset("version") && !produce_hybrid_binary))
+  // In hybrid mode, the native compiler prints the version for "-v" and
+  // "--version" when it is run below; goto-cc adds nothing to its output, as
+  // configure scripts may parse it.
+  if(
+    !produce_hybrid_binary &&
+    ((cmdline.isset('v') && cmdline.have_infile_arg()) ||
+     cmdline.isset("version")))
   {
     // "-v" a) prints the version and b) increases verbosity.
     // Compilation continues, don't exit!
@@ -372,12 +377,10 @@ int gcc_modet::doit()
 
   // In hybrid mode, when --help is requested, just reproduce the output of the
   // original compiler. This is so as not to confuse configure scripts that
-  // depend on particular information (such as the list of supported targets).
+  // depend on particular information (such as the list of supported targets
+  // or options). goto-cc's own help is available as goto-cc --help.
   if(cmdline.isset("help") && produce_hybrid_binary)
-  {
-    help();
     return run_gcc(compiler);
-  }
   else if(cmdline.isset('?') || cmdline.isset("help"))
   {
     help();
@@ -891,6 +894,12 @@ int gcc_modet::preprocess(
     else if(it->arg=="-c" || it->arg=="-E" || it->arg=="-S")
     {
       // skip
+    }
+    else if(it->arg == "-v" && produce_hybrid_binary)
+    {
+      // In hybrid mode, the native compiler runs again to compile; it then
+      // prints what "-v" asks for, so that the output is printed only once,
+      // as with the native compiler.
     }
     else if(it->arg=="-o")
     {

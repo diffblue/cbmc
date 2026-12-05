@@ -49,6 +49,11 @@ the ARM's C dialect and command-line options.
 .IP
 \fBgoto-cw\fR: invokes \fBmwcceppc\fR as preprocessor and enables support for
 CodeWarrior's C dialect and command-line options.
+.PP
+\fBgoto-gcc\fR, \fBgoto-ld\fR and \fBgoto-as\fR print exactly what the native
+tool prints when invoked with \fB\-\-version\fR, \fB\-\-help\fR or \fB\-v\fR, as
+configure scripts parse this output. Use \fBgoto-cc \-\-version\fR and
+\fBgoto-cc \-\-help\fR to see the version and options of \fBgoto-cc\fR.
 .SH OPTIONS
 .B goto\-cc
 understands the options of \fBgcc\fR(1) plus the following.
