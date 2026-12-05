@@ -1,0 +1,13 @@
+CORE
+main.c
+--unwind 10 --unwinding-assertions --unwindset main.0:2,main.check:2,main.2:5
+^loop identifier main\.0 provided with unwindset refers to a pseudo-loop, which never iterates; use --show-loops to find the identifiers of other loops$
+^loop identifier main\.check provided with unwindset refers to a pseudo-loop, which never iterates; use --show-loops to find the identifiers of other loops$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+loop identifier main\.2 provided with unwindset refers to a pseudo-loop
+--
+Loops main.0 and main.1 (at label check) are do-while(0) loops, so a bound for
+them has no effect. This is reported for loop numbers and labels.

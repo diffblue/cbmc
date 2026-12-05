@@ -77,7 +77,9 @@ SRC += analyses/ai/ai.cpp \
        goto-programs/if_conversion.cpp \
        goto-programs/is_goto_binary.cpp \
        goto-programs/label_function_pointer_call_sites.cpp \
+       goto-programs/loop_sketch.cpp \
        goto-programs/osx_fat_reader.cpp \
+       goto-programs/real_loops.cpp \
        goto-programs/restore_argument_evaluation_order.cpp \
        goto-programs/restrict_function_pointers.cpp \
        goto-programs/structured_trace_util.cpp \

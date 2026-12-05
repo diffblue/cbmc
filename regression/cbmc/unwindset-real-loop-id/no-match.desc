@@ -1,0 +1,10 @@
+CORE
+main.c
+--unwind 10 --unwinding-assertions --no-standard-checks --unwindset main.L-3:2
+^loop identifier main\.L-3 provided with unwindset does not match any loop$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+main has three loops that are not pseudo-loops, numbered from 0.
