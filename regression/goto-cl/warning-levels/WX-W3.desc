@@ -1,0 +1,12 @@
+CORE
+main.c
+/W3 /WX /c
+^EXIT=0$
+^SIGNAL=0$
+--
+warning: function 'f' is not declared
+^error: warning treated as error$
+^CONVERSION ERROR$
+--
+goto-cl's warnings count as warnings of the highest level, which /W3 does not
+issue, so /WX does not turn them into errors.

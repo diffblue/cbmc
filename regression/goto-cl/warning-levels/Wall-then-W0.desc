@@ -1,0 +1,11 @@
+CORE
+main.c
+/Wall /W0 /c
+^EXIT=0$
+^SIGNAL=0$
+--
+warning: function 'f' is not declared
+^CONVERSION ERROR$
+--
+/W0 disables all warnings; of /Wall and /W<n>, the last option sets the warning
+level.

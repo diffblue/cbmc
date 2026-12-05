@@ -58,6 +58,7 @@ SRC += analyses/ai/ai.cpp \
        empty_namespace_test.cpp \
        get_goto_model_from_c_test.cpp \
        goto-cc/armcc_cmdline.cpp \
+       goto-cc/ms_cl_cmdline.cpp \
        goto-checker/properties/property_status.cpp \
        goto-checker/report_util/is_property_less_than.cpp \
        goto-instrument/cover_instrument.cpp \
@@ -267,6 +268,7 @@ BMC_DEPS =../src/cbmc/c_test_input_generator$(OBJEXT) \
           ../src/cbmc/cbmc_parse_options$(OBJEXT) \
           ../src/goto-cc/armcc_cmdline$(OBJEXT) \
           ../src/goto-cc/goto_cc_cmdline$(OBJEXT) \
+          ../src/goto-cc/ms_cl_cmdline$(OBJEXT) \
           ../src/goto-instrument/source_lines$(OBJEXT) \
           ../src/goto-instrument/cover$(OBJEXT) \
           ../src/goto-instrument/cover_basic_blocks$(OBJEXT) \
