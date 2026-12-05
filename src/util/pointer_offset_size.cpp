@@ -698,6 +698,45 @@ std::optional<exprt> get_subexpression_at_offset(
     object_descriptor_exprt(expr).root_object().id() == ID_union &&
     (expr.type().id() == ID_union || expr.type().id() == ID_union_tag))
   {
+    // A union literal holds the bytes of its active member from offset 0.
+    // When that member completely covers the target bytes, read from the
+    // literal's operand rather than an arbitrary covering union component,
+    // which otherwise only simplifies when the entire union literal is
+    // constant.
+    if(
+      expr.id() == ID_union && offset_bytes >= bytest{0} &&
+      (config.ansi_c.endianness ==
+         configt::ansi_ct::endiannesst::IS_LITTLE_ENDIAN ||
+       config.ansi_c.endianness ==
+         configt::ansi_ct::endiannesst::IS_BIG_ENDIAN))
+    {
+      const union_exprt &union_expr = to_union_expr(expr);
+      const typet &op_type = union_expr.op().type();
+      const auto op_size_bits = pointer_offset_bits(op_type, ns);
+      const std::size_t char_width = config.ansi_c.char_width;
+      if(
+        char_width > 0 && op_size_bits.has_value() &&
+        *op_size_bits > bitst{0} && *target_size_bits > bitst{0} &&
+        *op_size_bits % bitst{char_width} == bitst{0} &&
+        *target_size_bits % bitst{char_width} == bitst{0} &&
+        op_type.id() != ID_c_bit_field &&
+        target_type_raw.id() != ID_c_bit_field &&
+        !op_type.get_bool(ID_C_ptr32) &&
+        !target_type_raw.get_bool(ID_C_ptr32) &&
+        !(op_type.id() == ID_pointer && target_type_raw.id() == ID_pointer &&
+          *op_size_bits != *target_size_bits) &&
+        bytes_to_bits(offset_bytes, char_width) + *target_size_bits <=
+          *op_size_bits)
+      {
+        if(
+          auto subexpr = get_subexpression_at_offset(
+            union_expr.op(), offset_bytes, target_type_raw, ns))
+        {
+          return subexpr;
+        }
+      }
+    }
+
     const union_typet &union_type =
       expr.type().id() == ID_union_tag
         ? ns.follow_tag(to_union_tag_type(expr.type()))
