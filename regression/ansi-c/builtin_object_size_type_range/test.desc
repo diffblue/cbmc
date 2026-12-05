@@ -1,0 +1,11 @@
+CORE gcc-only
+main.c
+
+expects 0, 1, 2 or 3 as second argument, but got 4$
+^CONVERSION ERROR$
+^EXIT=(1|64)$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+gcc-13 (without optimisation) and clang-18 reject a type other than 0 to 3.
