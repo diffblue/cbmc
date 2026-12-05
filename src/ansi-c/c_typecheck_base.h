@@ -201,6 +201,19 @@ protected:
   virtual void typecheck_expr_unary_boolean(exprt &expr);
   virtual void typecheck_expr_binary_arithmetic(exprt &expr);
   virtual void typecheck_expr_shifts(shift_exprt &expr);
+  /// Typecheck the operands \p op0 and \p op1 of a shift \p id (`ID_shl`
+  /// or `ID_shr`), at least one of which is a vector, as GCC and Clang do:
+  /// vectors must have integer elements, and two vectors the same number of
+  /// elements of the same width, with \p op1 converted to the type of
+  /// \p op0; a scalar operand must be an integer, which is converted to the
+  /// type of the vector, with the scalar in each element.
+  /// \return The type of the result, the type of the vector operands after
+  ///   the conversions
+  typet typecheck_vector_shift_operands(
+    const irep_idt &id,
+    exprt &op0,
+    exprt &op1,
+    const source_locationt &source_location);
   virtual void typecheck_expr_pointer_arithmetic(exprt &expr);
   virtual void typecheck_arithmetic_pointer(exprt &expr);
   virtual void typecheck_expr_binary_boolean(exprt &expr);

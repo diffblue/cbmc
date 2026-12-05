@@ -4287,39 +4287,107 @@ void c_typecheck_baset::typecheck_expr_binary_arithmetic(exprt &expr)
   throw 0;
 }
 
-void c_typecheck_baset::typecheck_expr_shifts(shift_exprt &expr)
+/// Turn a right shift of a vector into a logical or an arithmetic shift,
+/// depending on the vector's element type, as is done for scalar shifts.
+/// remove_vector and the back-ends only support ID_lshr and ID_ashr.
+/// \param [in,out] expr: shift whose first operand is a vector of signed or
+///   unsigned bit-vectors; left unchanged unless it is an ID_shr
+static void resolve_vector_shr(shift_exprt &expr)
 {
-  PRECONDITION(expr.id() == ID_shl || expr.id() == ID_shr);
+  if(expr.id() != ID_shr)
+    return;
 
-  exprt &op0=expr.op0();
-  exprt &op1=expr.op1();
+  const typet &element_type = to_vector_type(expr.op0().type()).element_type();
+  PRECONDITION(is_signed_or_unsigned_bitvector(element_type));
+
+  if(element_type.id() == ID_unsignedbv)
+    expr.id(ID_lshr);
+  else
+    expr.id(ID_ashr);
+}
+
+typet c_typecheck_baset::typecheck_vector_shift_operands(
+  const irep_idt &id,
+  exprt &op0,
+  exprt &op1,
+  const source_locationt &source_location)
+{
+  PRECONDITION(op0.type().id() == ID_vector || op1.type().id() == ID_vector);
 
   const typet o_type0 = op0.type();
   const typet o_type1 = op1.type();
 
-  if(o_type0.id()==ID_vector &&
-     o_type1.id()==ID_vector)
+  // Like GCC and Clang, only permit shifts of vectors of integers. Vectors
+  // cannot have _Bool or enum elements, but they can have floating-point or
+  // fixed-point elements, for which the back-ends do not support shifts.
+  for(const typet *type : {&o_type0, &o_type1})
   {
     if(
-      to_vector_type(o_type0).element_type() ==
-        to_vector_type(o_type1).element_type() &&
-      is_number(to_vector_type(o_type0).element_type()))
+      type->id() == ID_vector &&
+      !is_signed_or_unsigned_bitvector(to_vector_type(*type).element_type()))
     {
-      // {a0, a1, ..., an} >> {b0, b1, ..., bn} ==
-      // {a0 >> b0, a1 >> b1, ..., an >> bn}
-      // Fairly strict typing rules, no promotion
-      expr.type()=op0.type();
-      return;
+      throw errort().with_location(source_location)
+        << "operator '" << id << "' not defined for vectors of type '"
+        << to_string(to_vector_type(*type).element_type()) << "'";
     }
   }
 
-  if(
-    o_type0.id() == ID_vector &&
-    is_number(to_vector_type(o_type0).element_type()) && is_number(o_type1))
+  auto not_defined = [&]()
   {
-    // {a0, a1, ..., an} >> b == {a0 >> b, a1 >> b, ..., an >> b}
-    op1 = typecast_exprt(op1, o_type0);
-    expr.type()=op0.type();
+    return errort().with_location(source_location)
+           << "operator '" << id << "' not defined for types '"
+           << to_string(o_type0) << "' and '" << to_string(o_type1) << "'";
+  };
+
+  if(o_type0.id() == ID_vector && o_type1.id() == ID_vector)
+  {
+    // {a0, a1, ..., an} >> {b0, b1, ..., bn} ==
+    // {a0 >> b0, a1 >> b1, ..., an >> bn}
+    // The elements must have the same width, but may differ in their
+    // signedness; the shift counts are converted to the type of op0.
+    const vector_typet &vector_type0 = to_vector_type(o_type0);
+    const vector_typet &vector_type1 = to_vector_type(o_type1);
+    if(
+      numeric_cast_v<mp_integer>(vector_type0.size()) !=
+        numeric_cast_v<mp_integer>(vector_type1.size()) ||
+      to_bitvector_type(vector_type0.element_type()).get_width() !=
+        to_bitvector_type(vector_type1.element_type()).get_width())
+    {
+      throw not_defined();
+    }
+    if(o_type0 != o_type1)
+      op1 = typecast_exprt{op1, o_type0};
+    return o_type0;
+  }
+
+  // A scalar operand must be an integer, which is converted to a vector with
+  // the scalar in each element:
+  // {a0, a1, ..., an} >> b == {a0 >> b, a1 >> b, ..., an >> b}
+  // a >> {b0, b1, ..., bn} == {a >> b0, a >> b1, ..., a >> bn}
+  exprt &scalar = o_type0.id() == ID_vector ? op1 : op0;
+  const typet &vector_type = o_type0.id() == ID_vector ? o_type0 : o_type1;
+  implicit_typecast_arithmetic(scalar);
+  if(!is_signed_or_unsigned_bitvector(scalar.type()))
+    throw not_defined();
+  scalar = typecast_exprt{scalar, vector_type};
+  return vector_type;
+}
+
+void c_typecheck_baset::typecheck_expr_shifts(shift_exprt &expr)
+{
+  PRECONDITION(expr.id() == ID_shl || expr.id() == ID_shr);
+
+  exprt &op0 = expr.op0();
+  exprt &op1 = expr.op1();
+
+  const typet o_type0 = op0.type();
+  const typet o_type1 = op1.type();
+
+  if(o_type0.id() == ID_vector || o_type1.id() == ID_vector)
+  {
+    expr.type() = typecheck_vector_shift_operands(
+      expr.id(), op0, op1, expr.source_location());
+    resolve_vector_shr(expr);
     return;
   }
 
@@ -4590,21 +4658,24 @@ void c_typecheck_baset::typecheck_side_effect_assignment(
   {
     if(o_type0.id() == ID_vector)
     {
-      auto &vector_o_type0 = to_vector_type(o_type0);
+      // the result has the type of op0, which typecheck_vector_shift_operands
+      // leaves unchanged
+      typecheck_vector_shift_operands(
+        statement == ID_assign_shl ? ID_shl : ID_shr,
+        op0,
+        op1,
+        expr.source_location());
 
-      if(
-        o_type1.id() == ID_vector &&
-        vector_o_type0.element_type() ==
-          to_vector_type(o_type1).element_type() &&
-        is_number(vector_o_type0.element_type()))
+      // as for scalars, distinguish arithmetic from logical shifts
+      if(statement == ID_assign_shr)
       {
-        return;
+        expr.set(
+          ID_statement,
+          to_vector_type(o_type0).element_type().id() == ID_unsignedbv
+            ? ID_assign_lshr
+            : ID_assign_ashr);
       }
-      else if(is_number(vector_o_type0.element_type()) && is_number(o_type1))
-      {
-        op1 = typecast_exprt(op1, o_type0);
-        return;
-      }
+      return;
     }
 
     implicit_typecast_arithmetic(op0);
