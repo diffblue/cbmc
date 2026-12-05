@@ -1,0 +1,11 @@
+CORE
+main.cpp
+-std=c++14
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+^PARSING ERROR$
+--
+C++14 digit separators, which the C++ front end scans with the C scanner.

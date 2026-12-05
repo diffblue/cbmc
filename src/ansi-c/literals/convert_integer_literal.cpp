@@ -17,10 +17,17 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/std_expr.h>
 #include <util/string2int.h>
 
+#include <algorithm>
 #include <cctype>
 
-exprt convert_integer_literal(const std::string &src)
+exprt convert_integer_literal(const std::string &literal)
 {
+  // Remove C23/C++14 digit separators ('), which the scanner only accepts
+  // between two digits; string2integer would return 0 for a string that
+  // contains one.
+  std::string src = literal;
+  src.erase(std::remove(src.begin(), src.end(), '\''), src.end());
+
   bool is_unsigned=false, is_imaginary=false;
   unsigned long_cnt=0;
   unsigned width_suffix=0;

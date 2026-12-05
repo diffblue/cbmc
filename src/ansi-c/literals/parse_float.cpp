@@ -33,6 +33,11 @@ parse_floatt::parse_floatt(const std::string &src)
   std::transform(src_lower.begin(), src_lower.end(),
                  src_lower.begin(), ::tolower);
 
+  // Remove C23/C++14 digit separators ('), which the scanner only accepts
+  // between two digits.
+  src_lower.erase(
+    std::remove(src_lower.begin(), src_lower.end(), '\''), src_lower.end());
+
   const char *p=src_lower.c_str();
 
   std::string str_whole_number,
