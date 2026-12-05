@@ -4324,6 +4324,19 @@ void c_typecheck_baset::typecheck_expr_binary_arithmetic(exprt &expr)
   throw 0;
 }
 
+/// Return whether a right shift of a vector of type \p vector_type is a
+/// logical shift, which it is for unsigned elements, or an arithmetic shift,
+/// which it is for signed elements, as for scalar shifts.
+/// \param vector_type: vector type with signed or unsigned bit-vector
+///   elements
+/// \return True for a logical shift, false for an arithmetic shift
+static bool is_logical_right_shift(const vector_typet &vector_type)
+{
+  const typet &element_type = vector_type.element_type();
+  PRECONDITION(is_signed_or_unsigned_bitvector(element_type));
+  return element_type.id() == ID_unsignedbv;
+}
+
 /// Turn a right shift of a vector into a logical or an arithmetic shift,
 /// depending on the vector's element type, as is done for scalar shifts.
 /// remove_vector and the back-ends only support ID_lshr and ID_ashr.
@@ -4334,10 +4347,7 @@ static void resolve_vector_shr(shift_exprt &expr)
   if(expr.id() != ID_shr)
     return;
 
-  const typet &element_type = to_vector_type(expr.op0().type()).element_type();
-  PRECONDITION(is_signed_or_unsigned_bitvector(element_type));
-
-  if(element_type.id() == ID_unsignedbv)
+  if(is_logical_right_shift(to_vector_type(expr.op0().type())))
     expr.id(ID_lshr);
   else
     expr.id(ID_ashr);
@@ -4817,21 +4827,23 @@ void c_typecheck_baset::typecheck_side_effect_assignment(
   {
     if(o_type0.id() == ID_vector)
     {
-      auto &vector_o_type0 = to_vector_type(o_type0);
+      // the result has the type of op0, which typecheck_vector_shift_operands
+      // leaves unchanged
+      typecheck_vector_shift_operands(
+        statement == ID_assign_shl ? ID_shl : ID_shr,
+        op0,
+        op1,
+        expr.source_location());
 
-      if(
-        o_type1.id() == ID_vector &&
-        vector_o_type0.element_type() ==
-          to_vector_type(o_type1).element_type() &&
-        is_number(vector_o_type0.element_type()))
+      // as for scalars, distinguish arithmetic from logical shifts
+      if(statement == ID_assign_shr)
       {
-        return;
+        expr.set(
+          ID_statement,
+          is_logical_right_shift(to_vector_type(o_type0)) ? ID_assign_lshr
+                                                          : ID_assign_ashr);
       }
-      else if(is_number(vector_o_type0.element_type()) && is_number(o_type1))
-      {
-        op1 = typecast_exprt(op1, o_type0);
-        return;
-      }
+      return;
     }
 
     implicit_typecast_arithmetic(op0);

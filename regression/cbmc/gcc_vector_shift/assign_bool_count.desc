@@ -1,0 +1,15 @@
+CORE gcc-only
+assign_bool_count.i
+--os linux
+^EXIT=6$
+^SIGNAL=0$
+^file assign_bool_count.i line \d+ function main: operator 'shr' not defined for types '.*' and '_Bool'$
+^CONVERSION ERROR$
+--
+^warning: ignoring
+Invariant check failed
+--
+In the GCC flavour, the shift count of a shift assignment to a vector must not
+have type _Bool, as in GCC (checked with GCC 13). assign_bool_count.i needs no
+preprocessing, so that --os selects the flavour on every host:
+assign_bool_count-clang.desc is the Clang flavour.
