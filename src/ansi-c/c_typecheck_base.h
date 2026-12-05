@@ -229,6 +229,11 @@ protected:
   virtual void typecheck_function_call_arguments(
     side_effect_expr_function_callt &expr);
   virtual exprt do_special_functions(side_effect_expr_function_callt &expr);
+  /// The value of `__builtin_constant_p(argument)`: whether the compiler that
+  /// the configuration selects knows \p argument to be a constant at compile
+  /// time, as its front end decides it (see
+  /// c_typecheck_compile_time_builtins.cpp).
+  bool builtin_constant_p(const exprt &argument) const;
   exprt typecheck_builtin_overflow(
     side_effect_expr_function_callt &expr,
     const irep_idt &arith_op);

@@ -6,9 +6,9 @@ int main()
   // GCC and Clang both constant-fold integer constant arithmetic, regardless of
   // the operator used, so __builtin_constant_p must report all of the following
   // as constant. This is checked at compile time via _Static_assert; run under
-  // the ansi-c-clang profile it exercises the Clang-specific constant-folding
-  // path (clang_is_constant_foldedt) in src/ansi-c/c_typecheck_expr.cpp, which
-  // previously only recognised addition and multiplication.
+  // the ansi-c-clang profile it exercises the Clang-specific path
+  // (builtin_constant_pt::evaluates in
+  // src/ansi-c/c_typecheck_compile_time_builtins.cpp).
   _Static_assert(__builtin_constant_p(1 + 1), "");
   _Static_assert(__builtin_constant_p(1 - 1), "");
   _Static_assert(__builtin_constant_p(-7), "");
@@ -18,11 +18,10 @@ int main()
   _Static_assert(__builtin_constant_p(0 << 3), "");
   _Static_assert(__builtin_constant_p(16 >> 2), "");
 
-  // The cases below exercise the genuinely Clang-specific branches of
-  // clang_is_constant_foldedt (ternary short-circuit, &&/|| short-circuit, and
-  // address-of) under the ansi-c-clang profile. CBMC produces the same results
-  // in GCC mode (where __builtin_constant_p folds via the simplifier), so the
-  // assertions hold under both.
+  // The cases below exercise the short-circuits of the ternary operator and of
+  // &&/||, and address-of, under the ansi-c-clang profile. CBMC produces the
+  // same results in GCC mode (where __builtin_constant_p folds via the
+  // simplifier), so the assertions hold under both.
   int j; // a non-constant operand
 
   // ternary: only the taken branch needs to be constant
