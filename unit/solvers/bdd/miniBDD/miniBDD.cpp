@@ -450,3 +450,99 @@ SCENARIO("miniBDD unique table", "[core][solver][miniBDD]")
     }
   }
 }
+
+SCENARIO("miniBDD apply terminal cases", "[core][solver][miniBDD]")
+{
+  GIVEN("A non-constant BDD and the two constants")
+  {
+    mini_bdd_mgrt mgr;
+    mini_bddt a = mgr.Var("a");
+    mini_bddt b = mgr.Var("b");
+    mini_bddt c = mgr.Var("c");
+    // f = (a & b) | c. Variable a is bit 0 of the assignment.
+    mini_bddt f = (a & b) | c;
+    const mini_bddt tru = mgr.True();
+    const mini_bddt fal = mgr.False();
+
+    THEN("Combining a BDD with itself reuses the existing nodes")
+    {
+      const std::size_t before = mgr.number_of_nodes();
+      REQUIRE((f & f).node_number() == f.node_number());
+      REQUIRE((f | f).node_number() == f.node_number());
+      REQUIRE((f ^ f).is_false());
+      REQUIRE((f == f).is_true());
+      REQUIRE(mgr.number_of_nodes() == before);
+    }
+
+    THEN("Conjunction with a constant")
+    {
+      REQUIRE((f & fal).is_false());
+      REQUIRE((fal & f).is_false());
+      REQUIRE((f & tru).node_number() == f.node_number());
+      REQUIRE((tru & f).node_number() == f.node_number());
+    }
+
+    THEN("Disjunction with a constant")
+    {
+      REQUIRE((f | tru).is_true());
+      REQUIRE((tru | f).is_true());
+      REQUIRE((f | fal).node_number() == f.node_number());
+      REQUIRE((fal | f).node_number() == f.node_number());
+    }
+
+    THEN("Xor with false keeps the BDD and xor with true negates it")
+    {
+      REQUIRE((f ^ fal).node_number() == f.node_number());
+      REQUIRE((fal ^ f).node_number() == f.node_number());
+      REQUIRE((f ^ tru).node_number() == (!f).node_number());
+      REQUIRE((tru ^ f).node_number() == (!f).node_number());
+    }
+
+    THEN("Equivalence with true keeps the BDD and with false negates it")
+    {
+      REQUIRE((f == tru).node_number() == f.node_number());
+      REQUIRE((tru == f).node_number() == f.node_number());
+      REQUIRE((f == fal).node_number() == (!f).node_number());
+      REQUIRE((fal == f).node_number() == (!f).node_number());
+    }
+
+    THEN("Two constants combine as the operator says")
+    {
+      REQUIRE((tru & tru).is_true());
+      REQUIRE((tru & fal).is_false());
+      REQUIRE((fal & tru).is_false());
+      REQUIRE((fal & fal).is_false());
+      REQUIRE((tru | tru).is_true());
+      REQUIRE((tru | fal).is_true());
+      REQUIRE((fal | tru).is_true());
+      REQUIRE((fal | fal).is_false());
+      REQUIRE((tru ^ tru).is_false());
+      REQUIRE((tru ^ fal).is_true());
+      REQUIRE((fal ^ tru).is_true());
+      REQUIRE((fal ^ fal).is_false());
+      REQUIRE((tru == tru).is_true());
+      REQUIRE((tru == fal).is_false());
+      REQUIRE((fal == tru).is_false());
+      REQUIRE((fal == fal).is_true());
+    }
+
+    THEN("A non-constant second argument is not treated as identical")
+    {
+      mini_bddt g = a | b;
+      mini_bddt both = f & g;
+      for(unsigned assignment = 0; assignment < 8; ++assignment)
+      {
+        const bool a_bit = assignment & 1;
+        const bool b_bit = assignment & 2;
+        const bool c_bit = assignment & 4;
+        const bool f_bit = (a_bit && b_bit) || c_bit;
+        const bool g_bit = a_bit || b_bit;
+        REQUIRE(evaluate(f, assignment) == f_bit);
+        REQUIRE(evaluate(g, assignment) == g_bit);
+        REQUIRE(evaluate(both, assignment) == (f_bit && g_bit));
+      }
+      REQUIRE(both.node_number() != f.node_number());
+      REQUIRE(both.node_number() != g.node_number());
+    }
+  }
+}
