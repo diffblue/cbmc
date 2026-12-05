@@ -127,6 +127,22 @@ bytest alignment(const typet &type, const namespacet &ns)
     // we align these according to the 'underlying type'
     result = alignment(to_c_bit_field_type(type).underlying_type(), ns);
   }
+  else if(type.id() == ID_vector)
+  {
+    // GCC and Clang align vectors to their size, which AArch64 limits to 16
+    // bytes (aarch64_simd_vector_alignment in GCC) and the procedure call
+    // standard for 32-bit Arm (AAPCS) to 8 bytes (arm_vector_alignment).
+    const auto size = pointer_offset_size(type, ns);
+    if(size.has_value() && *size > bytest{0})
+    {
+      result = *size;
+      const irep_idt &arch = config.ansi_c.arch;
+      if(arch == "arm64")
+        result = std::min(result, bytest{16});
+      else if(arch == "arm" || arch == "armel" || arch == "armhf")
+        result = std::min(result, bytest{8});
+    }
+  }
 
   // if an alignment had been provided and packing was requested, take
   // the smallest alignment
