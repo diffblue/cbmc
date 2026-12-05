@@ -1,0 +1,13 @@
+CORE
+used.c
+def_void.c
+^\[main\.assertion\.1\] line 10 assertion counter == 1: SUCCESS$
+^\[main\.assertion\.2\] line 11 assertion r == 42: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+The result of a function defined with return type void is used: its value is
+nondeterministic.

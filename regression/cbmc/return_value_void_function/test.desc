@@ -1,0 +1,12 @@
+CORE
+main.c
+
+^\[main\.assertion\.1\] line 7 b is nondeterministic: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Goto conversion removed the assignment of the result of c, which has return
+type void, so that b kept its previous value.
