@@ -655,9 +655,11 @@ void linkingt::duplicate_object_symbol(
     if(old_symbol.value.is_nil() ||
        old_symbol.is_weak)
     {
-      // new_symbol wins
+      // new_symbol wins, and a strong definition may still replace it if it
+      // is weak
       old_symbol.value=new_symbol.value;
       old_symbol.is_macro=new_symbol.is_macro;
+      old_symbol.is_weak = new_symbol.is_weak;
     }
     else if(!new_symbol.is_weak)
     {
