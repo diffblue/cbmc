@@ -164,8 +164,14 @@ bool ansi_c_languaget::typecheck(
   const std::set<irep_idt> &keep)
 {
   symbol_tablet new_symbol_table;
+  std::set<irep_idt> used_file_local_symbols;
 
-  if(ansi_c_typecheck(parse_tree, new_symbol_table, module, message_handler))
+  if(ansi_c_typecheck(
+       parse_tree,
+       new_symbol_table,
+       module,
+       message_handler,
+       used_file_local_symbols))
   {
     return true;
   }
@@ -176,8 +182,13 @@ bool ansi_c_languaget::typecheck(
   // in code stay consistent.
   adjust_tentative_array_definitions(new_symbol_table);
 
+  // keep the symbols that __attribute__((used)) marks, too
+  used_file_local_symbols.insert(keep.begin(), keep.end());
   remove_internal_symbols(
-    new_symbol_table, message_handler, keep_file_local, keep);
+    new_symbol_table,
+    message_handler,
+    keep_file_local,
+    used_file_local_symbols);
 
   if(linking(symbol_table, new_symbol_table, message_handler))
     return true;

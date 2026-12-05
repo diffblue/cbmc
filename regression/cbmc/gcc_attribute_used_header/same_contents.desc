@@ -1,0 +1,13 @@
+CORE gcc-only
+main.c
+a.c c.c -DSAME
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+conflicting
+^warning: ignoring
+--
+As test.desc, with objects of the same value: linking merged the two objects
+into one, so a() != b() failed. c.c also has an unreferenced object marked
+used, which must be kept.

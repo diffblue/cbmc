@@ -35,6 +35,20 @@ bool ansi_c_typecheck(
 }
 
 bool ansi_c_typecheck(
+  ansi_c_parse_treet &ansi_c_parse_tree,
+  symbol_table_baset &symbol_table,
+  const std::string &module,
+  message_handlert &message_handler,
+  std::set<irep_idt> &used_file_local_symbols)
+{
+  ansi_c_typecheckt ansi_c_typecheck(
+    ansi_c_parse_tree, symbol_table, module, message_handler);
+  const bool result = ansi_c_typecheck.typecheck_main();
+  used_file_local_symbols = ansi_c_typecheck.get_used_file_local_symbols();
+  return result;
+}
+
+bool ansi_c_typecheck(
   exprt &expr,
   message_handlert &message_handler,
   const namespacet &ns)
