@@ -14,15 +14,11 @@ Date: August 2022
 #ifndef CPROVER_GOTO_INSTRUMENT_CONTRACTS_DYNAMIC_FRAMES_DFCC_IS_FREEABLE_H
 #define CPROVER_GOTO_INSTRUMENT_CONTRACTS_DYNAMIC_FRAMES_DFCC_IS_FREEABLE_H
 
-#include <util/message.h>
-
 #include <goto-programs/goto_program.h>
 
-class goto_modelt;
 class message_handlert;
 class dfcc_libraryt;
 class dfcc_cfg_infot;
-class exprt;
 
 /// Rewrites calls to is_freeable and was_freed predicates in goto programs
 /// encoding pre and post conditions.

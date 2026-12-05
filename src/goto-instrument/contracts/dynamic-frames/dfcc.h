@@ -45,10 +45,6 @@ Author: Remi Delmas, delmasrd@amazon.com
 #include <set>
 
 class goto_modelt;
-class messaget;
-class message_handlert;
-class symbolt;
-class conditional_target_group_exprt;
 class optionst;
 
 #define FLAG_DFCC "dfcc"

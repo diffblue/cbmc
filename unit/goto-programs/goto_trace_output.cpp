@@ -6,8 +6,6 @@ Author: Diffblue Ltd.
 
 \*******************************************************************/
 
-#include <util/namespace.h>
-
 #include <goto-programs/goto_program.h>
 #include <goto-programs/goto_trace.h>
 

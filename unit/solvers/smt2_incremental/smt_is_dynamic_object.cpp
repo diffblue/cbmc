@@ -1,6 +1,5 @@
 // Author: Diffblue Ltd.
 
-#include <util/c_types.h>
 #include <util/config.h>
 
 #include <solvers/smt2_incremental/smt_is_dynamic_object.h>

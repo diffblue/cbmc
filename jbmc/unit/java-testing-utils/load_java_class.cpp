@@ -19,7 +19,6 @@ Author: Diffblue Ltd.
 #include <testing-utils/use_catch.h>
 
 #include <filesystem>
-#include <iostream>
 
 /// Go through the process of loading, type-checking and finalising loading a
 /// specific class file to build the symbol table. The functions are converted

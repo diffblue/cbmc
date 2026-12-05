@@ -13,6 +13,7 @@ Author: Diffblue Ltd.
 #include <util/std_code.h>
 #include <util/symbol_table.h>
 
+#include <ansi-c/allocate_objects.h>
 #include <java_bytecode/java_bytecode_language.h>
 #include <java_bytecode/java_object_factory.h>
 #include <langapi/language_util.h>

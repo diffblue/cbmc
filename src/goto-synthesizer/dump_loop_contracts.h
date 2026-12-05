@@ -12,10 +12,14 @@ Author: Qinheping Hu, qinhh@amazon.com
 #ifndef CPROVER_GOTO_SYNTHESIZER_DUMP_LOOP_CONTRACTS_H
 #define CPROVER_GOTO_SYNTHESIZER_DUMP_LOOP_CONTRACTS_H
 
-#include "synthesizer_utils.h"
-
 #include <iosfwd>
+#include <map>
+#include <set>
 #include <string>
+
+class goto_modelt;
+struct loop_idt;
+class exprt;
 
 void dump_loop_contracts(
   goto_modelt &goto_model,

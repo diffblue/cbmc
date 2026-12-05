@@ -10,14 +10,8 @@ Author: Daniel Kroening, kroening@kroening.com
 /// \file
 /// Expression Representation
 
-#include "arith_tools.h"
-#include "bitvector_types.h"
 #include "expr_iterator.h"
-#include "expr_util.h"
-#include "fixedbv.h"
-#include "ieee_float.h"
 #include "rational.h"
-#include "rational_tools.h"
 #include "std_expr.h"
 
 #include <stack>

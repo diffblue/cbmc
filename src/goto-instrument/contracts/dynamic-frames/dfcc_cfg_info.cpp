@@ -11,13 +11,10 @@ Date: March 2023
 
 #include "dfcc_cfg_info.h"
 
-#include <util/c_types.h>
 #include <util/format_expr.h>
-#include <util/fresh_symbol.h>
-#include <util/pointer_expr.h>
 
-#include <analyses/local_may_alias.h>
-#include <analyses/natural_loops.h>
+#include <analyses/dirty.h>
+#include <goto-instrument/contracts/loop_contract_config.h>
 #include <goto-instrument/contracts/utils.h>
 
 #include "dfcc_check_loop_normal_form.h"

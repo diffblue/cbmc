@@ -11,8 +11,6 @@ Author: Diffblue Ltd.
 
 #include <goto-programs/class_hierarchy.h>
 
-#include <iostream>
-
 void require_parent_child_relationship(
   const std::string &parent_raw,
   const std::string &child_raw,

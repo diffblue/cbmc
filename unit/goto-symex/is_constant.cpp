@@ -7,7 +7,6 @@ Author: Diffblue Ltd.
 \*******************************************************************/
 
 #include <util/bitvector_types.h>
-#include <util/namespace.h>
 #include <util/std_expr.h>
 
 #include <goto-symex/goto_symex_can_forward_propagate.h>

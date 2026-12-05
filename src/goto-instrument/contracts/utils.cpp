@@ -13,7 +13,6 @@ Date: September 2021
 #include <util/c_types.h>
 #include <util/fresh_symbol.h>
 #include <util/graph.h>
-#include <util/mathematical_expr.h>
 #include <util/message.h>
 #include <util/pointer_expr.h>
 #include <util/pointer_offset_size.h>

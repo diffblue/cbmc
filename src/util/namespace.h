@@ -15,7 +15,6 @@ Author: Daniel Kroening, kroening@kroening.com
 
 class exprt;
 class symbolt;
-class typet;
 class symbol_exprt;
 class tag_typet;
 class union_typet;
@@ -26,7 +25,7 @@ class union_tag_typet;
 class struct_tag_typet;
 class struct_or_union_tag_typet;
 class c_enum_tag_typet;
-class symbol_table_baset;
+class symbol_table_baset; // IWYU pragma: keep
 
 /// Basic interface for a namespace. This is not used
 /// in practice, as the one being used is \ref namespacet

@@ -7,7 +7,6 @@
 \*******************************************************************/
 
 #include <util/bitvector_types.h>
-#include <util/namespace.h>
 #include <util/pointer_expr.h>
 
 #include <analyses/variable-sensitivity/abstract_environment.h>

@@ -12,7 +12,7 @@ Author: Reuben Thomas, reuben.thomas@me.com
 #ifndef CPROVER_UTIL_IREP_IDS_H
 #define CPROVER_UTIL_IREP_IDS_H
 
-#include "dstring.h"
+#include "dstring.h" // IWYU pragma: keep
 
 /// \file
 /// The irep_ids are generated using a technique called

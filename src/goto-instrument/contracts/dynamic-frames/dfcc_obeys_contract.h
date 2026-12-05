@@ -18,8 +18,6 @@ Date: August 2022
 
 #include <goto-programs/goto_program.h>
 
-class goto_modelt;
-class message_handlert;
 class dfcc_libraryt;
 class dfcc_cfg_infot;
 class exprt;

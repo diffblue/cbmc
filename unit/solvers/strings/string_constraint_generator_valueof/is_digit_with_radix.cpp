@@ -7,7 +7,6 @@ Author: Diffblue Ltd.
 
 \*******************************************************************/
 
-#include <util/namespace.h>
 #include <util/simplify_expr.h>
 
 #include <solvers/strings/string_constraint_generator.h>

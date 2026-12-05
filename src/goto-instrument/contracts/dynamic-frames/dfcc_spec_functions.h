@@ -18,11 +18,10 @@ Author: Remi Delmas, delmasrd@amazon.com
 #include <util/message.h>
 #include <util/namespace.h>
 
-class conditional_target_group_exprt;
 class dfcc_libraryt;
 class goto_modelt;
 class goto_programt;
-class symbolt;
+class typet;
 
 /// \brief Represents the different ways to havoc pointers.
 ///

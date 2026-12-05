@@ -108,6 +108,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <memory>
 
 #include "accelerate/accelerate.h"
+#include "contracts/contracts_wrangler.h"
 
 /// invoke main modules
 int goto_instrument_parse_optionst::doit()

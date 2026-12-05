@@ -16,7 +16,6 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "expr.h"
 #include "expr_cast.h" // IWYU pragma: keep
 #include "invariant.h"
-#include "validate.h"
 
 #include <unordered_map>
 

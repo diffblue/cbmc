@@ -9,11 +9,9 @@ Author: Diffblue Ltd.
 /// \file
 /// Unit tests for bdd_expr
 
-#include <util/namespace.h>
 #include <util/std_expr.h>
 
 #include <solvers/prop/bdd_expr.h>
-#include <testing-utils/empty_namespace.h>
 #include <testing-utils/use_catch.h>
 
 SCENARIO("bdd_expr", "[core][solver][prop][bdd_expr]")

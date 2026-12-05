@@ -9,7 +9,6 @@ Author: Michael Tautschnig
 #include <util/arith_tools.h>
 #include <util/bitvector_types.h>
 #include <util/config.h>
-#include <util/namespace.h>
 
 #include <goto-programs/xml_expr.h>
 

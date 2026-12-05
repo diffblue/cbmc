@@ -20,7 +20,6 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "namespace.h" // IWYU pragma: keep
 #include "simplify_expr.h"
 #include "std_code.h"
-#include "symbol_table.h"
 
 class expr_initializert
 {

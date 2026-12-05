@@ -24,8 +24,6 @@ Author: Daniel Kroening, kroening@kroening.com
 
 class constant_exprt;
 class exprt;
-class update_exprt;
-class with_exprt;
 class if_exprt;
 class typet;
 class namespacet;

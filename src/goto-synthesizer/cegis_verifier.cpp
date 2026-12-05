@@ -14,7 +14,6 @@ Author: Qinheping Hu
 #include <util/arith_tools.h>
 #include <util/c_types.h>
 #include <util/expr_iterator.h>
-#include <util/options.h>
 #include <util/pointer_offset_size.h>
 #include <util/pointer_predicates.h>
 #include <util/simplify_expr.h>
@@ -33,12 +32,8 @@ Author: Qinheping Hu
 #include <goto-checker/all_properties_verifier_with_trace_storage.h>
 #include <goto-checker/multi_path_symex_checker.h>
 #include <goto-instrument/contracts/contracts.h>
-#include <goto-instrument/contracts/instrument_spec_assigns.h>
 #include <goto-instrument/contracts/utils.h>
-#include <goto-instrument/havoc_utils.h>
-#include <langapi/language_util.h>
 #include <pointer-analysis/add_failed_symbols.h>
-#include <solvers/prop/prop.h>
 
 static bool contains_symbol_prefix(const exprt &expr, const std::string &prefix)
 {

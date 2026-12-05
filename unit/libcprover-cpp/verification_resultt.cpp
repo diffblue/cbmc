@@ -7,12 +7,10 @@
 #include <libcprover-cpp/api.h>
 #include <libcprover-cpp/verification_result.h>
 
-#include <iostream>
 #include <memory>
-#include <sstream>
 #include <string>
 
-#include "../catch/catch.hpp"
+#include "../catch/catch.hpp" // IWYU pragma: keep
 
 SCENARIO(
   "When we analyse a model produced from some C code we get back verification "

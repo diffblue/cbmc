@@ -19,11 +19,14 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <goto-programs/goto_model.h>
 #include <goto-programs/goto_trace.h>
+#include <goto-programs/show_goto_functions.h>
+#include <goto-programs/show_properties.h>
 
 #include <ansi-c/ansi_c_language.h>
 #include <ansi-c/goto-conversion/goto_check_c.h>
 #include <goto-checker/bmc_util.h>
 #include <goto-instrument/cover.h>
+#include <goto-instrument/reachability_slicer.h>
 #include <json/json_interface.h>
 #include <langapi/language.h>
 #include <solvers/strings/string_refinement.h>

@@ -14,11 +14,14 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/fresh_symbol.h>
 #include <util/interval_constraint.h>
 #include <util/message.h>
+#include <util/namespace.h>
 #include <util/nondet_bool.h>
 #include <util/symbol_table_base.h>
 
 #include <goto-programs/class_identifier.h>
 #include <goto-programs/goto_functions.h>
+
+#include <ansi-c/allocate_objects.h>
 
 #include "generic_parameter_specialization_map_keys.h"
 #include "java_object_factory_parameters.h"

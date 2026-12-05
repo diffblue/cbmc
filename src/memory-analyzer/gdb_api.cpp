@@ -12,11 +12,6 @@ Author: Malte Mues <mail.mues@gmail.com>
 ///
 /// Implementation of the GDB/MI API for extracting values of expressions.
 
-#include <cerrno>
-#include <cstdio>
-#include <cstring>
-#include <regex>
-
 #include "gdb_api.h"
 
 #include <util/prefix.h>
@@ -24,6 +19,12 @@ Author: Malte Mues <mail.mues@gmail.com>
 #include <util/string_utils.h>
 
 #include <sys/wait.h>
+
+#include <cerrno>
+#include <cstdio>
+#include <cstring>
+#include <regex>
+#include <unistd.h>
 
 gdb_apit::gdb_apit(const std::vector<std::string> &args, const bool log)
   : args(args), log(log), gdb_state(gdb_statet::NOT_CREATED)

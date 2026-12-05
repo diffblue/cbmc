@@ -10,7 +10,6 @@ Date: August 2022
 
 #include <util/cprover_prefix.h>
 #include <util/std_expr.h>
-#include <util/symbol.h>
 
 #include "dfcc_cfg_info.h"
 #include "dfcc_library.h"

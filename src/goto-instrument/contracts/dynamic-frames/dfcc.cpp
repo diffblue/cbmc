@@ -11,7 +11,9 @@ Author: Remi Delmas, delmarsd@amazon.com
 #include <util/config.h>
 #include <util/prefix.h>
 #include <util/string_utils.h>
+#include <util/symbol_table_base.h>
 
+#include <goto-programs/goto_model.h>
 #include <goto-programs/remove_skip.h>
 #include <goto-programs/remove_unused_functions.h>
 

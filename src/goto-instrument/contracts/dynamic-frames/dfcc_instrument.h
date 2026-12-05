@@ -12,31 +12,23 @@ Author: Remi Delmas, delmasrd@amazon.com
 #ifndef CPROVER_GOTO_INSTRUMENT_CONTRACTS_DYNAMIC_FRAMES_DFCC_INSTRUMENT_H
 #define CPROVER_GOTO_INSTRUMENT_CONTRACTS_DYNAMIC_FRAMES_DFCC_INSTRUMENT_H
 
-#include <util/arith_tools.h>
-#include <util/c_types.h>
 #include <util/message.h>
 #include <util/namespace.h>
 #include <util/std_expr.h>
-#include <util/std_types.h>
 
 #include <goto-programs/goto_program.h>
 
-#include <goto-instrument/contracts/loop_contract_config.h>
-
-#include "dfcc_contract_mode.h"
 #include "dfcc_instrument_loop.h"
 
-#include <map>
 #include <set>
 
 class goto_modelt;
-class message_handlert;
-class symbolt;
-class conditional_target_group_exprt;
 class dfcc_libraryt;
 class dfcc_spec_functionst;
 class dfcc_contract_clauses_codegent;
 class dfcc_cfg_infot;
+class goto_functiont;
+struct loop_contract_configt;
 
 /// This class instruments GOTO functions or instruction sequences
 /// for frame condition checking and loop contracts.

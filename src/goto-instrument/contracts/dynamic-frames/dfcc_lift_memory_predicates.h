@@ -28,7 +28,6 @@ Date: November 2022
 
 class dfcc_libraryt;
 class dfcc_instrumentt;
-class message_handlert;
 class goto_modelt;
 class replace_symbolt;
 
