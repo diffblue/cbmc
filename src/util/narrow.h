@@ -58,9 +58,8 @@ bool narrowing_changes_value(input_type input)
 template <typename output_type, typename input_type>
 output_type narrow(input_type input)
 {
-  const auto output = static_cast<output_type>(input);
-  INVARIANT(static_cast<input_type>(output) == input, "Data loss detected");
-  return output;
+  INVARIANT(!narrowing_changes_value<output_type>(input), "Data loss detected");
+  return static_cast<output_type>(input);
 }
 
 /// Run-time checked narrow cast. Throws a std::out_of_range error

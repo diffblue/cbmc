@@ -23,6 +23,17 @@ TEST_CASE("narrow keeps representable values", "[core][util][narrow]")
   REQUIRE(narrow<signed char>(127L) == 127);
   REQUIRE(narrow<signed char>(-128L) == -128);
   REQUIRE(narrow<unsigned>(0x7fffffffL) == 0x7fffffffu);
+  REQUIRE(narrow<long long>(0xffffffffu) == 0xffffffffLL);
+}
+
+TEST_CASE("narrow fails for values that do not fit", "[core][util][narrow]")
+{
+  cbmc_invariants_should_throwt invariants_throw_in_this_scope;
+  REQUIRE_THROWS_AS(narrow<signed char>(128L), invariant_failedt);
+  // a sign change, which the round trip alone does not detect
+  REQUIRE_THROWS_AS(narrow<unsigned>(-1), invariant_failedt);
+  REQUIRE_THROWS_AS(narrow<int>(0xffffffffu), invariant_failedt);
+  REQUIRE_THROWS_AS(narrow<unsigned long long>(-1), invariant_failedt);
 }
 
 TEST_CASE(
