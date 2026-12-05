@@ -1,0 +1,12 @@
+CORE
+file_scope.c
+
+^EXIT=(1|64)$
+^SIGNAL=0$
+^CONVERSION ERROR$
+variably modified type of 'p' at file scope$
+--
+^warning: ignoring
+--
+An identifier with a variably modified type must have block scope or function
+prototype scope (C11 6.7.6.2p2).

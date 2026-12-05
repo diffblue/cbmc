@@ -286,6 +286,22 @@ protected:
   // this cleans expressions in array types
   std::list<codet> clean_code;
 
+  /// Whether an array type of non-constant size is an error if
+  /// \ref current_symbol has static storage duration. This is the case while
+  /// type checking the declared type of \ref current_symbol in
+  /// \ref typecheck_declaration, as such an object must not have a variable
+  /// length array type (C11 6.7.6.2p2), except for the target types of
+  /// pointers (which may be variable length arrays at block scope) and for
+  /// expressions within the type. Array sizes in the parameter types of a
+  /// function type refer to parameters, which are not symbols when the
+  /// function type is part of the type of an object; this remains
+  /// unsupported for objects with static storage duration.
+  bool vla_of_static_symbol_is_error = false;
+
+  /// True while type checking the initializer of an object with static
+  /// storage duration, which must be a constant expression.
+  bool typechecking_static_initializer = false;
+
   // symbol table management
   void move_symbol(symbolt &symbol, symbolt *&new_symbol);
   void move_symbol(symbolt &symbol)
