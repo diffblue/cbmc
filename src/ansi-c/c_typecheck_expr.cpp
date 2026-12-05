@@ -44,6 +44,104 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <sstream>
 
+/// Architecturally similar to \ref can_forward_propagatet, but specialized for
+/// what is an expression that can be fully evaluated at compile time within
+/// the limits of what the C standard permits. See 6.6 Constant expressions in
+/// C11.
+class is_compile_time_constantt
+{
+public:
+  explicit is_compile_time_constantt(const namespacet &ns) : ns(ns)
+  {
+  }
+
+  /// returns true iff the expression can be considered constant
+  bool operator()(const exprt &e) const
+  {
+    return is_constant(e);
+  }
+
+protected:
+  const namespacet &ns;
+
+  /// This function determines what expressions are to be propagated as
+  /// "constants"
+  bool is_constant(const exprt &e) const
+  {
+    // non-standard numeric constant
+    if(e.id() == ID_infinity)
+      return true;
+
+    // numeric, character, or pointer-typed constant
+    if(e.is_constant())
+      return true;
+
+    // possibly an address constant
+    if(e.id() == ID_address_of)
+    {
+      return is_constant_address_of(to_address_of_expr(e).object());
+    }
+    // we choose to accept the following expressions (over constant operands) as
+    // constant expressions: their constancy is exactly the constancy of all
+    // operands, so recurse below.  This covers the aggregates
+    // (ID_struct/ID_union/ID_array) and, likewise, a compound literal, whose
+    // constancy is that of its single initializer operand.
+    else if(
+      e.id() == ID_typecast || e.id() == ID_array_of || e.id() == ID_plus ||
+      e.id() == ID_mult || e.id() == ID_array || e.id() == ID_with ||
+      e.id() == ID_struct || e.id() == ID_union || e.id() == ID_empty_union ||
+      e.id() == ID_equal || e.id() == ID_notequal || e.id() == ID_lt ||
+      e.id() == ID_le || e.id() == ID_gt || e.id() == ID_ge ||
+      e.id() == ID_if || e.id() == ID_not || e.id() == ID_and ||
+      e.id() == ID_or || e.id() == ID_bitnot || e.id() == ID_bitand ||
+      e.id() == ID_bitor || e.id() == ID_bitxor || e.id() == ID_vector ||
+      e.id() == ID_compound_literal)
+    {
+      return std::all_of(
+        e.operands().begin(),
+        e.operands().end(),
+        [this](const exprt &op) { return is_constant(op); });
+    }
+
+    return false;
+  }
+
+  /// this function determines which reference-typed expressions are constant
+  bool is_constant_address_of(const exprt &e) const
+  {
+    if(e.id() == ID_symbol)
+    {
+      return e.type().id() == ID_code ||
+             ns.lookup(to_symbol_expr(e).identifier()).is_static_lifetime;
+    }
+    else if(e.id() == ID_array && e.get_bool(ID_C_string_constant))
+      return true;
+    else if(e.id() == ID_label)
+      return true;
+    else if(e.id() == ID_index)
+    {
+      const index_exprt &index_expr = to_index_expr(e);
+
+      return is_constant_address_of(index_expr.array()) &&
+             is_constant(index_expr.index());
+    }
+    else if(e.id() == ID_member)
+    {
+      return is_constant_address_of(to_member_expr(e).compound());
+    }
+    else if(e.id() == ID_dereference)
+    {
+      const dereference_exprt &deref = to_dereference_expr(e);
+
+      return is_constant(deref.pointer());
+    }
+    else if(e.id() == ID_string_constant)
+      return true;
+
+    return false;
+  }
+};
+
 void c_typecheck_baset::typecheck_expr(exprt &expr)
 {
   if(expr.id()==ID_already_typechecked)
@@ -3758,35 +3856,9 @@ exprt c_typecheck_baset::do_special_functions(
       throw 0;
     }
 
-    // do not typecheck the argument - it is never evaluated, and thus side
-    // effects must not show up either
-
-    // try to produce constant
-    exprt tmp1=expr.arguments().front();
-    simplify(tmp1, *this);
-
-    bool is_constant=false;
-
-    // Need to do some special treatment for string literals,
-    // which are (void *)&("lit"[0])
-    if(
-      tmp1.id() == ID_typecast &&
-      to_typecast_expr(tmp1).op().id() == ID_address_of &&
-      to_address_of_expr(to_typecast_expr(tmp1).op()).object().id() ==
-        ID_index &&
-      to_index_expr(to_address_of_expr(to_typecast_expr(tmp1).op()).object())
-          .array()
-          .id() == ID_string_constant)
-    {
-      is_constant=true;
-    }
-    else
-      is_constant=tmp1.is_constant();
-
-    exprt tmp2=from_integer(is_constant, expr.type());
-    tmp2.add_source_location()=source_location;
-
-    return tmp2;
+    // the argument is not evaluated: its side effects do not take place
+    return builtin_constant_p_answer(
+      expr.arguments().front(), expr.type(), source_location);
   }
   else if(identifier=="__builtin_classify_type")
   {
@@ -4752,102 +4824,13 @@ void c_typecheck_baset::typecheck_side_effect_assignment(
   throw 0;
 }
 
-/// Architecturally similar to \ref can_forward_propagatet, but specialized for
-/// what is a constexpr, i.e., an expression that can be fully evaluated at
-/// compile time.
-class is_compile_time_constantt
-{
-public:
-  explicit is_compile_time_constantt(const namespacet &ns) : ns(ns)
-  {
-  }
-
-  /// returns true iff the expression can be considered constant
-  bool operator()(const exprt &e) const
-  {
-    return is_constant(e);
-  }
-
-protected:
-  const namespacet &ns;
-
-  /// This function determines what expressions are to be propagated as
-  /// "constants"
-  bool is_constant(const exprt &e) const
-  {
-    if(e.id() == ID_infinity)
-      return true;
-
-    if(e.is_constant())
-      return true;
-
-    if(e.id() == ID_address_of)
-    {
-      return is_constant_address_of(to_address_of_expr(e).object());
-    }
-    // For these expressions constancy is exactly the constancy of all
-    // operands, so recurse below.  This covers the aggregates
-    // (ID_struct/ID_union/ID_array) and, likewise, a compound literal, whose
-    // constancy is that of its single initializer operand.
-    else if(
-      e.id() == ID_typecast || e.id() == ID_array_of || e.id() == ID_plus ||
-      e.id() == ID_mult || e.id() == ID_array || e.id() == ID_with ||
-      e.id() == ID_struct || e.id() == ID_union || e.id() == ID_empty_union ||
-      e.id() == ID_equal || e.id() == ID_notequal || e.id() == ID_lt ||
-      e.id() == ID_le || e.id() == ID_gt || e.id() == ID_ge ||
-      e.id() == ID_if || e.id() == ID_not || e.id() == ID_and ||
-      e.id() == ID_or || e.id() == ID_bitnot || e.id() == ID_bitand ||
-      e.id() == ID_bitor || e.id() == ID_bitxor || e.id() == ID_vector ||
-      e.id() == ID_compound_literal)
-    {
-      return std::all_of(
-        e.operands().begin(), e.operands().end(), [this](const exprt &op) {
-          return is_constant(op);
-        });
-    }
-
-    return false;
-  }
-
-  /// this function determines which reference-typed expressions are constant
-  bool is_constant_address_of(const exprt &e) const
-  {
-    if(e.id() == ID_symbol)
-    {
-      return e.type().id() == ID_code ||
-             ns.lookup(to_symbol_expr(e).identifier()).is_static_lifetime;
-    }
-    else if(e.id() == ID_array && e.get_bool(ID_C_string_constant))
-      return true;
-    else if(e.id() == ID_label)
-      return true;
-    else if(e.id() == ID_index)
-    {
-      const index_exprt &index_expr = to_index_expr(e);
-
-      return is_constant_address_of(index_expr.array()) &&
-             is_constant(index_expr.index());
-    }
-    else if(e.id() == ID_member)
-    {
-      return is_constant_address_of(to_member_expr(e).compound());
-    }
-    else if(e.id() == ID_dereference)
-    {
-      const dereference_exprt &deref = to_dereference_expr(e);
-
-      return is_constant(deref.pointer());
-    }
-    else if(e.id() == ID_string_constant)
-      return true;
-
-    return false;
-  }
-};
-
 void c_typecheck_baset::make_constant(exprt &expr)
 {
   source_locationt location = expr.find_source_location();
+
+  // __builtin_constant_p and __builtin_object_size give the front end's
+  // answer in a constant expression
+  resolve_compile_time_answers(expr);
 
   // GCC's `a ? : b` (omitted middle operand) is kept as a side-effect
   // expression for goto-conversion (a is evaluated once).  In a constant
