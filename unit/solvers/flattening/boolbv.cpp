@@ -51,6 +51,67 @@ SCENARIO("boolbvt", "[core][solvers][flattening][boolbvt]")
   }
 }
 
+SCENARIO("boolbvt floor_mod", "[core][solvers][flattening][boolbvt]")
+{
+  console_message_handlert message_handler;
+  message_handler.set_verbosity(0);
+
+  // the flattening of (a floor_mod b) = expected is satisfiable
+  auto holds = [&](const exprt &a, const exprt &b, const exprt &expected)
+  {
+    satcheckt satcheck(message_handler);
+    boolbvt boolbv(empty_namespace, satcheck, message_handler);
+    boolbv << equal_exprt(floor_mod_exprt{a, b}, expected);
+    return boolbv() == decision_proceduret::resultt::D_SATISFIABLE;
+  };
+
+  GIVEN("signed operands")
+  {
+    signedbv_typet s8(8);
+    auto c = [&](int i) { return from_integer(i, s8); };
+
+    THEN("the result has the sign of the divisor")
+    {
+      REQUIRE(holds(c(7), c(3), c(1)));
+      REQUIRE(holds(c(-7), c(3), c(2)));
+      REQUIRE(holds(c(7), c(-3), c(-2)));
+      REQUIRE(holds(c(-7), c(-3), c(-1)));
+      REQUIRE(holds(c(6), c(-3), c(0)));
+      REQUIRE(holds(c(-6), c(3), c(0)));
+      REQUIRE(holds(c(0), c(-3), c(0)));
+    }
+
+    THEN("it differs from the truncating mod for mixed signs")
+    {
+      REQUIRE_FALSE(holds(c(-7), c(3), c(-1)));
+      REQUIRE_FALSE(holds(c(7), c(-3), c(1)));
+    }
+
+    THEN("it holds for symbolic operands")
+    {
+      // for a positive divisor, the result is never negative
+      satcheckt satcheck(message_handler);
+      boolbvt boolbv(empty_namespace, satcheck, message_handler);
+      symbol_exprt x{"x", s8};
+      boolbv << binary_relation_exprt{floor_mod_exprt{x, c(3)}, ID_lt, c(0)};
+      REQUIRE(boolbv() == decision_proceduret::resultt::D_UNSATISFIABLE);
+    }
+  }
+
+  GIVEN("unsigned operands")
+  {
+    unsignedbv_typet u8(8);
+    auto c = [&](int i) { return from_integer(i, u8); };
+
+    THEN("the result is the remainder")
+    {
+      REQUIRE(holds(c(7), c(3), c(1)));
+      REQUIRE(holds(c(250), c(7), c(5)));
+      REQUIRE_FALSE(holds(c(7), c(3), c(2)));
+    }
+  }
+}
+
 SCENARIO(
   "boolbvt convert_let with a byte_update in an unbounded array value",
   "[core][solvers][flattening][boolbvt]")
