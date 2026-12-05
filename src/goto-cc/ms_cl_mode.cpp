@@ -97,19 +97,45 @@ int ms_cl_modet::doit()
   else
     compiler.mode=compilet::COMPILE_LINK_EXECUTABLE;
 
+  // Visual Studio's default is C++14, also when /std selects a C standard or
+  // an unknown one. For C, the default is Microsoft's legacy C (C89 with
+  // extensions and parts of C99, no __STDC_VERSION__), for which CBMC keeps
+  // its own default.
+  config.cpp.set_cpp14();
+
   if(cmdline.isset("std"))
   {
-    const std::string std_string = cmdline.get_value("std");
+    // As in cl, the last /std wins. Its value follows ':' (or '=').
+    std::string std_string = cmdline.get_values("std").back();
+    if(!std_string.empty() && (std_string[0] == ':' || std_string[0] == '='))
+      std_string.erase(0, 1);
 
-    if(
-      std_string == ":c++14" || std_string == "=c++14" ||
-      std_string == ":c++17" || std_string == "=c++17" ||
-      std_string == ":c++latest" || std_string == "=c++latest")
-    {
-      // we don't have any newer version at the moment
+    // The values that cl 19.51 (Visual Studio 2026 18.6) accepts
+    if(std_string == "c++14")
       config.cpp.set_cpp14();
+    else if(std_string == "c++17")
+      config.cpp.set_cpp17();
+    else if(
+      std_string == "c++20" || std_string == "c++23preview" ||
+      std_string == "c++latest")
+    {
+      // C++17 is the newest C++ standard that CBMC knows; it does not
+      // implement features of later ones either
+      config.cpp.set_cpp17();
+      log.warning() << "/std:" << std_string
+                    << ": C++ standards after C++17 are not supported, "
+                    << "using C++17" << messaget::eom;
     }
-    else if(std_string == ":c++11" || std_string == "=c++11")
+    else if(std_string == "c11")
+      config.ansi_c.set_c11();
+    else if(std_string == "c17")
+      config.ansi_c.set_c17();
+    else if(std_string == "clatest")
+    {
+      // C23, as far as Visual Studio implements it
+      config.ansi_c.set_c23();
+    }
+    else if(std_string == "c++11")
     {
       // this isn't really a Visual Studio variant, we just do this for GCC
       // command-line compatibility
@@ -121,8 +147,6 @@ int ms_cl_modet::doit()
                     << messaget::eom;
     }
   }
-  else
-    config.cpp.set_cpp14();
 
   compiler.echo_file_name=true;
 
