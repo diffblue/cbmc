@@ -1,0 +1,12 @@
+CORE
+main.c
+-std=c17
+^main\.c(:16:1|\(16\)): error: redefinition of body of 'struct iovec'$
+^EXIT=(1|64)$
+^SIGNAL=0$
+--
+^warning: ignoring
+differs from the previous definition
+--
+Before C23, a structure or union must not be defined twice in the same scope,
+as GCC and Clang report.
