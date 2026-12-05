@@ -1074,8 +1074,11 @@ void c_typecheck_baset::typecheck_compound_body(
   // We allow an incomplete array as _last_ member of a struct,
   // C11 6.7.2.1 §18. These are called "flexible array members".
   // Zero-length (a gcc extension) is allowed everywhere.
-  // Flexible array members are not allowed in unions in ISO C, but we allow
-  // them as an extension on Windows.
+  // Flexible array members are not allowed in unions in ISO C, but GCC (since
+  // version 15, see "Unions with Flexible Array Members" in its manual), Clang
+  // (since version 19) and Visual Studio permit them as an extension: the
+  // member has size zero, so that the size of a union is that of its other
+  // members, and zero if all its members are flexible array members.
   if(type.id() == ID_struct || type.id() == ID_union)
   {
     for(struct_union_typet::componentst::iterator it = components.begin();
@@ -1100,11 +1103,14 @@ void c_typecheck_baset::typecheck_compound_body(
             << "flexible struct member must be last member";
         }
       }
-      else if(config.ansi_c.os != configt::ansi_ct::ost::OS_WIN)
+      else if(
+        config.ansi_c.os != configt::ansi_ct::ost::OS_WIN &&
+        config.ansi_c.mode != configt::ansi_ct::flavourt::GCC &&
+        config.ansi_c.mode != configt::ansi_ct::flavourt::CLANG)
       {
         throw errort().with_location(it->source_location())
-          << "flexible array members in a union are a Microsoft "
-             "extension, and not permitted in ISO C";
+          << "flexible array members in a union are a GCC, Clang and "
+             "Microsoft extension, and not permitted in ISO C";
       }
 
       // make it zero-length
