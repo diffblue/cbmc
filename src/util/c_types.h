@@ -504,6 +504,55 @@ signedbv_typet pointer_diff_type();
 pointer_typet pointer_type(const typet &);
 empty_typet void_type();
 
+/// The type of objects of the bit-precise integer type (C23 6.2.5)
+/// `_BitInt(width)` (if \p is_signed) or `unsigned _BitInt(width)`.
+///
+/// These objects take the size and alignment that the ABI of the target
+/// prescribes (see bitint_object_width and bitint_alignment), which is
+/// usually larger than \p width bits. The type is a bit vector of that size,
+/// with ID_C_c_type ID_c_signed_bitint or ID_c_unsigned_bitint, and
+/// ID_C_c_bitint_width \p width. Only the \p width bits at the least
+/// significant end carry the value; the others are padding, which takes
+/// unspecified values. Expressions of bit-precise integer type are computed in
+/// bitint_value_type, which has just \p width bits.
+bitvector_typet bitint_type(std::size_t width, bool is_signed);
+
+/// True if \p type is a bit-precise integer type (see bitint_type), the type
+/// of objects or the type of the values (see bitint_value_type).
+bool is_bitint_type(const typet &type);
+
+/// The number of bits of the value of the bit-precise integer type \p type,
+/// including the sign bit, that is, N in `_BitInt(N)`.
+std::size_t bitint_width(const typet &type);
+
+/// The type of the values of the bit-precise integer type \p type: a bit
+/// vector of \ref bitint_width bits, with the annotations of \p type.
+bitvector_typet bitint_value_type(const typet &type);
+
+/// The type of objects of the bit-precise integer type \p type (see
+/// bitint_type).
+bitvector_typet bitint_object_type(const typet &type);
+
+/// The number of bits that an object of bit-precise integer type with
+/// \p width value bits takes (its size, including padding), for the
+/// configured target: as the AArch64 Procedure Call Standard (AAPCS64)
+/// prescribes on arm64 (that of the smallest of the fundamental integer types
+/// of 8 to 128 bits that can hold the value, otherwise a multiple of 128
+/// bits), and as the x86-64 psABI does elsewhere (8 to 64 bits, otherwise a
+/// multiple of 64 bits). This is what GCC 14 to 16 and Clang 21 use.
+std::size_t bitint_object_width(std::size_t width);
+
+/// The alignment, in bytes, of an object of bit-precise integer type with
+/// \p width value bits, for the configured target (see bitint_object_width):
+/// that of the fundamental integer type of the same size, and 16 (arm64) or
+/// 8 (elsewhere) for larger ones.
+std::size_t bitint_alignment(std::size_t width);
+
+/// The largest width of a bit-precise integer type that the configured
+/// compiler supports (BITINT_MAXWIDTH, C23 5.2.5.3.2): 65535 for GCC, and
+/// for Clang 128 on arm64 and 8388608 elsewhere.
+std::size_t bitint_max_width();
+
 // This is for Java and C++
 reference_typet reference_type(const typet &);
 

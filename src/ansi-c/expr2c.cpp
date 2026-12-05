@@ -298,8 +298,14 @@ std::string expr2ct::convert_rec(
     irep_idt c_type=src.get(ID_C_c_type);
     const std::string c_type_str=c_type_as_string(c_type);
 
-    if(c_type==ID_char &&
-       config.ansi_c.char_is_unsigned!=(src.id()==ID_unsignedbv))
+    if(is_bitint_type(src))
+    {
+      return q + (c_type == ID_c_unsigned_bitint ? "unsigned " : "") +
+             "_BitInt(" + std::to_string(bitint_width(src)) + ")" + d;
+    }
+    else if(
+      c_type == ID_char &&
+      config.ansi_c.char_is_unsigned != (src.id() == ID_unsignedbv))
     {
       if(src.id()==ID_signedbv)
         return q+"signed char"+d;
@@ -616,19 +622,6 @@ std::string expr2ct::convert_rec(
           src.id()==ID_destructor)
   {
     return q+"__attribute__(("+id2string(src.id())+")) void"+d;
-  }
-  else if(src.id() == ID_bv)
-  {
-    // annotated?
-    irep_idt c_type = src.get(ID_C_c_type);
-    if(c_type == ID_c_signed_bitint)
-    {
-      return "_BitInt(" + src.get_string(ID_C_c_bitint_width) + ")";
-    }
-    else if(c_type == ID_c_unsigned_bitint)
-    {
-      return "unsigned _BitInt(" + src.get_string(ID_C_c_bitint_width) + ")";
-    }
   }
 
   {
@@ -1837,27 +1830,6 @@ std::string expr2ct::convert_constant(
     else
       return "/*enum*/" + value_as_string;
   }
-  else if(type.id()==ID_bv)
-  {
-    // used for _BitInt
-    irep_idt c_type = src.get(ID_C_c_type);
-    if(c_type == ID_c_signed_bitint)
-    {
-      auto as_int = bvrep2integer(value, to_bv_type(type).width(), false);
-      auto width = src.get_int(ID_C_c_bitint_width);
-      auto binary = integer2binary(as_int, width); // drops padding
-      return integer2string(binary2integer(binary, true));
-    }
-    else if(c_type == ID_c_unsigned_bitint)
-    {
-      auto as_int = bvrep2integer(value, to_bv_type(type).width(), false);
-      auto width = src.get_int(ID_C_c_bitint_width);
-      auto binary = integer2binary(as_int, width); // drops padding
-      return integer2string(binary2integer(binary, false));
-    }
-    else
-      return convert_norep(src, precedence);
-  }
   else if(type.id()==ID_bool)
   {
     dest = convert_constant_bool(src == true);
@@ -1884,6 +1856,15 @@ std::string expr2ct::convert_constant(
     if(type.id()==ID_c_bool)
     {
       dest=convert_constant_bool(int_value!=0);
+    }
+    else if(is_bitint_type(type))
+    {
+      // the value bits, without padding, with the suffix of a bit-precise
+      // integer constant (C23 6.4.4.1)
+      const bool is_signed = type.id() == ID_signedbv;
+      int_value = binary2integer(
+        integer2binary(int_value, bitint_width(type)), is_signed);
+      dest = integer2string(int_value) + (is_signed ? "wb" : "uwb");
     }
     else if(type==char_type() &&
             type!=signed_int_type() &&

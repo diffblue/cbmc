@@ -1,0 +1,14 @@
+CORE
+main.c
+--dump-c
+^\s*_BitInt\(4\) add\(_BitInt\(4\) a, _BitInt\(4\) b\)$
+^\s*unsigned _BitInt\(100\) big *= *1267650600228229401496703205375uwb;$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+dump-c must print bit-precise integer types and constants (with the uwb suffix,
+as the value does not fit any other integer type) such that the output
+compiles with the same meaning.

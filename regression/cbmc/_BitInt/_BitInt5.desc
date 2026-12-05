@@ -1,0 +1,12 @@
+CORE
+_BitInt5.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Conversions to and from bit-precise integer types and the usual arithmetic
+conversions, as GCC 16 and Clang 21 implement them. The expressions of
+bit-precise integer type are computed in the width of the type.
