@@ -633,6 +633,68 @@ TEST_CASE("Simplify pointer cast of pointer arithmetic", "[core][util]")
   }
 }
 
+TEST_CASE("Simplify difference of integer addresses", "[core][util]")
+{
+  config.set_arch("none");
+
+  const pointer_typet char_ptr_type = pointer_type(char_type());
+  const pointer_typet int_ptr_type = pointer_type(signed_int_type());
+  const null_pointer_exprt char_null{char_ptr_type};
+  const auto char_address = [&char_ptr_type](int address)
+  {
+    return typecast_exprt{
+      from_integer(address, signed_long_int_type()), char_ptr_type};
+  };
+  // the difference of two pointers has type ptrdiff_t
+  const auto pointer_difference = [](exprt lhs, exprt rhs)
+  {
+    minus_exprt minus{std::move(lhs), std::move(rhs)};
+    minus.type() = pointer_diff_type();
+    return minus;
+  };
+
+  SECTION("(char *)72 - (char *)0")
+  {
+    const minus_exprt minus = pointer_difference(char_address(72), char_null);
+    REQUIRE(
+      simplify_expr(minus, empty_namespace) ==
+      from_integer(72, pointer_diff_type()));
+  }
+
+  SECTION("(char *)0 - (char *)72")
+  {
+    const minus_exprt minus = pointer_difference(char_null, char_address(72));
+    REQUIRE(
+      simplify_expr(minus, empty_namespace) ==
+      from_integer(-72, pointer_diff_type()));
+  }
+
+  SECTION("(char *)0 - (char *)0")
+  {
+    const minus_exprt minus = pointer_difference(char_null, char_null);
+    REQUIRE(
+      simplify_expr(minus, empty_namespace) ==
+      from_integer(0, pointer_diff_type()));
+  }
+
+  SECTION("(int *)72 - (int *)(char *)0")
+  {
+    const minus_exprt minus = pointer_difference(
+      typecast_exprt{from_integer(72, signed_long_int_type()), int_ptr_type},
+      typecast_exprt{char_null, int_ptr_type});
+    REQUIRE(
+      simplify_expr(minus, empty_namespace) ==
+      from_integer(72 / (config.ansi_c.int_width / 8), pointer_diff_type()));
+  }
+
+  SECTION("Pointer to an object minus (char *)0 is unchanged")
+  {
+    const symbol_exprt p{"p", char_ptr_type};
+    const minus_exprt minus = pointer_difference(p, char_null);
+    REQUIRE(simplify_expr(minus, empty_namespace) == minus);
+  }
+}
+
 TEST_CASE("Simplify quantifier", "[core][util]")
 {
   const namespacet &ns = empty_namespace;
