@@ -1,7 +1,9 @@
 """Profiling analysis: call chains, source resolution, interpretation."""
 
 import json
+import os
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -29,6 +31,13 @@ _INFRA_FUNCTIONS = {
     "_start", "__libc_start_main_impl", "__libc_start_call_main",
     "main", "parse_options_baset::main()", "cbmc_parse_optionst::doit()",
 }
+
+
+def profiled_modules(results):
+    """The names of the binaries that were profiled (as perf names them in
+    its "Shared Object" column), for telling their functions apart from
+    those of libraries."""
+    return {r.get("module", "cbmc") for r in results}
 
 
 def _is_interesting_caller(fn):
@@ -72,8 +81,11 @@ def analyze_call_chains(all_folded):
     return hotspot_data
 
 
-def resolve_call_sites(perf_data_files, cbmc_bin):
-    """Resolve caller offsets to source file:line via addr2line."""
+def resolve_call_sites(perf_data_files, cbmc_bin, timeout=60, inline=True):
+    """Resolve caller offsets to source file:line via addr2line.
+
+    Only frames in `cbmc_bin` (or a binary of the same file name) are
+    resolved; `timeout` limits each perf script run."""
     has_debug = False
     try:
         result = subprocess.run(
@@ -96,14 +108,19 @@ def resolve_call_sites(perf_data_files, cbmc_bin):
 
     call_sites = {}
     frame_re = re.compile(
-        r'\s+([0-9a-f]+)\s+(.+?)\+0x([0-9a-f]+)\s+\(.*cbmc\)')
+        r'\s+([0-9a-f]+)\s+(.+?)\+0x([0-9a-f]+)\s+\(.*/' +
+        re.escape(Path(cbmc_bin).name) + r'\)')
 
+    script_options = [] if inline else ["--no-inline"]
     for perf_data in perf_data_files:
         try:
             script = subprocess.run(
-                ["perf", "script", "-i", str(perf_data)],
-                capture_output=True, text=True, timeout=60)
+                ["perf", "script", "-i", str(perf_data)] + script_options,
+                capture_output=True, text=True, errors="replace",
+                timeout=timeout)
         except subprocess.TimeoutExpired:
+            warn(f"perf script of {perf_data} timed out after {timeout}s, "
+                 f"source locations unavailable for it")
             continue
 
         prev_frame = None
@@ -195,8 +212,9 @@ def interpret_results(results, all_folded, source_sites=None):
 
     chain_data = analyze_call_chains(all_folded) if all_folded else {}
 
+    modules = profiled_modules(results)
     cbmc_fns = sorted(
-        ((k, v) for k, v in agg.items() if k[0] == "cbmc"),
+        ((k, v) for k, v in agg.items() if k[0] in modules),
         key=lambda x: -x[1])
 
     out("For each hotspot: callers are extracted from perf call stacks.")
@@ -317,6 +335,53 @@ def interpret_results(results, all_folded, source_sites=None):
     return lines
 
 
+def inclusive_samples(all_folded):
+    """Count, for each function, the samples whose stack contains it (its
+    "inclusive" or "children" time). The first frame of each folded stack,
+    the process name that stackcollapse-perf.pl adds, is not a function.
+
+    Returns (function -> samples, total samples)."""
+    counts = {}
+    total = 0
+    for folded_text in all_folded:
+        for line in folded_text.strip().splitlines():
+            parts = line.rsplit(" ", 1)
+            if len(parts) != 2:
+                continue
+            try:
+                count = int(parts[1])
+            except ValueError:
+                continue
+            total += count
+            for frame in set(parts[0].split(";")[1:]):
+                counts[frame] = counts.get(frame, 0) + count
+    return counts, total
+
+
+def _debug_binary_of(results):
+    """The profiled binary itself, if all results profiled the same binary
+    and it has debug information."""
+    commands = {(r["command"][0], r.get("cwd")) for r in results
+                if r.get("command")}
+    if len(commands) != 1:
+        return None
+    exe, cwd = commands.pop()
+    if os.sep not in exe:
+        exe = shutil.which(exe) or exe
+    elif cwd is not None:
+        exe = os.path.join(cwd, exe)
+    exe = Path(os.path.realpath(exe))
+    if not exe.is_file():
+        return None
+    try:
+        sections = subprocess.run(
+            ["readelf", "-S", str(exe)],
+            capture_output=True, text=True, timeout=10).stdout
+    except (subprocess.TimeoutExpired, FileNotFoundError):
+        return None
+    return exe if ".debug_info" in sections else None
+
+
 def print_summary(results, output_dir, all_folded, debug_binary=None):
     """Print and save a summary of all benchmark results."""
     lines = []
@@ -330,13 +395,15 @@ def print_summary(results, output_dir, all_folded, debug_binary=None):
     out("=" * 72)
 
     has_stddev = any(r.get("runs", 1) > 1 for r in results)
-    out("\n--- CBMC Internal Timings ---\n")
-    hdr = f"{'Benchmark':<20} {'Symex':>10} {'Convert':>10} {'Solver':>10} {'Total':>10} {'Steps':>10}"
-    if has_stddev:
-        hdr += f" {'±Total':>8}"
-    out(hdr)
-    out("-" * (72 + (9 if has_stddev else 0)))
-    for r in results:
+    cbmc_results = [r for r in results if not r.get("command_mode")]
+    if cbmc_results:
+        out("\n--- CBMC Internal Timings ---\n")
+        hdr = f"{'Benchmark':<20} {'Symex':>10} {'Convert':>10} {'Solver':>10} {'Total':>10} {'Steps':>10}"
+        if has_stddev:
+            hdr += f" {'±Total':>8}"
+        out(hdr)
+        out("-" * (72 + (9 if has_stddev else 0)))
+    for r in cbmc_results:
         t = r["timings"]
         line = (f"{r['name']:<20} "
                 f"{t.get('Symex', 0):>9.3f}s "
@@ -347,6 +414,21 @@ def print_summary(results, output_dir, all_folded, debug_binary=None):
         if has_stddev and "elapsed_stddev" in r:
             line += f" ±{r['elapsed_stddev']:.2f}s"
         out(line)
+
+    with_resources = [r for r in results if "resources" in r]
+    if with_resources:
+        out("\n--- Resource Usage (under perf record) ---\n")
+        out(f"{'Benchmark':<28} {'Wall':>9} {'User':>9} {'Sys':>8} "
+            f"{'Max RSS':>10} {'Exit':>5}")
+        out("-" * 72)
+        for r in with_resources:
+            u = r["resources"]
+            exit_code = u.get("exit_code")
+            out(f"{r['name'][:28]:<28} {u['wall']:>8.1f}s {u['user']:>8.1f}s "
+                f"{u['sys']:>7.1f}s {u['max_rss_kb'] / 1024:>7.0f} MB "
+                f"{'-' if exit_code is None else exit_code:>5}")
+        out("  (Measured around perf record, so including perf, which adds about")
+        out("  a second of wall time; Max RSS is that of the largest process.)")
 
     out("\n--- Aggregated Top Functions (by samples) ---\n")
     agg = {}
@@ -365,12 +447,30 @@ def print_summary(results, output_dir, all_folded, debug_binary=None):
         mod_short = mod if len(mod) <= 30 else "..." + mod[-27:]
         out(f"{pct:>5.1f}% {samples:>8}  {mod_short:<30} {sym}")
 
-    cbmc_samples = sum(s for (m, _), s in agg.items() if m == "cbmc")
+    modules = profiled_modules(results)
+    cbmc_samples = sum(s for (m, _), s in agg.items() if m in modules)
     lib_samples = total_samples - cbmc_samples
     out(f"\n--- Sample Distribution ---")
     out(f"  CBMC code:    {cbmc_samples:>8} ({100*cbmc_samples/max(total_samples,1):.1f}%)")
     out(f"  Libraries:    {lib_samples:>8} ({100*lib_samples/max(total_samples,1):.1f}%)")
     out(f"  Total:        {total_samples:>8}")
+    out(f"  (functions above the report's 0.5% limit)")
+
+    if all_folded:
+        incl, incl_total = inclusive_samples(all_folded)
+        top = sorted(
+            ((fn, n) for fn, n in incl.items()
+             if fn not in _INFRA_FUNCTIONS and fn != "call_init"
+             and not fn.startswith("__libc_start")),
+            key=lambda x: -x[1])[:30]
+        out("\n--- Top Functions Including Callees (by samples) ---\n")
+        out(f"{'%':>6} {'Samples':>8}  Symbol")
+        out("-" * 72)
+        for fn, n in top:
+            short = _shorten_symbol(fn)
+            if len(short) > 56:
+                short = short[:53] + "..."
+            out(f"{100.0 * n / max(incl_total, 1):>5.1f}% {n:>8}  {short}")
 
     out(f"\n--- Output Files ---")
     for r in results:
@@ -385,6 +485,8 @@ def print_summary(results, output_dir, all_folded, debug_binary=None):
     cbmc_bin = None
     if debug_binary and Path(debug_binary).is_file():
         cbmc_bin = Path(debug_binary)
+    elif modules != {"cbmc"}:
+        cbmc_bin = _debug_binary_of(results)
     else:
         for candidate in [REPO_ROOT / "build-debug" / "bin" / "cbmc",
                           REPO_ROOT / "build" / "bin" / "cbmc"]:
@@ -395,7 +497,9 @@ def print_summary(results, output_dir, all_folded, debug_binary=None):
     source_sites = None
     if cbmc_bin:
         source_sites = resolve_call_sites(
-            [Path(r["perf_data"]) for r in results], cbmc_bin)
+            [Path(r["perf_data"]) for r in results], cbmc_bin,
+            max(r.get("post_timeout", 60) for r in results),
+            all(r.get("inline", True) for r in results))
     if source_sites is None:
         info("No debug info found — source locations unavailable.")
         info("For source-level detail, build with -DCMAKE_BUILD_TYPE=RelWithDebInfo")
@@ -436,13 +540,19 @@ def print_diff_summary(results_a, results_b, ref_a, ref_b, output_dir):
         out("No common benchmarks to compare.")
         return
 
-    out(f"\n--- Timing Comparison (pre-solver) ---\n")
+    def compared_time(r):
+        # commands other than CBMC runs print no internal timings
+        if r.get("command_mode"):
+            return r["elapsed"]
+        return r["timings"].get("Symex", 0) + r["timings"].get("Convert SSA", 0)
+
+    out(f"\n--- Timing Comparison (pre-solver; wall time of commands) ---\n")
     out(f"{'Benchmark':<20} {ref_a[:12]:>12} {ref_b[:12]:>12} {'Change':>10}")
     out("-" * 56)
     for name in common:
         ra, rb = by_name_a[name], by_name_b[name]
-        ta = ra["timings"].get("Symex", 0) + ra["timings"].get("Convert SSA", 0)
-        tb = rb["timings"].get("Symex", 0) + rb["timings"].get("Convert SSA", 0)
+        ta = compared_time(ra)
+        tb = compared_time(rb)
         if ta > 0.01:
             change = (tb - ta) / ta * 100
             marker = "⚡" if change < -5 else ("⚠️" if change > 5 else "")
@@ -453,14 +563,15 @@ def print_diff_summary(results_a, results_b, ref_a, ref_b, output_dir):
     out(f"\n--- Function Sample Comparison (top changes) ---\n")
     agg_a, agg_b = {}, {}
     total_a = total_b = 0
+    modules = profiled_modules(results_a) | profiled_modules(results_b)
     for r in results_a:
         for f in r["functions"]:
-            if f["module"] == "cbmc":
+            if f["module"] in modules:
                 agg_a[f["symbol"]] = agg_a.get(f["symbol"], 0) + f["samples"]
                 total_a += f["samples"]
     for r in results_b:
         for f in r["functions"]:
-            if f["module"] == "cbmc":
+            if f["module"] in modules:
                 agg_b[f["symbol"]] = agg_b.get(f["symbol"], 0) + f["samples"]
                 total_b += f["samples"]
 
