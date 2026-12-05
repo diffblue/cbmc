@@ -4658,21 +4658,24 @@ void c_typecheck_baset::typecheck_side_effect_assignment(
   {
     if(o_type0.id() == ID_vector)
     {
-      auto &vector_o_type0 = to_vector_type(o_type0);
+      // the result has the type of op0, which typecheck_vector_shift_operands
+      // leaves unchanged
+      typecheck_vector_shift_operands(
+        statement == ID_assign_shl ? ID_shl : ID_shr,
+        op0,
+        op1,
+        expr.source_location());
 
-      if(
-        o_type1.id() == ID_vector &&
-        vector_o_type0.element_type() ==
-          to_vector_type(o_type1).element_type() &&
-        is_number(vector_o_type0.element_type()))
+      // as for scalars, distinguish arithmetic from logical shifts
+      if(statement == ID_assign_shr)
       {
-        return;
+        expr.set(
+          ID_statement,
+          to_vector_type(o_type0).element_type().id() == ID_unsignedbv
+            ? ID_assign_lshr
+            : ID_assign_ashr);
       }
-      else if(is_number(vector_o_type0.element_type()) && is_number(o_type1))
-      {
-        op1 = typecast_exprt(op1, o_type0);
-        return;
-      }
+      return;
     }
 
     implicit_typecast_arithmetic(op0);
