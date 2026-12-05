@@ -1720,6 +1720,17 @@ enable_or_disable ("enable"|"disable")
 "used" |
 "__used__"          { BEGIN(GCC_ATTRIBUTE3); loc(); return TOK_GCC_ATTRIBUTE_USED; }
 
+"counted_by" |
+"__counted_by__"    { if(PARSER.cpp98)
+                        BEGIN(GCC_ATTRIBUTE4); // C only: g++ ignores it
+                      else
+                      {
+                        BEGIN(GCC_ATTRIBUTE3);
+                        loc();
+                        return TOK_GCC_ATTRIBUTE_COUNTED_BY;
+                      }
+                    }
+
 {ws}                { /* ignore */ }
 {newline}           { /* ignore */ }
 {identifier}        { BEGIN(GCC_ATTRIBUTE4); }
