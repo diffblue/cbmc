@@ -1002,32 +1002,25 @@ int gcc_modet::gcc_hybrid_binary(compilet &compiler)
 
   if(cmdline.isset('c'))
   {
-    if(cmdline.isset('o'))
+    // gcc writes the object file of a source file to the last -o, if given,
+    // and to <base name>.o otherwise, and so did compilet for each source file
+    // it compiled: C or C++, to be preprocessed or not (.i, .ii), named by
+    // suffix or given a language with -x
+    for(const auto &object_file : compiler.compiled_object_files())
     {
-      // there should be only one input file
-      output_files.push_back(cmdline.get_value('o'));
-    }
-    else
-    {
-      // gcc writes <base name>.o for each source file, and so did compilet
-      // for each source file it compiled: C or C++, to be preprocessed or not
-      // (.i, .ii), named by suffix or given a language with -x
-      for(const auto &object_file : compiler.compiled_object_files())
+      // gcc -c a/x.c b/x.c writes x.o twice
+      if(
+        std::find(output_files.begin(), output_files.end(), object_file) ==
+        output_files.end())
       {
-        // gcc -c a/x.c b/x.c writes x.o twice
-        if(
-          std::find(output_files.begin(), output_files.end(), object_file) ==
-          output_files.end())
-        {
-          output_files.push_back(object_file);
-        }
+        output_files.push_back(object_file);
       }
     }
   }
   else
   {
-    // -c is not given
-    output_files.push_back(cmdline.value_opt('o').value_or("a.out"));
+    // -c is not given; this is the last -o, if any
+    output_files.push_back(compiler.output_file_executable);
   }
 
   if(output_files.empty() ||
