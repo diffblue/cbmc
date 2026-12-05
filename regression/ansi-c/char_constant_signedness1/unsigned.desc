@@ -1,0 +1,9 @@
+CORE gcc-only
+main.c
+-funsigned-char
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+With unsigned char, '\xff' is 255, also on hosts where char is signed (x86).
