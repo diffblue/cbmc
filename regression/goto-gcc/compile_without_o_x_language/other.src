@@ -1,0 +1,5 @@
+// C++ source in a file without a C++ suffix, compiled with -x c++
+int g(int &x)
+{
+  return x + 1;
+}

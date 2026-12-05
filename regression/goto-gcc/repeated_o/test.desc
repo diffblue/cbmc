@@ -1,0 +1,12 @@
+CORE
+main.c
+--verbosity 10 -c -o a.o -o b.o
+^EXIT=0$
+^SIGNAL=0$
+^merging b\.o and b\.o\.goto-cc-saved
+--
+^Rename failed
+^warning: ignoring
+--
+Given -o a.o -o b.o, gcc writes b.o, and so does goto-gcc. goto-gcc then tried
+to merge its goto binary into a.o.
