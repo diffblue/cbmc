@@ -4892,6 +4892,144 @@ void c_typecheck_baset::make_constant_index(exprt &expr)
   }
 }
 
+/// \return true iff \p type, or a part of it, is volatile-qualified
+static bool has_volatile_part(const typet &type, const namespacet &ns)
+{
+  if(type.get_bool(ID_C_volatile))
+    return true;
+  else if(type.id() == ID_array)
+    return has_volatile_part(to_array_type(type).element_type(), ns);
+  else if(type.id() == ID_struct_tag || type.id() == ID_union_tag)
+  {
+    const struct_union_typet &struct_union_type =
+      ns.follow_tag(to_struct_or_union_tag_type(type));
+    for(const auto &component : struct_union_type.components())
+    {
+      if(has_volatile_part(component.type(), ns))
+        return true;
+    }
+  }
+
+  return false;
+}
+
+/// \return the value of the object that \p expr refers to if \p expr is a
+///   symbol expression of an object that is const-qualified, has no
+///   volatile-qualified part, and has a constant initializer
+static std::optional<exprt>
+constant_value_of_const_object(const exprt &expr, const namespacet &ns)
+{
+  const symbolt *symbol;
+  if(
+    expr.id() != ID_symbol ||
+    ns.lookup(to_symbol_expr(expr).identifier(), symbol))
+  {
+    return {};
+  }
+
+  // the elements of an array of const-qualified type are const-qualified
+  const typet *element_type = &symbol->type;
+  while(element_type->id() == ID_array)
+    element_type = &to_array_type(*element_type).element_type();
+
+  if(
+    symbol->is_type || symbol->is_macro || symbol->type.id() == ID_code ||
+    symbol->value.is_nil() || symbol->value.type() != expr.type() ||
+    !element_type->get_bool(ID_C_constant) ||
+    has_volatile_part(symbol->type, ns))
+  {
+    return {};
+  }
+
+  const is_compile_time_constantt is_constant{ns};
+  if(is_constant(symbol->value))
+    return symbol->value;
+
+  // as in make_constant, e.g., for `static const u32 max = 2 * (q - 1) / 2;`
+  exprt value = symbol->value;
+  lower_gcc_conditional_expressions(value);
+  adjust_float_expressions(
+    value, from_integer(ieee_floatt::ROUND_TO_EVEN, signed_int_type()));
+  simplify(value, ns);
+  if(is_constant(value))
+    return value;
+
+  return {};
+}
+
+/// Replace objects in \p expr as described for
+/// \ref c_typecheck_baset::replace_const_objects
+/// \param [in,out] expr: expression to rewrite
+/// \param is_lvalue: whether \p expr designates an object whose address is
+///   taken rather than a value
+/// \param ns: namespace to look up the objects
+/// \return true iff \p expr was changed
+static bool
+replace_const_objects_rec(exprt &expr, bool is_lvalue, const namespacet &ns)
+{
+  // side effects (including statement expressions) are not constant anyway
+  if(expr.id() == ID_side_effect || expr.id() == ID_code)
+    return false;
+
+  if(expr.id() == ID_address_of)
+  {
+    return replace_const_objects_rec(
+      to_address_of_expr(expr).object(), true, ns);
+  }
+
+  if(is_lvalue)
+  {
+    if(expr.id() == ID_symbol)
+      return false;
+    else if(expr.id() == ID_index)
+    {
+      index_exprt &index_expr = to_index_expr(expr);
+      const bool array_changed =
+        replace_const_objects_rec(index_expr.array(), true, ns);
+      const bool index_changed =
+        replace_const_objects_rec(index_expr.index(), false, ns);
+      return array_changed || index_changed;
+    }
+    else if(expr.id() == ID_member)
+    {
+      return replace_const_objects_rec(
+        to_member_expr(expr).compound(), true, ns);
+    }
+    else if(expr.id() == ID_dereference)
+    {
+      return replace_const_objects_rec(
+        to_dereference_expr(expr).pointer(), false, ns);
+    }
+  }
+
+  if(auto value = constant_value_of_const_object(expr, ns))
+  {
+    const source_locationt source_location = expr.source_location();
+    expr = std::move(*value);
+    expr.add_source_location() = source_location;
+    return true;
+  }
+
+  bool changed = false;
+  for(auto &op : expr.operands())
+  {
+    if(replace_const_objects_rec(op, false, ns))
+      changed = true;
+  }
+
+  // pick the element or member right away rather than keeping a copy of the
+  // whole array or struct value
+  if(changed && (expr.id() == ID_index || expr.id() == ID_member))
+    simplify(expr, ns);
+
+  return changed;
+}
+
+void c_typecheck_baset::replace_const_objects(exprt &expr) const
+{
+  replace_const_objects_rec(expr, false, *this);
+}
+
 void c_typecheck_baset::disallow_subexpr_by_id(
   const exprt &expr,
   const irep_idt &id,
