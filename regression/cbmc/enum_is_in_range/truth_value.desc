@@ -1,0 +1,13 @@
+CORE
+truth_value.c
+--enum-range-check
+^\[main\.enum-range-check\.\d+\] line \d+ enum range check in x: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+enum range check in .*0: FAILURE$
+--
+Truth tests of enum values and zero-initialization of enum members and
+elements compare with or store a zero that is not an enumerator; this zero is
+created by the front end and must not be range checked.
