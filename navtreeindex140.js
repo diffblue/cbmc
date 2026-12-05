@@ -1,5 +1,10 @@
 var NAVTREEINDEX140 =
 {
+"string__refinement__util_8cpp.html#abe43d2876d6cf03a61766b78b6508447":[6,0,2,27,10,33,0],
+"string__refinement__util_8cpp.html#aeff5d5f482426d6d534a4297b544d418":[6,0,2,27,10,33,3],
+"string__refinement__util_8cpp_source.html":[6,0,2,27,10,33],
+"string__refinement__util_8h.html":[6,0,2,27,10,34],
+"string__refinement__util_8h.html#a01d8dbfd82e37baf7dbe4b32739fd06f":[6,0,2,27,10,34,9],
 "string__refinement__util_8h.html#a31a372b81040f8dde0dad196df4fdc25":[6,0,2,27,10,34,8],
 "string__refinement__util_8h.html#a6802d298b4e1d80e929fcb3ee15365f7":[6,0,2,27,10,34,5],
 "string__refinement__util_8h.html#a93600b3cc492b7deff1e9e0e26e97007":[6,0,2,27,10,34,6],
@@ -244,10 +249,5 @@ var NAVTREEINDEX140 =
 "structbits__tagt.html":[5,0,129],
 "structboolbv__widtht_1_1defined__entryt.html":[5,0,135,1],
 "structboolbv__widtht_1_1defined__entryt.html#a0d8b46e158bffc29ca0e58c3f81b0759":[5,0,135,1,2],
-"structboolbv__widtht_1_1defined__entryt.html#a9ed432dcc2d99a681efc65d22dd1c0a4":[5,0,135,1,1],
-"structboolbv__widtht_1_1defined__entryt.html#af4542f1165cc6c63ff3ab56349957f17":[5,0,135,1,0],
-"structboolbv__widtht_1_1membert.html":[5,0,135,0],
-"structboolbv__widtht_1_1membert.html#a1f90e272ba125ec655d0b0c483b2213b":[5,0,135,0,0],
-"structboolbv__widtht_1_1membert.html#aa8ab1658b25006ea5909fd8342732cda":[5,0,135,0,1],
-"structboundst.html":[5,0,137]
+"structboolbv__widtht_1_1defined__entryt.html#a9ed432dcc2d99a681efc65d22dd1c0a4":[5,0,135,1,1]
 };

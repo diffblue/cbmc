@@ -119,6 +119,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:aaaff3b779c83d80f52b008b1165b6299"><td class="mdescLeft">&#160;</td><td class="mdescRight">parses the command line options into a cmdlinet  <br /></td></tr>
 <tr class="memitem:a7cb7952e6fdccf3678f711722487cdf9" id="r_a7cb7952e6fdccf3678f711722487cdf9"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7cb7952e6fdccf3678f711722487cdf9">ms_cl_cmdlinet</a> ()</td></tr>
 <tr class="memitem:a5d07ef4b652a53b0489bb7ec5566831d" id="r_a5d07ef4b652a53b0489bb7ec5566831d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5d07ef4b652a53b0489bb7ec5566831d">parse_env</a> ()</td></tr>
+<tr class="memitem:a1acc39569a8cc37dc47fa0e94b8df581" id="r_a1acc39569a8cc37dc47fa0e94b8df581"><td class="memItemLeft" align="right" valign="top">std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1acc39569a8cc37dc47fa0e94b8df581">warning_level</a> () const</td></tr>
 <tr class="memitem:ac32a013f44be26fff72c427f28f1d0dd" id="r_ac32a013f44be26fff72c427f28f1d0dd"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac32a013f44be26fff72c427f28f1d0dd">parse</a> (int argc, const char **argv, const char *optstring)</td></tr>
 <tr class="memdesc:ac32a013f44be26fff72c427f28f1d0dd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parses a commandline according to a specification given in <code class="param">optstring</code>.  <br /></td></tr>
 <tr class="inherit_header pub_methods_classgoto__cc__cmdlinet"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classgoto__cc__cmdlinet')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classgoto__cc__cmdlinet.html">goto_cc_cmdlinet</a></td></tr>
@@ -150,6 +151,11 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:aab3415db9ddb61c22d3677380e58241f inherit pub_methods_classcmdlinet" id="r_aab3415db9ddb61c22d3677380e58241f"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classcmdlinet.html#aab3415db9ddb61c22d3677380e58241f">~cmdlinet</a> ()</td></tr>
 <tr class="memitem:ac71d599609ffc86612bb0e9050857561 inherit pub_methods_classcmdlinet" id="r_ac71d599609ffc86612bb0e9050857561"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classcmdlinet.html#ac71d599609ffc86612bb0e9050857561">get_argument_suggestions</a> (const std::string &amp;unknown_argument)</td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
+Static Public Attributes</h2></td></tr>
+<tr class="memitem:a1bda7f8caebff1d41a2ef144e5d30fb9" id="r_a1bda7f8caebff1d41a2ef144e5d30fb9"><td class="memItemLeft" align="right" valign="top">static constexpr std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1bda7f8caebff1d41a2ef144e5d30fb9">all_warnings</a> = 5</td></tr>
+<tr class="memdesc:a1bda7f8caebff1d41a2ef144e5d30fb9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Warning level of /Wall.  <br /></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
 <tr class="memitem:a886ead27202e0f2b31b2d2d8d19871ba" id="r_a886ead27202e0f2b31b2d2d8d19871ba"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a886ead27202e0f2b31b2d2d8d19871ba">process_non_cl_option</a> (const std::string &amp;s)</td></tr>
@@ -157,6 +163,7 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:a4bc47f532284ccbf3d4c3d028f65b5c4" id="r_a4bc47f532284ccbf3d4c3d028f65b5c4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4bc47f532284ccbf3d4c3d028f65b5c4">process_response_file</a> (const std::string &amp;file)</td></tr>
 <tr class="memitem:a569480663d335103eeec87bf27459da9" id="r_a569480663d335103eeec87bf27459da9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a569480663d335103eeec87bf27459da9">process_response_file_line</a> (const std::string &amp;line)</td></tr>
 <tr class="memitem:adc6dcf3898740388545d7490aa954a82" id="r_adc6dcf3898740388545d7490aa954a82"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adc6dcf3898740388545d7490aa954a82">parse</a> (const std::vector&lt; std::string &gt; &amp;)</td></tr>
+<tr class="memitem:ae4fc619c1dd229730136fffd855d3d10" id="r_ae4fc619c1dd229730136fffd855d3d10"><td class="memItemLeft" align="right" valign="top">std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae4fc619c1dd229730136fffd855d3d10">get_or_add_option</a> (const std::string &amp;name)</td></tr>
 <tr class="inherit_header pro_methods_classgoto__cc__cmdlinet"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_methods_classgoto__cc__cmdlinet')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Protected Member Functions inherited from <a class="el" href="classgoto__cc__cmdlinet.html">goto_cc_cmdlinet</a></td></tr>
 <tr class="memitem:ac42478e7d97d1a5965df87a6d92cb768 inherit pro_methods_classgoto__cc__cmdlinet" id="r_ac42478e7d97d1a5965df87a6d92cb768"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgoto__cc__cmdlinet.html#ac42478e7d97d1a5965df87a6d92cb768">add_arg</a> (const std::string &amp;arg)</td></tr>
 <tr class="memitem:a4eca3b04e510e7d828798ddba53969c3 inherit pro_methods_classgoto__cc__cmdlinet" id="r_a4eca3b04e510e7d828798ddba53969c3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgoto__cc__cmdlinet.html#a4eca3b04e510e7d828798ddba53969c3">add_infile_arg</a> (const std::string &amp;arg)</td></tr>
@@ -167,6 +174,13 @@ Protected Member Functions</h2></td></tr>
 <tr class="memdesc:a94de8e43c334d50ff1c81ec4993b135f inherit pro_methods_classcmdlinet"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parses a commandline according to a previously parsed optstring and writes the result to <a class="el" href="classcmdlinet.html#aa0bd525f4f7da48fe42cbe19784cca37">cmdlinet::options</a>.  <br /></td></tr>
 <tr class="memitem:a53eef7daf5598627503a5dd91d79ed7c inherit pro_methods_classcmdlinet" id="r_a53eef7daf5598627503a5dd91d79ed7c"><td class="memItemLeft" align="right" valign="top">std::optional&lt; std::size_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classcmdlinet.html#a53eef7daf5598627503a5dd91d79ed7c">getoptnr</a> (char option) const</td></tr>
 <tr class="memitem:abf8d906ed38cc6f7f14ae5488df55030 inherit pro_methods_classcmdlinet" id="r_abf8d906ed38cc6f7f14ae5488df55030"><td class="memItemLeft" align="right" valign="top">std::optional&lt; std::size_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classcmdlinet.html#abf8d906ed38cc6f7f14ae5488df55030">getoptnr</a> (const std::string &amp;option) const</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
+Protected Attributes</h2></td></tr>
+<tr class="memitem:a95fc7477abc5413082c1c4eda1b96a30" id="r_a95fc7477abc5413082c1c4eda1b96a30"><td class="memItemLeft" align="right" valign="top">std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a95fc7477abc5413082c1c4eda1b96a30">last_warning_level</a> = 1</td></tr>
+<tr class="memdesc:a95fc7477abc5413082c1c4eda1b96a30"><td class="mdescLeft">&#160;</td><td class="mdescRight">See <a class="el" href="#a1acc39569a8cc37dc47fa0e94b8df581">warning_level</a>.  <br /></td></tr>
+<tr class="inherit_header pro_attribs_classcmdlinet"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_attribs_classcmdlinet')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Protected Attributes inherited from <a class="el" href="classcmdlinet.html">cmdlinet</a></td></tr>
+<tr class="memitem:aa0bd525f4f7da48fe42cbe19784cca37 inherit pro_attribs_classcmdlinet" id="r_aa0bd525f4f7da48fe42cbe19784cca37"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structcmdlinet_1_1optiont.html">optiont</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classcmdlinet.html#aa0bd525f4f7da48fe42cbe19784cca37">options</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-inherited" class="groupheader"><a id="inherited" name="inherited"></a>
 Additional Inherited Members</h2></td></tr>
@@ -182,12 +196,10 @@ Additional Inherited Members</h2></td></tr>
 <tr class="inherit_header pub_attribs_classcmdlinet"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_attribs_classcmdlinet')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Attributes inherited from <a class="el" href="classcmdlinet.html">cmdlinet</a></td></tr>
 <tr class="memitem:a71c26c279a95d2804eddf3772fb2ce88 inherit pub_attribs_classcmdlinet" id="r_a71c26c279a95d2804eddf3772fb2ce88"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classcmdlinet.html#addddf7a1694e1e21f41fdea9cdffc072">argst</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classcmdlinet.html#a71c26c279a95d2804eddf3772fb2ce88">args</a></td></tr>
 <tr class="memitem:a268e7cb6f9cd518573ebe467bbf8742f inherit pub_attribs_classcmdlinet" id="r_a268e7cb6f9cd518573ebe467bbf8742f"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classcmdlinet.html#a268e7cb6f9cd518573ebe467bbf8742f">unknown_arg</a></td></tr>
-<tr class="inherit_header pro_attribs_classcmdlinet"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_attribs_classcmdlinet')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Protected Attributes inherited from <a class="el" href="classcmdlinet.html">cmdlinet</a></td></tr>
-<tr class="memitem:aa0bd525f4f7da48fe42cbe19784cca37 inherit pro_attribs_classcmdlinet" id="r_aa0bd525f4f7da48fe42cbe19784cca37"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structcmdlinet_1_1optiont.html">optiont</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classcmdlinet.html#aa0bd525f4f7da48fe42cbe19784cca37">options</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="ms__cl__cmdline_8h_source.html#l00019">19</a> of file <a class="el" href="ms__cl__cmdline_8h_source.html">ms_cl_cmdline.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ms__cl__cmdline_8h_source.html#l00021">21</a> of file <a class="el" href="ms__cl__cmdline_8h_source.html">ms_cl_cmdline.h</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a7cb7952e6fdccf3678f711722487cdf9" name="a7cb7952e6fdccf3678f711722487cdf9"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7cb7952e6fdccf3678f711722487cdf9">&#9670;&#160;</a></span>ms_cl_cmdlinet()</h2>
@@ -212,11 +224,39 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ms__cl__cmdline_8h_source.html#l00025">25</a> of file <a class="el" href="ms__cl__cmdline_8h_source.html">ms_cl_cmdline.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ms__cl__cmdline_8h_source.html#l00027">27</a> of file <a class="el" href="ms__cl__cmdline_8h_source.html">ms_cl_cmdline.h</a>.</p>
 
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="ae4fc619c1dd229730136fffd855d3d10" name="ae4fc619c1dd229730136fffd855d3d10"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae4fc619c1dd229730136fffd855d3d10">&#9670;&#160;</a></span>get_or_add_option()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t ms_cl_cmdlinet::get_or_add_option </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>name</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<dl class="section return"><dt>Returns</dt><dd>The index in <span class="tt"><a class="el" href="classcmdlinet.html#aa0bd525f4f7da48fe42cbe19784cca37">options</a></span> of the option <code class="param">name</code>, which is added if it is not there yet: a short option if <code class="param">name</code> has one character, a long one otherwise </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="ms__cl__cmdline_8cpp_source.html#l00416">416</a> of file <a class="el" href="ms__cl__cmdline_8cpp_source.html">ms_cl_cmdline.cpp</a>.</p>
+
+</div>
+</div>
 <a id="adc6dcf3898740388545d7490aa954a82" name="adc6dcf3898740388545d7490aa954a82"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#adc6dcf3898740388545d7490aa954a82">&#9670;&#160;</a></span>parse() <span class="overload">[1/3]</span></h2>
 
@@ -240,7 +280,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ms__cl__cmdline_8cpp_source.html#l00053">53</a> of file <a class="el" href="ms__cl__cmdline_8cpp_source.html">ms_cl_cmdline.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ms__cl__cmdline_8cpp_source.html#l00054">54</a> of file <a class="el" href="ms__cl__cmdline_8cpp_source.html">ms_cl_cmdline.cpp</a>.</p>
 
 </div>
 </div>
@@ -333,7 +373,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classgoto__cc__cmdlinet.html#a95a4345d50b129c42be7188a83580ca0">goto_cc_cmdlinet</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="ms__cl__cmdline_8cpp_source.html#l00124">124</a> of file <a class="el" href="ms__cl__cmdline_8cpp_source.html">ms_cl_cmdline.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ms__cl__cmdline_8cpp_source.html#l00125">125</a> of file <a class="el" href="ms__cl__cmdline_8cpp_source.html">ms_cl_cmdline.cpp</a>.</p>
 
 </div>
 </div>
@@ -352,7 +392,7 @@ Additional Inherited Members</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ms__cl__cmdline_8cpp_source.html#l00100">100</a> of file <a class="el" href="ms__cl__cmdline_8cpp_source.html">ms_cl_cmdline.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ms__cl__cmdline_8cpp_source.html#l00101">101</a> of file <a class="el" href="ms__cl__cmdline_8cpp_source.html">ms_cl_cmdline.cpp</a>.</p>
 
 </div>
 </div>
@@ -379,7 +419,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ms__cl__cmdline_8cpp_source.html#l00412">412</a> of file <a class="el" href="ms__cl__cmdline_8cpp_source.html">ms_cl_cmdline.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ms__cl__cmdline_8cpp_source.html#l00454">454</a> of file <a class="el" href="ms__cl__cmdline_8cpp_source.html">ms_cl_cmdline.cpp</a>.</p>
 
 </div>
 </div>
@@ -406,7 +446,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ms__cl__cmdline_8cpp_source.html#l00271">271</a> of file <a class="el" href="ms__cl__cmdline_8cpp_source.html">ms_cl_cmdline.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ms__cl__cmdline_8cpp_source.html#l00272">272</a> of file <a class="el" href="ms__cl__cmdline_8cpp_source.html">ms_cl_cmdline.cpp</a>.</p>
 
 </div>
 </div>
@@ -433,7 +473,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ms__cl__cmdline_8cpp_source.html#l00172">172</a> of file <a class="el" href="ms__cl__cmdline_8cpp_source.html">ms_cl_cmdline.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ms__cl__cmdline_8cpp_source.html#l00173">173</a> of file <a class="el" href="ms__cl__cmdline_8cpp_source.html">ms_cl_cmdline.cpp</a>.</p>
 
 </div>
 </div>
@@ -460,7 +500,88 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ms__cl__cmdline_8cpp_source.html#l00232">232</a> of file <a class="el" href="ms__cl__cmdline_8cpp_source.html">ms_cl_cmdline.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ms__cl__cmdline_8cpp_source.html#l00233">233</a> of file <a class="el" href="ms__cl__cmdline_8cpp_source.html">ms_cl_cmdline.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a1acc39569a8cc37dc47fa0e94b8df581" name="a1acc39569a8cc37dc47fa0e94b8df581"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1acc39569a8cc37dc47fa0e94b8df581">&#9670;&#160;</a></span>warning_level()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t ms_cl_cmdlinet::warning_level </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<dl class="section return"><dt>Returns</dt><dd>The warning level that the last of the options /w (level 0), /W0 to /W4 and /Wall (<a class="el" href="#a1bda7f8caebff1d41a2ef144e5d30fb9">all_warnings</a>) sets, or level 1, which is cl's default </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="ms__cl__cmdline_8h_source.html#l00039">39</a> of file <a class="el" href="ms__cl__cmdline_8h_source.html">ms_cl_cmdline.h</a>.</p>
+
+</div>
+</div>
+<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a1bda7f8caebff1d41a2ef144e5d30fb9" name="a1bda7f8caebff1d41a2ef144e5d30fb9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1bda7f8caebff1d41a2ef144e5d30fb9">&#9670;&#160;</a></span>all_warnings</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t ms_cl_cmdlinet::all_warnings = 5</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Warning level of /Wall. </p>
+
+<p class="definition">Definition at line <a class="el" href="ms__cl__cmdline_8h_source.html#l00034">34</a> of file <a class="el" href="ms__cl__cmdline_8h_source.html">ms_cl_cmdline.h</a>.</p>
+
+</div>
+</div>
+<a id="a95fc7477abc5413082c1c4eda1b96a30" name="a95fc7477abc5413082c1c4eda1b96a30"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a95fc7477abc5413082c1c4eda1b96a30">&#9670;&#160;</a></span>last_warning_level</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t ms_cl_cmdlinet::last_warning_level = 1</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>See <a class="el" href="#a1acc39569a8cc37dc47fa0e94b8df581">warning_level</a>. </p>
+
+<p class="definition">Definition at line <a class="el" href="ms__cl__cmdline_8h_source.html#l00057">57</a> of file <a class="el" href="ms__cl__cmdline_8h_source.html">ms_cl_cmdline.h</a>.</p>
 
 </div>
 </div>
