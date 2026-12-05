@@ -83,9 +83,38 @@ private:
     return pool_entry(index).expr;
   }
 
-  const typet type_entry(u2 index)
+  /// \return The type denoted by \p descriptor
+  /// \throws std::string if \p descriptor is not a field descriptor
+  /// \throws unsupported_java_class_signature_exceptiont if \p descriptor is
+  ///   malformed
+  static typet field_descriptor_type(const std::string &descriptor)
   {
-    return *java_type_from_string(id2string(pool_entry(index).s));
+    typet type = java_type_from_string(descriptor);
+    if(type.id() == ID_code || type.id() == ID_empty)
+      throw "invalid field descriptor " + descriptor;
+    return type;
+  }
+
+  /// \return The type denoted by \p descriptor
+  /// \throws std::string if \p descriptor is not a method descriptor
+  /// \throws unsupported_java_class_signature_exceptiont if \p descriptor is
+  ///   malformed
+  static typet method_descriptor_type(const std::string &descriptor)
+  {
+    typet type = java_type_from_string(descriptor);
+    if(type.id() != ID_code)
+      throw "invalid method descriptor " + descriptor;
+    return type;
+  }
+
+  typet field_type_entry(u2 index)
+  {
+    return field_descriptor_type(id2string(pool_entry(index).s));
+  }
+
+  typet method_type_entry(u2 index)
+  {
+    return method_descriptor_type(id2string(pool_entry(index).s));
   }
 
   void rClassFile();
@@ -408,6 +437,12 @@ bool java_bytecode_parsert::parse()
     return true;
   }
 
+  catch(const unsupported_java_class_signature_exceptiont &e)
+  {
+    log.error() << e.what() << messaget::eom;
+    return true;
+  }
+
   catch(...)
   {
     log.error() << "parsing error" << messaget::eom;
@@ -515,7 +550,7 @@ void java_bytecode_parsert::get_class_refs()
 
     case CONSTANT_NameAndType:
       get_class_refs_rec(
-        *java_type_from_string(id2string(pool_entry(c.ref2).s)));
+        java_type_from_string(id2string(pool_entry(c.ref2).s)));
       break;
 
     default: {}
@@ -530,7 +565,7 @@ void java_bytecode_parsert::get_class_refs()
 
     if(field.signature.has_value())
     {
-      typet field_type = *java_type_from_string_with_exception(
+      typet field_type = java_type_from_string_with_exception(
         field.descriptor,
         field.signature,
         "java::" + id2string(parse_tree.parsed_class.name));
@@ -543,7 +578,7 @@ void java_bytecode_parsert::get_class_refs()
     }
     else
     {
-      get_class_refs_rec(*java_type_from_string(field.descriptor));
+      get_class_refs_rec(java_type_from_string(field.descriptor));
     }
   }
 
@@ -555,7 +590,7 @@ void java_bytecode_parsert::get_class_refs()
 
     if(method.signature.has_value())
     {
-      typet method_type = *java_type_from_string_with_exception(
+      typet method_type = java_type_from_string_with_exception(
         method.descriptor,
         method.signature,
         "java::" + id2string(parse_tree.parsed_class.name));
@@ -565,14 +600,14 @@ void java_bytecode_parsert::get_class_refs()
     }
     else
     {
-      get_class_refs_rec(*java_type_from_string(method.descriptor));
+      get_class_refs_rec(java_type_from_string(method.descriptor));
     }
 
     for(const auto &var : method.local_variable_table)
     {
       if(var.signature.has_value())
       {
-        typet var_type = *java_type_from_string_with_exception(
+        typet var_type = java_type_from_string_with_exception(
           var.descriptor,
           var.signature,
           "java::" + id2string(parse_tree.parsed_class.name));
@@ -582,7 +617,7 @@ void java_bytecode_parsert::get_class_refs()
       }
       else
       {
-        get_class_refs_rec(*java_type_from_string(var.descriptor));
+        get_class_refs_rec(java_type_from_string(var.descriptor));
       }
     }
   }
@@ -637,7 +672,7 @@ void java_bytecode_parsert::get_annotation_value_class_refs(const exprt &value)
   if(const auto &symbol_expr = expr_try_dynamic_cast<symbol_exprt>(value))
   {
     const irep_idt &value_id = symbol_expr->identifier();
-    get_class_refs_rec(*java_type_from_string(id2string(value_id)));
+    get_class_refs_rec(java_type_from_string(id2string(value_id)));
   }
   else if(const auto &array_expr = expr_try_dynamic_cast<array_exprt>(value))
   {
@@ -747,7 +782,7 @@ void java_bytecode_parsert::rconstant_pool()
         const pool_entryt &name_entry=pool_entry(nameandtype_entry.ref1);
         const pool_entryt &class_entry = pool_entry(entry.ref1);
         const pool_entryt &class_name_entry=pool_entry(class_entry.ref1);
-        typet type=type_entry(nameandtype_entry.ref2);
+        typet type = field_type_entry(nameandtype_entry.ref2);
 
         auto class_tag = java_classname(id2string(class_name_entry.s));
 
@@ -764,7 +799,7 @@ void java_bytecode_parsert::rconstant_pool()
         const pool_entryt &name_entry=pool_entry(nameandtype_entry.ref1);
         const pool_entryt &class_entry = pool_entry(entry.ref1);
         const pool_entryt &class_name_entry=pool_entry(class_entry.ref1);
-        typet type=type_entry(nameandtype_entry.ref2);
+        typet type = method_type_entry(nameandtype_entry.ref2);
 
         auto class_tag = java_classname(id2string(class_name_entry.s));
 
@@ -832,7 +867,7 @@ void java_bytecode_parsert::rconstant_pool()
       {
         entry.expr.id("invokedynamic");
         const pool_entryt &nameandtype_entry = pool_entry(entry.ref2);
-        typet type=type_entry(nameandtype_entry.ref2);
+        typet type = method_type_entry(nameandtype_entry.ref2);
         type.set(ID_java_lambda_method_handle_index, entry.ref1);
         entry.expr.type() = type;
       }
@@ -869,6 +904,7 @@ void java_bytecode_parsert::rfields()
     field.is_enum=(access_flags&ACC_ENUM)!=0;
 
     field.descriptor=id2string(pool_entry(descriptor_index).s);
+    field_descriptor_type(field.descriptor);
     field.is_public=(access_flags&ACC_PUBLIC)!=0;
     field.is_protected=(access_flags&ACC_PROTECTED)!=0;
     field.is_private=(access_flags&ACC_PRIVATE)!=0;
@@ -1338,6 +1374,7 @@ void java_bytecode_parsert::rcode_attribute(methodt &method)
       method.local_variable_table[i].name=pool_entry(name_index).s;
       method.local_variable_table[i].descriptor=
         id2string(pool_entry(descriptor_index).s);
+      field_descriptor_type(method.local_variable_table[i].descriptor);
       method.local_variable_table[i].start_pc=start_pc;
       method.local_variable_table[i].length=length;
     }
@@ -1508,7 +1545,7 @@ void java_bytecode_parsert::rRuntimeAnnotation(
   annotationt &annotation)
 {
   const u2 type_index = read<u2>();
-  annotation.type=type_entry(type_index);
+  annotation.type = field_type_entry(type_index);
   relement_value_pairs(annotation.element_value_pairs);
 }
 
@@ -1804,6 +1841,7 @@ void java_bytecode_parsert::rmethod()
   method.name=pool_entry(name_index).s;
   method.base_name=pool_entry(name_index).s;
   method.descriptor=id2string(pool_entry(descriptor_index).s);
+  method_descriptor_type(method.descriptor);
 
   const auto flags = (method.is_public ? 1 : 0) +
     (method.is_protected?1:0)+
@@ -1967,7 +2005,7 @@ java_bytecode_parsert::parse_method_handle(const method_handle_infot &entry)
   irep_idt method_name = name_and_type.get_name(pool_entry_lambda);
   std::string descriptor = name_and_type.get_descriptor(pool_entry_lambda);
   irep_idt mangled_method_name = id2string(method_name) + ":" + descriptor;
-  typet method_type = *java_type_from_string(descriptor);
+  typet method_type = java_type_from_string(descriptor);
 
   method_handle_typet handle_type =
     get_method_handle_type(entry.get_handle_kind());
