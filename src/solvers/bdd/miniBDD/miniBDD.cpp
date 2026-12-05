@@ -225,6 +225,78 @@ protected:
   Gt G;
 };
 
+bool and_fkt(bool, bool);
+bool or_fkt(bool, bool);
+bool xor_fkt(bool, bool);
+bool equal_fkt(bool, bool);
+
+// Cases whose result is an argument or a constant. operator() runs
+// APP_non_rec; APP_rec is the unused recursive form, so both check these
+// before the general recursion. Negation is xor with true and is not one
+// of these cases.
+static bool apply_terminal(
+  bool (*op)(bool, bool),
+  const mini_bddt &x,
+  const mini_bddt &y,
+  mini_bddt &result)
+{
+  mini_bdd_mgrt *mgr = x.node->mgr;
+
+  if(x.node == y.node)
+  {
+    if(op == and_fkt || op == or_fkt)
+      result = x;
+    else if(op == xor_fkt)
+      result = mgr->False();
+    else if(op == equal_fkt)
+      result = mgr->True();
+    else
+      return false;
+    return true;
+  }
+
+  if(op == and_fkt)
+  {
+    if(x.is_false() || y.is_false())
+      result = mgr->False();
+    else if(x.is_true())
+      result = y;
+    else if(y.is_true())
+      result = x;
+    else
+      return false;
+    return true;
+  }
+
+  if(op == or_fkt)
+  {
+    if(x.is_true() || y.is_true())
+      result = mgr->True();
+    else if(x.is_false())
+      result = y;
+    else if(y.is_false())
+      result = x;
+    else
+      return false;
+    return true;
+  }
+
+  // xor with false is the other argument. xor with true is negation,
+  // which still walks the diagram.
+  if(op == xor_fkt)
+  {
+    if(x.is_false())
+      result = y;
+    else if(y.is_false())
+      result = x;
+    else
+      return false;
+    return true;
+  }
+
+  return false;
+}
+
 mini_bddt mini_bdd_applyt::APP_rec(const mini_bddt &x, const mini_bddt &y)
 {
   PRECONDITION_WITH_DIAGNOSTICS(
@@ -233,6 +305,10 @@ mini_bddt mini_bdd_applyt::APP_rec(const mini_bddt &x, const mini_bddt &y)
   PRECONDITION_WITH_DIAGNOSTICS(
     x.node->mgr == y.node->mgr,
     "apply can only be called on BDDs with the same manager");
+
+  mini_bddt terminal;
+  if(apply_terminal(fkt, x, y, terminal))
+    return terminal;
 
   // dynamic programming
   std::pair<unsigned, unsigned> key(x.node_number(), y.node_number());
@@ -304,6 +380,12 @@ mini_bddt mini_bdd_applyt::APP_non_rec(const mini_bddt &_x, const mini_bddt &_y)
     {
     case stack_elementt::phaset::INIT:
     {
+      if(apply_terminal(fkt, x, y, t.result))
+      {
+        stack.pop();
+        break;
+      }
+
       // dynamic programming
       Gt::const_iterator G_it = G.find(t.key);
       if(G_it != G.end())
