@@ -7,5 +7,5 @@ main.c
 ^warning: ignoring
 ^CONVERSION ERROR$
 --
-__builtin_constant_p answers as the front end of GCC, or of Clang in the
-ansi-c-clang profile, does.
+In constant expressions __builtin_constant_p answers as the front end of
+GCC, or of Clang in the ansi-c-clang profile, does.

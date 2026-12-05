@@ -16,30 +16,22 @@ int main()
   // this is gcc only
 
 #ifdef __GNUC__
+  // constant expressions are constant for every compiler
   assert(__builtin_constant_p("some string"));
   assert(__builtin_constant_p(1.0f));
   assert(__builtin_constant_p(E1));
-  assert(!__builtin_constant_p(var));
-  assert(!__builtin_constant_p(main));
-  assert(!__builtin_constant_p(whatnot_var));
-  assert(!__builtin_constant_p(&var));
   assert(__builtin_constant_p(__builtin_constant_p(var)));
 
-  // The following are not constant expressions in the sense of the C standard
-  // and GCC wouldn't deem them constant expressions either, but they are
-  // subject to GCC's constant folding. Clang's behaviour, however, is somewhat
-  // different (it does not fold expressions involving runtime values). See
-  // https://github.com/llvm/llvm-project/issues/55946 for further examples of
-  // where they differ.
+  // GCC and Clang answer 0 for var, main, whatnot_var and &var without
+  // optimisation, GCC 1 for j * 0, j - j and j ? 0ll : 0ll, Clang 0 (see
+  // https://github.com/llvm/llvm-project/issues/55946), and with
+  // optimisation the answers may change: CBMC allows either answer, see
+  // regression/cbmc/builtin_constant_p_answers.
   int j;
-#  ifndef __clang__
-  assert(__builtin_constant_p(j * 0));
-  assert(__builtin_constant_p(j - j));
-  assert(__builtin_constant_p(j ? 0ll : 0ll));
-#  endif
-  assert(__builtin_constant_p(0 ? j : 0ll));
+  int r = __builtin_constant_p(j * 0);
+  assert(r == 0 || r == 1);
 
-  // side-effects are _not_ evaluated
+  // side-effects are _not_ evaluated, and make the answer 0
   int i = 0;
   assert(!__builtin_constant_p(i++));
   assert(i == 0);

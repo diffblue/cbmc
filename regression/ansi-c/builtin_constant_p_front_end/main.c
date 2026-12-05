@@ -1,10 +1,12 @@
 #include <limits.h>
 
-// The values of __builtin_constant_p that GCC's and Clang's front ends give
-// (gcc-13 and clang-18 accept this file without optimisation).  In constant
-// expressions Clang answers 0 for `1 / 0' and `(j, 1)', elsewhere 1; see
-// regression/cbmc/builtin_constant_p_front_end for the answers outside
-// constant expressions.
+// In constant expressions (here: static assertions) __builtin_constant_p
+// gives the answer of GCC's or of Clang's front end, which CBMC models after
+// gcc-13 and clang-18 without optimisation (gcc-13 and clang-18 accept this
+// file).  Other versions differ (clang 14 to 16 answer 0 for carr[1]).  In
+// constant expressions Clang answers 0 for `1 / 0' and `(j, 1)', elsewhere
+// 1.  Outside constant expressions CBMC gives either answer wherever
+// compilers differ: see regression/cbmc/builtin_constant_p_answers.
 
 static int sv;
 enum

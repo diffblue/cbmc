@@ -3857,11 +3857,8 @@ exprt c_typecheck_baset::do_special_functions(
     }
 
     // the argument is not evaluated: its side effects do not take place
-    exprt result =
-      from_integer(builtin_constant_p(expr.arguments().front()), expr.type());
-    result.add_source_location() = source_location;
-
-    return result;
+    return builtin_constant_p_answer(
+      expr.arguments().front(), expr.type(), source_location);
   }
   else if(identifier=="__builtin_classify_type")
   {
@@ -4830,6 +4827,10 @@ void c_typecheck_baset::typecheck_side_effect_assignment(
 void c_typecheck_baset::make_constant(exprt &expr)
 {
   source_locationt location = expr.find_source_location();
+
+  // __builtin_constant_p and __builtin_object_size give the front end's
+  // answer in a constant expression
+  resolve_compile_time_answers(expr);
 
   // GCC's `a ? : b` (omitted middle operand) is kept as a side-effect
   // expression for goto-conversion (a is evaluated once).  In a constant

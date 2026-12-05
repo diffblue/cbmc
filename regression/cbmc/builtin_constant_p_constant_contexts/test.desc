@@ -1,0 +1,19 @@
+CORE gcc-only
+main.c
+
+^\[main\.assertion\.1\] line \d+ __builtin_choose_expr: SUCCESS$
+^\[main\.assertion\.2\] line \d+ static initializer: SUCCESS$
+^\[main\.assertion\.3\] line \d+ outside constant expressions: SUCCESS$
+^\[main\.assertion\.4\] line \d+ may be 1: FAILURE$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 2 of 5 failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+Array sizes, enumerators, bit-field widths, static assertions, case labels
+and __builtin_choose_expr need a constant: there __builtin_constant_p gives
+the front end's answer.  Elsewhere it gives either answer.

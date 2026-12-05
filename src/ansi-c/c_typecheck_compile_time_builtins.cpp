@@ -11,11 +11,17 @@ Author: Kiro
 /// compiler knows about an expression at compile time, __builtin_constant_p
 /// (GCC manual, "Other Built-in Functions Provided by GCC").
 ///
-/// The answers of GCC and Clang depend on the optimisation level where the
-/// optimisers learn more than the front end does (the argument of an inlined
-/// function).  The functions here give the answers that the compiler gives
-/// without optimisation.
+/// The answers of GCC and Clang depend on the compiler version and on the
+/// optimisation level where the optimisers learn more than the front end
+/// does (the argument of an inlined function).  builtin_constant_pt gives
+/// the answer of the front end of the compiler that the configuration
+/// selects (modelled after gcc 13 and clang 18 without optimisation), which
+/// constant expressions need.  Outside constant expressions the answer is
+/// exact only where all compilers agree, and otherwise nondeterministic
+/// (see builtin_constant_p_answer).
 
+#include <util/arith_tools.h>
+#include <util/bitvector_types.h>
 #include <util/config.h>
 #include <util/expr_util.h>
 #include <util/ieee_float.h>
@@ -401,4 +407,301 @@ bool c_typecheck_baset::builtin_constant_p(const exprt &argument) const
   fold_nan_builtins(e);
   return builtin_constant_pt{
     *this, config.ansi_c.mode == configt::ansi_ct::flavourt::CLANG}(e);
+}
+
+// The answers outside constant expressions.
+//
+// Measured on gcc 10, 11, 12, 13, 14 and 16.2 and clang 14, 15, 16, 17, 18,
+// 20 and 23, each at -O0, -O1, -O2, -O3 and -Os (65 configurations;
+// __builtin_dynamic_object_size: gcc 12 and later, 55 configurations), the
+// answers differ between compiler versions and optimisation levels, and
+// some (gcc 14 and later for type 1 of a conditional expression) are not
+// even within the bounds that the GCC manual documents.  Outside constant
+// expressions an answer is therefore exact only where the documentation
+// fixes it or where all these configurations agree, and nondeterministic
+// otherwise: any value that the compilers may give.  Constant expressions
+// need a single value; there the front-end answer above is used (see
+// resolve_compile_time_answers).
+
+namespace
+{
+/// Whether an expression is a constant expression of C (C11 6.6) or C++
+/// (N5008 [expr.const]) whose evaluation is defined: no division by zero,
+/// overflow or shift beyond the width, and no non-finite floating-point
+/// result of finite operands.  Every compiler must evaluate these at compile
+/// time, so __builtin_constant_p answers 1.  String literals (more precisely
+/// the address of their first character) and the results of
+/// __builtin_constant_p and __builtin_object_size, which are compile-time
+/// constants, count as well.
+class constant_expressiont
+{
+public:
+  explicit constant_expressiont(const namespacet &ns) : ns(ns)
+  {
+  }
+
+  bool operator()(const exprt &e) const
+  {
+    if(e.is_constant() || is_string_literal(e) || is_string_start(e))
+      return true;
+
+    if(e.id() == ID_symbol)
+      return is_cpp_constant_variable(to_symbol_expr(e));
+
+    if(e.id() == ID_typecast)
+    {
+      const exprt &op = to_typecast_expr(e).op();
+      if(e.type().id() == ID_pointer)
+        return op.is_constant() && simplify_expr(op, ns) == 0;
+      return is_arithmetic(e.type()) && is_arithmetic(op.type()) && (*this)(op);
+    }
+
+    if(
+      e.id() == ID_unary_minus || e.id() == ID_unary_plus || e.id() == ID_not ||
+      e.id() == ID_bitnot || e.id() == ID_plus || e.id() == ID_minus ||
+      e.id() == ID_mult || e.id() == ID_div || e.id() == ID_mod ||
+      e.id() == ID_shl || e.id() == ID_ashr || e.id() == ID_lshr ||
+      e.id() == ID_bitand || e.id() == ID_bitor || e.id() == ID_bitxor ||
+      e.id() == ID_equal || e.id() == ID_notequal || e.id() == ID_lt ||
+      e.id() == ID_le || e.id() == ID_gt || e.id() == ID_ge ||
+      e.id() == ID_and || e.id() == ID_or || e.id() == ID_if)
+    {
+      for(const auto &op : e.operands())
+      {
+        if(
+          !(*this)(op) ||
+          (!is_arithmetic(op.type()) && op.type() != bool_typet{}))
+          return false;
+      }
+      return !e.operands().empty() && is_defined(e);
+    }
+
+    return false;
+  }
+
+private:
+  const namespacet &ns;
+
+  static bool is_arithmetic(const typet &type)
+  {
+    return type.id() == ID_signedbv || type.id() == ID_unsignedbv ||
+           type.id() == ID_floatbv || type.id() == ID_c_bool ||
+           type.id() == ID_bool || type.id() == ID_c_enum_tag ||
+           type.id() == ID_c_enum || type.id() == ID_c_bit_field;
+  }
+
+  static bool is_string_literal(const exprt &e)
+  {
+    return e.id() == ID_string_constant ||
+           (e.id() == ID_array && e.get_bool(ID_C_string_constant));
+  }
+
+  bool is_string_start(const exprt &e) const
+  {
+    const exprt &pointer = skip_typecast(e);
+    if(pointer.id() != ID_address_of)
+      return false;
+    const exprt &object = to_address_of_expr(pointer).object();
+    return is_string_literal(object) ||
+           (object.id() == ID_index &&
+            is_string_literal(to_index_expr(object).array()) &&
+            simplify_expr(to_index_expr(object).index(), ns) == 0);
+  }
+
+  /// In C++ a const-qualified integral or enumeration variable that a
+  /// constant initializes is usable in constant expressions (N5008
+  /// [expr.const]/3).
+  bool is_cpp_constant_variable(const symbol_exprt &e) const
+  {
+    const symbolt *symbol = nullptr;
+    if(ns.lookup(e.identifier(), symbol) || symbol->mode != ID_cpp)
+      return false;
+    const typet &type = symbol->type;
+    return type.get_bool(ID_C_constant) && !type.get_bool(ID_C_volatile) &&
+           (type.id() == ID_signedbv || type.id() == ID_unsignedbv ||
+            type.id() == ID_bool || type.id() == ID_c_bool ||
+            type.id() == ID_c_enum_tag) &&
+           simplify_expr(symbol->value, ns).is_constant();
+  }
+
+  /// Whether the evaluation of \p e, whose operands are constant
+  /// expressions, is defined.
+  bool is_defined(const exprt &e) const
+  {
+    const exprt value = simplify_expr(e, ns);
+    if(!value.is_constant())
+      return false;
+
+    if(e.type().id() == ID_floatbv)
+    {
+      // a non-finite result of finite operands (1.0 / 0.0)
+      const ieee_float_valuet result{to_constant_expr(value)};
+      if(!result.is_NaN() && !result.is_infinity())
+        return true;
+      return std::none_of(
+        e.operands().begin(),
+        e.operands().end(),
+        [this](const exprt &op)
+        {
+          const exprt v = simplify_expr(op, ns);
+          if(!v.is_constant() || v.type().id() != ID_floatbv)
+            return true;
+          const ieee_float_valuet f{to_constant_expr(v)};
+          return !f.is_NaN() && !f.is_infinity();
+        });
+    }
+
+    if(e.type().id() != ID_signedbv && e.type().id() != ID_unsignedbv)
+      return true;
+
+    std::vector<mp_integer> operands;
+    for(const auto &op : e.operands())
+    {
+      const auto v = numeric_cast<mp_integer>(simplify_expr(op, ns));
+      if(!v.has_value())
+        return true;
+      operands.push_back(*v);
+    }
+
+    const std::size_t width = to_bitvector_type(e.type()).get_width();
+    if((e.id() == ID_div || e.id() == ID_mod) && operands.at(1) == 0)
+      return false;
+    if(e.id() == ID_shl || e.id() == ID_ashr || e.id() == ID_lshr)
+    {
+      if(operands.at(1) < 0 || operands.at(1) >= width)
+        return false;
+    }
+    if(e.type().id() != ID_signedbv)
+      return true;
+
+    // the exact value of a signed operation must be representable
+    std::optional<mp_integer> exact;
+    if(e.id() == ID_plus)
+      exact = operands.at(0) + operands.at(1);
+    else if(e.id() == ID_minus && operands.size() == 2)
+      exact = operands.at(0) - operands.at(1);
+    else if(e.id() == ID_mult)
+      exact = operands.at(0) * operands.at(1);
+    else if(e.id() == ID_unary_minus)
+      exact = -operands.at(0);
+    else if(e.id() == ID_div)
+      exact = operands.at(0) / operands.at(1);
+    else if(e.id() == ID_shl)
+    {
+      if(operands.at(0) < 0)
+        return false;
+      exact = operands.at(0) * power(2, operands.at(1));
+    }
+    if(!exact.has_value())
+      return true;
+    const signedbv_typet &type = to_signedbv_type(e.type());
+    return *exact >= type.smallest() && *exact <= type.largest();
+  }
+};
+
+/// Whether \p e has a side effect, or reads a volatile object, in an operand
+/// that is evaluated: the operands that a constant-expression condition of
+/// `?:`, `&&` and `||` discards are not.  The GCC manual documents that
+/// "any expression that has side-effects makes the function return 0", and
+/// __builtin_object_size returns "don't know" for an argument with side
+/// effects.  The answers of other nested compile-time queries are no side
+/// effects.
+bool has_evaluated_side_effect(const exprt &e, bool read, const namespacet &ns)
+{
+  if(e.find(ID_C_constant_expression_value).is_not_nil())
+    return false;
+
+  if(e.id() == ID_side_effect)
+    return true;
+
+  if(
+    read && (e.id() == ID_symbol || e.id() == ID_dereference) &&
+    e.type().get_bool(ID_C_volatile))
+  {
+    return true;
+  }
+
+  const constant_expressiont is_constant_expression{ns};
+  auto known_value = [&](const exprt &condition) -> std::optional<bool>
+  {
+    if(!is_constant_expression(condition))
+      return {};
+    const exprt value = simplify_expr(condition, ns);
+    if(!value.is_constant())
+      return {};
+    return value != 0 && value != false;
+  };
+
+  if(e.id() == ID_if)
+  {
+    const if_exprt &if_expr = to_if_expr(e);
+    if(has_evaluated_side_effect(if_expr.cond(), true, ns))
+      return true;
+    if(const auto condition = known_value(if_expr.cond()))
+    {
+      return has_evaluated_side_effect(
+        *condition ? if_expr.true_case() : if_expr.false_case(), true, ns);
+    }
+  }
+  else if(e.id() == ID_and || e.id() == ID_or)
+  {
+    for(const auto &op : e.operands())
+    {
+      if(has_evaluated_side_effect(op, true, ns))
+        return true;
+      const auto value = known_value(op);
+      if(value.has_value() && *value == (e.id() == ID_or))
+        return false;
+    }
+    return false;
+  }
+
+  const bool read_operands = e.id() != ID_address_of;
+  return std::any_of(
+    e.operands().begin(),
+    e.operands().end(),
+    [&](const exprt &op)
+    { return has_evaluated_side_effect(op, read_operands, ns); });
+}
+} // namespace
+
+void c_typecheck_baset::resolve_compile_time_answers(exprt &expr)
+{
+  const irept &value = expr.find(ID_C_constant_expression_value);
+  if(value.is_not_nil())
+  {
+    expr = typecast_exprt::conditional_cast(
+      static_cast<const exprt &>(value), expr.type());
+    return;
+  }
+  for(auto &op : expr.operands())
+    resolve_compile_time_answers(op);
+}
+
+exprt c_typecheck_baset::builtin_constant_p_answer(
+  const exprt &argument,
+  const typet &type,
+  const source_locationt &source_location) const
+{
+  exprt e = argument;
+  lower_gcc_conditional_expressions(e);
+  fold_nan_builtins(e);
+
+  // documented: "Any expression that has side-effects makes the function
+  // return 0"
+  if(has_evaluated_side_effect(e, true, *this))
+    return from_integer(0, type).with_source_location(source_location);
+
+  // the answers of nested __builtin_constant_p are compile-time constants
+  resolve_compile_time_answers(e);
+  if(constant_expressiont{*this}(e))
+    return from_integer(1, type).with_source_location(source_location);
+
+  // 0 or 1; in constant expressions the front-end answer
+  exprt result = typecast_exprt{
+    side_effect_expr_nondett{bool_typet{}, source_location}, type};
+  result.add_source_location() = source_location;
+  result.add(ID_C_constant_expression_value) =
+    from_integer(builtin_constant_p(e) ? 1 : 0, type);
+  return result;
 }
