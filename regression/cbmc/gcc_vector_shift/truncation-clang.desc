@@ -1,0 +1,12 @@
+CORE gcc-only
+truncation.i
+--os macos
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+In the Clang flavour, a scalar first operand of a shift is converted to the
+element type of the vector, truncating it, as Clang 18 does at -O0 and -O2.

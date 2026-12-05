@@ -1,0 +1,14 @@
+CORE gcc-only
+bool_count.i
+--os linux
+^EXIT=6$
+^SIGNAL=0$
+^file bool_count.i line \d+ function main: operator 'shr' not defined for types '.*' and '_Bool'$
+^CONVERSION ERROR$
+--
+^warning: ignoring
+Invariant check failed
+--
+In the GCC flavour, a shift count of type _Bool is rejected, as in GCC (checked
+with GCC 13). bool_count.i needs no preprocessing, so that --os selects the
+flavour on every host: bool_count-clang.desc is the Clang flavour.

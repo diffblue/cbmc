@@ -42,6 +42,8 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "padding.h"
 #include "type2name.h"
 
+#include <algorithm>
+#include <optional>
 #include <sstream>
 
 void c_typecheck_baset::typecheck_expr(exprt &expr)
@@ -4341,12 +4343,111 @@ static void resolve_vector_shr(shift_exprt &expr)
     expr.id(ID_ashr);
 }
 
-void c_typecheck_baset::typecheck_expr_shifts(shift_exprt &expr)
+/// The precision that GCC's check of the conversion of a scalar to a
+/// vector uses for an expression of type \p type: the width of an integer,
+/// enumeration, bit-field or pointer type, 1 for _Bool, and the width of
+/// `int` for the Booleans that CBMC uses as the type of relational and
+/// logical operators, which have type `int` in C.
+/// \param type: type of the expression
+/// \param ns: namespace to look up enumeration tags
+/// \return The precision, or an empty optional for other types
+static std::optional<std::size_t>
+gcc_scalar_precision(const typet &type, const namespacet &ns)
 {
-  PRECONDITION(expr.id() == ID_shl || expr.id() == ID_shr);
+  if(type.id() == ID_c_bool)
+    return 1;
+  else if(type.id() == ID_bool)
+    return config.ansi_c.int_width;
+  else if(type.id() == ID_c_enum_tag)
+  {
+    return to_bitvector_type(
+             ns.follow_tag(to_c_enum_tag_type(type)).underlying_type())
+      .get_width();
+  }
+  else if(
+    type.id() == ID_signedbv || type.id() == ID_unsignedbv ||
+    type.id() == ID_c_bit_field || type.id() == ID_pointer)
+  {
+    return to_bitvector_type(type).get_width();
+  }
+  else
+    return {};
+}
 
-  exprt &op0=expr.op0();
-  exprt &op1=expr.op1();
+/// Return whether GCC reports that converting \p scalar, the integer first
+/// operand of a shift whose second operand is a vector, to the vector's
+/// element type \p element_type "involves truncation". GCC's
+/// scalar_to_vector (gcc/c-family/c-common.cc) checks this conversion with
+/// unsafe_conversion_p (gcc/c-family/c-warn.cc) and ignores changes of the
+/// sign only:
+/// - an integer constant expression must be representable in
+///   \p element_type, except that a negative value of a signed type may be
+///   converted to an unsigned type, and any value of an unsigned type to a
+///   signed type;
+/// - for other expressions, the precision of their type must not exceed the
+///   width of \p element_type, disregarding conversions to wider types (as
+///   GCC's get_unwidened does).
+/// GCC also looks into bitwise operations (e.g., it accepts
+/// `(x & 0xff) << v` for a `long long x`), which this function does not
+/// reproduce: it accepts all bitwise operations.
+/// \param scalar: the scalar operand, before the integer promotions
+/// \param element_type: signed or unsigned bit-vector type of the elements
+/// \param ns: namespace
+/// \return True if GCC rejects the conversion
+static bool gcc_scalar_to_vector_truncates(
+  const exprt &scalar,
+  const typet &element_type,
+  const namespacet &ns)
+{
+  const auto &integer_type = to_integer_bitvector_type(element_type);
+
+  if(!has_subexpr(scalar, ID_symbol))
+  {
+    // relational and logical operators have type int in C
+    const exprt value_expr = simplify_expr(
+      scalar.is_boolean() ? typecast_exprt{scalar, signed_int_type()} : scalar,
+      ns);
+    if(const auto value = numeric_cast<mp_integer>(value_expr))
+    {
+      if(*value >= integer_type.smallest() && *value <= integer_type.largest())
+        return false;
+      const bool unsigned_value = value_expr.type().id() == ID_unsignedbv;
+      if(integer_type.id() == ID_unsignedbv)
+        return unsigned_value || *value >= 0;
+      else
+        return !unsigned_value;
+    }
+  }
+
+  auto precision = gcc_scalar_precision(scalar.type(), ns);
+  for(const exprt *expr = &scalar; precision.has_value();)
+  {
+    if(
+      expr->id() == ID_bitand || expr->id() == ID_bitor ||
+      expr->id() == ID_bitxor)
+    {
+      return false;
+    }
+    else if(expr->id() != ID_typecast)
+      break;
+
+    expr = &to_typecast_expr(*expr).op();
+    const auto op_precision = gcc_scalar_precision(expr->type(), ns);
+    if(!op_precision.has_value())
+      break;
+    precision = std::min(*precision, *op_precision);
+  }
+
+  return precision.has_value() && *precision > integer_type.get_width();
+}
+
+typet c_typecheck_baset::typecheck_vector_shift_operands(
+  const irep_idt &id,
+  exprt &op0,
+  exprt &op1,
+  const source_locationt &source_location)
+{
+  PRECONDITION(op0.type().id() == ID_vector || op1.type().id() == ID_vector);
 
   const typet o_type0 = op0.type();
   const typet o_type1 = op1.type();
@@ -4354,39 +4455,97 @@ void c_typecheck_baset::typecheck_expr_shifts(shift_exprt &expr)
   // Like GCC and Clang, only permit shifts of vectors of integers. Vectors
   // cannot have _Bool or enum elements, but they can have floating-point or
   // fixed-point elements, for which the back-ends do not support shifts.
-  if(
-    o_type0.id() == ID_vector &&
-    !is_signed_or_unsigned_bitvector(to_vector_type(o_type0).element_type()))
-  {
-    throw errort().with_location(expr.source_location())
-      << "operator '" << expr.id() << "' not defined for vectors of type '"
-      << to_string(to_vector_type(o_type0).element_type()) << "'";
-  }
-
-  if(o_type0.id()==ID_vector &&
-     o_type1.id()==ID_vector)
+  for(const typet *type : {&o_type0, &o_type1})
   {
     if(
-      to_vector_type(o_type0).element_type() ==
-        to_vector_type(o_type1).element_type() &&
-      is_number(to_vector_type(o_type0).element_type()))
+      type->id() == ID_vector &&
+      !is_signed_or_unsigned_bitvector(to_vector_type(*type).element_type()))
     {
-      // {a0, a1, ..., an} >> {b0, b1, ..., bn} ==
-      // {a0 >> b0, a1 >> b1, ..., an >> bn}
-      // Fairly strict typing rules, no promotion
-      expr.type()=op0.type();
-      resolve_vector_shr(expr);
-      return;
+      throw errort().with_location(source_location)
+        << "operator '" << id << "' not defined for vectors of type '"
+        << to_string(to_vector_type(*type).element_type()) << "'";
     }
   }
 
-  if(
-    o_type0.id() == ID_vector &&
-    is_number(to_vector_type(o_type0).element_type()) && is_number(o_type1))
+  auto not_defined = [&]()
   {
-    // {a0, a1, ..., an} >> b == {a0 >> b, a1 >> b, ..., an >> b}
-    op1 = typecast_exprt(op1, o_type0);
-    expr.type()=op0.type();
+    return errort().with_location(source_location)
+           << "operator '" << id << "' not defined for types '"
+           << to_string(o_type0) << "' and '" << to_string(o_type1) << "'";
+  };
+
+  if(o_type0.id() == ID_vector && o_type1.id() == ID_vector)
+  {
+    // {a0, a1, ..., an} >> {b0, b1, ..., bn} ==
+    // {a0 >> b0, a1 >> b1, ..., an >> bn}
+    // As in vector arithmetic, the elements must have the same width, but
+    // may differ in their signedness; the shift counts are converted to the
+    // type of op0.
+    if(!gcc_vector_types_compatible(
+         to_vector_type(o_type0), to_vector_type(o_type1)))
+    {
+      throw not_defined();
+    }
+    op1 = typecast_exprt::conditional_cast(op1, o_type0);
+    return o_type0;
+  }
+
+  // A scalar operand must be an integer, which is converted to a vector with
+  // the scalar in each element:
+  // {a0, a1, ..., an} >> b == {a0 >> b, a1 >> b, ..., an >> b}
+  // a >> {b0, b1, ..., bn} == {a >> b0, a >> b1, ..., a >> bn}
+  const bool scalar_is_op0 = o_type0.id() != ID_vector;
+  exprt &scalar = scalar_is_op0 ? op0 : op1;
+  const typet &vector_type = scalar_is_op0 ? o_type1 : o_type0;
+  const exprt original_scalar = scalar;
+  implicit_typecast_arithmetic(scalar);
+  if(!is_signed_or_unsigned_bitvector(scalar.type()))
+    throw not_defined();
+
+  // GCC, unlike Clang, does not promote the scalar: it rejects scalars of
+  // _Bool or enumeration type (but not enumeration constants, which have
+  // type int, nor bit-fields of enumeration type). It also rejects a scalar
+  // first operand that does not fit into the elements of the vector.
+  if(config.ansi_c.mode == configt::ansi_ct::flavourt::GCC)
+  {
+    const typet &scalar_type = original_scalar.type();
+    if(
+      scalar_type.id() == ID_c_bool || scalar_type.id() == ID_c_enum_tag ||
+      (scalar_type.id() == ID_c_bit_field &&
+       to_c_bit_field_type(scalar_type).underlying_type().id() == ID_c_bool))
+    {
+      throw not_defined();
+    }
+
+    if(
+      scalar_is_op0 &&
+      gcc_scalar_to_vector_truncates(
+        original_scalar, to_vector_type(vector_type).element_type(), *this))
+    {
+      throw errort().with_location(source_location)
+        << "conversion of scalar '" << to_string(scalar_type) << "' to vector '"
+        << to_string(vector_type) << "' involves truncation";
+    }
+  }
+
+  scalar = typecast_exprt{scalar, vector_type};
+  return vector_type;
+}
+
+void c_typecheck_baset::typecheck_expr_shifts(shift_exprt &expr)
+{
+  PRECONDITION(expr.id() == ID_shl || expr.id() == ID_shr);
+
+  exprt &op0 = expr.op0();
+  exprt &op1 = expr.op1();
+
+  const typet o_type0 = op0.type();
+  const typet o_type1 = op1.type();
+
+  if(o_type0.id() == ID_vector || o_type1.id() == ID_vector)
+  {
+    expr.type() = typecheck_vector_shift_operands(
+      expr.id(), op0, op1, expr.source_location());
     resolve_vector_shr(expr);
     return;
   }

@@ -1,0 +1,12 @@
+CORE gcc-only
+enum_scalar.i
+--os macos
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+In the Clang flavour, a scalar of enumeration type is promoted, as Clang 18
+does at -O0 and -O2.
