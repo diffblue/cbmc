@@ -1,5 +1,7 @@
 var NAVTREEINDEX55 =
 {
+"classrationalt.html#a6ff2a2b0894814a5b126a24e639d59ee":[5,0,987,5],
+"classrationalt.html#a70ab7a848c3e91f8d66b477d5100587b":[5,0,987,16],
 "classrationalt.html#a72852fb90b244b85ba76ef088fa902ae":[5,0,987,18],
 "classrationalt.html#a72f0843a03414ac5f3fa25a1013d7b36":[5,0,987,10],
 "classrationalt.html#a7cb01633ebce98d00ca229682ac7c4ce":[5,0,987,19],
@@ -247,7 +249,5 @@ var NAVTREEINDEX55 =
 "classremove__const__function__pointerst.html#aecf4519a8270e1e8ee61021834039cdf":[5,0,1017,0],
 "classremove__const__function__pointerst.html#af0fc2cd61591a5af98379b60fcabc0e8":[5,0,1017,15],
 "classremove__const__function__pointerst.html#af247fb33a652443bfdee4af27cb2a540":[5,0,1017,10],
-"classremove__const__function__pointerst.html#af6d817af2eb98d06991ec825aad818e8":[5,0,1017,21],
-"classremove__const__function__pointerst.html#afbaea18e33b16d143e2279b12ad53c7a":[5,0,1017,7],
-"classremove__exceptionst.html":[5,0,1018]
+"classremove__const__function__pointerst.html#af6d817af2eb98d06991ec825aad818e8":[5,0,1017,21]
 };

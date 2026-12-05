@@ -1,5 +1,7 @@
 var NAVTREEINDEX61 =
 {
+"classsmt2__dect.html#ab9c841fcf12f1a6e6315faa652d7c5ea":[5,0,1114,3],
+"classsmt2__dect.html#ae49fa23afe3eb63ef032412b6a8364d5":[5,0,1114,4],
 "classsmt2__encoding__targett.html":[5,0,1115],
 "classsmt2__encoding__targett.html#a2ea0a7b729657873046737b10b461e11":[5,0,1115,7],
 "classsmt2__encoding__targett.html#a2ea0a7b729657873046737b10b461e11":[5,0,1115,8],
@@ -247,7 +249,5 @@ var NAVTREEINDEX61 =
 "classsmt__check__sat__response__kindt_1_1storert.html#ad840519c367503c53c2d0358bc524868":[5,0,1136,0,1],
 "classsmt__check__sat__responset.html":[5,0,1137],
 "classsmt__check__sat__responset.html#a1d975599c7651721f31e411edd5ef21c":[5,0,1137,0],
-"classsmt__check__sat__responset.html#a88c992329a2d6c87320fdaeb7ba4c5d5":[5,0,1137,1],
-"classsmt__command__const__downcast__visitort.html":[5,0,1138],
-"classsmt__command__const__downcast__visitort.html#a0d29579f24d093c7952de2b74ccf60c0":[5,0,1138,0]
+"classsmt__check__sat__responset.html#a88c992329a2d6c87320fdaeb7ba4c5d5":[5,0,1137,1]
 };

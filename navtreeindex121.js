@@ -1,5 +1,7 @@
 var NAVTREEINDEX121 =
 {
+"java__static__initializers_8cpp.html#a1618420e411b94ad82e72acbf31b97e8aca0408a962115a6e199dbac349bd3597":[6,0,1,0,1,78,0,0],
+"java__static__initializers_8cpp.html#a1618420e411b94ad82e72acbf31b97e8aca69f96c768067fbff6c911ca87bccc9":[6,0,1,0,1,78,0,1],
 "java__static__initializers_8cpp.html#a19c1dd708dabcfca05f2de819c0a397c":[6,0,1,0,1,78,21],
 "java__static__initializers_8cpp.html#a1bef5931bb88fa4bc732b72198c99100":[6,0,1,0,1,78,14],
 "java__static__initializers_8cpp.html#a31b076a02d675f00e5f0a1c2c45243df":[6,0,1,0,1,78,15],
@@ -247,7 +249,5 @@ var NAVTREEINDEX121 =
 "java__utils_8cpp.html#a22a8cf36164514a5e322068040e1c9b3":[6,0,1,0,1,89,15],
 "java__utils_8cpp.html#a24a8156b94c7e96df624aa1f9981ff15":[6,0,1,0,1,89,7],
 "java__utils_8cpp.html#a2e5e95f3f68ae320b6e7dac6e38624c9":[6,0,1,0,1,89,26],
-"java__utils_8cpp.html#a39df8863e7c3de18f5c3ac3e8ad94bbd":[6,0,1,0,1,89,12],
-"java__utils_8cpp.html#a4b4b859a9a6609cbb8edc0cb72c7373e":[6,0,1,0,1,89,23],
-"java__utils_8cpp.html#a4e4587188f0c1abbb498bf4a1b9e83ec":[6,0,1,0,1,89,3]
+"java__utils_8cpp.html#a39df8863e7c3de18f5c3ac3e8ad94bbd":[6,0,1,0,1,89,12]
 };

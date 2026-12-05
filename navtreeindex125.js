@@ -1,5 +1,7 @@
 var NAVTREEINDEX125 =
 {
+"math_8c.html#afcfe25b77e975450988866fea9d3c9f0":[6,0,2,1,2,17,135],
+"math_8c.html#afe02625c06ed626bbfd180a4f56139e4":[6,0,2,1,2,17,56],
 "math_8c.html#afeda151333f6305d53ce5ec7ea0a6e44":[6,0,2,1,2,17,88],
 "math_8c.html#aff52ff6c64abe0a994ae9ab2d06a6345":[6,0,2,1,2,17,165],
 "math_8c_source.html":[6,0,2,1,2,17],
@@ -247,7 +249,5 @@ var NAVTREEINDEX125 =
 "miniz_8cpp.html#a9b93b1cd46aaf29a27dfb526bd110d63":[6,0,1,0,4,0,20],
 "miniz_8cpp.html#a9d0a18d927aab166ef7ea84cb98cd9ea":[6,0,1,0,4,0,103],
 "miniz_8cpp.html#a9d7792bbaf6a67a5c1f895bf1265b675":[6,0,1,0,4,0,33],
-"miniz_8cpp.html#aa02dd96e25573325d7ba27a7ac320793":[6,0,1,0,4,0,115],
-"miniz_8cpp.html#aa5053305a16c2f81b3c44ecf49e54508":[6,0,1,0,4,0,67],
-"miniz_8cpp.html#aa9d3abc65b4b9b91efc437ec151e9c99":[6,0,1,0,4,0,84]
+"miniz_8cpp.html#aa02dd96e25573325d7ba27a7ac320793":[6,0,1,0,4,0,115]
 };
