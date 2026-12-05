@@ -1006,6 +1006,139 @@ std::unordered_map<irep_idt, irep_idt> linkingt::rename_symbols(
   return new_identifiers;
 }
 
+/// Returns true iff \p type1, whose tags are those of \p ns1, and \p type2,
+/// whose tags are those of \p ns2, are the same up to the definitions of the
+/// named struct and union tags they refer to: two such tags match if they have
+/// the same name. This is how the declarations of a function in two
+/// translation units can be spelled the same and yet have different types.
+/// Anonymous structs and unions are compared by their members.
+static bool equal_up_to_tag_definitions(
+  const irept &type1,
+  const namespacet &ns1,
+  const irept &type2,
+  const namespacet &ns2)
+{
+  if(type1.id() != type2.id())
+    return false;
+
+  if(type1.id() == ID_struct_tag || type1.id() == ID_union_tag)
+  {
+    const struct_union_typet &compound1 = ns1.follow_tag(
+      to_struct_or_union_tag_type(static_cast<const typet &>(type1)));
+    const struct_union_typet &compound2 = ns2.follow_tag(
+      to_struct_or_union_tag_type(static_cast<const typet &>(type2)));
+
+    if(!compound1.get_tag().empty() || !compound2.get_tag().empty())
+      return compound1.get_tag() == compound2.get_tag();
+
+    return equal_up_to_tag_definitions(compound1, ns1, compound2, ns2);
+  }
+
+  const irept::subt &sub1 = type1.get_sub();
+  const irept::subt &sub2 = type2.get_sub();
+  if(sub1.size() != sub2.size())
+    return false;
+  for(std::size_t i = 0; i < sub1.size(); ++i)
+  {
+    if(!equal_up_to_tag_definitions(sub1[i], ns1, sub2[i], ns2))
+      return false;
+  }
+
+  std::size_t named_sub_count = 0;
+  for(const auto &named_sub : type1.get_named_sub())
+  {
+    if(irept::is_comment(named_sub.first))
+      continue;
+    ++named_sub_count;
+    if(!equal_up_to_tag_definitions(
+         named_sub.second, ns1, type2.find(named_sub.first), ns2))
+    {
+      return false;
+    }
+  }
+  for(const auto &named_sub : type2.get_named_sub())
+  {
+    if(!irept::is_comment(named_sub.first))
+      --named_sub_count;
+  }
+
+  return named_sub_count == 0;
+}
+
+void linkingt::rename_inline_definitions(
+  const symbol_table_baset &src_symbol_table,
+  std::unordered_map<irep_idt, irep_idt> &new_identifiers)
+{
+  // C permits translation units to define a struct or union tag differently
+  // as long as no object or function is shared whose type is incompatible
+  // across them (C11 6.2.7). Linking renames such tags and the types
+  // depending on them. A function that has an inline definition in a header
+  // (gnulib's gl_list.h, for example) is defined in every translation unit
+  // that includes the header, though, and its parameter types refer to the
+  // tag (typedef struct gl_list_impl *gl_list_t, completed differently by
+  // each list implementation). An inline definition does not provide an
+  // external definition: it is an alternative to the external definition
+  // that may be used for any call in its own translation unit (C11
+  // 6.7.4p7). Such a definition is thus kept as a function local to its
+  // translation unit, rather than reporting conflicting definitions.
+  const namespacet src_ns{src_symbol_table};
+
+  for(const auto &symbol_pair : src_symbol_table.symbols)
+  {
+    const symbolt &new_symbol = symbol_pair.second;
+
+    if(
+      !new_symbol.is_function() || new_symbol.value.is_nil() ||
+      new_identifiers.find(symbol_pair.first) != new_identifiers.end())
+    {
+      continue;
+    }
+
+    const symbolt *old_symbol = main_symbol_table.lookup(symbol_pair.first);
+    if(
+      old_symbol == nullptr || !old_symbol->is_function() ||
+      old_symbol->value.is_nil())
+    {
+      continue;
+    }
+
+    if(
+      !to_code_type(old_symbol->type).get_inlined() &&
+      !to_code_type(new_symbol.type).get_inlined())
+    {
+      continue;
+    }
+
+    typet renamed_type = new_symbol.type;
+    rename_new_symbol(renamed_type);
+    if(renamed_type == old_symbol->type)
+      continue;
+
+    // Only the definitions of the tags may differ, not the declarations of
+    // the functions themselves; any other difference is reported as a
+    // conflict by duplicate_code_symbol.
+    if(!equal_up_to_tag_definitions(
+         old_symbol->type, ns, new_symbol.type, src_ns))
+    {
+      continue;
+    }
+
+    const irep_idt new_identifier = rename(src_symbol_table, symbol_pair.first);
+    new_identifiers.emplace(symbol_pair.first, new_identifier);
+    rename_new_symbol.insert_expr(symbol_pair.first, new_identifier);
+
+    messaget log{message_handler};
+    log.warning().source_location = new_symbol.location;
+    log.warning() << "inline function " << messaget::quote_begin
+                  << new_symbol.display_name() << messaget::quote_end
+                  << " in module " << messaget::quote_begin << new_symbol.module
+                  << messaget::quote_end
+                  << " refers to types defined differently in other modules;"
+                  << " calls in this module use its inline definition"
+                  << messaget::eom;
+  }
+}
+
 void linkingt::copy_symbols(
   const symbol_table_baset &src_symbol_table,
   const std::unordered_map<irep_idt, irep_idt> &new_identifiers)
@@ -1025,6 +1158,11 @@ void linkingt::copy_symbols(
       // The base name of an anonymous tag type is derived from its name.
       if(symbol.is_type && is_anonymous_tag(symbol.name))
         symbol.base_name = anonymous_tag_base_name(symbol.name);
+      // Renamed non-type symbols are file-local ones and inline definitions
+      // (see rename_inline_definitions), which are now local to their
+      // translation unit.
+      if(!symbol.is_type)
+        symbol.is_file_local = true;
     }
 
     src_symbols.emplace(named_symbol.first, std::move(symbol));
@@ -1147,6 +1285,7 @@ bool linkingt::link(const symbol_table_baset &src_symbol_table)
 
   // PHASE 2: actually rename them
   auto new_identifiers = rename_symbols(src_symbol_table, needs_to_be_renamed);
+  rename_inline_definitions(src_symbol_table, new_identifiers);
 
   // PHASE 3: copy new symbols to main table
   copy_symbols(src_symbol_table, new_identifiers);

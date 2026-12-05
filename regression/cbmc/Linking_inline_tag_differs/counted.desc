@@ -1,0 +1,23 @@
+CORE
+counted_main.c
+list_array.c list_external.c list_linked.c
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 27 assertion array_list_size\(array\) == 3: SUCCESS$
+^\[main\.assertion\.2\] line 28 assertion array_list_size\(&counted\) == 4: SUCCESS$
+^\[main\.assertion\.3\] line 29 assertion linked_list_size\(linked\) == 2: SUCCESS$
+^\[main\.assertion\.4\] line 30 assertion linked_list_size\(&counted\) == 4: SUCCESS$
+^\[main\.assertion\.5\] line 31 assertion linked_list_size\(linked\) == 1: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+conflicting function declarations
+--
+Three files define struct impl differently, and counted_main.c, linked first
+(cbmc links the files in the order of their names), does not define the inline
+functions of list.h. Linking thus renames struct impl for list_array.c, whose
+inline definitions come first and keep their names. Those in list_external.c,
+where struct impl is incomplete, and in list_linked.c, whose struct impl is
+renamed too, refer to struct impl in other ways; linking keeps them as
+functions local to their files.
