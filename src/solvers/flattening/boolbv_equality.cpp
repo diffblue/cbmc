@@ -13,6 +13,34 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "boolbv.h"
 
+/// A byte extract at offset zero that yields an array of the same element type
+/// as the array it extracts from only changes the size expression of the array
+/// type. make_array_equality generates such byte extracts for arrays whose
+/// types differ in their size expressions only, e.g., two variable-length
+/// arrays. The array decision procedure relates the elements of a typecast to
+/// those of its operand at the same indices, whereas lowering the byte extract
+/// would yield an array comprehension that composes each element of bytes read
+/// at computed indices of the operand.
+/// \param expr: An array-typed expression
+/// \return A typecast of the operand of \p expr if \p expr is such a byte
+///   extract, else \p expr.
+static exprt array_byte_extract_to_typecast(const exprt &expr)
+{
+  if(!can_cast_expr<byte_extract_exprt>(expr))
+    return expr;
+
+  const byte_extract_exprt &byte_extract = to_byte_extract_expr(expr);
+  if(
+    byte_extract.offset() != 0 || byte_extract.op().type().id() != ID_array ||
+    to_array_type(byte_extract.op().type()).element_type() !=
+      to_array_type(byte_extract.type()).element_type())
+  {
+    return expr;
+  }
+
+  return typecast_exprt{byte_extract.op(), byte_extract.type()};
+}
+
 literalt boolbvt::convert_equality(const equal_exprt &expr)
 {
   const bool equality_types_match = expr.lhs().type() == expr.rhs().type();
@@ -25,10 +53,15 @@ literalt boolbvt::convert_equality(const equal_exprt &expr)
   // see if it is an unbounded array
   if(is_unbounded_array(expr.lhs().type()))
   {
+    const equal_exprt retyped{
+      array_byte_extract_to_typecast(expr.lhs()),
+      array_byte_extract_to_typecast(expr.rhs())};
+
     // flatten byte_update/byte_extract operators if needed
     const equal_exprt lowered =
-      has_byte_operator(expr) ? to_equal_expr(lower_byte_operators(expr, ns))
-                              : expr;
+      has_byte_operator(retyped)
+        ? to_equal_expr(lower_byte_operators(retyped, ns))
+        : retyped;
 
     // Equalities of (nested) arrays in constraints of the array decision
     // procedure compare all elements. Equalities of an array with itself,
