@@ -1,5 +1,8 @@
 var NAVTREEINDEX129 =
 {
+"points__to_8cpp_source.html":[6,0,2,15,77],
+"points__to_8h.html":[6,0,2,15,78],
+"points__to_8h.html#a9f42b49c421d3c10725b55e2e3e0ff48":[6,0,2,15,78,1],
 "points__to_8h_source.html":[6,0,2,15,78],
 "polynomial_8cpp.html":[6,0,2,15,0,18],
 "polynomial_8cpp_source.html":[6,0,2,15,0,18],
@@ -246,8 +249,5 @@ var NAVTREEINDEX129 =
 "race__check_8cpp.html#ab2c2617f29279bb39a8c3ae78ae0943f":[6,0,2,15,79,2],
 "race__check_8cpp.html#ab9515609a431e4391b7389fdf544678a":[6,0,2,15,79,6],
 "race__check_8cpp_source.html":[6,0,2,15,79],
-"race__check_8h.html":[6,0,2,15,80],
-"race__check_8h.html#a647cc74cf4e82553214591afb5dad24e":[6,0,2,15,80,1],
-"race__check_8h.html#ad25a5c50fd5c396e60e9480b2acc0473":[6,0,2,15,80,0],
-"race__check_8h_source.html":[6,0,2,15,80]
+"race__check_8h.html":[6,0,2,15,80]
 };

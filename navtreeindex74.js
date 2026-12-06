@@ -1,5 +1,8 @@
 var NAVTREEINDEX74 =
 {
+"contracts_8h.html#a31c48af55fa7161300741d422cc91a67":[6,0,2,15,1,4,2],
+"contracts_8h.html#a5bce273094114e9f3977fabf73595f85":[6,0,2,15,1,4,9],
+"contracts_8h.html#a72459550c5e18c0fe0d22293c523d503":[6,0,2,15,1,4,3],
 "contracts_8h.html#a88e11920e0c48a2c8b408fb2aeb49032":[6,0,2,15,1,4,11],
 "contracts_8h.html#a88f293be45084aa89794529552710a86":[6,0,2,15,1,4,8],
 "contracts_8h.html#a91384ad4325a2785eb0d7ebad2a94c01":[6,0,2,15,1,4,10],
@@ -246,8 +249,5 @@ var NAVTREEINDEX74 =
 "count__eloc_8h.html#a96e08d8c6623fb450e50e6e49edbea9b":[6,0,2,15,14,3],
 "count__eloc_8h.html#abd4ad98505072da944475d801d0edb96":[6,0,2,15,14,0],
 "count__eloc_8h_source.html":[6,0,2,15,14],
-"counterexample__beautification_8cpp.html":[6,0,2,11,5],
-"counterexample__beautification_8cpp_source.html":[6,0,2,11,5],
-"counterexample__beautification_8h.html":[6,0,2,11,6],
-"counterexample__beautification_8h_source.html":[6,0,2,11,6]
+"counterexample__beautification_8cpp.html":[6,0,2,11,5]
 };

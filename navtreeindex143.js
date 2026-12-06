@@ -1,5 +1,8 @@
 var NAVTREEINDEX143 =
 {
+"structdiagnostics__helpert_3_01char_01_5_01_4.html#ab4bbbcfbd04211a31c3a6a3cd1816918":[5,0,407,0],
+"structdiagnostics__helpert_3_01char_0f_n_0e_4.html":[5,0,408],
+"structdiagnostics__helpert_3_01char_0f_n_0e_4.html#a5329f65bc596864ba48fa59098f48194":[5,0,408,0],
 "structdiagnostics__helpert_3_01dstringt_01_4.html":[5,0,409],
 "structdiagnostics__helpert_3_01dstringt_01_4.html#a6d583b6a4912530abe9d0a27af00c8e5":[5,0,409,0],
 "structdiagnostics__helpert_3_01irep__pretty__diagnosticst_01_4.html":[5,0,410],
@@ -246,8 +249,5 @@ var NAVTREEINDEX143 =
 "structgoto__convertt_1_1clean__expr__resultt.html#a298c92617d2fdcfa788d0b16c6228c93":[5,0,566,0,3],
 "structgoto__convertt_1_1clean__expr__resultt.html#aa51e4ac2c51fc0d950c682c2ff8595ed":[5,0,566,0,0],
 "structgoto__convertt_1_1leave__targett.html":[5,0,566,5],
-"structgoto__convertt_1_1leave__targett.html#a0f5f8c32a321c02e52a03cb4f2e70f21":[5,0,566,5,2],
-"structgoto__convertt_1_1leave__targett.html#a56a61a92dd1503ada9c11b7640034f6d":[5,0,566,5,1],
-"structgoto__convertt_1_1leave__targett.html#ab856ce4eb864c8eb421ef8861d969f69":[5,0,566,5,3],
-"structgoto__convertt_1_1leave__targett.html#ac2384d03472969ac840f34ec1e979905":[5,0,566,5,0]
+"structgoto__convertt_1_1leave__targett.html#a0f5f8c32a321c02e52a03cb4f2e70f21":[5,0,566,5,2]
 };

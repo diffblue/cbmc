@@ -166,6 +166,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a97ae55af86e647bffb8280f4f37d4cb6" id="r_a97ae55af86e647bffb8280f4f37d4cb6"><td class="memItemLeft" align="right" valign="top"><a class="el" href="literal_8h.html#aa86e912c029391c43aeffc6402b57e33">bvt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a97ae55af86e647bffb8280f4f37d4cb6">to_unsigned_integer</a> (const <a class="el" href="literal_8h.html#aa86e912c029391c43aeffc6402b57e33">bvt</a> &amp;src, std::size_t int_width)</td></tr>
 <tr class="memitem:aca02e097c599b5fb40d6cbdece7c2301" id="r_aca02e097c599b5fb40d6cbdece7c2301"><td class="memItemLeft" align="right" valign="top"><a class="el" href="literal_8h.html#aa86e912c029391c43aeffc6402b57e33">bvt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aca02e097c599b5fb40d6cbdece7c2301">conversion</a> (const <a class="el" href="literal_8h.html#aa86e912c029391c43aeffc6402b57e33">bvt</a> &amp;src, const <a class="el" href="classieee__float__spect.html">ieee_float_spect</a> &amp;dest_spec)</td></tr>
 <tr class="memitem:a347f7702e2939186ab978a62ea146562" id="r_a347f7702e2939186ab978a62ea146562"><td class="memItemLeft" align="right" valign="top"><a class="el" href="literal_8h.html#aa86e912c029391c43aeffc6402b57e33">bvt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a347f7702e2939186ab978a62ea146562">round_to_integral</a> (const <a class="el" href="literal_8h.html#aa86e912c029391c43aeffc6402b57e33">bvt</a> &amp;)</td></tr>
+<tr class="memdesc:a347f7702e2939186ab978a62ea146562"><td class="mdescLeft">&#160;</td><td class="mdescRight">Round a floating-point value to integral, IEEE 754 semantics.  <br /></td></tr>
 <tr class="memitem:aead4a6f42febe04b61abd1178ef296dd" id="r_aead4a6f42febe04b61abd1178ef296dd"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classliteralt.html">literalt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aead4a6f42febe04b61abd1178ef296dd">relation</a> (const <a class="el" href="literal_8h.html#aa86e912c029391c43aeffc6402b57e33">bvt</a> &amp;src1, <a class="el" href="#adf904c0115eb6af8aafb50c5ae901745">relt</a> rel, const <a class="el" href="literal_8h.html#aa86e912c029391c43aeffc6402b57e33">bvt</a> &amp;src2)</td></tr>
 <tr class="memitem:a3a2629bcc9885f2a0b632703649557d2" id="r_a3a2629bcc9885f2a0b632703649557d2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classieee__float__valuet.html">ieee_float_valuet</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3a2629bcc9885f2a0b632703649557d2">get</a> (const <a class="el" href="literal_8h.html#aa86e912c029391c43aeffc6402b57e33">bvt</a> &amp;) const</td></tr>
 <tr class="memitem:ae1a16e80a2eddc45095f3df7500f4787" id="r_ae1a16e80a2eddc45095f3df7500f4787"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classliteralt.html">literalt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae1a16e80a2eddc45095f3df7500f4787">exponent_all_ones</a> (const <a class="el" href="literal_8h.html#aa86e912c029391c43aeffc6402b57e33">bvt</a> &amp;)</td></tr>
@@ -185,6 +186,8 @@ Public Attributes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
+<tr class="memitem:a1a86398c383720a91097d0b418580fac" id="r_a1a86398c383720a91097d0b418580fac"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classliteralt.html">literalt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1a86398c383720a91097d0b418580fac">round_up</a> (<a class="el" href="classliteralt.html">literalt</a> sign, <a class="el" href="classliteralt.html">literalt</a> lsb, <a class="el" href="classliteralt.html">literalt</a> rbit, <a class="el" href="classliteralt.html">literalt</a> sticky)</td></tr>
+<tr class="memdesc:a1a86398c383720a91097d0b418580fac"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether to round up the magnitude of a value with sign <code class="param">sign</code>, given the lowest bit <code class="param">lsb</code> that is kept, the highest bit <code class="param">rbit</code> that is dropped, and whether any other dropped bit is set (<code class="param">sticky</code>).  <br /></td></tr>
 <tr class="memitem:a19694362641d8bae6ec379a00b778b87" id="r_a19694362641d8bae6ec379a00b778b87"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a19694362641d8bae6ec379a00b778b87">normalization_shift</a> (<a class="el" href="literal_8h.html#aa86e912c029391c43aeffc6402b57e33">bvt</a> &amp;fraction, <a class="el" href="literal_8h.html#aa86e912c029391c43aeffc6402b57e33">bvt</a> &amp;exponent)</td></tr>
 <tr class="memdesc:a19694362641d8bae6ec379a00b778b87"><td class="mdescLeft">&#160;</td><td class="mdescRight">normalize fraction/exponent pair returns 'zero' if fraction is zero  <br /></td></tr>
 <tr class="memitem:a958e832eb3682a634175c155667eb4e5" id="r_a958e832eb3682a634175c155667eb4e5"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a958e832eb3682a634175c155667eb4e5">denormalization_shift</a> (<a class="el" href="literal_8h.html#aa86e912c029391c43aeffc6402b57e33">bvt</a> &amp;fraction, <a class="el" href="literal_8h.html#aa86e912c029391c43aeffc6402b57e33">bvt</a> &amp;exponent)</td></tr>
@@ -349,7 +352,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00763">763</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00837">837</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -407,7 +410,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l01406">1406</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l01480">1480</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -443,7 +446,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00287">287</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00361">361</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -472,7 +475,7 @@ Protected Attributes</h2></td></tr>
 
 <p>takes an unbiased float, and applies the bias </p>
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l01376">1376</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l01450">1450</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -514,7 +517,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00192">192</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00266">266</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -537,7 +540,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l01533">1533</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l01607">1607</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -560,7 +563,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l01540">1540</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l01614">1614</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -593,7 +596,7 @@ Protected Attributes</h2></td></tr>
 
 <p>make sure exponent is not too small; the exponent is unbiased </p>
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l01038">1038</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l01112">1112</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -624,7 +627,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00635">635</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00709">709</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -643,7 +646,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00904">904</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00978">978</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -662,7 +665,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00917">917</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00991">991</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -700,7 +703,7 @@ Protected Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00504">504</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00578">578</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -719,7 +722,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00930">930</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l01004">1004</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -757,7 +760,7 @@ Protected Attributes</h2></td></tr>
 
 <p>rounding decision for fraction using sticky bit </p>
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l01150">1150</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l01224">1224</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -814,7 +817,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l01484">1484</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l01558">1558</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -835,7 +838,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Gets the unbiased exponent in a floating-point bit-vector. </p>
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00878">878</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00952">952</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -856,7 +859,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Gets the fraction without hidden bit in a floating-point bit-vector src. </p>
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00884">884</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00958">958</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -875,7 +878,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00870">870</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00944">944</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -894,7 +897,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00889">889</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00963">963</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -913,7 +916,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00898">898</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00972">972</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -932,7 +935,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00263">263</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00337">337</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -951,7 +954,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00861">861</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00935">935</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -970,7 +973,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00852">852</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00926">926</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1003,7 +1006,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Limits the shift distance. </p>
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00429">429</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00503">503</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1034,7 +1037,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00452">452</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00526">526</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1053,7 +1056,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00754">754</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00828">828</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1088,7 +1091,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="classfloat__approximationt.html#a21bf6c01a1323e4f889452273a67315d">float_approximationt</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00940">940</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l01014">1014</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1115,7 +1118,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l01453">1453</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l01527">1527</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1143,7 +1146,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00771">771</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00845">845</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1174,7 +1177,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00736">736</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00810">810</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1201,7 +1204,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l01144">1144</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l01218">1218</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1228,7 +1231,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l01313">1313</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l01387">1387</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1255,7 +1258,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l01214">1214</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l01288">1288</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1273,6 +1276,52 @@ Protected Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Round a floating-point value to integral, IEEE 754 semantics. </p>
+<p>Bvt-level mirror of <span class="tt"><a class="el" href="classfloat__bvt.html#a8d64c12efb6a87c36e4088e55cbbe585" title="Round a floating-point value to integral, IEEE 754 semantics.">float_bvt::round_to_integral</a></span> (see the Doxygen on that method for the algorithm). Both implement the same algorithm, using the <span class="tt"><a class="el" href="classexprt.html" title="Base class for all expressions.">exprt</a></span> and the <span class="tt"><a class="el" href="classliteralt.html">literalt</a></span>/<span class="tt"><a class="el" href="literal_8h.html#aa86e912c029391c43aeffc6402b57e33">bvt</a></span> API, respectively; keep them in lockstep when changing the rounding logic. Here, the bits that the algorithm needs are obtained from a single shift, <span class="tt">1 &lt;&lt; drop</span>. </p>
+
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00187">187</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a1a86398c383720a91097d0b418580fac" name="a1a86398c383720a91097d0b418580fac"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1a86398c383720a91097d0b418580fac">&#9670;&#160;</a></span>round_up()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classliteralt.html">literalt</a> float_utilst::round_up </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classliteralt.html">literalt</a></td>          <td class="paramname"><span class="paramname"><em>sign</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classliteralt.html">literalt</a></td>          <td class="paramname"><span class="paramname"><em>lsb</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classliteralt.html">literalt</a></td>          <td class="paramname"><span class="paramname"><em>rbit</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classliteralt.html">literalt</a></td>          <td class="paramname"><span class="paramname"><em>sticky</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Whether to round up the magnitude of a value with sign <code class="param">sign</code>, given the lowest bit <code class="param">lsb</code> that is kept, the highest bit <code class="param">rbit</code> that is dropped, and whether any other dropped bit is set (<code class="param">sticky</code>). </p>
 
 <p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00162">162</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
@@ -1301,7 +1350,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l01106">1106</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l01180">1180</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1383,7 +1432,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l01498">1498</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l01572">1572</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1441,7 +1490,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l01415">1415</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l01489">1489</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1474,7 +1523,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Subtracts the exponents. </p>
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00271">271</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l00345">345</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1575,7 +1624,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l01424">1424</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="float__utils_8cpp_source.html#l01498">1498</a> of file <a class="el" href="float__utils_8cpp_source.html">float_utils.cpp</a>.</p>
 
 </div>
 </div>

@@ -52,6 +52,7 @@ var classfloat__utilst =
     [ "round_exponent", "classfloat__utilst.html#a51364ee2894250912254216f11532674", null ],
     [ "round_fraction", "classfloat__utilst.html#a51981d4fa516020038f76063534d335d", null ],
     [ "round_to_integral", "classfloat__utilst.html#a347f7702e2939186ab978a62ea146562", null ],
+    [ "round_up", "classfloat__utilst.html#a1a86398c383720a91097d0b418580fac", null ],
     [ "rounder", "classfloat__utilst.html#a05246e488e5182a03979f07da6842d61", null ],
     [ "set_rounding_mode", "classfloat__utilst.html#a47f7fbeda67fd1b9a0b0b4005f06f748", null ],
     [ "sign_bit", "classfloat__utilst.html#ad9b2d7a96b937b8bf8e72d42345d9d68", null ],
