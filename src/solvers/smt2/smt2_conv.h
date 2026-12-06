@@ -131,7 +131,13 @@ protected:
 
   // tweaks for arrays
   bool use_array_theory(const exprt &);
-  void flatten_array(const exprt &);
+  /// Produce a flat bit-vector for an array of fixed size that is encoded
+  /// using the SMT-LIB array theory. Elements that are arrays themselves are
+  /// flattened as well, and Boolean elements become bit-vectors of width one.
+  /// \param expr: array-typed expression to flatten
+  /// \param nesting: depth of array nesting, used to give each nested array
+  ///   its own `let`-bound variable
+  void flatten_array(const exprt &expr, std::size_t nesting = 0);
 
   // specific expressions go here
   void convert_typecast(const typecast_exprt &expr);

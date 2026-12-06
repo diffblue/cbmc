@@ -1190,3 +1190,57 @@ TEST_CASE(
     result.find("(|struct.0.S::y| (|update-struct.0.S::x| s ") !=
     std::string::npos);
 }
+
+/// Helper: an array type with two elements of type \p element_type. The index
+/// type is set explicitly, as the unit tests do not configure the target.
+static array_typet array_of_two(const typet &element_type)
+{
+  const signedbv_typet index_type{64};
+  array_typet array_type{element_type, from_integer(2, index_type)};
+  array_type.index_type_nonconst() = index_type;
+  return array_type;
+}
+
+/// Helper: SMT2 output for a struct whose only member is \p member, with
+/// structs encoded as bit-vectors (as CPROVER SMT2 does)
+static std::string bit_vector_struct_smt2(const symbol_exprt &member)
+{
+  const struct_typet struct_type{{{"m", member.type()}}};
+
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
+  std::ostringstream out;
+  smt2_convt conv{
+    ns, "test", "", "QF_AUFBV", smt2_convt::solvert::CPROVER_SMT2, out};
+  conv.set_to_true(equal_exprt{
+    symbol_exprt{"s", struct_type}, struct_exprt{{member}, struct_type}});
+  return out.str();
+}
+
+TEST_CASE(
+  "smt2_convt flattens array members of bit-vector structs",
+  "[core][solvers][smt2]")
+{
+  SECTION("array of arrays")
+  {
+    const symbol_exprt a{"a", array_of_two(array_of_two(unsignedbv_typet{8}))};
+    const std::string expected =
+      "(let ((?far0 a)) (concat "
+      "(let ((?far1 (select ?far0 (_ bv1 64)))) "
+      "(concat (select ?far1 (_ bv1 64)) (select ?far1 (_ bv0 64)))) "
+      "(let ((?far1 (select ?far0 (_ bv0 64)))) "
+      "(concat (select ?far1 (_ bv1 64)) (select ?far1 (_ bv0 64))))))";
+    REQUIRE(bit_vector_struct_smt2(a).find(expected) != std::string::npos);
+  }
+
+  SECTION("array of Booleans")
+  {
+    // CPROVER SMT2 supports arrays of Booleans, so each select is a Bool
+    const symbol_exprt a{"a", array_of_two(bool_typet{})};
+    const std::string expected =
+      "(let ((?far0 a)) (concat "
+      "(ite (select ?far0 (_ bv1 64)) #b1 #b0) "
+      "(ite (select ?far0 (_ bv0 64)) #b1 #b0)))";
+    REQUIRE(bit_vector_struct_smt2(a).find(expected) != std::string::npos);
+  }
+}
