@@ -16,6 +16,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <set>
 #include <sstream>
 
@@ -136,13 +137,16 @@ protected:
   void flatten_array(const exprt &);
 
   /// Returns an expression that is equivalent to \p lhs = \p rhs in C, or
-  /// `lhs = rhs` if no lowering is required. SMT-LIB equality of arrays
-  /// compares the entire index domain, whereas C arrays only have elements
-  /// at indices below their size. Arrays using the array theory are thus
-  /// compared element by element, using a bounded quantifier where the solver
-  /// supports them. Structs encoded as datatypes are compared member by member
-  /// when they contain arrays.
-  exprt lower_equality(const exprt &lhs, const exprt &rhs);
+  /// an empty optional if the SMT-LIB equality of \p lhs and \p rhs is to be
+  /// used. SMT-LIB equality of arrays compares the entire index domain,
+  /// whereas C arrays only have elements at indices below their size. Arrays
+  /// using the array theory are thus compared element by element, using a
+  /// bounded quantifier where the solver supports them. Structs encoded as
+  /// datatypes are compared member by member when they contain arrays.
+  /// The result may itself be an equality, e.g., of the elements of arrays
+  /// with a single element, so callers must not use the kind of the result
+  /// to tell whether any lowering was done.
+  std::optional<exprt> lower_equality(const exprt &lhs, const exprt &rhs);
   std::size_t array_equality_index_counter = 0;
 
   // specific expressions go here

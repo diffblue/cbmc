@@ -5882,13 +5882,14 @@ exprt smt2_convt::prepare_for_convert_expr(const exprt &expr)
       // SMT-LIB equality of arrays compares the entire index domain, see
       // lower_equality
       const auto &relation = to_binary_relation_expr(*it);
-      exprt lowered = lower_equality(relation.lhs(), relation.rhs());
-      if(lowered.id() != ID_equal)
+      std::optional<exprt> lowered =
+        lower_equality(relation.lhs(), relation.rhs());
+      if(lowered.has_value())
       {
         if(relation.id() == ID_notequal)
-          lowered = not_exprt{std::move(lowered)};
+          lowered = not_exprt{std::move(*lowered)};
         // process the resulting expression itself in the next iteration
-        it.mutate() = std::move(lowered);
+        it.mutate() = std::move(*lowered);
       }
       else
         ++it;
@@ -6495,13 +6496,23 @@ void smt2_convt::find_symbols(const exprt &expr)
   }
 }
 
-exprt smt2_convt::lower_equality(const exprt &lhs, const exprt &rhs)
+std::optional<exprt>
+smt2_convt::lower_equality(const exprt &lhs, const exprt &rhs)
 {
   // Syntactically equal operands need no lowering. Equalities of this kind are
   // also used to make sure symbols are declared, see
   // symex_target_equationt::convert_decls.
   if(lhs == rhs)
-    return equal_exprt{lhs, rhs};
+    return {};
+
+  // The equality of two elements or members, lowered where required
+  auto lowered_or_equal = [this](exprt element_lhs, exprt element_rhs) -> exprt
+  {
+    std::optional<exprt> lowered = lower_equality(element_lhs, element_rhs);
+    if(lowered.has_value())
+      return std::move(*lowered);
+    return equal_exprt{std::move(element_lhs), std::move(element_rhs)};
+  };
 
   const typet &type = lhs.type();
 
@@ -6512,9 +6523,9 @@ exprt smt2_convt::lower_equality(const exprt &lhs, const exprt &rhs)
     const exprt size =
       typecast_exprt::conditional_cast(array_type.size(), index_type);
 
-    auto element_equality = [this, &lhs, &rhs](const exprt &index)
+    auto element_equality = [&lowered_or_equal, &lhs, &rhs](const exprt &index)
     {
-      return lower_equality(
+      return lowered_or_equal(
         index_exprt{lhs, index, to_array_type(lhs.type()).element_type()},
         index_exprt{rhs, index, to_array_type(rhs.type()).element_type()});
     };
@@ -6548,7 +6559,7 @@ exprt smt2_convt::lower_equality(const exprt &lhs, const exprt &rhs)
     // fall back to comparing the entire index domain, which may yield spurious
     // inequalities.
     if(!use_quantifiers)
-      return equal_exprt{lhs, rhs};
+      return {};
 
     const symbol_exprt index{
       "smt2_convt::array_equality_index$" +
@@ -6577,13 +6588,13 @@ exprt smt2_convt::lower_equality(const exprt &lhs, const exprt &rhs)
     exprt::operandst conjuncts;
     for(const auto &component : struct_type.components())
     {
-      conjuncts.push_back(lower_equality(
+      conjuncts.push_back(lowered_or_equal(
         member_exprt{lhs, component}, member_exprt{rhs, component}));
     }
     return conjunction(conjuncts);
   }
 
-  return equal_exprt{lhs, rhs};
+  return {};
 }
 
 bool smt2_convt::use_array_theory(const exprt &expr)

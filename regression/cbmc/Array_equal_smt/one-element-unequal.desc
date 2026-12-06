@@ -1,0 +1,15 @@
+CORE no-new-smt
+one-element-unequal.c
+
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ a\[0\] and b\[0\] may differ: FAILURE$
+^\[main\.assertion\.2\] line \d+ a\[0\] and b\[0\] may be equal: FAILURE$
+^\[main\.assertion\.3\] line \d+ s\.a\[0\] and t\.a\[0\] may differ: FAILURE$
+^\[main\.assertion\.4\] line \d+ s\.a\[0\] and t\.a\[0\] may be equal: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+Arrays with a single element that differ in that element are not equal, and
+the solver must be able to produce a model in either case.
