@@ -166,6 +166,19 @@ literalt boolbvt::convert_unbounded_array_equality(const equal_exprt &expr)
 
   const literalt equal = record_array_equality(equal_exprt{lhs, expr.rhs()});
 
+  // The array decision procedure compares lhs and rhs at the indices used with
+  // arrays in their equivalence class. The array comprehension lhs does not
+  // make expr.lhs() part of this class, so add expr.lhs() to compare elements
+  // at the indices at which expr.lhs() is read. Without this, those indices
+  // would not be compared unless rhs shares a class with an array read at the
+  // same indices, which is not the case when, e.g., rhs is an array
+  // comprehension or an array of constant size.
+  if(lhs != expr.lhs())
+  {
+    arrays.make_union(lhs, expr.lhs());
+    collect_arrays(expr.lhs());
+  }
+
   // The array decision procedure only adds constraints of the form
   // equal ==> lhs[i] = rhs[i]. If the arrays are not equal, there must be an
   // index at which their elements differ.
