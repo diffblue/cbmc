@@ -19,6 +19,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/expr_iterator.h>
 #include <util/expr_util.h>
 #include <util/invariant.h>
+#include <util/simplify_expr.h>
 #include <util/std_expr.h>
 
 #include <analyses/dirty.h>
@@ -697,6 +698,12 @@ static bool requires_renaming(const typet &type, const namespacet &ns)
 }
 
 template <levelt level>
+exprt goto_symex_statet::rename_array_size(exprt size, const namespacet &ns)
+{
+  return simplify_expr(rename<level>(std::move(size), ns).get(), ns);
+}
+
+template <levelt level>
 void goto_symex_statet::rename(
   typet &type,
   const irep_idt &l1_identifier,
@@ -737,7 +744,8 @@ void goto_symex_statet::rename(
   {
     auto &array_type = to_array_type(type);
     rename<level>(array_type.element_type(), irep_idt(), ns);
-    array_type.size() = rename<level>(std::move(array_type.size()), ns).get();
+    array_type.size() =
+      rename_array_size<level>(std::move(array_type.size()), ns);
   }
   else if(
     type.id() == ID_struct || type.id() == ID_union ||
@@ -759,7 +767,7 @@ void goto_symex_statet::rename(
       {
         auto &array_type = to_array_type(component.type());
         array_type.size() =
-          rename<level>(std::move(array_type.size()), ns).get();
+          rename_array_size<level>(std::move(array_type.size()), ns);
       }
       else if(component.type().id() != ID_pointer)
         rename<level>(component.type(), irep_idt(), ns);
