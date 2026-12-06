@@ -171,6 +171,7 @@ void configt::ansi_ct::set_arch_spec_i386()
 {
   arch_is_x86_family = true;
   set_argument_evaluation_order();
+  arch_defines.clear();
   set_ILP32();
   endianness=endiannesst::IS_LITTLE_ENDIAN;
   char_is_unsigned=false;
@@ -180,15 +181,15 @@ void configt::ansi_ct::set_arch_spec_i386()
   {
   case flavourt::GCC:
   case flavourt::CLANG:
-    defines.push_back("i386");
-    defines.push_back("__i386");
-    defines.push_back("__i386__");
+    arch_defines.push_back("i386");
+    arch_defines.push_back("__i386");
+    arch_defines.push_back("__i386__");
     if(mode == flavourt::CLANG)
-      defines.push_back("__LITTLE_ENDIAN__");
+      arch_defines.push_back("__LITTLE_ENDIAN__");
     break;
 
   case flavourt::VISUAL_STUDIO:
-    defines.push_back("_M_IX86");
+    arch_defines.push_back("_M_IX86");
     break;
 
   case flavourt::CODEWARRIOR:
@@ -205,6 +206,7 @@ void configt::ansi_ct::set_arch_spec_x86_64()
 {
   arch_is_x86_family = true;
   set_argument_evaluation_order();
+  arch_defines.clear();
   set_LP64();
   endianness=endiannesst::IS_LITTLE_ENDIAN;
   long_double_width=16*8;
@@ -215,20 +217,20 @@ void configt::ansi_ct::set_arch_spec_x86_64()
   {
   case flavourt::GCC:
   case flavourt::CLANG:
-    defines.push_back("__LP64__");
-    defines.push_back("__x86_64");
-    defines.push_back("__x86_64__");
-    defines.push_back("_LP64");
-    defines.push_back("__amd64__");
-    defines.push_back("__amd64");
+    arch_defines.push_back("__LP64__");
+    arch_defines.push_back("__x86_64");
+    arch_defines.push_back("__x86_64__");
+    arch_defines.push_back("_LP64");
+    arch_defines.push_back("__amd64__");
+    arch_defines.push_back("__amd64");
 
     if(os == ost::OS_MACOS)
-      defines.push_back("__LITTLE_ENDIAN__");
+      arch_defines.push_back("__LITTLE_ENDIAN__");
     break;
 
   case flavourt::VISUAL_STUDIO:
-    defines.push_back("_M_X64");
-    defines.push_back("_M_AMD64");
+    arch_defines.push_back("_M_X64");
+    arch_defines.push_back("_M_AMD64");
     break;
 
   case flavourt::CODEWARRIOR:
@@ -245,6 +247,7 @@ void configt::ansi_ct::set_arch_spec_power(const irep_idt &subarch)
 {
   arch_is_x86_family = false;
   set_argument_evaluation_order();
+  arch_defines.clear();
   if(subarch=="powerpc")
     set_ILP32();
   else // ppc64 or ppc64le
@@ -263,35 +266,35 @@ void configt::ansi_ct::set_arch_spec_power(const irep_idt &subarch)
   {
   case flavourt::GCC:
   case flavourt::CLANG:
-    defines.push_back("__powerpc");
-    defines.push_back("__powerpc__");
-    defines.push_back("__POWERPC__");
-    defines.push_back("__ppc__");
+    arch_defines.push_back("__powerpc");
+    arch_defines.push_back("__powerpc__");
+    arch_defines.push_back("__POWERPC__");
+    arch_defines.push_back("__ppc__");
 
     if(os == ost::OS_MACOS)
-      defines.push_back("__BIG_ENDIAN__");
+      arch_defines.push_back("__BIG_ENDIAN__");
 
     if(subarch!="powerpc")
     {
-      defines.push_back("__powerpc64");
-      defines.push_back("__powerpc64__");
-      defines.push_back("__PPC64__");
-      defines.push_back("__ppc64__");
+      arch_defines.push_back("__powerpc64");
+      arch_defines.push_back("__powerpc64__");
+      arch_defines.push_back("__PPC64__");
+      arch_defines.push_back("__ppc64__");
       if(subarch=="ppc64le")
       {
-        defines.push_back("_CALL_ELF=2");
-        defines.push_back("__LITTLE_ENDIAN__");
+        arch_defines.push_back("_CALL_ELF=2");
+        arch_defines.push_back("__LITTLE_ENDIAN__");
       }
       else
       {
-        defines.push_back("_CALL_ELF=1");
-        defines.push_back("__BIG_ENDIAN__");
+        arch_defines.push_back("_CALL_ELF=1");
+        arch_defines.push_back("__BIG_ENDIAN__");
       }
     }
     break;
 
   case flavourt::VISUAL_STUDIO:
-    defines.push_back("_M_PPC");
+    arch_defines.push_back("_M_PPC");
     break;
 
   case flavourt::CODEWARRIOR:
@@ -308,6 +311,7 @@ void configt::ansi_ct::set_arch_spec_arm(const irep_idt &subarch)
 {
   arch_is_x86_family = false;
   set_argument_evaluation_order();
+  arch_defines.clear();
   if(subarch=="arm64")
   {
     set_LP64();
@@ -332,18 +336,18 @@ void configt::ansi_ct::set_arch_spec_arm(const irep_idt &subarch)
   case flavourt::GCC:
   case flavourt::CLANG:
     if(subarch=="arm64")
-      defines.push_back("__aarch64__");
+      arch_defines.push_back("__aarch64__");
     else
-      defines.push_back("__arm__");
+      arch_defines.push_back("__arm__");
     if(subarch=="armhf")
-      defines.push_back("__ARM_PCS_VFP");
+      arch_defines.push_back("__ARM_PCS_VFP");
     break;
 
   case flavourt::VISUAL_STUDIO:
     if(subarch == "arm64")
-      defines.push_back("_M_ARM64");
+      arch_defines.push_back("_M_ARM64");
     else
-      defines.push_back("_M_ARM");
+      arch_defines.push_back("_M_ARM");
     break;
 
   case flavourt::CODEWARRIOR:
@@ -360,6 +364,7 @@ void configt::ansi_ct::set_arch_spec_alpha()
 {
   arch_is_x86_family = false;
   set_argument_evaluation_order();
+  arch_defines.clear();
   set_LP64();
   endianness=endiannesst::IS_LITTLE_ENDIAN;
   long_double_width=16*8;
@@ -369,11 +374,11 @@ void configt::ansi_ct::set_arch_spec_alpha()
   switch(mode)
   {
   case flavourt::GCC:
-    defines.push_back("__alpha__");
+    arch_defines.push_back("__alpha__");
     break;
 
   case flavourt::VISUAL_STUDIO:
-    defines.push_back("_M_ALPHA");
+    arch_defines.push_back("_M_ALPHA");
     break;
 
   case flavourt::CLANG:
@@ -391,6 +396,7 @@ void configt::ansi_ct::set_arch_spec_mips(const irep_idt &subarch)
 {
   arch_is_x86_family = false;
   set_argument_evaluation_order();
+  arch_defines.clear();
   if(subarch=="mipsel" ||
      subarch=="mips" ||
      subarch=="mipsn32el" ||
@@ -418,10 +424,10 @@ void configt::ansi_ct::set_arch_spec_mips(const irep_idt &subarch)
   switch(mode)
   {
   case flavourt::GCC:
-    defines.push_back("__mips__");
-    defines.push_back("mips");
-    defines.push_back(
-      "_MIPS_SZPTR="+std::to_string(config.ansi_c.pointer_width));
+    arch_defines.push_back("__mips__");
+    arch_defines.push_back("mips");
+    arch_defines.push_back(
+      "_MIPS_SZPTR=" + std::to_string(config.ansi_c.pointer_width));
     break;
 
   case flavourt::VISUAL_STUDIO:
@@ -443,6 +449,7 @@ void configt::ansi_ct::set_arch_spec_riscv64()
 {
   arch_is_x86_family = false;
   set_argument_evaluation_order();
+  arch_defines.clear();
   set_LP64();
   endianness = endiannesst::IS_LITTLE_ENDIAN;
   long_double_width = 16 * 8;
@@ -452,7 +459,7 @@ void configt::ansi_ct::set_arch_spec_riscv64()
   switch(mode)
   {
   case flavourt::GCC:
-    defines.push_back("__riscv");
+    arch_defines.push_back("__riscv");
     break;
 
   case flavourt::VISUAL_STUDIO:
@@ -471,6 +478,7 @@ void configt::ansi_ct::set_arch_spec_s390()
 {
   arch_is_x86_family = false;
   set_argument_evaluation_order();
+  arch_defines.clear();
   set_ILP32();
   endianness=endiannesst::IS_BIG_ENDIAN;
   long_double_width=16*8;
@@ -480,7 +488,7 @@ void configt::ansi_ct::set_arch_spec_s390()
   switch(mode)
   {
   case flavourt::GCC:
-    defines.push_back("__s390__");
+    arch_defines.push_back("__s390__");
     break;
 
   case flavourt::VISUAL_STUDIO:
@@ -502,6 +510,7 @@ void configt::ansi_ct::set_arch_spec_s390x()
 {
   arch_is_x86_family = false;
   set_argument_evaluation_order();
+  arch_defines.clear();
   set_LP64();
   endianness=endiannesst::IS_BIG_ENDIAN;
   char_is_unsigned=true;
@@ -510,7 +519,7 @@ void configt::ansi_ct::set_arch_spec_s390x()
   switch(mode)
   {
   case flavourt::GCC:
-    defines.push_back("__s390x__");
+    arch_defines.push_back("__s390x__");
     break;
 
   case flavourt::VISUAL_STUDIO:
@@ -532,6 +541,7 @@ void configt::ansi_ct::set_arch_spec_sparc(const irep_idt &subarch)
 {
   arch_is_x86_family = false;
   set_argument_evaluation_order();
+  arch_defines.clear();
   if(subarch=="sparc64")
   {
     set_LP64();
@@ -550,9 +560,9 @@ void configt::ansi_ct::set_arch_spec_sparc(const irep_idt &subarch)
   switch(mode)
   {
   case flavourt::GCC:
-    defines.push_back("__sparc__");
+    arch_defines.push_back("__sparc__");
     if(subarch=="sparc64")
-      defines.push_back("__arch64__");
+      arch_defines.push_back("__arch64__");
     break;
 
   case flavourt::VISUAL_STUDIO:
@@ -574,6 +584,7 @@ void configt::ansi_ct::set_arch_spec_ia64()
 {
   arch_is_x86_family = false;
   set_argument_evaluation_order();
+  arch_defines.clear();
   set_LP64();
   long_double_width=16*8;
   endianness=endiannesst::IS_LITTLE_ENDIAN;
@@ -583,13 +594,13 @@ void configt::ansi_ct::set_arch_spec_ia64()
   switch(mode)
   {
   case flavourt::GCC:
-    defines.push_back("__ia64__");
-    defines.push_back("_IA64");
-    defines.push_back("__IA64__");
+    arch_defines.push_back("__ia64__");
+    arch_defines.push_back("_IA64");
+    arch_defines.push_back("__IA64__");
     break;
 
   case flavourt::VISUAL_STUDIO:
-    defines.push_back("_M_IA64");
+    arch_defines.push_back("_M_IA64");
     break;
 
   case flavourt::CLANG:
@@ -607,6 +618,7 @@ void configt::ansi_ct::set_arch_spec_x32()
 {
   arch_is_x86_family = true;
   set_argument_evaluation_order();
+  arch_defines.clear();
   // This is a variant of x86_64 that has
   // 32-bit long int and 32-bit pointers.
   set_ILP32();
@@ -618,11 +630,11 @@ void configt::ansi_ct::set_arch_spec_x32()
   switch(mode)
   {
   case flavourt::GCC:
-    defines.push_back("__ILP32__");
-    defines.push_back("__x86_64");
-    defines.push_back("__x86_64__");
-    defines.push_back("__amd64__");
-    defines.push_back("__amd64");
+    arch_defines.push_back("__ILP32__");
+    arch_defines.push_back("__x86_64");
+    arch_defines.push_back("__x86_64__");
+    arch_defines.push_back("__amd64__");
+    arch_defines.push_back("__amd64");
     break;
 
   case flavourt::VISUAL_STUDIO:
@@ -645,6 +657,7 @@ void configt::ansi_ct::set_arch_spec_v850()
 {
   arch_is_x86_family = false;
   set_argument_evaluation_order();
+  arch_defines.clear();
   // The Renesas V850 is a 32-bit microprocessor used in
   // many automotive applications.  This spec is written from the
   // architecture manual rather than having access to a running
@@ -670,6 +683,7 @@ void configt::ansi_ct::set_arch_spec_hppa()
 {
   arch_is_x86_family = false;
   set_argument_evaluation_order();
+  arch_defines.clear();
   set_ILP32();
   long_double_width=8*8; // different from i386
   endianness=endiannesst::IS_BIG_ENDIAN;
@@ -679,7 +693,7 @@ void configt::ansi_ct::set_arch_spec_hppa()
   switch(mode)
   {
   case flavourt::GCC:
-    defines.push_back("__hppa__");
+    arch_defines.push_back("__hppa__");
     break;
 
   case flavourt::VISUAL_STUDIO:
@@ -701,6 +715,7 @@ void configt::ansi_ct::set_arch_spec_sh4()
 {
   arch_is_x86_family = false;
   set_argument_evaluation_order();
+  arch_defines.clear();
   set_ILP32();
   long_double_width=8*8; // different from i386
   endianness=endiannesst::IS_LITTLE_ENDIAN;
@@ -710,8 +725,8 @@ void configt::ansi_ct::set_arch_spec_sh4()
   switch(mode)
   {
   case flavourt::GCC:
-    defines.push_back("__sh__");
-    defines.push_back("__SH4__");
+    arch_defines.push_back("__sh__");
+    arch_defines.push_back("__SH4__");
     break;
 
   case flavourt::VISUAL_STUDIO:
@@ -733,6 +748,7 @@ void configt::ansi_ct::set_arch_spec_loongarch64()
 {
   arch_is_x86_family = false;
   set_argument_evaluation_order();
+  arch_defines.clear();
   set_LP64();
   endianness = endiannesst::IS_LITTLE_ENDIAN;
   long_double_width = 16 * 8;
@@ -742,7 +758,7 @@ void configt::ansi_ct::set_arch_spec_loongarch64()
   switch(mode)
   {
   case flavourt::GCC:
-    defines.push_back("__loongarch__");
+    arch_defines.push_back("__loongarch__");
     break;
 
   case flavourt::VISUAL_STUDIO:
@@ -764,6 +780,7 @@ void configt::ansi_ct::set_arch_spec_emscripten()
 {
   arch_is_x86_family = false;
   set_argument_evaluation_order();
+  arch_defines.clear();
   set_ILP32();
   endianness = endiannesst::IS_LITTLE_ENDIAN;
   long_double_width = 16 * 8;
@@ -773,7 +790,7 @@ void configt::ansi_ct::set_arch_spec_emscripten()
   switch(mode)
   {
   case flavourt::CLANG:
-    defines.push_back("__EMSCRIPTEN__");
+    arch_defines.push_back("__EMSCRIPTEN__");
     break;
 
   case flavourt::VISUAL_STUDIO:
@@ -821,6 +838,7 @@ configt::cppt::cpp_standardt configt::cppt::default_cpp_standard()
 void configt::set_arch(const irep_idt &arch)
 {
   ansi_c.arch=arch;
+  ansi_c.arch_defines.clear();
 
   if(arch=="none")
   {
@@ -1235,30 +1253,47 @@ bool configt::set(const cmdlinet &cmdline)
   }
 
   // the following allows overriding the defaults
+  const auto set_data_model = [&]()
+  {
+    if(cmdline.isset("16"))
+      ansi_c.set_16();
 
-  if(cmdline.isset("16"))
-    ansi_c.set_16();
+    if(cmdline.isset("32"))
+      ansi_c.set_32();
 
-  if(cmdline.isset("32"))
-    ansi_c.set_32();
+    if(cmdline.isset("64"))
+      ansi_c.set_64();
 
-  if(cmdline.isset("64"))
-    ansi_c.set_64();
+    if(cmdline.isset("LP64"))
+      ansi_c.set_LP64(); // int=32, long=64, pointer=64
 
-  if(cmdline.isset("LP64"))
-    ansi_c.set_LP64();  // int=32, long=64, pointer=64
+    if(cmdline.isset("ILP64"))
+      ansi_c.set_ILP64(); // int=64, long=64, pointer=64
 
-  if(cmdline.isset("ILP64"))
-    ansi_c.set_ILP64(); // int=64, long=64, pointer=64
+    if(cmdline.isset("LLP64"))
+      ansi_c.set_LLP64(); // int=32, long=32, pointer=64
 
-  if(cmdline.isset("LLP64"))
-    ansi_c.set_LLP64(); // int=32, long=32, pointer=64
+    if(cmdline.isset("ILP32"))
+      ansi_c.set_ILP32(); // int=32, long=32, pointer=32
 
-  if(cmdline.isset("ILP32"))
-    ansi_c.set_ILP32(); // int=32, long=32, pointer=32
+    if(cmdline.isset("LP32"))
+      ansi_c.set_LP32(); // int=16, long=32, pointer=32
+  };
+  set_data_model();
 
-  if(cmdline.isset("LP32"))
-    ansi_c.set_LP32();  // int=16, long=32, pointer=32
+  // On x86, the preprocessor gets -m32 or -m64 according to the pointer
+  // width (see c_preprocess.cpp), which selects i386 or x86_64. Select the
+  // same architecture here, so that its predefined macros and properties
+  // agree with the preprocessor's, then apply the data model again.
+  if(
+    (arch == "x86_64" && ansi_c.pointer_width == 32) ||
+    ((arch == "i386" || arch == "x32") && ansi_c.pointer_width == 64))
+  {
+    arch = ansi_c.pointer_width == 32 ? "i386" : "x86_64";
+    set_arch(arch);
+    set_os_arch_overrides();
+    set_data_model();
+  }
 
   if(cmdline.isset("string-abstraction"))
     ansi_c.string_abstraction=true;

@@ -126,7 +126,8 @@ class symbol_table_baset;
     "set architecture and operating system\n"                                  \
     " {y--LP64}, {y--ILP64}, {y--LLP64}, {y--ILP32}, {y--LP32} \t "            \
     "set width of int, long and pointers, but don't override default "         \
-    "architecture and operating system\n"                                      \
+    "architecture and operating system, except that a change of pointer "      \
+    "width selects {yi386} or {yx86_64} on {yi386}, {yx32} and {yx86_64}\n"    \
     " {y--16}, {y--32}, {y--64} \t "                                           \
     "equivalent to {y--LP32}, {y--ILP32}, {y--LP64} (on Windows: "             \
     "{y--LLP64})\n"                                                            \
@@ -322,7 +323,14 @@ public:
     };
     preprocessort preprocessor; // the preprocessor to use
 
+    /// Macros to define when preprocessing: the -D options and other
+    /// additions made by the tools
     std::list<std::string> defines;
+    /// Macros the target architecture predefines, set by the
+    /// set_arch_spec_* functions; each call replaces the previous ones.
+    /// The preprocessors receive them before \ref defines; with gcc and
+    /// clang, the later definition of a macro replaces the earlier one.
+    std::list<std::string> arch_defines;
     std::list<std::string> undefines;
     std::list<std::string> preprocessor_options;
     std::list<std::string> include_paths;
