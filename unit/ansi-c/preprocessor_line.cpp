@@ -60,6 +60,11 @@ TEST_CASE("Line markers of gcc", "[core][ansi-c][preprocessor_line]")
   p = after("# 2 \"back\\\\slash/a.c\" 2");
   REQUIRE(p.file == "back\\slash/a.c");
   REQUIRE(p.line == 2);
+
+  // and a double quote as \"
+  p = after("# 1 \"q\\\"uote/a.c\"");
+  REQUIRE(p.file == "q\"uote/a.c");
+  REQUIRE(p.line == 1);
 }
 
 TEST_CASE("Line markers of clang", "[core][ansi-c][preprocessor_line]")

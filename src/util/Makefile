@@ -45,6 +45,7 @@ SRC = \
       json.cpp \
       json_irep.cpp \
       json_stream.cpp \
+      line_marker.cpp \
       lispexpr.cpp \
       lispirep.cpp \
       lower_byte_operators.cpp \
