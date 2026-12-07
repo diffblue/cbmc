@@ -1,0 +1,11 @@
+CORE
+main.c
+--arch avr
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+AVR has 16-bit int and pointers and a 32-bit double, which needs
+double_type() to follow config.ansi_c.double_width.

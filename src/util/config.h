@@ -110,12 +110,12 @@ class symbol_table_baset;
   " {y--arch} {uarch_name} \t "                                                \
   "set architecture (default: " +                                              \
     id2string(configt::this_architecture()) +                                  \
-    ") to one of: {yalpha}, {yarm}, {yarm64}, {yarmel}, {yarmhf}, "            \
+    ") to one of: {yalpha}, {yarm}, {yarm64}, {yarmel}, {yarmhf}, {yavr}, "    \
     "{ycray-t3e}, {yemscripten}, {yhppa}, {yi386}, {yia64}, {yloongarch64}, "  \
-    "{ymips}, "                                                                \
-    "{ymips64}, {ymips64el}, {ymipsel}, {ymipsn32}, "                          \
-    "{ymipsn32el}, {ypowerpc}, {yppc64}, {yppc64le}, {yriscv64}, {ys390}, "    \
-    "{ys390x}, {ysh4}, {ysparc}, {ysparc64}, {yv850}, {yx32}, {yx86_64}, or "  \
+    "{ymips}, {ymips64}, {ymips64el}, {ymipsel}, {ymipsn32}, {ymipsn32el}, "   \
+    "{ymsp430}, {ymsp430x}, {ypowerpc}, {yppc64}, {yppc64le}, {yriscv64}, "    \
+    "{ys390}, {ys390x}, {ysh4}, {ysparc}, {ysparc64}, {yv850}, {yx32}, "       \
+    "{yx86_64}, or "                                                           \
     "{ynone}\n"                                                                \
     " {y--os} {uos_name} \t "                                                  \
     "set operating system (default: " +                                        \
@@ -303,6 +303,8 @@ public:
     void set_arch_spec_loongarch64();
     void set_arch_spec_emscripten();
     void set_arch_spec_cray_t3e();
+    void set_arch_spec_avr();
+    void set_arch_spec_msp430(const irep_idt &subarch);
 
     enum class flavourt
     {
