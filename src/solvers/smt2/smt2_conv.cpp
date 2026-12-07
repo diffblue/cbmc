@@ -5276,6 +5276,17 @@ void smt2_convt::convert_member(const member_exprt &expr)
       "convert_member on an unexpected type "+struct_op_type.id_string());
 }
 
+/// Whether \p expr is a bit-wise conversion of a bit-vector into a float of
+/// the same width, as lower_byte_operators produces. With the FPA theory,
+/// flatten2bv uses the bits of the bit-vector for such a float, and therefore
+/// find_symbols_flatten2bv does not define a bit-vector for it.
+static bool is_bitwise_cast_from_bv(const exprt &expr)
+{
+  return expr.id() == ID_typecast && expr.type().id() == ID_floatbv &&
+         to_typecast_expr(expr).op().type() ==
+           bv_typet{to_floatbv_type(expr.type()).get_width()};
+}
+
 void smt2_convt::flatten2bv(const exprt &expr)
 {
   const typet &type = expr.type();
@@ -5361,10 +5372,6 @@ void smt2_convt::flatten2bv(const exprt &expr)
     {
       // A floatbv constant's IEEE-754 interchange bit pattern is exactly its
       // bit-vector representation, so it is emitted as a literal bit-vector.
-      // This is the only shape that reaches flatten2bv under FPA: a
-      // non-constant float whose bits are read is lowered by
-      // lower_byte_operators into a float typecast, which is handled by the
-      // bvfromfloat round-trip in find_symbols and never reaches here.
       if(expr.is_constant())
       {
         const ieee_float_spect spec(to_floatbv_type(type));
@@ -5372,10 +5379,21 @@ void smt2_convt::flatten2bv(const exprt &expr)
           to_constant_expr(expr).get_value(), spec.width(), false);
         out << "(_ bv" << value << " " << spec.width() << ")";
       }
+      else if(is_bitwise_cast_from_bv(expr))
+      {
+        // A bit-wise conversion from a bit-vector, e.g., as produced by
+        // lower_byte_operators: the bits are those of the operand.
+        convert_expr(to_typecast_expr(expr).op());
+      }
       else
       {
-        UNEXPECTEDCASE(
-          "flatten2bv of a non-constant FPA-encoded float is unsupported");
+        // Any other float, e.g., a symbol that is the member of a union
+        // literal. find_symbols_flatten2bv has defined a bit-vector for it.
+        const typecast_exprt as_bv{
+          expr, bv_typet{to_floatbv_type(type).get_width()}};
+        const auto it = defined_expressions.find(as_bv);
+        CHECK_RETURN(it != defined_expressions.end());
+        out << it->second;
       }
     }
     else
@@ -5383,6 +5401,91 @@ void smt2_convt::flatten2bv(const exprt &expr)
   }
   else
     convert_expr(expr);
+}
+
+void smt2_convt::find_symbols_flatten2bv_operands(const exprt &expr)
+{
+  // the operands that the conversion of expr turns into bit-vectors
+  // using flatten2bv
+  if(expr.id() == ID_union)
+    find_symbols_flatten2bv(to_union_expr(expr).op());
+  else if(
+    expr.id() == ID_with &&
+    (expr.type().id() == ID_union || expr.type().id() == ID_union_tag))
+  {
+    find_symbols_flatten2bv(to_with_expr(expr).new_value());
+  }
+  else if(
+    expr.id() == ID_typecast &&
+    (to_typecast_expr(expr).op().type().id() == ID_struct ||
+     to_typecast_expr(expr).op().type().id() == ID_struct_tag))
+  {
+    find_symbols_flatten2bv(to_typecast_expr(expr).op());
+  }
+  else if(
+    expr.id() == ID_concatenation || expr.id() == ID_bitand ||
+    expr.id() == ID_bitor || expr.id() == ID_bitxor ||
+    expr.id() == ID_bitxnor || expr.id() == ID_bitnand ||
+    expr.id() == ID_bitnor || expr.id() == ID_extractbit ||
+    expr.id() == ID_extractbits || expr.id() == ID_replication ||
+    expr.id() == ID_reduction_xor || expr.id() == ID_reduction_xnor)
+  {
+    // convert_expr turns reduction_xnor into not(reduction_xor(op))
+    for(const auto &op : expr.operands())
+      find_symbols_flatten2bv(op);
+  }
+}
+
+void smt2_convt::find_symbols_flatten2bv(const exprt &expr)
+{
+  if(!use_FPA_theory)
+    return;
+
+  // This follows the recursion of flatten2bv.
+  const typet &type = expr.type();
+
+  if(type.id() == ID_array)
+  {
+    if(use_array_theory(expr))
+    {
+      const array_typet &array_type = to_array_type(type);
+      const mp_integer size =
+        numeric_cast_v<mp_integer>(to_constant_expr(array_type.size()));
+      for(mp_integer i = 0; i < size; ++i)
+      {
+        index_exprt index{expr, from_integer(i, array_type.index_type())};
+        find_symbols(index);
+        find_symbols_flatten2bv(index);
+      }
+    }
+  }
+  else if(type.id() == ID_struct || type.id() == ID_struct_tag)
+  {
+    if(use_datatypes)
+    {
+      const struct_typet &struct_type =
+        type.id() == ID_struct_tag ? ns.follow_tag(to_struct_tag_type(type))
+                                   : to_struct_type(type);
+
+      for(const auto &component : struct_type.components())
+      {
+        if(is_zero_width(component.type(), ns))
+          continue;
+        member_exprt member{expr, component};
+        find_symbols(member);
+        find_symbols_flatten2bv(member);
+      }
+    }
+  }
+  else if(type.id() == ID_floatbv)
+  {
+    if(!expr.is_constant() && !is_bitwise_cast_from_bv(expr))
+    {
+      // defines the bit-vector via the bvfromfloat round-trip
+      find_symbols(
+        typecast_exprt{expr, bv_typet{to_floatbv_type(type).get_width()}});
+    }
+  }
 }
 
 void smt2_convt::unflatten(
@@ -5513,6 +5616,18 @@ void smt2_convt::unflatten(
     {
       // nop, already a bv
     }
+  }
+  else if(type.id() == ID_floatbv && use_FPA_theory)
+  {
+    // the IEEE-754 interchange bit pattern of a float
+    if(where == wheret::BEGIN)
+    {
+      const floatbv_typet &floatbv_type = to_floatbv_type(type);
+      out << "((_ to_fp " << floatbv_type.get_e() << " "
+          << floatbv_type.get_f() + 1 << ") ";
+    }
+    else
+      out << ")";
   }
   else
   {
@@ -5829,6 +5944,8 @@ void smt2_convt::find_symbols(const exprt &expr)
   // recursive call on operands
   for(const auto &op : expr.operands())
     find_symbols(op);
+
+  find_symbols_flatten2bv_operands(expr);
 
   if(expr.id()==ID_symbol ||
      expr.id()==ID_nondet_symbol)

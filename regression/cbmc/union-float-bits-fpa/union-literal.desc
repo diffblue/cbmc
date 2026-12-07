@@ -1,0 +1,11 @@
+CORE no-new-smt
+union-literal.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The bits of a nondeterministic float, via a union literal and via signbit.
+Under the cprover-smt2 profile this used to fail an invariant in flatten2bv.
