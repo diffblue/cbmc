@@ -1,0 +1,13 @@
+CORE no-new-smt
+main.c
+--big-endian -DBIG_ENDIAN_TARGET
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+On big-endian targets, the SMT2 back-ends extracted union members from the
+least significant bits of the union, whereas the SAT back-end, like the
+simplifier, lays out the bits of union members in memory order, so that b.five
+read as 2 instead of 8 with the SMT2 back-ends.
