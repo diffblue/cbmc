@@ -450,6 +450,27 @@ int gcc_modet::doit()
   // get configuration
   config.set(cmdline);
 
+  // The flavour of the native compiler; the architecture is set below,
+  // and some architectures depend on the flavour, such as the
+  // signedness of char on MSP430.
+  if(cmdline.isset("i386-win32") || cmdline.isset("winx64"))
+  {
+    // We may wish to reconsider the below.
+    config.ansi_c.mode = configt::ansi_ct::flavourt::VISUAL_STUDIO;
+    log.debug() << "Enabling Visual Studio syntax" << messaget::eom;
+  }
+  else
+  {
+    if(gcc_version.flavor == gcc_versiont::flavort::CLANG)
+      config.ansi_c.mode = configt::ansi_ct::flavourt::CLANG;
+    else
+      config.ansi_c.mode = configt::ansi_ct::flavourt::GCC;
+  }
+
+  // the architecture was configured with the flavour that configt::set
+  // assumed, so re-derive the parameters that depend on the flavour
+  config.ansi_c.set_argument_evaluation_order();
+
   // The options below may change the architecture, which requires
   // re-applying the operating-system-specific settings.
   bool arch_changed = false;
@@ -539,7 +560,7 @@ int gcc_modet::doit()
       {"arm64", "arm64" /* ARM64 (little endian) */},
       {"arm64_32", "arm" /* ARM64 (little endian ILP32) */},
       {"armeb", "none" /* ARM (big endian) */},
-      {"avr", "none" /* Atmel AVR Microcontroller */},
+      {"avr", "avr" /* Atmel AVR Microcontroller */},
       {"bpf", "none" /* BPF (host endian) */},
       {"bpfeb", "none" /* BPF (big endian) */},
       {"bpfel", "none" /* BPF (little endian) */},
@@ -550,7 +571,7 @@ int gcc_modet::doit()
       {"mips64", "mips64" /* MIPS (64-bit big endian) */},
       {"mips64el", "mips64el" /* MIPS (64-bit little endian) */},
       {"mipsel", "mipsel" /* MIPS (32-bit little endian) */},
-      {"msp430", "none" /* MSP430 [experimental] */},
+      {"msp430", "msp430" /* MSP430 [experimental] */},
       {"nvptx", "none" /* NVIDIA PTX 32-bit */},
       {"nvptx64", "none" /* NVIDIA PTX 64-bit */},
       {"ppc32", "powerpc" /* PowerPC 32 */},
@@ -633,25 +654,6 @@ int gcc_modet::doit()
     log.debug() << "Compiling and linking an executable" << messaget::eom;
     break;
   }
-
-  if(cmdline.isset("i386-win32") ||
-     cmdline.isset("winx64"))
-  {
-    // We may wish to reconsider the below.
-    config.ansi_c.mode=configt::ansi_ct::flavourt::VISUAL_STUDIO;
-    log.debug() << "Enabling Visual Studio syntax" << messaget::eom;
-  }
-  else
-  {
-    if(gcc_version.flavor == gcc_versiont::flavort::CLANG)
-      config.ansi_c.mode = configt::ansi_ct::flavourt::CLANG;
-    else
-      config.ansi_c.mode = configt::ansi_ct::flavourt::GCC;
-  }
-
-  // the compiler flavour was changed after the architecture was configured,
-  // so re-derive the mode-dependent architectural parameters
-  config.ansi_c.set_argument_evaluation_order();
 
   if(compiler.mode==compilet::ASSEMBLE_ONLY)
     compiler.object_file_extension="s";
