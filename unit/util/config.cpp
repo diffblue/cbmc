@@ -169,3 +169,19 @@ TEST_CASE(
 
   config.set(cmdlinet{});
 }
+
+TEST_CASE("Option clang selects the Clang flavour", "[core][util]")
+{
+  set_config({"--arch", "x86_64", "--os", "linux", "--clang"});
+  REQUIRE(config.ansi_c.mode == configt::ansi_ct::flavourt::CLANG);
+  REQUIRE(config.ansi_c.preprocessor == configt::ansi_ct::preprocessort::CLANG);
+
+  set_config({"--arch", "x86_64", "--os", "linux"});
+  REQUIRE(config.ansi_c.mode == configt::ansi_ct::flavourt::GCC);
+
+  REQUIRE_THROWS_AS(
+    set_config({"--os", "windows", "--gcc", "--clang"}),
+    invalid_command_line_argument_exceptiont);
+
+  config.set(cmdlinet{});
+}

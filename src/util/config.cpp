@@ -1200,6 +1200,22 @@ bool configt::set(const cmdlinet &cmdline)
     ansi_c.preprocessor=ansi_ct::preprocessort::GCC;
   }
 
+  if(cmdline.isset("clang"))
+  {
+    if(cmdline.isset("gcc"))
+    {
+      throw invalid_command_line_argument_exceptiont(
+        "--clang and --gcc cannot be combined", "--clang");
+    }
+    // as for macOS and FreeBSD above
+    ansi_c.mode = ansi_ct::flavourt::CLANG;
+    ansi_c.preprocessor = ansi_ct::preprocessort::CLANG;
+    ansi_c.__float128_is_keyword = true;
+    ansi_c.float16_type = true;
+    ansi_c.bf16_type = true;
+    ansi_c.fp16_type = true;
+  }
+
   if(ansi_c.preprocessor == ansi_ct::preprocessort::GCC)
     ansi_c.gcc__float128_type = true;
 
