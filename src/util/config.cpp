@@ -837,6 +837,61 @@ configt::cppt::cpp_standardt configt::cppt::default_cpp_standard()
   #endif
 }
 
+/// Cray T3E with UNICOS/mk, an ILP64 target: 64-bit int, long and
+/// pointers, 32-bit short, big-endian (although an Alpha processor), and
+/// a signed 64-bit wchar_t. Sources: the Cray C/C++ Reference Manual
+/// (004-2179-001), Table 9-1, column "Cray MPP systems", and GCC's port,
+/// gcc/config/alpha/unicosmk.h in GCC 3.4. Cray's compiler makes plain
+/// char unsigned, GCC's port keeps Alpha's signed char
+/// (DEFAULT_SIGNED_CHAR in alpha.h); the GCC flavour follows GCC.
+void configt::ansi_ct::set_arch_spec_cray_t3e()
+{
+  arch_defines.clear();
+  set_ILP64();
+  short_int_width = 4 * 8;
+  wchar_t_width = 8 * 8;
+  wchar_t_is_unsigned = false;
+  long_double_width = 8 * 8;
+  endianness = endiannesst::IS_BIG_ENDIAN;
+  char_is_unsigned = mode != flavourt::GCC;
+  NULL_is_zero = true;
+
+  switch(mode)
+  {
+  case flavourt::GCC:
+  case flavourt::CLANG:
+    // TARGET_CPU_CPP_BUILTINS of alpha.h and TARGET_OS_CPP_BUILTINS of
+    // unicosmk.h in GCC 3.4
+    for(const char *macro :
+        {"__alpha",
+         "__alpha__",
+         "__unix",
+         "_UNICOS=205",
+         "_CRAY",
+         "_CRAYT3E",
+         "_CRAYMPP",
+         "_CRAYIEEE",
+         "_ADDR64",
+         "_LD64",
+         "__UNICOSMK__"})
+    {
+      arch_defines.push_back(macro);
+    }
+    break;
+
+  case flavourt::VISUAL_STUDIO:
+    unsupported_by_visual_studio("cray-t3e");
+
+  case flavourt::CODEWARRIOR:
+  case flavourt::ARM:
+  case flavourt::ANSI:
+    break;
+
+  case flavourt::NONE:
+    UNREACHABLE;
+  }
+}
+
 void configt::set_arch(const irep_idt &arch)
 {
   ansi_c.arch=arch;
@@ -901,6 +956,8 @@ void configt::set_arch(const irep_idt &arch)
     ansi_c.set_arch_spec_loongarch64();
   else if(arch == "emscripten")
     ansi_c.set_arch_spec_emscripten();
+  else if(arch == "cray-t3e")
+    ansi_c.set_arch_spec_cray_t3e();
   else
   {
     // We run on something new and unknown.

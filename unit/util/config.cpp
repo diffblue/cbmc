@@ -185,3 +185,27 @@ TEST_CASE("Option clang selects the Clang flavour", "[core][util]")
 
   config.set(cmdlinet{});
 }
+
+TEST_CASE("Cray T3E", "[core][util]")
+{
+  set_config({"--arch", "cray-t3e", "--os", "linux"});
+  REQUIRE(config.ansi_c.arch == "cray-t3e");
+  REQUIRE(config.ansi_c.short_int_width == 32);
+  REQUIRE(config.ansi_c.int_width == 64);
+  REQUIRE(config.ansi_c.long_int_width == 64);
+  REQUIRE(config.ansi_c.pointer_width == 64);
+  REQUIRE(config.ansi_c.long_double_width == 64);
+  REQUIRE(config.ansi_c.wchar_t_width == 64);
+  REQUIRE_FALSE(config.ansi_c.wchar_t_is_unsigned);
+  REQUIRE(
+    config.ansi_c.endianness == configt::ansi_ct::endiannesst::IS_BIG_ENDIAN);
+  // GCC's port keeps Alpha's signed char
+  REQUIRE_FALSE(config.ansi_c.char_is_unsigned);
+  REQUIRE(has_arch_define("_CRAYT3E"));
+
+  // other flavours follow Cray's compiler
+  set_config({"--arch", "cray-t3e", "--os", "linux", "--clang"});
+  REQUIRE(config.ansi_c.char_is_unsigned);
+
+  config.set(cmdlinet{});
+}

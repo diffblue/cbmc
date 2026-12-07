@@ -111,7 +111,8 @@ class symbol_table_baset;
   "set architecture (default: " +                                              \
     id2string(configt::this_architecture()) +                                  \
     ") to one of: {yalpha}, {yarm}, {yarm64}, {yarmel}, {yarmhf}, "            \
-    "{yemscripten}, {yhppa}, {yi386}, {yia64}, {yloongarch64}, {ymips}, "      \
+    "{ycray-t3e}, {yemscripten}, {yhppa}, {yi386}, {yia64}, {yloongarch64}, "  \
+    "{ymips}, "                                                                \
     "{ymips64}, {ymips64el}, {ymipsel}, {ymipsn32}, "                          \
     "{ymipsn32el}, {ypowerpc}, {yppc64}, {yppc64le}, {yriscv64}, {ys390}, "    \
     "{ys390x}, {ysh4}, {ysparc}, {ysparc64}, {yv850}, {yx32}, {yx86_64}, or "  \
@@ -301,6 +302,7 @@ public:
     void set_arch_spec_sh4();
     void set_arch_spec_loongarch64();
     void set_arch_spec_emscripten();
+    void set_arch_spec_cray_t3e();
 
     enum class flavourt
     {
