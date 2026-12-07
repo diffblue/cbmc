@@ -1,0 +1,12 @@
+CORE gcc-only
+main.c
+-DFOO -UFOO -U__CPROVER__
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+error:
+^warning: ignoring
+--
+-U undefines a macro, as with gcc. The order of -D and -U among each
+other is not kept: all -D options come first.
