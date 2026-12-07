@@ -1169,6 +1169,8 @@ jobs:
           key: ${{ steps.restore-ccache.outputs.cache-primary-key }}
   # This job takes approximately 2 to 3 minutes
   check-string-table:
+    # Checks what pull requests add; there is no need to repeat it on develop
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
