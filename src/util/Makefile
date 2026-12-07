@@ -66,6 +66,7 @@ SRC = \
       pointer_offset_sum.cpp \
       pointer_predicates.cpp \
       prefix_filter.cpp \
+      preprocessor_diagnostics.cpp \
       rational.cpp \
       rational_tools.cpp \
       ref_expr_set.cpp \
