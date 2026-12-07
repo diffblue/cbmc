@@ -6557,22 +6557,30 @@ void smt2_convt::convert_type(const typet &type)
 void smt2_convt::find_symbols(const typet &type)
 {
   std::set<irep_idt> recstack;
-  find_symbols_rec(type, recstack);
+  std::deque<typet> deferred;
+  find_symbols_rec(type, recstack, deferred);
+  while(!deferred.empty())
+  {
+    typet next = std::move(deferred.front());
+    deferred.pop_front();
+    find_symbols_rec(next, recstack, deferred);
+  }
 }
 
 void smt2_convt::find_symbols_rec(
   const typet &type,
-  std::set<irep_idt> &recstack)
+  std::set<irep_idt> &recstack,
+  std::deque<typet> &deferred)
 {
   if(type.id()==ID_array)
   {
     const array_typet &array_type=to_array_type(type);
     find_symbols(array_type.size());
-    find_symbols_rec(array_type.element_type(), recstack);
+    find_symbols_rec(array_type.element_type(), recstack, deferred);
   }
   else if(type.id()==ID_complex)
   {
-    find_symbols_rec(to_complex_type(type).subtype(), recstack);
+    find_symbols_rec(to_complex_type(type).subtype(), recstack, deferred);
 
     if(use_datatypes &&
        datatype_map.find(type)==datatype_map.end())
@@ -6597,27 +6605,21 @@ void smt2_convt::find_symbols_rec(
   }
   else if(type.id() == ID_struct)
   {
-    // Cater for mutually recursive struct types
-    bool need_decl=false;
-    if(use_datatypes &&
-       datatype_map.find(type)==datatype_map.end())
-    {
-      const std::string smt_typename =
-        "struct." + std::to_string(datatype_map.size());
-      datatype_map[type] = smt_typename;
-      need_decl=true;
-    }
+    if(use_datatypes && datatype_map.find(type) != datatype_map.end())
+      return;
 
     const struct_typet::componentst &components =
       to_struct_type(type).components();
 
     for(const auto &component : components)
-      find_symbols_rec(component.type(), recstack);
+      find_symbols_rec(component.type(), recstack, deferred);
 
     // Declare the corresponding SMT type if we haven't already.
-    if(need_decl)
+    if(use_datatypes && datatype_map.find(type) == datatype_map.end())
     {
-      const std::string &smt_typename = datatype_map.at(type);
+      const std::string smt_typename =
+        "struct." + std::to_string(datatype_map.size());
+      datatype_map[type] = smt_typename;
 
       // We're going to create a datatype named something like `struct.0'.
       // It's going to have a single constructor named `mk-struct.0' with an
@@ -6699,36 +6701,48 @@ void smt2_convt::find_symbols_rec(
   }
   else if(type.id() == ID_union)
   {
+    // Unions are encoded as bit-vectors, so their members are not referenced by
+    // enclosing datatype declarations. Defer them to avoid cyclic datatype
+    // declaration ordering issues.
     const union_typet::componentst &components =
       to_union_type(type).components();
 
     for(const auto &component : components)
-      find_symbols_rec(component.type(), recstack);
+      deferred.push_back(component.type());
   }
   else if(type.id()==ID_code)
   {
+    // Code types are encoded as Bool, so parameter and return types are not
+    // referenced by enclosing datatype declarations. Defer them to break cycles
+    // through function pointers (e.g., vtables).
     const code_typet::parameterst &parameters=
       to_code_type(type).parameters();
     for(const auto &param : parameters)
-      find_symbols_rec(param.type(), recstack);
+      deferred.push_back(param.type());
 
-    find_symbols_rec(to_code_type(type).return_type(), recstack);
+    deferred.push_back(to_code_type(type).return_type());
   }
   else if(type.id()==ID_pointer)
   {
-    find_symbols_rec(to_pointer_type(type).base_type(), recstack);
+    // Pointers are encoded as bit-vectors, so the pointee type is not
+    // referenced by enclosing datatype declarations. Defer it so the enclosing
+    // struct datatype is declared before any cyclic back-reference is visited.
+    deferred.push_back(to_pointer_type(type).base_type());
   }
   else if(type.id() == ID_struct_tag)
   {
+    if(use_datatypes && datatype_map.find(type) != datatype_map.end())
+      return;
+
     const auto &struct_tag = to_struct_tag_type(type);
     const irep_idt &id = struct_tag.get_identifier();
 
-    if(recstack.find(id) == recstack.end())
+    if(recstack.insert(id).second)
     {
       const auto &base_struct = ns.follow_tag(struct_tag);
-      recstack.insert(id);
-      find_symbols_rec(base_struct, recstack);
-      datatype_map[type] = datatype_map[base_struct];
+      find_symbols_rec(base_struct, recstack, deferred);
+      if(use_datatypes)
+        datatype_map[type] = datatype_map.at(base_struct);
     }
   }
   else if(type.id() == ID_union_tag)
@@ -6736,11 +6750,8 @@ void smt2_convt::find_symbols_rec(
     const auto &union_tag = to_union_tag_type(type);
     const irep_idt &id = union_tag.get_identifier();
 
-    if(recstack.find(id) == recstack.end())
-    {
-      recstack.insert(id);
-      find_symbols_rec(ns.follow_tag(union_tag), recstack);
-    }
+    if(recstack.insert(id).second)
+      deferred.push_back(ns.follow_tag(union_tag));
   }
   else if(type.id() == ID_state)
   {
@@ -6755,9 +6766,9 @@ void smt2_convt::find_symbols_rec(
     const auto &mathematical_function_type =
       to_mathematical_function_type(type);
     for(auto &d_type : mathematical_function_type.domain())
-      find_symbols_rec(d_type, recstack);
+      find_symbols_rec(d_type, recstack, deferred);
 
-    find_symbols_rec(mathematical_function_type.codomain(), recstack);
+    find_symbols_rec(mathematical_function_type.codomain(), recstack, deferred);
   }
 }
 

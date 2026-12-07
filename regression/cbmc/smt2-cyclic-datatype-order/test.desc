@@ -1,0 +1,12 @@
+CORE broken-cprover-smt-backend no-new-smt
+main.c
+--z3 --outfile -
+\(declare-datatypes
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Checks that SMT2 datatype emission orders value-embedded struct types before
+enclosing struct types even when pointer, function-pointer, union, or array
+cycles cause the inner struct to be visited first (issue #9190).

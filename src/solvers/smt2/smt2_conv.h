@@ -15,6 +15,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/threeval.h>
 
 #include <cstdint>
+#include <deque>
 #include <map>
 #include <set>
 #include <sstream>
@@ -177,7 +178,10 @@ protected:
   exprt lower_byte_operators(const exprt &expr);
   void find_symbols(const exprt &expr);
   void find_symbols(const typet &type);
-  void find_symbols_rec(const typet &type, std::set<irep_idt> &recstack);
+  void find_symbols_rec(
+    const typet &type,
+    std::set<irep_idt> &recstack,
+    std::deque<typet> &deferred);
 
   // letification
   letifyt letify;
