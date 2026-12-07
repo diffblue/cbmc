@@ -69,3 +69,20 @@ TEST_CASE(
     REQUIRE(id2string(symbol.name) == expected);
   }
 }
+
+TEST_CASE(
+  "smallest_unused_suffix avoids names that another table's search passed",
+  "[core][utils][namespace]")
+{
+  // The search in table2 continues at 6, which table1 holds.
+  symbol_tablet table1;
+  symbol_tablet table2;
+  add_symbol(table1, "x6");
+  for(std::size_t i = 0; i < 6; ++i)
+    REQUIRE(table2.next_unused_suffix("x") == i);
+
+  const std::size_t suffix =
+    namespacet{table1, table2}.smallest_unused_suffix("x");
+  REQUIRE(!table1.has_symbol("x" + std::to_string(suffix)));
+  REQUIRE(!table2.has_symbol("x" + std::to_string(suffix)));
+}

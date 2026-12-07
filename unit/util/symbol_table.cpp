@@ -450,3 +450,111 @@ TEST_CASE("symbol_tablet::lookup_ref invariant", "[core][utils][symbol_tablet]")
     invariant_failedt,
     invariant_failure_containing("`bar' must exist in the symbol table."));
 }
+
+static void insert_symbol_named(symbol_tablet &symbol_table, irep_idt name)
+{
+  symbolt symbol;
+  symbol.name = std::move(name);
+  symbol_table.insert(std::move(symbol));
+}
+
+TEST_CASE("symbol_tablet::next_unused_suffix", "[core][utils][symbol_tablet]")
+{
+  symbol_tablet symbol_table;
+
+  SECTION("each call returns a new suffix, even without an insertion")
+  {
+    REQUIRE(symbol_table.next_unused_suffix("p") == 0);
+    REQUIRE(symbol_table.next_unused_suffix("p") == 1);
+    REQUIRE(symbol_table.next_unused_suffix("q") == 0);
+  }
+
+  SECTION("suffixes of erased symbols are not returned again")
+  {
+    insert_symbol_named(
+      symbol_table, "x" + std::to_string(symbol_table.next_unused_suffix("x")));
+    insert_symbol_named(
+      symbol_table, "x" + std::to_string(symbol_table.next_unused_suffix("x")));
+    REQUIRE(symbol_table.has_symbol("x0"));
+    REQUIRE(symbol_table.has_symbol("x1"));
+
+    symbol_table.erase(symbol_table.symbols.find("x0"));
+    REQUIRE(symbol_table.next_unused_suffix("x") == 2);
+  }
+
+  SECTION("symbols inserted at or above the start of the search are skipped")
+  {
+    REQUIRE(symbol_table.next_unused_suffix("t") == 0);
+    insert_symbol_named(symbol_table, "t1");
+    insert_symbol_named(symbol_table, "t2");
+    REQUIRE(symbol_table.next_unused_suffix("t") == 3);
+  }
+
+  SECTION("clear() restarts the search at 0")
+  {
+    REQUIRE(symbol_table.next_unused_suffix("c") == 0);
+    REQUIRE(symbol_table.next_unused_suffix("c") == 1);
+    symbol_table.clear();
+    REQUIRE(symbol_table.next_unused_suffix("c") == 0);
+  }
+}
+
+TEST_CASE(
+  "symbol_tablet copies, moves and swaps keep where the search continues",
+  "[core][utils][symbol_tablet]")
+{
+  // The table is empty, but the next search for p starts at 3.
+  symbol_tablet symbol_table;
+  for(std::size_t i = 0; i < 3; ++i)
+    REQUIRE(symbol_table.next_unused_suffix("p") == i);
+
+  SECTION("copy constructor")
+  {
+    symbol_tablet copied{symbol_table};
+    REQUIRE(copied.next_unused_suffix("p") == 3);
+    REQUIRE(symbol_table.next_unused_suffix("p") == 3);
+  }
+
+  SECTION("copy assignment")
+  {
+    symbol_tablet copied;
+    copied = symbol_table;
+    REQUIRE(copied.next_unused_suffix("p") == 3);
+  }
+
+  SECTION("move constructor")
+  {
+    symbol_tablet moved{std::move(symbol_table)};
+    REQUIRE(moved.next_unused_suffix("p") == 3);
+  }
+
+  SECTION("move assignment")
+  {
+    symbol_tablet moved;
+    moved = std::move(symbol_table);
+    REQUIRE(moved.next_unused_suffix("p") == 3);
+  }
+
+  SECTION("swap")
+  {
+    symbol_tablet other;
+    REQUIRE(other.next_unused_suffix("p") == 0);
+    symbol_table.swap(other);
+    REQUIRE(other.next_unused_suffix("p") == 3);
+    REQUIRE(symbol_table.next_unused_suffix("p") == 1);
+  }
+}
+
+TEST_CASE(
+  "journalling_symbol_tablet::next_unused_suffix continues the wrapped table's "
+  "search",
+  "[core][utils][symbol_tablet]")
+{
+  symbol_tablet symbol_table;
+  journalling_symbol_tablet journalling =
+    journalling_symbol_tablet::wrap(symbol_table);
+
+  REQUIRE(journalling.next_unused_suffix("p") == 0);
+  REQUIRE(symbol_table.next_unused_suffix("p") == 1);
+  REQUIRE(journalling.next_unused_suffix("p") == 2);
+}

@@ -53,12 +53,11 @@ public:
 
   virtual ~symbol_table_baset();
 
-  /// Find smallest unused integer i so that prefix + std::to_string(i)
-  /// does not exist in the list \p symbols.
-  /// \param prefix: A string denoting the prefix we want to find the
-  ///   smallest suffix of.
-  /// \param start_number: The starting suffix number to search from.
-  /// \return The small unused suffix size.
+  /// Find the smallest integer i that is at least \p start_number such that
+  /// there is no symbol named prefix + std::to_string(i) in \ref symbols.
+  /// \param prefix: the prefix of the name
+  /// \param start_number: the suffix at which the search starts
+  /// \return the smallest unused suffix that is at least \p start_number
   std::size_t
   next_unused_suffix(const std::string &prefix, std::size_t start_number) const
   {
@@ -69,6 +68,12 @@ public:
     return start_number;
   }
 
+  /// Find an integer i such that there is no symbol named
+  /// prefix + std::to_string(i) in \ref symbols. This implementation returns
+  /// the smallest such integer, overrides need not (see
+  /// symbol_tablet::next_unused_suffix).
+  /// \param prefix: the prefix of the name
+  /// \return an unused suffix
   virtual std::size_t next_unused_suffix(const std::string &prefix) const
   {
     return next_unused_suffix(prefix, 0);

@@ -145,10 +145,10 @@ static std::size_t suffix_unused_in_all(
   return suffix;
 }
 
-/// Find smallest unused suffix in the two symbol tables, assuming they
+/// Find a suffix that is unused in the two symbol tables, assuming they
 /// are present.
-/// \param prefix: The prefix to find smallest unused suffix of.
-/// \return The smallest suffix not used in either symbol table.
+/// \param prefix: The prefix to find an unused suffix of.
+/// \return A suffix not used in either symbol table.
 std::size_t namespacet::smallest_unused_suffix(const std::string &prefix) const
 {
   const symbol_table_baset *const symbol_tables[] = {
@@ -192,9 +192,9 @@ bool namespacet::lookup(
   return true;
 }
 
-/// Find smallest unused suffix in the all the symbol tables.
-/// \param prefix: The prefix to find smallest unused suffix of.
-/// \return The smallest suffix not used in any of the symbol tables.
+/// Find a suffix that is unused in all the symbol tables.
+/// \param prefix: The prefix to find an unused suffix of.
+/// \return A suffix not used in any of the symbol tables.
 std::size_t
 multi_namespacet::smallest_unused_suffix(const std::string &prefix) const
 {
