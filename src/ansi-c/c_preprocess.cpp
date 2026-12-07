@@ -494,7 +494,13 @@ bool c_preprocess_gcc_clang(
     argv.push_back("-fshort-wchar");
 
   if(config.ansi_c.char_is_unsigned)
+  {
     argv.push_back("-funsigned-char");
+    // what Visual Studio's /J defines, and c_preprocess_visual_studio
+    // passes /J for
+    if(config.ansi_c.mode == configt::ansi_ct::flavourt::VISUAL_STUDIO)
+      argv.push_back("-D_CHAR_UNSIGNED");
+  }
 
   if(config.ansi_c.os == configt::ansi_ct::ost::NO_OS)
     argv.push_back("-nostdinc");

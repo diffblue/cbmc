@@ -1,0 +1,12 @@
+CORE
+main.c
+--winx64 --unsigned-char
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ _CHAR_UNSIGNED and unsigned char: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+With --unsigned-char, the Visual Studio flavour defines _CHAR_UNSIGNED,
+as cl does for /J, also when gcc or clang preprocesses.
