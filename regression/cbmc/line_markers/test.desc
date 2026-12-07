@@ -1,0 +1,15 @@
+CORE
+main.i
+--show-properties
+^EXIT=0$
+^SIGNAL=0$
+^  file back\\slash/a\.c line 3 function main$
+^  file b\.h line 10 function main$
+^  file c\.c line 20 function main$
+^  file c\.c line 30 function main$
+--
+^warning: ignoring
+--
+The source locations after line markers of gcc and clang (`# N "file"`,
+which write a backslash in a file name as `\\`, with flags after the file
+name) and after `#line` directives with and without a file name.

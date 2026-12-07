@@ -192,6 +192,7 @@ SRC += analyses/ai/ai.cpp \
        util/json_array.cpp \
        util/json_object.cpp \
        util/lazy.cpp \
+       util/line_marker.cpp \
        util/lower_byte_operators.cpp \
        util/max_malloc_size.cpp \
        util/mathematical_types.cpp \
