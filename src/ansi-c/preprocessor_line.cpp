@@ -11,12 +11,11 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "preprocessor_line.h"
 
-#include <cctype>
-
-#include <util/string2int.h>
 #include <util/parser.h>
+#include <util/string2int.h>
+#include <util/unescape_string.h>
 
-#include "literals/unescape_string.h"
+#include <cctype>
 
 void preprocessor_line(
   const char *text,

@@ -53,7 +53,6 @@ SRC = allocate_objects.cpp \
       literals/convert_integer_literal.cpp \
       literals/convert_string_literal.cpp \
       literals/parse_float.cpp \
-      literals/unescape_string.cpp \
       padding.cpp \
       preprocessor_line.cpp \
       type2name.cpp \
