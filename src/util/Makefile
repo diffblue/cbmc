@@ -109,6 +109,7 @@ SRC = \
       type.cpp \
       typecheck.cpp \
       ui_message.cpp \
+      unescape_string.cpp \
       unicode.cpp \
       union_find.cpp \
       union_find_replace.cpp \
