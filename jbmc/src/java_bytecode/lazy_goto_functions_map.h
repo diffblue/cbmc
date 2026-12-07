@@ -8,7 +8,6 @@
 
 #include <util/journalling_symbol_table.h>
 #include <util/message.h>
-#include <util/symbol_table_builder.h>
 
 #include <goto-programs/goto_functions.h>
 
@@ -146,11 +145,8 @@ private:
   // const first
   reference ensure_function_loaded_internal(const key_type &name) const
   {
-    symbol_table_buildert symbol_table_builder =
-      symbol_table_buildert::wrap(symbol_table);
-
     journalling_symbol_tablet journalling_table =
-      journalling_symbol_tablet::wrap(symbol_table_builder);
+      journalling_symbol_tablet::wrap(symbol_table);
     reference named_function = ensure_entry_converted(name, journalling_table);
     mapped_type function = named_function.second;
     if(processed_functions.count(name) == 0)
