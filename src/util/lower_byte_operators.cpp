@@ -1490,6 +1490,25 @@ exprt lower_byte_extract(const byte_extract_exprt &src, const namespacet &ns)
     }
   }
 
+  // On big-endian targets, a bit-vector whose width is not a multiple of the
+  // byte size occupies the most significant bits of its last byte, just as
+  // lower_byte_update places it.
+  if(
+    !little_endian && can_cast_type<bitvector_typet>(src.type()) &&
+    *size_bits % bitst{src.get_bits_per_byte()} != bitst{0})
+  {
+    const std::size_t bits = numeric_cast_v<std::size_t>(*size_bits);
+    const std::size_t padded_bits = width_bytes * src.get_bits_per_byte();
+    exprt bytes = width_bytes == 1
+                    ? op.front()
+                    : concatenation_exprt{std::move(op), bv_typet{padded_bits}};
+    return simplify_expr(
+      typecast_exprt::conditional_cast(
+        extractbits_exprt{std::move(bytes), padded_bits - bits, bv_typet{bits}},
+        src.type()),
+      ns);
+  }
+
   if(width_bytes == 1)
   {
     const typet &result_type = src.type();
@@ -2663,14 +2682,26 @@ exprt lower_byte_update(const byte_update_exprt &src, const namespacet &ns)
       const exprt overlapping_byte =
         lower_byte_extract(overlapping_byte_extract, ns);
 
-      size_t n_extra_bits = bits_per_byte - update_bits_int % bits_per_byte;
-      extractbits_exprt extra_bits{overlapping_byte, 0, bv_typet{n_extra_bits}};
+      // The value occupies the least significant bits of its last byte on
+      // little-endian targets, and the most significant ones on big-endian
+      // targets (as lower_byte_extract expects). Keep the other bits of that
+      // byte.
+      const size_t n_extra_bits =
+        bits_per_byte - update_bits_int % bits_per_byte;
+      const bool little_endian = src.id() == ID_byte_update_little_endian;
+      const extractbits_exprt extra_bits{
+        overlapping_byte,
+        little_endian ? bits_per_byte - n_extra_bits : 0,
+        bv_typet{n_extra_bits}};
+      const exprt value_bits = typecast_exprt::conditional_cast(
+        update_value, bv_typet{update_bits_int});
+      const bitvector_typet padded_type =
+        adjust_width(update_value.type(), update_bits_int + n_extra_bits);
 
-      update_value = concatenation_exprt{
-        typecast_exprt::conditional_cast(
-          update_value, bv_typet{update_bits_int}),
-        extra_bits,
-        adjust_width(update_value.type(), update_bits_int + n_extra_bits)};
+      if(little_endian)
+        update_value = concatenation_exprt{extra_bits, value_bits, padded_type};
+      else
+        update_value = concatenation_exprt{value_bits, extra_bits, padded_type};
     }
     else
     {
