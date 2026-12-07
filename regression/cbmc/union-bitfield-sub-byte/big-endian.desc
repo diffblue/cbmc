@@ -1,0 +1,12 @@
+CORE no-new-smt
+main.c
+--big-endian -DBIG_ENDIAN_TARGET --no-simplify
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Byte-extract lowering used to take a value that does not fill its last byte
+from the least significant bits of that byte, where byte-update lowering does
+not put it on big-endian targets.
