@@ -111,3 +111,43 @@ TEST_CASE("Architecture macros are kept apart from -D options", "[core][util]")
 
   config.set(cmdlinet{});
 }
+
+TEST_CASE("Data model of Windows targets", "[core][util]")
+{
+  SECTION("64-bit Windows is LLP64 on arm64 as on x86_64")
+  {
+    for(const char *arch : {"x86_64", "arm64", "ia64"})
+    {
+      set_config({"--arch", arch, "--os", "windows"});
+      REQUIRE(config.ansi_c.long_int_width == 32);
+      REQUIRE(config.ansi_c.pointer_width == 64);
+      REQUIRE_FALSE(config.ansi_c.char_is_unsigned);
+      REQUIRE(config.ansi_c.wchar_t_width == 16);
+      REQUIRE(config.ansi_c.wchar_t_is_unsigned);
+      REQUIRE(config.ansi_c.long_double_width == 64);
+    }
+  }
+
+  SECTION("char is signed on 32-bit Windows on arm")
+  {
+    set_config({"--arch", "arm", "--os", "windows"});
+    REQUIRE(config.ansi_c.long_int_width == 32);
+    REQUIRE(config.ansi_c.pointer_width == 32);
+    REQUIRE_FALSE(config.ansi_c.char_is_unsigned);
+  }
+
+  SECTION("--unsigned-char still applies")
+  {
+    set_config({"--arch", "arm64", "--os", "windows", "--unsigned-char"});
+    REQUIRE(config.ansi_c.char_is_unsigned);
+  }
+
+  SECTION("MinGW on x86_64 has a 16-byte long double")
+  {
+    set_config({"--winx64", "--gcc"});
+    REQUIRE(config.ansi_c.long_int_width == 32);
+    REQUIRE(config.ansi_c.long_double_width == 128);
+  }
+
+  config.set(cmdlinet{});
+}

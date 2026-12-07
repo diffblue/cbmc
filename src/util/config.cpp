@@ -947,12 +947,15 @@ void configt::set_os_arch_overrides()
 
   if(os == "windows")
   {
-    // note that sizeof(void *)==8, but sizeof(long)==4!
-    if(arch == "x86_64")
+    // 64-bit Windows uses the LLP64 data model, whatever the
+    // architecture: sizeof(void *)==8, but sizeof(long)==4!
+    if(ansi_c.pointer_width == 64)
       ansi_c.set_LLP64();
 
-    // On Windows, wchar_t is unsigned 16 bit, regardless
-    // of the compiler used.
+    // On Windows, char is signed (Visual Studio's /J makes it
+    // unsigned), and wchar_t is unsigned 16 bit, regardless of the
+    // compiler used.
+    ansi_c.char_is_unsigned = false;
     ansi_c.wchar_t_width = 2 * 8;
     ansi_c.wchar_t_is_unsigned = true;
 
