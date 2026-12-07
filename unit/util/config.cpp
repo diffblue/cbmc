@@ -12,6 +12,7 @@ Author: Kiro
 
 #include <util/cmdline.h>
 #include <util/config.h>
+#include <util/exception_utils.h>
 
 #include <testing-utils/use_catch.h>
 
@@ -148,6 +149,23 @@ TEST_CASE("Data model of Windows targets", "[core][util]")
     REQUIRE(config.ansi_c.long_int_width == 32);
     REQUIRE(config.ansi_c.long_double_width == 128);
   }
+
+  config.set(cmdlinet{});
+}
+
+TEST_CASE(
+  "Architectures that the Visual Studio flavour does not support",
+  "[core][util]")
+{
+  REQUIRE_THROWS_AS(
+    set_config({"--arch", "mips", "--os", "windows"}),
+    invalid_command_line_argument_exceptiont);
+  REQUIRE_THROWS_AS(
+    set_config({"--arch", "loongarch64", "--os", "windows"}),
+    invalid_command_line_argument_exceptiont);
+  // with GCC as the compiler for Windows, they are accepted
+  set_config({"--arch", "mips", "--os", "windows", "--gcc"});
+  REQUIRE(config.ansi_c.arch == "mips");
 
   config.set(cmdlinet{});
 }
