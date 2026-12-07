@@ -15,6 +15,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/threeval.h>
 
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <set>
 #include <sstream>
@@ -241,6 +242,15 @@ protected:
   enum class wheret { BEGIN, END };
   void flatten2bv(const exprt &);
   void unflatten(wheret, const typet &, unsigned nesting=0);
+
+  // On big-endian targets, the bit-vector of a union holds the bits of its
+  // members in memory order, as in boolbvt, rather than in the order of their
+  // own bit-vectors.
+  bool union_members_permuted() const;
+  void convert_bit_permutation(
+    const std::function<void()> &convert_operand,
+    const typet &member_type,
+    std::size_t width);
 
   // pointers
   pointer_logict pointer_logic;
