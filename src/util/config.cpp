@@ -892,6 +892,97 @@ void configt::ansi_ct::set_arch_spec_cray_t3e()
   }
 }
 
+/// AVR, an 8-bit microcontroller with 16-bit int and pointers. Sources:
+/// the avr-gcc ABI (https://gcc.gnu.org/wiki/avr-gcc), gcc/config/avr/
+/// avr.h, and clang 18 (`--target=avr`). double has 32 bits, as by
+/// default in GCC and in clang; long double has 64 bits by default in
+/// GCC since version 10, and 32 bits in clang.
+void configt::ansi_ct::set_arch_spec_avr()
+{
+  arch_defines.clear();
+  set_LP32();
+  pointer_width = 2 * 8;
+  double_width = 4 * 8;
+  long_double_width = mode == flavourt::CLANG ? 4 * 8 : 8 * 8;
+  wchar_t_width = 2 * 8;
+  wchar_t_is_unsigned = false;
+  char_is_unsigned = false;
+  endianness = endiannesst::IS_LITTLE_ENDIAN;
+  NULL_is_zero = true;
+
+  switch(mode)
+  {
+  case flavourt::GCC:
+  case flavourt::CLANG:
+    // builtin_define_std ("AVR") in gcc/config/avr/avr-c.cc
+    arch_defines.push_back("AVR");
+    arch_defines.push_back("__AVR");
+    arch_defines.push_back("__AVR__");
+    break;
+
+  case flavourt::VISUAL_STUDIO:
+    unsupported_by_visual_studio("avr");
+
+  case flavourt::CODEWARRIOR:
+  case flavourt::ARM:
+  case flavourt::ANSI:
+    break;
+
+  case flavourt::NONE:
+    UNREACHABLE;
+  }
+}
+
+/// MSP430, a 16-bit microcontroller with 16-bit int: "msp430" with the
+/// small memory model (16-bit pointers), "msp430x" with the large data
+/// model of the MSP430X (20-bit pointers, stored in 32 bits). Sources:
+/// the MSP430 EABI (TI, SLAA534A), Tables 2-1 and 2-2,
+/// gcc/config/msp430/msp430.h, and clang 18 (`--target=msp430`, which
+/// has no large data model). Plain char is unsigned, as in the EABI, GCC
+/// (DEFAULT_SIGNED_CHAR 0) and clang 21; clang 19 makes it signed, and is
+/// passed -funsigned-char when preprocessing. wchar_t is unsigned in the
+/// EABI and in GCC, and int in clang.
+void configt::ansi_ct::set_arch_spec_msp430(const irep_idt &subarch)
+{
+  arch_defines.clear();
+  set_LP32();
+  if(subarch == "msp430")
+    pointer_width = 2 * 8;
+  wchar_t_width = 2 * 8;
+  wchar_t_is_unsigned = mode != flavourt::CLANG;
+  char_is_unsigned = true;
+  endianness = endiannesst::IS_LITTLE_ENDIAN;
+  NULL_is_zero = true;
+
+  switch(mode)
+  {
+  case flavourt::GCC:
+  case flavourt::CLANG:
+    // TARGET_CPU_CPP_BUILTINS in gcc/config/msp430/msp430.h; clang also
+    // defines MSP430
+    arch_defines.push_back("__MSP430__");
+    if(mode == flavourt::CLANG)
+      arch_defines.push_back("MSP430");
+    if(subarch == "msp430x")
+    {
+      arch_defines.push_back("__MSP430X__");
+      arch_defines.push_back("__MSP430X_LARGE__");
+    }
+    break;
+
+  case flavourt::VISUAL_STUDIO:
+    unsupported_by_visual_studio(subarch);
+
+  case flavourt::CODEWARRIOR:
+  case flavourt::ARM:
+  case flavourt::ANSI:
+    break;
+
+  case flavourt::NONE:
+    UNREACHABLE;
+  }
+}
+
 void configt::set_arch(const irep_idt &arch)
 {
   ansi_c.arch=arch;
@@ -958,6 +1049,10 @@ void configt::set_arch(const irep_idt &arch)
     ansi_c.set_arch_spec_emscripten();
   else if(arch == "cray-t3e")
     ansi_c.set_arch_spec_cray_t3e();
+  else if(arch == "avr")
+    ansi_c.set_arch_spec_avr();
+  else if(arch == "msp430" || arch == "msp430x")
+    ansi_c.set_arch_spec_msp430(arch);
   else
   {
     // We run on something new and unknown.
