@@ -152,6 +152,7 @@ SRC += analyses/ai/ai.cpp \
        util/argument_evaluation_order.cpp \
        util/arith_tools.cpp \
        util/bitvector_expr.cpp \
+       util/c_types.cpp \
        util/cmdline.cpp \
        util/config.cpp \
        util/dense_integer_map.cpp \
