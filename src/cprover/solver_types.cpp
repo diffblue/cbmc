@@ -20,43 +20,28 @@ Author: Daniel Kroening, dkr@amazon.com
 
 void framet::add_auxiliary(exprt invariant)
 {
-  if(invariant.id() == ID_and)
+  for(auto &conjunct : conjuncts(invariant))
   {
-    for(const auto &conjunct : to_and_expr(invariant).operands())
-      add_auxiliary(conjunct);
-  }
-  else
-  {
-    auxiliaries_set.insert(invariant);
-    auxiliaries.push_back(std::move(invariant));
+    auxiliaries_set.insert(conjunct);
+    auxiliaries.push_back(std::move(conjunct));
   }
 }
 
 void framet::add_invariant(exprt invariant)
 {
-  if(invariant.id() == ID_and)
+  for(auto &conjunct : conjuncts(invariant))
   {
-    for(const auto &conjunct : to_and_expr(invariant).operands())
-      add_invariant(conjunct);
-  }
-  else
-  {
-    invariants_set.insert(invariant);
-    invariants.push_back(std::move(invariant));
+    invariants_set.insert(conjunct);
+    invariants.push_back(std::move(conjunct));
   }
 }
 
 void framet::add_obligation(exprt obligation)
 {
-  if(obligation.id() == ID_and)
+  for(auto &conjunct : conjuncts(obligation))
   {
-    for(const auto &conjunct : to_and_expr(obligation).operands())
-      add_obligation(conjunct);
-  }
-  else
-  {
-    obligations_set.insert(obligation);
-    obligations.push_back(std::move(obligation));
+    obligations_set.insert(conjunct);
+    obligations.push_back(std::move(conjunct));
   }
 }
 

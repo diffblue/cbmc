@@ -73,3 +73,36 @@ TEST_CASE("object descriptor expression", "[unit][util][std_expr]")
     REQUIRE(simplify_expr(ode.offset(), ns) == from_integer(4, c_index_type()));
   }
 }
+
+TEST_CASE("conjuncts", "[unit][util][std_expr]")
+{
+  const symbol_exprt a{"a", bool_typet{}};
+  const symbol_exprt b{"b", bool_typet{}};
+  const symbol_exprt c{"c", bool_typet{}};
+  const symbol_exprt d{"d", bool_typet{}};
+
+  SECTION("an expression that is not a conjunction is its own conjunct")
+  {
+    REQUIRE(conjuncts(a) == exprt::operandst{a});
+    REQUIRE(conjuncts(or_exprt{a, b}) == exprt::operandst{or_exprt{a, b}});
+    REQUIRE(conjuncts(true_exprt{}) == exprt::operandst{true_exprt{}});
+  }
+
+  SECTION("nested conjunctions are flattened, in order")
+  {
+    const and_exprt e{and_exprt{a, b}, or_exprt{c, d}, and_exprt{c, d}};
+    REQUIRE(conjuncts(e) == exprt::operandst{a, b, or_exprt{c, d}, c, d});
+  }
+
+  SECTION("conjunction is the inverse")
+  {
+    const and_exprt e{a, b, c};
+    REQUIRE(conjunction(conjuncts(e)) == e);
+  }
+
+  SECTION("constants are kept")
+  {
+    const and_exprt e{a, true_exprt{}};
+    REQUIRE(conjuncts(e) == exprt::operandst{a, true_exprt{}});
+  }
+}

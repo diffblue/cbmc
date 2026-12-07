@@ -2080,6 +2080,13 @@ exprt conjunction(const exprt::operandst &);
 /// return the other expression. If one is `false` returns `false`.
 exprt conjunction(exprt a, exprt b);
 
+/// Splits a Boolean expression into its conjuncts, i.e., the operands of
+/// nested `and_exprt`s, in order. An expression that is not an `and_exprt`
+/// is its own single conjunct. The conjuncts are not simplified; in
+/// particular, `true` is returned as a conjunct. `conjunction(conjuncts(e))`
+/// is equivalent to `e`.
+exprt::operandst conjuncts(const exprt &);
+
 template <>
 inline bool can_cast_expr<and_exprt>(const exprt &base)
 {
