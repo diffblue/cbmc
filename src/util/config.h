@@ -104,7 +104,7 @@ class symbol_table_baset;
   "(i386-linux)"                                                               \
   "(i386-win32)(win32)(winx64)"                                                \
   "(i386-macos)(ppc-macos)"                                                    \
-  "(gcc)"
+  "(gcc)(clang)"
 
 #define HELP_CONFIG_PLATFORM                                                   \
   " {y--arch} {uarch_name} \t "                                                \
@@ -133,7 +133,9 @@ class symbol_table_baset;
     "{y--LLP64})\n"                                                            \
     " {y--little-endian} \t allow little-endian word-byte conversions\n"       \
     " {y--big-endian} \t allow big-endian word-byte conversions\n"             \
-    " {y--gcc} \t use GCC as preprocessor\n"
+    " {y--gcc} \t use GCC as preprocessor\n"                                   \
+    " {y--clang} \t use Clang as preprocessor, and Clang's language "          \
+    "extensions and type layouts\n"
 
 #define OPT_CONFIG_BACKEND "(object-bits):"
 
