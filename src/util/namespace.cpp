@@ -109,21 +109,51 @@ void namespace_baset::follow_macros(exprt &expr) const
     follow_macros(*it);
 }
 
+/// Return a suffix n such that none of \p symbol_tables holds a symbol named
+/// \p prefix followed by n: the smallest such n that is at least as large as
+/// each table's `next_unused_suffix(prefix)`. Null entries are skipped.
+template <typename symbol_tablest>
+static std::size_t suffix_unused_in_all(
+  const symbol_tablest &symbol_tables,
+  const std::string &prefix)
+{
+  std::size_t suffix = 0;
+  for(const symbol_table_baset *symbol_table : symbol_tables)
+  {
+    if(symbol_table != nullptr)
+      suffix = std::max(suffix, symbol_table->next_unused_suffix(prefix));
+  }
+
+  // Each table's answer is unused in that table only, so another table may
+  // hold the maximum. Move on until no table holds the suffix.
+  for(bool changed = true; changed;)
+  {
+    changed = false;
+    for(const symbol_table_baset *symbol_table : symbol_tables)
+    {
+      if(symbol_table == nullptr)
+        continue;
+      const std::size_t next = symbol_table->next_unused_suffix(prefix, suffix);
+      if(next != suffix)
+      {
+        suffix = next;
+        changed = true;
+      }
+    }
+  }
+
+  return suffix;
+}
+
 /// Find smallest unused suffix in the two symbol tables, assuming they
 /// are present.
 /// \param prefix: The prefix to find smallest unused suffix of.
-/// \return The smallest prefix size.
+/// \return The smallest suffix not used in either symbol table.
 std::size_t namespacet::smallest_unused_suffix(const std::string &prefix) const
 {
-  std::size_t m = 0;
-
-  if(symbol_table1!=nullptr)
-    m = std::max(m, symbol_table1->next_unused_suffix(prefix));
-
-  if(symbol_table2!=nullptr)
-    m = std::max(m, symbol_table2->next_unused_suffix(prefix));
-
-  return m;
+  const symbol_table_baset *const symbol_tables[] = {
+    symbol_table1, symbol_table2};
+  return suffix_unused_in_all(symbol_tables, prefix);
 }
 
 /// Search for a given symbol by name, in the two symbol tables, if present.
@@ -164,16 +194,11 @@ bool namespacet::lookup(
 
 /// Find smallest unused suffix in the all the symbol tables.
 /// \param prefix: The prefix to find smallest unused suffix of.
-/// \return The smallest prefix size.
+/// \return The smallest suffix not used in any of the symbol tables.
 std::size_t
 multi_namespacet::smallest_unused_suffix(const std::string &prefix) const
 {
-  std::size_t m = 0;
-
-  for(const auto &st : symbol_table_list)
-    m = std::max(m, st->next_unused_suffix(prefix));
-
-  return m;
+  return suffix_unused_in_all(symbol_table_list, prefix);
 }
 
 /// Iterate through the symbol tables in the multi-namespace
