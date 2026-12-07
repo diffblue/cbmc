@@ -1,0 +1,12 @@
+CORE
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Symex assigns a struct expression to a struct field by field. Each
+field's value must be computed from the state before the assignment;
+complex division is lowered to such an assignment.
