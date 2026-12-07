@@ -1,0 +1,15 @@
+CORE
+main.c
+/EP /DFOO /DBAR /UFOO /U__CPROVER__
+^int bar_is_defined;$
+^int x;$
+^EXIT=0$
+^SIGNAL=0$
+--
+foo_is_defined
+cprover_is_defined
+^CONVERSION ERROR$
+--
+goto-cl passes /U on to the preprocessor, which then removes a macro that
+a /D option defines (FOO) and one that goto-cl predefines (__CPROVER__),
+and no other macro: BAR stays defined. goto-cl used to ignore /U.

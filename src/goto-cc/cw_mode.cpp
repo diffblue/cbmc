@@ -71,9 +71,6 @@ int cw_modet::doit()
   else
     compiler.mode=compilet::COMPILE_LINK_EXECUTABLE;
 
-  if(cmdline.isset('U'))
-    config.ansi_c.undefines=cmdline.get_values('U');
-
   if(cmdline.isset("undef"))
     config.ansi_c.preprocessor_options.push_back("-undef");
 
