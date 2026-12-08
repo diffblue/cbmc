@@ -282,7 +282,10 @@ void configt::ansi_ct::set_arch_spec_power(const irep_idt &subarch)
     arch_defines.push_back("__POWERPC__");
     arch_defines.push_back("__ppc__");
 
-    if(os == ost::OS_MACOS)
+    // gcc defines these for every powerpc target, clang for every target
+    if(subarch == "ppc64le")
+      arch_defines.push_back("__LITTLE_ENDIAN__");
+    else
       arch_defines.push_back("__BIG_ENDIAN__");
 
     if(subarch!="powerpc")
@@ -291,16 +294,10 @@ void configt::ansi_ct::set_arch_spec_power(const irep_idt &subarch)
       arch_defines.push_back("__powerpc64__");
       arch_defines.push_back("__PPC64__");
       arch_defines.push_back("__ppc64__");
-      if(subarch=="ppc64le")
-      {
+      if(subarch == "ppc64le")
         arch_defines.push_back("_CALL_ELF=2");
-        arch_defines.push_back("__LITTLE_ENDIAN__");
-      }
       else
-      {
         arch_defines.push_back("_CALL_ELF=1");
-        arch_defines.push_back("__BIG_ENDIAN__");
-      }
     }
     break;
 
@@ -700,6 +697,7 @@ void configt::ansi_ct::set_arch_spec_hppa()
   {
   case flavourt::GCC:
     arch_defines.push_back("__hppa__");
+    arch_defines.push_back("__BIG_ENDIAN__");
     break;
 
   case flavourt::VISUAL_STUDIO:
@@ -732,6 +730,7 @@ void configt::ansi_ct::set_arch_spec_sh4()
   case flavourt::GCC:
     arch_defines.push_back("__sh__");
     arch_defines.push_back("__SH4__");
+    arch_defines.push_back("__LITTLE_ENDIAN__");
     break;
 
   case flavourt::VISUAL_STUDIO:

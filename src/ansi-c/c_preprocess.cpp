@@ -19,6 +19,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "gcc_version.h"
 
+#include <algorithm>
 #include <fstream>
 
 static void error_parse_line(
@@ -489,6 +490,57 @@ static bool same_architecture_family(const irep_idt &arch, const irep_idt &host)
   return family(arch) == family(host);
 }
 
+std::vector<std::string>
+gcc_clang_target_macro_options(configt::ansi_ct::preprocessort preprocessor)
+{
+  PRECONDITION(
+    preprocessor == configt::ansi_ct::preprocessort::GCC ||
+    preprocessor == configt::ansi_ct::preprocessort::CLANG);
+
+  std::vector<std::string> options;
+
+  for(const auto &define : config.ansi_c.arch_defines)
+    options.push_back("-D" + define);
+
+  const bool lp64 = config.ansi_c.int_width == 32 &&
+                    config.ansi_c.long_int_width == 64 &&
+                    config.ansi_c.pointer_width == 64;
+  for(const std::string macro : {"_LP64", "__LP64__"})
+    options.push_back((lp64 ? "-D" : "-U") + macro);
+
+  if(config.ansi_c.endianness == configt::ansi_ct::endiannesst::NO_ENDIANNESS)
+    return options;
+
+  const bool big_endian =
+    config.ansi_c.endianness == configt::ansi_ct::endiannesst::IS_BIG_ENDIAN;
+  const std::string byte_order =
+    big_endian ? "__ORDER_BIG_ENDIAN__" : "__ORDER_LITTLE_ENDIAN__";
+  options.push_back("-U__BYTE_ORDER__");
+  options.push_back("-D__BYTE_ORDER__=" + byte_order);
+  if(preprocessor == configt::ansi_ct::preprocessort::GCC)
+  {
+    options.push_back("-U__FLOAT_WORD_ORDER__");
+    options.push_back("-D__FLOAT_WORD_ORDER__=" + byte_order);
+  }
+
+  const auto &arch_defines = config.ansi_c.arch_defines;
+  const bool arch_defines_endian_macro = std::any_of(
+    arch_defines.begin(),
+    arch_defines.end(),
+    [](const std::string &define)
+    { return define == "__BIG_ENDIAN__" || define == "__LITTLE_ENDIAN__"; });
+  options.push_back("-U__BIG_ENDIAN__");
+  options.push_back("-U__LITTLE_ENDIAN__");
+  if(
+    preprocessor == configt::ansi_ct::preprocessort::CLANG ||
+    arch_defines_endian_macro)
+  {
+    options.push_back(big_endian ? "-D__BIG_ENDIAN__" : "-D__LITTLE_ENDIAN__");
+  }
+
+  return options;
+}
+
 /// ANSI-C preprocessing
 bool c_preprocess_gcc_clang(
   const std::string &file,
@@ -717,18 +769,9 @@ bool c_preprocess_gcc_clang(
     }
   }
 
-  for(const auto &define : config.ansi_c.arch_defines)
-    argv.push_back("-D" + define);
-
-  // gcc and clang define _LP64 and __LP64__ for the data model of the
-  // architecture they preprocess for, which differs from CBMC's when no
-  // option above selects the latter, e.g., for --32 on arm64 or --LLP64 on
-  // x86_64. Like gcc and clang, define them iff the data model is LP64.
-  const bool lp64 = config.ansi_c.int_width == 32 &&
-                    config.ansi_c.long_int_width == 64 &&
-                    config.ansi_c.pointer_width == 64;
-  for(const std::string macro : {"_LP64", "__LP64__"})
-    argv.push_back((lp64 ? "-D" : "-U") + macro);
+  // the user's -D options follow, so that they can override these
+  for(const auto &option : gcc_clang_target_macro_options(preprocessor))
+    argv.push_back(option);
 
   for(const auto &define : config.ansi_c.defines)
     argv.push_back("-D" + define);

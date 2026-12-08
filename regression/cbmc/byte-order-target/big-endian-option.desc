@@ -1,0 +1,13 @@
+CORE gcc-only no-new-smt
+main.c
+--big-endian -DEXPECT_BIG_ENDIAN
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+redefined
+--
+--big-endian overrides the byte order of the architecture, here the host's,
+also for the macros that gcc and clang predefine. cl does not predefine them.
+The new SMT back-end does not support the floating-point operations of exp.

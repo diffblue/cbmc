@@ -1,0 +1,15 @@
+CORE gcc-only no-new-smt
+main.c
+--arch ppc64 --little-endian -DEXPECT_LITTLE_ENDIAN -DGCC_ENDIAN_MACRO=1
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+redefined
+--
+--little-endian overrides the byte order of the architecture, also for
+__BIG_ENDIAN__, which the macros of the architecture ppc64 include: like gcc
+for little-endian powerpc, CBMC defines __LITTLE_ENDIAN__ instead. cl does not
+predefine these macros.
+The new SMT back-end does not support the floating-point operations of exp.

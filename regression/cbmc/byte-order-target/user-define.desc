@@ -1,0 +1,13 @@
+CORE gcc-only
+user-define.c
+--arch s390x -D__BYTE_ORDER__=__ORDER_LITTLE_ENDIAN__
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The user's -D options follow the byte-order macros that CBMC defines for the
+target, so that they can override them. gcc and clang warn that __BYTE_ORDER__
+is redefined, which is expected here. The Visual Studio flavour does not
+support s390x.

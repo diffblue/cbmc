@@ -1,0 +1,13 @@
+CORE gcc-only no-new-smt
+main.c
+--arch hppa -DEXPECT_BIG_ENDIAN -DGCC_ENDIAN_MACRO=1
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+redefined
+--
+gcc for hppa defines __BIG_ENDIAN__. The Visual Studio flavour does not
+support hppa.
+The new SMT back-end does not support the floating-point operations of exp.
