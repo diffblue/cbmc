@@ -1,0 +1,12 @@
+CORE
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+On x86_64, long double has 128 bits of storage, so that the usual
+arithmetic conversions took _Float128 for long double and converted the
+operands to the x87 format.
