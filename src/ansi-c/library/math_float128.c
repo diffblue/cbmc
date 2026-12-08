@@ -180,6 +180,7 @@ __CPROVER_hide:;
   if(__CPROVER_isnanf128(d))
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
     return (__CPROVER_Float128)0.0 / (__CPROVER_Float128)0.0; // NaN
 #pragma CPROVER check pop
   else if(d == 0)
@@ -231,6 +232,7 @@ __CPROVER_hide:;
   if(f < 0)
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
     return (__CPROVER_Float128)0.0 / (__CPROVER_Float128)0.0; // NaN
 #pragma CPROVER check pop
   else if(
@@ -640,6 +642,7 @@ __CPROVER_Float128 logf128(__CPROVER_Float128 x)
     errno = EDOM;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
     return (__CPROVER_Float128)0.0 / (__CPROVER_Float128)0.0;
 #pragma CPROVER check pop
   }
@@ -707,6 +710,7 @@ __CPROVER_Float128 log2f128(__CPROVER_Float128 x)
     errno = EDOM;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
     return (__CPROVER_Float128)0.0 / (__CPROVER_Float128)0.0;
 #pragma CPROVER check pop
   }
@@ -780,6 +784,7 @@ __CPROVER_Float128 log10f128(__CPROVER_Float128 x)
     errno = EDOM;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
     return (__CPROVER_Float128)0.0 / (__CPROVER_Float128)0.0;
 #pragma CPROVER check pop
   }
@@ -839,6 +844,7 @@ __CPROVER_Float128 powf128(__CPROVER_Float128 x, __CPROVER_Float128 y)
     errno = EDOM;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
     return (__CPROVER_Float128)0.0 / (__CPROVER_Float128)0.0;
 #pragma CPROVER check pop
   }
@@ -915,6 +921,7 @@ __CPROVER_Float128 powf128(__CPROVER_Float128 x, __CPROVER_Float128 y)
   else if(__CPROVER_isnanf128(x) || __CPROVER_isnanf128(y))
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
     return (__CPROVER_Float128)0.0 / (__CPROVER_Float128)0.0;
 #pragma CPROVER check pop
 
