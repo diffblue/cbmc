@@ -1,0 +1,14 @@
+CORE
+range.c
+--conversion-check --nan-check
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The approximation read the sign bit of a negative x as part of its
+exponent, took y > 0 rather than the sign of y * log2|x| for overflow,
+and could write a negative or NaN encoding near the least normal and
+the largest finite number. With --conversion-check, giving the result
+the sign of x must not fail a check inside the library.
