@@ -110,7 +110,7 @@ __CPROVER_Float128 cosf128(__CPROVER_Float128 x)
 __CPROVER_Float128 __builtin_nanf128(const char *str)
 {
   // the 'str' argument is not yet used
-__CPROVER_hide:;
+__CPROVER_HIDE:;
   (void)*str;
   // CBMC's NaN, as computed by 0 / 0, has only the least significant fraction
   // bit set, which IEEE 754-2008 6.2.1 recommends for signaling NaNs.
@@ -140,7 +140,7 @@ __CPROVER_hide:;
 __CPROVER_Float128 nanf128(const char *str)
 {
   // the 'str' argument is not yet used
-__CPROVER_hide:;
+__CPROVER_HIDE:;
   (void)*str;
   // CBMC's NaN, as computed by 0 / 0, has only the least significant fraction
   // bit set, which IEEE 754-2008 6.2.1 recommends for signaling NaNs.
@@ -176,7 +176,7 @@ union mixf128
 
 __CPROVER_Float128 nextUpf128(__CPROVER_Float128 d)
 {
-__CPROVER_hide:;
+__CPROVER_HIDE:;
   if(__CPROVER_isnanf128(d))
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
@@ -227,7 +227,7 @@ extern int __CPROVER_rounding_mode;
 
 __CPROVER_Float128 sqrtf128(__CPROVER_Float128 f)
 {
-__CPROVER_hide:;
+__CPROVER_HIDE:;
 
   if(f < 0)
 #pragma CPROVER check push
