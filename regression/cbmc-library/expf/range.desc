@@ -1,0 +1,15 @@
+CORE
+range.c
+--nan-check
+^\[main\.assertion\.\d+\] line \d+ assertion tiny == 0: FAILURE$
+^\*\* 1 of \d+ failed
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+The approximation could write a negative or NaN encoding just above the
+threshold of underflow and at the threshold of overflow, and must not make
+every subnormal result zero. That the last assertion fails, and no other,
+also shows that the assumptions in the model do not contradict each other.
