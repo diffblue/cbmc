@@ -1,0 +1,11 @@
+CORE no-new-smt
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The __CPROVER_ built-ins for _Float128 compute in binary128, without a
+conversion to long double, which is the x87 format on x86.
