@@ -105,6 +105,10 @@ static bool link_functions(
         in_dest_symbol_table.body.swap(src_func.body);
         in_dest_symbol_table.parameter_identifiers.swap(
           src_func.parameter_identifiers);
+        // the body decides whether the function is hidden (__CPROVER_HIDE),
+        // as for the library functions that a program calls
+        if(src_func.is_hidden())
+          in_dest_symbol_table.make_hidden();
       }
       else if(
         src_func.body.instructions.empty() ||
