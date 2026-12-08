@@ -1,0 +1,11 @@
+CORE
+main.c
+--round-to-plus-inf
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The initializers of static objects round to nearest whatever the
+rounding mode at execution time, as a translation-time evaluation does.
