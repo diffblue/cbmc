@@ -9,6 +9,7 @@ SRC = \
       byte_operators.cpp \
       c_types.cpp \
       cmdline.cpp \
+      complex_arithmetic.cpp \
       config.cpp \
       console.cpp \
       cout_message.cpp \
