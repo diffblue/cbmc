@@ -163,10 +163,19 @@ public:
   [[nodiscard]] resultt<> simplify_plus(const plus_exprt &);
   [[nodiscard]] resultt<> simplify_minus(const minus_exprt &);
   [[nodiscard]] resultt<> simplify_floatbv_op(const ieee_float_op_exprt &);
+  /// Folds an arithmetic operation of complex type on complex constants
+  /// part by part, with the operations on the parts that remove_complex
+  /// lowers it to (complex_arithmetic).
+  [[nodiscard]] resultt<>
+  simplify_complex_floatbv_op(const ieee_float_op_exprt &);
   [[nodiscard]] resultt<>
   simplify_floatbv_round_to_integral(const floatbv_round_to_integral_exprt &);
   [[nodiscard]] resultt<>
   simplify_floatbv_typecast(const floatbv_typecast_exprt &);
+  /// Folds a conversion of a constant to or from a complex type part by
+  /// part, as remove_complex lowers it.
+  [[nodiscard]] resultt<>
+  simplify_complex_floatbv_typecast(const floatbv_typecast_exprt &);
   [[nodiscard]] resultt<> simplify_shifts(const shift_exprt &);
   [[nodiscard]] resultt<> simplify_power(const power_exprt &);
   [[nodiscard]] resultt<> simplify_bitwise(const multi_ary_exprt &);

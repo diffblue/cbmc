@@ -9,6 +9,6 @@ main.c
 ^Invariant check failed
 --
 The C front-end binds the rounding modes of the floating-point operations
-of static initializers, but not those of arithmetic on complex numbers:
-remove_complex and the simplifier do not handle such bound operations, and
-the simplifier failed a precondition.
+of static initializers, also of arithmetic on complex numbers, which
+remove_complex and the simplifier have to handle: the simplifier failed a
+precondition.

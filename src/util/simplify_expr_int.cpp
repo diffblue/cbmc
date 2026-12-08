@@ -1261,6 +1261,21 @@ simplify_exprt::simplify_unary_plus(const unary_plus_exprt &expr)
 simplify_exprt::resultt<>
 simplify_exprt::simplify_unary_minus(const unary_minus_exprt &expr)
 {
+  // negation is exact: negate the parts of a complex constant, as
+  // remove_complex lowers the negation
+  if(
+    expr.type().id() == ID_complex && expr.op().id() == ID_complex &&
+    expr.op().type() == expr.type())
+  {
+    const complex_exprt &value = to_complex_expr(expr.op());
+    exprt real = simplify_unary_minus(unary_minus_exprt{value.real()}).expr;
+    exprt imag = simplify_unary_minus(unary_minus_exprt{value.imag()}).expr;
+    if(!real.is_constant() || !imag.is_constant())
+      return unchanged(expr);
+    return complex_exprt{
+      std::move(real), std::move(imag), to_complex_type(expr.type())};
+  }
+
   if(!is_number(expr.type()))
     return unchanged(expr);
 

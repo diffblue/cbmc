@@ -875,3 +875,124 @@ TEST_CASE(
         empty_namespace) == float_constant(16777218.0f));
   }
 }
+
+TEST_CASE(
+  "Simplify complex floating-point operations on constants",
+  "[core][util]")
+{
+  // the parts round as in the operations that remove_complex lowers the
+  // complex ones to
+  const ieee_float_spect double_spec = ieee_float_spect::double_precision();
+  const ieee_float_spect float_spec = ieee_float_spect::single_precision();
+  const floatbv_typet double_type = double_spec.to_type();
+  const floatbv_typet float_type = float_spec.to_type();
+  const complex_typet complex_double{double_type};
+  const complex_typet complex_float{float_type};
+  const signedbv_typet int_type{32};
+  auto double_constant = [&double_spec](double d)
+  {
+    ieee_float_valuet value{double_spec};
+    value.from_double(d);
+    return value.to_expr();
+  };
+  auto float_constant = [&float_spec](float f)
+  {
+    ieee_float_valuet value{float_spec};
+    value.from_float(f);
+    return value.to_expr();
+  };
+  auto complex_double_constant = [&](double re, double im)
+  {
+    return complex_exprt{
+      double_constant(re), double_constant(im), complex_double};
+  };
+  const exprt to_nearest = from_integer(ieee_floatt::ROUND_TO_EVEN, int_type);
+  const exprt upward = from_integer(ieee_floatt::ROUND_TO_PLUS_INF, int_type);
+
+  SECTION("Arithmetic")
+  {
+    const exprt a = complex_double_constant(1.0, 2.0);
+    const exprt b = complex_double_constant(3.0, -1.0);
+    REQUIRE(
+      simplify_expr(
+        ieee_float_op_exprt{a, ID_floatbv_plus, b, to_nearest},
+        empty_namespace) == complex_double_constant(4.0, 1.0));
+    REQUIRE(
+      simplify_expr(
+        ieee_float_op_exprt{a, ID_floatbv_minus, b, to_nearest},
+        empty_namespace) == complex_double_constant(-2.0, 3.0));
+    // (1 + 2i)(3 - i) = (3 + 2) + (6 - 1)i
+    REQUIRE(
+      simplify_expr(
+        ieee_float_op_exprt{a, ID_floatbv_mult, b, to_nearest},
+        empty_namespace) == complex_double_constant(5.0, 5.0));
+    // (1 + 2i)/(3 + 4i) = ((3 + 8) + (6 - 4)i)/25
+    REQUIRE(
+      simplify_expr(
+        ieee_float_op_exprt{
+          a, ID_floatbv_div, complex_double_constant(3.0, 4.0), to_nearest},
+        empty_namespace) == complex_double_constant(11.0 / 25, 2.0 / 25));
+  }
+
+  SECTION("The parts round with the rounding mode")
+  {
+    const exprt one = complex_double_constant(1.0, 1.0);
+    const exprt tiny = complex_double_constant(0x1p-60, 0.0);
+    REQUIRE(
+      simplify_expr(
+        ieee_float_op_exprt{one, ID_floatbv_plus, tiny, to_nearest},
+        empty_namespace) == one);
+    REQUIRE(
+      simplify_expr(
+        ieee_float_op_exprt{one, ID_floatbv_plus, tiny, upward},
+        empty_namespace) == complex_double_constant(1.0 + 0x1p-52, 1.0));
+  }
+
+  SECTION("Without a constant rounding mode, nothing folds")
+  {
+    const exprt sum = ieee_float_op_exprt{
+      complex_double_constant(1.0, 2.0),
+      ID_floatbv_plus,
+      complex_double_constant(3.0, 4.0),
+      symbol_exprt{"rounding_mode", int_type}};
+    REQUIRE(simplify_expr(sum, empty_namespace) == sum);
+  }
+
+  SECTION("Conversions")
+  {
+    // 1 + 2^-30 is not a float
+    const exprt value = complex_double_constant(1.0 + 0x1p-30, 3.0);
+    REQUIRE(
+      simplify_expr(
+        floatbv_typecast_exprt{value, to_nearest, complex_float},
+        empty_namespace) ==
+      complex_exprt{float_constant(1.0f), float_constant(3.0f), complex_float});
+    REQUIRE(
+      simplify_expr(
+        floatbv_typecast_exprt{value, upward, complex_float},
+        empty_namespace) ==
+      complex_exprt{
+        float_constant(1.0f + 0x1p-23f), float_constant(3.0f), complex_float});
+    // to a real number: the real part
+    REQUIRE(
+      simplify_expr(
+        floatbv_typecast_exprt{value, to_nearest, float_type},
+        empty_namespace) == float_constant(1.0f));
+    // from an integer: the imaginary part is zero
+    REQUIRE(
+      simplify_expr(
+        floatbv_typecast_exprt{
+          from_integer(16777217, int_type), to_nearest, complex_float},
+        empty_namespace) ==
+      complex_exprt{
+        float_constant(16777216.0f), float_constant(0.0f), complex_float});
+  }
+
+  SECTION("Negation")
+  {
+    REQUIRE(
+      simplify_expr(
+        unary_minus_exprt{complex_double_constant(1.0, -2.0)},
+        empty_namespace) == complex_double_constant(-1.0, 2.0));
+  }
+}

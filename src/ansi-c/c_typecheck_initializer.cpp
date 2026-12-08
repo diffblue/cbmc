@@ -236,6 +236,22 @@ static bool is_bound_float_operation(const exprt &expr)
          expr.operands().size() >= 2 && expr.operands().back().is_constant();
 }
 
+/// Whether \p expr is a constant, or a complex number whose parts are
+/// constants (the form of complex constants, also of the simplifier's
+/// folded values).
+static bool is_constant_value(const exprt &expr)
+{
+  if(expr.id() == ID_complex)
+  {
+    return std::all_of(
+      expr.operands().begin(),
+      expr.operands().end(),
+      [](const exprt &op) { return op.is_constant(); });
+  }
+
+  return expr.is_constant();
+}
+
 /// Replace the floating-point operations and conversions in \p expr whose
 /// rounding modes add_rounding_mode has bound and whose operands are
 /// constants by their values.  They are evaluated during translation;
@@ -254,12 +270,10 @@ static void fold_float_operations(exprt &expr, const namespacet &ns)
   if(
     is_bound_float_operation(expr) &&
     std::all_of(
-      expr.operands().begin(),
-      expr.operands().end(),
-      [](const exprt &op) { return op.is_constant(); }))
+      expr.operands().begin(), expr.operands().end(), is_constant_value))
   {
     exprt value = simplify_expr(expr, ns);
-    if(value.is_constant())
+    if(is_constant_value(value))
       expr = std::move(value);
   }
 }
