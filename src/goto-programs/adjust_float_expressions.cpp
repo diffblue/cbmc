@@ -21,6 +21,13 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "goto_model.h"
 
+/// The type of the parts of a value of complex type \p type, otherwise
+/// \p type itself.
+static const typet &part_type(const typet &type)
+{
+  return type.id() == ID_complex ? to_complex_type(type).subtype() : type;
+}
+
 /// Iterate over an expression and check it or any of its subexpressions are
 /// floating point operations that haven't been adjusted with a rounding mode
 /// yet.
@@ -56,8 +63,9 @@ static bool have_to_adjust_float_expressions(const exprt &expr)
   {
     const typecast_exprt &typecast_expr=to_typecast_expr(expr);
 
-    const typet &src_type=typecast_expr.op().type();
-    const typet &dest_type=typecast_expr.type();
+    // a conversion that involves complex numbers converts their parts
+    const typet &src_type = part_type(typecast_expr.op().type());
+    const typet &dest_type = part_type(typecast_expr.type());
 
     if(dest_type.id()==ID_floatbv &&
        src_type.id()==ID_floatbv)
@@ -141,8 +149,9 @@ void adjust_float_expressions(exprt &expr, const exprt &rounding_mode)
   {
     const typecast_exprt &typecast_expr=to_typecast_expr(expr);
 
-    const typet &src_type=typecast_expr.op().type();
-    const typet &dest_type=typecast_expr.type();
+    // a conversion that involves complex numbers converts their parts
+    const typet &src_type = part_type(typecast_expr.op().type());
+    const typet &dest_type = part_type(typecast_expr.type());
 
     if(dest_type.id()==ID_floatbv &&
        src_type.id()==ID_floatbv)

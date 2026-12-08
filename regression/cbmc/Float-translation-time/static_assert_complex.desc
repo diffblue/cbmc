@@ -1,0 +1,13 @@
+CORE gcc-only
+static_assert_complex.c
+
+^file static_assert_complex\.c line 3: expected constant expression
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^Invariant check failed
+--
+make_constant binds the rounding mode of the arithmetic on complex numbers,
+on whose bound operations the simplifier failed a precondition. As the
+simplifier does not fold them, the condition is not a constant expression.
