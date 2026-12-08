@@ -1,0 +1,12 @@
+CORE
+main.c
+--round-to-minus-inf
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+remove_complex lowers the arithmetic and the conversions of complex
+numbers whose rounding mode the C front-end has bound, and the
+simplifier leaves them alone.
