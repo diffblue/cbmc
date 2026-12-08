@@ -1,0 +1,12 @@
+CORE no-new-smt
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+GCC's __builtin_isfinite, __builtin_isinf and __builtin_isnan take an
+argument of any floating-point type. __builtin_isfinite had no model, and
+the arguments of the other two were converted to double.
