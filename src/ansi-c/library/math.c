@@ -257,6 +257,7 @@ float __builtin_huge_valf(void)
 {
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
 #pragma CPROVER check disable "float-overflow"
   return 1.0f / 0.0f;
 #pragma CPROVER check pop
@@ -268,6 +269,7 @@ double __builtin_huge_val(void)
 {
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
 #pragma CPROVER check disable "float-overflow"
   return 1.0 / 0.0;
 #pragma CPROVER check pop
@@ -279,6 +281,7 @@ long double __builtin_huge_vall(void)
 {
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
 #pragma CPROVER check disable "float-overflow"
   return 1.0l / 0.0l;
 #pragma CPROVER check pop
@@ -590,6 +593,7 @@ __CPROVER_hide:;
   (void)*str;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
   return 0.0/0.0;
 #pragma CPROVER check pop
 }
@@ -603,6 +607,7 @@ __CPROVER_hide:;
   (void)*str;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
   return 0.0f/0.0f;
 #pragma CPROVER check pop
 }
@@ -629,6 +634,7 @@ double nan(const char *str) {
   (void)*str;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
   return 0.0/0.0;
 #pragma CPROVER check pop
 }
@@ -641,6 +647,7 @@ float nanf(const char *str) {
   (void)*str;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
   return 0.0f/0.0f;
 #pragma CPROVER check pop
 }
@@ -653,6 +660,7 @@ long double nanl(const char *str) {
   (void)*str;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
   return 0.0/0.0;
 #pragma CPROVER check pop
 }
@@ -684,6 +692,7 @@ __CPROVER_hide:;
   if (__CPROVER_isnanf(f))
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
     return 0.0f/0.0f;  // NaN
 #pragma CPROVER check pop
   else if (f == 0.0f)
@@ -736,6 +745,7 @@ __CPROVER_hide:;
   if (__CPROVER_isnand(d))
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
     return 0.0/0.0;  // NaN
 #pragma CPROVER check pop
   else if (d == 0.0)
@@ -787,6 +797,7 @@ __CPROVER_hide:;
   if(__CPROVER_isnanld(d))
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
     return 0.0/0.0;  // NaN
 #pragma CPROVER check pop
   else if (d == 0.0)
@@ -847,6 +858,7 @@ __CPROVER_hide:;
   if(f < 0.0f)
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
     return 0.0f / 0.0f; // NaN
 #pragma CPROVER check pop
   else if(
@@ -926,6 +938,7 @@ __CPROVER_hide:;
   if(f < 0.0)
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
     return 0.0 / 0.0; // NaN
 #pragma CPROVER check pop
   else if(
@@ -1005,6 +1018,7 @@ __CPROVER_hide:;
   if(f < 0.0l)
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
     return 0.0l / 0.0l; // NaN
 #pragma CPROVER check pop
   else if(
@@ -2409,6 +2423,7 @@ double log(double x)
     errno = EDOM;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
     return 0.0 / 0.0;
 #pragma CPROVER check pop
   }
@@ -2477,6 +2492,7 @@ float logf(float x)
     errno = EDOM;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
     return 0.0f / 0.0f;
 #pragma CPROVER check pop
   }
@@ -2546,6 +2562,7 @@ long double logl(long double x)
     errno = EDOM;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
     return 0.0l / 0.0l;
 #pragma CPROVER check pop
   }
@@ -2620,6 +2637,7 @@ double log2(double x)
     errno = EDOM;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
     return 0.0 / 0.0;
 #pragma CPROVER check pop
   }
@@ -2687,6 +2705,7 @@ float log2f(float x)
     errno = EDOM;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
     return 0.0f / 0.0f;
 #pragma CPROVER check pop
   }
@@ -2755,6 +2774,7 @@ long double log2l(long double x)
     errno = EDOM;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
     return 0.0l / 0.0l;
 #pragma CPROVER check pop
   }
@@ -2829,6 +2849,7 @@ double log10(double x)
     errno = EDOM;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
     return 0.0 / 0.0;
 #pragma CPROVER check pop
   }
@@ -2899,6 +2920,7 @@ float log10f(float x)
     errno = EDOM;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
     return 0.0f / 0.0f;
 #pragma CPROVER check pop
   }
@@ -2969,6 +2991,7 @@ long double log10l(long double x)
     errno = EDOM;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
     return 0.0l / 0.0l;
 #pragma CPROVER check pop
   }
@@ -3033,6 +3056,7 @@ double pow(double x, double y)
     errno = EDOM;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
     return 0.0 / 0.0;
 #pragma CPROVER check pop
   }
@@ -3105,6 +3129,7 @@ double pow(double x, double y)
   else if(isnan(x) || isnan(y))
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
     return 0.0 / 0.0;
 #pragma CPROVER check pop
 
@@ -3181,6 +3206,7 @@ float powf(float x, float y)
     errno = EDOM;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
     return 0.0f / 0.0f;
 #pragma CPROVER check pop
   }
@@ -3256,6 +3282,7 @@ float powf(float x, float y)
   else if(isnanf(x) || isnanf(y))
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
     return 0.0f / 0.0f;
 #pragma CPROVER check pop
 
@@ -3326,6 +3353,7 @@ long double powl(long double x, long double y)
     errno = EDOM;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
     return 0.0l / 0.0l;
 #pragma CPROVER check pop
   }
@@ -3402,6 +3430,7 @@ long double powl(long double x, long double y)
   else if(isnanl(x) || isnanl(y))
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
     return 0.0l / 0.0l;
 #pragma CPROVER check pop
 
@@ -3610,6 +3639,7 @@ double __builtin_powi(double x, int y)
   else if(isnan(x))
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
     return 0.0 / 0.0;
 #pragma CPROVER check pop
 
@@ -3731,6 +3761,7 @@ float __builtin_powif(float x, int y)
   else if(isnanf(x))
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
     return 0.0f / 0.0f;
 #pragma CPROVER check pop
 
@@ -3847,6 +3878,7 @@ long double __builtin_powil(long double x, int y)
   else if(isnan(x))
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
+#pragma CPROVER check disable "nan"
     return 0.0l / 0.0l;
 #pragma CPROVER check pop
 
