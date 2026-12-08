@@ -296,10 +296,15 @@ simplify_exprt::simplify_floatbv_op(const ieee_float_op_exprt &expr)
 {
   const typet &type = expr.type();
 
-  PRECONDITION(type.id() == ID_floatbv);
   PRECONDITION(
     expr.id() == ID_floatbv_plus || expr.id() == ID_floatbv_minus ||
     expr.id() == ID_floatbv_mult || expr.id() == ID_floatbv_div);
+
+  // adjust_float_expressions also binds the rounding mode of operations on
+  // complex numbers, which remove_complex lowers to operations on their
+  // parts
+  if(type.id() != ID_floatbv)
+    return unchanged(expr);
 
   const exprt &op0 = expr.lhs();
   const exprt &op1 = expr.rhs();
