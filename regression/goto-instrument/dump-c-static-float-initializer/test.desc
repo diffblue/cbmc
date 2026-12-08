@@ -1,0 +1,18 @@
+CORE
+main.c
+--dump-c
+^static double q=0\.25;$
+^static float f=1\.5f;$
+^static float g=2\.0f;$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+=FLOAT
+--
+The C front end binds round-to-nearest to the floating-point operations and
+conversions of static initializers, which the initializers then kept:
+--dump-c printed `static double q=FLOAT/(1.0, 4.0, 0);', which is not C, and
+compiling the dumped program failed.  The operations with constant operands
+are now folded to their values.
