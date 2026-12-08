@@ -1,0 +1,13 @@
+CORE
+bool_conversion.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+adjust_float_expressions binds no rounding mode to the conversion of a
+_Bool to a floating-point type, as it is exact; the simplifier folds the
+conversion without one.
