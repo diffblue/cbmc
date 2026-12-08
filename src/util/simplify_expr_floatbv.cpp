@@ -10,6 +10,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "arith_tools.h"
 #include "c_types.h"
+#include "complex_arithmetic.h"
 #include "expr_util.h"
 #include "floatbv_expr.h"
 #include "ieee_float.h"
@@ -169,6 +170,9 @@ simplify_exprt::simplify_floatbv_typecast(const floatbv_typecast_exprt &expr)
   if(dest_type==src_type)
     return expr.op();
 
+  if(dest_type.id() == ID_complex || src_type.id() == ID_complex)
+    return simplify_complex_floatbv_typecast(expr);
+
   const exprt &casted_expr = expr.op();
   const exprt &rounding_mode = expr.rounding_mode();
 
@@ -303,6 +307,8 @@ simplify_exprt::simplify_floatbv_op(const ieee_float_op_exprt &expr)
   // adjust_float_expressions also binds the rounding mode of operations on
   // complex numbers, which remove_complex lowers to operations on their
   // parts
+  if(type.id() == ID_complex)
+    return simplify_complex_floatbv_op(expr);
   if(type.id() != ID_floatbv)
     return unchanged(expr);
 
@@ -360,6 +366,95 @@ simplify_exprt::simplify_floatbv_op(const ieee_float_op_exprt &expr)
   }
 
   return unchanged(expr);
+}
+
+/// whether \p expr is a complex number whose parts are constants
+static bool is_complex_constant(const exprt &expr)
+{
+  return expr.id() == ID_complex &&
+         to_complex_expr(expr).real().is_constant() &&
+         to_complex_expr(expr).imag().is_constant();
+}
+
+simplify_exprt::resultt<>
+simplify_exprt::simplify_complex_floatbv_op(const ieee_float_op_exprt &expr)
+{
+  if(
+    !is_complex_constant(expr.lhs()) || !is_complex_constant(expr.rhs()) ||
+    !expr.rounding_mode().is_constant())
+  {
+    return unchanged(expr);
+  }
+
+  const complex_exprt &lhs = to_complex_expr(expr.lhs());
+  const complex_exprt &rhs = to_complex_expr(expr.rhs());
+  const irep_idt operation = expr.id() == ID_floatbv_plus    ? ID_plus
+                             : expr.id() == ID_floatbv_minus ? ID_minus
+                             : expr.id() == ID_floatbv_mult  ? ID_mult
+                                                             : ID_div;
+  const auto parts = complex_arithmetic(
+    operation,
+    lhs.real(),
+    lhs.imag(),
+    rhs.real(),
+    rhs.imag(),
+    expr.rounding_mode());
+  exprt real = simplify_rec(parts.first).expr;
+  exprt imag = simplify_rec(parts.second).expr;
+  if(!real.is_constant() || !imag.is_constant())
+    return unchanged(expr);
+
+  return complex_exprt{
+    std::move(real), std::move(imag), to_complex_type(expr.type())};
+}
+
+simplify_exprt::resultt<> simplify_exprt::simplify_complex_floatbv_typecast(
+  const floatbv_typecast_exprt &expr)
+{
+  const exprt &op = expr.op();
+  const exprt &rounding_mode = expr.rounding_mode();
+  const typet &dest_type = expr.type();
+  if(!rounding_mode.is_constant())
+    return unchanged(expr);
+
+  auto convert = [this, &rounding_mode](const exprt &part, const typet &type)
+  {
+    return simplify_rec(floatbv_typecast_exprt{part, rounding_mode, type}).expr;
+  };
+
+  if(op.type().id() == ID_complex)
+  {
+    if(!is_complex_constant(op))
+      return unchanged(expr);
+    const complex_exprt &value = to_complex_expr(op);
+
+    if(dest_type.id() != ID_complex)
+    {
+      // the real part
+      exprt result = convert(value.real(), dest_type);
+      if(!result.is_constant())
+        return unchanged(expr);
+      return result;
+    }
+
+    const typet &part_type = to_complex_type(dest_type).subtype();
+    exprt real = convert(value.real(), part_type);
+    exprt imag = convert(value.imag(), part_type);
+    if(!real.is_constant() || !imag.is_constant())
+      return unchanged(expr);
+    return complex_exprt{
+      std::move(real), std::move(imag), to_complex_type(dest_type)};
+  }
+
+  // to a complex number with the imaginary part zero
+  if(!op.is_constant())
+    return unchanged(expr);
+  const typet &part_type = to_complex_type(dest_type).subtype();
+  exprt real = convert(op, part_type);
+  if(!real.is_constant())
+    return unchanged(expr);
+  return complex_exprt{
+    std::move(real), from_integer(0, part_type), to_complex_type(dest_type)};
 }
 
 simplify_exprt::resultt<>
