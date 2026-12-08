@@ -1,0 +1,14 @@
+CORE gcc-only
+static_initializer_complex_rounding.c
+--round-to-minus-inf
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The C front-end binds round-to-nearest to the arithmetic and the
+conversions of complex numbers in static initializers, and remove_complex
+lowers them with that rounding mode.
+The test is gcc-only as it uses __real__ and __imag__, which are keywords
+in GCC, Clang and ARM mode only.

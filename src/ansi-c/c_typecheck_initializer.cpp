@@ -236,6 +236,12 @@ void c_typecheck_baset::do_initializer(symbolt &symbol)
     typecheck_expr(symbol.value);
     do_initializer(symbol.value, symbol.type, true);
 
+    // ISO 9899:2011 F.8.5: the initialization of objects of static or
+    // thread storage duration is done at translation time, unaffected by
+    // the floating-point environment at execution time
+    if(symbol.is_static_lifetime)
+      add_rounding_mode(symbol.value);
+
     // A flexible array may have been initialized, which entails a type change.
     // Note that the type equality test is important: we want to preserve
     // annotations like typedefs or const-ness when the type is otherwise the

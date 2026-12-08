@@ -11,12 +11,16 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "printf_formatter.h"
 
+#include <util/arith_tools.h>
 #include <util/c_types.h>
 #include <util/expr_util.h>
 #include <util/format_constant.h>
+#include <util/ieee_float.h>
 #include <util/pointer_expr.h>
 #include <util/simplify_expr.h>
 #include <util/std_expr.h>
+
+#include <goto-programs/adjust_float_expressions.h>
 
 #include <sstream>
 
@@ -24,7 +28,14 @@ const exprt printf_formattert::make_type(const exprt &src, const typet &dest)
 {
   if(src.type() == dest)
     return src;
-  return simplify_expr(typecast_exprt(src, dest), ns);
+  // The value of the argument as the conversion specification reads it.
+  // A conversion to a floating-point type may round. The trace does not
+  // record the rounding direction at the call, so round to nearest, the
+  // direction at program startup (ISO 9899:1999 F.7.3).
+  exprt result = typecast_exprt{src, dest};
+  adjust_float_expressions(
+    result, from_integer(ieee_floatt::ROUND_TO_EVEN, signed_int_type()));
+  return simplify_expr(std::move(result), ns);
 }
 
 void printf_formattert::operator()(
