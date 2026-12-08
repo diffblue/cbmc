@@ -18,6 +18,104 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/simplify_expr.h>
 #include <util/std_expr.h>
 
+std::optional<mp_integer>
+boolbvt::try_get_constant_index(const exprt &index, const bvt &index_bv) const
+{
+  const irep_idt &type_id = index.type().id();
+  if((type_id != ID_unsignedbv && type_id != ID_signedbv) || index_bv.empty())
+    return std::nullopt;
+
+  mp_integer result = 0;
+  for(std::size_t bit = index_bv.size(); bit > 0; --bit)
+  {
+    const literalt l = index_bv[bit - 1];
+    if(!l.is_constant())
+      return std::nullopt;
+    result = result * 2;
+    if(l.is_true())
+      result += 1;
+  }
+
+  if(type_id == ID_signedbv && index_bv.back().is_true())
+    result -= power(2, index_bv.size());
+
+  return result;
+}
+
+void boolbvt::for_each_matching_array_index(
+  const exprt &index,
+  const bvt &index_bv,
+  const mp_integer &array_size,
+  const std::function<void(const mp_integer &, literalt)> &fn)
+{
+  if(array_size <= 0)
+    return;
+
+  const irep_idt &type_id = index.type().id();
+  const mp_integer max_fast_size = power(2, 62);
+  if(
+    (type_id == ID_unsignedbv || type_id == ID_signedbv) && !index_bv.empty() &&
+    array_size <= max_fast_size)
+  {
+    const std::uint64_t size_u64 = numeric_cast_v<std::uint64_t>(array_size);
+    const bool is_signed = type_id == ID_signedbv;
+    // A statically negative signed index can never match any i >= 0.
+    if(is_signed && index_bv.back().is_constant() && index_bv.back().is_true())
+      return;
+
+    const std::size_t nonneg_bits =
+      is_signed ? (index_bv.size() - 1) : index_bv.size();
+
+    // Any statically true bit at position >= 62 forces the index >= 2^62 >=
+    // array_size.
+    for(std::size_t b = 62; b < nonneg_bits; ++b)
+    {
+      if(index_bv[b].is_constant() && index_bv[b].is_true())
+        return;
+    }
+
+    // Lock all bits outside [0, min(nonneg_bits, 62)) to 0 and lock every
+    // constant bit inside that range to its constant value.
+    std::uint64_t const_mask = ~std::uint64_t{0};
+    std::uint64_t const_val = 0;
+    const std::size_t active_bits = std::min<std::size_t>(nonneg_bits, 62);
+    for(std::size_t b = 0; b < active_bits; ++b)
+    {
+      if(index_bv[b].is_constant())
+      {
+        if(index_bv[b].is_true())
+          const_val |= (std::uint64_t{1} << b);
+      }
+      else
+      {
+        const_mask &= ~(std::uint64_t{1} << b);
+      }
+    }
+
+    std::uint64_t v = const_val;
+    while(v < size_u64)
+    {
+      const literalt eq_lit =
+        bv_utils.equal(index_bv, bv_utils.build_constant(v, index_bv.size()));
+      if(!eq_lit.is_false())
+        fn(mp_integer(v), eq_lit);
+
+      if((v | const_mask) == UINT64_MAX)
+        break;
+      v = (((v | const_mask) + 1) & ~const_mask) | const_val;
+    }
+    return;
+  }
+
+  for(mp_integer i = 0; i < array_size; i = i + 1)
+  {
+    const literalt eq_lit =
+      convert(equal_exprt(index, from_integer(i, index.type())));
+    if(!eq_lit.is_false())
+      fn(i, eq_lit);
+  }
+}
+
 bvt boolbvt::convert_index(const index_exprt &expr)
 {
   const exprt &array=expr.array();
@@ -86,11 +184,18 @@ bvt boolbvt::convert_index(const index_exprt &expr)
     mp_integer array_size =
       numeric_cast_v<mp_integer>(to_constant_expr(array_type.size()));
 
+    bvt index_bv;
     {
       // see if the index address is constant
       // many of these are compacted by simplify_expr
-      // but variable location writes will block this
+      // but variable location writes or pointer_object expressions can block
+      // syntactic constant folding even when the flattened index is constant
       auto maybe_index_value = numeric_cast<mp_integer>(index);
+      if(!maybe_index_value.has_value())
+      {
+        index_bv = convert_bv(index);
+        maybe_index_value = try_get_constant_index(index, index_bv);
+      }
       if(maybe_index_value.has_value())
       {
         return convert_index(array, maybe_index_value.value());
@@ -176,20 +281,23 @@ bvt boolbvt::convert_index(const index_exprt &expr)
       bv_utils.equal_const_register(convert_bv(result)); // Maybe
 #endif
 
-      exprt::operandst::const_iterator it = array.operands().begin();
+      const auto &operands = array.operands();
+      INVARIANT(
+        mp_integer(operands.size()) == array_size,
+        "this loop iterates over the array, so `operands.size()` should match "
+        "`array_size`");
 
-      for(mp_integer i=0; i<array_size; i=i+1)
-      {
-        INVARIANT(
-          it != array.operands().end(),
-          "this loop iterates over the array, so `it` shouldn't be increased "
-          "past the array's end");
-
-        // Cache comparisons and equalities
-        prop.l_set_to_true(convert(implies_exprt(
-          equal_exprt(index, from_integer(i, index.type())),
-          equal_exprt(result, *it++))));
-      }
+      for_each_matching_array_index(
+        index,
+        index_bv,
+        array_size,
+        [&](const mp_integer &i, literalt eq_lit)
+        {
+          prop.l_set_to_true(prop.limplies(
+            eq_lit,
+            convert(
+              equal_exprt(result, operands[numeric_cast_v<std::size_t>(i)]))));
+        });
 
       return bv;
     }
@@ -219,56 +327,61 @@ bvt boolbvt::convert_index(const index_exprt &expr)
       // add implications
 
 #ifdef COMPACT_EQUAL_CONST
-      bv_utils.equal_const_register(convert_bv(index));  // Definitely
+      bv_utils.equal_const_register(index_bv); // Definitely
 #endif
 
       bvt equal_bv;
       equal_bv.resize(width);
 
-      for(mp_integer i=0; i<array_size; i=i+1)
-      {
-        mp_integer offset=i*width;
+      for_each_matching_array_index(
+        index,
+        index_bv,
+        array_size,
+        [&](const mp_integer &i, literalt eq_lit)
+        {
+          const std::size_t offset = numeric_cast_v<std::size_t>(i * width);
 
-        for(std::size_t j=0; j<width; j++)
-          equal_bv[j] = prop.lequal(
-            bv[j], array_bv[numeric_cast_v<std::size_t>(offset + j)]);
+          for(std::size_t j = 0; j < width; j++)
+            equal_bv[j] = prop.lequal(bv[j], array_bv[offset + j]);
 
-        prop.l_set_to_true(prop.limplies(
-          convert(equal_exprt(index, from_integer(i, index.type()))),
-          prop.land(equal_bv)));
-      }
+          prop.l_set_to_true(prop.limplies(eq_lit, prop.land(equal_bv)));
+        });
     }
     else
     {
       bv.resize(width);
 
 #ifdef COMPACT_EQUAL_CONST
-      bv_utils.equal_const_register(convert_bv(index));  // Definitely
+      bv_utils.equal_const_register(index_bv); // Definitely
 #endif
-
-      typet constant_type=index.type(); // type of index operand
 
       DATA_INVARIANT(
         array_size > 0,
         "non-positive array sizes are forbidden in goto programs");
 
-      for(mp_integer i=0; i<array_size; i=i+1)
-      {
-        literalt e =
-          convert(equal_exprt(index, from_integer(i, constant_type)));
-
-        mp_integer offset=i*width;
-
-        for(std::size_t j=0; j<width; j++)
+      bool first = true;
+      for_each_matching_array_index(
+        index,
+        index_bv,
+        array_size,
+        [&](const mp_integer &i, literalt e)
         {
-          literalt l = array_bv[numeric_cast_v<std::size_t>(offset + j)];
+          const std::size_t offset = numeric_cast_v<std::size_t>(i * width);
 
-          if(i==0) // this initializes bv
-            bv[j]=l;
-          else
-            bv[j]=prop.lselect(e, l, bv[j]);
-        }
-      }
+          for(std::size_t j = 0; j < width; j++)
+          {
+            literalt l = array_bv[offset + j];
+
+            if(first) // this initializes bv
+              bv[j] = l;
+            else
+              bv[j] = prop.lselect(e, l, bv[j]);
+          }
+          first = false;
+        });
+
+      if(first)
+        bv = prop.new_variables(width);
     }
   }
   else

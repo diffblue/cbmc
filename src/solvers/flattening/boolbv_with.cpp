@@ -135,8 +135,15 @@ void boolbvt::convert_with_array(
     "convert_with_array: unexpected new_value operand width",
     irep_pretty_diagnosticst{type});
 
-  // Is the index a constant?
-  if(const auto index_value_opt = numeric_cast<mp_integer>(index))
+  // Is the index a constant (either syntactically or after flattening)?
+  auto index_value_opt = numeric_cast<mp_integer>(index);
+  bvt index_bv;
+  if(!index_value_opt.has_value())
+  {
+    index_bv = convert_bv(index);
+    index_value_opt = try_get_constant_index(index, index_bv);
+  }
+  if(index_value_opt.has_value())
   {
     // Yes, it is!
     next_bv=prev_bv;
@@ -153,21 +160,21 @@ void boolbvt::convert_with_array(
     return;
   }
 
-  typet counter_type = index.type();
+  next_bv = prev_bv;
 
-  for(mp_integer i=0; i<size; i=i+1)
-  {
-    exprt counter=from_integer(i, counter_type);
+  for_each_matching_array_index(
+    index,
+    index_bv,
+    *size,
+    [&](const mp_integer &i, literalt eq_lit)
+    {
+      const std::size_t offset =
+        numeric_cast_v<std::size_t>(i * new_value_bv.size());
 
-    literalt eq_lit = convert(equal_exprt(index, counter));
-
-    const std::size_t offset =
-      numeric_cast_v<std::size_t>(i * new_value_bv.size());
-
-    for(std::size_t j = 0; j < new_value_bv.size(); j++)
-      next_bv[offset + j] =
-        prop.lselect(eq_lit, new_value_bv[j], prev_bv[offset + j]);
-  }
+      for(std::size_t j = 0; j < new_value_bv.size(); j++)
+        next_bv[offset + j] =
+          prop.lselect(eq_lit, new_value_bv[j], prev_bv[offset + j]);
+    });
 }
 
 void boolbvt::convert_with_struct(

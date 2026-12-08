@@ -1,0 +1,11 @@
+CORE
+main.c
+--object-bits 12 --no-simplify
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+--
+Checks constant-after-flattening and partially-constant array indices with
+simplification disabled so boolbv_index and boolbv_with exercise the flattened
+constant-bit paths directly.
