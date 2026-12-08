@@ -575,6 +575,15 @@ __CPROVER_Float128 expf128(__CPROVER_Float128 x)
   // of Schraudolph's paper
   int32_t lower = exp_a_x - 5641;
   int32_t upper = exp_a_x + 1;
+  // The approximation holds for the encodings of normal numbers. Keep the
+  // result a non-negative number: below the least normal one, the integer
+  // can be negative, and above the largest finite one, it can encode a NaN.
+  if(lower < 0)
+    lower = 0;
+  if(upper < 0)
+    upper = 0;
+  else if(upper > 0x7FFF0000)
+    upper = 0x7FFF0000;
   int32_t result = __VERIFIER_nondet_int32_t();
   __CPROVER_assume(result >= lower);
   __CPROVER_assume(result <= upper);
@@ -836,6 +845,10 @@ __CPROVER_Float128 fmodf128(__CPROVER_Float128 x, __CPROVER_Float128 y);
 
 __CPROVER_Float128 powf128(__CPROVER_Float128 x, __CPROVER_Float128 y)
 {
+  // whether y is an odd integer, without fmod: y / 2 is exact
+  const int y_odd = __CPROVER_isfinitef128(y) &&
+                    __CPROVER_round_to_integralf128(y, 3) == y &&
+                    __CPROVER_round_to_integralf128(y / 2, 3) != y / 2;
   // see man pow (https://linux.die.net/man/3/pow)
   if(
     __CPROVER_isfinitef128(x) && __CPROVER_signf128(x) &&
@@ -854,7 +867,7 @@ __CPROVER_Float128 powf128(__CPROVER_Float128 x, __CPROVER_Float128 y)
     return 1;
   else if(x == 0 && !__CPROVER_signf128(y))
   {
-    if(nearbyintf128(y) == y && fabsf128(fmodf128(y, 2)) == 1)
+    if(y_odd)
       return x;
     else
       return +0.0;
@@ -883,14 +896,14 @@ __CPROVER_Float128 powf128(__CPROVER_Float128 x, __CPROVER_Float128 y)
   {
     if(__CPROVER_signf128(y))
     {
-      if(nearbyintf128(y) == y && fabsf128(fmodf128(y, 2)) == 1)
+      if(y_odd)
         return -0.0;
       else
         return +0.0;
     }
     else
     {
-      if(nearbyintf128(y) == y && fabsf128(fmodf128(y, 2)) == 1)
+      if(y_odd)
         return -__CPROVER_inff128();
       else
         return __CPROVER_inff128();
@@ -908,9 +921,7 @@ __CPROVER_Float128 powf128(__CPROVER_Float128 x, __CPROVER_Float128 y)
     errno = ERANGE;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-overflow"
-    if(
-      __CPROVER_signf128(x) && nearbyintf128(y) == y &&
-      fabsf128(fmodf128(y, 2)) == 1)
+    if(__CPROVER_signf128(x) && y_odd)
     {
       return -__CPROVER_inff128();
     }
@@ -942,7 +953,8 @@ __CPROVER_Float128 powf128(__CPROVER_Float128 x, __CPROVER_Float128 y)
   {
     __CPROVER_Float128 f;
     int32_t i[sizeof(__CPROVER_Float128) / sizeof(int32_t)];
-  } u = {x};
+  } u = {fabsf128(x)};
+  const int negative = __CPROVER_signf128(x) && y_odd;
 #if !defined(__BYTE_ORDER__) || __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
   int32_t exponent = u.i[sizeof(__CPROVER_Float128) / sizeof(int32_t) - 1];
 #else
@@ -959,10 +971,22 @@ __CPROVER_Float128 powf128(__CPROVER_Float128 x, __CPROVER_Float128 y)
     errno = ERANGE;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-overflow"
-    return y > 0 ? __CPROVER_inff128() : (__CPROVER_Float128)0.0;
+    return mult_result > 0
+             ? (negative ? -__CPROVER_inff128() : __CPROVER_inff128())
+             : (negative ? -(__CPROVER_Float128)0.0 : (__CPROVER_Float128)0.0);
 #pragma CPROVER check pop
   }
   int32_t result = (int32_t)mult_result + (bias + exp_c);
+  // The approximation holds for the encodings of normal numbers. Keep the
+  // result a non-negative number: below the least normal one, the integer
+  // can be negative, and above the largest finite one, it can encode a NaN.
+  if(result < 0)
+    result = 0;
+  else if(result > 0x7FFF0000)
+    result = 0x7FFF0000;
+  // the sign of a negative x raised to an odd integer
+  if(negative)
+    result = (int32_t)((uint32_t)result | 0x80000000u);
 
   union U result_u = {.i = {0}};
 #if !defined(__BYTE_ORDER__) || __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
