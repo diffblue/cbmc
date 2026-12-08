@@ -1269,18 +1269,10 @@ simplify_exprt::simplify_typecast(const typecast_exprt &expr)
         return f.to_expr();
       }
 
-      if(expr_type_id==ID_floatbv)
-      {
-        // int to float
-        const floatbv_typet &f_expr_type=
-          to_floatbv_type(expr_type);
-
-        auto rm = ieee_floatt::rounding_modet::ROUND_TO_EVEN;
-        ieee_floatt f(f_expr_type, rm);
-        f.from_integer(int_value);
-
-        return f.to_expr();
-      }
+      // A conversion of an integer to a floating-point type may round,
+      // but a typecast_exprt carries no rounding mode, which
+      // adjust_float_expressions adds by making it a
+      // floatbv_typecast_exprt; simplify_floatbv_typecast folds that one.
 
       if(expr_type_id==ID_rational)
       {
@@ -1327,12 +1319,7 @@ simplify_exprt::simplify_typecast(const typecast_exprt &expr)
         // cast from float to int
         return from_integer(f.to_integer(), expr_type);
       }
-      else if(expr_type_id==ID_floatbv)
-      {
-        // float to double or double to float
-        f.change_spec(ieee_float_spect(to_floatbv_type(expr_type)));
-        return f.to_expr();
-      }
+      // A conversion to another floating-point type may round, see above.
       else if(expr_type_id==ID_fixedbv)
       {
         fixedbvt fixedbv;
