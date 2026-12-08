@@ -39,6 +39,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "c_typecheck_base.h"
 #include "expr2c.h"
 #include "gcc_conditional_expression.h"
+#include "gcc_types.h"
 #include "padding.h"
 #include "type2name.h"
 
@@ -3242,10 +3243,11 @@ exprt c_typecheck_baset::do_special_functions(
             arguments[4],
             arguments[3])))); // subnormal
   }
-  else if(identifier==CPROVER_PREFIX "isnanf" ||
-          identifier==CPROVER_PREFIX "isnand" ||
-          identifier==CPROVER_PREFIX "isnanld" ||
-          identifier=="__builtin_isnan")
+  else if(
+    identifier == CPROVER_PREFIX "isnanf" ||
+    identifier == CPROVER_PREFIX "isnand" ||
+    identifier == CPROVER_PREFIX "isnanld" ||
+    identifier == CPROVER_PREFIX "isnanf128" || identifier == "__builtin_isnan")
   {
     if(expr.arguments().size()!=1)
     {
@@ -3274,6 +3276,7 @@ exprt c_typecheck_baset::do_special_functions(
     identifier == CPROVER_PREFIX "isfinitef" ||
     identifier == CPROVER_PREFIX "isfinited" ||
     identifier == CPROVER_PREFIX "isfiniteld" ||
+    identifier == CPROVER_PREFIX "isfinitef128" ||
     identifier == "__builtin_isfinite")
   {
     if(expr.arguments().size()!=1)
@@ -3333,9 +3336,24 @@ exprt c_typecheck_baset::do_special_functions(
     return std::move(infl_expr);
   }
   else if(
+    identifier == CPROVER_PREFIX "inff128" ||
+    identifier == "__builtin_inff128" || identifier == "__builtin_huge_valf128")
+  {
+    constant_exprt inff128_expr =
+      ieee_floatt::plus_infinity(
+        ieee_float_spect{to_floatbv_type(gcc_float128_type())})
+        .to_expr();
+    // keep the C type _Float128
+    inff128_expr.type() = gcc_float128_type();
+    inff128_expr.add_source_location() = source_location;
+
+    return std::move(inff128_expr);
+  }
+  else if(
     identifier == CPROVER_PREFIX "round_to_integralf" ||
     identifier == CPROVER_PREFIX "round_to_integrald" ||
-    identifier == CPROVER_PREFIX "round_to_integralld")
+    identifier == CPROVER_PREFIX "round_to_integralld" ||
+    identifier == CPROVER_PREFIX "round_to_integralf128")
   {
     if(expr.arguments().size() != 2)
     {
@@ -3361,7 +3379,8 @@ exprt c_typecheck_baset::do_special_functions(
     identifier == CPROVER_PREFIX "imaxabs" ||
     identifier == CPROVER_PREFIX "fabs" ||
     identifier == CPROVER_PREFIX "fabsf" ||
-    identifier == CPROVER_PREFIX "fabsl")
+    identifier == CPROVER_PREFIX "fabsl" ||
+    identifier == CPROVER_PREFIX "fabsf128")
   {
     if(expr.arguments().size()!=1)
     {
@@ -3380,7 +3399,8 @@ exprt c_typecheck_baset::do_special_functions(
   else if(
     identifier == CPROVER_PREFIX "fmod" ||
     identifier == CPROVER_PREFIX "fmodf" ||
-    identifier == CPROVER_PREFIX "fmodl")
+    identifier == CPROVER_PREFIX "fmodl" ||
+    identifier == CPROVER_PREFIX "fmodf128")
   {
     if(expr.arguments().size() != 2)
     {
@@ -3404,7 +3424,8 @@ exprt c_typecheck_baset::do_special_functions(
   else if(
     identifier == CPROVER_PREFIX "remainder" ||
     identifier == CPROVER_PREFIX "remainderf" ||
-    identifier == CPROVER_PREFIX "remainderl")
+    identifier == CPROVER_PREFIX "remainderl" ||
+    identifier == CPROVER_PREFIX "remainderf128")
   {
     if(expr.arguments().size() != 2)
     {
@@ -3427,7 +3448,8 @@ exprt c_typecheck_baset::do_special_functions(
   }
   else if(
     identifier == CPROVER_PREFIX "fma" || identifier == CPROVER_PREFIX "fmaf" ||
-    identifier == CPROVER_PREFIX "fmal")
+    identifier == CPROVER_PREFIX "fmal" ||
+    identifier == CPROVER_PREFIX "fmaf128")
   {
     if(expr.arguments().size() != 3)
     {
@@ -3493,10 +3515,11 @@ exprt c_typecheck_baset::do_special_functions(
 
     return std::move(old_expr);
   }
-  else if(identifier==CPROVER_PREFIX "isinff" ||
-          identifier==CPROVER_PREFIX "isinfd" ||
-          identifier==CPROVER_PREFIX "isinfld" ||
-          identifier=="__builtin_isinf")
+  else if(
+    identifier == CPROVER_PREFIX "isinff" ||
+    identifier == CPROVER_PREFIX "isinfd" ||
+    identifier == CPROVER_PREFIX "isinfld" ||
+    identifier == CPROVER_PREFIX "isinff128" || identifier == "__builtin_isinf")
   {
     if(expr.arguments().size()!=1)
     {
@@ -3554,10 +3577,12 @@ exprt c_typecheck_baset::do_special_functions(
         from_integer(1, expr.type())),
       from_integer(0, expr.type()));
   }
-  else if(identifier == CPROVER_PREFIX "isnormalf" ||
-          identifier == CPROVER_PREFIX "isnormald" ||
-          identifier == CPROVER_PREFIX "isnormalld" ||
-          identifier == "__builtin_isnormal")
+  else if(
+    identifier == CPROVER_PREFIX "isnormalf" ||
+    identifier == CPROVER_PREFIX "isnormald" ||
+    identifier == CPROVER_PREFIX "isnormalld" ||
+    identifier == CPROVER_PREFIX "isnormalf128" ||
+    identifier == "__builtin_isnormal")
   {
     if(expr.arguments().size()!=1)
     {
@@ -3582,12 +3607,13 @@ exprt c_typecheck_baset::do_special_functions(
 
     return typecast_exprt::conditional_cast(isnormal_expr, expr.type());
   }
-  else if(identifier==CPROVER_PREFIX "signf" ||
-          identifier==CPROVER_PREFIX "signd" ||
-          identifier==CPROVER_PREFIX "signld" ||
-          identifier=="__builtin_signbit" ||
-          identifier=="__builtin_signbitf" ||
-          identifier=="__builtin_signbitl")
+  else if(
+    identifier == CPROVER_PREFIX "signf" ||
+    identifier == CPROVER_PREFIX "signd" ||
+    identifier == CPROVER_PREFIX "signld" ||
+    identifier == CPROVER_PREFIX "signf128" ||
+    identifier == "__builtin_signbit" || identifier == "__builtin_signbitf" ||
+    identifier == "__builtin_signbitl")
   {
     if(expr.arguments().size()!=1)
     {
