@@ -9,9 +9,14 @@ Author: Diffblue
 #include <util/arith_tools.h>
 #include <util/bitvector_expr.h>
 #include <util/bitvector_types.h>
+#include <util/c_types.h>
 #include <util/config.h>
+#include <util/cprover_prefix.h>
+#include <util/ieee_float.h>
+#include <util/std_code.h>
 
 #include <ansi-c/expr2c.h>
+#include <ansi-c/gcc_types.h>
 #include <testing-utils/empty_namespace.h>
 #include <testing-utils/use_catch.h>
 
@@ -61,4 +66,20 @@ TEST_CASE("ror_2_c_conversion_signed", "[core][ansi-c][expr2c]")
   CHECK(
     expr2c(ror, empty_namespace) ==
     "(unsigned int)31 >> 3 % 32 | (unsigned int)31 << 32 - 3 % 32");
+}
+
+TEST_CASE("floating-point types to C", "[core][ansi-c][expr2c]")
+{
+  config.ansi_c.mode = configt::ansi_ct::flavourt::GCC;
+  config.ansi_c.set_arch_spec_x86_64();
+  // _Float128 has the width of long double on x86_64, but is not it
+  CHECK(type2c(gcc_float128_type(), empty_namespace) == "_Float128");
+  CHECK(type2c(gcc_float32_type(), empty_namespace) == "_Float32");
+  CHECK(type2c(long_double_type(), empty_namespace) == "long double");
+  // a format of no C type, and its declarator
+  const floatbv_typet other = ieee_float_spect{20, 7}.to_type();
+  CHECK(type2c(other, empty_namespace) == CPROVER_PREFIX "floatbv[28][20]");
+  CHECK(
+    expr2c(code_frontend_declt{symbol_exprt{"x", other}}, empty_namespace) ==
+    CPROVER_PREFIX "floatbv[28][20] x;");
 }
