@@ -663,6 +663,18 @@ bool c_preprocess_gcc_clang(
   for(const std::string macro : {"_LP64", "__LP64__"})
     argv.push_back((lp64 ? "-D" : "-U") + macro);
 
+  // The byte order of the target, which need not be the host's, as
+  // GCC and Clang predefine it: for example with --arch s390x on x86_64
+  const std::string byte_order =
+    config.ansi_c.endianness == configt::ansi_ct::endiannesst::IS_BIG_ENDIAN
+      ? "__ORDER_BIG_ENDIAN__"
+      : "__ORDER_LITTLE_ENDIAN__";
+  for(const std::string macro : {"__BYTE_ORDER__", "__FLOAT_WORD_ORDER__"})
+  {
+    argv.push_back("-U" + macro);
+    argv.push_back("-D" + macro + "=" + byte_order);
+  }
+
   for(const auto &define : config.ansi_c.defines)
     argv.push_back("-D" + define);
 

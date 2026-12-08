@@ -1,0 +1,12 @@
+CORE
+main.c
+--arch s390x
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+GCC and Clang predefine the byte order of the host, which the library
+models of expl, logl and powl, for example, rely on. Requires a GCC or
+Clang preprocessor.
