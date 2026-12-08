@@ -13,6 +13,8 @@ Author: Michael Tautschnig
 #include <util/c_types.h>
 #include <util/cmdline.h>
 #include <util/config.h>
+#include <util/floatbv_expr.h>
+#include <util/ieee_float.h>
 #include <util/mathematical_expr.h>
 #include <util/namespace.h>
 #include <util/pointer_expr.h>
@@ -807,5 +809,69 @@ TEST_CASE(
     const auto index_of =
       application(ID_cprover_string_index_of_func, {s}, index_type);
     REQUIRE(simplify_expr(index_of, ns) == index_of);
+  }
+}
+
+TEST_CASE(
+  "Simplify floating-point operations only with a rounding mode",
+  "[core][util]")
+{
+  // 1 + 2^-60 rounds to 1 to nearest and to the next double upward, and
+  // 2^24 + 1 rounds to 2^24 to nearest and to 2^24 + 2 upward: without a
+  // rounding mode, neither has one value
+  const ieee_float_spect double_spec = ieee_float_spect::double_precision();
+  const ieee_float_spect float_spec = ieee_float_spect::single_precision();
+  const signedbv_typet int_type{32};
+  auto double_constant = [&double_spec](double d)
+  {
+    ieee_float_valuet value{double_spec};
+    value.from_double(d);
+    return value.to_expr();
+  };
+  const exprt one = double_constant(1.0);
+  const exprt tiny = double_constant(0x1p-60);
+  const exprt big = from_integer(16777217, int_type);
+  const exprt to_nearest = from_integer(ieee_floatt::ROUND_TO_EVEN, int_type);
+  const exprt upward = from_integer(ieee_floatt::ROUND_TO_PLUS_INF, int_type);
+
+  SECTION("Plain operations and conversions stay")
+  {
+    const exprt sum = plus_exprt{one, tiny};
+    REQUIRE(simplify_expr(sum, empty_namespace) == sum);
+    // 0.1 * 3 is not a double
+    const exprt product =
+      mult_exprt{double_constant(0.1), double_constant(3.0)};
+    REQUIRE(simplify_expr(product, empty_namespace) == product);
+    const exprt from_int = typecast_exprt{big, float_spec.to_type()};
+    REQUIRE(simplify_expr(from_int, empty_namespace) == from_int);
+    const exprt narrowing = typecast_exprt{one, float_spec.to_type()};
+    REQUIRE(simplify_expr(narrowing, empty_namespace) == narrowing);
+  }
+
+  SECTION("Operations with a rounding mode fold")
+  {
+    REQUIRE(
+      simplify_expr(
+        ieee_float_op_exprt{one, ID_floatbv_plus, tiny, to_nearest},
+        empty_namespace) == one);
+    REQUIRE(
+      simplify_expr(
+        ieee_float_op_exprt{one, ID_floatbv_plus, tiny, upward},
+        empty_namespace) == double_constant(1.0 + 0x1p-52));
+
+    auto float_constant = [&float_spec](float f)
+    {
+      ieee_float_valuet value{float_spec};
+      value.from_float(f);
+      return value.to_expr();
+    };
+    REQUIRE(
+      simplify_expr(
+        floatbv_typecast_exprt{big, to_nearest, float_spec.to_type()},
+        empty_namespace) == float_constant(16777216.0f));
+    REQUIRE(
+      simplify_expr(
+        floatbv_typecast_exprt{big, upward, float_spec.to_type()},
+        empty_namespace) == float_constant(16777218.0f));
   }
 }
