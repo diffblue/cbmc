@@ -19,9 +19,11 @@
 
 #include <solvers/smt2/smt2_conv.h>
 #include <solvers/smt2/smt2_dec.h>
+#include <solvers/smt2/smt2_parser.h>
 #include <testing-utils/use_catch.h>
 
 #include <regex>
+#include <sstream>
 
 TEST_CASE(
   "smt2_convt::convert_identifier character escaping.",
@@ -1189,4 +1191,35 @@ TEST_CASE(
   CHECK(
     result.find("(|struct.0.S::y| (|update-struct.0.S::x| s ") !=
     std::string::npos);
+}
+
+TEST_CASE(
+  "smt2_convt stores a Boolean into a bit-vector array element",
+  "[core][solvers][smt2]")
+{
+  // Yices declares the elements of a Boolean array as (_ BitVec 1)
+  symbol_tablet symbol_table;
+  namespacet ns(symbol_table);
+  std::ostringstream out;
+  smt2_convt conv(ns, "test", "", "QF_AUFBV", smt2_convt::solvert::YICES, out);
+  const unsignedbv_typet index_type{8};
+  array_typet array_type{bool_typet{}, from_integer(2, index_type)};
+  array_type.index_type_nonconst() = index_type;
+  const symbol_exprt a{"a", array_type}, b{"b", array_type};
+  const symbol_exprt d{"d", bool_typet{}};
+  conv.set_to_true(
+    equal_exprt{b, with_exprt{a, from_integer(0, index_type), d}});
+
+  // the declarations and the assertion, with sorts checked by the parser
+  std::istringstream lines{out.str()};
+  std::string text, line;
+  while(std::getline(lines, line))
+    if(
+      line.rfind("(declare-fun", 0) == 0 || line.rfind("(define-fun", 0) == 0 ||
+      line.rfind("(assert", 0) == 0)
+      text += line + '\n';
+  REQUIRE(text.find("(store ") != std::string::npos);
+  std::istringstream in{text};
+  smt2_parsert parser{in};
+  REQUIRE_NOTHROW(parser.parse());
 }
