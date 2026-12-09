@@ -24,23 +24,34 @@ class ui_message_handlert;
 /// Options that affect how the properties of a run are reported.
 struct property_report_optionst
 {
-  /// Do not list properties that passed in the plain-text report.
+  /// Do not list passing properties in the plain-text report.
   bool hide_passing_properties;
+
+  /// Do not list passing properties of CBMC's built-in library in the
+  /// plain-text report.
+  bool hide_passing_library_properties;
 
   /// Take the report options from \p options, see
   /// \ref PARSE_OPTIONS_PROPERTY_REPORT.
   explicit property_report_optionst(const optionst &options);
 };
 
-#define OPT_PROPERTY_REPORT "(hide-passing-properties)"
+#define OPT_PROPERTY_REPORT                                                    \
+  "(hide-passing-properties)"                                                  \
+  "(hide-passing-library-properties)"
 
 #define HELP_PROPERTY_REPORT                                                   \
-  " {y--hide-passing-properties} \t do not list properties that passed in"     \
-  " the plain-text report\n"
+  " {y--hide-passing-properties} \t do not list passing properties in the"     \
+  " plain-text report, including those of the built-in library (implies"       \
+  " {y--hide-passing-library-properties})\n"                                   \
+  " {y--hide-passing-library-properties} \t do not list passing properties"    \
+  " of the built-in library in the plain-text report\n"
 
 #define PARSE_OPTIONS_PROPERTY_REPORT(cmdline, options)                        \
   if(cmdline.isset("hide-passing-properties"))                                 \
-    options.set_option("hide-passing-properties", true);
+    options.set_option("hide-passing-properties", true);                       \
+  if(cmdline.isset("hide-passing-library-properties"))                         \
+    options.set_option("hide-passing-library-properties", true);
 
 void report_success(ui_message_handlert &);
 void report_failure(ui_message_handlert &);

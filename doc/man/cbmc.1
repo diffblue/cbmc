@@ -609,7 +609,14 @@ give a compact trace
 give a stack trace only
 .TP
 \fB\-\-hide\-passing\-properties\fR
-do not list properties that passed in the plain-text report
+do not list passing properties in the plain-text report, including those of
+the built-in library; this implies
+\fB\-\-hide\-passing\-library\-properties\fR
+.TP
+\fB\-\-hide\-passing\-library\-properties\fR
+do not list passing properties of the built-in library in the plain-text
+report; properties instantiated at user call sites are not treated as
+built-in library properties
 .TP
 \fB\-\-flush\fR
 flush every line of output
