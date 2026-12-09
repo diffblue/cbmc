@@ -1,4 +1,4 @@
-CORE broken-cprover-smt-backend no-new-smt
+CORE no-new-smt
 main.c
 --little-endian
 ^EXIT=0$
@@ -10,8 +10,6 @@ main.c
 Reads the bits of nondeterministic floats through unions. Under the FPA
 theory (--cprover-smt2, or --fpa with an external solver), smt2_convt has
 to turn these floats into bit-vectors. It used to fail an invariant in
-flatten2bv for any float that is not a constant.
-The test is tagged broken-cprover-smt-backend because the cprover-smt2
-encoding does not use datatypes, and converts the float member of the
-struct into a FloatingPoint term inside a bit-vector. fpa.desc and
-union-literal.desc cover the FPA paths.
+flatten2bv for any float that is not a constant. Without datatypes, as with
+--cprover-smt2, it also converted the float member of the struct into a
+FloatingPoint term inside a bit-vector.
