@@ -117,7 +117,19 @@ exprt pointer_logict::pointer_expr(
   }
   auto deep_object_opt =
     get_subexpression_at_offset(object_expr, pointer.offset, subtype, ns);
-  CHECK_RETURN(deep_object_opt.has_value());
+  if(!deep_object_opt.has_value())
+  {
+    // There is no part of the object of the pointee type at this offset, for
+    // example because the pointee type has no size. Show the byte address.
+    const address_of_exprt object_address{object_expr};
+    if(pointer.offset == bytest{0})
+      return typecast_exprt::conditional_cast(object_address, type);
+    return typecast_exprt::conditional_cast(
+      plus_exprt(
+        typecast_exprt(object_address, pointer_type(char_type())),
+        from_integer(pointer.offset, pointer_diff_type())),
+      type);
+  }
   exprt deep_object = deep_object_opt.value();
   simplify(deep_object, ns);
   if(
