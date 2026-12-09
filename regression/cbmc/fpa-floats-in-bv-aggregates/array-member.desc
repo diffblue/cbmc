@@ -1,0 +1,11 @@
+CORE no-new-smt
+array-member.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+As array-of-structs.desc, for an array of floats in a struct, which is a
+bit-vector as well. The updated element was written as a FloatingPoint term.

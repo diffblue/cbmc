@@ -433,6 +433,9 @@ TEST_CASE(
   a_type.index_type_nonconst() = unsignedbv_typet{8};
   const union_typet ua_type{{struct_union_typet::componentt{"a", a_type}}};
   const union_typet us_type{{struct_union_typet::componentt{"s", s_type}}};
+  // a struct with an array of floats, which is a bit-vector without datatypes
+  const struct_typet sa_type{{struct_union_typet::componentt{"a", a_type}}};
+  const symbol_exprt sa{"sa", sa_type};
 
   const std::vector<std::pair<std::string, exprt>> cases{
     {"union",
@@ -455,6 +458,22 @@ TEST_CASE(
        b32}},
     {"typecast of a struct",
      equal_exprt{typecast_exprt{struct_exprt{{x}, s_type}, bv32}, b32}},
+    {"with on a struct",
+     equal_exprt{
+       typecast_exprt{
+         with_exprt{symbol_exprt{"s", s_type}, member_designatort{"f"}, x},
+         bv32},
+       b32}},
+    {"with on an array in a struct",
+     equal_exprt{
+       with_exprt{
+         sa,
+         member_designatort{"a"},
+         with_exprt{
+           member_exprt{sa, "a", a_type},
+           from_integer(0, unsignedbv_typet{8}),
+           x}},
+       symbol_exprt{"sb", sa_type}}},
     {"concatenation", equal_exprt{concatenation_exprt{{x, x}, bv64}, b64}},
     {"bitand", equal_exprt{multi_ary_exprt{ID_bitand, {x, x}, bv32}, b32}},
     {"bitor", equal_exprt{multi_ary_exprt{ID_bitor, {x, x}, bv32}, b32}},
