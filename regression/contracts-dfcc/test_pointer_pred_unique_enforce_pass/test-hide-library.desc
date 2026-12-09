@@ -1,0 +1,18 @@
+CORE dfcc-only
+main.c
+--dfcc main --enforce-contract foo _ --arrays-uf-always --slice-formula --hide-passing-library-properties
+^\d+ passing properties of CBMC's built-in library not listed:$
+^  CBMC's contracts library \(\d+\): assertion \d+, bit count \d+, pointer dereference \d+, unwind \d+$
+^  CBMC's model of malloc \(\d+\): assertion \d+$
+^To list these properties, rerun without --hide-passing-library-properties.$
+^\*\* 0 of \d+ failed \(1 iterations\)$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^\[__CPROVER_contracts_
+^\[malloc\.
+--
+The library option enumerates every hidden property class and distinguishes
+CBMC's contracts library from its model of malloc. All properties remain
+checked and counted.
