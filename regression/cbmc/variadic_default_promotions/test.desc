@@ -1,0 +1,14 @@
+CORE
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Arguments of type float and of integer types narrower than int that match the
+ellipsis must undergo the default argument promotions, so that va_arg with
+double or int reads the value that was passed.
+Arguments of CPROVER primitives that are declared with an ellipsis, such as
+__CPROVER_fpclassify, are not promoted.
