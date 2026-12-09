@@ -133,18 +133,21 @@ exprt pointer_logict::pointer_expr(
   if(be.offset() == 0)
     return typecast_exprt::conditional_cast(base, type);
 
+  // be.op() may be a part of the object, such as an array element, so the
+  // offset into be.op() may differ from the offset into the object
+  const bytest part_offset =
+    numeric_cast_v<bytest>(to_constant_expr(be.offset()));
   const auto object_size = pointer_offset_size(be.op().type(), ns);
   if(object_size.has_value() && *object_size <= bytest{1})
   {
     return typecast_exprt::conditional_cast(
-      plus_exprt(base, from_integer(pointer.offset, pointer_diff_type())),
-      type);
+      plus_exprt(base, from_integer(part_offset, pointer_diff_type())), type);
   }
-  else if(object_size.has_value() && pointer.offset % *object_size == bytest{0})
+  else if(object_size.has_value() && part_offset % *object_size == bytest{0})
   {
     return typecast_exprt::conditional_cast(
       plus_exprt(
-        base, from_integer(pointer.offset / *object_size, pointer_diff_type())),
+        base, from_integer(part_offset / *object_size, pointer_diff_type())),
       type);
   }
   else
@@ -152,7 +155,7 @@ exprt pointer_logict::pointer_expr(
     return typecast_exprt::conditional_cast(
       plus_exprt(
         typecast_exprt(base, pointer_type(char_type())),
-        from_integer(pointer.offset, pointer_diff_type())),
+        from_integer(part_offset, pointer_diff_type())),
       type);
   }
 }
