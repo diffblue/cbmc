@@ -18,6 +18,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/c_types.h>
 #include <util/config.h>
 #include <util/exception_utils.h>
+#include <util/expr_initializer.h>
 #include <util/expr_iterator.h>
 #include <util/expr_util.h>
 #include <util/find_symbols.h>
@@ -5520,12 +5521,32 @@ void smt2_convt::unflatten(
       mp_integer size =
         numeric_cast_v<mp_integer>(to_constant_expr(array_type.size()));
 
-      for(mp_integer i = 1; i < size; ++i)
+      // cvc5 requires the argument of (as const ...) to be a value. Use a
+      // constant array of zeros as the base then, and store all elements, if
+      // there is a zero of the element type. Array constants are defined in
+      // find_symbols, which has not seen this one.
+      std::optional<exprt> zero =
+        use_as_const && solver == solvert::CVC5
+          ? zero_initializer(array_type.element_type(), source_locationt{}, ns)
+          : std::nullopt;
+      if(zero.has_value() && has_subexpr(*zero, ID_array))
+        zero.reset();
+      const mp_integer first_stored = zero.has_value() ? 0 : 1;
+
+      for(mp_integer i = first_stored; i < size; ++i)
         out << "(store ";
 
-      // Build a constant array filled with element 0 as the base, then
-      // overwrite indices 1..N-1 via (store ...).
-      if(use_as_const)
+      // Build a constant array filled with zeros or with element 0 as the
+      // base, then overwrite the other indices via (store ...).
+      if(zero.has_value())
+      {
+        out << "((as const ";
+        convert_type(array_type);
+        out << ") ";
+        convert_expr(*zero);
+        out << ") ";
+      }
+      else if(use_as_const)
       {
         out << "((as const ";
         convert_type(array_type);
@@ -5546,15 +5567,19 @@ void smt2_convt::unflatten(
         convert_type(array_type.index_type());
         out << ")) ";
       }
-      // use element at index 0 as default value
-      unflatten(wheret::BEGIN, array_type.element_type(), nesting + 1);
-      out << "((_ extract " << subtype_width - 1 << " "
-          << "0) ?ufop" << nesting << ")";
-      unflatten(wheret::END, array_type.element_type(), nesting + 1);
-      out << ") ";
+      if(!zero.has_value())
+      {
+        // use element at index 0 as default value
+        unflatten(wheret::BEGIN, array_type.element_type(), nesting + 1);
+        out << "((_ extract " << subtype_width - 1 << " 0) ?ufop" << nesting
+            << ")";
+        unflatten(wheret::END, array_type.element_type(), nesting + 1);
+        out << ") ";
+      }
 
-      std::size_t offset = subtype_width;
-      for(mp_integer i = 1; i < size; ++i, offset += subtype_width)
+      std::size_t offset =
+        numeric_cast_v<std::size_t>(first_stored) * subtype_width;
+      for(mp_integer i = first_stored; i < size; ++i, offset += subtype_width)
       {
         convert_expr(from_integer(i, array_type.index_type()));
         out << ' ';
