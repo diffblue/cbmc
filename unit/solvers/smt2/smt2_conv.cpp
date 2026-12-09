@@ -7,6 +7,7 @@
 #include <util/bitvector_expr.h>
 #include <util/bitvector_types.h>
 #include <util/c_types.h>
+#include <util/exception_utils.h>
 #include <util/ieee_float.h>
 #include <util/invariant.h>
 #include <util/mathematical_expr.h>
@@ -19,6 +20,8 @@
 #include <solvers/smt2/smt2_conv.h>
 #include <solvers/smt2/smt2_dec.h>
 #include <testing-utils/use_catch.h>
+
+#include <regex>
 
 TEST_CASE(
   "smt2_convt::convert_identifier character escaping.",
@@ -346,6 +349,180 @@ TEST_CASE(
   conv.set_to(equal_exprt{typecast_exprt{u_expr, u64}, expected}, true);
 
   REQUIRE(out.str().find("(_ bv4607182418800017408 64)") != std::string::npos);
+}
+
+TEST_CASE(
+  "smt2_convt::flatten2bv FPA-encoded non-constant float",
+  "[core][solvers][smt2]")
+{
+  // flatten2bv on a float that is not a constant, under a solver that uses
+  // the SMT-LIB FloatingPoint theory. Without the fix, the back-end aborts
+  // with UNEXPECTEDCASE("flatten2bv of a non-constant FPA-encoded float ...").
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
+  std::ostringstream out;
+  smt2_convt conv{
+    ns, "test", "", "QF_AUFBV", smt2_convt::solvert::CPROVER_SMT2, out};
+
+  const floatbv_typet float_type =
+    ieee_float_spect::single_precision().to_type();
+  const unsignedbv_typet u32{32};
+  const symbol_exprt y{"y", u32};
+  const union_typet u_type{{struct_union_typet::componentt{"f", float_type}}};
+
+  SECTION("a float symbol")
+  {
+    // flatten2bv(x) uses a bit-vector defined via the bvfromfloat
+    // round-trip.
+    const symbol_exprt x{"x", float_type};
+    const union_exprt u_expr{"f", x, u_type};
+    conv.set_to(equal_exprt{typecast_exprt{u_expr, u32}, y}, true);
+    // match the declaration, the constraint and the use of the bit-vector,
+    // whatever its number
+    const std::string smt = out.str();
+    std::smatch declaration;
+    REQUIRE(std::regex_search(
+      smt,
+      declaration,
+      std::regex{R"(\(declare-fun (bvfromfloat\.[0-9]+) )"
+                 R"(\(\) \(_ BitVec 32\)\))"}));
+    const std::string bv = declaration[1];
+    const std::string constraint = "(assert (= ((_ to_fp 8 24) " + bv + ")";
+    const auto constraint_pos = smt.find(constraint);
+    REQUIRE(constraint_pos != std::string::npos);
+    // the float follows, possibly after white space
+    const auto x_pos =
+      smt.find_first_not_of(" ", constraint_pos + constraint.size());
+    REQUIRE(smt.compare(x_pos, 3, "x))") == 0);
+    REQUIRE(smt.find("(= " + bv + " y)") != std::string::npos);
+  }
+
+  SECTION("a bit-wise conversion from a bit-vector")
+  {
+    // flatten2bv of a float that is a bit-wise conversion of the bit-vector
+    // b is b itself.
+    const symbol_exprt b{"b", bv_typet{32}};
+    const union_exprt u_expr{"f", typecast_exprt{b, float_type}, u_type};
+    conv.set_to(equal_exprt{typecast_exprt{u_expr, u32}, y}, true);
+    REQUIRE(out.str().find("bvfromfloat") == std::string::npos);
+    REQUIRE(out.str().find("(= b y)") != std::string::npos);
+  }
+}
+
+TEST_CASE(
+  "smt2_convt flattens non-constant FPA-encoded float operands",
+  "[core][solvers][smt2]")
+{
+  // Each of these expressions applies flatten2bv to a non-constant float
+  // operand. find_symbols has to define a bit-vector for that operand first,
+  // or flatten2bv fails its CHECK_RETURN.
+  const cbmc_invariants_should_throwt invariants_throw;
+
+  const floatbv_typet float_type =
+    ieee_float_spect::single_precision().to_type();
+  const symbol_exprt x{"x", float_type};
+  const bv_typet bv32{32};
+  const bv_typet bv64{64};
+  const symbol_exprt b32{"b32", bv32};
+  const symbol_exprt b64{"b64", bv64};
+  const union_typet u_type{{struct_union_typet::componentt{"f", float_type}}};
+  const struct_typet s_type{{struct_union_typet::componentt{"f", float_type}}};
+  // flatten2bv recurses into the elements of arrays, and into the members of
+  // structs when using datatypes
+  array_typet a_type{float_type, from_integer(2, unsignedbv_typet{8})};
+  a_type.index_type_nonconst() = unsignedbv_typet{8};
+  const union_typet ua_type{{struct_union_typet::componentt{"a", a_type}}};
+  const union_typet us_type{{struct_union_typet::componentt{"s", s_type}}};
+
+  const std::vector<std::pair<std::string, exprt>> cases{
+    {"union",
+     equal_exprt{typecast_exprt{union_exprt{"f", x, u_type}, bv32}, b32}},
+    {"union of an array",
+     equal_exprt{
+       typecast_exprt{
+         union_exprt{"a", symbol_exprt{"a", a_type}, ua_type}, bv64},
+       b64}},
+    {"union of a struct",
+     equal_exprt{
+       typecast_exprt{
+         union_exprt{"s", symbol_exprt{"s", s_type}, us_type}, bv32},
+       b32}},
+    {"with on a union",
+     equal_exprt{
+       typecast_exprt{
+         with_exprt{symbol_exprt{"u", u_type}, member_designatort{"f"}, x},
+         bv32},
+       b32}},
+    {"typecast of a struct",
+     equal_exprt{typecast_exprt{struct_exprt{{x}, s_type}, bv32}, b32}},
+    {"concatenation", equal_exprt{concatenation_exprt{{x, x}, bv64}, b64}},
+    {"bitand", equal_exprt{multi_ary_exprt{ID_bitand, {x, x}, bv32}, b32}},
+    {"bitor", equal_exprt{multi_ary_exprt{ID_bitor, {x, x}, bv32}, b32}},
+    {"bitxor", equal_exprt{multi_ary_exprt{ID_bitxor, {x, x}, bv32}, b32}},
+    {"bitxnor", equal_exprt{binary_exprt{x, ID_bitxnor, x, bv32}, b32}},
+    {"bitnand", equal_exprt{binary_exprt{x, ID_bitnand, x, bv32}, b32}},
+    {"bitnor", equal_exprt{binary_exprt{x, ID_bitnor, x, bv32}, b32}},
+    {"extractbit", extractbit_exprt{x, 31}},
+    {"extractbits", equal_exprt{extractbits_exprt{x, 0, bv32}, b32}},
+    {"replication",
+     equal_exprt{
+       replication_exprt{from_integer(2, unsignedbv_typet{8}), x, bv64}, b64}},
+    {"reduction_xor", reduction_xor_exprt{x}},
+    {"reduction_xnor", reduction_xnor_exprt{x}}};
+
+  for(const auto solver :
+      {smt2_convt::solvert::CPROVER_SMT2, smt2_convt::solvert::CVC5})
+  {
+    for(const auto &[name, expr] : cases)
+    {
+      INFO(
+        name
+        << (solver == smt2_convt::solvert::CVC5 ? " (with datatypes)" : ""));
+      symbol_tablet symbol_table;
+      namespacet ns{symbol_table};
+      std::ostringstream out;
+      smt2_convt conv{ns, "test", "", "QF_AUFBV", solver, out};
+      REQUIRE_NOTHROW(conv.set_to(expr, true));
+    }
+  }
+}
+
+TEST_CASE(
+  "smt2_convt bits of an FPA-encoded float that depends on a bound variable",
+  "[core][solvers][smt2]")
+{
+  // The bit-vector that encodes the bits of a float is declared at the top
+  // level, which cannot refer to a variable bound by a quantifier.
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
+  std::ostringstream out;
+  smt2_convt conv{
+    ns, "test", "", "QF_AUFBV", smt2_convt::solvert::CPROVER_SMT2, out};
+
+  const floatbv_typet float_type =
+    ieee_float_spect::single_precision().to_type();
+  const symbol_exprt v{"v", float_type};
+  const bv_typet bv32{32};
+  const symbol_exprt y{"y", bv32};
+
+  SECTION("a typecast to a bit-vector")
+  {
+    REQUIRE_THROWS_AS(
+      conv.set_to(
+        forall_exprt{v, equal_exprt{typecast_exprt{v, bv32}, y}}, true),
+      unsupported_operation_exceptiont);
+  }
+
+  SECTION("a member of a union")
+  {
+    const union_typet u_type{{struct_union_typet::componentt{"f", float_type}}};
+    REQUIRE_THROWS_AS(
+      conv.set_to(
+        forall_exprt{
+          v, equal_exprt{typecast_exprt{union_exprt{"f", v, u_type}, bv32}, y}},
+        true),
+      unsupported_operation_exceptiont);
+  }
 }
 
 /// Helper: build an application of a CPROVER string/regex built-in function

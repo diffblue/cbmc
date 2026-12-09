@@ -4,6 +4,12 @@
 // a value by an assumption, so that the simplifier does not fold the
 // operation and the back-end's encoding is exercised.
 //
+// Assertions do not call functions, as an assertion that calls a function
+// becomes a branch, and --paths lifo explores these branches exponentially.
+// For the same reason, the checks use __CPROVER_isnanf, __CPROVER_isinff and
+// __CPROVER_signf rather than the <math.h> macros, which call inline
+// functions on macOS.
+//
 // Previously, `cbmc --smt2 --z3` (the non-FPA SMT path, exercised by
 // test_smt.desc) hit an UNEXPECTEDCASE invariant in
 // smt2_conv.cpp::convert_floatbv_round_to_integral, and the flattening back
@@ -118,23 +124,23 @@ int main()
   // NaN.
   __CPROVER_rounding_mode = mode(0);
   float nan_in;
-  __CPROVER_assume(isnan(nan_in));
+  __CPROVER_assume(__CPROVER_isnanf(nan_in));
   float r_nan = rintf(nan_in);
-  assert(isnan(r_nan));
+  assert(__CPROVER_isnanf(r_nan));
 
   // +Infinity.
   __CPROVER_rounding_mode = mode(0);
   float inf_pos;
   __CPROVER_assume(inf_pos == INFINITY);
   float r_ip = rintf(inf_pos);
-  assert(isinf(r_ip) && r_ip > 0);
+  assert(__CPROVER_isinff(r_ip) && r_ip > 0);
 
   // -Infinity.
   __CPROVER_rounding_mode = mode(0);
   float inf_neg;
   __CPROVER_assume(inf_neg == -INFINITY);
   float r_in = rintf(inf_neg);
-  assert(isinf(r_in) && r_in < 0);
+  assert(__CPROVER_isinff(r_in) && r_in < 0);
 
   // +0.0.
   __CPROVER_rounding_mode = mode(0);
@@ -145,10 +151,10 @@ int main()
   // -0.0 should preserve sign under any mode.
   __CPROVER_rounding_mode = mode(0);
   float nz;
-  __CPROVER_assume(nz == 0.0f && signbit(nz));
+  __CPROVER_assume(nz == 0.0f && __CPROVER_signf(nz));
   float r_nz = rintf(nz);
   assert(r_nz == 0.0f); // both ±0 compare equal to 0
-  assert(signbit(r_nz));
+  assert(__CPROVER_signf(r_nz));
 
   // Subnormals: rintf of a positive denormal under ROUND_TO_EVEN -> +0.
   __CPROVER_rounding_mode = mode(0);
@@ -211,24 +217,25 @@ int main()
   e2_floatt ta, tb;
   __CPROVER_assume(ta == (e2_floatt)0.5f);
   __CPROVER_assume(tb == (e2_floatt)0.25f);
-  assert(__CPROVER_round_to_integralf(ta, mode(0)) == 0);
-  assert(__CPROVER_round_to_integralf(ta, mode(4)) == 1);
-  assert(__CPROVER_round_to_integralf(tb, mode(0)) == 0);
-  assert(__CPROVER_round_to_integralf(tb, mode(4)) == 0);
-  assert(__CPROVER_round_to_integralf(tb, mode(2)) == 1);
+  const int to_even = mode(0), to_plus_inf = mode(2), to_away = mode(4);
+  assert(__CPROVER_round_to_integralf(ta, to_even) == 0);
+  assert(__CPROVER_round_to_integralf(ta, to_away) == 1);
+  assert(__CPROVER_round_to_integralf(tb, to_even) == 0);
+  assert(__CPROVER_round_to_integralf(tb, to_away) == 0);
+  assert(__CPROVER_round_to_integralf(tb, to_plus_inf) == 1);
 
   // A 1-bit exponent (bias 0), in which there are no normal numbers.
   typedef __CPROVER_floatbv[4][2] e1_floatt;
   e1_floatt tc, td;
   __CPROVER_assume(tc == (e1_floatt)1.0f);
   __CPROVER_assume(td == (e1_floatt)0.5f);
-  assert(__CPROVER_round_to_integralf(tc, mode(0)) == tc);
-  assert(__CPROVER_round_to_integralf(td, mode(4)) == (e1_floatt)1.0f);
+  assert(__CPROVER_round_to_integralf(tc, to_even) == tc);
+  assert(__CPROVER_round_to_integralf(td, to_away) == (e1_floatt)1.0f);
 
   // Rounding-mode arguments of different integer types.
   float x1 = nd_float(2.5f), x2 = nd_float(2.5f);
   signed char m = (signed char)mode(4);
-  assert(__CPROVER_round_to_integralf(x1, mode(0)) == 2.0f);
+  assert(__CPROVER_round_to_integralf(x1, to_even) == 2.0f);
   assert(__CPROVER_round_to_integralf(x2, m) == 3.0f);
 
   return 0;

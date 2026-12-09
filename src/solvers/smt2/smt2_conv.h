@@ -239,7 +239,18 @@ protected:
   // floats when using the FPA theory.
   // unflatten() does the opposite.
   enum class wheret { BEGIN, END };
+  /// With the FPA theory, flatten2bv refers to the bit-vectors that
+  /// find_symbols has defined for the non-constant floats it reaches. Any
+  /// conversion that applies flatten2bv to an operand therefore needs a
+  /// matching case in find_symbols_flatten2bv_operands.
   void flatten2bv(const exprt &);
+  /// The part of find_symbols for an expression that flatten2bv will be
+  /// applied to: defines the bit-vectors of the non-constant floats that
+  /// flatten2bv reaches when using the FPA theory.
+  void find_symbols_flatten2bv(const exprt &);
+  /// Calls find_symbols_flatten2bv on the operands of \p expr that the
+  /// conversion of \p expr applies flatten2bv to.
+  void find_symbols_flatten2bv_operands(const exprt &);
   void unflatten(wheret, const typet &, unsigned nesting=0);
 
   // pointers
@@ -252,8 +263,8 @@ protected:
   // keeps track of all non-Boolean symbols and their value
   struct identifiert
   {
-    // We do not currently read any of the following members, but might do so in
-    // future. At this time, we just care about (not) having an entry in
+    // Only is_bound is read, when declaring the bits of a float (see
+    // find_symbols). Otherwise, we just care about (not) having an entry in
     // `identifier_map`.
     bool is_bound;
     typet type;
