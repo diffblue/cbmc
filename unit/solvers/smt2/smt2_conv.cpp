@@ -1152,3 +1152,31 @@ TEST_CASE(
     result.find("(|struct.0.S::y| (|update-struct.0.S::x| s ") !=
     std::string::npos);
 }
+
+TEST_CASE(
+  "smt2_convt flattening an array of non-constant size",
+  "[core][solvers][smt2]")
+{
+  // An array of non-constant size can only be encoded using the SMT-LIB array
+  // theory, not as a bit-vector.
+  const cbmc_invariants_should_throwt invariants_throw;
+
+  const bv_typet bv32{32};
+  const array_typet array_type{bv32, symbol_exprt{"n", unsignedbv_typet{64}}};
+  const symbol_exprt a{"a", array_type};
+  const bv_typet bv64{64};
+  const equal_exprt flattened{
+    concatenation_exprt{{a, symbol_exprt{"b", bv32}}, bv64},
+    symbol_exprt{"c", bv64}};
+
+  for(const auto solver :
+      {smt2_convt::solvert::CPROVER_SMT2, smt2_convt::solvert::Z3})
+  {
+    symbol_tablet symbol_table;
+    namespacet ns{symbol_table};
+    std::ostringstream out;
+    smt2_convt conv{ns, "test", "", "QF_AUFBV", solver, out};
+    REQUIRE_THROWS_AS(
+      conv.set_to(flattened, true), unsupported_operation_exceptiont);
+  }
+}

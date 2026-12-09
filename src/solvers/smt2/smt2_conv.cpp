@@ -3799,6 +3799,22 @@ void smt2_convt::convert_floatbv_round_to_integral(
   }
 }
 
+/// Converting between a bit-vector and an array requires a concrete size.
+/// Arrays of unknown or non-constant size (e.g. those indexed by a
+/// mathematical integer) can only be encoded with the SMT-LIB array theory,
+/// not bit-blasted; report that clearly rather than aborting an invariant.
+/// \param array_type: the type of the array
+static void check_constant_size(const array_typet &array_type)
+{
+  if(!array_type.size().is_constant())
+  {
+    throw unsupported_operation_exceptiont(
+      "cannot convert between an array of non-constant size and a "
+      "bit-vector; such an array can only be encoded with the SMT-LIB array "
+      "theory");
+  }
+}
+
 void smt2_convt::convert_struct(const struct_exprt &expr)
 {
   const struct_typet &struct_type =
@@ -3877,19 +3893,9 @@ void smt2_convt::convert_struct(const struct_exprt &expr)
 void smt2_convt::flatten_array(const exprt &expr)
 {
   const array_typet &array_type = to_array_type(expr.type());
-  const auto &size_expr = array_type.size();
-  // Flattening an array to a bit-vector requires a concrete size. Arrays of
-  // unknown or non-constant size (e.g. those indexed by a mathematical
-  // integer) can only be encoded with the SMT-LIB array theory, not
-  // bit-blasted; report that clearly rather than aborting an invariant.
-  if(!size_expr.is_constant())
-  {
-    throw unsupported_operation_exceptiont(
-      "cannot flatten an array of non-constant size to a bit-vector; such an "
-      "array can only be encoded with the SMT-LIB array theory");
-  }
-
-  mp_integer size = numeric_cast_v<mp_integer>(to_constant_expr(size_expr));
+  check_constant_size(array_type);
+  mp_integer size =
+    numeric_cast_v<mp_integer>(to_constant_expr(array_type.size()));
   CHECK_RETURN_WITH_DIAGNOSTICS(size != 0, "can't convert zero-sized array");
 
   out << "(let ((?far ";
@@ -5303,6 +5309,7 @@ void smt2_convt::flatten2bv(const exprt &expr)
     {
       // concatenate elements
       const array_typet &array_type = to_array_type(type);
+      check_constant_size(array_type);
 
       mp_integer size =
         numeric_cast_v<mp_integer>(to_constant_expr(array_type.size()));
@@ -5446,7 +5453,8 @@ void smt2_convt::find_symbols_flatten2bv(const exprt &expr)
 
   if(type.id() == ID_array)
   {
-    if(use_array_theory(expr))
+    // flatten2bv reports arrays of non-constant size as unsupported
+    if(use_array_theory(expr) && to_array_type(type).size().is_constant())
     {
       const array_typet &array_type = to_array_type(type);
       const mp_integer size =
@@ -5514,9 +5522,7 @@ void smt2_convt::unflatten(
 
       std::size_t subtype_width = boolbv_width(array_type.element_type());
 
-      DATA_INVARIANT(
-        array_type.size().is_constant(),
-        "cannot unflatten arrays of non-constant size");
+      check_constant_size(array_type);
       mp_integer size =
         numeric_cast_v<mp_integer>(to_constant_expr(array_type.size()));
 
