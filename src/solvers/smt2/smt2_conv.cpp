@@ -5023,7 +5023,7 @@ void smt2_convt::convert_with(const with_exprt &expr)
       out << ") "; // bvand
       out << "(bvshl ";
       out << "((_ zero_extend " << array_width-sub_width << ") ";
-      convert_expr(expr.new_value());
+      flatten2bv(expr.new_value()); // a Boolean element is a Bool term
       out << ") distance?)))"; // zero_extend, bvshl, bvor, let
     }
   }
