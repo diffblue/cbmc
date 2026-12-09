@@ -83,12 +83,17 @@ public:
         trace_options,
         fault_locations,
         iterations,
+        property_report_optionst(options),
         ui_message_handler);
     }
     else
     {
       output_properties_with_fault_localization(
-        properties, fault_locations, iterations, ui_message_handler);
+        properties,
+        fault_locations,
+        iterations,
+        property_report_optionst(options),
+        ui_message_handler);
     }
     output_overall_result(determine_result(properties), ui_message_handler);
   }

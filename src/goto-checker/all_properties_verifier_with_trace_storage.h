@@ -75,11 +75,20 @@ public:
     {
       const trace_optionst trace_options(options);
       output_properties_with_traces(
-        properties, traces, trace_options, iterations, ui_message_handler);
+        properties,
+        traces,
+        trace_options,
+        iterations,
+        property_report_optionst(options),
+        ui_message_handler);
     }
     else
     {
-      output_properties(properties, iterations, ui_message_handler);
+      output_properties(
+        properties,
+        iterations,
+        property_report_optionst(options),
+        ui_message_handler);
     }
     output_overall_result(determine_result(properties), ui_message_handler);
     incremental_goto_checker.report();

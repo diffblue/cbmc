@@ -1,0 +1,18 @@
+CORE
+main_fail.c
+--bounds-check --hide-passing-properties --trace
+^\[main\.array_bounds\.2\] line 6 array 'a' upper bound in a\[.*i\]: FAILURE$
+^\[main\.assertion\.1\] line 7 index in range: FAILURE$
+^1 passing property not listed:$
+^  At user-code locations \(1\):$
+^    array bounds: 1$
+^To list these properties, rerun without --hide-passing-properties.$
+^Trace for main\.array_bounds\.2:$
+^Trace for main\.assertion\.1:$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^\[main\.array_bounds\.1\]
+--
+Passing properties are hidden while traces for every failing property remain.
