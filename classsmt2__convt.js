@@ -65,6 +65,8 @@ var classsmt2__convt =
     [ "define_object_size", "classsmt2__convt.html#a83458c9188b4d6e02d32dd33ad12cbb4", null ],
     [ "find_symbols", "classsmt2__convt.html#a093ab95cde0c0f3179edddba8ff1a149", null ],
     [ "find_symbols", "classsmt2__convt.html#afce5171557de1d67f387880c3e8696ab", null ],
+    [ "find_symbols_flatten2bv", "classsmt2__convt.html#a646504068fb610d90b208b1364ea6f26", null ],
+    [ "find_symbols_flatten2bv_operands", "classsmt2__convt.html#a735502fe2668d9aa32e0c1f4f824fcb9", null ],
     [ "find_symbols_rec", "classsmt2__convt.html#ad3cbd518f478cb27cfea11a4078e72c9", null ],
     [ "flatten2bv", "classsmt2__convt.html#a4cff3ebb4e0f2c6a65d37721a94ae46f", null ],
     [ "flatten_array", "classsmt2__convt.html#aaf33756f1506490d484174e4e1edfd0c", null ],

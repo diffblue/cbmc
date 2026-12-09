@@ -1,5 +1,7 @@
 var NAVTREEINDEX75 =
 {
+"count__eloc_8h_source.html":[6,0,2,15,14],
+"counterexample__beautification_8cpp.html":[6,0,2,11,5],
 "counterexample__beautification_8cpp_source.html":[6,0,2,11,5],
 "counterexample__beautification_8h.html":[6,0,2,11,6],
 "counterexample__beautification_8h_source.html":[6,0,2,11,6],
@@ -247,7 +249,5 @@ var NAVTREEINDEX75 =
 "cpp__name_8h.html#aeb9821415bb8ec237b9968ae53d6f88d":[6,0,2,5,27,3],
 "cpp__name_8h.html#af015f1a84011c96c8dae15c65800db7e":[6,0,2,5,27,2],
 "cpp__name_8h_source.html":[6,0,2,5,27],
-"cpp__namespace__spec_8cpp.html":[6,0,2,5,28],
-"cpp__namespace__spec_8cpp_source.html":[6,0,2,5,28],
-"cpp__namespace__spec_8h.html":[6,0,2,5,29]
+"cpp__namespace__spec_8cpp.html":[6,0,2,5,28]
 };

@@ -269,6 +269,11 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:a48c5fcf47af44d967fdf099767d3bd50" id="r_a48c5fcf47af44d967fdf099767d3bd50"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a48c5fcf47af44d967fdf099767d3bd50">floatbv_suffix</a> (const <a class="el" href="classexprt.html">exprt</a> &amp;) const</td></tr>
 <tr class="memitem:af141b54025b5049f249872bc3e04694e" id="r_af141b54025b5049f249872bc3e04694e"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="classsmt2__convt_1_1smt2__symbolt.html">smt2_symbolt</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af141b54025b5049f249872bc3e04694e">to_smt2_symbol</a> (const <a class="el" href="classexprt.html">exprt</a> &amp;expr)</td></tr>
 <tr class="memitem:a4cff3ebb4e0f2c6a65d37721a94ae46f" id="r_a4cff3ebb4e0f2c6a65d37721a94ae46f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4cff3ebb4e0f2c6a65d37721a94ae46f">flatten2bv</a> (const <a class="el" href="classexprt.html">exprt</a> &amp;)</td></tr>
+<tr class="memdesc:a4cff3ebb4e0f2c6a65d37721a94ae46f"><td class="mdescLeft">&#160;</td><td class="mdescRight">With the FPA theory, flatten2bv refers to the bit-vectors that find_symbols has defined for the non-constant floats it reaches.  <br /></td></tr>
+<tr class="memitem:a646504068fb610d90b208b1364ea6f26" id="r_a646504068fb610d90b208b1364ea6f26"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a646504068fb610d90b208b1364ea6f26">find_symbols_flatten2bv</a> (const <a class="el" href="classexprt.html">exprt</a> &amp;)</td></tr>
+<tr class="memdesc:a646504068fb610d90b208b1364ea6f26"><td class="mdescLeft">&#160;</td><td class="mdescRight">The part of find_symbols for an expression that flatten2bv will be applied to: defines the bit-vectors of the non-constant floats that flatten2bv reaches when using the FPA theory.  <br /></td></tr>
+<tr class="memitem:a735502fe2668d9aa32e0c1f4f824fcb9" id="r_a735502fe2668d9aa32e0c1f4f824fcb9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a735502fe2668d9aa32e0c1f4f824fcb9">find_symbols_flatten2bv_operands</a> (const <a class="el" href="classexprt.html">exprt</a> &amp;)</td></tr>
+<tr class="memdesc:a735502fe2668d9aa32e0c1f4f824fcb9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calls find_symbols_flatten2bv on the operands of <code class="param">expr</code> that the conversion of <code class="param">expr</code> applies flatten2bv to.  <br /></td></tr>
 <tr class="memitem:a05da9436857d488b9c66ccdbf35a8194" id="r_a05da9436857d488b9c66ccdbf35a8194"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a05da9436857d488b9c66ccdbf35a8194">unflatten</a> (<a class="el" href="#a4dca75fabf4bb103e97549787b46fb71">wheret</a>, const <a class="el" href="classtypet.html">typet</a> &amp;, unsigned nesting=0)</td></tr>
 <tr class="memitem:a2b1fd895f9f7508b72aafcd5e863f3f1" id="r_a2b1fd895f9f7508b72aafcd5e863f3f1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2b1fd895f9f7508b72aafcd5e863f3f1">convert_address_of_rec</a> (const <a class="el" href="classexprt.html">exprt</a> &amp;expr, const <a class="el" href="classpointer__typet.html">pointer_typet</a> &amp;result_type)</td></tr>
 <tr class="memitem:a83458c9188b4d6e02d32dd33ad12cbb4" id="r_a83458c9188b4d6e02d32dd33ad12cbb4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a83458c9188b4d6e02d32dd33ad12cbb4">define_object_size</a> (const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;id, const <a class="el" href="classobject__size__exprt.html">object_size_exprt</a> &amp;expr)</td></tr>
@@ -353,7 +358,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__conv_8h_source.html#l00277">277</a> of file <a class="el" href="smt2__conv_8h_source.html">smt2_conv.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__conv_8h_source.html#l00288">288</a> of file <a class="el" href="smt2__conv_8h_source.html">smt2_conv.h</a>.</p>
 
 </div>
 </div>
@@ -377,7 +382,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__conv_8h_source.html#l00286">286</a> of file <a class="el" href="smt2__conv_8h_source.html">smt2_conv.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__conv_8h_source.html#l00297">297</a> of file <a class="el" href="smt2__conv_8h_source.html">smt2_conv.h</a>.</p>
 
 </div>
 </div>
@@ -401,7 +406,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__conv_8h_source.html#l00269">269</a> of file <a class="el" href="smt2__conv_8h_source.html">smt2_conv.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__conv_8h_source.html#l00280">280</a> of file <a class="el" href="smt2__conv_8h_source.html">smt2_conv.h</a>.</p>
 
 </div>
 </div>
@@ -425,7 +430,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__conv_8h_source.html#l00295">295</a> of file <a class="el" href="smt2__conv_8h_source.html">smt2_conv.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__conv_8h_source.html#l00306">306</a> of file <a class="el" href="smt2__conv_8h_source.html">smt2_conv.h</a>.</p>
 
 </div>
 </div>
@@ -1348,7 +1353,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l06418">6418</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l06556">6556</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
 
 </div>
 </div>
@@ -1711,7 +1716,7 @@ Protected Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l05792">5792</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l05907">5907</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
 
 </div>
 </div>
@@ -1738,7 +1743,65 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l06557">6557</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l06695">6695</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a646504068fb610d90b208b1364ea6f26" name="a646504068fb610d90b208b1364ea6f26"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a646504068fb610d90b208b1364ea6f26">&#9670;&#160;</a></span>find_symbols_flatten2bv()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void smt2_convt::find_symbols_flatten2bv </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classexprt.html">exprt</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>expr</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The part of find_symbols for an expression that flatten2bv will be applied to: defines the bit-vectors of the non-constant floats that flatten2bv reaches when using the FPA theory. </p>
+
+<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l05439">5439</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a735502fe2668d9aa32e0c1f4f824fcb9" name="a735502fe2668d9aa32e0c1f4f824fcb9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a735502fe2668d9aa32e0c1f4f824fcb9">&#9670;&#160;</a></span>find_symbols_flatten2bv_operands()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void smt2_convt::find_symbols_flatten2bv_operands </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classexprt.html">exprt</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>expr</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Calls find_symbols_flatten2bv on the operands of <code class="param">expr</code> that the conversion of <code class="param">expr</code> applies flatten2bv to. </p>
+
+<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l05406">5406</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
 
 </div>
 </div>
@@ -1769,7 +1832,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l06563">6563</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l06701">6701</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
 
 </div>
 </div>
@@ -1796,7 +1859,10 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l05279">5279</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
+<p>With the FPA theory, flatten2bv refers to the bit-vectors that find_symbols has defined for the non-constant floats it reaches. </p>
+<p>Any conversion that applies flatten2bv to an operand therefore needs a matching case in find_symbols_flatten2bv_operands. </p>
+
+<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l05290">5290</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
 
 </div>
 </div>
@@ -1915,7 +1981,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Implements <a class="el" href="classdecision__proceduret.html#a2cfb82b5a14d905eaf7b04dc9897270e">decision_proceduret</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l06764">6764</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l06902">6902</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
 
 </div>
 </div>
@@ -2004,7 +2070,7 @@ Protected Attributes</h2></td></tr>
 <p>Lower byte_update and byte_extract operations within <code class="param">expr</code>. </p>
 <p>Return an equivalent expression that doesn't use byte operators. Note this replaces operators post-order (compare <a class="el" href="#a5ef5e3cb4867cad0dfa5d1dcaf73e3fe">lower_byte_operators</a>, which uses a pre-order walk, replacing in child expressions before the parent). Pre-order replacement currently fails regression tests: see <a href="https://github.com/diffblue/cbmc/issues/4380">https://github.com/diffblue/cbmc/issues/4380</a> </p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l05712">5712</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l05827">5827</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
 
 </div>
 </div>
@@ -2240,7 +2306,7 @@ Protected Attributes</h2></td></tr>
 </li>
 </ol>
 
-<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l05744">5744</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l05859">5859</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
 
 </div>
 </div>
@@ -2399,7 +2465,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Implements <a class="el" href="classdecision__proceduret.html#aeb884d7769ebcd1efffcf72768f726c9">decision_proceduret</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l05523">5523</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l05638">5638</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
 
 </div>
 </div>
@@ -2489,7 +2555,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l05388">5388</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l05491">5491</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
 
 </div>
 </div>
@@ -2516,7 +2582,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l06376">6376</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l06514">6514</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
 
 </div>
 </div>
@@ -2722,7 +2788,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__conv_8h_source.html#l00300">300</a> of file <a class="el" href="smt2__conv_8h_source.html">smt2_conv.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__conv_8h_source.html#l00311">311</a> of file <a class="el" href="smt2__conv_8h_source.html">smt2_conv.h</a>.</p>
 
 </div>
 </div>
@@ -2818,7 +2884,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__conv_8h_source.html#l00278">278</a> of file <a class="el" href="smt2__conv_8h_source.html">smt2_conv.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__conv_8h_source.html#l00289">289</a> of file <a class="el" href="smt2__conv_8h_source.html">smt2_conv.h</a>.</p>
 
 </div>
 </div>
@@ -2842,7 +2908,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__conv_8h_source.html#l00287">287</a> of file <a class="el" href="smt2__conv_8h_source.html">smt2_conv.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__conv_8h_source.html#l00298">298</a> of file <a class="el" href="smt2__conv_8h_source.html">smt2_conv.h</a>.</p>
 
 </div>
 </div>
@@ -2882,7 +2948,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__conv_8h_source.html#l00271">271</a> of file <a class="el" href="smt2__conv_8h_source.html">smt2_conv.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__conv_8h_source.html#l00282">282</a> of file <a class="el" href="smt2__conv_8h_source.html">smt2_conv.h</a>.</p>
 
 </div>
 </div>
@@ -2954,7 +3020,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__conv_8h_source.html#l00299">299</a> of file <a class="el" href="smt2__conv_8h_source.html">smt2_conv.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__conv_8h_source.html#l00310">310</a> of file <a class="el" href="smt2__conv_8h_source.html">smt2_conv.h</a>.</p>
 
 </div>
 </div>
@@ -3050,7 +3116,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__conv_8h_source.html#l00293">293</a> of file <a class="el" href="smt2__conv_8h_source.html">smt2_conv.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__conv_8h_source.html#l00304">304</a> of file <a class="el" href="smt2__conv_8h_source.html">smt2_conv.h</a>.</p>
 
 </div>
 </div>
@@ -3098,7 +3164,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__conv_8h_source.html#l00246">246</a> of file <a class="el" href="smt2__conv_8h_source.html">smt2_conv.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__conv_8h_source.html#l00257">257</a> of file <a class="el" href="smt2__conv_8h_source.html">smt2_conv.h</a>.</p>
 
 </div>
 </div>
@@ -3124,7 +3190,7 @@ Protected Attributes</h2></td></tr>
 
 <p>The values which boolean identifiers have been <span class="tt"><a class="el" href="#aa4a2b1dc9a0236c9d5c9094578be94f0" title="For a Boolean expression expr, add the constraint &#39;expr&#39; if value is true, otherwise add &#39;not expr&#39;.">smt2_convt::set_to</a></span> or in other words those which are asserted as true / false in the output smt2 formula. </p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__conv_8h_source.html#l00291">291</a> of file <a class="el" href="smt2__conv_8h_source.html">smt2_conv.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__conv_8h_source.html#l00302">302</a> of file <a class="el" href="smt2__conv_8h_source.html">smt2_conv.h</a>.</p>
 
 </div>
 </div>
@@ -3148,7 +3214,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__conv_8h_source.html#l00296">296</a> of file <a class="el" href="smt2__conv_8h_source.html">smt2_conv.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__conv_8h_source.html#l00307">307</a> of file <a class="el" href="smt2__conv_8h_source.html">smt2_conv.h</a>.</p>
 
 </div>
 </div>

@@ -155,6 +155,8 @@ Macros</h2></td></tr>
 Functions</h2></td></tr>
 <tr class="memitem:a1054e95a428229873fdf23f8a95e39a4" id="r_a1054e95a428229873fdf23f8a95e39a4"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1054e95a428229873fdf23f8a95e39a4">has_quantifier</a> (const <a class="el" href="classexprt.html">exprt</a> &amp;expr)</td></tr>
 <tr class="memitem:a977c410f6d61ffbd84b56050702b8270" id="r_a977c410f6d61ffbd84b56050702b8270"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a977c410f6d61ffbd84b56050702b8270">is_smt2_simple_identifier</a> (const std::string &amp;identifier)</td></tr>
+<tr class="memitem:aeb6c586377f5470284d0d492b9148c5a" id="r_aeb6c586377f5470284d0d492b9148c5a"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeb6c586377f5470284d0d492b9148c5a">is_bitwise_cast_from_bv</a> (const <a class="el" href="classexprt.html">exprt</a> &amp;expr)</td></tr>
+<tr class="memdesc:aeb6c586377f5470284d0d492b9148c5a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether <code class="param">expr</code> is a bit-wise conversion of a bit-vector into a float of the same width, as lower_byte_operators produces.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>SMT Backend. </p>
@@ -227,6 +229,36 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l00949">949</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
+
+</div>
+</div>
+<a id="aeb6c586377f5470284d0d492b9148c5a" name="aeb6c586377f5470284d0d492b9148c5a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeb6c586377f5470284d0d492b9148c5a">&#9670;&#160;</a></span>is_bitwise_cast_from_bv()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool is_bitwise_cast_from_bv </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classexprt.html">exprt</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>expr</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Whether <code class="param">expr</code> is a bit-wise conversion of a bit-vector into a float of the same width, as lower_byte_operators produces. </p>
+<p>With the FPA theory, flatten2bv uses the bits of the bit-vector for such a float, and therefore find_symbols_flatten2bv does not define a bit-vector for it. </p>
+
+<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l05283">5283</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
 
 </div>
 </div>
