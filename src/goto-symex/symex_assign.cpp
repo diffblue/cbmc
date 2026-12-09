@@ -22,6 +22,9 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "simplify_expr_with_value_set.h"
 #include "symex_config.h"
 
+#include <algorithm>
+#include <functional>
+
 // We can either use with_exprt or update_exprt when building expressions that
 // modify components of an array or a struct. Set USE_UPDATE to use
 // update_exprt.
@@ -196,10 +199,35 @@ void symex_assignt::assign_from_struct(
 static std::optional<std::pair<bytest, bytest>>
 updated_bytes(const ssa_exprt &lhs, const exprt &rhs, const namespacet &ns)
 {
-  const auto is_lhs = [&lhs](const exprt &expr)
+  // the lhs, or (as renaming expands it, see field_sensitivityt) a struct
+  // or an array of its parts
+  const std::string &l1_lhs = id2string(lhs.get_identifier());
+  const std::function<bool(const exprt &)> is_lhs =
+    [&lhs, &l1_lhs, &is_lhs](const exprt &expr)
   {
-    return is_ssa_expr(expr) && to_ssa_expr(expr).get_l1_object_identifier() ==
-                                  lhs.get_l1_object_identifier();
+    if(is_ssa_expr(expr))
+    {
+      return to_ssa_expr(expr).get_l1_object_identifier() ==
+             lhs.get_l1_object_identifier();
+    }
+    if(expr.id() != ID_struct && expr.id() != ID_array)
+      return false;
+    return expr.has_operands() &&
+           std::all_of(
+             expr.operands().begin(),
+             expr.operands().end(),
+             [&l1_lhs, &is_lhs](const exprt &op)
+             {
+               if(!is_ssa_expr(op))
+                 return is_lhs(op);
+               // a part of lhs (lhs..member, lhs[[index]])
+               const std::string &part =
+                 id2string(remove_level_2(to_ssa_expr(op)).get_identifier());
+               return part.size() > l1_lhs.size() &&
+                      part.compare(0, l1_lhs.size(), l1_lhs) == 0 &&
+                      (part[l1_lhs.size()] == '.' ||
+                       part[l1_lhs.size()] == '[');
+             });
   };
   const exprt *update = &rhs;
   if(rhs.id() == ID_if && is_lhs(to_if_expr(rhs).false_case()))
