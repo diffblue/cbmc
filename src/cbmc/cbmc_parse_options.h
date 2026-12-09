@@ -25,6 +25,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <ansi-c/ansi_c_language.h>
 #include <ansi-c/goto-conversion/goto_check_c.h>
 #include <goto-checker/bmc_util.h>
+#include <goto-checker/report_util.h>
 #include <goto-instrument/cover.h>
 #include <goto-instrument/reachability_slicer.h>
 #include <json/json_interface.h>
@@ -72,6 +73,7 @@ class optionst;
   OPT_FLUSH \
   "(localize-faults)" \
   OPT_GOTO_TRACE \
+  OPT_PROPERTY_REPORT \
   OPT_VALIDATE \
   OPT_ANSI_C_LANGUAGE \
   "(claim):(show-claims)(floatbv)(all-claims)(all-properties)" // legacy, and will eventually disappear // NOLINT(whitespace/line_length)

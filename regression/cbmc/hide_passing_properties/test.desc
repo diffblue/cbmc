@@ -1,0 +1,18 @@
+CORE
+main.c
+--bounds-check --hide-passing-properties
+^4 passing properties not listed:$
+^  At user-code locations \(4\):$
+^    array bounds: 2$
+^    assertion "index in range": 1$
+^    assertion "stored value": 1$
+^To list these properties, rerun without --hide-passing-properties.$
+^\*\* 0 of 4 failed
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^\[main\.
+--
+With --hide-passing-properties a run in which every property passed lists no
+property; the count and the verdict are unchanged.

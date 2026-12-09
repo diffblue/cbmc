@@ -1,0 +1,13 @@
+CORE
+main.c
+--bounds-check --hide-passing-properties --json-ui
+"property": "main\.array_bounds\.1"
+"property": "main\.assertion\.1"
+"status": "SUCCESS"
+^EXIT=0$
+^SIGNAL=0$
+--
+not listed
+--
+The option affects the plain-text report only; the JSON report still lists
+every property.
