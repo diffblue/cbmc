@@ -7,6 +7,7 @@
 #include <util/bitvector_expr.h>
 #include <util/bitvector_types.h>
 #include <util/c_types.h>
+#include <util/exception_utils.h>
 #include <util/ieee_float.h>
 #include <util/invariant.h>
 #include <util/mathematical_expr.h>
@@ -483,6 +484,44 @@ TEST_CASE(
       smt2_convt conv{ns, "test", "", "QF_AUFBV", solver, out};
       REQUIRE_NOTHROW(conv.set_to(expr, true));
     }
+  }
+}
+
+TEST_CASE(
+  "smt2_convt bits of an FPA-encoded float that depends on a bound variable",
+  "[core][solvers][smt2]")
+{
+  // The bit-vector that encodes the bits of a float is declared at the top
+  // level, which cannot refer to a variable bound by a quantifier.
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
+  std::ostringstream out;
+  smt2_convt conv{
+    ns, "test", "", "QF_AUFBV", smt2_convt::solvert::CPROVER_SMT2, out};
+
+  const floatbv_typet float_type =
+    ieee_float_spect::single_precision().to_type();
+  const symbol_exprt v{"v", float_type};
+  const bv_typet bv32{32};
+  const symbol_exprt y{"y", bv32};
+
+  SECTION("a typecast to a bit-vector")
+  {
+    REQUIRE_THROWS_AS(
+      conv.set_to(
+        forall_exprt{v, equal_exprt{typecast_exprt{v, bv32}, y}}, true),
+      unsupported_operation_exceptiont);
+  }
+
+  SECTION("a member of a union")
+  {
+    const union_typet u_type{{struct_union_typet::componentt{"f", float_type}}};
+    REQUIRE_THROWS_AS(
+      conv.set_to(
+        forall_exprt{
+          v, equal_exprt{typecast_exprt{union_exprt{"f", v, u_type}, bv32}, y}},
+        true),
+      unsupported_operation_exceptiont);
   }
 }
 

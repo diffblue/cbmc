@@ -263,8 +263,8 @@ protected:
   // keeps track of all non-Boolean symbols and their value
   struct identifiert
   {
-    // We do not currently read any of the following members, but might do so in
-    // future. At this time, we just care about (not) having an entry in
+    // Only is_bound is read, when declaring the bits of a float (see
+    // find_symbols). Otherwise, we just care about (not) having an entry in
     // `identifier_map`.
     bool is_bound;
     typet type;

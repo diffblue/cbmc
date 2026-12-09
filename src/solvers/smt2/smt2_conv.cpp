@@ -6254,6 +6254,28 @@ void smt2_convt::find_symbols(const exprt &expr)
     // This is _NOT_ a semantic conversion, but bit-wise.
     if(defined_expressions.find(expr) == defined_expressions.end())
     {
+      const typecast_exprt &tc = to_typecast_expr(expr);
+
+      // The bit-vector below is declared at the top level, and therefore
+      // cannot stand for the bits of a float that depends on a variable that
+      // a quantifier binds.
+      const bool depends_on_bound_variable = has_subexpr(
+        tc.op(),
+        [this](const exprt &e)
+        {
+          if(e.id() != ID_symbol)
+            return false;
+          const auto entry =
+            identifier_map.find(to_symbol_expr(e).identifier());
+          return entry != identifier_map.end() && entry->second.is_bound;
+        });
+      if(depends_on_bound_variable)
+      {
+        throw unsupported_operation_exceptiont(
+          "the bits of a floating-point value that depends on a quantified "
+          "variable cannot be encoded with the SMT-LIB FloatingPoint theory");
+      }
+
       // This conversion is non-trivial as it requires creating a
       // new bit-vector variable and then asserting that it converts
       // to the required floating-point number.
@@ -6263,7 +6285,6 @@ void smt2_convt::find_symbols(const exprt &expr)
       convert_type(expr.type());
       out << ')' << '\n';
 
-      const typecast_exprt &tc = to_typecast_expr(expr);
       const auto &floatbv_type = to_floatbv_type(tc.op().type());
       out << "(assert (= ";
       out << "((_ to_fp " << floatbv_type.get_e() << " "
