@@ -1,0 +1,14 @@
+CORE gcc-only
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^Invariant check failed
+--
+The C front-end binds the rounding modes of the floating-point operations
+of static initializers, but not those of arithmetic on complex numbers:
+remove_complex and the simplifier do not handle such bound operations, and
+the simplifier failed a precondition.

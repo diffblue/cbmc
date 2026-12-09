@@ -59,6 +59,43 @@ void c_typecheck_baset::typecheck_expr(exprt &expr)
   typecheck_expr_main(expr);
 }
 
+/// Whether \p expr is an arithmetic operation on complex numbers whose
+/// rounding mode adjust_float_expressions has bound.
+static bool is_bound_complex_arithmetic(const exprt &expr)
+{
+  return expr.type().id() == ID_complex && expr.operands().size() == 3 &&
+         (expr.id() == ID_floatbv_plus || expr.id() == ID_floatbv_minus ||
+          expr.id() == ID_floatbv_mult || expr.id() == ID_floatbv_div);
+}
+
+/// Turn the arithmetic operations on complex numbers in \p expr whose
+/// rounding modes are bound back into the unbound operations.
+/// \param [in,out] expr: expression to rewrite
+static void unbind_complex_arithmetic(exprt &expr)
+{
+  // check first, so that shared subexpressions without such operations
+  // are not copied
+  if(!has_subexpr(expr, is_bound_complex_arithmetic))
+    return;
+
+  for(auto &op : expr.operands())
+    unbind_complex_arithmetic(op);
+
+  if(!is_bound_complex_arithmetic(expr))
+    return;
+
+  if(expr.id() == ID_floatbv_plus)
+    expr.id(ID_plus);
+  else if(expr.id() == ID_floatbv_minus)
+    expr.id(ID_minus);
+  else if(expr.id() == ID_floatbv_mult)
+    expr.id(ID_mult);
+  else
+    expr.id(ID_div);
+
+  expr.operands().resize(2);
+}
+
 void c_typecheck_baset::add_rounding_mode(exprt &expr)
 {
   // ISO 9899:1999 F.7.2: during translation, the rounding direction is
@@ -67,6 +104,11 @@ void c_typecheck_baset::add_rounding_mode(exprt &expr)
   // have command-line options to override the direction.
   adjust_float_expressions(
     expr, from_integer(ieee_floatt::ROUND_TO_EVEN, signed_int_type()));
+
+  // Arithmetic on complex numbers stays unbound: remove_complex, which runs
+  // after type checking, lowers it to arithmetic on the real and imaginary
+  // parts and does not handle bound operations; nor does the simplifier.
+  unbind_complex_arithmetic(expr);
 }
 
 bool c_typecheck_baset::gcc_types_compatible_p(
