@@ -15,9 +15,12 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/threeval.h>
 
 #include <cstdint>
+#include <functional>
 #include <map>
+#include <optional>
 #include <set>
 #include <sstream>
+#include <vector>
 
 #if !HASH_CODE
 #  include <util/irep_hash_container.h>
@@ -288,6 +291,93 @@ protected:
   // to datatype names declared in SMT
   typedef std::map<typet, std::string> datatype_mapt;
   datatype_mapt datatype_map;
+
+  /// The layout of an algebraic datatype (ADT), i.e., a struct type that is
+  /// encoded as an SMT-LIB datatype with one constructor per alternative, as
+  /// computed by \ref adt_layout.
+  struct adt_layoutt
+  {
+    struct constructort
+    {
+      irep_idt name;
+      /// Indices of the components that are the constructor's fields, in
+      /// declaration order. Fields of zero width are omitted.
+      std::vector<std::size_t> fields;
+    };
+
+    /// The constructors, in tag order.
+    std::vector<constructort> constructors;
+    /// For each component other than the tag (component 0), the index of the
+    /// constructor that the component is a field of.
+    std::vector<std::size_t> constructor_of;
+  };
+
+  /// When the solver supports datatypes, a struct type that has an
+  /// `#adt_constructors` (`ID_C_adt_constructors`) annotation is encoded
+  /// as an SMT-LIB datatype with one constructor per alternative, instead of
+  /// a datatype with a single constructor that has all components as fields.
+  /// Front ends that produce such types must follow this layout:
+  /// - The annotation has one sub-tree per constructor, in tag order. Each
+  ///   has an `ID_name` that is non-empty and unique within the type, and
+  ///   an `ID_fields` sub-tree whose sub-trees' ids name the components
+  ///   that are the constructor's fields.
+  /// - The first component is named `$tag` and has an integer, natural,
+  ///   signed or unsigned bit-vector type. Its value is the index of the
+  ///   constructor that the value is built with.
+  /// - Every other component is a field of exactly one constructor.
+  /// - The annotation is a comment, which comparisons of types ignore. The
+  ///   same struct type must therefore not also occur with a different
+  ///   annotation or without one, which is checked.
+  ///
+  /// The encoding has the semantics of an algebraic datatype, which differ
+  /// from those of a struct:
+  /// - Equality compares the constructor and that constructor's fields only.
+  /// - A field of another constructor than the value's own has an unspecified
+  ///   value, and updating such a field leaves the value unchanged.
+  /// - A struct expression whose tag is a constant must use a constructor
+  ///   index, which is checked. A value built with a non-constant tag that is
+  ///   not a constructor index is built with the last constructor.
+  ///
+  /// Only this encoding uses the annotation: other parts of CBMC, such as the
+  /// simplifier, treat the type as an ordinary struct. Without datatype
+  /// support, such types are flattened like any other struct.
+  /// \param type: struct type, which must not be a struct tag
+  /// \return the layout, or an empty optional when \p type does not have an
+  ///   `#adt_constructors` annotation
+  std::optional<adt_layoutt> adt_layout(const struct_typet &type) const;
+  static std::string adt_constructor_name(
+    const std::string &smt_typename,
+    const irep_idt &constructor_name);
+  void convert_adt_constructor(
+    const std::string &smt_typename,
+    const adt_layoutt::constructort &constructor,
+    const std::function<void(std::size_t)> &convert_component);
+  void convert_adt_by_tag(
+    const std::string &smt_typename,
+    const adt_layoutt &layout,
+    const typet &tag_type,
+    const std::function<void()> &convert_tag,
+    const std::function<void(std::size_t)> &convert_component);
+  void convert_adt_value(
+    const std::string &smt_typename,
+    const adt_layoutt &layout,
+    const exprt &tag,
+    const std::function<void(std::size_t)> &convert_component);
+  void convert_adt_tag(
+    const std::string &smt_typename,
+    const adt_layoutt &layout,
+    const exprt &value,
+    const typet &tag_type);
+  void convert_adt_with(
+    const std::string &smt_typename,
+    const struct_typet &struct_type,
+    const adt_layoutt &layout,
+    const with_exprt &expr);
+  void parse_adt(
+    const irept &src,
+    const struct_typet &type,
+    const adt_layoutt &layout,
+    struct_exprt &result);
 
   // for replacing various defined expressions:
   //

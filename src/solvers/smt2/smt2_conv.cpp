@@ -47,8 +47,11 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "smt2_tokenizer.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <map>
+#include <unordered_map>
+#include <unordered_set>
 
 // Mark different kinds of error conditions
 
@@ -687,6 +690,65 @@ exprt smt2_convt::parse_union(
   return union_exprt(first.get_name(), converted, type);
 }
 
+/// Parse the value \p src of the ADT \p type, which is a nullary constructor
+/// `C` or `(as C sort)`, or an application `(C v1 ... vn)` or
+/// `((as C sort) v1 ... vn)`, into the tag and fields of \p result. The
+/// fields of other constructors are left unchanged.
+void smt2_convt::parse_adt(
+  const irept &src,
+  const struct_typet &type,
+  const adt_layoutt &layout,
+  struct_exprt &result)
+{
+  const auto is_qualified = [](const irept &e)
+  { return e.get_sub().size() == 3 && e.get_sub()[0].id() == "as"; };
+
+  const irept *head = &src;
+  std::size_t first_argument = src.get_sub().size();
+  if(is_qualified(src))
+    head = &src.get_sub()[1];
+  else if(!src.get_sub().empty())
+  {
+    head = &src.get_sub()[0];
+    first_argument = 1;
+    if(is_qualified(*head))
+      head = &head->get_sub()[1];
+  }
+
+  // The parsed symbol does not have the quotes that adt_constructor_name may
+  // add.
+  const std::string &smt_typename = datatype_map.at(type);
+  const auto constructor = std::find_if(
+    layout.constructors.begin(),
+    layout.constructors.end(),
+    [&smt_typename, head](const adt_layoutt::constructort &c)
+    {
+      std::string name = adt_constructor_name(smt_typename, c.name);
+      if(name.size() >= 2 && name.front() == '|' && name.back() == '|')
+        name = name.substr(1, name.size() - 2);
+      return name == id2string(head->id());
+    });
+  DATA_INVARIANT_WITH_DIAGNOSTICS(
+    constructor != layout.constructors.end(),
+    "the solver's value of an ADT shall use one of its constructors",
+    src.pretty());
+  DATA_INVARIANT_WITH_DIAGNOSTICS(
+    src.get_sub().size() - first_argument == constructor->fields.size(),
+    "the solver's value of an ADT shall have one value per field",
+    src.pretty());
+
+  const struct_typet::componentst &components = type.components();
+  result.operands()[0] = from_integer(
+    std::distance(layout.constructors.begin(), constructor),
+    components[0].type());
+  for(std::size_t i = 0; i < constructor->fields.size(); ++i)
+  {
+    const std::size_t field = constructor->fields[i];
+    result.operands()[field] =
+      parse_rec(src.get_sub()[first_argument + i], components[field].type());
+  }
+}
+
 struct_exprt
 smt2_convt::parse_struct(const irept &src, const struct_typet &type)
 {
@@ -700,6 +762,12 @@ smt2_convt::parse_struct(const irept &src, const struct_typet &type)
 
   if(use_datatypes)
   {
+    if(const auto layout = adt_layout(type))
+    {
+      parse_adt(src, type, *layout, result);
+      return result;
+    }
+
     // Structs look like:
     //  (mk-struct.1 <component0> <component1> ... <componentN>)
     std::size_t j = 1;
@@ -1136,6 +1204,84 @@ std::string smt2_convt::datatype_update_name(
 {
   return convert_identifier(
     "update-" + smt_typename + "." + id2string(component_name));
+}
+
+std::optional<smt2_convt::adt_layoutt>
+smt2_convt::adt_layout(const struct_typet &type) const
+{
+  const irept &constructors = type.find(ID_C_adt_constructors);
+  if(constructors.is_nil())
+    return {};
+
+  const struct_typet::componentst &components = type.components();
+  DATA_INVARIANT(
+    !components.empty() && components.front().get_name() == "$tag",
+    "the first component of an ADT shall be its tag, named $tag");
+  const irep_idt &tag_type_id = components.front().type().id();
+  DATA_INVARIANT_WITH_DIAGNOSTICS(
+    tag_type_id == ID_integer || tag_type_id == ID_natural ||
+      tag_type_id == ID_signedbv || tag_type_id == ID_unsignedbv,
+    "the tag of an ADT shall have an integer or bit-vector type",
+    tag_type_id);
+  DATA_INVARIANT(
+    !constructors.get_sub().empty(), "an ADT shall have a constructor");
+
+  std::unordered_map<irep_idt, std::size_t> component_numbers;
+  for(std::size_t i = 1; i < components.size(); ++i)
+    component_numbers.emplace(components[i].get_name(), i);
+
+  adt_layoutt layout;
+  layout.constructor_of.resize(
+    components.size(), constructors.get_sub().size());
+  std::unordered_set<irep_idt> constructor_names;
+  for(const irept &constructor : constructors.get_sub())
+  {
+    const irep_idt &name = constructor.get(ID_name);
+    DATA_INVARIANT_WITH_DIAGNOSTICS(
+      !name.empty() && constructor_names.insert(name).second,
+      "the names of ADT constructors shall be non-empty and unique",
+      name);
+
+    const std::size_t constructor_index = layout.constructors.size();
+    layout.constructors.push_back({name, {}});
+    for(const irept &field : constructor.find(ID_fields).get_sub())
+    {
+      const auto number = component_numbers.find(field.id());
+      DATA_INVARIANT_WITH_DIAGNOSTICS(
+        number != component_numbers.end() &&
+          layout.constructor_of[number->second] ==
+            constructors.get_sub().size(),
+        "the fields of ADT constructors shall be distinct components other "
+        "than the tag",
+        field.id());
+      layout.constructor_of[number->second] = constructor_index;
+      if(!is_zero_width(components[number->second].type(), ns))
+        layout.constructors.back().fields.push_back(number->second);
+    }
+  }
+
+  for(std::size_t i = 1; i < components.size(); ++i)
+  {
+    DATA_INVARIANT_WITH_DIAGNOSTICS(
+      layout.constructor_of[i] < layout.constructors.size(),
+      "every ADT component other than the tag shall be a field of a "
+      "constructor",
+      components[i].get_name());
+  }
+
+  return layout;
+}
+
+/// Build the name of the constructor \p constructor_name of the ADT named
+/// \p smt_typename. Constructor names are qualified by the datatype, as two
+/// ADTs may have constructors of the same name, and quoted as in
+/// \ref datatype_selector_name.
+std::string smt2_convt::adt_constructor_name(
+  const std::string &smt_typename,
+  const irep_idt &constructor_name)
+{
+  return convert_identifier(
+    "mk-" + smt_typename + "." + id2string(constructor_name));
 }
 
 std::string smt2_convt::type2id(const typet &type) const
@@ -3824,6 +3970,16 @@ void smt2_convt::convert_struct(const struct_exprt &expr)
   {
     const std::string &smt_typename = datatype_map.at(struct_type);
 
+    if(const auto layout = adt_layout(struct_type))
+    {
+      convert_adt_value(
+        smt_typename,
+        *layout,
+        expr.operands().front(),
+        [this, &expr](std::size_t i) { convert_expr(expr.operands()[i]); });
+      return;
+    }
+
     // use the constructor for the Z3 datatype
     out << "(mk-" << smt_typename;
 
@@ -3875,6 +4031,186 @@ void smt2_convt::convert_struct(const struct_exprt &expr)
 
     out << std::string(n_concat, ')');
   }
+}
+
+/// Emit the application of \p constructor of the ADT named \p smt_typename,
+/// using \p convert_component to emit the value of each field given its
+/// component number.
+void smt2_convt::convert_adt_constructor(
+  const std::string &smt_typename,
+  const adt_layoutt::constructort &constructor,
+  const std::function<void(std::size_t)> &convert_component)
+{
+  const std::string name = adt_constructor_name(smt_typename, constructor.name);
+  if(constructor.fields.empty())
+  {
+    out << name;
+    return;
+  }
+
+  out << '(' << name;
+  for(const std::size_t field : constructor.fields)
+  {
+    out << ' ';
+    convert_component(field);
+  }
+  out << ')';
+}
+
+/// Emit a value of the ADT named \p smt_typename that is built with the
+/// constructor whose index is the value of the tag, which \p convert_tag
+/// emits and which has type \p tag_type. A tag value that is not the index of
+/// a constructor selects the last constructor. \p convert_component emits the
+/// value of each field given its component number.
+void smt2_convt::convert_adt_by_tag(
+  const std::string &smt_typename,
+  const adt_layoutt &layout,
+  const typet &tag_type,
+  const std::function<void()> &convert_tag,
+  const std::function<void(std::size_t)> &convert_component)
+{
+  const auto &constructors = layout.constructors;
+  if(constructors.size() == 1)
+  {
+    convert_adt_constructor(
+      smt_typename, constructors.front(), convert_component);
+    return;
+  }
+
+  // bind the tag so that it is emitted only once
+  out << "(let ((?adttag ";
+  convert_tag();
+  out << ")) ";
+  for(std::size_t i = 0; i + 1 < constructors.size(); ++i)
+  {
+    out << "(ite (= ?adttag ";
+    convert_expr(from_integer(i, tag_type));
+    out << ") ";
+    convert_adt_constructor(smt_typename, constructors[i], convert_component);
+    out << ' ';
+  }
+  convert_adt_constructor(smt_typename, constructors.back(), convert_component);
+  out << std::string(constructors.size() - 1, ')') << ')'; // ite, let
+}
+
+/// Emit a value of the ADT named \p smt_typename whose tag is \p tag, see
+/// \ref convert_adt_by_tag. A constant tag must be the index of a constructor.
+void smt2_convt::convert_adt_value(
+  const std::string &smt_typename,
+  const adt_layoutt &layout,
+  const exprt &tag,
+  const std::function<void(std::size_t)> &convert_component)
+{
+  if(tag.is_constant())
+  {
+    const auto index = numeric_cast<std::size_t>(tag);
+    DATA_INVARIANT_WITH_DIAGNOSTICS(
+      index.has_value() && *index < layout.constructors.size(),
+      "a constant ADT tag shall be the index of a constructor",
+      tag.pretty());
+    convert_adt_constructor(
+      smt_typename, layout.constructors[*index], convert_component);
+  }
+  else
+  {
+    convert_adt_by_tag(
+      smt_typename,
+      layout,
+      tag.type(),
+      [this, &tag]() { convert_expr(tag); },
+      convert_component);
+  }
+}
+
+/// Emit the tag, of type \p tag_type, of \p value, which is of the ADT named
+/// \p smt_typename: the index of the constructor that \p value is built with.
+void smt2_convt::convert_adt_tag(
+  const std::string &smt_typename,
+  const adt_layoutt &layout,
+  const exprt &value,
+  const typet &tag_type)
+{
+  const auto &constructors = layout.constructors;
+  if(constructors.size() == 1)
+  {
+    convert_expr(from_integer(0, tag_type));
+    return;
+  }
+
+  out << "(let ((?adtop ";
+  convert_expr(value);
+  out << ")) ";
+  for(std::size_t i = 0; i + 1 < constructors.size(); ++i)
+  {
+    out << "(ite ((_ is "
+        << adt_constructor_name(smt_typename, constructors[i].name)
+        << ") ?adtop) ";
+    convert_expr(from_integer(i, tag_type));
+    out << ' ';
+  }
+  convert_expr(from_integer(constructors.size() - 1, tag_type));
+  out << std::string(constructors.size() - 1, ')') << ')'; // ite, let
+}
+
+/// Emit \p expr, which updates a component of a value of the ADT
+/// \p struct_type named \p smt_typename. Updating the tag rebuilds the value
+/// with the constructor that the new tag selects. Updating a field rebuilds a
+/// value of the field's constructor, and leaves a value of any other
+/// constructor unchanged.
+void smt2_convt::convert_adt_with(
+  const std::string &smt_typename,
+  const struct_typet &struct_type,
+  const adt_layoutt &layout,
+  const with_exprt &expr)
+{
+  const std::size_t updated =
+    struct_type.component_number(expr.where().get(ID_component_name));
+  const auto convert_component =
+    [this, &smt_typename, &struct_type, &expr, updated](std::size_t i)
+  {
+    if(i == updated)
+      convert_expr(expr.new_value());
+    else
+    {
+      out << '('
+          << datatype_selector_name(
+               smt_typename, struct_type.components()[i].get_name())
+          << " ?withop)";
+    }
+  };
+
+  out << "(let ((?withop ";
+  convert_expr(expr.old());
+  out << ")) ";
+
+  if(updated == 0)
+    convert_adt_value(
+      smt_typename, layout, expr.new_value(), convert_component);
+  else
+  {
+    const auto &constructor =
+      layout.constructors[layout.constructor_of[updated]];
+    if(
+      std::find(
+        constructor.fields.begin(), constructor.fields.end(), updated) ==
+      constructor.fields.end())
+    {
+      // a field of zero width
+      out << "?withop";
+    }
+    else if(layout.constructors.size() == 1)
+      convert_adt_constructor(smt_typename, constructor, convert_component);
+    else
+    {
+      out << "(ite ((_ is "
+          << adt_constructor_name(smt_typename, constructor.name)
+          << ") ?withop) ";
+      convert_adt_constructor(smt_typename, constructor, convert_component);
+      out << " ?withop)";
+    }
+  }
+
+  out << ')'; // let
 }
 
 /// produce a flat bit-vector for a given array of fixed size
@@ -5046,6 +5382,12 @@ void smt2_convt::convert_with(const with_exprt &expr)
     {
       const std::string &smt_typename = datatype_map.at(expr_type);
 
+      if(const auto layout = adt_layout(struct_type))
+      {
+        convert_adt_with(smt_typename, struct_type, *layout, expr);
+        return;
+      }
+
       out << "(" << datatype_update_name(smt_typename, component_name) << " ";
       convert_expr(expr.old());
       out << " ";
@@ -5270,6 +5612,13 @@ void smt2_convt::convert_member(const member_exprt &expr)
     if(use_datatypes)
     {
       const std::string &smt_typename = datatype_map.at(struct_type);
+
+      const auto layout = adt_layout(struct_type);
+      if(layout.has_value() && struct_type.component_number(name) == 0)
+      {
+        convert_adt_tag(smt_typename, *layout, struct_op, expr.type());
+        return;
+      }
 
       out << "("
           << datatype_selector_name(
@@ -5627,8 +5976,6 @@ void smt2_convt::unflatten(
 
         const std::string &smt_typename = datatype_map.at(type);
 
-        out << "(mk-" << smt_typename;
-
         const struct_typet &struct_type =
           type.id() == ID_struct_tag ? ns.follow_tag(to_struct_tag_type(type))
                                      : to_struct_type(type);
@@ -5636,26 +5983,52 @@ void smt2_convt::unflatten(
         const struct_typet::componentst &components=
           struct_type.components();
 
-        std::size_t offset=0;
-
-        for(struct_typet::componentst::const_iterator it = components.begin();
-            it != components.end();
-            it++)
+        // the offset of each component in the bit-vector
+        std::vector<std::size_t> offsets;
+        offsets.reserve(components.size());
+        std::size_t offset = 0;
+        for(const auto &component : components)
         {
-          if(is_zero_width(it->type(), ns))
-            continue;
-
-          std::size_t member_width=boolbv_width(it->type());
-
-          out << " ";
-          unflatten(wheret::BEGIN, it->type(), nesting+1);
-          out << "((_ extract " << offset+member_width-1 << " "
-              << offset << ") ?ufop" << nesting << ")";
-          unflatten(wheret::END, it->type(), nesting+1);
-          offset+=member_width;
+          offsets.push_back(offset);
+          if(!is_zero_width(component.type(), ns))
+            offset += boolbv_width(component.type());
         }
 
-        out << "))"; // mk-, let
+        const auto convert_component =
+          [this, &components, &offsets, nesting](std::size_t i)
+        {
+          const typet &component_type = components[i].type();
+          const std::size_t member_width = boolbv_width(component_type);
+          unflatten(wheret::BEGIN, component_type, nesting + 1);
+          out << "((_ extract " << offsets[i] + member_width - 1 << " "
+              << offsets[i] << ") ?ufop" << nesting << ")";
+          unflatten(wheret::END, component_type, nesting + 1);
+        };
+
+        if(const auto layout = adt_layout(struct_type))
+        {
+          convert_adt_by_tag(
+            smt_typename,
+            *layout,
+            components.front().type(),
+            [&convert_component]() { convert_component(0); },
+            convert_component);
+        }
+        else
+        {
+          out << "(mk-" << smt_typename;
+          for(std::size_t i = 0; i < components.size(); ++i)
+          {
+            if(is_zero_width(components[i].type(), ns))
+              continue;
+
+            out << " ";
+            convert_component(i);
+          }
+          out << ")";
+        }
+
+        out << ")"; // let
       }
     }
     else
@@ -5967,6 +6340,9 @@ void smt2_convt::find_symbols(const exprt &expr)
     const auto &q_expr = to_quantifier_expr(expr);
     for(const auto &symbol : q_expr.variables())
     {
+      // The binder uses the sort of the variable even when the variable does
+      // not occur in the body, so declare the sort here.
+      find_symbols(symbol.type());
       const auto identifier = symbol.identifier();
       auto id_entry =
         identifier_map.insert({identifier, identifiert{symbol.type(), true}});
@@ -6753,6 +7129,9 @@ void smt2_convt::find_symbols_rec(
     const array_typet &array_type=to_array_type(type);
     find_symbols(array_type.size());
     find_symbols_rec(array_type.element_type(), recstack);
+    // convert_type prints the index sort, which may be a datatype (e.g. a
+    // struct-keyed map)
+    find_symbols_rec(array_type.index_type(), recstack);
   }
   else if(type.id()==ID_complex)
   {
@@ -6783,13 +7162,25 @@ void smt2_convt::find_symbols_rec(
   {
     // Cater for mutually recursive struct types
     bool need_decl=false;
-    if(use_datatypes &&
-       datatype_map.find(type)==datatype_map.end())
+    if(use_datatypes)
     {
-      const std::string smt_typename =
-        "struct." + std::to_string(datatype_map.size());
-      datatype_map[type] = smt_typename;
-      need_decl=true;
+      const auto entry = datatype_map.find(type);
+      if(entry == datatype_map.end())
+      {
+        const std::string smt_typename =
+          "struct." + std::to_string(datatype_map.size());
+        datatype_map[type] = smt_typename;
+        need_decl = true;
+      }
+      else
+      {
+        // datatype_map ignores comments, which include the ADT annotation
+        DATA_INVARIANT(
+          entry->first.find(ID_C_adt_constructors) ==
+            type.find(ID_C_adt_constructors),
+          "struct types that differ only in their ADT constructors are not "
+          "supported");
+      }
     }
 
     const struct_typet::componentst &components =
@@ -6798,8 +7189,46 @@ void smt2_convt::find_symbols_rec(
     for(const auto &component : components)
       find_symbols_rec(component.type(), recstack);
 
-    // Declare the corresponding SMT type if we haven't already.
+    std::optional<adt_layoutt> layout;
     if(need_decl)
+      layout = adt_layout(to_struct_type(type));
+
+    if(layout.has_value())
+    {
+      const std::string &smt_typename = datatype_map.at(type);
+
+      // An ADT has a constructor per alternative, with a selector per field:
+      //
+      // (declare-datatypes ((struct.0 0)) (((|mk-struct.0.C0|)
+      //                                    (|mk-struct.0.C1|
+      //                                     (|struct.0.field1| type1)
+      //                                     ...)
+      //                                    ...)))
+      //
+      // There are no update functions, as an update depends on the
+      // constructor, see convert_adt_with.
+      out << "(declare-datatypes ((" << smt_typename << " 0)) ((";
+      const char *separator = "";
+      for(const auto &constructor : layout->constructors)
+      {
+        out << separator << '('
+            << adt_constructor_name(smt_typename, constructor.name);
+        separator = " ";
+        for(const std::size_t field : constructor.fields)
+        {
+          out << " ("
+              << datatype_selector_name(
+                   smt_typename, components[field].get_name())
+              << ' ';
+          convert_type(components[field].type());
+          out << ')';
+        }
+        out << ')';
+      }
+      out << ")))\n\n";
+    }
+    // Declare the corresponding SMT type if we haven't already.
+    else if(need_decl)
     {
       const std::string &smt_typename = datatype_map.at(type);
 
