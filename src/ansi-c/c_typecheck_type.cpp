@@ -24,6 +24,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "ansi_c_convert_type.h"
 #include "ansi_c_declaration.h"
 #include "c_qualifiers.h"
+#include "c_storage_spec.h"
 #include "c_typecheck_base.h"
 #include "gcc_conditional_expression.h"
 #include "gcc_types.h"
@@ -926,6 +927,39 @@ void c_typecheck_baset::typecheck_compound_type(struct_union_typet &type)
     type.set(ID_C_alignment, alignment);
 }
 
+bool c_typecheck_baset::check_nonstring_attribute(
+  const typet &type,
+  const source_locationt &source_location)
+{
+  // GCC accepts the attribute on arrays of, and pointers to, the three
+  // narrow character types, including multi-dimensional arrays and pointers
+  // to arrays, and ignores it with a warning otherwise (GCC manual, "Common
+  // Variable Attributes")
+  if(type.id() == ID_pointer || type.id() == ID_array)
+  {
+    const typet *element_type = type.id() == ID_pointer
+                                  ? &to_pointer_type(type).base_type()
+                                  : &to_array_type(type).element_type();
+    while(element_type->id() == ID_array)
+      element_type = &to_array_type(*element_type).element_type();
+
+    const irep_idt &c_type = element_type->get(ID_C_c_type);
+    if(
+      (element_type->id() == ID_signedbv ||
+       element_type->id() == ID_unsignedbv) &&
+      (c_type == ID_char || c_type == ID_signed_char ||
+       c_type == ID_unsigned_char))
+    {
+      return true;
+    }
+  }
+
+  warning().source_location = source_location;
+  warning() << "'nonstring' attribute ignored on objects of type '"
+            << to_string(type) << "'" << eom;
+  return false;
+}
+
 void c_typecheck_baset::typecheck_compound_body(
   struct_union_typet &type)
 {
@@ -954,6 +988,9 @@ void c_typecheck_baset::typecheck_compound_body(
     }
     else
     {
+      // attributes such as nonstring, which type checking discards
+      const c_storage_spect declaration_spec{declaration.type()};
+
       // do first half of type
       typecheck_type(declaration.type());
       already_typechecked_typet::make_already_typechecked(declaration.type());
@@ -962,6 +999,9 @@ void c_typecheck_baset::typecheck_compound_body(
       {
         struct_union_typet::componentt new_component(
           declarator.get_base_name(), declaration.full_type(declarator));
+
+        c_storage_spect member_spec{new_component.type()};
+        member_spec |= declaration_spec;
 
         // There may be a declarator, which we use as location for
         // the component. Otherwise, use location of the declaration.
@@ -973,6 +1013,13 @@ void c_typecheck_baset::typecheck_compound_body(
         new_component.set_pretty_name(declarator.get_base_name());
 
         typecheck_type(new_component.type());
+
+        if(
+          member_spec.is_nonstring &&
+          check_nonstring_attribute(new_component.type(), source_location))
+        {
+          new_component.set(ID_C_nonstring, true);
+        }
 
         // the rules for anonymous members depend on the type and the compiler,
         // just bit fields are accepted everywhere
