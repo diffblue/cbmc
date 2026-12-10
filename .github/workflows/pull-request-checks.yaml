@@ -1235,11 +1235,16 @@ jobs:
 
   # This job takes approximately 22 to 41 minutes
   include-what-you-use:
+    # Only checks the files that a pull request modifies, see
+    # pull-request-check-iwyu.sh
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
           submodules: recursive
+          # pull-request-check-iwyu.sh compares HEAD with its first parent
+          fetch-depth: 2
       - name: Fetch dependencies
         env:
           # This is needed in addition to -yq to prevent apt-get from asking for
@@ -1253,7 +1258,4 @@ jobs:
       - name: Run include-what-you-use
         run: |
           iwyu_tool -p build/compile_commands.json -j${{env.linux-vcpus}} | tee includes.txt
-          if sed '/minisat2-src/,/^--$/d' includes.txt | grep '^- ' -B1 ; then
-            echo "Unnecessary includes found. Use '// IWYU pragma: keep' to override this."
-            exit 1
-          fi
+          ./.github/workflows/pull-request-check-iwyu.sh includes.txt
