@@ -1,0 +1,17 @@
+CORE
+main.c
+--dependence-graph --show
+activate-multi-line-match
+^EXIT=0$
+^SIGNAL=0$
+\/\/ ([0-9]+).*\n.*head := main::1::a\n(.*\n)*Data dependencies: ([0-9]+,)*\1(,[0-9]+)*\n\n.*\n.*HAVOC_REACHABLE \(arbitrary memory\)
+\/\/ ([0-9]+).*\n.*HAVOC_REACHABLE \(arbitrary memory\)\n(.*\n)*Data dependencies: ([0-9]+,)*\1(,[0-9]+)*\n\n.*\n.*second := \*head\.next
+--
+^warning: ignoring
+--
+The flow-insensitive value sets that the reaching definitions use contain
+references to the value sets of other variables, which the havoc_reachable
+statement must not take as objects of their own: following them made
+goto-analyzer recurse until the stack overflowed. The statement reads head and
+the pointers in the heap objects it reaches, and writes the objects it
+reaches.
