@@ -1,0 +1,12 @@
+CORE pthread
+main.c
+--no-standard-checks --unwind 3 --unwinding-assertions
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Two workers publish partial results before a barrier and read them after
+it (as in SV-COMP's pthread-barrier-phases/phase-sum): pthread_barrier_wait
+neither waited nor synchronised, so that the assertion failed.
