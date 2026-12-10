@@ -29,6 +29,7 @@ var classsimplify__exprt =
     [ "simplify_floatbv_op", "classsimplify__exprt.html#af3eeb6bbc690359c5b56c76da1bf7cc2", null ],
     [ "simplify_floatbv_round_to_integral", "classsimplify__exprt.html#afd50b567f137e02f30b54b7cd317cbe3", null ],
     [ "simplify_floatbv_typecast", "classsimplify__exprt.html#a945fa0fe27a5a64d0a0e6ee5a62dfba1", null ],
+    [ "simplify_floor_mod", "classsimplify__exprt.html#acf13e2ecc8468b436b11afb2bff91b02", null ],
     [ "simplify_function_application", "classsimplify__exprt.html#aae5ce5667107791421e4d24d3e7ac1af", null ],
     [ "simplify_ieee_float_relation", "classsimplify__exprt.html#af6f07602312c923c244e32a8010a9cff", null ],
     [ "simplify_if", "classsimplify__exprt.html#a4d16933a9b35d843f314cc51a76656ae", null ],

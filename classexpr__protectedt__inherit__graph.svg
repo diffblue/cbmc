@@ -54,291 +54,291 @@
 </a>
 </g>
 </g>
-<!-- Node76 -->
-<g id="Node000076" class="node">
-<title>Node76</title>
-<g id="a_Node000076"><a xlink:href="classextractbits__exprt.html" target="_top" xlink:title="Extracts a sub&#45;range of a bit&#45;vector operand.">
+<!-- Node77 -->
+<g id="Node000077" class="node">
+<title>Node77</title>
+<g id="a_Node000077"><a xlink:href="classextractbits__exprt.html" target="_top" xlink:title="Extracts a sub&#45;range of a bit&#45;vector operand.">
 <polygon fill="white" stroke="#666666" points="886.75,-727.75 787.5,-727.75 787.5,-707 886.75,-707 886.75,-727.75"/>
 <text xml:space="preserve" text-anchor="middle" x="837.12" y="-714.25" font-family="Helvetica,sans-Serif" font-size="10.00">extractbits_exprt</text>
 </a>
 </g>
 </g>
-<!-- Node1&#45;&gt;Node76 -->
-<g id="edge44_Node000001_Node000076" class="edge">
-<title>Node1&#45;&gt;Node76</title>
-<g id="a_edge44_Node000001_Node000076"><a xlink:title=" ">
+<!-- Node1&#45;&gt;Node77 -->
+<g id="edge44_Node000001_Node000077" class="edge">
+<title>Node1&#45;&gt;Node77</title>
+<g id="a_edge44_Node000001_Node000077"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M695.29,-524.41C702.23,-564.65 722.57,-650.22 774.75,-697.38 778.82,-701.06 783.59,-704.06 788.63,-706.51"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="698.75,-523.87 693.72,-514.54 691.84,-524.96 698.75,-523.87"/>
-</a>
-</g>
-</g>
-<!-- Node77 -->
-<g id="Node000077" class="node">
-<title>Node77</title>
-<g id="a_Node000077"><a xlink:href="classfloatbv__fma__exprt.html" target="_top" xlink:title="Fused multiply&#45;add expression: round(op0 * op1 + op2) with a single rounding.">
-<polygon fill="white" stroke="#666666" points="889.75,-688.75 784.5,-688.75 784.5,-668 889.75,-668 889.75,-688.75"/>
-<text xml:space="preserve" text-anchor="middle" x="837.12" y="-675.25" font-family="Helvetica,sans-Serif" font-size="10.00">floatbv_fma_exprt</text>
-</a>
-</g>
-</g>
-<!-- Node1&#45;&gt;Node77 -->
-<g id="edge45_Node000001_Node000077" class="edge">
-<title>Node1&#45;&gt;Node77</title>
-<g id="a_edge45_Node000001_Node000077"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M697.76,-523.64C707.7,-557.11 731.51,-622 774.75,-658.38 779.12,-662.05 784.19,-665.06 789.5,-667.52"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="701.21,-522.98 695.12,-514.3 694.47,-524.88 701.21,-522.98"/>
 </a>
 </g>
 </g>
 <!-- Node78 -->
 <g id="Node000078" class="node">
 <title>Node78</title>
-<g id="a_Node000078"><a xlink:href="classindex__designatort.html" target="_top" xlink:title=" ">
-<polygon fill="white" stroke="#666666" points="889,-649.75 785.25,-649.75 785.25,-629 889,-629 889,-649.75"/>
-<text xml:space="preserve" text-anchor="middle" x="837.12" y="-636.25" font-family="Helvetica,sans-Serif" font-size="10.00">index_designatort</text>
+<g id="a_Node000078"><a xlink:href="classfloatbv__fma__exprt.html" target="_top" xlink:title="Fused multiply&#45;add expression: round(op0 * op1 + op2) with a single rounding.">
+<polygon fill="white" stroke="#666666" points="889.75,-688.75 784.5,-688.75 784.5,-668 889.75,-668 889.75,-688.75"/>
+<text xml:space="preserve" text-anchor="middle" x="837.12" y="-675.25" font-family="Helvetica,sans-Serif" font-size="10.00">floatbv_fma_exprt</text>
 </a>
 </g>
 </g>
 <!-- Node1&#45;&gt;Node78 -->
-<g id="edge46_Node000001_Node000078" class="edge">
+<g id="edge45_Node000001_Node000078" class="edge">
 <title>Node1&#45;&gt;Node78</title>
-<g id="a_edge46_Node000001_Node000078"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M701.75,-523.48C714.72,-549.65 740.23,-593.92 774.75,-619.38 779.71,-623.03 785.37,-626.04 791.21,-628.51"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="704.94,-522.05 697.48,-514.54 698.63,-525.07 704.94,-522.05"/>
+<g id="a_edge45_Node000001_Node000078"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M697.76,-523.64C707.7,-557.11 731.51,-622 774.75,-658.38 779.12,-662.05 784.19,-665.06 789.5,-667.52"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="701.21,-522.98 695.12,-514.3 694.47,-524.88 701.21,-522.98"/>
 </a>
 </g>
 </g>
 <!-- Node79 -->
 <g id="Node000079" class="node">
 <title>Node79</title>
-<g id="a_Node000079"><a xlink:href="classmember__designatort.html" target="_top" xlink:title=" ">
-<polygon fill="white" stroke="#666666" points="896.12,-610.75 778.12,-610.75 778.12,-590 896.12,-590 896.12,-610.75"/>
-<text xml:space="preserve" text-anchor="middle" x="837.12" y="-597.25" font-family="Helvetica,sans-Serif" font-size="10.00">member_designatort</text>
+<g id="a_Node000079"><a xlink:href="classindex__designatort.html" target="_top" xlink:title=" ">
+<polygon fill="white" stroke="#666666" points="889,-649.75 785.25,-649.75 785.25,-629 889,-629 889,-649.75"/>
+<text xml:space="preserve" text-anchor="middle" x="837.12" y="-636.25" font-family="Helvetica,sans-Serif" font-size="10.00">index_designatort</text>
 </a>
 </g>
 </g>
 <!-- Node1&#45;&gt;Node79 -->
-<g id="edge47_Node000001_Node000079" class="edge">
+<g id="edge46_Node000001_Node000079" class="edge">
 <title>Node1&#45;&gt;Node79</title>
-<g id="a_edge47_Node000001_Node000079"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M707.78,-521.36C723.18,-538.91 748.17,-564.59 774.75,-580.38 780.82,-583.98 787.62,-587.02 794.42,-589.56"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="710.79,-519.49 701.63,-514.17 705.47,-524.04 710.79,-519.49"/>
+<g id="a_edge46_Node000001_Node000079"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M701.75,-523.48C714.72,-549.65 740.23,-593.92 774.75,-619.38 779.71,-623.03 785.37,-626.04 791.21,-628.51"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="704.94,-522.05 697.48,-514.54 698.63,-525.07 704.94,-522.05"/>
 </a>
 </g>
 </g>
 <!-- Node80 -->
 <g id="Node000080" class="node">
 <title>Node80</title>
-<g id="a_Node000080"><a xlink:href="classmulti__ary__exprt.html" target="_top" xlink:title="A base class for multi&#45;ary expressions Associativity is not specified.">
+<g id="a_Node000080"><a xlink:href="classmember__designatort.html" target="_top" xlink:title=" ">
+<polygon fill="white" stroke="#666666" points="896.12,-610.75 778.12,-610.75 778.12,-590 896.12,-590 896.12,-610.75"/>
+<text xml:space="preserve" text-anchor="middle" x="837.12" y="-597.25" font-family="Helvetica,sans-Serif" font-size="10.00">member_designatort</text>
+</a>
+</g>
+</g>
+<!-- Node1&#45;&gt;Node80 -->
+<g id="edge47_Node000001_Node000080" class="edge">
+<title>Node1&#45;&gt;Node80</title>
+<g id="a_edge47_Node000001_Node000080"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M707.78,-521.36C723.18,-538.91 748.17,-564.59 774.75,-580.38 780.82,-583.98 787.62,-587.02 794.42,-589.56"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="710.79,-519.49 701.63,-514.17 705.47,-524.04 710.79,-519.49"/>
+</a>
+</g>
+</g>
+<!-- Node81 -->
+<g id="Node000081" class="node">
+<title>Node81</title>
+<g id="a_Node000081"><a xlink:href="classmulti__ary__exprt.html" target="_top" xlink:title="A base class for multi&#45;ary expressions Associativity is not specified.">
 <polygon fill="#fff0f0" stroke="red" points="883.75,-571.75 790.5,-571.75 790.5,-551 883.75,-551 883.75,-571.75"/>
 <text xml:space="preserve" text-anchor="middle" x="837.12" y="-558.25" font-family="Helvetica,sans-Serif" font-size="10.00">multi_ary_exprt</text>
 </a>
 </g>
 </g>
-<!-- Node1&#45;&gt;Node80 -->
-<g id="edge48_Node000001_Node000080" class="edge">
-<title>Node1&#45;&gt;Node80</title>
-<g id="a_edge48_Node000001_Node000080"><a xlink:title=" ">
+<!-- Node1&#45;&gt;Node81 -->
+<g id="edge48_Node000001_Node000081" class="edge">
+<title>Node1&#45;&gt;Node81</title>
+<g id="a_edge48_Node000001_Node000081"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M723.18,-518.17C738.5,-525.67 757.38,-534.48 774.75,-541.38 782.98,-544.64 791.97,-547.8 800.48,-550.6"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="725.07,-515.2 714.56,-513.9 721.96,-521.47 725.07,-515.2"/>
-</a>
-</g>
-</g>
-<!-- Node106 -->
-<g id="Node000106" class="node">
-<title>Node106</title>
-<g id="a_Node000106"><a xlink:href="classnondet__padding__exprt.html" target="_top" xlink:title="This expression serves as a placeholder for the bits which have non deterministic value in a larger b...">
-<polygon fill="white" stroke="#666666" points="899.5,-532.75 774.75,-532.75 774.75,-512 899.5,-512 899.5,-532.75"/>
-<text xml:space="preserve" text-anchor="middle" x="837.12" y="-519.25" font-family="Helvetica,sans-Serif" font-size="10.00">nondet_padding_exprt</text>
-</a>
-</g>
-</g>
-<!-- Node1&#45;&gt;Node106 -->
-<g id="edge49_Node000001_Node000106" class="edge">
-<title>Node1&#45;&gt;Node106</title>
-<g id="a_edge49_Node000001_Node000106"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M749.43,-510.33C757.61,-511.47 766.05,-512.64 774.32,-513.79"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="749.97,-506.88 739.58,-508.97 749.01,-513.81 749.97,-506.88"/>
 </a>
 </g>
 </g>
 <!-- Node107 -->
 <g id="Node000107" class="node">
 <title>Node107</title>
-<g id="a_Node000107"><a xlink:href="classnullary__exprt.html" target="_top" xlink:title="An expression without operands.">
+<g id="a_Node000107"><a xlink:href="classnondet__padding__exprt.html" target="_top" xlink:title="This expression serves as a placeholder for the bits which have non deterministic value in a larger b...">
+<polygon fill="white" stroke="#666666" points="899.5,-532.75 774.75,-532.75 774.75,-512 899.5,-512 899.5,-532.75"/>
+<text xml:space="preserve" text-anchor="middle" x="837.12" y="-519.25" font-family="Helvetica,sans-Serif" font-size="10.00">nondet_padding_exprt</text>
+</a>
+</g>
+</g>
+<!-- Node1&#45;&gt;Node107 -->
+<g id="edge49_Node000001_Node000107" class="edge">
+<title>Node1&#45;&gt;Node107</title>
+<g id="a_edge49_Node000001_Node000107"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M749.43,-510.33C757.61,-511.47 766.05,-512.64 774.32,-513.79"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="749.97,-506.88 739.58,-508.97 749.01,-513.81 749.97,-506.88"/>
+</a>
+</g>
+</g>
+<!-- Node108 -->
+<g id="Node000108" class="node">
+<title>Node108</title>
+<g id="a_Node000108"><a xlink:href="classnullary__exprt.html" target="_top" xlink:title="An expression without operands.">
 <polygon fill="#fff0f0" stroke="red" points="877.38,-493.75 796.88,-493.75 796.88,-473 877.38,-473 877.38,-493.75"/>
 <text xml:space="preserve" text-anchor="middle" x="837.12" y="-480.25" font-family="Helvetica,sans-Serif" font-size="10.00">nullary_exprt</text>
 </a>
 </g>
 </g>
-<!-- Node1&#45;&gt;Node107 -->
-<g id="edge50_Node000001_Node000107" class="edge">
-<title>Node1&#45;&gt;Node107</title>
-<g id="a_edge50_Node000001_Node000107"><a xlink:title=" ">
+<!-- Node1&#45;&gt;Node108 -->
+<g id="edge50_Node000001_Node000108" class="edge">
+<title>Node1&#45;&gt;Node108</title>
+<g id="a_edge50_Node000001_Node000108"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M749.35,-494.83C765.12,-492.74 781.87,-490.53 796.42,-488.61"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="749.04,-491.33 739.58,-496.11 749.96,-498.27 749.04,-491.33"/>
-</a>
-</g>
-</g>
-<!-- Node128 -->
-<g id="Node000128" class="node">
-<title>Node128</title>
-<g id="a_Node000128"><a xlink:href="classoverflow__result__exprt.html" target="_top" xlink:title="An expression returning both the result of the arithmetic operation under wrap&#45;around semantics as we...">
-<polygon fill="white" stroke="#666666" points="898,-454.75 776.25,-454.75 776.25,-434 898,-434 898,-454.75"/>
-<text xml:space="preserve" text-anchor="middle" x="837.12" y="-441.25" font-family="Helvetica,sans-Serif" font-size="10.00">overflow_result_exprt</text>
-</a>
-</g>
-</g>
-<!-- Node1&#45;&gt;Node128 -->
-<g id="edge51_Node000001_Node000128" class="edge">
-<title>Node1&#45;&gt;Node128</title>
-<g id="a_edge51_Node000001_Node000128"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M724.29,-486.53C739.43,-479.34 757.83,-471 774.75,-464.38 782.99,-461.15 792,-458.01 800.5,-455.21"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="722.78,-483.37 715.28,-490.85 725.81,-489.68 722.78,-483.37"/>
 </a>
 </g>
 </g>
 <!-- Node129 -->
 <g id="Node000129" class="node">
 <title>Node129</title>
-<g id="a_Node000129"><a xlink:href="classpredicate__exprt.html" target="_top" xlink:title="A base class for expressions that are predicates, i.e., Boolean&#45;typed.">
+<g id="a_Node000129"><a xlink:href="classoverflow__result__exprt.html" target="_top" xlink:title="An expression returning both the result of the arithmetic operation under wrap&#45;around semantics as we...">
+<polygon fill="white" stroke="#666666" points="898,-454.75 776.25,-454.75 776.25,-434 898,-434 898,-454.75"/>
+<text xml:space="preserve" text-anchor="middle" x="837.12" y="-441.25" font-family="Helvetica,sans-Serif" font-size="10.00">overflow_result_exprt</text>
+</a>
+</g>
+</g>
+<!-- Node1&#45;&gt;Node129 -->
+<g id="edge51_Node000001_Node000129" class="edge">
+<title>Node1&#45;&gt;Node129</title>
+<g id="a_edge51_Node000001_Node000129"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M724.29,-486.53C739.43,-479.34 757.83,-471 774.75,-464.38 782.99,-461.15 792,-458.01 800.5,-455.21"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="722.78,-483.37 715.28,-490.85 725.81,-489.68 722.78,-483.37"/>
+</a>
+</g>
+</g>
+<!-- Node130 -->
+<g id="Node000130" class="node">
+<title>Node130</title>
+<g id="a_Node000130"><a xlink:href="classpredicate__exprt.html" target="_top" xlink:title="A base class for expressions that are predicates, i.e., Boolean&#45;typed.">
 <polygon fill="#fff0f0" stroke="red" points="883.38,-415.75 790.88,-415.75 790.88,-395 883.38,-395 883.38,-415.75"/>
 <text xml:space="preserve" text-anchor="middle" x="837.12" y="-402.25" font-family="Helvetica,sans-Serif" font-size="10.00">predicate_exprt</text>
 </a>
 </g>
 </g>
-<!-- Node1&#45;&gt;Node129 -->
-<g id="edge52_Node000001_Node000129" class="edge">
-<title>Node1&#45;&gt;Node129</title>
-<g id="a_edge52_Node000001_Node000129"><a xlink:title=" ">
+<!-- Node1&#45;&gt;Node130 -->
+<g id="edge52_Node000001_Node000130" class="edge">
+<title>Node1&#45;&gt;Node130</title>
+<g id="a_edge52_Node000001_Node000130"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M708.08,-483.36C723.53,-466.05 748.43,-440.89 774.75,-425.38 780.83,-421.79 787.64,-418.76 794.44,-416.22"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="705.83,-480.62 701.9,-490.47 711.11,-485.22 705.83,-480.62"/>
-</a>
-</g>
-</g>
-<!-- Node131 -->
-<g id="Node000131" class="node">
-<title>Node131</title>
-<g id="a_Node000131"><a xlink:href="classprophecy__pointer__in__range__exprt.html" target="_top" xlink:title="pointer_in_range (see pointer_in_range_exprt) with prophecy expressions to encode whether a pointer r...">
-<polygon fill="white" stroke="#666666" points="894.62,-377.12 779.62,-377.12 779.62,-343.62 894.62,-343.62 894.62,-377.12"/>
-<text xml:space="preserve" text-anchor="start" x="787.62" y="-363.62" font-family="Helvetica,sans-Serif" font-size="10.00">prophecy_pointer_in</text>
-<text xml:space="preserve" text-anchor="middle" x="837.12" y="-350.88" font-family="Helvetica,sans-Serif" font-size="10.00">_range_exprt</text>
-</a>
-</g>
-</g>
-<!-- Node1&#45;&gt;Node131 -->
-<g id="edge53_Node000001_Node000131" class="edge">
-<title>Node1&#45;&gt;Node131</title>
-<g id="a_edge53_Node000001_Node000131"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M702.35,-481.53C715.8,-456.01 741.66,-412.93 774.75,-386.38 778.81,-383.12 783.34,-380.2 788.05,-377.6"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="699.33,-479.74 697.9,-490.24 705.57,-482.93 699.33,-479.74"/>
 </a>
 </g>
 </g>
 <!-- Node132 -->
 <g id="Node000132" class="node">
 <title>Node132</title>
-<g id="a_Node000132"><a xlink:href="classprophecy__r__or__w__ok__exprt.html" target="_top" xlink:title="A base class for a predicate that indicates that an address range is ok to read or write or both.">
+<g id="a_Node000132"><a xlink:href="classprophecy__pointer__in__range__exprt.html" target="_top" xlink:title="pointer_in_range (see pointer_in_range_exprt) with prophecy expressions to encode whether a pointer r...">
+<polygon fill="white" stroke="#666666" points="894.62,-377.12 779.62,-377.12 779.62,-343.62 894.62,-343.62 894.62,-377.12"/>
+<text xml:space="preserve" text-anchor="start" x="787.62" y="-363.62" font-family="Helvetica,sans-Serif" font-size="10.00">prophecy_pointer_in</text>
+<text xml:space="preserve" text-anchor="middle" x="837.12" y="-350.88" font-family="Helvetica,sans-Serif" font-size="10.00">_range_exprt</text>
+</a>
+</g>
+</g>
+<!-- Node1&#45;&gt;Node132 -->
+<g id="edge53_Node000001_Node000132" class="edge">
+<title>Node1&#45;&gt;Node132</title>
+<g id="a_edge53_Node000001_Node000132"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M702.35,-481.53C715.8,-456.01 741.66,-412.93 774.75,-386.38 778.81,-383.12 783.34,-380.2 788.05,-377.6"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="699.33,-479.74 697.9,-490.24 705.57,-482.93 699.33,-479.74"/>
+</a>
+</g>
+</g>
+<!-- Node133 -->
+<g id="Node000133" class="node">
+<title>Node133</title>
+<g id="a_Node000133"><a xlink:href="classprophecy__r__or__w__ok__exprt.html" target="_top" xlink:title="A base class for a predicate that indicates that an address range is ok to read or write or both.">
 <polygon fill="#fff0f0" stroke="red" points="895,-325.12 779.25,-325.12 779.25,-291.62 895,-291.62 895,-325.12"/>
 <text xml:space="preserve" text-anchor="start" x="787.25" y="-311.62" font-family="Helvetica,sans-Serif" font-size="10.00">prophecy_r_or_w_ok</text>
 <text xml:space="preserve" text-anchor="middle" x="837.12" y="-298.88" font-family="Helvetica,sans-Serif" font-size="10.00">_exprt</text>
 </a>
 </g>
 </g>
-<!-- Node1&#45;&gt;Node132 -->
-<g id="edge54_Node000001_Node000132" class="edge">
-<title>Node1&#45;&gt;Node132</title>
-<g id="a_edge54_Node000001_Node000132"><a xlink:title=" ">
+<!-- Node1&#45;&gt;Node133 -->
+<g id="edge54_Node000001_Node000133" class="edge">
+<title>Node1&#45;&gt;Node133</title>
+<g id="a_edge54_Node000001_Node000133"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M697.41,-480.91C707.09,-445.82 730.8,-375.92 774.75,-334.38 778.28,-331.04 782.31,-328.09 786.57,-325.51"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="694.1,-479.74 694.95,-490.3 700.87,-481.52 694.1,-479.74"/>
 </a>
 </g>
 </g>
-<!-- Node135 -->
-<g id="Node000135" class="node">
-<title>Node135</title>
-<g id="a_Node000135"><a xlink:href="classternary__exprt.html" target="_top" xlink:title="An expression with three operands.">
+<!-- Node136 -->
+<g id="Node000136" class="node">
+<title>Node136</title>
+<g id="a_Node000136"><a xlink:href="classternary__exprt.html" target="_top" xlink:title="An expression with three operands.">
 <polygon fill="#fff0f0" stroke="red" points="878.12,-805.75 796.12,-805.75 796.12,-785 878.12,-785 878.12,-805.75"/>
 <text xml:space="preserve" text-anchor="middle" x="837.12" y="-792.25" font-family="Helvetica,sans-Serif" font-size="10.00">ternary_exprt</text>
 </a>
 </g>
 </g>
-<!-- Node1&#45;&gt;Node135 -->
-<g id="edge55_Node000001_Node000135" class="edge">
-<title>Node1&#45;&gt;Node135</title>
-<g id="a_edge55_Node000001_Node000135"><a xlink:title=" ">
+<!-- Node1&#45;&gt;Node136 -->
+<g id="edge55_Node000001_Node000136" class="edge">
+<title>Node1&#45;&gt;Node136</title>
+<g id="a_edge55_Node000001_Node000136"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M691.77,-524.74C692.24,-576.99 701.13,-707.73 774.75,-775.38 780.69,-780.83 788.15,-784.81 795.79,-787.69"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="695.27,-524.76 691.8,-514.75 688.27,-524.74 695.27,-524.76"/>
 </a>
 </g>
 </g>
-<!-- Node146 -->
-<g id="Node000146" class="node">
-<title>Node146</title>
-<g id="a_Node000146"><a xlink:href="classunary__exprt.html" target="_top" xlink:title="Generic base class for unary expressions.">
+<!-- Node147 -->
+<g id="Node000147" class="node">
+<title>Node147</title>
+<g id="a_Node000147"><a xlink:href="classunary__exprt.html" target="_top" xlink:title="Generic base class for unary expressions.">
 <polygon fill="#fff0f0" stroke="red" points="874.38,-273.75 799.88,-273.75 799.88,-253 874.38,-253 874.38,-273.75"/>
 <text xml:space="preserve" text-anchor="middle" x="837.12" y="-260.25" font-family="Helvetica,sans-Serif" font-size="10.00">unary_exprt</text>
 </a>
 </g>
 </g>
-<!-- Node1&#45;&gt;Node146 -->
-<g id="edge57_Node000001_Node000146" class="edge">
-<title>Node1&#45;&gt;Node146</title>
-<g id="a_edge57_Node000001_Node000146"><a xlink:title=" ">
+<!-- Node1&#45;&gt;Node147 -->
+<g id="edge57_Node000001_Node000147" class="edge">
+<title>Node1&#45;&gt;Node147</title>
+<g id="a_edge57_Node000001_Node000147"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M694.05,-480.61C699.1,-436.72 716.65,-337.14 774.75,-282.38 781.57,-275.95 790.52,-271.69 799.47,-268.88"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="690.59,-480.07 693.05,-490.38 697.55,-480.79 690.59,-480.07"/>
-</a>
-</g>
-</g>
-<!-- Node198 -->
-<g id="Node000198" class="node">
-<title>Node198</title>
-<g id="a_Node000198"><a xlink:href="classupdate__bit__exprt.html" target="_top" xlink:title="Replaces a sub&#45;range of a bit&#45;vector operand.">
-<polygon fill="white" stroke="#666666" points="886.38,-234.75 787.88,-234.75 787.88,-214 886.38,-214 886.38,-234.75"/>
-<text xml:space="preserve" text-anchor="middle" x="837.12" y="-221.25" font-family="Helvetica,sans-Serif" font-size="10.00">update_bit_exprt</text>
-</a>
-</g>
-</g>
-<!-- Node1&#45;&gt;Node198 -->
-<g id="edge58_Node000001_Node000198" class="edge">
-<title>Node1&#45;&gt;Node198</title>
-<g id="a_edge58_Node000001_Node000198"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M692.62,-480.29C694.95,-430.83 707.61,-310.34 774.75,-244.38 778.51,-240.68 782.95,-237.67 787.71,-235.22"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="689.12,-480.13 692.27,-490.25 696.12,-480.38 689.12,-480.13"/>
 </a>
 </g>
 </g>
 <!-- Node199 -->
 <g id="Node000199" class="node">
 <title>Node199</title>
-<g id="a_Node000199"><a xlink:href="classupdate__bits__exprt.html" target="_top" xlink:title="Replaces a sub&#45;range of a bit&#45;vector operand.">
-<polygon fill="white" stroke="#666666" points="889,-195.75 785.25,-195.75 785.25,-175 889,-175 889,-195.75"/>
-<text xml:space="preserve" text-anchor="middle" x="837.12" y="-182.25" font-family="Helvetica,sans-Serif" font-size="10.00">update_bits_exprt</text>
+<g id="a_Node000199"><a xlink:href="classupdate__bit__exprt.html" target="_top" xlink:title="Replaces a sub&#45;range of a bit&#45;vector operand.">
+<polygon fill="white" stroke="#666666" points="886.38,-234.75 787.88,-234.75 787.88,-214 886.38,-214 886.38,-234.75"/>
+<text xml:space="preserve" text-anchor="middle" x="837.12" y="-221.25" font-family="Helvetica,sans-Serif" font-size="10.00">update_bit_exprt</text>
 </a>
 </g>
 </g>
 <!-- Node1&#45;&gt;Node199 -->
-<g id="edge59_Node000001_Node000199" class="edge">
+<g id="edge58_Node000001_Node000199" class="edge">
 <title>Node1&#45;&gt;Node199</title>
-<g id="a_edge59_Node000001_Node000199"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M691.38,-480.22C690.8,-425.42 697.24,-282.37 774.75,-205.38 778.49,-201.66 782.92,-198.64 787.67,-196.18"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="687.88,-480.19 691.59,-490.11 694.88,-480.04 687.88,-480.19"/>
+<g id="a_edge58_Node000001_Node000199"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M692.62,-480.29C694.95,-430.83 707.61,-310.34 774.75,-244.38 778.51,-240.68 782.95,-237.67 787.71,-235.22"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="689.12,-480.13 692.27,-490.25 696.12,-480.38 689.12,-480.13"/>
 </a>
 </g>
 </g>
 <!-- Node200 -->
 <g id="Node000200" class="node">
 <title>Node200</title>
-<g id="a_Node000200"><a xlink:href="classwith__exprt.html" target="_top" xlink:title="Operator to update elements in structs and arrays.">
+<g id="a_Node000200"><a xlink:href="classupdate__bits__exprt.html" target="_top" xlink:title="Replaces a sub&#45;range of a bit&#45;vector operand.">
+<polygon fill="white" stroke="#666666" points="889,-195.75 785.25,-195.75 785.25,-175 889,-175 889,-195.75"/>
+<text xml:space="preserve" text-anchor="middle" x="837.12" y="-182.25" font-family="Helvetica,sans-Serif" font-size="10.00">update_bits_exprt</text>
+</a>
+</g>
+</g>
+<!-- Node1&#45;&gt;Node200 -->
+<g id="edge59_Node000001_Node000200" class="edge">
+<title>Node1&#45;&gt;Node200</title>
+<g id="a_edge59_Node000001_Node000200"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M691.38,-480.22C690.8,-425.42 697.24,-282.37 774.75,-205.38 778.49,-201.66 782.92,-198.64 787.67,-196.18"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="687.88,-480.19 691.59,-490.11 694.88,-480.04 687.88,-480.19"/>
+</a>
+</g>
+</g>
+<!-- Node201 -->
+<g id="Node000201" class="node">
+<title>Node201</title>
+<g id="a_Node000201"><a xlink:href="classwith__exprt.html" target="_top" xlink:title="Operator to update elements in structs and arrays.">
 <polygon fill="white" stroke="#666666" points="871,-156.75 803.25,-156.75 803.25,-136 871,-136 871,-156.75"/>
 <text xml:space="preserve" text-anchor="middle" x="837.12" y="-143.25" font-family="Helvetica,sans-Serif" font-size="10.00">with_exprt</text>
 </a>
 </g>
 </g>
-<!-- Node1&#45;&gt;Node200 -->
-<g id="edge60_Node000001_Node000200" class="edge">
-<title>Node1&#45;&gt;Node200</title>
-<g id="a_edge60_Node000001_Node000200"><a xlink:title=" ">
+<!-- Node1&#45;&gt;Node201 -->
+<g id="edge60_Node000001_Node000201" class="edge">
+<title>Node1&#45;&gt;Node201</title>
+<g id="a_edge60_Node000001_Node000201"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M694.57,-480.29C702.48,-412.83 729.51,-211.32 774.75,-166.38 782.3,-158.87 792.7,-154.18 802.8,-151.25"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="691.11,-479.75 693.45,-490.08 698.06,-480.54 691.11,-479.75"/>
 </a>
@@ -812,10 +812,9 @@
 <!-- Node57 -->
 <g id="Node000057" class="node">
 <title>Node57</title>
-<g id="a_Node000057"><a xlink:href="classfunction__application__exprt.html" target="_top" xlink:title="Application of (mathematical) function.">
-<polygon fill="white" stroke="#666666" points="1064.25,-579.12 949.25,-579.12 949.25,-545.62 1064.25,-545.62 1064.25,-579.12"/>
-<text xml:space="preserve" text-anchor="start" x="957.25" y="-565.62" font-family="Helvetica,sans-Serif" font-size="10.00">function_application</text>
-<text xml:space="preserve" text-anchor="middle" x="1006.75" y="-552.88" font-family="Helvetica,sans-Serif" font-size="10.00">_exprt</text>
+<g id="a_Node000057"><a xlink:href="classfloor__mod__exprt.html" target="_top" xlink:title="Floored modulo: the remainder of the division that rounds towards negative infinity.">
+<polygon fill="white" stroke="#666666" points="1054.5,-578.75 959,-578.75 959,-558 1054.5,-558 1054.5,-578.75"/>
+<text xml:space="preserve" text-anchor="middle" x="1006.75" y="-565.25" font-family="Helvetica,sans-Serif" font-size="10.00">floor_mod_exprt</text>
 </a>
 </g>
 </g>
@@ -823,7 +822,7 @@
 <g id="edge29_Node000007_Node000057" class="edge">
 <title>Node7&#45;&gt;Node57</title>
 <g id="a_edge29_Node000007_Node000057"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M886.6,-746.08C891.41,-743.53 895.85,-740.35 899.5,-736.38 923.27,-710.49 908.96,-693.47 917.5,-659.38 925.44,-627.69 914.56,-612.57 936.5,-588.38 940.12,-584.38 944.42,-581 949.08,-578.13"/>
+<path fill="none" stroke="#63b8ff" d="M886.6,-746.08C891.41,-743.53 895.85,-740.35 899.5,-736.38 923.27,-710.49 908.96,-693.47 917.5,-659.38 925.44,-627.69 913.63,-611.7 936.5,-588.38 942.55,-582.21 950.36,-577.91 958.56,-574.93"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="885.55,-742.73 877.74,-749.89 888.31,-749.16 885.55,-742.73"/>
 </a>
 </g>
@@ -831,9 +830,10 @@
 <!-- Node58 -->
 <g id="Node000058" class="node">
 <title>Node58</title>
-<g id="a_Node000058"><a xlink:href="classimplies__exprt.html" target="_top" xlink:title="Boolean implication.">
-<polygon fill="white" stroke="#666666" points="1048.12,-527.75 965.38,-527.75 965.38,-507 1048.12,-507 1048.12,-527.75"/>
-<text xml:space="preserve" text-anchor="middle" x="1006.75" y="-514.25" font-family="Helvetica,sans-Serif" font-size="10.00">implies_exprt</text>
+<g id="a_Node000058"><a xlink:href="classfunction__application__exprt.html" target="_top" xlink:title="Application of (mathematical) function.">
+<polygon fill="white" stroke="#666666" points="1064.25,-540.12 949.25,-540.12 949.25,-506.62 1064.25,-506.62 1064.25,-540.12"/>
+<text xml:space="preserve" text-anchor="start" x="957.25" y="-526.62" font-family="Helvetica,sans-Serif" font-size="10.00">function_application</text>
+<text xml:space="preserve" text-anchor="middle" x="1006.75" y="-513.88" font-family="Helvetica,sans-Serif" font-size="10.00">_exprt</text>
 </a>
 </g>
 </g>
@@ -841,17 +841,17 @@
 <g id="edge30_Node000007_Node000058" class="edge">
 <title>Node7&#45;&gt;Node58</title>
 <g id="a_edge30_Node000007_Node000058"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M886.61,-746.35C891.46,-743.75 895.9,-740.48 899.5,-736.38 929.28,-702.38 905.92,-569.66 936.5,-536.38 943.92,-528.3 954.42,-523.53 965.01,-520.74"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="885.45,-743.04 877.64,-750.2 888.21,-749.47 885.45,-743.04"/>
+<path fill="none" stroke="#63b8ff" d="M886.56,-746.3C891.42,-743.71 895.88,-740.46 899.5,-736.38 913.55,-720.53 922.8,-565.53 936.5,-549.38 939.99,-545.26 944.2,-541.8 948.79,-538.88"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="885.4,-742.99 877.58,-750.15 888.15,-749.43 885.4,-742.99"/>
 </a>
 </g>
 </g>
 <!-- Node59 -->
 <g id="Node000059" class="node">
 <title>Node59</title>
-<g id="a_Node000059"><a xlink:href="classindex__exprt.html" target="_top" xlink:title="Array index operator.">
-<polygon fill="white" stroke="#666666" points="1043.62,-488.75 969.88,-488.75 969.88,-468 1043.62,-468 1043.62,-488.75"/>
-<text xml:space="preserve" text-anchor="middle" x="1006.75" y="-475.25" font-family="Helvetica,sans-Serif" font-size="10.00">index_exprt</text>
+<g id="a_Node000059"><a xlink:href="classimplies__exprt.html" target="_top" xlink:title="Boolean implication.">
+<polygon fill="white" stroke="#666666" points="1048.12,-488.75 965.38,-488.75 965.38,-468 1048.12,-468 1048.12,-488.75"/>
+<text xml:space="preserve" text-anchor="middle" x="1006.75" y="-475.25" font-family="Helvetica,sans-Serif" font-size="10.00">implies_exprt</text>
 </a>
 </g>
 </g>
@@ -859,17 +859,17 @@
 <g id="edge31_Node000007_Node000059" class="edge">
 <title>Node7&#45;&gt;Node59</title>
 <g id="a_edge31_Node000007_Node000059"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M886.57,-746.56C891.46,-743.92 895.93,-740.59 899.5,-736.38 916.79,-715.97 913.39,-643.8 917.5,-617.38 925.73,-564.45 901.02,-538.5 936.5,-498.38 944.87,-488.91 957.42,-483.8 969.54,-481.08"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="885.3,-743.29 877.48,-750.45 888.05,-749.73 885.3,-743.29"/>
+<path fill="none" stroke="#63b8ff" d="M886.55,-746.54C891.45,-743.91 895.92,-740.58 899.5,-736.38 934.31,-695.43 900.73,-537.48 936.5,-497.38 943.89,-489.09 954.51,-484.27 965.22,-481.51"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="885.28,-743.28 877.46,-750.43 888.04,-749.72 885.28,-743.28"/>
 </a>
 </g>
 </g>
 <!-- Node60 -->
 <g id="Node000060" class="node">
 <title>Node60</title>
-<g id="a_Node000060"><a xlink:href="classlet__exprt.html" target="_top" xlink:title="A let expression.">
-<polygon fill="white" stroke="#666666" points="1036.5,-449.75 977,-449.75 977,-429 1036.5,-429 1036.5,-449.75"/>
-<text xml:space="preserve" text-anchor="middle" x="1006.75" y="-436.25" font-family="Helvetica,sans-Serif" font-size="10.00">let_exprt</text>
+<g id="a_Node000060"><a xlink:href="classindex__exprt.html" target="_top" xlink:title="Array index operator.">
+<polygon fill="white" stroke="#666666" points="1043.62,-449.75 969.88,-449.75 969.88,-429 1043.62,-429 1043.62,-449.75"/>
+<text xml:space="preserve" text-anchor="middle" x="1006.75" y="-436.25" font-family="Helvetica,sans-Serif" font-size="10.00">index_exprt</text>
 </a>
 </g>
 </g>
@@ -877,17 +877,17 @@
 <g id="edge32_Node000007_Node000060" class="edge">
 <title>Node7&#45;&gt;Node60</title>
 <g id="a_edge32_Node000007_Node000060"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M886.66,-746.87C891.57,-744.18 896.03,-740.75 899.5,-736.38 938.11,-687.73 892.78,-503.48 936.5,-459.38 947.07,-448.71 962.95,-443.65 976.83,-441.28"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="885.29,-743.65 877.48,-750.81 888.05,-750.09 885.29,-743.65"/>
+<path fill="none" stroke="#63b8ff" d="M886.74,-746.7C891.6,-744.04 896.02,-740.66 899.5,-736.38 922.76,-707.75 912.41,-607.91 917.5,-571.38 924.46,-521.37 902.87,-497.04 936.5,-459.38 944.92,-449.95 957.47,-444.85 969.59,-442.12"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="885.48,-743.43 877.68,-750.61 888.25,-749.86 885.48,-743.43"/>
 </a>
 </g>
 </g>
 <!-- Node61 -->
 <g id="Node000061" class="node">
 <title>Node61</title>
-<g id="a_Node000061"><a xlink:href="classminus__exprt.html" target="_top" xlink:title="Binary minus.">
-<polygon fill="white" stroke="#666666" points="1045.12,-410.75 968.38,-410.75 968.38,-390 1045.12,-390 1045.12,-410.75"/>
-<text xml:space="preserve" text-anchor="middle" x="1006.75" y="-397.25" font-family="Helvetica,sans-Serif" font-size="10.00">minus_exprt</text>
+<g id="a_Node000061"><a xlink:href="classlet__exprt.html" target="_top" xlink:title="A let expression.">
+<polygon fill="white" stroke="#666666" points="1036.5,-410.75 977,-410.75 977,-390 1036.5,-390 1036.5,-410.75"/>
+<text xml:space="preserve" text-anchor="middle" x="1006.75" y="-397.25" font-family="Helvetica,sans-Serif" font-size="10.00">let_exprt</text>
 </a>
 </g>
 </g>
@@ -895,17 +895,17 @@
 <g id="edge33_Node000007_Node000061" class="edge">
 <title>Node7&#45;&gt;Node61</title>
 <g id="a_edge33_Node000007_Node000061"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M886.69,-746.9C891.6,-744.21 896.04,-740.77 899.5,-736.38 915.29,-716.32 913.77,-532.62 917.5,-507.38 923.29,-468.22 909.45,-449.27 936.5,-420.38 944.71,-411.6 956.5,-406.6 968.03,-403.77"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="885.32,-743.68 877.52,-750.84 888.08,-750.11 885.32,-743.68"/>
+<path fill="none" stroke="#63b8ff" d="M886.72,-746.92C891.62,-744.22 896.05,-740.78 899.5,-736.38 943.08,-680.7 886.72,-470.59 936.5,-420.38 947.07,-409.71 962.95,-404.65 976.83,-402.28"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="885.35,-743.7 877.55,-750.86 888.11,-750.13 885.35,-743.7"/>
 </a>
 </g>
 </g>
 <!-- Node62 -->
 <g id="Node000062" class="node">
 <title>Node62</title>
-<g id="a_Node000062"><a xlink:href="classmod__exprt.html" target="_top" xlink:title="Modulo defined as lhs&#45;(rhs * truncate(lhs/rhs)).">
-<polygon fill="white" stroke="#666666" points="1041,-371.75 972.5,-371.75 972.5,-351 1041,-351 1041,-371.75"/>
-<text xml:space="preserve" text-anchor="middle" x="1006.75" y="-358.25" font-family="Helvetica,sans-Serif" font-size="10.00">mod_exprt</text>
+<g id="a_Node000062"><a xlink:href="classminus__exprt.html" target="_top" xlink:title="Binary minus.">
+<polygon fill="white" stroke="#666666" points="1045.12,-371.75 968.38,-371.75 968.38,-351 1045.12,-351 1045.12,-371.75"/>
+<text xml:space="preserve" text-anchor="middle" x="1006.75" y="-358.25" font-family="Helvetica,sans-Serif" font-size="10.00">minus_exprt</text>
 </a>
 </g>
 </g>
@@ -913,17 +913,17 @@
 <g id="edge34_Node000007_Node000062" class="edge">
 <title>Node7&#45;&gt;Node62</title>
 <g id="a_edge34_Node000007_Node000062"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M886.71,-746.91C891.61,-744.22 896.05,-740.77 899.5,-736.38 916.01,-715.34 914.32,-522.93 917.5,-496.38 923.67,-444.94 902.08,-420.09 936.5,-381.38 945.48,-371.27 959.21,-366.14 972.08,-363.57"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="885.34,-743.69 877.53,-750.85 888.1,-750.12 885.34,-743.69"/>
+<path fill="none" stroke="#63b8ff" d="M886.75,-746.94C891.65,-744.24 896.07,-740.79 899.5,-736.38 918.16,-712.37 913.05,-493.45 917.5,-463.38 922.97,-426.37 910.76,-408.53 936.5,-381.38 944.76,-372.66 956.57,-367.66 968.1,-364.83"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="885.38,-743.72 877.58,-750.89 888.15,-750.15 885.38,-743.72"/>
 </a>
 </g>
 </g>
 <!-- Node63 -->
 <g id="Node000063" class="node">
 <title>Node63</title>
-<g id="a_Node000063"><a xlink:href="classnamed__term__exprt.html" target="_top" xlink:title="Expression that introduces a new symbol that is equal to the operand.">
-<polygon fill="white" stroke="#666666" points="1061.25,-332.75 952.25,-332.75 952.25,-312 1061.25,-312 1061.25,-332.75"/>
-<text xml:space="preserve" text-anchor="middle" x="1006.75" y="-319.25" font-family="Helvetica,sans-Serif" font-size="10.00">named_term_exprt</text>
+<g id="a_Node000063"><a xlink:href="classmod__exprt.html" target="_top" xlink:title="Modulo defined as lhs&#45;(rhs * truncate(lhs/rhs)).">
+<polygon fill="white" stroke="#666666" points="1041,-332.75 972.5,-332.75 972.5,-312 1041,-312 1041,-332.75"/>
+<text xml:space="preserve" text-anchor="middle" x="1006.75" y="-319.25" font-family="Helvetica,sans-Serif" font-size="10.00">mod_exprt</text>
 </a>
 </g>
 </g>
@@ -931,17 +931,17 @@
 <g id="edge35_Node000007_Node000063" class="edge">
 <title>Node7&#45;&gt;Node63</title>
 <g id="a_edge35_Node000007_Node000063"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M886.79,-746.98C891.68,-744.27 896.09,-740.81 899.5,-736.38 921.68,-707.53 911.5,-445.27 917.5,-409.38 922.6,-378.85 914.67,-364.31 936.5,-342.38 940.91,-337.94 946.24,-334.47 951.97,-331.77"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="885.43,-743.75 877.63,-750.93 888.2,-750.18 885.43,-743.75"/>
+<path fill="none" stroke="#63b8ff" d="M886.76,-746.95C891.65,-744.25 896.07,-740.79 899.5,-736.38 918.81,-711.48 913.84,-484.67 917.5,-453.38 923.32,-403.66 903.14,-379.69 936.5,-342.38 945.51,-332.3 959.24,-327.17 972.11,-324.6"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="885.39,-743.73 877.59,-750.9 888.16,-750.15 885.39,-743.73"/>
 </a>
 </g>
 </g>
 <!-- Node64 -->
 <g id="Node000064" class="node">
 <title>Node64</title>
-<g id="a_Node000064"><a xlink:href="classobject__descriptor__exprt.html" target="_top" xlink:title="Split an expression into a base object and a (byte) offset.">
-<polygon fill="white" stroke="#666666" points="1072.12,-293.75 941.38,-293.75 941.38,-273 1072.12,-273 1072.12,-293.75"/>
-<text xml:space="preserve" text-anchor="middle" x="1006.75" y="-280.25" font-family="Helvetica,sans-Serif" font-size="10.00">object_descriptor_exprt</text>
+<g id="a_Node000064"><a xlink:href="classnamed__term__exprt.html" target="_top" xlink:title="Expression that introduces a new symbol that is equal to the operand.">
+<polygon fill="white" stroke="#666666" points="1061.25,-293.75 952.25,-293.75 952.25,-273 1061.25,-273 1061.25,-293.75"/>
+<text xml:space="preserve" text-anchor="middle" x="1006.75" y="-280.25" font-family="Helvetica,sans-Serif" font-size="10.00">named_term_exprt</text>
 </a>
 </g>
 </g>
@@ -949,17 +949,17 @@
 <g id="edge36_Node000007_Node000064" class="edge">
 <title>Node7&#45;&gt;Node64</title>
 <g id="a_edge36_Node000007_Node000064"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M886.8,-746.98C891.69,-744.28 896.1,-740.81 899.5,-736.38 922.39,-706.54 912.8,-435.69 917.5,-398.38 922.88,-355.65 907.35,-335.07 936.5,-303.38 939.89,-299.69 943.91,-296.67 948.28,-294.19"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="885.43,-743.76 877.64,-750.94 888.21,-750.19 885.43,-743.76"/>
+<path fill="none" stroke="#63b8ff" d="M886.82,-746.99C891.71,-744.29 896.11,-740.82 899.5,-736.38 924.16,-704.11 911,-411.46 917.5,-371.38 922.53,-340.4 914.41,-325.66 936.5,-303.38 940.91,-298.93 946.23,-295.46 951.95,-292.75"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="885.45,-743.77 877.66,-750.95 888.23,-750.2 885.45,-743.77"/>
 </a>
 </g>
 </g>
 <!-- Node65 -->
 <g id="Node000065" class="node">
 <title>Node65</title>
-<g id="a_Node000065"><a xlink:href="classpower__exprt.html" target="_top" xlink:title="Exponentiation.">
-<polygon fill="white" stroke="#666666" points="1045.12,-254.75 968.38,-254.75 968.38,-234 1045.12,-234 1045.12,-254.75"/>
-<text xml:space="preserve" text-anchor="middle" x="1006.75" y="-241.25" font-family="Helvetica,sans-Serif" font-size="10.00">power_exprt</text>
+<g id="a_Node000065"><a xlink:href="classobject__descriptor__exprt.html" target="_top" xlink:title="Split an expression into a base object and a (byte) offset.">
+<polygon fill="white" stroke="#666666" points="1072.12,-254.75 941.38,-254.75 941.38,-234 1072.12,-234 1072.12,-254.75"/>
+<text xml:space="preserve" text-anchor="middle" x="1006.75" y="-241.25" font-family="Helvetica,sans-Serif" font-size="10.00">object_descriptor_exprt</text>
 </a>
 </g>
 </g>
@@ -967,17 +967,17 @@
 <g id="edge37_Node000007_Node000065" class="edge">
 <title>Node7&#45;&gt;Node65</title>
 <g id="a_edge37_Node000007_Node000065"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M886.84,-747.01C891.72,-744.3 896.12,-740.82 899.5,-736.38 926.37,-701.06 910.87,-381.26 917.5,-337.38 922.51,-304.23 913.11,-288.39 936.5,-264.38 944.88,-255.77 956.71,-250.8 968.23,-247.96"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="885.47,-743.78 877.68,-750.97 888.25,-750.21 885.47,-743.78"/>
+<path fill="none" stroke="#63b8ff" d="M886.82,-747C891.71,-744.29 896.11,-740.82 899.5,-736.38 924.87,-703.12 912.43,-401.89 917.5,-360.38 922.78,-317.2 907.09,-296.42 936.5,-264.38 939.88,-260.69 943.9,-257.66 948.27,-255.19"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="885.46,-743.78 877.67,-750.96 888.24,-750.2 885.46,-743.78"/>
 </a>
 </g>
 </g>
 <!-- Node66 -->
 <g id="Node000066" class="node">
 <title>Node66</title>
-<g id="a_Node000066"><a xlink:href="classreplication__exprt.html" target="_top" xlink:title="Bit&#45;vector replication.">
-<polygon fill="white" stroke="#666666" points="1056,-215.75 957.5,-215.75 957.5,-195 1056,-195 1056,-215.75"/>
-<text xml:space="preserve" text-anchor="middle" x="1006.75" y="-202.25" font-family="Helvetica,sans-Serif" font-size="10.00">replication_exprt</text>
+<g id="a_Node000066"><a xlink:href="classpower__exprt.html" target="_top" xlink:title="Exponentiation.">
+<polygon fill="white" stroke="#666666" points="1045.12,-215.75 968.38,-215.75 968.38,-195 1045.12,-195 1045.12,-215.75"/>
+<text xml:space="preserve" text-anchor="middle" x="1006.75" y="-202.25" font-family="Helvetica,sans-Serif" font-size="10.00">power_exprt</text>
 </a>
 </g>
 </g>
@@ -985,17 +985,17 @@
 <g id="edge38_Node000007_Node000066" class="edge">
 <title>Node7&#45;&gt;Node66</title>
 <g id="a_edge38_Node000007_Node000066"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M886.84,-747.01C891.72,-744.3 896.12,-740.83 899.5,-736.38 927.16,-699.98 912.22,-370.78 917.5,-325.38 922.73,-280.44 906.04,-258.82 936.5,-225.38 942.06,-219.27 949.36,-214.98 957.13,-211.98"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="885.48,-743.79 877.69,-750.97 888.26,-750.21 885.48,-743.79"/>
+<path fill="none" stroke="#63b8ff" d="M886.85,-747.02C891.73,-744.31 896.12,-740.83 899.5,-736.38 928.98,-697.46 910.23,-345.65 917.5,-297.38 922.43,-264.65 913.37,-249.05 936.5,-225.38 944.81,-216.87 956.49,-211.93 967.89,-209.07"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="885.49,-743.8 877.7,-750.98 888.27,-750.22 885.49,-743.8"/>
 </a>
 </g>
 </g>
 <!-- Node67 -->
 <g id="Node000067" class="node">
 <title>Node67</title>
-<g id="a_Node000067"><a xlink:href="classsaturating__minus__exprt.html" target="_top" xlink:title="Saturating subtraction expression.">
-<polygon fill="white" stroke="#666666" points="1072.5,-176.75 941,-176.75 941,-156 1072.5,-156 1072.5,-176.75"/>
-<text xml:space="preserve" text-anchor="middle" x="1006.75" y="-163.25" font-family="Helvetica,sans-Serif" font-size="10.00">saturating_minus_exprt</text>
+<g id="a_Node000067"><a xlink:href="classreplication__exprt.html" target="_top" xlink:title="Bit&#45;vector replication.">
+<polygon fill="white" stroke="#666666" points="1056,-176.75 957.5,-176.75 957.5,-156 1056,-156 1056,-176.75"/>
+<text xml:space="preserve" text-anchor="middle" x="1006.75" y="-163.25" font-family="Helvetica,sans-Serif" font-size="10.00">replication_exprt</text>
 </a>
 </g>
 </g>
@@ -1003,17 +1003,17 @@
 <g id="edge39_Node000007_Node000067" class="edge">
 <title>Node7&#45;&gt;Node67</title>
 <g id="a_edge39_Node000007_Node000067"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M886.87,-747.03C891.75,-744.32 896.13,-740.84 899.5,-736.38 915.58,-715.08 913.48,-282.76 917.5,-256.38 922.36,-224.51 913.89,-209.35 936.5,-186.38 940.19,-182.63 944.53,-179.57 949.21,-177.08"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="885.51,-743.81 877.72,-751 888.29,-750.23 885.51,-743.81"/>
+<path fill="none" stroke="#63b8ff" d="M886.86,-747.03C891.74,-744.31 896.13,-740.83 899.5,-736.38 914.63,-716.38 914.63,-310.29 917.5,-285.38 922.63,-240.87 906.3,-219.47 936.5,-186.38 942.07,-180.27 949.37,-175.99 957.13,-172.99"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="885.49,-743.8 877.71,-750.99 888.28,-750.23 885.49,-743.8"/>
 </a>
 </g>
 </g>
 <!-- Node68 -->
 <g id="Node000068" class="node">
 <title>Node68</title>
-<g id="a_Node000068"><a xlink:href="classsaturating__plus__exprt.html" target="_top" xlink:title="The saturating plus expression.">
-<polygon fill="white" stroke="#666666" points="1067.62,-137.75 945.88,-137.75 945.88,-117 1067.62,-117 1067.62,-137.75"/>
-<text xml:space="preserve" text-anchor="middle" x="1006.75" y="-124.25" font-family="Helvetica,sans-Serif" font-size="10.00">saturating_plus_exprt</text>
+<g id="a_Node000068"><a xlink:href="classsaturating__minus__exprt.html" target="_top" xlink:title="Saturating subtraction expression.">
+<polygon fill="white" stroke="#666666" points="1072.5,-137.75 941,-137.75 941,-117 1072.5,-117 1072.5,-137.75"/>
+<text xml:space="preserve" text-anchor="middle" x="1006.75" y="-124.25" font-family="Helvetica,sans-Serif" font-size="10.00">saturating_minus_exprt</text>
 </a>
 </g>
 </g>
@@ -1021,17 +1021,17 @@
 <g id="edge40_Node000007_Node000068" class="edge">
 <title>Node7&#45;&gt;Node68</title>
 <g id="a_edge40_Node000007_Node000068"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M886.87,-747.04C891.75,-744.32 896.13,-740.84 899.5,-736.38 915.94,-714.58 914.39,-272.49 917.5,-245.38 922.55,-201.3 906.57,-180.12 936.5,-147.38 939.88,-143.68 943.89,-140.65 948.26,-138.17"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="885.51,-743.81 877.72,-751 888.29,-750.24 885.51,-743.81"/>
+<path fill="none" stroke="#63b8ff" d="M886.88,-747.04C891.76,-744.33 896.14,-740.84 899.5,-736.38 916.85,-713.32 913.19,-245.9 917.5,-217.38 922.31,-185.5 913.89,-170.35 936.5,-147.38 940.19,-143.63 944.53,-140.57 949.21,-138.08"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="885.52,-743.82 877.73,-751.01 888.3,-750.24 885.52,-743.82"/>
 </a>
 </g>
 </g>
 <!-- Node69 -->
 <g id="Node000069" class="node">
 <title>Node69</title>
-<g id="a_Node000069"><a xlink:href="classshift__exprt.html" target="_top" xlink:title="A base class for shift and rotate operators.">
-<polygon fill="#fff0f0" stroke="red" points="1040.62,-98.75 972.88,-98.75 972.88,-78 1040.62,-78 1040.62,-98.75"/>
-<text xml:space="preserve" text-anchor="middle" x="1006.75" y="-85.25" font-family="Helvetica,sans-Serif" font-size="10.00">shift_exprt</text>
+<g id="a_Node000069"><a xlink:href="classsaturating__plus__exprt.html" target="_top" xlink:title="The saturating plus expression.">
+<polygon fill="white" stroke="#666666" points="1067.62,-98.75 945.88,-98.75 945.88,-78 1067.62,-78 1067.62,-98.75"/>
+<text xml:space="preserve" text-anchor="middle" x="1006.75" y="-85.25" font-family="Helvetica,sans-Serif" font-size="10.00">saturating_plus_exprt</text>
 </a>
 </g>
 </g>
@@ -1039,35 +1039,35 @@
 <g id="edge41_Node000007_Node000069" class="edge">
 <title>Node7&#45;&gt;Node69</title>
 <g id="a_edge41_Node000007_Node000069"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M886.89,-747.05C891.77,-744.33 896.14,-740.84 899.5,-736.38 918.09,-711.62 912.97,-210 917.5,-179.38 922.28,-147.06 913.63,-131.7 936.5,-108.38 945.96,-98.72 959.77,-93.66 972.56,-91.02"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="885.53,-743.83 877.75,-751.01 888.31,-750.25 885.53,-743.83"/>
+<path fill="none" stroke="#63b8ff" d="M886.88,-747.04C891.76,-744.33 896.14,-740.84 899.5,-736.38 917.21,-712.83 914.19,-235.65 917.5,-206.38 922.49,-162.29 906.57,-141.12 936.5,-108.38 939.88,-104.68 943.89,-101.65 948.26,-99.17"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="885.52,-743.82 877.74,-751.01 888.31,-750.24 885.52,-743.82"/>
 </a>
 </g>
 </g>
-<!-- Node73 -->
-<g id="Node000073" class="node">
-<title>Node73</title>
-<g id="a_Node000073"><a xlink:href="classstate__cstrlen__exprt.html" target="_top" xlink:title=" ">
-<polygon fill="white" stroke="#666666" points="1061.62,-59.75 951.88,-59.75 951.88,-39 1061.62,-39 1061.62,-59.75"/>
-<text xml:space="preserve" text-anchor="middle" x="1006.75" y="-46.25" font-family="Helvetica,sans-Serif" font-size="10.00">state_cstrlen_exprt</text>
+<!-- Node70 -->
+<g id="Node000070" class="node">
+<title>Node70</title>
+<g id="a_Node000070"><a xlink:href="classshift__exprt.html" target="_top" xlink:title="A base class for shift and rotate operators.">
+<polygon fill="#fff0f0" stroke="red" points="1040.62,-59.75 972.88,-59.75 972.88,-39 1040.62,-39 1040.62,-59.75"/>
+<text xml:space="preserve" text-anchor="middle" x="1006.75" y="-46.25" font-family="Helvetica,sans-Serif" font-size="10.00">shift_exprt</text>
 </a>
 </g>
 </g>
-<!-- Node7&#45;&gt;Node73 -->
-<g id="edge42_Node000007_Node000073" class="edge">
-<title>Node7&#45;&gt;Node73</title>
-<g id="a_edge42_Node000007_Node000073"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M886.89,-747.05C891.77,-744.33 896.15,-740.85 899.5,-736.38 918.45,-711.12 914.01,-199.75 917.5,-168.38 922.45,-123.85 906.3,-102.47 936.5,-69.38 940.72,-64.75 945.93,-61.17 951.59,-58.41"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="885.53,-743.83 877.75,-751.02 888.32,-750.25 885.53,-743.83"/>
+<!-- Node7&#45;&gt;Node70 -->
+<g id="edge42_Node000007_Node000070" class="edge">
+<title>Node7&#45;&gt;Node70</title>
+<g id="a_edge42_Node000007_Node000070"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M886.9,-747.06C891.77,-744.34 896.15,-740.85 899.5,-736.38 919.36,-709.86 912.69,-173.15 917.5,-140.38 922.25,-108.06 913.63,-92.7 936.5,-69.38 945.96,-59.72 959.77,-54.66 972.56,-52.02"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="885.54,-743.83 877.76,-751.02 888.32,-750.25 885.54,-743.83"/>
 </a>
 </g>
 </g>
 <!-- Node74 -->
 <g id="Node000074" class="node">
 <title>Node74</title>
-<g id="a_Node000074"><a xlink:href="classstate__object__size__exprt.html" target="_top" xlink:title=" ">
-<polygon fill="white" stroke="#666666" points="1072.5,-20.75 941,-20.75 941,0 1072.5,0 1072.5,-20.75"/>
-<text xml:space="preserve" text-anchor="middle" x="1006.75" y="-7.25" font-family="Helvetica,sans-Serif" font-size="10.00">state_object_size_exprt</text>
+<g id="a_Node000074"><a xlink:href="classstate__cstrlen__exprt.html" target="_top" xlink:title=" ">
+<polygon fill="white" stroke="#666666" points="1061.62,-20.75 951.88,-20.75 951.88,0 1061.62,0 1061.62,-20.75"/>
+<text xml:space="preserve" text-anchor="middle" x="1006.75" y="-7.25" font-family="Helvetica,sans-Serif" font-size="10.00">state_cstrlen_exprt</text>
 </a>
 </g>
 </g>
@@ -1075,15 +1075,15 @@
 <g id="edge43_Node000007_Node000074" class="edge">
 <title>Node7&#45;&gt;Node74</title>
 <g id="a_edge43_Node000007_Node000074"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M886.34,-747.37C891.44,-744.61 896.02,-741.02 899.5,-736.38 920.67,-708.07 912.33,-135.34 917.5,-100.38 922.21,-68.48 913.89,-53.35 936.5,-30.38 940.19,-26.63 944.53,-23.57 949.21,-21.08"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="885.29,-744.02 877.45,-751.15 888.02,-750.46 885.29,-744.02"/>
+<path fill="none" stroke="#63b8ff" d="M886.9,-747.06C891.78,-744.34 896.15,-740.85 899.5,-736.38 919.72,-709.37 913.81,-162.91 917.5,-129.38 922.4,-84.84 906.3,-63.47 936.5,-30.38 940.72,-25.75 945.93,-22.17 951.59,-19.41"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="885.54,-743.83 877.76,-751.02 888.33,-750.26 885.54,-743.83"/>
 </a>
 </g>
 </g>
-<!-- Node135&#45;&gt;Node8 -->
-<g id="edge56_Node000135_Node000008" class="edge">
-<title>Node135&#45;&gt;Node8</title>
-<g id="a_edge56_Node000135_Node000008"><a xlink:title=" ">
+<!-- Node136&#45;&gt;Node8 -->
+<g id="edge56_Node000136_Node000008" class="edge">
+<title>Node136&#45;&gt;Node8</title>
+<g id="a_edge56_Node000136_Node000008"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M888.76,-804.97C892.88,-807.45 896.57,-810.53 899.5,-814.38 937.97,-864.87 875.53,-1337.76 917.5,-1385.38 928.78,-1398.18 946.66,-1402.56 963.39,-1403.4"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="890.47,-801.9 879.92,-800.87 887.52,-808.25 890.47,-801.9"/>
 </a>

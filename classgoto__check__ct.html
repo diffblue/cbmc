@@ -160,7 +160,8 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:add07f3dbe845b49536ca5492dcf55bb5" id="r_add07f3dbe845b49536ca5492dcf55bb5"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#add07f3dbe845b49536ca5492dcf55bb5">bounds_check_bit_count</a> (const <a class="el" href="classunary__exprt.html">unary_exprt</a> &amp;, const <a class="el" href="#a225dc1a80a70337760033fc17c1185a2">guardt</a> &amp;)</td></tr>
 <tr class="memitem:aba715e5152e4c1dfeea1f286f3abb844" id="r_aba715e5152e4c1dfeea1f286f3abb844"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aba715e5152e4c1dfeea1f286f3abb844">div_by_zero_check</a> (const <a class="el" href="classdiv__exprt.html">div_exprt</a> &amp;, const <a class="el" href="#a225dc1a80a70337760033fc17c1185a2">guardt</a> &amp;)</td></tr>
 <tr class="memitem:a47e17266b2e4b8747f5aef87fc56fb10" id="r_a47e17266b2e4b8747f5aef87fc56fb10"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a47e17266b2e4b8747f5aef87fc56fb10">float_div_by_zero_check</a> (const <a class="el" href="classdiv__exprt.html">div_exprt</a> &amp;, const <a class="el" href="#a225dc1a80a70337760033fc17c1185a2">guardt</a> &amp;)</td></tr>
-<tr class="memitem:af28e28127c4f8cef35d5c0ccc166c31e" id="r_af28e28127c4f8cef35d5c0ccc166c31e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af28e28127c4f8cef35d5c0ccc166c31e">mod_by_zero_check</a> (const <a class="el" href="classmod__exprt.html">mod_exprt</a> &amp;, const <a class="el" href="#a225dc1a80a70337760033fc17c1185a2">guardt</a> &amp;)</td></tr>
+<tr class="memitem:a1e2c09371bfe4672fa166bb58ae8f81e" id="r_a1e2c09371bfe4672fa166bb58ae8f81e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1e2c09371bfe4672fa166bb58ae8f81e">mod_by_zero_check</a> (const <a class="el" href="classbinary__exprt.html">binary_exprt</a> &amp;expr, const <a class="el" href="#a225dc1a80a70337760033fc17c1185a2">guardt</a> &amp;)</td></tr>
+<tr class="memdesc:a1e2c09371bfe4672fa166bb58ae8f81e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check the divisor of <code class="param">expr</code>, a <a class="el" href="classmod__exprt.html" title="Modulo defined as lhs-(rhs * truncate(lhs/rhs)).">mod_exprt</a> or <a class="el" href="classfloor__mod__exprt.html" title="Floored modulo: the remainder of the division that rounds towards negative infinity.">floor_mod_exprt</a>.  <br /></td></tr>
 <tr class="memitem:a5153795798a890bb04a52b183c1a9847" id="r_a5153795798a890bb04a52b183c1a9847"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5153795798a890bb04a52b183c1a9847">mod_overflow_check</a> (const <a class="el" href="classmod__exprt.html">mod_exprt</a> &amp;, const <a class="el" href="#a225dc1a80a70337760033fc17c1185a2">guardt</a> &amp;)</td></tr>
 <tr class="memdesc:a5153795798a890bb04a52b183c1a9847"><td class="mdescLeft">&#160;</td><td class="mdescRight">check a mod expression for the case INT_MIN % -1  <br /></td></tr>
 <tr class="memitem:aeecea941913a76b159587701273cabdf" id="r_aeecea941913a76b159587701273cabdf"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeecea941913a76b159587701273cabdf">enum_range_check</a> (const <a class="el" href="classexprt.html">exprt</a> &amp;, const <a class="el" href="#a225dc1a80a70337760033fc17c1185a2">guardt</a> &amp;, bool <a class="el" href="dfcc__cfg__info_8cpp.html#a2600a90a8733ffcfba9b351c9cc905f1">is_assigned</a>)</td></tr>
@@ -251,7 +252,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00309">309</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00310">310</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -275,7 +276,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00308">308</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00309">309</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -299,7 +300,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00257">257</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00258">258</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -347,7 +348,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00303">303</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00304">304</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -413,7 +414,7 @@ Protected Attributes</h2></td></tr>
 
 <p>optional (named-check, status) pair </p>
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00332">332</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00333">333</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -445,7 +446,7 @@ Protected Attributes</h2></td></tr>
 <tr><td class="fieldname"><a id="a4a98afeb77e36684a7d5b2353980e129ad17ec9488c909338294111cdb7a947a3" name="a4a98afeb77e36684a7d5b2353980e129ad17ec9488c909338294111cdb7a947a3"></a>CHECKED&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00324">324</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00325">325</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -512,7 +513,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Adds "checked" pragmas for all currently active named checks on the given source location. </p>
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l02516">2516</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l02523">2523</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -541,7 +542,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Adds "checked" pragmas for all named checks on the given source location (prevents any the instanciation of any ulterior check). </p>
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l02524">2524</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l02531">2531</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -611,7 +612,7 @@ Protected Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01764">1764</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01766">1766</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -638,7 +639,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01562">1562</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01564">1564</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -669,7 +670,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01567">1567</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01569">1569</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -700,7 +701,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01741">1741</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01743">1743</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -731,7 +732,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01584">1584</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01586">1586</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -771,7 +772,7 @@ Protected Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l02084">2084</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l02091">2091</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -817,7 +818,7 @@ Protected Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01991">1991</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01993">1993</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -857,7 +858,7 @@ Protected Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01811">1811</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01813">1813</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -897,7 +898,7 @@ Protected Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01954">1954</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01956">1956</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -937,7 +938,7 @@ Protected Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01925">1925</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01927">1927</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -977,7 +978,7 @@ Protected Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01861">1861</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01863">1863</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -1017,7 +1018,7 @@ Protected Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01834">1834</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01836">1836</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -1063,7 +1064,7 @@ Protected Attributes</h2></td></tr>
 </li>
 </ul>
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01884">1884</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01886">1886</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -1090,7 +1091,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l02339">2339</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l02346">2346</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -1117,7 +1118,7 @@ Protected Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00436">436</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00437">437</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -1148,7 +1149,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00699">699</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00701">701</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -1179,7 +1180,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00497">497</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00498">498</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -1215,7 +1216,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00541">541</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00542">542</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -1246,7 +1247,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00519">519</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00520">520</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -1277,7 +1278,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01123">1123</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01125">1125</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -1308,7 +1309,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01549">1549</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01551">1551</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -1339,7 +1340,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l02436">2436</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l02443">2443</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -1370,7 +1371,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l02358">2358</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l02365">2365</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -1393,7 +1394,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l02112">2112</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l02119">2119</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -1424,7 +1425,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00871">871</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00873">873</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -1459,7 +1460,7 @@ Protected Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00467">467</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00468">468</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -1490,7 +1491,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l02457">2457</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l02464">2464</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -1519,10 +1520,10 @@ Protected Attributes</h2></td></tr>
 
 <p>Matches a named-check string of the form. </p>
 <div class="fragment"><div class="line">(<span class="stringliteral">&quot;enable&quot;</span>|<span class="stringliteral">&quot;disable&quot;</span>|<span class="stringliteral">&quot;checked&quot;</span>) <span class="stringliteral">&quot;:&quot;</span> &lt;named-<a class="code hl_function" href="#a84596b0f781288dd9dde450129e20791">check</a>&gt;</div>
-<div class="ttc" id="aclassgoto__check__ct_html_a84596b0f781288dd9dde450129e20791"><div class="ttname"><a href="#a84596b0f781288dd9dde450129e20791">goto_check_ct::check</a></div><div class="ttdeci">void check(const exprt &amp;expr, bool is_assigned)</div><div class="ttdoc">Initiate the recursively analysis of expr with its guard set to TRUE.</div><div class="ttdef"><b>Definition</b> <a href="goto__check__c_8cpp_source.html#l02084">goto_check_c.cpp:2084</a></div></div>
+<div class="ttc" id="aclassgoto__check__ct_html_a84596b0f781288dd9dde450129e20791"><div class="ttname"><a href="#a84596b0f781288dd9dde450129e20791">goto_check_ct::check</a></div><div class="ttdeci">void check(const exprt &amp;expr, bool is_assigned)</div><div class="ttdoc">Initiate the recursively analysis of expr with its guard set to TRUE.</div><div class="ttdef"><b>Definition</b> <a href="goto__check__c_8cpp_source.html#l02091">goto_check_c.cpp:2091</a></div></div>
 </div><!-- fragment --><dl class="section return"><dt>Returns</dt><dd>a pair (name, status) if the match succeeds and the name is known, nothing otherwise. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l02532">2532</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l02539">2539</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -1549,12 +1550,12 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l02089">2089</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l02096">2096</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
-<a id="af28e28127c4f8cef35d5c0ccc166c31e" name="af28e28127c4f8cef35d5c0ccc166c31e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af28e28127c4f8cef35d5c0ccc166c31e">&#9670;&#160;</a></span>mod_by_zero_check()</h2>
+<a id="a1e2c09371bfe4672fa166bb58ae8f81e" name="a1e2c09371bfe4672fa166bb58ae8f81e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1e2c09371bfe4672fa166bb58ae8f81e">&#9670;&#160;</a></span>mod_by_zero_check()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1565,7 +1566,7 @@ Protected Attributes</h2></td></tr>
         <tr>
           <td class="memname">void goto_check_ct::mod_by_zero_check </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="classmod__exprt.html">mod_exprt</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>expr</em></span>, </td>
+          <td class="paramtype">const <a class="el" href="classbinary__exprt.html">binary_exprt</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>expr</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -1580,7 +1581,9 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00643">643</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p>Check the divisor of <code class="param">expr</code>, a <a class="el" href="classmod__exprt.html" title="Modulo defined as lhs-(rhs * truncate(lhs/rhs)).">mod_exprt</a> or <a class="el" href="classfloor__mod__exprt.html" title="Floored modulo: the remainder of the division that rounds towards negative infinity.">floor_mod_exprt</a>. </p>
+
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00644">644</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -1613,7 +1616,7 @@ Protected Attributes</h2></td></tr>
 
 <p>check a mod expression for the case INT_MIN % -1 </p>
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00666">666</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00668">668</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -1644,7 +1647,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01234">1234</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01236">1236</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -1675,7 +1678,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01389">1389</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01391">1391</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -1715,7 +1718,7 @@ Protected Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01488">1488</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01490">1490</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -1746,7 +1749,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01343">1343</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01345">1345</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -1792,7 +1795,7 @@ Protected Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01446">1446</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01448">1448</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -1828,7 +1831,7 @@ Protected Attributes</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>true if the given expression is a pointer primitive that requires checking </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01530">1530</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l01532">1532</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -1859,7 +1862,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00572">572</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00573">573</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -1884,7 +1887,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00310">310</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00311">311</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -1908,7 +1911,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00258">258</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00259">259</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -1956,7 +1959,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00282">282</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00283">283</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -1980,7 +1983,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00266">266</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00267">267</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -2004,7 +2007,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00276">276</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00277">277</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -2028,7 +2031,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00270">270</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00271">271</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -2052,7 +2055,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00272">272</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00273">273</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -2076,7 +2079,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00271">271</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00272">272</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -2100,7 +2103,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00278">278</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00279">279</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -2124,7 +2127,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00269">269</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00270">270</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -2148,7 +2151,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00268">268</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00269">269</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -2172,7 +2175,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00280">280</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00281">281</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -2196,7 +2199,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00267">267</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00268">268</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -2220,7 +2223,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00275">275</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00276">276</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -2244,7 +2247,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00283">283</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00284">284</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -2268,7 +2271,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00273">273</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00274">274</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -2292,7 +2295,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00279">279</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00280">280</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -2316,7 +2319,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00277">277</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00278">278</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -2340,7 +2343,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00274">274</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00275">275</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -2364,7 +2367,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00304">304</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00305">305</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -2460,7 +2463,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00312">312</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00313">313</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -2499,25 +2502,25 @@ Protected Attributes</h2></td></tr>
 <div class="line">    {<span class="stringliteral">&quot;float-overflow-check&quot;</span>, &amp;<a class="code hl_variable" href="#a632a952a66566aa7e47893c0bfc24594">enable_float_overflow_check</a>},</div>
 <div class="line">    {<span class="stringliteral">&quot;nan-check&quot;</span>, &amp;<a class="code hl_variable" href="#a7f5951547795202ffe307b19b7f77e3c">enable_nan_check</a>},</div>
 <div class="line">    {<span class="stringliteral">&quot;pointer-primitive-check&quot;</span>, &amp;<a class="code hl_variable" href="#a4dabe47b5fcb891442b09d1dc0edac53">enable_pointer_primitive_check</a>}}</div>
-<div class="ttc" id="aclassgoto__check__ct_html_a142e75a64bcef019d2f980b43ad960c1"><div class="ttname"><a href="#a142e75a64bcef019d2f980b43ad960c1">goto_check_ct::enable_float_div_by_zero_check</a></div><div class="ttdeci">bool enable_float_div_by_zero_check</div><div class="ttdef"><b>Definition</b> <a href="goto__check__c_8cpp_source.html#l00271">goto_check_c.cpp:271</a></div></div>
-<div class="ttc" id="aclassgoto__check__ct_html_a343f4a2d10b31be5a971a2f1f4605409"><div class="ttname"><a href="#a343f4a2d10b31be5a971a2f1f4605409">goto_check_ct::enable_pointer_check</a></div><div class="ttdeci">bool enable_pointer_check</div><div class="ttdef"><b>Definition</b> <a href="goto__check__c_8cpp_source.html#l00267">goto_check_c.cpp:267</a></div></div>
-<div class="ttc" id="aclassgoto__check__ct_html_a4dabe47b5fcb891442b09d1dc0edac53"><div class="ttname"><a href="#a4dabe47b5fcb891442b09d1dc0edac53">goto_check_ct::enable_pointer_primitive_check</a></div><div class="ttdeci">bool enable_pointer_primitive_check</div><div class="ttdef"><b>Definition</b> <a href="goto__check__c_8cpp_source.html#l00283">goto_check_c.cpp:283</a></div></div>
-<div class="ttc" id="aclassgoto__check__ct_html_a632a952a66566aa7e47893c0bfc24594"><div class="ttname"><a href="#a632a952a66566aa7e47893c0bfc24594">goto_check_ct::enable_float_overflow_check</a></div><div class="ttdeci">bool enable_float_overflow_check</div><div class="ttdef"><b>Definition</b> <a href="goto__check__c_8cpp_source.html#l00278">goto_check_c.cpp:278</a></div></div>
-<div class="ttc" id="aclassgoto__check__ct_html_a634fff033216cc7b457a3ad92a41b068"><div class="ttname"><a href="#a634fff033216cc7b457a3ad92a41b068">goto_check_ct::enable_conversion_check</a></div><div class="ttdeci">bool enable_conversion_check</div><div class="ttdef"><b>Definition</b> <a href="goto__check__c_8cpp_source.html#l00276">goto_check_c.cpp:276</a></div></div>
-<div class="ttc" id="aclassgoto__check__ct_html_a684476424cebf34ac241f4f377ae35cb"><div class="ttname"><a href="#a684476424cebf34ac241f4f377ae35cb">goto_check_ct::enable_pointer_overflow_check</a></div><div class="ttdeci">bool enable_pointer_overflow_check</div><div class="ttdef"><b>Definition</b> <a href="goto__check__c_8cpp_source.html#l00275">goto_check_c.cpp:275</a></div></div>
-<div class="ttc" id="aclassgoto__check__ct_html_a6a37859afca294ac77b2b029e4f010d0"><div class="ttname"><a href="#a6a37859afca294ac77b2b029e4f010d0">goto_check_ct::enable_signed_overflow_check</a></div><div class="ttdeci">bool enable_signed_overflow_check</div><div class="ttdef"><b>Definition</b> <a href="goto__check__c_8cpp_source.html#l00273">goto_check_c.cpp:273</a></div></div>
-<div class="ttc" id="aclassgoto__check__ct_html_a7f5951547795202ffe307b19b7f77e3c"><div class="ttname"><a href="#a7f5951547795202ffe307b19b7f77e3c">goto_check_ct::enable_nan_check</a></div><div class="ttdeci">bool enable_nan_check</div><div class="ttdef"><b>Definition</b> <a href="goto__check__c_8cpp_source.html#l00280">goto_check_c.cpp:280</a></div></div>
-<div class="ttc" id="aclassgoto__check__ct_html_a8929ff5bc066637ef12c675b40669ee0"><div class="ttname"><a href="#a8929ff5bc066637ef12c675b40669ee0">goto_check_ct::enable_memory_leak_check</a></div><div class="ttdeci">bool enable_memory_leak_check</div><div class="ttdef"><b>Definition</b> <a href="goto__check__c_8cpp_source.html#l00268">goto_check_c.cpp:268</a></div></div>
-<div class="ttc" id="aclassgoto__check__ct_html_a9876214b4c3460eedfe5481920f0de12"><div class="ttname"><a href="#a9876214b4c3460eedfe5481920f0de12">goto_check_ct::enable_bounds_check</a></div><div class="ttdeci">bool enable_bounds_check</div><div class="ttdef"><b>Definition</b> <a href="goto__check__c_8cpp_source.html#l00266">goto_check_c.cpp:266</a></div></div>
-<div class="ttc" id="aclassgoto__check__ct_html_aa722bd3611af8ed539a22ef75e83f970"><div class="ttname"><a href="#aa722bd3611af8ed539a22ef75e83f970">goto_check_ct::enable_memory_cleanup_check</a></div><div class="ttdeci">bool enable_memory_cleanup_check</div><div class="ttdef"><b>Definition</b> <a href="goto__check__c_8cpp_source.html#l00269">goto_check_c.cpp:269</a></div></div>
-<div class="ttc" id="aclassgoto__check__ct_html_aab09079ea82127798bdd40e3bd1aff38"><div class="ttname"><a href="#aab09079ea82127798bdd40e3bd1aff38">goto_check_ct::enable_undefined_shift_check</a></div><div class="ttdeci">bool enable_undefined_shift_check</div><div class="ttdef"><b>Definition</b> <a href="goto__check__c_8cpp_source.html#l00277">goto_check_c.cpp:277</a></div></div>
-<div class="ttc" id="aclassgoto__check__ct_html_ab1dfcf968feb8d65a7ca0544edb89ee2"><div class="ttname"><a href="#ab1dfcf968feb8d65a7ca0544edb89ee2">goto_check_ct::enable_enum_range_check</a></div><div class="ttdeci">bool enable_enum_range_check</div><div class="ttdef"><b>Definition</b> <a href="goto__check__c_8cpp_source.html#l00272">goto_check_c.cpp:272</a></div></div>
-<div class="ttc" id="aclassgoto__check__ct_html_adcb8214ad7e64cd79236bdfc6e620515"><div class="ttname"><a href="#adcb8214ad7e64cd79236bdfc6e620515">goto_check_ct::enable_unsigned_overflow_check</a></div><div class="ttdeci">bool enable_unsigned_overflow_check</div><div class="ttdef"><b>Definition</b> <a href="goto__check__c_8cpp_source.html#l00274">goto_check_c.cpp:274</a></div></div>
-<div class="ttc" id="aclassgoto__check__ct_html_add5dad5c137b8cabfef0fc1e9d3e00bf"><div class="ttname"><a href="#add5dad5c137b8cabfef0fc1e9d3e00bf">goto_check_ct::enable_div_by_zero_check</a></div><div class="ttdeci">bool enable_div_by_zero_check</div><div class="ttdef"><b>Definition</b> <a href="goto__check__c_8cpp_source.html#l00270">goto_check_c.cpp:270</a></div></div>
+<div class="ttc" id="aclassgoto__check__ct_html_a142e75a64bcef019d2f980b43ad960c1"><div class="ttname"><a href="#a142e75a64bcef019d2f980b43ad960c1">goto_check_ct::enable_float_div_by_zero_check</a></div><div class="ttdeci">bool enable_float_div_by_zero_check</div><div class="ttdef"><b>Definition</b> <a href="goto__check__c_8cpp_source.html#l00272">goto_check_c.cpp:272</a></div></div>
+<div class="ttc" id="aclassgoto__check__ct_html_a343f4a2d10b31be5a971a2f1f4605409"><div class="ttname"><a href="#a343f4a2d10b31be5a971a2f1f4605409">goto_check_ct::enable_pointer_check</a></div><div class="ttdeci">bool enable_pointer_check</div><div class="ttdef"><b>Definition</b> <a href="goto__check__c_8cpp_source.html#l00268">goto_check_c.cpp:268</a></div></div>
+<div class="ttc" id="aclassgoto__check__ct_html_a4dabe47b5fcb891442b09d1dc0edac53"><div class="ttname"><a href="#a4dabe47b5fcb891442b09d1dc0edac53">goto_check_ct::enable_pointer_primitive_check</a></div><div class="ttdeci">bool enable_pointer_primitive_check</div><div class="ttdef"><b>Definition</b> <a href="goto__check__c_8cpp_source.html#l00284">goto_check_c.cpp:284</a></div></div>
+<div class="ttc" id="aclassgoto__check__ct_html_a632a952a66566aa7e47893c0bfc24594"><div class="ttname"><a href="#a632a952a66566aa7e47893c0bfc24594">goto_check_ct::enable_float_overflow_check</a></div><div class="ttdeci">bool enable_float_overflow_check</div><div class="ttdef"><b>Definition</b> <a href="goto__check__c_8cpp_source.html#l00279">goto_check_c.cpp:279</a></div></div>
+<div class="ttc" id="aclassgoto__check__ct_html_a634fff033216cc7b457a3ad92a41b068"><div class="ttname"><a href="#a634fff033216cc7b457a3ad92a41b068">goto_check_ct::enable_conversion_check</a></div><div class="ttdeci">bool enable_conversion_check</div><div class="ttdef"><b>Definition</b> <a href="goto__check__c_8cpp_source.html#l00277">goto_check_c.cpp:277</a></div></div>
+<div class="ttc" id="aclassgoto__check__ct_html_a684476424cebf34ac241f4f377ae35cb"><div class="ttname"><a href="#a684476424cebf34ac241f4f377ae35cb">goto_check_ct::enable_pointer_overflow_check</a></div><div class="ttdeci">bool enable_pointer_overflow_check</div><div class="ttdef"><b>Definition</b> <a href="goto__check__c_8cpp_source.html#l00276">goto_check_c.cpp:276</a></div></div>
+<div class="ttc" id="aclassgoto__check__ct_html_a6a37859afca294ac77b2b029e4f010d0"><div class="ttname"><a href="#a6a37859afca294ac77b2b029e4f010d0">goto_check_ct::enable_signed_overflow_check</a></div><div class="ttdeci">bool enable_signed_overflow_check</div><div class="ttdef"><b>Definition</b> <a href="goto__check__c_8cpp_source.html#l00274">goto_check_c.cpp:274</a></div></div>
+<div class="ttc" id="aclassgoto__check__ct_html_a7f5951547795202ffe307b19b7f77e3c"><div class="ttname"><a href="#a7f5951547795202ffe307b19b7f77e3c">goto_check_ct::enable_nan_check</a></div><div class="ttdeci">bool enable_nan_check</div><div class="ttdef"><b>Definition</b> <a href="goto__check__c_8cpp_source.html#l00281">goto_check_c.cpp:281</a></div></div>
+<div class="ttc" id="aclassgoto__check__ct_html_a8929ff5bc066637ef12c675b40669ee0"><div class="ttname"><a href="#a8929ff5bc066637ef12c675b40669ee0">goto_check_ct::enable_memory_leak_check</a></div><div class="ttdeci">bool enable_memory_leak_check</div><div class="ttdef"><b>Definition</b> <a href="goto__check__c_8cpp_source.html#l00269">goto_check_c.cpp:269</a></div></div>
+<div class="ttc" id="aclassgoto__check__ct_html_a9876214b4c3460eedfe5481920f0de12"><div class="ttname"><a href="#a9876214b4c3460eedfe5481920f0de12">goto_check_ct::enable_bounds_check</a></div><div class="ttdeci">bool enable_bounds_check</div><div class="ttdef"><b>Definition</b> <a href="goto__check__c_8cpp_source.html#l00267">goto_check_c.cpp:267</a></div></div>
+<div class="ttc" id="aclassgoto__check__ct_html_aa722bd3611af8ed539a22ef75e83f970"><div class="ttname"><a href="#aa722bd3611af8ed539a22ef75e83f970">goto_check_ct::enable_memory_cleanup_check</a></div><div class="ttdeci">bool enable_memory_cleanup_check</div><div class="ttdef"><b>Definition</b> <a href="goto__check__c_8cpp_source.html#l00270">goto_check_c.cpp:270</a></div></div>
+<div class="ttc" id="aclassgoto__check__ct_html_aab09079ea82127798bdd40e3bd1aff38"><div class="ttname"><a href="#aab09079ea82127798bdd40e3bd1aff38">goto_check_ct::enable_undefined_shift_check</a></div><div class="ttdeci">bool enable_undefined_shift_check</div><div class="ttdef"><b>Definition</b> <a href="goto__check__c_8cpp_source.html#l00278">goto_check_c.cpp:278</a></div></div>
+<div class="ttc" id="aclassgoto__check__ct_html_ab1dfcf968feb8d65a7ca0544edb89ee2"><div class="ttname"><a href="#ab1dfcf968feb8d65a7ca0544edb89ee2">goto_check_ct::enable_enum_range_check</a></div><div class="ttdeci">bool enable_enum_range_check</div><div class="ttdef"><b>Definition</b> <a href="goto__check__c_8cpp_source.html#l00273">goto_check_c.cpp:273</a></div></div>
+<div class="ttc" id="aclassgoto__check__ct_html_adcb8214ad7e64cd79236bdfc6e620515"><div class="ttname"><a href="#adcb8214ad7e64cd79236bdfc6e620515">goto_check_ct::enable_unsigned_overflow_check</a></div><div class="ttdeci">bool enable_unsigned_overflow_check</div><div class="ttdef"><b>Definition</b> <a href="goto__check__c_8cpp_source.html#l00275">goto_check_c.cpp:275</a></div></div>
+<div class="ttc" id="aclassgoto__check__ct_html_add5dad5c137b8cabfef0fc1e9d3e00bf"><div class="ttname"><a href="#add5dad5c137b8cabfef0fc1e9d3e00bf">goto_check_ct::enable_div_by_zero_check</a></div><div class="ttdeci">bool enable_div_by_zero_check</div><div class="ttdef"><b>Definition</b> <a href="goto__check__c_8cpp_source.html#l00271">goto_check_c.cpp:271</a></div></div>
 </div><!-- fragment -->
 <p>Maps a named-check name to the corresponding boolean flag. </p>
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00286">286</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00287">287</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -2541,7 +2544,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00256">256</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00257">257</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -2589,7 +2592,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00281">281</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l00282">282</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>

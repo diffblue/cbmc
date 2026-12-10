@@ -1526,6 +1526,7 @@ var hierarchy =
               [ "floatbv_rem_exprt", "classfloatbv__rem__exprt.html", null ],
               [ "floatbv_round_to_integral_exprt", "classfloatbv__round__to__integral__exprt.html", null ],
               [ "floatbv_typecast_exprt", "classfloatbv__typecast__exprt.html", null ],
+              [ "floor_mod_exprt", "classfloor__mod__exprt.html", null ],
               [ "function_application_exprt", "classfunction__application__exprt.html", null ],
               [ "implies_exprt", "classimplies__exprt.html", null ],
               [ "index_exprt", "classindex__exprt.html", null ],

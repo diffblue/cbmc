@@ -46,7 +46,7 @@ var classgoto__check__ct =
     [ "is_in_bounds_of_some_explicit_allocation", "classgoto__check__ct.html#a40ebc0d15342f3b8b65b68564d3ca0f0", null ],
     [ "match_named_check", "classgoto__check__ct.html#a05a462d9a079d7ad6c891fc25437fe25", null ],
     [ "memory_leak_check", "classgoto__check__ct.html#a3b63d6ead43d0ef4a36a4b91aeea014c", null ],
-    [ "mod_by_zero_check", "classgoto__check__ct.html#af28e28127c4f8cef35d5c0ccc166c31e", null ],
+    [ "mod_by_zero_check", "classgoto__check__ct.html#a1e2c09371bfe4672fa166bb58ae8f81e", null ],
     [ "mod_overflow_check", "classgoto__check__ct.html#a5153795798a890bb04a52b183c1a9847", null ],
     [ "nan_check", "classgoto__check__ct.html#aaa487b46cceaaa5d90e8ebadce69ac54", null ],
     [ "pointer_overflow_check", "classgoto__check__ct.html#a884eaca58562585b1837913ca1b4121b", null ],

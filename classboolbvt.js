@@ -53,6 +53,7 @@ var classboolbvt =
     [ "convert_floatbv_op", "classboolbvt.html#a901706dae21b9b3465f29671db5608a1", null ],
     [ "convert_floatbv_round_to_integral", "classboolbvt.html#af96b9e9bab8ddc603638b1550fce8789", null ],
     [ "convert_floatbv_typecast", "classboolbvt.html#adecf2cbd6a8b2a875e42537b89f0fb1a", null ],
+    [ "convert_floor_mod", "classboolbvt.html#a3b0d00ecf790d80c285cf26b926fa6d4", null ],
     [ "convert_function_application", "classboolbvt.html#a75dded027dd411c5fc121d99688d5ed1", null ],
     [ "convert_ieee_float_rel", "classboolbvt.html#a286b2e50ca835de33ef579d393034bbf", null ],
     [ "convert_if", "classboolbvt.html#a7a857961de1fa99759c8876da1673a11", null ],

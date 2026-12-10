@@ -1,120 +1,120 @@
 <map id="binary_exprt" name="binary_exprt">
-<area shape="rect" id="Node000001" title="A base class for binary expressions." alt="" coords="1038,1200,1142,1228"/>
+<area shape="rect" id="Node000001" title="A base class for binary expressions." alt="" coords="1038,1225,1142,1253"/>
 <area shape="rect" id="Node000007" href="$classallocate__exprt.html" title=" " alt="" coords="1228,191,1342,218"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="1090,1184,1094,1051,1106,841,1128,589,1144,458,1163,331,1167,276,1172,253,1189,229,1206,216,1229,209,1225,213,1209,221,1193,233,1177,255,1172,277,1168,331,1149,459,1134,589,1112,841,1100,1051,1095,1186"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="1089,1209,1094,1073,1106,857,1128,598,1144,463,1163,332,1166,277,1172,254,1189,229,1206,216,1229,209,1225,213,1209,221,1193,233,1177,256,1172,278,1168,333,1149,464,1133,598,1111,857,1099,1073,1094,1211"/>
 <area shape="rect" id="Node000008" href="$classallocate__state__exprt.html" title=" " alt="" coords="1208,243,1362,270"/>
-<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="1090,1183,1099,990,1119,703,1132,559,1149,432,1167,335,1178,302,1189,281,1209,268,1205,272,1193,285,1183,304,1172,337,1154,433,1138,560,1124,704,1105,990,1095,1185"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="1090,1209,1099,1010,1118,716,1132,567,1148,437,1167,337,1177,303,1189,281,1209,268,1205,272,1193,285,1182,305,1172,338,1153,437,1137,568,1124,716,1105,1010,1095,1210"/>
 <area shape="rect" id="Node000009" href="$classbinary__predicate__exprt.html" title="A base class for expressions that are predicates, i.e., Boolean&#45;typed, and that take exactly two argu..." alt="" coords="1199,295,1370,322"/>
-<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="1089,1184,1093,1073,1105,905,1127,706,1143,604,1163,504,1173,467,1189,433,1230,369,1272,321,1269,325,1234,372,1193,435,1178,469,1168,505,1148,605,1132,707,1110,905,1099,1074,1094,1185"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="1090,1209,1112,934,1133,737,1163,536,1171,483,1189,433,1207,399,1229,368,1271,321,1268,325,1233,371,1212,402,1193,435,1176,484,1168,537,1139,738,1117,934,1096,1211"/>
 <area shape="rect" id="Node000033" href="$classbinding__exprt.html" title="A base class for variable bindings (quantifiers, let, lambda)." alt="" coords="1230,445,1340,473"/>
-<area shape="poly" id="edge19_Node000001_Node000033" title=" " alt="" coords="1089,1184,1090,1039,1102,828,1115,720,1132,621,1157,540,1172,508,1189,484,1207,470,1231,463,1227,466,1210,475,1193,488,1176,511,1162,542,1138,623,1120,721,1108,829,1096,1039,1094,1186"/>
+<area shape="poly" id="edge18_Node000001_Node000033" title=" " alt="" coords="1090,1209,1094,1102,1106,941,1128,751,1144,653,1163,557,1169,517,1175,501,1189,484,1208,471,1231,464,1227,467,1210,476,1193,488,1180,504,1174,519,1168,558,1149,654,1133,751,1112,941,1100,1103,1095,1211"/>
 <area shape="rect" id="Node000039" href="$classbyte__extract__exprt.html" title="Expression of type type extracted from some object op starting at position offset (given in number of..." alt="" coords="1212,497,1357,525"/>
-<area shape="poly" id="edge23_Node000001_Node000039" title=" " alt="" coords="1091,1184,1116,958,1137,800,1163,640,1166,610,1167,584,1172,561,1189,536,1214,521,1210,525,1193,540,1177,563,1172,585,1171,610,1168,641,1142,801,1121,959,1096,1185"/>
+<area shape="poly" id="edge22_Node000001_Node000039" title=" " alt="" coords="1089,1209,1091,1069,1104,867,1117,763,1134,668,1158,590,1172,559,1189,536,1214,521,1210,525,1193,540,1177,562,1163,592,1139,669,1122,764,1109,867,1097,1069,1094,1211"/>
 <area shape="rect" id="Node000040" href="$classcomplex__exprt.html" title="Complex constructor from a pair of numbers." alt="" coords="1226,549,1344,577"/>
-<area shape="poly" id="edge24_Node000001_Node000040" title=" " alt="" coords="1091,1183,1111,965,1133,814,1163,661,1169,622,1175,605,1189,588,1206,576,1227,569,1223,573,1208,581,1193,592,1180,608,1175,623,1168,662,1138,815,1116,966,1096,1185"/>
+<area shape="poly" id="edge23_Node000001_Node000040" title=" " alt="" coords="1092,1209,1116,993,1137,844,1163,692,1166,662,1167,636,1172,613,1189,588,1205,576,1227,568,1223,572,1208,580,1193,592,1177,615,1172,637,1171,662,1168,693,1143,845,1122,994,1097,1211"/>
 <area shape="rect" id="Node000041" href="$classconstant__interval__exprt.html" title="Represents an interval of values." alt="" coords="1197,601,1372,629"/>
-<area shape="poly" id="edge25_Node000001_Node000041" title=" " alt="" coords="1090,1183,1096,1066,1112,903,1125,820,1142,744,1163,682,1175,658,1189,640,1209,628,1206,631,1193,644,1180,661,1168,685,1147,746,1130,821,1117,903,1101,1066,1095,1185"/>
+<area shape="poly" id="edge24_Node000001_Node000041" title=" " alt="" coords="1091,1209,1112,1001,1134,858,1163,713,1170,674,1175,657,1189,640,1211,628,1207,631,1193,644,1180,660,1175,675,1168,714,1139,859,1118,1001,1096,1210"/>
 <area shape="rect" id="Node000042" href="$classcpp__static__assertt.html" title=" " alt="" coords="1215,653,1354,681"/>
-<area shape="poly" id="edge26_Node000001_Node000042" title=" " alt="" coords="1092,1184,1115,1006,1136,885,1163,764,1170,725,1176,709,1189,692,1217,677,1213,681,1193,696,1180,711,1175,726,1168,765,1141,886,1120,1006,1097,1186"/>
+<area shape="poly" id="edge25_Node000001_Node000042" title=" " alt="" coords="1090,1209,1097,1097,1114,942,1127,863,1143,791,1164,732,1176,709,1189,692,1217,676,1213,680,1193,696,1180,712,1169,734,1148,793,1132,864,1119,942,1102,1097,1095,1211"/>
 <area shape="rect" id="Node000043" href="$classdeallocate__state__exprt.html" title=" " alt="" coords="1200,705,1370,733"/>
-<area shape="poly" id="edge27_Node000001_Node000043" title=" " alt="" coords="1091,1184,1100,1085,1118,953,1131,886,1147,826,1166,777,1189,744,1211,732,1207,735,1193,748,1171,780,1152,828,1136,888,1123,954,1105,1086,1096,1186"/>
+<area shape="poly" id="edge26_Node000001_Node000043" title=" " alt="" coords="1092,1209,1116,1041,1137,928,1163,815,1170,776,1176,760,1189,744,1211,732,1207,735,1193,748,1180,763,1175,778,1168,816,1142,929,1121,1042,1097,1211"/>
 <area shape="rect" id="Node000044" href="$classdiv__exprt.html" title="Division." alt="" coords="1244,757,1326,785"/>
-<area shape="poly" id="edge28_Node000001_Node000044" title=" " alt="" coords="1092,1184,1102,1095,1122,979,1135,920,1150,868,1168,825,1189,796,1214,780,1245,773,1241,776,1217,785,1193,800,1173,828,1155,870,1140,922,1127,980,1108,1096,1097,1186"/>
+<area shape="poly" id="edge27_Node000001_Node000044" title=" " alt="" coords="1091,1209,1101,1116,1120,991,1133,929,1149,873,1167,827,1189,796,1214,780,1245,773,1241,776,1217,785,1193,800,1172,829,1154,875,1138,930,1125,992,1106,1116,1096,1211"/>
 <area shape="rect" id="Node000045" href="$classdynamic__object__exprt.html" title="Representation of heap&#45;allocated objects." alt="" coords="1202,809,1367,837"/>
-<area shape="poly" id="edge29_Node000001_Node000045" title=" " alt="" coords="1093,1184,1105,1105,1125,1004,1154,909,1170,873,1189,848,1212,836,1208,839,1193,852,1175,875,1159,911,1131,1005,1110,1106,1098,1186"/>
+<area shape="poly" id="edge28_Node000001_Node000045" title=" " alt="" coords="1092,1209,1103,1125,1123,1016,1152,914,1169,874,1189,848,1212,836,1208,839,1193,852,1174,877,1157,916,1129,1018,1109,1126,1097,1211"/>
 <area shape="rect" id="Node000046" href="$classelement__address__exprt.html" title="Operator to return the address of an array element relative to a base address." alt="" coords="1198,861,1372,889"/>
-<area shape="poly" id="edge30_Node000001_Node000046" title=" " alt="" coords="1089,1183,1093,1124,1108,1047,1120,1007,1138,967,1160,931,1189,900,1212,888,1208,891,1193,904,1165,934,1142,970,1125,1008,1113,1048,1098,1125,1094,1185"/>
+<area shape="poly" id="edge29_Node000001_Node000046" title=" " alt="" coords="1088,1209,1091,1145,1104,1061,1116,1017,1134,974,1158,934,1189,900,1212,888,1208,891,1193,904,1163,937,1139,976,1121,1019,1109,1062,1096,1146,1093,1211"/>
 <area shape="rect" id="Node000047" href="$classenter__scope__state__exprt.html" title=" " alt="" coords="1194,913,1375,941"/>
-<area shape="poly" id="edge31_Node000001_Node000047" title=" " alt="" coords="1091,1183,1099,1134,1116,1071,1145,1007,1165,977,1189,952,1212,940,1208,943,1193,956,1169,981,1150,1009,1121,1073,1104,1135,1096,1186"/>
+<area shape="poly" id="edge30_Node000001_Node000047" title=" " alt="" coords="1090,1209,1096,1154,1112,1085,1124,1048,1141,1013,1163,980,1189,952,1212,940,1208,943,1193,956,1167,983,1146,1015,1129,1050,1117,1086,1101,1155,1095,1211"/>
 <area shape="rect" id="Node000048" href="$classeuclidean__mod__exprt.html" title="Boute&#39;s Euclidean definition of Modulo – to match SMT&#45;LIB2." alt="" coords="1204,965,1365,993"/>
-<area shape="poly" id="edge32_Node000001_Node000048" title=" " alt="" coords="1094,1183,1105,1143,1123,1094,1151,1045,1169,1023,1189,1004,1215,992,1210,995,1193,1008,1173,1026,1155,1048,1128,1096,1110,1145,1099,1186"/>
+<area shape="poly" id="edge31_Node000001_Node000048" title=" " alt="" coords="1093,1209,1101,1163,1119,1107,1147,1051,1167,1026,1189,1004,1214,992,1210,995,1193,1008,1170,1029,1152,1054,1124,1109,1107,1165,1097,1211"/>
 <area shape="rect" id="Node000049" href="$classevaluate__exprt.html" title=" " alt="" coords="1225,1017,1344,1045"/>
-<area shape="poly" id="edge33_Node000001_Node000049" title=" " alt="" coords="1104,1184,1137,1126,1161,1094,1189,1068,1218,1052,1251,1044,1247,1047,1220,1057,1193,1072,1165,1098,1141,1128,1108,1187"/>
-<area shape="poly" id="edge34_Node000001_Node000049" title=" " alt="" coords="1097,1184,1110,1151,1130,1113,1156,1075,1189,1044,1227,1028,1223,1031,1193,1048,1161,1079,1135,1116,1115,1153,1101,1186"/>
+<area shape="poly" id="edge32_Node000001_Node000049" title=" " alt="" coords="1100,1209,1132,1139,1157,1101,1189,1068,1217,1052,1250,1044,1245,1047,1219,1057,1193,1072,1162,1104,1137,1141,1105,1212"/>
+<area shape="poly" id="edge33_Node000001_Node000049" title=" " alt="" coords="1095,1209,1107,1172,1126,1127,1153,1082,1189,1044,1227,1027,1223,1030,1193,1048,1158,1085,1131,1129,1112,1174,1099,1212"/>
 <area shape="rect" id="Node000050" href="$classexit__scope__state__exprt.html" title=" " alt="" coords="1198,1069,1371,1097"/>
-<area shape="poly" id="edge35_Node000001_Node000050" title=" " alt="" coords="1108,1186,1143,1145,1165,1125,1190,1108,1220,1096,1215,1099,1192,1112,1169,1129,1147,1149,1112,1189"/>
+<area shape="poly" id="edge34_Node000001_Node000050" title=" " alt="" coords="1104,1210,1138,1158,1162,1131,1190,1108,1217,1096,1213,1099,1192,1112,1166,1135,1142,1161,1108,1213"/>
 <area shape="rect" id="Node000051" href="$classfactorial__power__exprt.html" title="Falling factorial power." alt="" coords="1203,1121,1366,1149"/>
-<area shape="poly" id="edge36_Node000001_Node000051" title=" " alt="" coords="1127,1190,1190,1159,1229,1148,1224,1151,1192,1164,1130,1194"/>
+<area shape="poly" id="edge35_Node000001_Node000051" title=" " alt="" coords="1115,1213,1149,1185,1190,1159,1223,1148,1219,1151,1192,1164,1152,1189,1119,1217"/>
 <area shape="rect" id="Node000052" href="$classfloatbv__mod__exprt.html" title="IEEE floating&#45;point mod." alt="" coords="1213,1173,1356,1201"/>
-<area shape="poly" id="edge37_Node000001_Node000052" title=" " alt="" coords="1156,1202,1215,1196,1210,1198,1159,1207"/>
+<area shape="poly" id="edge36_Node000001_Node000052" title=" " alt="" coords="1156,1219,1232,1200,1227,1203,1158,1224"/>
 <area shape="rect" id="Node000053" href="$classfloatbv__rem__exprt.html" title="IEEE floating&#45;point rem." alt="" coords="1214,1225,1355,1253"/>
-<area shape="poly" id="edge38_Node000001_Node000053" title=" " alt="" coords="1157,1220,1217,1229,1212,1231,1158,1225"/>
+<area shape="poly" id="edge37_Node000001_Node000053" title=" " alt="" coords="1156,1237,1217,1238,1212,1240,1158,1242"/>
 <area shape="rect" id="Node000054" href="$classfloatbv__round__to__integral__exprt.html" title="Round a floating&#45;point number to an integral value considering the given rounding mode." alt="" coords="1191,1277,1378,1322"/>
-<area shape="poly" id="edge39_Node000001_Node000054" title=" " alt="" coords="1130,1232,1192,1262,1222,1276,1217,1277,1190,1267,1131,1238"/>
+<area shape="poly" id="edge38_Node000001_Node000054" title=" " alt="" coords="1151,1255,1213,1276,1207,1277,1152,1261"/>
 <area shape="rect" id="Node000055" href="$classfloatbv__typecast__exprt.html" title="Semantic type conversion from/to floating&#45;point formats." alt="" coords="1200,1345,1370,1373"/>
-<area shape="poly" id="edge40_Node000001_Node000055" title=" " alt="" coords="1107,1238,1144,1287,1167,1311,1192,1332,1215,1344,1210,1345,1190,1336,1163,1315,1140,1290,1107,1244"/>
-<area shape="rect" id="Node000056" href="$classfunction__application__exprt.html" title="Application of (mathematical) function." alt="" coords="1208,1397,1361,1442"/>
-<area shape="poly" id="edge41_Node000001_Node000056" title=" " alt="" coords="1102,1240,1136,1311,1162,1349,1193,1382,1211,1396,1206,1396,1189,1387,1157,1353,1132,1314,1100,1245"/>
-<area shape="rect" id="Node000057" href="$classimplies__exprt.html" title="Boolean implication." alt="" coords="1230,1465,1340,1493"/>
-<area shape="poly" id="edge42_Node000001_Node000057" title=" " alt="" coords="1096,1241,1107,1289,1125,1345,1153,1403,1171,1429,1193,1452,1210,1463,1232,1473,1226,1473,1208,1468,1189,1456,1167,1432,1148,1406,1120,1347,1102,1290,1094,1246"/>
-<area shape="rect" id="Node000058" href="$classindex__exprt.html" title="Array index operator." alt="" coords="1236,1517,1334,1545"/>
-<area shape="poly" id="edge43_Node000001_Node000058" title=" " alt="" coords="1094,1240,1102,1298,1118,1368,1130,1405,1147,1440,1167,1473,1193,1502,1213,1516,1238,1526,1233,1526,1211,1521,1189,1507,1163,1477,1142,1443,1125,1407,1112,1369,1097,1299,1092,1245"/>
-<area shape="rect" id="Node000059" href="$classlet__exprt.html" title="A let expression." alt="" coords="1245,1569,1324,1597"/>
-<area shape="poly" id="edge44_Node000001_Node000059" title=" " alt="" coords="1092,1241,1096,1308,1110,1392,1122,1436,1140,1479,1163,1520,1193,1554,1217,1570,1247,1580,1242,1581,1215,1575,1189,1559,1159,1523,1135,1482,1117,1438,1105,1393,1091,1308,1090,1245"/>
-<area shape="rect" id="Node000060" href="$classminus__exprt.html" title="Binary minus." alt="" coords="1234,1621,1336,1649"/>
-<area shape="poly" id="edge45_Node000001_Node000060" title=" " alt="" coords="1096,1241,1109,1327,1129,1437,1157,1541,1174,1580,1193,1607,1212,1619,1236,1630,1231,1630,1210,1624,1189,1610,1170,1583,1152,1542,1124,1438,1104,1328,1094,1245"/>
-<area shape="rect" id="Node000061" href="$classmod__exprt.html" title="Modulo defined as lhs&#45;(rhs * truncate(lhs/rhs))." alt="" coords="1239,1673,1330,1701"/>
-<area shape="poly" id="edge46_Node000001_Node000061" title=" " alt="" coords="1095,1241,1107,1338,1126,1463,1139,1525,1154,1582,1172,1628,1193,1659,1214,1673,1241,1683,1236,1684,1212,1678,1189,1662,1168,1630,1149,1584,1134,1527,1120,1464,1101,1338,1093,1246"/>
-<area shape="rect" id="Node000062" href="$classnamed__term__exprt.html" title="Expression that introduces a new symbol that is equal to the operand." alt="" coords="1212,1725,1357,1753"/>
-<area shape="poly" id="edge47_Node000001_Node000062" title=" " alt="" coords="1094,1240,1104,1347,1122,1488,1135,1559,1151,1624,1170,1676,1193,1711,1214,1727,1209,1726,1189,1714,1165,1678,1146,1625,1129,1561,1116,1489,1099,1348,1092,1245"/>
-<area shape="rect" id="Node000063" href="$classobject__descriptor__exprt.html" title="Split an expression into a base object and a (byte) offset." alt="" coords="1198,1777,1372,1805"/>
-<area shape="poly" id="edge48_Node000001_Node000063" title=" " alt="" coords="1094,1241,1102,1358,1118,1514,1131,1594,1147,1666,1168,1724,1180,1746,1193,1763,1211,1777,1205,1776,1189,1766,1175,1749,1163,1726,1142,1667,1125,1595,1113,1515,1096,1358,1091,1246"/>
-<area shape="rect" id="Node000064" href="$classpower__exprt.html" title="Exponentiation." alt="" coords="1234,1829,1336,1857"/>
-<area shape="poly" id="edge49_Node000001_Node000064" title=" " alt="" coords="1095,1241,1120,1449,1141,1590,1168,1733,1174,1779,1179,1796,1193,1815,1212,1828,1236,1838,1230,1838,1209,1832,1189,1818,1174,1799,1169,1780,1163,1734,1135,1591,1114,1449,1093,1245"/>
-<area shape="rect" id="Node000065" href="$classreplication__exprt.html" title="Bit&#45;vector replication." alt="" coords="1219,1881,1350,1909"/>
-<area shape="poly" id="edge50_Node000001_Node000065" title=" " alt="" coords="1093,1241,1098,1376,1112,1564,1125,1660,1142,1747,1165,1819,1178,1846,1193,1867,1205,1877,1221,1886,1216,1886,1202,1881,1189,1870,1173,1849,1160,1821,1137,1748,1120,1661,1107,1564,1093,1376,1090,1246"/>
-<area shape="rect" id="Node000066" href="$classsaturating__minus__exprt.html" title="Saturating subtraction expression." alt="" coords="1197,1933,1372,1961"/>
-<area shape="poly" id="edge51_Node000001_Node000066" title=" " alt="" coords="1094,1240,1117,1488,1138,1660,1168,1835,1173,1881,1179,1900,1193,1919,1211,1933,1205,1932,1189,1922,1174,1902,1168,1882,1163,1836,1133,1660,1111,1488,1092,1245"/>
-<area shape="rect" id="Node000067" href="$classsaturating__plus__exprt.html" title="The saturating plus expression." alt="" coords="1204,1985,1366,2013"/>
-<area shape="poly" id="edge52_Node000001_Node000067" title=" " alt="" coords="1095,1241,1122,1492,1143,1667,1168,1847,1171,1884,1170,1915,1175,1942,1193,1971,1209,1985,1204,1984,1189,1974,1170,1944,1165,1915,1165,1885,1163,1847,1137,1668,1116,1493,1093,1245"/>
-<area shape="rect" id="Node000068" href="$classshift__exprt.html" title="A base class for shift and rotate operators." alt="" coords="1240,2037,1330,2065"/>
-<area shape="poly" id="edge53_Node000001_Node000068" title=" " alt="" coords="1092,1241,1093,1404,1103,1638,1115,1759,1133,1870,1159,1961,1175,1996,1193,2023,1214,2038,1242,2049,1236,2048,1212,2043,1189,2026,1170,1999,1154,1963,1128,1871,1110,1760,1098,1639,1088,1404,1089,1246"/>
-<area shape="rect" id="Node000072" href="$classstate__cstrlen__exprt.html" title=" " alt="" coords="1212,2089,1358,2117"/>
-<area shape="poly" id="edge57_Node000001_Node000072" title=" " alt="" coords="1093,1241,1100,1363,1112,1548,1134,1767,1149,1880,1168,1991,1173,2037,1179,2056,1193,2075,1214,2091,1209,2090,1189,2078,1174,2058,1168,2038,1163,1992,1144,1881,1128,1768,1106,1548,1094,1363,1091,1246"/>
-<area shape="rect" id="Node000073" href="$classstate__object__size__exprt.html" title=" " alt="" coords="1197,2141,1372,2169"/>
-<area shape="poly" id="edge58_Node000001_Node000073" title=" " alt="" coords="1094,1241,1118,1551,1139,1774,1168,2003,1170,2041,1170,2071,1174,2098,1193,2127,1209,2141,1204,2140,1189,2130,1169,2100,1164,2071,1165,2041,1163,2003,1134,1775,1113,1551,1091,1245"/>
-<area shape="rect" id="Node000074" href="$classstate__type__compatible__exprt.html" title=" " alt="" coords="1200,2193,1370,2238"/>
-<area shape="poly" id="edge59_Node000001_Node000074" title=" " alt="" coords="1094,1241,1101,1374,1114,1578,1135,1823,1168,2074,1172,2131,1177,2154,1193,2179,1207,2193,1202,2191,1189,2182,1172,2156,1167,2132,1163,2074,1130,1824,1108,1579,1095,1374,1091,1246"/>
-<area shape="rect" id="Node000002" href="$classexpr__protectedt.html" title="Base class for all expressions." alt="" coords="865,1200,989,1228"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1004,1211,1041,1213,1036,1215,1006,1216"/>
-<area shape="rect" id="Node000003" href="$classexprt.html" title="Base class for all expressions." alt="" coords="760,1200,815,1228"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="830,1211,867,1213,862,1215,832,1216"/>
-<area shape="rect" id="Node000004" href="$classirept.html" title="There are a large number of kinds of tree structured or tree&#45;like data in CPROVER." alt="" coords="659,1200,711,1228"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="725,1211,762,1213,757,1215,727,1216"/>
-<area shape="rect" id="Node000005" href="$classsharing__treet.html" title=" " alt="" coords="445,1183,610,1245"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="624,1211,661,1212,657,1215,627,1216"/>
-<area shape="rect" id="Node000006" href="$classsharing__treet.html" title="Base class for tree&#45;like data structures with sharing." alt="" coords="5,1192,186,1236"/>
-<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="200,1211,446,1212,442,1216,203,1216"/>
+<area shape="poly" id="edge39_Node000001_Node000055" title=" " alt="" coords="1112,1263,1149,1299,1192,1332,1218,1344,1213,1345,1190,1336,1145,1303,1112,1268"/>
+<area shape="rect" id="Node000056" href="$classfloor__mod__exprt.html" title="Floored modulo: the remainder of the division that rounds towards negative infinity." alt="" coords="1221,1397,1348,1425"/>
+<area shape="poly" id="edge40_Node000001_Node000056" title=" " alt="" coords="1104,1265,1140,1326,1164,1356,1193,1382,1223,1399,1218,1400,1189,1387,1160,1360,1135,1328,1103,1270"/>
+<area shape="rect" id="Node000057" href="$classfunction__application__exprt.html" title="Application of (mathematical) function." alt="" coords="1208,1449,1361,1494"/>
+<area shape="poly" id="edge41_Node000001_Node000057" title=" " alt="" coords="1099,1265,1113,1304,1132,1349,1159,1395,1193,1435,1210,1448,1205,1448,1189,1438,1154,1398,1127,1352,1108,1306,1098,1270"/>
+<area shape="rect" id="Node000058" href="$classimplies__exprt.html" title="Boolean implication." alt="" coords="1230,1517,1340,1545"/>
+<area shape="poly" id="edge42_Node000001_Node000058" title=" " alt="" coords="1095,1266,1104,1319,1121,1383,1149,1448,1169,1478,1193,1504,1210,1515,1232,1525,1227,1526,1208,1520,1189,1508,1165,1481,1145,1451,1116,1384,1099,1320,1093,1271"/>
+<area shape="rect" id="Node000059" href="$classindex__exprt.html" title="Array index operator." alt="" coords="1236,1569,1334,1597"/>
+<area shape="poly" id="edge43_Node000001_Node000059" title=" " alt="" coords="1093,1266,1099,1329,1114,1406,1126,1447,1143,1486,1165,1523,1193,1554,1213,1568,1238,1578,1233,1578,1211,1573,1189,1559,1161,1526,1138,1488,1121,1448,1108,1407,1094,1329,1091,1271"/>
+<area shape="rect" id="Node000060" href="$classlet__exprt.html" title="A let expression." alt="" coords="1245,1621,1324,1649"/>
+<area shape="poly" id="edge44_Node000001_Node000060" title=" " alt="" coords="1096,1266,1111,1348,1131,1450,1159,1545,1175,1582,1193,1607,1217,1622,1247,1632,1242,1633,1215,1627,1189,1610,1171,1585,1154,1547,1126,1451,1105,1349,1094,1271"/>
+<area shape="rect" id="Node000061" href="$classminus__exprt.html" title="Binary minus." alt="" coords="1234,1673,1336,1701"/>
+<area shape="poly" id="edge45_Node000001_Node000061" title=" " alt="" coords="1095,1266,1108,1358,1128,1475,1156,1587,1173,1630,1193,1659,1212,1672,1236,1682,1230,1682,1209,1676,1189,1662,1169,1632,1151,1589,1122,1477,1103,1359,1093,1271"/>
+<area shape="rect" id="Node000062" href="$classmod__exprt.html" title="Modulo defined as lhs&#45;(rhs * truncate(lhs/rhs))." alt="" coords="1239,1725,1330,1753"/>
+<area shape="poly" id="edge46_Node000001_Node000062" title=" " alt="" coords="1094,1266,1105,1368,1124,1501,1137,1568,1152,1629,1171,1678,1193,1711,1214,1725,1241,1735,1236,1736,1212,1730,1189,1714,1166,1680,1147,1630,1131,1569,1118,1502,1100,1369,1092,1271"/>
+<area shape="rect" id="Node000063" href="$classnamed__term__exprt.html" title="Expression that introduces a new symbol that is equal to the operand." alt="" coords="1212,1777,1357,1805"/>
+<area shape="poly" id="edge47_Node000001_Node000063" title=" " alt="" coords="1094,1266,1103,1378,1120,1527,1133,1602,1149,1670,1169,1726,1193,1763,1214,1779,1209,1778,1189,1766,1164,1728,1144,1672,1127,1603,1115,1528,1098,1378,1092,1271"/>
+<area shape="rect" id="Node000064" href="$classobject__descriptor__exprt.html" title="Split an expression into a base object and a (byte) offset." alt="" coords="1198,1829,1372,1857"/>
+<area shape="poly" id="edge48_Node000001_Node000064" title=" " alt="" coords="1095,1266,1121,1464,1142,1597,1168,1732,1174,1778,1179,1796,1193,1815,1211,1829,1205,1828,1189,1818,1174,1798,1169,1779,1163,1733,1136,1598,1116,1464,1093,1271"/>
+<area shape="rect" id="Node000065" href="$classpower__exprt.html" title="Exponentiation." alt="" coords="1234,1881,1336,1909"/>
+<area shape="poly" id="edge49_Node000001_Node000065" title=" " alt="" coords="1093,1266,1099,1397,1114,1577,1127,1668,1144,1752,1166,1821,1179,1847,1193,1867,1212,1880,1236,1891,1230,1891,1209,1885,1189,1870,1174,1850,1161,1823,1139,1753,1122,1669,1109,1577,1094,1397,1091,1271"/>
+<area shape="rect" id="Node000066" href="$classreplication__exprt.html" title="Bit&#45;vector replication." alt="" coords="1219,1933,1350,1961"/>
+<area shape="poly" id="edge50_Node000001_Node000066" title=" " alt="" coords="1095,1266,1118,1503,1139,1667,1168,1833,1173,1881,1179,1899,1193,1919,1221,1938,1216,1937,1189,1922,1174,1902,1168,1882,1163,1834,1134,1668,1113,1504,1092,1271"/>
+<area shape="rect" id="Node000067" href="$classsaturating__minus__exprt.html" title="Saturating subtraction expression." alt="" coords="1197,1985,1372,2013"/>
+<area shape="poly" id="edge51_Node000001_Node000067" title=" " alt="" coords="1092,1266,1095,1416,1107,1627,1119,1736,1137,1835,1161,1916,1176,1947,1193,1971,1209,1985,1204,1984,1189,1974,1172,1950,1156,1918,1132,1836,1114,1736,1102,1628,1090,1416,1090,1271"/>
+<area shape="rect" id="Node000068" href="$classsaturating__plus__exprt.html" title="The saturating plus expression." alt="" coords="1204,2037,1366,2065"/>
+<area shape="poly" id="edge52_Node000001_Node000068" title=" " alt="" coords="1094,1266,1101,1378,1114,1544,1136,1740,1168,1940,1173,1986,1179,2004,1193,2023,1211,2037,1205,2036,1189,2026,1174,2006,1168,1987,1163,1941,1130,1741,1109,1545,1096,1379,1091,1271"/>
+<area shape="rect" id="Node000069" href="$classshift__exprt.html" title="A base class for shift and rotate operators." alt="" coords="1240,2089,1330,2117"/>
+<area shape="poly" id="edge53_Node000001_Node000069" title=" " alt="" coords="1095,1266,1120,1548,1141,1748,1168,1952,1171,1989,1170,2020,1175,2047,1193,2075,1214,2090,1242,2100,1237,2100,1212,2094,1189,2078,1170,2048,1165,2020,1165,1990,1163,1953,1136,1748,1114,1548,1092,1271"/>
+<area shape="rect" id="Node000073" href="$classstate__cstrlen__exprt.html" title=" " alt="" coords="1212,2141,1358,2169"/>
+<area shape="poly" id="edge57_Node000001_Node000073" title=" " alt="" coords="1095,1266,1122,1553,1168,1967,1169,2015,1166,2054,1171,2090,1179,2108,1193,2127,1213,2144,1208,2143,1189,2130,1174,2110,1166,2091,1161,2054,1164,2015,1163,1967,1117,1553,1092,1271"/>
+<area shape="rect" id="Node000074" href="$classstate__object__size__exprt.html" title=" " alt="" coords="1197,2193,1372,2221"/>
+<area shape="poly" id="edge58_Node000001_Node000074" title=" " alt="" coords="1093,1266,1099,1398,1110,1601,1132,1843,1148,1968,1168,2091,1173,2140,1178,2159,1193,2179,1211,2194,1205,2192,1189,2182,1173,2161,1168,2141,1163,2092,1143,1969,1127,1844,1105,1601,1094,1398,1091,1271"/>
+<area shape="rect" id="Node000075" href="$classstate__type__compatible__exprt.html" title=" " alt="" coords="1200,2245,1370,2290"/>
+<area shape="poly" id="edge59_Node000001_Node000075" title=" " alt="" coords="1094,1266,1117,1605,1138,1851,1168,2103,1170,2142,1170,2173,1175,2201,1193,2231,1206,2245,1201,2243,1189,2234,1170,2203,1165,2173,1165,2142,1163,2103,1133,1851,1111,1605,1091,1271"/>
+<area shape="rect" id="Node000002" href="$classexpr__protectedt.html" title="Base class for all expressions." alt="" coords="865,1225,989,1253"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1004,1237,1041,1238,1036,1240,1006,1242"/>
+<area shape="rect" id="Node000003" href="$classexprt.html" title="Base class for all expressions." alt="" coords="760,1225,815,1253"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="830,1237,867,1238,862,1240,832,1242"/>
+<area shape="rect" id="Node000004" href="$classirept.html" title="There are a large number of kinds of tree structured or tree&#45;like data in CPROVER." alt="" coords="659,1225,711,1253"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="725,1237,762,1238,757,1240,727,1242"/>
+<area shape="rect" id="Node000005" href="$classsharing__treet.html" title=" " alt="" coords="445,1208,610,1270"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="624,1237,661,1238,657,1241,627,1242"/>
+<area shape="rect" id="Node000006" href="$classsharing__treet.html" title="Base class for tree&#45;like data structures with sharing." alt="" coords="5,1217,186,1262"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="200,1237,446,1237,442,1241,203,1242"/>
 <area shape="rect" id="Node000010" href="$classbinary__overflow__exprt.html" title="A Boolean expression returning true, iff operation kind would result in an overflow when applied to o..." alt="" coords="1436,5,1602,33"/>
 <area shape="poly" id="edge9_Node000009_Node000010" title=" " alt="" coords="1373,284,1376,280,1382,266,1389,239,1400,163,1412,88,1419,60,1426,44,1445,32,1442,36,1430,47,1424,62,1417,89,1406,164,1394,240,1387,268,1381,283,1377,287"/>
 <area shape="rect" id="Node000015" href="$classbinary__relation__exprt.html" title="A base class for relations, i.e., binary predicates whose two operands have the same type." alt="" coords="1439,57,1599,85"/>
-<area shape="poly" id="edge11_Node000009_Node000015" title=" " alt="" coords="1372,284,1376,280,1385,265,1392,244,1400,189,1409,135,1416,112,1426,96,1446,84,1442,88,1430,100,1421,114,1414,136,1406,190,1397,245,1390,268,1380,284,1376,288"/>
+<area shape="poly" id="edge10_Node000009_Node000015" title=" " alt="" coords="1372,284,1376,280,1385,265,1392,244,1400,189,1409,135,1416,112,1426,96,1446,84,1442,88,1430,100,1421,114,1414,136,1406,190,1397,245,1390,268,1380,284,1376,288"/>
 <area shape="rect" id="Node000024" href="$classextractbit__exprt.html" title="Extracts a single bit of a bit&#45;vector operand." alt="" coords="1456,109,1582,137"/>
-<area shape="poly" id="edge12_Node000009_Node000024" title=" " alt="" coords="1371,284,1376,280,1390,254,1400,215,1411,176,1426,148,1458,131,1454,135,1430,152,1416,177,1406,217,1395,256,1380,284,1375,288"/>
+<area shape="poly" id="edge11_Node000009_Node000024" title=" " alt="" coords="1371,284,1376,280,1390,254,1400,215,1411,176,1426,148,1458,131,1454,135,1430,152,1416,177,1406,217,1395,256,1380,284,1375,288"/>
 <area shape="rect" id="Node000025" href="$classjava__instanceof__exprt.html" title=" " alt="" coords="1436,161,1602,189"/>
-<area shape="poly" id="edge13_Node000009_Node000025" title=" " alt="" coords="1368,285,1377,280,1393,261,1401,241,1408,220,1426,200,1451,188,1447,191,1429,204,1413,223,1406,243,1398,264,1380,284,1372,289"/>
+<area shape="poly" id="edge12_Node000009_Node000025" title=" " alt="" coords="1368,285,1377,280,1393,261,1401,241,1408,220,1426,200,1451,188,1447,191,1429,204,1413,223,1406,243,1398,264,1380,284,1372,289"/>
 <area shape="rect" id="Node000026" href="$classr__or__w__ok__exprt.html" title="A base class for a predicate that indicates that an address range is ok to read or write or both." alt="" coords="1455,213,1583,241"/>
-<area shape="poly" id="edge14_Node000009_Node000026" title=" " alt="" coords="1356,287,1377,279,1402,266,1427,251,1464,240,1460,243,1429,256,1404,270,1379,284,1360,292"/>
+<area shape="poly" id="edge13_Node000009_Node000026" title=" " alt="" coords="1356,287,1377,279,1402,266,1427,251,1464,240,1460,243,1429,256,1404,270,1379,284,1360,292"/>
 <area shape="rect" id="Node000029" href="$classstate__is__cstring__exprt.html" title=" " alt="" coords="1437,265,1601,293"/>
-<area shape="poly" id="edge15_Node000009_Node000029" title=" " alt="" coords="1385,294,1438,288,1434,291,1387,298"/>
+<area shape="poly" id="edge14_Node000009_Node000029" title=" " alt="" coords="1385,294,1438,288,1434,291,1387,298"/>
 <area shape="rect" id="Node000030" href="$classstate__is__dynamic__object__exprt.html" title=" " alt="" coords="1428,317,1610,362"/>
-<area shape="poly" id="edge16_Node000009_Node000030" title=" " alt="" coords="1385,319,1430,326,1425,328,1387,324"/>
+<area shape="poly" id="edge15_Node000009_Node000030" title=" " alt="" coords="1385,319,1430,326,1425,328,1387,324"/>
 <area shape="rect" id="Node000031" href="$classstate__live__object__exprt.html" title=" " alt="" coords="1432,385,1606,413"/>
-<area shape="poly" id="edge17_Node000009_Node000031" title=" " alt="" coords="1327,327,1429,371,1464,384,1458,386,1427,376,1328,332"/>
+<area shape="poly" id="edge16_Node000009_Node000031" title=" " alt="" coords="1327,327,1429,371,1464,384,1458,386,1427,376,1328,332"/>
 <area shape="rect" id="Node000032" href="$classstate__writeable__object__exprt.html" title=" " alt="" coords="1434,437,1604,482"/>
-<area shape="poly" id="edge18_Node000009_Node000032" title=" " alt="" coords="1311,330,1364,376,1429,422,1454,436,1449,437,1426,427,1361,381,1311,336"/>
-<area shape="rect" id="Node000011" href="$classminus__overflow__exprt.html" title=" " alt="" coords="1659,5,1825,33"/>
-<area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="1616,17,1661,18,1656,20,1618,22"/>
+<area shape="poly" id="edge17_Node000009_Node000032" title=" " alt="" coords="1311,330,1364,376,1429,422,1454,436,1449,437,1426,427,1361,381,1311,336"/>
 <area shape="rect" id="Node000034" href="$classarray__comprehension__exprt.html" title="Expression to define a mapping from an argument (index) to elements." alt="" coords="1438,506,1600,551"/>
-<area shape="poly" id="edge20_Node000033_Node000034" title=" " alt="" coords="1350,475,1379,483,1446,505,1441,506,1378,488,1352,480"/>
+<area shape="poly" id="edge19_Node000033_Node000034" title=" " alt="" coords="1350,475,1379,483,1446,505,1441,506,1378,488,1352,480"/>
 <area shape="rect" id="Node000035" href="$classlambda__exprt.html" title="A (mathematical) lambda expression." alt="" coords="1463,575,1574,602"/>
-<area shape="poly" id="edge21_Node000033_Node000035" title=" " alt="" coords="1354,470,1380,484,1397,503,1405,524,1413,543,1429,561,1465,579,1460,580,1426,565,1408,546,1400,526,1393,506,1377,488,1355,475"/>
+<area shape="poly" id="edge20_Node000033_Node000035" title=" " alt="" coords="1354,470,1380,484,1397,503,1405,524,1413,543,1429,561,1465,579,1460,580,1426,565,1408,546,1400,526,1393,506,1377,488,1355,475"/>
 <area shape="rect" id="Node000036" href="$classquantifier__exprt.html" title="A base class for quantifier expressions." alt="" coords="1457,627,1581,654"/>
-<area shape="poly" id="edge22_Node000033_Node000036" title=" " alt="" coords="1354,468,1380,484,1394,500,1401,517,1406,549,1410,581,1417,597,1429,612,1459,630,1454,631,1426,616,1412,600,1405,583,1400,550,1396,518,1389,503,1377,488,1355,474"/>
-<area shape="rect" id="Node000069" href="$classashr__exprt.html" title="Arithmetic right shift." alt="" coords="1474,1985,1564,2013"/>
-<area shape="poly" id="edge54_Node000068_Node000069" title=" " alt="" coords="1344,2035,1471,2010,1476,2009,1345,2041"/>
-<area shape="rect" id="Node000070" href="$classlshr__exprt.html" title="Logical right shift." alt="" coords="1476,2037,1562,2065"/>
-<area shape="poly" id="edge55_Node000068_Node000070" title=" " alt="" coords="1345,2049,1478,2051,1472,2051,1345,2054"/>
-<area shape="rect" id="Node000071" href="$classshl__exprt.html" title="Left shift." alt="" coords="1478,2089,1560,2117"/>
-<area shape="poly" id="edge56_Node000068_Node000071" title=" " alt="" coords="1345,2062,1480,2094,1475,2094,1345,2067"/>
+<area shape="poly" id="edge21_Node000033_Node000036" title=" " alt="" coords="1354,468,1380,484,1394,500,1401,517,1406,549,1410,581,1417,597,1429,612,1459,630,1454,631,1426,616,1412,600,1405,583,1400,550,1396,518,1389,503,1377,488,1355,474"/>
+<area shape="rect" id="Node000070" href="$classashr__exprt.html" title="Arithmetic right shift." alt="" coords="1474,2037,1564,2065"/>
+<area shape="poly" id="edge54_Node000069_Node000070" title=" " alt="" coords="1344,2087,1471,2062,1476,2061,1345,2093"/>
+<area shape="rect" id="Node000071" href="$classlshr__exprt.html" title="Logical right shift." alt="" coords="1476,2089,1562,2117"/>
+<area shape="poly" id="edge55_Node000069_Node000071" title=" " alt="" coords="1345,2101,1478,2103,1472,2103,1345,2106"/>
+<area shape="rect" id="Node000072" href="$classshl__exprt.html" title="Left shift." alt="" coords="1478,2141,1560,2169"/>
+<area shape="poly" id="edge56_Node000069_Node000072" title=" " alt="" coords="1345,2114,1480,2146,1475,2146,1345,2119"/>
 </map>

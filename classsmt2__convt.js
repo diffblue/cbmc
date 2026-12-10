@@ -38,6 +38,7 @@ var classsmt2__convt =
     [ "convert_floatbv_rem", "classsmt2__convt.html#a17b8de4ddfad9bf540c886c91d5e0eae", null ],
     [ "convert_floatbv_round_to_integral", "classsmt2__convt.html#a9f8f9947a7c26ebf30eefb4efd034abb", null ],
     [ "convert_floatbv_typecast", "classsmt2__convt.html#a68798a7e1601f6b5ad1735cf6b8e71f7", null ],
+    [ "convert_floor_mod", "classsmt2__convt.html#ae927e77524ca40d6ce86754e9fadb85d", null ],
     [ "convert_identifier", "classsmt2__convt.html#a8c3869c78d2f4f0152fe6cab3ffb0dd9", null ],
     [ "convert_index", "classsmt2__convt.html#a92a941e1bd7f11f4ff90101f40edb443", null ],
     [ "convert_is_dynamic_object", "classsmt2__convt.html#a2fcad63cfab94d2fcc9a8c8e0f083234", null ],

@@ -521,6 +521,7 @@ var annotated_dup =
     [ "floatbv_round_to_integral_exprt", "classfloatbv__round__to__integral__exprt.html", "classfloatbv__round__to__integral__exprt" ],
     [ "floatbv_typecast_exprt", "classfloatbv__typecast__exprt.html", "classfloatbv__typecast__exprt" ],
     [ "floatbv_typet", "classfloatbv__typet.html", "classfloatbv__typet" ],
+    [ "floor_mod_exprt", "classfloor__mod__exprt.html", "classfloor__mod__exprt" ],
     [ "flow_insensitive_abstract_domain_baset", "classflow__insensitive__abstract__domain__baset.html", "classflow__insensitive__abstract__domain__baset" ],
     [ "flow_insensitive_analysis_baset", "classflow__insensitive__analysis__baset.html", "classflow__insensitive__analysis__baset" ],
     [ "flow_insensitive_analysist", "classflow__insensitive__analysist.html", "classflow__insensitive__analysist" ],

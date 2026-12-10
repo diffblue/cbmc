@@ -1,5 +1,6 @@
 var NAVTREEINDEX14 =
 {
+"classbv__refinementt.html#af98f1a9957af4714f9e1f9f11e0c12b5":[5,0,147,20],
 "classbv__refinementt.html#afcea2e84ab285ce7359620eaeb09486a":[5,0,147,8],
 "classbv__refinementt.html#afd7b959c70f1d5c32a230ec8cd4da144":[5,0,147,22],
 "classbv__spect.html":[5,0,148],
@@ -248,6 +249,5 @@ var NAVTREEINDEX14 =
 "classc__typecheck__baset.html#a0348583dd54b206968318d2dbd40cccd":[5,0,166,137],
 "classc__typecheck__baset.html#a04ff210b2217b41a57d52ba1b36c8c4d":[5,0,166,37],
 "classc__typecheck__baset.html#a05bb93fe5472b8fbd0e590ff570868a3":[5,0,166,19],
-"classc__typecheck__baset.html#a05e157cfcaf3396341bccbc967e7cb2c":[5,0,166,11],
-"classc__typecheck__baset.html#a0619e6c4c4a8bc4d4f0c87968560ebef":[5,0,166,138]
+"classc__typecheck__baset.html#a05e157cfcaf3396341bccbc967e7cb2c":[5,0,166,11]
 };
