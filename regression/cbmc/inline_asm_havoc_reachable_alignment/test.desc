@@ -1,0 +1,23 @@
+CORE gcc-only
+main.c
+
+^EXIT=10$
+^SIGNAL=0$
+^approximating inline assembly statement at file main\.c line 52 function main: .*; other objects are assumed to be unchanged, and the pointers stored in the changed objects are assumed to be null, previous values of such pointers, or pointers into the reachable objects at offsets that are multiples of the alignment of their target type and at which an object of that type fits$
+^\[main\.assertion\.1\] line 54 array of structs: FAILURE$
+^\[main\.assertion\.2\] line 55 misaligned: SUCCESS$
+^\[main\.assertion\.3\] line 56 packed struct: FAILURE$
+^\[main\.assertion\.4\] line 57 reduced alignment: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+A pointer that the havoc_reachable statement moves within an object points to
+the start of the object plus a nondeterministic position. In objects whose
+members are at multiples of their alignment, the position is a multiple of the
+alignment of the pointer's target type: the statement is assumed not to store
+misaligned pointers (assertion 2 holds by this assumption). In arrays of
+packed structs, and of structs with a member whose alignment is reduced, the
+position is arbitrary. With a nondeterministic offset added to the candidate
+pointer and an assumption that the target type fits, cbmc took 20 s on this
+program instead of 1 s.

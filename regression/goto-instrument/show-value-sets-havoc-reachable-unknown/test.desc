@@ -1,0 +1,16 @@
+CORE
+main.c
+--show-value-sets
+activate-multi-line-match
+^EXIT=0$
+^SIGNAL=0$
+\nmain::1::r = \{ <g00, 0, signedbv\[32\]>, unknown \}
+\nmain::1::t = \{ <s1, 0, struct tag-S>, <s2, 0, struct tag-S>,\s*<NULL-object, 0, struct tag-S> \}
+--
+^warning: ignoring
+\nmain::1::r = \{[^}]*<g01, 
+--
+The inline assembly may store in p the address of any of the 70 objects of
+type int. The value set analysis lists at most 64 candidate objects: p keeps
+its previous target and gets an unknown target instead of the objects g00 to
+g69. sp has few candidates (s1 and s2), which are listed.
