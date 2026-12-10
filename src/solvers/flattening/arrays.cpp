@@ -243,9 +243,11 @@ void arrayst::collect_arrays(const exprt &a)
   }
   else if(a.id()==ID_index)
   {
-    // nested unbounded arrays
+    // Nested unbounded arrays: an element of an array of arrays is in an
+    // equivalence class of its own, with the indices of the inner dimension.
+    // The constraints of the outer array connect the elements via array
+    // equalities.
     const auto &array_op = to_index_expr(a).array();
-    arrays.make_union(a, array_op);
     collect_arrays(array_op);
   }
   else if(a.id() == ID_array_comprehension)
