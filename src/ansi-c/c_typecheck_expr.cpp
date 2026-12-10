@@ -59,39 +59,56 @@ void c_typecheck_baset::typecheck_expr(exprt &expr)
   typecheck_expr_main(expr);
 }
 
+/// Whether \p expr is an arithmetic operation on complex numbers whose
+/// rounding mode adjust_float_expressions has bound.
+static bool is_bound_complex_arithmetic(const exprt &expr)
+{
+  return expr.type().id() == ID_complex && expr.operands().size() == 3 &&
+         (expr.id() == ID_floatbv_plus || expr.id() == ID_floatbv_minus ||
+          expr.id() == ID_floatbv_mult || expr.id() == ID_floatbv_div);
+}
+
+/// Turn the arithmetic operations on complex numbers in \p expr whose
+/// rounding modes are bound back into the unbound operations.
+/// \param [in,out] expr: expression to rewrite
+static void unbind_complex_arithmetic(exprt &expr)
+{
+  // check first, so that shared subexpressions without such operations
+  // are not copied
+  if(!has_subexpr(expr, is_bound_complex_arithmetic))
+    return;
+
+  for(auto &op : expr.operands())
+    unbind_complex_arithmetic(op);
+
+  if(!is_bound_complex_arithmetic(expr))
+    return;
+
+  if(expr.id() == ID_floatbv_plus)
+    expr.id(ID_plus);
+  else if(expr.id() == ID_floatbv_minus)
+    expr.id(ID_minus);
+  else if(expr.id() == ID_floatbv_mult)
+    expr.id(ID_mult);
+  else
+    expr.id(ID_div);
+
+  expr.operands().resize(2);
+}
+
 void c_typecheck_baset::add_rounding_mode(exprt &expr)
 {
-  for(auto &op : expr.operands())
-    add_rounding_mode(op);
+  // ISO 9899:1999 F.7.2: during translation, the rounding direction is
+  // to nearest. This binds all floating-point operations and conversions
+  // that may round, so that the simplifier can fold them. Some compilers
+  // have command-line options to override the direction.
+  adjust_float_expressions(
+    expr, from_integer(ieee_floatt::ROUND_TO_EVEN, signed_int_type()));
 
-  if(expr.id()==ID_div ||
-     expr.id()==ID_mult ||
-     expr.id()==ID_plus ||
-     expr.id()==ID_minus)
-  {
-    if(expr.type().id()==ID_floatbv &&
-       expr.operands().size()==2)
-    {
-      // The rounding mode to be used at compile time is non-obvious.
-      // We'll simply use round to even (0), which is suggested
-      // by Sec. F.7.2 Translation, ISO-9899:1999.
-      expr.operands().resize(3);
-
-      if(expr.id()==ID_div)
-        expr.id(ID_floatbv_div);
-      else if(expr.id()==ID_mult)
-        expr.id(ID_floatbv_mult);
-      else if(expr.id()==ID_plus)
-        expr.id(ID_floatbv_plus);
-      else if(expr.id()==ID_minus)
-        expr.id(ID_floatbv_minus);
-      else
-        UNREACHABLE;
-
-      to_ieee_float_op_expr(expr).rounding_mode() =
-        from_integer(0, unsigned_int_type());
-    }
-  }
+  // Arithmetic on complex numbers stays unbound: remove_complex, which runs
+  // after type checking, lowers it to arithmetic on the real and imaginary
+  // parts and does not handle bound operations; nor does the simplifier.
+  unbind_complex_arithmetic(expr);
 }
 
 bool c_typecheck_baset::gcc_types_compatible_p(
@@ -3766,8 +3783,9 @@ exprt c_typecheck_baset::do_special_functions(
     // do not typecheck the argument - it is never evaluated, and thus side
     // effects must not show up either
 
-    // try to produce constant
+    // try to produce constant, evaluating at translation time
     exprt tmp1=expr.arguments().front();
+    add_rounding_mode(tmp1);
     simplify(tmp1, *this);
 
     bool is_constant=false;
@@ -4862,13 +4880,7 @@ void c_typecheck_baset::make_constant(exprt &expr)
   // SMP_CACHE_BYTES)` cache-line alignment).
   lower_gcc_conditional_expressions(expr);
 
-  // Floating-point expressions may require a rounding mode.
-  // ISO 9899:1999 F.7.2 says that the default is "round to nearest".
-  // Some compilers have command-line options to override.
-  const auto rounding_mode =
-    from_integer(ieee_floatt::ROUND_TO_EVEN, signed_int_type());
-  adjust_float_expressions(expr, rounding_mode);
-
+  add_rounding_mode(expr);
   simplify(expr, *this);
   expr.add_source_location() = location;
 

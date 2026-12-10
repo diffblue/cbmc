@@ -15,6 +15,8 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/config.h>
 #include <util/cprover_prefix.h>
 #include <util/expr_initializer.h>
+#include <util/expr_util.h>
+#include <util/simplify_expr.h>
 #include <util/std_types.h>
 #include <util/string_constant.h>
 #include <util/symbol_table_base.h>
@@ -23,6 +25,8 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "anonymous_tag.h"
 #include "c_typecheck_base.h"
 #include "type2name.h"
+
+#include <algorithm>
 
 void c_typecheck_baset::do_initializer(
   exprt &initializer,
@@ -222,6 +226,44 @@ exprt c_typecheck_baset::do_initializer_rec(
   return result;
 }
 
+/// Whether \p expr is a floating-point operation or conversion whose
+/// rounding mode is bound to a constant (see add_rounding_mode).
+static bool is_bound_float_operation(const exprt &expr)
+{
+  return (expr.id() == ID_floatbv_plus || expr.id() == ID_floatbv_minus ||
+          expr.id() == ID_floatbv_mult || expr.id() == ID_floatbv_div ||
+          expr.id() == ID_floatbv_typecast) &&
+         expr.operands().size() >= 2 && expr.operands().back().is_constant();
+}
+
+/// Replace the floating-point operations and conversions in \p expr whose
+/// rounding modes add_rounding_mode has bound and whose operands are
+/// constants by their values.  They are evaluated during translation;
+/// folded, the initializer stays C (goto-instrument --dump-c prints it), as
+/// it was before the rounding modes were bound.
+/// \param [in,out] expr: the initializer
+/// \param ns: namespace for simplification
+static void fold_float_operations(exprt &expr, const namespacet &ns)
+{
+  if(!has_subexpr(expr, is_bound_float_operation))
+    return;
+
+  for(auto &op : expr.operands())
+    fold_float_operations(op, ns);
+
+  if(
+    is_bound_float_operation(expr) &&
+    std::all_of(
+      expr.operands().begin(),
+      expr.operands().end(),
+      [](const exprt &op) { return op.is_constant(); }))
+  {
+    exprt value = simplify_expr(expr, ns);
+    if(value.is_constant())
+      expr = std::move(value);
+  }
+}
+
 void c_typecheck_baset::do_initializer(symbolt &symbol)
 {
   // this one doesn't need initialization
@@ -235,6 +277,15 @@ void c_typecheck_baset::do_initializer(symbolt &symbol)
   {
     typecheck_expr(symbol.value);
     do_initializer(symbol.value, symbol.type, true);
+
+    // ISO 9899:2011 F.8.5: the initialization of objects of static or
+    // thread storage duration is done at translation time, unaffected by
+    // the floating-point environment at execution time
+    if(symbol.is_static_lifetime)
+    {
+      add_rounding_mode(symbol.value);
+      fold_float_operations(symbol.value, *this);
+    }
 
     // A flexible array may have been initialized, which entails a type change.
     // Note that the type equality test is important: we want to preserve
