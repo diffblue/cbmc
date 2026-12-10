@@ -10,12 +10,15 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <util/exception_utils.h>
 #include <util/message.h>
+#include <util/namespace.h>
+#include <util/prefix.h>
 #include <util/string2int.h>
 #include <util/string_utils.h>
 #include <util/symbol_table.h>
 #include <util/unicode.h>
 
 #include "abstract_goto_model.h"
+#include "loop_ids.h"
 
 #include <algorithm>
 #include <fstream>
@@ -51,10 +54,12 @@ void unwindsett::parse_unwindset_one_loop(
   {
     std::string id = val.substr(0, last_c_pos);
 
-    // The loop id can take three forms:
+    // The loop id can take four forms:
     // 1) Just a function name to limit recursion.
     // 2) F.N where F is a function name and N is a loop number.
-    // 3) F.L where F is a function name and L is a label.
+    // 3) F.L-N where F is a function name and N is the index of a loop that is
+    //    not a pseudo-loop (see real_loops).
+    // 4) F.L where F is a function name and L is a label.
     const symbol_table_baset &symbol_table = goto_model.get_symbol_table();
     const symbolt *maybe_fn = symbol_table.lookup(id);
     if(maybe_fn && maybe_fn->type.id() == ID_code)
@@ -90,7 +95,47 @@ void unwindsett::parse_unwindset_one_loop(
 
       const goto_functiont &goto_function =
         goto_model.get_goto_function(function_id);
-      if(isdigit(loop_nr_label[0]))
+      const namespacet ns{symbol_table};
+
+      // A bound for a pseudo-loop has no effect, which suggests that the loop
+      // identifier does not refer to the intended loop.
+      auto warn_if_pseudo_loop =
+        [&](const goto_programt::instructiont &backwards_goto)
+      {
+        if(is_pseudo_loop(ns, backwards_goto))
+        {
+          messaget log{message_handler};
+          log.warning() << "loop identifier " << id
+                        << " provided with unwindset refers to a "
+                           "pseudo-loop, which never iterates; use "
+                           "--show-loops to find the identifiers of other "
+                           "loops"
+                        << messaget::eom;
+        }
+      };
+
+      if(has_prefix(loop_nr_label, real_loop_id_prefix))
+      {
+        const auto index = real_loop_index(loop_nr_label);
+        if(!index.has_value())
+        {
+          throw invalid_command_line_argument_exceptiont{
+            "invalid loop identifier " + id, "unwindset"};
+        }
+
+        const auto loops = real_loops(ns, goto_function.body);
+        if(*index >= loops.size())
+        {
+          messaget log{message_handler};
+          log.warning() << "loop identifier " << id
+                        << " provided with unwindset does not match any loop"
+                        << messaget::eom;
+          return;
+        }
+
+        id = function_id + "." + std::to_string(loops[*index]->loop_number);
+      }
+      else if(isdigit(loop_nr_label[0]))
       {
         auto nr = string2optional_unsigned(loop_nr_label);
         if(!nr.has_value())
@@ -99,14 +144,14 @@ void unwindsett::parse_unwindset_one_loop(
             "invalid loop identifier " + id, "unwindset"};
         }
 
-        bool found = std::any_of(
+        const auto loop = std::find_if(
           goto_function.body.instructions.begin(),
           goto_function.body.instructions.end(),
           [&nr](const goto_programt::instructiont &instruction) {
             return instruction.is_backwards_goto() &&
                    instruction.loop_number == nr;
           });
-        if(!found)
+        if(loop == goto_function.body.instructions.end())
         {
           messaget log{message_handler};
           log.warning() << "loop identifier " << id
@@ -114,10 +159,12 @@ void unwindsett::parse_unwindset_one_loop(
                         << messaget::eom;
           return;
         }
+        warn_if_pseudo_loop(*loop);
       }
       else
       {
         std::optional<unsigned> nr;
+        const goto_programt::instructiont *loop = nullptr;
         std::optional<source_locationt> location;
         for(const auto &instruction : goto_function.body.instructions)
         {
@@ -144,6 +191,7 @@ void unwindsett::parse_unwindset_one_loop(
                 << " provided with unwindset is ambiguous" << messaget::eom;
             }
             nr = instruction.loop_number;
+            loop = &instruction;
           }
         }
         if(!nr.has_value())
@@ -155,7 +203,10 @@ void unwindsett::parse_unwindset_one_loop(
           return;
         }
         else
+        {
+          warn_if_pseudo_loop(*loop);
           id = function_id + "." + std::to_string(*nr);
+        }
       }
     }
 
