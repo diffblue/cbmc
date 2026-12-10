@@ -1,0 +1,191 @@
+[CPROVER Manual TOC](../../)
+
+## Modeling Inline Assembly
+
+CBMC supports GCC-style (`asm`/`__asm__`) and MSVC-style (`__asm {}`)
+inline assembly syntax. Blocks in braces (`asm { ... }`, `__asm { ... }`,
+and `__asm__ { ... }`, which Clang and Apple's GCC accept with
+`-fasm-blocks`) and functions whose body is a block of assembly (as in
+`void asm f(int *p) { ... }`, which Apple's GCC and CodeWarrior accept) use
+Intel syntax and name C variables; CBMC treats them as MSVC-style blocks in
+all modes. Before verification, the `remove_asm` pass replaces each
+inline-assembly statement by goto-program instructions:
+
+- If CBMC models every instruction of the statement (see the tables below),
+  the statement is translated into the corresponding fences or calls to
+  library functions, followed by assignments to its output operands.
+- Otherwise the statement is **approximated conservatively**: everything the
+  statement may change, as far as CBMC can tell from its operands, is
+  assigned a nondeterministic value, and a warning that names the first
+  instruction that is not modeled is printed. The modeled instructions of
+  such a statement are not translated either.
+
+A statement with an empty assembly template has no instructions, so CBMC
+models it. Such a statement only writes its output operands (see Output
+Operands below); without outputs, as in the compiler barrier
+`asm volatile("" ::: "memory")`, it does nothing.
+
+### Supported Instructions
+
+CBMC splits the assembler text into instructions at newlines and `;`, except
+in MSVC-style blocks, where `;` starts a comment that extends to the end of
+the line, as in MASM. On x86 (and in MSVC-style blocks), Power, MIPS, RISC-V,
+s390, and LoongArch, `#` starts a comment that extends to the end of the line.
+For the other targets (see `--arch`), including ARM and AArch64, `#` starts a
+comment only at the start of a line or statement; elsewhere it introduces an
+immediate operand, as in `dmb #11`.
+
+#### x86
+
+| Instruction | Effect in CBMC |
+|---|---|
+| `mfence` | Full memory fence |
+| `lfence` | Orders loads before later loads and stores; a store may still be delayed beyond a later load |
+| `sfence` | Orders stores before later stores; a store may still be delayed beyond a later load |
+| `fstcw` / `fnstcw` | Stores the rounding mode (`__CPROVER_rounding_mode`) to bits 10 and 11 of the operand; the other bits of the control word (exception masks and precision control) are nondeterministic |
+| `fldcw` | Sets the rounding mode from bits 10 and 11 of the operand |
+| `stmxcsr` | Stores the rounding mode to bits 13 and 14 of the operand; the other bits of the SSE control and status register are nondeterministic |
+| `ldmxcsr` | Sets the rounding mode from bits 13 and 14 of the operand |
+| `nop`, `pause` | No effect |
+
+For GCC-style statements, the operand of `fstcw`, `fnstcw`, `fldcw`,
+`stmxcsr`, and `ldmxcsr` must be an operand reference (`%0`, `%1`, ...); for
+MSVC-style blocks, it must be the name of a variable, and the only variable
+of that name among the local variables and parameters of the enclosing
+function and the global variables (as CBMC does not know which of them is
+in scope). Neither the `lock` prefix nor the read-modify-write instructions
+that take it are modeled, and neither is `xchg`, so statements using them
+are approximated.
+
+#### ARM
+
+| Instruction | Effect in CBMC |
+|---|---|
+| `dmb`, `dsb` | Full fence without an option or with option `sy`, `ish`, `osh`, or `nsh`; with an option ending in `ld` (such as `ishld`), loads are ordered before later loads and stores; with an option ending in `st` (such as `ishst`), stores are ordered before later stores, and a `dsb` also orders them before later loads, as it waits for the stores to complete before any later instruction executes |
+| `isb` | Empty fence; no observable effect unless combined with a branch |
+| `nop`, `yield` | No effect |
+
+The barrier options can also be given as immediates: `#15` is `sy`, `#14`
+`st`, `#13` `ld`, `#11` `ish`, `#10` `ishst`, `#9` `ishld`, `#7` `nsh`, `#6`
+`nshst`, `#5` `nshld`, `#3` `osh`, `#2` `oshst`, and `#1` `oshld`. The other
+values are reserved, and barriers with them are not modeled.
+
+#### Power
+
+| Instruction | Effect in CBMC |
+|---|---|
+| `sync`, `hwsync` | Full memory barrier |
+| `lwsync` | Lightweight sync: orders loads before later loads and stores, and stores before later stores, but not stores before later loads |
+| `eieio` | Orders stores before later stores |
+| `isync` | Empty fence; no observable effect unless combined with a branch |
+| `nop` | No effect |
+
+Only the x86 fences, `fstcw`, `fnstcw`, `fldcw`, `stmxcsr`, `ldmxcsr`,
+`nop`, and `pause` are modeled in MSVC-style blocks.
+
+### Output Operands
+
+If CBMC models every instruction of a GCC-style statement, the output
+operands with an `=` constraint are written as follows, after the
+instructions:
+
+- An output that a modeled instruction writes (the operand of `fstcw`,
+  `fnstcw`, or `stmxcsr`) receives the value that the instruction stores.
+- An output that is tied to an input operand by a matching constraint (an
+  input constraint that is the number of the output, as in
+  `asm("" : "=r"(x) : "0"(y))`, or its symbolic name in brackets, as in
+  `"[out]"`) receives the value of that input, as none of the modeled
+  instructions changes the register that holds both. This requires that the
+  types of input and output are the same, or are integer, enumeration, or
+  pointer types of the same width; otherwise the output is treated as not
+  tied.
+- Any other output is assigned a nondeterministic value: none of the
+  modeled instructions writes it, so it receives whatever the register (or
+  memory location) that the compiler chose for it holds.
+
+All inputs and the addresses of all outputs are evaluated before any output
+is written. A statement with more than one output, one of which has an
+address that depends on the program state (as `arr[idx]` does), is
+approximated instead: compilers differ in whether they compute that address
+before or after writing the other outputs (GCC at `-O0` computes it after).
+In-out operands (those with a `+` constraint) keep their values
+unless a modeled instruction writes them.
+
+### Conservative Approximation
+
+The operands of a GCC-style statement are evaluated before the statement,
+including any side effects they have. If the statement contains an
+instruction that is not modeled, then
+
+1. the input operands (and the in-out operands, those with a `+`
+   constraint) are read, which makes them subject to the checks that CBMC
+   performs, for example `--pointer-check`;
+2. the objects that the input and in-out operands point to are assigned
+   nondeterministic values. This includes operands of pointer type, arrays
+   (which decay to pointers), pointers cast to integer types (as in
+   `(uintptr_t)&x`), and the pointer members of operands of struct or union
+   type;
+3. if the statement has a `"memory"` clobber, or no operands and no clobbers
+   at all (basic assembly), all objects of static lifetime, the objects that
+   those of them that are pointers (or structs or unions with pointer
+   members) point to, and all local variables of the enclosing function whose
+   address is taken are assigned nondeterministic values;
+4. the output operands are assigned nondeterministic values, at the
+   addresses they had before the statement and, for outputs whose address
+   depends on the program state, also at the addresses they have after it;
+5. the rounding mode is assigned a nondeterministic value.
+
+Step 2 uses `__CPROVER_havoc_object`. The abstract domains of
+`goto-analyzer` do not track what pointers point to; for such a statement,
+the constant propagation domain forgets the values of the objects of static
+lifetime and of the address-taken variables, and the interval and
+variable-sensitivity domains forget all values.
+
+MSVC-style blocks have no operand interface. If a block contains an
+instruction that is not modeled, each local variable (or parameter) of the
+enclosing function that the block names (all of them, if a name is
+shadowed) is treated like an output operand and like an input operand of
+pointer type, and the block is treated as having a `"memory"` clobber. A
+member access such as `s.a` names the variable `s`.
+
+### Limitations
+
+- The approximation only reaches the objects listed above. Objects that the
+  statement can reach only through other pointers, for example heap objects
+  or local variables of a caller that are not pointed to by an operand or an
+  object of static lifetime, keep their values. Objects of static lifetime
+  that are added when linking the CPROVER library are not changed.
+- Constant objects and the objects that pointers to constant types point to
+  are not changed.
+- Control flow out of a statement is not modeled: `asm goto` statements
+  always continue with the next statement.
+- In C++ code, the C++ front end discards the operands and clobbers of
+  GCC-style statements. Such a statement is thus treated as basic assembly:
+  its outputs are not written (neither by the approximation nor as
+  described under Output Operands), and the objects its operands point to
+  are changed only if they are objects of static lifetime or address-taken
+  local variables. CBMC may hence prove properties of C++ code that fail
+  when compiled.
+- Atomicity and memory ordering of instructions that are not modeled are not
+  modeled; such statements are not atomic and do not act as fences.
+- A loop that retries an approximated statement until it succeeds, such as a
+  spin lock that is acquired with `xchg` or `cmpxchg`, may retry arbitrarily
+  often, as the result of each attempt is nondeterministic. Symbolic
+  execution thus unwinds such loops up to the unwinding bound, and their
+  unwinding assertions fail. Replace the functions that contain such loops
+  by C models (for example, with `goto-instrument --remove-function-body`
+  and a definition of the function without inline assembly).
+- CBMC does not check whether the instructions are valid for the target
+  architecture: for example, `sync` is modeled as a Power barrier regardless
+  of the `--arch` option.
+- CBMC has a single rounding mode, `__CPROVER_rounding_mode`, which applies
+  to all floating-point operations, while x86 processors have one for x87
+  operations (set by `fldcw`) and one for SSE operations (set by
+  `ldmxcsr`). Both instructions set CBMC's rounding mode, and `fstcw`,
+  `fnstcw`, and `stmxcsr` all read it. On x86-64, where `float` and `double`
+  arithmetic uses SSE, `fldcw` thus changes how CBMC rounds these operations
+  although the processor does not, and CBMC may prove properties that fail
+  on hardware. C libraries set both control registers in `fesetround`.
+- You can use `goto-instrument --show-goto-functions` (or
+  `cbmc --show-goto-functions`) to inspect how an inline-assembly statement
+  was translated.

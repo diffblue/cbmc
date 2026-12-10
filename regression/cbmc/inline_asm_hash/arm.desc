@@ -1,0 +1,14 @@
+CORE
+comments.i
+--arch arm64 --show-goto-functions
+^EXIT=0$
+^SIGNAL=0$
+^approximating inline assembly statement at file comments\.i line 3 function main: instruction 'mfence' is not modeled
+^approximating inline assembly statement at file comments\.i line 4 function main: instruction 'sync' is not modeled
+--
+^warning: ignoring
+^ *CALL __asm_mfence\(\)$
+^ *FENCE
+--
+On AArch64, '#' after the start of a statement introduces an immediate, so
+the instructions have operands they do not take and are not modeled.
