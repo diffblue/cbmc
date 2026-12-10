@@ -625,6 +625,52 @@ static symbolt result_symbol(
   return symbol;
 }
 
+/// Build `lhs OP rhs`, the operation of __atomic_fetch_OP and
+/// __atomic_OP_fetch on an object of type \p type. "Operations on pointer
+/// arguments are performed as if the operands were of the uintptr_t type.
+/// That is, they are not scaled by the size of the type pointed to." (GCC
+/// manual, "Built-in Functions for Memory Model Aware Atomic Operations"):
+/// for pointers, addition and subtraction move the pointer by \p rhs bytes,
+/// and the bit-wise operations combine the addresses as integers.
+/// \param lhs: the value of the object
+/// \param op_id: the operation
+/// \param rhs: the value operand, of type \p type (converted to it, as GCC
+///   does, if it is an integer and \p type is a pointer type)
+/// \param type: the type of the object
+/// \return the expression computing the new value of the object
+static exprt atomic_operation(
+  const exprt &lhs,
+  const irep_idt &op_id,
+  const exprt &rhs,
+  const typet &type)
+{
+  if(type.id() != ID_pointer)
+    return binary_exprt{lhs, op_id, rhs, type};
+
+  // The result is built in its type-checked form, as the C type checker does
+  // not accept pointer types in type casts it is to check.
+  if(op_id == ID_plus || op_id == ID_minus)
+  {
+    const pointer_typet char_pointer = pointer_type(char_type());
+    return already_typechecked_exprt{typecast_exprt{
+      binary_exprt{
+        typecast_exprt{lhs, char_pointer},
+        op_id,
+        typecast_exprt{rhs, pointer_diff_type()},
+        char_pointer},
+      type}};
+  }
+
+  const typet uintptr = size_type();
+  return already_typechecked_exprt{typecast_exprt{
+    binary_exprt{
+      typecast_exprt{lhs, uintptr},
+      op_id,
+      typecast_exprt{rhs, uintptr},
+      uintptr},
+    type}};
+}
+
 static void instantiate_atomic_fetch_op(
   const irep_idt &identifier,
   const irep_idt &identifier_with_type,
@@ -669,8 +715,8 @@ static void instantiate_atomic_fetch_op(
                                      : identifier == ID___atomic_fetch_nand
                                          ? ID_bitnand
                                          : ID_nil;
-  binary_exprt op_expr{result, op_id, parameter_exprs[1], type};
-  block.add(code_frontend_assignt{deref_ptr, std::move(op_expr)});
+  block.add(code_frontend_assignt{
+    deref_ptr, atomic_operation(result, op_id, parameter_exprs[1], type)});
 
   block.add(code_expressiont{side_effect_expr_function_callt{
     symbol_exprt::typeless("__atomic_thread_fence")
@@ -730,8 +776,8 @@ static void instantiate_atomic_op_fetch(
                                      : identifier == ID___atomic_nand_fetch
                                          ? ID_bitnand
                                          : ID_nil;
-  binary_exprt op_expr{deref_ptr, op_id, parameter_exprs[1], type};
-  block.add(code_frontend_assignt{result, std::move(op_expr)});
+  block.add(code_frontend_assignt{
+    result, atomic_operation(deref_ptr, op_id, parameter_exprs[1], type)});
 
   block.add(code_frontend_assignt{deref_ptr, result});
 
