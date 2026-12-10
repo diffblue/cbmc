@@ -11,7 +11,7 @@ __CPROVER_HIDE:;
     __CPROVER_buffer_size(dst) > __CPROVER_zero_string_length(src),
     "strcpy buffer overflow");
   __CPROVER_precondition(
-    s == ~(__CPROVER_size_t)0 || __CPROVER_buffer_size(dst) == s,
+    s == ~(__CPROVER_size_t)0 || __CPROVER_buffer_size(dst) >= s,
     "builtin object size");
   dst[__CPROVER_zero_string_length(src)] = 0;
   __CPROVER_is_zero_string(dst) = 1;
@@ -25,9 +25,11 @@ __CPROVER_HIDE:;
   do
   {
     ch = src[i];
+    // glibc's __strcpy_chk calls __chk_fail when the string does not fit
+    __CPROVER_precondition(i < s, "strcpy buffer overflow detected");
     dst[i] = ch;
     i++;
-  } while(i < s && ch != (char)0);
+  } while(ch != (char)0);
 #endif
   return dst;
 }
@@ -45,7 +47,7 @@ __CPROVER_HIDE:;
   __CPROVER_precondition(
     __CPROVER_is_zero_string(src), "strcat zero-termination of 2nd argument");
   __CPROVER_precondition(
-    s == ~(__CPROVER_size_t)0 || __CPROVER_buffer_size(dst) == s,
+    s == ~(__CPROVER_size_t)0 || __CPROVER_buffer_size(dst) >= s,
     "builtin object size");
   new_size =
     __CPROVER_zero_string_length(dst) + __CPROVER_zero_string_length(src);
@@ -67,9 +69,11 @@ __CPROVER_HIDE:;
 
   __CPROVER_size_t j = 0;
   char ch = 1;
-  for(; i < s && ch != (char)0; ++i, ++j)
+  for(; ch != (char)0; ++i, ++j)
   {
     ch = src[j];
+    // glibc's __strcat_chk calls __chk_fail when the result does not fit
+    __CPROVER_precondition(i < s, "strcat buffer overflow detected");
     dst[i] = ch;
   }
 #endif
@@ -90,7 +94,7 @@ __CPROVER_HIDE:;
     __CPROVER_is_zero_string(src) || __CPROVER_buffer_size(src) >= n,
     "strncat zero-termination of 2nd argument");
   __CPROVER_precondition(
-    s == ~(__CPROVER_size_t)0 || __CPROVER_buffer_size(dst) == s,
+    s == ~(__CPROVER_size_t)0 || __CPROVER_buffer_size(dst) >= s,
     "builtin object size");
   additional = (n < __CPROVER_zero_string_length(src))
                  ? n
@@ -116,13 +120,18 @@ __CPROVER_HIDE:;
 
   __CPROVER_size_t j = 0;
   char ch = 1;
-  for(; i < s && j < n && ch != (char)0; ++i, ++j)
+  for(; j < n && ch != (char)0; ++i, ++j)
   {
     ch = src[j];
+    // glibc's __strncat_chk calls __chk_fail when the result does not fit
+    __CPROVER_precondition(i < s, "strncat buffer overflow detected");
     dst[i] = ch;
   }
   if(ch != (char)0)
+  {
+    __CPROVER_precondition(i < s, "strncat buffer overflow detected");
     dst[i] = '\0';
+  }
 #endif
   return dst;
 }
@@ -224,7 +233,7 @@ __CPROVER_HIDE:;
   __CPROVER_precondition(
     __CPROVER_buffer_size(dst) >= n, "strncpy buffer overflow");
   __CPROVER_precondition(
-    object_size == ~(size_t)0 || __CPROVER_buffer_size(dst) == object_size,
+    object_size == ~(size_t)0 || __CPROVER_buffer_size(dst) >= object_size,
     "strncpy object size");
   __CPROVER_is_zero_string(dst) = __CPROVER_zero_string_length(src) < n;
   __CPROVER_zero_string_length(dst) = __CPROVER_zero_string_length(src);
@@ -737,7 +746,7 @@ __CPROVER_HIDE:
   __CPROVER_precondition(
     __CPROVER_buffer_size(dst) >= n, "memcpy buffer overflow");
   __CPROVER_precondition(
-    size == ~(__CPROVER_size_t)0 || __CPROVER_buffer_size(dst) == size,
+    size == ~(__CPROVER_size_t)0 || __CPROVER_buffer_size(dst) >= size,
     "builtin object size");
   //  for(size_t i=0; i<n ; i++) dst[i]=src[i];
   if(__CPROVER_is_zero_string(src) && n > __CPROVER_zero_string_length(src))
@@ -866,7 +875,7 @@ __CPROVER_HIDE:;
   __CPROVER_precondition(__CPROVER_buffer_size(s)>=n,
                          "memset buffer overflow");
   __CPROVER_precondition(
-    size == ~(__CPROVER_size_t)0 || __CPROVER_buffer_size(s) == size,
+    size == ~(__CPROVER_size_t)0 || __CPROVER_buffer_size(s) >= size,
     "builtin object size");
   //  for(size_t i=0; i<n ; i++) s[i]=c;
   if(__CPROVER_is_zero_string(s) &&
@@ -1002,7 +1011,7 @@ __CPROVER_HIDE:;
   __CPROVER_precondition(
     __CPROVER_buffer_size(src) >= n, "memmove buffer overflow");
   __CPROVER_precondition(
-    size == ~(__CPROVER_size_t)0 || __CPROVER_buffer_size(dest) == size,
+    size == ~(__CPROVER_size_t)0 || __CPROVER_buffer_size(dest) >= size,
     "builtin object size");
   // dst = src (with overlap allowed)
   if(__CPROVER_is_zero_string(src) && n > __CPROVER_zero_string_length(src))

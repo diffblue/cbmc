@@ -229,6 +229,38 @@ protected:
   virtual void typecheck_function_call_arguments(
     side_effect_expr_function_callt &expr);
   virtual exprt do_special_functions(side_effect_expr_function_callt &expr);
+  /// The value of `__builtin_constant_p(argument)` that the front end of the
+  /// compiler that the configuration selects gives: whether it knows
+  /// \p argument to be a constant at compile time (see
+  /// c_typecheck_compile_time_builtins.cpp).
+  bool builtin_constant_p(const exprt &argument) const;
+  /// The value of `__builtin_object_size(pointer, type)` (GCC manual, "Object
+  /// Size Checking") that the front end of the compiler that the
+  /// configuration selects gives, if it knows the target of \p pointer.
+  std::optional<mp_integer>
+  builtin_object_size(const exprt &pointer, const mp_integer &type) const;
+  /// The result of `__builtin_constant_p(argument)` outside constant
+  /// expressions: 0 or 1 where compilers may give either answer, marked with
+  /// the front-end answer for constant expressions (see
+  /// resolve_compile_time_answers).
+  exprt builtin_constant_p_answer(
+    const exprt &argument,
+    const typet &type,
+    const source_locationt &source_location) const;
+  /// The result of `__builtin_object_size(pointer, type)` or, if \p dynamic,
+  /// `__builtin_dynamic_object_size(pointer, type)` outside constant
+  /// expressions: exact where all compilers agree, otherwise any value that
+  /// compilers may give, marked with the front-end answer for constant
+  /// expressions.
+  exprt builtin_object_size_answer(
+    const exprt &pointer,
+    const mp_integer &type,
+    bool dynamic,
+    const source_locationt &source_location);
+  /// Replace the results of __builtin_constant_p and __builtin_object_size
+  /// in \p expr by the answers that the front end gives, which constant
+  /// expressions need.
+  static void resolve_compile_time_answers(exprt &expr);
   exprt typecheck_builtin_overflow(
     side_effect_expr_function_callt &expr,
     const irep_idt &arith_op);

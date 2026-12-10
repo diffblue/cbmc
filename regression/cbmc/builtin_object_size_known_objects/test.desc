@@ -1,0 +1,16 @@
+CORE gcc-only no-new-smt
+main.c
+
+^\[main\.assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 137 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^\[main\.assertion\.\d+\] line \d+ admits .*: SUCCESS$
+^\[__CPROVER_builtin_object_size\..*: FAILURE$
+^warning: ignoring
+--
+__builtin_object_size is exact where gcc 10-16 and clang 14-23 agree at all
+optimisation levels, and otherwise admits every answer that they give (each
+"admits" assertion fails).  The other assertions hold.
