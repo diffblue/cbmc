@@ -1,0 +1,14 @@
+CORE
+main.c
+--unwind 10 --unwinding-assertions --no-standard-checks --unwindset main.L-2:2
+^\[main\.unwind\.4\] line 19 unwinding assertion loop 4: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+does not match any loop
+pseudo-loop
+--
+main.L-2 is the third loop of main that is not a pseudo-loop, which is loop
+main.4. Its bound of 2 is too small, while the global bound suffices for the
+other loops.

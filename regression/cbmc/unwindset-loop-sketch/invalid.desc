@@ -1,0 +1,10 @@
+CORE
+main.c
+--unwindset main.L-2-fa747d:2
+^Reason: invalid loop identifier main\.L-2-fa747d$
+^EXIT=1$
+^SIGNAL=0$
+--
+^VERIFICATION
+--
+A sketch must have exactly 16 hexadecimal digits.
