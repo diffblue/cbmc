@@ -1513,6 +1513,21 @@ void c_typecheck_baset::typecheck_expr_rel(
 
 void c_typecheck_baset::typecheck_expr_rel_vector(binary_exprt &expr)
 {
+  // GCC permits a scalar operand, which it converts to a vector with the
+  // scalar in each element.
+  if(
+    expr.op0().type().id() == ID_vector &&
+    expr.op1().type().id() != ID_vector && is_number(expr.op1().type()))
+  {
+    expr.op1() = typecast_exprt{expr.op1(), expr.op0().type()};
+  }
+  else if(
+    expr.op0().type().id() != ID_vector &&
+    expr.op1().type().id() == ID_vector && is_number(expr.op0().type()))
+  {
+    expr.op0() = typecast_exprt{expr.op0(), expr.op1().type()};
+  }
+
   const typet &o_type0 = as_const(expr).op0().type();
   const typet &o_type1 = as_const(expr).op1().type();
 
