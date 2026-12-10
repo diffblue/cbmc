@@ -1,0 +1,13 @@
+CORE gcc-only
+conflicting_type.c
+
+^EXIT=(1|64)$
+^SIGNAL=0$
+expected constant expression, but got 'strlen\("abc"\) == 3
+^CONVERSION ERROR$
+--
+^warning: ignoring
+--
+strlen declared with another return type than size_t is not GCC's built-in
+function and not evaluated at compile time; GCC rejects the static assertion
+as well.

@@ -1,0 +1,12 @@
+CORE gcc-only
+not_builtin.c
+-fno-builtin
+^EXIT=(1|64)$
+^SIGNAL=0$
+expected constant expression, but got 'strlen\("abc"\) == 3
+^CONVERSION ERROR$
+--
+^warning: ignoring
+--
+With -fno-builtin, strlen is not a built-in function and not evaluated at compile
+time; GCC rejects the static assertion as well.

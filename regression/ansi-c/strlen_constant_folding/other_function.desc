@@ -1,0 +1,10 @@
+CORE gcc-only
+main.c
+-fno-builtin-memcpy
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+-fno-builtin-memcpy does not affect strlen.
