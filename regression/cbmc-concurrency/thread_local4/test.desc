@@ -1,0 +1,11 @@
+CORE pthread
+main.c
+--no-standard-checks
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+As thread_local3, for struct and array thread-locals, whose shared accesses
+are to individual fields and elements.
