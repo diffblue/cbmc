@@ -266,6 +266,85 @@ TEST_CASE(
   }
 }
 
+TEST_CASE("smt2_convt array index typecast", "[core][solvers][smt2]")
+{
+  // The index of a store/select is converted to the array's index type,
+  // except for mathematical-integer index types, which convert_typecast
+  // cannot convert to: such an index is emitted unchanged.
+  const unsignedbv_typet u8{8};
+  const unsignedbv_typet u32{32};
+
+  SECTION("natural index into an integer-indexed array is not cast")
+  {
+    // convert_typecast aborts on natural -> integer
+    array_typet array_type{u8, from_integer(10, size_type())};
+    array_type.index_type_nonconst() = integer_typet{};
+    const symbol_exprt a{"a", array_type};
+    const symbol_exprt i{"i", natural_typet{}};
+
+    REQUIRE(
+      get_assert(equal_exprt{index_exprt{a, i}, from_integer(0, u8)}) ==
+      "(assert (= (select a i) (_ bv0 8)))");
+    REQUIRE(
+      get_assert(equal_exprt{with_exprt{a, i, from_integer(0, u8)}, a}) ==
+      "(assert (= (store a i (_ bv0 8)) a))");
+  }
+
+  SECTION("index of the array's index type is not cast")
+  {
+    array_typet array_type{u8, from_integer(10, size_type())};
+    array_type.index_type_nonconst() = integer_typet{};
+    const symbol_exprt a{"a", array_type};
+    const symbol_exprt i{"i", integer_typet{}};
+
+    REQUIRE(
+      get_assert(equal_exprt{index_exprt{a, i}, from_integer(0, u8)}) ==
+      "(assert (= (select a i) (_ bv0 8)))");
+    REQUIRE(
+      get_assert(equal_exprt{with_exprt{a, i, from_integer(0, u8)}, a}) ==
+      "(assert (= (store a i (_ bv0 8)) a))");
+  }
+
+  SECTION("narrower bit-vector index is extended")
+  {
+    array_typet array_type{u8, from_integer(10, u32)};
+    array_type.index_type_nonconst() = u32;
+    const symbol_exprt a{"a", array_type};
+    const symbol_exprt i{"i", u8};
+
+    REQUIRE(
+      get_assert(equal_exprt{index_exprt{a, i}, from_integer(0, u8)}) ==
+      "(assert (= (select a ((_ zero_extend 24) i)) (_ bv0 8)))");
+    REQUIRE(
+      get_assert(equal_exprt{with_exprt{a, i, from_integer(0, u8)}, a}) ==
+      "(assert (= (store a ((_ zero_extend 24) i) (_ bv0 8)) a))");
+  }
+
+  SECTION("unsignedbv index into a bv-indexed array")
+  {
+    array_typet array_type{u8, from_integer(10, u32)};
+    array_type.index_type_nonconst() = bv_typet{32};
+    const symbol_exprt a{"a", array_type};
+    const symbol_exprt i{"i", u32};
+
+    REQUIRE(
+      get_assert(equal_exprt{index_exprt{a, i}, from_integer(0, u8)}) ==
+      "(assert (= (select a i) (_ bv0 8)))");
+  }
+
+  SECTION("wider range index is truncated to the array's range")
+  {
+    array_typet array_type{u8, from_integer(10, u32)};
+    array_type.index_type_nonconst() = integer_range_typet{0, 255};
+    const symbol_exprt a{"a", array_type};
+    const symbol_exprt i{"i", integer_range_typet{0, 65535}};
+
+    REQUIRE(
+      get_assert(equal_exprt{index_exprt{a, i}, from_integer(0, u8)}) ==
+      "(assert (= (select a ((_ extract 7 0) i)) (_ bv0 8)))");
+  }
+}
+
 TEST_CASE(
   "smt2_convt no unary concat for zero-width operand",
   "[core][solvers][smt2]")
