@@ -205,7 +205,26 @@ void linkingt::duplicate_code_symbol(
       {
         diag.warning(old_symbol, new_symbol, "conflicting return types");
 
-        conflicts.emplace_back(old_t.return_type(), new_t.return_type());
+        // A declaration with return type void and a definition with a
+        // non-void return type, or the other way round. Calling the function
+        // through the declaration is undefined behaviour (C11 6.5.2.2p9), but
+        // C compilers and linkers accept such programs, which typically
+        // ignore the result of these calls. The definition is right: calls
+        // that do use the result of a function defined to return void get a
+        // nondeterministic value (see finalize_linking and
+        // goto_convertt::do_function_call_symbol).
+        if(
+          (old_t.return_type().id() == ID_empty) !=
+            (new_t.return_type().id() == ID_empty) &&
+          old_symbol.value.is_nil() != new_symbol.value.is_nil())
+        {
+          warn_msg =
+            "void and non-void return types differ between declaration and "
+            "definition";
+          replace = new_symbol.value.is_not_nil();
+        }
+        else
+          conflicts.emplace_back(old_t.return_type(), new_t.return_type());
       }
 
       code_typet::parameterst::const_iterator
