@@ -1,0 +1,11 @@
+CORE
+zero_cast.c
+--enum-range-check
+^\[main\.enum-range-check\.1\] line 10 enum range check in \(enum flags\)0: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+--
+A conversion to an enumerated type in the program is still checked, also of
+zero.
