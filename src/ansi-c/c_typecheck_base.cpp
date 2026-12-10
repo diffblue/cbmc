@@ -323,6 +323,11 @@ void c_typecheck_baset::typecheck_redefinition_non_type(
   const typet &final_old = old_symbol.type;
   const typet &initial_new = new_symbol.type;
 
+  // The weak attribute on any declaration, also after the definition, makes
+  // the symbol weak (as GCC does).
+  if(new_symbol.is_weak)
+    old_symbol.is_weak = true;
+
   if(
     final_old.id() == ID_array &&
     to_array_type(final_old).size().is_not_nil() &&
@@ -471,11 +476,6 @@ void c_typecheck_baset::typecheck_redefinition_non_type(
         // preserve "extern inline" properties
         old_symbol.is_extern=new_symbol.is_extern;
         old_symbol.is_file_local=new_symbol.is_file_local;
-      }
-      else if(new_symbol.is_weak)
-      {
-        // weak symbols
-        old_symbol.is_weak=true;
       }
 
       if(new_symbol.is_macro)
