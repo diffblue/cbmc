@@ -53,6 +53,20 @@ static std::string get_assert(const exprt &red_expr)
   return result.substr(pos, end - pos + 1);
 }
 
+TEST_CASE("smt2_convt div_overflow", "[core][solvers][smt2]")
+{
+  const signedbv_typet s8{8};
+  const unsignedbv_typet u8{8};
+
+  REQUIRE(
+    get_assert(
+      div_overflow_exprt{symbol_exprt{"a", s8}, symbol_exprt{"b", s8}}) ==
+    "(assert (and (= a (_ bv128 8)) (= b (_ bv255 8))))");
+  REQUIRE(
+    get_assert(div_overflow_exprt{
+      symbol_exprt{"c", u8}, symbol_exprt{"d", u8}}) == "(assert false)");
+}
+
 TEST_CASE("smt2_convt reduction operators", "[core][solvers][smt2]")
 {
   unsignedbv_typet u2(2);

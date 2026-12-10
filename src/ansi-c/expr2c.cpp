@@ -4043,6 +4043,13 @@ std::string expr2ct::convert_with_precedence(
     return convert_cond(src, precedence);
 
   else if(
+    const auto div_overflow = expr_try_dynamic_cast<div_overflow_exprt>(src))
+  {
+    // print the lowering, which is valid C
+    return convert_with_precedence(div_overflow->lower(), precedence);
+  }
+
+  else if(
     can_cast_expr<unary_minus_overflow_exprt>(src) ||
     can_cast_expr<binary_overflow_exprt>(src))
   {

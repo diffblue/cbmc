@@ -1,0 +1,11 @@
+CORE
+main.c
+--intervals --signed-overflow-check --verify
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.overflow\.1\] line 8 arithmetic overflow on signed division in x / y: SUCCESS$
+^\[main\.overflow\.\d+\] line 12 arithmetic overflow on signed division in z / w: SUCCESS$
+--
+^warning: ignoring
+--
+The abstract domains evaluate the lowering of the division overflow predicate.

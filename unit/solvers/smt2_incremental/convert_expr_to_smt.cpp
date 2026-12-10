@@ -175,6 +175,36 @@ TEST_CASE(
 }
 
 TEST_CASE(
+  "expr to smt conversion for division overflow",
+  "[core][smt2_incremental]")
+{
+  auto test = expr_to_smt_conversion_test_environmentt::make(test_archt::i386);
+  SECTION("Signed operands")
+  {
+    const signedbv_typet s8{8};
+    const smt_termt a = smt_identifier_termt{"a", smt_bit_vector_sortt{8}};
+    const smt_termt b = smt_identifier_termt{"b", smt_bit_vector_sortt{8}};
+    CHECK(
+      test.convert(
+        div_overflow_exprt{symbol_exprt{"a", s8}, symbol_exprt{"b", s8}}) ==
+      smt_core_theoryt::make_and(
+        smt_core_theoryt::equal(a, smt_bit_vector_constant_termt{128, 8}),
+        smt_core_theoryt::equal(
+          b,
+          smt_bit_vector_theoryt::negate(
+            smt_bit_vector_constant_termt{1, 8}))));
+  }
+  SECTION("Unsigned operands")
+  {
+    const unsignedbv_typet u8{8};
+    CHECK(
+      test.convert(
+        div_overflow_exprt{symbol_exprt{"c", u8}, symbol_exprt{"d", u8}}) ==
+      smt_bool_literal_termt{false});
+  }
+}
+
+TEST_CASE(
   "expr to smt conversion for \"if then else\"",
   "[core][smt2_incremental]")
 {

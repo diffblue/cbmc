@@ -8,6 +8,7 @@ Author: Martin Brain, martin.brain@cs.ox.ac.uk
 
 #include "static_verifier.h"
 
+#include <util/bitvector_expr.h>
 #include <util/json_irep.h>
 #include <util/message.h>
 #include <util/namespace.h>
@@ -83,6 +84,17 @@ xmlt static_verifier_resultt::output_xml(void) const
   return x;
 }
 
+/// Replace each div_overflow_exprt in \p expr by its lowering, which, unlike
+/// the overflow predicate, the abstract domains can evaluate.
+static void lower_div_overflow(exprt &expr)
+{
+  for(auto &op : expr.operands())
+    lower_div_overflow(op);
+
+  if(const auto div_overflow = expr_try_dynamic_cast<div_overflow_exprt>(expr))
+    expr = div_overflow->lower();
+}
+
 static ai_verifier_statust
 check_assertion(const ai_domain_baset &domain, exprt e, const namespacet &ns)
 {
@@ -91,6 +103,7 @@ check_assertion(const ai_domain_baset &domain, exprt e, const namespacet &ns)
     return ai_verifier_statust::NOT_REACHABLE;
   }
 
+  lower_div_overflow(e);
   domain.ai_simplify(e, ns);
   if(e == true)
   {
