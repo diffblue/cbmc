@@ -1,0 +1,9 @@
+CORE gcc-only
+main.c
+-fsigned-char
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+With signed char, '\xff' is -1, also on hosts where char is unsigned (Arm).

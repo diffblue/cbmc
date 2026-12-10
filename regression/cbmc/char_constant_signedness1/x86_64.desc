@@ -1,0 +1,11 @@
+CORE
+main.i
+--arch x86_64
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+char is signed on x86_64: '\xff' is -1 on any host, including Arm hosts,
+where char is unsigned.
