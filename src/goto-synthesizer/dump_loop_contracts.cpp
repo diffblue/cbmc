@@ -12,9 +12,14 @@ Author: Qinheping Hu, qinhh@amazon.com
 #include "dump_loop_contracts.h"
 
 #include <util/json_stream.h>
+#include <util/namespace.h>
 #include <util/simplify_expr.h>
 
+#include <goto-programs/goto_model.h>
+#include <goto-programs/loop_ids.h>
+
 #include <ansi-c/expr2c.h>
+#include <goto-instrument/contracts/utils.h>
 
 void dump_loop_contracts(
   goto_modelt &goto_model,

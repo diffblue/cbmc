@@ -11,7 +11,6 @@
 
 #include <goto-checker/properties.h>
 
-#include <algorithm>
 #include <string>
 #include <vector>
 

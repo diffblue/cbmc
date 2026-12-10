@@ -10,7 +10,6 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "arith_tools.h"
 #include "config.h"
-#include "expr_util.h"
 #include "fixedbv.h"
 #include "ieee_float.h"
 #include "mathematical_types.h"

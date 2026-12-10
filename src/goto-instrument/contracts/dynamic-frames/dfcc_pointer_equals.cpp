@@ -11,13 +11,10 @@ Date: Jan 2025
 
 #include <util/c_types.h>
 #include <util/cprover_prefix.h>
-#include <util/expr_iterator.h>
 #include <util/pointer_expr.h>
 #include <util/prefix.h>
-#include <util/replace_expr.h>
 #include <util/std_code.h>
 #include <util/std_expr.h>
-#include <util/suffix.h>
 #include <util/symbol.h>
 
 #include "dfcc_cfg_info.h"

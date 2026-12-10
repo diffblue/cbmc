@@ -4,7 +4,7 @@
 
 #include <util/irep.h>
 #include <util/source_location.h>
-#include <util/std_code.h>
+#include <util/std_code_base.h>
 #include <util/std_expr.h>
 #include <util/std_types.h>
 

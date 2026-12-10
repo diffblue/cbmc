@@ -14,8 +14,6 @@
 
 #include <langapi/mode.h>
 
-#include "java_bytecode_language.h"
-
 #ifdef _MSC_VER
 #  include <util/unicode.h>
 #endif

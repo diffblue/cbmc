@@ -6,8 +6,6 @@
 #include <libcprover-cpp/api.h>
 #include <libcprover-cpp/api_options.h>
 
-#include "goto_model.h"
-
 #include <iostream>
 #include <vector>
 

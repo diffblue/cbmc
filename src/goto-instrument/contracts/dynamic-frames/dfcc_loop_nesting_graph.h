@@ -20,8 +20,6 @@ Date: March 2023
 
 #include <analyses/loop_analysis.h>
 
-class messaget;
-
 /// A graph node that stores information about a natural loop.
 struct dfcc_loop_nesting_graph_nodet : public graph_nodet<empty_edget>
 {

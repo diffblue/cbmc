@@ -9,7 +9,6 @@ Author: Daniel Kroening, dkr@amazon.com
 /// \file
 
 #include <util/cout_message.h>
-#include <util/namespace.h>
 
 #include <solvers/flattening/boolbv.h>
 #include <solvers/sat/satcheck.h>

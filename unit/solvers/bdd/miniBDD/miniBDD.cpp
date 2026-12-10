@@ -14,7 +14,6 @@ Author: Diffblue Ltd.
 #include <util/bitvector_types.h>
 #include <util/expanding_vector.h>
 #include <util/format_expr.h>
-#include <util/namespace.h>
 
 #include <solvers/bdd/miniBDD/miniBDD.h>
 #include <solvers/flattening/boolbv.h>

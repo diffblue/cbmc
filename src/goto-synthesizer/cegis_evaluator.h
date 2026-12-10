@@ -12,7 +12,12 @@ Author: Qinheping Hu
 #ifndef CPROVER_GOTO_SYNTHESIZER_CEGIS_EVALUATOR_H
 #define CPROVER_GOTO_SYNTHESIZER_CEGIS_EVALUATOR_H
 
-#include "cegis_verifier.h"
+#include <util/mp_arith.h>
+
+#include <vector>
+
+class cext;
+class exprt;
 
 /// Evaluator for checking if an expression is consistent with a given set of
 /// test cases (positive examples and negative examples).

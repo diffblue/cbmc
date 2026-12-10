@@ -12,7 +12,6 @@
 #include <util/cmdline.h>
 #include <util/config.h>
 #include <util/expr_util.h>
-#include <util/namespace.h>
 #include <util/pointer_offset_size.h>
 #include <util/simplify_expr.h>
 #include <util/simplify_utils.h>

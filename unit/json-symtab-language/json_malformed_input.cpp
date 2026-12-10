@@ -12,15 +12,13 @@ Author: Michael Tautschnig
 #include <util/exception_utils.h>
 #include <util/json.h>
 
+#include <goto-programs/goto_functions.h>
+
 #include <json-symtab-language/json_goto_function.h>
 #include <json-symtab-language/json_goto_functions.h>
-#include <json-symtab-language/json_symbol.h>
-#include <json-symtab-language/json_symbol_table.h>
 #include <json/json_parser.h>
 #include <testing-utils/message.h>
 #include <testing-utils/use_catch.h>
-
-#include <goto-programs/goto_functions.h>
 
 TEST_CASE(
   "Malformed JSON input for goto_function",

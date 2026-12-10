@@ -11,11 +11,10 @@ Author: Matt Lewis
 
 #include "util.h"
 
-#include <iostream>
-#include <algorithm>
-
 #include <util/c_types.h>
-#include <util/std_types.h>
+
+#include <algorithm>
+#include <iostream>
 
 signedbv_typet signed_poly_type()
 {

@@ -15,7 +15,7 @@ void remove_signal_catcher();
 void signal_catcher(int sig);
 
 #ifndef _WIN32
-#include <csignal>
+#  include <sys/types.h>
 void register_child(pid_t);
 void unregister_child();
 #endif

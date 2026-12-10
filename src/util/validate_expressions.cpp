@@ -16,7 +16,6 @@ Author: Daniel Poetzl
 #include "bitvector_expr.h" // IWYU pragma: keep
 #include "pointer_expr.h"   // IWYU pragma: keep
 #include "ssa_expr.h"
-#include "std_expr.h"
 
 #define CALL_ON_EXPR(expr_type)                                                \
   C<exprt, expr_type>()(expr, std::forward<Args>(args)...)

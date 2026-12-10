@@ -18,8 +18,6 @@ Author: Chris Smowton, chris.smowton@diffblue.com
 
 #include "java_types.h"
 
-#include <iostream>
-
 // Specialise the CFG representation to work over Java instead of GOTO programs.
 // This must be done at global scope due to template resolution rules.
 

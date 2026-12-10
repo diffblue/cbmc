@@ -8,10 +8,10 @@ Author: Michael Tautschnig, michael.tautschnig@cs.ox.ac.uk
 
 #include "string2int.h"
 
-#include <cstdlib>
-#include <stdexcept>
-
 #include "invariant.h"
+#include "narrow.h"
+
+#include <cstdlib>
 
 unsigned safe_string2unsigned(std::string_view str, int base)
 {
