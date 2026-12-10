@@ -1,0 +1,15 @@
+CORE gcc-only
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+__builtin_counted_by_ref(p->fam) is the address of the member that the
+counted_by attribute of the flexible array member names, also when that
+member belongs to an anonymous member, and a null pointer of type void *
+without the attribute. Before, the built-in was an undeclared function
+returning int, so the kernel's macros, which dereference its result, did not
+type check. gcc-only as Visual Studio does not have attributes.
