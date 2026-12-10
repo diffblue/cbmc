@@ -1,0 +1,14 @@
+CORE
+main.c
+--c23
+^\[main\.assertion\.9\] line 23 assertion dec == 0: FAILURE$
+^\*\* 1 of 9 failed
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+^\[main\.assertion\.[1-8]\] .*: FAILURE$
+--
+C23 digit separators: the values of the constants. Integer constants with digit
+separators used to have value 0.
