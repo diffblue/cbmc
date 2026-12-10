@@ -1,0 +1,20 @@
+CORE smt-backend no-new-smt
+main.c
+--cprover-smt2
+^\[main\.assertion\.1\] line \d+ stored element is read back: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Needs smt2_solver on the PATH. With field sensitivity, the formula reads
+(select (select b i) 0), where b is the array that smt2_convt declares for the
+array literal of the element symbols, with (= (select b 0) b0) and
+(= (select b 1) b1). For the indices i and 0 of b, the array decision
+procedure of smt2_solver adds the Ackermann constraint
+(= i 0) => (= (select b i) (select b 0)), an equality of arrays, which must in
+turn be constrained element-wise. See also
+regression/smt2_solver/arrays/nested_select_equal_index.
