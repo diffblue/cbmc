@@ -1677,16 +1677,17 @@ void c_typecheck_baset::typecheck_expr_trinary(if_exprt &expr)
     return;
   }
 
-  if(
-    auto string_constant = expr_try_dynamic_cast<string_constantt>(operands[1]))
+  // C11 6.3.2.1p3: array operands, string literals included, are converted to
+  // pointers to their first elements before the operand types are compared
+  // (C11 6.5.15p3-6), so that `c ? 0 : array` has the pointer type.
+  for(std::size_t i = 1; i <= 2; ++i)
   {
-    implicit_typecast(operands[1], pointer_type(string_constant->char_type()));
-  }
-
-  if(
-    auto string_constant = expr_try_dynamic_cast<string_constantt>(operands[2]))
-  {
-    implicit_typecast(operands[2], pointer_type(string_constant->char_type()));
+    if(operands[i].type().id() == ID_array)
+    {
+      implicit_typecast(
+        operands[i],
+        pointer_type(to_array_type(operands[i].type()).element_type()));
+    }
   }
 
   if(operands[1].type().id()==ID_pointer &&
@@ -1752,12 +1753,8 @@ void c_typecheck_baset::typecheck_expr_trinary(if_exprt &expr)
     return;
   }
 
-  if(
-    operands[1].type() != operands[2].type() ||
-    operands[1].type().id() == ID_array)
-  {
+  if(operands[1].type() != operands[2].type())
     implicit_typecast_arithmetic(operands[1], operands[2]);
-  }
 
   if(operands[1].type() == operands[2].type())
   {
