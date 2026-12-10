@@ -42,6 +42,12 @@ the variants can be obtained by creating a symbolic link.
 The "hybrid" executables contain both the control-flow graph for
 verification purposes and the usual, executable machine code.
 
+The hybrid variants goto-gcc, goto-ld and goto-as print exactly what the
+native gcc, ld and as print when asked for `--version`, `--help` or `-v`,
+as configure scripts parse this output (for example, to determine the
+version of the linker). Run `goto-cc --version` or `goto-cc --help` to see
+goto-cc's own version and options.
+
 ### Example: Building wu-ftpd
 
 This example assumes a Unix-like machine.
