@@ -66,8 +66,11 @@ public:
   const c_enum_typet &follow_tag(const c_enum_tag_typet &) const;
   const struct_union_typet &follow_tag(const struct_or_union_tag_typet &) const;
 
-  /// Returns the minimal integer n such that there is no symbol (in any of the
-  /// symbol tables) whose name is of the form "An" where A is \p prefix.
+  /// Returns an integer n such that there is no symbol (in any of the symbol
+  /// tables) whose name is of the form "An" where A is \p prefix. n need not
+  /// be the smallest such integer, as symbol tables may start their search
+  /// where the previous search for \p prefix ended (see
+  /// symbol_tablet::next_unused_suffix).
   /// The intended use case is finding the next available symbol name for a
   /// sequence of auto-generated symbols.
   virtual std::size_t

@@ -15,7 +15,6 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/journalling_symbol_table.h>
 #include <util/options.h>
 #include <util/suffix.h>
-#include <util/symbol_table_builder.h>
 
 #include <goto-programs/class_hierarchy.h>
 
@@ -985,11 +984,8 @@ bool java_bytecode_languaget::typecheck(
     break;
   case LAZY_METHODS_MODE_EAGER:
   {
-    symbol_table_buildert symbol_table_builder =
-      symbol_table_buildert::wrap(symbol_table);
-
     journalling_symbol_tablet journalling_symbol_table =
-      journalling_symbol_tablet::wrap(symbol_table_builder);
+      journalling_symbol_tablet::wrap(symbol_table);
 
     // Convert all synthetic methods:
     for(const auto &function_id_and_type : synthetic_methods)
@@ -1052,9 +1048,6 @@ bool java_bytecode_languaget::generate_support_functions(
 {
   PRECONDITION(language_options.has_value());
 
-  symbol_table_buildert symbol_table_builder =
-    symbol_table_buildert::wrap(symbol_table);
-
   main_function_resultt res =
     get_main_symbol(symbol_table, main_class, message_handler);
   if(!res.is_success())
@@ -1062,11 +1055,9 @@ bool java_bytecode_languaget::generate_support_functions(
 
   // Load the main function into the symbol table to get access to its
   // parameter names
-  convert_lazy_method(
-    res.main_function.name, symbol_table_builder, message_handler);
+  convert_lazy_method(res.main_function.name, symbol_table, message_handler);
 
-  const symbolt &symbol =
-    symbol_table_builder.lookup_ref(res.main_function.name);
+  const symbolt &symbol = symbol_table.lookup_ref(res.main_function.name);
   if(symbol.value.is_nil())
   {
     throw invalid_command_line_argument_exceptiont(
@@ -1078,7 +1069,7 @@ bool java_bytecode_languaget::generate_support_functions(
 
   // generate the test harness in __CPROVER__start and a call the entry point
   return java_entry_point(
-    symbol_table_builder,
+    symbol_table,
     main_class,
     message_handler,
     language_options->assume_inputs_non_null,
@@ -1086,7 +1077,8 @@ bool java_bytecode_languaget::generate_support_functions(
     object_factory_parameters,
     get_pointer_type_selector(),
     language_options->string_refinement_enabled,
-    [&](const symbolt &function, symbol_table_baset &symbol_table) {
+    [&](const symbolt &function, symbol_table_baset &symbol_table)
+    {
       return java_build_arguments(
         function,
         symbol_table,
@@ -1113,22 +1105,19 @@ bool java_bytecode_languaget::do_ci_lazy_method_conversion(
   symbol_table_baset &symbol_table,
   message_handlert &message_handler)
 {
-  symbol_table_buildert symbol_table_builder =
-    symbol_table_buildert::wrap(symbol_table);
-
   lazy_class_to_declared_symbols_mapt class_to_declared_symbols;
 
   const method_convertert method_converter =
-    [this, &symbol_table_builder, &class_to_declared_symbols, &message_handler](
-      const irep_idt &function_id,
-      ci_lazy_methods_neededt lazy_methods_needed) {
-      return convert_single_method(
-        function_id,
-        symbol_table_builder,
-        std::move(lazy_methods_needed),
-        class_to_declared_symbols,
-        message_handler);
-    };
+    [this, &symbol_table, &class_to_declared_symbols, &message_handler](
+      const irep_idt &function_id, ci_lazy_methods_neededt lazy_methods_needed)
+  {
+    return convert_single_method(
+      function_id,
+      symbol_table,
+      std::move(lazy_methods_needed),
+      class_to_declared_symbols,
+      message_handler);
+  };
 
   ci_lazy_methodst method_gather(
     symbol_table,

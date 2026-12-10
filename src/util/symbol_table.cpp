@@ -6,6 +6,15 @@
 #include <util/invariant.h>
 #include <util/validate.h>
 
+std::size_t symbol_tablet::next_unused_suffix(const std::string &prefix) const
+{
+  // try_emplace only copies prefix when it is not yet in suffix_hints
+  std::size_t &hint = suffix_hints.try_emplace(prefix, 0).first->second;
+  const std::size_t suffix = next_unused_suffix(prefix, hint);
+  hint = suffix + 1;
+  return suffix;
+}
+
 /// Move or copy a new symbol to the symbol table.
 /// \remarks This is a nicer interface than move and achieves the same
 ///   result as both move and add.
