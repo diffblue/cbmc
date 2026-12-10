@@ -40,6 +40,9 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
+      - name: Test the profiling scripts
+        run: python3 -m unittest -v scripts.profiling.test_profiling
+
       - name: Install dependencies
         env:
           DEBIAN_FRONTEND: noninteractive
