@@ -169,6 +169,24 @@ __CPROVER_HIDE:;
   return size <= sizeof(__CPROVER_size_t);
 }
 
+/* FUNCTION: __builtin_aarch64_im_lane_boundsi */
+
+void __builtin_aarch64_im_lane_boundsi(
+  unsigned long vector_size,
+  unsigned long element_size,
+  int lane)
+{
+__CPROVER_HIDE:;
+  // GCC's arm_neon.h calls this to check the lane number of an intrinsic such
+  // as vgetq_lane_u32, and GCC rejects a program at compile time unless the
+  // lane is a constant in the range of the vector's lanes. The lane is only
+  // constant once the intrinsic has been inlined, so check the range.
+  __CPROVER_precondition(
+    element_size != 0 && lane >= 0 &&
+      (unsigned long)lane < vector_size / element_size,
+    "lane index in range");
+}
+
 /* FUNCTION: __builtin_ia32_vec_ext_v4hi */
 
 typedef short __gcc_v4hi __attribute__((__vector_size__(8)));
