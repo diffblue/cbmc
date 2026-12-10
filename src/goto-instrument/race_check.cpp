@@ -177,7 +177,10 @@ static void race_check(
   {
     goto_programt::instructiont &instruction=*i_it;
 
-    if(instruction.is_assign())
+    if(
+      instruction.is_assign() ||
+      (instruction.is_other() &&
+       instruction.get_other().get_statement() == ID_havoc_reachable))
     {
       rw_set_loct rw_set(
         ns,

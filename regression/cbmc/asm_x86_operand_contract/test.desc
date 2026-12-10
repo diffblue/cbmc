@@ -1,0 +1,27 @@
+CORE gcc-only
+main.i
+--arch x86_64
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 64 no earlyclobber: FAILURE$
+^\[main\.assertion\.2\] line 65 earlyclobber: SUCCESS$
+^\[main\.assertion\.3\] line 67 input write: FAILURE$
+^\[main\.assertion\.4\] line 69 address in the output register: FAILURE$
+^\[main\.assertion\.5\] line 70 different widths: SUCCESS$
+^\[main\.assertion\.6\] line 71 read after write in a loop: FAILURE$
+approximating inline assembly statement at .* line 12 function no_earlyclobber: output operand %0, which has no earlyclobber modifier '&', is written before input operand %2 is read
+approximating inline assembly statement at .* line 26 function input_write: writes input operand %1
+approximating inline assembly statement at .* line 33 function shared_address: output operand %0, which has no earlyclobber modifier '&', is written before the address of memory operand %2 is read
+approximating inline assembly statement at .* line 49 function loop: output operand %0, which has no earlyclobber modifier '&', is written before input operand %1 is read
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+approximating inline assembly statement at .* function (earlyclobber|other_width)
+--
+GCC may allocate an output without '&' to the register of an input or of the
+address of a memory operand, and two inputs with the same value to one
+register; with -O2, GCC 13 on x86-64 does so in no_earlyclobber, input_write,
+and shared_address, whose native code violates assertions 1, 3, and 4. Such statements are
+approximated. An output that holds its own value when the statement starts
+shares a register only with an operand of the same value, and hence of the
+same width; the statement in other_width is interpreted.

@@ -1,0 +1,19 @@
+CORE gcc-only no-new-smt
+main.c
+--arch arm
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.\d+\] line \d+ end of main is reachable: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+approximating inline assembly
+--
+The AArch32 inline assembly in main.c is interpreted exactly: if CBMC
+approximated any statement, the assertions, which check values observed with
+an emulator (Unicorn, and qemu-arm for A32 code compiled by GCC and Clang),
+would fail. The retry loops of load-exclusive/store-exclusive sequences need
+no unwinding: their failed attempts have no effect. The assertion at the end
+of main is the only one that fails: it shows that the end of main is
+reachable, so that the other assertions do not hold vacuously.
