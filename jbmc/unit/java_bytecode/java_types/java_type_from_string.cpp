@@ -15,34 +15,71 @@ SCENARIO("java_type_from_string", "[core][java_types]")
 
   GIVEN("Ljava/lang/Integer;")
   {
-    const auto integer_type = java_type_from_string("Ljava/lang/Integer;");
-    REQUIRE(integer_type.has_value());
+    const typet integer_type = java_type_from_string("Ljava/lang/Integer;");
+    REQUIRE(
+      integer_type ==
+      java_reference_type(struct_tag_typet{"java::java.lang.Integer"}));
   }
 
   GIVEN("TE;")
   {
-    const auto generic_type_E = java_type_from_string("TE;", "MyClass");
-    REQUIRE(generic_type_E.has_value());
+    const typet generic_type_E = java_type_from_string("TE;", "MyClass");
+    REQUIRE(is_java_generic_parameter(generic_type_E));
   }
 
   GIVEN("Ljava/util/List<TX;>;")
   {
-    const auto generic_list_type =
+    const typet generic_list_type =
       java_type_from_string("Ljava/util/List<TX;>;", "java.util.List");
-    REQUIRE(generic_list_type.has_value());
+    REQUIRE(is_java_generic_type(generic_list_type));
   }
 
   GIVEN("Ljava/util/List<Ljava/lang/Integer>;")
   {
-    const auto integer_list_type =
+    const typet integer_list_type =
       java_type_from_string("Ljava/util/List<Ljava/lang/Integer;>;");
-    REQUIRE(integer_list_type.has_value());
+    REQUIRE(is_java_generic_type(integer_list_type));
   }
 
   GIVEN("Ljava/util/Map<TK;TV;>;")
   {
-    const auto generic_struct_tag_type =
+    const typet generic_struct_tag_type =
       java_type_from_string("Ljava/util/Map<TK;TV;>;", "java.util.Map");
-    REQUIRE(generic_struct_tag_type.has_value());
+    REQUIRE(is_java_generic_type(generic_struct_tag_type));
+  }
+}
+
+SCENARIO("java_type_from_string_malformed", "[core][java_types]")
+{
+  GIVEN("Malformed type descriptors")
+  {
+    // Class files are untrusted input: each of these must be reported via
+    // an exception rather than an invariant violation or a crash.
+    const char *malformed[] = {
+      "",
+      "[",
+      "[[",
+      "X",
+      "(I",
+      "(I)",
+      "(X)V",
+      "(Ljava/lang/Object)V",
+      "(TE)V",
+      "[X",
+      "L",
+      "Ljava/lang/Object",
+      "TE;",
+      "TE",
+      "<T>I"};
+
+    for(const char *descriptor : malformed)
+    {
+      THEN("\"" + std::string{descriptor} + "\" is rejected")
+      {
+        REQUIRE_THROWS_AS(
+          java_type_from_string(descriptor, ""),
+          unsupported_java_class_signature_exceptiont);
+      }
+    }
   }
 }

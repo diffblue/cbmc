@@ -243,26 +243,24 @@ java_method_typet member_type_lazy(
 
   messaget message(message_handler);
 
-  auto member_type_from_descriptor = java_type_from_string(descriptor);
-  INVARIANT(
-    member_type_from_descriptor.has_value() &&
-      member_type_from_descriptor->id() == ID_code,
-    "Must be code type");
+  const typet member_type_from_descriptor = java_type_from_string(descriptor);
+  INVARIANT(member_type_from_descriptor.id() == ID_code, "Must be code type");
   if(signature.has_value())
   {
     try
     {
-      auto member_type_from_signature =
+      const typet member_type_from_signature =
         java_type_from_string(signature.value(), class_name);
-      INVARIANT(
-        member_type_from_signature.has_value() &&
-          member_type_from_signature->id() == ID_code,
-        "Must be code type");
-      if(
-        to_java_method_type(*member_type_from_signature).parameters().size() ==
-        to_java_method_type(*member_type_from_descriptor).parameters().size())
+      if(member_type_from_signature.id() != ID_code)
       {
-        return to_java_method_type(*member_type_from_signature);
+        throw unsupported_java_class_signature_exceptiont(
+          "method signature is not a method type: " + signature.value());
+      }
+      if(
+        to_java_method_type(member_type_from_signature).parameters().size() ==
+        to_java_method_type(member_type_from_descriptor).parameters().size())
+      {
+        return to_java_method_type(member_type_from_signature);
       }
       else
       {
@@ -283,7 +281,7 @@ java_method_typet member_type_lazy(
                       << message.eom;
     }
   }
-  return to_java_method_type(*member_type_from_descriptor);
+  return to_java_method_type(member_type_from_descriptor);
 }
 
 /// This creates a method symbol in the symtab, but doesn't actually perform
