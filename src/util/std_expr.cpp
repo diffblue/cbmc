@@ -273,6 +273,25 @@ exprt conjunction(exprt a, exprt b)
   return and_exprt{std::move(a), std::move(b)};
 }
 
+static void conjuncts_rec(const exprt &expr, exprt::operandst &dest)
+{
+  if(expr.id() == ID_and)
+  {
+    for(const auto &op : expr.operands())
+      conjuncts_rec(op, dest);
+  }
+  else
+    dest.push_back(expr);
+}
+
+exprt::operandst conjuncts(const exprt &expr)
+{
+  PRECONDITION(expr.is_boolean());
+  exprt::operandst result;
+  conjuncts_rec(expr, result);
+  return result;
+}
+
 exprt conjunction(const exprt::operandst &op)
 {
   if(op.empty())
