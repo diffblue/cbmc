@@ -1,0 +1,16 @@
+CORE
+main.c
+--arrays-uf-always
+^\[main\.assertion\.1\] line \d+ a\[i\]\[0\] is 1: SUCCESS$
+^\[main\.assertion\.2\] line \d+ a\[i\]\[j\] is 1: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Issue #9520: with --arrays-uf-always, reading an array constant of arrays at a
+symbolic index gave a spurious counterexample. The constraint of the array
+constant at index i is the equality of arrays { { 1, 1 }, { 1, 1 } }[i] =
+{ 1, 1 }, which merges equivalence classes. Its element-wise constraints need
+the indices of both classes, including the index 0 of the read.

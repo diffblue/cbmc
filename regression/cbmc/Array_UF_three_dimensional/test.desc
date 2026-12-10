@@ -1,0 +1,15 @@
+CORE
+main.c
+--arrays-uf-always
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+As Array_UF_multi_dimensional, with three dimensions: the element-wise
+constraints of the equalities of arrays that the Ackermann constraints of
+the outer dimensions yield are themselves equalities of arrays, and merge
+equivalence classes, which brings further indices into their index sets.
+The array decision procedure has to repeat adding constraints until no such
+changes happen.

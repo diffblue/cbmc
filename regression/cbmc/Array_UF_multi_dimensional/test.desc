@@ -1,4 +1,4 @@
-KNOWNBUG
+CORE thorough-cprover-smt-backend
 main.c
 --arrays-uf-always
 ^EXIT=0$
@@ -8,7 +8,9 @@ main.c
 ^warning: ignoring
 --
 With --arrays-uf-always, a read from a two-dimensional array at indices that
-equal the indices of a preceding write, but are different terms, is not
-constrained to yield the written value: the propositional back-end reports a
-spurious counterexample. Without --arrays-uf-always, and with --z3, the
-assertion is proved.
+equal the indices of a preceding write, but are different terms, must yield
+the written value. The Ackermann constraint i = j1 => a[i] = a[j1] for the
+outer dimension is an equality of arrays, which the array decision procedure
+must in turn constrain element-wise, at the indices of both dimensions.
+With --cprover-smt2, smt2_solver does not complete within 20 minutes on the
+SMT-LIB formula, which initialises the global array element by element.
