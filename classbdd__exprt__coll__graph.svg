@@ -154,8 +154,8 @@
 <g id="Node000008" class="node">
 <title>Node8</title>
 <g id="a_Node000008"><a xlink:title=" ">
-<polygon fill="white" stroke="#666666" points="213.55,-308.5 133.05,-308.5 133.05,-287.75 213.55,-287.75 213.55,-308.5"/>
-<text xml:space="preserve" text-anchor="middle" x="173.3" y="-295" font-family="Helvetica,sans-Serif" font-size="10.00">std::list&lt; T &gt;</text>
+<polygon fill="white" stroke="#666666" points="221.05,-308.5 125.55,-308.5 125.55,-287.75 221.05,-287.75 221.05,-308.5"/>
+<text xml:space="preserve" text-anchor="middle" x="173.3" y="-295" font-family="Helvetica,sans-Serif" font-size="10.00">std::deque&lt; T &gt;</text>
 </a>
 </g>
 </g>
@@ -163,7 +163,7 @@
 <g id="edge8_Node000008_Node000006" class="edge">
 <title>Node6&#45;&gt;Node8</title>
 <g id="a_edge8_Node000008_Node000006"><a xlink:title=" ">
-<path fill="none" stroke="#9a32cd" stroke-dasharray="5,2" d="M40.37,-279.63C65.24,-283.11 103.78,-288.52 132.8,-292.59"/>
+<path fill="none" stroke="#9a32cd" stroke-dasharray="5,2" d="M40.41,-279.63C63.2,-282.83 97.44,-287.63 125.32,-291.54"/>
 <polygon fill="#9a32cd" stroke="#9a32cd" points="40.94,-276.17 30.55,-278.25 39.97,-283.1 40.94,-276.17"/>
 </a>
 </g>
@@ -212,8 +212,8 @@
 <g id="Node000007" class="node">
 <title>Node7</title>
 <g id="a_Node000007"><a xlink:title=" ">
-<polygon fill="white" stroke="#666666" points="501.8,-321.88 393.55,-321.88 393.55,-288.38 501.8,-288.38 501.8,-321.88"/>
-<text xml:space="preserve" text-anchor="start" x="401.55" y="-308.38" font-family="Helvetica,sans-Serif" font-size="10.00">std::list&lt; mini_bdd</text>
+<polygon fill="white" stroke="#666666" points="509.3,-321.88 386.05,-321.88 386.05,-288.38 509.3,-288.38 509.3,-321.88"/>
+<text xml:space="preserve" text-anchor="start" x="394.05" y="-308.38" font-family="Helvetica,sans-Serif" font-size="10.00">std::deque&lt; mini_bdd</text>
 <text xml:space="preserve" text-anchor="middle" x="447.68" y="-295.62" font-family="Helvetica,sans-Serif" font-size="10.00">_nodet &gt;</text>
 </a>
 </g>
@@ -222,8 +222,8 @@
 <g id="edge6_Node000003_Node000007" class="edge">
 <title>Node7&#45;&gt;Node3</title>
 <g id="a_edge6_Node000003_Node000007"><a xlink:title=" ">
-<path fill="none" stroke="#9a32cd" stroke-dasharray="5,2" d="M513.43,-298.78C551.19,-294.25 599.51,-286.99 641.55,-276.12 653.73,-272.98 666.85,-268.29 677.84,-263.96"/>
-<polygon fill="#9a32cd" stroke="#9a32cd" points="513.1,-295.3 503.58,-299.93 513.91,-302.25 513.1,-295.3"/>
+<path fill="none" stroke="#9a32cd" stroke-dasharray="5,2" d="M520.76,-297.88C557.31,-293.31 602.18,-286.3 641.55,-276.12 653.73,-272.98 666.85,-268.29 677.84,-263.96"/>
+<polygon fill="#9a32cd" stroke="#9a32cd" points="520.71,-294.37 511.2,-299.04 521.55,-301.31 520.71,-294.37"/>
 </a>
 </g>
 <text xml:space="preserve" text-anchor="start" x="570.18" y="-302.62" font-family="Helvetica,sans-Serif" font-size="10.00" fill="grey">nodes</text>
@@ -232,8 +232,8 @@
 <g id="edge7_Node000007_Node000008" class="edge">
 <title>Node8&#45;&gt;Node7</title>
 <g id="a_edge7_Node000007_Node000008"><a xlink:title=" ">
-<path fill="none" stroke="orange" stroke-dasharray="5,2" d="M225.26,-299.43C273.22,-300.67 344.75,-302.51 393.44,-303.76"/>
-<polygon fill="orange" stroke="orange" points="225.51,-295.94 215.42,-299.18 225.33,-302.94 225.51,-295.94"/>
+<path fill="none" stroke="orange" stroke-dasharray="5,2" d="M232.8,-299.63C277.91,-300.79 340.11,-302.39 385.8,-303.56"/>
+<polygon fill="orange" stroke="orange" points="233.03,-296.13 222.95,-299.38 232.85,-303.13 233.03,-296.13"/>
 </a>
 </g>
 <text xml:space="preserve" text-anchor="start" x="257.43" y="-309.31" font-family="Helvetica,sans-Serif" font-size="10.00" fill="grey">&lt; mini_bdd_nodet &gt;</text>
