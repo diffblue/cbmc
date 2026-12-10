@@ -298,23 +298,89 @@ void arrayst::add_array_constraints()
   // reduce initial index map
   update_index_map(true);
 
-  // add constraints for if, with, array_of, lambda
-  std::set<std::size_t> roots_to_process, updated_roots;
+  std::set<std::size_t> roots_to_process;
   for(std::size_t i=0; i<arrays.size(); i++)
     roots_to_process.insert(arrays.find_number(i));
+
+  // The elements of nested arrays (arrays of arrays) are arrays: converting
+  // the constraints added below then records further array equalities, which
+  // add arrays and indices, and merge equivalence classes. Repeat until the
+  // constraints of each array and of each array equality have been added for
+  // the final index set of its equivalence class.
+  constrained_index_setst constrained_index_sets;
+  std::size_t constrained_equalities = 0;
+  while(!roots_to_process.empty() ||
+        constrained_equalities < array_equalities.size())
+  {
+    const std::size_t equalities_before = array_equalities.size();
+
+    // add constraints for if, with, array_of, lambda
+    const std::vector<bool> constrained_arrays =
+      add_array_constraints_for_classes(
+        std::move(roots_to_process), constrained_index_sets);
+
+    // add constraints for equalities that are new or whose equivalence class
+    // was processed above
+    std::size_t equality_number = 0;
+    for(const auto &equality : array_equalities)
+    {
+      const std::size_t number = arrays.number(equality.f1);
+      if(
+        equality_number >= constrained_equalities ||
+        (number < constrained_arrays.size() && constrained_arrays[number]))
+      {
+        add_array_constraints_equality(
+          index_map[arrays.find_number(number)], equality);
+      }
+      ++equality_number;
+    }
+    constrained_equalities = equality_number;
+
+    // add the Ackermann constraints
+    add_array_Ackermann_constraints(constrained_arrays);
+
+    // Recording array equalities may have merged equivalence classes: then
+    // the index sets of all members need to be merged into the new roots.
+    if(array_equalities.size() != equalities_before)
+    {
+      update_index_map(true);
+      update_indices.clear();
+    }
+    else
+      update_index_map(false);
+
+    roots_to_process = changed_classes(constrained_index_sets);
+  }
+}
+
+std::vector<bool> arrayst::add_array_constraints_for_classes(
+  std::set<std::size_t> roots_to_process,
+  constrained_index_setst &constrained_index_sets)
+{
+  std::vector<bool> constrained_arrays;
+  std::set<std::size_t> updated_roots;
 
   while(!roots_to_process.empty())
   {
     for(std::size_t i = 0; i < arrays.size(); i++)
     {
-      if(roots_to_process.count(arrays.find_number(i)) == 0)
+      const std::size_t root = arrays.find_number(i);
+      if(roots_to_process.count(root) == 0)
         continue;
 
       // take a copy as arrays may get modified by add_array_constraints
       // in case of nested unbounded arrays
       exprt a = arrays[i];
 
-      add_array_constraints(index_map[arrays.find_number(i)], a);
+      const index_sett &index_set = index_map[root];
+      if(constrained_arrays.size() <= i)
+        constrained_arrays.resize(arrays.size(), false);
+      constrained_arrays[i] = true;
+      if(constrained_index_sets.size() <= i)
+        constrained_index_sets.resize(arrays.size());
+      constrained_index_sets[i] = std::make_pair(root, index_set.size());
+
+      add_array_constraints(index_set, a);
 
       // we have to update before it gets used in the next add_* call
       for(const std::size_t u : update_indices)
@@ -326,21 +392,32 @@ void arrayst::add_array_constraints()
     updated_roots.clear();
   }
 
-  // add constraints for equalities
-  for(const auto &equality : array_equalities)
-  {
-    add_array_constraints_equality(
-      index_map[arrays.find_number(equality.f1)],
-      equality);
-
-    // update_index_map should not be necessary here
-  }
-
-  // add the Ackermann constraints
-  add_array_Ackermann_constraints();
+  return constrained_arrays;
 }
 
-void arrayst::add_array_Ackermann_constraints()
+std::set<std::size_t>
+arrayst::changed_classes(const constrained_index_setst &constrained_index_sets)
+{
+  std::set<std::size_t> roots;
+
+  for(std::size_t i = 0; i < arrays.size(); i++)
+  {
+    const std::size_t root = arrays.find_number(i);
+
+    // index sets only grow, hence the same root and size imply the same set
+    if(
+      i >= constrained_index_sets.size() ||
+      constrained_index_sets[i] != std::make_pair(root, index_map[root].size()))
+    {
+      roots.insert(root);
+    }
+  }
+
+  return roots;
+}
+
+void arrayst::add_array_Ackermann_constraints(
+  const std::vector<bool> &arrays_to_constrain)
 {
   // this is quadratic!
 
@@ -349,8 +426,11 @@ void arrayst::add_array_Ackermann_constraints()
 #endif
 
   // iterate over arrays
-  for(std::size_t i=0; i<arrays.size(); i++)
+  for(std::size_t i = 0; i < arrays_to_constrain.size(); i++)
   {
+    if(!arrays_to_constrain[i])
+      continue;
+
     const index_sett &index_set=index_map[arrays.find_number(i)];
 
 #ifdef DEBUG

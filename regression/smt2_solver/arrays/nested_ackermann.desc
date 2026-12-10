@@ -1,0 +1,15 @@
+CORE
+nested_ackermann.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^unsat$
+--
+^sat$
+^\(error
+--
+Issue #4749: smt2_solver reported sat. The only constraint that relates
+(select b i) and (select b j) is the Ackermann constraint
+(= i j) => (= (select b i) (select b j)) of the array decision procedure. It is
+an equality of arrays, which must in turn be constrained element-wise, here at
+the index #x01.
