@@ -1,0 +1,12 @@
+CORE
+main.c
+--mm tso -DLFENCE
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 43 store buffering: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+lfence only orders loads before later loads and stores. It used to be
+modeled as a full fence, which prevented store buffering.

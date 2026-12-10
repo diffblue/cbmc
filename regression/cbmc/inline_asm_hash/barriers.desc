@@ -1,0 +1,16 @@
+CORE
+barriers.i
+--arch arm64 --show-goto-functions
+^EXIT=0$
+^SIGNAL=0$
+^ *FENCE RR RW$
+^ *FENCE WW$
+^ *FENCE WW RR RW WR$
+^ *FENCE$
+^approximating inline assembly statement at file barriers\.i line 8 function main: instruction 'dmb' is not modeled
+--
+^warning: ignoring
+^approximating inline assembly statement at file barriers\.i line [4-7] function
+--
+The immediate forms of the options of dmb, dsb, and isb are modeled like the
+named options; reserved options are not modeled.
