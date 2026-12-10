@@ -4051,6 +4051,29 @@ void c_typecheck_baset::typecheck_function_call_arguments(
     throw 0;
   }
 
+  // C11 6.5.2.2p7: arguments that match the ellipsis of a prototype undergo
+  // the default argument promotions. Calls through a declaration without a
+  // prototype (an ellipsis without named parameters) are left unchanged, as
+  // the callee may be a K&R definition with a parameter of type float.
+  // Compiler builtins and CPROVER primitives that are declared with an
+  // ellipsis are not variadic C functions: for example, the second argument
+  // of __builtin_va_start must remain the parameter itself, and
+  // __CPROVER_fpclassify must see the type of its argument. Their arguments
+  // are not promoted either.
+  bool apply_default_promotions = code_type.has_ellipsis() &&
+                                  !parameters.empty() && !code_type.is_KnR() &&
+                                  !code_type.get_bool(ID_C_incomplete);
+  if(apply_default_promotions && f_op.id() == ID_symbol)
+  {
+    const irep_idt &identifier = to_symbol_expr(f_op).get_identifier();
+    if(
+      identifier.starts_with("__builtin_") ||
+      identifier.starts_with(CPROVER_PREFIX) || identifier == "__va_start")
+    {
+      apply_default_promotions = false;
+    }
+  }
+
   for(std::size_t i=0; i<arguments.size(); i++)
   {
     exprt &op=arguments[i];
@@ -4082,6 +4105,19 @@ void c_typecheck_baset::typecheck_function_call_arguments(
         auto dest_type = pointer_type(void_type());
         dest_type.base_type().set(ID_C_constant, true);
         implicit_typecast(op, dest_type);
+      }
+      else if(apply_default_promotions)
+      {
+        // C11 6.5.2.2p6-7: the integer promotions are performed, and
+        // arguments of type float are promoted to double.
+        implicit_typecast_arithmetic(op);
+
+        if(
+          op.type().id() == ID_floatbv &&
+          op.type().get(ID_C_c_type) == ID_float)
+        {
+          implicit_typecast(op, double_type());
+        }
       }
     }
   }
