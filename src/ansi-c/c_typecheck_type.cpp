@@ -460,23 +460,19 @@ void c_typecheck_baset::typecheck_bitint_type(typet &type)
     }
   }
 
-  // These get padded up, much like _Bool.
-  // The padding is implementation-defined,
-  // and takes unspecified values.
-  auto bytes = (width_int % 8) == 0 ? width_int / 8 : width_int / 8 + 1;
+  // C23 6.7.2p5: at most BITINT_MAXWIDTH
+  if(width_int > bitint_max_width())
+  {
+    throw errort().with_location(source_location)
+      << "_BitInt width " << width_int << " is larger than BITINT_MAXWIDTH ("
+      << bitint_max_width() << ")";
+  }
 
-  // We pad up to until the number of bytes is a power of two.
-  auto bytes_padded = power(2, bytes == 1 ? 0 : address_bits(bytes));
-
-  auto width = 8 * bytes_padded;
-
-  type.set(ID_width, integer2string(width));
-  type.set(ID_C_c_type, type.id());
-  type.id(ID_bv);
-
-  // We remember the original number of bits before padding,
-  // since these determine semantics
-  type.set(ID_C_c_bitint_width, integer2string(width_int));
+  // Objects take the size and alignment that the ABI prescribes, with
+  // padding bits that take unspecified values (see bitint_type).
+  typet result = bitint_type(numeric_cast_v<std::size_t>(width_int), is_signed);
+  result.add_source_location() = type.source_location();
+  type.swap(result);
 }
 
 void c_typecheck_baset::typecheck_code_type(code_typet &type)
@@ -1652,6 +1648,12 @@ void c_typecheck_baset::typecheck_typeof_type(typet &type)
     }
 
     type.swap(expr.type());
+
+    // the value of an expression of bit-precise integer type may have the
+    // type of the value (see bitint_value_type), objects have the type of
+    // objects
+    if(is_bitint_type(type))
+      type = bitint_object_type(type);
   }
 
   type.add_source_location()=source_location;
