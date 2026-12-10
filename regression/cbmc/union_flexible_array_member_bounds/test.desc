@@ -1,0 +1,25 @@
+CORE broken-smt-backend no-new-smt
+main.c
+--bounds-check --pointer-check --little-endian
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.array_bounds\.\d+\] line 43 array dynamic object upper bound in .*: SUCCESS$
+^\[main\.array_bounds\.\d+\] line 46 array dynamic object upper bound in .*: FAILURE$
+^\[main\.array_bounds\.\d+\] line 49 array dynamic object upper bound in .*: SUCCESS$
+^\[main\.array_bounds\.\d+\] line 52 array dynamic object upper bound in .*: FAILURE$
+^\[main\.array_bounds\.\d+\] line 55 array upper bound in .*: FAILURE$
+^\[main\.array_bounds\.\d+\] line 61 array upper bound in .*: FAILURE$
+^\[main\.array_bounds\.\d+\] line 67 array upper bound in .*: FAILURE$
+^\[main\.array_bounds\.\d+\] line 70 array 'f'\.s upper bound in .*: FAILURE$
+^VERIFICATION FAILED$
+--
+^\[main\..*\] line (43|49|58|64) .*: FAILURE$
+^\[main\.pointer_dereference\.\d+\] .*: FAILURE$
+^warning: ignoring
+--
+Accesses to flexible array members of unions (a GCC and Clang extension) are
+checked like those to flexible array members of structs: accesses within the
+object (lines 43, 49, 58, 64) succeed, accesses beyond it fail.
+The SMT back-ends cannot encode the zero-width type of the union in struct
+EntryArrayObject (as for zero-width structs), and the new SMT back-end does
+not support the concatenation expressions this test requires.

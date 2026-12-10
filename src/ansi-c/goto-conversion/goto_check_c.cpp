@@ -34,6 +34,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <goto-programs/goto_model.h>
 #include <goto-programs/remove_skip.h>
+#include <goto-programs/rewrite_union.h>
 
 #include <analyses/local_bitvector_analysis.h>
 #include <ansi-c/c_expr.h>
@@ -1693,10 +1694,12 @@ void goto_check_ct::bounds_check_index(
   {
   }
   else if(
-    expr.array().id() == ID_member &&
+    (expr.array().id() == ID_member ||
+     is_union_member_byte_extract(expr.array())) &&
     (size == 0 || array_type.get_bool(ID_C_flexible_array_member)))
   {
-    // a variable sized struct member
+    // a variable sized struct or union member (rewrite_union has replaced
+    // accesses to union members by byte extracts)
     //
     // Excerpt from the C standard on flexible array members:
     // However, when a . (or ->) operator has a left operand that is (a pointer
