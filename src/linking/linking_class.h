@@ -68,6 +68,18 @@ protected:
   std::unordered_map<irep_idt, irep_idt> rename_symbols(
     const symbol_table_baset &,
     const std::unordered_set<irep_idt> &needs_to_be_renamed);
+
+  /// Renames the function definitions of \p src_symbol_table that collide
+  /// with a function definition in `main_symbol_table` when either is an
+  /// inline definition and their types differ only in the definitions of the
+  /// struct or union tags they refer to (because the translation units define
+  /// the tags differently).
+  /// \param src_symbol_table: the symbol table being linked in
+  /// \param [in,out] new_identifiers: renaming of symbols of
+  ///   \p src_symbol_table, extended by the renamed functions
+  void rename_inline_definitions(
+    const symbol_table_baset &src_symbol_table,
+    std::unordered_map<irep_idt, irep_idt> &new_identifiers);
   void copy_symbols(
     const symbol_table_baset &,
     const std::unordered_map<irep_idt, irep_idt> &);
