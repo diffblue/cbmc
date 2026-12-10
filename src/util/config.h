@@ -23,7 +23,7 @@ class symbol_table_baset;
 // Options that are handled by configt are documented here.
 
 #define OPT_CONFIG_C_CPP                                                       \
-  "D:I:(include)(function)"                                                    \
+  "D:I:(include):(function)"                                                   \
   "(c89)(c99)(c11)(c17)(c23)(cpp98)(cpp03)(cpp11)"                             \
   "(unsigned-char)"                                                            \
   "(round-to-even)(round-to-nearest)"                                          \
