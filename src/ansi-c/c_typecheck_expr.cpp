@@ -11,6 +11,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <util/arith_tools.h>
 #include <util/bitvector_expr.h>
+#include <util/byte_operators.h>
 #include <util/c_types.h>
 #include <util/config.h>
 #include <util/cprover_prefix.h>
@@ -1248,6 +1249,28 @@ void c_typecheck_baset::typecheck_expr_typecast(exprt &expr)
     return; // it's ok
 
   // vectors?
+
+  if(expr_type.id() == ID_vector || op_type.id() == ID_vector)
+  {
+    // GCC permits casts between vector types and between a vector type and
+    // an integer type of the same size, which reinterpret the bits (unlike
+    // conversions between element types).
+    const auto expr_bits = pointer_offset_bits(expr_type, *this);
+    if(
+      expr_bits.has_value() &&
+      expr_bits == pointer_offset_bits(op_type, *this) &&
+      (op_type.id() == ID_vector ||
+       can_cast_type<integer_bitvector_typet>(op_type)) &&
+      (expr_type.id() == ID_vector ||
+       can_cast_type<integer_bitvector_typet>(expr_type)))
+    {
+      source_locationt source_location = expr.source_location();
+      exprt bit_cast = bit_cast_exprt{op, expr_type}.lower();
+      bit_cast.add_source_location() = std::move(source_location);
+      expr.swap(bit_cast);
+      return;
+    }
+  }
 
   if(expr_type.id()==ID_vector)
   {
