@@ -1,4 +1,5 @@
 SRC = casting_replace_symbol.cpp \
+      initializer_references.cpp \
       linking.cpp \
       linking_diagnostics.cpp \
       remove_internal_symbols.cpp \

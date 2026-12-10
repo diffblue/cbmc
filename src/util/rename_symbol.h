@@ -57,6 +57,13 @@ public:
     return rename(dest);
   }
 
+  /// \return True if, and only if, no identifier is to be renamed, so that
+  ///   renaming does not change any expression or type.
+  bool empty() const
+  {
+    return expr_map.empty() && type_map.empty();
+  }
+
   rename_symbolt();
   virtual ~rename_symbolt();
 
