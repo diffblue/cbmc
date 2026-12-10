@@ -171,7 +171,7 @@ var searchData=
   ['match_5fnot_5fenough_5farguments_5fwarning_168',['match_not_enough_arguments_warning',['../classinlining__decoratort.html#a99c2d36bf3d006b851f1443cec744cb8',1,'inlining_decoratort']]],
   ['match_5frecursive_5fcall_5fwarning_169',['match_recursive_call_warning',['../classinlining__decoratort.html#a8ffed704f834126a326ed932b3d6add1',1,'inlining_decoratort']]],
   ['match_5fup_170',['match_up',['../structmemory__snapshot__harness__generatort_1_1source__location__matcht.html#a2d440280e53dd2b3d4824f6170e80c5f',1,'memory_snapshot_harness_generatort::source_location_matcht']]],
-  ['matches_171',['matches',['../structlevenshtein__automatont.html#a79a77a3a2dbda6ab5dadff8a95637033',1,'levenshtein_automatont']]],
+  ['matches_171',['matches',['../structlevenshtein__automatont.html#a84069ca9aa561454cb3218562a0a60f6',1,'levenshtein_automatont']]],
   ['matcht_172',['matcht',['../structcpp__typecheck__resolvet_1_1matcht.html#a6e89c503ef0262e097587661609140e4',1,'cpp_typecheck_resolvet::matcht']]],
   ['mathematical_5ffunction_5ftypet_173',['mathematical_function_typet',['../classmathematical__function__typet.html#abb4b20fd271113bc677239511e24b990',1,'mathematical_function_typet']]],
   ['max_174',['max',['../classconstant__interval__exprt.html#a0540efcaf99f1ec17a9cea601d22e940',1,'constant_interval_exprt']]],

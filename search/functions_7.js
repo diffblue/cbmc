@@ -256,7 +256,7 @@ var searchData=
   ['get_5fdynamic_5fobjects_253',['get_dynamic_objects',['../classpointer__logict.html#ab65b8bd62545e4222f3c3879fd41f7f3',1,'pointer_logict']]],
   ['get_5fdynamic_5ftypes_254',['get_dynamic_types',['../classinterpretert.html#a86462a495f68e0869ea15973d598b36a',1,'interpretert']]],
   ['get_5fe_255',['get_e',['../classfloatbv__typet.html#a7f0f17e749a233031d2996bf53570524',1,'floatbv_typet']]],
-  ['get_5fedit_5fdistance_256',['get_edit_distance',['../structlevenshtein__automatont.html#a72c0ac6b9cb9e6c5cd5e85919b4be486',1,'levenshtein_automatont']]],
+  ['get_5fedit_5fdistance_256',['get_edit_distance',['../structlevenshtein__automatont.html#a2ac92ec2ecdfbac9c99ddeec5e3310c4',1,'levenshtein_automatont']]],
   ['get_5felement_257',['get_element',['../classxmlt.html#a9b6e1480f9bbb93ee435ce3438615a66',1,'xmlt']]],
   ['get_5felements_258',['get_elements',['../classuncaught__exceptions__domaint.html#a8c4a55c6039f76ccfc165525328dcebd',1,'uncaught_exceptions_domaint']]],
   ['get_5fend_5ffunction_259',['get_end_function',['../classgoto__programt.html#a7c344354fdf840474d1762c8c7b33dd5',1,'goto_programt::get_end_function()'],['../classgoto__programt.html#ab4bf9fd9856ae248bceddabd98179825',1,'goto_programt::get_end_function() const']]],

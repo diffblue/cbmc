@@ -112,10 +112,10 @@ $(function(){initNavTree('structlevenshtein__automatont.html','','structlevensht
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a14a1f7ade33a02bf7e11ce2b404f0aa4" id="r_a14a1f7ade33a02bf7e11ce2b404f0aa4"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a14a1f7ade33a02bf7e11ce2b404f0aa4">levenshtein_automatont</a> (const std::string &amp;string, std::size_t allowed_errors=2)</td></tr>
-<tr class="memitem:a79a77a3a2dbda6ab5dadff8a95637033" id="r_a79a77a3a2dbda6ab5dadff8a95637033"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a79a77a3a2dbda6ab5dadff8a95637033">matches</a> (const std::string &amp;string) const</td></tr>
-<tr class="memitem:a72c0ac6b9cb9e6c5cd5e85919b4be486" id="r_a72c0ac6b9cb9e6c5cd5e85919b4be486"><td class="memItemLeft" align="right" valign="top">std::optional&lt; std::size_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a72c0ac6b9cb9e6c5cd5e85919b4be486">get_edit_distance</a> (const std::string &amp;string) const</td></tr>
-<tr class="memitem:a76e89c8b969088e90d7df4393c65ef32" id="r_a76e89c8b969088e90d7df4393c65ef32"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a76e89c8b969088e90d7df4393c65ef32">dump_automaton_dot_to</a> (std::ostream &amp;out)</td></tr>
+<tr class="memitem:a19cb215ec66054c2d8ab216d379e7bd1" id="r_a19cb215ec66054c2d8ab216d379e7bd1"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a19cb215ec66054c2d8ab216d379e7bd1">levenshtein_automatont</a> (std::string_view string, std::size_t allowed_errors=2)</td></tr>
+<tr class="memitem:a84069ca9aa561454cb3218562a0a60f6" id="r_a84069ca9aa561454cb3218562a0a60f6"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a84069ca9aa561454cb3218562a0a60f6">matches</a> (std::string_view string) const</td></tr>
+<tr class="memitem:a2ac92ec2ecdfbac9c99ddeec5e3310c4" id="r_a2ac92ec2ecdfbac9c99ddeec5e3310c4"><td class="memItemLeft" align="right" valign="top">std::optional&lt; std::size_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2ac92ec2ecdfbac9c99ddeec5e3310c4">get_edit_distance</a> (std::string_view string) const</td></tr>
+<tr class="memitem:ad42cdef3636bba58f337ca64379b4560" id="r_ad42cdef3636bba58f337ca64379b4560"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad42cdef3636bba58f337ca64379b4560">dump_automaton_dot_to</a> (std::ostream &amp;out) const</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-types" class="groupheader"><a id="pri-types" name="pri-types"></a>
 Private Types</h2></td></tr>
@@ -157,8 +157,8 @@ Private Attributes</h2></td></tr>
 </div>
 </div>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a14a1f7ade33a02bf7e11ce2b404f0aa4" name="a14a1f7ade33a02bf7e11ce2b404f0aa4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a14a1f7ade33a02bf7e11ce2b404f0aa4">&#9670;&#160;</a></span>levenshtein_automatont()</h2>
+<a id="a19cb215ec66054c2d8ab216d379e7bd1" name="a19cb215ec66054c2d8ab216d379e7bd1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a19cb215ec66054c2d8ab216d379e7bd1">&#9670;&#160;</a></span>levenshtein_automatont()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -166,7 +166,7 @@ Private Attributes</h2></td></tr>
         <tr>
           <td class="memname">levenshtein_automatont::levenshtein_automatont </td>
           <td>(</td>
-          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>string</em></span>, </td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>string</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -181,8 +181,8 @@ Private Attributes</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a76e89c8b969088e90d7df4393c65ef32" name="a76e89c8b969088e90d7df4393c65ef32"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a76e89c8b969088e90d7df4393c65ef32">&#9670;&#160;</a></span>dump_automaton_dot_to()</h2>
+<a id="ad42cdef3636bba58f337ca64379b4560" name="ad42cdef3636bba58f337ca64379b4560"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad42cdef3636bba58f337ca64379b4560">&#9670;&#160;</a></span>dump_automaton_dot_to()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -194,7 +194,7 @@ Private Attributes</h2></td></tr>
           <td class="memname">void levenshtein_automatont::dump_automaton_dot_to </td>
           <td>(</td>
           <td class="paramtype">std::ostream &amp;</td>          <td class="paramname"><span class="paramname"><em>out</em></span></td><td>)</td>
-          <td></td>
+          <td> const</td>
         </tr>
       </table>
   </td>
@@ -208,8 +208,8 @@ Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a72c0ac6b9cb9e6c5cd5e85919b4be486" name="a72c0ac6b9cb9e6c5cd5e85919b4be486"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a72c0ac6b9cb9e6c5cd5e85919b4be486">&#9670;&#160;</a></span>get_edit_distance()</h2>
+<a id="a2ac92ec2ecdfbac9c99ddeec5e3310c4" name="a2ac92ec2ecdfbac9c99ddeec5e3310c4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2ac92ec2ecdfbac9c99ddeec5e3310c4">&#9670;&#160;</a></span>get_edit_distance()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -217,7 +217,7 @@ Private Attributes</h2></td></tr>
         <tr>
           <td class="memname">std::optional&lt; std::size_t &gt; levenshtein_automatont::get_edit_distance </td>
           <td>(</td>
-          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>string</em></span></td><td>)</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>string</em></span></td><td>)</td>
           <td> const</td>
         </tr>
       </table>
@@ -227,8 +227,8 @@ Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a79a77a3a2dbda6ab5dadff8a95637033" name="a79a77a3a2dbda6ab5dadff8a95637033"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a79a77a3a2dbda6ab5dadff8a95637033">&#9670;&#160;</a></span>matches()</h2>
+<a id="a84069ca9aa561454cb3218562a0a60f6" name="a84069ca9aa561454cb3218562a0a60f6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a84069ca9aa561454cb3218562a0a60f6">&#9670;&#160;</a></span>matches()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -236,7 +236,7 @@ Private Attributes</h2></td></tr>
         <tr>
           <td class="memname">bool levenshtein_automatont::matches </td>
           <td>(</td>
-          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>string</em></span></td><td>)</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>string</em></span></td><td>)</td>
           <td> const</td>
         </tr>
       </table>

@@ -205,7 +205,7 @@ var searchData=
   ['level_5fstring_202',['level_string',['../classui__message__handlert.html#a25b6b3149bf17e382ea0631f56e912bb',1,'ui_message_handlert']]],
   ['levels_203',['levels',['../classsharing__mapt.html#ac1b88bcb4cc58f8bcb67b420e102506a',1,'sharing_mapt::levels'],['../classsmt__push__commandt.html#a9434989d4d92bbf1ef75eb1988271408',1,'smt_push_commandt::levels()'],['../classsmt__pop__commandt.html#a27aa2d2e4518965ee801f90f53eda36e',1,'smt_pop_commandt::levels()']]],
   ['levelt_204',['levelt',['../renamed_8h.html#a12b6f080eb6cdc36761e4d2ca8cec5f7',1,'renamed.h']]],
-  ['levenshtein_5fautomatont_205',['levenshtein_automatont',['../structlevenshtein__automatont.html',1,'levenshtein_automatont'],['../structlevenshtein__automatont.html#a14a1f7ade33a02bf7e11ce2b404f0aa4',1,'levenshtein_automatont::levenshtein_automatont()']]],
+  ['levenshtein_5fautomatont_205',['levenshtein_automatont',['../structlevenshtein__automatont.html',1,'levenshtein_automatont'],['../structlevenshtein__automatont.html#a19cb215ec66054c2d8ab216d379e7bd1',1,'levenshtein_automatont::levenshtein_automatont()']]],
   ['lex_206',['lex',['../class_parser.html#a5f60b827c61c71f01df042a656d310a1',1,'Parser']]],
   ['lexical_5floops_2eh_207',['lexical_loops.h',['../lexical__loops_8h.html',1,'']]],
   ['lexical_5floops_5ftemplatet_208',['lexical_loops_templatet',['../classlexical__loops__templatet.html',1,'lexical_loops_templatet&lt; P, T, C &gt;'],['../classlexical__loops__templatet.html#a2ac83787eb8dd0a6fb0a413dfc68fa8d',1,'lexical_loops_templatet::lexical_loops_templatet()=default'],['../classlexical__loops__templatet.html#a20f8cd85de90f59a3d3afd259521dc99',1,'lexical_loops_templatet::lexical_loops_templatet(P &amp;program)']]],
