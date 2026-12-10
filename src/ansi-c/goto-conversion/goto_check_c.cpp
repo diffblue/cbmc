@@ -183,7 +183,8 @@ protected:
   void bounds_check_bit_count(const unary_exprt &, const guardt &);
   void div_by_zero_check(const div_exprt &, const guardt &);
   void float_div_by_zero_check(const div_exprt &, const guardt &);
-  void mod_by_zero_check(const mod_exprt &, const guardt &);
+  /// Check the divisor of \p expr, a mod_exprt or floor_mod_exprt.
+  void mod_by_zero_check(const binary_exprt &expr, const guardt &);
   void mod_overflow_check(const mod_exprt &, const guardt &);
   void enum_range_check(const exprt &, const guardt &, bool is_assigned);
   void undefined_shift_check(const shift_exprt &, const guardt &);
@@ -641,7 +642,7 @@ void goto_check_ct::undefined_shift_check(
 }
 
 void goto_check_ct::mod_by_zero_check(
-  const mod_exprt &expr,
+  const binary_exprt &expr,
   const guardt &guard)
 {
   if(!enable_div_by_zero_check)
@@ -649,8 +650,9 @@ void goto_check_ct::mod_by_zero_check(
 
   // add divison by zero subgoal
 
-  exprt zero = from_integer(0, expr.divisor().type());
-  const notequal_exprt inequality(expr.divisor(), std::move(zero));
+  const exprt &divisor = expr.op1();
+  exprt zero = from_integer(0, divisor.type());
+  const notequal_exprt inequality(divisor, std::move(zero));
 
   add_guarded_property(
     inequality,
@@ -2053,6 +2055,11 @@ void goto_check_ct::check_rec(
   {
     mod_by_zero_check(to_mod_expr(expr), guard);
     mod_overflow_check(to_mod_expr(expr), guard);
+  }
+  else if(expr.id() == ID_floor_mod)
+  {
+    // The result of INT_MIN floor_mod -1 is zero, so there is no overflow.
+    mod_by_zero_check(to_floor_mod_expr(expr), guard);
   }
   else if(
     expr.id() == ID_plus || expr.id() == ID_minus || expr.id() == ID_mult ||

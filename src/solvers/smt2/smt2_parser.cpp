@@ -1030,7 +1030,10 @@ exprt smt2_parsert::bv_division(
     if_exprt(divisor_is_zero, all_ones, division_result));
 }
 
-exprt smt2_parsert::bv_mod(const exprt::operandst &operands, bool is_signed)
+exprt smt2_parsert::bv_mod(
+  const exprt::operandst &operands,
+  bool is_signed,
+  bool sign_of_divisor)
 {
   if(operands.size() != 2)
     throw error() << "bitvector modulo expects two operands";
@@ -1042,13 +1045,18 @@ exprt smt2_parsert::bv_mod(const exprt::operandst &operands, bool is_signed)
 
   exprt mod_result;
 
-  // bvurem and bvsrem match our mod_exprt.
-  // bvsmod doesn't.
+  // bvurem and bvsrem match our mod_exprt, whose result has the sign
+  // of the dividend; bvsmod matches floor_mod_exprt, whose result has
+  // the sign of the divisor.
   if(is_signed)
   {
     auto signed_operands = cast_bv_to_signed({dividend, divisor});
-    mod_result =
-      cast_bv_to_unsigned(mod_exprt(signed_operands[0], signed_operands[1]));
+    if(sign_of_divisor)
+      mod_result = cast_bv_to_unsigned(
+        floor_mod_exprt(signed_operands[0], signed_operands[1]));
+    else
+      mod_result =
+        cast_bv_to_unsigned(mod_exprt(signed_operands[0], signed_operands[1]));
   }
   else
     mod_result = mod_exprt(dividend, divisor);
@@ -1266,12 +1274,11 @@ void smt2_parsert::setup_expressions()
   expressions["/"] = [this] { return binary(ID_div, operands()); };
   expressions["div"] = [this] { return binary(ID_div, operands()); };
 
-  expressions["bvsrem"] = [this] { return bv_mod(operands(), true); };
-  expressions["bvurem"] = [this] { return bv_mod(operands(), false); };
+  expressions["bvsrem"] = [this] { return bv_mod(operands(), true, false); };
+  expressions["bvurem"] = [this] { return bv_mod(operands(), false, false); };
 
   // 2's complement signed remainder (sign follows divisor)
-  // We don't have that.
-  expressions["bvsmod"] = [this] { return bv_mod(operands(), true); };
+  expressions["bvsmod"] = [this] { return bv_mod(operands(), true, true); };
 
   expressions["mod"] = [this] {
     // SMT-LIB2 uses Boute's Euclidean definition for mod,

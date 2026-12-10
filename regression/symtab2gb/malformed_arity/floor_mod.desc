@@ -1,0 +1,10 @@
+CORE
+floor_mod.json_symtab
+
+^EXIT=6$
+^SIGNAL=0$
+^malformed symbol table entry .x.: binary expression must have two operands$
+--
+^Invariant check failed
+--
+Rejects a floored modulo with a single operand.

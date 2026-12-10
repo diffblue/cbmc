@@ -4149,6 +4149,7 @@ std::optional<std::string> expr2ct::convert_function(const exprt &src)
     {ID_floatbv_mult, "FLOAT*"},
     {ID_floatbv_plus, "FLOAT+"},
     {ID_floatbv_rem, "FLOAT%"},
+    {ID_floor_mod, "FLOOR_MOD"},
     {ID_gcc_builtin_va_arg, "gcc_builtin_va_arg"},
     {ID_get_may, CPROVER_PREFIX "get_may"},
     {ID_get_must, CPROVER_PREFIX "get_must"},

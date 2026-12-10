@@ -156,6 +156,7 @@ protected:
   convert_floatbv_round_to_integral(const floatbv_round_to_integral_exprt &);
   void convert_mod(const mod_exprt &expr);
   void convert_euclidean_mod(const euclidean_mod_exprt &expr);
+  void convert_floor_mod(const floor_mod_exprt &expr);
   void convert_index(const index_exprt &expr);
   void convert_member(const member_exprt &expr);
 
