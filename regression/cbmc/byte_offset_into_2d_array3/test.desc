@@ -1,0 +1,12 @@
+CORE
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+A byte offset j * 4 + i * 8 into a, with the outer index second and j up to
+3, is not resolved into a[i][j] (past the row for j >= 2) but left to
+byte_extract.
