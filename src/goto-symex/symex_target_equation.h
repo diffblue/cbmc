@@ -48,6 +48,11 @@ public:
     const sourcet &source);
 
   /// \copydoc symex_targett::shared_write()
+  /// Until the first thread is spawned (see spawn()), the step is not
+  /// added at once but kept aside: shared writes only matter for the memory
+  /// model, which is used only if there are threads (see has_threads()),
+  /// and before the first spawn symbolic execution records one for every
+  /// write to an object that is not thread-local, heap objects included.
   virtual void shared_write(
     const exprt &guard,
     const ssa_exprt &ssa_object,
@@ -266,6 +271,8 @@ public:
   void clear()
   {
     SSA_steps.clear();
+    deferred_shared_writes.clear();
+    spawned = false;
   }
 
   bool has_threads() const
@@ -288,6 +295,26 @@ protected:
   // for enforcing sharing in the expressions stored
   merge_irept merge_irep;
   void merge_ireps(SSA_stept &SSA_step);
+
+  /// A shared write recorded before the first thread was spawned
+  struct deferred_shared_writet
+  {
+    /// the number of steps before it
+    std::size_t position;
+    exprt guard;
+    ssa_exprt ssa_object;
+    unsigned atomic_section_id;
+    sourcet source;
+  };
+  /// The shared writes recorded before the first spawn, in their order;
+  /// put into SSA_steps by add_deferred_shared_writes() when a thread is
+  /// spawned, and dropped if none is.
+  std::vector<deferred_shared_writet> deferred_shared_writes;
+  /// Whether a thread was spawned (and shared writes are added at once).
+  bool spawned = false;
+  /// Insert the deferred shared writes into SSA_steps where they would have
+  /// been had they been added when they were recorded.
+  void add_deferred_shared_writes();
 
   // for unique I/O identifiers
   std::size_t io_count = 0;

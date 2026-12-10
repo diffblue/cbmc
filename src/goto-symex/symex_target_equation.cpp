@@ -49,6 +49,13 @@ void symex_target_equationt::shared_write(
   unsigned atomic_section_id,
   const sourcet &source)
 {
+  if(!spawned)
+  {
+    deferred_shared_writes.push_back(
+      {SSA_steps.size(), guard, ssa_object, atomic_section_id, source});
+    return;
+  }
+
   SSA_steps.emplace_back(source, goto_trace_stept::typet::SHARED_WRITE);
   SSA_stept &SSA_step=SSA_steps.back();
 
@@ -59,11 +66,43 @@ void symex_target_equationt::shared_write(
   merge_ireps(SSA_step);
 }
 
+void symex_target_equationt::add_deferred_shared_writes()
+{
+  // Steps are only appended during symbolic execution, so the steps
+  // recorded before a deferred write are the first `position` ones; writes
+  // at the same position keep their order, as each is inserted before the
+  // same following step.
+  SSA_stepst::iterator next = SSA_steps.begin();
+  std::size_t count = 0;
+  for(auto &write : deferred_shared_writes)
+  {
+    for(; count < write.position; ++count)
+    {
+      PRECONDITION(next != SSA_steps.end());
+      ++next;
+    }
+    SSA_stepst::iterator step = SSA_steps.emplace(
+      next, write.source, goto_trace_stept::typet::SHARED_WRITE);
+    step->guard = std::move(write.guard);
+    step->ssa_lhs = std::move(write.ssa_object);
+    step->atomic_section_id = write.atomic_section_id;
+    merge_ireps(*step);
+  }
+  deferred_shared_writes.clear();
+  deferred_shared_writes.shrink_to_fit();
+}
+
 /// spawn a new thread
 void symex_target_equationt::spawn(
   const exprt &guard,
   const sourcet &source)
 {
+  if(!spawned)
+  {
+    add_deferred_shared_writes();
+    spawned = true;
+  }
+
   SSA_steps.emplace_back(source, goto_trace_stept::typet::SPAWN);
   SSA_stept &SSA_step=SSA_steps.back();
   SSA_step.guard=guard;
