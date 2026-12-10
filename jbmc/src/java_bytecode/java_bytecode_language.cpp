@@ -18,9 +18,9 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/symbol_table_builder.h>
 
 #include <goto-programs/class_hierarchy.h>
+#include <goto-programs/initialize_function.h>
 
 #include <json/json_parser.h>
-#include <linking/static_lifetime_init.h>
 
 #include "ci_lazy_methods.h"
 #include "create_array_with_type_intrinsic.h"
