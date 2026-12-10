@@ -1,0 +1,14 @@
+CORE pthread
+main.c
+
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 24 assertion 0: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+pthread_rwlock_tryrdlock and pthread_rwlock_trywrlock ended their atomic
+sections early where they fail; where the lock's state is not constant, as
+with another thread, symex rejected the program ("atomic sections differ
+across branches"). The models now end their sections once.
