@@ -1,0 +1,11 @@
+CORE
+end_of_block.c
+
+^file end_of_block\.c line 4( function main)?: #pragma CPROVER unwind must immediately precede a loop$
+^PARSING ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^Invariant check failed
+--
+A #pragma CPROVER unwind at the end of a block does not apply to any loop.

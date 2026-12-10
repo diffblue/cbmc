@@ -188,6 +188,8 @@ int goto_instrument_parse_optionst::doit()
         if(unwind_given)
           unwindset.parse_unwind(cmdline.get_value("unwind"));
 
+        unwindset.parse_unwind_pragmas(goto_model);
+
         if(unwindset_file_given)
         {
           unwindset.parse_unwindset_file(

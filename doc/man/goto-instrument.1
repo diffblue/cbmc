@@ -859,11 +859,13 @@ empty the function pointer is removed using the standard
 show the loops in the program
 .TP
 \fB\-\-unwind\fR \fInr\fR
-unwind all loops \fInr\fR times
+unwind all loops \fInr\fR times, except for those with a bound from
+\fB#pragma CPROVER unwind\fR or \fB\-\-unwindset\fR
 .TP
 \fB\-\-unwindset\fR [\fIT\fR:]\fIL\fR:\fIB\fR,...
 unwind loop \fIL\fR with a bound of \fIB\fR
-(optionally restricted to thread \fIT\fR)
+(optionally restricted to thread \fIT\fR), overriding a bound from
+\fB#pragma CPROVER unwind\fR
 (use \fB\-\-show\-loops\fR to get the loop IDs)
 .TP
 \fB\-\-unwindset\-file\fR \fIfile\fR

@@ -10,13 +10,14 @@ Author: Daniel Kroening, kroening@kroening.com
 #ifndef CPROVER_ANSI_C_ANSI_C_PARSER_H
 #define CPROVER_ANSI_C_ANSI_C_PARSER_H
 
-#include <map>
-
-#include <util/parser.h>
 #include <util/config.h>
+#include <util/parser.h>
 
 #include "ansi_c_parse_tree.h"
 #include "ansi_c_scope.h"
+
+#include <map>
+#include <optional>
 
 class ansi_c_parsert;
 int yyansi_cparse(ansi_c_parsert &);
@@ -157,8 +158,31 @@ public:
   /// the current CPROVER pragma stack
   void set_pragma_cprover();
 
+  /// \brief Records the bound of a `#pragma CPROVER unwind`, which applies to
+  /// the loop that immediately follows
+  void pragma_cprover_unwind(unsigned bound);
+
+  /// \brief True iff a `#pragma CPROVER unwind` is not yet attached to a loop
+  bool pragma_cprover_unwind_pending() const
+  {
+    return pending_loop_unwind.has_value();
+  }
+
+  /// \brief Attaches the bound of the pending `#pragma CPROVER unwind` to
+  /// \p loop_keyword, the `while`, `do` or `for` token that starts a loop, as
+  /// an `unwind:N` pragma of its source location
+  void pragma_cprover_unwind_attach(exprt &loop_keyword);
+
+  /// \brief Reports that the pending `#pragma CPROVER unwind` is not followed
+  /// by a loop, and discards it
+  void pragma_cprover_unwind_misplaced();
+
 private:
   std::list<std::map<const irep_idt, bool>> pragma_cprover_stack;
+
+  /// Bound and location of a `#pragma CPROVER unwind` that is not yet
+  /// attached to a loop
+  std::optional<std::pair<unsigned, source_locationt>> pending_loop_unwind;
 };
 
 void ansi_c_scanner_init(ansi_c_parsert &);

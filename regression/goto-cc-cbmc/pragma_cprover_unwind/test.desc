@@ -1,0 +1,13 @@
+CORE
+main.c
+--unwind 10 --unwinding-assertions
+^\[main\.unwind\.0\] line 5 unwinding assertion loop 0: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^\[main\.unwind\.1\] .*: FAILURE$
+^warning: ignoring
+--
+The bound of a #pragma CPROVER unwind is part of the goto binary that goto-cc
+writes.

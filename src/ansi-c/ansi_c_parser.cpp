@@ -218,3 +218,26 @@ void ansi_c_parsert::set_pragma_cprover()
     _source_location.add_pragma(full_name);
   }
 }
+
+void ansi_c_parsert::pragma_cprover_unwind(unsigned bound)
+{
+  pending_loop_unwind = {bound, source_location()};
+}
+
+void ansi_c_parsert::pragma_cprover_unwind_attach(exprt &loop_keyword)
+{
+  PRECONDITION(pending_loop_unwind.has_value());
+  // goto_convert copies this pragma to the backwards goto of the loop
+  loop_keyword.add_source_location().add_pragma(
+    "unwind:" + std::to_string(pending_loop_unwind->first));
+  pending_loop_unwind.reset();
+}
+
+void ansi_c_parsert::pragma_cprover_unwind_misplaced()
+{
+  PRECONDITION(pending_loop_unwind.has_value());
+  log.error().source_location = pending_loop_unwind->second;
+  log.error() << "#pragma CPROVER unwind must immediately precede a loop"
+              << messaget::eom;
+  pending_loop_unwind.reset();
+}

@@ -1,0 +1,12 @@
+CORE
+misplaced.c
+
+^file misplaced\.c line 4( function main)?: #pragma CPROVER unwind must immediately precede a loop$
+^PARSING ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^Invariant check failed
+--
+A #pragma CPROVER unwind that is followed by a statement other than a loop is an
+error rather than applying to the next loop.
