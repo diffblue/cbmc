@@ -1,0 +1,11 @@
+CORE smt-backend no-new-smt
+float.c
+--little-endian --cvc5
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+As int-cvc5.desc, for an array of floats, which cvc5 encodes using the FPA
+theory.
