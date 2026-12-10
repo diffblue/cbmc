@@ -275,6 +275,12 @@ SCENARIO("byte_extract_lowering", "[core][util][lowering][byte_extract]")
       unsignedbv_typet(128),
       signedbv_typet(24),
       signedbv_typet(128),
+      // widths that are not a multiple of the byte size: the bits at the
+      // lowest address are the least significant bits of a byte on
+      // little-endian targets, and the most significant ones on big-endian
+      // targets
+      c_bit_field_typet(u8, 5),
+      c_bit_field_typet(u32, 13),
       ieee_float_spect::single_precision().to_type(),
       // generates the correct value, but remains wrapped in a typecast
       // pointer_typet(u64, sizeof(void *) * CHAR_BIT),
@@ -430,6 +436,12 @@ SCENARIO("byte_update_lowering", "[core][util][lowering][byte_update]")
       unsignedbv_typet(128),
       signedbv_typet(24),
       signedbv_typet(128),
+      // widths that are not a multiple of the byte size: the bits at the
+      // lowest address are the least significant bits of a byte on
+      // little-endian targets, and the most significant ones on big-endian
+      // targets
+      c_bit_field_typet(u8, 5),
+      c_bit_field_typet(u32, 13),
       ieee_float_spect::single_precision().to_type(),
       // generates the correct value, but remains wrapped in a typecast
       // pointer_typet(u64, sizeof(void *) * CHAR_BIT),

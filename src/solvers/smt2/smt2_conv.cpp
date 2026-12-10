@@ -41,6 +41,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/threeval.h>
 
 #include <solvers/flattening/boolbv_width.h>
+#include <solvers/flattening/bv_endianness_map.h>
 #include <solvers/flattening/c_bit_field_replacement_type.h>
 #include <solvers/floatbv/float_bv.h>
 #include <solvers/prop/literal_expr.h>
@@ -683,6 +684,22 @@ exprt smt2_convt::parse_union(
   exprt value = parse_rec(src, unsignedbv_typet(width));
   if(value.is_nil())
     return nil_exprt();
+  const std::size_t first_width = boolbv_width(first.type());
+  if(
+    union_members_permuted() && value.is_constant() && first_width != 0 &&
+    first_width <= width)
+  {
+    // see union_members_permuted: undo the permutation of the member bits
+    const bv_endianness_mapt map{first.type(), false, ns, boolbv_width};
+    const irep_idt &bits = to_constant_expr(value).get_value();
+    mp_integer member_value = 0;
+    for(std::size_t i = 0; i < first_width; ++i)
+    {
+      if(get_bvrep_bit(bits, width, map.map_bit(i)))
+        member_value += power(2, i);
+    }
+    value = from_integer(member_value, unsignedbv_typet{first_width});
+  }
   const typecast_exprt converted(value, first.type());
   return union_exprt(first.get_name(), converted, type);
 }
@@ -3918,6 +3935,65 @@ void smt2_convt::flatten_array(const exprt &expr)
   out << ")"; // let
 }
 
+/// boolbvt lays out the bits of a union in memory order: on big-endian
+/// targets, its bit i is bit `map.map_bit(i)` of the member that it holds,
+/// where `map` is the bv_endianness_mapt of the member's type. The SMT2
+/// encoding of unions, of union members, and of updates of unions has to
+/// agree with that, as the two back-ends would otherwise disagree on programs
+/// that read a union through a different member than the one last written,
+/// for example when the simplifier turns the static initialiser of a union
+/// into a value of another member.
+/// \return true if bits of union members need to be permuted
+bool smt2_convt::union_members_permuted() const
+{
+  return config.ansi_c.endianness ==
+         configt::ansi_ct::endiannesst::IS_BIG_ENDIAN;
+}
+
+/// Emits a bit-vector of width \p width whose bit i is bit
+/// `map.map_bit(i)` of the bit-vector emitted by \p convert_operand, where
+/// `map` is the bv_endianness_mapt of \p member_type. As those maps are
+/// their own inverses, this converts both from the bits of a member of type
+/// \p member_type to the bits of a union, and back.
+/// \param convert_operand: emits the bit-vector to take the bits from
+/// \param member_type: the type of the union member
+/// \param width: the width of \p member_type
+void smt2_convt::convert_bit_permutation(
+  const std::function<void()> &convert_operand,
+  const typet &member_type,
+  std::size_t width)
+{
+  const bv_endianness_mapt map{member_type, false, ns, boolbv_width};
+  INVARIANT(
+    map.number_of_bits() == width,
+    "endianness map must cover the bits of the union member");
+
+  // Runs of result bits, from the most significant one down, that are a
+  // range of consecutive operand bits: (most, least) significant operand bit.
+  std::vector<std::pair<std::size_t, std::size_t>> runs;
+  for(std::size_t i = width; i-- > 0;)
+  {
+    const std::size_t bit = map.map_bit(i);
+    if(!runs.empty() && runs.back().second == bit + 1)
+      runs.back().second = bit;
+    else
+      runs.emplace_back(bit, bit);
+  }
+
+  out << "(let ((?permop ";
+  convert_operand();
+  out << ")) ";
+  if(runs.size() > 1)
+    out << "(concat";
+  for(const auto &run : runs)
+  {
+    out << " ((_ extract " << run.first << " " << run.second << ") ?permop)";
+  }
+  if(runs.size() > 1)
+    out << ")";
+  out << ")"; // let
+}
+
 void smt2_convt::convert_union(const union_exprt &expr)
 {
   const exprt &op=expr.op();
@@ -3926,9 +4002,20 @@ void smt2_convt::convert_union(const union_exprt &expr)
 
   std::size_t member_width=boolbv_width(op.type());
 
+  const auto convert_member_bits = [&]()
+  {
+    if(union_members_permuted() && member_width != 0)
+    {
+      convert_bit_permutation(
+        [&]() { flatten2bv(op); }, op.type(), member_width);
+    }
+    else
+      flatten2bv(op);
+  };
+
   if(total_width==member_width)
   {
-    flatten2bv(op);
+    convert_member_bits();
   }
   else
   {
@@ -3941,7 +4028,7 @@ void smt2_convt::convert_union(const union_exprt &expr)
     out << "(concat ";
     out << "(_ bv0 "
         << (total_width-member_width) << ") ";
-    flatten2bv(op);
+    convert_member_bits();
     out << ")";
   }
 }
@@ -5121,9 +5208,20 @@ void smt2_convt::convert_with(const with_exprt &expr)
 
     std::size_t member_width=boolbv_width(value.type());
 
+    const auto convert_member_bits = [&]()
+    {
+      if(union_members_permuted() && member_width != 0)
+      {
+        convert_bit_permutation(
+          [&]() { flatten2bv(value); }, value.type(), member_width);
+      }
+      else
+        flatten2bv(value);
+    };
+
     if(total_width==member_width)
     {
-      flatten2bv(value);
+      convert_member_bits();
     }
     else
     {
@@ -5138,7 +5236,7 @@ void smt2_convt::convert_with(const with_exprt &expr)
           << " " << member_width << ") ";
       convert_expr(expr.old());
       out << ") ";
-      flatten2bv(value);
+      convert_member_bits();
       out << ")";
     }
   }
@@ -5300,22 +5398,29 @@ void smt2_convt::convert_member(const member_exprt &expr)
     CHECK_RETURN_WITH_DIAGNOSTICS(
       width != 0, "failed to get union member width");
 
+    const auto convert_member_bits = [&]()
+    {
+      if(union_members_permuted())
+      {
+        convert_bit_permutation(
+          [&]() { convert_expr(struct_op); }, expr.type(), width);
+      }
+      else
+      {
+        out << "((_ extract " << (width - 1) << " 0) ";
+        convert_expr(struct_op);
+        out << ")";
+      }
+    };
+
     if(use_datatypes)
     {
       unflatten(wheret::BEGIN, expr.type());
-
-      out << "((_ extract " << (width - 1) << " 0) ";
-      convert_expr(struct_op);
-      out << ")";
-
+      convert_member_bits();
       unflatten(wheret::END, expr.type());
     }
     else
-    {
-      out << "((_ extract " << (width - 1) << " 0) ";
-      convert_expr(struct_op);
-      out << ")";
-    }
+      convert_member_bits();
   }
   else
     UNEXPECTEDCASE(
