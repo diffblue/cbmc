@@ -1,0 +1,25 @@
+CORE gcc-only
+main.i
+--arch x86_64
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 48 shl as 8-bit: FAILURE$
+^\[main\.assertion\.2\] line 50 add as 64-bit: FAILURE$
+^\[main\.assertion\.3\] line 52 movzx as 16-bit: FAILURE$
+^\[main\.assertion\.4\] line 53 shll: SUCCESS$
+^\[main\.assertion\.5\] line 54 shl of a register: SUCCESS$
+^\[main\.assertion\.6\] line 55 add register: SUCCESS$
+approximating inline assembly statement at .* line 9 function shl_mem: no suffix or register operand gives the operand size
+approximating inline assembly statement at .* line 15 function add_mem: no suffix or register operand gives the operand size
+approximating inline assembly statement at .* line 22 function movzx_mem: no suffix or register operand gives the operand sizes of movzx
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+approximating inline assembly statement at .* function (shll_mem|shl_reg|add_reg_mem)
+--
+Without a suffix, the operand size is that of a register operand (other than
+the count of a shift). GAS does not see the C type of a memory operand: for
+the statements without a suffix and without such a register operand it uses
+a default size (32 bits for shl and add, 8 bits for the source of movzx),
+which hardware shows to differ from the C type (the first three assertions
+fail on x86-64 hardware). These statements are approximated.

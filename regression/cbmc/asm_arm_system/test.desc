@@ -1,0 +1,35 @@
+CORE gcc-only no-new-smt
+main.c
+--arch arm
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 17 cpsid and cpsie: SUCCESS$
+^\[main\.assertion\.2\] line 26 msr cpsr_c: SUCCESS$
+^\[main\.assertion\.3\] line 30 msr cpsr_c of user mode: SUCCESS$
+^\[main\.assertion\.4\] line 35 msr cpsr_fc: SUCCESS$
+^\[main\.assertion\.5\] line 44 mrs spsr: FAILURE$
+^\[main\.assertion\.6\] line 49 mrc: FAILURE$
+^\[main\.assertion\.7\] line 59 CP15 barriers: SUCCESS$
+^\[main\.assertion\.8\] line 69 cache clean: SUCCESS$
+^\[main\.assertion\.9\] line 73 invalidate by set/way: FAILURE$
+^\[main\.assertion\.10\] line 76 invalidate both caches: FAILURE$
+^\[main\.assertion\.11\] line 82 TLB maintenance: SUCCESS$
+^\[main\.assertion\.12\] line 88 thread ID: SUCCESS$
+approximating inline assembly statement at .* line 19 function main: unsupported operands of cpsid
+approximating inline assembly statement at .* line 38 function main: msr of the processor mode with named registers r8 to r14
+approximating inline assembly statement at .* line 45 function main: unsupported special register spsr_c
+approximating inline assembly statement at .* line 72 function main: cache invalidation without cleaning
+approximating inline assembly statement at .* line 75 function main: cache invalidation without cleaning
+approximating inline assembly statement at .* line 79 function main: unsupported coprocessor operation
+approximating inline assembly statement at .* line 91 function main: unsupported coprocessor operation
+approximating inline assembly statement at .* line 92 function main: unsupported coprocessor operation
+approximating inline assembly statement at .* line 93 function main: unsupported coprocessor operation
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+approximating inline assembly statement at .* line (13|22|27|31|43|48|53|62|81|84) 
+--
+The properties marked "fails" in main.c may be violated on hardware; all
+others hold on hardware. The results were validated with qemu-arm in user
+mode, for A32 and T32 code compiled by GCC, where the privileged instructions
+(including the CP15 cache and TLB maintenance) were skipped.

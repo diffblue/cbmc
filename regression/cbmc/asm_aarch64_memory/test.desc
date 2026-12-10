@@ -1,0 +1,16 @@
+CORE gcc-only
+main.c
+--arch arm64
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+approximating inline assembly
+--
+Covers loads (including the sign-extending loads, ldur, ldar, and ldapr),
+stores (including stur and stlr), the LSE atomics in their b, h, and st
+forms, swp, and cas. The assertions compare each statement with a C
+reference; they all hold when main.c is compiled with clang -O1
+--target=aarch64-linux-gnu -march=armv8.4-a (with __CPROVER_assert defined to
+check its condition) and run on qemu-aarch64 -cpu max.

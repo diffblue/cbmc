@@ -1,0 +1,12 @@
+CORE gcc-only
+main.c
+--arch arm64 --mm tso -DBARRIER='"dmb ishst"'
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 27 store buffering: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+approximating inline assembly
+--
+dmb ishst orders stores only before later stores, so both loads may read 0.

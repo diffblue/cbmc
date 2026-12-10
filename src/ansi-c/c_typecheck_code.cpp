@@ -172,6 +172,11 @@ void c_typecheck_baset::typecheck_asm(code_asmt &code)
 
     auto &code_asm_gcc = to_code_asm_gcc(code);
 
+    // the dialect of the template (as selected by -masm), which remove_asm
+    // needs when it processes the statement, possibly in another tool
+    if(!config.ansi_c.asm_dialect.empty())
+      code_asm_gcc.set(ID_asm_dialect, config.ansi_c.asm_dialect);
+
     typecheck_expr(code_asm_gcc.asm_text());
 
     // the operands are lists of expressions
