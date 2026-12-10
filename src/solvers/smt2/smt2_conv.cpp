@@ -5941,6 +5941,55 @@ exprt smt2_convt::prepare_for_convert_expr(const exprt &expr)
   return lowered_expr;
 }
 
+/// The type of the constants that select the positions of the elements of an
+/// array literal, if from_integer can build them as distinct constants.
+/// A c_enum_tag is followed to its c_enum, as from_integer does not take
+/// tags. from_integer wraps bitvector and enum values around modulo 2 to the
+/// power of the width, so such a type needs at least \p n values.
+/// \param index_type: the index type of the array
+/// \param n: the number of elements, at positions 0 to \p n - 1
+/// \param ns: the namespace to follow tags in
+/// \return the type to pass to from_integer, or nothing if positions 0 to
+///   \p n - 1 cannot all be written as distinct constants of \p index_type
+static std::optional<typet> enumerable_index_type(
+  const typet &index_type,
+  std::size_t n,
+  const namespacet &ns)
+{
+  const typet &type = index_type.id() == ID_c_enum_tag
+                        ? static_cast<const typet &>(
+                            ns.follow_tag(to_c_enum_tag_type(index_type)))
+                        : index_type;
+
+  if(type.id() == ID_integer || type.id() == ID_natural)
+    return type;
+  else if(type.id() == ID_range)
+  {
+    const auto &range_type = to_integer_range_type(type);
+    if(n == 0 || (range_type.includes(0) && range_type.includes(n - 1)))
+      return type;
+  }
+  else if(type.id() == ID_bool)
+  {
+    if(n <= 2)
+      return type;
+  }
+  else if(
+    type.id() == ID_unsignedbv || type.id() == ID_signedbv ||
+    type.id() == ID_bv || type.id() == ID_c_bool ||
+    type.id() == ID_c_bit_field || type.id() == ID_c_enum)
+  {
+    const std::size_t width =
+      type.id() == ID_c_enum
+        ? to_bitvector_type(to_c_enum_type(type).underlying_type()).get_width()
+        : to_bitvector_type(type).get_width();
+    if(mp_integer{n} <= power(2, width))
+      return type;
+  }
+
+  return {};
+}
+
 /// Find and declare symbols used in an expression
 /// This function traverses the expression tree and creates SMT2 declarations
 /// for all symbols (variables) found. Symbols are added to identifier_map to
@@ -6161,12 +6210,21 @@ void smt2_convt::find_symbols(const exprt &expr)
       convert_type(array_type);
       out << ")" << "\n";
 
-      if(!is_zero_width(array_type.element_type(), ns))
+      // Constrain the elements at their positions, unless the positions
+      // cannot be written as distinct constants of the index type, as for
+      // arrays keyed by a struct or pointer type (maps). The array is then
+      // left unconstrained: "unsat" answers remain valid, but a model need not
+      // satisfy the array literal, so counterexamples may be spurious.
+      const std::optional<typet> index_constant_type = enumerable_index_type(
+        array_type.index_type(), expr.operands().size(), ns);
+      if(
+        !is_zero_width(array_type.element_type(), ns) &&
+        index_constant_type.has_value())
       {
         for(std::size_t i = 0; i < expr.operands().size(); i++)
         {
           out << "(assert (= (select " << id << " ";
-          convert_expr(from_integer(i, array_type.index_type()));
+          convert_expr(from_integer(i, *index_constant_type));
           out << ") "; // select
           if(array_type.element_type().id() == ID_bool && !use_array_of_bool)
           {
