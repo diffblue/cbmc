@@ -1,0 +1,11 @@
+CORE
+main.ii
+/std:c++17 --verbosity 2 /c /Focxx17.obj
+^EXIT=0$
+^SIGNAL=0$
+--
+^unknown language standard
+^PARSING ERROR$
+^CONVERSION ERROR$
+--
+/std:c++17 selects C++17 (it used to select C++14).
