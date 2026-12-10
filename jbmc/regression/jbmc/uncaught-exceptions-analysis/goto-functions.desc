@@ -1,0 +1,32 @@
+CORE symex-driven-lazy-loading-expected-failure
+Test
+--function Test.check -cp `../../../../scripts/format_classpath.sh target/classes ../../../lib/java-models-library/target/core-models.jar ../../../lib/java-models-library/target/cprover-api.jar` --show-goto-functions
+activate-multi-line-match
+^EXIT=0$
+^SIGNAL=0$
+CALL java::Test\.finallyRethrows:\(\)V\([^\n]*\)\n(?:\s*//[^\n]*\n)*\s*IF java::@inflight_exception = NULL THEN GOTO
+CALL java::Test\.throwsBeforeTry:\(Z\)V\([^\n]*\)\n(?:\s*//[^\n]*\n)*\s*IF java::@inflight_exception = NULL THEN GOTO
+CALL java::Test\.throwsAfterTry:\(Z\)V\([^\n]*\)\n(?:\s*//[^\n]*\n)*\s*IF java::@inflight_exception = NULL THEN GOTO
+CALL java::Test\.catchesSubclassOnly:\(\)V\([^\n]*\)\n(?:\s*//[^\n]*\n)*\s*IF java::@inflight_exception = NULL THEN GOTO
+CALL java::Test\.throwsInHandler:\(\)V\([^\n]*\)\n(?:\s*//[^\n]*\n)*\s*IF java::@inflight_exception = NULL THEN GOTO
+CALL java::Test\.throwsOneOfTwo:\(Z\)V\([^\n]*\)\n(?:\s*//[^\n]*\n)*\s*IF java::@inflight_exception = NULL THEN GOTO
+CALL java::Test\.throwsParameter:\(Ljava/lang/RuntimeException;\)V\([^\n]*\)\n(?:\s*//[^\n]*\n)*\s*IF java::@inflight_exception = NULL THEN GOTO
+CALL java::Test\.rethrowsSaved:\(Z\)V\([^\n]*\)\n(?:\s*//[^\n]*\n)*\s*IF java::@inflight_exception = NULL THEN GOTO
+CALL java::Test\.throwsMy:\(\)V\([^\n]*\)\n(?:\s*//[^\n]*\n)*\s*IF java::@inflight_exception = NULL THEN GOTO
+--
+CALL java::Test\.catchesOwn:\(\)V\([^\n]*\)\n(?:\s*//[^\n]*\n)*\s*IF java::@inflight_exception = NULL THEN GOTO
+CALL java::Test\.catchesWithSuperclass:\(\)V\([^\n]*\)\n(?:\s*//[^\n]*\n)*\s*IF java::@inflight_exception = NULL THEN GOTO
+CALL java::Test\.catchesWithException:\(\)V\([^\n]*\)\n(?:\s*//[^\n]*\n)*\s*IF java::@inflight_exception = NULL THEN GOTO
+CALL java::Test\.catchesWithThrowable:\(\)V\([^\n]*\)\n(?:\s*//[^\n]*\n)*\s*IF java::@inflight_exception = NULL THEN GOTO
+CALL java::Test\.catchesRethrown:\(\)V\([^\n]*\)\n(?:\s*//[^\n]*\n)*\s*IF java::@inflight_exception = NULL THEN GOTO
+CALL java::Test\.finallyReturns:\(\)V\([^\n]*\)\n(?:\s*//[^\n]*\n)*\s*IF java::@inflight_exception = NULL THEN GOTO
+^warning: ignoring
+--
+remove_exceptions adds a dispatch of the in-flight exception after a call of a
+method that uncaught_exceptions_analysist finds an exception may leave: one
+that its own handlers do not catch (see test.desc). The callees of
+callsCatching catch all the exceptions they throw, by class, superclass,
+java.lang.Exception, java.lang.Throwable, a catch-any handler that returns,
+or a handler around a finally block that rethrows what it caught, so no
+dispatch follows their calls. With --symex-driven-lazy-loading,
+remove_exceptions assumes that every method may throw.

@@ -5,7 +5,8 @@ SRC = $(CPROVER_DIR)/unit/unit_tests.cpp \
       # Empty last line
 
 # Test source files
-SRC += java_bytecode/ci_lazy_methods/lazy_load_lambdas.cpp \
+SRC += analyses/uncaught_exceptions_analysis/uncaught_exceptions_analysis.cpp \
+       java_bytecode/ci_lazy_methods/lazy_load_lambdas.cpp \
        java_bytecode/expr2java.cpp \
        java_bytecode/goto_program_generics/generic_bases_test.cpp \
        java_bytecode/goto_program_generics/generic_parameters_test.cpp \
