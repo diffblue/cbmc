@@ -7,9 +7,9 @@ main.c
 ^warning: ignoring
 ^CONVERSION ERROR$
 --
-GCC does not permit labelling declarations as they are not considered
-statements, and would result in ambiguity in case of label attributes. We used
-to run into this problem, treating the function call in this test as a KnR
-function declaration.
+An attribute that follows a label is a label attribute in GCC, even though
+(as permitted by C23, and by GCC since version 11) a declaration may follow a
+label. We used to treat the function call in this test as a KnR function
+declaration.
 
-Visual Studio, on the other hand, happily accepts labelled declarations.
+Visual Studio has long accepted labelled declarations.

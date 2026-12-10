@@ -1,0 +1,12 @@
+CORE
+goto-program.c
+--show-goto-functions
+^EXIT=0$
+^SIGNAL=0$
+--
+__CPROVER_going_to
+^warning: ignoring
+--
+A jump to a label in front of a declaration does not enter the scope of the
+declared object. Hence no instrumentation for jumps into a scope (using a
+__CPROVER_going_to flag) is needed.

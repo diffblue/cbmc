@@ -1,0 +1,13 @@
+CORE
+visual-studio-end-label.i
+--winx64 --c23
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Visual Studio (cl 19.51 and later) accepts labels, case labels and default
+labels at the end of a compound statement with /std:clatest, and so does CBMC's
+Visual Studio mode (--winx64) with C23. The .i file is not preprocessed, so the
+test uses Visual Studio mode on any host.
