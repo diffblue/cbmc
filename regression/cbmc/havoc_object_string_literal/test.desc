@@ -1,0 +1,23 @@
+CORE
+main.c
+--no-pointer-check
+^EXIT=10$
+^SIGNAL=0$
+^\[main.assertion.1\] line 12 string literal unchanged: SUCCESS$
+^\[main.assertion.2\] line 15 i may be havocked: FAILURE$
+^\[main.assertion.3\] line 19 offset into string literal unchanged: SUCCESS$
+^\[main.assertion.4\] line 24 wide string literal unchanged: SUCCESS$
+^\[main.assertion.5\] line 28 UTF-16 string literal unchanged: SUCCESS$
+^\[main.assertion.6\] line 32 offset into UTF-32 string literal unchanged: SUCCESS$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+Invariant check failed
+--
+__CPROVER_havoc_object applied to a pointer to a string literal used to fail
+an invariant in symbolic execution ("Attempted to symex havoc applied to
+unsupported expression"). Narrow string literals are string constants, while
+wide and Unicode string literals, and the part of a literal that a pointer
+into its middle refers to, are arrays. The test uses --no-pointer-check, as
+reading a wide string literal currently gives a spurious pointer check failure,
+and makes the SMT2 back-end fail an invariant in convert_address_of_rec.

@@ -1,0 +1,43 @@
+CORE gcc-only
+main.c
+--arch arm
+^EXIT=10$
+^SIGNAL=0$
+^\[interpreted\.assertion\.1\] line 36 ldmia: SUCCESS$
+^\[interpreted\.assertion\.2\] line 37 ldmib: SUCCESS$
+^\[interpreted\.assertion\.3\] line 38 ldmda: SUCCESS$
+^\[interpreted\.assertion\.4\] line 39 ldmdb: SUCCESS$
+^\[interpreted\.assertion\.5\] line 57 stmia stmib stmda stmdb: SUCCESS$
+^\[interpreted\.assertion\.6\] line 73 ldm into the base register: SUCCESS$
+^\[interpreted\.assertion\.7\] line 83 stm of the base register: SUCCESS$
+^\[interpreted\.assertion\.8\] line 100 push and pop: SUCCESS$
+^\[interpreted\.assertion\.9\] line 112 stmdb and stmfd: SUCCESS$
+^\[interpreted\.assertion\.10\] line 130 conditional ldm: SUCCESS$
+^\[approximated\.assertion\.1\] line 144 sp while pushed: FAILURE$
+^\[approximated\.assertion\.2\] line 156 memory operand while pushed: FAILURE$
+^\[approximated\.assertion\.3\] line 169 stm with writeback of a listed base: FAILURE$
+^\[approximated\.assertion\.4\] line 178 ldmia in divided syntax: FAILURE$
+^\[approximated\.assertion\.5\] line 188 operand reference in a list: FAILURE$
+^\[approximated\.assertion\.6\] line 199 register listed twice: FAILURE$
+^\[approximated\.assertion\.7\] line 209 sp in a list: FAILURE$
+^\*\* 7 of \d+ failed
+approximating inline assembly statement at .* line 140 function approximated: sp used while registers are pushed in
+approximating inline assembly statement at .* line 150 function approximated: memory operand used while registers are pushed in
+approximating inline assembly statement at .* line 163 function approximated: base register in the list with writeback in
+approximating inline assembly statement at .* line 177 function approximated: ldm or stm without writeback, which may be Thumb-1 in
+approximating inline assembly statement at .* line 184 function approximated: operand reference in a register list in
+approximating inline assembly statement at .* line 195 function approximated: register listed twice in
+approximating inline assembly statement at .* line 205 function approximated: sp in a register list in
+approximating inline assembly statement at .* line 217 function not_executed: pop of registers that were not pushed in
+approximating inline assembly statement at .* line 218 function not_executed: branch while registers are pushed in
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+approximating inline assembly statement at .* function interpreted
+--
+All assertions hold on hardware: the results were validated with qemu-arm, for
+A32 code compiled by GCC and Clang (at -O1 and above; at -O0, the first
+statement of interpreted() needs more registers than are available). CBMC
+interprets the statements of interpreted() and proves its assertions. It does
+not interpret those of approximated() and not_executed(), for the reasons that
+the approximation messages give, so it fails the assertions of approximated().
