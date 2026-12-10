@@ -3839,15 +3839,8 @@ void smt2_convt::convert_struct(const struct_exprt &expr)
   }
   else
   {
-    auto convert_operand = [this](const exprt &op) {
-      // may need to flatten array-theory arrays in there
-      if(op.type().id() == ID_array && use_array_theory(op))
-        flatten_array(op);
-      else if(op.type().id() == ID_bool)
-        flatten2bv(op);
-      else
-        convert_expr(op);
-    };
+    auto convert_operand = [this](const exprt &op)
+    { convert_bv_struct_operand(op); };
 
     // SMT-LIB 2 concat is binary only
     std::size_t n_concat = 0;
@@ -3871,6 +3864,33 @@ void smt2_convt::convert_struct(const struct_exprt &expr)
 
     out << std::string(n_concat, ')');
   }
+}
+
+/// Convert \p op, an operand of a struct that is encoded as a bit-vector
+/// rather than as a datatype, into a bit-vector.
+void smt2_convt::convert_bv_struct_operand(const exprt &op)
+{
+  if(op.type().id() == ID_array && use_array_theory(op))
+  {
+    // An array of FPA-encoded floats is flattened element-wise, using the
+    // bit-vectors that find_symbols_flatten2bv defines for its elements.
+    if(
+      use_FPA_theory &&
+      to_array_type(op.type()).element_type().id() == ID_floatbv)
+    {
+      flatten2bv(op);
+    }
+    else
+      flatten_array(op);
+  }
+  else if(
+    op.type().id() == ID_bool ||
+    (op.type().id() == ID_floatbv && use_FPA_theory))
+  {
+    flatten2bv(op);
+  }
+  else
+    convert_expr(op);
 }
 
 /// produce a flat bit-vector for a given array of fixed size
@@ -4976,7 +4996,7 @@ void smt2_convt::convert_with(const with_exprt &expr)
       out << ") "; // bvand
       out << "(bvshl ";
       out << "((_ zero_extend " << array_width-sub_width << ") ";
-      convert_expr(expr.new_value());
+      flatten2bv(expr.new_value());
       out << ") distance?)))"; // zero_extend, bvshl, bvor, let
     }
   }
@@ -5009,15 +5029,7 @@ void smt2_convt::convert_with(const with_exprt &expr)
     else
     {
       auto convert_operand = [this](const exprt &op)
-      {
-        // may need to flatten array-theory arrays in there
-        if(op.type().id() == ID_array && use_array_theory(op))
-          flatten_array(op);
-        else if(op.type().id() == ID_bool)
-          flatten2bv(op);
-        else
-          convert_expr(op);
-      };
+      { convert_bv_struct_operand(op); };
 
       std::size_t struct_width=boolbv_width(struct_type);
 
@@ -5236,15 +5248,22 @@ void smt2_convt::convert_member(const member_exprt &expr)
     {
       // we extract
       const auto &member_offset = boolbv_width.get_member(struct_type, name);
+      // the bits of an FPA-encoded float are reinterpreted
+      const bool is_fpa_float =
+        expr.type().id() == ID_floatbv && use_FPA_theory;
 
       if(expr.type().id() == ID_bool)
         out << "(= ";
+      else if(is_fpa_float)
+        unflatten(wheret::BEGIN, expr.type());
       out << "((_ extract " << (member_offset.offset + member_offset.width - 1)
           << " " << member_offset.offset << ") ";
       convert_expr(struct_op);
       out << ")";
       if(expr.type().id() == ID_bool)
         out << " #b1)";
+      else if(is_fpa_float)
+        unflatten(wheret::END, expr.type());
     }
   }
   else if(
@@ -5266,9 +5285,17 @@ void smt2_convt::convert_member(const member_exprt &expr)
     }
     else
     {
+      // the bits of an FPA-encoded float are reinterpreted
+      const bool is_fpa_float =
+        expr.type().id() == ID_floatbv && use_FPA_theory;
+
+      if(is_fpa_float)
+        unflatten(wheret::BEGIN, expr.type());
       out << "((_ extract " << (width - 1) << " 0) ";
       convert_expr(struct_op);
       out << ")";
+      if(is_fpa_float)
+        unflatten(wheret::END, expr.type());
     }
   }
   else
@@ -5407,11 +5434,24 @@ void smt2_convt::find_symbols_flatten2bv_operands(const exprt &expr)
 {
   // the operands that the conversion of expr turns into bit-vectors
   // using flatten2bv
+  const bool is_union =
+    expr.type().id() == ID_union || expr.type().id() == ID_union_tag;
+  const bool is_bv_struct =
+    (expr.type().id() == ID_struct || expr.type().id() == ID_struct_tag) &&
+    !use_datatypes;
+
   if(expr.id() == ID_union)
     find_symbols_flatten2bv(to_union_expr(expr).op());
+  else if(expr.id() == ID_struct && is_bv_struct)
+  {
+    // convert_bv_struct_operand
+    for(const auto &op : expr.operands())
+      find_symbols_flatten2bv(op);
+  }
   else if(
     expr.id() == ID_with &&
-    (expr.type().id() == ID_union || expr.type().id() == ID_union_tag))
+    (is_union || is_bv_struct ||
+     (expr.type().id() == ID_array && !use_array_theory(expr))))
   {
     find_symbols_flatten2bv(to_with_expr(expr).new_value());
   }

@@ -132,6 +132,7 @@ protected:
   // tweaks for arrays
   bool use_array_theory(const exprt &);
   void flatten_array(const exprt &);
+  void convert_bv_struct_operand(const exprt &);
 
   // specific expressions go here
   void convert_typecast(const typecast_exprt &expr);
