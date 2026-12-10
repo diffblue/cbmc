@@ -4979,7 +4979,15 @@ void smt2_convt::convert_with(const with_exprt &expr)
       out << " ";
       convert_expr(typecast_exprt(expr.where(), array_type.index_type()));
       out << " ";
-      convert_expr(expr.new_value());
+      // the elements of a Boolean array may be bit-vectors (convert_type)
+      if(expr.new_value().is_boolean() && !use_array_of_bool)
+      {
+        out << "(ite ";
+        convert_expr(expr.new_value());
+        out << " #b1 #b0)";
+      }
+      else
+        convert_expr(expr.new_value());
       out << ")";
     }
     else
