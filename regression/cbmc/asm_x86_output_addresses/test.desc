@@ -1,0 +1,16 @@
+CORE gcc-only
+main.c
+--arch x86_64
+^EXIT=10$
+^SIGNAL=0$
+^approximating inline assembly statement at file main\.c line 7 function main: the address of output operand 1 depends on the program state, and compilers differ in whether they compute it before or after writing the other outputs, so
+^\[main\.assertion\.1\] line 8 address before writing idx: FAILURE$
+^\[main\.assertion\.2\] line 11 address after writing idx: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+The address of the register output arr[idx] depends on the output idx. GCC
+at -O0 computes it after writing idx, GCC at -O2 and Clang before. The
+interpretation of x86 instructions used to compute it after writing the
+other outputs only, which excluded the behaviour of the other compilers.

@@ -1,0 +1,15 @@
+CORE gcc-only
+main.i
+-masm=intel _ --arch x86_64
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 13 AT&T syntax: FAILURE$
+approximating inline assembly statement at .* line 7 function masm: the template is in the intel dialect \(-masm=intel\)
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+goto-cc records the dialect that -masm selects on the statement, so that cbmc
+does not read an Intel-syntax template as AT&T syntax (in which the statement
+would leave a unchanged; with -masm=intel, it subtracts b from a). Such
+statements are approximated.
