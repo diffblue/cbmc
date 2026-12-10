@@ -1,0 +1,14 @@
+CORE
+fixed_underlying_type.c
+--enum-range-check
+^\[main\.enum-range-check\.\d+\] line 35 enum range check in \(enum no_fixed_type\)raw: FAILURE$
+^\[main\.enum-range-check\.\d+\] line 36 enum range check in n: FAILURE$
+^\*\* 2 of 5 failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^\[main\.enum-range-check\.\d+\] line (26|27|29|30|33) .*: FAILURE$
+--
+Values of an enum with a fixed underlying type that are not enumerators are
+valid; for an enum without a fixed underlying type, the check still fails.
