@@ -850,6 +850,15 @@ static smt_termt convert_expr_to_smt(
 }
 
 static smt_termt convert_expr_to_smt(
+  const floor_mod_exprt &floor_modulo,
+  const sub_expression_mapt &converted)
+{
+  UNIMPLEMENTED_FEATURE(
+    "Generation of SMT formula for floored modulo expression: " +
+    floor_modulo.pretty());
+}
+
+static smt_termt convert_expr_to_smt(
   const mult_exprt &multiply,
   const sub_expression_mapt &converted)
 {
@@ -1658,6 +1667,10 @@ static smt_termt dispatch_expr_to_smt_conversion(
       expr_try_dynamic_cast<euclidean_mod_exprt>(expr))
   {
     return convert_expr_to_smt(*euclidean_modulo, converted);
+  }
+  if(const auto floor_modulo = expr_try_dynamic_cast<floor_mod_exprt>(expr))
+  {
+    return convert_expr_to_smt(*floor_modulo, converted);
   }
   if(const auto multiply = expr_try_dynamic_cast<mult_exprt>(expr))
   {

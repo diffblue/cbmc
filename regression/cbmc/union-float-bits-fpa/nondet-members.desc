@@ -1,0 +1,19 @@
+CORE smt-backend broken-cprover-smt-backend no-new-smt
+nondet-members.c
+--little-endian --z3 --fpa
+^\[main\.assertion\.1\] line \d+ bits of 1\.0f: SUCCESS$
+^\[main\.assertion\.2\] line \d+ bits of a NaN: SUCCESS$
+^\[main\.assertion\.3\] line \d+ fails for -0\.0f: FAILURE$
+^\[main\.assertion\.4\] line \d+ bits of a struct: SUCCESS$
+^\[main\.assertion\.5\] line \d+ bits of an array: SUCCESS$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+The bits of a nondeterministic float that is assigned to a member of a union,
+to a member of a struct in a union, or to an element of an array in a union,
+using the FPA theory. The third assertion checks that the bits are those of the
+float: they are not 0 for -0.0f. The cprover-smt2 encoding does not use
+datatypes, see test.desc.

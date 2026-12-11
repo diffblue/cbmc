@@ -17,6 +17,7 @@ Author: Daniel Kroening
 #include <cstdlib>
 #include <fstream> // IWYU pragma: keep
 #include <iostream>
+#include <optional>
 
 /// parses the command line options into a cmdlinet
 /// \par parameters: argument count, argument strings
@@ -288,6 +289,7 @@ const char *ms_cl_flags[]=
   nullptr
 };
 
+// clang-format off
 const char *ms_cl_prefixes[]=
 {
   "O1", // minimize space
@@ -387,6 +389,7 @@ const char *ms_cl_prefixes[]=
   "Wall", // enable all warnings
   "WL", // enable one line diagnostics
   "WX", // treat warnings as errors
+  "Wv", // :<version> show only warnings introduced up to this version
   "Yc", // [file] create .PCH file
   "Yd", // put debug info in every .OBJ
   "Yl", // [sym] inject .PCH ref for debug lib
@@ -408,6 +411,45 @@ const char *ms_cl_prefixes[]=
   "diagnostics", // unknown
   nullptr
 };
+// clang-format on
+
+std::size_t ms_cl_cmdlinet::get_or_add_option(const std::string &name)
+{
+  const std::optional<std::size_t> optnr =
+    name.size() == 1 ? getoptnr(name[0]) : getoptnr(name);
+  if(optnr.has_value())
+    return *optnr;
+
+  cmdlinet::optiont option;
+  if(name.size() == 1)
+    option.optchar = name[0];
+  else
+  {
+    option.islong = true;
+    option.optstring = name;
+  }
+  options.push_back(option);
+  return options.size() - 1;
+}
+
+/// \return The longest entry of ms_cl_prefixes that the CL option \p s
+///   starts with after its leading / or -, if any: several entries may match,
+///   such as W, Wall and WX for /WX
+static std::optional<std::string> longest_cl_prefix(const std::string &s)
+{
+  std::optional<std::string> longest;
+  for(std::size_t j = 0; ms_cl_prefixes[j] != nullptr; j++)
+  {
+    const std::string prefix = ms_cl_prefixes[j];
+    if(
+      s.compare(1, prefix.size(), prefix) == 0 &&
+      (!longest.has_value() || prefix.size() > longest->size()))
+    {
+      longest = prefix;
+    }
+  }
+  return longest;
+}
 
 void ms_cl_cmdlinet::process_cl_option(const std::string &s)
 {
@@ -424,72 +466,31 @@ void ms_cl_cmdlinet::process_cl_option(const std::string &s)
   {
     if(std::string(s, 1, std::string::npos)==ms_cl_flags[j])
     {
-      cmdlinet::optiont option;
-      std::optional<std::size_t> optnr;
-
-      if(s.size()==2)
-      {
-        option.islong=false;
-        option.optstring.clear();
-        option.optchar=s[1];
-        optnr=getoptnr(option.optchar);
-      }
-      else
-      {
-        option.islong=true;
-        option.optstring=std::string(s, 1, std::string::npos);
-        option.optchar=0;
-        optnr=getoptnr(option.optstring);
-      }
-
-      if(!optnr.has_value())
-      {
-        options.push_back(option);
-        optnr=options.size()-1;
-      }
-
-      options[*optnr].isset=true;
+      options[get_or_add_option(ms_cl_flags[j])].isset = true;
       return;
     }
   }
 
-  for(std::size_t j=0; ms_cl_prefixes[j]!=nullptr; j++)
+  const std::optional<std::string> prefix = longest_cl_prefix(s);
+  if(prefix.has_value())
   {
-    std::string ms_cl_prefix=ms_cl_prefixes[j];
+    const std::string value = s.substr(prefix->size() + 1);
 
-    if(std::string(s, 1, ms_cl_prefix.size())==ms_cl_prefix)
-    {
-      cmdlinet::optiont option;
+    cmdlinet::optiont &option = options[get_or_add_option(*prefix)];
+    option.isset = true;
+    option.values.push_back(value);
 
-      std::optional<std::size_t> optnr;
+    // the last of /w, /W<n> and /Wall sets the warning level; /w<l><n> sets
+    // the level of warning n only
+    if(*prefix == "w" && value.empty())
+      last_warning_level = 0;
+    else if(
+      *prefix == "W" && value.size() == 1 && value[0] >= '0' && value[0] <= '4')
+      last_warning_level = static_cast<std::size_t>(value[0] - '0');
+    else if(*prefix == "Wall" && value.empty())
+      last_warning_level = all_warnings;
 
-      if(ms_cl_prefix.size()==1)
-      {
-        option.islong=false;
-        option.optstring.clear();
-        option.optchar=ms_cl_prefix[0];
-        optnr=getoptnr(option.optchar);
-      }
-      else
-      {
-        option.islong=true;
-        option.optstring=ms_cl_prefix;
-        option.optchar=0;
-        optnr=getoptnr(option.optstring);
-      }
-
-      if(!optnr.has_value())
-      {
-        options.push_back(option);
-        optnr=options.size()-1;
-      }
-
-      options[*optnr].isset=true;
-      options[*optnr].values.push_back(
-        std::string(s, ms_cl_prefix.size()+1, std::string::npos));
-
-      return;
-    }
+    return;
   }
 
   // unrecognized option

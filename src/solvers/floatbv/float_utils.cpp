@@ -42,10 +42,8 @@ bvt float_utilst::from_signed_integer(const bvt &src)
   result.fraction=bv_utils.absolute_value(src);
 
   // build an exponent (unbiased) -- this is signed!
-  result.exponent=
-    bv_utils.build_constant(
-      src.size()-1,
-      address_bits(src.size() - 1) + 1);
+  result.exponent =
+    bv_utils.build_constant(src.size() - 1, address_bits(src.size()) + 1);
 
   return round_and_pack(result);
 }
@@ -57,10 +55,8 @@ bvt float_utilst::from_unsigned_integer(const bvt &src)
   result.fraction=src;
 
   // build an exponent (unbiased) -- this is signed!
-  result.exponent=
-    bv_utils.build_constant(
-      src.size()-1,
-      address_bits(src.size() - 1) + 1);
+  result.exponent =
+    bv_utils.build_constant(src.size() - 1, address_bits(src.size()) + 1);
 
   result.sign=const_literal(false);
 
@@ -163,34 +159,108 @@ bvt float_utilst::build_constant(const ieee_float_valuet &src)
   return pack(bias(result));
 }
 
+literalt float_utilst::round_up(
+  literalt sign,
+  literalt lsb,
+  literalt rbit,
+  literalt sticky)
+{
+  // clang-format off
+  return prop.lselect(rounding_mode_bits.round_to_even,
+    prop.land(rbit, prop.lor(lsb, sticky)),
+  prop.lselect(rounding_mode_bits.round_to_away, rbit,
+  prop.lselect(rounding_mode_bits.round_to_plus_inf,
+    prop.land(!sign, prop.lor(rbit, sticky)),
+  prop.lselect(rounding_mode_bits.round_to_minus_inf,
+    prop.land(sign, prop.lor(rbit, sticky)),
+    const_literal(false)))));
+  // clang-format on
+}
+
+/// Round a floating-point value to integral, IEEE 754 semantics.
+///
+/// Bvt-level mirror of `float_bvt::round_to_integral` (see the Doxygen on
+/// that method for the algorithm). Both implement the same algorithm, using
+/// the `exprt` and the `literalt`/`bvt` API, respectively; keep them in
+/// lockstep when changing the rounding logic. Here, the bits that the
+/// algorithm needs are obtained from a single shift, `1 << drop`.
 bvt float_utilst::round_to_integral(const bvt &src)
 {
   PRECONDITION(src.size() == spec.width());
+  const std::size_t width = spec.width();
+  const literalt sign = sign_bit(src);
 
-  // Zero? NaN? Infinity?
-  auto unpacked = unpack(src);
-  auto is_special = prop.lor({unpacked.zero, unpacked.NaN, unpacked.infinity});
+  const literalt is_special =
+    prop.lor({is_zero(src), is_NaN(src), is_infinity(src)});
 
-  // add 2^f, where f is the number of fraction bits,
-  // by adding f to the exponent
-  auto magic_number = ieee_floatt{
-    spec, ieee_floatt::rounding_modet::ROUND_TO_ZERO, power(2, spec.f)};
+  // The unbiased exponent is compared with, and subtracted from, spec.f,
+  // which need not be representable in spec.e bits (for example, for
+  // __CPROVER_floatbv[28][23]). Hence compute it with more bits.
+  const std::size_t exp_width = std::max(spec.e, address_bits(spec.f)) + 2;
+  const bvt biased_exp = get_exponent(src);
+  const bvt exponent = bv_utils.sub(
+    bv_utils.select(
+      bv_utils.is_zero(biased_exp),
+      bv_utils.build_constant(1, exp_width),
+      bv_utils.zero_extension(biased_exp, exp_width)),
+    bv_utils.build_constant(spec.bias(), exp_width));
+  const literalt exp_ge_f = !bv_utils.signed_less_than(
+    exponent, bv_utils.build_constant(spec.f, exp_width));
 
-  auto magic_number_bv = build_constant(magic_number);
+  // magnitudes of non-NaN values order like their unsigned encodings
+  bvt magnitude = src;
+  magnitude.back() = const_literal(false);
+  ieee_floatt one_float{spec, ieee_floatt::ROUND_TO_ZERO};
+  one_float.from_integer(1);
+  ieee_floatt half_float{spec, ieee_floatt::ROUND_TO_ZERO};
+  half_float.build(1, -1);
+  const bvt one_packed = build_constant(one_float);
+  const bvt half_packed = build_constant(half_float);
+  const literalt abs_lt_1 = bv_utils.unsigned_less_than(magnitude, one_packed);
 
-  // abs(x) >= magic_number? If so, then there is no fractional part.
-  literalt ge_magic_number = relation(abs(src), relt::GE, magic_number_bv);
+  // |x| >= 1: the unit is 1 << drop, where drop = f - exponent is in [1, f]
+  // unless one of the other cases applies. Only the exp_width low bits of
+  // the distance are non-constant, which keeps the shifter small.
+  const bvt drop = bv_utils.zero_extension(
+    bv_utils.sub(bv_utils.build_constant(spec.f, exp_width), exponent), width);
+  const bvt unit_ge1 = bv_utils.shift(
+    bv_utils.build_constant(1, width), bv_utilst::shiftt::SHIFT_LEFT, drop);
+  // low_mask_ge1 = unit_ge1 - 1, i.e., the bits below the one set bit
+  bvt low_mask_ge1(width, const_literal(false));
+  for(std::size_t i = width - 1; i > 0; --i)
+    low_mask_ge1[i - 1] = prop.lor(unit_ge1[i], low_mask_ge1[i]);
+  bvt lsb_bits, rbit_bits, sticky_bits;
+  for(std::size_t i = 0; i < width; ++i)
+  {
+    lsb_bits.push_back(prop.land(src[i], unit_ge1[i]));
+    if(i + 1 < width)
+    {
+      rbit_bits.push_back(prop.land(src[i], unit_ge1[i + 1]));
+      sticky_bits.push_back(prop.land(src[i], low_mask_ge1[i + 1]));
+    }
+  }
 
-  magic_number_bv.back() = src.back(); // copy sign bit
+  // |x| < 1: the unit is 1
+  const literalt rbit_lt1 =
+    !bv_utils.unsigned_less_than(magnitude, half_packed);
+  const literalt sticky_lt1 = !bv_utils.equal(magnitude, half_packed);
 
-  auto tmp1 = add_sub(src, magic_number_bv, false);
+  bvt magnitude_mask(width, const_literal(true));
+  magnitude_mask.back() = const_literal(false);
+  const bvt low_mask = bv_utils.select(abs_lt_1, magnitude_mask, low_mask_ge1);
+  const bvt unit = bv_utils.select(abs_lt_1, one_packed, unit_ge1);
+  const literalt inc = round_up(
+    sign,
+    prop.land(!abs_lt_1, prop.lor(lsb_bits)),
+    prop.lselect(abs_lt_1, rbit_lt1, prop.lor(rbit_bits)),
+    prop.lselect(abs_lt_1, sticky_lt1, prop.lor(sticky_bits)));
 
-  auto tmp2 = add_sub(tmp1, magic_number_bv, true);
+  bvt masked(width);
+  for(std::size_t i = 0; i < width; ++i)
+    masked[i] = prop.land(src[i], !low_mask[i]);
+  const bvt result = bv_utils.select(inc, bv_utils.add(masked, unit), masked);
 
-  // restore the original sign bit
-  tmp2.back() = src.back();
-
-  return bv_utils.select(prop.lor(is_special, ge_magic_number), src, tmp2);
+  return bv_utils.select(prop.lor(is_special, exp_ge_f), src, result);
 }
 
 bvt float_utilst::conversion(
@@ -631,16 +701,43 @@ bvt float_utilst::fma(
   return round_and_pack(result);
 }
 
+std::size_t float_div_exponent_width(const ieee_float_spect &spec)
+{
+  return std::max(spec.e, address_bits(spec.f)) + 2;
+}
+
 bvt float_utilst::div(const bvt &src1, const bvt &src2)
 {
   // unpack
   const unbiased_floatt unpacked1=unpack(src1);
   const unbiased_floatt unpacked2=unpack(src2);
 
-  std::size_t div_width=unpacked1.fraction.size()*2+1;
+  // The quotient needs spec.f + 2 significant bits (the significand plus a
+  // guard bit) above the remainder, which provides the sticky bit.  Padding
+  // the dividend with spec.f + 2 zeros achieves this for a normal dividend.
+  // A subnormal dividend, however, has up to spec.f leading zeros, each of
+  // which would cost one significant bit of the quotient. Rather than
+  // padding with spec.f more zeros, which makes every division more
+  // expensive, normalize the dividend: normalization_shift shifts out all
+  // leading zeros of the fraction, keeping its width, and decreases the
+  // exponent accordingly, which preserves the value. The divisor need not be
+  // normalized, as a subnormal divisor only makes the quotient larger.
+  // The exponent of a normalized subnormal can be as small as
+  // 1 - bias - spec.f, which needs to remain representable once we have
+  // subtracted the exponents and added spec.f below. Hence first extend the
+  // exponent to at least the width needed for that exponent arithmetic.
+  bvt dividend_fraction = unpacked1.fraction;
+  bvt dividend_exponent =
+    bv_utils.sign_extension(unpacked1.exponent, float_div_exponent_width(spec));
+  normalization_shift(dividend_fraction, dividend_exponent);
+  INVARIANT(
+    dividend_fraction.size() == unpacked1.fraction.size(),
+    "normalization_shift keeps the width of the fraction");
+
+  std::size_t div_width = dividend_fraction.size() * 2 + 1;
 
   // pad fraction1 with zeros
-  bvt fraction1=unpacked1.fraction;
+  bvt fraction1 = dividend_fraction;
   fraction1.reserve(div_width);
   while(fraction1.size()<div_width)
     fraction1.insert(fraction1.begin(), const_literal(false));
@@ -662,13 +759,13 @@ bvt float_utilst::div(const bvt &src1, const bvt &src2)
   result.fraction.insert(
     result.fraction.begin(), have_remainder);
 
-  // We will subtract the exponents;
-  // to account for overflow, we add a bit.
-  // we add a second bit for the adjust by extra fraction bits
-  const bvt exponent1=
-    bv_utils.sign_extension(unpacked1.exponent, unpacked1.exponent.size()+2);
-  const bvt exponent2=
-    bv_utils.sign_extension(unpacked2.exponent, unpacked2.exponent.size()+2);
+  // We will subtract the exponents and then add spec.f, see
+  // float_div_exponent_width; normalization_shift has extended the exponent
+  // of the dividend to at least that width.
+  const std::size_t exponent_width = dividend_exponent.size();
+  const bvt &exponent1 = dividend_exponent;
+  const bvt exponent2 =
+    bv_utils.sign_extension(unpacked2.exponent, exponent_width);
 
   // subtract exponents
   bvt added_exponent=bv_utils.sub(exponent1, exponent2);
@@ -964,7 +1061,9 @@ void float_utilst::normalization_shift(bvt &fraction, bvt &exponent)
   // The worst-case shift is the number of fraction
   // bits minus one, in case the fraction is one exactly.
   PRECONDITION(!fraction.empty());
-  std::size_t depth = address_bits(fraction.size() - 1);
+  // Shifting by up to fraction.size() - 1 needs address_bits(fraction.size())
+  // stages.
+  std::size_t depth = address_bits(fraction.size());
 
   // sign-extend to ensure the arithmetic below cannot result in overflow/underflow
   exponent =

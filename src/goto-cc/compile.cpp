@@ -137,10 +137,12 @@ static file_typet detect_file_type(
   const std::string ext =
     r == std::string::npos ? "" : file_name.substr(r + 1, file_name.length());
 
+  // Keep the C and C++ suffixes in sync with gcc_modet::needs_preprocessing
+  // and with the extensions of the languages that goto-cc registers.
   if(
-    ext == "c" || ext == "cc" || ext == "cp" || ext == "cpp" || ext == "CPP" ||
-    ext == "c++" || ext == "C" || ext == "i" || ext == "ii" || ext == "class" ||
-    ext == "jar")
+    ext == "c" || ext == "cc" || ext == "cp" || ext == "cxx" || ext == "cpp" ||
+    ext == "CPP" || ext == "c++" || ext == "C" || ext == "i" || ext == "ii" ||
+    ext == "class" || ext == "jar")
   {
     return file_typet::SOURCE_FILE;
   }
@@ -436,6 +438,8 @@ std::optional<symbol_tablet> compilet::compile()
 
       if(write_bin_object_file(cfn, file_goto_model))
         return {};
+
+      written_object_files.push_back(cfn);
 
       if(add_written_cprover_symbols(file_goto_model.symbol_table))
         return {};

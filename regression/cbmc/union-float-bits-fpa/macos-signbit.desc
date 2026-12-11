@@ -1,0 +1,12 @@
+CORE no-new-smt
+macos-signbit.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+signbit as the macOS SDK implements it, which reads the bits of its argument
+through a union. Under the cprover-smt2 profile, this failed an invariant in
+flatten2bv, which made Float-round-to-integral fail on macOS only.

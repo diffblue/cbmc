@@ -1,0 +1,8 @@
+CORE
+main.c
+/Wall /c
+main\.c\(3\): warning: function 'f' is not declared$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$

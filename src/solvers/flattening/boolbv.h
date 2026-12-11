@@ -177,6 +177,7 @@ protected:
   virtual bvt convert_mult(const mult_exprt &expr);
   virtual bvt convert_div(const div_exprt &expr);
   virtual bvt convert_mod(const mod_exprt &expr);
+  virtual bvt convert_floor_mod(const floor_mod_exprt &expr);
   virtual bvt convert_floatbv_op(const ieee_float_op_exprt &);
   virtual bvt convert_floatbv_mod_rem(const binary_exprt &);
   virtual bvt convert_floatbv_fma(const floatbv_fma_exprt &);

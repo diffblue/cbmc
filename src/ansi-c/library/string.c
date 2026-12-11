@@ -632,6 +632,26 @@ __CPROVER_HIDE:;
   }
 
 #else
+// The Microsoft runtime's memcpy accepts a null pointer with a zero length,
+// as C2y does (N3322), and the MSVC STL relies on it: copying an empty
+// vector calls memcpy(dest, nullptr, 0) (_Impl_copy_memmeow_tail). C17
+// 7.24.1/2 leaves the call undefined, which the other runtimes keep.
+// The preconditions are duplicated rather than written once as
+// `ZERO_LENGTH_OK || ...' with ZERO_LENGTH_OK being 0 for the other
+// runtimes: goto_check_c would check the argument expressions in the
+// right operand once more, under the guard `!(0 != 0)', and thus make each
+// of those checks twice (see #9478).
+#  ifdef _MSC_VER
+  __CPROVER_precondition(
+    n == 0 || __CPROVER_POINTER_OBJECT(dst) != __CPROVER_POINTER_OBJECT(src) ||
+      ((const unsigned char *)src >= (const unsigned char *)dst + n) ||
+      ((const unsigned char *)dst >= (const unsigned char *)src + n),
+    "memcpy src/dst overlap");
+  __CPROVER_precondition(
+    n == 0 || __CPROVER_r_ok(src, n), "memcpy source region readable");
+  __CPROVER_precondition(
+    n == 0 || __CPROVER_w_ok(dst, n), "memcpy destination region writeable");
+#  else
   __CPROVER_precondition(
     __CPROVER_POINTER_OBJECT(dst) != __CPROVER_POINTER_OBJECT(src) ||
       ((const unsigned char *)src >= (const unsigned char *)dst + n) ||
@@ -641,6 +661,7 @@ __CPROVER_HIDE:;
     __CPROVER_r_ok(src, n), "memcpy source region readable");
   __CPROVER_precondition(
     __CPROVER_w_ok(dst, n), "memcpy destination region writeable");
+#  endif
 
   if(n > 0)
   {
@@ -655,11 +676,61 @@ __CPROVER_HIDE:;
   return dst;
 }
 
+/* FUNCTION: __builtin_memcpy */
+
+void *__builtin_memcpy(void *dst, const void *src, __CPROVER_size_t n)
+{
+__CPROVER_HIDE:;
+// Unlike C17's memcpy (7.24.1/2), accept a null pointer with a zero length:
+// C2y (N3322) makes zero-length operations on null pointers well-defined,
+// and libc++'s vector relocation relies on it
+// (`__builtin_memcpy(new_begin, old_begin, 0)' with old_begin == nullptr
+// for an empty vector).
+#ifdef __CPROVER_STRING_ABSTRACTION
+  __CPROVER_precondition(
+    __CPROVER_buffer_size(src) >= n, "memcpy buffer overflow");
+  __CPROVER_precondition(
+    __CPROVER_buffer_size(dst) >= n, "memcpy buffer overflow");
+  if(__CPROVER_is_zero_string(src) && n > __CPROVER_zero_string_length(src))
+  {
+    __CPROVER_is_zero_string(dst) = 1;
+    __CPROVER_zero_string_length(dst) = __CPROVER_zero_string_length(src);
+  }
+  else if(!(__CPROVER_is_zero_string(dst) &&
+            n <= __CPROVER_zero_string_length(dst)))
+  {
+    __CPROVER_is_zero_string(dst) = 0;
+  }
+#else
+  __CPROVER_precondition(
+    n == 0 || __CPROVER_POINTER_OBJECT(dst) != __CPROVER_POINTER_OBJECT(src) ||
+      ((const unsigned char *)src >= (const unsigned char *)dst + n) ||
+      ((const unsigned char *)dst >= (const unsigned char *)src + n),
+    "memcpy src/dst overlap");
+  __CPROVER_precondition(
+    n == 0 || __CPROVER_r_ok(src, n), "memcpy source region readable");
+  __CPROVER_precondition(
+    n == 0 || __CPROVER_w_ok(dst, n), "memcpy destination region writeable");
+
+  if(n > 0)
+  {
+    unsigned char src_n[n];
+    __CPROVER_array_copy(src_n, (unsigned char *)src);
+    __CPROVER_array_replace((unsigned char *)dst, src_n);
+  }
+#endif
+
+  return dst;
+}
+
 /* FUNCTION: __builtin___memcpy_chk */
 
 void *__builtin___memcpy_chk(void *dst, const void *src, __CPROVER_size_t n, __CPROVER_size_t size)
 {
 __CPROVER_HIDE:
+  // Unlike __builtin_memcpy, this keeps C17's precondition for a null pointer
+  // with a zero length: with _FORTIFY_SOURCE and with the macOS SDK headers,
+  // calls of memcpy become calls of this builtin, with memcpy's contract.
 #ifdef __CPROVER_STRING_ABSTRACTION
   __CPROVER_precondition(
     __CPROVER_buffer_size(src) >= n, "memcpy buffer overflow");
@@ -838,24 +909,32 @@ __CPROVER_HIDE:;
 
 void *memmove(void *dest, const void *src, size_t n)
 {
-  __CPROVER_HIDE:;
-  #ifdef __CPROVER_STRING_ABSTRACTION
-  __CPROVER_precondition(__CPROVER_buffer_size(src)>=n,
-                         "memmove buffer overflow");
+__CPROVER_HIDE:;
+#ifdef __CPROVER_STRING_ABSTRACTION
+  __CPROVER_precondition(
+    __CPROVER_buffer_size(src) >= n, "memmove buffer overflow");
   // dst = src (with overlap allowed)
-  if(__CPROVER_is_zero_string(src) &&
-     n > __CPROVER_zero_string_length(src))
+  if(__CPROVER_is_zero_string(src) && n > __CPROVER_zero_string_length(src))
   {
-    __CPROVER_is_zero_string(src)=1;
-    __CPROVER_zero_string_length(dest)=__CPROVER_zero_string_length(src);
+    __CPROVER_is_zero_string(dest) = 1;
+    __CPROVER_zero_string_length(dest) = __CPROVER_zero_string_length(src);
   }
   else
-    __CPROVER_is_zero_string(dest)=0;
-  #else
-  __CPROVER_precondition(__CPROVER_r_ok(src, n),
-                         "memmove source region readable");
-  __CPROVER_precondition(__CPROVER_w_ok(dest, n),
-                         "memmove destination region writeable");
+    __CPROVER_is_zero_string(dest) = 0;
+#else
+// As for memcpy, the Microsoft runtime accepts a null pointer with a zero
+// length, and the preconditions are duplicated for that reason.
+#  ifdef _MSC_VER
+  __CPROVER_precondition(
+    n == 0 || __CPROVER_r_ok(src, n), "memmove source region readable");
+  __CPROVER_precondition(
+    n == 0 || __CPROVER_w_ok(dest, n), "memmove destination region writeable");
+#  else
+  __CPROVER_precondition(
+    __CPROVER_r_ok(src, n), "memmove source region readable");
+  __CPROVER_precondition(
+    __CPROVER_w_ok(dest, n), "memmove destination region writeable");
+#  endif
 
   if(n > 0)
   {
@@ -863,7 +942,41 @@ void *memmove(void *dest, const void *src, size_t n)
     __CPROVER_array_copy(src_n, (unsigned char *)src);
     __CPROVER_array_replace((unsigned char *)dest, src_n);
   }
-  #endif
+#endif
+  return dest;
+}
+
+/* FUNCTION: __builtin_memmove */
+
+void *__builtin_memmove(void *dest, const void *src, __CPROVER_size_t n)
+{
+__CPROVER_HIDE:;
+// As for __builtin_memcpy, a null pointer with a zero length is accepted.
+#ifdef __CPROVER_STRING_ABSTRACTION
+  __CPROVER_precondition(
+    __CPROVER_buffer_size(src) >= n, "memmove buffer overflow");
+  // dst = src (with overlap allowed)
+  if(__CPROVER_is_zero_string(src) && n > __CPROVER_zero_string_length(src))
+  {
+    __CPROVER_is_zero_string(dest) = 1;
+    __CPROVER_zero_string_length(dest) = __CPROVER_zero_string_length(src);
+  }
+  else
+    __CPROVER_is_zero_string(dest) = 0;
+#else
+  __CPROVER_precondition(
+    n == 0 || __CPROVER_r_ok(src, n), "memmove source region readable");
+  __CPROVER_precondition(
+    n == 0 || __CPROVER_w_ok(dest, n), "memmove destination region writeable");
+
+  if(n > 0)
+  {
+    unsigned char src_n[n];
+    __CPROVER_array_copy(src_n, (unsigned char *)src);
+    __CPROVER_array_replace((unsigned char *)dest, src_n);
+  }
+#endif
+
   return dest;
 }
 
@@ -876,31 +989,36 @@ void *memmove(void *dest, const void *src, size_t n)
 
 #undef memmove
 
-void *__builtin___memmove_chk(void *dest, const void *src, size_t n, __CPROVER_size_t size)
+void *__builtin___memmove_chk(
+  void *dest,
+  const void *src,
+  size_t n,
+  __CPROVER_size_t size)
 {
-  __CPROVER_HIDE:;
-  #ifdef __CPROVER_STRING_ABSTRACTION
-  __CPROVER_precondition(__CPROVER_buffer_size(src)>=n,
-                         "memmove buffer overflow");
+__CPROVER_HIDE:;
+// Unlike __builtin_memmove, this keeps C17's precondition for a null
+// pointer with a zero length, as for __builtin___memcpy_chk.
+#ifdef __CPROVER_STRING_ABSTRACTION
+  __CPROVER_precondition(
+    __CPROVER_buffer_size(src) >= n, "memmove buffer overflow");
   __CPROVER_precondition(
     size == ~(__CPROVER_size_t)0 || __CPROVER_buffer_size(dest) == size,
     "builtin object size");
   // dst = src (with overlap allowed)
-  if(__CPROVER_is_zero_string(src) &&
-     n > __CPROVER_zero_string_length(src))
+  if(__CPROVER_is_zero_string(src) && n > __CPROVER_zero_string_length(src))
   {
-    __CPROVER_is_zero_string(src)=1;
-    __CPROVER_zero_string_length(dest)=__CPROVER_zero_string_length(src);
+    __CPROVER_is_zero_string(dest) = 1;
+    __CPROVER_zero_string_length(dest) = __CPROVER_zero_string_length(src);
   }
   else
   {
-    __CPROVER_is_zero_string(dest)=0;
+    __CPROVER_is_zero_string(dest) = 0;
   }
-  #else
-  __CPROVER_precondition(__CPROVER_r_ok(src, n),
-                         "memmove source region readable");
-  __CPROVER_precondition(__CPROVER_w_ok(dest, n),
-                         "memmove destination region writeable");
+#else
+  __CPROVER_precondition(
+    __CPROVER_r_ok(src, n), "memmove source region readable");
+  __CPROVER_precondition(
+    __CPROVER_w_ok(dest, n), "memmove destination region writeable");
   (void)size;
 
   if(n > 0)
@@ -909,7 +1027,7 @@ void *__builtin___memmove_chk(void *dest, const void *src, size_t n, __CPROVER_s
     __CPROVER_array_copy(src_n, (unsigned char *)src);
     __CPROVER_array_replace((unsigned char *)dest, src_n);
   }
-  #endif
+#endif
   return dest;
 }
 
@@ -946,6 +1064,53 @@ int memcmp(const void *s1, const void *s2, size_t n)
   }
   #endif
   return res;
+}
+
+/* FUNCTION: memchr */
+
+#ifndef __CPROVER_STRING_H_INCLUDED
+#  include <string.h>
+#  define __CPROVER_STRING_H_INCLUDED
+#endif
+
+#undef memchr
+
+void *memchr(const void *s, int c, size_t n)
+{
+__CPROVER_HIDE:;
+  // C23 7.26.5.2: locate the first occurrence of (unsigned char)c in the
+  // initial n characters (each interpreted as unsigned char) of the object
+  // pointed to by s; return a pointer to it, or a null pointer if absent.
+  // The search stops at the first match, so n is only an upper bound on the
+  // bytes read: check each byte just before reading it. This also permits
+  // s to be a null pointer when n is 0, as C2y (N3322) does.
+  // The scan returns a pointer INTO s so pointer provenance is preserved
+  // (callers subtract the base pointer, e.g. char_traits<char>::find).
+  const unsigned char *sc = s;
+  for(; n != 0; n--, sc++)
+  {
+    __CPROVER_precondition(__CPROVER_r_ok(sc, 1), "memchr region readable");
+    if(*sc == (unsigned char)c)
+      return (void *)sc;
+  }
+  return 0;
+}
+
+/* FUNCTION: __builtin_char_memchr */
+
+#ifndef __CPROVER_STRING_H_INCLUDED
+#  include <string.h>
+#  define __CPROVER_STRING_H_INCLUDED
+#endif
+
+#undef memchr
+
+// Clang's __builtin_char_memchr is memchr for char objects, returning
+// `char *' (libc++'s __constexpr_memchr uses it).
+char *__builtin_char_memchr(const char *s, int c, __CPROVER_size_t n)
+{
+__CPROVER_HIDE:;
+  return (char *)memchr(s, c, n);
 }
 
 /* FUNCTION: strchr */
@@ -1004,6 +1169,77 @@ char *strrchr(const char *src, int c)
   }
   return res;
   #endif
+}
+
+/* FUNCTION: strstr */
+
+#ifndef __CPROVER_STRING_H_INCLUDED
+#  include <string.h>
+#  define __CPROVER_STRING_H_INCLUDED
+#endif
+
+#undef strstr
+
+char *strstr(const char *haystack, const char *needle)
+{
+__CPROVER_HIDE:;
+#ifdef __CPROVER_STRING_ABSTRACTION
+  __CPROVER_precondition(
+    __CPROVER_is_zero_string(haystack),
+    "strstr zero-termination of first argument");
+  __CPROVER_precondition(
+    __CPROVER_is_zero_string(needle),
+    "strstr zero-termination of second argument");
+#endif
+  // Unlike strchr, deliberately use the exact, concrete loop also under
+  // string abstraction.
+  // C23 7.26.5.8: the first occurrence of the sequence of characters of
+  // needle (without its terminating null character) in haystack; haystack
+  // itself if needle is empty
+  for(__CPROVER_size_t i = 0;; i++)
+  {
+    __CPROVER_size_t j = 0;
+    while(needle[j] != 0 && haystack[i + j] == needle[j])
+      j++;
+    if(needle[j] == 0)
+      return ((char *)haystack) + i; // cast away const-ness
+    if(haystack[i] == 0)
+      break;
+  }
+  return 0;
+}
+
+/* FUNCTION: strpbrk */
+
+#ifndef __CPROVER_STRING_H_INCLUDED
+#  include <string.h>
+#  define __CPROVER_STRING_H_INCLUDED
+#endif
+
+#undef strpbrk
+
+char *strpbrk(const char *s1, const char *s2)
+{
+__CPROVER_HIDE:;
+#ifdef __CPROVER_STRING_ABSTRACTION
+  __CPROVER_precondition(
+    __CPROVER_is_zero_string(s1), "strpbrk zero-termination of first argument");
+  __CPROVER_precondition(
+    __CPROVER_is_zero_string(s2),
+    "strpbrk zero-termination of second argument");
+#endif
+  // Unlike strchr, deliberately use the exact, concrete loop also under
+  // string abstraction.
+  // C23 7.26.5.5: the first character in s1 that is any character of s2
+  for(__CPROVER_size_t i = 0; s1[i] != 0; i++)
+  {
+    for(__CPROVER_size_t j = 0; s2[j] != 0; j++)
+    {
+      if(s1[i] == s2[j])
+        return ((char *)s1) + i; // cast away const-ness
+    }
+  }
+  return 0;
 }
 
 /* FUNCTION: strerror */

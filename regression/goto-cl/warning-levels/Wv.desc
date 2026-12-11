@@ -1,0 +1,10 @@
+CORE
+main.c
+/W4 /Wv:18 /c
+main\.c\(3\): warning: function 'f' is not declared$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+/Wv:<version> is not a /W<n> option and does not change the warning level.

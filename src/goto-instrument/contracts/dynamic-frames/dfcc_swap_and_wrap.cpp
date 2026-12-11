@@ -150,6 +150,16 @@ void dfcc_swap_and_wrapt::check_contract(
   const auto &wrapper_symbol =
     dfcc_utilst::get_function_symbol(goto_model.symbol_table, wrapper_id);
 
+  // The wrapper calls the wrapped function with the declared parameters only,
+  // as a static call cannot pass on a variable number of arguments.
+  if(to_code_type(wrapper_symbol.type).has_ellipsis())
+  {
+    log.warning().source_location = wrapper_symbol.location;
+    log.warning() << "variadic arguments are not passed to function '"
+                  << function_id << "' when checking its contract"
+                  << messaget::eom;
+  }
+
   auto check_started = dfcc_utilst::create_static_symbol(
                          goto_model.symbol_table,
                          bool_typet(),
@@ -194,7 +204,7 @@ void dfcc_swap_and_wrapt::check_contract(
   const auto write_set_symbol = dfcc_utilst::create_new_parameter_symbol(
     goto_model.symbol_table,
     function_id,
-    "__write_set_to_check",
+    dfcc_utilst::write_set_to_check_base_name,
     library.dfcc_type[dfcc_typet::CAR_SET_PTR]);
 
   contract_handler.add_contract_instructions(
@@ -250,6 +260,8 @@ void dfcc_swap_and_wrapt::check_contract(
 
   // write the body to the GOTO function
   goto_model.goto_functions.function_map.at(function_id).body.swap(body);
+  goto_model.goto_functions.update(
+    goto_model.goto_functions.function_map.at(function_id).body);
 
   // extend the signature of the wrapper function with the write set parameter
   dfcc_utilst::add_parameter(goto_model, write_set_symbol, function_id);
@@ -259,8 +271,6 @@ void dfcc_swap_and_wrapt::check_contract(
   // instrument the wrapped function
   instrument.instrument_wrapped_function(
     wrapped_id, wrapper_id, loop_contract_config, function_pointer_contracts);
-
-  goto_model.goto_functions.update();
 }
 
 void dfcc_swap_and_wrapt::replace_with_contract(
@@ -276,7 +286,7 @@ void dfcc_swap_and_wrapt::replace_with_contract(
   const auto write_set_symbol = dfcc_utilst::create_new_parameter_symbol(
     goto_model.symbol_table,
     function_id,
-    "__write_set_to_check",
+    dfcc_utilst::write_set_to_check_base_name,
     library.dfcc_type[dfcc_typet::CAR_SET_PTR]);
 
   goto_programt body;
@@ -301,4 +311,7 @@ void dfcc_swap_and_wrapt::replace_with_contract(
 
   // extend the signature with the new write set parameter
   dfcc_utilst::add_parameter(goto_model, write_set_symbol, function_id);
+
+  goto_model.goto_functions.update(
+    goto_model.goto_functions.function_map.at(function_id).body);
 }

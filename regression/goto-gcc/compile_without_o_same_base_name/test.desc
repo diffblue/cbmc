@@ -1,0 +1,12 @@
+CORE
+q/x.c
+--verbosity 10 -c p/x.c
+^EXIT=0$
+^SIGNAL=0$
+^merging x\.o and x\.o\.goto-cc-saved
+--
+^warning: ignoring
+^Rename failed
+--
+gcc -c p/x.c q/x.c writes x.o twice; the second one is kept. goto-gcc expected
+x.o twice, and failed when it tried to move it aside for the second time.

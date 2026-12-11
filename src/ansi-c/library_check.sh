@@ -35,6 +35,7 @@ perl -p -i -e 's/^__CPROVER_contracts_library\n//' __functions
 perl -p -i -e 's/^_creat\n//' __functions # creat, macOS
 perl -p -i -e 's/^_fcntl\n//' __functions # fcntl, macOS
 perl -p -i -e 's/^_fopen\n//' __functions # fopen, macOS
+perl -p -i -e 's/^_freopen\n//' __functions # freopen, macOS
 perl -p -i -e 's/^_getopt\n//' __functions # getopt, macOS
 perl -p -i -e 's/^_mmap\n//' __functions # mmap, macOS
 perl -p -i -e 's/^_munmap\n//' __functions # mumap, macOS
@@ -45,14 +46,17 @@ perl -p -i -e 's/^_setjmp\n//' __functions # pipe, macOS
 perl -p -i -e 's/^_time(32|64)\n//' __functions # time, Windows
 perl -p -i -e 's/^__builtin___snprintf_chk\n//' __functions # snprintf, macOS
 perl -p -i -e 's/^__builtin___vsnprintf_chk\n//' __functions # vsnprintf, macOS
+perl -p -i -e 's/^v?snprintf_l\n//' __functions # snprintf, macOS
 perl -p -i -e 's/^__fcntl_time64\n//' __functions # fcntl, Linux
 perl -p -i -e 's/^__inet_(addr|aton|ntoa|network)\n//' __functions # inet_*, FreeBSD
 perl -p -i -e 's/^__isoc99_v?fscanf\n//' __functions # fscanf, Linux
 perl -p -i -e 's/^__isoc99_v?scanf\n//' __functions # scanf, Linux
 perl -p -i -e 's/^__isoc99_v?sscanf\n//' __functions # sscanf, Linux
+perl -p -i -e 's/^__isoc23_strto(l|ll|ul|ull)(_l)?\n//' __functions # strto*, Linux
 perl -p -i -e 's/^__sigsetjmp\n//' __functions # sigsetjmp, Linux
 perl -p -i -e 's/^__stdio_common_vfscanf\n//' __functions # fscanf, Windows
 perl -p -i -e 's/^__stdio_common_vsprintf\n//' __functions # snprintf, Windows
+perl -p -i -e 's/^__stdio_common_vsprintf_s\n//' __functions # sprintf_s, Windows
 perl -p -i -e 's/^__stdio_common_vsscanf\n//' __functions # sscanf, Windows
 perl -p -i -e 's/^__srget\n//' __functions # gets, FreeBSD
 perl -p -i -e 's/^__swbuf\n//' __functions # putc, FreeBSD
@@ -64,12 +68,14 @@ perl -p -i -e 's/^__CPROVER_(creat|fcntl|open|openat)\n//' __functions # creat, 
 perl -p -i -e 's/^__CPROVER_(tolower|toupper)\n//' __functions # tolower, toupper
 perl -p -i -e 's/^(creat|fcntl|open|openat)64\n//' __functions # same as creat, fcntl, open, openat
 perl -p -i -e 's/^__CPROVER_deallocate\n//' __functions # free-01
+perl -p -i -e 's/^__CPROVER_vsnprintf\n//' __functions # vsnprintf
 perl -p -i -e 's/^__builtin_alloca\n//' __functions # alloca-01
 perl -p -i -e 's/^fclose_cleanup\n//' __functions # fopen
+perl -p -i -e 's/^__CPROVER_strto_scan\n//' __functions # strtol
+perl -p -i -e 's/^__CPROVER_strto(l|ll|ul|ull)_internal\n//' __functions # strto*
 perl -p -i -e 's/^fopen64\n//' __functions # fopen
 perl -p -i -e 's/^freopen64\n//' __functions # freopen
 perl -p -i -e 's/^mmap64\n//' __functions # mmap
-perl -p -i -e 's/^munmap\n//' __functions # mmap-01
 perl -p -i -e 's/^__fgets_chk\n//' __functions # fgets/__fgets_chk.desc
 perl -p -i -e 's/^__fprintf_chk\n//' __functions # fprintf/__fprintf_chk.desc
 perl -p -i -e 's/^__fread_chk\n//' __functions # fread/__fread_chk.desc
@@ -101,7 +107,12 @@ perl -p -i -e 's/^_mm_setr_epi(16|32)\n//' __functions # cbmc/SIMD1
 perl -p -i -e 's/^_mm_setr_pi16\n//' __functions # cbmc/SIMD1
 perl -p -i -e 's/^_mm_subs_ep[iu]16\n//' __functions # cbmc/SIMD1
 
-ls -1 ../../regression/cbmc-library/ | egrep -v '(Makefile|CMakeLists.txt)' | LC_ALL=C sort -u > __tests
+# Each test is a directory; list only those so that files the test runner
+# leaves behind (tests.log, tests-<suffix>.log) are not taken to be tests.
+for d in ../../regression/cbmc-library/*/; do
+  d="${d%/}"
+  echo "${d##*/}"
+done | LC_ALL=C sort -u > __tests
 diff -u __tests __functions
 ec="${?}"
 rm __functions __tests

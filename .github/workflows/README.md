@@ -30,8 +30,8 @@ We are currently building and testing CBMC under the following configurations:
 * `cmake` * `gcc` * `linux` (ubuntu 22.04, 24.04)
 * `cmake` * `gcc-14` * `linux` (ubuntu 24.04)
 * `cmake` * `gcc` * `linux` (ubuntu 22.04 32-bit)
-* `make` * `clang` * `macos` (13)
-* `cmake` * `clang` * `macos` (14)
+* `make` * `clang` * `macos` (15, x86-64)
+* `cmake` * `clang` * `macos` (26, arm64)
 * `cmake` * `vs` * `windows` (vs2025)
 * `make` * `vs` * `windows` (vs2022)
 
@@ -48,3 +48,14 @@ job, which builds CBMC with coverage information on, and then runs the tests,
 finally uploading the results to [Codecov](https://about.codecov.io) which
 then updates pull request with coverage statistics after the job has finished
 running.
+
+## Maven downloads
+
+Building the Java models library and the classes of the JBMC regression tests
+downloads Maven plugins and their dependencies. Maven Central answers with
+HTTP 429 ("Too Many Requests") when an IP address downloads too much, and
+GitHub-hosted runners share their addresses with other users' jobs. Every job
+that runs Maven therefore uses the `setup-maven` action in
+`.github/actions/setup-maven` after installing Maven: it makes Maven download
+from Google's mirror of Maven Central, with Maven Central as fallback, and
+caches the local Maven repository. Add it to new jobs that build JBMC.

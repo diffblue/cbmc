@@ -1,0 +1,11 @@
+CORE
+main.c
+--verbosity 10 -o a.gb -o b.gb
+^EXIT=0$
+^SIGNAL=0$
+^merging b\.gb and b\.gb\.goto-cc-saved
+--
+^Rename failed
+^warning: ignoring
+--
+As test.desc, for linking.

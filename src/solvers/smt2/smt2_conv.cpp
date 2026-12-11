@@ -1115,6 +1115,29 @@ std::string smt2_convt::convert_identifier(const irep_idt &identifier)
   return result;
 }
 
+/// Build the name of the field selector for component \p component_name of
+/// the datatype named \p smt_typename. Component names may contain characters
+/// that are not permitted in SMT-LIB simple symbols (e.g., "::" in C++
+/// qualified names, which Z3 and cvc5 reject with a parse error), hence quote
+/// the name via convert_identifier as for any other identifier.
+std::string smt2_convt::datatype_selector_name(
+  const std::string &smt_typename,
+  const irep_idt &component_name)
+{
+  return convert_identifier(smt_typename + "." + id2string(component_name));
+}
+
+/// Build the name of the function that updates component \p component_name of
+/// a value of the datatype named \p smt_typename, quoted as in
+/// \ref datatype_selector_name.
+std::string smt2_convt::datatype_update_name(
+  const std::string &smt_typename,
+  const irep_idt &component_name)
+{
+  return convert_identifier(
+    "update-" + smt_typename + "." + id2string(component_name));
+}
+
 std::string smt2_convt::type2id(const typet &type) const
 {
   if(type.id()==ID_floatbv)
@@ -1729,6 +1752,10 @@ void smt2_convt::convert_expr(const exprt &expr)
   else if(expr.id() == ID_euclidean_mod)
   {
     convert_euclidean_mod(to_euclidean_mod_expr(expr));
+  }
+  else if(expr.id() == ID_floor_mod)
+  {
+    convert_floor_mod(to_floor_mod_expr(expr));
   }
   else if(expr.id()==ID_mult)
   {
@@ -3767,7 +3794,13 @@ void smt2_convt::convert_floatbv_round_to_integral(
     out << ")";
   }
   else
-    UNEXPECTEDCASE("TODO floatbv_round_to_integral without FPA");
+  {
+    // Routed via the bvfp_set / define-fun cache (see the
+    // ID_floatbv_round_to_integral entry in find_symbols) so that multiple
+    // call sites share a single SMT model definition rather than duplicating
+    // the float_bvt rewrite.
+    convert_floatbv(expr);
+  }
 }
 
 void smt2_convt::convert_struct(const struct_exprt &expr)
@@ -4117,6 +4150,48 @@ void smt2_convt::convert_euclidean_mod(const euclidean_mod_exprt &expr)
   else
     UNEXPECTEDCASE(
       "unsupported type for euclidean_mod: " + expr.type().id_string());
+}
+
+void smt2_convt::convert_floor_mod(const floor_mod_exprt &expr)
+{
+  if(expr.type().id() == ID_unsignedbv || expr.type().id() == ID_signedbv)
+  {
+    // bvsmod is the signed remainder with the sign of the divisor
+    if(expr.type().id() == ID_unsignedbv)
+      out << "(bvurem ";
+    else
+      out << "(bvsmod ";
+
+    convert_expr(expr.op0());
+    out << " ";
+    convert_expr(expr.op1());
+    out << ")";
+  }
+  else if(expr.type().id() == ID_integer)
+  {
+    // SMT-LIB mod is Euclidean, i.e., never negative. The floored
+    // remainder is the same when the divisor is positive or the
+    // remainder is zero; otherwise it is the Euclidean remainder plus
+    // the divisor.
+    out << "(let ((?ma ";
+    convert_expr(expr.op0());
+    out << ") (?mb ";
+    convert_expr(expr.op1());
+    out << ")) (let ((?mr (mod ?ma ?mb)))";
+    out << " (ite (or (= ?mr 0) (> ?mb 0)) ?mr (+ ?mr ?mb))))";
+  }
+  else if(expr.type().id() == ID_natural)
+  {
+    // Naturals are non-negative, so SMT-LIB mod already matches.
+    out << "(mod ";
+    convert_expr(expr.op0());
+    out << " ";
+    convert_expr(expr.op1());
+    out << ")";
+  }
+  else
+    UNEXPECTEDCASE(
+      "unsupported type for floor_mod: " + expr.type().id_string());
 }
 
 void smt2_convt::convert_mod(const mod_exprt &expr)
@@ -4971,7 +5046,7 @@ void smt2_convt::convert_with(const with_exprt &expr)
     {
       const std::string &smt_typename = datatype_map.at(expr_type);
 
-      out << "(update-" << smt_typename << "." << component_name << " ";
+      out << "(" << datatype_update_name(smt_typename, component_name) << " ";
       convert_expr(expr.old());
       out << " ";
       convert_expr(value);
@@ -5196,8 +5271,9 @@ void smt2_convt::convert_member(const member_exprt &expr)
     {
       const std::string &smt_typename = datatype_map.at(struct_type);
 
-      out << "(" << smt_typename << "."
-          << struct_type.get_component(name).get_name()
+      out << "("
+          << datatype_selector_name(
+               smt_typename, struct_type.get_component(name).get_name())
           << " ";
       convert_expr(struct_op);
       out << ")";
@@ -5244,6 +5320,17 @@ void smt2_convt::convert_member(const member_exprt &expr)
   else
     UNEXPECTEDCASE(
       "convert_member on an unexpected type "+struct_op_type.id_string());
+}
+
+/// Whether \p expr is a bit-wise conversion of a bit-vector into a float of
+/// the same width, as lower_byte_operators produces. With the FPA theory,
+/// flatten2bv uses the bits of the bit-vector for such a float, and therefore
+/// find_symbols_flatten2bv does not define a bit-vector for it.
+static bool is_bitwise_cast_from_bv(const exprt &expr)
+{
+  return expr.id() == ID_typecast && expr.type().id() == ID_floatbv &&
+         to_typecast_expr(expr).op().type() ==
+           bv_typet{to_floatbv_type(expr.type()).get_width()};
 }
 
 void smt2_convt::flatten2bv(const exprt &expr)
@@ -5331,10 +5418,6 @@ void smt2_convt::flatten2bv(const exprt &expr)
     {
       // A floatbv constant's IEEE-754 interchange bit pattern is exactly its
       // bit-vector representation, so it is emitted as a literal bit-vector.
-      // This is the only shape that reaches flatten2bv under FPA: a
-      // non-constant float whose bits are read is lowered by
-      // lower_byte_operators into a float typecast, which is handled by the
-      // bvfromfloat round-trip in find_symbols and never reaches here.
       if(expr.is_constant())
       {
         const ieee_float_spect spec(to_floatbv_type(type));
@@ -5342,10 +5425,21 @@ void smt2_convt::flatten2bv(const exprt &expr)
           to_constant_expr(expr).get_value(), spec.width(), false);
         out << "(_ bv" << value << " " << spec.width() << ")";
       }
+      else if(is_bitwise_cast_from_bv(expr))
+      {
+        // A bit-wise conversion from a bit-vector, e.g., as produced by
+        // lower_byte_operators: the bits are those of the operand.
+        convert_expr(to_typecast_expr(expr).op());
+      }
       else
       {
-        UNEXPECTEDCASE(
-          "flatten2bv of a non-constant FPA-encoded float is unsupported");
+        // Any other float, e.g., a symbol that is the member of a union
+        // literal. find_symbols_flatten2bv has defined a bit-vector for it.
+        const typecast_exprt as_bv{
+          expr, bv_typet{to_floatbv_type(type).get_width()}};
+        const auto it = defined_expressions.find(as_bv);
+        CHECK_RETURN(it != defined_expressions.end());
+        out << it->second;
       }
     }
     else
@@ -5353,6 +5447,91 @@ void smt2_convt::flatten2bv(const exprt &expr)
   }
   else
     convert_expr(expr);
+}
+
+void smt2_convt::find_symbols_flatten2bv_operands(const exprt &expr)
+{
+  // the operands that the conversion of expr turns into bit-vectors
+  // using flatten2bv
+  if(expr.id() == ID_union)
+    find_symbols_flatten2bv(to_union_expr(expr).op());
+  else if(
+    expr.id() == ID_with &&
+    (expr.type().id() == ID_union || expr.type().id() == ID_union_tag))
+  {
+    find_symbols_flatten2bv(to_with_expr(expr).new_value());
+  }
+  else if(
+    expr.id() == ID_typecast &&
+    (to_typecast_expr(expr).op().type().id() == ID_struct ||
+     to_typecast_expr(expr).op().type().id() == ID_struct_tag))
+  {
+    find_symbols_flatten2bv(to_typecast_expr(expr).op());
+  }
+  else if(
+    expr.id() == ID_concatenation || expr.id() == ID_bitand ||
+    expr.id() == ID_bitor || expr.id() == ID_bitxor ||
+    expr.id() == ID_bitxnor || expr.id() == ID_bitnand ||
+    expr.id() == ID_bitnor || expr.id() == ID_extractbit ||
+    expr.id() == ID_extractbits || expr.id() == ID_replication ||
+    expr.id() == ID_reduction_xor || expr.id() == ID_reduction_xnor)
+  {
+    // convert_expr turns reduction_xnor into not(reduction_xor(op))
+    for(const auto &op : expr.operands())
+      find_symbols_flatten2bv(op);
+  }
+}
+
+void smt2_convt::find_symbols_flatten2bv(const exprt &expr)
+{
+  if(!use_FPA_theory)
+    return;
+
+  // This follows the recursion of flatten2bv.
+  const typet &type = expr.type();
+
+  if(type.id() == ID_array)
+  {
+    if(use_array_theory(expr))
+    {
+      const array_typet &array_type = to_array_type(type);
+      const mp_integer size =
+        numeric_cast_v<mp_integer>(to_constant_expr(array_type.size()));
+      for(mp_integer i = 0; i < size; ++i)
+      {
+        index_exprt index{expr, from_integer(i, array_type.index_type())};
+        find_symbols(index);
+        find_symbols_flatten2bv(index);
+      }
+    }
+  }
+  else if(type.id() == ID_struct || type.id() == ID_struct_tag)
+  {
+    if(use_datatypes)
+    {
+      const struct_typet &struct_type =
+        type.id() == ID_struct_tag ? ns.follow_tag(to_struct_tag_type(type))
+                                   : to_struct_type(type);
+
+      for(const auto &component : struct_type.components())
+      {
+        if(is_zero_width(component.type(), ns))
+          continue;
+        member_exprt member{expr, component};
+        find_symbols(member);
+        find_symbols_flatten2bv(member);
+      }
+    }
+  }
+  else if(type.id() == ID_floatbv)
+  {
+    if(!expr.is_constant() && !is_bitwise_cast_from_bv(expr))
+    {
+      // defines the bit-vector via the bvfromfloat round-trip
+      find_symbols(
+        typecast_exprt{expr, bv_typet{to_floatbv_type(type).get_width()}});
+    }
+  }
 }
 
 void smt2_convt::unflatten(
@@ -5483,6 +5662,18 @@ void smt2_convt::unflatten(
     {
       // nop, already a bv
     }
+  }
+  else if(type.id() == ID_floatbv && use_FPA_theory)
+  {
+    // the IEEE-754 interchange bit pattern of a float
+    if(where == wheret::BEGIN)
+    {
+      const floatbv_typet &floatbv_type = to_floatbv_type(type);
+      out << "((_ to_fp " << floatbv_type.get_e() << " "
+          << floatbv_type.get_f() + 1 << ") ";
+    }
+    else
+      out << ")";
   }
   else
   {
@@ -5800,6 +5991,8 @@ void smt2_convt::find_symbols(const exprt &expr)
   for(const auto &op : expr.operands())
     find_symbols(op);
 
+  find_symbols_flatten2bv_operands(expr);
+
   if(expr.id()==ID_symbol ||
      expr.id()==ID_nondet_symbol)
   {
@@ -6044,6 +6237,7 @@ void smt2_convt::find_symbols(const exprt &expr)
            expr.id() == ID_floatbv_div ||
            expr.id() == ID_floatbv_fma ||
            expr.id() == ID_floatbv_typecast ||
+           expr.id() == ID_floatbv_round_to_integral ||
            expr.id() == ID_ieee_float_equal ||
            expr.id() == ID_ieee_float_notequal ||
            ((expr.id() == ID_lt ||
@@ -6106,6 +6300,28 @@ void smt2_convt::find_symbols(const exprt &expr)
     // This is _NOT_ a semantic conversion, but bit-wise.
     if(defined_expressions.find(expr) == defined_expressions.end())
     {
+      const typecast_exprt &tc = to_typecast_expr(expr);
+
+      // The bit-vector below is declared at the top level, and therefore
+      // cannot stand for the bits of a float that depends on a variable that
+      // a quantifier binds.
+      const bool depends_on_bound_variable = has_subexpr(
+        tc.op(),
+        [this](const exprt &e)
+        {
+          if(e.id() != ID_symbol)
+            return false;
+          const auto entry =
+            identifier_map.find(to_symbol_expr(e).identifier());
+          return entry != identifier_map.end() && entry->second.is_bound;
+        });
+      if(depends_on_bound_variable)
+      {
+        throw unsupported_operation_exceptiont(
+          "the bits of a floating-point value that depends on a quantified "
+          "variable cannot be encoded with the SMT-LIB FloatingPoint theory");
+      }
+
       // This conversion is non-trivial as it requires creating a
       // new bit-vector variable and then asserting that it converts
       // to the required floating-point number.
@@ -6115,7 +6331,6 @@ void smt2_convt::find_symbols(const exprt &expr)
       convert_type(expr.type());
       out << ')' << '\n';
 
-      const typecast_exprt &tc = to_typecast_expr(expr);
       const auto &floatbv_type = to_floatbv_type(tc.op().type());
       out << "(assert (= ";
       out << "((_ to_fp " << floatbv_type.get_e() << " "
@@ -6605,8 +6820,8 @@ void smt2_convt::find_symbols_rec(
         if(is_zero_width(component.type(), ns))
           continue;
 
-        out << "(" << smt_typename << "." << component.get_name()
-                      << " ";
+        out << "(" << datatype_selector_name(smt_typename, component.get_name())
+            << " ";
         convert_type(component.type());
         out << ") ";
       }
@@ -6637,10 +6852,10 @@ void smt2_convt::find_symbols_rec(
           continue;
 
         const struct_union_typet::componentt &component=*it;
-        out << "(define-fun update-" << smt_typename << "."
-            << component.get_name() << " "
+        out << "(define-fun "
+            << datatype_update_name(smt_typename, component.get_name()) << " "
             << "((s " << smt_typename << ") "
-            <<  "(v ";
+            << "(v ";
         convert_type(component.type());
         out << ")) " << smt_typename << " "
             << "(mk-" << smt_typename
@@ -6655,8 +6870,8 @@ void smt2_convt::find_symbols_rec(
             out << "v ";
           else if(!is_zero_width(it2->type(), ns))
           {
-            out << "(" << smt_typename << "."
-                << it2->get_name() << " s) ";
+            out << "(" << datatype_selector_name(smt_typename, it2->get_name())
+                << " s) ";
           }
         }
 

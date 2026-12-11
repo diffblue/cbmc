@@ -1,0 +1,12 @@
+CORE
+floor_mod.json_symtab
+_ --div-by-zero-check
+^EXIT=10$
+^SIGNAL=0$
+^\[division-by-zero\.1\] division by zero in FLOOR_MOD\(a, b\): FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+A floored modulo, which the C front-end does not produce, gets a
+division-by-zero check when the divisor is not known to be non-zero.

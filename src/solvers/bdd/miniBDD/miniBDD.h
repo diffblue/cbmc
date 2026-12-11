@@ -21,10 +21,11 @@ Author: Daniel Kroening, kroening@kroening.com
  * \date   Mon Sep 28 00:00:00 BST 2009
 */
 
-#include <list>
+#include <deque>
 #include <map>
 #include <stack>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 class mini_bddt
@@ -117,7 +118,13 @@ public:
   var_tablet var_table;
 
 protected:
-  typedef std::list<mini_bdd_nodet> nodest;
+  // Nodes are addressed by pointer from reverse_map, free and mini_bddt, so
+  // existing elements must never move: nodes are only ever appended with
+  // push_back and never erased (dead nodes are recycled via `free`). This
+  // rules out std::vector. std::deque keeps addresses stable under push_back
+  // and, with libstdc++ and libc++, allocates nodes in blocks rather than one
+  // at a time as std::list does, which improves locality.
+  typedef std::deque<mini_bdd_nodet> nodest;
   nodest nodes;
   mini_bddt true_bdd, false_bdd;
 
@@ -127,10 +134,19 @@ protected:
     unsigned var, low, high;
     reverse_keyt(unsigned _var, const mini_bddt &_low, const mini_bddt &_high);
 
-    bool operator<(const reverse_keyt &) const;
+    // Once we move to C++20 this can become `= default`.
+    bool operator==(const reverse_keyt &) const;
   };
 
-  typedef std::map<reverse_keyt, mini_bdd_nodet *> reverse_mapt;
+  /// Hash of a reverse_keyt, combining var, low and high, so that the unique
+  /// table can be a hash table
+  struct reverse_key_hasht
+  {
+    std::size_t operator()(const reverse_keyt &) const;
+  };
+
+  typedef std::unordered_map<reverse_keyt, mini_bdd_nodet *, reverse_key_hasht>
+    reverse_mapt;
   reverse_mapt reverse_map;
 
   typedef std::stack<mini_bdd_nodet *> freet;

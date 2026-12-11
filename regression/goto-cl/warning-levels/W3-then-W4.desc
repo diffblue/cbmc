@@ -1,0 +1,11 @@
+CORE
+main.c
+-W3 -W4 /c
+main\.c\(3\): warning: function 'f' is not declared$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+As W4-then-W3.desc, in the opposite order: the last /W<n> option, /W4, makes
+goto-cl show warnings.

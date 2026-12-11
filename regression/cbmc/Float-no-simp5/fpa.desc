@@ -1,0 +1,13 @@
+KNOWNBUG smt-backend no-new-smt
+main.c
+--floatbv --no-simplify --z3 --fpa
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+As test.desc, with the FPA theory. The SMT-LIB floating-point sort has a single
+NaN, so the bits of a NaN are unconstrained (#9208): a and b may both be NaN
+while the bits read through the unions differ, which is a spurious
+counterexample.

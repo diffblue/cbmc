@@ -26,6 +26,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends -yq gcc gdb g++ maven jq flex bison libxml2-utils ccache cmake z3
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Confirm z3 solver is available and log the version installed
         run: z3 --version
       - name: Install cvc5
@@ -117,6 +119,8 @@ jobs:
           sudo apt-get install --no-install-recommends -yq clang-19 clang++-19 gdb maven jq flex bison libxml2-utils cpanminus ccache z3
           make -C src minisat2-download cadical-download
           cpanm Thread::Pool::Simple
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Confirm z3 solver is available and log the version installed
         run: z3 --version
       - name: Install cvc5
@@ -138,6 +142,10 @@ jobs:
           echo "CCACHE_DIR=$PWD/.ccache" >> $GITHUB_ENV
       - name: Zero ccache stats and limit in size
         run: ccache -z --max-size=500M
+      - name: Perform C/C++ library syntax check
+        run: |
+          make -C src/ansi-c library_check
+          make -C src/cpp library_check
       - name: Build with make
         run: |
           make -C src       -j${{env.linux-vcpus}} MINISAT2=../../minisat-2.2.1 CADICAL=../../cadical
@@ -195,6 +203,12 @@ jobs:
           cpanm Thread::Pool::Simple
       - name: Confirm z3 solver is available and log the version installed
         run: z3 --version
+      # Tests in regression/cbmc that pass --cvc5 run with cvc5 rather than Z3
+      # in the test-z3 step below, as --cvc5 takes precedence over --z3.
+      - name: Install cvc5
+        uses: ./.github/actions/install-cvc5
+        with:
+          version: ${{ env.cvc5-version }}
       - name: Restore ccache
         id: restore-ccache
         uses: actions/cache/restore@v6
@@ -238,6 +252,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends -yq cmake ninja-build gcc gdb g++ maven flex bison libxml2-utils dpkg-dev ccache doxygen graphviz z3
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Confirm z3 solver is available and log the version installed
         run: z3 --version
       - name: Install cvc5
@@ -321,6 +337,8 @@ jobs:
           sudo apt-get install --no-install-recommends -yq clang clang-14 gdb maven jq flex bison libxml2-utils cpanminus ccache z3
           make -C src minisat2-download cadical-download
           cpanm Thread::Pool::Simple
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Confirm z3 solver is available and log the version installed
         run: z3 --version
       - name: Install cvc5
@@ -392,6 +410,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends -yq cmake ninja-build gcc gdb g++ maven flex bison libxml2-utils dpkg-dev ccache doxygen graphviz z3
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Confirm z3 solver is available and log the version installed
         run: z3 --version
       - name: Install cvc5
@@ -456,6 +476,8 @@ jobs:
             --slave /usr/bin/g++ g++ /usr/bin/g++-14 \
             --slave /usr/bin/gcov gcov /usr/bin/gcov-14
           sudo ln -sf cpp-14 /usr/bin/cpp
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Confirm z3 solver is available and log the version installed
         run: z3 --version
       - name: Install cvc5
@@ -507,6 +529,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends -yq cmake ninja-build gcc gdb g++ maven flex bison libxml2-utils dpkg-dev ccache doxygen graphviz z3
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Confirm z3 solver is available and log the version installed
         run: z3 --version
       - name: Install cvc5
@@ -565,6 +589,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends -yq cmake ninja-build gcc gdb g++ maven flex bison libxml2-utils ccache doxygen z3 g++-multilib
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Confirm z3 solver is available and log the version installed
         run: z3 --version
       - name: Install cvc5
@@ -621,6 +647,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends -yq cmake ninja-build gcc g++ maven flex bison libxml2-utils ccache z3
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Restore ccache
         uses: actions/cache/restore@v6
         with:
@@ -674,6 +702,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends -yq cmake ninja-build gcc g++ maven flex bison libxml2-utils ccache z3
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Restore ccache
         uses: actions/cache/restore@v6
         with:
@@ -711,6 +741,8 @@ jobs:
           # maven is already installed and upgrading to a newer version yields
           # symlink conflicts as previously reported in https://github.com/actions/runner-images/issues/4020
           brew install flex bison parallel ccache z3
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Confirm z3 solver is available and log the version installed
         run: z3 --version
       - name: Install cvc5
@@ -769,6 +801,8 @@ jobs:
           submodules: recursive
       - name: Fetch dependencies
         run: brew install ninja maven flex bison ccache z3
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Confirm z3 solver is available and log the version installed
         run: z3 --version
       - name: Install cvc5
@@ -865,6 +899,8 @@ jobs:
           Require-Tool win_bison
           nuget install clcache -OutputDirectory "c:\tools" -ExcludeVersion -Version 4.1.0
           echo "c:\tools\clcache\clcache-4.1.0" >> $env:GITHUB_PATH
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Install Z3
         uses: ./.github/actions/install-z3
         with:
@@ -977,6 +1013,8 @@ jobs:
           nuget install clcache -OutputDirectory "c:\tools" -ExcludeVersion -Version 4.1.0
           echo "c:\tools\clcache\clcache-4.1.0" >> $env:GITHUB_PATH
           echo "c:\Strawberry\" >> $env:GITHUB_PATH
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Install Z3
         uses: ./.github/actions/install-z3
         with:
@@ -1090,6 +1128,8 @@ jobs:
           Require-Tool win_bison
           nuget install clcache -OutputDirectory "c:\tools" -ExcludeVersion -Version 4.1.0
           echo "c:\tools\clcache\clcache-4.1.0" >> $env:GITHUB_PATH
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Restore ccache
         id: restore-ccache
         uses: actions/cache/restore@v6
@@ -1175,6 +1215,13 @@ jobs:
           skip-extraction: ${{ steps.docker-cache-mount.outputs.cache-hit }}
       - name: Build docker image
         run: docker buildx build --load -t cbmc .
+      - name: Check the image is linked to this repository
+        # GHCR uses this label to connect the release image to the repository,
+        # which the release workflow's GITHUB_TOKEN needs in order to push it.
+        run: |
+          SOURCE=$(docker inspect --format '{{ index .Config.Labels "org.opencontainers.image.source" }}' cbmc)
+          echo "org.opencontainers.image.source=$SOURCE"
+          test "$SOURCE" = "https://github.com/diffblue/cbmc"
       - name: Smoke test goto-cc
         run: docker run -v ${PWD}/.github/workflows/smoke_test_assets:/mnt/smoke -t cbmc goto-cc -o /mnt/smoke/test.goto /mnt/smoke/test.c
       - name: Smoke test cbmc

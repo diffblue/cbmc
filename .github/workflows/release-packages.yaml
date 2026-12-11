@@ -18,6 +18,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y g++ gdb flex bison cmake ninja-build maven jq libxml2-utils dpkg-dev ccache z3
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Confirm z3 solver is available and log the version installed
         run: z3 --version
       - name: Install cvc5
@@ -80,6 +82,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y g++ gdb flex bison cmake ninja-build maven jq libxml2-utils dpkg-dev ccache z3
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Confirm z3 solver is available and log the version installed
         run: z3 --version
       - name: Install cvc5
@@ -142,6 +146,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y g++ gdb flex bison cmake ninja-build maven jq libxml2-utils dpkg-dev ccache z3
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Confirm z3 solver is available and log the version installed
         run: z3 --version
       - name: Install cvc5
@@ -243,6 +249,8 @@ jobs:
           Require-Tool win_bison
           nuget install clcache -OutputDirectory "c:\tools" -ExcludeVersion -Version 4.1.0
           echo "c:\tools\clcache\clcache-4.1.0" >> $env:GITHUB_PATH
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
       - name: Setup code sign environment
         run: |
           dotnet tool install --global AzureSignTool --version 5.0.0

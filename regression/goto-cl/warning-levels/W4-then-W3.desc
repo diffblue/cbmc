@@ -1,0 +1,10 @@
+CORE
+main.c
+-W4 -W3 /c
+^EXIT=0$
+^SIGNAL=0$
+--
+warning: function 'f' is not declared
+^CONVERSION ERROR$
+--
+The last /W<n> option sets the warning level; options may start with - or /.

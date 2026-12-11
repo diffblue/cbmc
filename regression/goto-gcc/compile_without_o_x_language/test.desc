@@ -1,0 +1,12 @@
+CORE
+main.src
+--verbosity 10 -c -x c
+^EXIT=0$
+^SIGNAL=0$
+^merging main\.o and main\.o\.goto-cc-saved
+--
+^warning: ignoring
+--
+With -x c, gcc -c compiles main.src as C and writes main.o. goto-gcc compiled
+main.src, but expected an output file only for files whose suffix implies a
+language, so the native object file replaced the goto binary.

@@ -14,6 +14,15 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <solvers/flattening/bv_utils.h>
 
+/// Width of the signed bit-vector in which floating-point division
+/// (float_utilst::div and float_bvt::div) subtracts the exponents of its
+/// operands and then adds spec.f. The result lies in
+/// [1 - 2 * bias, 2 * bias - 1 + spec.f], i.e., its magnitude is less than
+/// 2^spec.e + spec.f, which max(spec.e, address_bits(spec.f)) + 2 bits cover.
+/// \param spec: the format of the operands
+/// \return The width of the exponent arithmetic
+std::size_t float_div_exponent_width(const ieee_float_spect &spec);
+
 class float_utilst
 {
 public:
@@ -167,6 +176,12 @@ public:
 protected:
   propt &prop;
   bv_utilst bv_utils;
+
+  /// Whether to round up the magnitude of a value with sign \p sign, given
+  /// the lowest bit \p lsb that is kept, the highest bit \p rbit that is
+  /// dropped, and whether any other dropped bit is set (\p sticky).
+  literalt
+  round_up(literalt sign, literalt lsb, literalt rbit, literalt sticky);
 
   // unpacked
   virtual void normalization_shift(bvt &fraction, bvt &exponent);

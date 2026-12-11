@@ -1,0 +1,11 @@
+CORE
+main.c
+/EP
+^int x = 42;$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+/EP preprocesses to stdout, like /E. It used to be read as /E with value P; it
+must not be taken for an option to compile and link.

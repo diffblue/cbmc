@@ -86,6 +86,13 @@ public:
   /// \brief Has this compiler written any object files?
   bool wrote_object_files() const { return wrote_object; }
 
+  /// \brief Object files written for the source files in mode COMPILE_ONLY or
+  /// ASSEMBLE_ONLY, in the order of the source files
+  const std::list<std::string> &compiled_object_files() const
+  {
+    return written_object_files;
+  }
+
   /// \brief `__CPROVER_...` macros written to object files and their arities
   ///
   /// \param [out] cprover_macros: A mapping from every `__CPROVER` macro that
@@ -150,6 +157,9 @@ protected:
   // from the case where the user forgot to write an object file before
   // calling add_written_cprover_symbols().
   bool wrote_object;
+
+  /// \brief See \ref compiled_object_files
+  std::list<std::string> written_object_files;
 };
 
 #endif // CPROVER_GOTO_CC_COMPILE_H

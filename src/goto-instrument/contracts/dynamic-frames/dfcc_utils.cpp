@@ -121,6 +121,9 @@ const symbolt &dfcc_utilst::create_static_symbol(
   return symbol;
 }
 
+const char *const dfcc_utilst::write_set_to_check_base_name =
+  "__write_set_to_check";
+
 const symbolt &dfcc_utilst::create_new_parameter_symbol(
   symbol_table_baset &symbol_table,
   const irep_idt &function_id,
@@ -142,7 +145,8 @@ const symbolt &dfcc_utilst::create_new_parameter_symbol(
   return symbol;
 }
 
-/// \brief Adds the given symbol as parameter to the given code_typet.
+/// \brief Adds the given symbol as the first parameter of the given code_typet,
+/// see \ref dfcc_utilst::add_parameter.
 static void add_parameter(const symbolt &symbol, code_typet &code_type)
 {
   PRECONDITION(symbol.is_parameter);
@@ -150,7 +154,7 @@ static void add_parameter(const symbolt &symbol, code_typet &code_type)
   parameter.set_base_name(symbol.base_name);
   parameter.set_identifier(symbol.name);
   auto &parameters = code_type.parameters();
-  parameters.insert(parameters.end(), parameter);
+  parameters.insert(parameters.begin(), parameter);
 }
 
 void dfcc_utilst::add_parameter(
@@ -380,6 +384,10 @@ void dfcc_utilst::wrap_function(
     new_params);
 
   code_typet new_code_type(new_params, old_code_type.return_type());
+  // keep the wrapper variadic like the wrapped function, so that it accepts
+  // the same calls
+  if(old_code_type.has_ellipsis())
+    new_code_type.make_ellipsis();
 
   wrapper_sym.type = new_code_type;
 
@@ -401,6 +409,7 @@ void dfcc_utilst::wrap_function(
   goto_functiont &wrapper_fun = goto_functions.function_map[function_id];
   wrapper_fun.set_parameter_identifiers(new_code_type);
   wrapper_fun.body.add(goto_programt::make_end_function(sl));
+  goto_functions.update(wrapper_fun.body);
 }
 
 const exprt dfcc_utilst::make_null_check_expr(const exprt &ptr)
@@ -454,7 +463,8 @@ void dfcc_utilst::inline_function(
   decorated.throw_on_missing_function(log, 0);
   decorated.throw_on_not_enough_arguments(log, 0);
 
-  goto_model.goto_functions.update();
+  goto_model.goto_functions.update(
+    goto_model.goto_functions.function_map.at(function_id).body);
 }
 
 void dfcc_utilst::inline_function(
@@ -481,7 +491,8 @@ void dfcc_utilst::inline_function(
     decorated.get_not_enough_arguments_set().begin(),
     decorated.get_not_enough_arguments_set().end());
 
-  goto_model.goto_functions.update();
+  goto_model.goto_functions.update(
+    goto_model.goto_functions.function_map.at(function_id).body);
 }
 
 void dfcc_utilst::inline_program(
@@ -507,5 +518,5 @@ void dfcc_utilst::inline_program(
   not_enough_arguments.insert(
     decorated.get_not_enough_arguments_set().begin(),
     decorated.get_not_enough_arguments_set().end());
-  goto_model.goto_functions.update();
+  goto_model.goto_functions.update(goto_program);
 }

@@ -1,0 +1,67 @@
+name: 'Set up Maven'
+description: |
+  Make Maven download from Google's mirror of Maven Central, with Maven
+  Central as fallback, and cache the local Maven repository.
+
+  Maven Central limits the downloads per IP address and answers with HTTP
+  429 ("Too Many Requests") when an address exceeds its limit. Runners
+  hosted by GitHub share their addresses with the jobs of other users, and
+  building the Java models library and the classes of the JBMC regression
+  tests downloads about 720 files into an empty local repository, so jobs
+  failed with 429 at random. Sonatype, which runs Maven Central, advises
+  against retrying, as continued requests extend the block.
+
+  The settings.xml next to this file adds Google's mirror of Maven Central
+  (https://maven-central.storage-download.googleapis.com/maven2/) as the
+  first repository. Maven then only asks Maven Central for what the mirror
+  does not have or cannot serve. The cache of ~/.m2/repository is keyed on
+  the Maven version, which determines the versions of default plugins, and
+  on the POM files; pull requests use the cache saved on develop.
+
+  Use this action after installing Maven. It replaces ~/.m2/settings.xml.
+
+runs:
+  using: composite
+  steps:
+    - name: Configure Maven to use Google's mirror of Maven Central (Linux / macOS)
+      id: configure-unix
+      if: runner.os != 'Windows'
+      shell: bash
+      run: |
+        set -euo pipefail
+        mkdir -p ~/.m2
+        cp "$GITHUB_ACTION_PATH/settings.xml" ~/.m2/settings.xml
+        # Maven 3.6 colours its version output even in batch mode
+        version=$(mvn --batch-mode --version |
+          sed -n 's/.*Apache Maven \([0-9][0-9A-Za-z.-]*\).*/\1/p')
+        echo "Maven version: ${version:=unknown}"
+        echo "maven-version=${version}" >> "$GITHUB_OUTPUT"
+
+    - name: Configure Maven to use Google's mirror of Maven Central (Windows)
+      id: configure-windows
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $m2 = Join-Path $HOME '.m2'
+        New-Item -ItemType Directory -Force -Path $m2 | Out-Null
+        Copy-Item -Force (Join-Path $env:GITHUB_ACTION_PATH 'settings.xml') `
+          (Join-Path $m2 'settings.xml')
+        $version = 'unknown'
+        foreach ($line in (mvn --batch-mode --version)) {
+          if ($line -match 'Apache Maven ([0-9][0-9A-Za-z.-]*)') {
+            $version = $Matches[1]
+            break
+          }
+        }
+        echo "Maven version: $version"
+        echo "maven-version=$version" >> $env:GITHUB_OUTPUT
+
+    - name: Cache the local Maven repository
+      uses: actions/cache@v6
+      with:
+        path: ~/.m2/repository
+        key: maven-${{ runner.os }}-${{ steps.configure-unix.outputs.maven-version || steps.configure-windows.outputs.maven-version }}-${{ hashFiles('jbmc/lib/java-models-library/pom.xml', 'jbmc/regression/**/pom.xml') }}
+        restore-keys: |
+          maven-${{ runner.os }}-${{ steps.configure-unix.outputs.maven-version || steps.configure-windows.outputs.maven-version }}-
+          maven-${{ runner.os }}-

@@ -1,0 +1,13 @@
+CORE
+main.cxx
+--verbosity 10 -c -o main.gb
+^EXIT=0$
+^SIGNAL=0$
+^merging main\.gb and main\.gb\.goto-cc-saved
+--
+^warning: ignoring
+^unknown file type
+--
+A file named *.cxx is a C++ source file (GCC manual, "Options Controlling the
+Kind of Output"). goto-gcc used to ignore it, so that main.gb was a native
+object file without a goto-cc section.

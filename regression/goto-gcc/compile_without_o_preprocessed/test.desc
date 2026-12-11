@@ -1,0 +1,12 @@
+CORE
+main.i
+--verbosity 10 -c
+^EXIT=0$
+^SIGNAL=0$
+^merging main\.o and main\.o\.goto-cc-saved
+--
+^warning: ignoring
+--
+Without -o, gcc -c writes main.o for main.i. goto-gcc compiled main.i, but
+expected an output file only for source files that need preprocessing, so the
+native object file replaced the goto binary.

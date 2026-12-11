@@ -1,0 +1,10 @@
+CORE
+main.c
+/W4 /w /c
+^EXIT=0$
+^SIGNAL=0$
+--
+warning: function 'f' is not declared
+^CONVERSION ERROR$
+--
+/w disables all warnings.

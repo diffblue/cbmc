@@ -1,0 +1,10 @@
+CORE
+main.c
+/W4 /WX /c
+main\.c\(3\): warning: function 'f' is not declared$
+^error: warning treated as error$
+^EXIT=64$
+^SIGNAL=0$
+--
+--
+/WX treats warnings as errors.

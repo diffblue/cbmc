@@ -1,0 +1,12 @@
+CORE
+main.cxx
+
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] .* C\+\+ code was compiled: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+A file named *.cxx is a C++ source file (GCC manual, "Options Controlling the
+Kind of Output"), which goto-cc used to ignore.
