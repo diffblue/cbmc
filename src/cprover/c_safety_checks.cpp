@@ -234,6 +234,77 @@ static void undefined_shift_checks(
   }
 }
 
+/// Adds the assertions that \p pointer may be used for a read or write access
+/// of \p size bytes.
+///
+/// By default, this is a single assertion of class \p property_class, which
+/// does not tell why it fails.  With
+/// c_safety_checks_optionst::pointer_check_details, three assertions are
+/// added instead, which, together, are equivalent: the pointer is not NULL,
+/// the object it points to is live (i.e., not freed or out of scope), and
+/// the access is within the bounds of the object (and the object is
+/// writeable, for writes).
+/// \param options: the options of the checks
+/// \param guards: the conditions under which the access takes place
+/// \param pointer: the pointer that is accessed
+/// \param size: the number of bytes accessed
+/// \param id: either ID_r_ok or ID_w_ok
+/// \param source_location: the location of the access
+/// \param property_class: the class of the single assertion
+/// \param subject: describes the pointer for the property comment
+/// \param single_comment: the comment of the single assertion
+/// \param dest: the assertions are added here
+static void pointer_ok_assertions(
+  const c_safety_checks_optionst &options,
+  const exprt::operandst &guards,
+  const exprt &pointer,
+  const exprt &size,
+  const irep_idt &id,
+  const source_locationt &source_location,
+  const irep_idt &property_class,
+  const std::string &subject,
+  const std::string &single_comment,
+  goto_programt &dest)
+{
+  auto add = [&](exprt condition, const irep_idt &cls, std::string comment)
+  {
+    auto location = source_location;
+    location.set_property_class(cls);
+    location.set_comment(comment);
+    dest.add(goto_programt::make_assertion(guard(guards, condition), location));
+  };
+
+  auto ok = r_or_w_ok_exprt(id, pointer, size);
+  ok.add_source_location() = source_location;
+
+  if(!options.pointer_check_details)
+  {
+    add(std::move(ok), property_class, single_comment);
+    return;
+  }
+
+  // The null object includes pointers that were computed from NULL, e.g.,
+  // NULL + 3, which are not equal to NULL.
+  auto is_null = null_object(pointer);
+  auto live = live_object_exprt(pointer);
+
+  // A live object is not NULL, which the solver knows as an axiom of
+  // live_object, but not in terms of the null object.
+  add(
+    or_exprt(live, not_exprt(is_null)),
+    "null-pointer",
+    subject + " is not NULL");
+  add(
+    or_exprt(is_null, live),
+    "pointer-lifetime",
+    subject + " points to a live object");
+  add(
+    implies_exprt(live, std::move(ok)),
+    "pointer-bounds",
+    subject + " is within the bounds of its object" +
+      (id == ID_w_ok ? " and writeable" : ""));
+}
+
 void c_safety_checks_rec(
   goto_functionst::function_mapt::value_type &f,
   const c_safety_checks_optionst &options,
@@ -327,16 +398,18 @@ void c_safety_checks_rec(
       {
         auto size = from_integer(*size_opt, size_type());
         auto pointer = to_dereference_expr(expr).pointer();
-        auto condition = r_or_w_ok_exprt(
-          access_type == access_typet::W ? ID_w_ok : ID_r_ok, pointer, size);
-        condition.add_source_location() = expr.source_location();
-        auto assertion_source_location = expr.source_location();
-        assertion_source_location.set_property_class("pointer");
         auto pointer_text = expr2c(pointer, ns);
-        assertion_source_location.set_comment(
-          "pointer " + pointer_text + " safe");
-        dest.add(goto_programt::make_assertion(
-          guard(guards, condition), assertion_source_location));
+        pointer_ok_assertions(
+          options,
+          guards,
+          pointer,
+          size,
+          access_type == access_typet::W ? ID_w_ok : ID_r_ok,
+          expr.source_location(),
+          "pointer",
+          "pointer " + pointer_text,
+          "pointer " + pointer_text + " safe",
+          dest);
       }
     }
   }
@@ -566,12 +639,41 @@ void c_safety_checks(
             const auto &p1 = it->call_arguments()[0];
             const auto &p2 = it->call_arguments()[1];
             const auto &size = it->call_arguments()[2];
-            auto condition =
-              and_exprt(r_ok_exprt(p1, size), r_ok_exprt(p2, size));
-            auto source_location = it->source_location();
-            source_location.set_property_class("memcmp");
-            source_location.set_comment("memcmp regions must be valid");
-            dest.add(goto_programt::make_assertion(condition, source_location));
+            if(options.pointer_check_details)
+            {
+              pointer_ok_assertions(
+                options,
+                {},
+                p1,
+                size,
+                ID_r_ok,
+                it->source_location(),
+                "memcmp",
+                "memcmp first region",
+                "",
+                dest);
+              pointer_ok_assertions(
+                options,
+                {},
+                p2,
+                size,
+                ID_r_ok,
+                it->source_location(),
+                "memcmp",
+                "memcmp second region",
+                "",
+                dest);
+            }
+            else
+            {
+              auto condition =
+                and_exprt(r_ok_exprt(p1, size), r_ok_exprt(p2, size));
+              auto source_location = it->source_location();
+              source_location.set_property_class("memcmp");
+              source_location.set_comment("memcmp regions must be valid");
+              dest.add(
+                goto_programt::make_assertion(condition, source_location));
+            }
           }
         }
         else if(identifier == "memchr")
@@ -584,11 +686,17 @@ void c_safety_checks(
             // void *memchr(const void *, int, size_t);
             const auto &p = it->call_arguments()[0];
             const auto &size = it->call_arguments()[2];
-            auto condition = r_ok_exprt(p, size);
-            auto source_location = it->source_location();
-            source_location.set_property_class("memchr");
-            source_location.set_comment("memchr source must be valid");
-            dest.add(goto_programt::make_assertion(condition, source_location));
+            pointer_ok_assertions(
+              options,
+              {},
+              p,
+              size,
+              ID_r_ok,
+              it->source_location(),
+              "memchr",
+              "memchr source",
+              "memchr source must be valid",
+              dest);
           }
         }
         else if(identifier == "memset")
@@ -601,11 +709,17 @@ void c_safety_checks(
             // void *memset(void *b, int c, size_t len);
             const auto &pointer = it->call_arguments()[0];
             const auto &size = it->call_arguments()[2];
-            auto condition = w_ok_exprt(pointer, size);
-            auto source_location = it->source_location();
-            source_location.set_property_class("memset");
-            source_location.set_comment("memset destination must be valid");
-            dest.add(goto_programt::make_assertion(condition, source_location));
+            pointer_ok_assertions(
+              options,
+              {},
+              pointer,
+              size,
+              ID_w_ok,
+              it->source_location(),
+              "memset",
+              "memset destination",
+              "memset destination must be valid",
+              dest);
           }
         }
         else if(identifier == "strlen")
@@ -631,11 +745,17 @@ void c_safety_checks(
           {
             const auto &pointer = it->call_arguments()[0];
             const auto &size = it->call_arguments()[2];
-            auto condition = w_ok_exprt(pointer, size);
-            auto source_location = it->source_location();
-            source_location.set_property_class("memset");
-            source_location.set_comment("memset destination must be valid");
-            dest.add(goto_programt::make_assertion(condition, source_location));
+            pointer_ok_assertions(
+              options,
+              {},
+              pointer,
+              size,
+              ID_w_ok,
+              it->source_location(),
+              "memset",
+              "memset destination",
+              "memset destination must be valid",
+              dest);
           }
         }
       }
