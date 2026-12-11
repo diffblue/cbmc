@@ -82,6 +82,44 @@ SCENARIO("satcheck_minisat2", "[core][solvers][sat][satcheck_minisat2]")
         satcheck.prop_solve(assumptions) == propt::resultt::P_SATISFIABLE);
     }
   }
+
+  GIVEN("A gate a = b && c that the simplifier eliminates")
+  {
+    satcheck_minisat_simplifiert satcheck(message_handler);
+    REQUIRE(!satcheck.requires_freezing());
+    literalt b = satcheck.new_variable();
+    literalt c = satcheck.new_variable();
+    literalt a = satcheck.land(b, c);
+    REQUIRE(satcheck.prop_solve() == propt::resultt::P_SATISFIABLE);
+    REQUIRE(satcheck.is_eliminated(a));
+
+    THEN("a can be used again in a clause")
+    {
+      satcheck.l_set_to_true(a);
+      REQUIRE(satcheck.prop_solve() == propt::resultt::P_SATISFIABLE);
+      REQUIRE(!satcheck.is_eliminated(a));
+      REQUIRE(satcheck.l_get(b).is_true());
+      REQUIRE(satcheck.l_get(c).is_true());
+
+      AND_THEN("its relationship to b and c is restored")
+      {
+        satcheck.l_set_to_true(!b);
+        REQUIRE(satcheck.prop_solve() == propt::resultt::P_UNSATISFIABLE);
+      }
+    }
+    THEN("a can be used again in an assumption")
+    {
+      bvt assumptions;
+      assumptions.push_back(a);
+      assumptions.push_back(!c);
+      REQUIRE(
+        satcheck.prop_solve(assumptions) == propt::resultt::P_UNSATISFIABLE);
+      assumptions.pop_back();
+      REQUIRE(
+        satcheck.prop_solve(assumptions) == propt::resultt::P_SATISFIABLE);
+      REQUIRE(satcheck.l_get(b).is_true());
+    }
+  }
 }
 
 #endif
