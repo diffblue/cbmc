@@ -136,6 +136,17 @@ public:
 
   using statust = enum { UNKNOWN, PASS, REFUTED, ERROR, DROPPED };
   statust status = UNKNOWN;
+
+  /// The reason for status DROPPED, i.e., why the solver gave up
+  using drop_reasont = enum {
+    /// the solver did not find an inductive invariant within the limit on
+    /// the number of generalization steps
+    ITERATION_LIMIT,
+    /// a generalization of the property does not hold in the initial states,
+    /// which means that it was too strong
+    OVER_GENERALIZED
+  };
+  drop_reasont drop_reason = ITERATION_LIMIT;
   std::chrono::time_point<std::chrono::steady_clock> start, stop;
 
   // trace information when REFUTED
