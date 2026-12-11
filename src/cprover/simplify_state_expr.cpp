@@ -573,6 +573,12 @@ exprt simplify_ok_expr(
     auto simplified_same_object =
       simplify_state_expr(same_object, address_taken, ns);
 
+    // The object whose scope is entered is irrelevant if the pointer cannot
+    // point to it.  This does not need its size, which is not known for
+    // all types, e.g., bool.
+    if(simplified_same_object == false)
+      return rec_result;
+
     // Known to be live, only need to check upper bound.
     // Extend one bit, to cover overflow case.
     auto size_type = ::size_type();

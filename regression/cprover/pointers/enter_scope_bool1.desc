@@ -1,0 +1,7 @@
+CORE
+enter_scope_bool1.c
+--no-safety
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ w_ok: SUCCESS$
+--
