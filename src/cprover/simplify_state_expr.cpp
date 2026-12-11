@@ -19,6 +19,7 @@ Author: Daniel Kroening, dkr@amazon.com
 #include <util/pointer_predicates.h>
 #include <util/simplify_expr.h>
 #include <util/std_expr.h>
+#include <util/string_constant.h>
 #include <util/symbol.h>
 
 #include "may_alias.h"
@@ -41,6 +42,51 @@ static bool types_are_compatible(const typet &a, const typet &b)
     return true;
   else
     return false;
+}
+
+/// The value of the character that \p address points to, if \p address is
+/// the address of a character of a string constant at a constant index.
+/// String constants cannot be modified, hence, their contents do not depend
+/// on the state.
+static std::optional<exprt>
+string_constant_character(const exprt &address, const typet &type)
+{
+  if(address.id() != ID_element_address)
+    return {};
+
+  const auto &element_address_expr = to_element_address_expr(address);
+
+  if(
+    element_address_expr.base().id() != ID_address_of ||
+    to_address_of_expr(element_address_expr.base()).object().id() !=
+      ID_string_constant ||
+    !element_address_expr.index().is_constant())
+  {
+    return {};
+  }
+
+  const auto &string_constant = to_string_constant(
+    to_address_of_expr(element_address_expr.base()).object());
+
+  const auto index =
+    numeric_cast<mp_integer>(to_constant_expr(element_address_expr.index()));
+
+  if(!index.has_value() || *index < 0)
+    return {};
+
+  const std::string &value = id2string(string_constant.value());
+
+  // The terminating zero is at index value.size().
+  if(*index > mp_integer(value.size()))
+    return {};
+
+  if(type.id() != ID_signedbv && type.id() != ID_unsignedbv)
+    return {};
+
+  const auto i = numeric_cast_v<std::size_t>(*index);
+  const auto character = i == value.size() ? 0 : value[i];
+
+  return from_integer(character, type);
 }
 
 exprt simplify_evaluate_update(
@@ -971,6 +1017,30 @@ exprt simplify_state_expr_node(
   {
     auto &evaluate_expr = to_evaluate_expr(src);
 
+    // ς(&"..."[i]) --> the character at index i
+    auto character =
+      string_constant_character(evaluate_expr.address(), evaluate_expr.type());
+    if(character.has_value())
+      return *character;
+
+    if(evaluate_expr.address().id() == ID_if)
+    {
+      // ς(c ? X : Y) --> c ? ς(X) : ς(Y)
+      const auto &if_expr = to_if_expr(evaluate_expr.address());
+      return if_exprt(
+        if_expr.cond(),
+        simplify_state_expr_node(
+          evaluate_exprt(
+            evaluate_expr.state(), if_expr.true_case(), evaluate_expr.type()),
+          address_taken,
+          ns),
+        simplify_state_expr_node(
+          evaluate_exprt(
+            evaluate_expr.state(), if_expr.false_case(), evaluate_expr.type()),
+          address_taken,
+          ns));
+    }
+
     if(evaluate_expr.state().id() == ID_update_state)
     {
       return simplify_evaluate_update(evaluate_expr, address_taken, ns);
@@ -1044,6 +1114,23 @@ exprt simplify_state_expr_node(
         simplify_expr(new_element_address_expr.index(), ns);
       return simplify_state_expr_node(
         new_element_address_expr, address_taken, ns);
+    }
+    else if(
+      src.type().id() == ID_pointer && plus_expr.operands().size() == 2 &&
+      plus_expr.op0().id() == ID_if)
+    {
+      // (c ? X : Y) + Z --> c ? X + Z : Y + Z
+      const auto &if_expr = to_if_expr(plus_expr.op0());
+      return if_exprt(
+        if_expr.cond(),
+        simplify_state_expr_node(
+          plus_exprt(if_expr.true_case(), plus_expr.op1(), src.type()),
+          address_taken,
+          ns),
+        simplify_state_expr_node(
+          plus_exprt(if_expr.false_case(), plus_expr.op1(), src.type()),
+          address_taken,
+          ns));
     }
   }
   else if(src.id() == ID_pointer_offset)
