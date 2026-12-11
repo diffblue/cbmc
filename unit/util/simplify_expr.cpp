@@ -13,6 +13,7 @@ Author: Michael Tautschnig
 #include <util/c_types.h>
 #include <util/cmdline.h>
 #include <util/config.h>
+#include <util/ieee_float.h>
 #include <util/mathematical_expr.h>
 #include <util/namespace.h>
 #include <util/pointer_expr.h>
@@ -865,4 +866,36 @@ TEST_CASE(
       application(ID_cprover_string_index_of_func, {s}, index_type);
     REQUIRE(simplify_expr(index_of, ns) == index_of);
   }
+}
+
+TEST_CASE("Simplify sign", "[core][util]")
+{
+  // sign_exprt is true for a negative operand, as the solvers encode it
+  const signedbv_typet int_type{32};
+  REQUIRE(
+    simplify_expr(sign_exprt{from_integer(-3, int_type)}, empty_namespace) ==
+    true_exprt{});
+  REQUIRE(
+    simplify_expr(sign_exprt{from_integer(0, int_type)}, empty_namespace) ==
+    false_exprt{});
+  REQUIRE(
+    simplify_expr(sign_exprt{from_integer(5, int_type)}, empty_namespace) ==
+    false_exprt{});
+  REQUIRE(
+    simplify_expr(
+      sign_exprt{from_integer(7, unsignedbv_typet{32})}, empty_namespace) ==
+    false_exprt{});
+
+  // the sign bit of a floating-point number, also of a zero
+  const floatbv_typet float_type =
+    ieee_float_spect::single_precision().to_type();
+  ieee_float_valuet minus_zero = ieee_float_valuet::zero(float_type);
+  minus_zero.negate();
+  REQUIRE(
+    simplify_expr(sign_exprt{minus_zero.to_expr()}, empty_namespace) ==
+    true_exprt{});
+  REQUIRE(
+    simplify_expr(
+      sign_exprt{ieee_float_valuet::zero(float_type).to_expr()},
+      empty_namespace) == false_exprt{});
 }
