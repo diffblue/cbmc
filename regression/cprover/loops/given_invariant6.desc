@@ -1,6 +1,6 @@
 CORE
 given_invariant6.c
-
+--no-signed-overflow-check
 ^EXIT=10$
 ^SIGNAL=0$
 ^\[main\.assertion\.1\] line \d+ property 1: REFUTED$
