@@ -1157,6 +1157,45 @@ char *getenv(const char *name)
 #endif
 }
 
+/* FUNCTION: bsearch */
+
+#ifndef __CPROVER_STDLIB_H_INCLUDED
+#  include <stdlib.h>
+#  define __CPROVER_STDLIB_H_INCLUDED
+#endif
+
+#undef bsearch
+
+void *bsearch(
+  const void *key,
+  const void *base,
+  __CPROVER_size_t nmemb,
+  __CPROVER_size_t size,
+  int (*compar)(const void *, const void *))
+{
+__CPROVER_HIDE:;
+  // C23 7.24.3.2: binary search in the nmemb elements of size size at base,
+  // which are sorted in ascending order according to compar.  The key is
+  // passed as the first argument of compar, the array element as the second.
+  // Without the loop over the elements (whose number is unknown), the
+  // unwinding bound is logarithmic in nmemb.
+  __CPROVER_size_t low = 0;
+  __CPROVER_size_t high = nmemb;
+  while(low < high)
+  {
+    __CPROVER_size_t mid = low + (high - low) / 2;
+    const void *element = (const char *)base + mid * size;
+    int result = compar(key, element);
+    if(result == 0)
+      return (void *)element; // cast away const-ness
+    else if(result < 0)
+      high = mid;
+    else
+      low = mid + 1;
+  }
+  return 0;
+}
+
 /* FUNCTION: realloc */
 
 void *malloc(__CPROVER_size_t malloc_size);
