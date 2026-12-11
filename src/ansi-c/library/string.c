@@ -1242,6 +1242,71 @@ __CPROVER_HIDE:;
   return 0;
 }
 
+/* FUNCTION: strspn */
+
+#ifndef __CPROVER_STRING_H_INCLUDED
+#  include <string.h>
+#  define __CPROVER_STRING_H_INCLUDED
+#endif
+
+#undef strspn
+
+__CPROVER_size_t strspn(const char *s1, const char *s2)
+{
+__CPROVER_HIDE:;
+#ifdef __CPROVER_STRING_ABSTRACTION
+  __CPROVER_precondition(
+    __CPROVER_is_zero_string(s1), "strspn zero-termination of first argument");
+  __CPROVER_precondition(
+    __CPROVER_is_zero_string(s2), "strspn zero-termination of second argument");
+#endif
+  // C23 7.26.5.10: the length of the maximum initial segment of s1 that
+  // consists entirely of characters of s2
+  __CPROVER_size_t i = 0;
+  for(; s1[i] != 0; i++)
+  {
+    __CPROVER_size_t j = 0;
+    while(s2[j] != 0 && s2[j] != s1[i])
+      j++;
+    if(s2[j] == 0)
+      break;
+  }
+  return i;
+}
+
+/* FUNCTION: strcspn */
+
+#ifndef __CPROVER_STRING_H_INCLUDED
+#  include <string.h>
+#  define __CPROVER_STRING_H_INCLUDED
+#endif
+
+#undef strcspn
+
+__CPROVER_size_t strcspn(const char *s1, const char *s2)
+{
+__CPROVER_HIDE:;
+#ifdef __CPROVER_STRING_ABSTRACTION
+  __CPROVER_precondition(
+    __CPROVER_is_zero_string(s1), "strcspn zero-termination of first argument");
+  __CPROVER_precondition(
+    __CPROVER_is_zero_string(s2),
+    "strcspn zero-termination of second argument");
+#endif
+  // C23 7.26.5.4: the length of the maximum initial segment of s1 that
+  // consists entirely of characters not in s2
+  __CPROVER_size_t i = 0;
+  for(; s1[i] != 0; i++)
+  {
+    for(__CPROVER_size_t j = 0; s2[j] != 0; j++)
+    {
+      if(s1[i] == s2[j])
+        return i;
+    }
+  }
+  return i;
+}
+
 /* FUNCTION: strerror */
 
 #ifndef __CPROVER_STRING_H_INCLUDED
