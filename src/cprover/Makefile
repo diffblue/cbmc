@@ -26,6 +26,7 @@ SRC = address_taken.cpp \
       state.cpp \
       state_encoding.cpp \
       state_encoding_targets.cpp \
+      uninitialized_check.cpp \
       solver.cpp \
       solver_progress.cpp \
       solver_types.cpp \
