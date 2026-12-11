@@ -38,6 +38,7 @@ Author: Daniel Kroening, dkr@amazon.com
 #include "format_hooks.h"
 #include "instrument_contracts.h"
 #include "instrument_given_invariants.h"
+#include "memory_leak_check.h"
 #include "state_encoding.h"
 
 #include <fstream> // IWYU pragma: keep
@@ -168,6 +169,9 @@ int cprover_parse_optionst::main()
 
     if(!perform_inlining)
       instrument_contracts(goto_model);
+
+    if(cmdline.isset("memory-leak-check"))
+      memory_leak_check(goto_model);
 
     if(!cmdline.isset("no-safety"))
     {
@@ -354,6 +358,7 @@ void cprover_parse_optionst::help()
     " checks\n"
     " {y--no-undefined-shift-check} \t disable checks for undefined"
     " shifts\n"
+    " {y--memory-leak-check} \t check that malloc'd memory is freed\n"
     " {y--contract} {ufunction} \t check contract of given function\n"
     " {y--outfile} {ufile-name} \t set output file for formula\n"
     " {y--smt2} \t output formula in SMT-LIB2 format\n"
