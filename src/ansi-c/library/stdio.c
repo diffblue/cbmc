@@ -1792,6 +1792,64 @@ int vasprintf(char **ptr, const char *fmt, va_list ap)
   return i;
 }
 
+/* FUNCTION: sprintf */
+
+#ifndef __CPROVER_STDIO_H_INCLUDED
+#  include <stdio.h>
+#  define __CPROVER_STDIO_H_INCLUDED
+#endif
+
+#ifndef __CPROVER_STDARG_H_INCLUDED
+#  include <stdarg.h>
+#  define __CPROVER_STDARG_H_INCLUDED
+#endif
+
+#undef sprintf
+
+int sprintf(char *restrict str, const char *restrict fmt, ...)
+{
+  va_list list;
+  va_start(list, fmt);
+  int result = vsprintf(str, fmt, list);
+  va_end(list);
+  return result;
+}
+
+/* FUNCTION: vsprintf */
+
+#ifndef __CPROVER_STDIO_H_INCLUDED
+#  include <stdio.h>
+#  define __CPROVER_STDIO_H_INCLUDED
+#endif
+
+#ifndef __CPROVER_STDARG_H_INCLUDED
+#  include <stdarg.h>
+#  define __CPROVER_STDARG_H_INCLUDED
+#endif
+
+#ifndef __CPROVER_STDDEF_H_INCLUDED
+#  include <stddef.h>
+#  define __CPROVER_STDDEF_H_INCLUDED
+#endif
+
+#undef vsprintf
+
+int __CPROVER_vsnprintf(
+  char *str,
+  size_t size,
+  const char *fmt,
+  va_list ap,
+  _Bool terminate);
+
+// C23 7.23.6.13: like vsnprintf, but without a bound on the size of the
+// output buffer.  The model therefore passes the largest possible size, and
+// the bounds checks on the writes to str detect an output that does not fit.
+int vsprintf(char *restrict str, const char *restrict fmt, va_list ap)
+{
+__CPROVER_HIDE:;
+  return __CPROVER_vsnprintf(str, ~(size_t)0, fmt, ap, 1);
+}
+
 /* FUNCTION: snprintf */
 
 #ifndef __CPROVER_STDIO_H_INCLUDED
