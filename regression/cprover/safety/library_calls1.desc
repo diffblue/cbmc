@@ -13,8 +13,10 @@ library_calls1.c
 ^\[main\.memcpy\.2\] line \d+ memcpy source must be valid: SUCCESS$
 ^\[main\.memcpy\.3\] line \d+ memcpy destination must be valid: SUCCESS$
 ^\[main\.memcpy\.4\] line \d+ memcpy source must be valid: SUCCESS$
-^\[main\.sprintf\.1\] line \d+ sprintf destination must be large enough: REFUTED$
-^\[main\.sprintf\.2\] line \d+ sprintf destination must be large enough: SUCCESS$
+^\[main\.sprintf\.1\] line \d+ sprintf argument must be C string: SUCCESS$
+^\[main\.sprintf\.2\] line \d+ sprintf destination must be large enough: REFUTED$
+^\[main\.sprintf\.3\] line \d+ sprintf argument must be C string: SUCCESS$
+^\[main\.sprintf\.4\] line \d+ sprintf destination must be large enough: SUCCESS$
 ^\[main\.snprintf\.1\] line \d+ snprintf destination must be valid: REFUTED$
 ^\[main\.snprintf\.2\] line \d+ snprintf destination must be valid: SUCCESS$
 ^\[main\.fgets\.1\] line \d+ fgets destination must be valid: REFUTED$

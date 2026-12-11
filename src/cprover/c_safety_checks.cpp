@@ -380,9 +380,66 @@ sprintf_output_size(const exprt &format, const exprt::operandst &arguments)
   return size;
 }
 
+/// Determines which of the arguments of a printf-style function are read as
+/// C strings, i.e., are given for a %s conversion.
+/// \param format: the format string, which must be a string constant
+/// \param arguments: the arguments after the format string
+/// \return the arguments that are read as C strings, or nothing if the
+///   format is not a string constant
+static std::optional<exprt::operandst>
+printf_string_arguments(const exprt &format, const exprt::operandst &arguments)
+{
+  const auto string_constant = find_string_constant(format);
+
+  if(string_constant == nullptr)
+    return {};
+
+  const std::string &text = id2string(string_constant->value());
+  exprt::operandst result;
+  std::size_t next_argument = 0;
+
+  for(std::size_t i = 0; i < text.size(); i++)
+  {
+    if(text[i] != '%')
+      continue;
+
+    i++;
+
+    // flags, field width, precision, and length modifiers
+    while(i < text.size() &&
+          std::string("-+ #0123456789.*hlLqjzt'").find(text[i]) !=
+            std::string::npos)
+    {
+      if(text[i] == '*')
+        next_argument++;
+      i++;
+    }
+
+    if(i >= text.size())
+      break;
+
+    const char conversion = text[i];
+
+    if(conversion == '%')
+      continue;
+
+    if(next_argument >= arguments.size())
+      break;
+
+    if(conversion == 's' && arguments[next_argument].type().id() == ID_pointer)
+      result.push_back(arguments[next_argument]);
+
+    next_argument++;
+  }
+
+  return result;
+}
+
 /// Adds the checks for calls of library functions that read or write memory
 /// regions given by their arguments: memcpy, memmove, strcpy, strncpy,
-/// strcat, sprintf, snprintf, fgets, fread, and fwrite.
+/// strcat, sprintf, snprintf, fgets, fread, and fwrite, and the checks that
+/// the arguments for %s of printf, fprintf, dprintf, sprintf and snprintf,
+/// and the arguments of puts and fputs, are C strings.
 /// \param options: the options of the checks
 /// \param call: the function call instruction
 /// \param identifier: the name of the function called
@@ -415,6 +472,64 @@ static bool library_call_checks(
 
   auto one_plus = [&size_type](exprt e)
   { return plus_exprt(std::move(e), from_integer(1, size_type)); };
+
+  auto string_argument = [&](const exprt &argument, const std::string &what)
+  {
+    // variadic arguments need not have type char *
+    const auto pointer =
+      typecast_exprt::conditional_cast(argument, pointer_type(char_type()));
+    // With details, report NULL and dangling pointers separately.
+    if(options.pointer_check_details)
+    {
+      pointer_ok_assertions(
+        options,
+        {},
+        pointer,
+        from_integer(1, size_type),
+        ID_r_ok,
+        location,
+        identifier,
+        what,
+        "",
+        dest);
+    }
+    auto source_location = location;
+    source_location.set_property_class(identifier);
+    source_location.set_comment(what + " must be C string");
+    dest.add(goto_programt::make_assertion(
+      is_cstring_exprt(pointer), source_location));
+  };
+
+  // printf-style functions read the arguments for %s as C strings
+  std::optional<std::size_t> format_index;
+
+  if(identifier == "printf")
+    format_index = 0;
+  else if(identifier == "fprintf" || identifier == "dprintf")
+    format_index = 1;
+  else if(identifier == "sprintf")
+    format_index = 1;
+  else if(identifier == "snprintf")
+    format_index = 2;
+
+  if(format_index.has_value() && is_pointer(*format_index))
+  {
+    const exprt::operandst variadic(
+      arguments.begin() + *format_index + 1, arguments.end());
+    const auto strings =
+      printf_string_arguments(arguments[*format_index], variadic);
+    if(strings.has_value())
+    {
+      for(const auto &string : *strings)
+        string_argument(string, id2string(identifier) + " argument");
+    }
+  }
+
+  if((identifier == "puts" || identifier == "fputs") && is_pointer(0))
+  {
+    string_argument(arguments[0], id2string(identifier) + " argument");
+    return true;
+  }
 
   if(
     (identifier == "memcpy" || identifier == "memmove") && is_pointer(0) &&
@@ -572,7 +687,7 @@ static bool library_call_checks(
     return true;
   }
 
-  return false;
+  return format_index.has_value();
 }
 
 void c_safety_checks_rec(
