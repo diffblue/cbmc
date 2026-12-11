@@ -1,0 +1,9 @@
+CORE
+library1.c
+--inline
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.strlen\.1\] line 16 strlen argument must be C string: SUCCESS$
+^\[main\.pointer\.1\] line 20 pointer p safe: SUCCESS$
+^\[main\.pointer\.2\] line 23 pointer q safe: REFUTED$
+--

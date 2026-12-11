@@ -23,6 +23,7 @@ Author: Daniel Kroening, dkr@amazon.com
   "(div-by-zero-check)(no-div-by-zero-check)"                                  \
   "(signed-overflow-check)(no-signed-overflow-check)"                          \
   "(undefined-shift-check)(no-undefined-shift-check)"                          \
+  "(no-library)"                                                               \
   "(contract):"                                                                \
   "(solve)(unwind):(trace)"                                                    \
   "(inline)(no-inline)"                                                        \
