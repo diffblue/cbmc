@@ -3,7 +3,7 @@ given_invariant2.c
 
 ^EXIT=6$
 ^SIGNAL=0$
-^\[main\.invariant\.1\] line \d+ loop invariant: DROPPED$
-^\[main\.assertion\.1\] line \d+ non-inductive invariant: DROPPED$
+^\[main\.invariant\.1\] line \d+ loop invariant: DROPPED \(over-generalized\)$
+^\[main\.assertion\.1\] line \d+ non-inductive invariant: DROPPED \(over-generalized\)$
 --
 --
