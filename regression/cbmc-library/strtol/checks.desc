@@ -1,0 +1,8 @@
+CORE
+checks.c
+--unwind 8 --no-unwinding-assertions --pointer-check --bounds-check --signed-overflow-check --unsigned-overflow-check --conversion-check
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
