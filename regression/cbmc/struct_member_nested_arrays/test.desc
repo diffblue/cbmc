@@ -1,0 +1,17 @@
+CORE no-new-smt
+main.c
+
+^\[main\.assertion\.1\] line \d+ updated element: SUCCESS$
+^\[main\.assertion\.2\] line \d+ other elements unchanged: SUCCESS$
+^\[main\.assertion\.3\] line \d+ nondeterministic element: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+With --cprover-smt2 (and other SMT solvers without datatypes, for which
+structs are bit-vectors), flattening a two-dimensional array to a bit-vector
+concatenated (select ...) terms of array sort; CPROVER's SMT2 solver then also
+failed on let-bound variables in the values of constant arrays. The
+incremental SMT back end does not support arrays in structs.
