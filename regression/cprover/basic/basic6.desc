@@ -1,6 +1,6 @@
 CORE
 basic6.c
---text --solve --inline
+--no-signed-overflow-check --text --solve --inline
 ^EXIT=0$
 ^SIGNAL=0$
 ^\(13\) ∀ ς : state \. S10\(ς\) ⇒ S11\(ς\[❝x❞:=1\]\)$

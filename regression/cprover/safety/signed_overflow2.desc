@@ -1,0 +1,10 @@
+CORE
+signed_overflow2.c
+
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.overflow\.1\] line 5 arithmetic overflow on signed division in x / y: REFUTED$
+^\[main\.overflow\.2\] line 8 arithmetic overflow on signed division in x / y: SUCCESS$
+^\[main\.overflow\.3\] line 11 arithmetic overflow on signed shl in x << d: REFUTED$
+^\[main\.overflow\.4\] line 14 arithmetic overflow on signed shl in x << d: SUCCESS$
+--
