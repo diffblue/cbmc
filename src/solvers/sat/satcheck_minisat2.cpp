@@ -370,6 +370,39 @@ void satcheck_minisat_simplifiert::set_frozen(literalt a)
   }
 }
 
+satcheck_minisat_simplifiert::satcheck_minisat_simplifiert(
+  message_handlert &message_handler)
+  : satcheck_minisat2_baset<Minisat::SimpSolver>(message_handler)
+{
+  // Re-introduce eliminated variables on demand, restoring the clauses
+  // whose witness is the negation of the literal that is used again.
+  // A variable is frozen when it is used again for the first time, as
+  // variables that are used again tend to be used again later.
+  solver->use_reintro = true;
+  solver->reintro_by_literal = true;
+  solver->reintro_freeze = 1;
+  solver->reintro_melt = 0;
+}
+
+bool satcheck_minisat_simplifiert::requires_freezing() const
+{
+  return !solver->use_reintro;
+}
+
+propt::resultt
+satcheck_minisat_simplifiert::do_prop_solve(const bvt &assumptions)
+{
+  auto result =
+    satcheck_minisat2_baset<Minisat::SimpSolver>::do_prop_solve(assumptions);
+  log.statistics() << "SimpSolver: eliminated " << solver->elim_total
+                   << " (currently " << solver->eliminated_vars
+                   << "), reintroduce requests " << solver->reintro_requests
+                   << ", re-introduced variables " << solver->reintro_vars
+                   << ", restored clauses " << solver->reintro_clauses
+                   << messaget::eom;
+  return result;
+}
+
 bool satcheck_minisat_simplifiert::is_eliminated(literalt a) const
 {
   PRECONDITION(!a.is_constant());

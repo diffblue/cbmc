@@ -82,16 +82,26 @@ class satcheck_minisat_no_simplifiert:
 public:
   using satcheck_minisat2_baset<Minisat::Solver>::satcheck_minisat2_baset;
   std::string solver_text() const override;
+
+  // no variables are eliminated
+  bool requires_freezing() const override
+  {
+    return false;
+  }
 };
 
 class satcheck_minisat_simplifiert:
   public satcheck_minisat2_baset<Minisat::SimpSolver>
 {
 public:
-  using satcheck_minisat2_baset<Minisat::SimpSolver>::satcheck_minisat2_baset;
+  explicit satcheck_minisat_simplifiert(message_handlert &message_handler);
   std::string solver_text() const override final;
   void set_frozen(literalt a) override final;
   bool is_eliminated(literalt a) const;
+  bool requires_freezing() const override final;
+
+protected:
+  resultt do_prop_solve(const bvt &) override;
 };
 
 #endif // CPROVER_SOLVERS_SAT_SATCHECK_MINISAT2_H
