@@ -1002,14 +1002,15 @@ void goto_check_ct::integer_overflow_check(
       // that a '1' is shifted into the signed bit.
       // Assuming 32-bit integers, 1<<31 is implementation-defined
       // in ANSI C and C++98, but is explicitly undefined by C99,
-      // C11 and C++11.
+      // C11, C17 and C++11.
       bool allow_shift_into_sign_bit = true;
 
       if(mode == ID_C)
       {
         if(
           config.ansi_c.c_standard == configt::ansi_ct::c_standardt::C99 ||
-          config.ansi_c.c_standard == configt::ansi_ct::c_standardt::C11)
+          config.ansi_c.c_standard == configt::ansi_ct::c_standardt::C11 ||
+          config.ansi_c.c_standard == configt::ansi_ct::c_standardt::C17)
         {
           allow_shift_into_sign_bit = false;
         }
