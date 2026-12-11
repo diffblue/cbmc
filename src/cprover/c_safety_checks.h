@@ -36,6 +36,11 @@ struct c_safety_checks_optionst
   /// of the shifted operand, and that signed left shifts are not applied
   /// to negative values
   bool undefined_shift_check = true;
+
+  /// Check that pointers are not NULL, point to live objects, and are within
+  /// the bounds of the object in three separate assertions, instead of a
+  /// single one, to report why an access fails.
+  bool pointer_check_details = false;
 };
 
 void c_safety_checks(goto_modelt &, const c_safety_checks_optionst &);

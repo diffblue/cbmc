@@ -190,6 +190,8 @@ int cprover_parse_optionst::main()
         check_enabled("signed-overflow-check");
       safety_options.undefined_shift_check =
         check_enabled("undefined-shift-check");
+      safety_options.pointer_check_details =
+        cmdline.isset("pointer-check-details");
       c_safety_checks(goto_model, safety_options);
     }
 
@@ -354,6 +356,8 @@ void cprover_parse_optionst::help()
     " checks\n"
     " {y--no-undefined-shift-check} \t disable checks for undefined"
     " shifts\n"
+    " {y--pointer-check-details} \t report null, lifetime, and bounds"
+    " violations of pointers separately\n"
     " {y--contract} {ufunction} \t check contract of given function\n"
     " {y--outfile} {ufile-name} \t set output file for formula\n"
     " {y--smt2} \t output formula in SMT-LIB2 format\n"
