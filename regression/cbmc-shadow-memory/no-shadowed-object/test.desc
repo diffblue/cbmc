@@ -1,0 +1,12 @@
+CORE
+main.c
+--no-pointer-check
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^Invariant check failed
+--
+A field that is declared, but that no object has shadow memory for yet, reads
+as its default value and ignores writes.
