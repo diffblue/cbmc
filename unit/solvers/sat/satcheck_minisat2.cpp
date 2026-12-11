@@ -82,6 +82,33 @@ SCENARIO("satcheck_minisat2", "[core][solvers][sat][satcheck_minisat2]")
         satcheck.prop_solve(assumptions) == propt::resultt::P_SATISFIABLE);
     }
   }
+
+  GIVEN("A gate a = b && c, solved with the simplifier")
+  {
+    satcheck_minisat_simplifiert satcheck(message_handler);
+    literalt b = satcheck.new_variable();
+    literalt c = satcheck.new_variable();
+    literalt a = satcheck.land(b, c);
+
+    THEN("a is eliminated when it is not frozen")
+    {
+      REQUIRE(satcheck.prop_solve() == propt::resultt::P_SATISFIABLE);
+      REQUIRE(satcheck.is_eliminated(a));
+    }
+    THEN("a is kept when it is frozen")
+    {
+      satcheck.set_frozen(a);
+      REQUIRE(satcheck.prop_solve() == propt::resultt::P_SATISFIABLE);
+      REQUIRE(!satcheck.is_eliminated(a));
+
+      AND_THEN("a is eliminated by the next run once it is unfrozen")
+      {
+        satcheck.set_unfrozen(a);
+        REQUIRE(satcheck.prop_solve() == propt::resultt::P_SATISFIABLE);
+        REQUIRE(satcheck.is_eliminated(a));
+      }
+    }
+  }
 }
 
 #endif
