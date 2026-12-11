@@ -1094,7 +1094,13 @@ exprt simplify_state_expr(
     op = simplify_state_expr(op, address_taken, ns);
 
   // now the node itself
-  src = simplify_state_expr_node(src, address_taken, ns);
+  auto simplified = simplify_state_expr_node(src, address_taken, ns);
+
+  // The rewrite of the node may have created new redexes, e.g., in the
+  // operands it has built or moved. Simplify the result again until
+  // nothing changes, so that simplify_state_expr is idempotent.
+  if(simplified != src)
+    return simplify_state_expr(std::move(simplified), address_taken, ns);
 
   return src;
 }
