@@ -19,6 +19,7 @@ Author: Daniel Kroening, dkr@amazon.com
 #include <util/pointer_predicates.h>
 #include <util/simplify_expr.h>
 #include <util/std_expr.h>
+#include <util/string_constant.h>
 #include <util/symbol.h>
 
 #include "may_alias.h"
@@ -757,6 +758,16 @@ exprt simplify_is_cstring_expr(
   return std::move(src);
 }
 
+/// The length of a string constant, i.e., the number of characters before the
+/// first zero character.
+static exprt string_constant_length(
+  const string_constantt &string_constant,
+  const typet &type)
+{
+  const std::string &value = id2string(string_constant.value());
+  return from_integer(std::min(value.find('\0'), value.size()), type);
+}
+
 exprt simplify_cstrlen_expr(
   state_cstrlen_exprt src,
   const std::unordered_set<symbol_exprt, irep_hash> &address_taken,
@@ -815,10 +826,9 @@ exprt simplify_cstrlen_expr(
     pointer.id() == ID_address_of &&
     to_address_of_expr(pointer).object().id() == ID_string_constant)
   {
-#if 0
-    // is_cstring(ς, &"...")) --> true
-    return true_exprt();
-#endif
+    // cstrlen(ς, &"...") --> length of the string constant
+    return string_constant_length(
+      to_string_constant(to_address_of_expr(pointer).object()), src.type());
   }
   else if(
     pointer.id() == ID_element_address &&
@@ -826,11 +836,15 @@ exprt simplify_cstrlen_expr(
     to_address_of_expr(to_element_address_expr(pointer).base()).object().id() ==
       ID_string_constant)
   {
-#if 0
-    // TODO: compare offset to length
-    // is_cstring(ς, element_address(&"...", 0))) --> true
-    return true_exprt();
-#endif
+    // cstrlen(ς, element_address(&"...", 0)) --> length of the string constant
+    const auto &element_address_expr = to_element_address_expr(pointer);
+    if(element_address_expr.index().is_zero())
+    {
+      return string_constant_length(
+        to_string_constant(
+          to_address_of_expr(element_address_expr.base()).object()),
+        src.type());
+    }
   }
 
   return std::move(src);
