@@ -24,6 +24,7 @@ Author: Daniel Kroening, dkr@amazon.com
   "(signed-overflow-check)(no-signed-overflow-check)"                          \
   "(undefined-shift-check)(no-undefined-shift-check)"                          \
   "(no-library)"                                                               \
+  "(uninitialized-check)"                                                      \
   "(contract):"                                                                \
   "(solve)(unwind):(trace)"                                                    \
   "(inline)(no-inline)"                                                        \
