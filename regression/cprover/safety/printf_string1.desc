@@ -1,0 +1,22 @@
+CORE
+printf_string1.c
+--pointer-check-details
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.null\-pointer\.3\] line 13 printf argument is not NULL: SUCCESS$
+^\[main\.pointer\-lifetime\.3\] line 13 printf argument points to a live object: SUCCESS$
+^\[main\.pointer\-bounds\.3\] line 13 printf argument is within the bounds of its object: SUCCESS$
+^\[main\.printf\.1\] line 13 printf argument must be C string: SUCCESS$
+^\[main\.null\-pointer\.4\] line 14 puts argument is not NULL: SUCCESS$
+^\[main\.pointer\-lifetime\.4\] line 14 puts argument points to a live object: SUCCESS$
+^\[main\.pointer\-bounds\.4\] line 14 puts argument is within the bounds of its object: SUCCESS$
+^\[main\.puts\.1\] line 14 puts argument must be C string: SUCCESS$
+^\[main\.null\-pointer\.5\] line 15 printf argument is not NULL: SUCCESS$
+^\[main\.pointer\-lifetime\.5\] line 15 printf argument points to a live object: SUCCESS$
+^\[main\.pointer\-bounds\.5\] line 15 printf argument is within the bounds of its object: SUCCESS$
+^\[main\.printf\.2\] line 15 printf argument must be C string: SUCCESS$
+^\[main\.null\-pointer\.6\] line 17 printf argument is not NULL: SUCCESS$
+^\[main\.pointer\-lifetime\.6\] line 17 printf argument points to a live object: REFUTED$
+^\[main\.pointer\-bounds\.6\] line 17 printf argument is within the bounds of its object: SUCCESS$
+^\[main\.printf\.3\] line 17 printf argument must be C string: REFUTED$
+--
