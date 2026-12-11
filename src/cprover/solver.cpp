@@ -66,6 +66,7 @@ void solver(
     if(iteration == 3) // limit the effort
     {
       property.status = propertyt::DROPPED;
+      property.drop_reason = propertyt::ITERATION_LIMIT;
       return; // give up
     }
 
@@ -93,6 +94,7 @@ void solver(
       {
         // Invariant was generalized too much. Try something weaker.
         property.status = propertyt::DROPPED;
+        property.drop_reason = propertyt::OVER_GENERALIZED;
         return;
       }
 
