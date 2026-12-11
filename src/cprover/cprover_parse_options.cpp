@@ -34,6 +34,7 @@ Author: Daniel Kroening, dkr@amazon.com
 #include <ansi-c/gcc_version.h>
 #include <langapi/mode.h>
 
+#include "c_library.h"
 #include "c_safety_checks.h"
 #include "format_hooks.h"
 #include "instrument_contracts.h"
@@ -148,6 +149,9 @@ int cprover_parse_optionst::main()
       cmdline.isset("verbose")
         ? static_cast<message_handlert &>(message_handler)
         : static_cast<message_handlert &>(null_message_handler);
+
+    if(!cmdline.isset("no-library"))
+      add_c_library(goto_model, message_handler);
 
     remove_function_pointers(
       remove_function_pointers_message_handler, goto_model, false);
@@ -354,6 +358,7 @@ void cprover_parse_optionst::help()
     " checks\n"
     " {y--no-undefined-shift-check} \t disable checks for undefined"
     " shifts\n"
+    " {y--no-library} \t do not model C library functions\n"
     " {y--contract} {ufunction} \t check contract of given function\n"
     " {y--outfile} {ufile-name} \t set output file for formula\n"
     " {y--smt2} \t output formula in SMT-LIB2 format\n"
