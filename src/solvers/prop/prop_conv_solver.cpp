@@ -30,6 +30,18 @@ void prop_conv_solvert::set_frozen(literalt a)
   prop.set_frozen(a);
 }
 
+void prop_conv_solvert::set_unfrozen(const bvt &bv)
+{
+  for(const auto &bit : bv)
+    if(!bit.is_constant())
+      set_unfrozen(bit);
+}
+
+void prop_conv_solvert::set_unfrozen(literalt a)
+{
+  prop.set_unfrozen(a);
+}
+
 void prop_conv_solvert::set_all_frozen()
 {
   freeze_all = true;
