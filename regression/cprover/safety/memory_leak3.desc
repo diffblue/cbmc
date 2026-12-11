@@ -1,0 +1,7 @@
+CORE
+memory_leak3.c
+--inline --memory-leak-check --no-safety
+^EXIT=10$
+^SIGNAL=0$
+^\[__CPROVER__start\.memory-leak\.1\] dynamically allocated memory never freed: REFUTED$
+--
