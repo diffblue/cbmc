@@ -21,6 +21,10 @@ class gcc_versiont
 public:
   unsigned v_major, v_minor, v_patchlevel;
 
+  /// Set the members to the version of the compiler \p executable, which
+  /// is run (as the search path finds it) the first time this process asks
+  /// for it with this search path; later calls give the same answer
+  /// without running it again.
   void get(const std::string &executable);
 
   bool is_at_least(
