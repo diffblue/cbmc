@@ -1,0 +1,17 @@
+CORE
+main.c
+--uninitialized-check
+^\[main.uninitialized_local.\d+\] line 13 use of uninitialized local variable main::1::a.flags: FAILURE$
+^\[main.uninitialized_local.\d+\] line 26 use of uninitialized local variable main::1::d: FAILURE$
+^\*\* 2 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+uninitialized local variable main::1::a.id
+uninitialized local variable main::1::b
+uninitialized local variable main::1::f
+^warning: ignoring
+--
+The components of a local variable of struct type are tracked separately: an
+assignment to one component does not initialize the others.
