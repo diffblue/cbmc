@@ -222,15 +222,15 @@ theorem inductivenessCheck_baseCaseFail_fails (hInit : InitialPlain S)
 /-- What soundness needs from the generalization heuristic, and all it needs:
 it may add candidate invariants, but it must not drop one, and it must not
 introduce an auxiliary fact out of thin air. -/
-def GenSound (gen : Frames L S → Work L S → Frames L S) : Prop :=
-  ∀ (fs : Frames L S) (w : Work L S),
-    (∀ (f : S.Frm) φ, φ ∈ (fs f).invariants → φ ∈ ((gen fs w) f).invariants) ∧
-    (∀ (f : S.Frm) a, a ∈ ((gen fs w) f).auxiliaries → a ∈ (fs f).auxiliaries)
+def GenSound (gen : Frames L S → Work L S → Option (Frames L S)) : Prop :=
+  ∀ (fs : Frames L S) (w : Work L S) (fs' : Frames L S), gen fs w = some fs' →
+    (∀ (f : S.Frm) φ, φ ∈ (fs f).invariants → φ ∈ (fs' f).invariants) ∧
+    (∀ (f : S.Frm) a, a ∈ (fs' f).auxiliaries → a ∈ (fs f).auxiliaries)
 
 /-- `REFUTED` can only come out of the first iteration, because that is the
 only one where `iteration == 0`. -/
 theorem solveLoop_refuted_iteration_zero (O : Oracle L) (ll : Nat)
-    (gen : Frames L S → Work L S → Frames L S) (props : List (Property L S)) :
+    (gen : Frames L S → Work L S → Option (Frames L S)) (props : List (Property L S)) :
     ∀ (fuel iteration : Nat) (fs : Frames L S) {w : Work L S} {s : L.State}
       {fs' : Frames L S},
       solveLoop L O ll gen props fuel iteration fs = (Verdict.refuted w s, fs') →
@@ -257,12 +257,16 @@ theorem solveLoop_refuted_iteration_zero (O : Oracle L) (ll : Nat)
           injection h with hv _
           exact absurd hv (by simp)
       | stepCaseFail w' =>
-        exact absurd (ih (iteration + 1) (gen fs1 w') h) (by simp)
+        cases hg : gen fs1 w' with
+        | none => simp only [hg] at h; injection h with hv _; exact absurd hv (by simp)
+        | some fs2 =>
+          simp only [hg] at h
+          exact absurd (ih (iteration + 1) fs2 h) (by simp)
 
 /-- `PASS` from the effort loop means every candidate invariant the loop
 started with holds. -/
 theorem solveLoop_pass_sound (hRec : Recognised S) (hInit : InitialPlain S)
-    (O : Oracle L) (ll : Nat) (gen : Frames L S → Work L S → Frames L S)
+    (O : Oracle L) (ll : Nat) (gen : Frames L S → Work L S → Option (Frames L S))
     (hgen : GenSound gen) (props : List (Property L S))
     (hprops : ∀ p ∈ props, p.status = Status.pass →
       Holds S p.frame p.condition) :
@@ -301,19 +305,27 @@ theorem solveLoop_pass_sound (hRec : Recognised S) (hInit : InitialPlain S)
         -- the next iteration starts from the generalized frames
         obtain ⟨hinv1, haux1⟩ := inductivenessCheck_frames O ll props fs
           (by rw [hic])
-        intro f ψ hψ
-        refine ih (iteration + 1) (gen fs1 w') ?_ h f ψ ?_
-        · intro g a ha s hreach
-          have ha1 : a ∈ (fs1 g).auxiliaries := (hgen fs1 w').2 g a ha
-          rw [haux1 g] at ha1
-          exact addAuxiliaries_sound props hprops fs hfsaux g a ha1 s hreach
-        · refine (hgen fs1 w').1 f ψ ?_
-          rw [hinv1 f]
-          exact hψ
+        cases hg : gen fs1 w' with
+        | none =>
+          simp only [hg] at h
+          injection h with hv _
+          exact absurd hv (by simp)
+        | some fs2 =>
+          simp only [hg] at h
+          obtain ⟨hginv, hgaux⟩ := hgen fs1 w' fs2 hg
+          intro f ψ hψ
+          refine ih (iteration + 1) fs2 ?_ h f ψ ?_
+          · intro g a ha s hreach
+            have ha1 : a ∈ (fs1 g).auxiliaries := hgaux g a ha
+            rw [haux1 g] at ha1
+            exact addAuxiliaries_sound props hprops fs hfsaux g a ha1 s hreach
+          · refine hginv f ψ ?_
+            rw [hinv1 f]
+            exact hψ
 
 /-- `REFUTED` from the effort loop is a genuine counterexample. -/
 theorem solveLoop_refuted_sound (hInit : InitialPlain S) (O : Oracle L)
-    (ll : Nat) (gen : Frames L S → Work L S → Frames L S)
+    (ll : Nat) (gen : Frames L S → Work L S → Option (Frames L S))
     (props : List (Property L S)) {P : L.Form} {Fp : S.Frm} :
     ∀ (fuel : Nat) (fs : Frames L S) {w : Work L S} {s : L.State}
       {fs' : Frames L S},
@@ -344,8 +356,12 @@ theorem solveLoop_refuted_sound (hInit : InitialPlain S) (O : Oracle L)
         exact inductivenessCheck_baseCaseFail_fails hInit O ll props fs hinv0
           (by rw [hic])
       | stepCaseFail w' =>
-        exact absurd (solveLoop_refuted_iteration_zero O ll gen props fuel 1
-          (gen fs1 w') h) (by simp)
+        cases hg : gen fs1 w' with
+        | none => simp only [hg] at h; injection h with hv _; exact absurd hv (by simp)
+        | some fs2 =>
+          simp only [hg] at h
+          exact absurd (solveLoop_refuted_iteration_zero O ll gen props fuel 1
+            fs2 h) (by simp)
 
 /-! ### One property -/
 
@@ -373,7 +389,7 @@ theorem addInvariant_auxiliaries (fs : Frames L S) (f g : S.Frm) (φ : L.Form) :
 
 /-- `solver()` changes a property's status and trace, nothing else. -/
 theorem solveProperty_preserves (O : Oracle L) (ll el : Nat)
-    (gen : Frames L S → Work L S → Frames L S) (props : List (Property L S))
+    (gen : Frames L S → Work L S → Option (Frames L S)) (props : List (Property L S))
     (p : Property L S) (fs : Frames L S) :
     (solveProperty L O ll el gen props p fs).1.frame = p.frame ∧
       (solveProperty L O ll el gen props p fs).1.condition = p.condition := by
@@ -385,7 +401,7 @@ theorem solveProperty_preserves (O : Oracle L) (ll el : Nat)
 /-- The verdict for one property is sound, in both directions that claim
 anything. -/
 theorem solveProperty_sound (hRec : Recognised S) (hInit : InitialPlain S)
-    (O : Oracle L) (ll el : Nat) (gen : Frames L S → Work L S → Frames L S)
+    (O : Oracle L) (ll el : Nat) (gen : Frames L S → Work L S → Option (Frames L S))
     (hgen : GenSound gen) (props : List (Property L S))
     (hprops : ∀ p ∈ props, p.status = Status.pass →
       Holds S p.frame p.condition)
@@ -445,7 +461,7 @@ theorem solveProperty_sound (hRec : Recognised S) (hInit : InitialPlain S)
       · exact absurd hst (by simp)
 
 theorem solveProperty_status (O : Oracle L) (ll el : Nat)
-    (gen : Frames L S → Work L S → Frames L S) (props : List (Property L S))
+    (gen : Frames L S → Work L S → Option (Frames L S)) (props : List (Property L S))
     (p : Property L S) (fs : Frames L S) :
     (solveProperty L O ll el gen props p fs).1.status ≠ Status.unknown := by
   rw [solveProperty]
@@ -457,7 +473,7 @@ theorem solveProperty_status (O : Oracle L) (ll el : Nat)
 
 /-- The result of `solver()`: every verdict it reports is correct. -/
 theorem solveAll_sound (hRec : Recognised S) (hInit : InitialPlain S)
-    (O : Oracle L) (ll el : Nat) (gen : Frames L S → Work L S → Frames L S)
+    (O : Oracle L) (ll el : Nat) (gen : Frames L S → Work L S → Option (Frames L S))
     (hgen : GenSound gen) :
     ∀ (todo done : List (Property L S)) (fs : Frames L S),
       (∀ p ∈ done, p.status = Status.pass → Holds S p.frame p.condition) →
@@ -504,7 +520,7 @@ theorem solveAll_sound (hRec : Recognised S) (hInit : InitialPlain S)
 
 /-- No property is left undecided. -/
 theorem solveAll_no_unknown (O : Oracle L) (ll el : Nat)
-    (gen : Frames L S → Work L S → Frames L S) :
+    (gen : Frames L S → Work L S → Option (Frames L S)) :
     ∀ (todo done : List (Property L S)) (fs : Frames L S),
       (∀ p ∈ done, p.status ≠ Status.unknown) →
       ∀ p ∈ solveAll L O ll el gen done todo fs, p.status ≠ Status.unknown := by

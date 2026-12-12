@@ -104,7 +104,13 @@ void solver(
 
     case inductiveness_resultt::STEP_CASE_FAIL:
       // Invariant is too weak or too strong to be inductive.
-      generalization(frames, *result.work, property, solver_options);
+      if(!generalization(frames, *result.work, property, solver_options))
+      {
+        // There is nothing weaker to try, and the inductiveness check is a
+        // function of the frames, so further iterations would repeat this one.
+        property.status = propertyt::DROPPED;
+        return;
+      }
       break;
     }
   }

@@ -16,7 +16,14 @@ Author: Daniel Kroening, dkr@amazon.com
 
 class solver_optionst;
 
-void generalization(
+/// Try to weaken the candidate invariant of the frame the given obligation
+/// was dropped in, by dropping disjuncts from it.
+/// \param frames: the frames, the relevant one of which is updated
+/// \param dropped: the obligation the solver gave up on
+/// \return true if a new candidate invariant was added, and false when there
+///   is nothing weaker left to try, in which case repeating the inductiveness
+///   check would repeat its outcome
+bool generalization(
   std::vector<framet> &frames,
   const workt &dropped,
   const propertyt &,

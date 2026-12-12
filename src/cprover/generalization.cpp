@@ -86,7 +86,7 @@ protected:
 // depends on what this function chooses: GenSound -- it may add candidate
 // invariants, but must not drop one or invent an auxiliary fact -- is all the
 // proofs assume about it.
-void generalization(
+bool generalization(
   std::vector<framet> &frames,
   const workt &dropped,
   const propertyt &property,
@@ -117,6 +117,11 @@ void generalization(
 
   const auto frequencies = frequency_map.frequencies();
 
+  // Only a nullary 'or' gives an empty frequency map, since setup_rec inserts
+  // a key for everything else; frequencies.front() below would be undefined.
+  if(frequencies.empty())
+    return false;
+
   if(solver_options.verbose)
   {
     for(auto entry : frequencies)
@@ -142,9 +147,11 @@ void generalization(
     if(solver_options.verbose)
       std::cout << consolet::yellow << "NI " << format(new_invariant)
                 << consolet::reset << '\n';
+    return true;
   }
   else
   {
     // no, give up
+    return false;
   }
 }

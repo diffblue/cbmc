@@ -17,9 +17,9 @@ by eye. The mapping is the weak link; the table is what makes it checkable.
 ## 1. Findings
 
 Four defects and three sharp edges that the modelling turned up, in order of
-how much they matter. F1 and F4 are **fixed** — F1 is a soundness bug with a
-reproducer, F4 was machine-checked before being fixed; the rest are arguments
-from the code.
+how much they matter. F1, F4, F5 and F7 are **fixed** — F1 is a soundness bug
+with a reproducer, F4 was machine-checked before being fixed; the rest are
+arguments from the code.
 
 ### F1 — Nondeterministic choices were conflated across loop iterations (unsound `SUCCESS`) — fixed
 
@@ -184,10 +184,10 @@ property passed. `regression/cprover/outcome/refuted_and_dropped1.c` is the
 case that changes: it used to exit 6 and now exits 10, like the same two
 properties in the other order.
 
-### F5 — `frequencies.front()` on a possibly empty vector
+### F5 — `frequencies.front()` on a possibly empty vector — fixed
 
 ```cpp
-// generalization.cpp:130-138
+// generalization.cpp:135-143
 for(auto entry : frequencies)
   if(entry->second == frequencies.front()->second)
     disjuncts.push_back(entry->first);
@@ -197,9 +197,8 @@ if(disjuncts.size() < frequencies.size())
 `frequencies` is empty iff the frequency map has no keys, and
 `frequency_mapt::setup_rec` (`generalization.cpp:71-80`) inserts a key for
 every non-`or` node, so only a nullary `or` would get there — which
-`disjunction()` never builds. It is an unguarded `begin()` dereference all the
-same. The model takes the maximum of an empty list to be `0` and then adds
-nothing, which is the benign reading.
+`disjunction()` never builds. It was an unguarded `begin()` dereference all
+the same, and is now an explicit `if(frequencies.empty()) return false;`.
 
 ### F6 — A dropped obligation's path is one element short
 
@@ -219,21 +218,26 @@ chain it stands for. Harmless today — `generalization` uses only `frame` and
 item would be off by one. The Lean invariant `Chained` is therefore stated for
 queue items only.
 
-### F7 — Two SAT-heavy iterations are repeated after a failed generalization
+### F7 — Iterations were repeated after a generalization that changed nothing — fixed
 
-When the frequency heuristic cannot strengthen, `generalization` returns
-having changed nothing (`generalization.cpp:146-149`, "no, give up"). The
-effort loop then calls `inductiveness_check` again on frames whose invariants
-and auxiliaries are unchanged and whose obligations are cleared at the start
-of the check (`inductiveness.cpp:228-233`), so it recomputes the identical
-`STEP_CASE_FAIL` — twice, until `iteration == 3`. Breaking out when
-generalization reports no change would save both. Not proved in Lean: the
-model's oracle is a function of a *list*, and the auxiliaries accumulate
-duplicates across iterations (`inductiveness.cpp:124-130` re-adds them),
-whereas the C++ passes `std::unordered_set`s where duplicates cannot exist.
-The claim rests on that difference and so is inspection only.
+When the frequency heuristic cannot strengthen, `generalization` returned
+having changed nothing (`generalization.cpp:152-156`, "no, give up"). The
+effort loop then called `inductiveness_check` again on frames whose invariants
+and auxiliaries were unchanged and whose obligations are cleared at the start
+of the check (`inductiveness.cpp:228-233`), so it recomputed the identical
+`STEP_CASE_FAIL` — and again, until `iteration == 3`.
 
----
+**The fix.** `generalization` returns whether it added a candidate invariant,
+and the effort loop stops with `DROPPED` when it did not. `loops/forward1.c`
+is the case in the regression suite that this changes: it used to run three
+inductiveness checks and now runs two, with the same verdict. Nothing else in
+the suite changes, and no timing claim comes with it — the saving is one check
+out of three on properties that are given up on, and the suite's examples are
+too small to measure.
+
+On the Lean side, `solveLoop` takes the generalization as
+`Frames → Work → Option Frames` and stops on `none`, which is why
+`GenSound` now constrains it only when it returns `some`.
 
 ## 2. Mapping
 
@@ -241,7 +245,7 @@ The claim rests on that difference and so is inspection only.
 
 | C++ | lines | Lean | Notes |
 |---|---|---|---|
-| `solver(frames, …, properties, property_index)` | 50-111 | `solveLoop`, `solveProperty` (`Impl/Solver.lean`) | |
+| `solver(frames, …, properties, property_index)` | 50-117 | `solveLoop`, `solveProperty` (`Impl/Solver.lean`) | |
 | `for(auto &frame : frames) frame.reset()` | 64-65 | `resetAll` | |
 | `frames[property.frame.index].add_invariant(property.condition)` | 68 | `addInvariant … p.frame p.condition` | "We start with I = P" |
 | `for(unsigned iteration = 0; true; iteration++)` | 70 | recursion on `fuel` | an unbounded loop with a counter compared against a constant *is* structural recursion on the remaining effort |
@@ -249,11 +253,11 @@ The claim rests on that difference and so is inspection only.
 | `INDUCTIVE` → `PASS` | 87-89 | `Verdict.pass`, `Status.pass` | sound: `solveLoop_pass_sound` |
 | `BASE_CASE_FAIL` → `REFUTED` iff `iteration == 0` | 91-97 | `if iteration = 0 then Verdict.refuted …` | sound: `solveLoop_refuted_sound`; that only iteration 0 can produce it: `solveLoop_refuted_iteration_zero` |
 | `BASE_CASE_FAIL` → `DROPPED` otherwise | 98-103 | `Verdict.dropped` | claims nothing |
-| `STEP_CASE_FAIL` → `generalization(…)` | 105-108 | `gen fs' w` | `gen` is a parameter; A7 |
-| `solver(constraints, …)` | 117-163 | `solveAll` + `Spec/System.lean` | `setup_frames`/`find_implications`/`find_properties` *produce* the model's input |
-| `for(i = 0; i < properties.size(); i++)` | 147-151 | `solveAll`'s recursion on `todo` | the order matters: it decides which auxiliaries exist (A6) |
-| `overall_outcome(properties)` | 162 | `overallOutcome` | F4 |
-| `address_taken`, `solver_progress`, `report_properties`, `report_traces` | 122-159 | — | not modelled |
+| `STEP_CASE_FAIL` → `generalization(…)` | 105-114 | `gen fs' w`, and `DROPPED` when it returns `none` | `gen` is a parameter; A7, F7 |
+| `solver(constraints, …)` | 123-169 | `solveAll` + `Spec/System.lean` | `setup_frames`/`find_implications`/`find_properties` *produce* the model's input |
+| `for(i = 0; i < properties.size(); i++)` | 153-157 | `solveAll`'s recursion on `todo` | the order matters: it decides which auxiliaries exist (A6) |
+| `overall_outcome(properties)` | 168 | `overallOutcome` | F4 |
+| `address_taken`, `solver_progress`, `report_properties`, `report_traces` | 128-165 | — | not modelled |
 
 ### 2.2 `inductiveness.cpp`
 
@@ -315,9 +319,10 @@ The claim rests on that difference and so is inspection only.
 | `frequency_mapt::count_rec` | 56-69 | `freq` | only existing keys are incremented, so keys ⊆ disjuncts of the dropped obligation |
 | `frequencies()` + `std::sort` | 39-51 | `maxFreq` + `filter` | selecting all keys of maximal frequency is what the sort-then-prefix does, and is order independent; the *order* of disjuncts in the new invariant is not, and nothing depends on it |
 | sources: `frame.invariants`, `frame.obligations` | 112-116 | `genSources` | |
-| `disjunction(disjuncts)` + `add_invariant` | 140-141 | `addInvariant … (L.disjunction (genChosen …))` | `generalize_cases`: the new invariant implies the dropped obligation |
-| `if(disjuncts.size() < frequencies.size())` | 138 | the `if` in `generalize` | F5 |
-| `else { /* no, give up */ }` | 146-149 | the `else` | F7 |
+| `disjunction(disjuncts)` + `add_invariant` | 145-146 | `addInvariant … (L.disjunction (genChosen …))` | `generalize_cases`: the new invariant implies the dropped obligation |
+| `if(disjuncts.size() < frequencies.size())` | 143 | the `if` in `generalize` | F5 |
+| `if(frequencies.empty()) return false;` | 122-123 | the `genKeys` test in `generalize` | F5 |
+| `else { /* no, give up */ }` | 152-156 | `none` | F7 |
 
 ### 2.6 `solver_types.h` / `solver_types.cpp`
 
@@ -346,6 +351,6 @@ rather than normalised away:
 | The queue is a list with its head where the C++ vector has its back; the seeded queue is reversed and `handle` prepends. | Exploration order is a heuristic. No theorem mentions it — which is itself worth knowing. |
 | `dropped` is per propagation in the model, per check in the C++. | The C++ returns as soon as it is non-empty, so no propagation ever starts with a non-empty `dropped`. |
 | `clearObligations` is applied before `seedQueue` in the model, after it in the C++. | Seeding reads `invariants` only. |
-| Frame collections are lists, not vector + set pairs. | Only membership is used: by `is_subsumed` (through the oracle, whose soundness is stated for the conjunction) and by the queue seeding. Duplicates are visible to the model's oracle and not to the C++'s, which is why F7 is inspection rather than a theorem. |
+| Frame collections are lists, not vector + set pairs. | Only membership is used: by `is_subsumed` (through the oracle, whose soundness is stated for the conjunction) and by the queue seeding. Duplicates are visible to the model's oracle and not to the C++'s, which is why "a repeated check repeats its outcome" (F7) is an argument about the C++ rather than a theorem about the model. |
 | The effort limit and `loop_limit` are parameters. | The theorems hold for every value, including the shipped `3` and the default `--unwind 1`. |
 | The model is noncomputable (classical equality on formulas and frames). | Nothing here is executed; technique (B) of the methodology would need a computable model, and would need `Lang` to be a concrete syntax. |

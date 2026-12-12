@@ -42,7 +42,11 @@ Models `src/cprover/solver.cpp` and `overall_outcome`
           }
         case inductiveness_resultt::STEP_CASE_FAIL:
           // Invariant is too weak or too strong to be inductive.
-          generalization(frames, *result.work, property, solver_options);
+          if(!generalization(frames, *result.work, property, solver_options))
+          {
+            property.status = propertyt::DROPPED;
+            return;
+          }
           break;
         }
       }
@@ -90,7 +94,9 @@ Modelling notes.
   remaining effort, and writing it that way is what makes the termination of
   the outer loop a fact rather than an assumption.
 * `generalization` is a parameter `gen`, not a call: see
-  `Impl/Generalization.lean`.
+  `Impl/Generalization.lean`.  Its `bool` result is `Option` here: `none` is
+  "nothing weaker to try", and the effort loop then stops instead of
+  repeating a check whose outcome cannot change.
 * The `frames` vector is threaded through the property loop exactly as the
   C++ does, even though `resetAll` at the start of each property makes the
   threading unobservable.  Keeping it visible is the point: were `reset` ever
@@ -120,7 +126,7 @@ inductive Verdict (L : Lang) (S : Sys L) where
 /-- The `for(unsigned iteration = 0; true; iteration++)` loop.  `fuel` is
 `effortLimit - iteration`. -/
 noncomputable def solveLoop (L : Lang) (O : Oracle L) {S : Sys L}
-    (loopLimit : Nat) (gen : Frames L S → Work L S → Frames L S)
+    (loopLimit : Nat) (gen : Frames L S → Work L S → Option (Frames L S))
     (props : List (Property L S)) (fuel iteration : Nat) (fs : Frames L S) :
     Verdict L S × Frames L S :=
   match fuel with
@@ -131,11 +137,15 @@ noncomputable def solveLoop (L : Lang) (O : Oracle L) {S : Sys L}
     | (InductivenessResult.baseCaseFail w s, fs') =>
       if iteration = 0 then (Verdict.refuted w s, fs') else (Verdict.dropped, fs')
     | (InductivenessResult.stepCaseFail w, fs') =>
-      solveLoop L O loopLimit gen props fuel (iteration + 1) (gen fs' w)
+      match gen fs' w with
+      | none => (Verdict.dropped, fs')
+      | some fs'' =>
+        solveLoop L O loopLimit gen props fuel (iteration + 1) fs''
 
 /-- `solver(frames, …, properties, property_index)` for one property. -/
 noncomputable def solveProperty (L : Lang) (O : Oracle L) {S : Sys L}
-    (loopLimit effortLimit : Nat) (gen : Frames L S → Work L S → Frames L S)
+    (loopLimit effortLimit : Nat)
+    (gen : Frames L S → Work L S → Option (Frames L S))
     (props : List (Property L S)) (p : Property L S) (fs : Frames L S) :
     Property L S × Frames L S :=
   let fs0 := addInvariant L (resetAll fs) p.frame p.condition
@@ -148,7 +158,8 @@ noncomputable def solveProperty (L : Lang) (O : Oracle L) {S : Sys L}
 /-- The property loop: each property in order, with the verdicts of the
 earlier ones available as auxiliaries. -/
 noncomputable def solveAll (L : Lang) (O : Oracle L) {S : Sys L}
-    (loopLimit effortLimit : Nat) (gen : Frames L S → Work L S → Frames L S)
+    (loopLimit effortLimit : Nat)
+    (gen : Frames L S → Work L S → Option (Frames L S))
     (done todo : List (Property L S)) (fs : Frames L S) :
     List (Property L S) :=
   match todo with
