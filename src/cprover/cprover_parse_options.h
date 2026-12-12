@@ -18,7 +18,7 @@ Author: Daniel Kroening, dkr@amazon.com
   "(variables)"                                                                \
   "(safety)(no-safety)(no-assertions)"                                         \
   "(contract):"                                                                \
-  "(solve)(unwind):(trace)"                                                    \
+  "(solve)(unwind):(bounded-refutation)(refutation-limit):(trace)"             \
   "(inline)(no-inline)"                                                        \
   "D:I:"                                                                       \
   "(32)(64)"                                                                   \

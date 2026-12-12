@@ -1,0 +1,11 @@
+CORE
+given_invariant2.c
+--bounded-refutation
+^EXIT=6$
+^SIGNAL=0$
+^\[main\.invariant\.1\] line \d+ loop invariant: REFUTED$
+^\[main\.assertion\.1\] line \d+ non-inductive invariant: DROPPED$
+--
+--
+With --bounded-refutation, the search finds the counterexample to the
+given invariant.

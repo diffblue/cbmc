@@ -30,6 +30,10 @@ public:
   bool trace;
   bool verbose;
   std::size_t loop_limit;
+
+  /// maximum number of obligations examined by the bounded refutation
+  /// search that precedes giving up on a property; 0 disables it
+  std::size_t refutation_limit = 0;
 };
 
 solver_resultt
