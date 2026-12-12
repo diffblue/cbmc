@@ -1,0 +1,11 @@
+KNOWNBUG
+deep_counterexample1.c
+
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.array_bounds\.1\] line \d+ array bounds in buffer\[.*k\]: REFUTED$
+--
+--
+The counterexample needs 17 iterations of the loop.  The solver reports
+REFUTED only when the obligation fails before any generalization step;
+otherwise it generalizes and reports DROPPED (over-generalized).

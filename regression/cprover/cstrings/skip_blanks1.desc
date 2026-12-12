@@ -1,0 +1,11 @@
+KNOWNBUG
+skip_blanks1.c
+--inline
+^EXIT=0$
+^SIGNAL=0$
+^\[skip_blanks\.pointer\.1\] line \d+ pointer s safe: SUCCESS$
+^\[main\.assertion\.1\] line \d+ property 1: SUCCESS$
+--
+--
+Passes without --inline, but with --inline the invariant of the loop,
+__CPROVER_is_cstring(s), is not found and both properties are DROPPED.
