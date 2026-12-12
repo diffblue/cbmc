@@ -1,0 +1,12 @@
+CORE
+library_calls2.c
+
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.strncpy\.1\] line \d+ strncpy destination must be valid: SUCCESS$
+^\[main\.strncpy\.2\] line \d+ strncpy destination must be valid: REFUTED$
+^\[main\.fread\.1\] line \d+ fread buffer must be valid: SUCCESS$
+^\[main\.fread\.2\] line \d+ fread buffer must be valid: REFUTED$
+^\[main\.fwrite\.1\] line \d+ fwrite buffer must be valid: SUCCESS$
+^\[main\.fwrite\.2\] line \d+ fwrite buffer must be valid: REFUTED$
+--
