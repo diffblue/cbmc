@@ -17,8 +17,9 @@ by eye. The mapping is the weak link; the table is what makes it checkable.
 ## 1. Findings
 
 Four defects and three sharp edges that the modelling turned up, in order of
-how much they matter. F1 is a soundness bug with a reproducer and is **fixed**
-here; F4 is machine-checked; the rest are arguments from the code.
+how much they matter. F1 and F4 are **fixed** — F1 is a soundness bug with a
+reproducer, F4 was machine-checked before being fixed; the rest are arguments
+from the code.
 
 ### F1 — Nondeterministic choices were conflated across loop iterations (unsound `SUCCESS`) — fixed
 
@@ -144,10 +145,10 @@ encoder only emits `initial_state(ς) ⇒ SInitial(ς)`
 (`state_encoding.cpp:936-942`), so it holds today; nothing in the solver
 checks it. Modelled as assumption A4, `InitialPlain`.
 
-### F4 — `overall_outcome` is order dependent (machine-checked)
+### F4 — `overall_outcome` was order dependent — fixed
 
 ```cpp
-// report_properties.cpp:103-115
+// report_properties.cpp, before the fix
 auto result = solver_resultt::ALL_PASS;
 for(auto &property : properties)
   if(property.status == propertyt::ERROR)        result = ERROR;
@@ -156,10 +157,10 @@ for(auto &property : properties)
 return result;
 ```
 
-This is a fold with no priority: the last non-passing property decides. One
-refuted and one dropped property give `ERROR` (exit code 6) or `SOME_FAIL`
-(exit code 10) depending on which comes first in the constraint file — i.e. on
-source order. `Proof/Report.lean` proves this by `decide`:
+That is a fold with no priority: the last non-passing property decided. One
+refuted and one dropped property gave `ERROR` (exit code 6) or `SOME_FAIL`
+(exit code 10) depending on which came first in the constraint file — i.e. on
+source order. `Proof/Report.lean` used to prove that by `decide`:
 
 ```lean
 theorem overallOutcome_order_dependent :
@@ -167,11 +168,21 @@ theorem overallOutcome_order_dependent :
       overallOutcome [Status.dropped, Status.refuted] := by decide
 ```
 
-Also: `ALL_PASS` is returned for `UNKNOWN` properties too
-(`overallOutcome_allPass`). That is sound only because the solver assigns a
-status to every property, which is a separate theorem
-(`solveAll_no_unknown`) — if a future `continue` or early return left one
-`UNKNOWN`, the tool would report success.
+`ALL_PASS` was also returned for an `UNKNOWN` property, which was sound only
+because the solver happens to assign a status to every property — a separate
+theorem (`solveAll_no_unknown`), and one `continue` away from being false.
+
+**The fix.** Three flags and a priority: an error outranks a definite failure,
+which outranks a property the engine gave up on (`DROPPED` or `UNKNOWN`),
+which outranks a pass. That is the order `operator&=` on `property_statust`
+uses (`src/goto-checker/properties.cpp:231-256`), so `cprover` and `cbmc` now
+agree on what to report for a mixture of verdicts.
+`overallOutcome_order_dependent` is replaced by `overallOutcome_perm` — the
+outcome is a function of the multiset of verdicts — and
+`overallOutcome_allPass_iff` is now an *iff*: `ALL_PASS` exactly when every
+property passed. `regression/cprover/outcome/refuted_and_dropped1.c` is the
+case that changes: it used to exit 6 and now exits 10, like the same two
+properties in the other order.
 
 ### F5 — `frequencies.front()` on a possibly empty vector
 

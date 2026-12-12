@@ -50,8 +50,9 @@ import ChcSolver
 #print axioms ChcSolver.solveAll_no_unknown
 
 -- reporting
-#print axioms ChcSolver.overallOutcome_allPass
-#print axioms ChcSolver.overallOutcome_order_dependent
+#print axioms ChcSolver.overallOutcome_eq
+#print axioms ChcSolver.overallOutcome_perm
+#print axioms ChcSolver.overallOutcome_allPass_iff
 #print axioms ChcSolver.allPass_sound
 
 -- the generalization heuristic

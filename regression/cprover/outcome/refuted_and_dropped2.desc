@@ -1,0 +1,13 @@
+CORE
+refuted_and_dropped2.c
+--no-safety
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ property 1: DROPPED$
+^\[main\.assertion\.2\] line \d+ property 2: REFUTED$
+--
+--
+refuted_and_dropped1.c with the two verdicts the other way round: the
+property that is given up on comes first.  Both orders have to report a
+failed verification.  This order already did, which is the point -- the
+outcome used to be whatever the last non-passing property said.

@@ -2,7 +2,7 @@
 Module: The per-property loop, the property loop, and the reported outcome
 
 Models `src/cprover/solver.cpp` and `overall_outcome`
-(`src/cprover/report_properties.cpp:103-115`).
+(`src/cprover/report_properties.cpp:103-139`).
 
     void solver(frames, address_taken, solver_options, ns, properties,
                 property_index)
@@ -65,15 +65,20 @@ Models `src/cprover/solver.cpp` and `overall_outcome`
 
     solver_resultt overall_outcome(const std::vector<propertyt> &properties)
     {
-      auto result = solver_resultt::ALL_PASS;
+      bool some_error = false, some_fail = false, some_unknown = false;
       for(auto &property : properties)
-        if(property.status == propertyt::ERROR)
-          result = solver_resultt::ERROR;
-        else if(property.status == propertyt::DROPPED)
-          result = solver_resultt::ERROR;
-        else if(property.status == propertyt::REFUTED)
-          result = solver_resultt::SOME_FAIL;
-      return result;
+        switch(property.status)
+        {
+        case propertyt::ERROR:   some_error = true;   break;
+        case propertyt::REFUTED: some_fail = true;    break;
+        case propertyt::DROPPED:
+        case propertyt::UNKNOWN: some_unknown = true; break;
+        case propertyt::PASS:    break;
+        }
+      if(some_error)        return solver_resultt::ERROR;
+      else if(some_fail)    return solver_resultt::SOME_FAIL;
+      else if(some_unknown) return solver_resultt::ERROR;
+      else                  return solver_resultt::ALL_PASS;
     }
 
 Modelling notes.
@@ -160,17 +165,20 @@ inductive SolverResult where
   | error
   deriving DecidableEq, Repr
 
-/-- `overall_outcome`.  Note that this is a fold, not a priority: the *last*
-property with a non-passing status decides. -/
+/-- `overall_outcome`: an error outranks a definite failure, which outranks a
+property the engine gave up on, which outranks a pass.  The three scans are
+the three flags of the C++, and the priority is the one `operator&=` on
+`property_statust` uses, so that `cprover` and `cbmc` agree on a mixture of
+verdicts.  Unlike the fold this replaces, it does not depend on the order of
+the properties: `overallOutcome_perm`. -/
 def overallOutcome (l : List Status) : SolverResult :=
-  l.foldl
-    (fun r st =>
-      match st with
-      | Status.error => SolverResult.error
-      | Status.dropped => SolverResult.error
-      | Status.refuted => SolverResult.someFail
-      | Status.pass => r
-      | Status.unknown => r)
+  if l.any (fun st => st = Status.error) then
+    SolverResult.error
+  else if l.any (fun st => st = Status.refuted) then
+    SolverResult.someFail
+  else if l.any (fun st => st = Status.dropped || st = Status.unknown) then
+    SolverResult.error
+  else
     SolverResult.allPass
 
 end ChcSolver
