@@ -107,8 +107,9 @@ a restriction on when the theorems apply. A1-A5 are the ones that can bite.
   earlier `PASS`ed properties while proving a later one
   (`inductiveness.cpp:124-130`); `solveAll_sound` discharges this by
   induction over the property list, in the order the engine uses.
-* **A7 — The generalization heuristic is `GenSound`.** It may add candidate
-  invariants but must not drop one, and must not invent an auxiliary fact.
+* **A7 — The generalization heuristic is `GenSound`.** When it returns frames
+  at all, it may add candidate invariants but must not drop one, and must not
+  invent an auxiliary fact; when it returns nothing the effort loop gives up.
   `Proof/Generalization.lean` proves the shipped heuristic satisfies this.
   Nothing else about it is assumed — in particular no theorem depends on the
   frequency counting, the `std::sort`, or the disjunct selection.

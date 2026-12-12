@@ -26,13 +26,15 @@ Models `src/cprover/generalization.cpp`.
       }
     };
 
-    void generalization(frames, dropped, property, solver_options)
+    bool generalization(frames, dropped, property, solver_options)
     {
       auto &frame = frames[dropped.frame.index];
       frequency_mapt frequency_map(dropped.invariant);
       for(auto &i : frame.invariants) frequency_map(i);
       for(auto &o : frame.obligations) frequency_map(o);
       const auto frequencies = frequency_map.frequencies();
+      if(frequencies.empty())
+        return false;
       exprt::operandst disjuncts;
       for(auto entry : frequencies)
         if(entry->second == frequencies.front()->second)
@@ -42,10 +44,12 @@ Models `src/cprover/generalization.cpp`.
       {
         auto new_invariant = disjunction(disjuncts);
         frame.add_invariant(new_invariant);
+        return true;
       }
       else
       {
         // no, give up
+        return false;
       }
     }
 
@@ -57,12 +61,15 @@ Modelling notes.
   strict weak ordering issue here, the comparator is on `std::size_t` — does
   not appear.  The *order* of the disjuncts in the new invariant does depend
   on the sort; nothing downstream does.
-* `frequencies.front()` on line 127 and 132 dereferences `begin()` of a
-  possibly empty vector.  `setup_rec` inserts at least one key for any
-  expression that is not an `or`, so only a nullary `or` — which
-  `disjunction()` never builds — would reach it.  The model returns the
-  maximum of an empty list as `0` and then adds nothing, which is the benign
-  reading; the C++ is undefined there.
+* The `frequencies.empty()` test is what makes `frequencies.front()` below it
+  defined.  In the model it is redundant — with no keys nothing can be
+  selected, so the length test fails anyway — and it is modelled all the same,
+  because in the C++ it is the difference between a `return false` and
+  dereferencing `begin()` of an empty vector.
+* The `bool` result says whether a new candidate invariant was added, and is
+  `none` here: `solveLoop` stops when the generalization cannot strengthen,
+  because the inductiveness check is a function of the frames and would
+  repeat its outcome.
 * No theorem in `Proof/` constrains this function: `solveLoop` takes the
   generalization as a parameter, and the soundness results hold for *any*
   function of this type.  That is the formal content of "the verdict does not
@@ -124,12 +131,16 @@ noncomputable def genChosen (L : Lang) {S : Sys L} (fs : Frames L S)
   (genKeys L d).filter fun k =>
     freq L (genSources fs d) k = maxFreq L (genSources fs d) (genKeys L d)
 
-/-- `generalization(frames, dropped, property, solver_options)`. -/
+/-- `generalization(frames, dropped, property, solver_options)`: the frames
+with one more candidate invariant, or `none` when there is nothing weaker to
+try. -/
 noncomputable def generalize (L : Lang) {S : Sys L} (fs : Frames L S)
-    (d : Work L S) : Frames L S :=
-  if (genChosen L fs d).length < (genKeys L d).length then
-    addInvariant L fs d.frame (L.disjunction (genChosen L fs d))
+    (d : Work L S) : Option (Frames L S) :=
+  if (genKeys L d).isEmpty then
+    none
+  else if (genChosen L fs d).length < (genKeys L d).length then
+    some (addInvariant L fs d.frame (L.disjunction (genChosen L fs d)))
   else
-    fs
+    none
 
 end ChcSolver

@@ -95,7 +95,7 @@ longer has to be known for the outcome to be meaningful: an undecided property
 is reported as `ERROR`, not as a pass. -/
 theorem allPass_sound {L : Lang} {S : Sys L} (hRec : Recognised S)
     (hInit : InitialPlain S) (O : Oracle L) (ll el : Nat)
-    (gen : Frames L S → Work L S → Frames L S) (hgen : GenSound gen)
+    (gen : Frames L S → Work L S → Option (Frames L S)) (hgen : GenSound gen)
     (props : List (Property L S)) (fs : Frames L S)
     (h : overallOutcome
       ((solveAll L O ll el gen [] props fs).map Property.status) =

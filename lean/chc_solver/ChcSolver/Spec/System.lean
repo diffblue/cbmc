@@ -6,7 +6,7 @@ and what a verdict about it would have to mean.  The engine's own reading of
 that input — which shapes it recognises — is `Impl/`'s business.
 
 The input is a vector of constraints (`solver(const std::vector<exprt> &...)`,
-`src/cprover/solver.cpp:117`).  `setup_frames` turns every free state
+`src/cprover/solver.cpp:123`).  `setup_frames` turns every free state
 predicate symbol into a frame, and `find_implications`
 (`src/cprover/solver_types.cpp:117-159`) files every constraint of the shape
 
