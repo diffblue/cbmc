@@ -2,9 +2,9 @@
 Module: Subsumption, the base-case query, and one backward propagation step
 
 Models `src/cprover/inductiveness.cpp:34-93` (`is_subsumed`),
-`src/cprover/counterexample_found.cpp:192-232` (`counterexample_found`),
+`src/cprover/counterexample_found.cpp:192-241` (`counterexample_found`),
 `src/cprover/inductiveness.cpp:135-218` (the `propagator` lambda) and
-`src/cprover/propagate.cpp:32-109` (`propagate`).
+`src/cprover/propagate.cpp:33-123` (`propagate`).
 
     bool is_subsumed(a1, a2, a3, b, address_taken, verbose, ns)
     {
@@ -81,7 +81,7 @@ Modelling notes.
   reading of an edge as a deterministic state update at all: it renames the
   symbols the constraint quantifies over -- one per nondeterministic choice the
   instruction makes -- apart for every use of the constraint, so two uses
-  cannot share a choice.  See assumption A5 in `README.md`.
+  cannot share a choice.  See assumption A4 in `README.md`.
 * The double `simplify_state_expr` and the `abort()` on disagreement are
   **not** modelled: `Lang.inst` is one operation with a semantic
   specification.  The check turns a non-idempotent rewrite into a crash
@@ -89,7 +89,7 @@ Modelling notes.
   verdict — see "Not modelled" in `README.md`.
 * An `and` left-hand side with more than two operands would lose every
   conjunct after `op1()`.  `edgeObligation` below models the engine as using
-  the one condition it reads; see the audit note on `propagate.cpp:103`.
+  the one condition it reads; see the audit note on `propagate.cpp:104`.
 * `is_subsumed` is given `std::unordered_set`s and the model gives it lists:
   see `Impl/Frames.lean`.
 -/
@@ -117,30 +117,34 @@ noncomputable def isSubsumed (L : Lang) (O : Oracle L)
   else O.query (a1 ++ a2 ++ a3) b
 
 /-- `implication.lhs.id() == ID_initial_state` — the test
-`counterexample_found.cpp:203` makes, and the initial-state predicate it then
-hands to the solver. -/
-def initialOf : Edge L S.Frm → Option (L.State → Prop)
-  | Edge.initial init _ => some init
+`counterexample_found.cpp:203` makes, and the initial-state predicate and
+right-hand side state expression it then works with. -/
+def initialOf : Edge L S.Frm → Option ((L.State → Prop) × L.Upd)
+  | Edge.initial init upd => some (init, upd)
   | Edge.frame _ _ => none
   | Edge.guarded _ _ _ => none
   | Edge.other => none
 
 theorem initialOf_eq_some {e : Edge L S.Frm} {init : L.State → Prop}
-    (h : initialOf e = some init) : ∃ upd, e = Edge.initial init upd := by
+    {upd : L.Upd} (h : initialOf e = some (init, upd)) :
+    e = Edge.initial init upd := by
   match e with
-  | Edge.initial init' upd =>
+  | Edge.initial init' upd' =>
     rw [initialOf] at h
-    injection h with h; exact ⟨upd, by rw [h]⟩
+    simp only [Option.some.injEq, Prod.mk.injEq] at h
+    rw [h.1, h.2]
   | Edge.frame _ _ => simp [initialOf] at h
   | Edge.guarded _ _ _ => simp [initialOf] at h
   | Edge.other => simp [initialOf] at h
 
 theorem initialOf_initial (init : L.State → Prop) (upd : L.Upd) :
-    initialOf (Edge.initial init upd : Edge L S.Frm) = some init := rfl
+    initialOf (Edge.initial init upd : Edge L S.Frm) = some (init, upd) := rfl
 
 /-- The loop of `counterexample_found` over a frame's incoming edges: the
 first `initial_state(ς) ⇒ …` edge whose base-case query is satisfiable wins,
-an unsatisfiable one moves on, and a non-initial edge is skipped. -/
+an unsatisfiable one moves on, and a non-initial edge is skipped.  The
+obligation is instantiated at the edge's state expression first, so that the
+query is about the state the constraint describes. -/
 noncomputable def firstViolation (L : Lang) (O : Oracle L) {S : Sys L}
     (es : List (Edge L S.Frm)) (φ : L.Form) : Option L.State :=
   match es with
@@ -148,8 +152,8 @@ noncomputable def firstViolation (L : Lang) (O : Oracle L) {S : Sys L}
   | e :: rest =>
     match initialOf e with
     | none => firstViolation L O rest φ
-    | some init =>
-      match O.base init φ with
+    | some (init, upd) =>
+      match O.base init (L.inst upd φ) with
       | some s => some s
       | none => firstViolation L O rest φ
 
@@ -160,7 +164,8 @@ noncomputable def counterexampleFound (L : Lang) (O : Oracle L) {S : Sys L}
 
 theorem firstViolation_some {O : Oracle L} {es : List (Edge L S.Frm)}
     {φ : L.Form} {s : L.State} (h : firstViolation L O es φ = some s) :
-    ∃ init upd, Edge.initial init upd ∈ es ∧ O.base init φ = some s := by
+    ∃ init upd, Edge.initial init upd ∈ es ∧
+      O.base init (L.inst upd φ) = some s := by
   induction es with
   | nil => rw [firstViolation] at h; simp at h
   | cons e rest ih =>
@@ -170,10 +175,11 @@ theorem firstViolation_some {O : Oracle L} {es : List (Edge L S.Frm)}
       simp only [hi] at h
       obtain ⟨init', upd', hmem, hq⟩ := ih h
       exact ⟨init', upd', List.mem_cons_of_mem _ hmem, hq⟩
-    | some init =>
+    | some iu =>
+      obtain ⟨init, upd⟩ := iu
       simp only [hi] at h
-      obtain ⟨upd, he⟩ := initialOf_eq_some hi
-      cases hb : O.base init φ with
+      have he := initialOf_eq_some hi
+      cases hb : O.base init (L.inst upd φ) with
       | some s' =>
         simp only [hb, Option.some.injEq] at h
         refine ⟨init, upd, he ▸ List.mem_cons_self .., ?_⟩
@@ -185,7 +191,8 @@ theorem firstViolation_some {O : Oracle L} {es : List (Edge L S.Frm)}
 
 theorem firstViolation_none {O : Oracle L} {es : List (Edge L S.Frm)}
     {φ : L.Form} (h : firstViolation L O es φ = none) :
-    ∀ init upd, Edge.initial init upd ∈ es → O.base init φ = none := by
+    ∀ init upd, Edge.initial init upd ∈ es →
+      O.base init (L.inst upd φ) = none := by
   induction es with
   | nil => intro _ _ hmem; exact absurd hmem List.not_mem_nil
   | cons e rest ih =>
@@ -193,14 +200,15 @@ theorem firstViolation_none {O : Oracle L} {es : List (Edge L S.Frm)}
     rw [firstViolation] at h
     rcases List.mem_cons.1 hmem with heq | hrest
     · simp only [← heq, initialOf_initial] at h
-      cases hb : O.base init φ with
+      cases hb : O.base init (L.inst upd φ) with
       | some s' => simp [hb] at h
       | none => rfl
     · cases hi : initialOf e with
       | none => simp only [hi] at h; exact ih h init upd hrest
-      | some init' =>
+      | some iu =>
+        obtain ⟨init', upd'⟩ := iu
         simp only [hi] at h
-        cases hb : O.base init' φ with
+        cases hb : O.base init' (L.inst upd' φ) with
         | some s' => simp [hb] at h
         | none => simp only [hb] at h; exact ih h init upd hrest
 

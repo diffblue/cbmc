@@ -15,12 +15,9 @@ to the source frame (and pushed onto the queue, so the same argument applies
 to it).  `Inv` below is that statement, as an invariant of the loop; `Reach`
 is then an induction over the derivation of a reachable state.
 
-Two hypotheses carry real weight and are not provable here:
-
-* `Recognised S` — no constraint has a left-hand side `propagate` ignores.
-* `InitialPlain S` — initial constraints do not update the state.
-
-Both are discussed in `Spec/System.lean` and in `README.md`.
+One hypothesis carries real weight and is not provable here: `Recognised S`,
+that no constraint has a left-hand side `propagate` ignores.  It is discussed
+in `Spec/System.lean` and in `README.md`.
 -/
 
 import ChcSolver.Proof.PropagateFacts
@@ -51,7 +48,8 @@ along every incoming edge it follows from the source frame's context.  A
 frame-indexed family of discharged formulas is an inductive invariant. -/
 def Discharged (L : Lang) {S : Sys L} (fs : Frames L S) (f : S.Frm)
     (φ : L.Form) : Prop :=
-  (∀ init upd, Edge.initial init upd ∈ S.edges f → ∀ s, init s → L.holds φ s) ∧
+  (∀ init upd, Edge.initial init upd ∈ S.edges f →
+    ∀ s, init s → L.holds φ (L.apply upd s)) ∧
   (∀ (g : S.Frm) upd, Edge.frame g upd ∈ S.edges f →
     EntailedBy L fs g (L.inst upd φ)) ∧
   (∀ (g : S.Frm) c upd, Edge.guarded g c upd ∈ S.edges f →
@@ -68,7 +66,7 @@ queue carries the unsplit formula. -/
 theorem Discharged.weaken {fs : Frames L S} {f : S.Frm} {φ ψ : L.Form}
     (himp : ∀ s, L.holds φ s → L.holds ψ s) (hd : Discharged L fs f φ) :
     Discharged L fs f ψ := by
-  refine ⟨fun init upd he s hs => himp s (hd.1 init upd he s hs), ?_, ?_⟩
+  refine ⟨fun init upd he s hs => himp _ (hd.1 init upd he s hs), ?_, ?_⟩
   · intro g upd he s hall
     have h1 := hd.2.1 g upd he s hall
     rw [L.holds_inst] at h1
@@ -248,8 +246,10 @@ theorem Inv_oneStep (O : Oracle L) (ll : Nat) {st st' : LoopState L S}
           · -- base case: every initial edge's query came back unsatisfiable
             intro init upd he s hs
             rw [counterexampleFound] at hc
-            exact O.base_unsat init w.invariant
+            have := O.base_unsat init (L.inst upd w.invariant)
               (firstViolation_none hc init upd he) s hs
+            rw [L.holds_inst] at this
+            exact this
           · intro g upd he
             exact propagateWork_entails O ll w ⟨st.frames, rest, []⟩ hd
               _ he g _ (by rw [edgeObligation])
@@ -305,9 +305,10 @@ every claim holds in every reachable state of its frame.
 The auxiliaries are *assumed*: they were proved in an earlier property's run,
 and `hAux` is where that comes in.  An `other` edge is where `Recognised` is
 needed — without it the model's `Reach` admits every state of the frame, and
-the induction has no case to make. -/
-theorem reach_cand (hRec : Recognised S) (hInit : InitialPlain S)
-    {fs : Frames L S}
+the induction has no case to make.  Nothing is assumed about the initial
+edges: the base-case query is asked about the state the constraint describes,
+so `Discharged`'s first clause is already about `apply upd s`. -/
+theorem reach_cand (hRec : Recognised S) {fs : Frames L S}
     (hAux : ∀ (g : S.Frm) a, a ∈ (fs g).auxiliaries →
       ∀ s, Reach S g s → L.holds a s)
     (hDis : ∀ (f : S.Frm) ψ, ψ ∈ cand fs f → Discharged L fs f ψ) :
@@ -317,7 +318,6 @@ theorem reach_cand (hRec : Recognised S) (hInit : InitialPlain S)
   induction hreach with
   | @initial f init upd s he hs =>
     intro ψ hψ
-    rw [hInit f init upd he s]
     exact (hDis f ψ hψ).1 init upd he s hs
   | @frame f g upd s he hg ih =>
     intro ψ hψ

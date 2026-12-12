@@ -26,15 +26,16 @@ namespace ChcSolver
 of `⇒`.  The four constructors are exactly the four left-hand sides the
 engine distinguishes; `rhs` is always `f(apply upd ς)`, because `propagate`
 reads the right-hand side uniformly as
-`implication.rhs.arguments().front()` (`propagate.cpp:73`).
+`implication.rhs.arguments().front()` (`propagate.cpp:74`).
 
 * `initial init upd` — `initial_state(ς) ⇒ f(ς[upd])`, recognised by
-  `counterexample_found` (`counterexample_found.cpp:203`) and *not* by
+  `counterexample_found` (`counterexample_found.cpp:203`), which instantiates
+  the obligation at `upd` before asking the solver about it, and skipped by
   `propagate`.
-* `frame g upd` — `Sg(ς) ⇒ f(ς[upd])`, `propagate.cpp:88-94`.
-* `guarded g c upd` — `Sg(ς) ∧ ς(c) ⇒ f(ς[upd])`, `propagate.cpp:95-107`.
+* `frame g upd` — `Sg(ς) ⇒ f(ς[upd])`, `propagate.cpp:89-95`.
+* `guarded g c upd` — `Sg(ς) ∧ ς(c) ⇒ f(ς[upd])`, `propagate.cpp:96-108`.
 * `other` — any other left-hand side.  The engine has **no else branch**
-  (`propagate.cpp:107`) and `counterexample_found` skips it too, so such a
+  (`propagate.cpp:108`) and `counterexample_found` skips it too, so such a
   constraint is silently dropped.  It is a constructor here rather than an
   omission so that the theorems have to say what they assume about it; see
   `Recognised` and assumption A2 in `README.md`. -/
@@ -61,19 +62,6 @@ recognises.  A system failing this has constraints that no part of the engine
 looks at. -/
 def Recognised : Prop :=
   ∀ f : S.Frm, ∀ e ∈ S.edges f, e ≠ Edge.other
-
-/-- Initial edges do not update the state.
-
-`counterexample_found` asks the solver about `work.invariant` and
-`initial_state(ς)` *in the same* `ς` (`counterexample_found.cpp:213-214`): it
-ignores the right-hand side's state expression.  If an initial constraint
-were `initial_state(ς) ⇒ Sxx(ς[update])`, the base case would be checked in
-the wrong state.  The encoder only ever emits `initial_state(ς) ⇒ SInitial(ς)`
-(`state_encoding.cpp:938-942`), so this holds for its output; it is a
-hypothesis here because nothing in the solver enforces it. -/
-def InitialPlain : Prop :=
-  ∀ (f : S.Frm) init upd, Edge.initial init upd ∈ S.edges f →
-    ∀ s, L.apply upd s = s
 
 /-- `Reach f s`: the CHC system can derive `f(s)`.
 

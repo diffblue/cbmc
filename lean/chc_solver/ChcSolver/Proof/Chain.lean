@@ -28,11 +28,10 @@ Two things make this verdict cheaper to justify than `SUCCESS`:
 * it uses the *other* direction of `Lang.holds_inst`, and the `sat` rather
   than the `unsat` answer of the oracle.
 
-What it does still need is `InitialPlain` (`counterexample_found` asks about
-the initial state without applying the right-hand side's update) and the
-oracle's `base_sat`, i.e. that a satisfying assignment of
-`initial_state(ς) ∧ ¬φ` really is one.  The engine does not replay the
-counterexample it prints, so nothing in the implementation checks that.
+What it does still need is the oracle's `base_sat`: that a satisfying
+assignment of `initial_state(ς) ∧ ¬φ[upd]` really is one.  The engine does not
+replay the counterexample it prints, so nothing in the implementation checks
+that.
 -/
 
 import ChcSolver.Proof.Closure
@@ -165,15 +164,16 @@ theorem AllChained_reaches (O : Oracle L) (ll : Nat) {P : L.Form} {Fp : S.Frm}
   | refl st => exact hall
   | more hstep _ ih => exact ih (AllChained_oneStep O ll hall hstep)
 
-/-- A base-case failure on a chain is a counterexample: an initial state, a
-run of `|path| - 1` edges, and a state of the property's frame where the
-property fails. -/
+/-- A base-case failure on a chain is a counterexample: an initial state, the
+state the initial constraint takes it to, a run of `|path| - 1` edges, and a
+state of the property's frame where the property fails. -/
 theorem baseFail_counterexample (O : Oracle L) (ll : Nat) {P : L.Form}
     {Fp : S.Frm} {st : LoopState L S} {w : Work L S} {s : L.State}
     {fs : Frames L S} (hall : AllChained L S P Fp st)
     (h : oneStep L O ll st = StepResult.baseFail w s fs) :
-    (∃ init upd, Edge.initial init upd ∈ S.edges w.frame ∧ init s) ∧
-      ∃ t, Steps S (w.path.length - 1) w.frame s Fp t ∧ ¬ L.holds P t := by
+    ∃ init upd t, Edge.initial init upd ∈ S.edges w.frame ∧ init s ∧
+      Steps S (w.path.length - 1) w.frame (L.apply upd s) Fp t ∧
+      ¬ L.holds P t := by
   obtain ⟨⟨rest, hq⟩, _, hcef⟩ := oneStep_baseFail O ll h
   have hchain : Chained L S P Fp w := by
     refine hall w ?_
@@ -181,21 +181,19 @@ theorem baseFail_counterexample (O : Oracle L) (ll : Nat) {P : L.Form}
     exact List.mem_cons_self ..
   rw [counterexampleFound] at hcef
   obtain ⟨init, upd, hmem, hbase⟩ := firstViolation_some hcef
-  obtain ⟨hinit, hviol⟩ := O.base_sat init w.invariant s hbase
-  exact ⟨⟨init, upd, hmem, hinit⟩, hchain.2 s hviol⟩
+  obtain ⟨hinit, hviol⟩ := O.base_sat init (L.inst upd w.invariant) s hbase
+  rw [L.holds_inst] at hviol
+  obtain ⟨t, hsteps, hP⟩ := hchain.2 (L.apply upd s) hviol
+  exact ⟨init, upd, t, hmem, hinit, hsteps, hP⟩
 
 /-- …and that counterexample is a reachable violating state. -/
-theorem baseFail_fails (hInit : InitialPlain S) (O : Oracle L) (ll : Nat)
+theorem baseFail_fails (O : Oracle L) (ll : Nat)
     {P : L.Form} {Fp : S.Frm} {st : LoopState L S} {w : Work L S}
     {s : L.State} {fs : Frames L S} (hall : AllChained L S P Fp st)
     (h : oneStep L O ll st = StepResult.baseFail w s fs) :
     Fails S Fp P := by
-  obtain ⟨⟨init, upd, hmem, hinit⟩, t, hsteps, hP⟩ :=
+  obtain ⟨init, upd, t, hmem, hinit, hsteps, hP⟩ :=
     baseFail_counterexample O ll hall h
-  refine ⟨t, ?_, hP⟩
-  refine reach_of_steps S hsteps ?_
-  have := Reach.initial (S := S) hmem hinit
-  rw [hInit w.frame init upd hmem s] at this
-  exact this
+  exact ⟨t, reach_of_steps S hsteps (Reach.initial (S := S) hmem hinit), hP⟩
 
 end ChcSolver

@@ -13,6 +13,7 @@ Author: Daniel Kroening, dkr@amazon.com
 
 #include <util/console.h>
 #include <util/format_expr.h>
+#include <util/invariant_utils.h>
 #include <util/simplify_expr.h>
 
 #include "simplify_state_expr.h"
@@ -104,6 +105,19 @@ void propagate(
       auto cond2 = implies_exprt(cond1, simplified2);
       auto simplified = simplify_expr(cond2, ns);
       propagator(state, simplified, work.path);
+    }
+    else if(implication.lhs.id() == ID_initial_state)
+    {
+      // initial_state(ς) ⇒ Sxx(ς) -- nothing to propagate backwards;
+      // counterexample_found() is what looks at these.
+    }
+    else
+    {
+      // Any other shape would mean that this constraint restricts the frame
+      // and nothing ever checks an obligation against it, which would make a
+      // SUCCESS verdict unsound.  The encoder emits no such constraint.
+      INVARIANT_WITH_IREP(
+        false, "propagate must handle every constraint shape", implication.lhs);
     }
   }
 }

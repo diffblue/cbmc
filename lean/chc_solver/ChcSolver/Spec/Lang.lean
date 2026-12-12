@@ -13,8 +13,8 @@ The engine never looks inside a formula except to
   * split a conjunction (`framet::add_invariant` and friends,
     `src/cprover/solver_types.cpp:22-62`),
   * substitute a state expression into it (`lambda_exprt::instantiate`,
-    `src/cprover/propagate.cpp:74-75`),
-  * build `cond ⇒ φ` (`src/cprover/propagate.cpp:104`),
+    `src/cprover/propagate.cpp:75-76`),
+  * build `cond ⇒ φ` (`src/cprover/propagate.cpp:105`),
   * split a disjunction and rebuild one (`src/cprover/generalization.cpp`),
 
 so those are the operations `Lang` has, and no others.  Modelling `irept`
@@ -40,7 +40,7 @@ structure Lang where
   /-- Denotation of a state expression. -/
   apply : Upd → State → State
   /-- `lambda_exprt({ς}, φ).instantiate({u})`, followed by
-  `simplify_state_expr` and `simplify_expr` (`propagate.cpp:74-86`). -/
+  `simplify_state_expr` and `simplify_expr` (`propagate.cpp:75-87`). -/
   inst : Upd → Form → Form
   /-- The specification of `inst`: substitution is sound *and* complete.  Both
   directions are used, by different verdicts — see `Proof/Solver.lean`. -/
@@ -75,7 +75,7 @@ Two queries occur in the engine, and the engine trusts three answers:
 | query | code | trusted answer | field |
 |---|---|---|---|
 | `a ∧ ¬b` unsat? | `is_subsumed`, `inductiveness.cpp:58-90` | unsat | `query_sound` |
-| `initial_state(ς) ∧ ¬φ` sat? | `counterexample_found.cpp:205-227` | sat | `base_sat` |
+| `initial_state(ς) ∧ ¬φ` sat? | `counterexample_found.cpp:205-236` | sat | `base_sat` |
 | | | unsat | `base_unsat` |
 
 `query`'s *negative* answer carries no obligation: a spurious `false` only
