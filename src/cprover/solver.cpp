@@ -41,6 +41,12 @@ protected:
   std::chrono::time_point<std::chrono::steady_clock> &dest;
 };
 
+// Modelled in Lean: lean/chc_solver/ChcSolver/Impl/Solver.lean, solveLoop and
+// solveProperty.  Theorems: solveProperty_sound, solveLoop_pass_sound,
+// solveLoop_refuted_sound, solveLoop_refuted_iteration_zero
+// (lean/chc_solver/ChcSolver/Proof/Solver.lean).  The effort limit below is a
+// parameter there, and the REFUTED-only-at-iteration-0 reasoning is
+// solveLoop_refuted_iteration_zero.
 void solver(
   std::vector<framet> &frames,
   const std::unordered_set<symbol_exprt, irep_hash> &address_taken,
@@ -104,6 +110,10 @@ void solver(
   }
 }
 
+// Modelled in Lean: lean/chc_solver/ChcSolver/Impl/Solver.lean, solveAll.
+// Theorems: solveAll_sound, solveAll_no_unknown
+// (lean/chc_solver/ChcSolver/Proof/Solver.lean), allPass_sound
+// (lean/chc_solver/ChcSolver/Proof/Report.lean).
 solver_resultt solver(
   const std::vector<exprt> &constraints,
   const solver_optionst &solver_options,
