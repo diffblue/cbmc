@@ -195,7 +195,9 @@ std::optional<propertyt::tracet> counterexample_found(
     {
       cout_message_handlert message_handler;
       message_handler.set_verbosity(verbose ? 10 : 1);
-      satcheckt satcheck(message_handler);
+      // These queries are small and each uses a fresh solver; MiniSat's
+      // preprocessing (variable elimination) costs more than it saves.
+      satcheck_no_simplifiert satcheck(message_handler);
       bv_pointers_widet solver(ns, satcheck, message_handler);
       axiomst axioms(solver, address_taken, verbose, ns);
 
