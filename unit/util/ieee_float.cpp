@@ -131,6 +131,36 @@ TEST_CASE("round_to_integral", "[unit][util][ieee_float]")
 }
 
 TEST_CASE(
+  "ieee_float_valuet decimal renderings at the ends of the range",
+  "[core][util][ieee_float]")
+{
+  const auto qp = ieee_float_spect::quadruple_precision();
+
+  // The smallest subnormal, the largest finite value, and 2^-16379 of
+  // binary128: their exact decimal expansions have thousands of digits.
+  ieee_float_valuet smallest{qp};
+  smallest.unpack(1);
+  REQUIRE(smallest.to_ansi_c_string() == "6.475175e-4966");
+
+  const auto largest = ieee_float_valuet::fltmax(qp);
+  REQUIRE(largest.to_ansi_c_string() == "1.189731e+4932");
+  REQUIRE(largest.to_string_scientific(17) == "1.18973149535723177e+4932");
+
+  ieee_floatt tiny{qp, ieee_floatt::ROUND_TO_EVEN};
+  tiny.build(1, -16379);
+  REQUIRE(tiny.to_ansi_c_string() == "2.689683e-4931");
+  REQUIRE(tiny.to_string_scientific(17) == "2.68968251448967481e-4931");
+
+  // Around a power of ten, where the number of digits changes: 1e22 and
+  // the largest double below it.
+  ieee_float_valuet d;
+  d.from_double(1e22);
+  REQUIRE(d.to_string_scientific(17) == "1.00000000000000000e+22");
+  d.from_double(9999999999999997902848.0);
+  REQUIRE(d.to_string_scientific(17) == "9.99999999999999790e+21");
+}
+
+TEST_CASE(
   "ieee_float_valuet to_double / to_float round-trip",
   "[core][util][ieee_float]")
 {
