@@ -93,8 +93,7 @@ theorem overallOutcome_allPass_iff (l : List Status) :
 The engine leaves no property `UNKNOWN` (`solveAll_no_unknown`), but this no
 longer has to be known for the outcome to be meaningful: an undecided property
 is reported as `ERROR`, not as a pass. -/
-theorem allPass_sound {L : Lang} {S : Sys L} (hRec : Recognised S)
-    (hInit : InitialPlain S) (O : Oracle L) (ll el : Nat)
+theorem allPass_sound {L : Lang} {S : Sys L} (hRec : Recognised S) (O : Oracle L) (ll el : Nat)
     (gen : Frames L S → Work L S → Option (Frames L S)) (hgen : GenSound gen)
     (props : List (Property L S)) (fs : Frames L S)
     (h : overallOutcome
@@ -105,7 +104,7 @@ theorem allPass_sound {L : Lang} {S : Sys L} (hRec : Recognised S)
   intro p hp
   have hstatus : p.status = Status.pass :=
     (overallOutcome_allPass_iff _).1 h p.status (List.mem_map.2 ⟨p, hp, rfl⟩)
-  exact (solveAll_sound hRec hInit O ll el gen hgen props [] fs
+  exact (solveAll_sound hRec O ll el gen hgen props [] fs
     (fun q hq => absurd hq List.not_mem_nil)
     (fun q hq => absurd hq List.not_mem_nil) p hp).1 hstatus
 

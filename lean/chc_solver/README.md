@@ -54,7 +54,7 @@ trace length); that no property is left undecided
 |---|---|
 | `state_encoding.cpp`, `c_safety_checks.cpp`, `instrument_contracts.cpp` | The model *starts* from the constraint system. Whether the constraints faithfully describe the C program — including which safety properties are generated — is a separate question, and the larger risk. |
 | `axioms.cpp`, `bv_pointers_wide.cpp`, `boolbv`, MiniSat | The decision procedure is the `Oracle` interface in `Spec/Lang.lean`: three trusted answers, no implementation. |
-| `simplify_state_expr.cpp`, `simplify_expr` | Folded into `Lang.inst`, which is *specified* to preserve meaning in both directions. The double-simplification check and the `abort()` on disagreement (`propagate.cpp:78-84`) are not modelled: that check converts a non-idempotent rewrite into a crash, not into a wrong verdict, so leaving it out loses no verdict. |
+| `simplify_state_expr.cpp`, `simplify_expr` | Folded into `Lang.inst`, which is *specified* to preserve meaning in both directions. The double-simplification check and the `abort()` on disagreement (`propagate.cpp:79-85`) are not modelled: that check converts a non-idempotent rewrite into a crash, not into a wrong verdict, so leaving it out loses no verdict. |
 | `counterexample()`'s trace construction (`counterexample_found.cpp:106-181`), `report_traces.cpp` | The proof shows a counterexample *exists* and says how long it is; it does not show that the printed trace is that counterexample, and nothing in the engine checks it either. |
 | `equality_propagation.cpp`, `address_taken.cpp`, `may_alias.cpp`, `solver_progress.cpp`, printing | Control flow and heuristics around the proved core. |
 | `find_properties`/`find_implications`/`setup_frames` | These *produce* the model's input; the shapes they recognise are what `Edge` enumerates. |
@@ -62,7 +62,7 @@ trace length); that no property is left undecided
 ## Assumptions
 
 Each is either a property of the surrounding code that the proof relies on, or
-a restriction on when the theorems apply. A1-A5 are the ones that can bite.
+a restriction on when the theorems apply. A1-A4 are the ones that can bite.
 
 * **A1 — The formula operations mean what `Lang` says.** In particular
   `Lang.holds_inst`: instantiating a state expression into a formula and
@@ -71,7 +71,7 @@ a restriction on when the theorems apply. A1-A5 are the ones that can bite.
   `simplify_state_expr.cpp` is trusted.
 * **A2 — `Recognised S`: every constraint has a left-hand side the engine
   acts on.** `propagate` handles `Sxx(ς)` and `Sxx(ς) ∧ ς(c)` and has **no
-  else branch** (`propagate.cpp:88-107`), and `counterexample_found` handles
+  else branch** (`propagate.cpp:89-108`), and `counterexample_found` handles
   `initial_state(ς)` (`counterexample_found.cpp:203`). A constraint of any
   other shape is silently ignored, and then `SUCCESS` is unsound — which is
   why `Spec/System.lean` models it as `Edge.other`, gives it the weakest
@@ -86,12 +86,7 @@ a restriction on when the theorems apply. A1-A5 are the ones that can bite.
   replay its counterexamples, so nothing catches it at run time.
   By contrast `is_subsumed`'s query is trusted in one direction only
   (`Oracle.query_sound`): a spurious `false` only costs effort.
-* **A4 — `InitialPlain S`: initial constraints do not update the state.**
-  `counterexample_found` asks the solver about `work.invariant` and
-  `initial_state(ς)` in the same `ς`, ignoring the right-hand side's state
-  expression (`counterexample_found.cpp:213-215`). True of what
-  `state_encoding.cpp:936-942` emits; nothing in the solver enforces it.
-* **A5 — Nondeterminism is one choice per use of a constraint.** The model's
+* **A4 — Nondeterminism is one choice per use of a constraint.** The model's
   edges are deterministic state updates (`Lang.apply`). A constraint that
   encodes a nondeterministic instruction quantifies over the choice that
   instruction makes, as a symbol named after the program location
@@ -103,17 +98,17 @@ a restriction on when the theorems apply. A1-A5 are the ones that can bite.
   `regression/cprover/loops/nondet_in_loop1.c`, not by a theorem — without it
   two uses share one symbol, the engine proves only the diagonal obligation,
   and `SUCCESS` is unsound. See finding F1 in [`AUDIT.md`](AUDIT.md).
-* **A6 — Auxiliary facts come from properties that hold.** The engine assumes
+* **A5 — Auxiliary facts come from properties that hold.** The engine assumes
   earlier `PASS`ed properties while proving a later one
   (`inductiveness.cpp:124-130`); `solveAll_sound` discharges this by
   induction over the property list, in the order the engine uses.
-* **A7 — The generalization heuristic is `GenSound`.** When it returns frames
+* **A6 — The generalization heuristic is `GenSound`.** When it returns frames
   at all, it may add candidate invariants but must not drop one, and must not
   invent an auxiliary fact; when it returns nothing the effort loop gives up.
   `Proof/Generalization.lean` proves the shipped heuristic satisfies this.
   Nothing else about it is assumed — in particular no theorem depends on the
   frequency counting, the `std::sort`, or the disjunct selection.
-* **A8 — The frames are finitely many and the frame vector is the one
+* **A7 — The frames are finitely many and the frame vector is the one
   `Sys.elems` enumerates.** Used only by the termination measure.
 
 ## Layout
@@ -139,8 +134,9 @@ termination measure of `run`.
 
 ```lean
 -- Proof/Solver.lean
-theorem solveAll_sound (hRec : Recognised S) (hInit : InitialPlain S)
-    (O : Oracle L) (ll el : Nat) (gen : Frames L S → Work L S → Frames L S)
+theorem solveAll_sound (hRec : Recognised S)
+    (O : Oracle L) (ll el : Nat)
+    (gen : Frames L S → Work L S → Option (Frames L S))
     (hgen : GenSound gen) :
     ∀ (todo done : List (Property L S)) (fs : Frames L S), … →
       ∀ p ∈ solveAll L O ll el gen done todo fs,
@@ -149,8 +145,9 @@ theorem solveAll_sound (hRec : Recognised S) (hInit : InitialPlain S)
 
 -- Proof/Chain.lean: the counterexample, with its length
 theorem baseFail_counterexample … :
-    (∃ init upd, Edge.initial init upd ∈ S.edges w.frame ∧ init s) ∧
-      ∃ t, Steps S (w.path.length - 1) w.frame s Fp t ∧ ¬ L.holds P t
+    ∃ init upd t, Edge.initial init upd ∈ S.edges w.frame ∧ init s ∧
+      Steps S (w.path.length - 1) w.frame (L.apply upd s) Fp t ∧
+      ¬ L.holds P t
 
 -- Impl/Inductiveness.lean: termination of the obligation queue
 theorem oneStep_more_measure (O : Oracle L) (loopLimit : Nat)

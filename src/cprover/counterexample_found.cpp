@@ -208,9 +208,18 @@ std::optional<propertyt::tracet> counterexample_found(
       bv_pointers_widet solver(ns, satcheck, message_handler);
       axiomst axioms(solver, address_taken, verbose, ns);
 
-      // These are initial states, i.e., initial_state(ς) ⇒ SInitial(ς).
-      // Ask the solver whether the invariant is 'true'.
-      axioms.set_to_false(work.invariant);
+      // This is an initial state, i.e., initial_state(ς) ⇒ SInitial(ς[...]).
+      // Ask the solver whether the invariant holds in the state the
+      // right-hand side describes.  The encoder does not currently update the
+      // state in an initial-state constraint, but asking about ς when the
+      // constraint talks about ς[...] would check the wrong state.
+      auto &next_state = implication.rhs.arguments().front();
+      auto lambda_expr = lambda_exprt({state_expr()}, work.invariant);
+      auto instance = lambda_expr.instantiate({next_state});
+      auto invariant =
+        simplify_expr(simplify_state_expr(instance, address_taken, ns), ns);
+
+      axioms.set_to_false(invariant);
       axioms.set_to_true(implication.lhs);
       axioms.emit();
 

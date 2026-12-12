@@ -136,7 +136,7 @@ theorem inductivenessCheck_frames (O : Oracle L) (ll : Nat)
 /-- `INDUCTIVE` means every candidate invariant the check started from holds
 on every reachable state of its frame. -/
 theorem inductivenessCheck_saturated_sound (hRec : Recognised S)
-    (hInit : InitialPlain S) (O : Oracle L) (ll : Nat)
+    (O : Oracle L) (ll : Nat)
     (props : List (Property L S)) (fs : Frames L S) {fs' : Frames L S}
     (hprops : ∀ p ∈ props, p.status = Status.pass →
       Holds S p.frame p.condition)
@@ -173,7 +173,7 @@ theorem inductivenessCheck_saturated_sound (hRec : Recognised S)
       rw [haux' g] at ha
       exact addAuxiliaries_sound props hprops fs hfsaux g a ha s hreach'
     intro f ψ hψ s hreach'
-    refine reach_cand hRec hInit hauxsound hdis f s hreach' ψ ?_
+    refine reach_cand hRec hauxsound hdis f s hreach' ψ ?_
     rw [mem_cand_iff, hinv' f]
     exact Or.inl hψ
   · rw [hrun] at hres; injection hres with hr _; exact absurd hr (by simp)
@@ -181,8 +181,7 @@ theorem inductivenessCheck_saturated_sound (hRec : Recognised S)
 
 /-- `BASE_CASE_FAIL` on a check whose candidate invariants are all conjuncts
 of the property is a counterexample. -/
-theorem inductivenessCheck_baseCaseFail_fails (hInit : InitialPlain S)
-    (O : Oracle L) (ll : Nat) (props : List (Property L S))
+theorem inductivenessCheck_baseCaseFail_fails (O : Oracle L) (ll : Nat) (props : List (Property L S))
     (fs : Frames L S) {fs' : Frames L S} {P : L.Form} {Fp : S.Frm}
     {w : Work L S} {s : L.State}
     (hinv0 : ∀ (f : S.Frm) c, c ∈ (fs f).invariants →
@@ -214,7 +213,7 @@ theorem inductivenessCheck_baseCaseFail_fails (hInit : InitialPlain S)
     injection hres with hr _
     injection hr with hw hs
     subst hw; subst hs
-    exact baseFail_fails hInit O ll hallf hstep
+    exact baseFail_fails O ll hallf hstep
   · rw [hrun] at hres; injection hres with hr _; exact absurd hr (by simp)
 
 /-! ### The effort loop -/
@@ -265,7 +264,7 @@ theorem solveLoop_refuted_iteration_zero (O : Oracle L) (ll : Nat)
 
 /-- `PASS` from the effort loop means every candidate invariant the loop
 started with holds. -/
-theorem solveLoop_pass_sound (hRec : Recognised S) (hInit : InitialPlain S)
+theorem solveLoop_pass_sound (hRec : Recognised S)
     (O : Oracle L) (ll : Nat) (gen : Frames L S → Work L S → Option (Frames L S))
     (hgen : GenSound gen) (props : List (Property L S))
     (hprops : ∀ p ∈ props, p.status = Status.pass →
@@ -291,7 +290,7 @@ theorem solveLoop_pass_sound (hRec : Recognised S) (hInit : InitialPlain S)
       cases r with
       | saturated =>
         injection h with _ hfs
-        exact inductivenessCheck_saturated_sound hRec hInit O ll props fs
+        exact inductivenessCheck_saturated_sound hRec O ll props fs
           hprops hfsaux (by rw [hic, hfs])
       | baseCaseFail w' s' =>
         by_cases hz : iteration = 0
@@ -324,7 +323,7 @@ theorem solveLoop_pass_sound (hRec : Recognised S) (hInit : InitialPlain S)
             exact hψ
 
 /-- `REFUTED` from the effort loop is a genuine counterexample. -/
-theorem solveLoop_refuted_sound (hInit : InitialPlain S) (O : Oracle L)
+theorem solveLoop_refuted_sound (O : Oracle L)
     (ll : Nat) (gen : Frames L S → Work L S → Option (Frames L S))
     (props : List (Property L S)) {P : L.Form} {Fp : S.Frm} :
     ∀ (fuel : Nat) (fs : Frames L S) {w : Work L S} {s : L.State}
@@ -353,7 +352,7 @@ theorem solveLoop_refuted_sound (hInit : InitialPlain S) (O : Oracle L)
         injection h with hv _
         injection hv with hw hs
         subst hw; subst hs
-        exact inductivenessCheck_baseCaseFail_fails hInit O ll props fs hinv0
+        exact inductivenessCheck_baseCaseFail_fails O ll props fs hinv0
           (by rw [hic])
       | stepCaseFail w' =>
         cases hg : gen fs1 w' with
@@ -400,7 +399,7 @@ theorem solveProperty_preserves (O : Oracle L) (ll el : Nat)
 
 /-- The verdict for one property is sound, in both directions that claim
 anything. -/
-theorem solveProperty_sound (hRec : Recognised S) (hInit : InitialPlain S)
+theorem solveProperty_sound (hRec : Recognised S)
     (O : Oracle L) (ll el : Nat) (gen : Frames L S → Work L S → Option (Frames L S))
     (hgen : GenSound gen) (props : List (Property L S))
     (hprops : ∀ p ∈ props, p.status = Status.pass →
@@ -438,7 +437,7 @@ theorem solveProperty_sound (hRec : Recognised S) (hInit : InitialPlain S)
       refine ⟨fun _ s hreach => ?_, fun hst => ?_⟩
       · rw [L.holds_conjuncts]
         intro ψ hψ
-        refine solveLoop_pass_sound hRec hInit O ll gen hgen props hprops el 0
+        refine solveLoop_pass_sound hRec O ll gen hgen props hprops el 0
           (addInvariant L (resetAll fs) p.frame p.condition) hauxs hsl
           p.frame ψ ?_ s hreach
         rw [addInvariant_invariants_self, resetAll_invariants,
@@ -448,7 +447,7 @@ theorem solveProperty_sound (hRec : Recognised S) (hInit : InitialPlain S)
     | refuted w s =>
       refine ⟨fun hst => ?_, fun _ => ?_⟩
       · exact absurd hst (by simp)
-      · refine solveLoop_refuted_sound hInit O ll gen props el
+      · refine solveLoop_refuted_sound O ll gen props el
           (addInvariant L (resetAll fs) p.frame p.condition) ?_ hsl
         intro f c hc
         obtain ⟨hf, hconj⟩ := hinvs f c hc
@@ -472,7 +471,7 @@ theorem solveProperty_status (O : Oracle L) (ll el : Nat)
 /-! ### All properties -/
 
 /-- The result of `solver()`: every verdict it reports is correct. -/
-theorem solveAll_sound (hRec : Recognised S) (hInit : InitialPlain S)
+theorem solveAll_sound (hRec : Recognised S)
     (O : Oracle L) (ll el : Nat) (gen : Frames L S → Work L S → Option (Frames L S))
     (hgen : GenSound gen) :
     ∀ (todo done : List (Property L S)) (fs : Frames L S),
@@ -493,7 +492,7 @@ theorem solveAll_sound (hRec : Recognised S) (hInit : InitialPlain S)
     cases hsp : solveProperty L O ll el gen done q fs with
     | mk q' fs' =>
       simp only [hsp] at hp
-      have hq' := solveProperty_sound hRec hInit O ll el gen hgen done hpass q fs
+      have hq' := solveProperty_sound hRec O ll el gen hgen done hpass q fs
       have hpres := solveProperty_preserves O ll el gen done q fs
       rw [hsp] at hq' hpres
       have hframe : q'.frame = q.frame := hpres.1

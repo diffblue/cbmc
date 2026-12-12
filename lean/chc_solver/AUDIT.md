@@ -17,9 +17,9 @@ by eye. The mapping is the weak link; the table is what makes it checkable.
 ## 1. Findings
 
 Four defects and three sharp edges that the modelling turned up, in order of
-how much they matter. F1, F4, F5 and F7 are **fixed** — F1 is a soundness bug
-with a reproducer, F4 was machine-checked before being fixed; the rest are
-arguments from the code.
+how much they matter. All but F6 are **fixed** here — F1 is a soundness bug
+with a reproducer, F4 was machine-checked before being fixed; the arguments
+are from the code.
 
 ### F1 — Nondeterministic choices were conflated across loop iterations (unsound `SUCCESS`) — fixed
 
@@ -47,7 +47,7 @@ if(c.id() == ID_forall && to_forall_expr(c).where().id() == ID_implies)
 and `propagate` instantiates only the state:
 
 ```cpp
-// propagate.cpp:74-75
+// propagate.cpp:75-76
 auto lambda_expr = lambda_exprt({state_expr()}, work.invariant);
 auto instance = lambda_expr.instantiate({next_state});
 ```
@@ -87,19 +87,19 @@ rely on. `nondet_in_loop1.c` is now `REFUTED` with `--unwind 2` and `DROPPED`
 gone.
 
 In the Lean model, edges are deterministic state updates (`Lang.apply`).
-Assumption A5 in [`README.md`](README.md) says what makes that a faithful
+Assumption A4 in [`README.md`](README.md) says what makes that a faithful
 reading, and it is this renaming: a state can be taken to carry the choices
 because each use of a constraint reads its own. The renaming is checked by
 inspection and by the tests above, not by a theorem — a model that expressed
 it would need a syntax of formulas with free symbols, and freshness would then
 be the whole difficulty.
 
-### F2 — A constraint shape nobody handles is silently dropped (unsound `SUCCESS` if reachable)
+### F2 — A constraint shape nobody handles was silently dropped (unsound `SUCCESS` if reachable) — fixed
 
-`propagate` acts on two left-hand sides and has no `else`:
+`propagate` acted on two left-hand sides and had no `else`:
 
 ```cpp
-// propagate.cpp:88-107
+// propagate.cpp:89-108
 if(implication.lhs.id() == ID_function_application) { … }           // Sxx(ς) ⇒ …
 else if(implication.lhs.id() == ID_and &&
         to_and_expr(implication.lhs).op0().id() == ID_function_application)
@@ -109,16 +109,22 @@ else if(implication.lhs.id() == ID_and &&
 
 `counterexample_found` picks up `initial_state(ς)`
 (`counterexample_found.cpp:203`) and ignores everything else. A constraint
-with any other left-hand side therefore constrains nothing: the frame on its
-right-hand side gets states that no obligation is ever checked against. The
+with any other left-hand side therefore constrained nothing: the frame on its
+right-hand side got states that no obligation was ever checked against. The
 model makes this a constructor (`Edge.other`) with the weakest possible
 semantics, so `Recognised` is a real hypothesis of the `SUCCESS` theorems —
 and *not* of the refutation theorems, since an ignored constraint can only
 hide a counterexample, never invent one.
 
+**The fix.** `propagate` now has an `else` branch, which skips
+`initial_state(ς)` left-hand sides explicitly — `counterexample_found` is what
+looks at those — and fails an `INVARIANT` on anything else. The encoder emits
+no such constraint, so this is unreachable by construction; the point is that
+it can no longer be reached silently.
+
 Two related edges in the same code:
 
-* `to_and_expr(implication.lhs).op1()` (`propagate.cpp:103`) is the *second*
+* `to_and_expr(implication.lhs).op1()` (`propagate.cpp:104`) is the *second*
   operand. An `and` with three or more operands would lose every conjunct
   after it, making the computed pre-image `c₁ ⇒ φ` instead of
   `c₁ ∧ c₂ ⇒ φ` — stronger than the weakest precondition, so `SUCCESS` stays
@@ -129,21 +135,27 @@ Two related edges in the same code:
   initial ones, and falls through for them. That is correct — the base case
   is `counterexample_found`'s job — but it is the same missing `else`.
 
-### F3 — The base case ignores the right-hand side of initial constraints
+### F3 — The base case ignored the right-hand side of initial constraints — fixed
 
 ```cpp
-// counterexample_found.cpp:213-215
+// counterexample_found.cpp:211-224
 axioms.set_to_false(work.invariant);
 axioms.set_to_true(implication.lhs);
 axioms.emit();
 ```
 
-The query is "`initial_state(ς) ∧ ¬work.invariant`", in the *same* `ς`. If an
+The query was "`initial_state(ς) ∧ ¬work.invariant`", in the *same* `ς`. If an
 initial constraint were `initial_state(ς) ⇒ Sxx(ς[update])`, the base case
-would be checked in the pre-update state and `SUCCESS` would be unsound. The
-encoder only emits `initial_state(ς) ⇒ SInitial(ς)`
-(`state_encoding.cpp:936-942`), so it holds today; nothing in the solver
-checks it. Modelled as assumption A4, `InitialPlain`.
+would have been checked in the pre-update state, and `SUCCESS` would be
+unsound. The encoder only emits `initial_state(ς) ⇒ SInitial(ς)`
+(`state_encoding.cpp:936-942`), so it held; nothing in the solver checked it.
+
+**The fix.** The obligation is instantiated at the right-hand side's state
+expression first, exactly as `propagate` does, so the query is about the state
+the constraint describes. For the encoder's output the instantiation is the
+identity and no behaviour changes, which is why there is no test; what changes
+is that the Lean development no longer needs its assumption `InitialPlain`,
+and `reach_cand` and `baseFail_fails` lost a hypothesis.
 
 ### F4 — `overall_outcome` was order dependent — fixed
 
@@ -253,9 +265,9 @@ On the Lean side, `solveLoop` takes the generalization as
 | `INDUCTIVE` → `PASS` | 87-89 | `Verdict.pass`, `Status.pass` | sound: `solveLoop_pass_sound` |
 | `BASE_CASE_FAIL` → `REFUTED` iff `iteration == 0` | 91-97 | `if iteration = 0 then Verdict.refuted …` | sound: `solveLoop_refuted_sound`; that only iteration 0 can produce it: `solveLoop_refuted_iteration_zero` |
 | `BASE_CASE_FAIL` → `DROPPED` otherwise | 98-103 | `Verdict.dropped` | claims nothing |
-| `STEP_CASE_FAIL` → `generalization(…)` | 105-114 | `gen fs' w`, and `DROPPED` when it returns `none` | `gen` is a parameter; A7, F7 |
+| `STEP_CASE_FAIL` → `generalization(…)` | 105-114 | `gen fs' w`, and `DROPPED` when it returns `none` | `gen` is a parameter; A6, F7 |
 | `solver(constraints, …)` | 123-169 | `solveAll` + `Spec/System.lean` | `setup_frames`/`find_implications`/`find_properties` *produce* the model's input |
-| `for(i = 0; i < properties.size(); i++)` | 153-157 | `solveAll`'s recursion on `todo` | the order matters: it decides which auxiliaries exist (A6) |
+| `for(i = 0; i < properties.size(); i++)` | 153-157 | `solveAll`'s recursion on `todo` | the order matters: it decides which auxiliaries exist (A5) |
 | `overall_outcome(properties)` | 168 | `overallOutcome` | F4 |
 | `address_taken`, `solver_progress`, `report_properties`, `report_traces` | 128-165 | — | not modelled |
 
@@ -270,7 +282,7 @@ On the Lean side, `solveLoop` takes the generalization as
 | axioms + `set_to_false(b)` + `solver()` | 58-90 | `O.query (a1 ++ a2 ++ a3) b` | trusted one way only (`query_sound`); the sets become lists — see `Impl/Frames.lean` |
 | `count_frame` | 99-104 | `cnt` (`Util/Sum.lean`) | hand-rolled so no `BEq`/`LawfulBEq` plumbing is needed |
 | `inductiveness_check` | 113-267 | `inductivenessCheck` (`Impl/Inductiveness.lean`) | |
-| auxiliaries from `PASS`ed properties | 124-130 | `addAuxiliaries` | sound: `addAuxiliaries_sound`; A6 |
+| auxiliaries from `PASS`ed properties | 124-130 | `addAuxiliaries` | sound: `addAuxiliaries_sound`; A5 |
 | the `propagator` lambda | 135-218 | `handle` | three branches: `handle_cases` |
 | `if(invariant == true)` → trivial | 179-183 | `if φ = L.top then st` | |
 | `is_subsumed(…)` → skip | 184-195 | `if isSubsumed … then st` | |
@@ -289,26 +301,26 @@ On the Lean side, `solveLoop` takes the generalization as
 
 | C++ | lines | Lean | Notes |
 |---|---|---|---|
-| `propagate` | 32-109 | `propagateWork` / `propFold` | |
-| `for(const auto &original_implication : f.implications)` | 52 | `propFold` over `S.edges w.frame` | |
-| `original_implication.renamed(work.path.size())` | 62 | — | one use of a constraint, one copy of the choices it quantifies over: F1 |
-| `implication.rhs.arguments().front()` | 73 | `Edge`'s `upd` field | the right-hand side is read uniformly, so the edge carries one update and the *left*-hand side decides the shape |
-| `lambda_exprt({ς}, inv).instantiate({next_state})` | 74-75 | `L.inst upd φ` | specified by `holds_inst`, in both directions (A1) |
-| double `simplify_state_expr` + `abort()` | 76-84 | — | not modelled: a non-idempotent rewrite becomes a crash, not a wrong verdict |
-| `simplify_expr` | 86 | folded into `L.inst` / `L.imp` | |
-| `ID_function_application` branch | 88-94 | `Edge.frame`, `edgeObligation` | |
-| `ID_and` branch, `implies_exprt(cond1, …)` | 95-107 | `Edge.guarded`, `L.imp c (L.inst upd φ)` | `op1()` only — F2 |
-| missing `else` | 107 | `Edge.other` + `Recognised` | F2 |
+| `propagate` | 33-123 | `propagateWork` / `propFold` | |
+| `for(const auto &original_implication : f.implications)` | 53 | `propFold` over `S.edges w.frame` | |
+| `original_implication.renamed(work.path.size())` | 63 | — | one use of a constraint, one copy of the choices it quantifies over: F1 |
+| `implication.rhs.arguments().front()` | 74 | `Edge`'s `upd` field | the right-hand side is read uniformly, so the edge carries one update and the *left*-hand side decides the shape |
+| `lambda_exprt({ς}, inv).instantiate({next_state})` | 75-76 | `L.inst upd φ` | specified by `holds_inst`, in both directions (A1) |
+| double `simplify_state_expr` + `abort()` | 77-85 | — | not modelled: a non-idempotent rewrite becomes a crash, not a wrong verdict |
+| `simplify_expr` | 87 | folded into `L.inst` / `L.imp` | |
+| `ID_function_application` branch | 89-95 | `Edge.frame`, `edgeObligation` | |
+| `ID_and` branch, `implies_exprt(cond1, …)` | 96-108 | `Edge.guarded`, `L.imp c (L.inst upd φ)` | `op1()` only — F2 |
+| the `else` branch: `initial_state(ς)` skipped, anything else an `INVARIANT` | 109-122 | `Edge.other` + `Recognised` | F2 |
 
 ### 2.4 `counterexample_found.cpp`
 
 | C++ | lines | Lean | Notes |
 |---|---|---|---|
-| `counterexample_found` | 192-232 | `counterexampleFound` / `firstViolation` | |
+| `counterexample_found` | 192-241 | `counterexampleFound` / `firstViolation` | |
 | `for(const auto &implication : f.implications)` with `ID_initial_state` | 201-203 | `initialOf`, `firstViolation` | first satisfiable initial edge wins; `unsat` moves on |
-| `set_to_false(work.invariant)`, `set_to_true(lhs)` | 213-215 | `O.base init φ` | trusted *both* ways (A3); F3 |
-| `D_SATISFIABLE` → `counterexample(…)` | 219-222 | `StepResult.baseFail w s fs` | the model carries the oracle's state; `counterexample`'s trace construction (106-171) is not modelled, though it has to undo `propagate`'s renaming (138) |
-| `D_ERROR` → `throw` | 225-226 | — | the model has no error verdict: an exception leaves no verdict to be unsound |
+| instantiating the obligation at the right-hand side, then `set_to_false`/`set_to_true` | 211-224 | `O.base init (L.inst upd φ)` | trusted *both* ways (A3); F3 |
+| `D_SATISFIABLE` → `counterexample(…)` | 228-231 | `StepResult.baseFail w s fs` | the model carries the oracle's state; `counterexample`'s trace construction (106-171) is not modelled, though it has to undo `propagate`'s renaming (138) |
+| `D_ERROR` → `throw` | 234-235 | — | the model has no error verdict: an exception leaves no verdict to be unsound |
 | `show_assignment` | 24-57 | — | all of it is `#if 0` |
 
 ### 2.5 `generalization.cpp`

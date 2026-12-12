@@ -269,7 +269,7 @@ theorem mem_cand_addObligation_cases {fs : Frames L S} {f g : S.Frm}
 which is what the `loop_limit` test counts and what the counterexample trace
 walks, and -- through its length -- the number that distinguishes the uses of
 one constraint when `propagate` renames its nondeterminism symbols apart
-(assumption A5 in `README.md`). -/
+(assumption A4 in `README.md`). -/
 structure Work (L : Lang) (S : Sys L) where
   frame : S.Frm
   invariant : L.Form
