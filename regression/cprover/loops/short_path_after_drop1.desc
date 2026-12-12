@@ -1,0 +1,12 @@
+CORE
+short_path_after_drop1.c
+
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ property 1: REFUTED$
+--
+--
+The assertion fails on a short path through the loop (i == 1).  Longer
+paths through the loop exceed the loop limit before their obligation
+reaches the initial state; this must not stop the search for the
+counterexample on the short path.
