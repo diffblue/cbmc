@@ -28,10 +28,13 @@ static const cprover_library_entryt c_library[] = {
   {"getenv", R"(
 char *getenv(const char *name)
 {
-  char *result;
   int found;
   if(!found)
     return 0;
+  // a fresh object, which cannot alias any object of the program
+  __CPROVER_size_t size;
+  __CPROVER_assume(size >= 1);
+  char *result = __CPROVER_allocate(size, 0);
   __CPROVER_assume(__CPROVER_is_cstring(result));
   return result;
 })"},
