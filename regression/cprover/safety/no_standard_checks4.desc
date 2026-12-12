@@ -1,0 +1,11 @@
+CORE
+no_standard_checks1.c
+--no-bounds-check --no-pointer-check --no-div-by-zero-check --no-undefined-shift-check
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.overflow\.\d+\] line 9 arithmetic overflow on signed \+ in x \+ y: REFUTED$
+^\[main\.assertion\.1\] line 11 property 1: REFUTED$
+--
+^\[main\.(array_bounds|pointer|division-by-zero|undefined-shift)\.
+--
+Standard checks can be disabled individually.

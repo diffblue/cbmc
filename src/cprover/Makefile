@@ -1,6 +1,7 @@
 SRC = address_taken.cpp \
       axioms.cpp \
       bv_pointers_wide.cpp \
+      c_library.cpp \
       c_safety_checks.cpp \
       cprover_main.cpp \
       cprover_parse_options.cpp \
@@ -25,6 +26,7 @@ SRC = address_taken.cpp \
       state.cpp \
       state_encoding.cpp \
       state_encoding_targets.cpp \
+      uninitialized_check.cpp \
       solver.cpp \
       solver_progress.cpp \
       solver_types.cpp \
