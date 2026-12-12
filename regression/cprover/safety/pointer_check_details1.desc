@@ -3,15 +3,15 @@ pointer_check_details1.c
 --pointer-check-details
 ^EXIT=10$
 ^SIGNAL=0$
-^\[main\.null\-pointer\.1\] line \d+ pointer p \+ \(signed long int\)10 is not NULL: SUCCESS$
-^\[main\.pointer\-lifetime\.1\] line \d+ pointer p \+ \(signed long int\)10 points to a live object: SUCCESS$
-^\[main\.pointer\-bounds\.1\] line \d+ pointer p \+ \(signed long int\)10 is within the bounds of its object: REFUTED$
+^\[main\.null\-pointer\.1\] line \d+ pointer p \+ (\(signed (long )*int\))?10 is not NULL: SUCCESS$
+^\[main\.pointer\-lifetime\.1\] line \d+ pointer p \+ (\(signed (long )*int\))?10 points to a live object: SUCCESS$
+^\[main\.pointer\-bounds\.1\] line \d+ pointer p \+ (\(signed (long )*int\))?10 is within the bounds of its object: REFUTED$
 ^\[main\.free\.1\] line \d+ free argument must be valid dynamic object: SUCCESS$
-^\[main\.null\-pointer\.2\] line \d+ pointer p \+ \(signed long int\)0 is not NULL: SUCCESS$
-^\[main\.pointer\-lifetime\.2\] line \d+ pointer p \+ \(signed long int\)0 points to a live object: REFUTED$
-^\[main\.pointer\-bounds\.2\] line \d+ pointer p \+ \(signed long int\)0 is within the bounds of its object: SUCCESS$
+^\[main\.null\-pointer\.2\] line \d+ pointer p \+ (\(signed (long )*int\))?0 is not NULL: SUCCESS$
+^\[main\.pointer\-lifetime\.2\] line \d+ pointer p \+ (\(signed (long )*int\))?0 points to a live object: REFUTED$
+^\[main\.pointer\-bounds\.2\] line \d+ pointer p \+ (\(signed (long )*int\))?0 is within the bounds of its object: SUCCESS$
 ^\[main\.null\-pointer\.3\] line \d+ pointer q is not NULL: REFUTED$
 ^\[main\.pointer\-lifetime\.3\] line \d+ pointer q points to a live object: SUCCESS$
 ^\[main\.pointer\-bounds\.3\] line \d+ pointer q is within the bounds of its object: SUCCESS$
-^\[main\.array_bounds\.1\] line \d+ array bounds in a\[\(signed long int\)1\]: SUCCESS$
+^\[main\.array_bounds\.1\] line \d+ array bounds in a\[(\(signed (long )*int\))?1\]: SUCCESS$
 --
