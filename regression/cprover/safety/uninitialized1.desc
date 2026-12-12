@@ -14,9 +14,9 @@ uninitialized1.c
 ^\[main\.uninitialized\.9\] line \d+ variable mode2 is initialized: SUCCESS$
 ^\[main\.uninitialized\.10\] line \d+ variable n is initialized: SUCCESS$
 ^\[main\.uninitialized\.11\] line \d+ variable idx is initialized: SUCCESS$
-^\[main\.uninitialized\.12\] line \d+ variable vals\[\(signed long int\)idx\] is initialized: REFUTED$
+^\[main\.uninitialized\.12\] line \d+ variable vals\[(\(signed (long )*int\))?idx\] is initialized: REFUTED$
 ^\[main\.uninitialized\.13\] line \d+ variable idx is initialized: SUCCESS$
-^\[main\.uninitialized\.14\] line \d+ variable vals2\[\(signed long int\)idx\] is initialized: SUCCESS$
+^\[main\.uninitialized\.14\] line \d+ variable vals2\[(\(signed (long )*int\))?idx\] is initialized: SUCCESS$
 ^\[main\.uninitialized\.15\] line \d+ variable p is initialized: SUCCESS$
 ^\[main\.uninitialized\.16\] line \d+ variable x is initialized: SUCCESS$
 --
