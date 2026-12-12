@@ -12,7 +12,14 @@ Author: Daniel Kroening, dkr@amazon.com
 #ifndef CPROVER_CPROVER_MEMORY_LEAK_CHECK_H
 #define CPROVER_CPROVER_MEMORY_LEAK_CHECK_H
 
+#include <util/irep.h>
+
 class goto_modelt;
+
+/// The identifier of the variable that tracks the object that is checked for
+/// a memory leak.  The instrumentation maintains that the variable is either
+/// NULL or points to a live object that was returned by `malloc`.
+const irep_idt &memory_leak_tracked_object_identifier();
 
 /// Instruments the program with a check for memory leaks, in the style of
 /// cbmc's --memory-leak-check.  The variable __CPROVER_memory_leak tracks

@@ -18,6 +18,12 @@ Author: Daniel Kroening, dkr@amazon.com
 
 #include <goto-programs/goto_model.h>
 
+const irep_idt &memory_leak_tracked_object_identifier()
+{
+  static const irep_idt identifier = "memory_leak::tracked_object";
+  return identifier;
+}
+
 /// Returns the instructions that are inserted after the call to malloc \p
 /// call: the leak variable may take the value of the result of malloc.
 static goto_programt malloc_instrumentation(
@@ -70,7 +76,7 @@ void memory_leak_check(goto_modelt &goto_model)
   // __CPROVER_memory_leak is not used, as the encoding ignores assignments
   // to symbols with the prefix __CPROVER_.
   symbolt leak_symbol{
-    "memory_leak::tracked_object", pointer_type(empty_typet()), ID_C};
+    memory_leak_tracked_object_identifier(), pointer_type(empty_typet()), ID_C};
   leak_symbol.base_name = "tracked_object";
   leak_symbol.pretty_name = "tracked_object";
   leak_symbol.is_lvalue = true;
