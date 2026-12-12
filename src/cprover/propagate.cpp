@@ -21,6 +21,14 @@ Author: Daniel Kroening, dkr@amazon.com
 #include <iomanip>
 #include <iostream>
 
+// Modelled in Lean: lean/chc_solver/ChcSolver/Impl/Propagate.lean,
+// propagateWork and edgeObligation.  Theorems: propFold_entails
+// (lean/chc_solver/ChcSolver/Proof/Closure.lean), Chained.push
+// (lean/chc_solver/ChcSolver/Proof/Chain.lean).
+// Note: the two branches below have no else, so an implication with any other
+// left-hand side is silently dropped.  The Lean model calls that Edge.other
+// and the soundness of a PASS verdict assumes there is none (Recognised); see
+// finding F2 in lean/chc_solver/AUDIT.md.
 void propagate(
   const std::vector<framet> &frames,
   const workt &work,
