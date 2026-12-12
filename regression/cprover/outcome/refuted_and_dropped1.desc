@@ -1,0 +1,14 @@
+CORE
+refuted_and_dropped1.c
+--no-safety
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ property 1: REFUTED$
+^\[main\.assertion\.2\] line \d+ property 2: DROPPED$
+--
+--
+A run with one refuted and one dropped property reports a failed
+verification, whichever order the properties come in.  The outcome used to be
+whatever the last non-passing property said, so this file exited with 6 and
+refuted_and_dropped2.c, which is the same two properties the other way round,
+exited with 10.

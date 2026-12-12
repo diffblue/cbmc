@@ -102,15 +102,38 @@ void report_properties(const std::vector<propertyt> &properties)
 // in lean/chc_solver/AUDIT.md.
 solver_resultt overall_outcome(const std::vector<propertyt> &properties)
 {
-  auto result = solver_resultt::ALL_PASS;
+  // An error outranks a definite failure, which outranks a property we have
+  // given up on, which outranks a pass.  This is the order that operator&= on
+  // property_statust uses (src/goto-checker/properties.cpp), so that cprover
+  // and cbmc agree on what to report for a mixture of verdicts.
+  bool some_error = false, some_fail = false, some_unknown = false;
 
   for(auto &property : properties)
-    if(property.status == propertyt::ERROR)
-      result = solver_resultt::ERROR;
-    else if(property.status == propertyt::DROPPED)
-      result = solver_resultt::ERROR;
-    else if(property.status == propertyt::REFUTED)
-      result = solver_resultt::SOME_FAIL;
+    switch(property.status)
+    {
+    case propertyt::ERROR:
+      some_error = true;
+      break;
 
-  return result;
+    case propertyt::REFUTED:
+      some_fail = true;
+      break;
+
+    case propertyt::DROPPED:
+    case propertyt::UNKNOWN:
+      some_unknown = true;
+      break;
+
+    case propertyt::PASS:
+      break;
+    }
+
+  if(some_error)
+    return solver_resultt::ERROR;
+  else if(some_fail)
+    return solver_resultt::SOME_FAIL;
+  else if(some_unknown)
+    return solver_resultt::ERROR;
+  else
+    return solver_resultt::ALL_PASS;
 }
