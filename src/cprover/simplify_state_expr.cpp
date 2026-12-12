@@ -26,6 +26,8 @@ Author: Daniel Kroening, dkr@amazon.com
 #include "sentinel_dll.h"
 #include "state.h"
 
+#include <vector>
+
 std::size_t allocate_counter = 0;
 
 exprt simplify_state_expr_node(
@@ -41,6 +43,81 @@ static bool types_are_compatible(const typet &a, const typet &b)
     return true;
   else
     return false;
+}
+
+/// Finds the states in which the local variable \p object came into scope.
+/// A variable that comes into scope more than once, e.g., in the body of a
+/// loop, has one such state for each instance.
+/// \param state: a state expression
+/// \param object: an expression for the address of a variable
+/// \return The states \c ς such that \p state contains
+///   \c enter_scope_state(ς, object).
+static std::vector<exprt>
+states_before_enter_scope(const exprt &state, const exprt &object)
+{
+  std::vector<exprt> result;
+  const exprt *current = &state;
+
+  while(true)
+  {
+    if(current->id() == ID_update_state)
+      current = &to_update_state_expr(*current).state();
+    else if(current->id() == ID_allocate_state)
+      current = &to_allocate_state_expr(*current).state();
+    else if(current->id() == ID_deallocate_state)
+      current = &to_deallocate_state_expr(*current).state();
+    else if(current->id() == ID_enter_scope_state)
+    {
+      const auto &enter_scope_state_expr = to_enter_scope_state_expr(*current);
+      if(enter_scope_state_expr.address() == object)
+        result.push_back(enter_scope_state_expr.state());
+      current = &enter_scope_state_expr.state();
+    }
+    else if(current->id() == ID_exit_scope_state)
+      current = &to_exit_scope_state_expr(*current).state();
+    else
+      return result;
+  }
+}
+
+/// A variable x is not live before the declaration of x, and a pointer to a
+/// live object cannot point to x.  Hence, a pointer that is live in a state
+/// before a declaration of x does not point to x, in that state or in any
+/// later state.  The condition returned here is used to strengthen the test
+/// whether a pointer may point to x.
+///
+/// A pointer to a previous instance of x, e.g., from an earlier iteration of
+/// a loop, is not live in the state before the declaration of that instance,
+/// and is thus not excluded.
+/// \param state: a state that contains the declaration(s) of the variable
+/// \param object: address of the variable; may be wrapped in
+///   element/field addresses
+/// \param pointer: the pointer that is tested
+/// \return A necessary condition for \p pointer to point to the variable:
+///   the pointer is not live in any of the states before a declaration of
+///   the variable.  This is \c true if \p state does not contain a
+///   declaration of the variable.
+static exprt not_live_before_declaration(
+  const exprt &state,
+  const exprt &object,
+  const exprt &pointer,
+  const std::unordered_set<symbol_exprt, irep_hash> &address_taken,
+  const namespacet &ns)
+{
+  auto object_address = strip_member_element(object);
+
+  if(object_address.id() != ID_object_address)
+    return true_exprt();
+
+  exprt::operandst conjuncts;
+
+  for(auto &before : states_before_enter_scope(state, object_address))
+  {
+    auto live = state_live_object_exprt(before, pointer);
+    conjuncts.push_back(not_exprt(live));
+  }
+
+  return simplify_state_expr(conjunction(conjuncts), address_taken, ns);
 }
 
 exprt simplify_evaluate_update(
@@ -570,8 +647,20 @@ exprt simplify_ok_expr(
       pointer, enter_scope_state_expr.address(), address_taken, ns);
 #endif
 
-    auto simplified_same_object =
-      simplify_state_expr(same_object, address_taken, ns);
+    // A pointer that is live before the declaration cannot point to
+    // the new variable.
+    auto simplified_same_object = simplify_state_expr(
+      same_object == false_exprt() ? same_object
+                                   : and_exprt(
+                                       same_object,
+                                       not_live_before_declaration(
+                                         state,
+                                         enter_scope_state_expr.address(),
+                                         pointer,
+                                         address_taken,
+                                         ns)),
+      address_taken,
+      ns);
 
     // Known to be live, only need to check upper bound.
     // Extend one bit, to cover overflow case.
