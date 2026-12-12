@@ -16,10 +16,18 @@ Author: Daniel Kroening, dkr@amazon.com
 
 class solver_optionst;
 
-void generalization(
+/// Generalize the invariants of the frame where the solver gave up.
+/// \param string_invariants: Instead of dropping disjuncts, propose
+///   is_cstring(ς, p) as invariant when the frame has an obligation or
+///   invariant r_ok(ς, p, 1) or is_cstring(ς, p).  A loop that scans a
+///   C string maintains this invariant, but dropping disjuncts does not
+///   find it.  The candidate is checked for inductiveness like any other.
+/// \return true iff there is such a candidate
+bool generalization(
   std::vector<framet> &frames,
   const workt &dropped,
   const propertyt &,
-  const solver_optionst &);
+  const solver_optionst &,
+  bool string_invariants);
 
 #endif // CPROVER_CPROVER_GENERALIZATION_H
