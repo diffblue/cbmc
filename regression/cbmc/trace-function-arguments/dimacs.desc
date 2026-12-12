@@ -1,0 +1,15 @@
+CORE no-new-smt broken-z3-smt-backend broken-cprover-smt-backend
+main.c
+--dimacs
+^p cnf [0-9]{1,4} [0-9]+$
+^c symex::args::0( (TRUE|FALSE))+$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+The symbols that only the trace reads must not add variables or clauses: the
+symbol of an argument is bound to the encoding of the argument. The first
+argument, &global[1], is a constant address, so its symbol has only constant
+literals. Each of the 400 call arguments used to cost a fresh variable per bit
+and an equality, more than 20,000 variables in all.
