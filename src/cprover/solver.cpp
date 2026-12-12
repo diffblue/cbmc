@@ -73,8 +73,23 @@ void solver(
       std::cout << "Doing " << format(property.condition) << " iteration "
                 << iteration + 1 << '\n';
 
+    // In the first iteration, the obligations are the weakest preconditions
+    // of the property, and hence, any obligation that fails in an initial
+    // state is a counterexample. A path that exceeds the loop limit says
+    // nothing about the other paths, and thus, we keep searching those for a
+    // counterexample. This finds, e.g., a memory leak on an early return
+    // that is preceded by a loop. In later iterations, a failing base case
+    // only means that the invariant was generalized too much.
+    const bool search_after_drop = iteration == 0;
+
     auto result = inductiveness_check(
-      frames, address_taken, solver_options, ns, properties, property_index);
+      frames,
+      address_taken,
+      solver_options,
+      ns,
+      properties,
+      property_index,
+      search_after_drop);
 
     switch(result.outcome)
     {
