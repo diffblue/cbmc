@@ -1,0 +1,10 @@
+CORE
+deep_counterexample2.c
+--refutation-limit 5
+^EXIT=6$
+^SIGNAL=0$
+^\[main\.array_bounds\.1\] line \d+ array bounds in buffer\[.*k\]: DROPPED.*$
+--
+--
+The bounded refutation search is out of budget after 5 obligations, and the
+property is dropped, as it was before the search existed.

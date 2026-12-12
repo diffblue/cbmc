@@ -14,6 +14,7 @@ Author: Daniel Kroening, dkr@amazon.com
 #include <util/format_expr.h>
 
 #include "address_taken.h"
+#include "bounded_refutation.h"
 #include "generalization.h"
 #include "inductiveness.h"
 #include "report_properties.h"
@@ -41,6 +42,30 @@ protected:
   std::chrono::time_point<std::chrono::steady_clock> &dest;
 };
 
+/// Called when the inductiveness check gave up on a property. Before reporting
+/// the property as DROPPED, look for a counterexample that is too deep for the
+/// obligations to fail in the initial state without generalization.
+static void drop_or_refute(
+  const std::vector<framet> &frames,
+  const std::unordered_set<symbol_exprt, irep_hash> &address_taken,
+  const solver_optionst &solver_options,
+  const namespacet &ns,
+  propertyt &property)
+{
+  property.trace.clear();
+
+  auto trace =
+    bounded_refutation(frames, address_taken, solver_options, ns, property);
+
+  if(trace.has_value())
+  {
+    property.trace = std::move(trace.value());
+    property.status = propertyt::REFUTED;
+  }
+  else
+    property.status = propertyt::DROPPED;
+}
+
 void solver(
   std::vector<framet> &frames,
   const std::unordered_set<symbol_exprt, irep_hash> &address_taken,
@@ -65,7 +90,7 @@ void solver(
   {
     if(iteration == 3) // limit the effort
     {
-      property.status = propertyt::DROPPED;
+      drop_or_refute(frames, address_taken, solver_options, ns, property);
       return; // give up
     }
 
@@ -91,8 +116,8 @@ void solver(
       }
       else
       {
-        // Invariant was generalized too much. Try something weaker.
-        property.status = propertyt::DROPPED;
+        // Invariant was generalized too much.
+        drop_or_refute(frames, address_taken, solver_options, ns, property);
         return;
       }
 
