@@ -1,0 +1,19 @@
+CORE
+main.c
+--include defs.h
+^\[main\.assertion\.1\] line \d+ macro from the include file: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of 2 failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^Invalid User Input$
+Failed to figure out type of file
+^warning: ignoring
+^CONVERSION ERROR$
+--
+--include file passes the file to the preprocessor as if by gcc's -include
+file: defs.h defines the macro that main.c uses.  The option used to be
+declared without an argument (OPT_CONFIG_C_CPP in src/util/config.h), so
+defs.h was taken as an input file ("Failed to figure out type of file").
