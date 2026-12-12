@@ -1,4 +1,4 @@
-CORE
+CORE unix
 null-arg.c
 --pointer-check --bounds-check
 ^EXIT=10$
