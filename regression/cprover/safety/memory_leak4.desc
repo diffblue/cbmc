@@ -1,0 +1,12 @@
+CORE
+memory_leak4.c
+--inline --memory-leak-check --no-safety
+^EXIT=10$
+^SIGNAL=0$
+^\[__CPROVER__start\.memory-leak\.1\] dynamically allocated memory never freed: REFUTED$
+--
+--
+The leak on the early return is reachable only via a path through the loop.
+Other paths through the loop exceed the loop limit before the obligation
+reaches the initial state; the counterexample on the short path must be
+found nevertheless.
