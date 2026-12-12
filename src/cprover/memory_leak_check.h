@@ -34,4 +34,12 @@ const irep_idt &memory_leak_tracked_object_identifier();
 /// `free` are considered.
 void memory_leak_check(goto_modelt &);
 
+/// Adds assumptions that the tracked object is NULL to the program entry
+/// point where this holds on all paths, i.e., after the initialization of
+/// the tracked object and before any instruction that may make it non-NULL.
+/// The assumptions are placed before the branches and assumptions, which
+/// stops the propagation of the leak property's proof obligation into the
+/// code before the first allocation.  To be called after inlining.
+void memory_leak_assumptions(goto_modelt &);
+
 #endif // CPROVER_CPROVER_MEMORY_LEAK_CHECK_H

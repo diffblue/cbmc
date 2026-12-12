@@ -211,6 +211,9 @@ int cprover_parse_optionst::main()
       goto_inline(goto_model, message_handler, false);
     }
 
+    if(cmdline.isset("memory-leak-check"))
+      memory_leak_assumptions(goto_model);
+
     goto_model.goto_functions.compute_target_numbers();
     goto_model.goto_functions.compute_location_numbers();
 
