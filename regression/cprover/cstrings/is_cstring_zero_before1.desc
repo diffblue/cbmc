@@ -1,0 +1,10 @@
+CORE
+is_cstring_zero_before1.c
+
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ property 1: REFUTED$
+--
+--
+A zero written before the pointer, in the same object, does not terminate
+the string that starts at the pointer.
