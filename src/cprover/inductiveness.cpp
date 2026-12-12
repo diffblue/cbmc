@@ -51,7 +51,9 @@ bool is_subsumed(
 #else
   message_handler.set_verbosity(1);
 #endif
-  satcheckt satcheck(message_handler);
+  // These queries are small and each uses a fresh solver; MiniSat's
+  // preprocessing (variable elimination) costs more than it saves.
+  satcheck_no_simplifiert satcheck(message_handler);
   bv_pointers_widet solver(ns, satcheck, message_handler);
   axiomst axioms(solver, address_taken, verbose, ns);
 
