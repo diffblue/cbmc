@@ -1,0 +1,10 @@
+CORE
+use-after-free.c
+--pointer-check --bounds-check
+^EXIT=10$
+^SIGNAL=0$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+dereference failure: deallocated dynamic object in \*s: FAILURE
+--
+^warning: ignoring
