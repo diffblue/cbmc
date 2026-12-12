@@ -1,0 +1,11 @@
+CORE
+memory_leak6.c
+--inline --memory-leak-check --no-safety
+^EXIT=0$
+^SIGNAL=0$
+^\[__CPROVER__start\.memory-leak\.1\] dynamically allocated memory never freed: SUCCESS$
+--
+--
+The size of the allocation depends on the loop. The proof obligation of the
+leak check must not depend on that size: the result of malloc is never NULL,
+and is different from the object that is tracked before the call.

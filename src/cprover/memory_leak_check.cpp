@@ -18,6 +18,14 @@ Author: Daniel Kroening, dkr@amazon.com
 
 #include <goto-programs/goto_model.h>
 
+#include <set>
+
+const irep_idt &memory_leak_tracked_object_identifier()
+{
+  static const irep_idt identifier = "memory_leak::tracked_object";
+  return identifier;
+}
+
 /// Returns the instructions that are inserted after the call to malloc \p
 /// call: the leak variable may take the value of the result of malloc.
 static goto_programt malloc_instrumentation(
@@ -70,7 +78,7 @@ void memory_leak_check(goto_modelt &goto_model)
   // __CPROVER_memory_leak is not used, as the encoding ignores assignments
   // to symbols with the prefix __CPROVER_.
   symbolt leak_symbol{
-    "memory_leak::tracked_object", pointer_type(empty_typet()), ID_C};
+    memory_leak_tracked_object_identifier(), pointer_type(empty_typet()), ID_C};
   leak_symbol.base_name = "tracked_object";
   leak_symbol.pretty_name = "tracked_object";
   leak_symbol.is_lvalue = true;
@@ -131,6 +139,140 @@ void memory_leak_check(goto_modelt &goto_model)
         body.insert_before_swap(it, assertion);
         it = std::next(it);
       }
+    }
+  }
+
+  goto_model.goto_functions.update();
+}
+
+/// Returns true when the instruction \p instruction may make the tracked
+/// object \p leak non-NULL.  These are the assignments that follow the calls
+/// to malloc, and calls to functions with a body, which may call malloc.
+/// The initialization (with NULL) and the assignments before the calls to
+/// free (which yield NULL or the previous value) preserve NULL.
+static bool may_set_tracked_object(
+  const symbol_exprt &leak,
+  const goto_programt::instructiont &instruction,
+  const goto_functionst &goto_functions)
+{
+  if(instruction.is_assign())
+  {
+    if(instruction.assign_lhs() != leak)
+      return false;
+
+    const auto &rhs = instruction.assign_rhs();
+
+    if(rhs.is_constant() && to_constant_expr(rhs).is_null_pointer())
+      return false; // initialization
+
+    if(
+      rhs.id() == ID_if && to_if_expr(rhs).true_case().is_constant() &&
+      to_constant_expr(to_if_expr(rhs).true_case()).is_null_pointer() &&
+      to_if_expr(rhs).false_case() == leak)
+    {
+      return false; // free
+    }
+
+    return true;
+  }
+  else if(instruction.is_function_call())
+  {
+    const auto &function = instruction.call_function();
+    if(function.id() != ID_symbol)
+      return true;
+    auto f_it =
+      goto_functions.function_map.find(to_symbol_expr(function).identifier());
+    return f_it == goto_functions.function_map.end() ||
+           f_it->second.body_available();
+  }
+  else
+    return false;
+}
+
+void memory_leak_assumptions(goto_modelt &goto_model)
+{
+  const auto f_it =
+    goto_model.goto_functions.function_map.find(goto_functionst::entry_point());
+
+  if(
+    f_it == goto_model.goto_functions.function_map.end() ||
+    !goto_model.symbol_table.has_symbol(
+      memory_leak_tracked_object_identifier()))
+  {
+    return;
+  }
+
+  const auto leak =
+    goto_model.symbol_table.lookup_ref(memory_leak_tracked_object_identifier())
+      .symbol_expr();
+  auto &body = f_it->second.body;
+  const auto null = null_pointer_exprt(to_pointer_type(leak.type()));
+
+  // Forward analysis: at which instructions is the tracked object NULL on
+  // all paths that reach them?  This holds after the initialization and
+  // until the first instruction that may set it.
+  using target_sett =
+    std::set<goto_programt::const_targett, goto_programt::target_less_than>;
+  target_sett maybe_set, reached;
+  std::vector<goto_programt::const_targett> queue;
+
+  auto add = [&](goto_programt::const_targett t, bool is_maybe_set)
+  {
+    if(is_maybe_set)
+    {
+      if(maybe_set.insert(t).second)
+        queue.push_back(t);
+      reached.insert(t);
+    }
+    else if(reached.insert(t).second)
+      queue.push_back(t);
+  };
+
+  if(body.instructions.empty())
+    return;
+
+  // The tracked object is unknown before the initialization.
+  add(body.instructions.begin(), true);
+
+  while(!queue.empty())
+  {
+    auto t = queue.back();
+    queue.pop_back();
+
+    bool out_maybe_set = maybe_set.find(t) != maybe_set.end();
+
+    if(t->is_assign() && t->assign_lhs() == leak)
+    {
+      const auto &rhs = t->assign_rhs();
+      if(rhs.is_constant() && to_constant_expr(rhs).is_null_pointer())
+        out_maybe_set = false;
+    }
+
+    if(may_set_tracked_object(leak, *t, goto_model.goto_functions))
+      out_maybe_set = true;
+
+    for(auto &successor : body.get_successors(t))
+      add(successor, out_maybe_set);
+  }
+
+  // Assume that the tracked object is NULL before the instructions that add
+  // a condition to the proof obligations, where this holds.
+  for(auto it = body.instructions.begin(); it != body.instructions.end(); it++)
+  {
+    if(
+      reached.find(it) == reached.end() ||
+      maybe_set.find(it) != maybe_set.end())
+    {
+      continue;
+    }
+
+    if((it->is_goto() && !it->condition().is_true()) || it->is_assume())
+    {
+      goto_programt assumption;
+      assumption.add(goto_programt::make_assumption(
+        equal_exprt(leak, null), it->source_location()));
+      body.insert_before_swap(it, assumption);
+      it++;
     }
   }
 
