@@ -1,0 +1,16 @@
+CORE
+undefined_shift1.c
+
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.undefined-shift\.1\] line 6 shift distance is negative in x >> d: REFUTED$
+^\[main\.undefined-shift\.2\] line 6 shift distance too large in x >> d: REFUTED$
+^\[main\.undefined-shift\.3\] line 7 shift distance is negative in u << 32: SUCCESS$
+^\[main\.undefined-shift\.4\] line 7 shift distance too large in u << 32: REFUTED$
+^\[main\.undefined-shift\.7\] line 8 shift operand is negative in x << 1: REFUTED$
+^\[main\.undefined-shift\.8\] line 11 shift distance is negative in u >> d: SUCCESS$
+^\[main\.undefined-shift\.9\] line 11 shift distance too large in u >> d: SUCCESS$
+^\[main\.undefined-shift\.10\] line 14 shift distance is negative in x << 2: SUCCESS$
+^\[main\.undefined-shift\.11\] line 14 shift distance too large in x << 2: SUCCESS$
+^\[main\.undefined-shift\.12\] line 14 shift operand is negative in x << 2: SUCCESS$
+--

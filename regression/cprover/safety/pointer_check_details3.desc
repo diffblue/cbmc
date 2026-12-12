@@ -1,0 +1,9 @@
+CORE
+pointer_check_details3.c
+--pointer-check-details
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.null\-pointer\.1\] line \d+ pointer p \+ (\(signed (long )*int\))?3 is not NULL: REFUTED$
+^\[main\.pointer\-lifetime\.1\] line \d+ pointer p \+ (\(signed (long )*int\))?3 points to a live object: SUCCESS$
+^\[main\.pointer\-bounds\.1\] line \d+ pointer p \+ (\(signed (long )*int\))?3 is within the bounds of its object: SUCCESS$
+--
