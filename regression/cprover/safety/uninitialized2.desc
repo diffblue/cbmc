@@ -1,0 +1,7 @@
+CORE
+uninitialized2.c
+--uninitialized-check --no-safety
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.uninitialized\.3\] line \d+ variable limit is initialized: SUCCESS$
+--
