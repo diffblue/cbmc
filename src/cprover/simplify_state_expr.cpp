@@ -23,10 +23,53 @@ Author: Daniel Kroening, dkr@amazon.com
 
 #include "may_alias.h"
 #include "may_be_same_object.h"
+#include "memory_leak_check.h"
 #include "sentinel_dll.h"
 #include "state.h"
 
 std::size_t allocate_counter = 0;
+
+/// Removes typecasts from pointer to pointer types from \p src.
+static const exprt &skip_pointer_typecasts(const exprt &src)
+{
+  if(
+    src.id() == ID_typecast && src.type().id() == ID_pointer &&
+    to_typecast_expr(src).op().type().id() == ID_pointer)
+  {
+    return skip_pointer_typecasts(to_typecast_expr(src).op());
+  }
+  else
+    return src;
+}
+
+/// Decides the equality of a fresh allocation \p allocate with \p other,
+/// when this follows from the memory model.
+/// \return false when \p other is NULL (allocation does not fail in this
+///   memory model) or is the value of the variable that tracks the object
+///   for the memory-leak check in the state of the allocation (that variable
+///   is NULL or points to a live object, and a fresh object is different);
+///   an empty optional otherwise.
+static std::optional<bool>
+allocation_equality(const allocate_exprt &allocate, const exprt &other)
+{
+  if(other.is_constant() && to_constant_expr(other).is_null_pointer())
+    return false;
+
+  if(other.id() == ID_evaluate)
+  {
+    const auto &evaluate_expr = to_evaluate_expr(other);
+    if(
+      evaluate_expr.state() == allocate.state() &&
+      evaluate_expr.address().id() == ID_object_address &&
+      to_object_address_expr(evaluate_expr.address()).object_identifier() ==
+        memory_leak_tracked_object_identifier())
+    {
+      return false;
+    }
+  }
+
+  return {};
+}
 
 exprt simplify_state_expr_node(
   exprt,
@@ -1063,6 +1106,21 @@ exprt simplify_state_expr_node(
   else if(src.id() == ID_equal)
   {
     const auto &equal_expr = to_equal_expr(src);
+
+    if(equal_expr.lhs().type().id() == ID_pointer)
+    {
+      // allocate(ς, s) = NULL --> false
+      // allocate(ς, s) = ς(tracked_object) --> false
+      const auto &lhs = skip_pointer_typecasts(equal_expr.lhs());
+      const auto &rhs = skip_pointer_typecasts(equal_expr.rhs());
+      std::optional<bool> result;
+      if(lhs.id() == ID_allocate)
+        result = allocation_equality(to_allocate_expr(lhs), rhs);
+      else if(rhs.id() == ID_allocate)
+        result = allocation_equality(to_allocate_expr(rhs), lhs);
+      if(result.has_value())
+        return make_boolean_expr(*result);
+    }
     if(
       equal_expr.lhs().id() == ID_pointer_object &&
       equal_expr.rhs().id() == ID_pointer_object)
