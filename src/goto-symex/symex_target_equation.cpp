@@ -637,7 +637,14 @@ void symex_target_equationt::convert_function_calls(
           const irep_idt identifier="symex::args::"+std::to_string(argument_count++);
           symbol_exprt symbol(identifier, arg.type());
 
-          equal_exprt eq(arg, symbol);
+          // Only the trace reads the new symbol. State the equality as its
+          // definition, with the symbol on the left as in an SSA assignment:
+          // decision procedures then bind the symbol to the value of `arg`
+          // (boolbvt::boolbv_set_equality_to_true,
+          // prop_conv_solvert::set_equality_to_true, and smt2_convt::set_to,
+          // which emits a define-fun) instead of adding new variables and an
+          // equality to the formula.
+          equal_exprt eq{symbol, arg};
           merge_irep(eq);
 
           decision_procedure.set_to(eq, true);
@@ -675,7 +682,8 @@ void symex_target_equationt::convert_io(decision_proceduret &decision_procedure)
             "symex::io::" + std::to_string(io_count++);
           symbol_exprt symbol(identifier, arg.type());
 
-          equal_exprt eq(arg, symbol);
+          // A definition of the new symbol, as in convert_function_calls.
+          equal_exprt eq{symbol, arg};
           merge_irep(eq);
 
           decision_procedure.set_to(eq, true);
