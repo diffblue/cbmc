@@ -1,0 +1,12 @@
+CORE
+nondet_in_loop1.c
+--no-safety
+^EXIT=6$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ property 1: DROPPED$
+--
+SUCCESS
+--
+nondet_in_loop1.c at the default unwinding, where the engine cannot get to
+the counterexample and gives up.  The point of the test is the disallowed
+pattern: giving up is a correct answer, claiming SUCCESS is not.

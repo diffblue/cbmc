@@ -1,0 +1,10 @@
+CORE
+nondet_in_loop2.c
+--no-safety
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ property 1: REFUTED$
+--
+--
+The unwound companion of nondet_in_loop1.c: two program locations give two
+nondeterminism symbols, and the assertion is refuted.

@@ -41,8 +41,18 @@ void propagate(
     std::cout << consolet::reset << '\n';
   }
 
-  for(const auto &implication : f.implications)
+  for(const auto &original_implication : f.implications)
   {
+    // Rename the nondeterministic choices this constraint quantifies over
+    // apart from those of any earlier use of it.  Without this, a path that
+    // traverses the same instruction twice -- which the loop limit allows --
+    // would propagate an obligation in which two independent choices are
+    // forced to be equal, and that obligation is weaker than the one the
+    // property needs.  The number of frames on the path identifies this step
+    // of the propagation, and is also what counterexample() uses to recover
+    // the renaming.
+    const auto implication = original_implication.renamed(work.path.size());
+
     if(verbose)
     {
       std::cout << consolet::green;
