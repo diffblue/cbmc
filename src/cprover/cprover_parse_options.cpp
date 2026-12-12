@@ -34,6 +34,7 @@ Author: Daniel Kroening, dkr@amazon.com
 #include <ansi-c/gcc_version.h>
 #include <langapi/mode.h>
 
+#include "c_library.h"
 #include "c_safety_checks.h"
 #include "format_hooks.h"
 #include "instrument_contracts.h"
@@ -149,6 +150,9 @@ int cprover_parse_optionst::main()
         ? static_cast<message_handlert &>(message_handler)
         : static_cast<message_handlert &>(null_message_handler);
 
+    if(!cmdline.isset("no-library"))
+      add_c_library(goto_model, message_handler);
+
     remove_function_pointers(
       remove_function_pointers_message_handler, goto_model, false);
 
@@ -170,7 +174,28 @@ int cprover_parse_optionst::main()
       instrument_contracts(goto_model);
 
     if(!cmdline.isset("no-safety"))
-      c_safety_checks(goto_model);
+    {
+      // The standard checks are those that cbmc performs by default.
+      const bool standard_checks = !cmdline.isset("no-standard-checks");
+
+      // --X-check enables the check, --no-X-check disables it, and
+      // --no-standard-checks changes the default to disabled.
+      auto check_enabled = [&cmdline, standard_checks](const std::string &check)
+      {
+        return (standard_checks || cmdline.isset(check.c_str())) &&
+               !cmdline.isset(("no-" + check).c_str());
+      };
+
+      c_safety_checks_optionst safety_options;
+      safety_options.bounds_check = check_enabled("bounds-check");
+      safety_options.pointer_check = check_enabled("pointer-check");
+      safety_options.div_by_zero_check = check_enabled("div-by-zero-check");
+      safety_options.signed_overflow_check =
+        check_enabled("signed-overflow-check");
+      safety_options.undefined_shift_check =
+        check_enabled("undefined-shift-check");
+      c_safety_checks(goto_model, safety_options);
+    }
 
     if(cmdline.isset("no-assertions"))
       no_assertions(goto_model);
@@ -323,6 +348,17 @@ void cprover_parse_optionst::help()
     " {y--inline} \t perform function call inlining before"
     " generating the formula\n"
     " {y--no-safety} \t disable safety checks\n"
+    " {y--no-standard-checks} \t disable the checks that are enabled by"
+    " default: bounds, pointer, division by zero, signed overflow and"
+    " undefined shift; these can then be enabled individually\n"
+    " {y--no-bounds-check} \t disable array bounds checks\n"
+    " {y--no-pointer-check} \t disable pointer checks\n"
+    " {y--no-div-by-zero-check} \t disable division by zero checks\n"
+    " {y--no-signed-overflow-check} \t disable signed arithmetic overflow"
+    " checks\n"
+    " {y--no-undefined-shift-check} \t disable checks for undefined"
+    " shifts\n"
+    " {y--no-library} \t do not model C library functions\n"
     " {y--contract} {ufunction} \t check contract of given function\n"
     " {y--outfile} {ufile-name} \t set output file for formula\n"
     " {y--smt2} \t output formula in SMT-LIB2 format\n"
