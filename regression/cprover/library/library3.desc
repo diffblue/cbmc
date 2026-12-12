@@ -3,6 +3,6 @@ library3.c
 --inline
 ^EXIT=0$
 ^SIGNAL=0$
-^\[main\.array_bounds\.2\] line \d+ array bounds in buf\[\(signed long int\)return_value_strcspn\]: SUCCESS$
+^\[main\.array_bounds\.2\] line \d+ array bounds in buf\[(\(signed (long )*int\))?return_value_strcspn\]: SUCCESS$
 ^\[main\.pointer\.1\] line \d+ pointer p safe: SUCCESS$
 --
