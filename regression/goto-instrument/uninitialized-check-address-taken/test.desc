@@ -1,0 +1,19 @@
+CORE
+main.c
+--uninitialized-check
+^\[main.uninitialized_local.\d+\] line 28 use of uninitialized local variable main::1::on_one_path: FAILURE$
+^\[main.uninitialized_local.\d+\] line 32 use of uninitialized local variable main::1::read_before: FAILURE$
+^\[main.uninitialized_local.\d+\] line 40 use of uninitialized local variable main::1::not_initialized: FAILURE$
+^\*\* 3 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+uninitialized local variable main::1::through_pointer: FAILURE
+uninitialized local variable main::1::buffer: FAILURE
+uninitialized local variable main::1::target: FAILURE
+^warning: ignoring
+--
+A local variable whose address is taken may be initialized through the
+pointer, and must not be reported as uninitialized after that point unless
+there is a path on which its address is not taken.
