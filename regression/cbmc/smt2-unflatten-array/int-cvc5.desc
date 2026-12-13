@@ -1,0 +1,12 @@
+CORE smt-backend no-new-smt
+int.c
+--little-endian --cvc5
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Reading an array from bits, smt2_convt builds the array using (as const ...)
+and (store ...). cvc5 requires the argument of (as const ...) to be a value,
+and rejected the formula, as this argument was the first element.
