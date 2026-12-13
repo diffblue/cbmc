@@ -71,5 +71,6 @@ var classgoto__programt =
     [ "swap", "classgoto__programt.html#ac89c7454e218845a8a3d1519a42dcdff", null ],
     [ "update", "classgoto__programt.html#a2d19ab1e24b01874b1371c8272da146b", null ],
     [ "validate", "classgoto__programt.html#a56f576871967591aa41da83f05639334", null ],
+    [ "validate_numbering", "classgoto__programt.html#a68dd78c137a9629343822a241c3ed273", null ],
     [ "instructions", "classgoto__programt.html#a02da75dda2bb6a101b93ebbca2e01ea1", null ]
 ];

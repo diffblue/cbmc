@@ -22,6 +22,7 @@ var classgoto__functionst =
     [ "update", "classgoto__functionst.html#ab0e44849e3d2a7afe582edb65c726b7e", null ],
     [ "update", "classgoto__functionst.html#ad696ab2eb02195f960a69e2c22a64c3f", null ],
     [ "validate", "classgoto__functionst.html#a8a0ae0ea67d46063134e153f900699ff", null ],
+    [ "validate_numbering", "classgoto__functionst.html#a4e9816918b3b68b6456273732b6571ed", null ],
     [ "function_map", "classgoto__functionst.html#a749020112f81660d0cd07a2cb2201cb9", null ],
     [ "unused_location_number", "classgoto__functionst.html#a5780f7ed89da29113a2732f27a543d6d", null ]
 ];

@@ -132,6 +132,8 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:a2388b1d8922bcaea275f2d4e8a941ba4" id="r_a2388b1d8922bcaea275f2d4e8a941ba4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2388b1d8922bcaea275f2d4e8a941ba4">instrument_other_functions</a> ()</td></tr>
 <tr class="memitem:a459ee29c5f07446dade2198a23d0493e" id="r_a459ee29c5f07446dade2198a23d0493e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a459ee29c5f07446dade2198a23d0493e">reinitialize_model</a> ()</td></tr>
 <tr class="memdesc:a459ee29c5f07446dade2198a23d0493e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Re-initialise the GOTO model.  <br /></td></tr>
+<tr class="memitem:ab5e68bbb5afae82047a347c4b8ccfbf8" id="r_ab5e68bbb5afae82047a347c4b8ccfbf8"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab5e68bbb5afae82047a347c4b8ccfbf8">check_numbering</a> (const std::string &amp;stage)</td></tr>
+<tr class="memdesc:ab5e68bbb5afae82047a347c4b8ccfbf8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks that every function body of the model has valid instruction numbers, as computed by <span class="tt"><a class="el" href="classgoto__functionst.html#ab0e44849e3d2a7afe582edb65c726b7e">goto_functionst::update</a></span>.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
@@ -234,11 +236,48 @@ Protected Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="dfcc_8cpp_source.html#l00121">121</a> of file <a class="el" href="dfcc_8cpp_source.html">dfcc.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc_8cpp_source.html#l00122">122</a> of file <a class="el" href="dfcc_8cpp_source.html">dfcc.cpp</a>.</p>
 
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="ab5e68bbb5afae82047a347c4b8ccfbf8" name="ab5e68bbb5afae82047a347c4b8ccfbf8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab5e68bbb5afae82047a347c4b8ccfbf8">&#9670;&#160;</a></span>check_numbering()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void dfcct::check_numbering </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>stage</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Checks that every function body of the model has valid instruction numbers, as computed by <span class="tt"><a class="el" href="classgoto__functionst.html#ab0e44849e3d2a7afe582edb65c726b7e">goto_functionst::update</a></span>. </p>
+<p>DFCC keeps this invariant between its stages, see <a class="el" href="classdfcc__instrumentt.html#a539800a10dca33442780a59aa46eea86">dfcc_instrumentt::instrument_goto_function</a>.</p>
+<p>A violation is a bug in the transformation, not in the user's program, so it is reported as a failed invariant.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">stage</td><td>name of the stage that has just finished, for the diagnostics </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definition at line <a class="el" href="dfcc_8cpp_source.html#l00502">502</a> of file <a class="el" href="dfcc_8cpp_source.html">dfcc.cpp</a>.</p>
+
+</div>
+</div>
 <a id="a866e917d642e523a0efa4019dde9d61e" name="a866e917d642e523a0efa4019dde9d61e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a866e917d642e523a0efa4019dde9d61e">&#9670;&#160;</a></span>check_transform_goto_model_preconditions()</h2>
 
@@ -276,7 +315,7 @@ Protected Attributes</h2></td></tr>
 <li>all symbols of <span class="tt"><a class="el" href="#a47e707c9ff690b90c4cc48c17e4a94ea">to_exclude_from_nondet_static</a></span> exist in the model. </li>
 </ul>
 
-<p class="definition">Definition at line <a class="el" href="dfcc_8cpp_source.html#l00172">172</a> of file <a class="el" href="dfcc_8cpp_source.html">dfcc.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc_8cpp_source.html#l00173">173</a> of file <a class="el" href="dfcc_8cpp_source.html">dfcc.cpp</a>.</p>
 
 </div>
 </div>
@@ -303,7 +342,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc_8cpp_source.html#l00360">360</a> of file <a class="el" href="dfcc_8cpp_source.html">dfcc.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc_8cpp_source.html#l00361">361</a> of file <a class="el" href="dfcc_8cpp_source.html">dfcc.cpp</a>.</p>
 
 </div>
 </div>
@@ -330,7 +369,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc_8cpp_source.html#l00501">501</a> of file <a class="el" href="dfcc_8cpp_source.html">dfcc.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc_8cpp_source.html#l00518">518</a> of file <a class="el" href="dfcc_8cpp_source.html">dfcc.cpp</a>.</p>
 
 </div>
 </div>
@@ -357,7 +396,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc_8cpp_source.html#l00373">373</a> of file <a class="el" href="dfcc_8cpp_source.html">dfcc.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc_8cpp_source.html#l00374">374</a> of file <a class="el" href="dfcc_8cpp_source.html">dfcc.cpp</a>.</p>
 
 </div>
 </div>
@@ -384,7 +423,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc_8cpp_source.html#l00333">333</a> of file <a class="el" href="dfcc_8cpp_source.html">dfcc.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc_8cpp_source.html#l00334">334</a> of file <a class="el" href="dfcc_8cpp_source.html">dfcc.cpp</a>.</p>
 
 </div>
 </div>
@@ -418,7 +457,7 @@ Protected Attributes</h2></td></tr>
 <p>Partitions the function symbols of the symbol table into pure contracts and other function symbols. </p>
 <p>The latter are the functions that are reachable from the entry point or from the clauses of a contract. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc_8cpp_source.html#l00299">299</a> of file <a class="el" href="dfcc_8cpp_source.html">dfcc.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc_8cpp_source.html#l00300">300</a> of file <a class="el" href="dfcc_8cpp_source.html">dfcc.cpp</a>.</p>
 
 </div>
 </div>
@@ -469,7 +508,7 @@ Protected Attributes</h2></td></tr>
 <li>call generate_ansi_c_start_function Make all user-defined statics nondet. Other statics added by the instrumentation will be unaffected because they are tagged with ID_C_no_nondet_initialization when created Update statics and static function maps </li>
 </ul>
 
-<p class="definition">Definition at line <a class="el" href="dfcc_8cpp_source.html#l00576">576</a> of file <a class="el" href="dfcc_8cpp_source.html">dfcc.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc_8cpp_source.html#l00604">604</a> of file <a class="el" href="dfcc_8cpp_source.html">dfcc.cpp</a>.</p>
 
 </div>
 </div>
@@ -508,7 +547,7 @@ Protected Attributes</h2></td></tr>
 <li>specialise the instrumentation functions by unwinding loops they contain to the maximum size of any assigns clause involved in the model. </li>
 </ul>
 
-<p class="definition">Definition at line <a class="el" href="dfcc_8cpp_source.html#l00521">521</a> of file <a class="el" href="dfcc_8cpp_source.html">dfcc.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc_8cpp_source.html#l00541">541</a> of file <a class="el" href="dfcc_8cpp_source.html">dfcc.cpp</a>.</p>
 
 </div>
 </div>
@@ -535,7 +574,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc_8cpp_source.html#l00385">385</a> of file <a class="el" href="dfcc_8cpp_source.html">dfcc.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc_8cpp_source.html#l00386">386</a> of file <a class="el" href="dfcc_8cpp_source.html">dfcc.cpp</a>.</p>
 
 </div>
 </div>
@@ -562,7 +601,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc_8cpp_source.html#l00431">431</a> of file <a class="el" href="dfcc_8cpp_source.html">dfcc.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc_8cpp_source.html#l00432">432</a> of file <a class="el" href="dfcc_8cpp_source.html">dfcc.cpp</a>.</p>
 
 </div>
 </div>
@@ -589,7 +628,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc_8cpp_source.html#l00414">414</a> of file <a class="el" href="dfcc_8cpp_source.html">dfcc.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc_8cpp_source.html#l00415">415</a> of file <a class="el" href="dfcc_8cpp_source.html">dfcc.cpp</a>.</p>
 
 </div>
 </div>

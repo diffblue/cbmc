@@ -1,5 +1,7 @@
 var NAVTREEINDEX129 =
 {
+"pointer__predicates_8h.html#a03b416de1d698416f9155220667b0c49":[6,0,2,30,166,11],
+"pointer__predicates_8h.html#a1579332740730bec2ce3fce72fe9f408":[6,0,2,30,166,5],
 "pointer__predicates_8h.html#a4f4f8c2889a0c8ee9c61a7389bd29cbc":[6,0,2,30,166,8],
 "pointer__predicates_8h.html#a517bf9699d30f655a00cb661c1ca8035":[6,0,2,30,166,3],
 "pointer__predicates_8h.html#a62fc3446bf06c94b641130c95e629e11":[6,0,2,30,166,9],
@@ -247,7 +249,5 @@ var NAVTREEINDEX129 =
 "qdimacs__cnf_8cpp.html":[6,0,2,27,5,17],
 "qdimacs__cnf_8cpp_source.html":[6,0,2,27,5,17],
 "qdimacs__cnf_8h.html":[6,0,2,27,5,18],
-"qdimacs__cnf_8h_source.html":[6,0,2,27,5,18],
-"qdimacs__core_8cpp.html":[6,0,2,27,5,19],
-"qdimacs__core_8cpp_source.html":[6,0,2,27,5,19]
+"qdimacs__cnf_8h_source.html":[6,0,2,27,5,18]
 };

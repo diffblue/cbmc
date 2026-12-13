@@ -1,5 +1,7 @@
 var NAVTREEINDEX75 =
 {
+"count__eloc_8cpp.html#a7d7ed3590aebbd8b813f24663638a7c1":[6,0,2,15,13,3],
+"count__eloc_8cpp.html#abc31b25b5769afdff83ae4b0f4f2b0a8":[6,0,2,15,13,7],
 "count__eloc_8cpp.html#ae8930a54a21dfce083a7f666cab3e35b":[6,0,2,15,13,0],
 "count__eloc_8cpp.html#af3e9e5d2454b15ab1888fad888845ae3":[6,0,2,15,13,5],
 "count__eloc_8cpp_source.html":[6,0,2,15,13],
@@ -247,7 +249,5 @@ var NAVTREEINDEX75 =
 "cpp__language_8cpp.html#a46860937972e0c9a30e5ed94810893de":[6,0,2,5,22,0],
 "cpp__language_8cpp_source.html":[6,0,2,5,22],
 "cpp__language_8h.html":[6,0,2,5,23],
-"cpp__language_8h.html#a46860937972e0c9a30e5ed94810893de":[6,0,2,5,23,1],
-"cpp__language_8h_source.html":[6,0,2,5,23],
-"cpp__linkage__spec_8h.html":[6,0,2,5,24]
+"cpp__language_8h.html#a46860937972e0c9a30e5ed94810893de":[6,0,2,5,23,1]
 };

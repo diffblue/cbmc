@@ -1,5 +1,7 @@
 var NAVTREEINDEX78 =
 {
+"dfcc__contract__handler_8h_source.html":[6,0,2,15,1,1,11],
+"dfcc__contract__mode_8cpp.html":[6,0,2,15,1,1,12],
 "dfcc__contract__mode_8cpp.html#a442df202ab1db0c45b78cd2a4d411438":[6,0,2,15,1,1,12,1],
 "dfcc__contract__mode_8cpp.html#a95135a6fb60cd9cfa8e6ccb6f8e3e097":[6,0,2,15,1,1,12,0],
 "dfcc__contract__mode_8cpp_source.html":[6,0,2,15,1,1,12],
@@ -247,7 +249,5 @@ var NAVTREEINDEX78 =
 "dimacs__cnf_8h.html":[6,0,2,27,7,5],
 "dimacs__cnf_8h_source.html":[6,0,2,27,7,5],
 "dir_034d9ce8f5e904bef115a46acd2961c1.html":[6,0,2,15,2],
-"dir_03d682e021e4c6309d130abf57ca5133.html":[6,0,1,0,4],
-"dir_07fb78a0b4d496699ca5c92e9ebaed68.html":[6,0,2,18],
-"dir_0ae8a7d84de7430323d0a8da6a53a1ca.html":[6,0,2,26]
+"dir_03d682e021e4c6309d130abf57ca5133.html":[6,0,1,0,4]
 };

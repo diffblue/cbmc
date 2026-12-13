@@ -100,6 +100,7 @@ $(function(){initNavTree('dfcc_8cpp.html','',''); });
 <div class="contents">
 <div class="textblock"><code>#include &quot;<a class="el" href="dfcc_8h_source.html">dfcc.h</a>&quot;</code><br />
 <code>#include &lt;<a class="el" href="config_8h_source.html">util/config.h</a>&gt;</code><br />
+<code>#include &lt;<a class="el" href="src_2util_2invariant_8h_source.html">util/invariant.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="prefix_8h_source.html">util/prefix.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="string__utils_8h_source.html">util/string_utils.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="remove__skip_8h_source.html">goto-programs/remove_skip.h</a>&gt;</code><br />
@@ -117,7 +118,7 @@ $(function(){initNavTree('dfcc_8cpp.html','',''); });
 <div id="dynsection-0-summary" class="dynsummary" style="display:block;">
 </div>
 <div id="dynsection-0-content" class="dyncontent" style="display:none;">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="dfcc_8cpp__incl.svg" width="4088" height="730"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="dfcc_8cpp__incl.svg" width="4475" height="730"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div>
 <p><a href="dfcc_8cpp_source.html">Go to the source code of this file.</a></p>
@@ -164,7 +165,7 @@ Functions</h2></td></tr>
 <p>DFCC evaluates requires and ensures clauses against a write set, and passes that write set to the functions that these clauses call. Instrumenting these functions makes them check their assignments against that write set, so that side effects are reported: requires and ensures clauses must not assign to a global variable, for example.</p>
 <p>All contracts of the symbol table are scanned, also those that are neither checked nor replaced. The contracts that are used as function pointer contracts are only discovered during instrumentation, which is too late to add functions to the set of functions to instrument. Functions that only unused contracts refer to are thus instrumented needlessly, and <span class="tt"><a class="el" href="remove__unused__functions_8cpp.html#a7c6887237c7a8c11e740af84c9c2a527">remove_unused_functions</a></span> removes them later. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc_8cpp_source.html#l00278">278</a> of file <a class="el" href="dfcc_8cpp_source.html">dfcc.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc_8cpp_source.html#l00279">279</a> of file <a class="el" href="dfcc_8cpp_source.html">dfcc.cpp</a>.</p>
 
 </div>
 </div>
@@ -202,7 +203,7 @@ Functions</h2></td></tr>
 
 <p>Adds to <code class="param">dest</code> the functions (other than contracts) of <code class="param">symbol_table</code> that <code class="param">irep</code> refers to. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc_8cpp_source.html#l00238">238</a> of file <a class="el" href="dfcc_8cpp_source.html">dfcc.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc_8cpp_source.html#l00239">239</a> of file <a class="el" href="dfcc_8cpp_source.html">dfcc.cpp</a>.</p>
 
 </div>
 </div>
@@ -229,7 +230,7 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc_8cpp_source.html#l00054">54</a> of file <a class="el" href="dfcc_8cpp_source.html">dfcc.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc_8cpp_source.html#l00055">55</a> of file <a class="el" href="dfcc_8cpp_source.html">dfcc.cpp</a>.</p>
 
 </div>
 </div>

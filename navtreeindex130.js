@@ -1,5 +1,7 @@
 var NAVTREEINDEX130 =
 {
+"qdimacs__core_8cpp.html":[6,0,2,27,5,19],
+"qdimacs__core_8cpp_source.html":[6,0,2,27,5,19],
 "qdimacs__core_8h.html":[6,0,2,27,5,20],
 "qdimacs__core_8h_source.html":[6,0,2,27,5,20],
 "race__check_8cpp.html":[6,0,2,15,79],
@@ -247,7 +249,5 @@ var NAVTREEINDEX130 =
 "remove__java__new_8cpp.html#a2097db6f2454297fe904b3be2d7d2185":[6,0,1,0,1,109,4],
 "remove__java__new_8cpp.html#a4abba55ac842ab305a4cd13942ca7561":[6,0,1,0,1,109,1],
 "remove__java__new_8cpp.html#adf7fbd0d4982ca81db2145a8cc88af8d":[6,0,1,0,1,109,2],
-"remove__java__new_8cpp_source.html":[6,0,1,0,1,109],
-"remove__java__new_8h.html":[6,0,1,0,1,110],
-"remove__java__new_8h.html#a30bdb44a630f8c0fd6efe84cda24305f":[6,0,1,0,1,110,0]
+"remove__java__new_8cpp_source.html":[6,0,1,0,1,109]
 };

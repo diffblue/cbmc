@@ -206,6 +206,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:ae819eb99f475b1fe83147d077e43922d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Syntactic equality: two <a class="el" href="classgoto__programt.html" title="A generic container class for the GOTO intermediate representation of one function.">goto_programt</a> are equal if, and only if, they have the same number of instructions, each pair of instructions compares equal, and relative jumps have the same distance.  <br /></td></tr>
 <tr class="memitem:a56f576871967591aa41da83f05639334" id="r_a56f576871967591aa41da83f05639334"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a56f576871967591aa41da83f05639334">validate</a> (const <a class="el" href="classnamespacet.html">namespacet</a> &amp;ns, const <a class="el" href="validation__mode_8h.html#a5b0354803e00f78ad34e28f69aff6ea9">validation_modet</a> vm) const</td></tr>
 <tr class="memdesc:a56f576871967591aa41da83f05639334"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check that the goto program is well-formed.  <br /></td></tr>
+<tr class="memitem:a68dd78c137a9629343822a241c3ed273" id="r_a68dd78c137a9629343822a241c3ed273"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a68dd78c137a9629343822a241c3ed273">validate_numbering</a> (const <a class="el" href="validation__mode_8h.html#a5b0354803e00f78ad34e28f69aff6ea9">validation_modet</a> vm) const</td></tr>
+<tr class="memdesc:a68dd78c137a9629343822a241c3ed273"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check that the numbers computed by <a class="el" href="#a2d19ab1e24b01874b1371c8272da146b">update()</a> are valid: location numbers strictly increase along the instructions (gaps are allowed), target numbers are 1, 2, 3, ... on the jump targets, loop numbers are 0, 1, 2, ... on the backwards gotos, and the incoming edges are the predecessors.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
@@ -612,7 +614,7 @@ Public Attributes</h2></td></tr>
 
 <p>Compute for each instruction the set of instructions it is a successor of. </p>
 
-<p class="definition">Definition at line <a class="el" href="goto__program_8cpp_source.html#l00752">752</a> of file <a class="el" href="goto__program_8cpp_source.html">goto_program.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__program_8cpp_source.html#l00755">755</a> of file <a class="el" href="goto__program_8cpp_source.html">goto_program.cpp</a>.</p>
 
 </div>
 </div>
@@ -693,7 +695,7 @@ Public Attributes</h2></td></tr>
 <p>Assign each loop in the goto program a unique index.</p>
 <p>Every backwards goto is considered a loop. The loops are numbered starting from zero and in the order they appear in the goto program. </p>
 
-<p class="definition">Definition at line <a class="el" href="goto__program_8cpp_source.html#l00611">611</a> of file <a class="el" href="goto__program_8cpp_source.html">goto_program.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__program_8cpp_source.html#l00614">614</a> of file <a class="el" href="goto__program_8cpp_source.html">goto_program.cpp</a>.</p>
 
 </div>
 </div>
@@ -716,7 +718,7 @@ Public Attributes</h2></td></tr>
 <p>Assign each target (i.e., an instruction that is in the <span class="tt">targets</span> list of another instruction) a unique index.</p>
 <p>Instructions that are not targets get target number <a class="el" href="classgoto__programt_1_1instructiont.html#aa5b3e59c3470dd63b6b3b0c4bc9e527f" title="Uniquely identify an invalid target or location.">instructiont::nil_target</a>. The targets are numbered starting from one and in the order they appear in the goto program. An instruction is considered a target if it is the target of a control-flow instruction (either GOTO or START_THREAD), i.e., it is contained in the <span class="tt">targets</span> list of those instructions. Instructions that are reached via straight-line control flow (fall-through for GOTO instructions) only are not considered targets. </p>
 
-<p class="definition">Definition at line <a class="el" href="goto__program_8cpp_source.html#l00647">647</a> of file <a class="el" href="goto__program_8cpp_source.html">goto_program.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__program_8cpp_source.html#l00650">650</a> of file <a class="el" href="goto__program_8cpp_source.html">goto_program.cpp</a>.</p>
 
 </div>
 </div>
@@ -803,7 +805,7 @@ Public Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="goto__program_8cpp_source.html#l00701">701</a> of file <a class="el" href="goto__program_8cpp_source.html">goto_program.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__program_8cpp_source.html#l00704">704</a> of file <a class="el" href="goto__program_8cpp_source.html">goto_program.cpp</a>.</p>
 
 </div>
 </div>
@@ -916,7 +918,7 @@ Public Attributes</h2></td></tr>
 
 <p>Syntactic equality: two <a class="el" href="classgoto__programt.html" title="A generic container class for the GOTO intermediate representation of one function.">goto_programt</a> are equal if, and only if, they have the same number of instructions, each pair of instructions compares equal, and relative jumps have the same distance. </p>
 
-<p class="definition">Definition at line <a class="el" href="goto__program_8cpp_source.html#l01140">1140</a> of file <a class="el" href="goto__program_8cpp_source.html">goto_program.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__program_8cpp_source.html#l01247">1247</a> of file <a class="el" href="goto__program_8cpp_source.html">goto_program.cpp</a>.</p>
 
 </div>
 </div>
@@ -937,7 +939,7 @@ Public Attributes</h2></td></tr>
 
 <p>get the variables in decl statements </p>
 
-<p class="definition">Definition at line <a class="el" href="goto__program_8cpp_source.html#l00319">319</a> of file <a class="el" href="goto__program_8cpp_source.html">goto_program.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__program_8cpp_source.html#l00322">322</a> of file <a class="el" href="goto__program_8cpp_source.html">goto_program.cpp</a>.</p>
 
 </div>
 </div>
@@ -1032,7 +1034,7 @@ template&lt;typename Target&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>List of control-flow successors of the pointed-to goto program instruction </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l01125">1125</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l01137">1137</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
 
 </div>
 </div>
@@ -1054,7 +1056,7 @@ template&lt;typename Target&gt; </div>
 <p>Does the goto program have an assertion? </p>
 <p>Returns true if the goto program includes an <span class="tt"><a class="el" href="goto__program_8h.html#a9e03d66cd12c59d9d3daad1ec6296beba61d9e0e93eb9635173764c5ba45666f1">ASSERT</a></span> instruction the guard of which is not trivially true. </p>
 
-<p class="definition">Definition at line <a class="el" href="goto__program_8cpp_source.html#l00742">742</a> of file <a class="el" href="goto__program_8cpp_source.html">goto_program.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__program_8cpp_source.html#l00745">745</a> of file <a class="el" href="goto__program_8cpp_source.html">goto_program.cpp</a>.</p>
 
 </div>
 </div>
@@ -1350,7 +1352,7 @@ template&lt;typename Target&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l00932">932</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l00944">944</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
 
 </div>
 </div>
@@ -1383,7 +1385,7 @@ template&lt;typename Target&gt; </div>
 
 <p>Create an assignment instruction. </p>
 
-<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l01064">1064</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l01076">1076</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
 
 </div>
 </div>
@@ -1421,7 +1423,7 @@ template&lt;typename Target&gt; </div>
 
 <p>Create an assignment instruction. </p>
 
-<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l01072">1072</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l01084">1084</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
 
 </div>
 </div>
@@ -1452,7 +1454,7 @@ template&lt;typename Target&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l00944">944</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l00956">956</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
 
 </div>
 </div>
@@ -1479,7 +1481,7 @@ template&lt;typename Target&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l00978">978</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l00990">990</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
 
 </div>
 </div>
@@ -1506,7 +1508,7 @@ template&lt;typename Target&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l00989">989</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l01001">1001</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
 
 </div>
 </div>
@@ -1533,7 +1535,7 @@ template&lt;typename Target&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l00922">922</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l00934">934</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
 
 </div>
 </div>
@@ -1564,7 +1566,7 @@ template&lt;typename Target&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l00970">970</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l00982">982</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
 
 </div>
 </div>
@@ -1595,7 +1597,7 @@ template&lt;typename Target&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l01081">1081</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l01093">1093</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
 
 </div>
 </div>
@@ -1626,7 +1628,7 @@ template&lt;typename Target&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l00963">963</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l00975">975</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
 
 </div>
 </div>
@@ -1653,7 +1655,7 @@ template&lt;typename Target&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l01000">1000</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l01012">1012</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
 
 </div>
 </div>
@@ -1686,7 +1688,7 @@ template&lt;typename Target&gt; </div>
 
 <p>Create a function call instruction. </p>
 
-<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l01089">1089</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l01101">1101</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
 
 </div>
 </div>
@@ -1729,7 +1731,7 @@ template&lt;typename Target&gt; </div>
 
 <p>Create a function call instruction. </p>
 
-<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l01097">1097</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l01109">1109</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
 
 </div>
 </div>
@@ -1765,7 +1767,7 @@ template&lt;typename Target&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l01050">1050</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l01062">1062</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
 
 </div>
 </div>
@@ -1796,7 +1798,7 @@ template&lt;typename Target&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l01038">1038</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l01050">1050</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
 
 </div>
 </div>
@@ -1827,7 +1829,7 @@ template&lt;typename Target&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__program_8cpp_source.html#l00033">33</a> of file <a class="el" href="goto__program_8cpp_source.html">goto_program.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__program_8cpp_source.html#l00036">36</a> of file <a class="el" href="goto__program_8cpp_source.html">goto_program.cpp</a>.</p>
 
 </div>
 </div>
@@ -1858,7 +1860,7 @@ template&lt;typename Target&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l01010">1010</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l01022">1022</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
 
 </div>
 </div>
@@ -1885,7 +1887,7 @@ template&lt;typename Target&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l01024">1024</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l01036">1036</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
 
 </div>
 </div>
@@ -1912,7 +1914,7 @@ template&lt;typename Target&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l00900">900</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l00912">912</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
 
 </div>
 </div>
@@ -1943,7 +1945,7 @@ template&lt;typename Target&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l00956">956</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l00968">968</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
 
 </div>
 </div>
@@ -2003,7 +2005,7 @@ template&lt;typename Target&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l00873">873</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l00885">885</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
 
 </div>
 </div>
@@ -2030,7 +2032,7 @@ template&lt;typename Target&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l00890">890</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l00902">902</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
 
 </div>
 </div>
@@ -2057,7 +2059,7 @@ template&lt;typename Target&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l00911">911</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l00923">923</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
 
 </div>
 </div>
@@ -2130,7 +2132,7 @@ template&lt;typename Target&gt; </div>
 
 <p>Output goto-program to given stream. </p>
 
-<p class="definition">Definition at line <a class="el" href="goto__program_8cpp_source.html#l00627">627</a> of file <a class="el" href="goto__program_8cpp_source.html">goto_program.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__program_8cpp_source.html#l00630">630</a> of file <a class="el" href="goto__program_8cpp_source.html">goto_program.cpp</a>.</p>
 
 </div>
 </div>
@@ -2180,7 +2182,7 @@ template&lt;typename Target&gt; </div>
 
 <p>Update all indices. </p>
 
-<p class="definition">Definition at line <a class="el" href="goto__program_8cpp_source.html#l00619">619</a> of file <a class="el" href="goto__program_8cpp_source.html">goto_program.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__program_8cpp_source.html#l00622">622</a> of file <a class="el" href="goto__program_8cpp_source.html">goto_program.cpp</a>.</p>
 
 </div>
 </div>
@@ -2215,6 +2217,29 @@ template&lt;typename Target&gt; </div>
 <p>The validation mode indicates whether well-formedness check failures are reported via DATA_INVARIANT violations or exceptions. </p>
 
 <p class="definition">Definition at line <a class="el" href="goto__program_8h_source.html#l00865">865</a> of file <a class="el" href="goto__program_8h_source.html">goto_program.h</a>.</p>
+
+</div>
+</div>
+<a id="a68dd78c137a9629343822a241c3ed273" name="a68dd78c137a9629343822a241c3ed273"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a68dd78c137a9629343822a241c3ed273">&#9670;&#160;</a></span>validate_numbering()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void goto_programt::validate_numbering </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="validation__mode_8h.html#a5b0354803e00f78ad34e28f69aff6ea9">validation_modet</a></td>          <td class="paramname"><span class="paramname"><em>vm</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Check that the numbers computed by <a class="el" href="#a2d19ab1e24b01874b1371c8272da146b">update()</a> are valid: location numbers strictly increase along the instructions (gaps are allowed), target numbers are 1, 2, 3, ... on the jump targets, loop numbers are 0, 1, 2, ... on the backwards gotos, and the incoming edges are the predecessors. </p>
+<p>This does not check that location numbers are unique across the functions of a program, see <a class="el" href="classgoto__functionst.html#a4e9816918b3b68b6456273732b6571ed">goto_functionst::validate_numbering</a>.</p>
+<p>The validation mode indicates whether well-formedness check failures are reported via DATA_INVARIANT violations or exceptions. </p>
+
+<p class="definition">Definition at line <a class="el" href="goto__program_8cpp_source.html#l00775">775</a> of file <a class="el" href="goto__program_8cpp_source.html">goto_program.cpp</a>.</p>
 
 </div>
 </div>
