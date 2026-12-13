@@ -175,8 +175,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a20733d1151343e04f1fc937e219dd7a9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Merges an entire existing <a class="el" href="classvalue__sett.html" title="State type in value_set_domaint, used in value-set analysis and goto-symex.">value_sett</a>'s data into this one.  <br /></td></tr>
 <tr class="memitem:ad3e54193b046f37d1d653e835c9dbaa7" id="r_ad3e54193b046f37d1d653e835c9dbaa7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad3e54193b046f37d1d653e835c9dbaa7">guard</a> (const <a class="el" href="classexprt.html">exprt</a> &amp;expr, const <a class="el" href="classnamespacet.html">namespacet</a> &amp;ns)</td></tr>
 <tr class="memdesc:ad3e54193b046f37d1d653e835c9dbaa7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Transforms this value-set by assuming an expression holds.  <br /></td></tr>
-<tr class="memitem:afeadd46fa0d9a52d999bbadd613df7c9" id="r_afeadd46fa0d9a52d999bbadd613df7c9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afeadd46fa0d9a52d999bbadd613df7c9">apply_code</a> (const <a class="el" href="classcodet.html">codet</a> &amp;code, const <a class="el" href="classnamespacet.html">namespacet</a> &amp;ns)</td></tr>
-<tr class="memdesc:afeadd46fa0d9a52d999bbadd613df7c9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Transforms this value-set by executing a given statement against it.  <br /></td></tr>
+<tr class="memitem:a93530ce1819f7f3630db480501592de5" id="r_a93530ce1819f7f3630db480501592de5"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a93530ce1819f7f3630db480501592de5">apply_decl</a> (const <a class="el" href="classsymbol__exprt.html">symbol_exprt</a> &amp;symbol, const <a class="el" href="classnamespacet.html">namespacet</a> &amp;ns)</td></tr>
+<tr class="memdesc:a93530ce1819f7f3630db480501592de5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Transforms this value-set by executing a given DECL instruction against it.  <br /></td></tr>
+<tr class="memitem:a1dcedcf5eeab137f7cc7585440de11c3" id="r_a1dcedcf5eeab137f7cc7585440de11c3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1dcedcf5eeab137f7cc7585440de11c3">apply_set_return_value</a> (const <a class="el" href="classexprt.html">exprt</a> &amp;value, const <a class="el" href="classnamespacet.html">namespacet</a> &amp;ns)</td></tr>
+<tr class="memdesc:a1dcedcf5eeab137f7cc7585440de11c3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Transforms this value-set by executing a given SET_RETURN_VALUE instruction against it.  <br /></td></tr>
 <tr class="memitem:ab5c3e258bddbba1171d1243119ae4d8e" id="r_ab5c3e258bddbba1171d1243119ae4d8e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab5c3e258bddbba1171d1243119ae4d8e">assign</a> (const <a class="el" href="classexprt.html">exprt</a> &amp;lhs, const <a class="el" href="classexprt.html">exprt</a> &amp;rhs, const <a class="el" href="classnamespacet.html">namespacet</a> &amp;ns, bool is_simplified, bool add_to_sets)</td></tr>
 <tr class="memdesc:ab5c3e258bddbba1171d1243119ae4d8e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Transforms this value-set by executing executing the assignment <span class="tt">lhs := rhs</span> against it.  <br /></td></tr>
 <tr class="memitem:aec26c47424113b672975f037259d8ecc" id="r_aec26c47424113b672975f037259d8ecc"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aec26c47424113b672975f037259d8ecc">do_function_call</a> (const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;function, const <a class="el" href="classexprt.html#a10c073e5cdd14b181d56cf53def8b378">exprt::operandst</a> &amp;arguments, const <a class="el" href="classnamespacet.html">namespacet</a> &amp;ns)</td></tr>
@@ -222,8 +224,6 @@ Protected Member Functions</h2></td></tr>
 <tr class="memdesc:a49670e50ab454ad45771d2f31d44cf45"><td class="mdescLeft">&#160;</td><td class="mdescRight">Subclass customisation point for recursion over RHS expression.  <br /></td></tr>
 <tr class="memitem:abee3b57b6c06fd65f68fbfc3a0dcb7d5" id="r_abee3b57b6c06fd65f68fbfc3a0dcb7d5"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abee3b57b6c06fd65f68fbfc3a0dcb7d5">assign_rec</a> (const <a class="el" href="classexprt.html">exprt</a> &amp;lhs, const <a class="el" href="#abb2dc066654abb235711fa84799fc148">object_mapt</a> &amp;values_rhs, const std::string &amp;suffix, const <a class="el" href="classnamespacet.html">namespacet</a> &amp;ns, bool add_to_sets)</td></tr>
 <tr class="memdesc:abee3b57b6c06fd65f68fbfc3a0dcb7d5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Subclass customisation point for recursion over LHS expression:  <br /></td></tr>
-<tr class="memitem:a062328a57c55899ca1d2f3586f2964e9" id="r_a062328a57c55899ca1d2f3586f2964e9"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a062328a57c55899ca1d2f3586f2964e9">apply_code_rec</a> (const <a class="el" href="classcodet.html">codet</a> &amp;code, const <a class="el" href="classnamespacet.html">namespacet</a> &amp;ns)</td></tr>
-<tr class="memdesc:a062328a57c55899ca1d2f3586f2964e9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Subclass customisation point for applying code to this domain:  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
@@ -498,7 +498,7 @@ y = new B;
 <p>Subclass customisation point to filter or otherwise alter the value-set returned from get_value_set before it is passed into assign. </p>
 <p>For example, this is used in one subclass to tag and thus differentiate values that originated in a particular place, vs. those that have been copied. </p>
 
-<p class="definition">Definition at line <a class="el" href="value__set_8h_source.html#l00499">499</a> of file <a class="el" href="value__set_8h_source.html">value_set.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="value__set_8h_source.html#l00493">493</a> of file <a class="el" href="value__set_8h_source.html">value_set.h</a>.</p>
 
 </div>
 </div>
@@ -537,23 +537,20 @@ y = new B;
 <p>Subclass customisation point to apply global side-effects to this domain, after RHS values are read but before they are written. </p>
 <p>For example, this is used in a recency-analysis plugin to demote existing most-recent objects to general case ones. </p>
 
-<p class="definition">Definition at line <a class="el" href="value__set_8h_source.html#l00513">513</a> of file <a class="el" href="value__set_8h_source.html">value_set.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="value__set_8h_source.html#l00507">507</a> of file <a class="el" href="value__set_8h_source.html">value_set.h</a>.</p>
 
 </div>
 </div>
-<a id="afeadd46fa0d9a52d999bbadd613df7c9" name="afeadd46fa0d9a52d999bbadd613df7c9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afeadd46fa0d9a52d999bbadd613df7c9">&#9670;&#160;</a></span>apply_code()</h2>
+<a id="a93530ce1819f7f3630db480501592de5" name="a93530ce1819f7f3630db480501592de5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a93530ce1819f7f3630db480501592de5">&#9670;&#160;</a></span>apply_decl()</h2>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">void value_sett::apply_code </td>
+          <td class="memname">void value_sett::apply_decl </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="classcodet.html">codet</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>code</em></span>, </td>
+          <td class="paramtype">const <a class="el" href="classsymbol__exprt.html">symbol_exprt</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>symbol</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -561,39 +558,31 @@ y = new B;
           <td class="paramtype">const <a class="el" href="classnamespacet.html">namespacet</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>ns</em></span>&#160;)</td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
-<p>Transforms this value-set by executing a given statement against it. </p>
-<p>For example, assignment statements will update <span class="tt"><a class="el" href="#a0edf7b833a50b85f5edb037200ae5c8d" title="Map representing the entire value set, mapping from string LHS IDs to RHS expression sets.">valuest</a></span> by reading the value-set corresponding to their right-hand side and assigning it to their LHS. </p><dl class="params"><dt>Parameters</dt><dd>
+<p>Transforms this value-set by executing a given DECL instruction against it. </p>
+<dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">code</td><td>instruction to apply </td></tr>
+    <tr><td class="paramname">symbol</td><td>symbol that is declared </td></tr>
     <tr><td class="paramname">ns</td><td>global namespace </td></tr>
   </table>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="value__set_8h_source.html#l00323">323</a> of file <a class="el" href="value__set_8h_source.html">value_set.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="value__set_8cpp_source.html#l01844">1844</a> of file <a class="el" href="value__set_8cpp_source.html">value_set.cpp</a>.</p>
 
 </div>
 </div>
-<a id="a062328a57c55899ca1d2f3586f2964e9" name="a062328a57c55899ca1d2f3586f2964e9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a062328a57c55899ca1d2f3586f2964e9">&#9670;&#160;</a></span>apply_code_rec()</h2>
+<a id="a1dcedcf5eeab137f7cc7585440de11c3" name="a1dcedcf5eeab137f7cc7585440de11c3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1dcedcf5eeab137f7cc7585440de11c3">&#9670;&#160;</a></span>apply_set_return_value()</h2>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">void value_sett::apply_code_rec </td>
+          <td class="memname">void value_sett::apply_set_return_value </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="classcodet.html">codet</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>code</em></span>, </td>
+          <td class="paramtype">const <a class="el" href="classexprt.html">exprt</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>value</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -601,16 +590,18 @@ y = new B;
           <td class="paramtype">const <a class="el" href="classnamespacet.html">namespacet</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>ns</em></span>&#160;)</td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
-<p>Subclass customisation point for applying code to this domain: </p>
+<p>Transforms this value-set by executing a given SET_RETURN_VALUE instruction against it. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">value</td><td>value that is returned </td></tr>
+    <tr><td class="paramname">ns</td><td>global namespace </td></tr>
+  </table>
+  </dd>
+</dl>
 
-<p class="definition">Definition at line <a class="el" href="value__set_8cpp_source.html#l01844">1844</a> of file <a class="el" href="value__set_8cpp_source.html">value_set.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="value__set_8cpp_source.html#l01867">1867</a> of file <a class="el" href="value__set_8cpp_source.html">value_set.cpp</a>.</p>
 
 </div>
 </div>
@@ -793,7 +784,7 @@ y = new B;
 </div><div class="memdoc">
 
 <p>Transforms this value-set by assigning this function's return value to a given LHS expression. </p>
-<p>Note this has no effect if <span class="tt"><a class="el" href="remove__returns_8cpp.html#a58a6609783e009ba3073c3c05ab0aa6e" title="removes returns">remove_returns</a></span> has been run, in which case returns are explicitly passed via global variables named <span class="tt">function_name#return_value</span> and are handled via the usual <span class="tt"><a class="el" href="#afeadd46fa0d9a52d999bbadd613df7c9" title="Transforms this value-set by executing a given statement against it.">apply_code</a></span> path. </p><dl class="params"><dt>Parameters</dt><dd>
+<p>Note this has no effect if <span class="tt"><a class="el" href="remove__returns_8cpp.html#a58a6609783e009ba3073c3c05ab0aa6e" title="removes returns">remove_returns</a></span> has been run, in which case returns are explicitly passed via global variables named <span class="tt">function_name#return_value</span> and are handled via the usual <span class="tt"><a class="el" href="#ab5c3e258bddbba1171d1243119ae4d8e" title="Transforms this value-set by executing executing the assignment lhs := rhs against it.">assign</a></span> path. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">lhs</td><td>expression that receives the return value </td></tr>
     <tr><td class="paramname">ns</td><td>global namespace </td></tr>
@@ -875,7 +866,7 @@ y = new B;
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="value__set_8cpp_source.html#l02031">2031</a> of file <a class="el" href="value__set_8cpp_source.html">value_set.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="value__set_8cpp_source.html#l01943">1943</a> of file <a class="el" href="value__set_8cpp_source.html">value_set.cpp</a>.</p>
 
 </div>
 </div>
@@ -898,7 +889,7 @@ y = new B;
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="value__set_8cpp_source.html#l02069">2069</a> of file <a class="el" href="value__set_8cpp_source.html">value_set.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="value__set_8cpp_source.html#l01981">1981</a> of file <a class="el" href="value__set_8cpp_source.html">value_set.cpp</a>.</p>
 
 </div>
 </div>
@@ -934,7 +925,7 @@ y = new B;
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="value__set_8cpp_source.html#l02051">2051</a> of file <a class="el" href="value__set_8cpp_source.html">value_set.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="value__set_8cpp_source.html#l01963">1963</a> of file <a class="el" href="value__set_8cpp_source.html">value_set.cpp</a>.</p>
 
 </div>
 </div>
@@ -966,7 +957,7 @@ y = new B;
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="value__set_8cpp_source.html#l01996">1996</a> of file <a class="el" href="value__set_8cpp_source.html">value_set.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="value__set_8cpp_source.html#l01908">1908</a> of file <a class="el" href="value__set_8cpp_source.html">value_set.cpp</a>.</p>
 
 </div>
 </div>
@@ -1175,7 +1166,7 @@ y = new B;
 <p>See the other overload of <span class="tt"><a class="el" href="#af246590f77a942fe9c79f6d1a9755ad3" title="Gets the set of expressions that expr may refer to, according to this value set.">get_reference_set</a></span>. </p>
 <p>This one returns object numbers and offsets instead of expressions. </p>
 
-<p class="definition">Definition at line <a class="el" href="value__set_8h_source.html#l00433">433</a> of file <a class="el" href="value__set_8h_source.html">value_set.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="value__set_8h_source.html#l00432">432</a> of file <a class="el" href="value__set_8h_source.html">value_set.h</a>.</p>
 
 </div>
 </div>
@@ -1428,7 +1419,7 @@ y = new B;
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="value__set_8cpp_source.html#l01964">1964</a> of file <a class="el" href="value__set_8cpp_source.html">value_set.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="value__set_8cpp_source.html#l01876">1876</a> of file <a class="el" href="value__set_8cpp_source.html">value_set.cpp</a>.</p>
 
 </div>
 </div>
