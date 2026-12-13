@@ -1,0 +1,19 @@
+CORE
+main.c
+--no-standard-checks --verbosity 8
+^Generated 1 VCC\(s\), 1 remaining after simplification$
+^\[main\.assertion\.1\] line \d+ q does not point to c: SUCCESS$
+^\[main\.assertion\.2\] line \d+ q points to a or b: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Where paths merge, the value set of a field of an object that one branch
+made (and whose value there is not a constant) is that branch's: symbolic
+execution merges the value sets before the phi assignments, which would
+otherwise read the field in the other branch's value set, where it has no
+entry, and take it as pointing anywhere. q == &c is then decided from q's
+value set, so assertion 1 needs no VCC. (In paths-lifo mode paths do not
+merge, and the last path has the same count.)
