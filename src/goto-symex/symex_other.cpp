@@ -66,6 +66,12 @@ void goto_symext::havoc_rec(
   {
     havoc_rec(state, guard, to_member_expr(dest).struct_op());
   }
+  else if(goto_symex_statet::is_read_only_object(dest))
+  {
+    // Read-only objects, such as string literals (narrow ones are string
+    // constants, wide ones are arrays) and other constants, do not change, so
+    // there is nothing to havoc.
+  }
   else
   {
     INVARIANT_WITH_DIAGNOSTICS(
