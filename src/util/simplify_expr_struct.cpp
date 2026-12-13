@@ -19,6 +19,103 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "simplify_utils.h"
 #include "std_expr.h"
 
+/// The offset in bits of \p expr, a member, possibly of a member, and so on,
+/// in the innermost compound of this chain of members, which is stored in
+/// \p object.  Every member of a union starts at the union's first byte,
+/// every member of a struct at its offset in the struct.
+static std::optional<mp_integer> member_chain_offset_bits(
+  const member_exprt &expr,
+  const exprt *&object,
+  const namespacet &ns)
+{
+  mp_integer offset_bits = 0;
+  object = &expr;
+  while(object->id() == ID_member)
+  {
+    const member_exprt &member = to_member_expr(*object);
+    const exprt &compound = member.compound();
+    if(
+      compound.type().id() == ID_struct ||
+      compound.type().id() == ID_struct_tag)
+    {
+      const struct_typet &struct_type =
+        compound.type().id() == ID_struct_tag
+          ? ns.follow_tag(to_struct_tag_type(compound.type()))
+          : to_struct_type(compound.type());
+      const auto member_bits =
+        member_offset_bits(struct_type, member.get_component_name(), ns);
+      if(!member_bits.has_value())
+        return {};
+      offset_bits += member_bits->get();
+    }
+    else if(
+      compound.type().id() != ID_union && compound.type().id() != ID_union_tag)
+    {
+      return {};
+    }
+    object = &compound;
+  }
+  return offset_bits;
+}
+
+/// The chain of members \p access with its innermost compound replaced by
+/// \p object.
+static exprt
+replace_member_chain_object(const exprt &access, const exprt &object)
+{
+  if(access.id() != ID_member)
+    return object;
+  member_exprt result = to_member_expr(access);
+  result.compound() = replace_member_chain_object(result.compound(), object);
+  return std::move(result);
+}
+
+/// \p expr, a member, possibly of a member, and so on, of a byte update at a
+/// constant offset, read from the operand of the byte update instead when
+/// the bytes of \p expr and the updated bytes are disjoint: a byte update
+/// changes only the bytes it writes.  This holds for either endianness, as
+/// the bytes of a member that starts and ends at a byte boundary are the
+/// same for both.  Bit fields and Boolean members, which need not, are not
+/// rewritten.
+static std::optional<exprt>
+member_of_byte_update_operand(const member_exprt &expr, const namespacet &ns)
+{
+  if(expr.type().id() == ID_c_bit_field || expr.is_boolean())
+    return {};
+
+  const exprt *object = nullptr;
+  const auto offset_bits = member_chain_offset_bits(expr, object, ns);
+  if(!offset_bits.has_value())
+    return {};
+  if(
+    object->id() != ID_byte_update_little_endian &&
+    object->id() != ID_byte_update_big_endian)
+  {
+    return {};
+  }
+  const byte_update_exprt &update = to_byte_update_expr(*object);
+  const auto update_offset = numeric_cast<mp_integer>(update.offset());
+  const auto value_bits = pointer_offset_bits(update.value().type(), ns);
+  const auto width = pointer_offset_bits(expr.type(), ns);
+  const std::size_t bits_per_byte = update.get_bits_per_byte();
+  if(
+    !update_offset.has_value() || !value_bits.has_value() ||
+    !width.has_value() || *offset_bits % bits_per_byte != 0 ||
+    width->get() % bits_per_byte != 0 || update.op().type() != update.type())
+  {
+    return {};
+  }
+  // the updated bytes, including a last byte that the value fills only
+  // partially
+  const mp_integer updated_bytes =
+    (value_bits->get() + bits_per_byte - 1) / bits_per_byte;
+  const mp_integer first = *update_offset * bits_per_byte;
+  const mp_integer last = first + updated_bytes * bits_per_byte;
+  if(*offset_bits < last && first < *offset_bits + width->get())
+    return {};
+  return replace_member_chain_object(expr, update.op());
+}
+
 simplify_exprt::resultt<>
 simplify_exprt::simplify_member(const member_exprt &expr)
 {
@@ -212,6 +309,16 @@ simplify_exprt::simplify_member(const member_exprt &expr)
           return std::move(*tmp);
       }
     }
+  }
+  else if(
+    op.id() == ID_member || op.id() == ID_byte_update_little_endian ||
+    op.id() == ID_byte_update_big_endian)
+  {
+    // e.g., a pointer in a struct in a union, read after another member of
+    // that struct was written
+    auto unchanged_member = member_of_byte_update_operand(expr, ns);
+    if(unchanged_member.has_value())
+      return changed(simplify_rec(*unchanged_member));
   }
   else if(op.id() == ID_typecast)
   {
