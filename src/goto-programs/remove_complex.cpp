@@ -14,6 +14,8 @@ Date:   September 2014
 #include "remove_complex.h"
 
 #include <util/arith_tools.h>
+#include <util/complex_arithmetic.h>
+#include <util/floatbv_expr.h>
 #include <util/std_expr.h>
 
 #include "goto_model.h"
@@ -122,75 +124,58 @@ static void remove_complex(exprt &expr)
     }
   }
 
+  if(expr.id() == ID_floatbv_typecast)
+  {
+    auto const &typecast_expr = to_floatbv_typecast_expr(expr);
+    if(
+      typecast_expr.op().type().id() == ID_complex &&
+      typecast_expr.type().id() != ID_complex)
+    {
+      // cast complex to non-complex is (T)__real__ x
+      expr = floatbv_typecast_exprt{
+        complex_real_exprt{typecast_expr.op()},
+        typecast_expr.rounding_mode(),
+        typecast_expr.type()};
+    }
+  }
+
   Forall_operands(it, expr)
     remove_complex(*it);
 
   if(expr.type().id()==ID_complex)
   {
-    if(expr.id() == ID_plus || expr.id() == ID_minus)
+    // The arithmetic operations, also those for which
+    // adjust_float_expressions has bound the rounding mode (as front-ends
+    // do for what they evaluate during translation): their parts round
+    // with the same mode.
+    const bool has_rounding_mode =
+      expr.id() == ID_floatbv_plus || expr.id() == ID_floatbv_minus ||
+      expr.id() == ID_floatbv_mult || expr.id() == ID_floatbv_div;
+    const irep_idt operation = expr.id() == ID_floatbv_plus    ? ID_plus
+                               : expr.id() == ID_floatbv_minus ? ID_minus
+                               : expr.id() == ID_floatbv_mult  ? ID_mult
+                               : expr.id() == ID_floatbv_div   ? ID_div
+                                                               : expr.id();
+
+    if(
+      operation == ID_plus || operation == ID_minus || operation == ID_mult ||
+      operation == ID_div)
     {
       // plus and mult are n-ary expressions, but front-ends currently ensure
       // that we only see them as binary ones
-      PRECONDITION(expr.operands().size() == 2);
-      // do component-wise:
-      // x+y -> complex(x.r+y.r,x.i+y.i)
-      struct_exprt struct_expr(
-        {binary_exprt(
-           complex_member(to_binary_expr(expr).op0(), ID_real),
-           expr.id(),
-           complex_member(to_binary_expr(expr).op1(), ID_real)),
-         binary_exprt(
-           complex_member(to_binary_expr(expr).op0(), ID_imag),
-           expr.id(),
-           complex_member(to_binary_expr(expr).op1(), ID_imag))},
-        expr.type());
-
-      struct_expr.op0().add_source_location() = expr.source_location();
-      struct_expr.op1().add_source_location()=expr.source_location();
-
-      expr=struct_expr;
-    }
-    else if(expr.id() == ID_mult)
-    {
-      // plus and mult are n-ary expressions, but front-ends currently ensure
-      // that we only see them as binary ones
-      PRECONDITION(expr.operands().size() == 2);
-      exprt lhs_real = complex_member(to_binary_expr(expr).op0(), ID_real);
-      exprt lhs_imag = complex_member(to_binary_expr(expr).op0(), ID_imag);
-      exprt rhs_real = complex_member(to_binary_expr(expr).op1(), ID_real);
-      exprt rhs_imag = complex_member(to_binary_expr(expr).op1(), ID_imag);
-
+      PRECONDITION(has_rounding_mode || expr.operands().size() == 2);
+      const exprt &lhs = expr.operands()[0];
+      const exprt &rhs = expr.operands()[1];
+      auto parts = complex_arithmetic(
+        operation,
+        complex_member(lhs, ID_real),
+        complex_member(lhs, ID_imag),
+        complex_member(rhs, ID_real),
+        complex_member(rhs, ID_imag),
+        has_rounding_mode ? to_ieee_float_op_expr(expr).rounding_mode()
+                          : static_cast<const exprt &>(nil_exprt{}));
       struct_exprt struct_expr{
-        {minus_exprt{
-           mult_exprt{lhs_real, rhs_real}, mult_exprt{lhs_imag, rhs_imag}},
-         plus_exprt{
-           mult_exprt{lhs_imag, rhs_real}, mult_exprt{lhs_real, rhs_imag}}},
-        expr.type()};
-
-      struct_expr.op0().add_source_location() = expr.source_location();
-      struct_expr.op1().add_source_location() = expr.source_location();
-
-      expr = struct_expr;
-    }
-    else if(expr.id() == ID_div)
-    {
-      exprt lhs_real = complex_member(to_binary_expr(expr).op0(), ID_real);
-      exprt lhs_imag = complex_member(to_binary_expr(expr).op0(), ID_imag);
-      exprt rhs_real = complex_member(to_binary_expr(expr).op1(), ID_real);
-      exprt rhs_imag = complex_member(to_binary_expr(expr).op1(), ID_imag);
-
-      plus_exprt numerator_real{
-        mult_exprt{lhs_real, rhs_real}, mult_exprt{lhs_imag, rhs_imag}};
-      minus_exprt numerator_imag{
-        mult_exprt{lhs_imag, rhs_real}, mult_exprt{lhs_real, rhs_imag}};
-
-      plus_exprt denominator{
-        mult_exprt{rhs_real, rhs_real}, mult_exprt{rhs_imag, rhs_imag}};
-
-      struct_exprt struct_expr{
-        {div_exprt{numerator_real, denominator},
-         div_exprt{numerator_imag, denominator}},
-        expr.type()};
+        {std::move(parts.first), std::move(parts.second)}, expr.type()};
 
       struct_expr.op0().add_source_location() = expr.source_location();
       struct_expr.op1().add_source_location() = expr.source_location();
@@ -222,6 +207,37 @@ static void remove_complex(exprt &expr)
         {complex_expr.real(), complex_expr.imag()}, complex_expr.type());
       struct_expr.add_source_location() = complex_expr.source_location();
       expr.swap(struct_expr);
+    }
+    else if(expr.id() == ID_floatbv_typecast)
+    {
+      // as below, with the rounding mode that adjust_float_expressions
+      // has bound
+      auto const &typecast_expr = to_floatbv_typecast_expr(expr);
+      const typet subtype = to_complex_type(typecast_expr.type()).subtype();
+      const exprt &rounding_mode = typecast_expr.rounding_mode();
+      const exprt &op = typecast_expr.op();
+
+      exprt::operandst parts;
+      if(op.type().id() == ID_struct)
+      {
+        // complex to complex: convert each part
+        parts = {
+          floatbv_typecast_exprt{
+            complex_member(op, ID_real), rounding_mode, subtype},
+          floatbv_typecast_exprt{
+            complex_member(op, ID_imag), rounding_mode, subtype}};
+      }
+      else
+      {
+        // non-complex to complex
+        parts = {
+          floatbv_typecast_exprt{op, rounding_mode, subtype},
+          from_integer(0, subtype)};
+      }
+      struct_exprt struct_expr{std::move(parts), typecast_expr.type()};
+      struct_expr.op0().add_source_location() = typecast_expr.source_location();
+      struct_expr.op1().add_source_location() = typecast_expr.source_location();
+      expr = struct_expr;
     }
     else if(expr.id()==ID_typecast)
     {

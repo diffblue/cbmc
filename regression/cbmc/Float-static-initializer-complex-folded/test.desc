@@ -1,0 +1,16 @@
+CORE
+main.c
+--show-symbol-table
+^Value\.*: CMPLX\(2\.0, 4\.0\)$
+^Value\.*: CMPLXF\(0\.25f, 0\.0f\)$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+FLOAT_TYPECAST
+FLOAT[-+*/]\(
+--
+The C front end binds round-to-nearest to the floating-point operations and
+conversions of static initializers, also of those on complex numbers. The
+initializers keep no bound operations, which goto-instrument --dump-c would
+print as FLOAT*(...) and the like, which are not C: they are folded.

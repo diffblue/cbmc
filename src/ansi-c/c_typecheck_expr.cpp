@@ -61,37 +61,12 @@ void c_typecheck_baset::typecheck_expr(exprt &expr)
 
 void c_typecheck_baset::add_rounding_mode(exprt &expr)
 {
-  for(auto &op : expr.operands())
-    add_rounding_mode(op);
-
-  if(expr.id()==ID_div ||
-     expr.id()==ID_mult ||
-     expr.id()==ID_plus ||
-     expr.id()==ID_minus)
-  {
-    if(expr.type().id()==ID_floatbv &&
-       expr.operands().size()==2)
-    {
-      // The rounding mode to be used at compile time is non-obvious.
-      // We'll simply use round to even (0), which is suggested
-      // by Sec. F.7.2 Translation, ISO-9899:1999.
-      expr.operands().resize(3);
-
-      if(expr.id()==ID_div)
-        expr.id(ID_floatbv_div);
-      else if(expr.id()==ID_mult)
-        expr.id(ID_floatbv_mult);
-      else if(expr.id()==ID_plus)
-        expr.id(ID_floatbv_plus);
-      else if(expr.id()==ID_minus)
-        expr.id(ID_floatbv_minus);
-      else
-        UNREACHABLE;
-
-      to_ieee_float_op_expr(expr).rounding_mode() =
-        from_integer(0, unsigned_int_type());
-    }
-  }
+  // ISO 9899:1999 F.7.2: during translation, the rounding direction is
+  // to nearest. This binds all floating-point operations and conversions
+  // that may round, so that the simplifier can fold them. Some compilers
+  // have command-line options to override the direction.
+  adjust_float_expressions(
+    expr, from_integer(ieee_floatt::ROUND_TO_EVEN, signed_int_type()));
 }
 
 bool c_typecheck_baset::gcc_types_compatible_p(
@@ -3766,8 +3741,9 @@ exprt c_typecheck_baset::do_special_functions(
     // do not typecheck the argument - it is never evaluated, and thus side
     // effects must not show up either
 
-    // try to produce constant
+    // try to produce constant, evaluating at translation time
     exprt tmp1=expr.arguments().front();
+    add_rounding_mode(tmp1);
     simplify(tmp1, *this);
 
     bool is_constant=false;
@@ -4862,13 +4838,7 @@ void c_typecheck_baset::make_constant(exprt &expr)
   // SMP_CACHE_BYTES)` cache-line alignment).
   lower_gcc_conditional_expressions(expr);
 
-  // Floating-point expressions may require a rounding mode.
-  // ISO 9899:1999 F.7.2 says that the default is "round to nearest".
-  // Some compilers have command-line options to override.
-  const auto rounding_mode =
-    from_integer(ieee_floatt::ROUND_TO_EVEN, signed_int_type());
-  adjust_float_expressions(expr, rounding_mode);
-
+  add_rounding_mode(expr);
   simplify(expr, *this);
   expr.add_source_location() = location;
 
