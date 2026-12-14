@@ -956,11 +956,11 @@ $(function(){initNavTree('goto__check__c_8cpp_source.html','',''); });
 <div class="line"><a id="l00936" name="l00936"></a><span class="lineno">  936</span>      <span class="comment">// Overflow on unary- on unsigned integers happens for all operands</span></div>
 <div class="line"><a id="l00937" name="l00937"></a><span class="lineno">  937</span>      <span class="comment">// that are not zero.</span></div>
 <div class="line"><a id="l00938" name="l00938"></a><span class="lineno">  938</span> </div>
-<div class="line"><a id="l00939" name="l00939"></a><span class="lineno">  939</span>      <a class="code hl_class" href="classnotequal__exprt.html">notequal_exprt</a> not_eq_zero(</div>
+<div class="line"><a id="l00939" name="l00939"></a><span class="lineno">  939</span>      <a class="code hl_class" href="classequal__exprt.html">equal_exprt</a> eq_zero(</div>
 <div class="line"><a id="l00940" name="l00940"></a><span class="lineno">  940</span>        <a class="code hl_function" href="std__expr_8h.html#acfc3314c0ddebe7d018d2ac373beec4d">to_unary_minus_expr</a>(expr).op(), <a class="code hl_function" href="bitvector__types_8h.html#afaca209a0bcd6aafdf8b3d8e018a0ed3">to_unsignedbv_type</a>(type).zero_expr());</div>
 <div class="line"><a id="l00941" name="l00941"></a><span class="lineno">  941</span> </div>
 <div class="line"><a id="l00942" name="l00942"></a><span class="lineno">  942</span>      <a class="code hl_function" href="classgoto__check__ct.html#a8a56c4ab0c9148a405e387ce2f63570d">add_guarded_property</a>(</div>
-<div class="line"><a id="l00943" name="l00943"></a><span class="lineno">  943</span>        not_eq_zero,</div>
+<div class="line"><a id="l00943" name="l00943"></a><span class="lineno">  943</span>        eq_zero,</div>
 <div class="line"><a id="l00944" name="l00944"></a><span class="lineno">  944</span>        <span class="stringliteral">&quot;arithmetic overflow on unsigned unary minus&quot;</span>,</div>
 <div class="line"><a id="l00945" name="l00945"></a><span class="lineno">  945</span>        <span class="stringliteral">&quot;overflow&quot;</span>,</div>
 <div class="line"><a id="l00946" name="l00946"></a><span class="lineno">  946</span>        <span class="keyword">false</span>, <span class="comment">// fatal</span></div>
