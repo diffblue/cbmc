@@ -6,8 +6,46 @@ each citation with the line it points at.  Technique (A) of
 
 ## 1. Findings
 
-None so far.  The proofs of this directory found no defect in the
-functions listed in section 2.  Observations:
+### G1 — Overflow in round-ties-to-away rounds to the largest finite value, not to infinity
+
+```cpp
+// float_bv.cpp:1730
+    const or_exprt overflow_to_inf(
+      rounding_mode_bits.round_to_even,
+      or_exprt(
+        and_exprt(rounding_mode_bits.round_to_plus_inf, not_exprt(result.sign)),
+        and_exprt(rounding_mode_bits.round_to_minus_inf, result.sign)));
+```
+
+`round_to_away` is missing from `overflow_to_inf`, so under `ROUND_TO_AWAY`
+an overflow in `rounder` (hence in `add_sub`, `mul`, `div`, `fma` and the
+conversions) becomes `±FLT_MAX`.  IEEE 754 §7.4 carries every overflow to
+infinity under both round-to-nearest modes, and so does CBMC's own constant
+folder (`ieee_floatt`, `ieee_float.cpp:919-921`).  This is the same defect
+as G1 of `../floatbv/AUDIT.md` (`float_utils.cpp`); the Lean statement is
+`rounder_spec` (`Proof/Rounder.lean`), which is about the actual behaviour
+(`roundValC`), together with `roundValC_eq_roundVal` (equal to
+IEEE `roundVal` for every mode but `away`), `roundValC_away_of_noOverflow`
+(equal when the result does not overflow) and `roundValC_away_overflow`
+(on overflow the actual result is the largest finite value, IEEE says
+infinity).  Reproducer, checked with the in-tree `cbmc` (`VERIFICATION
+FAILED` with `y = 3.402823e+38f` with the SAT back end, with `--z3` and with
+`--smt2`; the last two build the float operations with `float_bvt`):
+
+```c
+#include <float.h>
+int main()
+{
+  __CPROVER_rounding_mode = 4; // ROUND_TO_AWAY
+  float x, z;
+  __CPROVER_assume(x >= FLT_MAX && x <= FLT_MAX);
+  __CPROVER_assume(z >= 2.0f && z <= 2.0f);
+  float y = x * z;
+  __CPROVER_assert(__CPROVER_isinff(y), "overflow gives infinity");
+}
+```
+
+### Observations
 
 * **O1 — `to_integer` ignores its rounding-mode operand.**
   `float_bv.cpp:402` builds `rounding_mode_bitst rounding_mode_bits(rm)` and
@@ -26,10 +64,19 @@ functions listed in section 2.  Observations:
   `roundToIntegral_spec` states it (`rtiSpec`, `Spec/Integral.lean`).
   `onePacked` and `halfPacked` model `ieee_floatt::pack()` of `1` and
   `0.5` (`one_key`, `half_key` check their magnitudes).
-* The rounder of `float_bv.cpp` has the same omission of `round_to_away`
-  in `overflow_to_inf` as `float_utils.cpp` (finding G1 of
-  `../floatbv/AUDIT.md`, now at `float_bv.cpp:1714`); it is outside the
-  functions modelled here.
+* **O3 — `normalization_shift` needs a fraction of at least two bits.**  Its
+  `INVARIANT(fraction_bits > distance)` fails for `fraction_bits = 1`
+  (`address_bits(1) = 1`, `distance = 1`).  Every caller passes at least
+  `f + 1 ≥ 2` bits (`rounder_spec` assumes `2 ≤ fraction.w`).  Unlike
+  `float_utils.cpp`, `float_bv.cpp` has no dead zero extension.
+* **O4 — what `rounder_spec` assumes.**  The exponent must fit the type
+  `normalization_shift` extends it to: `-2^(ext-1) ≤ exponent - (n - 1)`
+  with `ext = max(address_bits(n), exponent_bits + 1)` after the
+  exponent is sign-extended to `max(address_bits(f), e) + 1` bits
+  (`rounderExt`).  Every `unpack`ed operand and the `add_sub`/`mul`
+  exponent arithmetic stay far inside it.  The shift distances `2^stage` of
+  `sticky_right_shift` are constants; assumption C2 (`README.md`) requires
+  them to be below `2^31`, that is, exponent types of at most 29 bits.
 
 A differential check of the model against the C++ was run with
 `cbmc --z3` (the SMT-LIB back end, which bit-blasts floats through
@@ -61,8 +108,18 @@ satisfies the integral-part, direction and tie properties for all
 | `get_exponent`, `float_bv.cpp:1303` | `getExponent` | `getExponent_eq` |
 | `get_fraction`, `float_bv.cpp:1313` | `getFraction` | `getFraction_eq` |
 | `isnan`, `float_bv.cpp:1322` | `isnan` | `isnan_spec` |
-| `sub_bias`, `float_bv.cpp:1788` | `subBias` (`Impl/Unpack`) | `subBias_toInt` (`Proof/Unpack`) |
-| `unpack`, `float_bv.cpp:1800` | `unpack` | `unpack_spec`, `unpack_flags`, `unpack_fin` |
+| `normalization_shift`, `float_bv.cpp:1334` | `normalizationShift`, `normLoop` (`Impl/Rounder`) | `normalizationShift_spec`, `normLoop_spec` (`Proof/RounderNorm`) |
+| `denormalization_shift`, `float_bv.cpp:1392` | `denormalizationShift` | `denormalizationShift_spec` (`Proof/RounderDenorm`) |
+| `rounder`, `float_bv.cpp:1472` | `rounder` | `rounder_spec` (`Proof/Rounder`; G1) |
+| `fraction_rounding_decision`, `float_bv.cpp:1518` | `fractionRoundingDecision` | `frd_spec` (`Proof/RounderRound`) |
+| `round_fraction`, `float_bv.cpp:1584` | `roundFraction` | `roundFraction_spec` (`Proof/RounderRound`) |
+| `round_exponent`, `float_bv.cpp:1694` | `roundExponent` | `finish_spec` (`Proof/RounderFinish`; G1) |
+| `bias`, `float_bv.cpp:1762` | `bias` | `bias_pack_spec` (`Proof/RounderFinish`) |
+| `add_bias`, `float_bv.cpp:1796` | `addBias` | `bias_pack_spec`, `expField_eq` |
+| `sub_bias`, `float_bv.cpp:1808` | `subBias` (`Impl/Unpack`) | `subBias_toInt` (`Proof/Unpack`) |
+| `unpack`, `float_bv.cpp:1820` | `unpack` | `unpack_spec`, `unpack_flags`, `unpack_fin` |
+| `pack`, `float_bv.cpp:1855` | `pack` | `pack_spec`, `dec_concat` (`Proof/RounderFinish`) |
+| `sticky_right_shift`, `float_bv.cpp:1889` | `stickyRightShift`, `stickyLoop` | `stickyLoop_spec` (`Proof/RounderDenorm`) |
 
 ## 3. The operators (`Spec/ExprSem.lean`)
 
@@ -83,6 +140,5 @@ Conventions the model rests on, with where they were read off:
 ## 4. Not modelled
 
 `add_sub`, `mul`, `div`, `fma`, `conversion`, `from_signed_integer`,
-`from_unsigned_integer`, `rounder` and its helpers, `bias`, `pack`,
-`convert` (the dispatcher), `rounding_mode_bitst` as a C++ class beyond
-`get`.  `float_approximation.cpp` is not modelled either.
+`from_unsigned_integer`, `convert` (the dispatcher),
+`rounding_mode_bitst` as a C++ class beyond `get`.  `float_approximation.cpp` is not modelled either.
