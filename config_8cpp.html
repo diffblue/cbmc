@@ -123,6 +123,8 @@ $(function(){initNavTree('config_8cpp.html','',''); });
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:a290f129ba9aa3a8d5c65e2b8eaefa7b0" id="r_a290f129ba9aa3a8d5c65e2b8eaefa7b0"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a290f129ba9aa3a8d5c65e2b8eaefa7b0">unsupported_by_visual_studio</a> (const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;arch)</td></tr>
+<tr class="memdesc:a290f129ba9aa3a8d5c65e2b8eaefa7b0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reports that the Visual Studio flavour, which &ndash;os windows selects unless &ndash;gcc is given, is not supported for architecture <code class="param">arch</code>.  <br /></td></tr>
 <tr class="memitem:a5dc47fca54d4edb9394c51f9536a5d48" id="r_a5dc47fca54d4edb9394c51f9536a5d48"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structconfigt_1_1bv__encodingt.html">configt::bv_encodingt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5dc47fca54d4edb9394c51f9536a5d48">parse_object_bits_encoding</a> (const std::string &amp;argument, const std::size_t pointer_width)</td></tr>
 <tr class="memdesc:a5dc47fca54d4edb9394c51f9536a5d48"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parses the <span class="tt">object_bits</span> argument from the command line arguments.  <br /></td></tr>
 <tr class="memitem:ad2d049566f83776f4e37defd54fc28b4" id="r_ad2d049566f83776f4e37defd54fc28b4"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad2d049566f83776f4e37defd54fc28b4">string_from_ns</a> (const <a class="el" href="classnamespacet.html">namespacet</a> &amp;ns, const std::string &amp;what)</td></tr>
@@ -162,7 +164,7 @@ Variables</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A <span class="tt">bv_encodingt</span> on successful parsing. In the case where an invalid argument is specified, an <span class="tt"><a class="el" href="classinvalid__command__line__argument__exceptiont.html" title="Thrown when users pass incorrect command line arguments, for example passing no files to analysis or ...">invalid_command_line_argument_exceptiont</a></span> will be thrown. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="config_8cpp_source.html#l00918">918</a> of file <a class="el" href="config_8cpp_source.html">config.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="config_8cpp_source.html#l00920">920</a> of file <a class="el" href="config_8cpp_source.html">config.cpp</a>.</p>
 
 </div>
 </div>
@@ -193,7 +195,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="config_8cpp_source.html#l01447">1447</a> of file <a class="el" href="config_8cpp_source.html">config.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="config_8cpp_source.html#l01452">1452</a> of file <a class="el" href="config_8cpp_source.html">config.cpp</a>.</p>
 
 </div>
 </div>
@@ -224,7 +226,36 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="config_8cpp_source.html#l01470">1470</a> of file <a class="el" href="config_8cpp_source.html">config.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="config_8cpp_source.html#l01475">1475</a> of file <a class="el" href="config_8cpp_source.html">config.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a290f129ba9aa3a8d5c65e2b8eaefa7b0" name="a290f129ba9aa3a8d5c65e2b8eaefa7b0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a290f129ba9aa3a8d5c65e2b8eaefa7b0">&#9670;&#160;</a></span>unsupported_by_visual_studio()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void unsupported_by_visual_studio </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>arch</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reports that the Visual Studio flavour, which &ndash;os windows selects unless &ndash;gcc is given, is not supported for architecture <code class="param">arch</code>. </p>
+
+<p class="definition">Definition at line <a class="el" href="config_8cpp_source.html#l00172">172</a> of file <a class="el" href="config_8cpp_source.html">config.cpp</a>.</p>
 
 </div>
 </div>

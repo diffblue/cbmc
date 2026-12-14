@@ -1,5 +1,6 @@
 var NAVTREEINDEX140 =
 {
+"string__refinement_8cpp.html#acf58eb79147bd2487ac6225f6fee8687":[6,0,2,27,10,30,29],
 "string__refinement_8cpp.html#acf78f45de76eb13e6ad4569b9ab902da":[6,0,2,27,10,30,20],
 "string__refinement_8cpp.html#ad249b3533da15519983a86ee897277f7":[6,0,2,27,10,30,10],
 "string__refinement_8cpp.html#adce00a7ac4a9effc0a4d1151d5d1f7ff":[6,0,2,27,10,30,4],
@@ -248,6 +249,5 @@ var NAVTREEINDEX140 =
 "structapi__sessiont.html#aaa3cafffc780ab20bd764e319871a4a3":[5,0,82,13],
 "structapi__sessiont.html#abd292e751c8cc99001ba4107745f6e96":[5,0,82,0],
 "structapi__sessiont.html#adf0aa09167bf2a8ee61e15b9263612fb":[5,0,82,2],
-"structapi__sessiont.html#afaa63590a146835b657a93c0ac69c3af":[5,0,82,8],
-"structarray__aggregate__typet.html":[5,0,85]
+"structapi__sessiont.html#afaa63590a146835b657a93c0ac69c3af":[5,0,82,8]
 };

@@ -1,5 +1,6 @@
 var NAVTREEINDEX136 =
 {
+"stack__depth_8h.html#a828a5468a1ee14893c2529351a566ab6":[6,0,2,15,99,0],
 "stack__depth_8h_source.html":[6,0,2,15,99],
 "state_8cpp.html":[6,0,2,6,53],
 "state_8cpp_source.html":[6,0,2,6,53],
@@ -248,6 +249,5 @@ var NAVTREEINDEX136 =
 "std__code_8h.html#a3c20ef781fdfa13cd05a49b9f6a9a798":[6,0,2,30,224,38],
 "std__code_8h.html#a3ec10ee76b9d93a54fccb526f8e51ca5":[6,0,2,30,224,60],
 "std__code_8h.html#a402dfcf5bfb7a4c5aacef95b306beb9a":[6,0,2,30,224,40],
-"std__code_8h.html#a4032c99052f9f6170a2d0e8204acd85f":[6,0,2,30,224,78],
-"std__code_8h.html#a475b3568b2efa8e5b35f262247540552":[6,0,2,30,224,106]
+"std__code_8h.html#a4032c99052f9f6170a2d0e8204acd85f":[6,0,2,30,224,78]
 };

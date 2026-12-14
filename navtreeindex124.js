@@ -1,5 +1,6 @@
 var NAVTREEINDEX124 =
 {
+"local__may__alias_8cpp.html":[6,0,2,0,57],
 "local__may__alias_8cpp_source.html":[6,0,2,0,57],
 "local__may__alias_8h.html":[6,0,2,0,58],
 "local__may__alias_8h_source.html":[6,0,2,0,58],
@@ -248,6 +249,5 @@ var NAVTREEINDEX124 =
 "math_8c.html#ae598d99a1dcd49cc04e5b10d05fe7746":[6,0,2,1,2,17,90],
 "math_8c.html#ae60d4866e88abf023d92d33c6351ae6f":[6,0,2,1,2,17,75],
 "math_8c.html#ae824e49a04221dcf66b9791c5df8d6b6":[6,0,2,1,2,17,123],
-"math_8c.html#ae87aa7b7444b2ae0ccfdfcfe00f91355":[6,0,2,1,2,17,18],
-"math_8c.html#aeb47361b9691104fdbb3ff72a517f61e":[6,0,2,1,2,17,27]
+"math_8c.html#ae87aa7b7444b2ae0ccfdfcfe00f91355":[6,0,2,1,2,17,18]
 };
