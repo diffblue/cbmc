@@ -105,3 +105,6 @@ import Flattening
 #print axioms Flattening.shiftBv_aright_enc
 #print axioms Flattening.shiftBv_rotl_enc
 #print axioms Flattening.shiftBv_rotr_enc
+
+-- address_bits (popcount's stages are not proved)
+#print axioms Flattening.addressBits_spec

@@ -8,15 +8,18 @@ what its name says and constrains nothing it should not:
 * `full_adder`, `carry`, `adder`, `carry_out`, both `add_sub`s,
   `incrementer`, `negate`, `cond_negate`, `absolute_value`, `select`,
   `equal`, `is_zero`, `is_not_zero`, `is_all_ones`, `is_one`, `is_int_min`,
-  `overflow_negate`, the unsigned `overflow_add` and `overflow_sub`;
+  `overflow_negate`, `overflow_add` and `overflow_sub` (signed and unsigned),
+  `saturating_add_sub` (signed and unsigned), `address_bits`;
 * `lt_or_le` and `rel`, signed and unsigned, `<` and `<=`, in both the
   compact clause encoding and the `carry_out` encoding;
-* `shift` by a constant and the barrel shifter (`<<` and logical `>>`);
+* `shift` by a constant and the barrel shifter for all five kinds: `<<`,
+  logical `>>`, arithmetic `>>` (the signed value divided by `2^D`, rounding
+  down) and the two rotations;
 * `unsigned_multiplier`, including the negated-constant trick and its
   termination, and `signed_multiplier`;
 * `unsigned_divider` and `signed_divider`, including constant folding;
 * the no-overflow variants `negate_no_overflow`,
-  `cond_negate_no_overflow`, the unsigned `adder_no_overflow` and
+  `cond_negate_no_overflow`, `adder_no_overflow` (signed and unsigned) and
   `unsigned_multiplier_no_overflow`, which constrain exactly the
   assignments without overflow;
 * `set_equal`, `build_constant`, `extension`, `extract`, `extract_lsb`,
@@ -78,9 +81,9 @@ theorems in a comment, so the step from code to model is checkable by eye
 | Not modelled | Consequence |
 |---|---|
 | `boolbv*.cpp`, `arrays.cpp`, `bv_pointers.cpp`, `boolbv_map.cpp`, `equality.cpp`, `pointer_logic.cpp`, `boolbv_width.cpp` | The conversion of expressions to `bvt`s, the array theory and the pointer encoding are outside the model. These theorems are about the encodings those converters call. |
-| `popcount`, `saturating_add_sub`, `verilog_bv_has_x_or_z` | `saturating_add_sub` is modelled (`Impl/Adder.lean`) without a theorem; the other two are not modelled. |
-| the signed cases of `overflow_add`, `overflow_sub`, `adder_no_overflow`; `signed_multiplier_no_overflow`, `multiplier_no_overflow` | Modelled without a theorem. `signed_multiplier_no_overflow` has no caller and is over-restrictive (finding F3). |
-| arithmetic `>>` and rotations by a vector distance | The constant-distance `shift` is characterised for all five kinds (`shiftConst_aright` is a list identity; rotations are `shiftBit` by definition); the barrel-shifter theorem `shiftBv_enc` covers `<<` and logical `>>`. |
+| `popcount`, `verilog_bv_has_x_or_z` | `popcount` is modelled (`Impl/Popcount.lean`), and `address_bits`, which fixes its number of stages, is proved (`addressBits_spec`); the stages are not (no theorem says the result is the number of true bits). `verilog_bv_has_x_or_z` is not modelled. |
+| `signed_multiplier_no_overflow`, `multiplier_no_overflow` | Modelled without a theorem. `signed_multiplier_no_overflow` has no caller and is over-restrictive (finding F3). |
+| the arithmetic `>>` and the rotations by a distance of more than 64 bits | Covered by `shiftBv_aright_enc`, `shiftBv_rotl_enc` and `shiftBv_rotr_enc`, but as for `<<` the theorems are about `encDistFrom`, which is the distance only below 64 distance bits (finding F1). |
 | `wallace_tree`, `dadda_tree`, `equal_const*`, the `#if 0` power-of-two divider, `INCLUDE_REDUNDANT_CLAUSES` | Disabled by the preprocessor in this repository. |
 | `cnft` and the SAT solvers | The back end is the `PropIface` interface in `Spec/Prop.lean` (assumption A1). |
 
@@ -111,7 +114,7 @@ theorems in a comment, so the step from code to model is checkable by eye
   parameters, so both encodings are proved where both exist.
 
 Division by zero: `unsigned_divider` leaves quotient and remainder
-unconstrained when the divisor is zero (`bv_utils.cpp:1302-1306`), and
+unconstrained when the divisor is zero (`bv_utils.cpp:1309-1313`), and
 `DivRel` says exactly that. Each call allocates its own variables, so
 `a / b` and `a % b` with `b = 0` are unrelated.
 
@@ -145,6 +148,20 @@ theorem unsignedMultiplier_enc : ∀ m a b s, mulMeasure a b = m → a.length = 
 -- Proof/Divider.lean: C's truncating division, modulo 2^n
 theorem signedDivider_enc (hl : a.length = b.length) … :
     Encodes P s (signedDivider P a b s) (fun _ => True) (fun σ r => SDivRel σ a b r)
+
+-- Proof/SignedOverflow.lean: the signed overflow literal is exactly "out of range"
+theorem overflowSub_signed_enc (hne : a ≠ []) (hl : a.length = b.length) … :
+    Encodes P s (overflowSub P a b .signed s) (fun _ => True)
+      (fun σ o => o.eval σ = true ↔
+        ¬(-(2 : Int) ^ (a.length - 1) ≤ toInt σ a - toInt σ b ∧
+          toInt σ a - toInt σ b < (2 : Int) ^ (a.length - 1)))
+
+-- Proof/Saturate.lean: saturating_add_sub clamps the exact result
+theorem saturatingAddSub_signed_enc … :
+    Encodes P s (saturatingAddSub P a b subtract .signed s) (fun _ => True)
+      (fun σ r => r.length = a.length ∧
+        toInt σ r = clamp ((2 : Int) ^ (a.length - 1))
+          (toInt σ a + (if subtract then -toInt σ b else toInt σ b)))
 
 -- Proof/Shift.lean: the barrel shifter shifts by encDist, which is the
 -- distance only below 64 distance bits

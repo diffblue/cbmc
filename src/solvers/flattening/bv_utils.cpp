@@ -382,6 +382,9 @@ bvt bv_utilst::add_sub(const bvt &op0, const bvt &op1, literalt subtract)
   return adder(op0, op1_sign_applied, subtract).first;
 }
 
+// Modelled in Lean: lean/flattening/Flattening/Impl/Adder.lean,
+// saturatingAddSub. Theorems: saturatingAddSub_unsigned_enc,
+// saturatingAddSub_signed_enc (lean/flattening/Flattening/Proof/Saturate.lean).
 bvt bv_utilst::saturating_add_sub(
   const bvt &op0,
   const bvt &op1,
@@ -452,8 +455,9 @@ bvt bv_utilst::saturating_add_sub(
 }
 
 // Modelled in Lean: lean/flattening/Flattening/Impl/Adder.lean, overflowAdd.
-// Theorem, for UNSIGNED only: overflowAdd_unsigned_enc
-// (lean/flattening/Flattening/Proof/Static.lean).
+// Theorems: overflowAdd_unsigned_enc (Proof/Static.lean),
+// overflowAdd_signed_enc (Proof/SignedOverflow.lean), both under
+// lean/flattening/Flattening.
 literalt bv_utilst::overflow_add(
   const bvt &op0, const bvt &op1, representationt rep)
 {
@@ -478,8 +482,9 @@ literalt bv_utilst::overflow_add(
 }
 
 // Modelled in Lean: lean/flattening/Flattening/Impl/Adder.lean, overflowSub.
-// Theorem, for UNSIGNED only: overflowSub_unsigned_enc
-// (lean/flattening/Flattening/Proof/Static.lean).
+// Theorems: overflowSub_unsigned_enc (Proof/Static.lean),
+// overflowSub_signed_enc (Proof/SignedOverflow.lean), both under
+// lean/flattening/Flattening.
 literalt bv_utilst::overflow_sub(
   const bvt &op0, const bvt &op1, representationt rep)
 {
@@ -506,8 +511,9 @@ literalt bv_utilst::overflow_sub(
 }
 
 // Modelled in Lean: lean/flattening/Flattening/Impl/Adder.lean,
-// adderNoOverflow. Theorem, for UNSIGNED only: adderNoOverflow_unsigned_enc
-// (lean/flattening/Flattening/Proof/NoOverflow.lean).
+// adderNoOverflow. Theorems: adderNoOverflow_unsigned_enc
+// (Proof/NoOverflow.lean), adderNoOverflow_signed_enc
+// (Proof/SignedOverflow.lean), both under lean/flattening/Flattening.
 bvt bv_utilst::adder_no_overflow(
   const bvt &op0,
   const bvt &op1,
@@ -550,7 +556,8 @@ bvt bv_utilst::adder_no_overflow(const bvt &op0, const bvt &op1)
 
 // Modelled in Lean: lean/flattening/Flattening/Impl/Shift.lean, shiftBv.
 // Theorems: shiftBv_enc, encDist_eq_toNat, stageDistance_wraps
-// (lean/flattening/Flattening/Proof/Shift.lean).
+// (Proof/Shift.lean); shiftBv_aright_enc, shiftBv_rotl_enc, shiftBv_rotr_enc
+// (Proof/ShiftGen.lean), all under lean/flattening/Flattening.
 // Note: d is a std::size_t, so from stage 64 on d << 1 has wrapped to 0, and a
 // set distance bit shifts by 0; see finding F1 in lean/flattening/AUDIT.md.
 bvt bv_utilst::shift(const bvt &op, const shiftt s, const bvt &dist)
@@ -1829,6 +1836,9 @@ bvt bv_utilst::verilog_bv_normal_bits(const bvt &src)
 /// Based on the pop0 algorithm from Hacker's Delight
 /// \param bv: The bit vector to count 1s in
 /// \return A bit vector representing the count
+// Modelled in Lean: lean/flattening/Flattening/Impl/Popcount.lean, popcount.
+// Only address_bits is proved (addressBits_spec, Proof/Popcount.lean); the
+// stages are not (see lean/flattening/README.md).
 bvt bv_utilst::popcount(const bvt &bv)
 {
   PRECONDITION(!bv.empty());
