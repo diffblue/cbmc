@@ -835,7 +835,8 @@ exprt float_bvt::limit_distance(
   const exprt &dist,
   mp_integer limit)
 {
-  std::size_t nb_bits = address_bits(limit);
+  // the result must be able to hold the value `limit` itself
+  std::size_t nb_bits = address_bits(limit + 1);
   std::size_t dist_width=to_unsignedbv_type(dist.type()).get_width();
 
   if(dist_width<=nb_bits)

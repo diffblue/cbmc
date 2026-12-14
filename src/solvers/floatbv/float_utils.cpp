@@ -504,7 +504,11 @@ bvt float_utilst::limit_distance(
   const bvt &dist,
   mp_integer limit)
 {
-  std::size_t nb_bits = address_bits(limit);
+  // the result must be able to hold the value `limit` itself
+  std::size_t nb_bits = address_bits(limit + 1);
+
+  if(dist.size() <= nb_bits)
+    return dist;
 
   bvt upper_bits=dist;
   upper_bits.erase(upper_bits.begin(), upper_bits.begin()+nb_bits);
