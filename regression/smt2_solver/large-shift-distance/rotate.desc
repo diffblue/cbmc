@@ -1,0 +1,10 @@
+CORE
+rotate.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^unsat$
+--
+--
+A rotate by a constant index above INT_MAX is a rotate by the index modulo the
+width (#9351).

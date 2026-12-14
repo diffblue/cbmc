@@ -1,0 +1,10 @@
+CORE
+shl_2p64.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^unsat$
+--
+--
+A shift by a constant distance that does not fit into 64 bits shifts out
+all bits.

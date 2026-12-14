@@ -1,0 +1,21 @@
+CORE
+negative.c
+--no-standard-checks
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ shl: constant and symbolic agree: SUCCESS$
+^\[main\.assertion\.2\] line \d+ shl by -3: SUCCESS$
+^\[main\.assertion\.3\] line \d+ lshr: constant and symbolic agree: SUCCESS$
+^\[main\.assertion\.4\] line \d+ lshr by -3: SUCCESS$
+^\[main\.assertion\.5\] line \d+ ashr: constant and symbolic agree: SUCCESS$
+^\[main\.assertion\.6\] line \d+ ashr by -3: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Shifts of 32-bit values by the int distance -3, once as a constant and once
+as a symbol that is -3: a distance of bit-vector type is read as its bit
+pattern, 2^32 - 3, which is at least the width, so shl and lshr give 0 and
+ashr gives copies of the sign bit, whether or not the distance is a constant.
+--no-standard-checks turns off the undefined-shift check, which these shifts
+fail.

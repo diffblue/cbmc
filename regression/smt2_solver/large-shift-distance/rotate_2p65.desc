@@ -1,0 +1,9 @@
+CORE
+rotate_2p65.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^unsat$
+--
+--
+A rotate by a constant index that does not fit into 64 bits.

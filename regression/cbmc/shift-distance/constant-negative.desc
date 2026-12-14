@@ -1,0 +1,18 @@
+CORE no-new-smt
+negative.c
+-DINTEGER --no-standard-checks
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ shl by the integer -3: SUCCESS$
+^\[main\.assertion\.2\] line \d+ lshr by the integer -3: SUCCESS$
+^\[main\.assertion\.3\] line \d+ ashr by the integer -3: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+Invariant check failed
+--
+Shifts of 32-bit values by the distance -3 of type integer (symex folds the
+cast): an integer has no bit pattern, and a negative integer distance counts
+as at least the width, so shl and lshr give 0 and ashr gives copies of the
+sign bit.
+no-new-smt: the incremental SMT2 back end rejects negative integer constants.
