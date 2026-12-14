@@ -377,20 +377,15 @@ theorem addSub_align (f FA FB dt d : Nat) (opp : Bool) (hFA : FA < 2 ^ (f + 1))
       · rw [hpp1, hmulS, hT, hQI]; cases opp <;> simp <;> omega
 
 
-/-- Rounding the exact magnitude `M0 * 2^kB` (at the unit `2^qmin`) is rounding the aligned
-magnitude `Sa`, which is at the unit `2^(qmin + kB + dt - 3)`; `8 * M0 = Sa * 2^dt` or the
-sticky window. -/
-theorem addSub_chain (rm : RM) (s : Bool) (M0 kB dt Sa : Nat) (hM0 : M0 ≠ 0)
+/-- Rounding the exact magnitude `M0` (at the unit `2^X0`) is rounding the aligned
+magnitude `Sa`, which is at the unit `2^(X0 + dt - 3)`, where `8 * M0 = Sa * 2^dt` or
+the sticky window. -/
+theorem addSub_chain (rm : RM) (s : Bool) (M0 dt Sa : Nat) (X0 : Int) (hM0 : M0 ≠ 0)
     (h : 8 * M0 = Sa * 2 ^ dt ∨
       (2 ^ (sp.f + 2) ≤ Sa ∧ Sa % 2 = 1 ∧ 2 ^ dt * (Sa - 1) < 8 * M0 ∧ 8 * M0 < 2 ^ dt * (Sa + 1))) :
-    roundMag sp rm s (M0 * 2 ^ kB) sp.qmin = roundMag sp rm s Sa (sp.qmin + (kB + dt : Nat) - 3) := by
-  have h1 := addSub_scale sp rm s M0 kB (sp.qmin + kB) hM0
-  have h2 := addSub_scale sp rm s M0 3 (sp.qmin + kB) hM0
-  have e1 : sp.qmin + (kB : Int) - kB = sp.qmin := by omega
-  rw [e1] at h1
-  rw [h1]
-  have e2 : (sp.qmin + (kB : Int)) - ((3 : Nat) : Int) = sp.qmin + ((kB + dt : Nat) : Int) - 3 - dt := by
-    push_cast; omega
+    roundMag sp rm s M0 X0 = roundMag sp rm s Sa (X0 + dt - 3) := by
+  have h2 := addSub_scale sp rm s M0 3 X0 hM0
+  have e2 : X0 - ((3 : Nat) : Int) = (X0 + dt - 3) - dt := by omega
   rw [e2] at h2
   rw [← h2]
   have e3 : M0 * 2 ^ 3 = 8 * M0 := by rw [Nat.mul_comm]
@@ -401,57 +396,46 @@ theorem addSub_chain (rm : RM) (s : Bool) (M0 kB dt Sa : Nat) (hM0 : M0 ≠ 0)
       omega
     rw [h]
     exact addSub_scale sp rm s Sa dt _ hSa
-  · have := addSub_window sp rm s (8 * M0) Sa dt
-      (sp.qmin + ((kB + dt : Nat) : Int) - 3 - dt) hS hodd hlo hhi
+  · have := addSub_window sp rm s (8 * M0) Sa dt (X0 + dt - 3 - dt) hS hodd hlo hhi
     rw [this]
     congr 1
     omega
 
-
-/-- The exact sum is `±(2^kB * T0)`, with `T0 = FA * 2^dt ± FB` (as Integers). -/
-theorem addSub_val (sA sB : Bool) (u A1 B1 v : Int)
-    (hv : v = FVal.signedMag sA (u * A1).toNat + FVal.signedMag sB (u * B1).toNat)
-    (hA : 0 ≤ u * A1) (hB : 0 ≤ u * B1) :
-    v = if sA then -(u * (if sA != sB then A1 - B1 else A1 + B1))
-        else u * (if sA != sB then A1 - B1 else A1 + B1) := by
-  have e1 : (((u * A1).toNat : Nat) : Int) = u * A1 := Int.toNat_of_nonneg hA
-  have e2 : (((u * B1).toNat : Nat) : Int) = u * B1 := Int.toNat_of_nonneg hB
+/-- The exact sum is `±T0`, with `T0 = FA * 2^dt ± FB` (as Integers). -/
+theorem addSub_val (sA sB : Bool) (A1 B1 v : Int)
+    (hv : v = FVal.signedMag sA A1.toNat + FVal.signedMag sB B1.toNat)
+    (hA : 0 ≤ A1) (hB : 0 ≤ B1) :
+    v = if sA then -(if sA != sB then A1 - B1 else A1 + B1)
+        else (if sA != sB then A1 - B1 else A1 + B1) := by
+  have e1 : ((A1.toNat : Nat) : Int) = A1 := Int.toNat_of_nonneg hA
+  have e2 : ((B1.toNat : Nat) : Int) = B1 := Int.toNat_of_nonneg hB
   unfold FVal.signedMag at hv
   rw [hv]
-  cases sA <;> cases sB <;> simp [e1, e2, Int.mul_sub, Int.mul_add] <;> omega
+  cases sA <;> cases sB <;> simp [e1, e2] <;> omega
 
-theorem addSub_core (rm : RM) (sA sB : Bool) (FA FB kB dt d : Nat) (hFA : FA < 2 ^ (sp.f + 1))
+theorem addSub_core (rm : RM) (sA sB : Bool) (FA FB dt d : Nat) (X0 : Int)
+    (hFA : FA < 2 ^ (sp.f + 1))
     (hFB : FB < 2 ^ (sp.f + 1)) (hd : d = dt ∨ (sp.f + 3 ≤ d ∧ d ≤ dt))
     (hid : 0 < dt → 2 ^ sp.f ≤ FA) (Sint v : Int)
     (hS : Sint = if sA != sB then ((FA * 8 : Nat) : Int) - (addSubQ (FB * 8) d : Nat)
       else ((FA * 8 : Nat) : Int) + (addSubQ (FB * 8) d : Nat))
-    (hv : v = FVal.signedMag sA (FA * 2 ^ (kB + dt)) + FVal.signedMag sB (FB * 2 ^ kB)) :
+    (hv : v = FVal.signedMag sA (FA * 2 ^ dt) + FVal.signedMag sB FB) :
     (Sint = 0 ↔ v = 0) ∧
     (v ≠ 0 → decide (v < 0) = (sA != decide (Sint < 0)) ∧
-      roundMag sp rm (decide (v < 0)) v.natAbs sp.qmin =
-        roundMag sp rm (decide (v < 0)) Sint.natAbs (sp.qmin + ((kB + dt : Nat) : Int) - 3)) := by
-  obtain ⟨u, hu⟩ : ∃ u : Int, u = ((2 ^ kB : Nat) : Int) := ⟨_, rfl⟩
+      roundMag sp rm (decide (v < 0)) v.natAbs X0 =
+        roundMag sp rm (decide (v < 0)) Sint.natAbs (X0 + dt - 3)) := by
   obtain ⟨p, hp⟩ : ∃ p : Int, p = ((2 ^ dt : Nat) : Int) := ⟨_, rfl⟩
   obtain ⟨A1, hA1⟩ : ∃ A1 : Int, A1 = ((FA : Nat) : Int) * p := ⟨_, rfl⟩
   obtain ⟨B1, hB1⟩ : ∃ B1 : Int, B1 = ((FB : Nat) : Int) := ⟨_, rfl⟩
-  have hu0 : 0 < u := by rw [hu]; exact_mod_cast Nat.two_pow_pos kB
   have hp0 : 0 < p := by rw [hp]; exact_mod_cast Nat.two_pow_pos dt
   have hA0 : 0 ≤ A1 := by rw [hA1]; exact Int.mul_nonneg (by omega) (Int.le_of_lt hp0)
   have hB0 : 0 ≤ B1 := by rw [hB1]; omega
-  have eNA : ((FA * 2 ^ (kB + dt) : Nat) : Int) = u * A1 := by
-    rw [hu, hA1, hp, Nat.pow_add]; push_cast
-    rw [Int.mul_left_comm, Int.mul_comm (FA : Int)]
-  have eNB : ((FB * 2 ^ kB : Nat) : Int) = u * B1 := by
-    rw [hu, hB1]; push_cast; rw [Int.mul_comm]
-  have hNA : FA * 2 ^ (kB + dt) = (u * A1).toNat := by
-    have : (((u * A1).toNat : Nat) : Int) = u * A1 := Int.toNat_of_nonneg (Int.mul_nonneg (Int.le_of_lt hu0) hA0)
+  have hNA : FA * 2 ^ dt = A1.toNat := by
+    have e : ((FA * 2 ^ dt : Nat) : Int) = A1 := by rw [hA1, hp]; push_cast; rfl
     omega
-  have hNB : FB * 2 ^ kB = (u * B1).toNat := by
-    have : (((u * B1).toNat : Nat) : Int) = u * B1 := Int.toNat_of_nonneg (Int.mul_nonneg (Int.le_of_lt hu0) hB0)
-    omega
+  have hNB : FB = B1.toNat := by omega
   rw [hNA, hNB] at hv
-  have hv' := addSub_val sA sB u A1 B1 v hv (Int.mul_nonneg (Int.le_of_lt hu0) hA0)
-    (Int.mul_nonneg (Int.le_of_lt hu0) hB0)
+  have hv' := addSub_val sA sB A1 B1 v hv hA0 hB0
   obtain ⟨T0, hT0⟩ : ∃ T0 : Int, T0 = if sA != sB then A1 - B1 else A1 + B1 := ⟨_, rfl⟩
   rw [← hT0] at hv'
   -- the dichotomy
@@ -470,27 +454,20 @@ theorem addSub_core (rm : RM) (sA sB : Bool) (FA FB kB dt d : Nat) (hFA : FA < 2
     ((FA * 8 : Nat) : Int) ((FB * 8 : Nat) : Int) p Sint T rfl rfl hp
     (by rw [hS, hQ]) hT
   have hpne : p ≠ 0 := by omega
-  -- v in terms of T0
-  have hvT : v = if sA then -(u * T0) else u * T0 := hv'
+  have hvT : v = if sA then -T0 else T0 := hv'
   have hvz : v = 0 ↔ T0 = 0 := by
     constructor
-    · intro h
-      rw [hvT] at h
-      have : u * T0 = 0 := by cases sA <;> simp at h <;> omega
-      exact (Int.mul_eq_zero.mp this).resolve_left (by omega)
+    · intro h; rw [hvT] at h; cases sA <;> simp at h <;> omega
     · intro h; rw [hvT, h]; simp
   have hsign : T0 ≠ 0 → decide (v < 0) = (sA != decide (T0 < 0)) := by
     intro hT0ne
     rw [hvT]
     rcases Int.lt_trichotomy T0 0 with h | h | h
-    · have : u * T0 < 0 := Int.mul_neg_of_pos_of_neg hu0 h
-      cases sA <;> simp [h, this] <;> omega
+    · cases sA <;> simp [h] <;> omega
     · exact absurd h hT0ne
-    · have : 0 < u * T0 := Int.mul_pos hu0 h
-      cases sA <;> simp [Int.not_lt.mpr (Int.le_of_lt h), this] <;> omega
-  have hvabs : v.natAbs = u.natAbs * T0.natAbs := by
-    rw [hvT, ← Int.natAbs_mul]; cases sA <;> simp
-  have hu_abs : u.natAbs = 2 ^ kB := by rw [hu]; simp
+    · cases sA <;> simp [Int.not_lt.mpr (Int.le_of_lt h)] <;> omega
+  have hvabs : v.natAbs = T0.natAbs := by
+    rw [hvT]; cases sA <;> simp
   have hp_abs : p.natAbs = 2 ^ dt := by rw [hp]; simp
   have hT_abs : T.natAbs = 8 * T0.natAbs := by rw [hT8, Int.natAbs_mul]; rfl
   rcases hdich with hex | ⟨hS1, hS2, hS3, hS4⟩
@@ -514,12 +491,11 @@ theorem addSub_core (rm : RM) (sA sB : Bool) (FA FB kB dt d : Nat) (hFA : FA < 2
         simp [Int.not_lt.mpr (Int.le_of_lt h)]; omega
     have hsg : decide (v < 0) = (sA != decide (Sint < 0)) := by rw [hsign hT0ne, hSsign]
     refine ⟨hsg, ?_⟩
-    rw [hvabs, hu_abs]
+    rw [hvabs]
     have hM0 : T0.natAbs ≠ 0 := by omega
     have hrel : 8 * T0.natAbs = Sint.natAbs * 2 ^ dt := by
       rw [← hT_abs, hex, Int.natAbs_mul, hp_abs, Nat.mul_comm]
-    rw [Nat.mul_comm (2 ^ kB)]
-    exact addSub_chain sp rm (decide (v < 0)) T0.natAbs kB dt Sint.natAbs hM0 (Or.inl hrel)
+    exact addSub_chain sp rm (decide (v < 0)) T0.natAbs dt Sint.natAbs X0 hM0 (Or.inl hrel)
   · -- window
     have hSpos : 0 < Sint := by
       have : (0 : Int) < ((2 ^ (sp.f + 2) : Nat) : Int) := by exact_mod_cast Nat.two_pow_pos _
@@ -538,7 +514,7 @@ theorem addSub_core (rm : RM) (sA sB : Bool) (FA FB kB dt d : Nat) (hFA : FA < 2
     have hsg : decide (v < 0) = (sA != decide (Sint < 0)) := by
       rw [hsign hT0ne]; simp [Int.not_lt.mpr (Int.le_of_lt hT0pos), Int.not_lt.mpr (Int.le_of_lt hSpos)]
     refine ⟨hsg, ?_⟩
-    rw [hvabs, hu_abs]
+    rw [hvabs]
     obtain ⟨Sa, hSa⟩ : ∃ Sa : Nat, Sint = Sa := ⟨Sint.toNat, (Int.toNat_of_nonneg (by omega)).symm⟩
     obtain ⟨M0, hM0⟩ : ∃ M0 : Nat, T0 = M0 := ⟨T0.toNat, (Int.toNat_of_nonneg (by omega)).symm⟩
     have hM0ne : M0 ≠ 0 := by omega
@@ -546,15 +522,12 @@ theorem addSub_core (rm : RM) (sA sB : Bool) (FA FB kB dt d : Nat) (hFA : FA < 2
     have hM0abs : T0.natAbs = M0 := by rw [hM0]; rfl
     rw [hSaabs, hM0abs]
     have hSa1 : 1 ≤ Sa := by omega
-    have hpn : p = ((2 ^ dt : Nat) : Int) := hp
-    rw [Nat.mul_comm (2 ^ kB)]
-    have := addSub_chain sp rm (decide (v < 0)) M0 kB dt Sa hM0ne (Or.inr ⟨by
+    refine addSub_chain sp rm (decide (v < 0)) M0 dt Sa X0 hM0ne (Or.inr ⟨by
       have : ((2 ^ (sp.f + 2) : Nat) : Int) ≤ (Sa : Int) := by rw [← hSa]; exact hS1
       exact_mod_cast this, by omega, ?_, ?_⟩)
-    · exact this
     · have : p * ((Sa : Int) - 1) < 8 * (M0 : Int) := by rw [← hSa, ← hM0, ← hT8]; exact hS3
       have e : p * ((Sa : Int) - 1) = ((2 ^ dt * (Sa - 1) : Nat) : Int) := by
-        rw [hp]; rw [Int.natCast_mul, Int.ofNat_sub hSa1]; push_cast; rfl
+        rw [hp, Int.natCast_mul, Int.ofNat_sub hSa1]; push_cast; rfl
       rw [e] at this
       exact_mod_cast this
     · have : 8 * (M0 : Int) < p * ((Sa : Int) + 1) := by rw [← hSa, ← hM0, ← hT8]; exact hS4

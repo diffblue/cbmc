@@ -153,11 +153,9 @@ def limitDistance (dist : BV) (limit : Nat) : BV :=
              add_sub_sign));
   return rounder(result, rm, spec);
 ```
--/
-def addSubUnpacked (subtract : Bool) (op0 op1 rm : BV) : UFloat :=
-  let u1 := unpack sp op0
-  let u2 := unpack sp op1
-  let u2 := if subtract then { u2 with sign := !u2.sign } else u2
+`addSubUFloat` is everything after the unpacking (and the sign flip of a subtraction)
+and before `rounder`. -/
+def addSubUFloat (u1 u2 : UFloat) (b : RMBits) : UFloat :=
   let diff := subtractExponents u1.exponent u2.exponent
   let src2Bigger := diff.sign
   let biggerExp := if src2Bigger then u2.exponent else u1.exponent
@@ -179,13 +177,20 @@ def addSubUnpacked (subtract : Bool) (op0 op1 rm : BV) : UFloat :=
   let nan := (u1.infinity && u2.infinity && (u1.sign != u2.sign)) || (u1.NaN || u2.NaN)
   let inf := !nan && (u1.infinity || u2.infinity)
   let zero := !(inf || nan) && decide (fr = BV.ofNat fr.w 0)
-  let b := RMBits.get rm
   let addSubSign := (if src2Bigger then u2.sign else u1.sign) != fracSign
   let infSign := if u1.infinity then u1.sign else u2.sign
   let zeroSign := if b.minusInf then u1.sign || u2.sign else u1.sign && u2.sign
   { sign := if inf then infSign else if zero then zeroSign else addSubSign
     infinity := inf, zero := zero, NaN := nan, fraction := fr, exponent := ex }
 
+/-- The unpacked operands of `add_sub`: the second one with its sign flipped
+for a subtraction. -/
+def addSubUnpacked (subtract : Bool) (op0 op1 rm : BV) : UFloat :=
+  let u2 := unpack sp op1
+  addSubUFloat sp (unpack sp op0) (if subtract then { u2 with sign := !u2.sign } else u2)
+    (RMBits.get rm)
+
+/-- `float_bvt::add_sub`, including the final `rounder(result, rm, spec)`. -/
 def addSub (subtract : Bool) (op0 op1 rm : BV) : BV :=
   rounder sp (RMBits.get rm) (addSubUnpacked sp subtract op0 op1 rm)
 
