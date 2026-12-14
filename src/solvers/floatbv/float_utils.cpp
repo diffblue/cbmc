@@ -1189,6 +1189,14 @@ float_utilst::unbiased_floatt float_utilst::rounder(const unbiased_floatt &src)
   {
     std::size_t exponent_bits = std::max(address_bits(spec.f), spec.e) + 1;
 
+    // normalization_shift subtracts up to n - 1 from the exponent, where n is
+    // the width of the fraction, and extends the exponent by one bit. This
+    // cannot wrap if the exponent has at least address_bits(n) + 1 bits. That
+    // matters when the fraction is much wider than 2^e, e.g., the product of
+    // two subnormals of __CPROVER_floatbv[19][15] has a 32-bit fraction.
+    exponent_bits =
+      std::max(exponent_bits, address_bits(aligned_fraction.size()) + 1);
+
     // before normalization, make sure exponent is large enough
     if(aligned_exponent.size()<exponent_bits)
     {
