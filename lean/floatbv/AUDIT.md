@@ -74,6 +74,52 @@ wrong verdict on a defined program; no KNOWNBUG test was added.
 `toIntegerSpec` (`Spec/ToInteger.lean`) states the actual behaviour;
 `toIntegerSpec_of_lt` the in-range one.
 
+### G3 — `limit_distance` caps the alignment shift too low when `f + 3` is a power of two
+
+`float_utilst::add_sub` shifts the smaller operand right by the exponent
+difference, limited by `limit_distance(distance, spec.f+3)` to
+`2^nb - 1` with `nb = address_bits(f+3)` (`float_utils.cpp:505`).  The
+comment says that shifting more than `f+3` bits is unnecessary; that holds
+only if `2^nb - 1 ≥ f + 3`, i.e. unless `f + 3 = 2^nb`.  Otherwise (`f` =
+1, 5, 13, 29, 61, 125, …) the cap is `f + 2`, and for an exponent difference above
+it the shift is `f + 2` instead of the true distance, so the bits that the true
+shift would have lost beyond that are not in the sticky bit.  Example (f = 1):
+`fraction2 = 0b10`, padded `0b10000`, true distance 4 gives the exact value
+`1` unit of the guard position; the capped shift by 3 gives `2` with the
+sticky bit clear, which is exactly the rounding tie.  Round-to-nearest
+(`ROUND_TO_EVEN`, `ROUND_TO_AWAY`; the directed modes are unaffected)
+then rounds the sum one ulp the wrong way.  A brute-force search over every
+operand pair of
+(f, e) = (1, 3), (1, 4), (5, 4) finds the failures (and none for (1, 2), (2, 3),
+(2, 4), (3, 3), (4, 4), (5, 2), (5, 3), where the exponent range is too small
+to exceed the cap or `f + 3` is not a power of two).  No format reachable from
+C has such an `f` (half 10, bfloat16 7, single 23, double 52, quad 112), so
+there is no C reproducer; SMT-LIB `FloatingPoint` sorts have arbitrary
+sizes, and CBMC's `smt2_solver` (bit-blasting through `float_utilst`)
+disagrees with Z3 and with CBMC's constant folder `ieee_floatt`:
+
+```smt2
+; (f, e) = (1, 3): 3/8 + (-4) = -3.625, which rounds to -4 in RNE
+(set-logic QF_FP)
+(declare-const x (_ FloatingPoint 3 2))
+(declare-const y (_ FloatingPoint 3 2))
+(assert (= x (fp #b0 #b001 #b1)))   ; 0.375
+(assert (= y (fp #b1 #b101 #b0)))   ; -4
+(assert (= (fp.add RNE x y) (fp #b1 #b100 #b1)))  ; -3
+(check-sat)
+```
+
+`smt2_solver` answers `sat` (the circuit computes `-3`), and `unsat` for
+`(= (fp.add RNE x y) (fp #b1 #b101 #b0))` (`-4`); Z3 gives the opposite and
+`ieee_floatt` (from the packed patterns `00011` + `11010`, rounding to even)
+gives `-4`.  `RNA` fails likewise, `RTP`, `RTN`, `RTZ` do not.  This is an
+inconsistency between the circuit and the constant folder, not reachable
+with C types.
+
+`addSub_enc` assumes `AddSubDistPat` (`f + 3` is not a power of two, or the
+exponent difference is below `2^nb`); `AddSubDistOK` and `addSub_value`
+(`Proof/AddSubValue.lean`) show that it is all the proof uses.
+
 ### Notes
 
 * In `normalization_shift`, `fraction.size() < max_distance` is never
@@ -119,6 +165,9 @@ wrong verdict on a defined program; no KNOWNBUG test was added.
 | `unpack`, `float_utils.cpp:1514` | `unpack` | `unpack_enc` (`Proof/Unpack`) |
 | `pack`, `float_utils.cpp:1543` | `pack` | `pack_enc` (`Proof/Pack`) |
 | `sticky_right_shift`, `float_utils.cpp:1588` | `stickyRightShift` | `stickyRightShift_enc` (`Proof/Normalize`) |
+| `subtract_exponents`, `float_utils.cpp:347` | `subtractExponents` (`Impl/AddSub`) | `addSub_subtractExponents_enc` (`Proof/AddSubAlign`) |
+| `add_sub`, `add`, `sub`, `float_utils.cpp:363`, `float_utils.h:126` | `addSub`, `addSubCore`, `addSubAlign`, `addSubShiftStage`, `addSubFlags` | `addSub_enc`, `addSub_enc_ieee` (`Proof/AddSub`); stages `addSub_align_enc`, `addSub_shift_enc`, `addSub_sum_enc`, `addSub_exp_enc`, `addSub_flags_enc`; `addSub_value`, `addSub_round_aligned` (G3) |
+| `limit_distance`, `float_utils.cpp:505` | `limitDistance` | `addSub_limitDistance_enc` (`Proof/AddSubAlign`) (G3) |
 
 Where C++ leaves the order of nested call arguments unspecified, the model
 evaluates left to right; no theorem depends on it.
