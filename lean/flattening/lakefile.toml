@@ -1,0 +1,8 @@
+name = "flattening-proof"
+defaultTargets = ["Flattening"]
+
+# No external dependencies: the development uses Lean core only, so that it
+# builds offline in seconds.  Mathlib is deliberately not used.
+
+[[lean_lib]]
+name = "Flattening"

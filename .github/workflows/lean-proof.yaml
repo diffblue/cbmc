@@ -23,6 +23,7 @@ jobs:
       # what is proved and what is assumed; see lean/chc_solver.
       PROOFS: >-
         lean/chc_solver
+        lean/flattening
     steps:
       - uses: actions/checkout@v4
       - name: Install elan

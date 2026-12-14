@@ -140,6 +140,9 @@ bvt bv_utilst::extension(
 }
 
 
+// Modelled in Lean: lean/flattening/Flattening/Impl/Adder.lean, fullAdder.
+// Theorem: fullAdder_enc (lean/flattening/Flattening/Proof/FullAdder.lean), for
+// both encodings.
 /// Generates the encoding of a full adder.  The optimal encoding is the
 /// default.
 /// \par parameters: a, b, carry_in are the literals representing inputs
@@ -237,6 +240,9 @@ literalt bv_utilst::full_adder(
   }
 }
 
+// Modelled in Lean: lean/flattening/Flattening/Impl/Adder.lean, carry. Theorem:
+// carry_enc (lean/flattening/Flattening/Proof/FullAdder.lean), for both
+// encodings.
 // Daniel's carry optimisation
 #define COMPACT_CARRY
 
@@ -306,6 +312,8 @@ literalt bv_utilst::carry(literalt a, literalt b, literalt c)
   }
 }
 
+// Modelled in Lean: lean/flattening/Flattening/Impl/Adder.lean, adder. Theorem:
+// adder_enc (lean/flattening/Flattening/Proof/Adder.lean).
 std::pair<bvt, literalt>
 bv_utilst::adder(const bvt &op0, const bvt &op1, literalt carry_in)
 {
@@ -323,6 +331,8 @@ bv_utilst::adder(const bvt &op0, const bvt &op1, literalt carry_in)
   return result;
 }
 
+// Modelled in Lean: lean/flattening/Flattening/Impl/Adder.lean, carryOut.
+// Theorem: carryOut_enc (lean/flattening/Flattening/Proof/Adder.lean).
 literalt bv_utilst::carry_out(
   const bvt &op0,
   const bvt &op1,
@@ -347,6 +357,8 @@ bvt bv_utilst::add_sub_no_overflow(
   return adder_no_overflow(op0, op1, subtract, rep);
 }
 
+// Modelled in Lean: lean/flattening/Flattening/Impl/Adder.lean, addSub.
+// Theorem: addSub_enc (lean/flattening/Flattening/Proof/Adder.lean).
 bvt bv_utilst::add_sub(const bvt &op0, const bvt &op1, bool subtract)
 {
   PRECONDITION(op0.size() == op1.size());
@@ -359,6 +371,8 @@ bvt bv_utilst::add_sub(const bvt &op0, const bvt &op1, bool subtract)
   return adder(op0, tmp_op1, carry_in).first;
 }
 
+// Modelled in Lean: lean/flattening/Flattening/Impl/Adder.lean, addSubLit.
+// Theorem: addSubLit_enc (lean/flattening/Flattening/Proof/Adder.lean).
 bvt bv_utilst::add_sub(const bvt &op0, const bvt &op1, literalt subtract)
 {
   const bvt op1_sign_applied=
@@ -437,6 +451,9 @@ bvt bv_utilst::saturating_add_sub(
   return result;
 }
 
+// Modelled in Lean: lean/flattening/Flattening/Impl/Adder.lean, overflowAdd.
+// Theorem, for UNSIGNED only: overflowAdd_unsigned_enc
+// (lean/flattening/Flattening/Proof/Static.lean).
 literalt bv_utilst::overflow_add(
   const bvt &op0, const bvt &op1, representationt rep)
 {
@@ -460,6 +477,9 @@ literalt bv_utilst::overflow_add(
     UNREACHABLE;
 }
 
+// Modelled in Lean: lean/flattening/Flattening/Impl/Adder.lean, overflowSub.
+// Theorem, for UNSIGNED only: overflowSub_unsigned_enc
+// (lean/flattening/Flattening/Proof/Static.lean).
 literalt bv_utilst::overflow_sub(
   const bvt &op0, const bvt &op1, representationt rep)
 {
@@ -485,6 +505,9 @@ literalt bv_utilst::overflow_sub(
     UNREACHABLE;
 }
 
+// Modelled in Lean: lean/flattening/Flattening/Impl/Adder.lean,
+// adderNoOverflow. Theorem, for UNSIGNED only: adderNoOverflow_unsigned_enc
+// (lean/flattening/Flattening/Proof/NoOverflow.lean).
 bvt bv_utilst::adder_no_overflow(
   const bvt &op0,
   const bvt &op1,
@@ -525,6 +548,11 @@ bvt bv_utilst::adder_no_overflow(const bvt &op0, const bvt &op1)
   return adder_no_overflow(op0, op1, false, representationt::UNSIGNED);
 }
 
+// Modelled in Lean: lean/flattening/Flattening/Impl/Shift.lean, shiftBv.
+// Theorems: shiftBv_enc, encDist_eq_toNat, stageDistance_wraps
+// (lean/flattening/Flattening/Proof/Shift.lean).
+// Note: d is a std::size_t, so from stage 64 on d << 1 has wrapped to 0, and a
+// set distance bit shifts by 0; see finding F1 in lean/flattening/AUDIT.md.
 bvt bv_utilst::shift(const bvt &op, const shiftt s, const bvt &dist)
 {
   std::size_t d=1, width=op.size();
@@ -546,6 +574,9 @@ bvt bv_utilst::shift(const bvt &op, const shiftt s, const bvt &dist)
   return result;
 }
 
+// Modelled in Lean: lean/flattening/Flattening/Impl/Static.lean, shiftConst.
+// Theorems: shiftConst_left_toNat, shiftConst_lright_toNat, shiftConst_aright
+// (lean/flattening/Flattening/Proof/Shift.lean).
 bvt bv_utilst::shift(const bvt &src, const shiftt s, std::size_t dist)
 {
   bvt result;
@@ -598,6 +629,10 @@ bvt bv_utilst::shift(const bvt &src, const shiftt s, std::size_t dist)
   return result;
 }
 
+// Modelled in Lean: lean/flattening/Flattening/Impl/Adder.lean, negate,
+// negateNoOverflow and overflowNegate. Theorems: negate_enc,
+// negateNoOverflow_enc, overflowNegate_enc
+// (lean/flattening/Flattening/Proof/Negate.lean).
 bvt bv_utilst::negate(const bvt &bv)
 {
   bvt result=inverted(bv);
@@ -623,6 +658,8 @@ literalt bv_utilst::overflow_negate(const bvt &bv)
   return prop.land(sign_bit(bv), !prop.lor(should_be_zeros));
 }
 
+// Modelled in Lean: lean/flattening/Flattening/Impl/Adder.lean, incrementer.
+// Theorem: incrementer_enc (lean/flattening/Flattening/Proof/Negate.lean).
 void bv_utilst::incrementer(
   bvt &bv,
   literalt carry_in,
@@ -928,6 +965,10 @@ bvt bv_utilst::dadda_tree(const std::vector<bvt> &pps)
 // our multiplier that's not using a tree reduction scheme, but aren't uniformly
 // better either.
 
+// Modelled in Lean: lean/flattening/Flattening/Impl/Multiplier.lean,
+// unsignedMultiplier and plainMultiplier. Theorem: unsignedMultiplier_enc
+// (lean/flattening/Flattening/Proof/Multiplier.lean); the recursion terminates
+// by mulMeasure_dec.
 bvt bv_utilst::unsigned_multiplier(const bvt &_op0, const bvt &_op1)
 {
   bvt op0=_op0, op1=_op1;
@@ -987,6 +1028,11 @@ bvt bv_utilst::unsigned_multiplier(const bvt &_op0, const bvt &_op1)
   }
 }
 
+// Modelled in Lean: lean/flattening/Flattening/Impl/Multiplier.lean,
+// unsignedMultiplierNoOverflow. Theorem: unsignedMultiplierNoOverflow_enc
+// (lean/flattening/Flattening/Proof/NoOverflow.lean).
+// Note: the loop reads op0 and op1, not the swapped _op0 and _op1, so the swap
+// has no effect; see finding F4 in lean/flattening/AUDIT.md.
 bvt bv_utilst::unsigned_multiplier_no_overflow(
   const bvt &op0,
   const bvt &op1)
@@ -1026,6 +1072,9 @@ bvt bv_utilst::unsigned_multiplier_no_overflow(
   return product;
 }
 
+// Modelled in Lean: lean/flattening/Flattening/Impl/Multiplier.lean,
+// signedMultiplier. Theorem: signedMultiplier_enc
+// (lean/flattening/Flattening/Proof/Multiplier.lean).
 bvt bv_utilst::signed_multiplier(const bvt &op0, const bvt &op1)
 {
   if(op0.empty() || op1.empty())
@@ -1044,6 +1093,10 @@ bvt bv_utilst::signed_multiplier(const bvt &op0, const bvt &op1)
   return cond_negate(result, result_sign);
 }
 
+// Modelled in Lean: lean/flattening/Flattening/Impl/Adder.lean, condNegate,
+// absoluteValue and condNegateNoOverflow. Theorems: condNegate_enc,
+// condNegateNoOverflow_enc (lean/flattening/Flattening/Proof/Negate.lean),
+// absoluteValue_enc (lean/flattening/Flattening/Proof/Static.lean).
 bvt bv_utilst::cond_negate(const bvt &bv, const literalt cond)
 {
   bvt neg_bv=negate(bv);
@@ -1070,6 +1123,10 @@ bvt bv_utilst::cond_negate_no_overflow(const bvt &bv, literalt cond)
   return cond_negate(bv, cond);
 }
 
+// Modelled in Lean: lean/flattening/Flattening/Impl/Multiplier.lean,
+// signedMultiplierNoOverflow; no theorem.
+// Note: this excludes some representable products, e.g. INT_MIN * 1; see
+// finding F3 in lean/flattening/AUDIT.md.
 bvt bv_utilst::signed_multiplier_no_overflow(
   const bvt &op0,
   const bvt &op1)
@@ -1127,6 +1184,9 @@ bvt bv_utilst::multiplier_no_overflow(
   UNREACHABLE;
 }
 
+// Modelled in Lean: lean/flattening/Flattening/Impl/Divider.lean,
+// signedDivider. Theorem: signedDivider_enc
+// (lean/flattening/Flattening/Proof/Divider.lean).
 void bv_utilst::signed_divider(
   const bvt &op0,
   const bvt &op1,
@@ -1180,6 +1240,9 @@ void bv_utilst::divider(
   }
 }
 
+// Modelled in Lean: lean/flattening/Flattening/Impl/Divider.lean,
+// unsignedDivider and dividerConstraints. Theorems: unsignedDivider_enc,
+// dividerConstraints_enc (lean/flattening/Flattening/Proof/Divider.lean).
 void bv_utilst::unsigned_divider(
   const bvt &op0,
   const bvt &op1,
@@ -1405,6 +1468,8 @@ literalt bv_utilst::equal_const(const bvt &var, const bvt &constant)
 
 #endif
 
+// Modelled in Lean: lean/flattening/Flattening/Impl/Adder.lean, equal. Theorem:
+// equal_enc (lean/flattening/Flattening/Proof/Negate.lean).
 /// Bit-blasting ID_equal and use in other encodings.
 /// \param op0: Lhs bitvector to compare
 /// \param op1: Rhs bitvector to compare
@@ -1433,6 +1498,10 @@ literalt bv_utilst::equal(const bvt &op0, const bvt &op1)
   return prop.land(equal_bv);
 }
 
+// Modelled in Lean: lean/flattening/Flattening/Impl/Compare.lean, ltOrLe,
+// ltUnsignedScan, ltSignedCompact and ltCarryStrict. Theorem: ltOrLe_enc
+// (lean/flattening/Flattening/Proof/Compare.lean), for both encodings;
+// replacing compareBelow[start] by firstComp is sound by firstComp_cases.
 /// To provide a bitwise model of < or <=.
 /// \par parameters: bvts for each input and whether they are signed and whether
 /// a model of < or <= is required.
@@ -1663,6 +1732,8 @@ literalt bv_utilst::signed_less_than(
   return lt_or_le(false, bv0, bv1, representationt::SIGNED);
 }
 
+// Modelled in Lean: lean/flattening/Flattening/Impl/Compare.lean, rel. Theorem:
+// rel_enc (lean/flattening/Flattening/Proof/Compare.lean).
 literalt bv_utilst::rel(
   const bvt &bv0,
   irep_idt id,
@@ -1696,6 +1767,11 @@ bool bv_utilst::is_constant(const bvt &bv)
   return true;
 }
 
+// Modelled in Lean: lean/flattening/Flattening/Impl/Adder.lean,
+// condImpliesEqual; no theorem.
+// Note: when !prop.cnf_handled_well(), the literal that prop.limplies returns
+// is discarded, so nothing is constrained; see finding F2 in
+// lean/flattening/AUDIT.md.
 void bv_utilst::cond_implies_equal(
   literalt cond,
   const bvt &a,

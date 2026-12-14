@@ -53,6 +53,9 @@ bvt boolbvt::convert_shift(const binary_exprt &expr)
 
     std::size_t distance;
 
+    // Note: a distance beyond INT_MAX shifts by 0, whereas the same distance
+    // given symbolically shifts all bits out; see finding F1 in
+    // lean/flattening/AUDIT.md.
     if(i<0 || i>std::numeric_limits<signed>::max())
       distance=0;
     else
