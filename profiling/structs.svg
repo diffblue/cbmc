@@ -1,0 +1,3958 @@
+<?xml version="1.0" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg version="1.1" width="1200" height="662" onload="init(evt)" viewBox="0 0 1200 662" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<!-- Flame graph stack visualization. See https://github.com/brendangregg/FlameGraph for latest version, and http://www.brendangregg.com/flamegraphs.html for examples. -->
+<!-- NOTES:  -->
+<defs>
+	<linearGradient id="background" y1="0" y2="1" x1="0" x2="0" >
+		<stop stop-color="#eeeeee" offset="5%" />
+		<stop stop-color="#eeeeb0" offset="95%" />
+	</linearGradient>
+</defs>
+<style type="text/css">
+	text { font-family:Verdana; font-size:12px; fill:rgb(0,0,0); }
+	#search, #ignorecase { opacity:0.1; cursor:pointer; }
+	#search:hover, #search.show, #ignorecase:hover, #ignorecase.show { opacity:1; }
+	#subtitle { text-anchor:middle; font-color:rgb(160,160,160); }
+	#title { text-anchor:middle; font-size:17px}
+	#unzoom { cursor:pointer; }
+	#frames > *:hover { stroke:black; stroke-width:0.5; cursor:pointer; }
+	.hide { display:none; }
+	.parent { opacity:0.5; }
+</style>
+<script type="text/ecmascript">
+<![CDATA[
+	"use strict";
+	var details, searchbtn, unzoombtn, matchedtxt, svg, searching, currentSearchTerm, ignorecase, ignorecaseBtn;
+	function init(evt) {
+		details = document.getElementById("details").firstChild;
+		searchbtn = document.getElementById("search");
+		ignorecaseBtn = document.getElementById("ignorecase");
+		unzoombtn = document.getElementById("unzoom");
+		matchedtxt = document.getElementById("matched");
+		svg = document.getElementsByTagName("svg")[0];
+		searching = 0;
+		currentSearchTerm = null;
+
+		// use GET parameters to restore a flamegraphs state.
+		var params = get_params();
+		if (params.x && params.y)
+			zoom(find_group(document.querySelector('[x="' + params.x + '"][y="' + params.y + '"]')));
+                if (params.s) search(params.s);
+	}
+
+	// event listeners
+	window.addEventListener("click", function(e) {
+		var target = find_group(e.target);
+		if (target) {
+			if (target.nodeName == "a") {
+				if (e.ctrlKey === false) return;
+				e.preventDefault();
+			}
+			if (target.classList.contains("parent")) unzoom(true);
+			zoom(target);
+			if (!document.querySelector('.parent')) {
+				// we have basically done a clearzoom so clear the url
+				var params = get_params();
+				if (params.x) delete params.x;
+				if (params.y) delete params.y;
+				history.replaceState(null, null, parse_params(params));
+				unzoombtn.classList.add("hide");
+				return;
+			}
+
+			// set parameters for zoom state
+			var el = target.querySelector("rect");
+			if (el && el.attributes && el.attributes.y && el.attributes._orig_x) {
+				var params = get_params()
+				params.x = el.attributes._orig_x.value;
+				params.y = el.attributes.y.value;
+				history.replaceState(null, null, parse_params(params));
+			}
+		}
+		else if (e.target.id == "unzoom") clearzoom();
+		else if (e.target.id == "search") search_prompt();
+		else if (e.target.id == "ignorecase") toggle_ignorecase();
+	}, false)
+
+	// mouse-over for info
+	// show
+	window.addEventListener("mouseover", function(e) {
+		var target = find_group(e.target);
+		if (target) details.nodeValue = "Function: " + g_to_text(target);
+	}, false)
+
+	// clear
+	window.addEventListener("mouseout", function(e) {
+		var target = find_group(e.target);
+		if (target) details.nodeValue = ' ';
+	}, false)
+
+	// ctrl-F for search
+	// ctrl-I to toggle case-sensitive search
+	window.addEventListener("keydown",function (e) {
+		if (e.keyCode === 114 || (e.ctrlKey && e.keyCode === 70)) {
+			e.preventDefault();
+			search_prompt();
+		}
+		else if (e.ctrlKey && e.keyCode === 73) {
+			e.preventDefault();
+			toggle_ignorecase();
+		}
+	}, false)
+
+	// functions
+	function get_params() {
+		var params = {};
+		var paramsarr = window.location.search.substr(1).split('&');
+		for (var i = 0; i < paramsarr.length; ++i) {
+			var tmp = paramsarr[i].split("=");
+			if (!tmp[0] || !tmp[1]) continue;
+			params[tmp[0]]  = decodeURIComponent(tmp[1]);
+		}
+		return params;
+	}
+	function parse_params(params) {
+		var uri = "?";
+		for (var key in params) {
+			uri += key + '=' + encodeURIComponent(params[key]) + '&';
+		}
+		if (uri.slice(-1) == "&")
+			uri = uri.substring(0, uri.length - 1);
+		if (uri == '?')
+			uri = window.location.href.split('?')[0];
+		return uri;
+	}
+	function find_child(node, selector) {
+		var children = node.querySelectorAll(selector);
+		if (children.length) return children[0];
+	}
+	function find_group(node) {
+		var parent = node.parentElement;
+		if (!parent) return;
+		if (parent.id == "frames") return node;
+		return find_group(parent);
+	}
+	function orig_save(e, attr, val) {
+		if (e.attributes["_orig_" + attr] != undefined) return;
+		if (e.attributes[attr] == undefined) return;
+		if (val == undefined) val = e.attributes[attr].value;
+		e.setAttribute("_orig_" + attr, val);
+	}
+	function orig_load(e, attr) {
+		if (e.attributes["_orig_"+attr] == undefined) return;
+		e.attributes[attr].value = e.attributes["_orig_" + attr].value;
+		e.removeAttribute("_orig_"+attr);
+	}
+	function g_to_text(e) {
+		var text = find_child(e, "title").firstChild.nodeValue;
+		return (text)
+	}
+	function g_to_func(e) {
+		var func = g_to_text(e);
+		// if there's any manipulation we want to do to the function
+		// name before it's searched, do it here before returning.
+		return (func);
+	}
+	function update_text(e) {
+		var r = find_child(e, "rect");
+		var t = find_child(e, "text");
+		var w = parseFloat(r.attributes.width.value) -3;
+		var txt = find_child(e, "title").textContent.replace(/\([^(]*\)$/,"");
+		t.attributes.x.value = parseFloat(r.attributes.x.value) + 3;
+
+		// Smaller than this size won't fit anything
+		if (w < 2 * 12 * 0.59) {
+			t.textContent = "";
+			return;
+		}
+
+		t.textContent = txt;
+		var sl = t.getSubStringLength(0, txt.length);
+		// check if only whitespace or if we can fit the entire string into width w
+		if (/^ *$/.test(txt) || sl < w)
+			return;
+
+		// this isn't perfect, but gives a good starting point
+		// and avoids calling getSubStringLength too often
+		var start = Math.floor((w/sl) * txt.length);
+		for (var x = start; x > 0; x = x-2) {
+			if (t.getSubStringLength(0, x + 2) <= w) {
+				t.textContent = txt.substring(0, x) + "..";
+				return;
+			}
+		}
+		t.textContent = "";
+	}
+
+	// zoom
+	function zoom_reset(e) {
+		if (e.attributes != undefined) {
+			orig_load(e, "x");
+			orig_load(e, "width");
+		}
+		if (e.childNodes == undefined) return;
+		for (var i = 0, c = e.childNodes; i < c.length; i++) {
+			zoom_reset(c[i]);
+		}
+	}
+	function zoom_child(e, x, ratio) {
+		if (e.attributes != undefined) {
+			if (e.attributes.x != undefined) {
+				orig_save(e, "x");
+				e.attributes.x.value = (parseFloat(e.attributes.x.value) - x - 10) * ratio + 10;
+				if (e.tagName == "text")
+					e.attributes.x.value = find_child(e.parentNode, "rect[x]").attributes.x.value + 3;
+			}
+			if (e.attributes.width != undefined) {
+				orig_save(e, "width");
+				e.attributes.width.value = parseFloat(e.attributes.width.value) * ratio;
+			}
+		}
+
+		if (e.childNodes == undefined) return;
+		for (var i = 0, c = e.childNodes; i < c.length; i++) {
+			zoom_child(c[i], x - 10, ratio);
+		}
+	}
+	function zoom_parent(e) {
+		if (e.attributes) {
+			if (e.attributes.x != undefined) {
+				orig_save(e, "x");
+				e.attributes.x.value = 10;
+			}
+			if (e.attributes.width != undefined) {
+				orig_save(e, "width");
+				e.attributes.width.value = parseInt(svg.width.baseVal.value) - (10 * 2);
+			}
+		}
+		if (e.childNodes == undefined) return;
+		for (var i = 0, c = e.childNodes; i < c.length; i++) {
+			zoom_parent(c[i]);
+		}
+	}
+	function zoom(node) {
+		var attr = find_child(node, "rect").attributes;
+		var width = parseFloat(attr.width.value);
+		var xmin = parseFloat(attr.x.value);
+		var xmax = parseFloat(xmin + width);
+		var ymin = parseFloat(attr.y.value);
+		var ratio = (svg.width.baseVal.value - 2 * 10) / width;
+
+		// XXX: Workaround for JavaScript float issues (fix me)
+		var fudge = 0.0001;
+
+		unzoombtn.classList.remove("hide");
+
+		var el = document.getElementById("frames").children;
+		for (var i = 0; i < el.length; i++) {
+			var e = el[i];
+			var a = find_child(e, "rect").attributes;
+			var ex = parseFloat(a.x.value);
+			var ew = parseFloat(a.width.value);
+			var upstack;
+			// Is it an ancestor
+			if (0 == 0) {
+				upstack = parseFloat(a.y.value) > ymin;
+			} else {
+				upstack = parseFloat(a.y.value) < ymin;
+			}
+			if (upstack) {
+				// Direct ancestor
+				if (ex <= xmin && (ex+ew+fudge) >= xmax) {
+					e.classList.add("parent");
+					zoom_parent(e);
+					update_text(e);
+				}
+				// not in current path
+				else
+					e.classList.add("hide");
+			}
+			// Children maybe
+			else {
+				// no common path
+				if (ex < xmin || ex + fudge >= xmax) {
+					e.classList.add("hide");
+				}
+				else {
+					zoom_child(e, xmin, ratio);
+					update_text(e);
+				}
+			}
+		}
+		search();
+	}
+	function unzoom(dont_update_text) {
+		unzoombtn.classList.add("hide");
+		var el = document.getElementById("frames").children;
+		for(var i = 0; i < el.length; i++) {
+			el[i].classList.remove("parent");
+			el[i].classList.remove("hide");
+			zoom_reset(el[i]);
+			if(!dont_update_text) update_text(el[i]);
+		}
+		search();
+	}
+	function clearzoom() {
+		unzoom();
+
+		// remove zoom state
+		var params = get_params();
+		if (params.x) delete params.x;
+		if (params.y) delete params.y;
+		history.replaceState(null, null, parse_params(params));
+	}
+
+	// search
+	function toggle_ignorecase() {
+		ignorecase = !ignorecase;
+		if (ignorecase) {
+			ignorecaseBtn.classList.add("show");
+		} else {
+			ignorecaseBtn.classList.remove("show");
+		}
+		reset_search();
+		search();
+	}
+	function reset_search() {
+		var el = document.querySelectorAll("#frames rect");
+		for (var i = 0; i < el.length; i++) {
+			orig_load(el[i], "fill")
+		}
+		var params = get_params();
+		delete params.s;
+		history.replaceState(null, null, parse_params(params));
+	}
+	function search_prompt() {
+		if (!searching) {
+			var term = prompt("Enter a search term (regexp " +
+			    "allowed, eg: ^ext4_)"
+			    + (ignorecase ? ", ignoring case" : "")
+			    + "\nPress Ctrl-i to toggle case sensitivity", "");
+			if (term != null) search(term);
+		} else {
+			reset_search();
+			searching = 0;
+			currentSearchTerm = null;
+			searchbtn.classList.remove("show");
+			searchbtn.firstChild.nodeValue = "Search"
+			matchedtxt.classList.add("hide");
+			matchedtxt.firstChild.nodeValue = ""
+		}
+	}
+	function search(term) {
+		if (term) currentSearchTerm = term;
+		if (currentSearchTerm === null) return;
+
+		var re = new RegExp(currentSearchTerm, ignorecase ? 'i' : '');
+		var el = document.getElementById("frames").children;
+		var matches = new Object();
+		var maxwidth = 0;
+		for (var i = 0; i < el.length; i++) {
+			var e = el[i];
+			var func = g_to_func(e);
+			var rect = find_child(e, "rect");
+			if (func == null || rect == null)
+				continue;
+
+			// Save max width. Only works as we have a root frame
+			var w = parseFloat(rect.attributes.width.value);
+			if (w > maxwidth)
+				maxwidth = w;
+
+			if (func.match(re)) {
+				// highlight
+				var x = parseFloat(rect.attributes.x.value);
+				orig_save(rect, "fill");
+				rect.attributes.fill.value = "rgb(230,0,230)";
+
+				// remember matches
+				if (matches[x] == undefined) {
+					matches[x] = w;
+				} else {
+					if (w > matches[x]) {
+						// overwrite with parent
+						matches[x] = w;
+					}
+				}
+				searching = 1;
+			}
+		}
+		if (!searching)
+			return;
+		var params = get_params();
+		params.s = currentSearchTerm;
+		history.replaceState(null, null, parse_params(params));
+
+		searchbtn.classList.add("show");
+		searchbtn.firstChild.nodeValue = "Reset Search";
+
+		// calculate percent matched, excluding vertical overlap
+		var count = 0;
+		var lastx = -1;
+		var lastw = 0;
+		var keys = Array();
+		for (k in matches) {
+			if (matches.hasOwnProperty(k))
+				keys.push(k);
+		}
+		// sort the matched frames by their x location
+		// ascending, then width descending
+		keys.sort(function(a, b){
+			return a - b;
+		});
+		// Step through frames saving only the biggest bottom-up frames
+		// thanks to the sort order. This relies on the tree property
+		// where children are always smaller than their parents.
+		var fudge = 0.0001;	// JavaScript floating point
+		for (var k in keys) {
+			var x = parseFloat(keys[k]);
+			var w = matches[keys[k]];
+			if (x >= lastx + lastw - fudge) {
+				count += w;
+				lastx = x;
+				lastw = w;
+			}
+		}
+		// display matched percent
+		matchedtxt.classList.remove("hide");
+		var pct = 100 * count / maxwidth;
+		if (pct != 100) pct = pct.toFixed(1)
+		matchedtxt.firstChild.nodeValue = "Matched: " + pct + "%";
+	}
+]]>
+</script>
+<rect x="0.0" y="0" width="1200.0" height="662.0" fill="url(#background)"  />
+<text id="title" x="600.00" y="24" >CBMC Profile: structs</text>
+<text id="details" x="10.00" y="645" > </text>
+<text id="unzoom" x="10.00" y="24" class="hide">Reset Zoom</text>
+<text id="search" x="1090.00" y="24" >Search</text>
+<text id="ignorecase" x="1174.00" y="24" >ic</text>
+<text id="matched" x="1090.00" y="645" > </text>
+<g id="frames">
+<g >
+<title>c_typecheck_baset::typecheck_block (3,527,812 samples, 1.49%)</title><rect x="179.3" y="389" width="17.5" height="15.0" fill="rgb(247,196,47)" rx="2" ry="2" />
+<text  x="182.30" y="399.5" ></text>
+</g>
+<g >
+<title>ansi_c_typecheckt::typecheck (9,801,291 samples, 4.13%)</title><rect x="248.0" y="357" width="48.8" height="15.0" fill="rgb(236,145,34)" rx="2" ry="2" />
+<text  x="251.04" y="367.5" >ansi..</text>
+</g>
+<g >
+<title>field_sensitivityt::get_fields (3,733,387 samples, 1.57%)</title><rect x="804.9" y="181" width="18.5" height="15.0" fill="rgb(234,135,32)" rx="2" ry="2" />
+<text  x="807.87" y="191.5" ></text>
+</g>
+<g >
+<title>[unknown] (10,132,729 samples, 4.27%)</title><rect x="921.2" y="581" width="50.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="924.24" y="591.5" >[unkn..</text>
+</g>
+<g >
+<title>[ld-linux-x86-64.so.2] (501,504 samples, 0.21%)</title><rect x="19.2" y="469" width="2.5" height="15.0" fill="rgb(243,178,42)" rx="2" ry="2" />
+<text  x="22.23" y="479.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="1164.8" y="533" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1167.81" y="543.5" ></text>
+</g>
+<g >
+<title>cpp_read_main_file (2,707,396 samples, 1.14%)</title><rect x="985.8" y="485" width="13.5" height="15.0" fill="rgb(217,57,13)" rx="2" ry="2" />
+<text  x="988.84" y="495.5" ></text>
+</g>
+<g >
+<title>builtin_factory (3,127,034 samples, 1.32%)</title><rect x="26.7" y="245" width="15.6" height="15.0" fill="rgb(237,148,35)" rx="2" ry="2" />
+<text  x="29.71" y="255.5" ></text>
+</g>
+<g >
+<title>irept::set_size_t (1,559,053 samples, 0.66%)</title><rect x="860.4" y="533" width="7.8" height="15.0" fill="rgb(241,165,39)" rx="2" ry="2" />
+<text  x="863.43" y="543.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="1164.8" y="421" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1167.81" y="431.5" ></text>
+</g>
+<g >
+<title>language_filest::typecheck (14,172,523 samples, 5.97%)</title><rect x="440.1" y="437" width="70.5" height="15.0" fill="rgb(219,64,15)" rx="2" ry="2" />
+<text  x="443.14" y="447.5" >languag..</text>
+</g>
+<g >
+<title>[unknown] (990,134 samples, 0.42%)</title><rect x="1159.9" y="501" width="4.9" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1162.88" y="511.5" ></text>
+</g>
+<g >
+<title>goto_check_ct::goto_check (7,339,697 samples, 3.09%)</title><rect x="314.8" y="405" width="36.5" height="15.0" fill="rgb(247,195,46)" rx="2" ry="2" />
+<text  x="317.84" y="415.5" >got..</text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="921.2" y="485" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="924.24" y="495.5" ></text>
+</g>
+<g >
+<title>[cc1] (2,850,823 samples, 1.20%)</title><rect x="1016.3" y="341" width="14.2" height="15.0" fill="rgb(229,111,26)" rx="2" ry="2" />
+<text  x="1019.30" y="351.5" ></text>
+</g>
+<g >
+<title>[unknown] (990,134 samples, 0.42%)</title><rect x="1159.9" y="421" width="4.9" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1162.88" y="431.5" ></text>
+</g>
+<g >
+<title>[cc1] (2,850,823 samples, 1.20%)</title><rect x="1016.3" y="405" width="14.2" height="15.0" fill="rgb(229,111,26)" rx="2" ry="2" />
+<text  x="1019.30" y="415.5" ></text>
+</g>
+<g >
+<title>simplify_exprt::simplify_rec (3,746,178 samples, 1.58%)</title><rect x="674.7" y="229" width="18.6" height="15.0" fill="rgb(240,164,39)" rx="2" ry="2" />
+<text  x="677.68" y="239.5" ></text>
+</g>
+<g >
+<title>symex_bmct::symex_step (59,827,809 samples, 25.21%)</title><rect x="563.0" y="389" width="297.4" height="15.0" fill="rgb(229,114,27)" rx="2" ry="2" />
+<text  x="565.95" y="399.5" >symex_bmct::symex_step</text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="19.2" y="261" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="22.23" y="271.5" ></text>
+</g>
+<g >
+<title>goto_check_ct::add_guarded_property (3,680,093 samples, 1.55%)</title><rect x="314.8" y="229" width="18.3" height="15.0" fill="rgb(209,21,5)" rx="2" ry="2" />
+<text  x="317.84" y="239.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,889,205 samples, 0.80%)</title><rect x="911.8" y="405" width="9.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="914.84" y="415.5" ></text>
+</g>
+<g >
+<title>[x86_64-linux-gnu-gcc-13] (1,665,893 samples, 0.70%)</title><rect x="1169.8" y="485" width="8.3" height="15.0" fill="rgb(238,152,36)" rx="2" ry="2" />
+<text  x="1172.79" y="495.5" ></text>
+</g>
+<g >
+<title>field_sensitivityt::apply (3,733,387 samples, 1.57%)</title><rect x="804.9" y="261" width="18.5" height="15.0" fill="rgb(238,154,37)" rx="2" ry="2" />
+<text  x="807.87" y="271.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (8,311,490 samples, 3.50%)</title><rect x="1109.1" y="549" width="41.3" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="1112.08" y="559.5" >[li..</text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_type (3,527,812 samples, 1.49%)</title><rect x="179.3" y="245" width="17.5" height="15.0" fill="rgb(219,65,15)" rx="2" ry="2" />
+<text  x="182.30" y="255.5" ></text>
+</g>
+<g >
+<title>std::__cxx11::basic_stringbuf&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;::overflow (3,696,808 samples, 1.56%)</title><rect x="106.9" y="421" width="18.4" height="15.0" fill="rgb(221,75,18)" rx="2" ry="2" />
+<text  x="109.94" y="431.5" ></text>
+</g>
+<g >
+<title>run (501,504 samples, 0.21%)</title><rect x="228.8" y="357" width="2.4" height="15.0" fill="rgb(210,26,6)" rx="2" ry="2" />
+<text  x="231.75" y="367.5" ></text>
+</g>
+<g >
+<title>cpp_define (3,419,507 samples, 1.44%)</title><rect x="999.3" y="421" width="17.0" height="15.0" fill="rgb(214,44,10)" rx="2" ry="2" />
+<text  x="1002.30" y="431.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="921.2" y="453" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="924.24" y="463.5" ></text>
+</g>
+<g >
+<title>[unknown] (933,744 samples, 0.39%)</title><rect x="1150.4" y="437" width="4.7" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1153.41" y="447.5" ></text>
+</g>
+<g >
+<title>preprocess_file (3,017,576 samples, 1.27%)</title><rect x="1030.5" y="485" width="15.0" height="15.0" fill="rgb(245,185,44)" rx="2" ry="2" />
+<text  x="1033.48" y="495.5" ></text>
+</g>
+<g >
+<title>ansi_c_languaget::typecheck (9,801,291 samples, 4.13%)</title><rect x="248.0" y="405" width="48.8" height="15.0" fill="rgb(237,150,35)" rx="2" ry="2" />
+<text  x="251.04" y="415.5" >ansi..</text>
+</g>
+<g >
+<title>cxx_init_decl_processing (5,675,111 samples, 2.39%)</title><rect x="1109.1" y="485" width="28.2" height="15.0" fill="rgb(221,75,18)" rx="2" ry="2" />
+<text  x="1112.08" y="495.5" >c..</text>
+</g>
+<g >
+<title>[libc.so.6] (867,359 samples, 0.37%)</title><rect x="236.2" y="277" width="4.3" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="239.23" y="287.5" ></text>
+</g>
+<g >
+<title>convert (3,527,812 samples, 1.49%)</title><rect x="179.3" y="325" width="17.5" height="15.0" fill="rgb(245,188,44)" rx="2" ry="2" />
+<text  x="182.30" y="335.5" ></text>
+</g>
+<g >
+<title>ansi_c_convert_typet::set_attributes (3,659,786 samples, 1.54%)</title><rect x="161.1" y="309" width="18.2" height="15.0" fill="rgb(219,65,15)" rx="2" ry="2" />
+<text  x="164.11" y="319.5" ></text>
+</g>
+<g >
+<title>[unknown] (6,692,524 samples, 2.82%)</title><rect x="923.7" y="501" width="33.3" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="926.73" y="511.5" >[u..</text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_side_effect_function_call (3,527,812 samples, 1.49%)</title><rect x="179.3" y="357" width="17.5" height="15.0" fill="rgb(222,80,19)" rx="2" ry="2" />
+<text  x="182.30" y="367.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (2,516,340 samples, 1.06%)</title><rect x="94.4" y="245" width="12.5" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="97.43" y="255.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (3,696,808 samples, 1.56%)</title><rect x="106.9" y="325" width="18.4" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="109.94" y="335.5" ></text>
+</g>
+<g >
+<title>[cc1] (3,419,507 samples, 1.44%)</title><rect x="999.3" y="453" width="17.0" height="15.0" fill="rgb(229,111,26)" rx="2" ry="2" />
+<text  x="1002.30" y="463.5" ></text>
+</g>
+<g >
+<title>[cc1plus] (2,904,241 samples, 1.22%)</title><rect x="1122.9" y="421" width="14.4" height="15.0" fill="rgb(209,20,4)" rx="2" ry="2" />
+<text  x="1125.86" y="431.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_symbol (3,302,917 samples, 1.39%)</title><rect x="42.3" y="485" width="16.4" height="15.0" fill="rgb(249,206,49)" rx="2" ry="2" />
+<text  x="45.26" y="495.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_compound_type (3,302,917 samples, 1.39%)</title><rect x="42.3" y="293" width="16.4" height="15.0" fill="rgb(241,170,40)" rx="2" ry="2" />
+<text  x="45.26" y="303.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,860,383 samples, 1.21%)</title><rect x="1094.9" y="421" width="14.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1097.86" y="431.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_declaration (3,127,034 samples, 1.32%)</title><rect x="26.7" y="165" width="15.6" height="15.0" fill="rgb(245,187,44)" rx="2" ry="2" />
+<text  x="29.71" y="175.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (2,144,071 samples, 0.90%)</title><rect x="196.8" y="549" width="10.7" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="199.85" y="559.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_expr (2,872,294 samples, 1.21%)</title><rect x="248.0" y="149" width="14.3" height="15.0" fill="rgb(238,154,37)" rx="2" ry="2" />
+<text  x="251.04" y="159.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (2,860,383 samples, 1.21%)</title><rect x="1094.9" y="485" width="14.2" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="1097.86" y="495.5" ></text>
+</g>
+<g >
+<title>goto_symext::dereference (11,273,165 samples, 4.75%)</title><rect x="711.9" y="309" width="56.0" height="15.0" fill="rgb(205,4,1)" rx="2" ry="2" />
+<text  x="714.87" y="319.5" >goto_..</text>
+</g>
+<g >
+<title>typecheckt::typecheck_main (9,801,291 samples, 4.13%)</title><rect x="248.0" y="373" width="48.8" height="15.0" fill="rgb(228,108,25)" rx="2" ry="2" />
+<text  x="251.04" y="383.5" >type..</text>
+</g>
+<g >
+<title>ansi_c_typecheckt::typecheck (3,127,034 samples, 1.32%)</title><rect x="26.7" y="181" width="15.6" height="15.0" fill="rgb(236,145,34)" rx="2" ry="2" />
+<text  x="29.71" y="191.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_expr (3,127,034 samples, 1.32%)</title><rect x="26.7" y="357" width="15.6" height="15.0" fill="rgb(238,154,37)" rx="2" ry="2" />
+<text  x="29.71" y="367.5" ></text>
+</g>
+<g >
+<title>execvpe (1,003,008 samples, 0.42%)</title><rect x="529.0" y="453" width="5.0" height="15.0" fill="rgb(205,3,0)" rx="2" ry="2" />
+<text  x="531.98" y="463.5" ></text>
+</g>
+<g >
+<title>goto_symext::symex_other (7,462,709 samples, 3.14%)</title><rect x="804.9" y="341" width="37.1" height="15.0" fill="rgb(248,202,48)" rx="2" ry="2" />
+<text  x="807.87" y="351.5" >got..</text>
+</g>
+<g >
+<title>ansi_c_architecture_strings (501,504 samples, 0.21%)</title><rect x="226.3" y="389" width="2.5" height="15.0" fill="rgb(210,26,6)" rx="2" ry="2" />
+<text  x="229.26" y="399.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="1164.8" y="517" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1167.81" y="527.5" ></text>
+</g>
+<g >
+<title>[ld-linux-x86-64.so.2] (990,134 samples, 0.42%)</title><rect x="1159.9" y="517" width="4.9" height="15.0" fill="rgb(243,178,42)" rx="2" ry="2" />
+<text  x="1162.88" y="527.5" ></text>
+</g>
+<g >
+<title>init_reswords (2,636,379 samples, 1.11%)</title><rect x="1137.3" y="485" width="13.1" height="15.0" fill="rgb(240,163,39)" rx="2" ry="2" />
+<text  x="1140.30" y="495.5" ></text>
+</g>
+<g >
+<title>simplify_exprt::simplify_node_preorder (3,743,343 samples, 1.58%)</title><rect x="637.4" y="213" width="18.6" height="15.0" fill="rgb(228,109,26)" rx="2" ry="2" />
+<text  x="640.35" y="223.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,889,205 samples, 0.80%)</title><rect x="911.8" y="469" width="9.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="914.84" y="479.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,003,008 samples, 0.42%)</title><rect x="21.7" y="517" width="5.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="24.73" y="527.5" ></text>
+</g>
+<g >
+<title>malloc (2,144,071 samples, 0.90%)</title><rect x="196.8" y="565" width="10.7" height="15.0" fill="rgb(230,119,28)" rx="2" ry="2" />
+<text  x="199.85" y="575.5" ></text>
+</g>
+<g >
+<title>_cpp_lex_token (3,017,576 samples, 1.27%)</title><rect x="1030.5" y="453" width="15.0" height="15.0" fill="rgb(239,160,38)" rx="2" ry="2" />
+<text  x="1033.48" y="463.5" ></text>
+</g>
+<g >
+<title>[[heap]] (3,350,288 samples, 1.41%)</title><rect x="868.2" y="581" width="16.6" height="15.0" fill="rgb(211,31,7)" rx="2" ry="2" />
+<text  x="871.18" y="591.5" ></text>
+</g>
+<g >
+<title>simplify_exprt::simplify (11,191,926 samples, 4.72%)</title><rect x="600.3" y="277" width="55.7" height="15.0" fill="rgb(232,128,30)" rx="2" ry="2" />
+<text  x="603.32" y="287.5" >simpl..</text>
+</g>
+<g >
+<title>[unknown] (1,506,772 samples, 0.63%)</title><rect x="240.5" y="261" width="7.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="243.55" y="271.5" ></text>
+</g>
+<g >
+<title>sharing_treet&lt;irept, forward_list_as_mapt&lt;dstringt, irept&gt; &gt;::remove_ref (3,704,440 samples, 1.56%)</title><rect x="767.9" y="293" width="18.4" height="15.0" fill="rgb(246,191,45)" rx="2" ry="2" />
+<text  x="770.93" y="303.5" ></text>
+</g>
+<g >
+<title>value_sett::get_value_set (3,712,354 samples, 1.56%)</title><rect x="618.9" y="133" width="18.5" height="15.0" fill="rgb(227,104,24)" rx="2" ry="2" />
+<text  x="621.89" y="143.5" ></text>
+</g>
+<g >
+<title>[ld-linux-x86-64.so.2] (2,358,630 samples, 0.99%)</title><rect x="10.0" y="581" width="11.7" height="15.0" fill="rgb(243,178,42)" rx="2" ry="2" />
+<text  x="13.00" y="591.5" ></text>
+</g>
+<g >
+<title>goto_check_ct::check_rec_member (3,659,604 samples, 1.54%)</title><rect x="333.1" y="373" width="18.2" height="15.0" fill="rgb(221,76,18)" rx="2" ry="2" />
+<text  x="336.14" y="383.5" ></text>
+</g>
+<g >
+<title>goto_check_ct::check_rec (3,680,093 samples, 1.55%)</title><rect x="314.8" y="277" width="18.3" height="15.0" fill="rgb(217,59,14)" rx="2" ry="2" />
+<text  x="317.84" y="287.5" ></text>
+</g>
+<g >
+<title>[ld-linux-x86-64.so.2] (503,942 samples, 0.21%)</title><rect x="884.8" y="485" width="2.5" height="15.0" fill="rgb(243,178,42)" rx="2" ry="2" />
+<text  x="887.84" y="495.5" ></text>
+</g>
+<g >
+<title>lrealpath (6,692,524 samples, 2.82%)</title><rect x="923.7" y="565" width="33.3" height="15.0" fill="rgb(231,121,29)" rx="2" ry="2" />
+<text  x="926.73" y="575.5" >lr..</text>
+</g>
+<g >
+<title>sharing_treet&lt;irept, forward_list_as_mapt&lt;dstringt, irept&gt; &gt;::remove_ref (3,771,548 samples, 1.59%)</title><rect x="207.5" y="405" width="18.8" height="15.0" fill="rgb(246,191,45)" rx="2" ry="2" />
+<text  x="210.51" y="415.5" ></text>
+</g>
+<g >
+<title>get_cprover_library_text (3,696,808 samples, 1.56%)</title><rect x="106.9" y="469" width="18.4" height="15.0" fill="rgb(221,74,17)" rx="2" ry="2" />
+<text  x="109.94" y="479.5" ></text>
+</g>
+<g >
+<title>operator new (3,610,197 samples, 1.52%)</title><rect x="58.7" y="149" width="17.9" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="61.69" y="159.5" ></text>
+</g>
+<g >
+<title>source_locationt::as_string[abi:cxx11] (3,711,578 samples, 1.56%)</title><rect x="842.0" y="373" width="18.4" height="15.0" fill="rgb(230,117,28)" rx="2" ry="2" />
+<text  x="844.98" y="383.5" ></text>
+</g>
+<g >
+<title>simplify_exprt::simplify_node (7,448,583 samples, 3.14%)</title><rect x="600.3" y="213" width="37.1" height="15.0" fill="rgb(243,175,42)" rx="2" ry="2" />
+<text  x="603.32" y="223.5" >sim..</text>
+</g>
+<g >
+<title>cbmc_parse_optionst::~cbmc_parse_optionst (3,771,548 samples, 1.59%)</title><rect x="207.5" y="517" width="18.8" height="15.0" fill="rgb(223,83,19)" rx="2" ry="2" />
+<text  x="210.51" y="527.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,003,008 samples, 0.42%)</title><rect x="21.7" y="565" width="5.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="24.73" y="575.5" ></text>
+</g>
+<g >
+<title>[unknown] (933,744 samples, 0.39%)</title><rect x="1150.4" y="277" width="4.7" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1153.41" y="287.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_expr_operands (3,127,034 samples, 1.32%)</title><rect x="26.7" y="309" width="15.6" height="15.0" fill="rgb(219,66,15)" rx="2" ry="2" />
+<text  x="29.71" y="319.5" ></text>
+</g>
+<g >
+<title>ansi_c_typecheckt::typecheck (3,302,917 samples, 1.39%)</title><rect x="42.3" y="341" width="16.4" height="15.0" fill="rgb(236,145,34)" rx="2" ry="2" />
+<text  x="45.26" y="351.5" ></text>
+</g>
+<g >
+<title>malloc (2,516,340 samples, 1.06%)</title><rect x="94.4" y="261" width="12.5" height="15.0" fill="rgb(230,119,28)" rx="2" ry="2" />
+<text  x="97.43" y="271.5" ></text>
+</g>
+<g >
+<title>malloc (3,370,470 samples, 1.42%)</title><rect x="457.4" y="245" width="16.7" height="15.0" fill="rgb(230,119,28)" rx="2" ry="2" />
+<text  x="460.39" y="255.5" ></text>
+</g>
+<g >
+<title>sharing_treet&lt;irept, forward_list_as_mapt&lt;dstringt, irept&gt; &gt;::remove_ref (3,704,440 samples, 1.56%)</title><rect x="767.9" y="325" width="18.4" height="15.0" fill="rgb(246,191,45)" rx="2" ry="2" />
+<text  x="770.93" y="335.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (21,925,621 samples, 9.24%)</title><rect x="985.8" y="549" width="109.1" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="988.84" y="559.5" >[libc.so.6]</text>
+</g>
+<g >
+<title>_start (24,786,004 samples, 10.44%)</title><rect x="971.6" y="581" width="123.3" height="15.0" fill="rgb(245,185,44)" rx="2" ry="2" />
+<text  x="974.62" y="591.5" >_start</text>
+</g>
+<g >
+<title>simplify_exprt::simplify_rec (3,746,178 samples, 1.58%)</title><rect x="674.7" y="261" width="18.6" height="15.0" fill="rgb(240,164,39)" rx="2" ry="2" />
+<text  x="677.68" y="271.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="19.2" y="421" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="22.23" y="431.5" ></text>
+</g>
+<g >
+<title>field_sensitivityt::get_fields (3,725,631 samples, 1.57%)</title><rect x="786.3" y="309" width="18.6" height="15.0" fill="rgb(234,135,32)" rx="2" ry="2" />
+<text  x="789.34" y="319.5" ></text>
+</g>
+<g >
+<title>[libstdc++.so.6.0.33] (2,130,154 samples, 0.90%)</title><rect x="534.0" y="437" width="10.6" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="536.97" y="447.5" ></text>
+</g>
+<g >
+<title>simplify_exprt::simplify_rec (11,191,926 samples, 4.72%)</title><rect x="600.3" y="229" width="55.7" height="15.0" fill="rgb(240,164,39)" rx="2" ry="2" />
+<text  x="603.32" y="239.5" >simpl..</text>
+</g>
+<g >
+<title>ansi_c_declarationt::to_symbol (3,469,814 samples, 1.46%)</title><rect x="440.1" y="309" width="17.3" height="15.0" fill="rgb(252,218,52)" rx="2" ry="2" />
+<text  x="443.14" y="319.5" ></text>
+</g>
+<g >
+<title>malloc (3,696,808 samples, 1.56%)</title><rect x="106.9" y="373" width="18.4" height="15.0" fill="rgb(230,119,28)" rx="2" ry="2" />
+<text  x="109.94" y="383.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,003,008 samples, 0.42%)</title><rect x="21.7" y="533" width="5.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="24.73" y="543.5" ></text>
+</g>
+<g >
+<title>symex_assignt::assign_non_struct_symbol (3,729,322 samples, 1.57%)</title><rect x="823.4" y="277" width="18.6" height="15.0" fill="rgb(232,126,30)" rx="2" ry="2" />
+<text  x="826.43" y="287.5" ></text>
+</g>
+<g >
+<title>sharing_treet&lt;irept, forward_list_as_mapt&lt;dstringt, irept&gt; &gt;::remove_ref (3,729,322 samples, 1.57%)</title><rect x="823.4" y="181" width="18.6" height="15.0" fill="rgb(246,191,45)" rx="2" ry="2" />
+<text  x="826.43" y="191.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_ifthenelse (7,188,127 samples, 3.03%)</title><rect x="58.7" y="325" width="35.7" height="15.0" fill="rgb(209,20,4)" rx="2" ry="2" />
+<text  x="61.69" y="335.5" >c_t..</text>
+</g>
+<g >
+<title>[ld-linux-x86-64.so.2] (503,942 samples, 0.21%)</title><rect x="884.8" y="469" width="2.5" height="15.0" fill="rgb(243,178,42)" rx="2" ry="2" />
+<text  x="887.84" y="479.5" ></text>
+</g>
+<g >
+<title>std::istream::read (3,024,020 samples, 1.27%)</title><rect x="425.1" y="373" width="15.0" height="15.0" fill="rgb(225,92,22)" rx="2" ry="2" />
+<text  x="428.10" y="383.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,627,905 samples, 1.11%)</title><rect x="351.3" y="277" width="13.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="354.34" y="287.5" ></text>
+</g>
+<g >
+<title>malloc (3,699,897 samples, 1.56%)</title><rect x="544.6" y="357" width="18.4" height="15.0" fill="rgb(230,119,28)" rx="2" ry="2" />
+<text  x="547.56" y="367.5" ></text>
+</g>
+<g >
+<title>ansi_c_typecheckt::typecheck (10,857,283 samples, 4.57%)</title><rect x="125.3" y="405" width="54.0" height="15.0" fill="rgb(236,145,34)" rx="2" ry="2" />
+<text  x="128.32" y="415.5" >ansi_..</text>
+</g>
+<g >
+<title>[ld-linux-x86-64.so.2] (503,942 samples, 0.21%)</title><rect x="884.8" y="453" width="2.5" height="15.0" fill="rgb(243,178,42)" rx="2" ry="2" />
+<text  x="887.84" y="463.5" ></text>
+</g>
+<g >
+<title>update_identifier (3,725,631 samples, 1.57%)</title><rect x="786.3" y="197" width="18.6" height="15.0" fill="rgb(205,0,0)" rx="2" ry="2" />
+<text  x="789.34" y="207.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="364.4" y="325" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="367.41" y="335.5" ></text>
+</g>
+<g >
+<title>simplify_exprt::simplify_node (3,743,343 samples, 1.58%)</title><rect x="637.4" y="149" width="18.6" height="15.0" fill="rgb(243,175,42)" rx="2" ry="2" />
+<text  x="640.35" y="159.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="233.7" y="229" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="236.74" y="239.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,003,008 samples, 0.42%)</title><rect x="21.7" y="389" width="5.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="24.73" y="399.5" ></text>
+</g>
+<g >
+<title>irept::find (3,769,403 samples, 1.59%)</title><rect x="711.9" y="133" width="18.7" height="15.0" fill="rgb(230,116,27)" rx="2" ry="2" />
+<text  x="714.87" y="143.5" ></text>
+</g>
+<g >
+<title>c_init_decl_processing (8,657,240 samples, 3.65%)</title><rect x="1045.5" y="485" width="43.0" height="15.0" fill="rgb(221,77,18)" rx="2" ry="2" />
+<text  x="1048.48" y="495.5" >c_in..</text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="887.3" y="277" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="890.35" y="287.5" ></text>
+</g>
+<g >
+<title>language_filest::typecheck (10,857,283 samples, 4.57%)</title><rect x="125.3" y="501" width="54.0" height="15.0" fill="rgb(219,64,15)" rx="2" ry="2" />
+<text  x="128.32" y="511.5" >langu..</text>
+</g>
+<g >
+<title>sharing_treet&lt;irept, forward_list_as_mapt&lt;dstringt, irept&gt; &gt;::detach (3,645,413 samples, 1.54%)</title><rect x="474.1" y="293" width="18.2" height="15.0" fill="rgb(247,193,46)" rx="2" ry="2" />
+<text  x="477.15" y="303.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_redefinition_non_type (9,801,291 samples, 4.13%)</title><rect x="248.0" y="309" width="48.8" height="15.0" fill="rgb(235,138,33)" rx="2" ry="2" />
+<text  x="251.04" y="319.5" >c_ty..</text>
+</g>
+<g >
+<title>std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; architecture_string&lt;unsigned long&gt; (501,504 samples, 0.21%)</title><rect x="226.3" y="373" width="2.5" height="15.0" fill="rgb(240,162,38)" rx="2" ry="2" />
+<text  x="229.26" y="383.5" ></text>
+</g>
+<g >
+<title>ansi_c_languaget::parse (4,380,147 samples, 1.85%)</title><rect x="226.3" y="405" width="21.7" height="15.0" fill="rgb(207,10,2)" rx="2" ry="2" />
+<text  x="229.26" y="415.5" >a..</text>
+</g>
+<g >
+<title>[unknown] (2,860,383 samples, 1.21%)</title><rect x="971.6" y="485" width="14.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="974.62" y="495.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="1164.8" y="469" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1167.81" y="479.5" ></text>
+</g>
+<g >
+<title>build_function_type (2,904,241 samples, 1.22%)</title><rect x="1122.9" y="405" width="14.4" height="15.0" fill="rgb(248,199,47)" rx="2" ry="2" />
+<text  x="1125.86" y="415.5" ></text>
+</g>
+<g >
+<title>gcc_versiont::get (3,133,162 samples, 1.32%)</title><rect x="529.0" y="485" width="15.6" height="15.0" fill="rgb(239,159,38)" rx="2" ry="2" />
+<text  x="531.98" y="495.5" ></text>
+</g>
+<g >
+<title>sharing_treet&lt;irept, forward_list_as_mapt&lt;dstringt, irept&gt; &gt;::remove_ref (3,704,440 samples, 1.56%)</title><rect x="767.9" y="261" width="18.4" height="15.0" fill="rgb(246,191,45)" rx="2" ry="2" />
+<text  x="770.93" y="271.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (501,504 samples, 0.21%)</title><rect x="233.7" y="293" width="2.5" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="236.74" y="303.5" ></text>
+</g>
+<g >
+<title>__libc_start_main (132,874,089 samples, 55.99%)</title><rect x="207.5" y="565" width="660.7" height="15.0" fill="rgb(236,142,34)" rx="2" ry="2" />
+<text  x="210.51" y="575.5" >__libc_start_main</text>
+</g>
+<g >
+<title>language_filest::typecheck_module (10,857,283 samples, 4.57%)</title><rect x="125.3" y="485" width="54.0" height="15.0" fill="rgb(232,125,29)" rx="2" ry="2" />
+<text  x="128.32" y="495.5" >langu..</text>
+</g>
+<g >
+<title>irept::add (3,302,917 samples, 1.39%)</title><rect x="42.3" y="261" width="16.4" height="15.0" fill="rgb(205,2,0)" rx="2" ry="2" />
+<text  x="45.26" y="271.5" ></text>
+</g>
+<g >
+<title>malloc (3,733,908 samples, 1.57%)</title><rect x="693.3" y="245" width="18.6" height="15.0" fill="rgb(230,119,28)" rx="2" ry="2" />
+<text  x="696.31" y="255.5" ></text>
+</g>
+<g >
+<title>simplify_exprt::simplify_node (3,746,178 samples, 1.58%)</title><rect x="674.7" y="213" width="18.6" height="15.0" fill="rgb(243,175,42)" rx="2" ry="2" />
+<text  x="677.68" y="223.5" ></text>
+</g>
+<g >
+<title>initialize_from_source_files (3,527,812 samples, 1.49%)</title><rect x="179.3" y="565" width="17.5" height="15.0" fill="rgb(243,178,42)" rx="2" ry="2" />
+<text  x="182.30" y="575.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (5,578,275 samples, 2.35%)</title><rect x="893.5" y="581" width="27.7" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="896.50" y="591.5" >[..</text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_symbol (7,197,497 samples, 3.03%)</title><rect x="125.3" y="373" width="35.8" height="15.0" fill="rgb(249,206,49)" rx="2" ry="2" />
+<text  x="128.32" y="383.5" >c_t..</text>
+</g>
+<g >
+<title>sharing_treet&lt;irept, forward_list_as_mapt&lt;dstringt, irept&gt; &gt;::detach (3,302,917 samples, 1.39%)</title><rect x="42.3" y="245" width="16.4" height="15.0" fill="rgb(247,193,46)" rx="2" ry="2" />
+<text  x="45.26" y="255.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (933,744 samples, 0.39%)</title><rect x="1150.4" y="533" width="4.7" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="1153.41" y="543.5" ></text>
+</g>
+<g >
+<title>[ld-linux-x86-64.so.2] (2,358,630 samples, 0.99%)</title><rect x="10.0" y="533" width="11.7" height="15.0" fill="rgb(243,178,42)" rx="2" ry="2" />
+<text  x="13.00" y="543.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,860,383 samples, 1.21%)</title><rect x="971.6" y="389" width="14.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="974.62" y="399.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,003,008 samples, 0.42%)</title><rect x="21.7" y="325" width="5.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="24.73" y="335.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_function_body (7,197,497 samples, 3.03%)</title><rect x="125.3" y="357" width="35.8" height="15.0" fill="rgb(214,44,10)" rx="2" ry="2" />
+<text  x="128.32" y="367.5" >c_t..</text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="233.7" y="165" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="236.74" y="175.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_vector_type (2,516,340 samples, 1.06%)</title><rect x="94.4" y="373" width="12.5" height="15.0" fill="rgb(248,200,47)" rx="2" ry="2" />
+<text  x="97.43" y="383.5" ></text>
+</g>
+<g >
+<title>type_hash_canon (2,904,241 samples, 1.22%)</title><rect x="1122.9" y="389" width="14.4" height="15.0" fill="rgb(211,30,7)" rx="2" ry="2" />
+<text  x="1125.86" y="399.5" ></text>
+</g>
+<g >
+<title>simplify_exprt::simplify_rec (3,659,604 samples, 1.54%)</title><rect x="333.1" y="261" width="18.2" height="15.0" fill="rgb(240,164,39)" rx="2" ry="2" />
+<text  x="336.14" y="271.5" ></text>
+</g>
+<g >
+<title>cbmc_parse_optionst::doit (127,543,488 samples, 53.74%)</title><rect x="226.3" y="501" width="634.1" height="15.0" fill="rgb(209,22,5)" rx="2" ry="2" />
+<text  x="229.26" y="511.5" >cbmc_parse_optionst::doit</text>
+</g>
+<g >
+<title>c_preprocess (501,504 samples, 0.21%)</title><rect x="228.8" y="389" width="2.4" height="15.0" fill="rgb(243,175,42)" rx="2" ry="2" />
+<text  x="231.75" y="399.5" ></text>
+</g>
+<g >
+<title>ansi_c_parsert::add_declarator (2,810,029 samples, 1.18%)</title><rect x="382.9" y="405" width="14.0" height="15.0" fill="rgb(210,27,6)" rx="2" ry="2" />
+<text  x="385.93" y="415.5" ></text>
+</g>
+<g >
+<title>convert (3,302,917 samples, 1.39%)</title><rect x="42.3" y="389" width="16.4" height="15.0" fill="rgb(245,188,44)" rx="2" ry="2" />
+<text  x="45.26" y="399.5" ></text>
+</g>
+<g >
+<title>typecheckt::typecheck_main (3,127,034 samples, 1.32%)</title><rect x="26.7" y="517" width="15.6" height="15.0" fill="rgb(228,108,25)" rx="2" ry="2" />
+<text  x="29.71" y="527.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="1167.3" y="485" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1170.30" y="495.5" ></text>
+</g>
+<g >
+<title>malloc (501,504 samples, 0.21%)</title><rect x="233.7" y="309" width="2.5" height="15.0" fill="rgb(230,119,28)" rx="2" ry="2" />
+<text  x="236.74" y="319.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_type (3,302,917 samples, 1.39%)</title><rect x="42.3" y="309" width="16.4" height="15.0" fill="rgb(219,65,15)" rx="2" ry="2" />
+<text  x="45.26" y="319.5" ></text>
+</g>
+<g >
+<title>irept::compare (3,680,093 samples, 1.55%)</title><rect x="314.8" y="181" width="18.3" height="15.0" fill="rgb(224,89,21)" rx="2" ry="2" />
+<text  x="317.84" y="191.5" ></text>
+</g>
+<g >
+<title>_Fork (2,627,905 samples, 1.11%)</title><rect x="351.3" y="373" width="13.1" height="15.0" fill="rgb(252,220,52)" rx="2" ry="2" />
+<text  x="354.34" y="383.5" ></text>
+</g>
+<g >
+<title>ansi_c_typecheck (3,127,034 samples, 1.32%)</title><rect x="26.7" y="533" width="15.6" height="15.0" fill="rgb(236,146,34)" rx="2" ry="2" />
+<text  x="29.71" y="543.5" ></text>
+</g>
+<g >
+<title>solver_factoryt::get_solver (3,699,897 samples, 1.56%)</title><rect x="544.6" y="453" width="18.4" height="15.0" fill="rgb(243,176,42)" rx="2" ry="2" />
+<text  x="547.56" y="463.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_compound_body (3,302,917 samples, 1.39%)</title><rect x="42.3" y="277" width="16.4" height="15.0" fill="rgb(221,74,17)" rx="2" ry="2" />
+<text  x="45.26" y="287.5" ></text>
+</g>
+<g >
+<title>sharing_treet&lt;irept, forward_list_as_mapt&lt;dstringt, irept&gt; &gt;::remove_ref (3,771,548 samples, 1.59%)</title><rect x="207.5" y="421" width="18.8" height="15.0" fill="rgb(246,191,45)" rx="2" ry="2" />
+<text  x="210.51" y="431.5" ></text>
+</g>
+<g >
+<title>cbmc_parse_optionst::get_goto_program (24,258,558 samples, 10.22%)</title><rect x="58.7" y="549" width="120.6" height="15.0" fill="rgb(247,196,47)" rx="2" ry="2" />
+<text  x="61.69" y="559.5" >cbmc_parse_opti..</text>
+</g>
+<g >
+<title>std::basic_ostream&lt;char, std::char_traits&lt;char&gt; &gt;&amp; std::__ostream_insert&lt;char, std::char_traits&lt;char&gt; &gt; (3,696,808 samples, 1.56%)</title><rect x="106.9" y="453" width="18.4" height="15.0" fill="rgb(220,73,17)" rx="2" ry="2" />
+<text  x="109.94" y="463.5" ></text>
+</g>
+<g >
+<title>std::basic_filebuf&lt;char, std::char_traits&lt;char&gt; &gt;::open (2,130,154 samples, 0.90%)</title><rect x="534.0" y="469" width="10.6" height="15.0" fill="rgb(222,81,19)" rx="2" ry="2" />
+<text  x="536.97" y="479.5" ></text>
+</g>
+<g >
+<title>_cpp_create_definition (3,419,507 samples, 1.44%)</title><rect x="999.3" y="373" width="17.0" height="15.0" fill="rgb(249,203,48)" rx="2" ry="2" />
+<text  x="1002.30" y="383.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_side_effect_function_call (7,188,127 samples, 3.03%)</title><rect x="58.7" y="293" width="35.7" height="15.0" fill="rgb(222,80,19)" rx="2" ry="2" />
+<text  x="61.69" y="303.5" >c_t..</text>
+</g>
+<g >
+<title>goto_symext::do_simplify (11,191,926 samples, 4.72%)</title><rect x="600.3" y="293" width="55.7" height="15.0" fill="rgb(254,225,53)" rx="2" ry="2" />
+<text  x="603.32" y="303.5" >goto_..</text>
+</g>
+<g >
+<title>[unknown] (1,889,205 samples, 0.80%)</title><rect x="911.8" y="453" width="9.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="914.84" y="463.5" ></text>
+</g>
+<g >
+<title>has_subexpr (3,733,908 samples, 1.57%)</title><rect x="693.3" y="309" width="18.6" height="15.0" fill="rgb(239,157,37)" rx="2" ry="2" />
+<text  x="696.31" y="319.5" ></text>
+</g>
+<g >
+<title>field_sensitivityt::get_fields (7,530,210 samples, 3.17%)</title><rect x="711.9" y="197" width="37.4" height="15.0" fill="rgb(234,135,32)" rx="2" ry="2" />
+<text  x="714.87" y="207.5" >fie..</text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_expr (2,872,294 samples, 1.21%)</title><rect x="248.0" y="213" width="14.3" height="15.0" fill="rgb(238,154,37)" rx="2" ry="2" />
+<text  x="251.04" y="223.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,559,053 samples, 0.66%)</title><rect x="860.4" y="485" width="7.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="863.43" y="495.5" ></text>
+</g>
+<g >
+<title>renamedt&lt;exprt,  (3,725,631 samples, 1.57%)</title><rect x="786.3" y="277" width="18.6" height="15.0" fill="rgb(220,69,16)" rx="2" ry="2" />
+<text  x="789.34" y="287.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,889,205 samples, 0.80%)</title><rect x="911.8" y="533" width="9.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="914.84" y="543.5" ></text>
+</g>
+<g >
+<title>field_sensitivityt::get_fields (3,733,387 samples, 1.57%)</title><rect x="804.9" y="213" width="18.5" height="15.0" fill="rgb(234,135,32)" rx="2" ry="2" />
+<text  x="807.87" y="223.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="364.4" y="229" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="367.41" y="239.5" ></text>
+</g>
+<g >
+<title>[ld-linux-x86-64.so.2] (501,504 samples, 0.21%)</title><rect x="19.2" y="437" width="2.5" height="15.0" fill="rgb(243,178,42)" rx="2" ry="2" />
+<text  x="22.23" y="447.5" ></text>
+</g>
+<g >
+<title>signed_size_type (2,516,340 samples, 1.06%)</title><rect x="94.4" y="357" width="12.5" height="15.0" fill="rgb(221,77,18)" rx="2" ry="2" />
+<text  x="97.43" y="367.5" ></text>
+</g>
+<g >
+<title>simplify_exprt::simplify (3,659,604 samples, 1.54%)</title><rect x="333.1" y="309" width="18.2" height="15.0" fill="rgb(232,128,30)" rx="2" ry="2" />
+<text  x="336.14" y="319.5" ></text>
+</g>
+<g >
+<title>goto_check_c (7,339,697 samples, 3.09%)</title><rect x="314.8" y="421" width="36.5" height="15.0" fill="rgb(253,222,53)" rx="2" ry="2" />
+<text  x="317.84" y="431.5" >got..</text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_type (3,659,786 samples, 1.54%)</title><rect x="161.1" y="373" width="18.2" height="15.0" fill="rgb(219,65,15)" rx="2" ry="2" />
+<text  x="164.11" y="383.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="228.8" y="229" width="2.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="231.75" y="239.5" ></text>
+</g>
+<g >
+<title>simplify_exprt::simplify_node_preorder (11,191,926 samples, 4.72%)</title><rect x="600.3" y="245" width="55.7" height="15.0" fill="rgb(228,109,26)" rx="2" ry="2" />
+<text  x="603.32" y="255.5" >simpl..</text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_declaration (9,704,467 samples, 4.09%)</title><rect x="58.7" y="405" width="48.2" height="15.0" fill="rgb(245,187,44)" rx="2" ry="2" />
+<text  x="61.69" y="415.5" >c_ty..</text>
+</g>
+<g >
+<title>[unknown] (1,003,008 samples, 0.42%)</title><rect x="21.7" y="469" width="5.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="24.73" y="479.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,889,205 samples, 0.80%)</title><rect x="911.8" y="517" width="9.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="914.84" y="527.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,546,947 samples, 0.65%)</title><rect x="1182.3" y="485" width="7.7" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1185.31" y="495.5" ></text>
+</g>
+<g >
+<title>all (237,319,560 samples, 100%)</title><rect x="10.0" y="613" width="1180.0" height="15.0" fill="rgb(213,39,9)" rx="2" ry="2" />
+<text  x="13.00" y="623.5" ></text>
+</g>
+<g >
+<title>std::_Hashtable&lt;std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;, std::pair&lt;std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt; const, unsigned int&gt;, std::allocator&lt;std::pair&lt;std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt; const, unsigned int&gt; &gt;, std::__detail::_Select1st, std::equal_to&lt;std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt; &gt;, string_view_hasht, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits&lt;true, false, true&gt; &gt;::find (2,810,029 samples, 1.18%)</title><rect x="382.9" y="373" width="14.0" height="15.0" fill="rgb(250,207,49)" rx="2" ry="2" />
+<text  x="385.93" y="383.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,559,053 samples, 0.66%)</title><rect x="860.4" y="437" width="7.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="863.43" y="447.5" ></text>
+</g>
+<g >
+<title>remove_internal_symbols (3,686,826 samples, 1.55%)</title><rect x="492.3" y="373" width="18.3" height="15.0" fill="rgb(230,115,27)" rx="2" ry="2" />
+<text  x="495.27" y="383.5" ></text>
+</g>
+<g >
+<title>c_common_nodes_and_builtins (5,675,111 samples, 2.39%)</title><rect x="1109.1" y="469" width="28.2" height="15.0" fill="rgb(228,109,26)" rx="2" ry="2" />
+<text  x="1112.08" y="479.5" >c..</text>
+</g>
+<g >
+<title>simplify_exprt::simplify_node_preorder (3,659,604 samples, 1.54%)</title><rect x="333.1" y="277" width="18.2" height="15.0" fill="rgb(228,109,26)" rx="2" ry="2" />
+<text  x="336.14" y="287.5" ></text>
+</g>
+<g >
+<title>field_sensitivityt::get_fields (3,729,322 samples, 1.57%)</title><rect x="823.4" y="213" width="18.6" height="15.0" fill="rgb(234,135,32)" rx="2" ry="2" />
+<text  x="826.43" y="223.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,636,379 samples, 1.11%)</title><rect x="1137.3" y="421" width="13.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1140.30" y="431.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="887.3" y="437" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="890.35" y="447.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="228.8" y="165" width="2.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="231.75" y="175.5" ></text>
+</g>
+<g >
+<title>simplify_expr_with_value_sett::simplify_inequality (7,448,583 samples, 3.14%)</title><rect x="600.3" y="197" width="37.1" height="15.0" fill="rgb(209,22,5)" rx="2" ry="2" />
+<text  x="603.32" y="207.5" >sim..</text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="531.5" y="277" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="534.47" y="287.5" ></text>
+</g>
+<g >
+<title>std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;::reserve (3,696,808 samples, 1.56%)</title><rect x="106.9" y="405" width="18.4" height="15.0" fill="rgb(244,181,43)" rx="2" ry="2" />
+<text  x="109.94" y="415.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_declaration (9,801,291 samples, 4.13%)</title><rect x="248.0" y="341" width="48.8" height="15.0" fill="rgb(245,187,44)" rx="2" ry="2" />
+<text  x="251.04" y="351.5" >c_ty..</text>
+</g>
+<g >
+<title>ansi_c_typecheck (7,188,127 samples, 3.03%)</title><rect x="58.7" y="245" width="35.7" height="15.0" fill="rgb(236,146,34)" rx="2" ry="2" />
+<text  x="61.69" y="255.5" >ans..</text>
+</g>
+<g >
+<title>[libc.so.6] (3,127,034 samples, 1.32%)</title><rect x="26.7" y="69" width="15.6" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="29.71" y="79.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (3,370,470 samples, 1.42%)</title><rect x="457.4" y="229" width="16.7" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="460.39" y="239.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="364.4" y="165" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="367.41" y="175.5" ></text>
+</g>
+<g >
+<title>getcwd (1,506,772 samples, 0.63%)</title><rect x="240.5" y="293" width="7.5" height="15.0" fill="rgb(242,170,40)" rx="2" ry="2" />
+<text  x="243.55" y="303.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,889,205 samples, 0.80%)</title><rect x="911.8" y="565" width="9.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="914.84" y="575.5" ></text>
+</g>
+<g >
+<title>execve (1,003,008 samples, 0.42%)</title><rect x="529.0" y="437" width="5.0" height="15.0" fill="rgb(229,111,26)" rx="2" ry="2" />
+<text  x="531.98" y="447.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,860,383 samples, 1.21%)</title><rect x="971.6" y="501" width="14.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="974.62" y="511.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,889,205 samples, 0.80%)</title><rect x="911.8" y="421" width="9.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="914.84" y="431.5" ></text>
+</g>
+<g >
+<title>field_sensitivityt::apply (7,530,210 samples, 3.17%)</title><rect x="711.9" y="229" width="37.4" height="15.0" fill="rgb(238,154,37)" rx="2" ry="2" />
+<text  x="714.87" y="239.5" >fie..</text>
+</g>
+<g >
+<title>simplify_expr_with_value_sett::simplify_inequality_pointer_object (7,448,583 samples, 3.14%)</title><rect x="600.3" y="165" width="37.1" height="15.0" fill="rgb(238,154,37)" rx="2" ry="2" />
+<text  x="603.32" y="175.5" >sim..</text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_declaration (3,527,812 samples, 1.49%)</title><rect x="179.3" y="437" width="17.5" height="15.0" fill="rgb(245,187,44)" rx="2" ry="2" />
+<text  x="182.30" y="447.5" ></text>
+</g>
+<g >
+<title>output_buffer::output_buffer (2,860,383 samples, 1.21%)</title><rect x="1094.9" y="533" width="14.2" height="15.0" fill="rgb(243,179,42)" rx="2" ry="2" />
+<text  x="1097.86" y="543.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,506,772 samples, 0.63%)</title><rect x="240.5" y="181" width="7.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="243.55" y="191.5" ></text>
+</g>
+<g >
+<title>[unknown] (990,134 samples, 0.42%)</title><rect x="1159.9" y="405" width="4.9" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1162.88" y="415.5" ></text>
+</g>
+<g >
+<title>goto_symext::do_simplify (7,510,089 samples, 3.16%)</title><rect x="656.0" y="325" width="37.3" height="15.0" fill="rgb(254,225,53)" rx="2" ry="2" />
+<text  x="658.97" y="335.5" >got..</text>
+</g>
+<g >
+<title>[unknown] (933,744 samples, 0.39%)</title><rect x="1150.4" y="325" width="4.7" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1153.41" y="335.5" ></text>
+</g>
+<g >
+<title>_dl_catch_exception (501,504 samples, 0.21%)</title><rect x="887.3" y="501" width="2.5" height="15.0" fill="rgb(253,223,53)" rx="2" ry="2" />
+<text  x="890.35" y="511.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="19.2" y="245" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="22.23" y="255.5" ></text>
+</g>
+<g >
+<title>symbol_tablet::insert (3,370,470 samples, 1.42%)</title><rect x="457.4" y="277" width="16.7" height="15.0" fill="rgb(245,186,44)" rx="2" ry="2" />
+<text  x="460.39" y="287.5" ></text>
+</g>
+<g >
+<title>ansi_c_typecheck (10,485,697 samples, 4.42%)</title><rect x="440.1" y="373" width="52.2" height="15.0" fill="rgb(236,146,34)" rx="2" ry="2" />
+<text  x="443.14" y="383.5" >ansi_..</text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="1164.8" y="405" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1167.81" y="415.5" ></text>
+</g>
+<g >
+<title>_start (11,171,873 samples, 4.71%)</title><rect x="1094.9" y="581" width="55.5" height="15.0" fill="rgb(245,185,44)" rx="2" ry="2" />
+<text  x="1097.86" y="591.5" >_start</text>
+</g>
+<g >
+<title>std::_Function_handler&lt;exprt  (3,712,354 samples, 1.56%)</title><rect x="618.9" y="117" width="18.5" height="15.0" fill="rgb(212,34,8)" rx="2" ry="2" />
+<text  x="621.89" y="127.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,636,379 samples, 1.11%)</title><rect x="1137.3" y="373" width="13.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1140.30" y="383.5" ></text>
+</g>
+<g >
+<title>std::basic_streambuf&lt;char, std::char_traits&lt;char&gt; &gt;::xsputn (501,504 samples, 0.21%)</title><rect x="226.3" y="341" width="2.5" height="15.0" fill="rgb(244,181,43)" rx="2" ry="2" />
+<text  x="229.26" y="351.5" ></text>
+</g>
+<g >
+<title>ansi_c_typecheckt::typecheck (3,302,917 samples, 1.39%)</title><rect x="42.3" y="517" width="16.4" height="15.0" fill="rgb(236,145,34)" rx="2" ry="2" />
+<text  x="45.26" y="527.5" ></text>
+</g>
+<g >
+<title>irept::compare (3,680,093 samples, 1.55%)</title><rect x="314.8" y="165" width="18.3" height="15.0" fill="rgb(224,89,21)" rx="2" ry="2" />
+<text  x="317.84" y="175.5" ></text>
+</g>
+<g >
+<title>[ld-linux-x86-64.so.2] (501,504 samples, 0.21%)</title><rect x="887.3" y="453" width="2.5" height="15.0" fill="rgb(243,178,42)" rx="2" ry="2" />
+<text  x="890.35" y="463.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="19.2" y="341" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="22.23" y="351.5" ></text>
+</g>
+<g >
+<title>[unknown] (933,744 samples, 0.39%)</title><rect x="1150.4" y="389" width="4.7" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1153.41" y="399.5" ></text>
+</g>
+<g >
+<title>decl_attributes (2,823,632 samples, 1.19%)</title><rect x="1045.5" y="405" width="14.0" height="15.0" fill="rgb(240,163,39)" rx="2" ry="2" />
+<text  x="1048.48" y="415.5" ></text>
+</g>
+<g >
+<title>ansi_c_architecture_strings (2,872,294 samples, 1.21%)</title><rect x="248.0" y="85" width="14.3" height="15.0" fill="rgb(210,26,6)" rx="2" ry="2" />
+<text  x="251.04" y="95.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_block (7,197,497 samples, 3.03%)</title><rect x="125.3" y="341" width="35.8" height="15.0" fill="rgb(247,196,47)" rx="2" ry="2" />
+<text  x="128.32" y="351.5" >c_t..</text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_expr_operands (2,872,294 samples, 1.21%)</title><rect x="248.0" y="165" width="14.3" height="15.0" fill="rgb(219,66,15)" rx="2" ry="2" />
+<text  x="251.04" y="175.5" ></text>
+</g>
+<g >
+<title>renamedt&lt;exprt,  (3,742,955 samples, 1.58%)</title><rect x="749.3" y="229" width="18.6" height="15.0" fill="rgb(220,69,16)" rx="2" ry="2" />
+<text  x="752.31" y="239.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,546,947 samples, 0.65%)</title><rect x="1182.3" y="437" width="7.7" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1185.31" y="447.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="1167.3" y="501" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1170.30" y="511.5" ></text>
+</g>
+<g >
+<title>irept::add (501,504 samples, 0.21%)</title><rect x="233.7" y="357" width="2.5" height="15.0" fill="rgb(205,2,0)" rx="2" ry="2" />
+<text  x="236.74" y="367.5" ></text>
+</g>
+<g >
+<title>field_sensitivityt::get_fields (3,758,263 samples, 1.58%)</title><rect x="563.0" y="133" width="18.6" height="15.0" fill="rgb(234,135,32)" rx="2" ry="2" />
+<text  x="565.95" y="143.5" ></text>
+</g>
+<g >
+<title>run (3,129,409 samples, 1.32%)</title><rect x="351.3" y="405" width="15.6" height="15.0" fill="rgb(210,26,6)" rx="2" ry="2" />
+<text  x="354.34" y="415.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_declaration (10,857,283 samples, 4.57%)</title><rect x="125.3" y="389" width="54.0" height="15.0" fill="rgb(245,187,44)" rx="2" ry="2" />
+<text  x="128.32" y="399.5" >c_typ..</text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_side_effect_function_call (2,872,294 samples, 1.21%)</title><rect x="248.0" y="117" width="14.3" height="15.0" fill="rgb(222,80,19)" rx="2" ry="2" />
+<text  x="251.04" y="127.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,627,905 samples, 1.11%)</title><rect x="351.3" y="325" width="13.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="354.34" y="335.5" ></text>
+</g>
+<g >
+<title>ansi_c_typecheckt::typecheck (3,527,812 samples, 1.49%)</title><rect x="179.3" y="277" width="17.5" height="15.0" fill="rgb(236,145,34)" rx="2" ry="2" />
+<text  x="182.30" y="287.5" ></text>
+</g>
+<g >
+<title>_cpp_lex_token (2,850,823 samples, 1.20%)</title><rect x="1016.3" y="373" width="14.2" height="15.0" fill="rgb(239,160,38)" rx="2" ry="2" />
+<text  x="1019.30" y="383.5" ></text>
+</g>
+<g >
+<title>ansi_c_typecheckt::typecheck (7,188,127 samples, 3.03%)</title><rect x="58.7" y="213" width="35.7" height="15.0" fill="rgb(236,145,34)" rx="2" ry="2" />
+<text  x="61.69" y="223.5" >ans..</text>
+</g>
+<g >
+<title>execve (501,504 samples, 0.21%)</title><rect x="364.4" y="373" width="2.5" height="15.0" fill="rgb(229,111,26)" rx="2" ry="2" />
+<text  x="367.41" y="383.5" ></text>
+</g>
+<g >
+<title>yyansi_cparse (7,197,497 samples, 3.03%)</title><rect x="125.3" y="261" width="35.8" height="15.0" fill="rgb(206,8,1)" rx="2" ry="2" />
+<text  x="128.32" y="271.5" >yya..</text>
+</g>
+<g >
+<title>cbmc_parse_optionst::doit (24,258,558 samples, 10.22%)</title><rect x="58.7" y="565" width="120.6" height="15.0" fill="rgb(209,22,5)" rx="2" ry="2" />
+<text  x="61.69" y="575.5" >cbmc_parse_opti..</text>
+</g>
+<g >
+<title>[unknown] (2,860,383 samples, 1.21%)</title><rect x="1094.9" y="405" width="14.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1097.86" y="415.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_expr (9,801,291 samples, 4.13%)</title><rect x="248.0" y="261" width="48.8" height="15.0" fill="rgb(238,154,37)" rx="2" ry="2" />
+<text  x="251.04" y="271.5" >c_ty..</text>
+</g>
+<g >
+<title>operator new (3,733,908 samples, 1.57%)</title><rect x="693.3" y="261" width="18.6" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="696.31" y="271.5" ></text>
+</g>
+<g >
+<title>operator new (3,659,604 samples, 1.54%)</title><rect x="333.1" y="213" width="18.2" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="336.14" y="223.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,636,379 samples, 1.11%)</title><rect x="1137.3" y="453" width="13.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1140.30" y="463.5" ></text>
+</g>
+<g >
+<title>typecheckt::typecheck_main (9,704,467 samples, 4.09%)</title><rect x="58.7" y="437" width="48.2" height="15.0" fill="rgb(228,108,25)" rx="2" ry="2" />
+<text  x="61.69" y="447.5" >type..</text>
+</g>
+<g >
+<title>[libc.so.6] (501,504 samples, 0.21%)</title><rect x="233.7" y="277" width="2.5" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="236.74" y="287.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,889,205 samples, 0.80%)</title><rect x="911.8" y="549" width="9.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="914.84" y="559.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,636,379 samples, 1.11%)</title><rect x="1137.3" y="293" width="13.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1140.30" y="303.5" ></text>
+</g>
+<g >
+<title>__libc_fork (2,627,905 samples, 1.11%)</title><rect x="351.3" y="389" width="13.1" height="15.0" fill="rgb(220,70,16)" rx="2" ry="2" />
+<text  x="354.34" y="399.5" ></text>
+</g>
+<g >
+<title>sharing_treet&lt;irept, forward_list_as_mapt&lt;dstringt, irept&gt; &gt;::remove_ref (3,763,911 samples, 1.59%)</title><rect x="656.0" y="293" width="18.7" height="15.0" fill="rgb(246,191,45)" rx="2" ry="2" />
+<text  x="658.97" y="303.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (851,241 samples, 0.36%)</title><rect x="1178.1" y="501" width="4.2" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="1181.08" y="511.5" ></text>
+</g>
+<g >
+<title>symex_level2t::operator (3,725,631 samples, 1.57%)</title><rect x="786.3" y="213" width="18.6" height="15.0" fill="rgb(250,209,50)" rx="2" ry="2" />
+<text  x="789.34" y="223.5" ></text>
+</g>
+<g >
+<title>renamedt&lt;exprt,  (3,742,955 samples, 1.58%)</title><rect x="749.3" y="197" width="18.6" height="15.0" fill="rgb(220,69,16)" rx="2" ry="2" />
+<text  x="752.31" y="207.5" ></text>
+</g>
+<g >
+<title>_cpp_stack_file (2,707,396 samples, 1.14%)</title><rect x="985.8" y="469" width="13.5" height="15.0" fill="rgb(249,202,48)" rx="2" ry="2" />
+<text  x="988.84" y="479.5" ></text>
+</g>
+<g >
+<title>std::_Rb_tree&lt;dstringt, std::pair&lt;dstringt const, goto_functiont&gt;, std::_Select1st&lt;std::pair&lt;dstringt const, goto_functiont&gt; &gt;, std::less&lt;dstringt&gt;, std::allocator&lt;std::pair&lt;dstringt const, goto_functiont&gt; &gt; &gt;::_M_erase (3,771,548 samples, 1.59%)</title><rect x="207.5" y="469" width="18.8" height="15.0" fill="rgb(237,149,35)" rx="2" ry="2" />
+<text  x="210.51" y="479.5" ></text>
+</g>
+<g >
+<title>[x86_64-linux-gnu-gcc-13] (1,665,893 samples, 0.70%)</title><rect x="1169.8" y="453" width="8.3" height="15.0" fill="rgb(238,152,36)" rx="2" ry="2" />
+<text  x="1172.79" y="463.5" ></text>
+</g>
+<g >
+<title>field_sensitivityt::apply (7,530,210 samples, 3.17%)</title><rect x="711.9" y="261" width="37.4" height="15.0" fill="rgb(238,154,37)" rx="2" ry="2" />
+<text  x="714.87" y="271.5" >fie..</text>
+</g>
+<g >
+<title>language_filet::~language_filet (3,695,508 samples, 1.56%)</title><rect x="510.6" y="453" width="18.4" height="15.0" fill="rgb(248,200,47)" rx="2" ry="2" />
+<text  x="513.60" y="463.5" ></text>
+</g>
+<g >
+<title>__libc_start_main (2,517,134 samples, 1.06%)</title><rect x="1169.8" y="565" width="12.5" height="15.0" fill="rgb(236,142,34)" rx="2" ry="2" />
+<text  x="1172.79" y="575.5" ></text>
+</g>
+<g >
+<title>std::basic_streambuf&lt;char, std::char_traits&lt;char&gt; &gt;::xsputn (3,696,808 samples, 1.56%)</title><rect x="106.9" y="437" width="18.4" height="15.0" fill="rgb(244,181,43)" rx="2" ry="2" />
+<text  x="109.94" y="447.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (933,744 samples, 0.39%)</title><rect x="1150.4" y="485" width="4.7" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="1153.41" y="495.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,506,772 samples, 0.63%)</title><rect x="240.5" y="245" width="7.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="243.55" y="255.5" ></text>
+</g>
+<g >
+<title>ix86_init_builtins (2,904,241 samples, 1.22%)</title><rect x="1122.9" y="437" width="14.4" height="15.0" fill="rgb(209,21,5)" rx="2" ry="2" />
+<text  x="1125.86" y="447.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_expr_operands (3,127,034 samples, 1.32%)</title><rect x="26.7" y="373" width="15.6" height="15.0" fill="rgb(219,66,15)" rx="2" ry="2" />
+<text  x="29.71" y="383.5" ></text>
+</g>
+<g >
+<title>malloc (3,758,263 samples, 1.58%)</title><rect x="563.0" y="53" width="18.6" height="15.0" fill="rgb(230,119,28)" rx="2" ry="2" />
+<text  x="565.95" y="63.5" ></text>
+</g>
+<g >
+<title>main (8,311,490 samples, 3.50%)</title><rect x="1109.1" y="533" width="41.3" height="15.0" fill="rgb(243,179,42)" rx="2" ry="2" />
+<text  x="1112.08" y="543.5" >main</text>
+</g>
+<g >
+<title>field_sensitivityt::get_fields (3,769,403 samples, 1.59%)</title><rect x="711.9" y="149" width="18.7" height="15.0" fill="rgb(234,135,32)" rx="2" ry="2" />
+<text  x="714.87" y="159.5" ></text>
+</g>
+<g >
+<title>[cc1] (2,707,396 samples, 1.14%)</title><rect x="985.8" y="501" width="13.5" height="15.0" fill="rgb(229,111,26)" rx="2" ry="2" />
+<text  x="988.84" y="511.5" ></text>
+</g>
+<g >
+<title>field_sensitivityt::apply (7,514,363 samples, 3.17%)</title><rect x="563.0" y="293" width="37.3" height="15.0" fill="rgb(238,154,37)" rx="2" ry="2" />
+<text  x="565.95" y="303.5" >fie..</text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_block (7,188,127 samples, 3.03%)</title><rect x="58.7" y="309" width="35.7" height="15.0" fill="rgb(247,196,47)" rx="2" ry="2" />
+<text  x="61.69" y="319.5" >c_t..</text>
+</g>
+<g >
+<title>[unknown] (933,744 samples, 0.39%)</title><rect x="1150.4" y="229" width="4.7" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1153.41" y="239.5" ></text>
+</g>
+<g >
+<title>goto_check_ct::check_rec (3,680,093 samples, 1.55%)</title><rect x="314.8" y="373" width="18.3" height="15.0" fill="rgb(217,59,14)" rx="2" ry="2" />
+<text  x="317.84" y="383.5" ></text>
+</g>
+<g >
+<title>cpp_define_formatted (2,850,823 samples, 1.20%)</title><rect x="1016.3" y="453" width="14.2" height="15.0" fill="rgb(210,26,6)" rx="2" ry="2" />
+<text  x="1019.30" y="463.5" ></text>
+</g>
+<g >
+<title>field_sensitivityt::apply (7,514,363 samples, 3.17%)</title><rect x="563.0" y="261" width="37.3" height="15.0" fill="rgb(238,154,37)" rx="2" ry="2" />
+<text  x="565.95" y="271.5" >fie..</text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="19.2" y="181" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="22.23" y="191.5" ></text>
+</g>
+<g >
+<title>[unknown] (470,208 samples, 0.20%)</title><rect x="1162.5" y="341" width="2.3" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1165.47" y="351.5" ></text>
+</g>
+<g >
+<title>rename_symbolt::rename (3,634,801 samples, 1.53%)</title><rect x="296.8" y="405" width="18.0" height="15.0" fill="rgb(209,20,4)" rx="2" ry="2" />
+<text  x="299.77" y="415.5" ></text>
+</g>
+<g >
+<title>string_containert::get (3,579,749 samples, 1.51%)</title><rect x="143.3" y="229" width="17.8" height="15.0" fill="rgb(230,116,27)" rx="2" ry="2" />
+<text  x="146.31" y="239.5" ></text>
+</g>
+<g >
+<title>[cc1] (8,657,240 samples, 3.65%)</title><rect x="1045.5" y="453" width="43.0" height="15.0" fill="rgb(229,111,26)" rx="2" ry="2" />
+<text  x="1048.48" y="463.5" >[cc1]</text>
+</g>
+<g >
+<title>renamedt&lt;exprt,  (3,742,955 samples, 1.58%)</title><rect x="749.3" y="261" width="18.6" height="15.0" fill="rgb(220,69,16)" rx="2" ry="2" />
+<text  x="752.31" y="271.5" ></text>
+</g>
+<g >
+<title>ansi_c_languaget::typecheck (3,302,917 samples, 1.39%)</title><rect x="42.3" y="565" width="16.4" height="15.0" fill="rgb(237,150,35)" rx="2" ry="2" />
+<text  x="45.26" y="575.5" ></text>
+</g>
+<g >
+<title>string_containert::get (2,810,029 samples, 1.18%)</title><rect x="382.9" y="389" width="14.0" height="15.0" fill="rgb(230,116,27)" rx="2" ry="2" />
+<text  x="385.93" y="399.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,636,379 samples, 1.11%)</title><rect x="1137.3" y="309" width="13.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1140.30" y="319.5" ></text>
+</g>
+<g >
+<title>cfree (3,127,034 samples, 1.32%)</title><rect x="26.7" y="85" width="15.6" height="15.0" fill="rgb(223,86,20)" rx="2" ry="2" />
+<text  x="29.71" y="95.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_expr (3,127,034 samples, 1.32%)</title><rect x="26.7" y="293" width="15.6" height="15.0" fill="rgb(238,154,37)" rx="2" ry="2" />
+<text  x="29.71" y="303.5" ></text>
+</g>
+<g >
+<title>c_preprocess_gcc_clang (3,129,409 samples, 1.32%)</title><rect x="351.3" y="421" width="15.6" height="15.0" fill="rgb(231,122,29)" rx="2" ry="2" />
+<text  x="354.34" y="431.5" ></text>
+</g>
+<g >
+<title>language_filest::typecheck_module (14,172,523 samples, 5.97%)</title><rect x="440.1" y="421" width="70.5" height="15.0" fill="rgb(232,125,29)" rx="2" ry="2" />
+<text  x="443.14" y="431.5" >languag..</text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_type (3,659,786 samples, 1.54%)</title><rect x="161.1" y="341" width="18.2" height="15.0" fill="rgb(219,65,15)" rx="2" ry="2" />
+<text  x="164.11" y="351.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="19.2" y="405" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="22.23" y="415.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,546,947 samples, 0.65%)</title><rect x="1182.3" y="501" width="7.7" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1185.31" y="511.5" ></text>
+</g>
+<g >
+<title>cpp_define (2,850,823 samples, 1.20%)</title><rect x="1016.3" y="437" width="14.2" height="15.0" fill="rgb(214,44,10)" rx="2" ry="2" />
+<text  x="1019.30" y="447.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,627,905 samples, 1.11%)</title><rect x="351.3" y="229" width="13.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="354.34" y="239.5" ></text>
+</g>
+<g >
+<title>[cc1] (3,350,288 samples, 1.41%)</title><rect x="868.2" y="565" width="16.6" height="15.0" fill="rgb(229,111,26)" rx="2" ry="2" />
+<text  x="871.18" y="575.5" ></text>
+</g>
+<g >
+<title>[ld-linux-x86-64.so.2] (854,118 samples, 0.36%)</title><rect x="12.5" y="501" width="4.2" height="15.0" fill="rgb(243,178,42)" rx="2" ry="2" />
+<text  x="15.49" y="511.5" ></text>
+</g>
+<g >
+<title>simplify_exprt::simplify_boolean (3,659,604 samples, 1.54%)</title><rect x="333.1" y="229" width="18.2" height="15.0" fill="rgb(214,45,10)" rx="2" ry="2" />
+<text  x="336.14" y="239.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,636,379 samples, 1.11%)</title><rect x="1137.3" y="357" width="13.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1140.30" y="367.5" ></text>
+</g>
+<g >
+<title>goto_check_c (7,339,697 samples, 3.09%)</title><rect x="314.8" y="437" width="36.5" height="15.0" fill="rgb(253,222,53)" rx="2" ry="2" />
+<text  x="317.84" y="447.5" >got..</text>
+</g>
+<g >
+<title>cfree (3,416,939 samples, 1.44%)</title><rect x="262.3" y="165" width="17.0" height="15.0" fill="rgb(223,86,20)" rx="2" ry="2" />
+<text  x="265.32" y="175.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,003,008 samples, 0.42%)</title><rect x="21.7" y="437" width="5.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="24.73" y="447.5" ></text>
+</g>
+<g >
+<title>symex_assignt::assign_byte_extract (3,729,322 samples, 1.57%)</title><rect x="823.4" y="309" width="18.6" height="15.0" fill="rgb(238,155,37)" rx="2" ry="2" />
+<text  x="826.43" y="319.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (867,359 samples, 0.37%)</title><rect x="236.2" y="293" width="4.3" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="239.23" y="303.5" ></text>
+</g>
+<g >
+<title>ansi_c_languaget::typecheck (14,172,523 samples, 5.97%)</title><rect x="440.1" y="405" width="70.5" height="15.0" fill="rgb(237,150,35)" rx="2" ry="2" />
+<text  x="443.14" y="415.5" >ansi_c_..</text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_redefinition_non_type (3,127,034 samples, 1.32%)</title><rect x="26.7" y="453" width="15.6" height="15.0" fill="rgb(235,138,33)" rx="2" ry="2" />
+<text  x="29.71" y="463.5" ></text>
+</g>
+<g >
+<title>renamedt&lt;ssa_exprt,  (3,725,631 samples, 1.57%)</title><rect x="786.3" y="229" width="18.6" height="15.0" fill="rgb(244,179,42)" rx="2" ry="2" />
+<text  x="789.34" y="239.5" ></text>
+</g>
+<g >
+<title>cprover_c_library_factory (13,401,275 samples, 5.65%)</title><rect x="58.7" y="501" width="66.6" height="15.0" fill="rgb(215,48,11)" rx="2" ry="2" />
+<text  x="61.69" y="511.5" >cprover..</text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_type (2,516,340 samples, 1.06%)</title><rect x="94.4" y="389" width="12.5" height="15.0" fill="rgb(219,65,15)" rx="2" ry="2" />
+<text  x="97.43" y="399.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="19.2" y="149" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="22.23" y="159.5" ></text>
+</g>
+<g >
+<title>typecheckt::typecheck_main (3,302,917 samples, 1.39%)</title><rect x="42.3" y="357" width="16.4" height="15.0" fill="rgb(228,108,25)" rx="2" ry="2" />
+<text  x="45.26" y="367.5" ></text>
+</g>
+<g >
+<title>[cc1] (6,270,330 samples, 2.64%)</title><rect x="999.3" y="485" width="31.2" height="15.0" fill="rgb(229,111,26)" rx="2" ry="2" />
+<text  x="1002.30" y="495.5" >[c..</text>
+</g>
+<g >
+<title>sum_expr (3,746,178 samples, 1.58%)</title><rect x="674.7" y="181" width="18.6" height="15.0" fill="rgb(209,20,4)" rx="2" ry="2" />
+<text  x="677.68" y="191.5" ></text>
+</g>
+<g >
+<title>_cpp_lex_direct (3,017,576 samples, 1.27%)</title><rect x="1030.5" y="437" width="15.0" height="15.0" fill="rgb(208,16,3)" rx="2" ry="2" />
+<text  x="1033.48" y="447.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,003,008 samples, 0.42%)</title><rect x="529.0" y="389" width="5.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="531.98" y="399.5" ></text>
+</g>
+<g >
+<title>[x86_64-linux-gnu-gcc-13] (1,665,893 samples, 0.70%)</title><rect x="1169.8" y="421" width="8.3" height="15.0" fill="rgb(238,152,36)" rx="2" ry="2" />
+<text  x="1172.79" y="431.5" ></text>
+</g>
+<g >
+<title>simplify_exprt::simplify_rec (3,746,178 samples, 1.58%)</title><rect x="674.7" y="293" width="18.6" height="15.0" fill="rgb(240,164,39)" rx="2" ry="2" />
+<text  x="677.68" y="303.5" ></text>
+</g>
+<g >
+<title>malloc@plt (3,302,917 samples, 1.39%)</title><rect x="42.3" y="213" width="16.4" height="15.0" fill="rgb(246,192,46)" rx="2" ry="2" />
+<text  x="45.26" y="223.5" ></text>
+</g>
+<g >
+<title>ansi_c_typecheck (3,302,917 samples, 1.39%)</title><rect x="42.3" y="549" width="16.4" height="15.0" fill="rgb(236,146,34)" rx="2" ry="2" />
+<text  x="45.26" y="559.5" ></text>
+</g>
+<g >
+<title>operator new (3,302,917 samples, 1.39%)</title><rect x="42.3" y="229" width="16.4" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="45.26" y="239.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="19.2" y="197" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="22.23" y="207.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,506,772 samples, 0.63%)</title><rect x="240.5" y="213" width="7.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="243.55" y="223.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_code_type (3,659,786 samples, 1.54%)</title><rect x="161.1" y="357" width="18.2" height="15.0" fill="rgb(250,209,50)" rx="2" ry="2" />
+<text  x="164.11" y="367.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (131,315,036 samples, 55.33%)</title><rect x="207.5" y="549" width="652.9" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="210.51" y="559.5" >[libc.so.6]</text>
+</g>
+<g >
+<title>[unknown] (1,003,008 samples, 0.42%)</title><rect x="21.7" y="549" width="5.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="24.73" y="559.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="921.2" y="501" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="924.24" y="511.5" ></text>
+</g>
+<g >
+<title>[unknown] (990,134 samples, 0.42%)</title><rect x="1159.9" y="485" width="4.9" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1162.88" y="495.5" ></text>
+</g>
+<g >
+<title>[unknown] (470,208 samples, 0.20%)</title><rect x="1162.5" y="357" width="2.3" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1165.47" y="367.5" ></text>
+</g>
+<g >
+<title>renamedt&lt;exprt,  (3,725,631 samples, 1.57%)</title><rect x="786.3" y="293" width="18.6" height="15.0" fill="rgb(220,69,16)" rx="2" ry="2" />
+<text  x="789.34" y="303.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (3,736,229 samples, 1.57%)</title><rect x="600.3" y="101" width="18.6" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="603.32" y="111.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_declaration (10,485,697 samples, 4.42%)</title><rect x="440.1" y="325" width="52.2" height="15.0" fill="rgb(245,187,44)" rx="2" ry="2" />
+<text  x="443.14" y="335.5" >c_typ..</text>
+</g>
+<g >
+<title>typecheckt::typecheck_main (3,527,812 samples, 1.49%)</title><rect x="179.3" y="293" width="17.5" height="15.0" fill="rgb(228,108,25)" rx="2" ry="2" />
+<text  x="182.30" y="303.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,003,008 samples, 0.42%)</title><rect x="529.0" y="325" width="5.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="531.98" y="335.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_declaration (3,527,812 samples, 1.49%)</title><rect x="179.3" y="261" width="17.5" height="15.0" fill="rgb(245,187,44)" rx="2" ry="2" />
+<text  x="182.30" y="271.5" ></text>
+</g>
+<g >
+<title>cbmc_parse_optionst::process_goto_program (13,401,275 samples, 5.65%)</title><rect x="58.7" y="533" width="66.6" height="15.0" fill="rgb(210,23,5)" rx="2" ry="2" />
+<text  x="61.69" y="543.5" >cbmc_pa..</text>
+</g>
+<g >
+<title>irept::get (3,469,814 samples, 1.46%)</title><rect x="440.1" y="277" width="17.3" height="15.0" fill="rgb(207,9,2)" rx="2" ry="2" />
+<text  x="443.14" y="287.5" ></text>
+</g>
+<g >
+<title>renamedt&lt;exprt,  (3,742,955 samples, 1.58%)</title><rect x="749.3" y="277" width="18.6" height="15.0" fill="rgb(220,69,16)" rx="2" ry="2" />
+<text  x="752.31" y="287.5" ></text>
+</g>
+<g >
+<title>operator delete (2,872,294 samples, 1.21%)</title><rect x="248.0" y="69" width="14.3" height="15.0" fill="rgb(247,196,46)" rx="2" ry="2" />
+<text  x="251.04" y="79.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_function_body (3,302,917 samples, 1.39%)</title><rect x="42.3" y="453" width="16.4" height="15.0" fill="rgb(214,44,10)" rx="2" ry="2" />
+<text  x="45.26" y="463.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,860,383 samples, 1.21%)</title><rect x="971.6" y="437" width="14.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="974.62" y="447.5" ></text>
+</g>
+<g >
+<title>initialize_goto_model (35,726,684 samples, 15.05%)</title><rect x="351.3" y="469" width="177.7" height="15.0" fill="rgb(232,124,29)" rx="2" ry="2" />
+<text  x="354.34" y="479.5" >initialize_goto_model</text>
+</g>
+<g >
+<title>builtin_factory (2,872,294 samples, 1.21%)</title><rect x="248.0" y="101" width="14.3" height="15.0" fill="rgb(237,148,35)" rx="2" ry="2" />
+<text  x="251.04" y="111.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_type (3,127,034 samples, 1.32%)</title><rect x="26.7" y="149" width="15.6" height="15.0" fill="rgb(219,65,15)" rx="2" ry="2" />
+<text  x="29.71" y="159.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,860,383 samples, 1.21%)</title><rect x="1094.9" y="469" width="14.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1097.86" y="479.5" ></text>
+</g>
+<g >
+<title>[ld-linux-x86-64.so.2] (1,741,593 samples, 0.73%)</title><rect x="884.8" y="581" width="8.7" height="15.0" fill="rgb(243,178,42)" rx="2" ry="2" />
+<text  x="887.84" y="591.5" ></text>
+</g>
+<g >
+<title>[unknown] (6,692,524 samples, 2.82%)</title><rect x="923.7" y="485" width="33.3" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="926.73" y="495.5" >[u..</text>
+</g>
+<g >
+<title>[cc1] (2,850,823 samples, 1.20%)</title><rect x="1016.3" y="389" width="14.2" height="15.0" fill="rgb(229,111,26)" rx="2" ry="2" />
+<text  x="1019.30" y="399.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_expr (2,872,294 samples, 1.21%)</title><rect x="248.0" y="181" width="14.3" height="15.0" fill="rgb(238,154,37)" rx="2" ry="2" />
+<text  x="251.04" y="191.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="19.2" y="373" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="22.23" y="383.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,636,379 samples, 1.11%)</title><rect x="1137.3" y="341" width="13.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1140.30" y="351.5" ></text>
+</g>
+<g >
+<title>BigInt::BigInt (3,746,178 samples, 1.58%)</title><rect x="674.7" y="165" width="18.6" height="15.0" fill="rgb(211,28,6)" rx="2" ry="2" />
+<text  x="677.68" y="175.5" ></text>
+</g>
+<g >
+<title>malloc (3,659,604 samples, 1.54%)</title><rect x="333.1" y="197" width="18.2" height="15.0" fill="rgb(230,119,28)" rx="2" ry="2" />
+<text  x="336.14" y="207.5" ></text>
+</g>
+<g >
+<title>[unknown] (470,208 samples, 0.20%)</title><rect x="1162.5" y="373" width="2.3" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1165.47" y="383.5" ></text>
+</g>
+<g >
+<title>operator new (2,516,340 samples, 1.06%)</title><rect x="94.4" y="277" width="12.5" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="97.43" y="287.5" ></text>
+</g>
+<g >
+<title>language_filest::typecheck (3,527,812 samples, 1.49%)</title><rect x="179.3" y="549" width="17.5" height="15.0" fill="rgb(219,64,15)" rx="2" ry="2" />
+<text  x="182.30" y="559.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="1164.8" y="453" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1167.81" y="463.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_symbol (9,801,291 samples, 4.13%)</title><rect x="248.0" y="325" width="48.8" height="15.0" fill="rgb(249,206,49)" rx="2" ry="2" />
+<text  x="251.04" y="335.5" >c_ty..</text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="19.2" y="213" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="22.23" y="223.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,506,772 samples, 0.63%)</title><rect x="240.5" y="197" width="7.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="243.55" y="207.5" ></text>
+</g>
+<g >
+<title>field_sensitivityt::apply (7,530,210 samples, 3.17%)</title><rect x="711.9" y="277" width="37.4" height="15.0" fill="rgb(238,154,37)" rx="2" ry="2" />
+<text  x="714.87" y="287.5" >fie..</text>
+</g>
+<g >
+<title>field_sensitivityt::apply (3,733,387 samples, 1.57%)</title><rect x="804.9" y="277" width="18.5" height="15.0" fill="rgb(238,154,37)" rx="2" ry="2" />
+<text  x="807.87" y="287.5" ></text>
+</g>
+<g >
+<title>goto_symext::symex_assign (7,462,709 samples, 3.14%)</title><rect x="804.9" y="325" width="37.1" height="15.0" fill="rgb(209,20,4)" rx="2" ry="2" />
+<text  x="807.87" y="335.5" >got..</text>
+</g>
+<g >
+<title>simplify_expr (3,659,604 samples, 1.54%)</title><rect x="333.1" y="325" width="18.2" height="15.0" fill="rgb(246,193,46)" rx="2" ry="2" />
+<text  x="336.14" y="335.5" ></text>
+</g>
+<g >
+<title>field_sensitivityt::get_fields (7,514,363 samples, 3.17%)</title><rect x="563.0" y="181" width="37.3" height="15.0" fill="rgb(234,135,32)" rx="2" ry="2" />
+<text  x="565.95" y="191.5" >fie..</text>
+</g>
+<g >
+<title>std::_Hashtable&lt;std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;, std::pair&lt;std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt; const, unsigned int&gt;, std::allocator&lt;std::pair&lt;std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt; const, unsigned int&gt; &gt;, std::__detail::_Select1st, std::equal_to&lt;std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt; &gt;, string_view_hasht, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits&lt;true, false, true&gt; &gt;::_M_find_before_node (2,810,029 samples, 1.18%)</title><rect x="382.9" y="357" width="14.0" height="15.0" fill="rgb(221,76,18)" rx="2" ry="2" />
+<text  x="385.93" y="367.5" ></text>
+</g>
+<g >
+<title>sharing_treet&lt;irept, forward_list_as_mapt&lt;dstringt, irept&gt; &gt;::remove_ref (3,729,322 samples, 1.57%)</title><rect x="823.4" y="165" width="18.6" height="15.0" fill="rgb(246,191,45)" rx="2" ry="2" />
+<text  x="826.43" y="175.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="364.4" y="277" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="367.41" y="287.5" ></text>
+</g>
+<g >
+<title>sharing_treet&lt;irept, forward_list_as_mapt&lt;dstringt, irept&gt; &gt;::remove_ref (3,763,911 samples, 1.59%)</title><rect x="656.0" y="277" width="18.7" height="15.0" fill="rgb(246,191,45)" rx="2" ry="2" />
+<text  x="658.97" y="287.5" ></text>
+</g>
+<g >
+<title>sharing_treet&lt;irept, forward_list_as_mapt&lt;dstringt, irept&gt; &gt;::remove_ref (3,704,440 samples, 1.56%)</title><rect x="767.9" y="277" width="18.4" height="15.0" fill="rgb(246,191,45)" rx="2" ry="2" />
+<text  x="770.93" y="287.5" ></text>
+</g>
+<g >
+<title>get_dstring_number (1,559,053 samples, 0.66%)</title><rect x="860.4" y="517" width="7.8" height="15.0" fill="rgb(247,196,46)" rx="2" ry="2" />
+<text  x="863.43" y="527.5" ></text>
+</g>
+<g >
+<title>operator new (3,746,178 samples, 1.58%)</title><rect x="674.7" y="149" width="18.6" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="677.68" y="159.5" ></text>
+</g>
+<g >
+<title>sharing_treet&lt;irept, forward_list_as_mapt&lt;dstringt, irept&gt; &gt;::detach (3,712,354 samples, 1.56%)</title><rect x="618.9" y="69" width="18.5" height="15.0" fill="rgb(247,193,46)" rx="2" ry="2" />
+<text  x="621.89" y="79.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_expr_operands (2,872,294 samples, 1.21%)</title><rect x="248.0" y="133" width="14.3" height="15.0" fill="rgb(219,66,15)" rx="2" ry="2" />
+<text  x="251.04" y="143.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="228.8" y="277" width="2.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="231.75" y="287.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="19.2" y="293" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="22.23" y="303.5" ></text>
+</g>
+<g >
+<title>[x86_64-linux-gnu-gcc-13] (1,665,893 samples, 0.70%)</title><rect x="1169.8" y="437" width="8.3" height="15.0" fill="rgb(238,152,36)" rx="2" ry="2" />
+<text  x="1172.79" y="447.5" ></text>
+</g>
+<g >
+<title>[unknown] (990,134 samples, 0.42%)</title><rect x="1159.9" y="453" width="4.9" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1162.88" y="463.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="887.3" y="325" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="890.35" y="335.5" ></text>
+</g>
+<g >
+<title>field_sensitivityt::apply (7,514,363 samples, 3.17%)</title><rect x="563.0" y="229" width="37.3" height="15.0" fill="rgb(238,154,37)" rx="2" ry="2" />
+<text  x="565.95" y="239.5" >fie..</text>
+</g>
+<g >
+<title>ansi_c_languaget::~ansi_c_languaget (3,695,508 samples, 1.56%)</title><rect x="510.6" y="437" width="18.4" height="15.0" fill="rgb(250,207,49)" rx="2" ry="2" />
+<text  x="513.60" y="447.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,860,383 samples, 1.21%)</title><rect x="1094.9" y="453" width="14.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1097.86" y="463.5" ></text>
+</g>
+<g >
+<title>[cc1] (2,850,823 samples, 1.20%)</title><rect x="1016.3" y="421" width="14.2" height="15.0" fill="rgb(229,111,26)" rx="2" ry="2" />
+<text  x="1019.30" y="431.5" ></text>
+</g>
+<g >
+<title>[x86_64-linux-gnu-gcc-13] (2,517,134 samples, 1.06%)</title><rect x="1169.8" y="581" width="12.5" height="15.0" fill="rgb(238,152,36)" rx="2" ry="2" />
+<text  x="1172.79" y="591.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="1167.3" y="453" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1170.30" y="463.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="19.2" y="357" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="22.23" y="367.5" ></text>
+</g>
+<g >
+<title>[cc1plus] (5,675,111 samples, 2.39%)</title><rect x="1109.1" y="453" width="28.2" height="15.0" fill="rgb(209,20,4)" rx="2" ry="2" />
+<text  x="1112.08" y="463.5" >[..</text>
+</g>
+<g >
+<title>c_common_init (9,287,906 samples, 3.91%)</title><rect x="999.3" y="501" width="46.2" height="15.0" fill="rgb(237,150,35)" rx="2" ry="2" />
+<text  x="1002.30" y="511.5" >c_co..</text>
+</g>
+<g >
+<title>[unknown] (3,197,112 samples, 1.35%)</title><rect x="941.1" y="437" width="15.9" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="944.11" y="447.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,559,053 samples, 0.66%)</title><rect x="860.4" y="389" width="7.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="863.43" y="399.5" ></text>
+</g>
+<g >
+<title>std::basic_filebuf&lt;char, std::char_traits&lt;char&gt; &gt;::open (3,699,897 samples, 1.56%)</title><rect x="544.6" y="405" width="18.4" height="15.0" fill="rgb(222,81,19)" rx="2" ry="2" />
+<text  x="547.56" y="415.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,636,379 samples, 1.11%)</title><rect x="1137.3" y="405" width="13.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1140.30" y="415.5" ></text>
+</g>
+<g >
+<title>setlocale (933,744 samples, 0.39%)</title><rect x="1150.4" y="549" width="4.7" height="15.0" fill="rgb(237,151,36)" rx="2" ry="2" />
+<text  x="1153.41" y="559.5" ></text>
+</g>
+<g >
+<title>goto_check_ct::check_rec_member (3,680,093 samples, 1.55%)</title><rect x="314.8" y="261" width="18.3" height="15.0" fill="rgb(221,76,18)" rx="2" ry="2" />
+<text  x="317.84" y="271.5" ></text>
+</g>
+<g >
+<title>c_qualifierst::write (3,659,786 samples, 1.54%)</title><rect x="161.1" y="293" width="18.2" height="15.0" fill="rgb(219,64,15)" rx="2" ry="2" />
+<text  x="164.11" y="303.5" ></text>
+</g>
+<g >
+<title>[x86_64-linux-gnu-gcc-13] (1,665,893 samples, 0.70%)</title><rect x="1169.8" y="517" width="8.3" height="15.0" fill="rgb(238,152,36)" rx="2" ry="2" />
+<text  x="1172.79" y="527.5" ></text>
+</g>
+<g >
+<title>language_filest::typecheck_module (3,527,812 samples, 1.49%)</title><rect x="179.3" y="533" width="17.5" height="15.0" fill="rgb(232,125,29)" rx="2" ry="2" />
+<text  x="182.30" y="543.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_declaration (3,127,034 samples, 1.32%)</title><rect x="26.7" y="485" width="15.6" height="15.0" fill="rgb(245,187,44)" rx="2" ry="2" />
+<text  x="29.71" y="495.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="531.5" y="229" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="534.47" y="239.5" ></text>
+</g>
+<g >
+<title>add_library (3,127,034 samples, 1.32%)</title><rect x="26.7" y="565" width="15.6" height="15.0" fill="rgb(241,166,39)" rx="2" ry="2" />
+<text  x="29.71" y="575.5" ></text>
+</g>
+<g >
+<title>[cc1plus] (2,770,870 samples, 1.17%)</title><rect x="1109.1" y="421" width="13.8" height="15.0" fill="rgb(209,20,4)" rx="2" ry="2" />
+<text  x="1112.08" y="431.5" ></text>
+</g>
+<g >
+<title>simplify_exprt::simplify_node_preorder (3,743,343 samples, 1.58%)</title><rect x="637.4" y="181" width="18.6" height="15.0" fill="rgb(228,109,26)" rx="2" ry="2" />
+<text  x="640.35" y="191.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="19.2" y="309" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="22.23" y="319.5" ></text>
+</g>
+<g >
+<title>[ld-linux-x86-64.so.2] (2,463,350 samples, 1.04%)</title><rect x="1155.1" y="565" width="12.2" height="15.0" fill="rgb(243,178,42)" rx="2" ry="2" />
+<text  x="1158.05" y="575.5" ></text>
+</g>
+<g >
+<title>irept::add (3,610,197 samples, 1.52%)</title><rect x="58.7" y="181" width="17.9" height="15.0" fill="rgb(205,2,0)" rx="2" ry="2" />
+<text  x="61.69" y="191.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="887.3" y="389" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="890.35" y="399.5" ></text>
+</g>
+<g >
+<title>value_sett::to_expr (3,712,354 samples, 1.56%)</title><rect x="618.9" y="101" width="18.5" height="15.0" fill="rgb(244,179,42)" rx="2" ry="2" />
+<text  x="621.89" y="111.5" ></text>
+</g>
+<g >
+<title>[ld-linux-x86-64.so.2] (1,961,846 samples, 0.83%)</title><rect x="1155.1" y="533" width="9.7" height="15.0" fill="rgb(243,178,42)" rx="2" ry="2" />
+<text  x="1158.05" y="543.5" ></text>
+</g>
+<g >
+<title>operator new (3,758,263 samples, 1.58%)</title><rect x="563.0" y="69" width="18.6" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="565.95" y="79.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="19.2" y="133" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="22.23" y="143.5" ></text>
+</g>
+<g >
+<title>sharing_treet&lt;irept, forward_list_as_mapt&lt;dstringt, irept&gt; &gt;::detach (2,516,340 samples, 1.06%)</title><rect x="94.4" y="293" width="12.5" height="15.0" fill="rgb(247,193,46)" rx="2" ry="2" />
+<text  x="97.43" y="303.5" ></text>
+</g>
+<g >
+<title>ansi_c_languaget::typecheck (3,527,812 samples, 1.49%)</title><rect x="179.3" y="517" width="17.5" height="15.0" fill="rgb(237,150,35)" rx="2" ry="2" />
+<text  x="182.30" y="527.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_return (3,527,812 samples, 1.49%)</title><rect x="179.3" y="373" width="17.5" height="15.0" fill="rgb(235,139,33)" rx="2" ry="2" />
+<text  x="182.30" y="383.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="24.2" y="277" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="27.22" y="287.5" ></text>
+</g>
+<g >
+<title>integer2bvrep (3,127,034 samples, 1.32%)</title><rect x="26.7" y="117" width="15.6" height="15.0" fill="rgb(237,151,36)" rx="2" ry="2" />
+<text  x="29.71" y="127.5" ></text>
+</g>
+<g >
+<title>__strncasecmp_l (501,504 samples, 0.21%)</title><rect x="16.7" y="501" width="2.5" height="15.0" fill="rgb(206,8,2)" rx="2" ry="2" />
+<text  x="19.74" y="511.5" ></text>
+</g>
+<g >
+<title>field_sensitivityt::get_fields (3,733,387 samples, 1.57%)</title><rect x="804.9" y="245" width="18.5" height="15.0" fill="rgb(234,135,32)" rx="2" ry="2" />
+<text  x="807.87" y="255.5" ></text>
+</g>
+<g >
+<title>simplify_exprt::simplify_rec (3,743,343 samples, 1.58%)</title><rect x="637.4" y="165" width="18.6" height="15.0" fill="rgb(240,164,39)" rx="2" ry="2" />
+<text  x="640.35" y="175.5" ></text>
+</g>
+<g >
+<title>std::_Deque_base&lt;depth_iterator_expr_statet, std::allocator&lt;depth_iterator_expr_statet&gt; &gt;::_Deque_base (3,733,908 samples, 1.57%)</title><rect x="693.3" y="277" width="18.6" height="15.0" fill="rgb(207,10,2)" rx="2" ry="2" />
+<text  x="696.31" y="287.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="228.8" y="181" width="2.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="231.75" y="191.5" ></text>
+</g>
+<g >
+<title>typecheckt::typecheck_main (10,485,697 samples, 4.42%)</title><rect x="440.1" y="357" width="52.2" height="15.0" fill="rgb(228,108,25)" rx="2" ry="2" />
+<text  x="443.14" y="367.5" >typec..</text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_declaration (7,188,127 samples, 3.03%)</title><rect x="58.7" y="197" width="35.7" height="15.0" fill="rgb(245,187,44)" rx="2" ry="2" />
+<text  x="61.69" y="207.5" >c_t..</text>
+</g>
+<g >
+<title>convert (7,188,127 samples, 3.03%)</title><rect x="58.7" y="261" width="35.7" height="15.0" fill="rgb(245,188,44)" rx="2" ry="2" />
+<text  x="61.69" y="271.5" >con..</text>
+</g>
+<g >
+<title>convert (7,197,497 samples, 3.03%)</title><rect x="125.3" y="277" width="35.8" height="15.0" fill="rgb(245,188,44)" rx="2" ry="2" />
+<text  x="128.32" y="287.5" >con..</text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="364.4" y="181" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="367.41" y="191.5" ></text>
+</g>
+<g >
+<title>field_sensitivityt::apply (3,729,322 samples, 1.57%)</title><rect x="823.4" y="245" width="18.6" height="15.0" fill="rgb(238,154,37)" rx="2" ry="2" />
+<text  x="826.43" y="255.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_expr_operands (2,872,294 samples, 1.21%)</title><rect x="248.0" y="197" width="14.3" height="15.0" fill="rgb(219,66,15)" rx="2" ry="2" />
+<text  x="251.04" y="207.5" ></text>
+</g>
+<g >
+<title>[unknown] (990,134 samples, 0.42%)</title><rect x="1159.9" y="469" width="4.9" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1162.88" y="479.5" ></text>
+</g>
+<g >
+<title>gcc (7,962,679 samples, 3.36%)</title><rect x="1150.4" y="597" width="39.6" height="15.0" fill="rgb(219,64,15)" rx="2" ry="2" />
+<text  x="1153.41" y="607.5" >gcc</text>
+</g>
+<g >
+<title>parsert::set_file (1,506,772 samples, 0.63%)</title><rect x="240.5" y="341" width="7.5" height="15.0" fill="rgb(250,210,50)" rx="2" ry="2" />
+<text  x="243.55" y="351.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,003,008 samples, 0.42%)</title><rect x="21.7" y="405" width="5.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="24.73" y="415.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="233.7" y="245" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="236.74" y="255.5" ></text>
+</g>
+<g >
+<title>ht_lookup_with_hash (5,833,608 samples, 2.46%)</title><rect x="1059.5" y="405" width="29.0" height="15.0" fill="rgb(217,58,13)" rx="2" ry="2" />
+<text  x="1062.52" y="415.5" >ht..</text>
+</g>
+<g >
+<title>[unknown] (1,546,947 samples, 0.65%)</title><rect x="1182.3" y="549" width="7.7" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1185.31" y="559.5" ></text>
+</g>
+<g >
+<title>pointer_diff_type (3,527,812 samples, 1.49%)</title><rect x="179.3" y="197" width="17.5" height="15.0" fill="rgb(219,66,15)" rx="2" ry="2" />
+<text  x="182.30" y="207.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (2,938,701 samples, 1.24%)</title><rect x="957.0" y="533" width="14.6" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="960.01" y="543.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_block (7,188,127 samples, 3.03%)</title><rect x="58.7" y="341" width="35.7" height="15.0" fill="rgb(247,196,47)" rx="2" ry="2" />
+<text  x="61.69" y="351.5" >c_t..</text>
+</g>
+<g >
+<title>join_operands (3,743,343 samples, 1.58%)</title><rect x="637.4" y="133" width="18.6" height="15.0" fill="rgb(253,223,53)" rx="2" ry="2" />
+<text  x="640.35" y="143.5" ></text>
+</g>
+<g >
+<title>sharing_treet&lt;irept, forward_list_as_mapt&lt;dstringt, irept&gt; &gt;::remove_ref (3,756,100 samples, 1.58%)</title><rect x="581.6" y="117" width="18.7" height="15.0" fill="rgb(246,191,45)" rx="2" ry="2" />
+<text  x="584.64" y="127.5" ></text>
+</g>
+<g >
+<title>initialize_from_source_files (32,031,176 samples, 13.50%)</title><rect x="351.3" y="453" width="159.3" height="15.0" fill="rgb(243,178,42)" rx="2" ry="2" />
+<text  x="354.34" y="463.5" >initialize_from_sour..</text>
+</g>
+<g >
+<title>std::_Hashtable&lt;std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;, std::pair&lt;std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt; const, unsigned int&gt;, std::allocator&lt;std::pair&lt;std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt; const, unsigned int&gt; &gt;, std::__detail::_Select1st, std::equal_to&lt;std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt; &gt;, string_view_hasht, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits&lt;true, false, true&gt; &gt;::_M_find_before_node (3,579,749 samples, 1.51%)</title><rect x="143.3" y="197" width="17.8" height="15.0" fill="rgb(221,76,18)" rx="2" ry="2" />
+<text  x="146.31" y="207.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,636,379 samples, 1.11%)</title><rect x="1137.3" y="277" width="13.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1140.30" y="287.5" ></text>
+</g>
+<g >
+<title>[cc1] (3,017,576 samples, 1.27%)</title><rect x="1030.5" y="469" width="15.0" height="15.0" fill="rgb(229,111,26)" rx="2" ry="2" />
+<text  x="1033.48" y="479.5" ></text>
+</g>
+<g >
+<title>cbmc_parse_optionst::get_goto_program (60,882,620 samples, 25.65%)</title><rect x="226.3" y="485" width="302.7" height="15.0" fill="rgb(247,196,47)" rx="2" ry="2" />
+<text  x="229.26" y="495.5" >cbmc_parse_optionst::get_goto_program</text>
+</g>
+<g >
+<title>ansi_c_typecheck (9,801,291 samples, 4.13%)</title><rect x="248.0" y="389" width="48.8" height="15.0" fill="rgb(236,146,34)" rx="2" ry="2" />
+<text  x="251.04" y="399.5" >ansi..</text>
+</g>
+<g >
+<title>[unknown] (1,003,008 samples, 0.42%)</title><rect x="529.0" y="421" width="5.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="531.98" y="431.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (933,744 samples, 0.39%)</title><rect x="1150.4" y="501" width="4.7" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="1153.41" y="511.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_expr_operands (3,127,034 samples, 1.32%)</title><rect x="26.7" y="277" width="15.6" height="15.0" fill="rgb(219,66,15)" rx="2" ry="2" />
+<text  x="29.71" y="287.5" ></text>
+</g>
+<g >
+<title>[unknown] (6,692,524 samples, 2.82%)</title><rect x="923.7" y="469" width="33.3" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="926.73" y="479.5" >[u..</text>
+</g>
+<g >
+<title>[unknown] (2,860,383 samples, 1.21%)</title><rect x="971.6" y="405" width="14.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="974.62" y="415.5" ></text>
+</g>
+<g >
+<title>initialize_from_source_files (10,857,283 samples, 4.57%)</title><rect x="125.3" y="517" width="54.0" height="15.0" fill="rgb(243,178,42)" rx="2" ry="2" />
+<text  x="128.32" y="527.5" >initi..</text>
+</g>
+<g >
+<title>ansi_c_typecheckt::typecheck (9,704,467 samples, 4.09%)</title><rect x="58.7" y="421" width="48.2" height="15.0" fill="rgb(236,145,34)" rx="2" ry="2" />
+<text  x="61.69" y="431.5" >ansi..</text>
+</g>
+<g >
+<title>operator new (501,504 samples, 0.21%)</title><rect x="231.2" y="373" width="2.5" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="234.25" y="383.5" ></text>
+</g>
+<g >
+<title>simplify_exprt::simplify_rec (11,191,926 samples, 4.72%)</title><rect x="600.3" y="261" width="55.7" height="15.0" fill="rgb(240,164,39)" rx="2" ry="2" />
+<text  x="603.32" y="271.5" >simpl..</text>
+</g>
+<g >
+<title>field_sensitivityt::apply (7,514,363 samples, 3.17%)</title><rect x="563.0" y="245" width="37.3" height="15.0" fill="rgb(238,154,37)" rx="2" ry="2" />
+<text  x="565.95" y="255.5" >fie..</text>
+</g>
+<g >
+<title>field_sensitivityt::apply (7,530,210 samples, 3.17%)</title><rect x="711.9" y="245" width="37.4" height="15.0" fill="rgb(238,154,37)" rx="2" ry="2" />
+<text  x="714.87" y="255.5" >fie..</text>
+</g>
+<g >
+<title>goto_check_ct::check_rec (7,339,697 samples, 3.09%)</title><rect x="314.8" y="389" width="36.5" height="15.0" fill="rgb(217,59,14)" rx="2" ry="2" />
+<text  x="317.84" y="399.5" >got..</text>
+</g>
+<g >
+<title>field_sensitivityt::apply (7,514,363 samples, 3.17%)</title><rect x="563.0" y="213" width="37.3" height="15.0" fill="rgb(238,154,37)" rx="2" ry="2" />
+<text  x="565.95" y="223.5" >fie..</text>
+</g>
+<g >
+<title>[libc.so.6] (3,696,808 samples, 1.56%)</title><rect x="106.9" y="341" width="18.4" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="109.94" y="351.5" ></text>
+</g>
+<g >
+<title>run (1,003,008 samples, 0.42%)</title><rect x="529.0" y="469" width="5.0" height="15.0" fill="rgb(210,26,6)" rx="2" ry="2" />
+<text  x="531.98" y="479.5" ></text>
+</g>
+<g >
+<title>type_cache_hasher::equal (2,823,632 samples, 1.19%)</title><rect x="1045.5" y="357" width="14.0" height="15.0" fill="rgb(235,139,33)" rx="2" ry="2" />
+<text  x="1048.48" y="367.5" ></text>
+</g>
+<g >
+<title>builtin_factory (7,197,497 samples, 3.03%)</title><rect x="125.3" y="293" width="35.8" height="15.0" fill="rgb(237,148,35)" rx="2" ry="2" />
+<text  x="128.32" y="303.5" >bui..</text>
+</g>
+<g >
+<title>[libc.so.6] (851,241 samples, 0.36%)</title><rect x="1178.1" y="485" width="4.2" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="1181.08" y="495.5" ></text>
+</g>
+<g >
+<title>goto_symext::symex_assign (14,977,605 samples, 6.31%)</title><rect x="711.9" y="341" width="74.4" height="15.0" fill="rgb(209,20,4)" rx="2" ry="2" />
+<text  x="714.87" y="351.5" >goto_sym..</text>
+</g>
+<g >
+<title>typecheckt::typecheck_main (10,857,283 samples, 4.57%)</title><rect x="125.3" y="421" width="54.0" height="15.0" fill="rgb(228,108,25)" rx="2" ry="2" />
+<text  x="128.32" y="431.5" >typec..</text>
+</g>
+<g >
+<title>std::_Rb_tree&lt;dstringt, std::pair&lt;dstringt const, goto_functiont&gt;, std::_Select1st&lt;std::pair&lt;dstringt const, goto_functiont&gt; &gt;, std::less&lt;dstringt&gt;, std::allocator&lt;std::pair&lt;dstringt const, goto_functiont&gt; &gt; &gt;::_M_erase (3,771,548 samples, 1.59%)</title><rect x="207.5" y="501" width="18.8" height="15.0" fill="rgb(237,149,35)" rx="2" ry="2" />
+<text  x="210.51" y="511.5" ></text>
+</g>
+<g >
+<title>simplify_exprt::simplify_rec (3,659,604 samples, 1.54%)</title><rect x="333.1" y="293" width="18.2" height="15.0" fill="rgb(240,164,39)" rx="2" ry="2" />
+<text  x="336.14" y="303.5" ></text>
+</g>
+<g >
+<title>execvpe (501,504 samples, 0.21%)</title><rect x="364.4" y="389" width="2.5" height="15.0" fill="rgb(205,3,0)" rx="2" ry="2" />
+<text  x="367.41" y="399.5" ></text>
+</g>
+<g >
+<title>sharing_treet&lt;irept, forward_list_as_mapt&lt;dstringt, irept&gt; &gt;::remove_ref (3,763,911 samples, 1.59%)</title><rect x="656.0" y="245" width="18.7" height="15.0" fill="rgb(246,191,45)" rx="2" ry="2" />
+<text  x="658.97" y="255.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,889,205 samples, 0.80%)</title><rect x="911.8" y="501" width="9.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="914.84" y="511.5" ></text>
+</g>
+<g >
+<title>goto_symext::dereference (3,733,387 samples, 1.57%)</title><rect x="804.9" y="293" width="18.5" height="15.0" fill="rgb(205,4,1)" rx="2" ry="2" />
+<text  x="807.87" y="303.5" ></text>
+</g>
+<g >
+<title>malloc (3,746,178 samples, 1.58%)</title><rect x="674.7" y="133" width="18.6" height="15.0" fill="rgb(230,119,28)" rx="2" ry="2" />
+<text  x="677.68" y="143.5" ></text>
+</g>
+<g >
+<title>ansi_c_typecheckt::typecheck (10,485,697 samples, 4.42%)</title><rect x="440.1" y="341" width="52.2" height="15.0" fill="rgb(236,145,34)" rx="2" ry="2" />
+<text  x="443.14" y="351.5" >ansi_..</text>
+</g>
+<g >
+<title>ansi_c_typecheckt::typecheck (3,127,034 samples, 1.32%)</title><rect x="26.7" y="501" width="15.6" height="15.0" fill="rgb(236,145,34)" rx="2" ry="2" />
+<text  x="29.71" y="511.5" ></text>
+</g>
+<g >
+<title>field_sensitivityt::get_fields (7,530,210 samples, 3.17%)</title><rect x="711.9" y="181" width="37.4" height="15.0" fill="rgb(234,135,32)" rx="2" ry="2" />
+<text  x="714.87" y="191.5" >fie..</text>
+</g>
+<g >
+<title>[libc.so.6] (3,416,939 samples, 1.44%)</title><rect x="262.3" y="149" width="17.0" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="265.32" y="159.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_side_effect_function_call (6,928,997 samples, 2.92%)</title><rect x="262.3" y="213" width="34.5" height="15.0" fill="rgb(222,80,19)" rx="2" ry="2" />
+<text  x="265.32" y="223.5" >c_..</text>
+</g>
+<g >
+<title>typecheckt::typecheck_main (3,302,917 samples, 1.39%)</title><rect x="42.3" y="533" width="16.4" height="15.0" fill="rgb(228,108,25)" rx="2" ry="2" />
+<text  x="45.26" y="543.5" ></text>
+</g>
+<g >
+<title>renamedt&lt;exprt,  (3,729,322 samples, 1.57%)</title><rect x="823.4" y="261" width="18.6" height="15.0" fill="rgb(220,69,16)" rx="2" ry="2" />
+<text  x="826.43" y="271.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="1167.3" y="549" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1170.30" y="559.5" ></text>
+</g>
+<g >
+<title>make_identifier (2,810,029 samples, 1.18%)</title><rect x="396.9" y="405" width="14.0" height="15.0" fill="rgb(234,135,32)" rx="2" ry="2" />
+<text  x="399.91" y="415.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="228.8" y="245" width="2.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="231.75" y="255.5" ></text>
+</g>
+<g >
+<title>renamedt&lt;exprt,  (3,742,955 samples, 1.58%)</title><rect x="749.3" y="213" width="18.6" height="15.0" fill="rgb(220,69,16)" rx="2" ry="2" />
+<text  x="752.31" y="223.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="233.7" y="181" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="236.74" y="191.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,003,008 samples, 0.42%)</title><rect x="21.7" y="341" width="5.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="24.73" y="351.5" ></text>
+</g>
+<g >
+<title>build_identifier (3,760,807 samples, 1.58%)</title><rect x="730.6" y="133" width="18.7" height="15.0" fill="rgb(248,197,47)" rx="2" ry="2" />
+<text  x="733.62" y="143.5" ></text>
+</g>
+<g >
+<title>linkingt::link (3,634,801 samples, 1.53%)</title><rect x="296.8" y="421" width="18.0" height="15.0" fill="rgb(205,0,0)" rx="2" ry="2" />
+<text  x="299.77" y="431.5" ></text>
+</g>
+<g >
+<title>renamedt&lt;exprt,  (3,725,631 samples, 1.57%)</title><rect x="786.3" y="245" width="18.6" height="15.0" fill="rgb(220,69,16)" rx="2" ry="2" />
+<text  x="789.34" y="255.5" ></text>
+</g>
+<g >
+<title>__mmap (933,744 samples, 0.39%)</title><rect x="1150.4" y="453" width="4.7" height="15.0" fill="rgb(227,104,25)" rx="2" ry="2" />
+<text  x="1153.41" y="463.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="364.4" y="245" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="367.41" y="255.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="531.5" y="261" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="534.47" y="271.5" ></text>
+</g>
+<g >
+<title>goto_check_ct::pointer_validity_check (3,659,604 samples, 1.54%)</title><rect x="333.1" y="357" width="18.2" height="15.0" fill="rgb(244,183,43)" rx="2" ry="2" />
+<text  x="336.14" y="367.5" ></text>
+</g>
+<g >
+<title>goto_check_ct::check_rec (3,680,093 samples, 1.55%)</title><rect x="314.8" y="309" width="18.3" height="15.0" fill="rgb(217,59,14)" rx="2" ry="2" />
+<text  x="317.84" y="319.5" ></text>
+</g>
+<g >
+<title>builtin_factory (3,527,812 samples, 1.49%)</title><rect x="179.3" y="341" width="17.5" height="15.0" fill="rgb(237,148,35)" rx="2" ry="2" />
+<text  x="182.30" y="351.5" ></text>
+</g>
+<g >
+<title>irept::set (3,577,930 samples, 1.51%)</title><rect x="76.6" y="181" width="17.8" height="15.0" fill="rgb(229,112,26)" rx="2" ry="2" />
+<text  x="79.64" y="191.5" ></text>
+</g>
+<g >
+<title>[x86_64-linux-gnu-gcc-13] (933,744 samples, 0.39%)</title><rect x="1150.4" y="565" width="4.7" height="15.0" fill="rgb(238,152,36)" rx="2" ry="2" />
+<text  x="1153.41" y="575.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,636,379 samples, 1.11%)</title><rect x="1137.3" y="437" width="13.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1140.30" y="447.5" ></text>
+</g>
+<g >
+<title>[ld-linux-x86-64.so.2] (1,741,593 samples, 0.73%)</title><rect x="884.8" y="565" width="8.7" height="15.0" fill="rgb(243,178,42)" rx="2" ry="2" />
+<text  x="887.84" y="575.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="887.3" y="421" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="890.35" y="431.5" ></text>
+</g>
+<g >
+<title>ansi_c_typecheckt::typecheck (3,527,812 samples, 1.49%)</title><rect x="179.3" y="453" width="17.5" height="15.0" fill="rgb(236,145,34)" rx="2" ry="2" />
+<text  x="182.30" y="463.5" ></text>
+</g>
+<g >
+<title>operator new (867,359 samples, 0.37%)</title><rect x="236.2" y="325" width="4.3" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="239.23" y="335.5" ></text>
+</g>
+<g >
+<title>add_library (9,704,467 samples, 4.09%)</title><rect x="58.7" y="485" width="48.2" height="15.0" fill="rgb(241,166,39)" rx="2" ry="2" />
+<text  x="61.69" y="495.5" >add_..</text>
+</g>
+<g >
+<title>hash_table_higher_prime_index (2,860,383 samples, 1.21%)</title><rect x="971.6" y="533" width="14.2" height="15.0" fill="rgb(253,220,52)" rx="2" ry="2" />
+<text  x="974.62" y="543.5" ></text>
+</g>
+<g >
+<title>sharing_treet&lt;irept, forward_list_as_mapt&lt;dstringt, irept&gt; &gt;::remove_ref (3,771,548 samples, 1.59%)</title><rect x="207.5" y="437" width="18.8" height="15.0" fill="rgb(246,191,45)" rx="2" ry="2" />
+<text  x="210.51" y="447.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,144,071 samples, 0.90%)</title><rect x="196.8" y="533" width="10.7" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="199.85" y="543.5" ></text>
+</g>
+<g >
+<title>yyansi_clex (2,875,635 samples, 1.21%)</title><rect x="233.7" y="373" width="14.3" height="15.0" fill="rgb(213,38,9)" rx="2" ry="2" />
+<text  x="236.74" y="383.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,546,947 samples, 0.65%)</title><rect x="1182.3" y="453" width="7.7" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1185.31" y="463.5" ></text>
+</g>
+<g >
+<title>malloc (3,712,354 samples, 1.56%)</title><rect x="618.9" y="37" width="18.5" height="15.0" fill="rgb(230,119,28)" rx="2" ry="2" />
+<text  x="621.89" y="47.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="364.4" y="341" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="367.41" y="351.5" ></text>
+</g>
+<g >
+<title>[unknown] (37,363,400 samples, 15.74%)</title><rect x="21.7" y="581" width="185.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="24.73" y="591.5" >[unknown]</text>
+</g>
+<g >
+<title>ansi_c_parsert::lookup (2,810,029 samples, 1.18%)</title><rect x="396.9" y="389" width="14.0" height="15.0" fill="rgb(218,64,15)" rx="2" ry="2" />
+<text  x="399.91" y="399.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,559,053 samples, 0.66%)</title><rect x="860.4" y="421" width="7.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="863.43" y="431.5" ></text>
+</g>
+<g >
+<title>ssa_exprt::check (3,742,955 samples, 1.58%)</title><rect x="749.3" y="133" width="18.6" height="15.0" fill="rgb(206,7,1)" rx="2" ry="2" />
+<text  x="752.31" y="143.5" ></text>
+</g>
+<g >
+<title>preprocessor_line (1,506,772 samples, 0.63%)</title><rect x="240.5" y="357" width="7.5" height="15.0" fill="rgb(240,162,38)" rx="2" ry="2" />
+<text  x="243.55" y="367.5" ></text>
+</g>
+<g >
+<title>simplify_exprt::simplify_plus (3,746,178 samples, 1.58%)</title><rect x="674.7" y="197" width="18.6" height="15.0" fill="rgb(249,204,48)" rx="2" ry="2" />
+<text  x="677.68" y="207.5" ></text>
+</g>
+<g >
+<title>c_objc_common_init (8,657,240 samples, 3.65%)</title><rect x="1045.5" y="501" width="43.0" height="15.0" fill="rgb(249,205,49)" rx="2" ry="2" />
+<text  x="1048.48" y="511.5" >c_ob..</text>
+</g>
+<g >
+<title>c_preprocess_gcc_clang (501,504 samples, 0.21%)</title><rect x="228.8" y="373" width="2.4" height="15.0" fill="rgb(231,122,29)" rx="2" ry="2" />
+<text  x="231.75" y="383.5" ></text>
+</g>
+<g >
+<title>signed_long_int_type (2,516,340 samples, 1.06%)</title><rect x="94.4" y="325" width="12.5" height="15.0" fill="rgb(241,165,39)" rx="2" ry="2" />
+<text  x="97.43" y="335.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="228.8" y="293" width="2.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="231.75" y="303.5" ></text>
+</g>
+<g >
+<title>ansi_c_languaget::typecheck (10,857,283 samples, 4.57%)</title><rect x="125.3" y="453" width="54.0" height="15.0" fill="rgb(237,150,35)" rx="2" ry="2" />
+<text  x="128.32" y="463.5" >ansi_..</text>
+</g>
+<g >
+<title>operator new (3,512,058 samples, 1.48%)</title><rect x="279.3" y="149" width="17.5" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="282.31" y="159.5" ></text>
+</g>
+<g >
+<title>sharing_treet&lt;irept, forward_list_as_mapt&lt;dstringt, irept&gt; &gt;::remove_ref (3,695,508 samples, 1.56%)</title><rect x="510.6" y="405" width="18.4" height="15.0" fill="rgb(246,191,45)" rx="2" ry="2" />
+<text  x="513.60" y="415.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="19.2" y="277" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="22.23" y="287.5" ></text>
+</g>
+<g >
+<title>field_sensitivityt::get_fields (3,733,387 samples, 1.57%)</title><rect x="804.9" y="197" width="18.5" height="15.0" fill="rgb(234,135,32)" rx="2" ry="2" />
+<text  x="807.87" y="207.5" ></text>
+</g>
+<g >
+<title>irept::add (3,577,930 samples, 1.51%)</title><rect x="76.6" y="165" width="17.8" height="15.0" fill="rgb(205,2,0)" rx="2" ry="2" />
+<text  x="79.64" y="175.5" ></text>
+</g>
+<g >
+<title>[unknown] (990,134 samples, 0.42%)</title><rect x="1159.9" y="437" width="4.9" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1162.88" y="447.5" ></text>
+</g>
+<g >
+<title>[unknown] (6,692,524 samples, 2.82%)</title><rect x="923.7" y="517" width="33.3" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="926.73" y="527.5" >[u..</text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="364.4" y="293" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="367.41" y="303.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,003,008 samples, 0.42%)</title><rect x="21.7" y="309" width="5.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="24.73" y="319.5" ></text>
+</g>
+<g >
+<title>goto_symext::symex_with_state (59,827,809 samples, 25.21%)</title><rect x="563.0" y="421" width="297.4" height="15.0" fill="rgb(223,85,20)" rx="2" ry="2" />
+<text  x="565.95" y="431.5" >goto_symext::symex_with_state</text>
+</g>
+<g >
+<title>[ld-linux-x86-64.so.2] (1,741,593 samples, 0.73%)</title><rect x="884.8" y="549" width="8.7" height="15.0" fill="rgb(243,178,42)" rx="2" ry="2" />
+<text  x="887.84" y="559.5" ></text>
+</g>
+<g >
+<title>cc1plus (11,171,873 samples, 4.71%)</title><rect x="1094.9" y="597" width="55.5" height="15.0" fill="rgb(248,198,47)" rx="2" ry="2" />
+<text  x="1097.86" y="607.5" >cc1plus</text>
+</g>
+<g >
+<title>field_sensitivityt::apply (3,725,631 samples, 1.57%)</title><rect x="786.3" y="325" width="18.6" height="15.0" fill="rgb(238,154,37)" rx="2" ry="2" />
+<text  x="789.34" y="335.5" ></text>
+</g>
+<g >
+<title>toplev::main (21,925,621 samples, 9.24%)</title><rect x="985.8" y="517" width="109.1" height="15.0" fill="rgb(242,171,41)" rx="2" ry="2" />
+<text  x="988.84" y="527.5" >toplev::main</text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_redefinition_non_type (3,302,917 samples, 1.39%)</title><rect x="42.3" y="469" width="16.4" height="15.0" fill="rgb(235,138,33)" rx="2" ry="2" />
+<text  x="45.26" y="479.5" ></text>
+</g>
+<g >
+<title>pointer_diff_type (2,516,340 samples, 1.06%)</title><rect x="94.4" y="341" width="12.5" height="15.0" fill="rgb(219,66,15)" rx="2" ry="2" />
+<text  x="97.43" y="351.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,889,205 samples, 0.80%)</title><rect x="911.8" y="389" width="9.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="914.84" y="399.5" ></text>
+</g>
+<g >
+<title>irept::operator&lt; (3,680,093 samples, 1.55%)</title><rect x="314.8" y="197" width="18.3" height="15.0" fill="rgb(227,104,24)" rx="2" ry="2" />
+<text  x="317.84" y="207.5" ></text>
+</g>
+<g >
+<title>goto_symext::clean_expr (11,273,165 samples, 4.75%)</title><rect x="711.9" y="325" width="56.0" height="15.0" fill="rgb(217,59,14)" rx="2" ry="2" />
+<text  x="714.87" y="335.5" >goto_..</text>
+</g>
+<g >
+<title>[cc1] (2,860,383 samples, 1.21%)</title><rect x="971.6" y="549" width="14.2" height="15.0" fill="rgb(229,111,26)" rx="2" ry="2" />
+<text  x="974.62" y="559.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="364.4" y="213" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="367.41" y="223.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="1164.8" y="501" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1167.81" y="511.5" ></text>
+</g>
+<g >
+<title>c_common_nodes_and_builtins (8,657,240 samples, 3.65%)</title><rect x="1045.5" y="469" width="43.0" height="15.0" fill="rgb(228,109,26)" rx="2" ry="2" />
+<text  x="1048.48" y="479.5" >c_co..</text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="233.7" y="197" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="236.74" y="207.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,003,008 samples, 0.42%)</title><rect x="21.7" y="357" width="5.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="24.73" y="367.5" ></text>
+</g>
+<g >
+<title>[ld-linux-x86-64.so.2] (503,942 samples, 0.21%)</title><rect x="884.8" y="501" width="2.5" height="15.0" fill="rgb(243,178,42)" rx="2" ry="2" />
+<text  x="887.84" y="511.5" ></text>
+</g>
+<g >
+<title>irept::remove (3,659,786 samples, 1.54%)</title><rect x="161.1" y="277" width="18.2" height="15.0" fill="rgb(249,204,48)" rx="2" ry="2" />
+<text  x="164.11" y="287.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="1164.8" y="437" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1167.81" y="447.5" ></text>
+</g>
+<g >
+<title>builtin_factory (6,928,997 samples, 2.92%)</title><rect x="262.3" y="197" width="34.5" height="15.0" fill="rgb(237,148,35)" rx="2" ry="2" />
+<text  x="265.32" y="207.5" >bu..</text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="228.8" y="213" width="2.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="231.75" y="223.5" ></text>
+</g>
+<g >
+<title>[x86_64-linux-gnu-gcc-13] (1,665,893 samples, 0.70%)</title><rect x="1169.8" y="533" width="8.3" height="15.0" fill="rgb(238,152,36)" rx="2" ry="2" />
+<text  x="1172.79" y="543.5" ></text>
+</g>
+<g >
+<title>typecheckt::typecheck_main (3,527,812 samples, 1.49%)</title><rect x="179.3" y="469" width="17.5" height="15.0" fill="rgb(228,108,25)" rx="2" ry="2" />
+<text  x="182.30" y="479.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="364.4" y="309" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="367.41" y="319.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="24.2" y="293" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="27.22" y="303.5" ></text>
+</g>
+<g >
+<title>toplev::main (8,311,490 samples, 3.50%)</title><rect x="1109.1" y="517" width="41.3" height="15.0" fill="rgb(242,171,41)" rx="2" ry="2" />
+<text  x="1112.08" y="527.5" >top..</text>
+</g>
+<g >
+<title>parse_options_baset::main (127,543,488 samples, 53.74%)</title><rect x="226.3" y="517" width="634.1" height="15.0" fill="rgb(242,171,40)" rx="2" ry="2" />
+<text  x="229.26" y="527.5" >parse_options_baset::main</text>
+</g>
+<g >
+<title>std::pair&lt;std::_Rb_tree_iterator&lt;std::pair&lt;exprt, exprt&gt; &gt;, bool&gt; std::_Rb_tree&lt;std::pair&lt;exprt, exprt&gt;, std::pair&lt;exprt, exprt&gt;, std::_Identity&lt;std::pair&lt;exprt, exprt&gt; &gt;, std::less&lt;std::pair&lt;exprt, exprt&gt; &gt;, std::allocator&lt;std::pair&lt;exprt, exprt&gt; &gt; &gt;::_M_insert_unique&lt;std::pair&lt;exprt, exprt&gt; &gt; (3,680,093 samples, 1.55%)</title><rect x="314.8" y="213" width="18.3" height="15.0" fill="rgb(244,180,43)" rx="2" ry="2" />
+<text  x="317.84" y="223.5" ></text>
+</g>
+<g >
+<title>std::basic_filebuf&lt;char, std::char_traits&lt;char&gt; &gt;::_M_allocate_internal_buffer (3,699,897 samples, 1.56%)</title><rect x="544.6" y="389" width="18.4" height="15.0" fill="rgb(209,21,5)" rx="2" ry="2" />
+<text  x="547.56" y="399.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_side_effect_function_call (3,302,917 samples, 1.39%)</title><rect x="42.3" y="421" width="16.4" height="15.0" fill="rgb(222,80,19)" rx="2" ry="2" />
+<text  x="45.26" y="431.5" ></text>
+</g>
+<g >
+<title>[x86_64-linux-gnu-gcc-13] (1,665,893 samples, 0.70%)</title><rect x="1169.8" y="501" width="8.3" height="15.0" fill="rgb(238,152,36)" rx="2" ry="2" />
+<text  x="1172.79" y="511.5" ></text>
+</g>
+<g >
+<title>main (21,925,621 samples, 9.24%)</title><rect x="985.8" y="533" width="109.1" height="15.0" fill="rgb(243,179,42)" rx="2" ry="2" />
+<text  x="988.84" y="543.5" >main</text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_block (3,302,917 samples, 1.39%)</title><rect x="42.3" y="437" width="16.4" height="15.0" fill="rgb(247,196,47)" rx="2" ry="2" />
+<text  x="45.26" y="447.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="228.8" y="309" width="2.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="231.75" y="319.5" ></text>
+</g>
+<g >
+<title>typecheckt::typecheck_main (3,127,034 samples, 1.32%)</title><rect x="26.7" y="197" width="15.6" height="15.0" fill="rgb(228,108,25)" rx="2" ry="2" />
+<text  x="29.71" y="207.5" ></text>
+</g>
+<g >
+<title>sharing_treet&lt;irept, forward_list_as_mapt&lt;dstringt, irept&gt; &gt;::detach (3,758,263 samples, 1.58%)</title><rect x="563.0" y="85" width="18.6" height="15.0" fill="rgb(247,193,46)" rx="2" ry="2" />
+<text  x="565.95" y="95.5" ></text>
+</g>
+<g >
+<title>[unknown] (6,692,524 samples, 2.82%)</title><rect x="923.7" y="533" width="33.3" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="926.73" y="543.5" >[u..</text>
+</g>
+<g >
+<title>[unknown] (933,744 samples, 0.39%)</title><rect x="1150.4" y="421" width="4.7" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1153.41" y="431.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="364.4" y="357" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="367.41" y="367.5" ></text>
+</g>
+<g >
+<title>multi_path_symex_checkert::multi_path_symex_checkert (3,699,897 samples, 1.56%)</title><rect x="544.6" y="485" width="18.4" height="15.0" fill="rgb(240,165,39)" rx="2" ry="2" />
+<text  x="547.56" y="495.5" ></text>
+</g>
+<g >
+<title>[ld-linux-x86-64.so.2] (2,358,630 samples, 0.99%)</title><rect x="10.0" y="517" width="11.7" height="15.0" fill="rgb(243,178,42)" rx="2" ry="2" />
+<text  x="13.00" y="527.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,860,383 samples, 1.21%)</title><rect x="1094.9" y="437" width="14.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1097.86" y="447.5" ></text>
+</g>
+<g >
+<title>yyansi_cparse (14,729,244 samples, 6.21%)</title><rect x="366.9" y="421" width="73.2" height="15.0" fill="rgb(206,8,1)" rx="2" ry="2" />
+<text  x="369.90" y="431.5" >yyansi_c..</text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="1167.3" y="437" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1170.30" y="447.5" ></text>
+</g>
+<g >
+<title>has_subexpr (3,733,908 samples, 1.57%)</title><rect x="693.3" y="325" width="18.6" height="15.0" fill="rgb(239,157,37)" rx="2" ry="2" />
+<text  x="696.31" y="335.5" ></text>
+</g>
+<g >
+<title>irept::add (3,527,812 samples, 1.49%)</title><rect x="179.3" y="165" width="17.5" height="15.0" fill="rgb(205,2,0)" rx="2" ry="2" />
+<text  x="182.30" y="175.5" ></text>
+</g>
+<g >
+<title>[ld-linux-x86-64.so.2] (2,463,350 samples, 1.04%)</title><rect x="1155.1" y="581" width="12.2" height="15.0" fill="rgb(243,178,42)" rx="2" ry="2" />
+<text  x="1158.05" y="591.5" ></text>
+</g>
+<g >
+<title>[unknown] (3,197,112 samples, 1.35%)</title><rect x="941.1" y="453" width="15.9" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="944.11" y="463.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_redefinition_non_type (7,188,127 samples, 3.03%)</title><rect x="58.7" y="373" width="35.7" height="15.0" fill="rgb(235,138,33)" rx="2" ry="2" />
+<text  x="61.69" y="383.5" >c_t..</text>
+</g>
+<g >
+<title>[ld-linux-x86-64.so.2] (2,358,630 samples, 0.99%)</title><rect x="10.0" y="565" width="11.7" height="15.0" fill="rgb(243,178,42)" rx="2" ry="2" />
+<text  x="13.00" y="575.5" ></text>
+</g>
+<g >
+<title>link_goto_model (3,634,801 samples, 1.53%)</title><rect x="296.8" y="437" width="18.0" height="15.0" fill="rgb(242,171,41)" rx="2" ry="2" />
+<text  x="299.77" y="447.5" ></text>
+</g>
+<g >
+<title>field_sensitivityt::get_fields (7,514,363 samples, 3.17%)</title><rect x="563.0" y="165" width="37.3" height="15.0" fill="rgb(234,135,32)" rx="2" ry="2" />
+<text  x="565.95" y="175.5" >fie..</text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="228.8" y="197" width="2.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="231.75" y="207.5" ></text>
+</g>
+<g >
+<title>cxx_init (8,311,490 samples, 3.50%)</title><rect x="1109.1" y="501" width="41.3" height="15.0" fill="rgb(243,176,42)" rx="2" ry="2" />
+<text  x="1112.08" y="511.5" >cxx..</text>
+</g>
+<g >
+<title>[unknown] (1,003,008 samples, 0.42%)</title><rect x="21.7" y="373" width="5.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="24.73" y="383.5" ></text>
+</g>
+<g >
+<title>cpp_push_buffer (2,707,396 samples, 1.14%)</title><rect x="985.8" y="453" width="13.5" height="15.0" fill="rgb(210,23,5)" rx="2" ry="2" />
+<text  x="988.84" y="463.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="233.7" y="213" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="236.74" y="223.5" ></text>
+</g>
+<g >
+<title>ssa_exprt::remove_level_2 (3,758,263 samples, 1.58%)</title><rect x="563.0" y="117" width="18.6" height="15.0" fill="rgb(213,39,9)" rx="2" ry="2" />
+<text  x="565.95" y="127.5" ></text>
+</g>
+<g >
+<title>__libc_start_main (11,171,873 samples, 4.71%)</title><rect x="1094.9" y="565" width="55.5" height="15.0" fill="rgb(236,142,34)" rx="2" ry="2" />
+<text  x="1097.86" y="575.5" >__lib..</text>
+</g>
+<g >
+<title>irept::add (3,712,354 samples, 1.56%)</title><rect x="618.9" y="85" width="18.5" height="15.0" fill="rgb(205,2,0)" rx="2" ry="2" />
+<text  x="621.89" y="95.5" ></text>
+</g>
+<g >
+<title>[unknown] (933,744 samples, 0.39%)</title><rect x="1150.4" y="261" width="4.7" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1153.41" y="271.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="364.4" y="197" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="367.41" y="207.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (1,665,893 samples, 0.70%)</title><rect x="1169.8" y="549" width="8.3" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="1172.79" y="559.5" ></text>
+</g>
+<g >
+<title>field_sensitivityt::apply (7,514,363 samples, 3.17%)</title><rect x="563.0" y="277" width="37.3" height="15.0" fill="rgb(238,154,37)" rx="2" ry="2" />
+<text  x="565.95" y="287.5" >fie..</text>
+</g>
+<g >
+<title>open_outfile_and_check (3,699,897 samples, 1.56%)</title><rect x="544.6" y="421" width="18.4" height="15.0" fill="rgb(231,122,29)" rx="2" ry="2" />
+<text  x="547.56" y="431.5" ></text>
+</g>
+<g >
+<title>yyansi_clex (5,884,403 samples, 2.48%)</title><rect x="410.9" y="405" width="29.2" height="15.0" fill="rgb(213,38,9)" rx="2" ry="2" />
+<text  x="413.88" y="415.5" >yy..</text>
+</g>
+<g >
+<title>link_to_library (13,401,275 samples, 5.65%)</title><rect x="58.7" y="517" width="66.6" height="15.0" fill="rgb(251,215,51)" rx="2" ry="2" />
+<text  x="61.69" y="527.5" >link_to..</text>
+</g>
+<g >
+<title>[cc1] (3,419,507 samples, 1.44%)</title><rect x="999.3" y="389" width="17.0" height="15.0" fill="rgb(229,111,26)" rx="2" ry="2" />
+<text  x="1002.30" y="399.5" ></text>
+</g>
+<g >
+<title>[cc1plus] (2,860,383 samples, 1.21%)</title><rect x="1094.9" y="517" width="14.2" height="15.0" fill="rgb(209,20,4)" rx="2" ry="2" />
+<text  x="1097.86" y="527.5" ></text>
+</g>
+<g >
+<title>simplify_exprt::simplify_node_preorder (3,746,178 samples, 1.58%)</title><rect x="674.7" y="277" width="18.6" height="15.0" fill="rgb(228,109,26)" rx="2" ry="2" />
+<text  x="677.68" y="287.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="228.8" y="149" width="2.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="231.75" y="159.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_symbol (3,127,034 samples, 1.32%)</title><rect x="26.7" y="469" width="15.6" height="15.0" fill="rgb(249,206,49)" rx="2" ry="2" />
+<text  x="29.71" y="479.5" ></text>
+</g>
+<g >
+<title>std::istream::sentry::sentry (3,024,020 samples, 1.27%)</title><rect x="425.1" y="357" width="15.0" height="15.0" fill="rgb(240,163,39)" rx="2" ry="2" />
+<text  x="428.10" y="367.5" ></text>
+</g>
+<g >
+<title>goto_symext::execute_next_instruction (56,116,231 samples, 23.65%)</title><rect x="563.0" y="357" width="279.0" height="15.0" fill="rgb(235,141,33)" rx="2" ry="2" />
+<text  x="565.95" y="367.5" >goto_symext::execute_next_instruction</text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_symbol (3,527,812 samples, 1.49%)</title><rect x="179.3" y="421" width="17.5" height="15.0" fill="rgb(249,206,49)" rx="2" ry="2" />
+<text  x="182.30" y="431.5" ></text>
+</g>
+<g >
+<title>build_type_attribute_qual_variant (2,823,632 samples, 1.19%)</title><rect x="1045.5" y="389" width="14.0" height="15.0" fill="rgb(210,23,5)" rx="2" ry="2" />
+<text  x="1048.48" y="399.5" ></text>
+</g>
+<g >
+<title>make_identifier (3,579,749 samples, 1.51%)</title><rect x="143.3" y="245" width="17.8" height="15.0" fill="rgb(234,135,32)" rx="2" ry="2" />
+<text  x="146.31" y="255.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,003,008 samples, 0.42%)</title><rect x="21.7" y="453" width="5.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="24.73" y="463.5" ></text>
+</g>
+<g >
+<title>irept::get (3,742,955 samples, 1.58%)</title><rect x="749.3" y="101" width="18.6" height="15.0" fill="rgb(207,9,2)" rx="2" ry="2" />
+<text  x="752.31" y="111.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,506,772 samples, 0.63%)</title><rect x="240.5" y="277" width="7.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="243.55" y="287.5" ></text>
+</g>
+<g >
+<title>[cc1] (1,273,079 samples, 0.54%)</title><rect x="1088.5" y="485" width="6.4" height="15.0" fill="rgb(229,111,26)" rx="2" ry="2" />
+<text  x="1091.53" y="495.5" ></text>
+</g>
+<g >
+<title>simplify_exprt::simplify_node (3,659,604 samples, 1.54%)</title><rect x="333.1" y="245" width="18.2" height="15.0" fill="rgb(243,175,42)" rx="2" ry="2" />
+<text  x="336.14" y="255.5" ></text>
+</g>
+<g >
+<title>simplify_exprt::simplify_node_preorder (3,746,178 samples, 1.58%)</title><rect x="674.7" y="245" width="18.6" height="15.0" fill="rgb(228,109,26)" rx="2" ry="2" />
+<text  x="677.68" y="255.5" ></text>
+</g>
+<g >
+<title>renamedt&lt;exprt,  (3,742,955 samples, 1.58%)</title><rect x="749.3" y="149" width="18.6" height="15.0" fill="rgb(220,69,16)" rx="2" ry="2" />
+<text  x="752.31" y="159.5" ></text>
+</g>
+<g >
+<title>update_identifier (3,760,807 samples, 1.58%)</title><rect x="730.6" y="149" width="18.7" height="15.0" fill="rgb(205,0,0)" rx="2" ry="2" />
+<text  x="733.62" y="159.5" ></text>
+</g>
+<g >
+<title>operator new (3,696,808 samples, 1.56%)</title><rect x="106.9" y="389" width="18.4" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="109.94" y="399.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,003,008 samples, 0.42%)</title><rect x="21.7" y="501" width="5.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="24.73" y="511.5" ></text>
+</g>
+<g >
+<title>irept::remove (3,758,263 samples, 1.58%)</title><rect x="563.0" y="101" width="18.6" height="15.0" fill="rgb(249,204,48)" rx="2" ry="2" />
+<text  x="565.95" y="111.5" ></text>
+</g>
+<g >
+<title>cfree (3,756,100 samples, 1.58%)</title><rect x="581.6" y="101" width="18.7" height="15.0" fill="rgb(223,86,20)" rx="2" ry="2" />
+<text  x="584.64" y="111.5" ></text>
+</g>
+<g >
+<title>goto_symext::symex_assert (29,950,286 samples, 12.62%)</title><rect x="563.0" y="341" width="148.9" height="15.0" fill="rgb(225,94,22)" rx="2" ry="2" />
+<text  x="565.95" y="351.5" >goto_symext::symex_..</text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="921.2" y="549" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="924.24" y="559.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,860,383 samples, 1.21%)</title><rect x="971.6" y="373" width="14.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="974.62" y="383.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,627,905 samples, 1.11%)</title><rect x="351.3" y="261" width="13.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="354.34" y="271.5" ></text>
+</g>
+<g >
+<title>execvpe (501,504 samples, 0.21%)</title><rect x="228.8" y="341" width="2.4" height="15.0" fill="rgb(205,3,0)" rx="2" ry="2" />
+<text  x="231.75" y="351.5" ></text>
+</g>
+<g >
+<title>renamedt&lt;exprt,  (3,725,631 samples, 1.57%)</title><rect x="786.3" y="261" width="18.6" height="15.0" fill="rgb(220,69,16)" rx="2" ry="2" />
+<text  x="789.34" y="271.5" ></text>
+</g>
+<g >
+<title>field_sensitivityt::apply (7,530,210 samples, 3.17%)</title><rect x="711.9" y="293" width="37.4" height="15.0" fill="rgb(238,154,37)" rx="2" ry="2" />
+<text  x="714.87" y="303.5" >fie..</text>
+</g>
+<g >
+<title>std::filesystem::current_path[abi:cxx11] (1,506,772 samples, 0.63%)</title><rect x="240.5" y="325" width="7.5" height="15.0" fill="rgb(226,97,23)" rx="2" ry="2" />
+<text  x="243.55" y="335.5" ></text>
+</g>
+<g >
+<title>_GLOBAL__sub_I__ZN25single_value_index_rangetC2ERK5exprt (1,559,053 samples, 0.66%)</title><rect x="860.4" y="549" width="7.8" height="15.0" fill="rgb(248,201,48)" rx="2" ry="2" />
+<text  x="863.43" y="559.5" ></text>
+</g>
+<g >
+<title>std::basic_ostream&lt;char, std::char_traits&lt;char&gt; &gt;&amp; std::__ostream_insert&lt;char, std::char_traits&lt;char&gt; &gt; (501,504 samples, 0.21%)</title><rect x="226.3" y="357" width="2.5" height="15.0" fill="rgb(220,73,17)" rx="2" ry="2" />
+<text  x="229.26" y="367.5" ></text>
+</g>
+<g >
+<title>std::__cxx11::_List_base&lt;goto_programt::instructiont, std::allocator&lt;goto_programt::instructiont&gt; &gt;::_M_clear (3,771,548 samples, 1.59%)</title><rect x="207.5" y="453" width="18.8" height="15.0" fill="rgb(209,22,5)" rx="2" ry="2" />
+<text  x="210.51" y="463.5" ></text>
+</g>
+<g >
+<title>field_sensitivityt::apply (7,514,363 samples, 3.17%)</title><rect x="563.0" y="197" width="37.3" height="15.0" fill="rgb(238,154,37)" rx="2" ry="2" />
+<text  x="565.95" y="207.5" >fie..</text>
+</g>
+<g >
+<title>[unknown] (2,860,383 samples, 1.21%)</title><rect x="971.6" y="453" width="14.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="974.62" y="463.5" ></text>
+</g>
+<g >
+<title>symex_assignt::assign_rec (3,729,322 samples, 1.57%)</title><rect x="823.4" y="293" width="18.6" height="15.0" fill="rgb(219,66,15)" rx="2" ry="2" />
+<text  x="826.43" y="303.5" ></text>
+</g>
+<g >
+<title>process_goto_program (7,339,697 samples, 3.09%)</title><rect x="314.8" y="453" width="36.5" height="15.0" fill="rgb(223,83,19)" rx="2" ry="2" />
+<text  x="317.84" y="463.5" >pro..</text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_c_enum_type (3,127,034 samples, 1.32%)</title><rect x="26.7" y="133" width="15.6" height="15.0" fill="rgb(229,112,26)" rx="2" ry="2" />
+<text  x="29.71" y="143.5" ></text>
+</g>
+<g >
+<title>renamedt&lt;exprt,  (3,742,955 samples, 1.58%)</title><rect x="749.3" y="245" width="18.6" height="15.0" fill="rgb(220,69,16)" rx="2" ry="2" />
+<text  x="752.31" y="255.5" ></text>
+</g>
+<g >
+<title>sharing_treet&lt;irept, forward_list_as_mapt&lt;dstringt, irept&gt; &gt;::remove_ref (3,704,440 samples, 1.56%)</title><rect x="767.9" y="309" width="18.4" height="15.0" fill="rgb(246,191,45)" rx="2" ry="2" />
+<text  x="770.93" y="319.5" ></text>
+</g>
+<g >
+<title>irept::get_bool (3,469,814 samples, 1.46%)</title><rect x="440.1" y="293" width="17.3" height="15.0" fill="rgb(228,108,25)" rx="2" ry="2" />
+<text  x="443.14" y="303.5" ></text>
+</g>
+<g >
+<title>goto_symext::clean_expr (3,733,387 samples, 1.57%)</title><rect x="804.9" y="309" width="18.5" height="15.0" fill="rgb(217,59,14)" rx="2" ry="2" />
+<text  x="807.87" y="319.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_declaration (3,302,917 samples, 1.39%)</title><rect x="42.3" y="501" width="16.4" height="15.0" fill="rgb(245,187,44)" rx="2" ry="2" />
+<text  x="45.26" y="511.5" ></text>
+</g>
+<g >
+<title>add_library (14,181,438 samples, 5.98%)</title><rect x="226.3" y="421" width="70.5" height="15.0" fill="rgb(241,166,39)" rx="2" ry="2" />
+<text  x="229.26" y="431.5" >add_lib..</text>
+</g>
+<g >
+<title>std::__basic_file&lt;char&gt;::open (2,130,154 samples, 0.90%)</title><rect x="534.0" y="453" width="10.6" height="15.0" fill="rgb(211,31,7)" rx="2" ry="2" />
+<text  x="536.97" y="463.5" ></text>
+</g>
+<g >
+<title>ansi_c_languaget::typecheck (10,857,283 samples, 4.57%)</title><rect x="125.3" y="469" width="54.0" height="15.0" fill="rgb(237,150,35)" rx="2" ry="2" />
+<text  x="128.32" y="479.5" >ansi_..</text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_function_body (9,801,291 samples, 4.13%)</title><rect x="248.0" y="293" width="48.8" height="15.0" fill="rgb(214,44,10)" rx="2" ry="2" />
+<text  x="251.04" y="303.5" >c_ty..</text>
+</g>
+<g >
+<title>goto_check_ct::check_rec (3,680,093 samples, 1.55%)</title><rect x="314.8" y="357" width="18.3" height="15.0" fill="rgb(217,59,14)" rx="2" ry="2" />
+<text  x="317.84" y="367.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,860,383 samples, 1.21%)</title><rect x="971.6" y="469" width="14.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="974.62" y="479.5" ></text>
+</g>
+<g >
+<title>[unknown] (933,744 samples, 0.39%)</title><rect x="1150.4" y="293" width="4.7" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1153.41" y="303.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="1164.8" y="485" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1167.81" y="495.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,003,008 samples, 0.42%)</title><rect x="529.0" y="405" width="5.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="531.98" y="415.5" ></text>
+</g>
+<g >
+<title>malloc (3,610,197 samples, 1.52%)</title><rect x="58.7" y="133" width="17.9" height="15.0" fill="rgb(230,119,28)" rx="2" ry="2" />
+<text  x="61.69" y="143.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,627,905 samples, 1.11%)</title><rect x="351.3" y="309" width="13.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="354.34" y="319.5" ></text>
+</g>
+<g >
+<title>irept::find (3,634,801 samples, 1.53%)</title><rect x="296.8" y="389" width="18.0" height="15.0" fill="rgb(230,116,27)" rx="2" ry="2" />
+<text  x="299.77" y="399.5" ></text>
+</g>
+<g >
+<title>[cc1plus] (2,860,383 samples, 1.21%)</title><rect x="1094.9" y="549" width="14.2" height="15.0" fill="rgb(209,20,4)" rx="2" ry="2" />
+<text  x="1097.86" y="559.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_expr (9,801,291 samples, 4.13%)</title><rect x="248.0" y="245" width="48.8" height="15.0" fill="rgb(238,154,37)" rx="2" ry="2" />
+<text  x="251.04" y="255.5" >c_ty..</text>
+</g>
+<g >
+<title>goto_check_ct::check_rec (3,680,093 samples, 1.55%)</title><rect x="314.8" y="325" width="18.3" height="15.0" fill="rgb(217,59,14)" rx="2" ry="2" />
+<text  x="317.84" y="335.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="921.2" y="533" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="924.24" y="543.5" ></text>
+</g>
+<g >
+<title>goto_symex_property_decidert::goto_symex_property_decidert (3,699,897 samples, 1.56%)</title><rect x="544.6" y="469" width="18.4" height="15.0" fill="rgb(230,115,27)" rx="2" ry="2" />
+<text  x="547.56" y="479.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_expr (3,127,034 samples, 1.32%)</title><rect x="26.7" y="405" width="15.6" height="15.0" fill="rgb(238,154,37)" rx="2" ry="2" />
+<text  x="29.71" y="415.5" ></text>
+</g>
+<g >
+<title>ansi_c_languaget::typecheck (3,127,034 samples, 1.32%)</title><rect x="26.7" y="549" width="15.6" height="15.0" fill="rgb(237,150,35)" rx="2" ry="2" />
+<text  x="29.71" y="559.5" ></text>
+</g>
+<g >
+<title>sharing_treet&lt;irept, forward_list_as_mapt&lt;dstringt, irept&gt; &gt;::remove_ref (3,736,229 samples, 1.57%)</title><rect x="600.3" y="133" width="18.6" height="15.0" fill="rgb(246,191,45)" rx="2" ry="2" />
+<text  x="603.32" y="143.5" ></text>
+</g>
+<g >
+<title>std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;::_M_construct (1,559,053 samples, 0.66%)</title><rect x="860.4" y="501" width="7.8" height="15.0" fill="rgb(214,43,10)" rx="2" ry="2" />
+<text  x="863.43" y="511.5" ></text>
+</g>
+<g >
+<title>ansi_c_typecheck (10,857,283 samples, 4.57%)</title><rect x="125.3" y="437" width="54.0" height="15.0" fill="rgb(236,146,34)" rx="2" ry="2" />
+<text  x="128.32" y="447.5" >ansi_..</text>
+</g>
+<g >
+<title>goto_symext::dereference (18,706,289 samples, 7.88%)</title><rect x="563.0" y="309" width="93.0" height="15.0" fill="rgb(205,4,1)" rx="2" ry="2" />
+<text  x="565.95" y="319.5" >goto_symext..</text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="233.7" y="261" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="236.74" y="271.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,003,008 samples, 0.42%)</title><rect x="21.7" y="421" width="5.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="24.73" y="431.5" ></text>
+</g>
+<g >
+<title>malloc (3,645,413 samples, 1.54%)</title><rect x="474.1" y="261" width="18.2" height="15.0" fill="rgb(230,119,28)" rx="2" ry="2" />
+<text  x="477.15" y="271.5" ></text>
+</g>
+<g >
+<title>operator new (3,712,354 samples, 1.56%)</title><rect x="618.9" y="53" width="18.5" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="621.89" y="63.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,627,905 samples, 1.11%)</title><rect x="351.3" y="357" width="13.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="354.34" y="367.5" ></text>
+</g>
+<g >
+<title>[ld-linux-x86-64.so.2] (2,463,350 samples, 1.04%)</title><rect x="1155.1" y="549" width="12.2" height="15.0" fill="rgb(243,178,42)" rx="2" ry="2" />
+<text  x="1158.05" y="559.5" ></text>
+</g>
+<g >
+<title>[unknown] (933,744 samples, 0.39%)</title><rect x="1150.4" y="213" width="4.7" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1153.41" y="223.5" ></text>
+</g>
+<g >
+<title>builtin_factory (3,302,917 samples, 1.39%)</title><rect x="42.3" y="405" width="16.4" height="15.0" fill="rgb(237,148,35)" rx="2" ry="2" />
+<text  x="45.26" y="415.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (3,699,897 samples, 1.56%)</title><rect x="544.6" y="341" width="18.4" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="547.56" y="351.5" ></text>
+</g>
+<g >
+<title>[ld-linux-x86-64.so.2] (501,504 samples, 0.21%)</title><rect x="887.3" y="485" width="2.5" height="15.0" fill="rgb(243,178,42)" rx="2" ry="2" />
+<text  x="890.35" y="495.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_function_body (3,127,034 samples, 1.32%)</title><rect x="26.7" y="437" width="15.6" height="15.0" fill="rgb(214,44,10)" rx="2" ry="2" />
+<text  x="29.71" y="447.5" ></text>
+</g>
+<g >
+<title>_dl_catch_exception (501,504 samples, 0.21%)</title><rect x="19.2" y="501" width="2.5" height="15.0" fill="rgb(253,223,53)" rx="2" ry="2" />
+<text  x="22.23" y="511.5" ></text>
+</g>
+<g >
+<title>goto_symext::symex_decl (3,725,631 samples, 1.57%)</title><rect x="786.3" y="341" width="18.6" height="15.0" fill="rgb(240,163,38)" rx="2" ry="2" />
+<text  x="789.34" y="351.5" ></text>
+</g>
+<g >
+<title>operator new (3,699,897 samples, 1.56%)</title><rect x="544.6" y="373" width="18.4" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="547.56" y="383.5" ></text>
+</g>
+<g >
+<title>solver_factoryt::get_dimacs (3,699,897 samples, 1.56%)</title><rect x="544.6" y="437" width="18.4" height="15.0" fill="rgb(214,44,10)" rx="2" ry="2" />
+<text  x="547.56" y="447.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="921.2" y="565" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="924.24" y="575.5" ></text>
+</g>
+<g >
+<title>sharing_treet&lt;irept, forward_list_as_mapt&lt;dstringt, irept&gt; &gt;::remove_ref (3,763,911 samples, 1.59%)</title><rect x="656.0" y="261" width="18.7" height="15.0" fill="rgb(246,191,45)" rx="2" ry="2" />
+<text  x="658.97" y="271.5" ></text>
+</g>
+<g >
+<title>[x86_64-linux-gnu-gcc-13] (851,241 samples, 0.36%)</title><rect x="1178.1" y="533" width="4.2" height="15.0" fill="rgb(238,152,36)" rx="2" ry="2" />
+<text  x="1181.08" y="543.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,627,905 samples, 1.11%)</title><rect x="351.3" y="293" width="13.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="354.34" y="303.5" ></text>
+</g>
+<g >
+<title>[unknown] (933,744 samples, 0.39%)</title><rect x="1150.4" y="309" width="4.7" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1153.41" y="319.5" ></text>
+</g>
+<g >
+<title>cbmc (172,596,119 samples, 72.73%)</title><rect x="10.0" y="597" width="858.2" height="15.0" fill="rgb(247,194,46)" rx="2" ry="2" />
+<text  x="13.00" y="607.5" >cbmc</text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_expr (3,127,034 samples, 1.32%)</title><rect x="26.7" y="325" width="15.6" height="15.0" fill="rgb(238,154,37)" rx="2" ry="2" />
+<text  x="29.71" y="335.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="887.3" y="341" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="890.35" y="351.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (933,744 samples, 0.39%)</title><rect x="1150.4" y="469" width="4.7" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="1153.41" y="479.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="1167.3" y="469" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1170.30" y="479.5" ></text>
+</g>
+<g >
+<title>[x86_64-linux-gnu-gcc-13] (835,157 samples, 0.35%)</title><rect x="1173.9" y="405" width="4.2" height="15.0" fill="rgb(238,152,36)" rx="2" ry="2" />
+<text  x="1176.92" y="415.5" ></text>
+</g>
+<g >
+<title>field_sensitivityt::get_fields (3,733,387 samples, 1.57%)</title><rect x="804.9" y="229" width="18.5" height="15.0" fill="rgb(234,135,32)" rx="2" ry="2" />
+<text  x="807.87" y="239.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_vector_type (3,527,812 samples, 1.49%)</title><rect x="179.3" y="229" width="17.5" height="15.0" fill="rgb(248,200,47)" rx="2" ry="2" />
+<text  x="182.30" y="239.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,559,053 samples, 0.66%)</title><rect x="860.4" y="341" width="7.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="863.43" y="351.5" ></text>
+</g>
+<g >
+<title>build_ssa_identifier_rec (3,760,807 samples, 1.58%)</title><rect x="730.6" y="117" width="18.7" height="15.0" fill="rgb(229,114,27)" rx="2" ry="2" />
+<text  x="733.62" y="127.5" ></text>
+</g>
+<g >
+<title>[unknown] (933,744 samples, 0.39%)</title><rect x="1150.4" y="357" width="4.7" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1153.41" y="367.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,627,905 samples, 1.11%)</title><rect x="351.3" y="213" width="13.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="354.34" y="223.5" ></text>
+</g>
+<g >
+<title>sharing_treet&lt;irept, forward_list_as_mapt&lt;dstringt, irept&gt; &gt;::remove_ref (3,729,322 samples, 1.57%)</title><rect x="823.4" y="197" width="18.6" height="15.0" fill="rgb(246,191,45)" rx="2" ry="2" />
+<text  x="826.43" y="207.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,860,383 samples, 1.21%)</title><rect x="971.6" y="421" width="14.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="974.62" y="431.5" ></text>
+</g>
+<g >
+<title>ansi_c_languaget::typecheck (3,527,812 samples, 1.49%)</title><rect x="179.3" y="501" width="17.5" height="15.0" fill="rgb(237,150,35)" rx="2" ry="2" />
+<text  x="182.30" y="511.5" ></text>
+</g>
+<g >
+<title>sharing_treet&lt;irept, forward_list_as_mapt&lt;dstringt, irept&gt; &gt;::remove_ref (3,695,508 samples, 1.56%)</title><rect x="510.6" y="421" width="18.4" height="15.0" fill="rgb(246,191,45)" rx="2" ry="2" />
+<text  x="513.60" y="431.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="921.2" y="517" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="924.24" y="527.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (3,696,808 samples, 1.56%)</title><rect x="106.9" y="357" width="18.4" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="109.94" y="367.5" ></text>
+</g>
+<g >
+<title>ansi_c_convert_typet::write (3,659,786 samples, 1.54%)</title><rect x="161.1" y="325" width="18.2" height="15.0" fill="rgb(216,50,12)" rx="2" ry="2" />
+<text  x="164.11" y="335.5" ></text>
+</g>
+<g >
+<title>goto_symext::symex_step (56,116,231 samples, 23.65%)</title><rect x="563.0" y="373" width="279.0" height="15.0" fill="rgb(207,13,3)" rx="2" ry="2" />
+<text  x="565.95" y="383.5" >goto_symext::symex_step</text>
+</g>
+<g >
+<title>_cpp_skip_block_comment (3,017,576 samples, 1.27%)</title><rect x="1030.5" y="421" width="15.0" height="15.0" fill="rgb(230,117,28)" rx="2" ry="2" />
+<text  x="1033.48" y="431.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (3,756,100 samples, 1.58%)</title><rect x="581.6" y="85" width="18.7" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="584.64" y="95.5" ></text>
+</g>
+<g >
+<title>gcc::pass_manager::pass_manager (1,273,079 samples, 0.54%)</title><rect x="1088.5" y="501" width="6.4" height="15.0" fill="rgb(226,100,24)" rx="2" ry="2" />
+<text  x="1091.53" y="511.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="364.4" y="261" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="367.41" y="271.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,559,053 samples, 0.66%)</title><rect x="860.4" y="469" width="7.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="863.43" y="479.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,636,379 samples, 1.11%)</title><rect x="1137.3" y="325" width="13.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1140.30" y="335.5" ></text>
+</g>
+<g >
+<title>field_sensitivityt::get_fields (7,530,210 samples, 3.17%)</title><rect x="711.9" y="165" width="37.4" height="15.0" fill="rgb(234,135,32)" rx="2" ry="2" />
+<text  x="714.87" y="175.5" >fie..</text>
+</g>
+<g >
+<title>[ld-linux-x86-64.so.2] (501,504 samples, 0.21%)</title><rect x="19.2" y="485" width="2.5" height="15.0" fill="rgb(243,178,42)" rx="2" ry="2" />
+<text  x="22.23" y="495.5" ></text>
+</g>
+<g >
+<title>[ld-linux-x86-64.so.2] (1,741,593 samples, 0.73%)</title><rect x="884.8" y="533" width="8.7" height="15.0" fill="rgb(243,178,42)" rx="2" ry="2" />
+<text  x="887.84" y="543.5" ></text>
+</g>
+<g >
+<title>ansi_c_typecheck (3,527,812 samples, 1.49%)</title><rect x="179.3" y="485" width="17.5" height="15.0" fill="rgb(236,146,34)" rx="2" ry="2" />
+<text  x="182.30" y="495.5" ></text>
+</g>
+<g >
+<title>strip_string[abi:cxx11] (3,512,058 samples, 1.48%)</title><rect x="279.3" y="165" width="17.5" height="15.0" fill="rgb(212,33,7)" rx="2" ry="2" />
+<text  x="282.31" y="175.5" ></text>
+</g>
+<g >
+<title>_start (132,874,089 samples, 55.99%)</title><rect x="207.5" y="581" width="660.7" height="15.0" fill="rgb(245,185,44)" rx="2" ry="2" />
+<text  x="210.51" y="591.5" >_start</text>
+</g>
+<g >
+<title>ansi_c_typecheck (3,302,917 samples, 1.39%)</title><rect x="42.3" y="373" width="16.4" height="15.0" fill="rgb(236,146,34)" rx="2" ry="2" />
+<text  x="45.26" y="383.5" ></text>
+</g>
+<g >
+<title>malloc (501,504 samples, 0.21%)</title><rect x="231.2" y="357" width="2.5" height="15.0" fill="rgb(230,119,28)" rx="2" ry="2" />
+<text  x="234.25" y="367.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="228.8" y="261" width="2.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="231.75" y="271.5" ></text>
+</g>
+<g >
+<title>stop_on_fail_verifiert&lt;multi_path_symex_checkert&gt;::operator (59,827,809 samples, 25.21%)</title><rect x="563.0" y="485" width="297.4" height="15.0" fill="rgb(212,35,8)" rx="2" ry="2" />
+<text  x="565.95" y="495.5" >stop_on_fail_verifiert&lt;multi_path_symex_..</text>
+</g>
+<g >
+<title>malloc (867,359 samples, 0.37%)</title><rect x="236.2" y="309" width="4.3" height="15.0" fill="rgb(230,119,28)" rx="2" ry="2" />
+<text  x="239.23" y="319.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,003,008 samples, 0.42%)</title><rect x="529.0" y="341" width="5.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="531.98" y="351.5" ></text>
+</g>
+<g >
+<title>ansi_c_typecheck (9,704,467 samples, 4.09%)</title><rect x="58.7" y="453" width="48.2" height="15.0" fill="rgb(236,146,34)" rx="2" ry="2" />
+<text  x="61.69" y="463.5" >ansi..</text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_block (9,801,291 samples, 4.13%)</title><rect x="248.0" y="277" width="48.8" height="15.0" fill="rgb(247,196,47)" rx="2" ry="2" />
+<text  x="251.04" y="287.5" >c_ty..</text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_side_effect_function_call (3,127,034 samples, 1.32%)</title><rect x="26.7" y="261" width="15.6" height="15.0" fill="rgb(222,80,19)" rx="2" ry="2" />
+<text  x="29.71" y="271.5" ></text>
+</g>
+<g >
+<title>ansi_c_languaget::typecheck (9,704,467 samples, 4.09%)</title><rect x="58.7" y="469" width="48.2" height="15.0" fill="rgb(237,150,35)" rx="2" ry="2" />
+<text  x="61.69" y="479.5" >ansi..</text>
+</g>
+<g >
+<title>renamedt&lt;exprt,  (3,742,955 samples, 1.58%)</title><rect x="749.3" y="165" width="18.6" height="15.0" fill="rgb(220,69,16)" rx="2" ry="2" />
+<text  x="752.31" y="175.5" ></text>
+</g>
+<g >
+<title>__isoc23_sscanf (2,938,701 samples, 1.24%)</title><rect x="957.0" y="549" width="14.6" height="15.0" fill="rgb(220,72,17)" rx="2" ry="2" />
+<text  x="960.01" y="559.5" ></text>
+</g>
+<g >
+<title>symbol_tablet::move (3,370,470 samples, 1.42%)</title><rect x="457.4" y="293" width="16.7" height="15.0" fill="rgb(229,113,27)" rx="2" ry="2" />
+<text  x="460.39" y="303.5" ></text>
+</g>
+<g >
+<title>multi_path_symex_only_checkert::generate_equation (59,827,809 samples, 25.21%)</title><rect x="563.0" y="453" width="297.4" height="15.0" fill="rgb(227,103,24)" rx="2" ry="2" />
+<text  x="565.95" y="463.5" >multi_path_symex_only_checkert::generate..</text>
+</g>
+<g >
+<title>link_to_library (17,816,239 samples, 7.51%)</title><rect x="226.3" y="453" width="88.5" height="15.0" fill="rgb(251,215,51)" rx="2" ry="2" />
+<text  x="229.26" y="463.5" >link_to_li..</text>
+</g>
+<g >
+<title>[unknown] (1,559,053 samples, 0.66%)</title><rect x="860.4" y="405" width="7.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="863.43" y="415.5" ></text>
+</g>
+<g >
+<title>sharing_treet&lt;irept, forward_list_as_mapt&lt;dstringt, irept&gt; &gt;::remove_ref (3,756,100 samples, 1.58%)</title><rect x="581.6" y="133" width="18.7" height="15.0" fill="rgb(246,191,45)" rx="2" ry="2" />
+<text  x="584.64" y="143.5" ></text>
+</g>
+<g >
+<title>cfree (3,350,288 samples, 1.41%)</title><rect x="868.2" y="549" width="16.6" height="15.0" fill="rgb(223,86,20)" rx="2" ry="2" />
+<text  x="871.18" y="559.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,636,379 samples, 1.11%)</title><rect x="1137.3" y="389" width="13.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1140.30" y="399.5" ></text>
+</g>
+<g >
+<title>build_ssa_identifier_rec (3,760,807 samples, 1.58%)</title><rect x="730.6" y="101" width="18.7" height="15.0" fill="rgb(229,114,27)" rx="2" ry="2" />
+<text  x="733.62" y="111.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_symbol (3,370,470 samples, 1.42%)</title><rect x="457.4" y="309" width="16.7" height="15.0" fill="rgb(249,206,49)" rx="2" ry="2" />
+<text  x="460.39" y="319.5" ></text>
+</g>
+<g >
+<title>irept::set (3,645,413 samples, 1.54%)</title><rect x="474.1" y="309" width="18.2" height="15.0" fill="rgb(229,112,26)" rx="2" ry="2" />
+<text  x="477.15" y="319.5" ></text>
+</g>
+<g >
+<title>[cc1plus] (2,770,870 samples, 1.17%)</title><rect x="1109.1" y="437" width="13.8" height="15.0" fill="rgb(209,20,4)" rx="2" ry="2" />
+<text  x="1112.08" y="447.5" ></text>
+</g>
+<g >
+<title>multi_path_symex_checkert::operator (59,827,809 samples, 25.21%)</title><rect x="563.0" y="469" width="297.4" height="15.0" fill="rgb(218,62,15)" rx="2" ry="2" />
+<text  x="565.95" y="479.5" >multi_path_symex_checkert::operator</text>
+</g>
+<g >
+<title>builtin_define_with_value (3,419,507 samples, 1.44%)</title><rect x="999.3" y="437" width="17.0" height="15.0" fill="rgb(207,12,3)" rx="2" ry="2" />
+<text  x="1002.30" y="447.5" ></text>
+</g>
+<g >
+<title>readlink (6,692,524 samples, 2.82%)</title><rect x="923.7" y="549" width="33.3" height="15.0" fill="rgb(224,88,21)" rx="2" ry="2" />
+<text  x="926.73" y="559.5" >re..</text>
+</g>
+<g >
+<title>[unknown] (933,744 samples, 0.39%)</title><rect x="1150.4" y="373" width="4.7" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1153.41" y="383.5" ></text>
+</g>
+<g >
+<title>operator new (501,504 samples, 0.21%)</title><rect x="233.7" y="325" width="2.5" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="236.74" y="335.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,627,905 samples, 1.11%)</title><rect x="351.3" y="197" width="13.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="354.34" y="207.5" ></text>
+</g>
+<g >
+<title>[cc1] (3,419,507 samples, 1.44%)</title><rect x="999.3" y="405" width="17.0" height="15.0" fill="rgb(229,111,26)" rx="2" ry="2" />
+<text  x="1002.30" y="415.5" ></text>
+</g>
+<g >
+<title>ht_lookup_with_hash (2,636,379 samples, 1.11%)</title><rect x="1137.3" y="469" width="13.1" height="15.0" fill="rgb(217,58,13)" rx="2" ry="2" />
+<text  x="1140.30" y="479.5" ></text>
+</g>
+<g >
+<title>convert (3,127,034 samples, 1.32%)</title><rect x="26.7" y="229" width="15.6" height="15.0" fill="rgb(245,188,44)" rx="2" ry="2" />
+<text  x="29.71" y="239.5" ></text>
+</g>
+<g >
+<title>_cpp_lex_direct (2,850,823 samples, 1.20%)</title><rect x="1016.3" y="357" width="14.2" height="15.0" fill="rgb(208,16,3)" rx="2" ry="2" />
+<text  x="1019.30" y="367.5" ></text>
+</g>
+<g >
+<title>[unknown] (736,147 samples, 0.31%)</title><rect x="889.8" y="501" width="3.7" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="892.84" y="511.5" ></text>
+</g>
+<g >
+<title>simplify_expr_with_value_sett::simplify_inequality_pointer_object (7,448,583 samples, 3.14%)</title><rect x="600.3" y="149" width="37.1" height="15.0" fill="rgb(238,154,37)" rx="2" ry="2" />
+<text  x="603.32" y="159.5" >sim..</text>
+</g>
+<g >
+<title>simplify_exprt::simplify_rec (3,743,343 samples, 1.58%)</title><rect x="637.4" y="197" width="18.6" height="15.0" fill="rgb(240,164,39)" rx="2" ry="2" />
+<text  x="640.35" y="207.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,546,947 samples, 0.65%)</title><rect x="1182.3" y="469" width="7.7" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1185.31" y="479.5" ></text>
+</g>
+<g >
+<title>[unknown] (3,197,112 samples, 1.35%)</title><rect x="941.1" y="421" width="15.9" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="944.11" y="431.5" ></text>
+</g>
+<g >
+<title>[cc1] (3,419,507 samples, 1.44%)</title><rect x="999.3" y="341" width="17.0" height="15.0" fill="rgb(229,111,26)" rx="2" ry="2" />
+<text  x="1002.30" y="351.5" ></text>
+</g>
+<g >
+<title>goto_symext::symex_threaded_step (59,827,809 samples, 25.21%)</title><rect x="563.0" y="405" width="297.4" height="15.0" fill="rgb(213,37,8)" rx="2" ry="2" />
+<text  x="565.95" y="415.5" >goto_symext::symex_threaded_step</text>
+</g>
+<g >
+<title>[unknown] (1,003,008 samples, 0.42%)</title><rect x="21.7" y="485" width="5.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="24.73" y="495.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="921.2" y="437" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="924.24" y="447.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="531.5" y="245" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="534.47" y="255.5" ></text>
+</g>
+<g >
+<title>parse_basever (2,938,701 samples, 1.24%)</title><rect x="957.0" y="565" width="14.6" height="15.0" fill="rgb(211,31,7)" rx="2" ry="2" />
+<text  x="960.01" y="575.5" ></text>
+</g>
+<g >
+<title>get_cprover_library_text (3,696,808 samples, 1.56%)</title><rect x="106.9" y="485" width="18.4" height="15.0" fill="rgb(221,74,17)" rx="2" ry="2" />
+<text  x="109.94" y="495.5" ></text>
+</g>
+<g >
+<title>signed_long_int_type (3,527,812 samples, 1.49%)</title><rect x="179.3" y="181" width="17.5" height="15.0" fill="rgb(241,165,39)" rx="2" ry="2" />
+<text  x="182.30" y="191.5" ></text>
+</g>
+<g >
+<title>[ld-linux-x86-64.so.2] (501,504 samples, 0.21%)</title><rect x="19.2" y="453" width="2.5" height="15.0" fill="rgb(243,178,42)" rx="2" ry="2" />
+<text  x="22.23" y="463.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="887.3" y="405" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="890.35" y="415.5" ></text>
+</g>
+<g >
+<title>ansi_c_languaget::typecheck (14,172,523 samples, 5.97%)</title><rect x="440.1" y="389" width="70.5" height="15.0" fill="rgb(237,150,35)" rx="2" ry="2" />
+<text  x="443.14" y="399.5" >ansi_c_..</text>
+</g>
+<g >
+<title>[unknown] (990,134 samples, 0.42%)</title><rect x="1159.9" y="389" width="4.9" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1162.88" y="399.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,003,008 samples, 0.42%)</title><rect x="529.0" y="309" width="5.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="531.98" y="319.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_function_body (7,188,127 samples, 3.03%)</title><rect x="58.7" y="357" width="35.7" height="15.0" fill="rgb(214,44,10)" rx="2" ry="2" />
+<text  x="61.69" y="367.5" >c_t..</text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="19.2" y="229" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="22.23" y="239.5" ></text>
+</g>
+<g >
+<title>cfree (3,686,826 samples, 1.55%)</title><rect x="492.3" y="357" width="18.3" height="15.0" fill="rgb(223,86,20)" rx="2" ry="2" />
+<text  x="495.27" y="367.5" ></text>
+</g>
+<g >
+<title>goto_symext::symex_from_entry_point_of (59,827,809 samples, 25.21%)</title><rect x="563.0" y="437" width="297.4" height="15.0" fill="rgb(233,130,31)" rx="2" ry="2" />
+<text  x="565.95" y="447.5" >goto_symext::symex_from_entry_point_of</text>
+</g>
+<g >
+<title>c_index_type (3,527,812 samples, 1.49%)</title><rect x="179.3" y="213" width="17.5" height="15.0" fill="rgb(227,102,24)" rx="2" ry="2" />
+<text  x="182.30" y="223.5" ></text>
+</g>
+<g >
+<title>find_pattern (6,928,997 samples, 2.92%)</title><rect x="262.3" y="181" width="34.5" height="15.0" fill="rgb(207,12,3)" rx="2" ry="2" />
+<text  x="265.32" y="191.5" >fi..</text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="1167.3" y="517" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1170.30" y="527.5" ></text>
+</g>
+<g >
+<title>[ld-linux-x86-64.so.2] (501,504 samples, 0.21%)</title><rect x="887.3" y="469" width="2.5" height="15.0" fill="rgb(243,178,42)" rx="2" ry="2" />
+<text  x="890.35" y="479.5" ></text>
+</g>
+<g >
+<title>sharing_treet&lt;irept, forward_list_as_mapt&lt;dstringt, irept&gt; &gt;::detach (3,610,197 samples, 1.52%)</title><rect x="58.7" y="165" width="17.9" height="15.0" fill="rgb(247,193,46)" rx="2" ry="2" />
+<text  x="61.69" y="175.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,003,008 samples, 0.42%)</title><rect x="529.0" y="357" width="5.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="531.98" y="367.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="1167.3" y="565" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1170.30" y="575.5" ></text>
+</g>
+<g >
+<title>yyansi_cparse (3,377,139 samples, 1.42%)</title><rect x="231.2" y="389" width="16.8" height="15.0" fill="rgb(206,8,1)" rx="2" ry="2" />
+<text  x="234.25" y="399.5" ></text>
+</g>
+<g >
+<title>cbmc_parse_optionst::process_goto_program (25,155,936 samples, 10.60%)</title><rect x="226.3" y="469" width="125.0" height="15.0" fill="rgb(210,23,5)" rx="2" ry="2" />
+<text  x="229.26" y="479.5" >cbmc_parse_opti..</text>
+</g>
+<g >
+<title>[unknown] (1,889,205 samples, 0.80%)</title><rect x="911.8" y="437" width="9.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="914.84" y="447.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="921.2" y="469" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="924.24" y="479.5" ></text>
+</g>
+<g >
+<title>field_sensitivityt::apply (3,729,322 samples, 1.57%)</title><rect x="823.4" y="229" width="18.6" height="15.0" fill="rgb(238,154,37)" rx="2" ry="2" />
+<text  x="826.43" y="239.5" ></text>
+</g>
+<g >
+<title>yy_get_next_buffer (3,024,020 samples, 1.27%)</title><rect x="425.1" y="389" width="15.0" height="15.0" fill="rgb(208,17,4)" rx="2" ry="2" />
+<text  x="428.10" y="399.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_expr_operands (3,127,034 samples, 1.32%)</title><rect x="26.7" y="341" width="15.6" height="15.0" fill="rgb(219,66,15)" rx="2" ry="2" />
+<text  x="29.71" y="351.5" ></text>
+</g>
+<g >
+<title>ht_lookup_with_hash (2,850,823 samples, 1.20%)</title><rect x="1016.3" y="325" width="14.2" height="15.0" fill="rgb(217,58,13)" rx="2" ry="2" />
+<text  x="1019.30" y="335.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="1164.8" y="389" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1167.81" y="399.5" ></text>
+</g>
+<g >
+<title>[x86_64-linux-gnu-gcc-13] (851,241 samples, 0.36%)</title><rect x="1178.1" y="549" width="4.2" height="15.0" fill="rgb(238,152,36)" rx="2" ry="2" />
+<text  x="1181.08" y="559.5" ></text>
+</g>
+<g >
+<title>[cc1] (8,657,240 samples, 3.65%)</title><rect x="1045.5" y="437" width="43.0" height="15.0" fill="rgb(229,111,26)" rx="2" ry="2" />
+<text  x="1048.48" y="447.5" >[cc1]</text>
+</g>
+<g >
+<title>[unknown] (2,860,383 samples, 1.21%)</title><rect x="971.6" y="517" width="14.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="974.62" y="527.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_block (3,127,034 samples, 1.32%)</title><rect x="26.7" y="421" width="15.6" height="15.0" fill="rgb(247,196,47)" rx="2" ry="2" />
+<text  x="29.71" y="431.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_expr_operands (9,801,291 samples, 4.13%)</title><rect x="248.0" y="229" width="48.8" height="15.0" fill="rgb(219,66,15)" rx="2" ry="2" />
+<text  x="251.04" y="239.5" >c_ty..</text>
+</g>
+<g >
+<title>operator new (3,370,470 samples, 1.42%)</title><rect x="457.4" y="261" width="16.7" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="460.39" y="271.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,627,905 samples, 1.11%)</title><rect x="351.3" y="181" width="13.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="354.34" y="191.5" ></text>
+</g>
+<g >
+<title>[ld-linux-x86-64.so.2] (854,118 samples, 0.36%)</title><rect x="12.5" y="485" width="4.2" height="15.0" fill="rgb(243,178,42)" rx="2" ry="2" />
+<text  x="15.49" y="495.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,559,053 samples, 0.66%)</title><rect x="860.4" y="373" width="7.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="863.43" y="383.5" ></text>
+</g>
+<g >
+<title>ansi_c_languaget::parse (17,858,653 samples, 7.53%)</title><rect x="351.3" y="437" width="88.8" height="15.0" fill="rgb(207,10,2)" rx="2" ry="2" />
+<text  x="354.34" y="447.5" >ansi_c_lan..</text>
+</g>
+<g >
+<title>[unknown] (933,744 samples, 0.39%)</title><rect x="1150.4" y="405" width="4.7" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1153.41" y="415.5" ></text>
+</g>
+<g >
+<title>builtin_factory (7,188,127 samples, 3.03%)</title><rect x="58.7" y="277" width="35.7" height="15.0" fill="rgb(237,148,35)" rx="2" ry="2" />
+<text  x="61.69" y="287.5" >bui..</text>
+</g>
+<g >
+<title>field_sensitivityt::get_fields (7,514,363 samples, 3.17%)</title><rect x="563.0" y="149" width="37.3" height="15.0" fill="rgb(234,135,32)" rx="2" ry="2" />
+<text  x="565.95" y="159.5" >fie..</text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="19.2" y="165" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="22.23" y="175.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,003,008 samples, 0.42%)</title><rect x="529.0" y="293" width="5.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="531.98" y="303.5" ></text>
+</g>
+<g >
+<title>wait4 (1,546,947 samples, 0.65%)</title><rect x="1182.3" y="581" width="7.7" height="15.0" fill="rgb(254,228,54)" rx="2" ry="2" />
+<text  x="1185.31" y="591.5" ></text>
+</g>
+<g >
+<title>sharing_treet&lt;irept, forward_list_as_mapt&lt;dstringt, irept&gt; &gt;::detach (501,504 samples, 0.21%)</title><rect x="233.7" y="341" width="2.5" height="15.0" fill="rgb(247,193,46)" rx="2" ry="2" />
+<text  x="236.74" y="351.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="1167.3" y="581" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1170.30" y="591.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_side_effect_function_call (7,197,497 samples, 3.03%)</title><rect x="125.3" y="309" width="35.8" height="15.0" fill="rgb(222,80,19)" rx="2" ry="2" />
+<text  x="128.32" y="319.5" >c_t..</text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_declaration (3,302,917 samples, 1.39%)</title><rect x="42.3" y="325" width="16.4" height="15.0" fill="rgb(245,187,44)" rx="2" ry="2" />
+<text  x="45.26" y="335.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="887.3" y="373" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="890.35" y="383.5" ></text>
+</g>
+<g >
+<title>ansi_c_typecheck (3,527,812 samples, 1.49%)</title><rect x="179.3" y="309" width="17.5" height="15.0" fill="rgb(236,146,34)" rx="2" ry="2" />
+<text  x="182.30" y="319.5" ></text>
+</g>
+<g >
+<title>operator new (3,645,413 samples, 1.54%)</title><rect x="474.1" y="277" width="18.2" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="477.15" y="287.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,559,053 samples, 0.66%)</title><rect x="860.4" y="453" width="7.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="863.43" y="463.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="1167.3" y="533" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1170.30" y="543.5" ></text>
+</g>
+<g >
+<title>initialize_goto_model (10,857,283 samples, 4.57%)</title><rect x="125.3" y="533" width="54.0" height="15.0" fill="rgb(232,124,29)" rx="2" ry="2" />
+<text  x="128.32" y="543.5" >initi..</text>
+</g>
+<g >
+<title>execve (501,504 samples, 0.21%)</title><rect x="228.8" y="325" width="2.4" height="15.0" fill="rgb(229,111,26)" rx="2" ry="2" />
+<text  x="231.75" y="335.5" ></text>
+</g>
+<g >
+<title>goto_check_ct::pointer_validity_check (3,680,093 samples, 1.55%)</title><rect x="314.8" y="245" width="18.3" height="15.0" fill="rgb(244,183,43)" rx="2" ry="2" />
+<text  x="317.84" y="255.5" ></text>
+</g>
+<g >
+<title>[ld-linux-x86-64.so.2] (2,358,630 samples, 0.99%)</title><rect x="10.0" y="549" width="11.7" height="15.0" fill="rgb(243,178,42)" rx="2" ry="2" />
+<text  x="13.00" y="559.5" ></text>
+</g>
+<g >
+<title>renamedt&lt;exprt,  (3,742,955 samples, 1.58%)</title><rect x="749.3" y="181" width="18.6" height="15.0" fill="rgb(220,69,16)" rx="2" ry="2" />
+<text  x="752.31" y="191.5" ></text>
+</g>
+<g >
+<title>parsert::set_source_location (867,359 samples, 0.37%)</title><rect x="236.2" y="357" width="4.3" height="15.0" fill="rgb(244,180,43)" rx="2" ry="2" />
+<text  x="239.23" y="367.5" ></text>
+</g>
+<g >
+<title>power (3,127,034 samples, 1.32%)</title><rect x="26.7" y="101" width="15.6" height="15.0" fill="rgb(215,47,11)" rx="2" ry="2" />
+<text  x="29.71" y="111.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_symbol (7,188,127 samples, 3.03%)</title><rect x="58.7" y="389" width="35.7" height="15.0" fill="rgb(249,206,49)" rx="2" ry="2" />
+<text  x="61.69" y="399.5" >c_t..</text>
+</g>
+<g >
+<title>typecheckt::typecheck_main (7,188,127 samples, 3.03%)</title><rect x="58.7" y="229" width="35.7" height="15.0" fill="rgb(228,108,25)" rx="2" ry="2" />
+<text  x="61.69" y="239.5" >typ..</text>
+</g>
+<g >
+<title>[libc.so.6] (3,758,263 samples, 1.58%)</title><rect x="563.0" y="37" width="18.6" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="565.95" y="47.5" ></text>
+</g>
+<g >
+<title>[x86_64-linux-gnu-gcc-13] (1,665,893 samples, 0.70%)</title><rect x="1169.8" y="469" width="8.3" height="15.0" fill="rgb(238,152,36)" rx="2" ry="2" />
+<text  x="1172.79" y="479.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_return (7,197,497 samples, 3.03%)</title><rect x="125.3" y="325" width="35.8" height="15.0" fill="rgb(235,139,33)" rx="2" ry="2" />
+<text  x="128.32" y="335.5" >c_t..</text>
+</g>
+<g >
+<title>malloc (2,860,383 samples, 1.21%)</title><rect x="1094.9" y="501" width="14.2" height="15.0" fill="rgb(230,119,28)" rx="2" ry="2" />
+<text  x="1097.86" y="511.5" ></text>
+</g>
+<g >
+<title>field_sensitivityt::apply (7,530,210 samples, 3.17%)</title><rect x="711.9" y="213" width="37.4" height="15.0" fill="rgb(238,154,37)" rx="2" ry="2" />
+<text  x="714.87" y="223.5" >fie..</text>
+</g>
+<g >
+<title>malloc (851,241 samples, 0.36%)</title><rect x="1178.1" y="517" width="4.2" height="15.0" fill="rgb(230,119,28)" rx="2" ry="2" />
+<text  x="1181.08" y="527.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_expr (3,127,034 samples, 1.32%)</title><rect x="26.7" y="389" width="15.6" height="15.0" fill="rgb(238,154,37)" rx="2" ry="2" />
+<text  x="29.71" y="399.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,003,008 samples, 0.42%)</title><rect x="529.0" y="373" width="5.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="531.98" y="383.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,546,947 samples, 0.65%)</title><rect x="1182.3" y="565" width="7.7" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1185.31" y="575.5" ></text>
+</g>
+<g >
+<title>[unknown] (933,744 samples, 0.39%)</title><rect x="1150.4" y="245" width="4.7" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1153.41" y="255.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="19.2" y="325" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="22.23" y="335.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,546,947 samples, 0.65%)</title><rect x="1182.3" y="517" width="7.7" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1185.31" y="527.5" ></text>
+</g>
+<g >
+<title>irept::get (3,725,631 samples, 1.57%)</title><rect x="786.3" y="181" width="18.6" height="15.0" fill="rgb(207,9,2)" rx="2" ry="2" />
+<text  x="789.34" y="191.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="887.3" y="293" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="890.35" y="303.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,889,205 samples, 0.80%)</title><rect x="911.8" y="485" width="9.4" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="914.84" y="495.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,506,772 samples, 0.63%)</title><rect x="240.5" y="229" width="7.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="243.55" y="239.5" ></text>
+</g>
+<g >
+<title>renamedt&lt;exprt,  (3,742,955 samples, 1.58%)</title><rect x="749.3" y="293" width="18.6" height="15.0" fill="rgb(220,69,16)" rx="2" ry="2" />
+<text  x="752.31" y="303.5" ></text>
+</g>
+<g >
+<title>ansi_c_typecheck (3,127,034 samples, 1.32%)</title><rect x="26.7" y="213" width="15.6" height="15.0" fill="rgb(236,146,34)" rx="2" ry="2" />
+<text  x="29.71" y="223.5" ></text>
+</g>
+<g >
+<title>[unknown] (2,627,905 samples, 1.11%)</title><rect x="351.3" y="341" width="13.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="354.34" y="351.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (2,810,029 samples, 1.18%)</title><rect x="382.9" y="341" width="14.0" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="385.93" y="351.5" ></text>
+</g>
+<g >
+<title>std::_Hashtable&lt;std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;, std::pair&lt;std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt; const, unsigned int&gt;, std::allocator&lt;std::pair&lt;std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt; const, unsigned int&gt; &gt;, std::__detail::_Select1st, std::equal_to&lt;std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt; &gt;, string_view_hasht, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits&lt;true, false, true&gt; &gt;::find (3,579,749 samples, 1.51%)</title><rect x="143.3" y="213" width="17.8" height="15.0" fill="rgb(250,207,49)" rx="2" ry="2" />
+<text  x="146.31" y="223.5" ></text>
+</g>
+<g >
+<title>[cc1] (8,657,240 samples, 3.65%)</title><rect x="1045.5" y="421" width="43.0" height="15.0" fill="rgb(229,111,26)" rx="2" ry="2" />
+<text  x="1048.48" y="431.5" >[cc1]</text>
+</g>
+<g >
+<title>goto_check_ct::check_rec (3,680,093 samples, 1.55%)</title><rect x="314.8" y="293" width="18.3" height="15.0" fill="rgb(217,59,14)" rx="2" ry="2" />
+<text  x="317.84" y="303.5" ></text>
+</g>
+<g >
+<title>[[stack]] (933,744 samples, 0.39%)</title><rect x="1150.4" y="581" width="4.7" height="15.0" fill="rgb(236,145,34)" rx="2" ry="2" />
+<text  x="1153.41" y="591.5" ></text>
+</g>
+<g >
+<title>[ld-linux-x86-64.so.2] (1,005,446 samples, 0.42%)</title><rect x="884.8" y="517" width="5.0" height="15.0" fill="rgb(243,178,42)" rx="2" ry="2" />
+<text  x="887.84" y="527.5" ></text>
+</g>
+<g >
+<title>goto_check_ct::add_guarded_property (3,659,604 samples, 1.54%)</title><rect x="333.1" y="341" width="18.2" height="15.0" fill="rgb(209,21,5)" rx="2" ry="2" />
+<text  x="336.14" y="351.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,546,947 samples, 0.65%)</title><rect x="1182.3" y="533" width="7.7" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1185.31" y="543.5" ></text>
+</g>
+<g >
+<title>goto_symext::clean_expr (18,706,289 samples, 7.88%)</title><rect x="563.0" y="325" width="93.0" height="15.0" fill="rgb(217,59,14)" rx="2" ry="2" />
+<text  x="565.95" y="335.5" >goto_symext..</text>
+</g>
+<g >
+<title>[libc.so.6] (933,744 samples, 0.39%)</title><rect x="1150.4" y="517" width="4.7" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="1153.41" y="527.5" ></text>
+</g>
+<g >
+<title>irept::add (867,359 samples, 0.37%)</title><rect x="236.2" y="341" width="4.3" height="15.0" fill="rgb(205,2,0)" rx="2" ry="2" />
+<text  x="239.23" y="351.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="887.3" y="357" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="890.35" y="367.5" ></text>
+</g>
+<g >
+<title>c_typecheck_baset::typecheck_function_body (3,527,812 samples, 1.49%)</title><rect x="179.3" y="405" width="17.5" height="15.0" fill="rgb(214,44,10)" rx="2" ry="2" />
+<text  x="182.30" y="415.5" ></text>
+</g>
+<g >
+<title>irept::set_size_t (2,516,340 samples, 1.06%)</title><rect x="94.4" y="309" width="12.5" height="15.0" fill="rgb(241,165,39)" rx="2" ry="2" />
+<text  x="97.43" y="319.5" ></text>
+</g>
+<g >
+<title>type_hash_canon (2,823,632 samples, 1.19%)</title><rect x="1045.5" y="373" width="14.0" height="15.0" fill="rgb(211,30,7)" rx="2" ry="2" />
+<text  x="1048.48" y="383.5" ></text>
+</g>
+<g >
+<title>goto_check_ct::check_rec (3,680,093 samples, 1.55%)</title><rect x="314.8" y="341" width="18.3" height="15.0" fill="rgb(217,59,14)" rx="2" ry="2" />
+<text  x="317.84" y="351.5" ></text>
+</g>
+<g >
+<title>c_cpp_builtins (6,270,330 samples, 2.64%)</title><rect x="999.3" y="469" width="31.2" height="15.0" fill="rgb(214,42,10)" rx="2" ry="2" />
+<text  x="1002.30" y="479.5" >c_..</text>
+</g>
+<g >
+<title>[unknown] (2,627,905 samples, 1.11%)</title><rect x="351.3" y="245" width="13.1" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="354.34" y="255.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,506,772 samples, 0.63%)</title><rect x="240.5" y="165" width="7.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="243.55" y="175.5" ></text>
+</g>
+<g >
+<title>std::_Rb_tree&lt;dstringt, std::pair&lt;dstringt const, goto_functiont&gt;, std::_Select1st&lt;std::pair&lt;dstringt const, goto_functiont&gt; &gt;, std::less&lt;dstringt&gt;, std::allocator&lt;std::pair&lt;dstringt const, goto_functiont&gt; &gt; &gt;::_M_erase (3,771,548 samples, 1.59%)</title><rect x="207.5" y="485" width="18.8" height="15.0" fill="rgb(237,149,35)" rx="2" ry="2" />
+<text  x="210.51" y="495.5" ></text>
+</g>
+<g >
+<title>simplify_exprt::simplify (7,510,089 samples, 3.16%)</title><rect x="656.0" y="309" width="37.3" height="15.0" fill="rgb(232,128,30)" rx="2" ry="2" />
+<text  x="658.97" y="319.5" >sim..</text>
+</g>
+<g >
+<title>irept::get_bool (3,742,955 samples, 1.58%)</title><rect x="749.3" y="117" width="18.6" height="15.0" fill="rgb(228,108,25)" rx="2" ry="2" />
+<text  x="752.31" y="127.5" ></text>
+</g>
+<g >
+<title>[unknown] (1,559,053 samples, 0.66%)</title><rect x="860.4" y="357" width="7.8" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="863.43" y="367.5" ></text>
+</g>
+<g >
+<title>std::filesystem::current_path[abi:cxx11] (1,506,772 samples, 0.63%)</title><rect x="240.5" y="309" width="7.5" height="15.0" fill="rgb(226,97,23)" rx="2" ry="2" />
+<text  x="243.55" y="319.5" ></text>
+</g>
+<g >
+<title>[unknown] (933,744 samples, 0.39%)</title><rect x="1150.4" y="341" width="4.7" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1153.41" y="351.5" ></text>
+</g>
+<g >
+<title>simplify_exprt::simplify_inequality (7,448,583 samples, 3.14%)</title><rect x="600.3" y="181" width="37.1" height="15.0" fill="rgb(208,16,3)" rx="2" ry="2" />
+<text  x="603.32" y="191.5" >sim..</text>
+</g>
+<g >
+<title>cc1 (45,588,889 samples, 19.21%)</title><rect x="868.2" y="597" width="226.7" height="15.0" fill="rgb(217,59,14)" rx="2" ry="2" />
+<text  x="871.18" y="607.5" >cc1</text>
+</g>
+<g >
+<title>sharing_treet&lt;irept, forward_list_as_mapt&lt;dstringt, irept&gt; &gt;::remove_ref (3,704,440 samples, 1.56%)</title><rect x="767.9" y="245" width="18.4" height="15.0" fill="rgb(246,191,45)" rx="2" ry="2" />
+<text  x="770.93" y="255.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="887.3" y="309" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="890.35" y="319.5" ></text>
+</g>
+<g >
+<title>[unknown] (501,504 samples, 0.21%)</title><rect x="19.2" y="389" width="2.5" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="22.23" y="399.5" ></text>
+</g>
+<g >
+<title>_cpp_lex_direct (3,419,507 samples, 1.44%)</title><rect x="999.3" y="357" width="17.0" height="15.0" fill="rgb(208,16,3)" rx="2" ry="2" />
+<text  x="1002.30" y="367.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (501,504 samples, 0.21%)</title><rect x="231.2" y="341" width="2.5" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="234.25" y="351.5" ></text>
+</g>
+<g >
+<title>main (131,315,036 samples, 55.33%)</title><rect x="207.5" y="533" width="652.9" height="15.0" fill="rgb(243,179,42)" rx="2" ry="2" />
+<text  x="210.51" y="543.5" >main</text>
+</g>
+<g >
+<title>cprover_c_library_factory (14,181,438 samples, 5.98%)</title><rect x="226.3" y="437" width="70.5" height="15.0" fill="rgb(215,48,11)" rx="2" ry="2" />
+<text  x="229.26" y="447.5" >cprover..</text>
+</g>
+<g >
+<title>[libc.so.6] (736,147 samples, 0.31%)</title><rect x="889.8" y="517" width="3.7" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="892.84" y="527.5" ></text>
+</g>
+<g >
+<title>exprt::depth_end (3,733,908 samples, 1.57%)</title><rect x="693.3" y="293" width="18.6" height="15.0" fill="rgb(211,29,7)" rx="2" ry="2" />
+<text  x="696.31" y="303.5" ></text>
+</g>
+<g >
+<title>cfree (3,736,229 samples, 1.57%)</title><rect x="600.3" y="117" width="18.6" height="15.0" fill="rgb(223,86,20)" rx="2" ry="2" />
+<text  x="603.32" y="127.5" ></text>
+</g>
+<g >
+<title>__libc_start_main (24,786,004 samples, 10.44%)</title><rect x="971.6" y="565" width="123.3" height="15.0" fill="rgb(236,142,34)" rx="2" ry="2" />
+<text  x="974.62" y="575.5" >__libc_start_main</text>
+</g>
+</g>
+</svg>
