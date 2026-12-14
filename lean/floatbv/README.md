@@ -24,22 +24,52 @@ For every format `(f, e)` with `f ≥ 1`, `e ≥ 2`:
 * the classification tests `is_NaN`, `is_infinity`, `is_plus_inf`,
   `is_minus_inf`, `is_zero`, `is_normal`, `exponent_all_ones`,
   `exponent_all_zeros`, `fraction_all_zeros` (`Proof/Fields.lean`);
-* `negate` and `abs` act on the value (`decode_fNegate`, `decode_fAbs`).
+* `negate` and `abs` act on the value (`decode_fNegate`, `decode_fAbs`);
+* `roundAndPack_correct` (`Proof/RoundAndPack.lean`): for every rounding
+  mode, in every model of the constraints `round_and_pack` adds, the result
+  is `roundValCpp` of the exact value of a finite input
+  (`decodeBv sp σ (roundAndPack P sp mb u s).1 = roundValCpp sp rm (ufVal σ u)`),
+  NaN gives a NaN and an infinity the infinity of its sign.  `roundValCpp`
+  is IEEE 754 rounding (`roundVal`) with the C++ overflow rule:
+  `roundValCpp_eq_roundVal` (equal for every mode but round-ties-to-away)
+  and `roundValCpp_away` (under round-ties-to-away they differ exactly on
+  overflow, where the C++ gives the largest finite value: finding G1).
+  `roundAndPack_enc` is the same fact as an `Encodes` claim, so the
+  rounder adds no constraint on its inputs.  Preconditions: the mode
+  literals denote the mode (B3); fraction and exponent are not empty; a
+  fraction of `n` bits and an exponent of `l` bits satisfy
+  `n + 2^(l-1) ≤ 2^w + 1`, `w` the exponent width after `rounder`'s sign
+  extension (`expWide_of_length`: then the subtraction in
+  `normalization_shift` cannot overflow; the widths `mul`, `add_sub`,
+  `conversion` and `from_*_integer` pass satisfy it for binary16/32/64/128,
+  checked by hand, not proved for every caller and format); and the exponent widths fit the 64-bit `std::size_t` of the
+  shifts.
+* the parts of the rounder, each for all widths: `normalizationShift_enc`
+  (the fraction is multiplied by `2^δ`, the exponent decreased by `δ`, and
+  the top bit of a non-zero fraction is set), `stickyRightShift_enc`
+  (floor of the shift, and the sticky bit is set iff a set bit is lost),
+  `denormalizationShift_enc`, `fractionRoundingDecision_enc` (round up iff
+  `roundUp` says so, from the lowest kept, the rounding and the sticky
+  bit), `roundFraction_enc`, `roundExponent_enc`, `bias_enc`, `pack_enc`;
+  the arithmetic that ties them to `roundMag` is in `Proof/RoundMath.lean`
+  (`roundMag_normal`, `roundMag_subnormal`, `roundMag_scale`) and
+  `Proof/RoundFinal.lean` (`pipeline_correct`).
+* `fBuildConstant_enc` (`Proof/Constant.lean`): `build_constant` of an
+  `ieee_float_valuet` in the normal form `unpack` produces decodes to its
+  value `F * 2^(E - f)`, to NaN or to the infinity.
 
 ## Modelled, not yet proved
 
-`unpack`, `bias`, `pack` (`Impl/Unpack.lean`) and the rounder:
-`normalization_shift`, `denormalization_shift`, `sticky_right_shift`,
-`fraction_rounding_decision`, `round_fraction`, `round_exponent`,
-`rounder`, `round_and_pack` (`Impl/Rounder.lean`).  The specification they
-are to meet is `roundVal` (`Spec/Round.lean`), IEEE 754 rounding of an
-exact value, with the meaning of an unpacked float in `Spec/Unpacked.lean`.
+`unpack` (`Impl/Unpack.lean`).  The specification of the rounder,
+`roundVal` (`Spec/Round.lean`), was checked against IEEE 754-2019 §4.3
+and §7.4 and needed no change; it is now written as `roundValWith
+overflowToInf`, so that `roundValCpp` is `roundValWith overflowToInfCpp`.
 
 ## Not modelled
 
 `add_sub`, `mul`, `div`, `rem`, `fma`, `conversion`, `from_signed_integer`,
 `from_unsigned_integer`, `to_integer`, `round_to_integral`,
-`build_constant`, `set_rounding_mode`, and all of `float_bv.cpp` (the
+`set_rounding_mode`, and all of `float_bv.cpp` (the
 `exprt`-level twin of `float_utils.cpp`) and `float_approximation.cpp`.
 
 ## Specification
