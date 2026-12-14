@@ -48,7 +48,6 @@ var NAVTREEINDEX108 =
 "gcc__builtin__headers__math_8h.html#a4eed137e27181a3b85307589bf9169b9":[6,0,2,1,0,15,163],
 "gcc__builtin__headers__math_8h.html#a4f4958a36a9eecdbd0c89e68e524a71d":[6,0,2,1,0,15,387],
 "gcc__builtin__headers__math_8h.html#a4fc295c9b0a1126437334fd8ee2d8d2c":[6,0,2,1,0,15,341],
-"gcc__builtin__headers__math_8h.html#a4fde1ec38ac076428009e353053bf1f6":[6,0,2,1,0,15,209],
 "gcc__builtin__headers__math_8h.html#a505780dc1a27961c50d80d5f25f477bf":[6,0,2,1,0,15,244],
 "gcc__builtin__headers__math_8h.html#a51c5ee82843d2f594e29b0a792fee829":[6,0,2,1,0,15,175],
 "gcc__builtin__headers__math_8h.html#a51d963bf845410053e2aa1b0577c78cc":[6,0,2,1,0,15,360],
@@ -161,7 +160,6 @@ var NAVTREEINDEX108 =
 "gcc__builtin__headers__math_8h.html#a8ef6acac736328ffc3bcae2daf2383fd":[6,0,2,1,0,15,165],
 "gcc__builtin__headers__math_8h.html#a9032fad789cd29b262b18627742f08e8":[6,0,2,1,0,15,366],
 "gcc__builtin__headers__math_8h.html#a907f26796c3aaa4e5f341d0759763e39":[6,0,2,1,0,15,166],
-"gcc__builtin__headers__math_8h.html#a91307e60a6ae488c85a338f3237cd5cc":[6,0,2,1,0,15,216],
 "gcc__builtin__headers__math_8h.html#a9148aade2c41e3ef08d6f08cd09bc0c1":[6,0,2,1,0,15,252],
 "gcc__builtin__headers__math_8h.html#a91b9328189130e8103f2df600d5f04a0":[6,0,2,1,0,15,12],
 "gcc__builtin__headers__math_8h.html#a9217b9dee1f940c737b83ed2e382a120":[6,0,2,1,0,15,39],
@@ -249,5 +247,7 @@ var NAVTREEINDEX108 =
 "gcc__builtin__headers__math_8h.html#ac815c7a7791c9267ccc0d28889459e2e":[6,0,2,1,0,15,91],
 "gcc__builtin__headers__math_8h.html#ac8dbffc0b83f2d4c4fe68f828f684682":[6,0,2,1,0,15,358],
 "gcc__builtin__headers__math_8h.html#ac95f9dc4a9829879c19fa136b01905c4":[6,0,2,1,0,15,251],
-"gcc__builtin__headers__math_8h.html#acb01fddaded77cf4ddf51f995c950912":[6,0,2,1,0,15,55]
+"gcc__builtin__headers__math_8h.html#acb01fddaded77cf4ddf51f995c950912":[6,0,2,1,0,15,55],
+"gcc__builtin__headers__math_8h.html#acb3ea81815aa34f661714f8497d34ad4":[6,0,2,1,0,15,88],
+"gcc__builtin__headers__math_8h.html#acbf552013a9feb450917f7f46320f77c":[6,0,2,1,0,15,20]
 };

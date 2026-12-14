@@ -23,6 +23,7 @@ var math_8c =
     [ "__builtin_isinfl", "math_8c.html#a58983431e75e6eb6bc48cfced8e2b479", null ],
     [ "__builtin_isnan", "math_8c.html#a4cc2379a4ef2547a58a874e8ae6e796b", null ],
     [ "__builtin_isnanf", "math_8c.html#afcd627002145cbcbe9e00845cf744da2", null ],
+    [ "__builtin_isnanl", "math_8c.html#ada3a88086692d4f9734488601f296078", null ],
     [ "__builtin_nan", "math_8c.html#a5e495584c83c3625c835e6e163a350bd", null ],
     [ "__builtin_nanf", "math_8c.html#aa937f82a16a38013df6bb7927ad065f7", null ],
     [ "__builtin_powi", "math_8c.html#a4da35170c9de4e2ee6e6a49deb30a611", null ],

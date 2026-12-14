@@ -1,5 +1,6 @@
 var NAVTREEINDEX141 =
 {
+"structapi__sessiont.html#afaa63590a146835b657a93c0ac69c3af":[5,0,82,8],
 "structarray__aggregate__typet.html":[5,0,85],
 "structarray__aggregate__typet.html#a10b7399e6431d9b2888d047e00b2ffc1":[5,0,85,2],
 "structarray__aggregate__typet.html#a7ca1aeaed43971109f756de4ff217bac":[5,0,85,1],
@@ -248,6 +249,5 @@ var NAVTREEINDEX141 =
 "structconfigt_1_1ansi__ct.html#a3264df7228b249afdb195d42122a612d":[5,0,267,0,76],
 "structconfigt_1_1ansi__ct.html#a326a70ff09cb746f6f2f01089ffad763":[5,0,267,0,19],
 "structconfigt_1_1ansi__ct.html#a3a1f1f515ac8e081248449148b424a44":[5,0,267,0,43],
-"structconfigt_1_1ansi__ct.html#a3c1e9b79e52aa5b205c7fd1fdae6d281":[5,0,267,0,77],
-"structconfigt_1_1ansi__ct.html#a3c4101388cc403921d3179527ede3d99":[5,0,267,0,49]
+"structconfigt_1_1ansi__ct.html#a3c1e9b79e52aa5b205c7fd1fdae6d281":[5,0,267,0,77]
 };

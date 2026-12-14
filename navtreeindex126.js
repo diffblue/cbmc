@@ -1,5 +1,6 @@
 var NAVTREEINDEX126 =
 {
+"miniz_8cpp.html#a84813b57c1313c2e2d94a1f62d3ab9b3":[6,0,1,0,4,0,97],
 "miniz_8cpp.html#a8b262a8e0d2b58d0d0d5523655bd07bc":[6,0,1,0,4,0,95],
 "miniz_8cpp.html#a8b7cb38252f297265f6b850ab4ae0f01":[6,0,1,0,4,0,36],
 "miniz_8cpp.html#a8c64687454aca17948eb58730dc6f41b":[6,0,1,0,4,0,109],
@@ -248,6 +249,5 @@ var NAVTREEINDEX126 =
 "namespacedetail.html#a1e78b96b30ab3780ae8ded64d5058ce4":[4,0,1,4],
 "namespacedetail.html#a2329a33bcac0a825cbec18448c1bfa91":[4,0,1,8],
 "namespacedetail.html#a434cd54fea5ce8422a394345fefb8dc3":[4,0,1,5],
-"namespacedetail.html#a6500ba327a08ad092bf17fab12c6e898":[4,0,1,6],
-"namespacedetail.html#a7c5577a28222a80e92033155231bba1b":[4,0,1,9]
+"namespacedetail.html#a6500ba327a08ad092bf17fab12c6e898":[4,0,1,6]
 };
