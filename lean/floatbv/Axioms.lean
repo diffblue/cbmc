@@ -47,3 +47,17 @@ import Floatbv
 #print axioms Floatbv.roundAndPack_enc
 #print axioms Floatbv.roundAndPack_correct
 #print axioms Floatbv.fBuildConstant_enc
+
+-- unpack
+#print axioms Floatbv.unpack_enc
+
+-- to_integer
+#print axioms Floatbv.toInteger_enc
+#print axioms Floatbv.toIntegerSpec_of_lt
+
+-- round_to_integral
+#print axioms Floatbv.roundToIntegral_enc
+#print axioms Floatbv.roundIntegral_of_integral
+#print axioms Floatbv.roundIntegral_special
+#print axioms Floatbv.roundIntegral_big
+#print axioms Floatbv.buildConstantF_enc

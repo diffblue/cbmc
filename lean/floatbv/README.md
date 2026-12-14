@@ -58,9 +58,28 @@ For every format `(f, e)` with `f ≥ 1`, `e ≥ 2`:
   `ieee_float_valuet` in the normal form `unpack` produces decodes to its
   value `F * 2^(E - f)`, to NaN or to the infinity.
 
+* `unpack_enc` (`Proof/Unpack.lean`): the flags of `unpack(src)` are the
+  classification of the decoded value, the fraction has `f + 1` bits with
+  the hidden bit set iff the pattern is normal, the exponent has `e` bits,
+  and `XVal.Same (ufVal σ u) ((decodeBv sp σ src).toX sp)`.
+* `toInteger_enc` (`Proof/ToInteger.lean`): `to_integer` (under its
+  `round_to_zero` precondition) returns the value truncated toward zero,
+  negated for a negative sign if signed, modulo `2^dest_width`
+  (`toIntegerSpec`, `Spec/ToInteger.lean`).  A magnitude of
+  `2^max(f+1, dest)` or more gives `0` (finding G2 in `AUDIT.md`); NaN and
+  infinity give `0`; unsigned conversion of a negative float gives the
+  magnitude.  Needs the shift distance to fit in `std::size_t` (assumption B4).
+* `roundToIntegral_enc` (`Proof/RoundIntegral.lean`): `round_to_integral`
+  is IEEE `roundToIntegral` (`roundIntegral`, `Spec/Integral.lean`) in the
+  mode the mode literals denote, for every format: NaN, infinities, zeros
+  and magnitudes of `2^f` or more stay (`roundIntegral_special`,
+  `roundIntegral_big`), the rest are rounded to an integer, with overflow
+  to infinity in formats so small that `2^f` is not finite.  It models
+  `round_up` and `build_constant` (of `1` and `0.5`, `Proof/BuildConst.lean`).
+
 ## Modelled, not yet proved
 
-`unpack` (`Impl/Unpack.lean`).  The specification of the rounder,
+`sub_bias` (`Impl/Unpack.lean`).  The specification of the rounder,
 `roundVal` (`Spec/Round.lean`), was checked against IEEE 754-2019 §4.3
 and §7.4 and needed no change; it is now written as `roundValWith
 overflowToInf`, so that `roundValCpp` is `roundValWith overflowToInfCpp`.
@@ -68,8 +87,7 @@ overflowToInf`, so that `roundValCpp` is `roundValWith overflowToInfCpp`.
 ## Not modelled
 
 `add_sub`, `mul`, `div`, `rem`, `fma`, `conversion`, `from_signed_integer`,
-`from_unsigned_integer`, `to_integer`, `round_to_integral`,
-`set_rounding_mode`, and all of `float_bv.cpp` (the
+`from_unsigned_integer`, `set_rounding_mode`, and all of `float_bv.cpp` (the
 `exprt`-level twin of `float_utils.cpp`) and `float_approximation.cpp`.
 
 ## Specification
@@ -83,6 +101,9 @@ IEEE comparison is `FVal.flt`, `FVal.feq`, `FVal.fle`.
 
 * **B1** — the assumptions A1–A5 of `../flattening` (the `propt` laws).
 * **B2** — `x86_extended` is false (`float_utilst` does not support it).
+* **B4** — the barrel shifter's distance has at most 64 bits (`std::size_t`
+  wraps at 64 stages): `max e (address_bits n + 1) ≤ 64` for `to_integer`,
+  `max e (address_bits f) + 2 ≤ 64` for `round_to_integral`.
 * **B3** — the rounding-mode literals are one-hot for the mode in force
   (`ModeBits.Denotes`); `set_rounding_mode` ensures that for the five
   values of `__CPROVER_rounding_mode`, and is not modelled.
