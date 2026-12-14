@@ -80,20 +80,25 @@ def halfPacked : Nat := if 2 ≤ sp.bias then (sp.bias - 1) * 2 ^ sp.f else 2 ^ 
   const exprt result = extractbits_exprt{result_uint, 0, spec.to_type()};
   return if_exprt{or_exprt{is_special, exp_ge_f}, src, result};
 ```
+The `exponent` of the C++ is `rtiExponent`; the `result` is `rtiResult`; the
+last line is `roundToIntegral`.
 -/
-def roundToIntegral (src rm : BV) : BV :=
+def rtiExponent (src : BV) : BV :=
+  let xw := max sp.e (addressBits sp.f) + 2
+  let biasedExp := getExponent sp src
+  (if decide (biasedExp = BV.ofNat sp.e 0) then BV.ofNat xw 1
+   else biasedExp.resize false xw).sub (BV.ofNat xw sp.bias)
+
+/-- The value computed for a finite non-zero operand that is not already
+integral (the `result` of the C++), given the unbiased exponent. -/
+def rtiResult (src rm : BV) : BV :=
   let width := sp.width
   let srcU := src.extractbits 0 width
   let zeroU := BV.ofNat width 0
   let oneU := BV.ofNat width 1
   let sign := signBit src
-  let isSpecial := isnan sp src || isinf sp src || isZero src
   let xw := max sp.e (addressBits sp.f) + 2
-  let biasedExp := getExponent sp src
-  let exponent :=
-    (if decide (biasedExp = BV.ofNat sp.e 0) then BV.ofNat xw 1
-     else biasedExp.resize false xw).sub (BV.ofNat xw sp.bias)
-  let expGeF := exponent.sge (BV.ofNat xw sp.f)
+  let exponent := rtiExponent sp src
   let magMaskU := BV.ofNat width (2 ^ (width - 1) - 1)
   let magnitude := srcU.band magMaskU
   let oneP := BV.ofNat width (onePacked sp)
@@ -113,7 +118,14 @@ def roundToIntegral (src rm : BV) : BV :=
     (if absLt1 then rbitLt1 else rbitGe1) (if absLt1 then stickyLt1 else stickyGe1)
   let masked := srcU.band lowMask.bnot
   let resultUint := if inc then masked.add unit else masked
-  let result := resultUint.extractbits 0 width
-  if isSpecial || expGeF then src else result
+  resultUint.extractbits 0 width
+
+/-- The final selection of `round_to_integral`; see `rtiExponent` and
+`rtiResult` for the rest. -/
+def roundToIntegral (src rm : BV) : BV :=
+  let isSpecial := isnan sp src || isinf sp src || isZero src
+  let xw := max sp.e (addressBits sp.f) + 2
+  let expGeF := (rtiExponent sp src).sge (BV.ofNat xw sp.f)
+  if isSpecial || expGeF then src else rtiResult sp src rm
 
 end FloatBv
