@@ -98,3 +98,10 @@ import Flattening
 -- saturating_add_sub
 #print axioms Flattening.saturatingAddSub_unsigned_enc
 #print axioms Flattening.saturatingAddSub_signed_enc
+
+-- the barrel shifter: arithmetic right shift and rotations
+#print axioms Flattening.shiftStages_rel
+#print axioms Flattening.shiftConst_aright_toInt
+#print axioms Flattening.shiftBv_aright_enc
+#print axioms Flattening.shiftBv_rotl_enc
+#print axioms Flattening.shiftBv_rotr_enc

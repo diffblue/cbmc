@@ -24,3 +24,4 @@ import Flattening.Proof.Divider
 import Flattening.Proof.Static
 import Flattening.Proof.SignedOverflow
 import Flattening.Proof.Saturate
+import Flattening.Proof.ShiftGen
