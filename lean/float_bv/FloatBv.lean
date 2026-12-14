@@ -9,3 +9,5 @@ import FloatBv.Spec.Integral
 import FloatBv.Impl.ToInteger
 import FloatBv.Proof.ToInteger
 import FloatBv.Impl.RoundToIntegral
+import FloatBv.Proof.Bits
+import FloatBv.Proof.RtiArith
