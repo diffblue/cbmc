@@ -16,6 +16,7 @@ Date: August 2022
 
 #include <langapi/language_util.h>
 
+#include "dfcc_contract_functions.h"
 #include "dfcc_utils.h"
 #include "dfcc_wrapper_program.h"
 

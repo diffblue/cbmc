@@ -30,7 +30,6 @@
 #include <util/c_types.h>
 
 #include <goto-symex/path_storage.h>
-#include <solvers/smt2_incremental/smt_to_smt2_string.h>
 
 #include <algorithm>
 #include <deque>

@@ -14,7 +14,6 @@ Date: February 2016
 #ifndef CPROVER_GOTO_INSTRUMENT_CONTRACTS_CONTRACTS_H
 #define CPROVER_GOTO_INSTRUMENT_CONTRACTS_CONTRACTS_H
 
-#include <util/message.h>
 #include <util/namespace.h>
 
 #include <goto-programs/goto_functions.h>
@@ -24,10 +23,11 @@ Date: February 2016
 
 #include "loop_contract_config.h"
 
-#include <map>
 #include <set>
 #include <string>
 #include <unordered_set>
+
+class messaget;
 
 #define FLAG_LOOP_CONTRACTS "apply-loop-contracts"
 #define HELP_LOOP_CONTRACTS                                                    \

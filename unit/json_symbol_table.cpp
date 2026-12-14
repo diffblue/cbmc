@@ -18,8 +18,6 @@
 #include <testing-utils/message.h>
 #include <testing-utils/use_catch.h>
 
-#include <iosfwd>
-
 class test_ui_message_handlert : public ui_message_handlert
 {
 public:

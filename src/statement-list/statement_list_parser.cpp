@@ -18,7 +18,6 @@ Author: Matthias Weiss, matthias.weiss@diffblue.com
 #include "statement_list_parse_tree_io.h"
 
 #include <algorithm>
-#include <iostream>
 #include <iterator>
 
 int statement_list_parsert::instance_count = 0;

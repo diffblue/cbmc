@@ -18,8 +18,6 @@ Author: Remi Delmas, delmasrd@amazon.com
 #include <util/message.h>
 #include <util/namespace.h>
 
-#include "dfcc_contract_mode.h"
-
 #include <set>
 
 class code_with_contract_typet;
@@ -28,6 +26,7 @@ class dfcc_instrumentt;
 class dfcc_libraryt;
 class dfcc_lift_memory_predicatest;
 class goto_modelt;
+enum class dfcc_contract_modet;
 
 /// \brief Generates the body of a wrapper function from a contract
 /// specified using requires, assigns, frees, ensures,

@@ -19,7 +19,6 @@ Author: Malte Mues <mail.mues@gmail.com>
 #include <util/string_utils.h>
 
 #include <climits>
-#include <cstdlib>
 
 gdb_value_extractort::gdb_value_extractort(
   const symbol_table_baset &symbol_table,

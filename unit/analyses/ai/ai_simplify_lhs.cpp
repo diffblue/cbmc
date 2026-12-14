@@ -13,7 +13,6 @@ Author: Diffblue Ltd.
 #include <util/c_types.h>
 #include <util/config.h>
 #include <util/simplify_expr.h>
-#include <util/ui_message.h>
 
 #include <analyses/ai_domain.h>
 #include <ansi-c/ansi_c_language.h>

@@ -8,8 +8,14 @@ Date: August 2022
 \*******************************************************************/
 #include "dfcc_contract_functions.h"
 
+#include <util/c_types.h>
 #include <util/mathematical_expr.h>
 #include <util/symbol.h>
+
+#include <goto-programs/goto_function.h>
+#include <goto-programs/goto_model.h>
+
+#include <goto-instrument/contracts/loop_contract_config.h>
 
 #include "dfcc_contract_clauses_codegen.h"
 #include "dfcc_instrument.h"

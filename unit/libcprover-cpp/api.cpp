@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 
-#include "../catch/catch.hpp"
+#include "../catch/catch.hpp" // IWYU pragma: keep
 
 class contains_in_ordert final
   : public Catch::MatcherBase<std::vector<std::string>>

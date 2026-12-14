@@ -9,7 +9,6 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "arith_tools.h"
 
 #include "c_types.h"
-#include "expr_util.h"
 #include "fixedbv.h"
 #include "ieee_float.h"
 #include "invariant.h"

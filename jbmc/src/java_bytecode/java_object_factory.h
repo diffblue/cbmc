@@ -73,14 +73,13 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <util/std_code.h>
 
-#include <ansi-c/allocate_objects.h>
-
 #include "nondet.h"
 
 class message_handlert;
 class select_pointer_typet;
 class symbol_table_baset;
 struct java_object_factory_parameterst;
+enum class lifetimet;
 
 exprt object_factory(
   const typet &type,

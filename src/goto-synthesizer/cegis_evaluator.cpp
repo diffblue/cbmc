@@ -12,7 +12,8 @@ Author: Qinheping Hu
 #include "cegis_evaluator.h"
 
 #include <util/arith_tools.h>
-#include <util/format_expr.h>
+
+#include "cegis_verifier.h"
 
 bool cegis_evaluatort::evaluate()
 {

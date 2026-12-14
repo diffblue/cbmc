@@ -14,7 +14,6 @@ Date: May 2007
 #include "irep_serialization.h"
 
 #include "exception_utils.h"
-#include "string_container.h"
 
 #include <climits>
 #include <iostream>

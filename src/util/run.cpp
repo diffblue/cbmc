@@ -27,7 +27,6 @@ Date: August 2012
 // clang-format on
 #else
 
-#  include <sys/stat.h>
 #  include <sys/wait.h>
 
 #  include <cctype>

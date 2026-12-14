@@ -14,7 +14,6 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "source_location.h"
 
 #include <functional>
-#include <iosfwd>
 #include <sstream>
 #include <string>
 

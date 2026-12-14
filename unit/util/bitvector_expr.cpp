@@ -5,7 +5,6 @@
 #include <util/bitvector_types.h>
 #include <util/cout_message.h>
 #include <util/mathematical_types.h>
-#include <util/namespace.h>
 #include <util/std_expr.h>
 
 #include <solvers/flattening/boolbv.h>

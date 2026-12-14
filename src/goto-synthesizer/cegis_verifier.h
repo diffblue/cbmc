@@ -17,11 +17,11 @@ Author: Qinheping Hu
 #include <goto-programs/goto_model.h>
 #include <goto-programs/loop_ids.h>
 
-#include <goto-checker/all_properties_verifier.h>
+#include <goto-checker/properties.h>
+#include <goto-instrument/contracts/utils.h>
 
-#include "synthesizer_utils.h"
-
-class messaget;
+class goto_tracet;
+class optionst;
 
 /// Formatted counterexample.
 class cext

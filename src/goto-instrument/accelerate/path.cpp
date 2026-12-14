@@ -11,8 +11,6 @@ Author: Matt Lewis
 
 #include "path.h"
 
-#include <goto-programs/goto_program.h>
-
 void output_path(
   const patht &path,
   std::ostream &str)

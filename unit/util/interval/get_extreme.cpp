@@ -7,7 +7,6 @@
 #include <util/bitvector_types.h>
 #include <util/interval.h>
 #include <util/mp_arith.h>
-#include <util/namespace.h>
 #include <util/simplify_expr.h>
 
 #include <testing-utils/empty_namespace.h>

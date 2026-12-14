@@ -8,7 +8,7 @@ Author: Remi Delmas, delmarsd@amazon.com
 
 #include "dfcc_swap_and_wrap.h"
 
-#include <goto-programs/remove_skip.h>
+#include <goto-programs/goto_model.h>
 
 #include "dfcc_contract_handler.h"
 #include "dfcc_instrument.h"

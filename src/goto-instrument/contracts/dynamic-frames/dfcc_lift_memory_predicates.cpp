@@ -13,6 +13,7 @@ Date: August 2022
 
 #include "dfcc_lift_memory_predicates.h"
 
+#include <util/c_types.h>
 #include <util/cprover_prefix.h>
 #include <util/format_expr.h>
 #include <util/graph.h>
@@ -22,8 +23,9 @@ Date: August 2022
 
 #include <goto-programs/goto_model.h>
 
+#include <goto-instrument/contracts/loop_contract_config.h>
+
 #include "dfcc_instrument.h"
-#include "dfcc_library.h"
 #include "dfcc_utils.h"
 
 dfcc_lift_memory_predicatest::dfcc_lift_memory_predicatest(

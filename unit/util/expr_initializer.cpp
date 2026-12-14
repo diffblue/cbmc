@@ -14,7 +14,6 @@
 #include <testing-utils/invariant.h>
 #include <testing-utils/use_catch.h>
 
-#include <iomanip>
 #include <sstream>
 
 /// Helper struct to hold useful test components.

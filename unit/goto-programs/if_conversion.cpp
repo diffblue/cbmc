@@ -8,9 +8,7 @@ Author: Michael Tautschnig
 
 #include <util/arith_tools.h>
 #include <util/bitvector_types.h>
-#include <util/c_types.h>
 #include <util/namespace.h>
-#include <util/std_code.h>
 #include <util/std_expr.h>
 #include <util/symbol_table.h>
 

@@ -15,20 +15,18 @@ Date: June 2023
 
 #include <util/c_types.h>
 #include <util/exception_utils.h>
-#include <util/expr_iterator.h>
-#include <util/format_expr.h>
-#include <util/pointer_expr.h>
+#include <util/json.h>
 #include <util/simplify_expr.h>
 #include <util/std_expr.h>
 #include <util/std_types.h>
 #include <util/string2int.h>
+#include <util/string_utils.h>
 #include <util/typecheck.h>
-
-#include <goto-programs/remove_unused_functions.h>
 
 #include <ansi-c/ansi_c_parser.h>
 #include <ansi-c/ansi_c_typecheck.h>
 #include <goto-instrument/contracts/utils.h>
+#include <json/json_parser.h>
 
 contracts_wranglert::contracts_wranglert(
   goto_modelt &goto_model,

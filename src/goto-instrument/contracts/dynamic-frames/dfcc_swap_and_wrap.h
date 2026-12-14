@@ -26,15 +26,11 @@ Author: Remi Delmas, delmasrd@amazon.com
 #include <map>
 #include <set>
 
-class conditional_target_group_exprt;
 class dfcc_contract_handlert;
 class dfcc_instrumentt;
 class dfcc_libraryt;
 class dfcc_spec_functionst;
 class goto_modelt;
-class message_handlert;
-class messaget;
-class symbolt;
 
 class dfcc_swap_and_wrapt
 {

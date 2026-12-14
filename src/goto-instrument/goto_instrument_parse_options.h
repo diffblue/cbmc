@@ -42,7 +42,6 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "uninitialized.h"
 
 #include "contracts/contracts.h"
-#include "contracts/contracts_wrangler.h"
 #include "contracts/dynamic-frames/dfcc.h"
 #include "wmm/weak_memory.h"
 

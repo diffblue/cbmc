@@ -8,15 +8,14 @@ Author: Matthias Weiss, matthias.weiss@diffblue.com
 
 #include "expr2statement_list.h"
 
-#include <ansi-c/expr2c.h>
-
 #include <util/namespace.h>
 #include <util/std_expr.h>
 #include <util/suffix.h>
 #include <util/symbol.h>
 
+#include <ansi-c/expr2c.h>
+
 #include <cstring>
-#include <iostream>
 
 /// STL code for an AND instruction.
 #define AND 'A'

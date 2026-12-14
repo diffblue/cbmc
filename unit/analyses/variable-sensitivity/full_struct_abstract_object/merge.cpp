@@ -7,7 +7,6 @@
 \*******************************************************************/
 
 #include <util/mathematical_types.h>
-#include <util/namespace.h>
 #include <util/std_expr.h>
 
 #include <analyses/variable-sensitivity/abstract_environment.h>

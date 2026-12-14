@@ -4,7 +4,6 @@
 #include <util/bitvector_expr.h>
 #include <util/bitvector_types.h>
 #include <util/c_types.h>
-#include <util/mathematical_types.h>
 #include <util/namespace.h>
 #include <util/simplify_expr.h>
 #include <util/symbol_table.h>

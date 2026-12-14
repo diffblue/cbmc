@@ -10,9 +10,7 @@ Date: February 2023
 
 #include <util/c_types.h>
 #include <util/expr_util.h>
-#include <util/fresh_symbol.h>
 #include <util/invariant.h>
-#include <util/mathematical_expr.h>
 #include <util/namespace.h>
 #include <util/pointer_expr.h>
 #include <util/pointer_offset_size.h>

@@ -8,8 +8,6 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "memory_info.h"
 
-#include "invariant.h"
-
 #ifdef __GLIBC__
 #  include <malloc.h>
 #elif defined(_WIN32)

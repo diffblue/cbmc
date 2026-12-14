@@ -22,12 +22,14 @@ Author: Qinheping Hu
 
 #include <analyses/local_may_alias.h>
 #include <analyses/natural_loops.h>
+#include <goto-checker/properties.h>
 #include <goto-instrument/contracts/cfg_info.h>
 #include <goto-instrument/contracts/utils.h>
 #include <goto-instrument/havoc_utils.h>
 #include <goto-instrument/loop_utils.h>
 
 #include "cegis_evaluator.h"
+#include "cegis_verifier.h"
 #include "expr_enumerator.h"
 
 // substitute all tmp_post variables with their origins in `expr`

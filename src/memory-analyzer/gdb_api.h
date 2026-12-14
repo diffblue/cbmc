@@ -17,7 +17,6 @@ Author: Malte Mues <mail.mues@gmail.com>
 
 #ifndef CPROVER_MEMORY_ANALYZER_GDB_API_H
 #define CPROVER_MEMORY_ANALYZER_GDB_API_H
-#include <unistd.h>
 
 #include <algorithm>
 #include <forward_list>

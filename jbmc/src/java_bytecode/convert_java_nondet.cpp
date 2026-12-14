@@ -14,6 +14,7 @@ Author: Reuben Thomas, reuben.thomas@diffblue.com
 #include <goto-programs/goto_model.h>
 #include <goto-programs/remove_skip.h>
 
+#include <ansi-c/allocate_objects.h>
 #include <ansi-c/goto-conversion/goto_convert.h>
 
 #include "java_object_factory.h" // gen_nondet_init

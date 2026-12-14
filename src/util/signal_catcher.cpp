@@ -13,7 +13,8 @@ Date:
 
 #if defined(_WIN32)
 #else
-#include <cstdlib>
+#  include <csignal>
+#  include <cstdlib>
 #endif
 
 // Here we have an instance of an ugly global object.

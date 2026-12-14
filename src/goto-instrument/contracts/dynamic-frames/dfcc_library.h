@@ -13,6 +13,7 @@ Author: Remi Delmas, delmasrd@amazon.com
 #define CPROVER_GOTO_INSTRUMENT_CONTRACTS_DYNAMIC_FRAMES_DFCC_LIBRARY_H
 
 #include <util/message.h>
+#include <util/symbol.h>
 
 #include <goto-programs/goto_instruction_code.h>
 
@@ -150,12 +151,7 @@ enum class dfcc_funt
 };
 
 class goto_modelt;
-class goto_functiont;
 class goto_programt;
-class message_handlert;
-class symbolt;
-class symbol_exprt;
-class typet;
 
 /// Class interface to library types and functions defined in
 /// `cprover_contracts.c`.

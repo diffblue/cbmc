@@ -17,18 +17,23 @@ Date: April 2023
 #ifndef CPROVER_GOTO_INSTRUMENT_CONTRACTS_DYNAMIC_FRAMES_DFCC_INSTRUMENT_LOOP_H
 #define CPROVER_GOTO_INSTRUMENT_CONTRACTS_DYNAMIC_FRAMES_DFCC_INSTRUMENT_LOOP_H
 
+#include <util/expr.h>
 #include <util/message.h>
+#include <util/namespace.h>
+#include <util/std_expr.h>
 
-#include <goto-programs/goto_model.h>
+#include <goto-programs/goto_functions.h>
+#include <goto-programs/goto_program.h>
 
-#include <analyses/local_may_alias.h>
+#include <set>
 
 class dfcc_spec_functionst;
 class dfcc_libraryt;
-class dfcc_instrumentt;
-class dfcc_spec_functionst;
 class dfcc_contract_clauses_codegent;
 class dfcc_cfg_infot;
+class goto_functiont;
+class goto_modelt;
+class symbol_table_baset;
 
 /// This class applies the loop contract transformation to a loop in a goto
 /// function.

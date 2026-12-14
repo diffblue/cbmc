@@ -14,13 +14,11 @@ Author: Qinheping Hu
 // NOLINTNEXTLINE(whitespace/line_length)
 #define CPROVER_GOTO_SYNTHESIZER_ENUMERATIVE_LOOP_CONTRACTS_SYNTHESIZER_H
 
-#include <util/options.h>
-
-#include "cegis_verifier.h"
 #include "loop_contracts_synthesizer_base.h"
 
 class messaget;
-class goto_modelt;
+class cext;
+class optionst;
 
 /// Enumerative loop contracts synthesizers.
 /// It is designed for `goto_model` containing only checks instrumented by

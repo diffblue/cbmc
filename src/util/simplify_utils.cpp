@@ -12,7 +12,6 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "c_types.h"
 #include "config.h"
 #include "endianness_map.h"
-#include "expr_util.h"
 #include "namespace.h"
 #include "pointer_expr.h"
 #include "pointer_offset_size.h"

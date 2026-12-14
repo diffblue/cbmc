@@ -5,11 +5,7 @@
 
 #include <util/parse_options.h>
 
-#include <libcprover-cpp/api_options.h>
-
-#include <memory>
 #include <string>
-#include <vector>
 
 // clang-format off
 #define GOTO_BMC_OPTIONS \

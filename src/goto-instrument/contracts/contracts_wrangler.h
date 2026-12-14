@@ -14,18 +14,17 @@ Date: June 2023
 #ifndef CPROVER_GOTO_INSTRUMENT_CONTRACTS_CONTRACTS_WRANGLER_H
 #define CPROVER_GOTO_INSTRUMENT_CONTRACTS_CONTRACTS_WRANGLER_H
 
-#include <util/message.h>
 #include <util/namespace.h>
 #include <util/replace_symbol.h>
-#include <util/string_utils.h>
-
-#include <goto-programs/goto_functions.h>
-#include <goto-programs/goto_model.h>
-
-#include <json/json_parser.h>
 
 #include <optional>
 #include <regex>
+
+class goto_functionst;
+class goto_modelt;
+class jsont;
+class message_handlert;
+class symbol_tablet;
 
 struct loop_contracts_clauset
 {

@@ -8,7 +8,6 @@
 
 #include <util/arith_tools.h>
 #include <util/bitvector_types.h>
-#include <util/namespace.h>
 
 #include <analyses/variable-sensitivity/variable_sensitivity_domain.h>
 #include <analyses/variable-sensitivity/variable_sensitivity_object_factory.h>

@@ -19,12 +19,8 @@ Date: March 2023
 
 #include <util/namespace.h>
 #include <util/std_expr.h>
-#include <util/symbol_table.h>
 
-#include <goto-programs/goto_model.h>
 #include <goto-programs/goto_program.h>
-
-#include <goto-instrument/contracts/loop_contract_config.h>
 
 #include <map>
 #include <set>
@@ -33,6 +29,8 @@ Date: March 2023
 class dfcc_libraryt;
 class goto_functiont;
 class message_handlert;
+class goto_modelt;
+struct loop_contract_configt;
 
 /// \brief Describes a single loop for the purpose of DFCC loop contract
 /// instrumentation.

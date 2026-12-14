@@ -12,7 +12,6 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "bitvector_expr.h"
 #include "byte_operators.h"
 #include "c_types.h"
-#include "config.h"
 #include "expr_iterator.h"
 #include "namespace.h"
 #include "pointer_expr.h"

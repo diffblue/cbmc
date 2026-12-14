@@ -9,8 +9,6 @@ Date: August 2022
 
 #include "dfcc_utils.h"
 
-#include <util/arith_tools.h>
-#include <util/c_types.h>
 #include <util/format_expr.h>
 #include <util/fresh_symbol.h>
 #include <util/message.h>
@@ -22,10 +20,7 @@ Date: August 2022
 #include <goto-programs/goto_inline.h>
 #include <goto-programs/goto_model.h>
 
-#include <ansi-c/goto-conversion/goto_convert_functions.h>
 #include <goto-instrument/contracts/inlining_decorator.h>
-#include <goto-instrument/contracts/utils.h>
-#include <linking/static_lifetime_init.h>
 
 #include <set>
 

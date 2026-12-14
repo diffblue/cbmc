@@ -87,7 +87,7 @@ TEST_CASE("Visiting smt_bit_vec_sortt.", "[core][smt2_incremental]")
 
 TEST_CASE("Visiting smt_array_sort.", "[core][smt2_incremental]")
 {
-  class : public smt_sort_const_downcast_visitort
+  class visitort : public smt_sort_const_downcast_visitort
   {
   public:
     bool bool_visited = false;
@@ -108,7 +108,8 @@ TEST_CASE("Visiting smt_array_sort.", "[core][smt2_incremental]")
     {
       array_visited = true;
     }
-  } visitor, visitor_second;
+  };
+  visitort visitor, visitor_second;
 
   smt_array_sortt{smt_bool_sortt{}, smt_bool_sortt{}}.accept(visitor);
   REQUIRE_FALSE(visitor.bool_visited);

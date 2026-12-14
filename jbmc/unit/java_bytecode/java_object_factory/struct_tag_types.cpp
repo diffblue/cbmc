@@ -7,13 +7,16 @@ Author: Diffblue Ltd.
 \*******************************************************************/
 
 #include <java-testing-utils/load_java_class.h>
+
+#include <util/expr_iterator.h>
+
+#include <ansi-c/allocate_objects.h>
 #include <java-testing-utils/require_goto_statements.h>
 #include <java_bytecode/java_bytecode_language.h>
 #include <java_bytecode/java_object_factory.h>
 #include <langapi/mode.h>
 #include <testing-utils/message.h>
 #include <testing-utils/use_catch.h>
-#include <util/expr_iterator.h>
 
 #include <algorithm>
 
