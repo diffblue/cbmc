@@ -26,14 +26,16 @@ Author: Daniel Kroening, kroening@kroening.com
 /// yet.
 static bool have_to_adjust_float_expressions(const exprt &expr)
 {
-  if(expr.id()==ID_floatbv_plus ||
-     expr.id()==ID_floatbv_minus ||
-     expr.id()==ID_floatbv_mult ||
-     expr.id()==ID_floatbv_div ||
-     expr.id()==ID_floatbv_div ||
-     expr.id()==ID_floatbv_rem ||
-     expr.id()==ID_floatbv_typecast)
+  // These are adjusted already, and so are their operands. floatbv_rem and
+  // floatbv_mod are not in this list: they have no rounding mode, but their
+  // operands may contain operations and conversions that need one.
+  if(
+    expr.id() == ID_floatbv_plus || expr.id() == ID_floatbv_minus ||
+    expr.id() == ID_floatbv_mult || expr.id() == ID_floatbv_div ||
+    expr.id() == ID_floatbv_typecast)
+  {
     return false;
+  }
 
   const typet &type = expr.type();
 

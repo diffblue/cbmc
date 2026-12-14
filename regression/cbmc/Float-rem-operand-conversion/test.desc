@@ -1,0 +1,12 @@
+CORE no-new-smt
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+adjust_float_expressions treated floatbv_rem as adjusted and did not look at
+its operands, so that the conversion of x to float stayed without a rounding
+mode, which the propositional back end ignores.
