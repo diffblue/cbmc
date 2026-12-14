@@ -7,7 +7,7 @@ output must mention only `propext`, `Classical.choice` and `Quot.sound`.
 
 This file is deliberately not part of the `Flattening` library; run it with
 
-    lake build && LEAN_PATH=.lake/build/lib/lean lean Axioms.lean
+    lake build && lake env lean Axioms.lean
 
 `.github/workflows/lean-proof.yaml` does that and fails if any other axiom
 appears.

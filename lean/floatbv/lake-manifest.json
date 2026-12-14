@@ -1,0 +1,14 @@
+{"version": "1.3.0",
+ "packagesDir": ".lake/packages",
+ "packages":
+ [{"type": "path",
+   "scope": "",
+   "name": "«flattening-proof»",
+   "manifestFile": "lake-manifest.json",
+   "inherited": false,
+   "dir": "../flattening",
+   "copy": false,
+   "configFile": "lakefile.toml"}],
+ "name": "«floatbv-proof»",
+ "lakeDir": ".lake",
+ "fixedToolchain": false}

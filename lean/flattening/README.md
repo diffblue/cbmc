@@ -29,7 +29,7 @@ builds offline; Mathlib is deliberately not used).
 
 ```bash
 cd lean/flattening && lake build                              # about 15 seconds, warning-free
-LEAN_PATH=.lake/build/lib/lean lean Axioms.lean               # axiom audit
+lake env lean Axioms.lean               # axiom audit
 ./check-drift.sh                                              # has the audited C++ moved?
 ./check-citations.sh                                          # where does each line citation point?
 ```

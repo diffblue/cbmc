@@ -24,6 +24,7 @@ jobs:
       PROOFS: >-
         lean/chc_solver
         lean/flattening
+        lean/floatbv
     steps:
       - uses: actions/checkout@v4
       - name: Install elan
@@ -62,7 +63,7 @@ jobs:
               echo "dependencies of its headline theorems"
               return 1
             fi
-            LEAN_PATH=.lake/build/lib/lean lean Axioms.lean |
+            lake env lean Axioms.lean |
               tee "$RUNNER_TEMP/axioms.log" || return 1
             # Only Lean's three standard axioms are acceptable; anything else,
             # in particular sorryAx, means the proof is incomplete.

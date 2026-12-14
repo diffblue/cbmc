@@ -1,0 +1,13 @@
+name = "floatbv-proof"
+defaultTargets = ["Floatbv"]
+
+# Lean core only, plus the bit-vector development next door (a path
+# dependency, so the build stays offline).  Mathlib is deliberately not used.
+
+[[require]]
+name = "flattening-proof"
+path = "../flattening"
+
+[[lean_lib]]
+name = "Floatbv"
+leanOptions = { autoImplicit = false }

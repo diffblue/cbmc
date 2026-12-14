@@ -10,6 +10,7 @@ Mathlib.
 |---|---|---|
 | [`chc_solver`](chc_solver) | the CHC engine of `cprover`: `src/cprover/solver.cpp`, `inductiveness.cpp`, `propagate.cpp`, `counterexample_found.cpp`, `generalization.cpp` | the obligation queue and the effort loop terminate; `SUCCESS` means the property holds, `REFUTED` means it fails, and neither depends on the generalization heuristic |
 | [`flattening`](flattening) | the bit-vector encodings of `src/solvers/flattening/bv_utils.cpp`: adders, comparisons, shifts, multipliers, dividers, and the no-overflow variants | for every width, each encoding computes what its name says and excludes exactly the assignments it is meant to (none, or those that overflow), for every `propt` back end and both clause encodings |
+| [`floatbv`](floatbv) | the IEEE 754 encoding of `src/solvers/floatbv/float_utils.cpp`, on top of `flattening` | so far: comparison and classification are IEEE's for every format; the rounder is modelled against an IEEE rounding specification |
 
 ## What a proof directory contains
 
