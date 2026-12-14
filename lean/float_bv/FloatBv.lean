@@ -18,3 +18,4 @@ import FloatBv.Proof.RoundToIntegral
 import FloatBv.Impl.Rounder
 import FloatBv.Proof.RounderBase
 import FloatBv.Proof.RounderNorm
+import FloatBv.Proof.RounderDenorm

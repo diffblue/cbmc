@@ -130,6 +130,22 @@ theorem toInt_add (k : Nat) (a b : BV) (hw : a.w = k + 1) (y : Int)
   rw [hbw, hw] at h3
   rw [Int.add_emod, ← h2, ← h3, ← Int.add_emod]
 
+theorem toInt_sub' (k : Nat) (a b : BV) (hw : a.w = k + 1) (y : Int)
+    (hy : y = a.toInt - b.toInt) (hbw : b.w = a.w) (hb : b.Wf) (hlo : -(2 ^ k : Int) ≤ y)
+    (hhi : y < 2 ^ k) :
+    (a.sub b).toInt = y ∧ (a.sub b).w = a.w := by
+  refine ⟨?_, rfl⟩
+  refine toInt_of_emod k (a.sub b) hw (Nat.mod_lt _ (Nat.two_pow_pos _)) y hlo hhi ?_
+  have h1 := sub_emod a b (by rw [← hbw]; exact hb)
+  rw [hw] at h1
+  show ((a.sub b).v : Int) % _ = _
+  rw [h1, hy]
+  have h2 := toInt_emod a
+  have h3 := toInt_emod b
+  rw [hw] at h2
+  rw [hbw, hw] at h3
+  rw [Int.sub_emod, ← h2, ← h3, ← Int.sub_emod]
+
 /-- Sign extension (`typecast_exprt` from a signed type to a wider type) keeps the
 signed value. -/
 theorem resize_toInt (a : BV) (w' : Nat) (h1 : 1 ≤ a.w) (h2 : a.w ≤ w') (wf : a.Wf) :
