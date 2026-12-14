@@ -334,6 +334,8 @@ bvt float_utilst::conversion(
   }
 }
 
+// Modelled in Lean: lean/floatbv/Floatbv/Impl/Classify.lean, fIsNormal.
+// Theorem: fIsNormal_enc (lean/floatbv/Floatbv/Proof/Fields.lean).
 literalt float_utilst::is_normal(const bvt &src)
 {
   return prop.land(
@@ -825,6 +827,9 @@ bvt float_utilst::rem(const bvt &src1, const bvt &src2)
     unpacked2.infinity, src1, sub(src1, mul(div(src1, src2), src2)));
 }
 
+// Modelled in Lean: lean/floatbv/Floatbv/Impl/Classify.lean, fNegate and fAbs.
+// Theorems: decode_fNegate, decode_fAbs
+// (lean/floatbv/Floatbv/Proof/Fields.lean).
 bvt float_utilst::negate(const bvt &src)
 {
   PRECONDITION(!src.empty());
@@ -842,6 +847,9 @@ bvt float_utilst::abs(const bvt &src)
   return result;
 }
 
+// Modelled in Lean: lean/floatbv/Floatbv/Impl/Classify.lean, relation. Theorem:
+// relation_enc (lean/floatbv/Floatbv/Proof/Relation.lean): IEEE comparison, for
+// every format.
 literalt float_utilst::relation(
   const bvt &src1,
   relt rel,
@@ -923,6 +931,10 @@ literalt float_utilst::relation(
   return const_literal(false);
 }
 
+// Modelled in Lean: lean/floatbv/Floatbv/Impl/Classify.lean, fIsZero,
+// fIsInfinity, fIsSignedInf, fIsNaN, exponentAllOnes, exponentAllZeros and
+// fractionAllZeros. Theorems: the matching *_enc
+// (lean/floatbv/Floatbv/Proof/Fields.lean).
 literalt float_utilst::is_zero(const bvt &src)
 {
   PRECONDITION(!src.empty());
@@ -1384,6 +1396,10 @@ void float_utilst::round_fraction(unbiased_floatt &result)
   }
 }
 
+// Modelled in Lean: lean/floatbv/Floatbv/Impl/Rounder.lean, roundExponent.
+// Note: overflow_to_inf below omits round_to_away, so an overflow rounds to the
+// largest finite value instead of infinity in round-ties-to-away; see finding
+// G1 in lean/floatbv/AUDIT.md.
 void float_utilst::round_exponent(unbiased_floatt &result)
 {
   PRECONDITION(result.exponent.size() >= spec.e);

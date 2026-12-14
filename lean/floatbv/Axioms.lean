@@ -1,0 +1,31 @@
+/-
+Module: Axiom audit
+
+Every line of output must mention only `propext`, `Classical.choice` and
+`Quot.sound`.  Run with
+
+    lake build && lake env lean Axioms.lean
+-/
+
+import Floatbv
+
+-- the magnitude order behind "this works due to the BIAS"
+#print axioms Floatbv.scaledMag_lt_iff
+#print axioms Floatbv.scaledMag_eq_iff
+#print axioms Floatbv.decode_cmp
+#print axioms Floatbv.rel_formula
+
+-- classification
+#print axioms Floatbv.exponentAllOnes_enc
+#print axioms Floatbv.exponentAllZeros_enc
+#print axioms Floatbv.fractionAllZeros_enc
+#print axioms Floatbv.fIsNaN_enc
+#print axioms Floatbv.fIsInfinity_enc
+#print axioms Floatbv.fIsSignedInf_enc
+#print axioms Floatbv.fIsZero_enc
+#print axioms Floatbv.fIsNormal_enc
+#print axioms Floatbv.decode_fNegate
+#print axioms Floatbv.decode_fAbs
+
+-- comparison
+#print axioms Floatbv.relation_enc
