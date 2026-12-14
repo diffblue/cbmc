@@ -25,6 +25,7 @@ jobs:
         lean/chc_solver
         lean/flattening
         lean/floatbv
+        lean/float_bv
     steps:
       - uses: actions/checkout@v4
       - name: Install elan
