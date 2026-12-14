@@ -487,4 +487,64 @@ theorem addXSpec_inf (z : Bool) (u1 u2 : UFloat) (hn1 : u1.NaN = false) (hn2 : u
     simp [hn1, hn2, hi1, hi2] at hnn hi ⊢ <;> simp [addXSpec] <;>
     (cases hs1 : u1.sign <;> cases hs2 : u2.sign <;> simp [hs1, hs2] at hnn ⊢)
 
+
+/-- `add_sub` after the unpacking, for unpacked operands of the shape `unpack` produces. -/
+theorem addSubUFloat_spec (b : RMBits) (rm : RM) (hb : b.Denotes rm) (u1 u2 : UFloat)
+    (h1 : AddSubOk sp u1) (h2 : AddSubOk sp u2)
+    (hlim : sp.f + 3 < 2 ^ addressBits (sp.f + 3) ∨ sp.e ≤ addressBits (sp.f + 3)) :
+    (rounder sp b (addSubUFloat sp u1 u2 b)).w = sp.width ∧
+    dec sp (rounder sp b (addSubUFloat sp u1 u2 b)) =
+      roundValC sp rm (addXSpec (decide (rm = .minusInf)) (ufVal u1) (ufVal u2)) := by
+  obtain ⟨sw, uA, uB, Sint, dt, d, hsw, huA, huB, hdt, hle, hd, hS, hfr, hexw, hexwf, hext, hNaN,
+    hInf, hZero, hSign⟩ := addSubUFloat_fields sp u1 u2 b h1 h2 hlim
+  generalize addSubUFloat sp u1 u2 b = r at *
+  by_cases hn : r.NaN = true
+  · obtain ⟨hw, hd1, -⟩ := addSub_rounder_nonfinite sp b r
+    refine ⟨hw, ?_⟩
+    rw [hd1 hn, addXSpec_nan _ u1 u2 (hNaN ▸ hn)]
+    rfl
+  · have hn' : r.NaN = false := by simpa using hn
+    by_cases hi : r.infinity = true
+    · obtain ⟨hw, -, hd2⟩ := addSub_rounder_nonfinite sp b r
+      refine ⟨hw, ?_⟩
+      rw [hd2 hn' hi]
+      have hnn : ¬ ((u1.infinity && u2.infinity && (u1.sign != u2.sign)) || (u1.NaN || u2.NaN)) = true := by
+        rw [← hNaN]; exact hn
+      have hn1 : u1.NaN = false := by simp at hnn; simp [hnn.2.1]
+      have hn2 : u2.NaN = false := by simp at hnn; simp [hnn.2.2]
+      rw [addXSpec_inf _ u1 u2 hn1 hn2 hnn (by rw [hInf, hn'] at hi; simpa using hi)]
+      rw [hSign, hi]
+      rfl
+    · have hi' : r.infinity = false := by simpa using hi
+      rw [hn'] at hNaN
+      rw [hi', hn'] at hInf
+      have hfl : u1.NaN = false ∧ u2.NaN = false ∧ u1.infinity = false ∧ u2.infinity = false := by
+        cases a : u1.NaN <;> cases b' : u2.NaN <;> cases c : u1.infinity <;> cases d' : u2.infinity <;>
+          simp [a, b', c, d'] at hNaN hInf ⊢
+      obtain ⟨hn1, hn2, hi1, hi2⟩ := hfl
+      have hSign' : r.sign = (if r.zero then
+          (if b.minusInf then uA.sign || uB.sign else uA.sign && uB.sign)
+          else (uA.sign != decide (Sint < 0))) := by
+        rw [hSign, hi']
+        cases sw
+        · rw [huA, huB]; simp
+        · rw [huA, huB]; simp [Bool.or_comm, Bool.and_comm]
+      cases sw
+      · have hA : uA = u1 := by rw [huA]; rfl
+        have hB : uB = u2 := by rw [huB]; rfl
+        subst hA hB
+        exact addSub_finite_core sp b rm hb r uA uB h1 h2 hn1 hi1 hn2 hi2 Sint dt d hdt hle hd hS hfr
+          hexw hexwf hext hn' hi' hZero hSign'
+      · have hA : uA = u2 := by rw [huA]; rfl
+        have hB : uB = u1 := by rw [huB]; rfl
+        rw [hA] at hdt hle hS hSign' hext
+        rw [hB] at hdt hle hS hSign'
+        have hu1 : ufVal u1 = .fin u1.sign u1.fraction.v (u1.exponent.toInt - ((u1.fraction.w : Int) - 1)) := by
+          unfold ufVal; simp [hn1, hi1]
+        have hu2 : ufVal u2 = .fin u2.sign u2.fraction.v (u2.exponent.toInt - ((u2.fraction.w : Int) - 1)) := by
+          unfold ufVal; simp [hn2, hi2]
+        rw [hu1, hu2, addXSpec_fin_comm, ← hu1, ← hu2]
+        exact addSub_finite_core sp b rm hb r u2 u1 h2 h1 hn2 hi2 hn1 hi1 Sint dt d hdt hle hd
+          (by rw [hS, addSub_bne_comm]) hfr hexw hexwf hext hn' hi' hZero hSign'
+
 end FloatBv
