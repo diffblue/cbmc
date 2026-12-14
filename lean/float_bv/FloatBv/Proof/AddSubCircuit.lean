@@ -265,4 +265,27 @@ theorem addSub_sum (A B f1e f2e fr0 : BV) (Sint : Int) (opp : Bool) (hAw : A.w =
     calc fr0.abs = ⟨fr0.abs.w, fr0.abs.v⟩ := rfl
       _ = ⟨sp.f + 6, Sint.natAbs⟩ := by rw [h2, hfw, h1]
 
+
+/-- The exponent of the result: the larger exponent plus two, in `e + 1` bits. -/
+theorem addSub_exp (e ex : BV) (hw : e.w = sp.e) (wf : e.Wf)
+    (hex : ex = (e.resize true (sp.e + 1)).add (BV.ofInt (sp.e + 1) 2)) :
+    ex.w = sp.e + 1 ∧ ex.Wf ∧ ex.toInt = e.toInt + 2 := by
+  have he := sp.he
+  obtain ⟨k0, hk0⟩ : ∃ k0, sp.e = k0 + 1 := ⟨sp.e - 1, by omega⟩
+  obtain ⟨a1, a2, a3⟩ := resize_toInt e (sp.e + 1) (by omega) (by omega) wf
+  have r1 := toInt_range k0 e (by omega) wf
+  have hI : (2 : Int) ^ (k0 + 1) = 2 * 2 ^ k0 := by rw [Int.pow_succ]; omega
+  have hk2 : (2 : Int) ≤ 2 ^ k0 := by
+    have : 2 ^ 1 ≤ 2 ^ k0 := Nat.pow_le_pow_right (by decide) (by omega)
+    exact_mod_cast this
+  have h2 : (BV.ofInt (sp.e + 1) 2).toInt = 2 := by
+    rw [hk0]; apply toInt_ofInt <;> omega
+  have hwf2 : (BV.ofInt (sp.e + 1) 2).Wf := BV.wf_ofInt _ _
+  have := toInt_add (k0 + 1) (e.resize true (sp.e + 1)) (BV.ofInt (sp.e + 1) 2) (by omega)
+    (e.toInt + 2) (by rw [a1, h2]) (by rw [a2]; rfl) (by omega) (by omega)
+  rw [hex]
+  refine ⟨?_, Nat.mod_lt _ (Nat.two_pow_pos _), this.1⟩
+  show (e.resize true (sp.e + 1)).w = _
+  exact a2
+
 end FloatBv
