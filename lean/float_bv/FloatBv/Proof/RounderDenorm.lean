@@ -166,6 +166,7 @@ theorem denormalizationShift_spec (fr ex : BV) (hfw : 1 ≤ fr.w) (wf : fr.Wf) (
     let W := fr.w + pad
     let A := fr.v * 2 ^ pad
     (denormalizationShift sp fr ex).1.w = W ∧ (denormalizationShift sp fr ex).2.w = ex.w + 1 ∧
+    (denormalizationShift sp fr ex).2.Wf ∧
     (1 - (sp.bias : Int) ≤ ex.toInt →
       (denormalizationShift sp fr ex).1 = ⟨W, A⟩ ∧
       (denormalizationShift sp fr ex).2.toInt = ex.toInt) ∧
@@ -206,13 +207,16 @@ theorem denormalizationShift_spec (fr ex : BV) (hfw : 1 ≤ fr.w) (wf : fr.Wf) (
   rw [hS]
   have hden := toInt_pos_iff dist hd2
   rw [hden]
-  refine ⟨?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · by_cases h : 0 < dist.toInt
     · simp only [h, decide_true, ite_true]; try rfl
     · simp only [h, decide_false, Bool.false_eq_true, ite_false]; try rfl
   · by_cases h : 0 < dist.toInt
     · simp only [h, decide_true, ite_true]; exact he2
     · simp only [h, decide_false, Bool.false_eq_true, ite_false]; exact he2
+  · by_cases h : 0 < dist.toInt
+    · simp only [h, decide_true, ite_true]; exact BV.wf_ofInt _ _
+    · simp only [h, decide_false, Bool.false_eq_true, ite_false]; exact he3
   · intro hE
     have h : ¬ 0 < dist.toInt := by omega
     simp only [h, decide_false, Bool.false_eq_true, ite_false]

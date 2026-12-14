@@ -344,13 +344,13 @@ theorem finish_spec (b : RMBits) (rm : RM) (hb : b.Denotes rm) (u : UFloat) (F :
     have hp1 : 2 ^ (sp.f + 1) = 2 * 2 ^ sp.f := by rw [Nat.pow_succ']
     have hle : 2 ^ sp.f ≤ 2 ^ (sp.f + 1) - 1 := by omega
     have hcond : (sp.maxExp : Int) - sp.bias ≤ Ed ∧ F ≠ 0 := hTc.mp rfl
-    simp only [hle, ite_true, hcond, and_self, ne_eq, not_false_eq_true, Bool.or_false, Bool.and_false]
+    simp only [hle, ite_true, hcond, and_self, ne_eq, not_false_eq_true]
     simp only [Bool.false_eq_true, ite_false, hmaxN]
     have : ((sp.maxExp : Int) - (sp.bias + 1) + sp.bias - 1).toNat = sp.maxExp - 2 := by omega
     rw [this]
   · have hTO : T = true → O = true := by
       intro hT; cases O <;> simp_all
-    simp only [hS, ite_false]
+    simp only [hS]
     -- the exponent of a non-overflowing result is the exponent itself
     have hEeEd : (T && O) = false → 2 ^ sp.f ≤ F →
         (ex.extractbits 0 sp.e).toInt = Ed ∧ 1 - (sp.bias : Int) ≤ Ed ∧
@@ -391,7 +391,7 @@ theorem finish_spec (b : RMBits) (rm : RM) (hb : b.Denotes rm) (u : UFloat) (F :
             have hT := hTc.mpr hh
             have := hTO hT
             simp_all
-          simp only [Bool.or_false, Bool.false_eq_true, ite_false, hnc, and_false]
+          simp only [Bool.or_false, Bool.false_eq_true, ite_false, hnc]
           by_cases h : 2 ^ sp.f ≤ F
           · have := (hEeEd hTOb h).1
             simp only [h, ite_true, this]
