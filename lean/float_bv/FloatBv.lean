@@ -26,3 +26,6 @@ import FloatBv.Proof.RounderCore
 import FloatBv.Proof.RounderMag
 import FloatBv.Proof.RounderPost
 import FloatBv.Proof.Rounder
+import FloatBv.Impl.Mul
+import FloatBv.Proof.MulScale
+import FloatBv.Proof.Mul

@@ -71,9 +71,19 @@ For every format `(f, e)` with `f ≥ 1`, `e ≥ 2`, and every operand of
   (the fraction and exponent after rounding, and when they overflow) and
   `Proof/RounderMag.lean` (they are `roundMag`).
 
+* `mul` is IEEE multiplication: for operands that unpack to values `a`
+  and `b` and mode literals that denote `rm`, the result decodes to
+  `roundValC` of the exact product `mulX a b` (`mul_spec`, `Proof/Mul.lean`):
+  NaN if an operand is NaN or for `0 * inf`, an infinity if an operand is
+  one, sign the exclusive or of the signs (also for zero), otherwise the
+  rounding of the exact product.  Hypothesis `f ≤ 2^e` (every IEEE format);
+  finding O5 says what happens beyond it.  `mul_roundMag_scale`
+  (`Proof/MulScale.lean`) says that rounding depends on the value
+  `M * 2^X` only.
+
 ## Not modelled
 
-`add_sub`, `mul`, `div`, `fma`, `conversion`, `from_signed_integer`,
+`add_sub`, `div`, `fma`, `conversion`, `from_signed_integer`,
 `from_unsigned_integer`, the `convert` dispatcher, and
 `float_approximation.cpp`.  `rounder_spec` is the theorem they are built
 on; it is not applied to them here.

@@ -61,3 +61,9 @@ import FloatBv
 #print axioms FloatBv.roundValC_eq_roundVal
 #print axioms FloatBv.roundValC_away_of_noOverflow
 #print axioms FloatBv.roundValC_away_overflow
+
+-- mul
+#print axioms FloatBv.mul_spec
+#print axioms FloatBv.mul_val
+#print axioms FloatBv.mul_roundMag_scale
+#print axioms FloatBv.mul_exponent

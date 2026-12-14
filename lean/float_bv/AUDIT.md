@@ -78,6 +78,38 @@ int main()
   `sticky_right_shift` are constants; assumption C2 (`README.md`) requires
   them to be below `2^31`, that is, exponent types of at most 29 bits.
 
+* **O5 — `mul` underflows to infinity when `f > 2^e` (exotic formats).**
+  `mul` forms the exponent `e1 + e2 + 1` at `e + 2` bits and `rounder`
+  extends it to `max(address_bits(f), e) + 1` bits before
+  `normalization_shift` extends it once more; this is too narrow for the
+  product of two tiny subnormals when the fraction is much wider than the
+  exponent: the exponent after the shift, `2 * (1 - bias) + 1 - (2f + 1)`,
+  falls below `-2^(ext - 1)`, wraps to a large positive number, and the
+  result is `+inf` instead of `0` (O4 states the condition; the sentence
+  there that the `mul` exponent arithmetic "stays far inside it" holds only
+  for `f ≤ 2^e`).  The smallest affected format found by running the
+  Lean model over `1 ≤ f < 300`, `2 ≤ e < 8` is `f = 15`, `e = 3`
+  (`__CPROVER_floatbv[19][15]`); no format of the C front end
+  (`_Float16`, `bfloat16`, `float`, `double`, `_Float128`) is affected.
+  `mul_spec` assumes `f ≤ 2^e` (`hfmt`), which is sufficient for `hfit`.
+  `float_utils.cpp` behaves the same (the SAT back end, default, gives the
+  same answer).  Reproducer, checked with the in-tree `cbmc`: `VERIFICATION
+  FAILED`, `z = +INFINITY`, with the SAT back end, `--smt2` and `--z3`;
+  the constant folder (`(fp_f15_e3_t)0x1p-17f * (fp_f15_e3_t)0x1p-17f`)
+  gives `0`:
+
+```c
+typedef __CPROVER_floatbv[19][15] fp_f15_e3_t; // f = 15, e = 3
+int main()
+{
+  fp_f15_e3_t x, y;
+  __CPROVER_assume(x == (fp_f15_e3_t)0x1p-17f); // smallest subnormal
+  __CPROVER_assume(y == (fp_f15_e3_t)0x1p-17f);
+  fp_f15_e3_t z = x * y; // 2^-34, rounds to 0
+  __CPROVER_assert(z == (fp_f15_e3_t)0.0f, "product underflows to zero");
+}
+```
+
 A differential check of the model against the C++ was run with
 `cbmc --z3` (the SMT-LIB back end, which bit-blasts floats through
 `float_bvt`): for every rounding mode, `__CPROVER_round_to_integralf(x, m)`
@@ -120,6 +152,7 @@ satisfies the integral-part, direction and tie properties for all
 | `unpack`, `float_bv.cpp:1820` | `unpack` | `unpack_spec`, `unpack_flags`, `unpack_fin` |
 | `pack`, `float_bv.cpp:1855` | `pack` | `pack_spec`, `dec_concat` (`Proof/RounderFinish`) |
 | `sticky_right_shift`, `float_bv.cpp:1889` | `stickyRightShift`, `stickyLoop` | `stickyLoop_spec` (`Proof/RounderDenorm`) |
+| `mul`, `float_bv.cpp:884` | `mul`, `mulUnpacked` (`Impl/Mul`) | `mul_spec` (`Proof/Mul`; G1, O5), `mul_val`, `mul_roundMag_scale` (`Proof/MulScale`) |
 
 ## 3. The operators (`Spec/ExprSem.lean`)
 
@@ -139,6 +172,6 @@ Conventions the model rests on, with where they were read off:
 
 ## 4. Not modelled
 
-`add_sub`, `mul`, `div`, `fma`, `conversion`, `from_signed_integer`,
+`add_sub`, `div`, `fma`, `conversion`, `from_signed_integer`,
 `from_unsigned_integer`, `convert` (the dispatcher),
 `rounding_mode_bitst` as a C++ class beyond `get`.  `float_approximation.cpp` is not modelled either.
