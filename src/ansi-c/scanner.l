@@ -1026,8 +1026,16 @@ enable_or_disable ("enable"|"disable")
                     return make_identifier();
                 }
 
-"__aligned"     { /* ignore */ }
-"__aligned__"   { /* ignore */ }
+  /* Neither GCC nor Clang has a keyword __aligned or __aligned__ (outside
+     __attribute__, see GCC_ATTRIBUTE2): they are ordinary identifiers, as in
+     the Linux kernel's `size_t __aligned;` (its __aligned(x) is a
+     function-like macro). */
+"__aligned" |
+"__aligned__"   { if(PARSER.mode==configt::ansi_ct::flavourt::GCC ||
+                     PARSER.mode==configt::ansi_ct::flavourt::CLANG)
+                    return make_identifier();
+                  /* else ignore */
+                }
 
 "__extension__" { /* ignore */ }
 

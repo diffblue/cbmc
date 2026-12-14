@@ -1,0 +1,13 @@
+CORE gcc-only
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Neither GCC nor Clang has a keyword __aligned or __aligned__: outside an
+attribute they are identifiers. The scanner ignored them, which made the
+declarations above syntax errors. Visual Studio mode keeps ignoring them,
+hence gcc-only.
