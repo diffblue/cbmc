@@ -3256,14 +3256,25 @@ exprt c_typecheck_baset::do_special_functions(
 
     typecheck_function_call_arguments(expr);
 
-    isnan_exprt isnan_expr(expr.arguments().front());
+    // __builtin_isnan is type-generic
+    const exprt &fp_value = expr.arguments().front();
+    if(fp_value.type().id() != ID_floatbv)
+    {
+      error().source_location = fp_value.source_location();
+      error() << "non-floating-point argument for " << identifier << eom;
+      throw 0;
+    }
+
+    isnan_exprt isnan_expr(fp_value);
     isnan_expr.add_source_location()=source_location;
 
     return typecast_exprt::conditional_cast(isnan_expr, expr.type());
   }
-  else if(identifier==CPROVER_PREFIX "isfinitef" ||
-          identifier==CPROVER_PREFIX "isfinited" ||
-          identifier==CPROVER_PREFIX "isfiniteld")
+  else if(
+    identifier == CPROVER_PREFIX "isfinitef" ||
+    identifier == CPROVER_PREFIX "isfinited" ||
+    identifier == CPROVER_PREFIX "isfiniteld" ||
+    identifier == "__builtin_isfinite")
   {
     if(expr.arguments().size()!=1)
     {
@@ -3274,7 +3285,16 @@ exprt c_typecheck_baset::do_special_functions(
 
     typecheck_function_call_arguments(expr);
 
-    isfinite_exprt isfinite_expr(expr.arguments().front());
+    // __builtin_isfinite is type-generic
+    const exprt &fp_value = expr.arguments().front();
+    if(fp_value.type().id() != ID_floatbv)
+    {
+      error().source_location = fp_value.source_location();
+      error() << "non-floating-point argument for " << identifier << eom;
+      throw 0;
+    }
+
+    isfinite_exprt isfinite_expr(fp_value);
     isfinite_expr.add_source_location()=source_location;
 
     return typecast_exprt::conditional_cast(isfinite_expr, expr.type());

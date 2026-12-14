@@ -208,14 +208,14 @@ int __builtin_iroundl(long double);
 int __builtin_isfinite();
 int __builtin_isgreater();
 int __builtin_isgreaterequal();
-int __builtin_isinf(double);
+int __builtin_isinf(); // this is type-generic
 int __builtin_isinf_sign();
 int __builtin_isinff(float);
 int __builtin_isinfl(long double);
 int __builtin_isless();
 int __builtin_islessequal();
 int __builtin_islessgreater();
-int __builtin_isnan(double);
+int __builtin_isnan(); // this is type-generic
 int __builtin_isnanf(float);
 int __builtin_isnanl(long double);
 int __builtin_isnormal();

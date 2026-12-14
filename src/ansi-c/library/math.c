@@ -230,7 +230,7 @@ int __builtin_isinff(float f)
   return __CPROVER_isinff(f);
 }
 
-/* FUNCTION: __builtin_isinf */
+/* FUNCTION: __builtin_isinfl */
 
 int __builtin_isinfl(long double ld)
 {
@@ -249,6 +249,13 @@ int __builtin_isnan(double d)
 int __builtin_isnanf(float f)
 {
   return __CPROVER_isnanf(f);
+}
+
+/* FUNCTION: __builtin_isnanl */
+
+int __builtin_isnanl(long double ld)
+{
+  return __CPROVER_isnanld(ld);
 }
 
 /* FUNCTION: __builtin_huge_valf */
