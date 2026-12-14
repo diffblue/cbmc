@@ -20,6 +20,20 @@ typedef signed long long __CPROVER_ssize_t;
 
 #define __CPROVER_constant_infinity_uint 1
 
+// CBMC's _Float128 (IEEE binary128): the system compiler's type of that
+// format, or long double if it has none, where the library check only
+// compiles the code
+#if defined(__clang__) && defined(__SIZEOF_FLOAT128__)
+// NOLINTNEXTLINE(readability/identifiers)
+__extension__ typedef __float128 __CPROVER_Float128;
+#elif !defined(__clang__) && defined(__FLT128_MAX__)
+// NOLINTNEXTLINE(readability/identifiers)
+__extension__ typedef _Float128 __CPROVER_Float128;
+#else
+// NOLINTNEXTLINE(readability/identifiers)
+typedef long double __CPROVER_Float128;
+#endif
+
 void *__CPROVER_allocate(__CPROVER_size_t size, __CPROVER_bool zero);
 void __CPROVER_deallocate(void *);
 extern const void *__CPROVER_deallocated;
