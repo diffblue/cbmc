@@ -12,6 +12,7 @@ Author: Kiro
 
 #include <util/cmdline.h>
 #include <util/config.h>
+#include <util/exception_utils.h>
 
 #include <testing-utils/use_catch.h>
 
@@ -108,6 +109,63 @@ TEST_CASE("Architecture macros are kept apart from -D options", "[core][util]")
   REQUIRE_FALSE(has_arch_define("_LP64"));
   REQUIRE(
     config.ansi_c.defines == std::list<std::string>{std::string{"FOO=1"}});
+
+  config.set(cmdlinet{});
+}
+
+TEST_CASE("Data model of Windows targets", "[core][util]")
+{
+  SECTION("64-bit Windows is LLP64 on arm64 as on x86_64")
+  {
+    for(const char *arch : {"x86_64", "arm64", "ia64"})
+    {
+      set_config({"--arch", arch, "--os", "windows"});
+      REQUIRE(config.ansi_c.long_int_width == 32);
+      REQUIRE(config.ansi_c.pointer_width == 64);
+      REQUIRE_FALSE(config.ansi_c.char_is_unsigned);
+      REQUIRE(config.ansi_c.wchar_t_width == 16);
+      REQUIRE(config.ansi_c.wchar_t_is_unsigned);
+      REQUIRE(config.ansi_c.long_double_width == 64);
+    }
+  }
+
+  SECTION("char is signed on 32-bit Windows on arm")
+  {
+    set_config({"--arch", "arm", "--os", "windows"});
+    REQUIRE(config.ansi_c.long_int_width == 32);
+    REQUIRE(config.ansi_c.pointer_width == 32);
+    REQUIRE_FALSE(config.ansi_c.char_is_unsigned);
+  }
+
+  SECTION("--unsigned-char still applies")
+  {
+    set_config({"--arch", "arm64", "--os", "windows", "--unsigned-char"});
+    REQUIRE(config.ansi_c.char_is_unsigned);
+  }
+
+  SECTION("MinGW on x86_64 has a 16-byte long double")
+  {
+    set_config({"--winx64", "--gcc"});
+    REQUIRE(config.ansi_c.long_int_width == 32);
+    REQUIRE(config.ansi_c.long_double_width == 128);
+  }
+
+  config.set(cmdlinet{});
+}
+
+TEST_CASE(
+  "Architectures that the Visual Studio flavour does not support",
+  "[core][util]")
+{
+  REQUIRE_THROWS_AS(
+    set_config({"--arch", "mips", "--os", "windows"}),
+    invalid_command_line_argument_exceptiont);
+  REQUIRE_THROWS_AS(
+    set_config({"--arch", "loongarch64", "--os", "windows"}),
+    invalid_command_line_argument_exceptiont);
+  // with GCC as the compiler for Windows, they are accepted
+  set_config({"--arch", "mips", "--os", "windows", "--gcc"});
+  REQUIRE(config.ansi_c.arch == "mips");
 
   config.set(cmdlinet{});
 }
