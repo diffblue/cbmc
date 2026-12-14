@@ -44,3 +44,20 @@ import FloatBv
 #print axioms FloatBv.rti_arith
 #print axioms FloatBv.roundUpB_lt1
 #print axioms FloatBv.roundUpB_ge1
+
+-- the rounder
+#print axioms FloatBv.normLoop_spec
+#print axioms FloatBv.normalizationShift_spec
+#print axioms FloatBv.stickyLoop_spec
+#print axioms FloatBv.denormalizationShift_spec
+#print axioms FloatBv.frd_spec
+#print axioms FloatBv.roundFraction_spec
+#print axioms FloatBv.pack_spec
+#print axioms FloatBv.bias_pack_spec
+#print axioms FloatBv.finish_spec
+#print axioms FloatBv.layer1
+#print axioms FloatBv.layer2
+#print axioms FloatBv.rounder_spec
+#print axioms FloatBv.roundValC_eq_roundVal
+#print axioms FloatBv.roundValC_away_of_noOverflow
+#print axioms FloatBv.roundValC_away_overflow
