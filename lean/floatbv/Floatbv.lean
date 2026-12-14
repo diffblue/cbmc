@@ -32,3 +32,7 @@ import Floatbv.Spec.AddSub
 import Floatbv.Impl.AddSub
 import Floatbv.Proof.AddSubMath
 import Floatbv.Proof.AddSubAlign
+import Floatbv.Proof.AddSubShift
+import Floatbv.Proof.AddSubSum
+import Floatbv.Proof.AddSubExp
+import Floatbv.Proof.AddSubFlags

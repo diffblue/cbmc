@@ -169,13 +169,9 @@ def addSubFlags (u1 u2 : UFloat) (s2b fsign : Lit) (fr ex : Bv) (s : P.St) : UFl
   ({ sign := sg.1, infinity := inf.1, zero := z.1, NaN := nan.1, fraction := fr, exponent := ex },
     sg.2)
 
-/-- `add_sub(src1, src2, subtract)`:
+/-- The part of `add_sub` after the operands are unpacked and the sign of
+the second one is flipped for a subtraction:
 ```cpp
-  unbiased_floatt unpacked1=unpack(src1);
-  unbiased_floatt unpacked2=unpack(src2);
-  // subtract?
-  if(subtract)
-    unpacked2.sign=!unpacked2.sign;
   ...
   // now add/sub them
   literalt subtract_lit=prop.lxor(unpacked1.sign, unpacked2.sign);
@@ -194,12 +190,8 @@ def addSubFlags (u1 u2 : UFloat) (s2b fsign : Lit) (fr ex : Bv) (s : P.St) : UFl
   return round_and_pack(result);
 ```
 -/
-def addSub (subtract : Bool) (src1 src2 : Bv) (s : P.St) : Bv × P.St :=
-  let r1 := unpack P sp src1 s
-  let r2 := unpack P sp src2 r1.2
-  let u1 := r1.1
-  let u2 := if subtract then { r2.1 with sign := r2.1.sign.not } else r2.1
-  let al := addSubAlign P sp u1 u2 r2.2
+def addSubCore (u1 u2 : UFloat) (s : P.St) : Bv × P.St :=
+  let al := addSubAlign P sp u1 u2 s
   let sh := addSubShiftStage P al.1.2.2.1 al.1.2.2.2.1 al.1.2.2.2.2 al.2
   let sl := P.lxor u1.sign u2.sign sh.2
   let sum := addSubLit P sh.1.1 sh.1.2 sl.1 sl.2
@@ -209,5 +201,20 @@ def addSub (subtract : Bool) (src1 src2 : Bv) (s : P.St) : Bv × P.St :=
     (buildConstant 2 (al.1.2.1.length + 1)) fr.2
   let res := addSubFlags P mb u1 u2 al.1.1 fsign fr.1 ex.1 ex.2
   roundAndPack P sp mb res.1 res.2
+
+/-- `add_sub(src1, src2, subtract)`:
+```cpp
+  unbiased_floatt unpacked1=unpack(src1);
+  unbiased_floatt unpacked2=unpack(src2);
+  // subtract?
+  if(subtract)
+    unpacked2.sign=!unpacked2.sign;
+```
+and then `addSubCore`. -/
+def addSub (subtract : Bool) (src1 src2 : Bv) (s : P.St) : Bv × P.St :=
+  let r1 := unpack P sp src1 s
+  let r2 := unpack P sp src2 r1.2
+  let u2 := if subtract then { r2.1 with sign := r2.1.sign.not } else r2.1
+  addSubCore P sp mb r1.1 u2 r2.2
 
 end Floatbv
