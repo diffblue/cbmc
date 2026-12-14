@@ -936,11 +936,11 @@ void goto_check_ct::integer_overflow_check(
       // Overflow on unary- on unsigned integers happens for all operands
       // that are not zero.
 
-      notequal_exprt not_eq_zero(
+      equal_exprt eq_zero(
         to_unary_minus_expr(expr).op(), to_unsignedbv_type(type).zero_expr());
 
       add_guarded_property(
-        not_eq_zero,
+        eq_zero,
         "arithmetic overflow on unsigned unary minus",
         "overflow",
         false, // fatal

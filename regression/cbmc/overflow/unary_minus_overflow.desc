@@ -5,6 +5,6 @@ unary_minus_overflow.c
 ^SIGNAL=0$
 ^\[.*\] line .* arithmetic overflow on signed unary minus in -x: FAILURE$
 ^\[.*\] line .* arithmetic overflow on signed unary minus in -\(x \+ 1\): SUCCESS$
-^\[.*\] line .* arithmetic overflow on unsigned unary minus in -a: SUCCESS$
-^\[.*\] line .* arithmetic overflow on unsigned unary minus in -b: FAILURE$
+^\[.*\] line .* arithmetic overflow on unsigned unary minus in -a: FAILURE$
+^\[.*\] line .* arithmetic overflow on unsigned unary minus in -b: SUCCESS$
 --
