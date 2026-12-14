@@ -547,4 +547,64 @@ theorem addSubUFloat_spec (b : RMBits) (rm : RM) (hb : b.Denotes rm) (u1 u2 : UF
         exact addSub_finite_core sp b rm hb r u2 u1 h2 h1 hn2 hi2 hn1 hi1 Sint dt d hdt hle hd
           (by rw [hS, addSub_bne_comm]) hfr hexw hexwf hext hn' hi' hZero hSign'
 
+
+/-! ### The unit of the exact value does not matter -/
+
+/-- The same exact value, written with `2^a` times the magnitude in a unit `2^a` finer. -/
+def scaleX : XVal → Nat → XVal
+  | .nan, _ => .nan
+  | .inf s, _ => .inf s
+  | .fin s M X, a => .fin s (M * 2 ^ a) (X - a)
+
+/-- The sum of two exact values is rounded the same whichever unit they are written in. -/
+theorem addXSpec_scale (rm : RM) (z : Bool) (x y : XVal) (a b : Nat) :
+    roundValC sp rm (addXSpec z (scaleX x a) (scaleX y b)) = roundValC sp rm (addXSpec z x y) := by
+  cases x with
+  | nan => simp [scaleX, addXSpec]
+  | inf s =>
+    cases y with
+    | nan => simp [scaleX, addXSpec]
+    | inf t => simp [scaleX, addXSpec]
+    | fin t N Y => simp [scaleX, addXSpec]
+  | fin s M X =>
+    cases y with
+    | nan => simp [scaleX, addXSpec]
+    | inf t => simp [scaleX, addXSpec]
+    | fin t N Y =>
+      simp only [scaleX, addXSpec]
+      obtain ⟨m, hm⟩ : ∃ m, m = min X Y := ⟨_, rfl⟩
+      obtain ⟨m', hm'⟩ : ∃ m', m' = min (X - a) (Y - b) := ⟨_, rfl⟩
+      rw [← hm, ← hm']
+      obtain ⟨c, hc⟩ : ∃ c : Nat, (c : Int) = m - m' := ⟨(m - m').toNat, by omega⟩
+      have hv : FVal.signedMag s (M * 2 ^ a * 2 ^ (X - a - m').toNat) +
+          FVal.signedMag t (N * 2 ^ b * 2 ^ (Y - b - m').toNat) =
+          (FVal.signedMag s (M * 2 ^ (X - m).toNat) + FVal.signedMag t (N * 2 ^ (Y - m).toNat)) * 2 ^ c := by
+        have e1 : M * 2 ^ a * 2 ^ (X - a - m').toNat = M * 2 ^ (X - m).toNat * 2 ^ c := by
+          rw [Nat.mul_assoc, Nat.mul_assoc, ← Nat.pow_add, ← Nat.pow_add]; congr 2; omega
+        have e2 : N * 2 ^ b * 2 ^ (Y - b - m').toNat = N * 2 ^ (Y - m).toNat * 2 ^ c := by
+          rw [Nat.mul_assoc, Nat.mul_assoc, ← Nat.pow_add, ← Nat.pow_add]; congr 2; omega
+        rw [e1, e2]
+        unfold FVal.signedMag
+        cases s <;> cases t <;> simp [Int.add_mul, Int.neg_mul]
+      rw [hv]
+      generalize FVal.signedMag s (M * 2 ^ (X - m).toNat) + FVal.signedMag t (N * 2 ^ (Y - m).toNat) = v
+      have hP : (0 : Int) < (2 : Int) ^ c := by exact_mod_cast Nat.two_pow_pos c
+      by_cases h0 : v = 0
+      · subst h0; simp [roundValC, roundMag]
+      · have hne : v * (2 : Int) ^ c ≠ 0 := by
+          intro h; exact h0 ((Int.mul_eq_zero.mp h).resolve_right (by omega))
+        have hsg : decide (v * (2 : Int) ^ c < 0) = decide (v < 0) := by
+          rcases Int.lt_or_le v 0 with h | h
+          · have : v * (2 : Int) ^ c < 0 := Int.mul_neg_of_neg_of_pos h hP
+            simp [h, this]
+          · have : 0 ≤ v * (2 : Int) ^ c := Int.mul_nonneg h (Int.le_of_lt hP)
+            simp [Int.not_lt.mpr h, Int.not_lt.mpr this]
+        have habs : (v * (2 : Int) ^ c).natAbs = v.natAbs * 2 ^ c := by
+          rw [Int.natAbs_mul]; simp
+        simp only [hne, h0, ite_false, hsg, habs, roundValC]
+        have := addSub_scale sp rm (decide (v < 0)) v.natAbs c m (by omega)
+        have hx : m - c = m' := by omega
+        rw [hx] at this
+        rw [this]
+
 end FloatBv
