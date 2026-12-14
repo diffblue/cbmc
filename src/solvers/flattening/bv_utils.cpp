@@ -527,8 +527,18 @@ bvt bv_utilst::adder_no_overflow(const bvt &op0, const bvt &op1)
 
 bvt bv_utilst::shift(const bvt &op, const shiftt s, const bvt &dist)
 {
-  std::size_t d=1, width=op.size();
+  std::size_t width = op.size();
   bvt result=op;
+
+  if(width == 0)
+    return result;
+
+  const bool is_rotate = s == shiftt::ROTATE_LEFT || s == shiftt::ROTATE_RIGHT;
+
+  // The distance of stage k is 2^k. This must not wrap around in
+  // std::size_t: for shifts, it saturates once it reaches the width
+  // (everything is shifted out); for rotates, it is kept modulo the width.
+  std::size_t d = is_rotate ? 1 % width : 1;
 
   for(std::size_t stage=0; stage<dist.size(); stage++)
   {
@@ -540,7 +550,10 @@ bvt bv_utilst::shift(const bvt &op, const shiftt s, const bvt &dist)
         result[i]=prop.lselect(dist[stage], tmp[i], result[i]);
     }
 
-    d=d<<1;
+    if(is_rotate)
+      d = (d * 2) % width; // d < width, so no overflow
+    else if(d < width)
+      d = d * 2;
   }
 
   return result;
