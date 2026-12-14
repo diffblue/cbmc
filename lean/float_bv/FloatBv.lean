@@ -26,3 +26,7 @@ import FloatBv.Proof.RounderCore
 import FloatBv.Proof.RounderMag
 import FloatBv.Proof.RounderPost
 import FloatBv.Proof.Rounder
+import FloatBv.Impl.AddSub
+import FloatBv.Proof.AddSubArith
+import FloatBv.Proof.AddSubCircuit
+import FloatBv.Proof.AddSub
