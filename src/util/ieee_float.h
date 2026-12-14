@@ -425,8 +425,10 @@ public:
   // performs conversion to IEEE floating point format,
   // with rounding.
   void from_integer(const mp_integer &i);
-  void from_base10(const mp_integer &exp, const mp_integer &frac);
-  void build(const mp_integer &exp, const mp_integer &frac);
+  /// Sets the value to \p fraction * 10^\p exponent, rounded.
+  void from_base10(const mp_integer &fraction, const mp_integer &exponent);
+  /// Sets the value to \p fraction * 2^\p exponent, rounded.
+  void build(const mp_integer &fraction, const mp_integer &exponent);
 
   // conversions
   void change_spec(const ieee_float_spect &dest_spec);
