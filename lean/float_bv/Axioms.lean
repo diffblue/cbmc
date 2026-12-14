@@ -61,3 +61,24 @@ import FloatBv
 #print axioms FloatBv.roundValC_eq_roundVal
 #print axioms FloatBv.roundValC_away_of_noOverflow
 #print axioms FloatBv.roundValC_away_overflow
+
+-- add_sub
+#print axioms FloatBv.addSub_scale
+#print axioms FloatBv.addSub_window
+#print axioms FloatBv.addSub_align
+#print axioms FloatBv.addSub_chain
+#print axioms FloatBv.addSub_core
+#print axioms FloatBv.addSub_subtractExponents
+#print axioms FloatBv.addSub_limit
+#print axioms FloatBv.addSub_distance
+#print axioms FloatBv.addSub_sticky
+#print axioms FloatBv.addSub_sum
+#print axioms FloatBv.addSub_exp
+#print axioms FloatBv.addSub_unpack_ok
+#print axioms FloatBv.addSub_rounder_nonfinite
+#print axioms FloatBv.addSub_finite_core
+#print axioms FloatBv.addSubUFloat_spec
+#print axioms FloatBv.addXSpec_scale
+#print axioms FloatBv.addSub_spec
+#print axioms FloatBv.addSub_fmt45_not_hlim
+#print axioms FloatBv.addSub_G3

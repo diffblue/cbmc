@@ -666,7 +666,7 @@ theorem addSub_unpack_scale (x : BV) (hx : x.w = sp.width) :
 /-- **`add_sub` is IEEE 754 addition and subtraction.**  For operands of `sp.width` bits that
 denote `a` and `b`, a rounding-mode operand of at least three bits that holds the code of
 `rmode`, and a format in which the alignment distance is not clamped too early (`hlim`, finding
-O5 of `AUDIT.md`), `add_sub(sub, x, y, rm)` decodes to the rounding (`roundValC`: IEEE rounding,
+G3 of `AUDIT.md`), `add_sub(sub, x, y, rm)` decodes to the rounding (`roundValC`: IEEE rounding,
 except for the overflow rule of finding G1) of the exact `a + b` or `a - b` of `addSubSpec`:
 NaN propagates, `inf - inf` is NaN, an exact zero sum is `+0` (`-0` in roundTowardNegative),
 except that `x + x` and `x - (-x)` keep the sign of `x`. -/
@@ -698,5 +698,67 @@ theorem addSub_spec (sub : Bool) (x y rm : BV) (rmode : RM) (hx : x.w = sp.width
     rw [hd]
     simp only [addSubSpec, ite_true]
     rw [addSub_toX_neg, hc, ha, ← addSub_scaleX_flip, addXSpec_scale, addSub_ufVal_flip]
+
+
+/-! ### Finding G3: the clamped distance of `limit_distance` -/
+
+/-- The format with 4 exponent bits and 5 fraction bits (`__CPROVER_floatbv[10][5]`), where
+`f + 3 = 8 = 2^3` and the exponent is wider than `address_bits (f + 3) = 3`. -/
+def addSubFmt45 : FSpec := ⟨5, 4, by decide, by decide⟩
+
+/-- In that format the hypothesis `hlim` of `addSub_spec` fails. -/
+theorem addSub_fmt45_not_hlim :
+    ¬ (addSubFmt45.f + 3 < 2 ^ addressBits (addSubFmt45.f + 3) ∨
+      addSubFmt45.e ≤ addressBits (addSubFmt45.f + 3)) := by
+  decide +kernel
+
+/-- Finding G3: `limit_distance` clamps the shift distance to `2^nb - 1`, which is `f + 2` when
+`f + 3 = 2^nb`, one short of the `f + 3` the alignment needs.  In the format above,
+`128 + (-0.984375)` in round-to-nearest-even (`x = 0b0_1110_00000`, `y = 0b1_0110_11111`) is
+`126`; the exact sum `127.015625` rounds to `128`. -/
+theorem addSub_G3 :
+    dec addSubFmt45 (addSub addSubFmt45 false ⟨10, 448⟩ ⟨10, 735⟩ ⟨3, 0⟩) ≠
+      roundValC addSubFmt45 .even
+        (addSubSpec addSubFmt45 .even false (dec addSubFmt45 ⟨10, 448⟩) (dec addSubFmt45 ⟨10, 735⟩)) := by
+  decide +kernel
+
+
+/-! ### The specification says what IEEE 754 says (sanity checks) -/
+
+theorem addSubSpec_nan_left (rm : RM) (sub : Bool) (b : FVal) :
+    addSubSpec sp rm sub .nan b = .nan := by
+  simp [addSubSpec, FVal.toX, addXSpec]
+
+theorem addSubSpec_nan_right (rm : RM) (sub : Bool) (a : FVal) :
+    addSubSpec sp rm sub a .nan = .nan := by
+  cases a <;> cases sub <;> simp [addSubSpec, FVal.toX, FVal.neg, addXSpec]
+
+/-- `inf - inf` is NaN. -/
+theorem addSubSpec_inf_sub_inf (rm : RM) (s : Bool) :
+    addSubSpec sp rm true (.inf s) (.inf s) = .nan := by
+  cases s <;> simp [addSubSpec, FVal.toX, FVal.neg, addXSpec]
+
+/-- `inf + inf` of equal signs is that infinity. -/
+theorem addSubSpec_inf_add_inf (rm : RM) (s : Bool) :
+    addSubSpec sp rm false (.inf s) (.inf s) = .inf s := by
+  simp [addSubSpec, FVal.toX, addXSpec]
+
+/-- `x - x` is `+0`, and `-0` in roundTowardNegative. -/
+theorem addSubSpec_sub_self (rm : RM) (s : Bool) (N : Nat) :
+    addSubSpec sp rm true (.fin s N) (.fin s N) = .fin (decide (rm = .minusInf)) 0 sp.qmin := by
+  cases s <;> simp [addSubSpec, FVal.toX, FVal.neg, addXSpec, FVal.signedMag] <;>
+    (intro h; exfalso; omega)
+
+/-- `x + (-x)` is `+0`, and `-0` in roundTowardNegative. -/
+theorem addSubSpec_add_neg (rm : RM) (s : Bool) (N : Nat) :
+    addSubSpec sp rm false (.fin s N) (.fin (!s) N) = .fin (decide (rm = .minusInf)) 0 sp.qmin := by
+  cases s <;> simp [addSubSpec, FVal.toX, addXSpec, FVal.signedMag] <;>
+    (intro h; exfalso; omega)
+
+/-- A zero sum of two zeros of the same sign keeps the sign (`-0 + -0 = -0`, `+0 - -0 = +0`). -/
+theorem addSubSpec_zero_same_sign (rm : RM) (s : Bool) :
+    addSubSpec sp rm false (.fin s 0) (.fin s 0) = .fin s 0 sp.qmin ∧
+    addSubSpec sp rm true (.fin s 0) (.fin (!s) 0) = .fin s 0 sp.qmin := by
+  cases s <;> simp [addSubSpec, FVal.toX, FVal.neg, addXSpec, FVal.signedMag]
 
 end FloatBv

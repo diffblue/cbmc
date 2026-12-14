@@ -693,6 +693,8 @@ exprt float_bvt::isnormal(
 }
 
 /// Subtracts the exponents
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/AddSub.lean, subtractExponents.
+// Theorem: addSub_subtractExponents (Proof/AddSubCircuit.lean).
 exprt float_bvt::subtract_exponents(
   const unbiased_floatt &src1,
   const unbiased_floatt &src2)
@@ -712,6 +714,8 @@ exprt float_bvt::subtract_exponents(
   return minus_exprt(extended_exponent1, extended_exponent2);
 }
 
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/AddSub.lean, addSub.
+// Theorem: addSub_spec (Proof/AddSub.lean): IEEE addition and subtraction.
 exprt float_bvt::add_sub(
   bool subtract,
   const exprt &op0,
@@ -858,6 +862,8 @@ exprt float_bvt::add_sub(
 }
 
 /// Limits the shift distance
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/AddSub.lean, limitDistance.
+// Theorem: addSub_limit, addSub_distance (Proof/AddSubCircuit.lean).
 exprt float_bvt::limit_distance(
   const exprt &dist,
   mp_integer limit)

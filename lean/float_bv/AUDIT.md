@@ -9,7 +9,7 @@ each citation with the line it points at.  Technique (A) of
 ### G1 — Overflow in round-ties-to-away rounds to the largest finite value, not to infinity
 
 ```cpp
-// float_bv.cpp:1730
+// float_bv.cpp:1736
     const or_exprt overflow_to_inf(
       rounding_mode_bits.round_to_even,
       or_exprt(
@@ -44,6 +44,59 @@ int main()
   __CPROVER_assert(__CPROVER_isinff(y), "overflow gives infinity");
 }
 ```
+
+### G3 — `add_sub` clamps the alignment distance one bit too early when `f + 3` is a power of two
+
+```cpp
+// float_bv.cpp:867
+exprt float_bvt::limit_distance(const exprt &dist, mp_integer limit)
+{
+  std::size_t nb_bits = address_bits(limit);
+  ...
+  return if_exprt(
+    upper_bits_zero,
+    lower_bits,
+    unsignedbv_typet(nb_bits).largest_expr());
+```
+
+`add_sub` calls `limit_distance(distance, spec.f + 3)` ("shifting more than f+3 bits is
+unnecessary") and the clamped distance is `2^nb_bits - 1` with `nb_bits = address_bits(f + 3)`,
+the least `nb` with `2^nb ≥ f + 3`.  When `f + 3 = 2^nb` the clamp is `f + 2`, and a smaller
+operand that is `f + 3` or more binary places below the larger one is shifted only `f + 2`
+places.  Its two top bits then survive instead of one sticky bit, so the aligned sum is up to
+two units of the guard position away from the exact sum, and under subtraction (the sum drops
+below a power of two, where the rounding position moves down one place) round-to-nearest
+rounds it to the wrong neighbour.  The clamp is only reached when the exponent field is wider
+than `nb` (otherwise the distance has at most `nb` bits and is never clamped), so the formats
+affected are those with `f + 3 = 2^nb` and `e > nb`: `f = 1` with `e ≥ 3`, `f = 5` with
+`e ≥ 4`, `f = 13` with `e ≥ 5`, `f = 29`, `f = 61`, ...  None of the IEEE interchange formats
+is among them (`f` = 10, 23, 52, 112 and bfloat16's 7).  `float_utils.cpp` has the same clamp
+(`float_utilst::limit_distance`, `float_utils.cpp:505`), and so the same defect; the Lean
+package `../floatbv` does not model `add_sub`.
+
+`addSub_spec` carries the hypothesis `hlim` (`f + 3 < 2^address_bits(f + 3)` or
+`e ≤ address_bits(f + 3)`), which excludes exactly these formats, and
+`addSub_fmt45_not_hlim`, `addSub_G3` (`Proof/AddSub.lean`) show that `hlim` fails for
+`__CPROVER_floatbv[10][5]` and that the model computes `126` where the correct result is
+`128`.  Reproducer, checked with the in-tree `cbmc` (`VERIFICATION FAILED` with `z = 126.0` with
+the SAT back end, with `--z3` and with `--smt2`), while the constant folder (the same
+expression with constant operands) gives `128`:
+
+```c
+typedef __CPROVER_floatbv[10][5] small_float; // 4 exponent bits (bias 7), 5 fraction bits
+
+int main()
+{
+  small_float x, y;
+  __CPROVER_assume(x >= (small_float)128.0 && x <= (small_float)128.0);
+  __CPROVER_assume(y >= (small_float)-0.984375 && y <= (small_float)-0.984375);
+  small_float z = x + y; // exactly 127.015625, which rounds to 128 (neighbours 126 and 128)
+  __CPROVER_assert(z == (small_float)128.0, "128 + (-0.984375) = 128");
+}
+```
+
+With `__CPROVER_floatbv[9][4]` (`f + 3 = 7`) and `y = -0.96875` the same program verifies in
+all three configurations.
 
 ### Observations
 
@@ -102,24 +155,27 @@ satisfies the integral-part, direction and tie properties for all
 | `round_up`, `float_bv.cpp:555` | `roundUpB` (`Impl/RoundToIntegral`) | `roundUpB_lt1`, `roundUpB_ge1` (`Proof/RoundToIntegral`, `Proof/RtiGe1`) |
 | `round_to_integral`, `float_bv.cpp:609` | `roundToIntegral`, `rtiExponent`, `rtiResult` | `roundToIntegral_spec` (`Proof/RoundToIntegral`) |
 | `isnormal`, `float_bv.cpp:686` | `isnormal` | `isnormal_eq` |
-| `relation`, `float_bv.cpp:1197` | `relation`, `relationBase` | `relation_spec` (`Proof/Relation`) |
-| `isinf`, `float_bv.cpp:1282` | `isinf` | `isinf_spec` |
-| `isfinite`, `float_bv.cpp:1293` | `isfinite` | `isfinite_spec` |
-| `get_exponent`, `float_bv.cpp:1303` | `getExponent` | `getExponent_eq` |
-| `get_fraction`, `float_bv.cpp:1313` | `getFraction` | `getFraction_eq` |
-| `isnan`, `float_bv.cpp:1322` | `isnan` | `isnan_spec` |
-| `normalization_shift`, `float_bv.cpp:1334` | `normalizationShift`, `normLoop` (`Impl/Rounder`) | `normalizationShift_spec`, `normLoop_spec` (`Proof/RounderNorm`) |
-| `denormalization_shift`, `float_bv.cpp:1392` | `denormalizationShift` | `denormalizationShift_spec` (`Proof/RounderDenorm`) |
-| `rounder`, `float_bv.cpp:1472` | `rounder` | `rounder_spec` (`Proof/Rounder`; G1) |
-| `fraction_rounding_decision`, `float_bv.cpp:1518` | `fractionRoundingDecision` | `frd_spec` (`Proof/RounderRound`) |
-| `round_fraction`, `float_bv.cpp:1584` | `roundFraction` | `roundFraction_spec` (`Proof/RounderRound`) |
-| `round_exponent`, `float_bv.cpp:1694` | `roundExponent` | `finish_spec` (`Proof/RounderFinish`; G1) |
-| `bias`, `float_bv.cpp:1762` | `bias` | `bias_pack_spec` (`Proof/RounderFinish`) |
-| `add_bias`, `float_bv.cpp:1796` | `addBias` | `bias_pack_spec`, `expField_eq` |
-| `sub_bias`, `float_bv.cpp:1808` | `subBias` (`Impl/Unpack`) | `subBias_toInt` (`Proof/Unpack`) |
-| `unpack`, `float_bv.cpp:1820` | `unpack` | `unpack_spec`, `unpack_flags`, `unpack_fin` |
-| `pack`, `float_bv.cpp:1855` | `pack` | `pack_spec`, `dec_concat` (`Proof/RounderFinish`) |
-| `sticky_right_shift`, `float_bv.cpp:1889` | `stickyRightShift`, `stickyLoop` | `stickyLoop_spec` (`Proof/RounderDenorm`) |
+| `relation`, `float_bv.cpp:1203` | `relation`, `relationBase` | `relation_spec` (`Proof/Relation`) |
+| `isinf`, `float_bv.cpp:1288` | `isinf` | `isinf_spec` |
+| `isfinite`, `float_bv.cpp:1299` | `isfinite` | `isfinite_spec` |
+| `get_exponent`, `float_bv.cpp:1309` | `getExponent` | `getExponent_eq` |
+| `get_fraction`, `float_bv.cpp:1319` | `getFraction` | `getFraction_eq` |
+| `isnan`, `float_bv.cpp:1328` | `isnan` | `isnan_spec` |
+| `normalization_shift`, `float_bv.cpp:1340` | `normalizationShift`, `normLoop` (`Impl/Rounder`) | `normalizationShift_spec`, `normLoop_spec` (`Proof/RounderNorm`) |
+| `denormalization_shift`, `float_bv.cpp:1398` | `denormalizationShift` | `denormalizationShift_spec` (`Proof/RounderDenorm`) |
+| `rounder`, `float_bv.cpp:1478` | `rounder` | `rounder_spec` (`Proof/Rounder`; G1) |
+| `fraction_rounding_decision`, `float_bv.cpp:1524` | `fractionRoundingDecision` | `frd_spec` (`Proof/RounderRound`) |
+| `round_fraction`, `float_bv.cpp:1590` | `roundFraction` | `roundFraction_spec` (`Proof/RounderRound`) |
+| `round_exponent`, `float_bv.cpp:1700` | `roundExponent` | `finish_spec` (`Proof/RounderFinish`; G1) |
+| `bias`, `float_bv.cpp:1768` | `bias` | `bias_pack_spec` (`Proof/RounderFinish`) |
+| `add_bias`, `float_bv.cpp:1802` | `addBias` | `bias_pack_spec`, `expField_eq` |
+| `sub_bias`, `float_bv.cpp:1814` | `subBias` (`Impl/Unpack`) | `subBias_toInt` (`Proof/Unpack`) |
+| `unpack`, `float_bv.cpp:1826` | `unpack` | `unpack_spec`, `unpack_flags`, `unpack_fin` |
+| `pack`, `float_bv.cpp:1861` | `pack` | `pack_spec`, `dec_concat` (`Proof/RounderFinish`) |
+| `sticky_right_shift`, `float_bv.cpp:1895` | `stickyRightShift`, `stickyLoop` | `stickyLoop_spec` (`Proof/RounderDenorm`) |
+| `subtract_exponents`, `float_bv.cpp:698` | `subtractExponents` (`Impl/AddSub`) | `addSub_subtractExponents` (`Proof/AddSubCircuit`) |
+| `add_sub`, `float_bv.cpp:719` | `addSub`, `addSubUnpacked`, `addSubUFloat` | `addSub_spec` (`Proof/AddSub`; G1, G3), `addSubUFloat_spec`, `addSub_finite_core`, `addSub_core` (`Proof/AddSubArith`) |
+| `limit_distance`, `float_bv.cpp:867` | `limitDistance` | `addSub_limit`, `addSub_distance` (`Proof/AddSubCircuit`; G3) |
 
 ## 3. The operators (`Spec/ExprSem.lean`)
 
@@ -139,6 +195,6 @@ Conventions the model rests on, with where they were read off:
 
 ## 4. Not modelled
 
-`add_sub`, `mul`, `div`, `fma`, `conversion`, `from_signed_integer`,
+`mul`, `div`, `fma`, `conversion`, `from_signed_integer`,
 `from_unsigned_integer`, `convert` (the dispatcher),
 `rounding_mode_bitst` as a C++ class beyond `get`.  `float_approximation.cpp` is not modelled either.

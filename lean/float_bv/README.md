@@ -71,12 +71,35 @@ For every format `(f, e)` with `f ≥ 1`, `e ≥ 2`, and every operand of
   (the fraction and exponent after rounding, and when they overflow) and
   `Proof/RounderMag.lean` (they are `roundMag`).
 
+* **`add_sub`** is IEEE 754 addition and subtraction (`addSub_spec`,
+  `Proof/AddSub.lean`; the model is `Impl/AddSub.lean`: `subtract_exponents`,
+  `limit_distance`, `add_sub`).  For operands of `spec.width()` bits that denote `a` and `b`, a
+  rounding-mode operand of at least three bits holding the code of a mode `m`, and a format
+  with `f + 3 < 2^address_bits(f + 3)` or `e ≤ address_bits(f + 3)` (hypothesis `hlim`;
+  **finding G3**: otherwise the alignment distance is clamped one too early), the result
+  decodes to `roundValC m` (the rounder's rounding, `roundVal` but for G1) of the exact `a + b`
+  or `a - b` of `addSubSpec`: NaN if an operand is NaN, `inf - inf` is NaN, an infinity
+  otherwise if an operand is one, and for finite operands the exact sum, with the sign of an
+  exact zero sum `+0` (`-0` in roundTowardNegative) except that equal-signed zeros and
+  `x + x`, `x - (-x)` keep the sign (§6.3, §6.1; `addSubSpec_*` check this reading of the
+  specification).  The proof has three parts.  *Arithmetic* (`Proof/AddSubArith.lean`, no
+  circuits): aligning the smaller operand with a sticky bit in its lowest place is either exact
+  or leaves an odd sum within one unit of the exact one, and rounding the odd sum equals
+  rounding the exact sum (`addSub_window`; `addSub_scale` is that `roundMag` does not depend on
+  the unit; `addSub_align`, `addSub_core` put them together for the sum or difference of the
+  magnitudes, signs included).  *Stages* (`Proof/AddSubCircuit.lean`): `subtract_exponents`,
+  `limit_distance`, the shift distance, the stickied smaller operand and the signed sum with
+  its absolute value are those numbers.  *Assembly* (`Proof/AddSub.lean`): the flags, the sign
+  of the result and the operand swap, NaN and infinity passing through `rounder` whatever the
+  fraction and exponent hold (`addSub_rounder_nonfinite`), `rounder_spec` for finite results
+  (`addSubUFloat_spec`), and the unit of `unpack` against `FVal.toX` (`addXSpec_scale`).
+
 ## Not modelled
 
-`add_sub`, `mul`, `div`, `fma`, `conversion`, `from_signed_integer`,
+`mul`, `div`, `fma`, `conversion`, `from_signed_integer`,
 `from_unsigned_integer`, the `convert` dispatcher, and
 `float_approximation.cpp`.  `rounder_spec` is the theorem they are built
-on; it is not applied to them here.
+on; `add_sub` applies it.
 
 ## Specification
 
