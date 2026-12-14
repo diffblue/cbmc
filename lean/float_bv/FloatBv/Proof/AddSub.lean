@@ -227,4 +227,264 @@ theorem addSubUFloat_fields (u1 u2 : UFloat) (b : RMBits) (h1 : AddSubOk sp u1)
       simp [BV.ofNat]
     · unfold addSubUFloat; dsimp only; simp only [hs, hst, Bool.false_eq_true, ite_false]
 
+
+/-! ### NaN and infinity pass through the rounder whatever the rest of the record holds -/
+
+theorem addSub_roundFraction_flags (b : RMBits) (u : UFloat) :
+    (roundFraction sp b u).NaN = u.NaN ∧ (roundFraction sp b u).infinity = u.infinity ∧
+    (roundFraction sp b u).sign = u.sign := by
+  unfold roundFraction
+  by_cases h1 : u.fraction.w < sp.f + 1
+  · rw [ite_pos' h1]; exact ⟨rfl, rfl, rfl⟩
+  · rw [ite_neg' h1]
+    by_cases h2 : u.fraction.w = sp.f + 1
+    · rw [ite_pos' h2]; exact ⟨rfl, rfl, rfl⟩
+    · rw [ite_neg' h2]; exact ⟨rfl, rfl, rfl⟩
+
+theorem addSub_roundExponent_flags (b : RMBits) (u : UFloat) :
+    (roundExponent sp b u).NaN = u.NaN ∧ (roundExponent sp b u).sign = u.sign ∧
+    (u.infinity = true → (roundExponent sp b u).infinity = true) := by
+  unfold roundExponent
+  by_cases h : u.exponent.w = sp.e
+  · rw [ite_pos' h]; exact ⟨rfl, rfl, fun h => h⟩
+  · rw [ite_neg' h]
+    exact ⟨rfl, rfl, fun h => by simp [h]⟩
+
+/-- A NaN or an infinity comes out of `rounder` as such, whatever the fraction and the exponent. -/
+theorem addSub_rounder_nonfinite (b : RMBits) (u : UFloat) :
+    (rounder sp b u).w = sp.width ∧ (u.NaN = true → dec sp (rounder sp b u) = FVal.nan) ∧
+    (u.NaN = false → u.infinity = true → dec sp (rounder sp b u) = FVal.inf u.sign) := by
+  have hrd := rounder_def sp b u
+  generalize hX : roundExponent sp b (roundFraction sp b
+      { sign := u.sign, infinity := u.infinity, zero := false, NaN := u.NaN,
+        fraction := (denormalizationShift sp (normalizationShift u.fraction (rounderEx0 sp u)).1
+          (normalizationShift u.fraction (rounderEx0 sp u)).2).1,
+        exponent := (denormalizationShift sp (normalizationShift u.fraction (rounderEx0 sp u)).1
+          (normalizationShift u.fraction (rounderEx0 sp u)).2).2 }) = X at hrd
+  obtain ⟨hf1, hf2, hf3⟩ := addSub_roundFraction_flags sp b
+      { sign := u.sign, infinity := u.infinity, zero := false, NaN := u.NaN,
+        fraction := (denormalizationShift sp (normalizationShift u.fraction (rounderEx0 sp u)).1
+          (normalizationShift u.fraction (rounderEx0 sp u)).2).1,
+        exponent := (denormalizationShift sp (normalizationShift u.fraction (rounderEx0 sp u)).1
+          (normalizationShift u.fraction (rounderEx0 sp u)).2).2 }
+  obtain ⟨he1, he2, he3⟩ := addSub_roundExponent_flags sp b (roundFraction sp b
+      { sign := u.sign, infinity := u.infinity, zero := false, NaN := u.NaN,
+        fraction := (denormalizationShift sp (normalizationShift u.fraction (rounderEx0 sp u)).1
+          (normalizationShift u.fraction (rounderEx0 sp u)).2).1,
+        exponent := (denormalizationShift sp (normalizationShift u.fraction (rounderEx0 sp u)).1
+          (normalizationShift u.fraction (rounderEx0 sp u)).2).2 })
+  rw [hX] at he1 he2 he3
+  simp only [] at hf1 hf2 hf3
+  rw [hf1] at he1
+  rw [hf3] at he2
+  rw [hf2] at he3
+  have hbn : (bias sp X).NaN = X.NaN := rfl
+  have hbi : (bias sp X).infinity = X.infinity := rfl
+  have hbs : (bias sp X).sign = X.sign := rfl
+  have hfw : (bias sp X).fraction.w = sp.f := by
+    unfold bias; simp only []; rfl
+  have hew : (bias sp X).exponent.w = sp.e := by
+    unfold bias; simp only []
+    split
+    · rfl
+    · unfold addBias BV.add; exact resize_w _ _ _
+  have hfwf : (bias sp X).fraction.Wf := by
+    unfold bias BV.extractbits BV.Wf; simp only []; exact Nat.mod_lt _ (Nat.two_pow_pos _)
+  have hewf : (bias sp X).exponent.Wf := by
+    unfold bias; simp only []
+    split
+    · exact BV.wf_ofNat _ _
+    · unfold addBias BV.add BV.Wf; simp only [resize_w]; exact Nat.mod_lt _ (Nat.two_pow_pos _)
+  obtain ⟨hw, hd⟩ := pack_spec sp (bias sp X) hfw hew hfwf hewf
+  refine ⟨by rw [hrd]; exact hw, fun hn => ?_, fun hn hi => ?_⟩
+  · rw [hrd, hd, hbn, he1, hn]; simp
+  · rw [hrd, hd, hbn, hbi, hbs, he1, hn, he2]
+    have : X.infinity = true := he3 hi
+    simp [this]
+
+
+/-! ### The specification -/
+
+/-- IEEE 754 §6.3 and §6.1: the exact sum of two exact values, before rounding.  `negZero` says
+whether an exact zero sum of operands of opposite signs is `-0` (roundTowardNegative) or `+0`.
+Finite values are `(-1)^s * M * 2^X`; the sum is given in the smaller unit. -/
+def addXSpec (negZero : Bool) : XVal → XVal → XVal
+  | .nan, _ => .nan
+  | .inf _, .nan => .nan
+  | .fin _ _ _, .nan => .nan
+  | .inf s, .inf t => if s = t then .inf s else .nan
+  | .inf s, .fin _ _ _ => .inf s
+  | .fin _ _ _, .inf t => .inf t
+  | .fin s M X, .fin t N Y =>
+    let m := min X Y
+    let v : Int := FVal.signedMag s (M * 2 ^ (X - m).toNat) + FVal.signedMag t (N * 2 ^ (Y - m).toNat)
+    if v = 0 then .fin (if s = t then s else negZero) 0 m else .fin (decide (v < 0)) v.natAbs m
+
+theorem addSub_hfit (u : UFloat) (hfw : u.fraction.w = sp.f + 6) (hex1 : 1 ≤ u.exponent.w)
+    (wfe : u.exponent.Wf) (E : Int) (hE : u.exponent.toInt = E + 2)
+    (hlo : 1 - (sp.bias : Int) ≤ E) :
+    -(2 ^ (rounderExt sp u - 1) : Int) ≤ u.exponent.toInt - ((u.fraction.w : Int) - 1) := by
+  obtain ⟨-, -, hw3, -⟩ := rounderEx0_spec sp u hex1 wfe
+  have hext : (rounderEx0 sp u).w + 1 ≤ rounderExt sp u := Nat.le_max_right _ _
+  have he := sp.he
+  have hab := addressBits_spec sp.f
+  have hW1 : 2 ^ (sp.e + 1) ≤ 2 ^ (rounderExt sp u - 1) :=
+    Nat.pow_le_pow_right (by decide) (by have := Nat.le_max_right (addressBits sp.f) sp.e; omega)
+  have hW2 : 2 ^ (addressBits sp.f + 1) ≤ 2 ^ (rounderExt sp u - 1) :=
+    Nat.pow_le_pow_right (by decide) (by have := Nat.le_max_left (addressBits sp.f) sp.e; omega)
+  have hb : sp.bias + 1 = 2 ^ (sp.e - 1) := by
+    obtain ⟨k, hk⟩ : ∃ k, sp.e = k + 1 := ⟨sp.e - 1, by omega⟩
+    exact bias_k sp k hk |>.trans (by rw [hk]; rfl)
+  have e1 : 2 ^ (sp.e + 1) = 4 * 2 ^ (sp.e - 1) := by
+    rw [show sp.e + 1 = (sp.e - 1) + 2 by omega, Nat.pow_add]; omega
+  have e2 : 2 ^ (addressBits sp.f + 1) = 2 * 2 ^ addressBits sp.f := by rw [Nat.pow_succ']
+  have hA2 : 2 ≤ 2 ^ (sp.e - 1) := by
+    have : 2 ^ 1 ≤ 2 ^ (sp.e - 1) := Nat.pow_le_pow_right (by decide) (by omega)
+    simpa using this
+  rw [hfw, hE]
+  have : (2 ^ (rounderExt sp u - 1) : Int) = ((2 ^ (rounderExt sp u - 1) : Nat) : Int) := by
+    push_cast; rfl
+  rw [this]
+  have h' : sp.bias + sp.f + 2 ≤ 2 ^ (rounderExt sp u - 1) := by omega
+  omega
+
+
+theorem addSubQ_lt (P d n : Nat) (hP : P < 2 ^ n) (hn : 1 ≤ n) : addSubQ P d < 2 ^ n := by
+  unfold addSubQ
+  apply Nat.or_lt_two_pow
+  · exact Nat.lt_of_le_of_lt (Nat.div_le_self _ _) hP
+  · cases decide (P % 2 ^ d ≠ 0) <;> simp <;> omega
+
+theorem addXSpec_fin_comm (z : Bool) (s t : Bool) (M N : Nat) (X Y : Int) :
+    addXSpec z (.fin s M X) (.fin t N Y) = addXSpec z (.fin t N Y) (.fin s M X) := by
+  simp only [addXSpec]
+  have h1 : min X Y = min Y X := Int.min_comm X Y
+  have h2 : FVal.signedMag s (M * 2 ^ (X - min X Y).toNat) + FVal.signedMag t (N * 2 ^ (Y - min X Y).toNat) =
+      FVal.signedMag t (N * 2 ^ (Y - min Y X).toNat) + FVal.signedMag s (M * 2 ^ (X - min Y X).toNat) := by
+    rw [h1]; exact Int.add_comm _ _
+  rw [h1] at *
+  rw [h2]
+  have h3 : (s = t) ↔ (t = s) := ⟨Eq.symm, Eq.symm⟩
+  by_cases hv : FVal.signedMag t (N * 2 ^ (Y - min Y X).toNat) + FVal.signedMag s (M * 2 ^ (X - min Y X).toNat) = 0
+  · simp only [hv, ite_true]
+    by_cases hst : s = t
+    · subst hst; simp
+    · have : ¬ t = s := fun h => hst h.symm
+      simp [hst, this]
+  · simp only [hv, ite_false]
+
+/-- The arithmetic of `add_sub` for two finite operands, the one with the larger exponent
+first. -/
+theorem addSub_finite_core (b : RMBits) (rm : RM) (hb : b.Denotes rm) (r uA uB : UFloat)
+    (hA : AddSubOk sp uA) (hB : AddSubOk sp uB) (hnA : uA.NaN = false) (hiA : uA.infinity = false)
+    (hnB : uB.NaN = false) (hiB : uB.infinity = false) (Sint : Int) (dt d : Nat)
+    (hdt : (dt : Int) = uA.exponent.toInt - uB.exponent.toInt)
+    (_hle : uB.exponent.toInt ≤ uA.exponent.toInt) (hd : d = dt ∨ (sp.f + 3 ≤ d ∧ d ≤ dt))
+    (hS : Sint = if uA.sign != uB.sign then ((uA.fraction.v * 8 : Nat) : Int) - (addSubQ (uB.fraction.v * 8) d : Nat)
+        else ((uA.fraction.v * 8 : Nat) : Int) + (addSubQ (uB.fraction.v * 8) d : Nat))
+    (hfr : r.fraction = ⟨sp.f + 6, Sint.natAbs⟩) (hexw : r.exponent.w = sp.e + 1)
+    (hexwf : r.exponent.Wf) (hext : r.exponent.toInt = uA.exponent.toInt + 2)
+    (hNaN : r.NaN = false) (hInf : r.infinity = false)
+    (hZero : r.zero = (!(r.infinity || r.NaN) && decide (Sint.natAbs = 0)))
+    (hSign : r.sign = (if r.zero then
+      (if b.minusInf then uA.sign || uB.sign else uA.sign && uB.sign)
+      else (uA.sign != decide (Sint < 0)))) :
+    (rounder sp b r).w = sp.width ∧
+    dec sp (rounder sp b r) =
+      roundValC sp rm (addXSpec (decide (rm = .minusInf)) (ufVal uA) (ufVal uB)) := by
+  obtain ⟨hfwA, hfwfA, hewA, hewfA, hfinA⟩ := hA
+  obtain ⟨hfwB, hfwfB, hewB, hewfB, hfinB⟩ := hB
+  obtain ⟨hloA, hidA⟩ := hfinA hnA hiA
+  obtain ⟨hloB, -⟩ := hfinB hnB hiB
+  have hfw6 : r.fraction.w = sp.f + 6 := by rw [hfr]
+  have hex1 : 1 ≤ r.exponent.w := by omega
+  -- the sum is below `2^(f+6)`
+  have hQ := addSubQ_lt (uB.fraction.v * 8) d (sp.f + 4) (by
+    obtain ⟨a, ha⟩ : ∃ a, a = 2 ^ sp.f := ⟨_, rfl⟩
+    have e1 : 2 ^ (sp.f + 1) = 2 * a := by rw [ha, Nat.pow_succ']
+    have e4 : 2 ^ (sp.f + 4) = 16 * a := by rw [ha, Nat.pow_add]; omega
+    omega) (by omega)
+  have hwff : r.fraction.Wf := by
+    rw [hfr]; show Sint.natAbs < 2 ^ (sp.f + 6)
+    obtain ⟨a, ha⟩ : ∃ a, a = 2 ^ sp.f := ⟨_, rfl⟩
+    have e1 : 2 ^ (sp.f + 1) = 2 * a := by rw [ha, Nat.pow_succ']
+    have e4 : 2 ^ (sp.f + 4) = 16 * a := by rw [ha, Nat.pow_add]; omega
+    have e6 : 2 ^ (sp.f + 6) = 64 * a := by rw [ha, Nat.pow_add]; omega
+    rw [hS]
+    cases (uA.sign != uB.sign) <;> simp <;> omega
+  obtain ⟨hw, hdec⟩ := rounder_spec sp b rm hb r (by omega) hwff hex1 hexwf
+    (addSub_hfit sp r hfw6 hex1 hexwf uA.exponent.toInt hext hloA)
+  refine ⟨hw, ?_⟩
+  rw [hdec]
+  -- the values
+  have hvr : ufVal r = XVal.fin r.sign Sint.natAbs (uA.exponent.toInt - sp.f - 3) := by
+    unfold ufVal
+    rw [hNaN, hInf]
+    simp only [Bool.false_eq_true, ite_false, hfr, hext]
+    congr 1
+    push_cast; omega
+  have hvA : ufVal uA = XVal.fin uA.sign uA.fraction.v (uA.exponent.toInt - sp.f) := by
+    unfold ufVal
+    rw [hnA, hiA]
+    simp only [Bool.false_eq_true, ite_false, hfwA]
+    rw [show ((sp.f + 1 : Nat) : Int) - 1 = sp.f by omega]
+  have hvB : ufVal uB = XVal.fin uB.sign uB.fraction.v (uB.exponent.toInt - sp.f) := by
+    unfold ufVal
+    rw [hnB, hiB]
+    simp only [Bool.false_eq_true, ite_false, hfwB]
+    rw [show ((sp.f + 1 : Nat) : Int) - 1 = sp.f by omega]
+  obtain ⟨v, hvdef⟩ : ∃ v : Int, v = FVal.signedMag uA.sign (uA.fraction.v * 2 ^ dt) +
+      FVal.signedMag uB.sign uB.fraction.v := ⟨_, rfl⟩
+  obtain ⟨hcore1, hcore2⟩ := addSub_core sp rm uA.sign uB.sign uA.fraction.v uB.fraction.v dt d
+    (uB.exponent.toInt - sp.f) hfwfA hfwfB hd (fun h => hidA (by omega)) Sint v hS hvdef
+  have hm : min (uA.exponent.toInt - sp.f) (uB.exponent.toInt - sp.f) = uB.exponent.toInt - sp.f :=
+    Int.min_eq_right (by omega)
+  have e1 : (uA.exponent.toInt - sp.f - (uB.exponent.toInt - sp.f)).toNat = dt := by omega
+  have e2 : (uB.exponent.toInt - sp.f - (uB.exponent.toInt - sp.f)).toNat = 0 := by omega
+  rw [hvr, hvA, hvB]
+  simp only [addXSpec, hm, e1, e2, Nat.pow_zero, Nat.mul_one]
+  obtain ⟨hbe, hbz, hbp, hbm, hba⟩ := hb
+  rw [← hvdef]
+  by_cases hv : v = 0
+  · have hS0 : Sint = 0 := hcore1.mpr hv
+    have hz : r.zero = true := by rw [hZero, hNaN, hInf, hS0]; simp
+    have hsg : r.sign = (if uA.sign = uB.sign then uA.sign else decide (rm = .minusInf)) := by
+      rw [hSign, hz, hbm]
+      cases uA.sign <;> cases uB.sign <;> simp
+    simp only [hv, ite_true, hS0, hsg]
+    simp [roundValC, roundMag]
+  · obtain ⟨hs1, hs2⟩ := hcore2 hv
+    have hSne : Sint ≠ 0 := fun h => hv (hcore1.mp h)
+    have hz : r.zero = false := by
+      rw [hZero, hNaN, hInf]; simp [hSne]
+    have hsg : r.sign = decide (v < 0) := by
+      rw [hSign, hz]; simpa using hs1.symm
+    simp only [hv, ite_false]
+    rw [hsg]
+    have hx : uB.exponent.toInt - sp.f + dt - 3 = uA.exponent.toInt - sp.f - 3 := by omega
+    have hs2' : roundMag sp rm (decide (v < 0)) Sint.natAbs (uA.exponent.toInt - sp.f - 3) =
+        roundMag sp rm (decide (v < 0)) v.natAbs (uB.exponent.toInt - sp.f) := by
+      rw [hs2, hx]
+    simp only [roundValC, hs2']
+
+
+theorem addSub_bne_comm (a b : Bool) : (a != b) = (b != a) := by cases a <;> cases b <;> rfl
+
+theorem addXSpec_nan (z : Bool) (u1 u2 : UFloat)
+    (h : ((u1.infinity && u2.infinity && (u1.sign != u2.sign)) || (u1.NaN || u2.NaN)) = true) :
+    addXSpec z (ufVal u1) (ufVal u2) = .nan := by
+  unfold ufVal
+  cases hn1 : u1.NaN <;> cases hn2 : u2.NaN <;> cases hi1 : u1.infinity <;> cases hi2 : u2.infinity <;>
+    simp [hn1, hn2, hi1, hi2] at h ⊢ <;> simp [addXSpec] <;>
+    (cases hs1 : u1.sign <;> cases hs2 : u2.sign <;> simp [hs1, hs2] at h ⊢)
+
+theorem addXSpec_inf (z : Bool) (u1 u2 : UFloat) (hn1 : u1.NaN = false) (hn2 : u2.NaN = false)
+    (hnn : ¬ ((u1.infinity && u2.infinity && (u1.sign != u2.sign)) || (u1.NaN || u2.NaN)) = true)
+    (hi : (u1.infinity || u2.infinity) = true) :
+    addXSpec z (ufVal u1) (ufVal u2) = .inf (if u1.infinity then u1.sign else u2.sign) := by
+  unfold ufVal
+  cases hi1 : u1.infinity <;> cases hi2 : u2.infinity <;>
+    simp [hn1, hn2, hi1, hi2] at hnn hi ⊢ <;> simp [addXSpec] <;>
+    (cases hs1 : u1.sign <;> cases hs2 : u2.sign <;> simp [hs1, hs2] at hnn ⊢)
+
 end FloatBv
