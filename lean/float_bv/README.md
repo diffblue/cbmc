@@ -1,0 +1,78 @@
+# Lean proof: the expression-level IEEE 754 encoding `float_bvt`
+
+A machine-checked model of `src/solvers/floatbv/float_bv.cpp`, the
+`exprt`-level twin of `float_utils.cpp`: instead of emitting literals it
+builds bit-vector expressions that the SMT back end or `boolbvt` converts
+later.  It is checked against the same IEEE specification as
+[`../floatbv`](../floatbv) (`decode`, `FVal`, `relSpec`, the unpacked-value
+specification; a path dependency, which builds on
+[`../flattening`](../flattening); Lean core only, builds offline).
+
+```bash
+cd lean/float_bv && lake build           # warning-free
+lake env lean Axioms.lean                # axiom audit
+./check-citations.sh                     # where does each line citation point?
+```
+
+## What is proved
+
+For every format `(f, e)` with `f ≥ 1`, `e ≥ 2`, and every operand of
+`spec.width()` bits (`dec sp a` is the value its pattern denotes):
+
+* the classification tests `isnan`, `isinf`, `isfinite`, `is_zero`,
+  `isnormal`, `exponent_all_ones`, `exponent_all_zeros`,
+  `fraction_all_zeros` and `sign_bit` are the corresponding properties of
+  the value (`Proof/Classify.lean`);
+* `abs` clears the sign and negation flips it (`abs_spec`,
+  `negation_spec`);
+* `relation(x, rel, y)` is IEEE comparison for `<`, `<=`, `=`, `>`, `>=`
+  (`relation_spec`, the statement of `relation_enc` in `../floatbv`), and
+  `is_equal` is IEEE equality (`Proof/Relation.lean`);
+* `unpack` is exact: the flags are those of the value, and the fraction
+  with its hidden bit times the power of two of the signed exponent is the
+  value, as in `../floatbv/Floatbv/Spec/Unpacked.lean` (`unpack_spec`,
+  `unpack_flags`, `unpack_fin`; `Proof/Unpack.lean`);
+* `to_integer` truncates toward zero: for a finite operand whose integer
+  part fits the destination width it returns that integer, negated for a
+  negative operand and a signed destination, modulo `2^dest_width`
+  (`toInteger_spec`, `Proof/ToInteger.lean`);
+* `rounding_mode_bitst::get` is one-hot for the mode (`rmBits_get`);
+* `round_to_integral` (with `round_up`) is IEEE roundToIntegral in the
+  mode the rounding-mode operand holds: NaN and infinities are unchanged,
+  a finite value is rounded to an integer, keeping its sign (`-0.3`
+  rounds to `-0`), and a round up past the largest finite value is an
+  infinity (`roundToIntegral_spec`, `Proof/RoundToIntegral.lean`;
+  specification `rtiSpec`, `Spec/Integral.lean`).  The proof covers
+  `|x| < 1` (`rti_lt1`), `1 ≤ |x| < 2^f` (`rti_ge1`, with the carry into
+  the exponent field, `rti_arith`) and the values that are already
+  integral (`spec_fixed`).
+
+## Not modelled
+
+`add_sub`, `mul`, `div`, `fma`, `conversion`, `from_signed_integer`,
+`from_unsigned_integer`, `rounder` and its helpers, `bias`, `pack`, the
+`convert` dispatcher, and `float_approximation.cpp`.
+
+## Specification
+
+`../floatbv/Floatbv/Spec/Format.lean` (what a pattern denotes) and
+`Spec/Round.lean`, reused as they are.  `Spec/ExprSem.lean` is the
+meaning of the `exprt` operators; `Spec/Integral.lean` is `floorMag`, the
+integer part of an exact value.
+
+## Assumptions
+
+* **C1** — operators evaluate as `boolbvt` converts them
+  (`Spec/ExprSem.lean`, header and `AUDIT.md` section 3); the generic
+  `irept` machinery is not modelled.
+* **C2** — shift distances are below `2^31` (constant) and at most 64 bits
+  wide (symbolic); beyond that finding F1 of `../flattening/AUDIT.md`
+  applies.  `float_bv.cpp` stays far below both.
+* **C3** — the rounding-mode operand is at least three bits wide, so that
+  the five mode constants are distinct (`rmBits_get`), and holds one of
+  the five modes.
+* **C4** — `to_integer` of NaN and infinity is unspecified (undefined
+  behaviour in C); the rounding-mode operand is not consulted
+  (`AUDIT.md`, O1).
+* **C5** — `extractbit_exprt` out of range is a fresh variable in
+  `boolbvt`; every use in the modelled functions is in range.

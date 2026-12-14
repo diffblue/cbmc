@@ -207,6 +207,8 @@ ieee_float_spect float_bvt::get_spec(const exprt &expr)
   return ieee_float_spect(type);
 }
 
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/Classify.lean, abs.
+// Theorem: abs_spec (Proof/Classify.lean): clears the sign of the value.
 exprt float_bvt::abs(const exprt &op, const ieee_float_spect &spec)
 {
   // we mask away the sign bit, which is the most significant bit
@@ -217,6 +219,8 @@ exprt float_bvt::abs(const exprt &op, const ieee_float_spect &spec)
   return bitand_exprt(op, mask);
 }
 
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/Classify.lean, negation.
+// Theorem: negation_spec (Proof/Classify.lean): flips the sign of the value.
 exprt float_bvt::negation(const exprt &op, const ieee_float_spect &spec)
 {
   // we flip the sign bit with an xor
@@ -227,6 +231,8 @@ exprt float_bvt::negation(const exprt &op, const ieee_float_spect &spec)
   return bitxor_exprt(op, mask);
 }
 
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/Classify.lean, isEqual.
+// Theorem: isEqual_spec (Proof/Relation.lean): IEEE equality.
 exprt float_bvt::is_equal(
   const exprt &src0,
   const exprt &src1,
@@ -249,6 +255,8 @@ exprt float_bvt::is_equal(
     not_exprt(nan));
 }
 
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/Classify.lean, isZero.
+// Theorem: isZero_spec (Proof/Classify.lean).
 exprt float_bvt::is_zero(const exprt &src)
 {
   // we mask away the sign bit, which is the most significant bit
@@ -265,6 +273,8 @@ exprt float_bvt::is_zero(const exprt &src)
   return equal_exprt(bitand_exprt(src, mask), z.to_expr());
 }
 
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/Classify.lean, exponentAllOnes.
+// Theorem: exponentAllOnes_eq (Proof/Classify.lean).
 exprt float_bvt::exponent_all_ones(
   const exprt &src,
   const ieee_float_spect &spec)
@@ -274,6 +284,8 @@ exprt float_bvt::exponent_all_ones(
   return equal_exprt(exponent, all_ones);
 }
 
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/Classify.lean, exponentAllZeros.
+// Theorem: exponentAllZeros_eq (Proof/Classify.lean).
 exprt float_bvt::exponent_all_zeros(
   const exprt &src,
   const ieee_float_spect &spec)
@@ -283,6 +295,8 @@ exprt float_bvt::exponent_all_zeros(
   return equal_exprt(exponent, all_zeros);
 }
 
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/Classify.lean, fractionAllZeros.
+// Theorem: fractionAllZeros_eq (Proof/Classify.lean).
 exprt float_bvt::fraction_all_zeros(
   const exprt &src,
   const ieee_float_spect &spec)
@@ -293,6 +307,8 @@ exprt float_bvt::fraction_all_zeros(
   return equal_exprt(fraction, all_zeros);
 }
 
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/Classify.lean, RMBits.get.
+// Theorem: rmBits_get (Proof/Classify.lean): one-hot for the mode.
 void float_bvt::rounding_mode_bitst::get(const exprt &rm)
 {
   exprt round_to_even_const=from_integer(ieee_floatt::ROUND_TO_EVEN, rm.type());
@@ -311,6 +327,8 @@ void float_bvt::rounding_mode_bitst::get(const exprt &rm)
   round_to_away = equal_exprt(rm, round_to_away_const);
 }
 
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/Classify.lean, signBit.
+// Theorem: signBit_spec (Proof/Classify.lean).
 exprt float_bvt::sign_bit(const exprt &op)
 {
   const bitvector_typet &bv_type=to_bitvector_type(op.type());
@@ -378,6 +396,9 @@ exprt float_bvt::to_unsigned_integer(
   return to_integer(src, dest_width, false, rm, spec);
 }
 
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/ToInteger.lean, toInteger.
+// Theorem: toInteger_spec (Proof/ToInteger.lean): truncation toward zero; the
+// rounding-mode operand is not used.
 exprt float_bvt::to_integer(
   const exprt &src,
   std::size_t dest_width,
@@ -529,6 +550,8 @@ exprt float_bvt::conversion(
   }
 }
 
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/RoundToIntegral.lean,
+// roundUpB.
 exprt float_bvt::round_up(
   const rounding_mode_bitst &rounding_mode_bits,
   const exprt &sign,
@@ -551,6 +574,8 @@ exprt float_bvt::round_up(
           false_exprt{}}}}};
 }
 
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/RoundToIntegral.lean,
+// roundToIntegral.
 /// Round a floating-point value to integral.
 ///
 /// The result is computed on the packed representation: clear the
@@ -656,6 +681,8 @@ exprt float_bvt::round_to_integral(
   return if_exprt{or_exprt{is_special, exp_ge_f}, src, result};
 }
 
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/Classify.lean, isnormal.
+// Theorem: isnormal_eq (Proof/Classify.lean).
 exprt float_bvt::isnormal(
   const exprt &src,
   const ieee_float_spect &spec)
@@ -1165,6 +1192,8 @@ exprt float_bvt::fma(
   return rounder(result, rm, spec);
 }
 
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/Classify.lean, relation.
+// Theorem: relation_spec (Proof/Relation.lean): IEEE comparison.
 exprt float_bvt::relation(
   const exprt &src1,
   relt rel,
@@ -1248,6 +1277,8 @@ exprt float_bvt::relation(
   return false_exprt();
 }
 
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/Classify.lean, isinf.
+// Theorem: isinf_spec (Proof/Classify.lean).
 exprt float_bvt::isinf(
   const exprt &src,
   const ieee_float_spect &spec)
@@ -1257,6 +1288,8 @@ exprt float_bvt::isinf(
     fraction_all_zeros(src, spec));
 }
 
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/Classify.lean, isfinite.
+// Theorem: isfinite_spec (Proof/Classify.lean).
 exprt float_bvt::isfinite(
   const exprt &src,
   const ieee_float_spect &spec)
@@ -1264,6 +1297,8 @@ exprt float_bvt::isfinite(
   return not_exprt(or_exprt(isinf(src, spec), isnan(src, spec)));
 }
 
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/Classify.lean, getExponent.
+// Theorem: getExponent_eq (Proof/Classify.lean).
 /// Gets the unbiased exponent in a floating-point bit-vector
 exprt float_bvt::get_exponent(
   const exprt &src,
@@ -1272,6 +1307,8 @@ exprt float_bvt::get_exponent(
   return extractbits_exprt(src, spec.f, unsignedbv_typet(spec.e));
 }
 
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/Classify.lean, getFraction.
+// Theorem: getFraction_eq (Proof/Classify.lean).
 /// Gets the fraction without hidden bit in a floating-point bit-vector src
 exprt float_bvt::get_fraction(
   const exprt &src,
@@ -1280,6 +1317,8 @@ exprt float_bvt::get_fraction(
   return extractbits_exprt(src, 0, unsignedbv_typet(spec.f));
 }
 
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/Classify.lean, isnan.
+// Theorem: isnan_spec (Proof/Classify.lean).
 exprt float_bvt::isnan(
   const exprt &src,
   const ieee_float_spect &spec)
@@ -1744,6 +1783,8 @@ exprt float_bvt::add_bias(
     from_integer(spec.bias(), t));
 }
 
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/Unpack.lean, subBias.
+// Theorem: subBias_toInt (Proof/Unpack.lean).
 exprt float_bvt::sub_bias(
   const exprt &src,
   const ieee_float_spect &spec)
@@ -1754,6 +1795,8 @@ exprt float_bvt::sub_bias(
     from_integer(spec.bias(), t));
 }
 
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/Unpack.lean, unpack.
+// Theorem: unpack_spec (Proof/Unpack.lean): the unpacked float is exact.
 float_bvt::unbiased_floatt float_bvt::unpack(
   const exprt &src,
   const ieee_float_spect &spec)

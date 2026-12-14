@@ -39,8 +39,9 @@ exact value, with the meaning of an unpacked float in `Spec/Unpacked.lean`.
 
 `add_sub`, `mul`, `div`, `rem`, `fma`, `conversion`, `from_signed_integer`,
 `from_unsigned_integer`, `to_integer`, `round_to_integral`,
-`build_constant`, `set_rounding_mode`, and all of `float_bv.cpp` (the
-`exprt`-level twin of `float_utils.cpp`) and `float_approximation.cpp`.
+`build_constant`, `set_rounding_mode`, and `float_approximation.cpp`.  The
+`exprt`-level twin of `float_utils.cpp`, `float_bv.cpp`, is in
+[`../float_bv`](../float_bv).
 
 ## Specification
 

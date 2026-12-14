@@ -1,0 +1,14 @@
+name = "float-bv-proof"
+defaultTargets = ["FloatBv"]
+
+# Lean core only, plus the IEEE 754 development next door (a path dependency,
+# which in turn depends on ../flattening), so the build stays offline.
+# Mathlib is deliberately not used.
+
+[[require]]
+name = "floatbv-proof"
+path = "../floatbv"
+
+[[lean_lib]]
+name = "FloatBv"
+leanOptions = { autoImplicit = false }

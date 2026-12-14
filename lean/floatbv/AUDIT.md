@@ -22,7 +22,7 @@ each citation with the line it points at.  Technique (A) of
 `±FLT_MAX`.  IEEE 754 §7.4 carries every overflow to infinity under both
 round-to-nearest modes, and so does CBMC's own constant folder
 (`ieee_floatt`, `ieee_float.cpp:919-921`), so symbolic and constant results
-disagree.  `float_bv.cpp:1675` has the same omission.  Reproducer
+disagree.  `float_bv.cpp:1714` has the same omission.  Reproducer
 (`VERIFICATION FAILED` with `y = 3.402823e+38f`, with SAT and with `--smt2`):
 
 ```c
