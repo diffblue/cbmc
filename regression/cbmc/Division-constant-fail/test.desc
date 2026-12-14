@@ -1,0 +1,10 @@
+CORE
+main.c
+--div-by-zero-check
+^EXIT=10$
+^SIGNAL=0$
+^\[main.assertion.1\] line 5 quotient five reachable: FAILURE$
+^\[main.assertion.2\] line 6 wrong identity: FAILURE$
+^\[main.division-by-zero.1\] line 8 division by zero in \(signed int\)c / 0: FAILURE$
+^VERIFICATION FAILED$
+--
