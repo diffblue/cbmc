@@ -98,33 +98,28 @@ $(function(){initNavTree('goto__bmc__parse__options_8h_source.html','',''); });
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span> </div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="preprocessor">#include &lt;<a class="code" href="parse__options_8h.html">util/parse_options.h</a>&gt;</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span> </div>
-<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &lt;<a class="code" href="api__options_8h.html">libcprover-cpp/api_options.h</a>&gt;</span></div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &lt;string&gt;</span></div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span> </div>
-<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="preprocessor">#include &lt;memory&gt;</span></div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="preprocessor">#include &lt;string&gt;</span></div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="preprocessor">#include &lt;vector&gt;</span></div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span> </div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="comment">// clang-format off</span></div>
-<div class="foldopen" id="foldopen00015" data-start="" data-end="">
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno"><a class="line" href="goto__bmc__parse__options_8h.html#ab25affd8729624eb1c5aeba4ecd8982f">   15</a></span><span class="preprocessor">#define GOTO_BMC_OPTIONS \</span></div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="preprocessor">  &quot;(version)&quot;</span></div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="comment">// clang-format off</span></div>
+<div class="foldopen" id="foldopen00011" data-start="" data-end="">
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno"><a class="line" href="goto__bmc__parse__options_8h.html#ab25affd8729624eb1c5aeba4ecd8982f">   11</a></span><span class="preprocessor">#define GOTO_BMC_OPTIONS \</span></div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="preprocessor">  &quot;(version)&quot;</span></div>
 </div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="comment">// clang-format on</span></div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span> </div>
-<div class="foldopen" id="foldopen00019" data-start="{" data-end="};">
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno"><a class="line" href="classgoto__bmc__parse__optionst.html">   19</a></span><span class="keyword">class </span><a class="code hl_function" href="classgoto__bmc__parse__optionst.html#aa84d11a8b75526e103612dc649f3941c">goto_bmc_parse_optionst</a> : <span class="keyword">public</span> <a class="code hl_function" href="classparse__options__baset.html#a552f3b8f4ab07dc4ced97eb13ba58e7c">parse_options_baset</a></div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>{</div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="keyword">public</span>:</div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>  <a class="code hl_function" href="classgoto__bmc__parse__optionst.html#aa84d11a8b75526e103612dc649f3941c">goto_bmc_parse_optionst</a>(<span class="keywordtype">int</span> argc, <span class="keyword">const</span> <span class="keywordtype">char</span> **argv);</div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span> </div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>  <span class="keywordtype">void</span> <a class="code hl_function" href="classgoto__bmc__parse__optionst.html#af88160342f65707dfab50b0efda24048">help</a>() <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span> </div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>  <span class="keywordtype">int</span> <a class="code hl_function" href="classgoto__bmc__parse__optionst.html#a4f1aa3984fe924f2766628f60e38d94b">doit</a>() <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>};</div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="comment">// clang-format on</span></div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span> </div>
+<div class="foldopen" id="foldopen00015" data-start="{" data-end="};">
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno"><a class="line" href="classgoto__bmc__parse__optionst.html">   15</a></span><span class="keyword">class </span><a class="code hl_function" href="classgoto__bmc__parse__optionst.html#aa84d11a8b75526e103612dc649f3941c">goto_bmc_parse_optionst</a> : <span class="keyword">public</span> <a class="code hl_function" href="classparse__options__baset.html#a552f3b8f4ab07dc4ced97eb13ba58e7c">parse_options_baset</a></div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>{</div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="keyword">public</span>:</div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>  <a class="code hl_function" href="classgoto__bmc__parse__optionst.html#aa84d11a8b75526e103612dc649f3941c">goto_bmc_parse_optionst</a>(<span class="keywordtype">int</span> argc, <span class="keyword">const</span> <span class="keywordtype">char</span> **argv);</div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span> </div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>  <span class="keywordtype">void</span> <a class="code hl_function" href="classgoto__bmc__parse__optionst.html#af88160342f65707dfab50b0efda24048">help</a>() <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span> </div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>  <span class="keywordtype">int</span> <a class="code hl_function" href="classgoto__bmc__parse__optionst.html#a4f1aa3984fe924f2766628f60e38d94b">doit</a>() <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>};</div>
 </div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span> </div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="preprocessor">#endif </span><span class="comment">// CPROVER_GOTO_BMC_GOTO_BMC_PARSE_OPTIONS_H</span></div>
-<div class="ttc" id="aapi__options_8h_html"><div class="ttname"><a href="api__options_8h.html">api_options.h</a></div></div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span> </div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="preprocessor">#endif </span><span class="comment">// CPROVER_GOTO_BMC_GOTO_BMC_PARSE_OPTIONS_H</span></div>
 <div class="ttc" id="aclassgoto__bmc__parse__optionst_html_a4f1aa3984fe924f2766628f60e38d94b"><div class="ttname"><a href="classgoto__bmc__parse__optionst.html#a4f1aa3984fe924f2766628f60e38d94b">goto_bmc_parse_optionst::doit</a></div><div class="ttdeci">int doit() override</div><div class="ttdef"><b>Definition</b> <a href="goto__bmc__parse__options_8cpp_source.html#l00024">goto_bmc_parse_options.cpp:24</a></div></div>
 <div class="ttc" id="aclassgoto__bmc__parse__optionst_html_aa84d11a8b75526e103612dc649f3941c"><div class="ttname"><a href="classgoto__bmc__parse__optionst.html#aa84d11a8b75526e103612dc649f3941c">goto_bmc_parse_optionst::goto_bmc_parse_optionst</a></div><div class="ttdeci">goto_bmc_parse_optionst(int argc, const char **argv)</div><div class="ttdef"><b>Definition</b> <a href="goto__bmc__parse__options_8cpp_source.html#l00015">goto_bmc_parse_options.cpp:15</a></div></div>
 <div class="ttc" id="aclassgoto__bmc__parse__optionst_html_af88160342f65707dfab50b0efda24048"><div class="ttname"><a href="classgoto__bmc__parse__optionst.html#af88160342f65707dfab50b0efda24048">goto_bmc_parse_optionst::help</a></div><div class="ttdeci">void help() override</div><div class="ttdef"><b>Definition</b> <a href="goto__bmc__parse__options_8cpp_source.html#l00083">goto_bmc_parse_options.cpp:83</a></div></div>

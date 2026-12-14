@@ -218,18 +218,18 @@ Protected Attributes</h2></td></tr>
 </li>
 <li><a class="el" href="#abb3b1fdc17befb13757490501a104b43">function_call</a><ul>
 <li>in CHECK mode <div class="fragment"><div class="line">CALL retval = foo(params, <a class="code hl_variable" href="#a0d4bef3e127f7649edf689674deb6294">contract_write_set</a>);</div>
-<div class="ttc" id="aclassdfcc__wrapper__programt_html_a0d4bef3e127f7649edf689674deb6294"><div class="ttname"><a href="#a0d4bef3e127f7649edf689674deb6294">dfcc_wrapper_programt::contract_write_set</a></div><div class="ttdeci">const symbol_exprt contract_write_set</div><div class="ttdoc">Symbol for the write set object derived from the contract.</div><div class="ttdef"><b>Definition</b> <a href="dfcc__wrapper__program_8h_source.html#l00142">dfcc_wrapper_program.h:142</a></div></div>
+<div class="ttc" id="aclassdfcc__wrapper__programt_html_a0d4bef3e127f7649edf689674deb6294"><div class="ttname"><a href="#a0d4bef3e127f7649edf689674deb6294">dfcc_wrapper_programt::contract_write_set</a></div><div class="ttdeci">const symbol_exprt contract_write_set</div><div class="ttdoc">Symbol for the write set object derived from the contract.</div><div class="ttdef"><b>Definition</b> <a href="dfcc__wrapper__program_8h_source.html#l00141">dfcc_wrapper_program.h:141</a></div></div>
 </div><!-- fragment --></li>
 <li>in REPLACE mode <div class="fragment"><div class="line">CALL foo::havoc(<a class="code hl_variable" href="#a0d4bef3e127f7649edf689674deb6294">contract_write_set</a>);</div>
 <div class="line">CALL deallocate_freeable(<a class="code hl_variable" href="#a0d4bef3e127f7649edf689674deb6294">contract_write_set</a>, <a class="code hl_variable" href="#a196003fdef895074b0001213ab1cd45d">caller_write_set</a>);</div>
 <div class="line"><a class="code hl_enumvalue" href="goto__program_8h.html#a9e03d66cd12c59d9d3daad1ec6296beba52a9b031766fa116251f70e65a84c01a">ASSIGN</a> retval = nondet</div>
-<div class="ttc" id="aclassdfcc__wrapper__programt_html_a196003fdef895074b0001213ab1cd45d"><div class="ttname"><a href="#a196003fdef895074b0001213ab1cd45d">dfcc_wrapper_programt::caller_write_set</a></div><div class="ttdeci">const symbol_exprt caller_write_set</div><div class="ttdef"><b>Definition</b> <a href="dfcc__wrapper__program_8h_source.html#l00133">dfcc_wrapper_program.h:133</a></div></div>
+<div class="ttc" id="aclassdfcc__wrapper__programt_html_a196003fdef895074b0001213ab1cd45d"><div class="ttname"><a href="#a196003fdef895074b0001213ab1cd45d">dfcc_wrapper_programt::caller_write_set</a></div><div class="ttdeci">const symbol_exprt caller_write_set</div><div class="ttdef"><b>Definition</b> <a href="dfcc__wrapper__program_8h_source.html#l00132">dfcc_wrapper_program.h:132</a></div></div>
 <div class="ttc" id="agoto__program_8h_html_a9e03d66cd12c59d9d3daad1ec6296beba52a9b031766fa116251f70e65a84c01a"><div class="ttname"><a href="goto__program_8h.html#a9e03d66cd12c59d9d3daad1ec6296beba52a9b031766fa116251f70e65a84c01a">ASSIGN</a></div><div class="ttdeci">@ ASSIGN</div><div class="ttdef"><b>Definition</b> <a href="goto__program_8h_source.html#l00045">goto_program.h:45</a></div></div>
 </div><!-- fragment --></li>
 </ul>
 </li>
 <li><a class="el" href="#a3a4a81c96d14c8d8775687d88a290a19">link_allocated_caller</a> in REPLACE mode, links the allocated set of the caller to the ensures_write_set, so that allocations performed by is fresh in post conditions get recorded in the caller write set and are considered as assignable for the caller (In CHECK mode, the caller write set comes from the proof harness and is NULL and ignored). <div class="fragment"><div class="line">CALL link_allocated(<a class="code hl_variable" href="#ad84f21e39ba7a1748896350cb5fe2aa9">ensures_write_set</a>, <a class="code hl_variable" href="#a196003fdef895074b0001213ab1cd45d">caller_write_set</a>);</div>
-<div class="ttc" id="aclassdfcc__wrapper__programt_html_ad84f21e39ba7a1748896350cb5fe2aa9"><div class="ttname"><a href="#ad84f21e39ba7a1748896350cb5fe2aa9">dfcc_wrapper_programt::ensures_write_set</a></div><div class="ttdeci">const symbol_exprt ensures_write_set</div><div class="ttdoc">Symbol for the write set used to check ensures clauses for side effects.</div><div class="ttdef"><b>Definition</b> <a href="dfcc__wrapper__program_8h_source.html#l00154">dfcc_wrapper_program.h:154</a></div></div>
+<div class="ttc" id="aclassdfcc__wrapper__programt_html_ad84f21e39ba7a1748896350cb5fe2aa9"><div class="ttname"><a href="#ad84f21e39ba7a1748896350cb5fe2aa9">dfcc_wrapper_programt::ensures_write_set</a></div><div class="ttdeci">const symbol_exprt ensures_write_set</div><div class="ttdoc">Symbol for the write set used to check ensures clauses for side effects.</div><div class="ttdef"><b>Definition</b> <a href="dfcc__wrapper__program_8h_source.html#l00153">dfcc_wrapper_program.h:153</a></div></div>
 </div><!-- fragment --></li>
 <li><a class="el" href="#afafbf21ca3ab39c2829868e26a884095">link_deallocated_contract</a> links the deallocated set of the contract_write_set to the ensures_write_set, so that was_freed predicates can be evaluated in the post conditions. <div class="fragment"><div class="line">CALL link_allocated(<a class="code hl_variable" href="#ad84f21e39ba7a1748896350cb5fe2aa9">ensures_write_set</a>, <a class="code hl_variable" href="#a196003fdef895074b0001213ab1cd45d">caller_write_set</a>);</div>
 </div><!-- fragment --></li>
@@ -245,7 +245,7 @@ Protected Attributes</h2></td></tr>
 <p>There a private method per type of contract clause, which adds contents encoding the semantics of the clause to the appropriate section when called.</p>
 <p>The public method <a class="el" href="#aa0f4800b4d90ddf2bc6b12b6adb0005b">add_to_dest</a> calls the private methods to populate the sections, and then adds the contents of these sections in order to the given destination program. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00093">93</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00092">92</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="acc2cf77ca8d5002c6408641f0e6698d9" name="acc2cf77ca8d5002c6408641f0e6698d9"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#acc2cf77ca8d5002c6408641f0e6698d9">&#9670;&#160;</a></span>dfcc_wrapper_programt()</h2>
@@ -321,7 +321,7 @@ Protected Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8cpp_source.html#l00146">146</a> of file <a class="el" href="dfcc__wrapper__program_8cpp_source.html">dfcc_wrapper_program.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8cpp_source.html#l00142">142</a> of file <a class="el" href="dfcc__wrapper__program_8cpp_source.html">dfcc_wrapper_program.cpp</a>.</p>
 
 </div>
 </div>
@@ -351,7 +351,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Adds the whole generated program to <span class="tt">dest</span>, which is meant to be a part of the body of the <span class="tt"><a class="el" href="#a9a583e65042ceb6e4b164d980b32e4f4">wrapper_symbol</a></span>. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8cpp_source.html#l00248">248</a> of file <a class="el" href="dfcc__wrapper__program_8cpp_source.html">dfcc_wrapper_program.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8cpp_source.html#l00244">244</a> of file <a class="el" href="dfcc__wrapper__program_8cpp_source.html">dfcc_wrapper_program.cpp</a>.</p>
 
 </div>
 </div>
@@ -376,7 +376,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Adds the whole program to <span class="tt">dest</span> and the discovered function pointer contracts <span class="tt">dest_fp_contracts</span>. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8cpp_source.html#l00239">239</a> of file <a class="el" href="dfcc__wrapper__program_8cpp_source.html">dfcc_wrapper_program.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8cpp_source.html#l00235">235</a> of file <a class="el" href="dfcc__wrapper__program_8cpp_source.html">dfcc_wrapper_program.cpp</a>.</p>
 
 </div>
 </div>
@@ -405,7 +405,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Creates a checked function call to the wrapped function, passing it the contract-derived write set as parameter. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8cpp_source.html#l00776">776</a> of file <a class="el" href="dfcc__wrapper__program_8cpp_source.html">dfcc_wrapper_program.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8cpp_source.html#l00772">772</a> of file <a class="el" href="dfcc__wrapper__program_8cpp_source.html">dfcc_wrapper_program.cpp</a>.</p>
 
 </div>
 </div>
@@ -440,7 +440,7 @@ Protected Attributes</h2></td></tr>
 <li>Adds release function call in <a class="el" href="#a8ee883c7b21fd9a489c2f2fbc7d178a7">postamble</a> </li>
 </ul>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8cpp_source.html#l00418">418</a> of file <a class="el" href="dfcc__wrapper__program_8cpp_source.html">dfcc_wrapper_program.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8cpp_source.html#l00414">414</a> of file <a class="el" href="dfcc__wrapper__program_8cpp_source.html">dfcc_wrapper_program.cpp</a>.</p>
 
 </div>
 </div>
@@ -469,7 +469,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Encodes postconditions, instruments them to check for side effects. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8cpp_source.html#l00704">704</a> of file <a class="el" href="dfcc__wrapper__program_8cpp_source.html">dfcc_wrapper_program.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8cpp_source.html#l00700">700</a> of file <a class="el" href="dfcc__wrapper__program_8cpp_source.html">dfcc_wrapper_program.cpp</a>.</p>
 
 </div>
 </div>
@@ -504,7 +504,7 @@ Protected Attributes</h2></td></tr>
 <li>Adds release function call in <a class="el" href="#a8ee883c7b21fd9a489c2f2fbc7d178a7">postamble</a> </li>
 </ul>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8cpp_source.html#l00335">335</a> of file <a class="el" href="dfcc__wrapper__program_8cpp_source.html">dfcc_wrapper_program.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8cpp_source.html#l00331">331</a> of file <a class="el" href="dfcc__wrapper__program_8cpp_source.html">dfcc_wrapper_program.cpp</a>.</p>
 
 </div>
 </div>
@@ -533,7 +533,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Encodes the function call section of the wrapper program. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8cpp_source.html#l00768">768</a> of file <a class="el" href="dfcc__wrapper__program_8cpp_source.html">dfcc_wrapper_program.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8cpp_source.html#l00764">764</a> of file <a class="el" href="dfcc__wrapper__program_8cpp_source.html">dfcc_wrapper_program.cpp</a>.</p>
 
 </div>
 </div>
@@ -562,7 +562,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Creates instructions that havoc the contract write set, create a nondet return value, nondeterministically free the freeable part of the write set. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8cpp_source.html#l00811">811</a> of file <a class="el" href="dfcc__wrapper__program_8cpp_source.html">dfcc_wrapper_program.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8cpp_source.html#l00807">807</a> of file <a class="el" href="dfcc__wrapper__program_8cpp_source.html">dfcc_wrapper_program.cpp</a>.</p>
 
 </div>
 </div>
@@ -597,7 +597,7 @@ Protected Attributes</h2></td></tr>
 <li>Adds dead instruction in <a class="el" href="#a8ee883c7b21fd9a489c2f2fbc7d178a7">postamble</a> </li>
 </ul>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8cpp_source.html#l00516">516</a> of file <a class="el" href="dfcc__wrapper__program_8cpp_source.html">dfcc_wrapper_program.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8cpp_source.html#l00512">512</a> of file <a class="el" href="dfcc__wrapper__program_8cpp_source.html">dfcc_wrapper_program.cpp</a>.</p>
 
 </div>
 </div>
@@ -626,7 +626,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Encodes preconditions, instruments them to check for side effects. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8cpp_source.html#l00648">648</a> of file <a class="el" href="dfcc__wrapper__program_8cpp_source.html">dfcc_wrapper_program.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8cpp_source.html#l00644">644</a> of file <a class="el" href="dfcc__wrapper__program_8cpp_source.html">dfcc_wrapper_program.cpp</a>.</p>
 
 </div>
 </div>
@@ -661,7 +661,7 @@ Protected Attributes</h2></td></tr>
 <li>Adds release function call in <a class="el" href="#a8ee883c7b21fd9a489c2f2fbc7d178a7">postamble</a> </li>
 </ul>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8cpp_source.html#l00263">263</a> of file <a class="el" href="dfcc__wrapper__program_8cpp_source.html">dfcc_wrapper_program.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8cpp_source.html#l00259">259</a> of file <a class="el" href="dfcc__wrapper__program_8cpp_source.html">dfcc_wrapper_program.cpp</a>.</p>
 
 </div>
 </div>
@@ -688,7 +688,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Symbol for the pointer to the write set object derived from the contract. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00145">145</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00144">144</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -714,7 +714,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Symbol for the pointer to the write set used to check ensures clauses. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00157">157</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00156">156</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -740,7 +740,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Symbol for the pointer to the is_fresh object set. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00163">163</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00162">162</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -766,7 +766,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Symbol for the pointer to the write set used to check requires clauses. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00151">151</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00150">150</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -790,7 +790,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00133">133</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00132">132</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -814,7 +814,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00132">132</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00131">131</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -838,7 +838,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00130">130</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00129">129</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -864,7 +864,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Vector of arguments to use to instantiate the lambdas wrapping the contract clauses. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00180">180</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00179">179</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -888,7 +888,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00127">127</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00126">126</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -912,7 +912,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00131">131</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00130">130</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -938,7 +938,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Symbol for the write set object derived from the contract. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00142">142</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00141">141</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -962,7 +962,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00176">176</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00175">175</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -988,7 +988,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Symbol for the write set used to check ensures clauses for side effects. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00154">154</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00153">153</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -1012,7 +1012,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00192">192</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00191">191</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -1038,7 +1038,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Set of required or ensured contracts for function pointers discovered when processing the contract of interest. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00167">167</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00166">166</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -1062,7 +1062,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00169">169</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00168">168</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -1086,7 +1086,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00190">190</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00189">189</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -1110,7 +1110,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00173">173</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00172">172</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -1134,7 +1134,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00172">172</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00171">171</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -1158,7 +1158,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00193">193</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00192">192</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -1182,7 +1182,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00194">194</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00193">193</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -1206,7 +1206,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00188">188</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00187">187</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -1230,7 +1230,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00171">171</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00170">170</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -1254,7 +1254,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00174">174</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00173">173</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -1278,7 +1278,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00170">170</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00169">169</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -1302,7 +1302,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00175">175</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00174">174</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -1326,7 +1326,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00196">196</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00195">195</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -1350,7 +1350,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00195">195</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00194">194</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -1374,7 +1374,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00187">187</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00186">186</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -1398,7 +1398,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00189">189</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00188">188</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -1424,7 +1424,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Symbol for the object set used to evaluate is_fresh predicates. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00160">160</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00159">159</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -1450,7 +1450,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Symbol for the write set used to check requires clauses for side effects. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00148">148</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00147">147</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -1476,7 +1476,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Symbol for the return value of the wrapped function. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00139">139</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00138">138</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -1500,7 +1500,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00129">129</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00128">128</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -1526,7 +1526,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Source location with wrapper function name as function name. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00136">136</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00135">135</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -1550,7 +1550,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00128">128</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00127">127</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>
@@ -1574,7 +1574,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00191">191</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__wrapper__program_8h_source.html#l00190">190</a> of file <a class="el" href="dfcc__wrapper__program_8h_source.html">dfcc_wrapper_program.h</a>.</p>
 
 </div>
 </div>

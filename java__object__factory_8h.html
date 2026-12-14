@@ -102,13 +102,12 @@ $(function(){initNavTree('java__object__factory_8h.html','',''); });
 <p>This module is responsible for the synthesis of code (in the form of a sequence of codet statements) that can allocate and initialize non-deterministically both primitive Java types and objects.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &lt;<a class="el" href="std__code_8h_source.html">util/std_code.h</a>&gt;</code><br />
-<code>#include &lt;<a class="el" href="allocate__objects_8h_source.html">ansi-c/allocate_objects.h</a>&gt;</code><br />
 <code>#include &quot;<a class="el" href="nondet_8h_source.html">nondet.h</a>&quot;</code><br />
 </div><div class="textblock"><div id="dynsection-0" onclick="return dynsection.toggleVisibility(this)" class="dynheader closed" style="cursor:pointer;"><span class="dynarrow"><span class="arrowhead closed"></span></span>Include dependency graph for java_object_factory.h:</div>
 <div id="dynsection-0-summary" class="dynsummary" style="display:block;">
 </div>
 <div id="dynsection-0-content" class="dyncontent" style="display:none;">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="java__object__factory_8h__incl.svg" width="1443" height="906"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="java__object__factory_8h__incl.svg" width="1150" height="754"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div><div class="textblock"><div id="dynsection-1" onclick="return dynsection.toggleVisibility(this)" class="dynheader closed" style="cursor:pointer;"><span class="dynarrow"><span class="arrowhead closed"></span></span>This graph shows which files directly or indirectly include this file:</div>
 <div id="dynsection-1-summary" class="dynsummary" style="display:block;">
@@ -158,7 +157,7 @@ Functions</h2></td></tr>
 <div class="line"><span class="keywordflow">else</span></div>
 <div class="line">  expr = &amp;object;</div>
 <div class="line">  ... <span class="comment">// non-det initialization of `object` in NO_UPDATE_IN_PLACE mode</span></div>
-<div class="ttc" id="adfcc__spec__functions_8h_html_a3ecf46e1e7fbd4d056d745e57a5f12f8ab4f81fec985f333bd5faf678bb12ef2f"><div class="ttname"><a href="dfcc__spec__functions_8h.html#a3ecf46e1e7fbd4d056d745e57a5f12f8ab4f81fec985f333bd5faf678bb12ef2f">dfcc_ptr_havoc_modet::NONDET</a></div><div class="ttdeci">@ NONDET</div><div class="ttdoc">havocs the pointer to an nondet pointer</div><div class="ttdef"><b>Definition</b> <a href="dfcc__spec__functions_8h_source.html#l00037">dfcc_spec_functions.h:37</a></div></div>
+<div class="ttc" id="adfcc__spec__functions_8h_html_a3ecf46e1e7fbd4d056d745e57a5f12f8ab4f81fec985f333bd5faf678bb12ef2f"><div class="ttname"><a href="dfcc__spec__functions_8h.html#a3ecf46e1e7fbd4d056d745e57a5f12f8ab4f81fec985f333bd5faf678bb12ef2f">dfcc_ptr_havoc_modet::NONDET</a></div><div class="ttdeci">@ NONDET</div><div class="ttdoc">havocs the pointer to an nondet pointer</div><div class="ttdef"><b>Definition</b> <a href="dfcc__spec__functions_8h_source.html#l00036">dfcc_spec_functions.h:36</a></div></div>
 </div><!-- fragment --><p>When update_in_place == MUST_UPDATE_IN_PLACE, the following code is generated (assuming that MyClass has fields "int x" and "OtherClass y"):</p>
 <div class="fragment"><div class="line">expr-&gt;x = <a class="code hl_enumvalue" href="dfcc__spec__functions_8h.html#a3ecf46e1e7fbd4d056d745e57a5f12f8ab4f81fec985f333bd5faf678bb12ef2f">NONDET</a>(<span class="keywordtype">int</span>);</div>
 <div class="line">expr-&gt;y = ... <span class="comment">// non-det initialization in MUST_UPDATE_IN_PLACE mode</span></div>
@@ -184,10 +183,10 @@ Functions</h2></td></tr>
 <b>Initial value:</b><div class="fragment"><div class="line"> std::function&lt;</div>
 <div class="line">  <a class="code hl_class" href="classcode__blockt.html">code_blockt</a>(<span class="keyword">const</span> <a class="code hl_class" href="classexprt.html">exprt</a> &amp;element_at_counter, <span class="keyword">const</span> <a class="code hl_class" href="classtypet.html">typet</a> &amp;element_type)&gt;</div>
 <div class="ttc" id="aclasscode__blockt_html"><div class="ttname"><a href="classcode__blockt.html">code_blockt</a></div><div class="ttdoc">A codet representing sequential composition of program statements.</div><div class="ttdef"><b>Definition</b> <a href="std__code_8h_source.html#l00129">std_code.h:130</a></div></div>
-<div class="ttc" id="aclassexprt_html"><div class="ttname"><a href="classexprt.html">exprt</a></div><div class="ttdoc">Base class for all expressions.</div><div class="ttdef"><b>Definition</b> <a href="expr_8h_source.html#l00056">expr.h:57</a></div></div>
+<div class="ttc" id="aclassexprt_html"><div class="ttname"><a href="classexprt.html">exprt</a></div><div class="ttdoc">Base class for all expressions.</div><div class="ttdef"><b>Definition</b> <a href="expr_8h_source.html#l00055">expr.h:56</a></div></div>
 <div class="ttc" id="aclasstypet_html"><div class="ttname"><a href="classtypet.html">typet</a></div><div class="ttdoc">The type of an expression, extends irept.</div><div class="ttdef"><b>Definition</b> <a href="type_8h_source.html#l00028">type.h:29</a></div></div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="java__object__factory_8h_source.html#l00136">136</a> of file <a class="el" href="java__object__factory_8h_source.html">java_object_factory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="java__object__factory_8h_source.html#l00135">135</a> of file <a class="el" href="java__object__factory_8h_source.html">java_object_factory.h</a>.</p>
 
 </div>
 </div>
@@ -217,7 +216,7 @@ Functions</h2></td></tr>
 <tr><td class="fieldname"><a id="a19118201f2fa63cf6bf138bd9e1e39a2a9a16c96fa6d42c73741967e7bb0e724b" name="a19118201f2fa63cf6bf138bd9e1e39a2a9a16c96fa6d42c73741967e7bb0e724b"></a>MUST_UPDATE_IN_PLACE&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="java__object__factory_8h_source.html#l00106">106</a> of file <a class="el" href="java__object__factory_8h_source.html">java_object_factory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="java__object__factory_8h_source.html#l00105">105</a> of file <a class="el" href="java__object__factory_8h_source.html">java_object_factory.h</a>.</p>
 
 </div>
 </div>
@@ -288,7 +287,7 @@ Functions</h2></td></tr>
 <div class="ttc" id="agoto__program_8h_html_a9e03d66cd12c59d9d3daad1ec6296bebafb0252b8c02058a48600203a681e1ade"><div class="ttname"><a href="goto__program_8h.html#a9e03d66cd12c59d9d3daad1ec6296bebafb0252b8c02058a48600203a681e1ade">ASSUME</a></div><div class="ttdeci">@ ASSUME</div><div class="ttdef"><b>Definition</b> <a href="goto__program_8h_source.html#l00034">goto_program.h:34</a></div></div>
 </div><!-- fragment --> </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l01372">1372</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l01375">1375</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
 
 </div>
 </div>
@@ -368,7 +367,7 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l01621">1621</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l01624">1624</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
 
 </div>
 </div>
@@ -428,7 +427,7 @@ Functions</h2></td></tr>
 
 <p>Call <a class="el" href="java__object__factory_8cpp.html#a0dfa7b249fd7093217a2be11c222042c" title="Initializes a primitive-typed or reference-typed object tree rooted at expr, allocating child objects...">gen_nondet_init()</a> above with a default (identity) pointer_type_selector. </p>
 
-<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l01678">1678</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l01681">1681</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
 
 </div>
 </div>
@@ -483,7 +482,7 @@ Functions</h2></td></tr>
 
 <p>Call <a class="el" href="java__object__factory_8cpp.html#a45ef8dfbc573e86b52302800100af310" title="Similar to gen_nondet_init below, but instead of allocating and non-deterministically initializing th...">object_factory()</a> above with a default (identity) pointer_type_selector. </p>
 
-<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l01654">1654</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l01657">1657</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
 
 </div>
 </div>
@@ -545,7 +544,7 @@ Functions</h2></td></tr>
 <p>See gen_nondet_init for a description of the parameters. The only new one is <code class="param">type</code>, which is the type of the object to create.</p>
 <dl class="section return"><dt>Returns</dt><dd>The object created, the <code class="param">symbol_table</code> gains any new symbols created, and <code class="param">init_code</code> gains any instructions required to initialize either the returned value or its child objects </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l01544">1544</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l01547">1547</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
 
 </div>
 </div>

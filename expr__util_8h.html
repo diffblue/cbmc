@@ -169,7 +169,7 @@ Functions</h2></td></tr>
 
 <p>negate a Boolean expression, possibly removing a <a class="el" href="classnot__exprt.html" title="Boolean negation.">not_exprt</a>, and swapping false and true </p>
 
-<p class="definition">Definition at line <a class="el" href="expr__util_8cpp_source.html#l00098">98</a> of file <a class="el" href="expr__util_8cpp_source.html">expr_util.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="expr__util_8cpp_source.html#l00097">97</a> of file <a class="el" href="expr__util_8cpp_source.html">expr_util.cpp</a>.</p>
 
 </div>
 </div>
@@ -194,7 +194,7 @@ Functions</h2></td></tr>
 
 <p>returns true if the expression has a subexpression with given ID </p>
 
-<p class="definition">Definition at line <a class="el" href="expr__util_8cpp_source.html#l00118">118</a> of file <a class="el" href="expr__util_8cpp_source.html">expr_util.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="expr__util_8cpp_source.html#l00117">117</a> of file <a class="el" href="expr__util_8cpp_source.html">expr_util.cpp</a>.</p>
 
 </div>
 </div>
@@ -219,7 +219,7 @@ Functions</h2></td></tr>
 
 <p>returns true if the expression has a subexpression that satisfies pred </p>
 
-<p class="definition">Definition at line <a class="el" href="expr__util_8cpp_source.html#l00110">110</a> of file <a class="el" href="expr__util_8cpp_source.html">expr_util.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="expr__util_8cpp_source.html#l00109">109</a> of file <a class="el" href="expr__util_8cpp_source.html">expr_util.cpp</a>.</p>
 
 </div>
 </div>
@@ -249,7 +249,7 @@ Functions</h2></td></tr>
 
 <p>returns true if any of the contained types is id </p>
 
-<p class="definition">Definition at line <a class="el" href="expr__util_8cpp_source.html#l00166">166</a> of file <a class="el" href="expr__util_8cpp_source.html">expr_util.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="expr__util_8cpp_source.html#l00165">165</a> of file <a class="el" href="expr__util_8cpp_source.html">expr_util.cpp</a>.</p>
 
 </div>
 </div>
@@ -288,7 +288,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>true if one of the subtype of <span class="tt">type</span> satisfies predicate <span class="tt">pred</span>. The meaning of "subtype" is in the algebraic datatype sense: for example, the subtypes of a struct are the types of its components, the subtype of a pointer is the type it points to, etc... For instance in the type <span class="tt">t</span> defined by <span class="tt">{ int a; char[] b; double * c; { bool d} e}</span>, <span class="tt">int</span>, <span class="tt">char</span>, <span class="tt">double</span> and <span class="tt">bool</span> are subtypes of <span class="tt">t</span>. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="expr__util_8cpp_source.html#l00124">124</a> of file <a class="el" href="expr__util_8cpp_source.html">expr_util.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="expr__util_8cpp_source.html#l00123">123</a> of file <a class="el" href="expr__util_8cpp_source.html">expr_util.cpp</a>.</p>
 
 </div>
 </div>
@@ -315,7 +315,7 @@ Functions</h2></td></tr>
 <li>a struct member </li>
 </ul>
 
-<p class="definition">Definition at line <a class="el" href="expr__util_8cpp_source.html#l00024">24</a> of file <a class="el" href="expr__util_8cpp_source.html">expr_util.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="expr__util_8cpp_source.html#l00023">23</a> of file <a class="el" href="expr__util_8cpp_source.html">expr_util.cpp</a>.</p>
 
 </div>
 </div>
@@ -340,7 +340,7 @@ Functions</h2></td></tr>
 
 <p>converts a scalar/float expression to C/C++ Booleans </p>
 
-<p class="definition">Definition at line <a class="el" href="expr__util_8cpp_source.html#l00069">69</a> of file <a class="el" href="expr__util_8cpp_source.html">expr_util.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="expr__util_8cpp_source.html#l00068">68</a> of file <a class="el" href="expr__util_8cpp_source.html">expr_util.cpp</a>.</p>
 
 </div>
 </div>
@@ -365,7 +365,7 @@ Functions</h2></td></tr>
 
 <p>lift up an <a class="el" href="classif__exprt.html" title="The trinary if-then-else operator.">if_exprt</a> one level </p>
 
-<p class="definition">Definition at line <a class="el" href="expr__util_8cpp_source.html#l00172">172</a> of file <a class="el" href="expr__util_8cpp_source.html">expr_util.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="expr__util_8cpp_source.html#l00171">171</a> of file <a class="el" href="expr__util_8cpp_source.html">expr_util.cpp</a>.</p>
 
 </div>
 </div>
@@ -392,7 +392,7 @@ Functions</h2></td></tr>
 <p>If the second is already an <span class="tt"><a class="el" href="classand__exprt.html" title="Boolean AND All operands must be boolean, and the result is always boolean.">and_exprt</a></span> add to its operands instead of creating a new expression. If one is <span class="tt">true</span>, return the other expression. If one is <span class="tt">false</span> returns <span class="tt">false</span>. </p><dl class="deprecated"><dt><b><a class="el" href="deprecated.html#_deprecated000024">Deprecated</a></b></dt><dd>"deprecated since " "2025" "-" "6" "-" "25" "; " "use conjunction(exprt, exprt) instead" <br  />
  </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="expr__util_8cpp_source.html#l00316">316</a> of file <a class="el" href="expr__util_8cpp_source.html">expr_util.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="expr__util_8cpp_source.html#l00315">315</a> of file <a class="el" href="expr__util_8cpp_source.html">expr_util.cpp</a>.</p>
 
 </div>
 </div>
@@ -413,7 +413,7 @@ Functions</h2></td></tr>
 
 <p>splits an expression with &gt;=3 operands into nested binary expressions </p>
 
-<p class="definition">Definition at line <a class="el" href="expr__util_8cpp_source.html#l00038">38</a> of file <a class="el" href="expr__util_8cpp_source.html">expr_util.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="expr__util_8cpp_source.html#l00037">37</a> of file <a class="el" href="expr__util_8cpp_source.html">expr_util.cpp</a>.</p>
 
 </div>
 </div>
@@ -434,7 +434,7 @@ Functions</h2></td></tr>
 
 <p>returns <a class="el" href="classtrue__exprt.html" title="The Boolean constant true.">true_exprt</a> if given true and <a class="el" href="classfalse__exprt.html" title="The Boolean constant false.">false_exprt</a> otherwise </p>
 
-<p class="definition">Definition at line <a class="el" href="expr__util_8cpp_source.html#l00308">308</a> of file <a class="el" href="expr__util_8cpp_source.html">expr_util.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="expr__util_8cpp_source.html#l00307">307</a> of file <a class="el" href="expr__util_8cpp_source.html">expr_util.cpp</a>.</p>
 
 </div>
 </div>
@@ -455,7 +455,7 @@ Functions</h2></td></tr>
 
 <p>find the expression nested inside typecasts, if any </p>
 
-<p class="definition">Definition at line <a class="el" href="expr__util_8cpp_source.html#l00188">188</a> of file <a class="el" href="expr__util_8cpp_source.html">expr_util.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="expr__util_8cpp_source.html#l00187">187</a> of file <a class="el" href="expr__util_8cpp_source.html">expr_util.cpp</a>.</p>
 
 </div>
 </div>

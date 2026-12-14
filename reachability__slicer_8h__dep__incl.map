@@ -1,19 +1,26 @@
 <map id="/home/runner/work/cbmc/cbmc/src/goto&#45;instrument/reachability_slicer.h" name="/home/runner/work/cbmc/cbmc/src/goto&#45;instrument/reachability_slicer.h">
-<area shape="rect" id="Node000001" title="Slicing." alt="" coords="474,5,666,67"/>
-<area shape="rect" id="Node000002" href="$jbmc__parse__options_8cpp.html" title="JBMC Command Line Option Processing." alt="" coords="5,115,197,177"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="458,62,208,118,198,120,196,115,207,112,460,57"/>
-<area shape="rect" id="Node000003" href="$cbmc__parse__options_8cpp.html" title="CBMC Command Line Option Processing." alt="" coords="220,115,424,177"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="484,75,393,117,391,112,489,72"/>
-<area shape="rect" id="Node000004" href="$goto__instrument__parse__options_8h.html" title="Command Line Parsing." alt="" coords="449,115,692,177"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="572,80,573,116,568,113,569,85"/>
-<area shape="rect" id="Node000008" href="$reachability__slicer_8cpp.html" title="Reachability Slicer Consider the control flow graph of the goto program and a criterion,..." alt="" coords="716,115,908,177"/>
-<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="652,71,747,114,741,114,652,76"/>
-<area shape="rect" id="Node000009" href="$goto__synthesizer__parse__options_8cpp.html" title="Main Module." alt="" coords="932,115,1193,177"/>
-<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="682,59,934,115,928,116,682,64"/>
-<area shape="rect" id="Node000005" href="$goto__instrument__languages_8cpp.html" title="Language Registration." alt="" coords="214,225,447,286"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="492,183,399,227,397,222,486,184"/>
-<area shape="rect" id="Node000006" href="$goto__instrument__main_8cpp.html" title="Main Module." alt="" coords="471,225,670,286"/>
-<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="572,190,572,226,568,222,568,194"/>
-<area shape="rect" id="Node000007" href="$goto__instrument__parse__options_8cpp.html" title="Main Module." alt="" coords="694,225,951,286"/>
-<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="656,181,754,224,749,224,655,186"/>
+<area shape="rect" id="Node000001" title="Slicing." alt="" coords="538,5,730,67"/>
+<area shape="rect" id="Node000002" href="$jbmc__parse__options_8cpp.html" title="JBMC Command Line Option Processing." alt="" coords="265,115,456,177"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="541,74,439,117,437,112,546,72"/>
+<area shape="rect" id="Node000003" href="$cbmc__parse__options_8cpp.html" title="CBMC Command Line Option Processing." alt="" coords="5,225,210,286"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="573,74,521,117,507,134,498,149,488,165,470,179,436,197,406,207,351,216,293,217,223,227,211,230,209,225,222,222,293,212,350,210,404,202,434,192,467,174,484,161,493,147,503,131,518,113,568,77"/>
+<area shape="rect" id="Node000004" href="$cbmc__parse__options_8h.html" title="CBMC Command Line Option Processing." alt="" coords="532,115,736,177"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="636,80,636,116,632,113,632,85"/>
+<area shape="rect" id="Node000008" href="$goto__instrument__parse__options_8h.html" title="Command Line Parsing." alt="" coords="1054,115,1297,177"/>
+<area shape="poly" id="edge8_Node000001_Node000008" title=" " alt="" coords="746,57,1057,120,1051,121,745,62"/>
+<area shape="rect" id="Node000012" href="$reachability__slicer_8cpp.html" title="Reachability Slicer Consider the control flow graph of the goto program and a criterion,..." alt="" coords="1321,115,1513,177"/>
+<area shape="poly" id="edge12_Node000001_Node000012" title=" " alt="" coords="746,42,1005,67,1157,87,1309,112,1323,117,1318,117,1308,118,1157,92,1004,72,746,48"/>
+<area shape="poly" id="edge6_Node000004_Node000003" title=" " alt="" coords="514,176,513,179,368,203,304,212,223,227,211,230,209,225,222,222,303,207,367,198,512,174,520,175"/>
+<area shape="rect" id="Node000005" href="$cbmc__languages_8cpp.html" title="Language Registration." alt="" coords="234,233,496,278"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="547,182,420,235,418,230,542,183"/>
+<area shape="rect" id="Node000006" href="$cbmc__main_8cpp.html" title="CBMC Main Module." alt="" coords="520,233,748,278"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="636,190,636,234,632,231,632,194"/>
+<area shape="rect" id="Node000007" href="$goto__synthesizer__parse__options_8cpp.html" title="Main Module." alt="" coords="773,225,1034,286"/>
+<area shape="poly" id="edge7_Node000004_Node000007" title=" " alt="" coords="725,180,831,224,825,224,724,186"/>
+<area shape="rect" id="Node000009" href="$goto__instrument__languages_8cpp.html" title="Language Registration." alt="" coords="1059,225,1292,286"/>
+<area shape="poly" id="edge9_Node000008_Node000009" title=" " alt="" coords="1177,190,1177,226,1174,222,1174,194"/>
+<area shape="rect" id="Node000010" href="$goto__instrument__main_8cpp.html" title="Main Module." alt="" coords="1316,225,1515,286"/>
+<area shape="poly" id="edge10_Node000008_Node000010" title=" " alt="" coords="1257,181,1351,225,1345,224,1256,186"/>
+<area shape="rect" id="Node000011" href="$goto__instrument__parse__options_8cpp.html" title="Main Module." alt="" coords="1539,225,1796,286"/>
+<area shape="poly" id="edge11_Node000008_Node000011" title=" " alt="" coords="1312,175,1541,227,1536,226,1312,180"/>
 </map>

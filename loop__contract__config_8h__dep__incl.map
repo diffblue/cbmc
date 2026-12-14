@@ -1,64 +1,43 @@
 <map id="/home/runner/work/cbmc/cbmc/src/goto&#45;instrument/contracts/loop_contract_config.h" name="/home/runner/work/cbmc/cbmc/src/goto&#45;instrument/contracts/loop_contract_config.h">
-<area shape="rect" id="Node000001" title="Config for loop contract." alt="" coords="2354,5,2547,84"/>
-<area shape="rect" id="Node000002" href="$contracts_8h.html" title="Verify and use annotated invariants and pre/post&#45;conditions." alt="" coords="513,140,706,202"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="2339,56,706,166,706,161,2340,51"/>
-<area shape="rect" id="Node000013" href="$dfcc__cfg__info_8h.html" title="Class that computes CFG information about the loop structure of a GOTO function for the purpose of dy..." alt="" coords="1786,132,1982,211"/>
-<area shape="poly" id="edge13_Node000001_Node000013" title=" " alt="" coords="2342,70,1983,151,1982,146,2336,71"/>
-<area shape="rect" id="Node000022" href="$dfcc__instrument_8h.html" title="Add instrumentation to a goto program to perform frame condition checks." alt="" coords="2919,132,3116,211"/>
-<area shape="poly" id="edge22_Node000001_Node000022" title=" " alt="" coords="2563,68,2921,148,2916,148,2562,73"/>
-<area shape="rect" id="Node000029" href="$dfcc__swap__and__wrap_8h.html" title="Given a function_id and contract_id, swaps its body to a function with a fresh mangled name,..." alt="" coords="3408,132,3605,211"/>
-<area shape="poly" id="edge31_Node000001_Node000029" title=" " alt="" coords="2562,56,3411,158,3405,159,2562,62"/>
-<area shape="rect" id="Node000003" href="$contracts_8cpp.html" title="Verify and use annotated loop and function contracts." alt="" coords="146,267,339,329"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="502,209,353,261,330,269,327,264,351,256,507,206"/>
-<area shape="rect" id="Node000004" href="$goto__instrument__parse__options_8h.html" title="Command Line Parsing." alt="" coords="1974,394,2216,456"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="721,195,785,220,816,237,844,257,862,278,869,299,877,318,895,335,918,345,955,354,1061,370,1200,383,1360,394,1696,410,1976,421,1971,421,1696,415,1360,399,1199,388,1060,375,954,359,917,350,892,340,873,321,864,301,857,280,841,261,813,241,783,225,721,200"/>
-<area shape="rect" id="Node000008" href="$cegis__verifier_8cpp.html" title="Verifier for Counterexample&#45;Guided Synthesis." alt="" coords="634,267,830,329"/>
-<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="650,211,705,267,700,267,649,216"/>
-<area shape="rect" id="Node000009" href="$goto__synthesizer__parse__options_8cpp.html" title="Main Module." alt="" coords="5,394,267,456"/>
-<area shape="poly" id="edge8_Node000002_Node000009" title=" " alt="" coords="495,178,395,188,287,203,237,213,194,227,160,242,137,260,127,275,121,291,117,326,120,362,128,394,123,393,115,363,111,326,116,290,122,273,133,257,157,238,192,222,236,208,286,198,394,183,500,176"/>
-<area shape="rect" id="Node000010" href="$goto__synthesizer__parse__options_8h.html" title="Command Line Parsing." alt="" coords="364,267,610,329"/>
-<area shape="poly" id="edge9_Node000002_Node000010" title=" " alt="" coords="571,212,518,269,514,265,567,215"/>
-<area shape="rect" id="Node000005" href="$goto__instrument__languages_8cpp.html" title="Language Registration." alt="" coords="1738,512,1971,574"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="2021,462,1918,514,1917,509,2016,463"/>
-<area shape="rect" id="Node000006" href="$goto__instrument__main_8cpp.html" title="Main Module." alt="" coords="1995,512,2194,574"/>
-<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="2097,469,2097,513,2093,510,2093,473"/>
-<area shape="rect" id="Node000007" href="$goto__instrument__parse__options_8cpp.html" title="Main Module." alt="" coords="2218,512,2475,574"/>
-<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="2175,460,2284,512,2278,511,2174,465"/>
-<area shape="poly" id="edge12_Node000010_Node000009" title=" " alt="" coords="386,336,222,396,220,391,390,333"/>
-<area shape="rect" id="Node000011" href="$goto__synthesizer__languages_8cpp.html" title="Language Registration." alt="" coords="316,394,553,456"/>
-<area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="470,342,449,395,445,392,466,345"/>
-<area shape="rect" id="Node000012" href="$goto__synthesizer__main_8cpp.html" title="Main Module." alt="" coords="577,394,780,456"/>
-<area shape="poly" id="edge11_Node000010_Node000012" title=" " alt="" coords="546,335,635,393,630,393,545,340"/>
-<area shape="rect" id="Node000014" href="$dfcc__cfg__info_8cpp.html" title=" " alt="" coords="1346,259,1542,337"/>
-<area shape="poly" id="edge14_Node000013_Node000014" title=" " alt="" coords="1773,199,1554,261,1543,265,1542,259,1553,256,1768,200"/>
-<area shape="rect" id="Node000015" href="$dfcc__instrument_8cpp.html" title=" " alt="" coords="2446,259,2642,337"/>
-<area shape="poly" id="edge15_Node000013_Node000015" title=" " alt="" coords="1998,182,2203,210,2320,231,2435,256,2448,262,2443,261,2434,261,2319,236,2202,215,1998,187"/>
-<area shape="rect" id="Node000016" href="$dfcc__instrument__loop_8cpp.html" title=" " alt="" coords="1566,259,1762,337"/>
-<area shape="poly" id="edge16_Node000013_Node000016" title=" " alt="" coords="1805,218,1733,261,1731,256,1800,220"/>
-<area shape="rect" id="Node000017" href="$dfcc__is__freeable_8cpp.html" title=" " alt="" coords="1786,259,1982,337"/>
-<area shape="poly" id="edge17_Node000013_Node000017" title=" " alt="" coords="1886,224,1886,260,1882,256,1882,228"/>
-<area shape="rect" id="Node000018" href="$dfcc__is__fresh_8cpp.html" title=" " alt="" coords="2006,259,2202,337"/>
-<area shape="poly" id="edge18_Node000013_Node000018" title=" " alt="" coords="1966,216,2038,259,2033,258,1965,221"/>
-<area shape="rect" id="Node000019" href="$dfcc__obeys__contract_8cpp.html" title=" " alt="" coords="2226,259,2422,337"/>
-<area shape="poly" id="edge19_Node000013_Node000019" title=" " alt="" coords="1997,197,2215,256,2228,262,2223,262,2214,261,1997,202"/>
-<area shape="rect" id="Node000020" href="$dfcc__pointer__equals_8cpp.html" title=" " alt="" coords="906,259,1102,337"/>
-<area shape="poly" id="edge20_Node000013_Node000020" title=" " alt="" coords="1768,178,1636,189,1471,204,1292,228,1114,261,1103,264,1102,259,1113,256,1291,223,1471,199,1636,184,1773,177"/>
-<area shape="rect" id="Node000021" href="$dfcc__pointer__in__range_8cpp.html" title=" " alt="" coords="1126,259,1322,337"/>
-<area shape="poly" id="edge21_Node000013_Node000021" title=" " alt="" coords="1768,185,1566,215,1449,236,1334,261,1323,264,1322,259,1333,256,1448,231,1565,210,1773,184"/>
-<area shape="poly" id="edge27_Node000022_Node000015" title=" " alt="" coords="2906,196,2784,227,2655,261,2643,265,2642,260,2654,256,2782,222,2901,197"/>
-<area shape="rect" id="Node000023" href="$dfcc_8h.html" title="Main class orchestrating the the whole program transformation for function contracts with Dynamic Fra..." alt="" coords="3387,267,3626,329"/>
-<area shape="poly" id="edge23_Node000022_Node000023" title=" " alt="" coords="3131,196,3377,256,3407,267,3402,266,3375,261,3130,201"/>
-<area shape="rect" id="Node000025" href="$dfcc__contract__functions_8cpp.html" title=" " alt="" coords="2666,259,2872,337"/>
-<area shape="poly" id="edge26_Node000022_Node000025" title=" " alt="" coords="2929,217,2847,261,2846,256,2924,219"/>
-<area shape="rect" id="Node000026" href="$dfcc__lift__memory__predicates_8cpp.html" title=" " alt="" coords="2897,259,3138,337"/>
-<area shape="poly" id="edge28_Node000022_Node000026" title=" " alt="" coords="3019,224,3019,260,3015,256,3016,228"/>
-<area shape="rect" id="Node000027" href="$dfcc__swap__and__wrap_8cpp.html" title=" " alt="" coords="3650,259,3846,337"/>
-<area shape="poly" id="edge29_Node000022_Node000027" title=" " alt="" coords="3131,179,3367,206,3504,228,3639,256,3652,262,3647,261,3638,261,3503,233,3366,211,3131,184"/>
-<area shape="rect" id="Node000028" href="$dfcc__wrapper__program_8cpp.html" title=" " alt="" coords="3162,259,3363,337"/>
-<area shape="poly" id="edge30_Node000022_Node000028" title=" " alt="" coords="3108,215,3189,259,3184,258,3107,221"/>
-<area shape="poly" id="edge25_Node000023_Node000004" title=" " alt="" coords="3400,333,3376,340,3215,365,3050,385,2884,400,2724,411,2435,423,2216,427,2216,421,2435,418,2724,406,2884,395,3049,379,3214,360,3376,335,3395,333"/>
-<area shape="rect" id="Node000024" href="$dfcc_8cpp.html" title=" " alt="" coords="3408,385,3605,464"/>
-<area shape="poly" id="edge24_Node000023_Node000024" title=" " alt="" coords="3509,343,3509,386,3505,383,3505,347"/>
-<area shape="poly" id="edge32_Node000029_Node000023" title=" " alt="" coords="3508,224,3509,269,3505,265,3505,228"/>
-<area shape="poly" id="edge33_Node000029_Node000027" title=" " alt="" coords="3596,216,3676,259,3670,258,3595,221"/>
+<area shape="rect" id="Node000001" title="Config for loop contract." alt="" coords="779,5,972,84"/>
+<area shape="rect" id="Node000002" href="$contracts_8h.html" title="Verify and use annotated invariants and pre/post&#45;conditions." alt="" coords="223,140,416,202"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="762,64,604,94,428,135,402,142,400,138,427,129,603,89,766,61"/>
+<area shape="rect" id="Node000013" href="$dfcc__cfg__info_8cpp.html" title=" " alt="" coords="440,132,636,211"/>
+<area shape="poly" id="edge13_Node000001_Node000013" title=" " alt="" coords="762,88,638,136,635,131,767,86"/>
+<area shape="rect" id="Node000014" href="$dfcc__contract__functions_8cpp.html" title=" " alt="" coords="660,132,867,211"/>
+<area shape="poly" id="edge14_Node000001_Node000014" title=" " alt="" coords="833,94,800,134,797,129,828,97"/>
+<area shape="rect" id="Node000015" href="$dfcc__instrument_8cpp.html" title=" " alt="" coords="891,132,1087,211"/>
+<area shape="poly" id="edge15_Node000001_Node000015" title=" " alt="" coords="922,93,956,132,951,131,920,98"/>
+<area shape="rect" id="Node000016" href="$dfcc__lift__memory__predicates_8cpp.html" title=" " alt="" coords="1111,132,1352,211"/>
+<area shape="poly" id="edge16_Node000001_Node000016" title=" " alt="" coords="987,82,1124,131,1118,132,987,87"/>
+<area shape="rect" id="Node000017" href="$dfcc__swap__and__wrap_8h.html" title="Given a function_id and contract_id, swaps its body to a function with a fresh mangled name,..." alt="" coords="1376,132,1572,211"/>
+<area shape="poly" id="edge17_Node000001_Node000017" title=" " alt="" coords="987,58,1165,87,1266,106,1364,129,1378,135,1373,135,1363,135,1264,112,1164,92,987,63"/>
+<area shape="rect" id="Node000003" href="$contracts_8cpp.html" title="Verify and use annotated loop and function contracts." alt="" coords="547,267,740,329"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="412,205,568,266,563,268,412,211"/>
+<area shape="rect" id="Node000004" href="$goto__instrument__parse__options_8h.html" title="Command Line Parsing." alt="" coords="1042,394,1285,456"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="414,205,428,208,518,225,590,231,662,237,752,256,850,287,946,323,1104,393,1099,393,944,327,848,292,751,261,661,243,590,236,518,230,427,213,415,210"/>
+<area shape="rect" id="Node000008" href="$cegis__verifier_8cpp.html" title="Verifier for Counterexample&#45;Guided Synthesis." alt="" coords="5,267,202,329"/>
+<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="253,212,157,269,154,265,256,208"/>
+<area shape="rect" id="Node000009" href="$goto__synthesizer__parse__options_8cpp.html" title="Main Module." alt="" coords="52,394,313,456"/>
+<area shape="poly" id="edge8_Node000002_Node000009" title=" " alt="" coords="293,213,267,260,198,395,194,392,263,257,290,217"/>
+<area shape="rect" id="Node000010" href="$goto__synthesizer__parse__options_8h.html" title="Command Line Parsing." alt="" coords="276,267,523,329"/>
+<area shape="poly" id="edge9_Node000002_Node000010" title=" " alt="" coords="348,213,383,267,378,267,346,218"/>
+<area shape="rect" id="Node000005" href="$goto__instrument__languages_8cpp.html" title="Language Registration." alt="" coords="807,512,1040,574"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="1090,462,987,514,985,509,1085,463"/>
+<area shape="rect" id="Node000006" href="$goto__instrument__main_8cpp.html" title="Main Module." alt="" coords="1064,512,1263,574"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="1165,469,1165,513,1162,510,1162,473"/>
+<area shape="rect" id="Node000007" href="$goto__instrument__parse__options_8cpp.html" title="Main Module." alt="" coords="1287,512,1544,574"/>
+<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="1243,460,1352,512,1347,511,1242,465"/>
+<area shape="poly" id="edge12_Node000010_Node000009" title=" " alt="" coords="332,338,236,396,233,391,336,335"/>
+<area shape="rect" id="Node000011" href="$goto__synthesizer__languages_8cpp.html" title="Language Registration." alt="" coords="337,394,574,456"/>
+<area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="420,340,445,394,439,393,418,345"/>
+<area shape="rect" id="Node000012" href="$goto__synthesizer__main_8cpp.html" title="Main Module." alt="" coords="598,394,801,456"/>
+<area shape="poly" id="edge11_Node000010_Node000012" title=" " alt="" coords="487,333,630,393,624,394,486,338"/>
+<area shape="rect" id="Node000018" href="$dfcc_8h.html" title="Main class orchestrating the the whole program transformation for function contracts with Dynamic Fra..." alt="" coords="1354,267,1594,329"/>
+<area shape="poly" id="edge18_Node000017_Node000018" title=" " alt="" coords="1476,224,1476,268,1472,265,1472,229"/>
+<area shape="rect" id="Node000020" href="$dfcc__swap__and__wrap_8cpp.html" title=" " alt="" coords="1135,259,1331,337"/>
+<area shape="poly" id="edge21_Node000017_Node000020" title=" " alt="" coords="1388,217,1309,261,1307,256,1383,219"/>
+<area shape="poly" id="edge20_Node000018_Node000004" title=" " alt="" coords="1388,334,1239,396,1238,391,1382,336"/>
+<area shape="rect" id="Node000019" href="$dfcc_8cpp.html" title=" " alt="" coords="1376,385,1572,464"/>
+<area shape="poly" id="edge19_Node000018_Node000019" title=" " alt="" coords="1476,343,1476,386,1472,383,1472,347"/>
 </map>

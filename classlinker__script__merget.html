@@ -198,7 +198,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="linker__script__merge_8cpp_source.html#l00125">125</a> of file <a class="el" href="linker__script__merge_8cpp_source.html">linker_script_merge.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linker__script__merge_8cpp_source.html#l00124">124</a> of file <a class="el" href="linker__script__merge_8cpp_source.html">linker_script_merge.cpp</a>.</p>
 
 </div>
 </div>
@@ -226,7 +226,7 @@ All uses of these symbols throughout the code base are re-typed to match the typ
 <dd>
 The <span class="tt">__CPROVER_initialize</span> function contains one <span class="tt"><a class="el" href="cprover__builtin__headers_8h.html#a61070b4ee324f21f8eed4661f23adff0">__CPROVER_allocated_memory</a></span> annotation for each object file section that is specified in the linker script. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="linker__script__merge_8cpp_source.html#l00033">33</a> of file <a class="el" href="linker__script__merge_8cpp_source.html">linker_script_merge.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linker__script__merge_8cpp_source.html#l00032">32</a> of file <a class="el" href="linker__script__merge_8cpp_source.html">linker_script_merge.cpp</a>.</p>
 
 </div>
 </div>
@@ -269,7 +269,7 @@ The <span class="tt">__CPROVER_initialize</span> function contains one <span cla
 
 <p>Write linker script definitions to <span class="tt">linker_data</span>. </p>
 
-<p class="definition">Definition at line <a class="el" href="linker__script__merge_8cpp_source.html#l00663">663</a> of file <a class="el" href="linker__script__merge_8cpp_source.html">linker_script_merge.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linker__script__merge_8cpp_source.html#l00662">662</a> of file <a class="el" href="linker__script__merge_8cpp_source.html">linker_script_merge.cpp</a>.</p>
 
 </div>
 </div>
@@ -311,7 +311,7 @@ The <span class="tt">__CPROVER_initialize</span> function contains one <span cla
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><span class="tt">1</span> if there is some mismatch between the list and map, <span class="tt">0</span> if everything is OK. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="linker__script__merge_8cpp_source.html#l00718">718</a> of file <a class="el" href="linker__script__merge_8cpp_source.html">linker_script_merge.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linker__script__merge_8cpp_source.html#l00717">717</a> of file <a class="el" href="linker__script__merge_8cpp_source.html">linker_script_merge.cpp</a>.</p>
 
 </div>
 </div>
@@ -340,7 +340,7 @@ The <span class="tt">__CPROVER_initialize</span> function contains one <span cla
 
 <p>Validate output of the <span class="tt">scripts/ls_parse.py</span> tool. </p>
 
-<p class="definition">Definition at line <a class="el" href="linker__script__merge_8cpp_source.html#l00752">752</a> of file <a class="el" href="linker__script__merge_8cpp_source.html">linker_script_merge.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linker__script__merge_8cpp_source.html#l00751">751</a> of file <a class="el" href="linker__script__merge_8cpp_source.html">linker_script_merge.cpp</a>.</p>
 
 </div>
 </div>
@@ -387,7 +387,7 @@ The <span class="tt">__CPROVER_initialize</span> function contains one <span cla
 <dd>
 Every symbol in <span class="tt">data</span> shall be a key in <span class="tt">linker_values</span>; the value shall be a constant expression with the actual value of the symbol in the linker script. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="linker__script__merge_8cpp_source.html#l00407">407</a> of file <a class="el" href="linker__script__merge_8cpp_source.html">linker_script_merge.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linker__script__merge_8cpp_source.html#l00406">406</a> of file <a class="el" href="linker__script__merge_8cpp_source.html">linker_script_merge.cpp</a>.</p>
 
 </div>
 </div>
@@ -426,7 +426,7 @@ Every symbol in <span class="tt">data</span> shall be a key in <span class="tt">
 <dd>
 Expressions of the shape <span class="tt">&amp;foo[0]</span>, <span class="tt">&amp;foo</span>, and <span class="tt">foo</span>, where <span class="tt">foo</span> is a linker-script defined symbol with type array, have been converted to <span class="tt">foo</span> whose type is <span class="tt">char*</span>. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="linker__script__merge_8cpp_source.html#l00207">207</a> of file <a class="el" href="linker__script__merge_8cpp_source.html">linker_script_merge.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linker__script__merge_8cpp_source.html#l00206">206</a> of file <a class="el" href="linker__script__merge_8cpp_source.html">linker_script_merge.cpp</a>.</p>
 
 </div>
 </div>
@@ -471,7 +471,7 @@ Expressions of the shape <span class="tt">&amp;foo[0]</span>, <span class="tt">&
 </dl>
 <p>The subexpressions that we pointerize should be in one-to-one correspondence with the symbols in <span class="tt">to_pointerize</span>. Every time we pointerize an expression containing a symbol in <span class="tt">to_pointerize</span>, we remove that symbol from <span class="tt">to_pointerize</span>. Therefore, when this function returns, <span class="tt">to_pointerize</span> should be empty. If it is not, then the symbol is contained in a subexpression whose shape is not recognised. </p>
 
-<p class="definition">Definition at line <a class="el" href="linker__script__merge_8cpp_source.html#l00300">300</a> of file <a class="el" href="linker__script__merge_8cpp_source.html">linker_script_merge.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linker__script__merge_8cpp_source.html#l00299">299</a> of file <a class="el" href="linker__script__merge_8cpp_source.html">linker_script_merge.cpp</a>.</p>
 
 </div>
 </div>
@@ -519,7 +519,7 @@ Expressions of the shape <span class="tt">&amp;foo[0]</span>, <span class="tt">&
 
 <p>do the actual replacement of an expr with a new pointer expr </p>
 
-<p class="definition">Definition at line <a class="el" href="linker__script__merge_8cpp_source.html#l00278">278</a> of file <a class="el" href="linker__script__merge_8cpp_source.html">linker_script_merge.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linker__script__merge_8cpp_source.html#l00277">277</a> of file <a class="el" href="linker__script__merge_8cpp_source.html">linker_script_merge.cpp</a>.</p>
 
 </div>
 </div>
@@ -557,7 +557,7 @@ Expressions of the shape <span class="tt">&amp;foo[0]</span>, <span class="tt">&
 
 <p>fill <span class="tt">to_pointerize</span> with names of linker symbols appearing in expr </p>
 
-<p class="definition">Definition at line <a class="el" href="linker__script__merge_8cpp_source.html#l00343">343</a> of file <a class="el" href="linker__script__merge_8cpp_source.html">linker_script_merge.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linker__script__merge_8cpp_source.html#l00342">342</a> of file <a class="el" href="linker__script__merge_8cpp_source.html">linker_script_merge.cpp</a>.</p>
 
 </div>
 </div>

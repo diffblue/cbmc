@@ -105,10 +105,12 @@ $(function(){initNavTree('java__object__factory_8cpp.html','',''); });
 <code>#include &lt;<a class="el" href="fresh__symbol_8h_source.html">util/fresh_symbol.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="interval__constraint_8h_source.html">util/interval_constraint.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="src_2util_2message_8h_source.html">util/message.h</a>&gt;</code><br />
+<code>#include &lt;<a class="el" href="namespace_8h_source.html">util/namespace.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="nondet__bool_8h_source.html">util/nondet_bool.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="symbol__table__base_8h_source.html">util/symbol_table_base.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="class__identifier_8h_source.html">goto-programs/class_identifier.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="goto__functions_8h_source.html">goto-programs/goto_functions.h</a>&gt;</code><br />
+<code>#include &lt;<a class="el" href="allocate__objects_8h_source.html">ansi-c/allocate_objects.h</a>&gt;</code><br />
 <code>#include &quot;<a class="el" href="generic__parameter__specialization__map__keys_8h_source.html">generic_parameter_specialization_map_keys.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="java__object__factory__parameters_8h_source.html">java_object_factory_parameters.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="java__static__initializers_8h_source.html">java_static_initializers.h</a>&quot;</code><br />
@@ -120,7 +122,7 @@ $(function(){initNavTree('java__object__factory_8cpp.html','',''); });
 <div id="dynsection-0-summary" class="dynsummary" style="display:block;">
 </div>
 <div id="dynsection-0-content" class="dyncontent" style="display:none;">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="java__object__factory_8cpp__incl.svg" width="3846" height="578"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="java__object__factory_8cpp__incl.svg" width="3520" height="578"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div>
 <p><a href="java__object__factory_8cpp_source.html">Go to the source code of this file.</a></p>
@@ -225,7 +227,7 @@ Variables</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l01138">1138</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l01141">1141</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
 
 </div>
 </div>
@@ -313,7 +315,7 @@ Variables</h2></td></tr>
 <div class="line">4: array_init_iter = array_init_iter + 1;</div>
 <div class="line">   <a class="code hl_enumvalue" href="goto__program_8h.html#a9e03d66cd12c59d9d3daad1ec6296bebadf1256e4198172eedfbf12c770d11589">GOTO</a> 2</div>
 <div class="line">5: ...</div>
-<div class="ttc" id="adfcc__spec__functions_8h_html_a3ecf46e1e7fbd4d056d745e57a5f12f8ab4f81fec985f333bd5faf678bb12ef2f"><div class="ttname"><a href="dfcc__spec__functions_8h.html#a3ecf46e1e7fbd4d056d745e57a5f12f8ab4f81fec985f333bd5faf678bb12ef2f">dfcc_ptr_havoc_modet::NONDET</a></div><div class="ttdeci">@ NONDET</div><div class="ttdoc">havocs the pointer to an nondet pointer</div><div class="ttdef"><b>Definition</b> <a href="dfcc__spec__functions_8h_source.html#l00037">dfcc_spec_functions.h:37</a></div></div>
+<div class="ttc" id="adfcc__spec__functions_8h_html_a3ecf46e1e7fbd4d056d745e57a5f12f8ab4f81fec985f333bd5faf678bb12ef2f"><div class="ttname"><a href="dfcc__spec__functions_8h.html#a3ecf46e1e7fbd4d056d745e57a5f12f8ab4f81fec985f333bd5faf678bb12ef2f">dfcc_ptr_havoc_modet::NONDET</a></div><div class="ttdeci">@ NONDET</div><div class="ttdoc">havocs the pointer to an nondet pointer</div><div class="ttdef"><b>Definition</b> <a href="dfcc__spec__functions_8h_source.html#l00036">dfcc_spec_functions.h:36</a></div></div>
 <div class="ttc" id="agoto__program_8h_html_a9e03d66cd12c59d9d3daad1ec6296bebadf1256e4198172eedfbf12c770d11589"><div class="ttname"><a href="goto__program_8h.html#a9e03d66cd12c59d9d3daad1ec6296bebadf1256e4198172eedfbf12c770d11589">GOTO</a></div><div class="ttdeci">@ GOTO</div><div class="ttdef"><b>Definition</b> <a href="goto__program_8h_source.html#l00033">goto_program.h:33</a></div></div>
 </div><!-- fragment --> <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -331,7 +333,7 @@ Variables</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l01326">1326</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l01329">1329</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
 
 </div>
 </div>
@@ -400,7 +402,7 @@ Variables</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l01182">1182</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l01185">1185</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
 
 </div>
 </div>
@@ -427,7 +429,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l01517">1517</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l01520">1520</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
 
 </div>
 </div>
@@ -480,7 +482,7 @@ Variables</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Code block constructing the auxiliary nondet integer and an assume statement that the integer is equal to the value of the expression </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l00937">937</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l00940">940</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
 
 </div>
 </div>
@@ -550,7 +552,7 @@ Variables</h2></td></tr>
 <div class="ttc" id="agoto__program_8h_html_a9e03d66cd12c59d9d3daad1ec6296bebafb0252b8c02058a48600203a681e1ade"><div class="ttname"><a href="goto__program_8h.html#a9e03d66cd12c59d9d3daad1ec6296bebafb0252b8c02058a48600203a681e1ade">ASSUME</a></div><div class="ttdeci">@ ASSUME</div><div class="ttdef"><b>Definition</b> <a href="goto__program_8h_source.html#l00034">goto_program.h:34</a></div></div>
 </div><!-- fragment --> </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l01372">1372</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l01375">1375</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
 
 </div>
 </div>
@@ -630,7 +632,7 @@ Variables</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l01621">1621</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l01624">1624</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
 
 </div>
 </div>
@@ -690,7 +692,7 @@ Variables</h2></td></tr>
 
 <p>Call <a class="el" href="#a0dfa7b249fd7093217a2be11c222042c" title="Initializes a primitive-typed or reference-typed object tree rooted at expr, allocating child objects...">gen_nondet_init()</a> above with a default (identity) pointer_type_selector. </p>
 
-<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l01678">1678</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l01681">1681</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
 
 </div>
 </div>
@@ -729,7 +731,7 @@ Variables</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A vector that can be passed to generate_nondet_switch </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l00725">725</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l00728">728</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
 
 </div>
 </div>
@@ -822,7 +824,7 @@ Variables</h2></td></tr>
 <div class="ttc" id="acprover__builtin__headers_8h_html_ae5af07e274b573cd0f23ffb9d332bef2"><div class="ttname"><a href="cprover__builtin__headers_8h.html#ae5af07e274b573cd0f23ffb9d332bef2">__CPROVER_assume</a></div><div class="ttdeci">void __CPROVER_assume(__CPROVER_bool assumption)</div></div>
 </div><!-- fragment --><p> Unit tests in <span class="tt">unit/java_bytecode/java_object_factory/</span> ensure it is the case. </p>
 
-<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l00362">362</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l00365">365</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
 
 </div>
 </div>
@@ -851,7 +853,7 @@ Variables</h2></td></tr>
 
 <p>Converts and <a class="el" href="integer__interval_8h.html#a35c92211cace2a7df8a36381a8762884">integer_intervalt</a> to a a string of the for [lower]-[upper]. </p>
 
-<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l00314">314</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l00317">317</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
 
 </div>
 </div>
@@ -906,7 +908,7 @@ Variables</h2></td></tr>
 
 <p>Call <a class="el" href="#a45ef8dfbc573e86b52302800100af310" title="Similar to gen_nondet_init below, but instead of allocating and non-deterministically initializing th...">object_factory()</a> above with a default (identity) pointer_type_selector. </p>
 
-<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l01654">1654</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l01657">1657</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
 
 </div>
 </div>
@@ -968,7 +970,7 @@ Variables</h2></td></tr>
 <p>See gen_nondet_init for a description of the parameters. The only new one is <code class="param">type</code>, which is the type of the object to create.</p>
 <dl class="section return"><dt>Returns</dt><dd>The object created, the <code class="param">symbol_table</code> gains any new symbols created, and <code class="param">init_code</code> gains any instructions required to initialize either the returned value or its child objects </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l01544">1544</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="java__object__factory_8cpp_source.html#l01547">1547</a> of file <a class="el" href="java__object__factory_8cpp_source.html">java_object_factory.cpp</a>.</p>
 
 </div>
 </div>

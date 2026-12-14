@@ -182,7 +182,7 @@ Static Public Attributes</h2></td></tr>
 <p>Adds a parameter with given <span class="tt">base_name</span> and <span class="tt">type</span> to the given <span class="tt">function_id</span>, before the existing parameters. </p>
 <p>Both the symbol and the goto_function are updated. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__utils_8cpp_source.html#l00174">174</a> of file <a class="el" href="dfcc__utils_8cpp_source.html">dfcc_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__utils_8cpp_source.html#l00169">169</a> of file <a class="el" href="dfcc__utils_8cpp_source.html">dfcc_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -221,7 +221,7 @@ Static Public Attributes</h2></td></tr>
 <p>Adds the given symbol as parameter to the function symbol's code_type. </p>
 <p>Also adds the corresponding parameter to its goto_function if it exists in the function map of the goto model. The parameter is added before the existing parameters. Calls hence pass the corresponding argument first, which binds it to the parameter for any number of other arguments: for a variadic function (va_start takes the arguments that follow the last declared parameter), for calls with surplus or missing arguments (e.g., calls written against a different declaration of the function), and for calls through function pointers of any type. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__utils_8cpp_source.html#l00160">160</a> of file <a class="el" href="dfcc__utils_8cpp_source.html">dfcc_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__utils_8cpp_source.html#l00155">155</a> of file <a class="el" href="dfcc__utils_8cpp_source.html">dfcc_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -265,7 +265,7 @@ Static Public Attributes</h2></td></tr>
 <p>Creates a new function symbol and goto_function entry in the <span class="tt">goto_functions_map</span> by cloning the given <span class="tt">function_id</span>. </p>
 <p>The cloned function symbol has <span class="tt">new_function_id</span> as name The cloned parameters symbols have <span class="tt">new_function_id::name</span> as name Returns the new function symbol </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__utils_8cpp_source.html#l00304">304</a> of file <a class="el" href="dfcc__utils_8cpp_source.html">dfcc_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__utils_8cpp_source.html#l00299">299</a> of file <a class="el" href="dfcc__utils_8cpp_source.html">dfcc_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -308,7 +308,7 @@ Static Public Attributes</h2></td></tr>
 
 <p>Creates a new parameter symbol for the given function_id. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__utils_8cpp_source.html#l00127">127</a> of file <a class="el" href="dfcc__utils_8cpp_source.html">dfcc_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__utils_8cpp_source.html#l00122">122</a> of file <a class="el" href="dfcc__utils_8cpp_source.html">dfcc_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -377,7 +377,7 @@ Static Public Attributes</h2></td></tr>
 <p>Adds a new static symbol named <span class="tt">prefix::base_name</span> of type <span class="tt">type</span> with value <span class="tt">initial_value</span> in the symbol table, returns the created symbol. </p>
 <p>If a symbol of the same name already exists the name will be decorated with a unique suffix. By default the symbol is be protected against nondet initialisation by tagging the its value field with a ID_C_no_nondet_initialization attribute as understood by <a class="el" href="nondet__static_8cpp.html#a743e38643a739320eb740cb4dd51f385">nondet_static</a>. This is because the static instrumentation variables are meant to keep their initial values for the instrumentation to work as intended. To allow nondet-initialisation of the symbol, just set <code class="param">no_nondet_initialization</code> to <span class="tt">false</span> when calling the method. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__utils_8cpp_source.html#l00103">103</a> of file <a class="el" href="dfcc__utils_8cpp_source.html">dfcc_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__utils_8cpp_source.html#l00098">98</a> of file <a class="el" href="dfcc__utils_8cpp_source.html">dfcc_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -426,7 +426,7 @@ Static Public Attributes</h2></td></tr>
 <p>Adds a new symbol named <span class="tt">function_id::base_name</span> of type <span class="tt">type</span> with given attributes in the symbol table, and returns a symbol expression for the created symbol. </p>
 <p>If a symbol of the same name already exists the name will be decorated with a unique suffix. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__utils_8cpp_source.html#l00081">81</a> of file <a class="el" href="dfcc__utils_8cpp_source.html">dfcc_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__utils_8cpp_source.html#l00076">76</a> of file <a class="el" href="dfcc__utils_8cpp_source.html">dfcc_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -459,7 +459,7 @@ Static Public Attributes</h2></td></tr>
 
 <p>Returns true iff the given symbol exists and satisfies requirements. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__utils_8cpp_source.html#l00058">58</a> of file <a class="el" href="dfcc__utils_8cpp_source.html">dfcc_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__utils_8cpp_source.html#l00053">53</a> of file <a class="el" href="dfcc__utils_8cpp_source.html">dfcc_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -490,7 +490,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__utils_8cpp_source.html#l00065">65</a> of file <a class="el" href="dfcc__utils_8cpp_source.html">dfcc_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__utils_8cpp_source.html#l00060">60</a> of file <a class="el" href="dfcc__utils_8cpp_source.html">dfcc_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -523,7 +523,7 @@ Static Public Attributes</h2></td></tr>
 
 <p>Returns the <span class="tt"><a class="el" href="classsymbolt.html" title="Symbol table entry.">symbolt</a></span> for <span class="tt">function_id</span>. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__utils_8cpp_source.html#l00072">72</a> of file <a class="el" href="dfcc__utils_8cpp_source.html">dfcc_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__utils_8cpp_source.html#l00067">67</a> of file <a class="el" href="dfcc__utils_8cpp_source.html">dfcc_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -561,7 +561,7 @@ Static Public Attributes</h2></td></tr>
 
 <p>Inlines the given function, aborts on recursive calls during inlining. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__utils_8cpp_source.html#l00452">452</a> of file <a class="el" href="dfcc__utils_8cpp_source.html">dfcc_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__utils_8cpp_source.html#l00447">447</a> of file <a class="el" href="dfcc__utils_8cpp_source.html">dfcc_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -619,7 +619,7 @@ Static Public Attributes</h2></td></tr>
 
 <p>Inlines the given function, and returns function symbols that caused warnings. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__utils_8cpp_source.html#l00470">470</a> of file <a class="el" href="dfcc__utils_8cpp_source.html">dfcc_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__utils_8cpp_source.html#l00465">465</a> of file <a class="el" href="dfcc__utils_8cpp_source.html">dfcc_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -677,7 +677,7 @@ Static Public Attributes</h2></td></tr>
 
 <p>Inlines the given program, and returns function symbols that caused warnings. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__utils_8cpp_source.html#l00498">498</a> of file <a class="el" href="dfcc__utils_8cpp_source.html">dfcc_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__utils_8cpp_source.html#l00493">493</a> of file <a class="el" href="dfcc__utils_8cpp_source.html">dfcc_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -706,7 +706,7 @@ Static Public Attributes</h2></td></tr>
 
 <p>Returns the expression <span class="tt">expr == NULL</span>. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__utils_8cpp_source.html#l00415">415</a> of file <a class="el" href="dfcc__utils_8cpp_source.html">dfcc_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__utils_8cpp_source.html#l00410">410</a> of file <a class="el" href="dfcc__utils_8cpp_source.html">dfcc_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -739,7 +739,7 @@ Static Public Attributes</h2></td></tr>
 
 <p>Returns the expression <span class="tt">sizeof(expr)</span>. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__utils_8cpp_source.html#l00420">420</a> of file <a class="el" href="dfcc__utils_8cpp_source.html">dfcc_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__utils_8cpp_source.html#l00415">415</a> of file <a class="el" href="dfcc__utils_8cpp_source.html">dfcc_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -784,7 +784,7 @@ Static Public Attributes</h2></td></tr>
 </div><!-- fragment --><p>Any other goto_function calling <span class="tt">foo</span> still calls <span class="tt">foo</span> which has become a wrapper for <span class="tt">wrapped_foo</span>.</p>
 <p>By generating a new body for <span class="tt">foo</span>, one can implement contract checking logic, contract replacement logic, etc. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__utils_8cpp_source.html#l00328">328</a> of file <a class="el" href="dfcc__utils_8cpp_source.html">dfcc_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__utils_8cpp_source.html#l00323">323</a> of file <a class="el" href="dfcc__utils_8cpp_source.html">dfcc_utils.cpp</a>.</p>
 
 </div>
 </div>

@@ -149,7 +149,7 @@ Public Attributes</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Describes a single loop for the purpose of DFCC loop contract instrumentation. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00039">39</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00037">37</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a77e91aa579706d1e573f32d47853d9cd" name="a77e91aa579706d1e573f32d47853d9cd"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a77e91aa579706d1e573f32d47853d9cd">&#9670;&#160;</a></span>dfcc_loop_infot()</h2>
@@ -223,7 +223,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00042">42</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00040">40</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
 
 </div>
 </div>
@@ -246,7 +246,7 @@ Public Attributes</h2></td></tr>
 <p>Finds the first instruction tagged as loop head and having the same loop identifier as this struct in the given program. </p>
 <p>The goto program passed as argument to this method must be the program from which that instance was initially generated. Technically it will not be the exact same program because the whole point of contract instrumentation is to turn the program into a different program by adding new instructions and turning loops into non-loops. However, when the program given as argument is the one obtained from the initial program through DFCC instrumentation steps then the first instruction from the start of the program that has the head tag for the same loop id corresponds to the head instruction of the loop that initially had this loop id in the not-yet instrumented program. This is because since the tags are attached to the instruction's source locations and instrumenting instructions after or before the original head instruction does not affect the head instruction itself and preserves the structure of the goto program's CFG that is relevant for dominator properties, which is what loop heads are (the loop head dominates ther nodes of the loop when looking from outside of the loop). If the instruction itself was instrumented by adding instructions right before or right after it while copying its source location to the inserted instructions then it is not the head instruction anymore, however the first instruction found from the start of the goto program that carries this same head tag is head instruction of the loop. If the program was instrumented in any other manner that might not maintain or copy the source location tags properly then nothing of the argument above is expected to hold anymore and you then use this method at your own risk. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00099">99</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00096">96</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
 
 </div>
 </div>
@@ -265,7 +265,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00114">114</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00111">111</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
 
 </div>
 </div>
@@ -294,7 +294,7 @@ Public Attributes</h2></td></tr>
 
 <p>Returns true if the loop has no invariant and no decreases clause and its instrumentation must be skipped. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00151">151</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00149">149</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
 
 </div>
 </div>
@@ -315,7 +315,7 @@ Public Attributes</h2></td></tr>
 
 <p>Prints a textual representation of the struct to <code class="param">out</code>. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00043">43</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00040">40</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
 
 </div>
 </div>
@@ -335,7 +335,7 @@ Public Attributes</h2></td></tr>
 <p>Symbol representing pointer to the stack allocated write set object for this loop. </p>
 <p>This is the one that must be passed as argument to write set functions. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00147">147</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00145">145</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
 
 </div>
 </div>
@@ -353,7 +353,7 @@ Public Attributes</h2></td></tr>
 
 <p>Set of targets assigned by the loop, either user-provided or inferred. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00118">118</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00116">116</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
 
 </div>
 </div>
@@ -371,7 +371,7 @@ Public Attributes</h2></td></tr>
 
 <p>Loop identifier assigned to this loop by traditional CBMC loop numbering. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00115">115</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00113">113</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
 
 </div>
 </div>
@@ -389,7 +389,7 @@ Public Attributes</h2></td></tr>
 
 <p>Decreases clause expression. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00124">124</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00122">122</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
 
 </div>
 </div>
@@ -407,7 +407,7 @@ Public Attributes</h2></td></tr>
 
 <p>Integer identifiers of inner loops of that loop. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00136">136</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00134">134</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
 
 </div>
 </div>
@@ -425,7 +425,7 @@ Public Attributes</h2></td></tr>
 
 <p>Loop invariant expression. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00121">121</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00119">119</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
 
 </div>
 </div>
@@ -443,7 +443,7 @@ Public Attributes</h2></td></tr>
 
 <p>Set of local identifiers locally DECL in loop instructions, excluding identifiers declared in nested loops. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00128">128</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00126">126</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
 
 </div>
 </div>
@@ -461,7 +461,7 @@ Public Attributes</h2></td></tr>
 
 <p>Loop identifier assigned by DFCC to this loop. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00112">112</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00110">110</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
 
 </div>
 </div>
@@ -479,7 +479,7 @@ Public Attributes</h2></td></tr>
 
 <p>Integer identifier of the outer loop(s) if they exists. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00139">139</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00137">137</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
 
 </div>
 </div>
@@ -498,7 +498,7 @@ Public Attributes</h2></td></tr>
 <p>Subset of locals that must be tracked in the loop's write set. </p>
 <p>A local must be tracked if it is dirty or might be assigned by one of the inner loops of that loop. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00133">133</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00131">131</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
 
 </div>
 </div>
@@ -516,7 +516,7 @@ Public Attributes</h2></td></tr>
 
 <p>Symbol representing the stack-allocated write set object for this loop. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00142">142</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8h_source.html#l00140">140</a> of file <a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>.</p>
 
 </div>
 </div>

@@ -1,48 +1,34 @@
 <map id="/home/runner/work/cbmc/cbmc/src/goto&#45;checker/goto_verifier.h" name="/home/runner/work/cbmc/cbmc/src/goto&#45;checker/goto_verifier.h">
-<area shape="rect" id="Node000001" title="Goto Verifier Interface." alt="" coords="836,5,1020,67"/>
-<area shape="rect" id="Node000002" href="$all__properties__verifier_8h.html" title="Goto Verifier for Verifying all Properties." alt="" coords="208,124,392,185"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="819,48,626,74,515,93,405,118,378,125,375,121,403,112,514,88,626,69,824,46"/>
-<area shape="rect" id="Node000012" href="$all__properties__verifier__with__fault__localization_8h.html" title="Goto verifier for verifying all properties that stores traces and localizes faults." alt="" coords="416,115,603,194"/>
-<area shape="poly" id="edge12_Node000001_Node000012" title=" " alt="" coords="819,62,721,88,615,118,605,121,602,116,614,112,720,83,824,60"/>
-<area shape="rect" id="Node000013" href="$all__properties__verifier__with__trace__storage_8h.html" title="Goto verifier for verifying all properties that stores traces." alt="" coords="1262,115,1445,194"/>
-<area shape="poly" id="edge15_Node000001_Node000013" title=" " alt="" coords="1035,57,1140,82,1250,112,1264,119,1258,119,1249,118,1139,87,1035,63"/>
-<area shape="rect" id="Node000015" href="$cover__goals__verifier__with__trace__storage_8h.html" title="Goto verifier for covering goals that stores traces." alt="" coords="1046,115,1237,194"/>
-<area shape="poly" id="edge20_Node000001_Node000015" title=" " alt="" coords="997,72,1073,114,1067,114,997,77"/>
-<area shape="rect" id="Node000016" href="$goto__verifier_8cpp.html" title="Goto Verifier Interface." alt="" coords="1470,124,1653,185"/>
-<area shape="poly" id="edge22_Node000001_Node000016" title=" " alt="" coords="1035,44,1233,69,1346,88,1458,112,1487,123,1482,123,1457,118,1345,93,1232,74,1035,49"/>
-<area shape="rect" id="Node000017" href="$stop__on__fail__verifier_8h.html" title="Goto Verifier for stopping at the first failing property." alt="" coords="627,124,810,185"/>
-<area shape="poly" id="edge23_Node000001_Node000017" title=" " alt="" coords="858,76,775,125,772,121,863,73"/>
-<area shape="rect" id="Node000018" href="$stop__on__fail__verifier__with__fault__localization_8h.html" title="Goto Verifier for stopping at the first failing property and localizing the fault." alt="" coords="834,115,1022,194"/>
-<area shape="poly" id="edge26_Node000001_Node000018" title=" " alt="" coords="929,80,930,116,926,113,927,85"/>
-<area shape="rect" id="Node000003" href="$jbmc__parse__options_8cpp.html" title="JBMC Command Line Option Processing." alt="" coords="611,242,802,303"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="394,188,405,191,511,221,613,249,608,250,510,227,403,196,395,193"/>
-<area shape="rect" id="Node000004" href="$cbmc__parse__options_8cpp.html" title="CBMC Command Line Option Processing." alt="" coords="826,242,1030,303"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="390,188,405,191,519,212,609,218,700,223,815,239,828,244,823,244,814,244,699,228,608,224,518,217,403,196,391,193"/>
-<area shape="rect" id="Node000005" href="$cegis__verifier_8h.html" title="Verifier for Counterexample&#45;Guided Synthesis." alt="" coords="296,242,493,303"/>
-<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="334,195,373,241,367,241,334,200"/>
-<area shape="rect" id="Node000006" href="$cegis__evaluator_8h.html" title="Evaluate if an expression is consistent with examples." alt="" coords="411,360,608,422"/>
-<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="436,312,482,359,477,359,434,317"/>
-<area shape="rect" id="Node000009" href="$cegis__verifier_8cpp.html" title="Verifier for Counterexample&#45;Guided Synthesis." alt="" coords="943,360,1140,422"/>
-<area shape="poly" id="edge8_Node000005_Node000009" title=" " alt="" coords="508,291,945,370,941,373,508,297"/>
-<area shape="rect" id="Node000010" href="$enumerative__loop__contracts__synthesizer_8h.html" title="Enumerative Loop Contracts Synthesizer." alt="" coords="176,351,386,430"/>
-<area shape="poly" id="edge9_Node000005_Node000010" title=" " alt="" coords="357,313,321,353,317,349,353,316"/>
-<area shape="rect" id="Node000007" href="$cegis__evaluator_8cpp.html" title="Evaluate if an expression is consistent with examples." alt="" coords="526,486,722,548"/>
-<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="548,431,599,487,594,486,546,435"/>
-<area shape="rect" id="Node000008" href="$enumerative__loop__contracts__synthesizer_8cpp.html" title="Enumerative Loop Contracts Synthesizer." alt="" coords="291,478,501,557"/>
-<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="474,432,433,480,430,475,469,434"/>
-<area shape="poly" id="edge10_Node000010_Node000008" title=" " alt="" coords="328,439,363,478,358,477,326,444"/>
-<area shape="rect" id="Node000011" href="$goto__synthesizer__parse__options_8cpp.html" title="Main Module." alt="" coords="5,486,267,548"/>
-<area shape="poly" id="edge11_Node000010_Node000011" title=" " alt="" coords="227,439,173,488,169,484,222,442"/>
-<area shape="poly" id="edge13_Node000012_Node000003" title=" " alt="" coords="588,199,658,241,653,241,588,204"/>
-<area shape="poly" id="edge14_Node000012_Node000004" title=" " alt="" coords="618,192,718,217,815,239,828,244,823,245,814,244,717,222,618,197"/>
-<area shape="poly" id="edge16_Node000013_Node000003" title=" " alt="" coords="1244,195,1125,217,1029,223,933,228,814,244,803,246,802,241,813,239,933,222,1029,218,1125,212,1249,193"/>
-<area shape="poly" id="edge17_Node000013_Node000004" title=" " alt="" coords="1244,195,1132,228,1032,252,1030,247,1131,223,1249,194"/>
-<area shape="poly" id="edge18_Node000013_Node000009" title=" " alt="" coords="1359,207,1353,259,1344,284,1330,305,1289,340,1241,364,1190,379,1140,388,1140,383,1189,374,1239,359,1286,335,1326,302,1340,281,1348,258,1355,211"/>
-<area shape="rect" id="Node000014" href="$api_8cpp.html" title=" " alt="" coords="1132,242,1316,303"/>
-<area shape="poly" id="edge19_Node000013_Node000014" title=" " alt="" coords="1302,203,1259,244,1256,239,1297,205"/>
-<area shape="poly" id="edge21_Node000015_Node000004" title=" " alt="" coords="1059,200,985,244,982,239,1054,202"/>
-<area shape="poly" id="edge24_Node000017_Node000003" title=" " alt="" coords="716,198,712,243,708,240,712,202"/>
-<area shape="poly" id="edge25_Node000017_Node000004" title=" " alt="" coords="786,190,876,241,871,241,786,196"/>
-<area shape="poly" id="edge27_Node000018_Node000003" title=" " alt="" coords="843,200,765,243,763,239,839,202"/>
-<area shape="poly" id="edge28_Node000018_Node000004" title=" " alt="" coords="930,207,930,243,926,240,926,211"/>
+<area shape="rect" id="Node000001" title="Goto Verifier Interface." alt="" coords="635,5,819,67"/>
+<area shape="rect" id="Node000002" href="$all__properties__verifier_8h.html" title="Goto Verifier for Verifying all Properties." alt="" coords="217,124,400,185"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="617,62,519,88,413,118,389,125,387,120,412,112,518,83,622,60"/>
+<area shape="rect" id="Node000005" href="$all__properties__verifier__with__fault__localization_8h.html" title="Goto verifier for verifying all properties that stores traces and localizes faults." alt="" coords="424,115,611,194"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="662,74,589,117,587,112,657,76"/>
+<area shape="rect" id="Node000006" href="$all__properties__verifier__with__trace__storage_8h.html" title="Goto verifier for verifying all properties that stores traces." alt="" coords="1059,115,1243,194"/>
+<area shape="poly" id="edge7_Node000001_Node000006" title=" " alt="" coords="834,58,938,82,1048,112,1061,119,1056,119,1046,118,937,87,834,63"/>
+<area shape="rect" id="Node000009" href="$cover__goals__verifier__with__trace__storage_8h.html" title="Goto verifier for covering goals that stores traces." alt="" coords="843,115,1035,194"/>
+<area shape="poly" id="edge12_Node000001_Node000009" title=" " alt="" coords="796,72,871,115,865,114,795,77"/>
+<area shape="rect" id="Node000010" href="$goto__verifier_8cpp.html" title="Goto Verifier Interface." alt="" coords="1267,124,1451,185"/>
+<area shape="poly" id="edge14_Node000001_Node000010" title=" " alt="" coords="834,44,1031,69,1144,88,1256,112,1285,123,1280,123,1254,118,1143,93,1031,74,834,49"/>
+<area shape="rect" id="Node000011" href="$stop__on__fail__verifier_8h.html" title="Goto Verifier for stopping at the first failing property." alt="" coords="635,124,819,185"/>
+<area shape="poly" id="edge15_Node000001_Node000011" title=" " alt="" coords="729,80,729,124,725,121,725,85"/>
+<area shape="rect" id="Node000012" href="$stop__on__fail__verifier__with__fault__localization_8h.html" title="Goto Verifier for stopping at the first failing property and localizing the fault." alt="" coords="5,115,193,194"/>
+<area shape="poly" id="edge18_Node000001_Node000012" title=" " alt="" coords="617,48,425,74,314,94,205,118,194,120,192,116,204,112,313,88,425,69,622,46"/>
+<area shape="rect" id="Node000003" href="$jbmc__parse__options_8cpp.html" title="JBMC Command Line Option Processing." alt="" coords="410,242,601,303"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="373,191,457,241,452,241,372,196"/>
+<area shape="rect" id="Node000004" href="$cbmc__parse__options_8cpp.html" title="CBMC Command Line Option Processing." alt="" coords="625,242,829,303"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="402,188,413,191,513,217,614,239,627,245,622,244,613,244,512,222,412,196,402,193"/>
+<area shape="poly" id="edge5_Node000005_Node000003" title=" " alt="" coords="514,208,511,243,507,240,510,211"/>
+<area shape="poly" id="edge6_Node000005_Node000004" title=" " alt="" coords="601,199,675,241,670,241,600,204"/>
+<area shape="poly" id="edge8_Node000006_Node000003" title=" " alt="" coords="1047,194,924,217,827,223,732,228,613,244,602,247,601,241,612,239,732,222,827,218,923,212,1042,194"/>
+<area shape="poly" id="edge9_Node000006_Node000004" title=" " alt="" coords="1047,194,930,228,830,252,829,247,929,223,1041,195"/>
+<area shape="rect" id="Node000007" href="$cegis__verifier_8cpp.html" title="Verifier for Counterexample&#45;Guided Synthesis." alt="" coords="953,242,1149,303"/>
+<area shape="poly" id="edge10_Node000006_Node000007" title=" " alt="" coords="1110,204,1078,244,1076,239,1105,207"/>
+<area shape="rect" id="Node000008" href="$api_8cpp.html" title=" " alt="" coords="1173,242,1356,303"/>
+<area shape="poly" id="edge11_Node000006_Node000008" title=" " alt="" coords="1200,202,1238,242,1232,240,1198,207"/>
+<area shape="poly" id="edge13_Node000009_Node000004" title=" " alt="" coords="858,201,783,244,781,239,852,202"/>
+<area shape="poly" id="edge16_Node000011_Node000003" title=" " alt="" coords="659,192,564,244,562,239,653,193"/>
+<area shape="poly" id="edge17_Node000011_Node000004" title=" " alt="" coords="729,199,729,243,725,239,725,203"/>
+<area shape="poly" id="edge19_Node000012_Node000003" title=" " alt="" coords="208,192,411,247,407,250,207,197"/>
+<area shape="poly" id="edge20_Node000012_Node000004" title=" " alt="" coords="208,191,322,211,412,218,502,223,614,239,627,244,622,244,613,244,501,229,411,223,321,217,208,197"/>
 </map>

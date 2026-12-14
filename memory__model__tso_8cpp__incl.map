@@ -1,40 +1,39 @@
 <map id="/home/runner/work/cbmc/cbmc/src/goto&#45;symex/memory_model_tso.cpp" name="/home/runner/work/cbmc/cbmc/src/goto&#45;symex/memory_model_tso.cpp">
-<area shape="rect" id="Node000001" title="Memory model for partial order concurrency." alt="" coords="118,5,343,67"/>
-<area shape="rect" id="Node000002" href="$memory__model__tso_8h.html" title="Memory models for partial order concurrency." alt="" coords="149,115,312,143"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="231,65,233,100,228,99,230,70"/>
-<area shape="rect" id="Node000040" href="$std__expr_8h.html" title="API to expression classes." alt="" coords="48,191,136,218"/>
-<area shape="poly" id="edge19_Node000001_Node000040" title=" " alt="" coords="186,70,163,91,139,117,120,147,105,177,100,176,115,145,135,113,160,88,189,65"/>
-<area shape="rect" id="Node000065" href="$simplify__expr_8h.html" title=" " alt="" coords="337,115,482,143"/>
-<area shape="poly" id="edge21_Node000001_Node000065" title=" " alt="" coords="290,65,372,107,367,109,291,70"/>
-<area shape="rect" id="Node000003" href="$memory__model__sc_8h.html" title="Memory models for partial order concurrency." alt="" coords="204,191,361,218"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="240,141,267,178,262,178,240,146"/>
-<area shape="rect" id="Node000004" href="$memory__model_8h.html" title="Memory models for partial order concurrency." alt="" coords="236,266,372,294"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="287,216,299,252,293,251,286,221"/>
-<area shape="rect" id="Node000005" href="$partial__order__concurrency_8h.html" title="Add constraints to equation encoding partial orders on events." alt="" coords="281,342,482,370"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="318,292,359,331,354,331,318,297"/>
-<area shape="rect" id="Node000006" href="$symex__target__equation_8h.html" title="Generate Equation using Symbolic Execution." alt="" coords="298,418,486,445"/>
-<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="385,368,390,403,385,401,382,373"/>
-<area shape="rect" id="Node000007" title=" " alt="" coords="416,493,501,521"/>
-<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="405,443,439,482,434,481,403,448"/>
-<area shape="rect" id="Node000008" title=" " alt="" coords="587,569,650,597"/>
-<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="486,440,588,459,630,473,657,492,664,508,662,526,643,559,640,555,657,524,658,509,653,495,628,478,587,464,486,445"/>
-<area shape="rect" id="Node000009" title=" " alt="" coords="195,493,237,521"/>
-<area shape="poly" id="edge8_Node000006_Node000009" title=" " alt="" coords="358,447,252,494,250,489,363,445"/>
-<area shape="rect" id="Node000010" href="$src_2util_2invariant_8h.html" title=" " alt="" coords="36,569,153,597"/>
-<area shape="poly" id="edge9_Node000006_Node000010" title=" " alt="" coords="295,439,234,448,170,459,116,474,97,484,83,495,77,508,76,523,83,555,78,554,70,523,72,507,79,492,94,480,114,469,169,453,233,443,300,437"/>
-<area shape="rect" id="Node000015" href="$merge__irep_8h.html" title=" " alt="" coords="260,493,393,521"/>
-<area shape="poly" id="edge10_Node000006_Node000015" title=" " alt="" coords="383,445,350,484,347,480,378,447"/>
-<area shape="rect" id="Node000033" href="$src_2util_2message_8h.html" title=" " alt="" coords="525,493,643,521"/>
-<area shape="poly" id="edge11_Node000006_Node000033" title=" " alt="" coords="427,443,538,487,533,488,426,449"/>
-<area shape="rect" id="Node000032" href="$narrow_8h.html" title=" " alt="" coords="93,493,171,521"/>
-<area shape="poly" id="edge14_Node000006_Node000032" title=" " alt="" coords="344,448,187,493,185,488,347,444"/>
-<area shape="rect" id="Node000038" href="$ssa__step_8h.html" title=" " alt="" coords="768,493,858,521"/>
-<area shape="poly" id="edge16_Node000006_Node000038" title=" " alt="" coords="473,443,750,491,755,494,750,494,749,496,473,449"/>
-<area shape="rect" id="Node000060" href="$symex__target_8h.html" title="Generate Equation using Symbolic Execution." alt="" coords="710,569,834,597"/>
-<area shape="poly" id="edge18_Node000006_Node000060" title=" " alt="" coords="486,438,581,456,630,471,677,491,720,521,755,558,749,556,717,525,675,496,628,476,580,461,486,443"/>
-<area shape="poly" id="edge13_Node000033_Node000008" title=" " alt="" coords="592,519,608,556,604,554,589,524"/>
-<area shape="poly" id="edge12_Node000033_Node000010" title=" " alt="" coords="528,519,514,524,169,574,168,569,513,518,522,519"/>
-<area shape="poly" id="edge15_Node000032_Node000010" title=" " alt="" coords="128,520,110,557,106,554,123,523"/>
-<area shape="poly" id="edge17_Node000038_Node000060" title=" " alt="" coords="808,520,788,557,785,553,804,523"/>
-<area shape="poly" id="edge20_Node000040_Node000010" title=" " alt="" coords="77,221,58,244,35,276,16,313,8,355,8,433,14,469,30,502,50,532,72,557,66,558,46,535,25,505,9,470,3,433,3,354,11,312,30,273,54,240,79,216"/>
+<area shape="rect" id="Node000001" title="Memory model for partial order concurrency." alt="" coords="705,5,930,67"/>
+<area shape="rect" id="Node000002" href="$memory__model__tso_8h.html" title="Memory models for partial order concurrency." alt="" coords="610,115,774,143"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="778,66,724,108,721,103,773,69"/>
+<area shape="rect" id="Node000040" href="$std__expr_8h.html" title="API to expression classes." alt="" coords="812,191,900,218"/>
+<area shape="poly" id="edge18_Node000001_Node000040" title=" " alt="" coords="826,65,852,176,847,175,823,70"/>
+<area shape="rect" id="Node000065" href="$simplify__expr_8h.html" title=" " alt="" coords="855,115,1001,143"/>
+<area shape="poly" id="edge20_Node000001_Node000065" title=" " alt="" coords="855,65,903,105,898,105,854,70"/>
+<area shape="rect" id="Node000003" href="$memory__model__sc_8h.html" title="Memory models for partial order concurrency." alt="" coords="600,191,757,218"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="691,141,686,177,682,174,688,145"/>
+<area shape="rect" id="Node000004" href="$memory__model_8h.html" title="Memory models for partial order concurrency." alt="" coords="548,266,684,294"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="670,217,639,256,635,252,665,221"/>
+<area shape="rect" id="Node000005" href="$partial__order__concurrency_8h.html" title="Add constraints to equation encoding partial orders on events." alt="" coords="391,342,591,370"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="596,293,527,336,524,332,591,296"/>
+<area shape="rect" id="Node000006" href="$symex__target__equation_8h.html" title="Generate Equation using Symbolic Execution." alt="" coords="389,418,576,445"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="491,368,488,403,484,400,488,372"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="425,493,509,521"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="482,444,475,480,471,476,478,448"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="532,493,596,521"/>
+<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="498,443,541,483,536,482,496,448"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="619,493,661,521"/>
+<area shape="poly" id="edge8_Node000006_Node000009" title=" " alt="" coords="511,443,608,490,602,490,510,449"/>
+<area shape="rect" id="Node000010" href="$src_2util_2invariant_8h.html" title=" " alt="" coords="87,569,204,597"/>
+<area shape="poly" id="edge9_Node000006_Node000010" title=" " alt="" coords="387,441,162,461,65,477,32,486,15,495,9,505,9,515,13,523,21,532,47,548,82,562,77,565,45,553,18,536,8,526,3,515,4,504,12,491,30,481,63,472,161,456,390,436"/>
+<area shape="rect" id="Node000015" href="$merge__irep_8h.html" title=" " alt="" coords="269,493,401,521"/>
+<area shape="poly" id="edge10_Node000006_Node000015" title=" " alt="" coords="459,445,376,489,373,484,454,447"/>
+<area shape="rect" id="Node000033" href="$src_2util_2message_8h.html" title=" " alt="" coords="25,493,143,521"/>
+<area shape="poly" id="edge11_Node000006_Node000033" title=" " alt="" coords="411,449,158,495,157,490,411,443"/>
+<area shape="rect" id="Node000032" href="$narrow_8h.html" title=" " alt="" coords="167,493,244,521"/>
+<area shape="poly" id="edge13_Node000006_Node000032" title=" " alt="" coords="431,447,260,494,259,489,436,445"/>
+<area shape="rect" id="Node000038" href="$ssa__step_8h.html" title=" " alt="" coords="736,493,827,521"/>
+<area shape="poly" id="edge15_Node000006_Node000038" title=" " alt="" coords="537,443,724,491,718,491,536,449"/>
+<area shape="rect" id="Node000060" href="$symex__target_8h.html" title="Generate Equation using Symbolic Execution." alt="" coords="678,569,802,597"/>
+<area shape="poly" id="edge17_Node000006_Node000060" title=" " alt="" coords="560,443,619,462,648,475,675,491,706,522,729,557,724,555,702,525,672,495,645,480,617,467,559,449"/>
+<area shape="poly" id="edge12_Node000033_Node000010" title=" " alt="" coords="96,519,128,557,122,557,94,524"/>
+<area shape="poly" id="edge14_Node000032_Node000010" title=" " alt="" coords="197,520,167,559,164,555,192,523"/>
+<area shape="poly" id="edge16_Node000038_Node000060" title=" " alt="" coords="776,520,756,557,753,553,772,523"/>
+<area shape="poly" id="edge19_Node000040_Node000010" title=" " alt="" coords="859,217,867,354,867,433,866,483,858,503,840,523,806,537,746,549,575,566,380,577,219,582,219,577,380,571,574,560,745,543,805,532,837,519,854,501,861,482,861,433,861,355,856,221"/>
 </map>

@@ -101,248 +101,236 @@ $(function(){initNavTree('expr_8cpp_source.html','',''); });
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">\*******************************************************************/</span></div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span></div>
 <div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span> </div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="preprocessor">#include &quot;<a class="code" href="arith__tools_8h.html">arith_tools.h</a>&quot;</span></div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="preprocessor">#include &quot;<a class="code" href="bitvector__types_8h.html">bitvector_types.h</a>&quot;</span></div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="preprocessor">#include &quot;<a class="code" href="expr__iterator_8h.html">expr_iterator.h</a>&quot;</span></div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="preprocessor">#include &quot;<a class="code" href="expr__util_8h.html">expr_util.h</a>&quot;</span></div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &quot;<a class="code" href="fixedbv_8h.html">fixedbv.h</a>&quot;</span></div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#include &quot;<a class="code" href="ieee__float_8h.html">ieee_float.h</a>&quot;</span></div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#include &quot;<a class="code" href="rational_8h.html">rational.h</a>&quot;</span></div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &quot;<a class="code" href="rational__tools_8h.html">rational_tools.h</a>&quot;</span></div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &quot;<a class="code" href="std__expr_8h.html">std_expr.h</a>&quot;</span></div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span> </div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="preprocessor">#include &lt;stack&gt;</span></div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span></div>
-<div class="foldopen" id="foldopen00027" data-start="{" data-end="}">
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno"><a class="line" href="classexprt.html#a3e9b65ae74930500d1674057a35b18d3">   27</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="classexprt.html#a3e9b65ae74930500d1674057a35b18d3">exprt::is_true</a>()<span class="keyword"> const</span></div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span><span class="keyword"></span>{</div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>  <span class="keywordflow">return</span> *<span class="keyword">this</span> == <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>}</div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="preprocessor">#include &quot;<a class="code" href="expr__iterator_8h.html">expr_iterator.h</a>&quot;</span></div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="preprocessor">#include &quot;<a class="code" href="rational_8h.html">rational.h</a>&quot;</span></div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="preprocessor">#include &quot;<a class="code" href="std__expr_8h.html">std_expr.h</a>&quot;</span></div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span> </div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &lt;stack&gt;</span></div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span></div>
+<div class="foldopen" id="foldopen00021" data-start="{" data-end="}">
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno"><a class="line" href="classexprt.html#a3e9b65ae74930500d1674057a35b18d3">   21</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="classexprt.html#a3e9b65ae74930500d1674057a35b18d3">exprt::is_true</a>()<span class="keyword"> const</span></div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="keyword"></span>{</div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>  <span class="keywordflow">return</span> *<span class="keyword">this</span> == <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>}</div>
 </div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span></div>
-<div class="foldopen" id="foldopen00034" data-start="{" data-end="}">
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno"><a class="line" href="classexprt.html#a727eaab489ece52bb6abbee2af9bc019">   34</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="classexprt.html#a727eaab489ece52bb6abbee2af9bc019">exprt::is_false</a>()<span class="keyword"> const</span></div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span><span class="keyword"></span>{</div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>  <span class="keywordflow">return</span> *<span class="keyword">this</span> == <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>}</div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span></div>
+<div class="foldopen" id="foldopen00028" data-start="{" data-end="}">
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno"><a class="line" href="classexprt.html#a727eaab489ece52bb6abbee2af9bc019">   28</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="classexprt.html#a727eaab489ece52bb6abbee2af9bc019">exprt::is_false</a>()<span class="keyword"> const</span></div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="keyword"></span>{</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>  <span class="keywordflow">return</span> *<span class="keyword">this</span> == <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>}</div>
 </div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span></div>
-<div class="foldopen" id="foldopen00047" data-start="{" data-end="}">
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno"><a class="line" href="classexprt.html#a847cfca1ba40ed1ed04683e3b6788096">   47</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="classexprt.html#a847cfca1ba40ed1ed04683e3b6788096">exprt::is_zero</a>()<span class="keyword"> const</span></div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span><span class="keyword"></span>{</div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>  <span class="keywordflow">return</span> *<span class="keyword">this</span> == 0;</div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>}</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span></div>
+<div class="foldopen" id="foldopen00041" data-start="{" data-end="}">
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno"><a class="line" href="classexprt.html#a847cfca1ba40ed1ed04683e3b6788096">   41</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="classexprt.html#a847cfca1ba40ed1ed04683e3b6788096">exprt::is_zero</a>()<span class="keyword"> const</span></div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span><span class="keyword"></span>{</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>  <span class="keywordflow">return</span> *<span class="keyword">this</span> == 0;</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>}</div>
 </div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span></div>
-<div class="foldopen" id="foldopen00058" data-start="{" data-end="}">
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno"><a class="line" href="classexprt.html#a228f2f6b3c9f964371abd7d41ca79322">   58</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="classexprt.html#a228f2f6b3c9f964371abd7d41ca79322">exprt::is_one</a>()<span class="keyword"> const</span></div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span><span class="keyword"></span>{</div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>  <span class="keywordflow">return</span> *<span class="keyword">this</span> == 1;</div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>}</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span></div>
+<div class="foldopen" id="foldopen00052" data-start="{" data-end="}">
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno"><a class="line" href="classexprt.html#a228f2f6b3c9f964371abd7d41ca79322">   52</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="classexprt.html#a228f2f6b3c9f964371abd7d41ca79322">exprt::is_one</a>()<span class="keyword"> const</span></div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span><span class="keyword"></span>{</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>  <span class="keywordflow">return</span> *<span class="keyword">this</span> == 1;</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>}</div>
 </div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span></div>
-<div class="foldopen" id="foldopen00068" data-start="{" data-end="}">
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno"><a class="line" href="classexprt.html#a0c920fda0345f73fb24df50e61ac463b">   68</a></span><span class="keyword">const</span> <a class="code hl_class" href="classsource__locationt.html">source_locationt</a> &amp;<a class="code hl_function" href="classexprt.html#a0c920fda0345f73fb24df50e61ac463b">exprt::find_source_location</a>()<span class="keyword"> const</span></div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span><span class="keyword"></span>{</div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>  <span class="keyword">const</span> <a class="code hl_class" href="classsource__locationt.html">source_locationt</a> &amp;l=<a class="code hl_function" href="classexprt.html#acd1a66f472c9bf16f3d4700f4f28f245">source_location</a>();</div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span> </div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>  <span class="keywordflow">if</span>(l.<a class="code hl_function" href="classirept.html#a70e48f2856c19edbcb43777235a18cf3">is_not_nil</a>())</div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>    <span class="keywordflow">return</span> l;</div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span> </div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>  <span class="keywordflow">for</span>(<span class="keyword">const</span> <span class="keyword">auto</span> &amp;op : <a class="code hl_function" href="classexprt.html#abbbf0367de18d44cbaca8c06b4f107f1">operands</a>())</div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>  {</div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>    <span class="keyword">const</span> <a class="code hl_class" href="classsource__locationt.html">source_locationt</a> &amp;op_l = op.find_source_location();</div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>    <span class="keywordflow">if</span>(op_l.<a class="code hl_function" href="classirept.html#a70e48f2856c19edbcb43777235a18cf3">is_not_nil</a>())</div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>      <span class="keywordflow">return</span> op_l;</div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>  }</div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span> </div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="classsource__locationt.html#a2b695512fc04a2c10cf4cc4fb002c548">source_locationt::nil</a>();</div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>}</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span></div>
+<div class="foldopen" id="foldopen00062" data-start="{" data-end="}">
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno"><a class="line" href="classexprt.html#a0c920fda0345f73fb24df50e61ac463b">   62</a></span><span class="keyword">const</span> <a class="code hl_class" href="classsource__locationt.html">source_locationt</a> &amp;<a class="code hl_function" href="classexprt.html#a0c920fda0345f73fb24df50e61ac463b">exprt::find_source_location</a>()<span class="keyword"> const</span></div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span><span class="keyword"></span>{</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>  <span class="keyword">const</span> <a class="code hl_class" href="classsource__locationt.html">source_locationt</a> &amp;l=<a class="code hl_function" href="classexprt.html#acd1a66f472c9bf16f3d4700f4f28f245">source_location</a>();</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span> </div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>  <span class="keywordflow">if</span>(l.<a class="code hl_function" href="classirept.html#a70e48f2856c19edbcb43777235a18cf3">is_not_nil</a>())</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>    <span class="keywordflow">return</span> l;</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span> </div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>  <span class="keywordflow">for</span>(<span class="keyword">const</span> <span class="keyword">auto</span> &amp;op : <a class="code hl_function" href="classexprt.html#abbbf0367de18d44cbaca8c06b4f107f1">operands</a>())</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>  {</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>    <span class="keyword">const</span> <a class="code hl_class" href="classsource__locationt.html">source_locationt</a> &amp;op_l = op.find_source_location();</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>    <span class="keywordflow">if</span>(op_l.<a class="code hl_function" href="classirept.html#a70e48f2856c19edbcb43777235a18cf3">is_not_nil</a>())</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>      <span class="keywordflow">return</span> op_l;</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>  }</div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span> </div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="classsource__locationt.html#a2b695512fc04a2c10cf4cc4fb002c548">source_locationt::nil</a>();</div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>}</div>
 </div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span> </div>
-<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
-<div class="foldopen" id="foldopen00086" data-start="{" data-end="}">
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno"><a class="line" href="expr_8cpp.html#a2a03fe9407dd7022740277589ade8e4f">   86</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="expr_8cpp.html#a2a03fe9407dd7022740277589ade8e4f">visit_post_template</a>(std::function&lt;<span class="keywordtype">void</span>(T &amp;)&gt; visitor, T *_expr)</div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>{</div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>  <span class="keyword">struct </span>stack_entryt</div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>  {</div>
-<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>    T *e;</div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>    <span class="keywordtype">bool</span> operands_pushed;</div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>    <span class="keyword">explicit</span> stack_entryt(T *_e) : e(_e), operands_pushed(<span class="keyword">false</span>)</div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>    {</div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>    }</div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>  };</div>
-<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span> </div>
-<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>  std::stack&lt;stack_entryt&gt; stack;</div>
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span> </div>
-<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>  stack.emplace(_expr);</div>
-<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span> </div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>  <span class="keywordflow">while</span>(!stack.empty())</div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>  {</div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>    <span class="keyword">auto</span> &amp;top = stack.top();</div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>    <span class="keywordflow">if</span>(top.operands_pushed)</div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>    {</div>
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>      visitor(*top.e);</div>
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>      stack.pop();</div>
-<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>    }</div>
-<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>    <span class="keywordflow">else</span></div>
-<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>    {</div>
-<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>      <span class="comment">// do modification of &#39;top&#39; before pushing in case &#39;top&#39; isn&#39;t stable</span></div>
-<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>      top.operands_pushed = <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>      <span class="keywordflow">for</span>(<span class="keyword">auto</span> &amp;op : top.e-&gt;operands())</div>
-<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>        stack.emplace(&amp;op);</div>
-<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>    }</div>
-<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>  }</div>
-<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>}</div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span> </div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
+<div class="foldopen" id="foldopen00080" data-start="{" data-end="}">
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno"><a class="line" href="expr_8cpp.html#a2a03fe9407dd7022740277589ade8e4f">   80</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="expr_8cpp.html#a2a03fe9407dd7022740277589ade8e4f">visit_post_template</a>(std::function&lt;<span class="keywordtype">void</span>(T &amp;)&gt; visitor, T *_expr)</div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>{</div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>  <span class="keyword">struct </span>stack_entryt</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>  {</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>    T *e;</div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>    <span class="keywordtype">bool</span> operands_pushed;</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>    <span class="keyword">explicit</span> stack_entryt(T *_e) : e(_e), operands_pushed(<span class="keyword">false</span>)</div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>    {</div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>    }</div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>  };</div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span> </div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>  std::stack&lt;stack_entryt&gt; stack;</div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span> </div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>  stack.emplace(_expr);</div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span> </div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>  <span class="keywordflow">while</span>(!stack.empty())</div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>  {</div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>    <span class="keyword">auto</span> &amp;top = stack.top();</div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>    <span class="keywordflow">if</span>(top.operands_pushed)</div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>    {</div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>      visitor(*top.e);</div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>      stack.pop();</div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>    }</div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>    <span class="keywordflow">else</span></div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>    {</div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>      <span class="comment">// do modification of &#39;top&#39; before pushing in case &#39;top&#39; isn&#39;t stable</span></div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>      top.operands_pushed = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>      <span class="keywordflow">for</span>(<span class="keyword">auto</span> &amp;op : top.e-&gt;operands())</div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>        stack.emplace(&amp;op);</div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>    }</div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>  }</div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>}</div>
 </div>
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span> </div>
-<div class="foldopen" id="foldopen00119" data-start="{" data-end="}">
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno"><a class="line" href="classexprt.html#abb069f3f8f25619139d97853e4c1740b">  119</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classexprt.html#abb069f3f8f25619139d97853e4c1740b">exprt::visit_post</a>(std::function&lt;<span class="keywordtype">void</span>(<a class="code hl_function" href="classexprt.html#a5de2874bbc3c719b7858d3db04b6c664">exprt</a> &amp;)&gt; visitor)</div>
-<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>{</div>
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>  <a class="code hl_function" href="expr_8cpp.html#a2a03fe9407dd7022740277589ade8e4f">visit_post_template</a>(visitor, <span class="keyword">this</span>);</div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>}</div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span> </div>
+<div class="foldopen" id="foldopen00113" data-start="{" data-end="}">
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno"><a class="line" href="classexprt.html#abb069f3f8f25619139d97853e4c1740b">  113</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classexprt.html#abb069f3f8f25619139d97853e4c1740b">exprt::visit_post</a>(std::function&lt;<span class="keywordtype">void</span>(<a class="code hl_function" href="classexprt.html#a5de2874bbc3c719b7858d3db04b6c664">exprt</a> &amp;)&gt; visitor)</div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>{</div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>  <a class="code hl_function" href="expr_8cpp.html#a2a03fe9407dd7022740277589ade8e4f">visit_post_template</a>(visitor, <span class="keyword">this</span>);</div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>}</div>
 </div>
-<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span> </div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span> </div>
+<div class="foldopen" id="foldopen00118" data-start="{" data-end="}">
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno"><a class="line" href="classexprt.html#a861d47e00d92d783fe347384b816304d">  118</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classexprt.html#abb069f3f8f25619139d97853e4c1740b">exprt::visit_post</a>(std::function&lt;<span class="keywordtype">void</span>(<span class="keyword">const</span> <a class="code hl_function" href="classexprt.html#a5de2874bbc3c719b7858d3db04b6c664">exprt</a> &amp;)&gt; visitor)<span class="keyword"> const</span></div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span><span class="keyword"></span>{</div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>  <a class="code hl_function" href="expr_8cpp.html#a2a03fe9407dd7022740277589ade8e4f">visit_post_template</a>(visitor, <span class="keyword">this</span>);</div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>}</div>
+</div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span> </div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
 <div class="foldopen" id="foldopen00124" data-start="{" data-end="}">
-<div class="line"><a id="l00124" name="l00124"></a><span class="lineno"><a class="line" href="classexprt.html#a861d47e00d92d783fe347384b816304d">  124</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classexprt.html#abb069f3f8f25619139d97853e4c1740b">exprt::visit_post</a>(std::function&lt;<span class="keywordtype">void</span>(<span class="keyword">const</span> <a class="code hl_function" href="classexprt.html#a5de2874bbc3c719b7858d3db04b6c664">exprt</a> &amp;)&gt; visitor)<span class="keyword"> const</span></div>
-<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span><span class="keyword"></span>{</div>
-<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>  <a class="code hl_function" href="expr_8cpp.html#a2a03fe9407dd7022740277589ade8e4f">visit_post_template</a>(visitor, <span class="keyword">this</span>);</div>
-<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>}</div>
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno"><a class="line" href="expr_8cpp.html#a776c94b64440c99ec0148ec5fdd85a3c">  124</a></span><span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code hl_function" href="expr_8cpp.html#a776c94b64440c99ec0148ec5fdd85a3c">visit_pre_template</a>(std::function&lt;<span class="keywordtype">void</span>(T &amp;)&gt; visitor, T *_expr)</div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>{</div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>  std::stack&lt;T *&gt; stack;</div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span> </div>
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>  stack.push(_expr);</div>
+<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span> </div>
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>  <span class="keywordflow">while</span>(!stack.empty())</div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>  {</div>
+<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>    T &amp;expr = *stack.top();</div>
+<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>    stack.pop();</div>
+<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span> </div>
+<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>    visitor(expr);</div>
+<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span> </div>
+<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>    <span class="keywordflow">for</span>(<span class="keyword">auto</span> &amp;op : expr.operands())</div>
+<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>      stack.push(&amp;op);</div>
+<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>  }</div>
+<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span>}</div>
 </div>
-<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span> </div>
-<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
-<div class="foldopen" id="foldopen00130" data-start="{" data-end="}">
-<div class="line"><a id="l00130" name="l00130"></a><span class="lineno"><a class="line" href="expr_8cpp.html#a776c94b64440c99ec0148ec5fdd85a3c">  130</a></span><span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code hl_function" href="expr_8cpp.html#a776c94b64440c99ec0148ec5fdd85a3c">visit_pre_template</a>(std::function&lt;<span class="keywordtype">void</span>(T &amp;)&gt; visitor, T *_expr)</div>
-<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>{</div>
-<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>  std::stack&lt;T *&gt; stack;</div>
-<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span> </div>
-<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>  stack.push(_expr);</div>
-<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span> </div>
-<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>  <span class="keywordflow">while</span>(!stack.empty())</div>
-<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>  {</div>
-<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>    T &amp;expr = *stack.top();</div>
-<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>    stack.pop();</div>
-<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span> </div>
-<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>    visitor(expr);</div>
-<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span> </div>
-<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>    <span class="keywordflow">for</span>(<span class="keyword">auto</span> &amp;op : expr.operands())</div>
-<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>      stack.push(&amp;op);</div>
-<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>  }</div>
-<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>}</div>
+<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span> </div>
+<div class="foldopen" id="foldopen00142" data-start="{" data-end="}">
+<div class="line"><a id="l00142" name="l00142"></a><span class="lineno"><a class="line" href="classexprt.html#a8a4ea14980805786fbf1a3b05a51e620">  142</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classexprt.html#a8a4ea14980805786fbf1a3b05a51e620">exprt::visit_pre</a>(std::function&lt;<span class="keywordtype">void</span>(<a class="code hl_function" href="classexprt.html#a5de2874bbc3c719b7858d3db04b6c664">exprt</a> &amp;)&gt; visitor)</div>
+<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>{</div>
+<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>  <a class="code hl_function" href="expr_8cpp.html#a776c94b64440c99ec0148ec5fdd85a3c">visit_pre_template</a>(visitor, <span class="keyword">this</span>);</div>
+<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>}</div>
 </div>
-<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span> </div>
-<div class="foldopen" id="foldopen00148" data-start="{" data-end="}">
-<div class="line"><a id="l00148" name="l00148"></a><span class="lineno"><a class="line" href="classexprt.html#a8a4ea14980805786fbf1a3b05a51e620">  148</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classexprt.html#a8a4ea14980805786fbf1a3b05a51e620">exprt::visit_pre</a>(std::function&lt;<span class="keywordtype">void</span>(<a class="code hl_function" href="classexprt.html#a5de2874bbc3c719b7858d3db04b6c664">exprt</a> &amp;)&gt; visitor)</div>
-<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>{</div>
-<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>  <a class="code hl_function" href="expr_8cpp.html#a776c94b64440c99ec0148ec5fdd85a3c">visit_pre_template</a>(visitor, <span class="keyword">this</span>);</div>
-<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>}</div>
+<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span> </div>
+<div class="foldopen" id="foldopen00147" data-start="{" data-end="}">
+<div class="line"><a id="l00147" name="l00147"></a><span class="lineno"><a class="line" href="classexprt.html#a5a331dafe7711470a9d3097b69691251">  147</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classexprt.html#a8a4ea14980805786fbf1a3b05a51e620">exprt::visit_pre</a>(std::function&lt;<span class="keywordtype">void</span>(<span class="keyword">const</span> <a class="code hl_function" href="classexprt.html#a5de2874bbc3c719b7858d3db04b6c664">exprt</a> &amp;)&gt; visitor)<span class="keyword"> const</span></div>
+<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span><span class="keyword"></span>{</div>
+<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>  <a class="code hl_function" href="expr_8cpp.html#a776c94b64440c99ec0148ec5fdd85a3c">visit_pre_template</a>(visitor, <span class="keyword">this</span>);</div>
+<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>}</div>
 </div>
-<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span> </div>
-<div class="foldopen" id="foldopen00153" data-start="{" data-end="}">
-<div class="line"><a id="l00153" name="l00153"></a><span class="lineno"><a class="line" href="classexprt.html#a5a331dafe7711470a9d3097b69691251">  153</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classexprt.html#a8a4ea14980805786fbf1a3b05a51e620">exprt::visit_pre</a>(std::function&lt;<span class="keywordtype">void</span>(<span class="keyword">const</span> <a class="code hl_function" href="classexprt.html#a5de2874bbc3c719b7858d3db04b6c664">exprt</a> &amp;)&gt; visitor)<span class="keyword"> const</span></div>
-<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span><span class="keyword"></span>{</div>
-<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>  <a class="code hl_function" href="expr_8cpp.html#a776c94b64440c99ec0148ec5fdd85a3c">visit_pre_template</a>(visitor, <span class="keyword">this</span>);</div>
-<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>}</div>
+<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span> </div>
+<div class="foldopen" id="foldopen00152" data-start="{" data-end="}">
+<div class="line"><a id="l00152" name="l00152"></a><span class="lineno"><a class="line" href="classexprt.html#a7033c2804c1af690bd6aa39c48e2e449">  152</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classexprt.html#a7033c2804c1af690bd6aa39c48e2e449">exprt::visit</a>(<a class="code hl_class" href="classexpr__visitort.html">expr_visitort</a> &amp;visitor)</div>
+<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>{</div>
+<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>  <a class="code hl_function" href="classexprt.html#a8a4ea14980805786fbf1a3b05a51e620">visit_pre</a>([&amp;visitor](<a class="code hl_function" href="classexprt.html#a5de2874bbc3c719b7858d3db04b6c664">exprt</a> &amp;e) { visitor(e); });</div>
+<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>}</div>
 </div>
-<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span> </div>
-<div class="foldopen" id="foldopen00158" data-start="{" data-end="}">
-<div class="line"><a id="l00158" name="l00158"></a><span class="lineno"><a class="line" href="classexprt.html#a7033c2804c1af690bd6aa39c48e2e449">  158</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classexprt.html#a7033c2804c1af690bd6aa39c48e2e449">exprt::visit</a>(<a class="code hl_class" href="classexpr__visitort.html">expr_visitort</a> &amp;visitor)</div>
-<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>{</div>
-<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>  <a class="code hl_function" href="classexprt.html#a8a4ea14980805786fbf1a3b05a51e620">visit_pre</a>([&amp;visitor](<a class="code hl_function" href="classexprt.html#a5de2874bbc3c719b7858d3db04b6c664">exprt</a> &amp;e) { visitor(e); });</div>
-<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>}</div>
+<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span> </div>
+<div class="foldopen" id="foldopen00157" data-start="{" data-end="}">
+<div class="line"><a id="l00157" name="l00157"></a><span class="lineno"><a class="line" href="classexprt.html#aa5f4f235ef9ecb834c0315f89d4add56">  157</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classexprt.html#a7033c2804c1af690bd6aa39c48e2e449">exprt::visit</a>(<a class="code hl_class" href="classconst__expr__visitort.html">const_expr_visitort</a> &amp;visitor)<span class="keyword"> const</span></div>
+<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span><span class="keyword"></span>{</div>
+<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>  <a class="code hl_function" href="classexprt.html#a8a4ea14980805786fbf1a3b05a51e620">visit_pre</a>([&amp;visitor](<span class="keyword">const</span> <a class="code hl_function" href="classexprt.html#a5de2874bbc3c719b7858d3db04b6c664">exprt</a> &amp;e) { visitor(e); });</div>
+<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>}</div>
 </div>
-<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span> </div>
-<div class="foldopen" id="foldopen00163" data-start="{" data-end="}">
-<div class="line"><a id="l00163" name="l00163"></a><span class="lineno"><a class="line" href="classexprt.html#aa5f4f235ef9ecb834c0315f89d4add56">  163</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classexprt.html#a7033c2804c1af690bd6aa39c48e2e449">exprt::visit</a>(<a class="code hl_class" href="classconst__expr__visitort.html">const_expr_visitort</a> &amp;visitor)<span class="keyword"> const</span></div>
-<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span><span class="keyword"></span>{</div>
-<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>  <a class="code hl_function" href="classexprt.html#a8a4ea14980805786fbf1a3b05a51e620">visit_pre</a>([&amp;visitor](<span class="keyword">const</span> <a class="code hl_function" href="classexprt.html#a5de2874bbc3c719b7858d3db04b6c664">exprt</a> &amp;e) { visitor(e); });</div>
-<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>}</div>
+<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span> </div>
+<div class="foldopen" id="foldopen00162" data-start="{" data-end="}">
+<div class="line"><a id="l00162" name="l00162"></a><span class="lineno"><a class="line" href="classexprt.html#a646970b782ea26d0500e73c6d1661edd">  162</a></span><a class="code hl_class" href="classdepth__iteratort.html">depth_iteratort</a> <a class="code hl_function" href="classexprt.html#a646970b782ea26d0500e73c6d1661edd">exprt::depth_begin</a>()</div>
+<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>{ <span class="keywordflow">return</span> <a class="code hl_class" href="classdepth__iteratort.html">depth_iteratort</a>(*<span class="keyword">this</span>); }</div>
 </div>
-<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span> </div>
+<div class="foldopen" id="foldopen00164" data-start="{" data-end="}">
+<div class="line"><a id="l00164" name="l00164"></a><span class="lineno"><a class="line" href="classexprt.html#a4af54500fcfe5f819d04bd560b405943">  164</a></span><a class="code hl_class" href="classdepth__iteratort.html">depth_iteratort</a> <a class="code hl_function" href="classexprt.html#a4af54500fcfe5f819d04bd560b405943">exprt::depth_end</a>()</div>
+<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>{ <span class="keywordflow">return</span> <a class="code hl_class" href="classdepth__iteratort.html">depth_iteratort</a>(); }</div>
+</div>
+<div class="foldopen" id="foldopen00166" data-start="{" data-end="}">
+<div class="line"><a id="l00166" name="l00166"></a><span class="lineno"><a class="line" href="classexprt.html#a8813c603721c849b255a59213cd69d33">  166</a></span><a class="code hl_class" href="classconst__depth__iteratort.html">const_depth_iteratort</a> <a class="code hl_function" href="classexprt.html#a646970b782ea26d0500e73c6d1661edd">exprt::depth_begin</a>()<span class="keyword"> const</span></div>
+<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span><span class="keyword"></span>{ <span class="keywordflow">return</span> <a class="code hl_class" href="classconst__depth__iteratort.html">const_depth_iteratort</a>(*<span class="keyword">this</span>); }</div>
+</div>
 <div class="foldopen" id="foldopen00168" data-start="{" data-end="}">
-<div class="line"><a id="l00168" name="l00168"></a><span class="lineno"><a class="line" href="classexprt.html#a646970b782ea26d0500e73c6d1661edd">  168</a></span><a class="code hl_class" href="classdepth__iteratort.html">depth_iteratort</a> <a class="code hl_function" href="classexprt.html#a646970b782ea26d0500e73c6d1661edd">exprt::depth_begin</a>()</div>
-<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>{ <span class="keywordflow">return</span> <a class="code hl_class" href="classdepth__iteratort.html">depth_iteratort</a>(*<span class="keyword">this</span>); }</div>
+<div class="line"><a id="l00168" name="l00168"></a><span class="lineno"><a class="line" href="classexprt.html#ab078309aed814a7ef48c6def1fb63cfc">  168</a></span><a class="code hl_class" href="classconst__depth__iteratort.html">const_depth_iteratort</a> <a class="code hl_function" href="classexprt.html#a4af54500fcfe5f819d04bd560b405943">exprt::depth_end</a>()<span class="keyword"> const</span></div>
+<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span><span class="keyword"></span>{ <span class="keywordflow">return</span> <a class="code hl_class" href="classconst__depth__iteratort.html">const_depth_iteratort</a>(); }</div>
 </div>
 <div class="foldopen" id="foldopen00170" data-start="{" data-end="}">
-<div class="line"><a id="l00170" name="l00170"></a><span class="lineno"><a class="line" href="classexprt.html#a4af54500fcfe5f819d04bd560b405943">  170</a></span><a class="code hl_class" href="classdepth__iteratort.html">depth_iteratort</a> <a class="code hl_function" href="classexprt.html#a4af54500fcfe5f819d04bd560b405943">exprt::depth_end</a>()</div>
-<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>{ <span class="keywordflow">return</span> <a class="code hl_class" href="classdepth__iteratort.html">depth_iteratort</a>(); }</div>
+<div class="line"><a id="l00170" name="l00170"></a><span class="lineno"><a class="line" href="classexprt.html#aab8b88258350f3f19b445a134aa62f43">  170</a></span><a class="code hl_class" href="classconst__depth__iteratort.html">const_depth_iteratort</a> <a class="code hl_function" href="classexprt.html#aab8b88258350f3f19b445a134aa62f43">exprt::depth_cbegin</a>()<span class="keyword"> const</span></div>
+<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span><span class="keyword"></span>{ <span class="keywordflow">return</span> <a class="code hl_class" href="classconst__depth__iteratort.html">const_depth_iteratort</a>(*<span class="keyword">this</span>); }</div>
 </div>
 <div class="foldopen" id="foldopen00172" data-start="{" data-end="}">
-<div class="line"><a id="l00172" name="l00172"></a><span class="lineno"><a class="line" href="classexprt.html#a8813c603721c849b255a59213cd69d33">  172</a></span><a class="code hl_class" href="classconst__depth__iteratort.html">const_depth_iteratort</a> <a class="code hl_function" href="classexprt.html#a646970b782ea26d0500e73c6d1661edd">exprt::depth_begin</a>()<span class="keyword"> const</span></div>
-<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span><span class="keyword"></span>{ <span class="keywordflow">return</span> <a class="code hl_class" href="classconst__depth__iteratort.html">const_depth_iteratort</a>(*<span class="keyword">this</span>); }</div>
+<div class="line"><a id="l00172" name="l00172"></a><span class="lineno"><a class="line" href="classexprt.html#a4c86056af7d5ff7d1fac9406b05ad333">  172</a></span><a class="code hl_class" href="classconst__depth__iteratort.html">const_depth_iteratort</a> <a class="code hl_function" href="classexprt.html#a4c86056af7d5ff7d1fac9406b05ad333">exprt::depth_cend</a>()<span class="keyword"> const</span></div>
+<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span><span class="keyword"></span>{ <span class="keywordflow">return</span> <a class="code hl_class" href="classconst__depth__iteratort.html">const_depth_iteratort</a>(); }</div>
 </div>
 <div class="foldopen" id="foldopen00174" data-start="{" data-end="}">
-<div class="line"><a id="l00174" name="l00174"></a><span class="lineno"><a class="line" href="classexprt.html#ab078309aed814a7ef48c6def1fb63cfc">  174</a></span><a class="code hl_class" href="classconst__depth__iteratort.html">const_depth_iteratort</a> <a class="code hl_function" href="classexprt.html#a4af54500fcfe5f819d04bd560b405943">exprt::depth_end</a>()<span class="keyword"> const</span></div>
-<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span><span class="keyword"></span>{ <span class="keywordflow">return</span> <a class="code hl_class" href="classconst__depth__iteratort.html">const_depth_iteratort</a>(); }</div>
+<div class="line"><a id="l00174" name="l00174"></a><span class="lineno"><a class="line" href="classexprt.html#aa55559fc74c8bb2cd76909c127f1006c">  174</a></span><a class="code hl_class" href="classdepth__iteratort.html">depth_iteratort</a> <a class="code hl_function" href="classexprt.html#a646970b782ea26d0500e73c6d1661edd">exprt::depth_begin</a>(std::function&lt;<a class="code hl_function" href="classexprt.html#a5de2874bbc3c719b7858d3db04b6c664">exprt</a> &amp;()&gt; mutate_root)<span class="keyword"> const</span></div>
+<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span><span class="keyword"></span>{</div>
+<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>  <span class="keywordflow">return</span> <a class="code hl_class" href="classdepth__iteratort.html">depth_iteratort</a>(*<span class="keyword">this</span>, std::move(mutate_root));</div>
+<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>}</div>
 </div>
-<div class="foldopen" id="foldopen00176" data-start="{" data-end="}">
-<div class="line"><a id="l00176" name="l00176"></a><span class="lineno"><a class="line" href="classexprt.html#aab8b88258350f3f19b445a134aa62f43">  176</a></span><a class="code hl_class" href="classconst__depth__iteratort.html">const_depth_iteratort</a> <a class="code hl_function" href="classexprt.html#aab8b88258350f3f19b445a134aa62f43">exprt::depth_cbegin</a>()<span class="keyword"> const</span></div>
-<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span><span class="keyword"></span>{ <span class="keywordflow">return</span> <a class="code hl_class" href="classconst__depth__iteratort.html">const_depth_iteratort</a>(*<span class="keyword">this</span>); }</div>
+<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span> </div>
+<div class="foldopen" id="foldopen00179" data-start="{" data-end="}">
+<div class="line"><a id="l00179" name="l00179"></a><span class="lineno"><a class="line" href="classexprt.html#af3fa3268dfc96d36f263b2506ce051ba">  179</a></span><a class="code hl_class" href="classconst__unique__depth__iteratort.html">const_unique_depth_iteratort</a> <a class="code hl_function" href="classexprt.html#af3fa3268dfc96d36f263b2506ce051ba">exprt::unique_depth_begin</a>()<span class="keyword"> const</span></div>
+<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span><span class="keyword"></span>{ <span class="keywordflow">return</span> <a class="code hl_class" href="classconst__unique__depth__iteratort.html">const_unique_depth_iteratort</a>(*<span class="keyword">this</span>); }</div>
 </div>
-<div class="foldopen" id="foldopen00178" data-start="{" data-end="}">
-<div class="line"><a id="l00178" name="l00178"></a><span class="lineno"><a class="line" href="classexprt.html#a4c86056af7d5ff7d1fac9406b05ad333">  178</a></span><a class="code hl_class" href="classconst__depth__iteratort.html">const_depth_iteratort</a> <a class="code hl_function" href="classexprt.html#a4c86056af7d5ff7d1fac9406b05ad333">exprt::depth_cend</a>()<span class="keyword"> const</span></div>
-<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span><span class="keyword"></span>{ <span class="keywordflow">return</span> <a class="code hl_class" href="classconst__depth__iteratort.html">const_depth_iteratort</a>(); }</div>
+<div class="foldopen" id="foldopen00181" data-start="{" data-end="}">
+<div class="line"><a id="l00181" name="l00181"></a><span class="lineno"><a class="line" href="classexprt.html#a5ecb4d55cc64517463cfcdf09c7af8b0">  181</a></span><a class="code hl_class" href="classconst__unique__depth__iteratort.html">const_unique_depth_iteratort</a> <a class="code hl_function" href="classexprt.html#a5ecb4d55cc64517463cfcdf09c7af8b0">exprt::unique_depth_end</a>()<span class="keyword"> const</span></div>
+<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span><span class="keyword"></span>{ <span class="keywordflow">return</span> <a class="code hl_class" href="classconst__unique__depth__iteratort.html">const_unique_depth_iteratort</a>(); }</div>
 </div>
-<div class="foldopen" id="foldopen00180" data-start="{" data-end="}">
-<div class="line"><a id="l00180" name="l00180"></a><span class="lineno"><a class="line" href="classexprt.html#aa55559fc74c8bb2cd76909c127f1006c">  180</a></span><a class="code hl_class" href="classdepth__iteratort.html">depth_iteratort</a> <a class="code hl_function" href="classexprt.html#a646970b782ea26d0500e73c6d1661edd">exprt::depth_begin</a>(std::function&lt;<a class="code hl_function" href="classexprt.html#a5de2874bbc3c719b7858d3db04b6c664">exprt</a> &amp;()&gt; mutate_root)<span class="keyword"> const</span></div>
-<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span><span class="keyword"></span>{</div>
-<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>  <span class="keywordflow">return</span> <a class="code hl_class" href="classdepth__iteratort.html">depth_iteratort</a>(*<span class="keyword">this</span>, std::move(mutate_root));</div>
-<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>}</div>
+<div class="foldopen" id="foldopen00183" data-start="{" data-end="}">
+<div class="line"><a id="l00183" name="l00183"></a><span class="lineno"><a class="line" href="classexprt.html#ae94f74e345f618f7419a96a633e24036">  183</a></span><a class="code hl_class" href="classconst__unique__depth__iteratort.html">const_unique_depth_iteratort</a> <a class="code hl_function" href="classexprt.html#ae94f74e345f618f7419a96a633e24036">exprt::unique_depth_cbegin</a>()<span class="keyword"> const</span></div>
+<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span><span class="keyword"></span>{ <span class="keywordflow">return</span> <a class="code hl_class" href="classconst__unique__depth__iteratort.html">const_unique_depth_iteratort</a>(*<span class="keyword">this</span>); }</div>
 </div>
-<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span> </div>
 <div class="foldopen" id="foldopen00185" data-start="{" data-end="}">
-<div class="line"><a id="l00185" name="l00185"></a><span class="lineno"><a class="line" href="classexprt.html#af3fa3268dfc96d36f263b2506ce051ba">  185</a></span><a class="code hl_class" href="classconst__unique__depth__iteratort.html">const_unique_depth_iteratort</a> <a class="code hl_function" href="classexprt.html#af3fa3268dfc96d36f263b2506ce051ba">exprt::unique_depth_begin</a>()<span class="keyword"> const</span></div>
-<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span><span class="keyword"></span>{ <span class="keywordflow">return</span> <a class="code hl_class" href="classconst__unique__depth__iteratort.html">const_unique_depth_iteratort</a>(*<span class="keyword">this</span>); }</div>
+<div class="line"><a id="l00185" name="l00185"></a><span class="lineno"><a class="line" href="classexprt.html#a6b5d8d97fc3bf37a4a918958ff3fa987">  185</a></span><a class="code hl_class" href="classconst__unique__depth__iteratort.html">const_unique_depth_iteratort</a> <a class="code hl_function" href="classexprt.html#a6b5d8d97fc3bf37a4a918958ff3fa987">exprt::unique_depth_cend</a>()<span class="keyword"> const</span></div>
+<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span><span class="keyword"></span>{ <span class="keywordflow">return</span> <a class="code hl_class" href="classconst__unique__depth__iteratort.html">const_unique_depth_iteratort</a>(); }</div>
 </div>
-<div class="foldopen" id="foldopen00187" data-start="{" data-end="}">
-<div class="line"><a id="l00187" name="l00187"></a><span class="lineno"><a class="line" href="classexprt.html#a5ecb4d55cc64517463cfcdf09c7af8b0">  187</a></span><a class="code hl_class" href="classconst__unique__depth__iteratort.html">const_unique_depth_iteratort</a> <a class="code hl_function" href="classexprt.html#a5ecb4d55cc64517463cfcdf09c7af8b0">exprt::unique_depth_end</a>()<span class="keyword"> const</span></div>
-<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span><span class="keyword"></span>{ <span class="keywordflow">return</span> <a class="code hl_class" href="classconst__unique__depth__iteratort.html">const_unique_depth_iteratort</a>(); }</div>
-</div>
-<div class="foldopen" id="foldopen00189" data-start="{" data-end="}">
-<div class="line"><a id="l00189" name="l00189"></a><span class="lineno"><a class="line" href="classexprt.html#ae94f74e345f618f7419a96a633e24036">  189</a></span><a class="code hl_class" href="classconst__unique__depth__iteratort.html">const_unique_depth_iteratort</a> <a class="code hl_function" href="classexprt.html#ae94f74e345f618f7419a96a633e24036">exprt::unique_depth_cbegin</a>()<span class="keyword"> const</span></div>
-<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span><span class="keyword"></span>{ <span class="keywordflow">return</span> <a class="code hl_class" href="classconst__unique__depth__iteratort.html">const_unique_depth_iteratort</a>(*<span class="keyword">this</span>); }</div>
-</div>
-<div class="foldopen" id="foldopen00191" data-start="{" data-end="}">
-<div class="line"><a id="l00191" name="l00191"></a><span class="lineno"><a class="line" href="classexprt.html#a6b5d8d97fc3bf37a4a918958ff3fa987">  191</a></span><a class="code hl_class" href="classconst__unique__depth__iteratort.html">const_unique_depth_iteratort</a> <a class="code hl_function" href="classexprt.html#a6b5d8d97fc3bf37a4a918958ff3fa987">exprt::unique_depth_cend</a>()<span class="keyword"> const</span></div>
-<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span><span class="keyword"></span>{ <span class="keywordflow">return</span> <a class="code hl_class" href="classconst__unique__depth__iteratort.html">const_unique_depth_iteratort</a>(); }</div>
-</div>
-<div class="ttc" id="aarith__tools_8h_html"><div class="ttname"><a href="arith__tools_8h.html">arith_tools.h</a></div></div>
-<div class="ttc" id="abitvector__types_8h_html"><div class="ttname"><a href="bitvector__types_8h.html">bitvector_types.h</a></div><div class="ttdoc">Pre-defined bitvector types.</div></div>
 <div class="ttc" id="aclassconst__depth__iteratort_html"><div class="ttname"><a href="classconst__depth__iteratort.html">const_depth_iteratort</a></div><div class="ttdef"><b>Definition</b> <a href="expr__iterator_8h_source.html#l00219">expr_iterator.h:221</a></div></div>
-<div class="ttc" id="aclassconst__expr__visitort_html"><div class="ttname"><a href="classconst__expr__visitort.html">const_expr_visitort</a></div><div class="ttdef"><b>Definition</b> <a href="expr_8h_source.html#l00379">expr.h:380</a></div></div>
+<div class="ttc" id="aclassconst__expr__visitort_html"><div class="ttname"><a href="classconst__expr__visitort.html">const_expr_visitort</a></div><div class="ttdef"><b>Definition</b> <a href="expr_8h_source.html#l00378">expr.h:379</a></div></div>
 <div class="ttc" id="aclassconst__unique__depth__iteratort_html"><div class="ttname"><a href="classconst__unique__depth__iteratort.html">const_unique_depth_iteratort</a></div><div class="ttdef"><b>Definition</b> <a href="expr__iterator_8h_source.html#l00287">expr_iterator.h:289</a></div></div>
 <div class="ttc" id="aclassdepth__iteratort_html"><div class="ttname"><a href="classdepth__iteratort.html">depth_iteratort</a></div><div class="ttdef"><b>Definition</b> <a href="expr__iterator_8h_source.html#l00230">expr_iterator.h:232</a></div></div>
-<div class="ttc" id="aclassexpr__visitort_html"><div class="ttname"><a href="classexpr__visitort.html">expr_visitort</a></div><div class="ttdef"><b>Definition</b> <a href="expr_8h_source.html#l00372">expr.h:373</a></div></div>
-<div class="ttc" id="aclassexprt_html_a0c920fda0345f73fb24df50e61ac463b"><div class="ttname"><a href="classexprt.html#a0c920fda0345f73fb24df50e61ac463b">exprt::find_source_location</a></div><div class="ttdeci">const source_locationt &amp; find_source_location() const</div><div class="ttdoc">Get a source_locationt from the expression or from its operands (non-recursively).</div><div class="ttdef"><b>Definition</b> <a href="#l00068">expr.cpp:68</a></div></div>
-<div class="ttc" id="aclassexprt_html_a228f2f6b3c9f964371abd7d41ca79322"><div class="ttname"><a href="classexprt.html#a228f2f6b3c9f964371abd7d41ca79322">exprt::is_one</a></div><div class="ttdeci">bool is_one() const</div><div class="ttdoc">Return whether the expression is a constant representing 1.</div><div class="ttdef"><b>Definition</b> <a href="#l00058">expr.cpp:58</a></div></div>
-<div class="ttc" id="aclassexprt_html_a3e9b65ae74930500d1674057a35b18d3"><div class="ttname"><a href="classexprt.html#a3e9b65ae74930500d1674057a35b18d3">exprt::is_true</a></div><div class="ttdeci">bool is_true() const</div><div class="ttdoc">Return whether the expression is a constant representing true.</div><div class="ttdef"><b>Definition</b> <a href="#l00027">expr.cpp:27</a></div></div>
-<div class="ttc" id="aclassexprt_html_a4af54500fcfe5f819d04bd560b405943"><div class="ttname"><a href="classexprt.html#a4af54500fcfe5f819d04bd560b405943">exprt::depth_end</a></div><div class="ttdeci">depth_iteratort depth_end()</div><div class="ttdef"><b>Definition</b> <a href="#l00170">expr.cpp:170</a></div></div>
-<div class="ttc" id="aclassexprt_html_a4c86056af7d5ff7d1fac9406b05ad333"><div class="ttname"><a href="classexprt.html#a4c86056af7d5ff7d1fac9406b05ad333">exprt::depth_cend</a></div><div class="ttdeci">const_depth_iteratort depth_cend() const</div><div class="ttdef"><b>Definition</b> <a href="#l00178">expr.cpp:178</a></div></div>
-<div class="ttc" id="aclassexprt_html_a5de2874bbc3c719b7858d3db04b6c664"><div class="ttname"><a href="classexprt.html#a5de2874bbc3c719b7858d3db04b6c664">exprt::exprt</a></div><div class="ttdeci">exprt()</div><div class="ttdef"><b>Definition</b> <a href="expr_8h_source.html#l00062">expr.h:62</a></div></div>
-<div class="ttc" id="aclassexprt_html_a5ecb4d55cc64517463cfcdf09c7af8b0"><div class="ttname"><a href="classexprt.html#a5ecb4d55cc64517463cfcdf09c7af8b0">exprt::unique_depth_end</a></div><div class="ttdeci">const_unique_depth_iteratort unique_depth_end() const</div><div class="ttdef"><b>Definition</b> <a href="#l00187">expr.cpp:187</a></div></div>
-<div class="ttc" id="aclassexprt_html_a646970b782ea26d0500e73c6d1661edd"><div class="ttname"><a href="classexprt.html#a646970b782ea26d0500e73c6d1661edd">exprt::depth_begin</a></div><div class="ttdeci">depth_iteratort depth_begin()</div><div class="ttdef"><b>Definition</b> <a href="#l00168">expr.cpp:168</a></div></div>
-<div class="ttc" id="aclassexprt_html_a6b5d8d97fc3bf37a4a918958ff3fa987"><div class="ttname"><a href="classexprt.html#a6b5d8d97fc3bf37a4a918958ff3fa987">exprt::unique_depth_cend</a></div><div class="ttdeci">const_unique_depth_iteratort unique_depth_cend() const</div><div class="ttdef"><b>Definition</b> <a href="#l00191">expr.cpp:191</a></div></div>
-<div class="ttc" id="aclassexprt_html_a7033c2804c1af690bd6aa39c48e2e449"><div class="ttname"><a href="classexprt.html#a7033c2804c1af690bd6aa39c48e2e449">exprt::visit</a></div><div class="ttdeci">void visit(class expr_visitort &amp;visitor)</div><div class="ttdoc">These are pre-order traversal visitors, i.e., the visitor is executed on a node before its children h...</div><div class="ttdef"><b>Definition</b> <a href="#l00158">expr.cpp:158</a></div></div>
-<div class="ttc" id="aclassexprt_html_a727eaab489ece52bb6abbee2af9bc019"><div class="ttname"><a href="classexprt.html#a727eaab489ece52bb6abbee2af9bc019">exprt::is_false</a></div><div class="ttdeci">bool is_false() const</div><div class="ttdoc">Return whether the expression is a constant representing false.</div><div class="ttdef"><b>Definition</b> <a href="#l00034">expr.cpp:34</a></div></div>
-<div class="ttc" id="aclassexprt_html_a847cfca1ba40ed1ed04683e3b6788096"><div class="ttname"><a href="classexprt.html#a847cfca1ba40ed1ed04683e3b6788096">exprt::is_zero</a></div><div class="ttdeci">bool is_zero() const</div><div class="ttdoc">Return whether the expression is a constant representing 0.</div><div class="ttdef"><b>Definition</b> <a href="#l00047">expr.cpp:47</a></div></div>
-<div class="ttc" id="aclassexprt_html_a8a4ea14980805786fbf1a3b05a51e620"><div class="ttname"><a href="classexprt.html#a8a4ea14980805786fbf1a3b05a51e620">exprt::visit_pre</a></div><div class="ttdeci">void visit_pre(std::function&lt; void(exprt &amp;)&gt;)</div><div class="ttdef"><b>Definition</b> <a href="#l00148">expr.cpp:148</a></div></div>
-<div class="ttc" id="aclassexprt_html_aab8b88258350f3f19b445a134aa62f43"><div class="ttname"><a href="classexprt.html#aab8b88258350f3f19b445a134aa62f43">exprt::depth_cbegin</a></div><div class="ttdeci">const_depth_iteratort depth_cbegin() const</div><div class="ttdef"><b>Definition</b> <a href="#l00176">expr.cpp:176</a></div></div>
-<div class="ttc" id="aclassexprt_html_abb069f3f8f25619139d97853e4c1740b"><div class="ttname"><a href="classexprt.html#abb069f3f8f25619139d97853e4c1740b">exprt::visit_post</a></div><div class="ttdeci">void visit_post(std::function&lt; void(exprt &amp;)&gt;)</div><div class="ttdoc">These are post-order traversal visitors, i.e., the visitor is executed on a node after its children h...</div><div class="ttdef"><b>Definition</b> <a href="#l00119">expr.cpp:119</a></div></div>
-<div class="ttc" id="aclassexprt_html_abbbf0367de18d44cbaca8c06b4f107f1"><div class="ttname"><a href="classexprt.html#abbbf0367de18d44cbaca8c06b4f107f1">exprt::operands</a></div><div class="ttdeci">operandst &amp; operands()</div><div class="ttdef"><b>Definition</b> <a href="expr_8h_source.html#l00095">expr.h:95</a></div></div>
-<div class="ttc" id="aclassexprt_html_acd1a66f472c9bf16f3d4700f4f28f245"><div class="ttname"><a href="classexprt.html#acd1a66f472c9bf16f3d4700f4f28f245">exprt::source_location</a></div><div class="ttdeci">const source_locationt &amp; source_location() const</div><div class="ttdef"><b>Definition</b> <a href="expr_8h_source.html#l00236">expr.h:236</a></div></div>
-<div class="ttc" id="aclassexprt_html_ae94f74e345f618f7419a96a633e24036"><div class="ttname"><a href="classexprt.html#ae94f74e345f618f7419a96a633e24036">exprt::unique_depth_cbegin</a></div><div class="ttdeci">const_unique_depth_iteratort unique_depth_cbegin() const</div><div class="ttdef"><b>Definition</b> <a href="#l00189">expr.cpp:189</a></div></div>
-<div class="ttc" id="aclassexprt_html_af3fa3268dfc96d36f263b2506ce051ba"><div class="ttname"><a href="classexprt.html#af3fa3268dfc96d36f263b2506ce051ba">exprt::unique_depth_begin</a></div><div class="ttdeci">const_unique_depth_iteratort unique_depth_begin() const</div><div class="ttdef"><b>Definition</b> <a href="#l00185">expr.cpp:185</a></div></div>
+<div class="ttc" id="aclassexpr__visitort_html"><div class="ttname"><a href="classexpr__visitort.html">expr_visitort</a></div><div class="ttdef"><b>Definition</b> <a href="expr_8h_source.html#l00371">expr.h:372</a></div></div>
+<div class="ttc" id="aclassexprt_html_a0c920fda0345f73fb24df50e61ac463b"><div class="ttname"><a href="classexprt.html#a0c920fda0345f73fb24df50e61ac463b">exprt::find_source_location</a></div><div class="ttdeci">const source_locationt &amp; find_source_location() const</div><div class="ttdoc">Get a source_locationt from the expression or from its operands (non-recursively).</div><div class="ttdef"><b>Definition</b> <a href="#l00062">expr.cpp:62</a></div></div>
+<div class="ttc" id="aclassexprt_html_a228f2f6b3c9f964371abd7d41ca79322"><div class="ttname"><a href="classexprt.html#a228f2f6b3c9f964371abd7d41ca79322">exprt::is_one</a></div><div class="ttdeci">bool is_one() const</div><div class="ttdoc">Return whether the expression is a constant representing 1.</div><div class="ttdef"><b>Definition</b> <a href="#l00052">expr.cpp:52</a></div></div>
+<div class="ttc" id="aclassexprt_html_a3e9b65ae74930500d1674057a35b18d3"><div class="ttname"><a href="classexprt.html#a3e9b65ae74930500d1674057a35b18d3">exprt::is_true</a></div><div class="ttdeci">bool is_true() const</div><div class="ttdoc">Return whether the expression is a constant representing true.</div><div class="ttdef"><b>Definition</b> <a href="#l00021">expr.cpp:21</a></div></div>
+<div class="ttc" id="aclassexprt_html_a4af54500fcfe5f819d04bd560b405943"><div class="ttname"><a href="classexprt.html#a4af54500fcfe5f819d04bd560b405943">exprt::depth_end</a></div><div class="ttdeci">depth_iteratort depth_end()</div><div class="ttdef"><b>Definition</b> <a href="#l00164">expr.cpp:164</a></div></div>
+<div class="ttc" id="aclassexprt_html_a4c86056af7d5ff7d1fac9406b05ad333"><div class="ttname"><a href="classexprt.html#a4c86056af7d5ff7d1fac9406b05ad333">exprt::depth_cend</a></div><div class="ttdeci">const_depth_iteratort depth_cend() const</div><div class="ttdef"><b>Definition</b> <a href="#l00172">expr.cpp:172</a></div></div>
+<div class="ttc" id="aclassexprt_html_a5de2874bbc3c719b7858d3db04b6c664"><div class="ttname"><a href="classexprt.html#a5de2874bbc3c719b7858d3db04b6c664">exprt::exprt</a></div><div class="ttdeci">exprt()</div><div class="ttdef"><b>Definition</b> <a href="expr_8h_source.html#l00061">expr.h:61</a></div></div>
+<div class="ttc" id="aclassexprt_html_a5ecb4d55cc64517463cfcdf09c7af8b0"><div class="ttname"><a href="classexprt.html#a5ecb4d55cc64517463cfcdf09c7af8b0">exprt::unique_depth_end</a></div><div class="ttdeci">const_unique_depth_iteratort unique_depth_end() const</div><div class="ttdef"><b>Definition</b> <a href="#l00181">expr.cpp:181</a></div></div>
+<div class="ttc" id="aclassexprt_html_a646970b782ea26d0500e73c6d1661edd"><div class="ttname"><a href="classexprt.html#a646970b782ea26d0500e73c6d1661edd">exprt::depth_begin</a></div><div class="ttdeci">depth_iteratort depth_begin()</div><div class="ttdef"><b>Definition</b> <a href="#l00162">expr.cpp:162</a></div></div>
+<div class="ttc" id="aclassexprt_html_a6b5d8d97fc3bf37a4a918958ff3fa987"><div class="ttname"><a href="classexprt.html#a6b5d8d97fc3bf37a4a918958ff3fa987">exprt::unique_depth_cend</a></div><div class="ttdeci">const_unique_depth_iteratort unique_depth_cend() const</div><div class="ttdef"><b>Definition</b> <a href="#l00185">expr.cpp:185</a></div></div>
+<div class="ttc" id="aclassexprt_html_a7033c2804c1af690bd6aa39c48e2e449"><div class="ttname"><a href="classexprt.html#a7033c2804c1af690bd6aa39c48e2e449">exprt::visit</a></div><div class="ttdeci">void visit(class expr_visitort &amp;visitor)</div><div class="ttdoc">These are pre-order traversal visitors, i.e., the visitor is executed on a node before its children h...</div><div class="ttdef"><b>Definition</b> <a href="#l00152">expr.cpp:152</a></div></div>
+<div class="ttc" id="aclassexprt_html_a727eaab489ece52bb6abbee2af9bc019"><div class="ttname"><a href="classexprt.html#a727eaab489ece52bb6abbee2af9bc019">exprt::is_false</a></div><div class="ttdeci">bool is_false() const</div><div class="ttdoc">Return whether the expression is a constant representing false.</div><div class="ttdef"><b>Definition</b> <a href="#l00028">expr.cpp:28</a></div></div>
+<div class="ttc" id="aclassexprt_html_a847cfca1ba40ed1ed04683e3b6788096"><div class="ttname"><a href="classexprt.html#a847cfca1ba40ed1ed04683e3b6788096">exprt::is_zero</a></div><div class="ttdeci">bool is_zero() const</div><div class="ttdoc">Return whether the expression is a constant representing 0.</div><div class="ttdef"><b>Definition</b> <a href="#l00041">expr.cpp:41</a></div></div>
+<div class="ttc" id="aclassexprt_html_a8a4ea14980805786fbf1a3b05a51e620"><div class="ttname"><a href="classexprt.html#a8a4ea14980805786fbf1a3b05a51e620">exprt::visit_pre</a></div><div class="ttdeci">void visit_pre(std::function&lt; void(exprt &amp;)&gt;)</div><div class="ttdef"><b>Definition</b> <a href="#l00142">expr.cpp:142</a></div></div>
+<div class="ttc" id="aclassexprt_html_aab8b88258350f3f19b445a134aa62f43"><div class="ttname"><a href="classexprt.html#aab8b88258350f3f19b445a134aa62f43">exprt::depth_cbegin</a></div><div class="ttdeci">const_depth_iteratort depth_cbegin() const</div><div class="ttdef"><b>Definition</b> <a href="#l00170">expr.cpp:170</a></div></div>
+<div class="ttc" id="aclassexprt_html_abb069f3f8f25619139d97853e4c1740b"><div class="ttname"><a href="classexprt.html#abb069f3f8f25619139d97853e4c1740b">exprt::visit_post</a></div><div class="ttdeci">void visit_post(std::function&lt; void(exprt &amp;)&gt;)</div><div class="ttdoc">These are post-order traversal visitors, i.e., the visitor is executed on a node after its children h...</div><div class="ttdef"><b>Definition</b> <a href="#l00113">expr.cpp:113</a></div></div>
+<div class="ttc" id="aclassexprt_html_abbbf0367de18d44cbaca8c06b4f107f1"><div class="ttname"><a href="classexprt.html#abbbf0367de18d44cbaca8c06b4f107f1">exprt::operands</a></div><div class="ttdeci">operandst &amp; operands()</div><div class="ttdef"><b>Definition</b> <a href="expr_8h_source.html#l00094">expr.h:94</a></div></div>
+<div class="ttc" id="aclassexprt_html_acd1a66f472c9bf16f3d4700f4f28f245"><div class="ttname"><a href="classexprt.html#acd1a66f472c9bf16f3d4700f4f28f245">exprt::source_location</a></div><div class="ttdeci">const source_locationt &amp; source_location() const</div><div class="ttdef"><b>Definition</b> <a href="expr_8h_source.html#l00235">expr.h:235</a></div></div>
+<div class="ttc" id="aclassexprt_html_ae94f74e345f618f7419a96a633e24036"><div class="ttname"><a href="classexprt.html#ae94f74e345f618f7419a96a633e24036">exprt::unique_depth_cbegin</a></div><div class="ttdeci">const_unique_depth_iteratort unique_depth_cbegin() const</div><div class="ttdef"><b>Definition</b> <a href="#l00183">expr.cpp:183</a></div></div>
+<div class="ttc" id="aclassexprt_html_af3fa3268dfc96d36f263b2506ce051ba"><div class="ttname"><a href="classexprt.html#af3fa3268dfc96d36f263b2506ce051ba">exprt::unique_depth_begin</a></div><div class="ttdeci">const_unique_depth_iteratort unique_depth_begin() const</div><div class="ttdef"><b>Definition</b> <a href="#l00179">expr.cpp:179</a></div></div>
 <div class="ttc" id="aclassirept_html_a70e48f2856c19edbcb43777235a18cf3"><div class="ttname"><a href="classirept.html#a70e48f2856c19edbcb43777235a18cf3">irept::is_not_nil</a></div><div class="ttdeci">bool is_not_nil() const</div><div class="ttdef"><b>Definition</b> <a href="irep_8h_source.html#l00374">irep.h:374</a></div></div>
 <div class="ttc" id="aclasssource__locationt_html"><div class="ttname"><a href="classsource__locationt.html">source_locationt</a></div><div class="ttdef"><b>Definition</b> <a href="source__location_8h_source.html#l00019">source_location.h:20</a></div></div>
 <div class="ttc" id="aclasssource__locationt_html_a2b695512fc04a2c10cf4cc4fb002c548"><div class="ttname"><a href="classsource__locationt.html#a2b695512fc04a2c10cf4cc4fb002c548">source_locationt::nil</a></div><div class="ttdeci">static const source_locationt &amp; nil()</div><div class="ttdef"><b>Definition</b> <a href="source__location_8h_source.html#l00206">source_location.h:206</a></div></div>
-<div class="ttc" id="aexpr_8cpp_html_a2a03fe9407dd7022740277589ade8e4f"><div class="ttname"><a href="expr_8cpp.html#a2a03fe9407dd7022740277589ade8e4f">visit_post_template</a></div><div class="ttdeci">void visit_post_template(std::function&lt; void(T &amp;)&gt; visitor, T *_expr)</div><div class="ttdef"><b>Definition</b> <a href="#l00086">expr.cpp:86</a></div></div>
-<div class="ttc" id="aexpr_8cpp_html_a776c94b64440c99ec0148ec5fdd85a3c"><div class="ttname"><a href="expr_8cpp.html#a776c94b64440c99ec0148ec5fdd85a3c">visit_pre_template</a></div><div class="ttdeci">static void visit_pre_template(std::function&lt; void(T &amp;)&gt; visitor, T *_expr)</div><div class="ttdef"><b>Definition</b> <a href="#l00130">expr.cpp:130</a></div></div>
+<div class="ttc" id="aexpr_8cpp_html_a2a03fe9407dd7022740277589ade8e4f"><div class="ttname"><a href="expr_8cpp.html#a2a03fe9407dd7022740277589ade8e4f">visit_post_template</a></div><div class="ttdeci">void visit_post_template(std::function&lt; void(T &amp;)&gt; visitor, T *_expr)</div><div class="ttdef"><b>Definition</b> <a href="#l00080">expr.cpp:80</a></div></div>
+<div class="ttc" id="aexpr_8cpp_html_a776c94b64440c99ec0148ec5fdd85a3c"><div class="ttname"><a href="expr_8cpp.html#a776c94b64440c99ec0148ec5fdd85a3c">visit_pre_template</a></div><div class="ttdeci">static void visit_pre_template(std::function&lt; void(T &amp;)&gt; visitor, T *_expr)</div><div class="ttdef"><b>Definition</b> <a href="#l00124">expr.cpp:124</a></div></div>
 <div class="ttc" id="aexpr__iterator_8h_html"><div class="ttname"><a href="expr__iterator_8h.html">expr_iterator.h</a></div><div class="ttdoc">Forward depth-first search iterators These iterators&#39; copy operations are expensive,...</div></div>
-<div class="ttc" id="aexpr__util_8h_html"><div class="ttname"><a href="expr__util_8h.html">expr_util.h</a></div><div class="ttdoc">Deprecated expression utility functions.</div></div>
-<div class="ttc" id="afixedbv_8h_html"><div class="ttname"><a href="fixedbv_8h.html">fixedbv.h</a></div></div>
-<div class="ttc" id="aieee__float_8h_html"><div class="ttname"><a href="ieee__float_8h.html">ieee_float.h</a></div></div>
 <div class="ttc" id="arational_8h_html"><div class="ttname"><a href="rational_8h.html">rational.h</a></div></div>
-<div class="ttc" id="arational__tools_8h_html"><div class="ttname"><a href="rational__tools_8h.html">rational_tools.h</a></div></div>
 <div class="ttc" id="astd__expr_8h_html"><div class="ttname"><a href="std__expr_8h.html">std_expr.h</a></div><div class="ttdoc">API to expression classes.</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->

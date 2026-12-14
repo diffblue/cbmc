@@ -1,43 +1,23 @@
 <map id="/home/runner/work/cbmc/cbmc/src/goto&#45;instrument/contracts/dynamic&#45;frames/dfcc_contract_mode.h" name="/home/runner/work/cbmc/cbmc/src/goto&#45;instrument/contracts/dynamic&#45;frames/dfcc_contract_mode.h">
-<area shape="rect" id="Node000001" title="Enum type representing the contract checking and replacement modes." alt="" coords="703,5,899,84"/>
-<area shape="rect" id="Node000002" href="$dfcc__contract__handler_8h.html" title="Specialisation of dfcc_contract_handlert for contracts." alt="" coords="477,132,674,211"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="716,93,647,134,644,129,720,90"/>
-<area shape="rect" id="Node000011" href="$dfcc__contract__mode_8cpp.html" title=" " alt="" coords="1143,132,1339,211"/>
-<area shape="poly" id="edge10_Node000001_Node000011" title=" " alt="" coords="914,70,1132,129,1145,135,1139,135,1131,135,914,76"/>
-<area shape="rect" id="Node000012" href="$dfcc__instrument_8h.html" title="Add instrumentation to a goto program to perform frame condition checks." alt="" coords="703,132,899,211"/>
-<area shape="poly" id="edge11_Node000001_Node000012" title=" " alt="" coords="802,98,803,133,798,130,799,102"/>
-<area shape="rect" id="Node000017" href="$dfcc__swap__and__wrap_8h.html" title="Given a function_id and contract_id, swaps its body to a function with a fresh mangled name,..." alt="" coords="247,132,443,211"/>
-<area shape="poly" id="edge18_Node000001_Node000017" title=" " alt="" coords="686,75,466,135,445,141,442,136,464,129,690,72"/>
-<area shape="rect" id="Node000018" href="$dfcc__wrapper__program_8h.html" title="Generates the body of a wrapper function from a contract for contract checking or contract replacemen..." alt="" coords="923,132,1119,211"/>
-<area shape="poly" id="edge21_Node000001_Node000018" title=" " alt="" coords="883,89,955,131,950,132,882,95"/>
-<area shape="rect" id="Node000003" href="$dfcc_8h.html" title="Main class orchestrating the the whole program transformation for function contracts with Dynamic Fra..." alt="" coords="225,267,464,329"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="488,220,402,269,399,264,492,217"/>
-<area shape="rect" id="Node000009" href="$dfcc__contract__handler_8cpp.html" title=" " alt="" coords="488,259,684,337"/>
-<area shape="poly" id="edge8_Node000002_Node000009" title=" " alt="" coords="581,224,585,259,580,257,579,229"/>
-<area shape="rect" id="Node000010" href="$dfcc__swap__and__wrap_8cpp.html" title=" " alt="" coords="5,259,202,337"/>
-<area shape="poly" id="edge9_Node000002_Node000010" title=" " alt="" coords="460,210,456,213,388,228,334,237,281,245,213,261,204,264,201,259,212,256,280,240,334,231,387,223,455,208,464,208"/>
-<area shape="rect" id="Node000004" href="$dfcc_8cpp.html" title=" " alt="" coords="124,385,320,464"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="307,338,262,387,259,383,303,342"/>
-<area shape="rect" id="Node000005" href="$goto__instrument__parse__options_8h.html" title="Command Line Parsing." alt="" coords="345,394,587,456"/>
-<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="385,337,440,394,434,393,384,342"/>
-<area shape="rect" id="Node000006" href="$goto__instrument__languages_8cpp.html" title="Language Registration." alt="" coords="110,512,343,574"/>
-<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="393,462,290,514,288,509,388,463"/>
-<area shape="rect" id="Node000007" href="$goto__instrument__main_8cpp.html" title="Main Module." alt="" coords="366,512,566,574"/>
-<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="468,469,468,513,464,510,464,473"/>
-<area shape="rect" id="Node000008" href="$goto__instrument__parse__options_8cpp.html" title="Main Module." alt="" coords="590,512,847,574"/>
-<area shape="poly" id="edge7_Node000005_Node000008" title=" " alt="" coords="546,460,655,512,650,511,545,465"/>
-<area shape="poly" id="edge12_Node000012_Node000003" title=" " alt="" coords="685,211,687,213,582,238,476,261,447,269,445,264,475,256,580,233,686,208,690,209"/>
-<area shape="poly" id="edge16_Node000012_Node000010" title=" " alt="" coords="685,211,687,213,615,226,554,233,449,237,345,241,284,248,213,261,204,263,201,259,212,256,284,243,345,235,449,231,554,228,615,221,686,208,690,209"/>
-<area shape="rect" id="Node000013" href="$dfcc__contract__functions_8cpp.html" title=" " alt="" coords="1194,259,1400,337"/>
-<area shape="poly" id="edge13_Node000012_Node000013" title=" " alt="" coords="914,209,990,224,1049,233,1108,241,1181,256,1196,262,1191,262,1180,261,1107,246,1048,238,989,230,914,214"/>
-<area shape="rect" id="Node000014" href="$dfcc__instrument_8cpp.html" title=" " alt="" coords="708,259,904,337"/>
-<area shape="poly" id="edge14_Node000012_Node000014" title=" " alt="" coords="805,224,807,260,802,257,802,229"/>
-<area shape="rect" id="Node000015" href="$dfcc__lift__memory__predicates_8cpp.html" title=" " alt="" coords="929,259,1169,337"/>
-<area shape="poly" id="edge15_Node000012_Node000015" title=" " alt="" coords="892,215,974,258,969,258,891,221"/>
-<area shape="rect" id="Node000016" href="$dfcc__wrapper__program_8cpp.html" title=" " alt="" coords="1424,259,1626,337"/>
-<area shape="poly" id="edge17_Node000012_Node000016" title=" " alt="" coords="914,209,989,222,1054,229,1164,232,1274,236,1338,243,1412,256,1426,262,1421,262,1411,261,1337,248,1274,241,1164,237,1053,234,989,227,914,214"/>
-<area shape="poly" id="edge19_Node000017_Node000003" title=" " alt="" coords="346,224,347,268,342,266,344,229"/>
-<area shape="poly" id="edge20_Node000017_Node000010" title=" " alt="" coords="255,220,180,260,177,256,258,216"/>
-<area shape="poly" id="edge22_Node000018_Node000009" title=" " alt="" coords="905,212,801,238,696,261,686,264,684,259,695,256,800,232,910,211"/>
-<area shape="poly" id="edge23_Node000018_Node000016" title=" " alt="" coords="1134,209,1213,225,1274,232,1336,240,1412,256,1426,262,1421,262,1411,261,1335,246,1274,238,1212,230,1134,214"/>
+<area shape="rect" id="Node000001" title="Enum type representing the contract checking and replacement modes." alt="" coords="262,5,459,84"/>
+<area shape="rect" id="Node000002" href="$dfcc__contract__mode_8cpp.html" title=" " alt="" coords="42,132,239,211"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="277,94,211,133,207,130,281,90"/>
+<area shape="rect" id="Node000003" href="$dfcc__swap__and__wrap_8h.html" title="Given a function_id and contract_id, swaps its body to a function with a fresh mangled name,..." alt="" coords="262,132,459,211"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="362,97,363,132,358,131,360,102"/>
+<area shape="rect" id="Node000011" href="$dfcc__wrapper__program_8cpp.html" title=" " alt="" coords="483,132,684,211"/>
+<area shape="poly" id="edge10_Node000001_Node000011" title=" " alt="" coords="443,89,517,131,512,132,443,94"/>
+<area shape="rect" id="Node000004" href="$dfcc_8h.html" title="Main class orchestrating the the whole program transformation for function contracts with Dynamic Fra..." alt="" coords="120,267,359,329"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="311,224,271,269,267,265,314,220"/>
+<area shape="rect" id="Node000010" href="$dfcc__swap__and__wrap_8cpp.html" title=" " alt="" coords="382,259,579,337"/>
+<area shape="poly" id="edge9_Node000003_Node000010" title=" " alt="" coords="409,219,446,258,441,258,408,225"/>
+<area shape="rect" id="Node000005" href="$dfcc_8cpp.html" title=" " alt="" coords="20,385,216,464"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="198,342,158,386,154,383,201,338"/>
+<area shape="rect" id="Node000006" href="$goto__instrument__parse__options_8h.html" title="Command Line Parsing." alt="" coords="241,394,483,456"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="280,337,335,393,330,394,279,342"/>
+<area shape="rect" id="Node000007" href="$goto__instrument__languages_8cpp.html" title="Language Registration." alt="" coords="5,512,239,574"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="288,462,186,514,183,509,283,463"/>
+<area shape="rect" id="Node000008" href="$goto__instrument__main_8cpp.html" title="Main Module." alt="" coords="262,512,462,574"/>
+<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="364,469,364,513,360,510,360,473"/>
+<area shape="rect" id="Node000009" href="$goto__instrument__parse__options_8cpp.html" title="Main Module." alt="" coords="485,512,743,574"/>
+<area shape="poly" id="edge8_Node000006_Node000009" title=" " alt="" coords="442,460,551,511,546,511,441,465"/>
 </map>

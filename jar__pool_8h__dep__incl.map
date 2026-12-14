@@ -1,63 +1,61 @@
 <map id="/home/runner/work/cbmc/cbmc/jbmc/src/java_bytecode/jar_pool.h" name="/home/runner/work/cbmc/cbmc/jbmc/src/java_bytecode/jar_pool.h">
-<area shape="rect" id="Node000001" title=" " alt="" coords="1498,5,1716,67"/>
-<area shape="rect" id="Node000002" href="$jar__pool_8cpp.html" title=" " alt="" coords="1376,115,1595,177"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1564,76,1521,117,1518,112,1560,79"/>
-<area shape="rect" id="Node000003" href="$java__class__loader__base_8h.html" title=" " alt="" coords="1619,115,1838,177"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="1653,75,1697,115,1692,114,1652,80"/>
-<area shape="rect" id="Node000004" href="$java__class__loader_8h.html" title=" " alt="" coords="1498,225,1716,286"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="1686,186,1642,226,1640,222,1681,188"/>
-<area shape="rect" id="Node000027" href="$java__class__loader__base_8cpp.html" title=" " alt="" coords="1740,225,1959,286"/>
-<area shape="poly" id="edge34_Node000003_Node000027" title=" " alt="" coords="1774,184,1818,225,1813,224,1773,190"/>
-<area shape="rect" id="Node000005" href="$ci__lazy__methods_8cpp.html" title=" " alt="" coords="747,444,966,506"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="1485,292,961,446,960,441,1491,290"/>
-<area shape="rect" id="Node000006" href="$java__bytecode__convert__class_8h.html" title="JAVA Bytecode Language Conversion." alt="" coords="498,334,726,396"/>
-<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="1481,272,727,354,727,349,1484,268"/>
-<area shape="rect" id="Node000011" href="$java__bytecode__language_8cpp.html" title=" " alt="" coords="858,663,1076,725"/>
-<area shape="poly" id="edge16_Node000004_Node000011" title=" " alt="" coords="1731,284,1850,299,2006,312,2182,327,2358,345,2516,370,2583,385,2638,403,2680,423,2706,447,2713,461,2714,476,2710,491,2700,507,2657,554,2614,583,2569,600,2522,607,2418,609,2359,611,2294,618,2123,642,1947,661,1772,675,1603,685,1300,695,1077,697,1077,691,1300,690,1603,680,1772,670,1947,656,2122,637,2293,613,2359,605,2418,604,2522,602,2568,595,2611,579,2654,550,2696,504,2705,489,2709,475,2708,462,2702,450,2677,428,2636,408,2581,390,2515,375,2357,351,2181,332,2006,318,1850,304,1732,289"/>
-<area shape="rect" id="Node000014" href="$java__bytecode__language_8h.html" title=" " alt="" coords="1498,334,1716,396"/>
-<area shape="poly" id="edge17_Node000004_Node000014" title=" " alt="" coords="1609,300,1609,335,1605,332,1605,304"/>
-<area shape="rect" id="Node000026" href="$java__class__loader_8cpp.html" title=" " alt="" coords="2760,334,2979,396"/>
-<area shape="poly" id="edge33_Node000004_Node000026" title=" " alt="" coords="1731,284,1885,301,2015,309,2130,310,2238,308,2345,306,2460,307,2590,315,2742,332,2763,337,2757,337,2741,337,2589,320,2460,313,2345,312,2238,314,2130,316,2015,314,1884,307,1731,289"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="947,5,1166,67"/>
+<area shape="rect" id="Node000002" href="$jar__pool_8cpp.html" title=" " alt="" coords="826,115,1044,177"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1013,76,971,117,967,112,1009,79"/>
+<area shape="rect" id="Node000003" href="$java__class__loader__base_8h.html" title=" " alt="" coords="1068,115,1287,177"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="1102,75,1146,115,1141,114,1101,80"/>
+<area shape="rect" id="Node000004" href="$java__class__loader_8h.html" title=" " alt="" coords="947,225,1166,286"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="1135,186,1092,226,1089,222,1130,188"/>
+<area shape="rect" id="Node000026" href="$java__class__loader__base_8cpp.html" title=" " alt="" coords="1190,225,1408,286"/>
+<area shape="poly" id="edge33_Node000003_Node000026" title=" " alt="" coords="1223,184,1268,225,1262,224,1222,190"/>
+<area shape="rect" id="Node000005" href="$ci__lazy__methods_8cpp.html" title=" " alt="" coords="947,444,1166,506"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="1058,300,1059,445,1054,442,1055,304"/>
+<area shape="rect" id="Node000006" href="$java__bytecode__convert__class_8h.html" title="JAVA Bytecode Language Conversion." alt="" coords="493,334,721,396"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="930,287,722,339,721,334,935,285"/>
+<area shape="rect" id="Node000011" href="$java__bytecode__language_8cpp.html" title=" " alt="" coords="800,663,1019,725"/>
+<area shape="poly" id="edge16_Node000004_Node000011" title=" " alt="" coords="1023,297,977,366,955,405,938,445,922,504,914,564,910,664,906,661,909,563,917,503,932,443,950,402,972,363,1019,300"/>
+<area shape="rect" id="Node000014" href="$java__bytecode__language_8h.html" title=" " alt="" coords="1706,334,1924,396"/>
+<area shape="poly" id="edge17_Node000004_Node000014" title=" " alt="" coords="1181,284,1327,308,1469,326,1708,354,1703,355,1468,332,1326,313,1181,289"/>
+<area shape="rect" id="Node000025" href="$java__class__loader_8cpp.html" title=" " alt="" coords="1948,334,2167,396"/>
+<area shape="poly" id="edge32_Node000004_Node000025" title=" " alt="" coords="1181,284,1296,298,1393,305,1560,307,1726,310,1823,317,1937,332,1951,336,1945,336,1936,337,1823,323,1726,315,1560,313,1393,310,1295,303,1181,289"/>
 <area shape="rect" id="Node000007" href="$java__bytecode__convert__class_8cpp.html" title="JAVA Bytecode Language Conversion." alt="" coords="5,663,249,725"/>
-<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="481,377,390,397,341,411,293,429,246,452,202,481,164,515,132,555,121,581,117,609,122,664,117,662,112,609,116,580,127,552,160,511,199,476,243,448,290,424,340,406,389,392,485,375"/>
-<area shape="rect" id="Node000008" href="$java__bytecode__convert__method__class_8h.html" title="JAVA Bytecode Language Conversion." alt="" coords="372,444,658,506"/>
-<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="577,406,544,446,541,441,573,409"/>
-<area shape="poly" id="edge15_Node000006_Node000011" title=" " alt="" coords="647,406,689,454,737,504,837,591,928,663,923,662,834,595,733,508,685,458,645,411"/>
-<area shape="rect" id="Node000009" href="$java__bytecode__convert__method_8cpp.html" title="JAVA Bytecode Language Conversion." alt="" coords="537,663,797,725"/>
-<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="600,511,624,530,644,552,658,579,666,609,671,665,666,662,661,610,653,581,639,555,621,534,599,517"/>
-<area shape="rect" id="Node000010" href="$java__bytecode__convert__method_8h.html" title="JAVA Bytecode Language Conversion." alt="" coords="384,554,630,615"/>
-<area shape="poly" id="edge9_Node000008_Node000010" title=" " alt="" coords="513,519,511,555,507,552,510,523"/>
-<area shape="rect" id="Node000013" href="$java__local__variable__table_8cpp.html" title="Java local variable table processing." alt="" coords="142,554,360,615"/>
-<area shape="poly" id="edge14_Node000008_Node000013" title=" " alt="" coords="425,513,326,556,324,551,429,511"/>
-<area shape="poly" id="edge10_Node000010_Node000007" title=" " alt="" coords="388,619,234,665,233,660,383,621"/>
-<area shape="poly" id="edge11_Node000010_Node000009" title=" " alt="" coords="565,622,625,663,620,663,563,627"/>
-<area shape="poly" id="edge12_Node000010_Node000011" title=" " alt="" coords="645,615,860,667,855,668,645,621"/>
-<area shape="rect" id="Node000012" href="$lambda__synthesis_8cpp.html" title="Java lambda code synthesis." alt="" coords="294,663,512,725"/>
-<area shape="poly" id="edge13_Node000010_Node000012" title=" " alt="" coords="470,625,434,665,431,661,465,628"/>
-<area shape="poly" id="edge22_Node000014_Node000005" title=" " alt="" coords="1480,379,1251,407,985,447,967,450,966,445,984,441,1250,402,1485,378"/>
-<area shape="poly" id="edge23_Node000014_Node000011" title=" " alt="" coords="1480,378,1229,409,1122,427,1085,437,1065,446,1041,469,1022,495,995,555,979,615,971,665,967,661,974,614,990,553,1018,493,1037,465,1061,442,1083,432,1120,422,1228,404,1485,377"/>
-<area shape="rect" id="Node000015" href="$janalyzer__parse__options_8cpp.html" title="JANALYZER Command Line Option Processing." alt="" coords="1863,554,2074,615"/>
-<area shape="poly" id="edge18_Node000014_Node000015" title=" " alt="" coords="1731,378,1796,389,1858,403,1910,421,1945,442,1962,468,1971,497,1974,527,1974,555,1970,552,1969,527,1966,498,1957,470,1941,446,1908,425,1857,408,1795,394,1731,383"/>
-<area shape="rect" id="Node000016" href="$janalyzer__parse__options_8h.html" title="JANALYZER Command Line Option Processing." alt="" coords="2005,444,2201,506"/>
-<area shape="poly" id="edge19_Node000014_Node000016" title=" " alt="" coords="1732,388,1988,441,2008,448,2002,448,1986,447,1732,393"/>
-<area shape="rect" id="Node000018" href="$java__entry__point_8cpp.html" title=" " alt="" coords="2224,444,2443,506"/>
-<area shape="poly" id="edge24_Node000014_Node000018" title=" " alt="" coords="1731,376,1956,402,2213,441,2227,446,2221,446,2212,447,1956,407,1731,381"/>
-<area shape="rect" id="Node000019" href="$lazy__goto__model_8cpp.html" title="Author: Diffblue Ltd." alt="" coords="2467,444,2686,506"/>
-<area shape="poly" id="edge25_Node000014_Node000019" title=" " alt="" coords="1732,369,2060,393,2258,413,2455,441,2469,446,2464,446,2455,447,2258,419,2060,398,1732,375"/>
-<area shape="rect" id="Node000020" href="$jbmc__parse__options_8cpp.html" title="JBMC Command Line Option Processing." alt="" coords="1041,554,1232,615"/>
-<area shape="poly" id="edge26_Node000014_Node000020" title=" " alt="" coords="1480,367,1368,375,1248,387,1193,397,1145,410,1107,426,1081,446,1074,458,1071,470,1076,498,1090,526,1110,554,1105,552,1086,529,1071,500,1065,470,1069,456,1077,442,1104,422,1143,405,1192,392,1247,382,1367,369,1485,366"/>
-<area shape="rect" id="Node000021" href="$jbmc__parse__options_8h.html" title="JBMC Command Line Option Processing." alt="" coords="1091,444,1283,506"/>
-<area shape="poly" id="edge27_Node000014_Node000021" title=" " alt="" coords="1485,396,1296,447,1284,450,1282,445,1294,441,1480,397"/>
-<area shape="rect" id="Node000023" href="$jdiff__languages_8cpp.html" title="Language Registration." alt="" coords="1307,444,1491,506"/>
-<area shape="poly" id="edge30_Node000014_Node000023" title=" " alt="" coords="1538,403,1458,446,1457,441,1533,404"/>
-<area shape="rect" id="Node000024" href="$jdiff__parse__options_8cpp.html" title="JDIFF Command Line Option Processing." alt="" coords="1515,444,1699,506"/>
-<area shape="poly" id="edge31_Node000014_Node000024" title=" " alt="" coords="1609,410,1609,445,1605,442,1605,414"/>
-<area shape="rect" id="Node000025" href="$load__java__class_8cpp.html" title=" " alt="" coords="1723,444,1931,506"/>
-<area shape="poly" id="edge32_Node000014_Node000025" title=" " alt="" coords="1683,401,1768,444,1763,443,1682,406"/>
-<area shape="poly" id="edge21_Node000016_Node000015" title=" " alt="" coords="2056,515,2007,556,2005,551,2051,517"/>
-<area shape="rect" id="Node000017" href="$janalyzer__main_8cpp.html" title="JANALYZER Main Module." alt="" coords="2098,554,2281,615"/>
-<area shape="poly" id="edge20_Node000016_Node000017" title=" " alt="" coords="2138,515,2168,554,2163,552,2136,520"/>
-<area shape="poly" id="edge29_Node000021_Node000020" title=" " alt="" coords="1169,518,1152,555,1149,551,1164,521"/>
-<area shape="rect" id="Node000022" href="$jbmc__main_8cpp.html" title="CBMC Main Module." alt="" coords="1257,554,1448,615"/>
-<area shape="poly" id="edge28_Node000021_Node000022" title=" " alt="" coords="1247,512,1309,554,1304,553,1246,517"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="476,399,427,421,378,446,307,499,243,559,190,617,151,665,148,661,186,613,239,555,303,494,375,442,425,416,481,397"/>
+<area shape="rect" id="Node000008" href="$java__bytecode__convert__method__class_8h.html" title="JAVA Bytecode Language Conversion." alt="" coords="388,444,674,506"/>
+<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="579,407,554,445,551,442,575,410"/>
+<area shape="poly" id="edge15_Node000006_Node000011" title=" " alt="" coords="666,402,751,468,795,508,836,552,873,609,900,664,895,662,869,611,832,555,792,512,748,472,665,408"/>
+<area shape="rect" id="Node000009" href="$java__bytecode__convert__method_8cpp.html" title="JAVA Bytecode Language Conversion." alt="" coords="273,663,533,725"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="376,508,347,530,324,555,316,570,314,583,324,614,340,640,362,664,357,662,336,643,319,616,309,584,311,568,319,552,343,526,372,511"/>
+<area shape="rect" id="Node000010" href="$java__bytecode__convert__method_8h.html" title="JAVA Bytecode Language Conversion." alt="" coords="334,554,579,615"/>
+<area shape="poly" id="edge9_Node000008_Node000010" title=" " alt="" coords="504,517,479,555,476,551,499,520"/>
+<area shape="rect" id="Node000013" href="$java__local__variable__table_8cpp.html" title="Java local variable table processing." alt="" coords="603,554,822,615"/>
+<area shape="poly" id="edge14_Node000008_Node000013" title=" " alt="" coords="595,511,664,553,659,553,594,516"/>
+<area shape="poly" id="edge10_Node000010_Node000007" title=" " alt="" coords="352,620,220,665,219,660,347,621"/>
+<area shape="poly" id="edge11_Node000010_Node000009" title=" " alt="" coords="437,628,420,665,416,661,433,630"/>
+<area shape="poly" id="edge12_Node000010_Node000011" title=" " alt="" coords="595,615,789,661,803,666,797,666,788,666,594,620"/>
+<area shape="rect" id="Node000012" href="$lambda__synthesis_8cpp.html" title="Java lambda code synthesis." alt="" coords="558,663,776,725"/>
+<area shape="poly" id="edge13_Node000010_Node000012" title=" " alt="" coords="530,620,610,663,605,663,529,625"/>
+<area shape="poly" id="edge22_Node000014_Node000005" title=" " alt="" coords="1688,378,1452,406,1315,424,1178,447,1167,449,1165,444,1177,441,1314,419,1452,400,1693,377"/>
+<area shape="poly" id="edge23_Node000014_Node000011" title=" " alt="" coords="1939,393,2087,398,2299,402,2405,406,2497,413,2567,425,2591,433,2606,442,2613,455,2617,475,2620,528,2615,582,2609,603,2601,617,2577,628,2530,637,2380,653,2171,666,1925,676,1412,689,1019,694,1019,689,1412,683,1925,670,2171,660,2380,648,2530,632,2575,623,2597,613,2605,601,2610,581,2615,528,2612,476,2608,457,2602,446,2589,437,2566,430,2497,419,2404,411,2299,407,2087,403,1940,398"/>
+<area shape="rect" id="Node000015" href="$janalyzer__parse__options_8cpp.html" title="JANALYZER Command Line Option Processing." alt="" coords="2090,554,2300,615"/>
+<area shape="poly" id="edge18_Node000014_Node000015" title=" " alt="" coords="1940,396,2015,419,2068,442,2102,467,2132,496,2177,554,2172,552,2128,499,2098,471,2066,446,2013,424,1939,401"/>
+<area shape="rect" id="Node000016" href="$janalyzer__parse__options_8h.html" title="JANALYZER Command Line Option Processing." alt="" coords="2397,444,2593,506"/>
+<area shape="poly" id="edge19_Node000014_Node000016" title=" " alt="" coords="1940,394,2066,410,2165,416,2263,423,2386,441,2399,446,2394,446,2385,447,2262,429,2164,422,2065,415,1940,399"/>
+<area shape="rect" id="Node000018" href="$java__entry__point_8cpp.html" title=" " alt="" coords="2155,444,2374,506"/>
+<area shape="poly" id="edge24_Node000014_Node000018" title=" " alt="" coords="1940,394,2157,448,2152,448,1939,399"/>
+<area shape="rect" id="Node000019" href="$jbmc__parse__options_8cpp.html" title="JBMC Command Line Option Processing." alt="" coords="1679,554,1871,615"/>
+<area shape="poly" id="edge25_Node000014_Node000019" title=" " alt="" coords="1935,398,2006,422,2030,433,2044,442,2053,459,2056,475,2053,491,2044,507,2017,528,1975,545,1872,570,1871,565,1973,540,2014,523,2040,504,2048,489,2051,475,2048,461,2040,446,2028,438,2004,427,1935,404"/>
+<area shape="rect" id="Node000020" href="$jbmc__parse__options_8h.html" title="JBMC Command Line Option Processing." alt="" coords="1190,444,1381,506"/>
+<area shape="poly" id="edge26_Node000014_Node000020" title=" " alt="" coords="1688,387,1548,415,1394,447,1382,449,1381,444,1393,441,1547,410,1693,386"/>
+<area shape="rect" id="Node000022" href="$jdiff__languages_8cpp.html" title="Language Registration." alt="" coords="1406,444,1589,506"/>
+<area shape="poly" id="edge29_Node000014_Node000022" title=" " alt="" coords="1714,401,1587,446,1586,441,1709,402"/>
+<area shape="rect" id="Node000023" href="$jdiff__parse__options_8cpp.html" title="JDIFF Command Line Option Processing." alt="" coords="1614,444,1797,506"/>
+<area shape="poly" id="edge30_Node000014_Node000023" title=" " alt="" coords="1776,406,1738,446,1735,441,1772,408"/>
+<area shape="rect" id="Node000024" href="$load__java__class_8cpp.html" title=" " alt="" coords="1822,444,2029,506"/>
+<area shape="poly" id="edge31_Node000014_Node000024" title=" " alt="" coords="1857,404,1897,444,1892,443,1856,409"/>
+<area shape="poly" id="edge21_Node000016_Node000015" title=" " alt="" coords="2399,511,2280,556,2279,551,2394,512"/>
+<area shape="rect" id="Node000017" href="$janalyzer__main_8cpp.html" title="JANALYZER Main Module." alt="" coords="2403,554,2587,615"/>
+<area shape="poly" id="edge20_Node000016_Node000017" title=" " alt="" coords="2497,519,2497,555,2493,551,2493,523"/>
+<area shape="poly" id="edge28_Node000020_Node000019" title=" " alt="" coords="1396,504,1682,565,1676,566,1396,509"/>
+<area shape="rect" id="Node000021" href="$jbmc__main_8cpp.html" title="CBMC Main Module." alt="" coords="1190,554,1381,615"/>
+<area shape="poly" id="edge27_Node000020_Node000021" title=" " alt="" coords="1287,519,1288,555,1284,551,1284,523"/>
 </map>

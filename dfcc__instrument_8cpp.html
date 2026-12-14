@@ -99,24 +99,22 @@ $(function(){initNavTree('dfcc__instrument_8cpp.html','',''); });
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><code>#include &quot;<a class="el" href="dfcc__instrument_8h_source.html">dfcc_instrument.h</a>&quot;</code><br />
-<code>#include &lt;<a class="el" href="format__expr_8h_source.html">util/format_expr.h</a>&gt;</code><br />
-<code>#include &lt;<a class="el" href="fresh__symbol_8h_source.html">util/fresh_symbol.h</a>&gt;</code><br />
+<code>#include &lt;<a class="el" href="arith__tools_8h_source.html">util/arith_tools.h</a>&gt;</code><br />
+<code>#include &lt;<a class="el" href="c__types_8h_source.html">util/c_types.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="namespace_8h_source.html">util/namespace.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="pointer__expr_8h_source.html">util/pointer_expr.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="pointer__predicates_8h_source.html">util/pointer_predicates.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="prefix_8h_source.html">util/prefix.h</a>&gt;</code><br />
-<code>#include &lt;<a class="el" href="suffix_8h_source.html">util/suffix.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="goto__model_8h_source.html">goto-programs/goto_model.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="remove__skip_8h_source.html">goto-programs/remove_skip.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="unwindset_8h_source.html">goto-programs/unwindset.h</a>&gt;</code><br />
-<code>#include &lt;<a class="el" href="c__expr_8h_source.html">ansi-c/c_expr.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="c__object__factory__parameters_8h_source.html">ansi-c/c_object_factory_parameters.h</a>&gt;</code><br />
+<code>#include &lt;<a class="el" href="loop__contract__config_8h_source.html">goto-instrument/contracts/loop_contract_config.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="utils_8h_source.html">goto-instrument/contracts/utils.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="generate__function__bodies_8h_source.html">goto-instrument/generate_function_bodies.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="unwind_8h_source.html">goto-instrument/unwind.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="language__util_8h_source.html">langapi/language_util.h</a>&gt;</code><br />
 <code>#include &quot;<a class="el" href="dfcc__cfg__info_8h_source.html">dfcc_cfg_info.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="dfcc__contract__clauses__codegen_8h_source.html">dfcc_contract_clauses_codegen.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="dfcc__instrument__loop_8h_source.html">dfcc_instrument_loop.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="dfcc__is__cprover__symbol_8h_source.html">dfcc_is_cprover_symbol.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="dfcc__is__freeable_8h_source.html">dfcc_is_freeable.h</a>&quot;</code><br />
@@ -125,14 +123,13 @@ $(function(){initNavTree('dfcc__instrument_8cpp.html','',''); });
 <code>#include &quot;<a class="el" href="dfcc__obeys__contract_8h_source.html">dfcc_obeys_contract.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="dfcc__pointer__equals_8h_source.html">dfcc_pointer_equals.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="dfcc__pointer__in__range_8h_source.html">dfcc_pointer_in_range.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="dfcc__spec__functions_8h_source.html">dfcc_spec_functions.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="dfcc__utils_8h_source.html">dfcc_utils.h</a>&quot;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 </div><div class="textblock"><div id="dynsection-0" onclick="return dynsection.toggleVisibility(this)" class="dynheader closed" style="cursor:pointer;"><span class="dynarrow"><span class="arrowhead closed"></span></span>Include dependency graph for dfcc_instrument.cpp:</div>
 <div id="dynsection-0-summary" class="dynsummary" style="display:block;">
 </div>
 <div id="dynsection-0-content" class="dyncontent" style="display:none;">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="dfcc__instrument_8cpp__incl.svg" width="4396" height="687"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="dfcc__instrument_8cpp__incl.svg" width="4099" height="687"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div>
 <p><a href="dfcc__instrument_8cpp_source.html">Go to the source code of this file.</a></p>
@@ -172,7 +169,7 @@ Functions</h2></td></tr>
 
 <p>Adds <code class="param">write_set</code> as the first argument of a call to an instrumented function, which binds it to the write set parameter, see <a class="el" href="structdfcc__utilst.html#ab991d0556f4491f44d7f31245e4464f0">dfcc_utilst::add_parameter</a>. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__instrument_8cpp_source.html#l00802">802</a> of file <a class="el" href="dfcc__instrument_8cpp_source.html">dfcc_instrument.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__instrument_8cpp_source.html#l00799">799</a> of file <a class="el" href="dfcc__instrument_8cpp_source.html">dfcc_instrument.cpp</a>.</p>
 
 </div>
 </div>

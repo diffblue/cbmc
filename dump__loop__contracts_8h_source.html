@@ -103,34 +103,38 @@ $(function(){initNavTree('dump__loop__contracts_8h_source.html','',''); });
 <div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="preprocessor">#ifndef CPROVER_GOTO_SYNTHESIZER_DUMP_LOOP_CONTRACTS_H</span></div>
 <div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="preprocessor">#define CPROVER_GOTO_SYNTHESIZER_DUMP_LOOP_CONTRACTS_H</span></div>
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span> </div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="preprocessor">#include &quot;<a class="code" href="synthesizer__utils_8h.html">synthesizer_utils.h</a>&quot;</span></div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span> </div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &lt;iosfwd&gt;</span></div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="preprocessor">#include &lt;iosfwd&gt;</span></div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="preprocessor">#include &lt;map&gt;</span></div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &lt;set&gt;</span></div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#include &lt;string&gt;</span></div>
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span> </div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="keywordtype">void</span> <a class="code hl_function" href="dump__loop__contracts_8h.html#a1406501e34a5583ec3fc2b45051c4486">dump_loop_contracts</a>(</div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>  <a class="code hl_class" href="classgoto__modelt.html">goto_modelt</a> &amp;goto_model,</div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>  <span class="keyword">const</span> std::map&lt;loop_idt, exprt&gt; &amp;invariant_map,</div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>  <span class="keyword">const</span> std::map&lt;<a class="code hl_struct" href="structloop__idt.html">loop_idt</a>, std::set&lt;exprt&gt;&gt; &amp;assigns_map,</div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>  <span class="keyword">const</span> std::string &amp;json_output_str,</div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>  std::ostream &amp;out);</div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span> </div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno"><a class="line" href="dump__loop__contracts_8h.html#aad2cff5b65b10b75dc01c69e0e13ebe8">   27</a></span><span class="preprocessor">#define OPT_DUMP_LOOP_CONTRACTS &quot;(json-output):(dump-loop-contracts)&quot;</span></div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span> </div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="comment">// clang-format off</span></div>
-<div class="foldopen" id="foldopen00030" data-start="" data-end="">
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno"><a class="line" href="dump__loop__contracts_8h.html#a7b7eef63f4c26c0f6b0ed37e8cf7f2d5">   30</a></span><span class="preprocessor">#define HELP_DUMP_LOOP_CONTRACTS \</span></div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="preprocessor">    &quot; --dump-loop-contracts         dump synthesized loop contracts as JSON\n&quot; </span><span class="comment">/* NOLINT(whitespace/line_length) */</span><span class="preprocessor"> \</span></div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span><span class="preprocessor">    &quot; --json-output &lt;file&gt;          specify the output destination of the dumped loop contracts\n&quot; </span><span class="comment">// NOLINT(*)</span></div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="keyword">class </span><a class="code hl_class" href="classgoto__modelt.html">goto_modelt</a>;</div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="keyword">struct </span><a class="code hl_struct" href="structloop__idt.html">loop_idt</a>;</div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="keyword">class </span><a class="code hl_class" href="classexprt.html">exprt</a>;</div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span> </div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="keywordtype">void</span> <a class="code hl_function" href="dump__loop__contracts_8h.html#a1406501e34a5583ec3fc2b45051c4486">dump_loop_contracts</a>(</div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>  <a class="code hl_class" href="classgoto__modelt.html">goto_modelt</a> &amp;goto_model,</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>  <span class="keyword">const</span> std::map&lt;loop_idt, exprt&gt; &amp;invariant_map,</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>  <span class="keyword">const</span> std::map&lt;<a class="code hl_struct" href="structloop__idt.html">loop_idt</a>, std::set&lt;exprt&gt;&gt; &amp;assigns_map,</div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>  <span class="keyword">const</span> std::string &amp;json_output_str,</div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>  std::ostream &amp;out);</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span> </div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno"><a class="line" href="dump__loop__contracts_8h.html#aad2cff5b65b10b75dc01c69e0e13ebe8">   31</a></span><span class="preprocessor">#define OPT_DUMP_LOOP_CONTRACTS &quot;(json-output):(dump-loop-contracts)&quot;</span></div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span> </div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span><span class="comment">// clang-format off</span></div>
+<div class="foldopen" id="foldopen00034" data-start="" data-end="">
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno"><a class="line" href="dump__loop__contracts_8h.html#a7b7eef63f4c26c0f6b0ed37e8cf7f2d5">   34</a></span><span class="preprocessor">#define HELP_DUMP_LOOP_CONTRACTS \</span></div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span><span class="preprocessor">    &quot; --dump-loop-contracts         dump synthesized loop contracts as JSON\n&quot; </span><span class="comment">/* NOLINT(whitespace/line_length) */</span><span class="preprocessor"> \</span></div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span><span class="preprocessor">    &quot; --json-output &lt;file&gt;          specify the output destination of the dumped loop contracts\n&quot; </span><span class="comment">// NOLINT(*)</span></div>
 </div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span> </div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span><span class="comment">// clang-format on</span></div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span> </div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span><span class="preprocessor">#endif </span><span class="comment">// CPROVER_GOTO_SYNTHESIZER_DUMP_LOOP_CONTRACTS_H</span></div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span> </div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span><span class="comment">// clang-format on</span></div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span> </div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span><span class="preprocessor">#endif </span><span class="comment">// CPROVER_GOTO_SYNTHESIZER_DUMP_LOOP_CONTRACTS_H</span></div>
+<div class="ttc" id="aclassexprt_html"><div class="ttname"><a href="classexprt.html">exprt</a></div><div class="ttdoc">Base class for all expressions.</div><div class="ttdef"><b>Definition</b> <a href="expr_8h_source.html#l00055">expr.h:56</a></div></div>
 <div class="ttc" id="aclassgoto__modelt_html"><div class="ttname"><a href="classgoto__modelt.html">goto_modelt</a></div><div class="ttdef"><b>Definition</b> <a href="goto__model_8h_source.html#l00026">goto_model.h:27</a></div></div>
-<div class="ttc" id="adump__loop__contracts_8h_html_a1406501e34a5583ec3fc2b45051c4486"><div class="ttname"><a href="dump__loop__contracts_8h.html#a1406501e34a5583ec3fc2b45051c4486">dump_loop_contracts</a></div><div class="ttdeci">void dump_loop_contracts(goto_modelt &amp;goto_model, const std::map&lt; loop_idt, exprt &gt; &amp;invariant_map, const std::map&lt; loop_idt, std::set&lt; exprt &gt; &gt; &amp;assigns_map, const std::string &amp;json_output_str, std::ostream &amp;out)</div><div class="ttdef"><b>Definition</b> <a href="dump__loop__contracts_8cpp_source.html#l00019">dump_loop_contracts.cpp:19</a></div></div>
+<div class="ttc" id="adump__loop__contracts_8h_html_a1406501e34a5583ec3fc2b45051c4486"><div class="ttname"><a href="dump__loop__contracts_8h.html#a1406501e34a5583ec3fc2b45051c4486">dump_loop_contracts</a></div><div class="ttdeci">void dump_loop_contracts(goto_modelt &amp;goto_model, const std::map&lt; loop_idt, exprt &gt; &amp;invariant_map, const std::map&lt; loop_idt, std::set&lt; exprt &gt; &gt; &amp;assigns_map, const std::string &amp;json_output_str, std::ostream &amp;out)</div><div class="ttdef"><b>Definition</b> <a href="dump__loop__contracts_8cpp_source.html#l00024">dump_loop_contracts.cpp:24</a></div></div>
 <div class="ttc" id="astructloop__idt_html"><div class="ttname"><a href="structloop__idt.html">loop_idt</a></div><div class="ttdoc">Loop id used to identify loops.</div><div class="ttdef"><b>Definition</b> <a href="loop__ids_8h_source.html#l00027">loop_ids.h:28</a></div></div>
-<div class="ttc" id="asynthesizer__utils_8h_html"><div class="ttname"><a href="synthesizer__utils_8h.html">synthesizer_utils.h</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->
