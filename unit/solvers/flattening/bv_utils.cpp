@@ -236,3 +236,39 @@ SCENARIO(
     }
   }
 }
+
+SCENARIO(
+  "rotates by distances wider than std::size_t",
+  "[core][solvers][flattening][bv_utils]")
+{
+  // 2^k mod 3 is 1 for even k and 2 for odd k
+  const std::size_t width = 3;
+  const std::size_t dist_width = 70;
+
+  for(const auto s :
+      {bv_utilst::shiftt::ROTATE_LEFT, bv_utilst::shiftt::ROTATE_RIGHT})
+  {
+    for(const std::size_t set_bit : {0, 1, 63, 64, 65, 66, 69})
+    {
+      satcheckt satcheck(null_message_handler);
+      bv_utilst bv_utils(satcheck);
+      const bvt x = satcheck.new_variables(width);
+      satcheck.l_set_to_true(
+        bv_utils.equal(x, bv_utilst::build_constant(1, width)));
+      const bvt dist = bv_utilst::build_constant(power(2, set_bit), dist_width);
+
+      const bvt result = bv_utils.shift(x, s, dist);
+      REQUIRE(satcheck.prop_solve() == propt::resultt::P_SATISFIABLE);
+
+      const std::size_t amount = set_bit % 2 == 0 ? 1 : 2;
+      const std::size_t one_position = s == bv_utilst::shiftt::ROTATE_LEFT
+                                         ? amount % width
+                                         : (width - amount) % width;
+      REQUIRE(result.size() == width);
+      for(std::size_t i = 0; i < width; ++i)
+      {
+        REQUIRE(satcheck.l_get(result[i]).is_true() == (i == one_position));
+      }
+    }
+  }
+}
