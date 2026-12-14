@@ -110,9 +110,9 @@ class symbol_table_baset;
   " {y--arch} {uarch_name} \t "                                                \
   "set architecture (default: " +                                              \
     id2string(configt::this_architecture()) +                                  \
-    ") to one of: {yalpha}, {yarm}, {yarm64}, {yarmel}, {yarmhf}, {yhppa}, "   \
-    "{yi386}, {yia64}, {ymips}, {ymips64}, {ymips64el}, {ymipsel}, "           \
-    "{ymipsn32}, "                                                             \
+    ") to one of: {yalpha}, {yarm}, {yarm64}, {yarmel}, {yarmhf}, "            \
+    "{yemscripten}, {yhppa}, {yi386}, {yia64}, {yloongarch64}, {ymips}, "      \
+    "{ymips64}, {ymips64el}, {ymipsel}, {ymipsn32}, "                          \
     "{ymipsn32el}, {ypowerpc}, {yppc64}, {yppc64le}, {yriscv64}, {ys390}, "    \
     "{ys390x}, {ysh4}, {ysparc}, {ysparc64}, {yv850}, {yx32}, {yx86_64}, or "  \
     "{ynone}\n"                                                                \
