@@ -471,7 +471,8 @@ Set analysis architecture and operating system.
 .TP
 \fB\-\-LP64\fR, \fB\-\-ILP64\fR, \fB\-\-LLP64\fR, \fB\-\-ILP32\fR, \fB\-\-LP32\fR
 Set width of int, long and pointers, but don't override default architecture and
-operating system.
+operating system, except that a change of pointer width selects \fBi386\fR or
+\fBx86_64\fR on \fBi386\fR, \fBx32\fR and \fBx86_64\fR.
 .TP
 \fB\-\-16\fR, \fB\-\-32\fR, \fB\-\-64\fR
 Equivalent to \fB\-\-LP32\fR, \fB\-\-ILP32\fR, \fB\-\-LP64\fR (on Windows:

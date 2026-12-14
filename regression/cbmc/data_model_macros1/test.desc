@@ -1,0 +1,14 @@
+CORE
+main.c
+--32
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+error:
+--
+On x86 hosts, --32 used to keep the macros of x86_64, including _LP64,
+while gcc received -m32 and added the macros of i386. On other
+architectures the checks do not apply: the system preprocessor defines
+that architecture's macros.

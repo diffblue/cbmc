@@ -291,6 +291,9 @@ bool c_preprocess_visual_studio(
     if(config.ansi_c.char_is_unsigned)
       command_file << "/J" << "\n"; // This causes _CHAR_UNSIGNED to be defined
 
+    for(const auto &define : config.ansi_c.arch_defines)
+      command_file << "/D" << shell_quote(define) << "\n";
+
     for(const auto &define : config.ansi_c.defines)
       command_file << "/D" << shell_quote(define) << "\n";
 
@@ -374,6 +377,9 @@ bool c_preprocess_codewarrior(
 
   std::vector<std::string> command = {
     "mwcceppc", "-E", "-P", "-D__CPROVER__", "-ppopt", "line", "-ppopt full"};
+
+  for(const auto &define : config.ansi_c.arch_defines)
+    command.push_back(" -D" + define);
 
   for(const auto &define : config.ansi_c.defines)
     command.push_back(" -D" + define);
@@ -608,6 +614,9 @@ bool c_preprocess_gcc_clang(
     }
   }
 
+  for(const auto &define : config.ansi_c.arch_defines)
+    argv.push_back("-D" + define);
+
   for(const auto &define : config.ansi_c.defines)
     argv.push_back("-D" + define);
 
@@ -712,6 +721,9 @@ bool c_preprocess_arm(
     argv.push_back("--c17");
     break;
   }
+
+  for(const auto &define : config.ansi_c.arch_defines)
+    argv.push_back("-D" + define);
 
   for(const auto &define : config.ansi_c.defines)
     argv.push_back("-D" + define);

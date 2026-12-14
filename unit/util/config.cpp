@@ -1,0 +1,113 @@
+/*******************************************************************\
+
+Module: Unit tests of the configuration of the target platform
+
+Author: Kiro
+
+\*******************************************************************/
+
+/// \file
+/// Unit tests of configt::set: the architecture's predefined macros must
+/// agree with the data model selected on the command line.
+
+#include <util/cmdline.h>
+#include <util/config.h>
+
+#include <testing-utils/use_catch.h>
+
+#include <algorithm>
+#include <string>
+#include <vector>
+
+/// Sets the global configuration from \p arguments.
+static void set_config(std::vector<const char *> arguments)
+{
+  arguments.insert(arguments.begin(), "unit");
+  cmdlinet cmdline;
+  REQUIRE_FALSE(cmdline.parse(
+    static_cast<int>(arguments.size()),
+    arguments.data(),
+    OPT_CONFIG_C_CPP OPT_CONFIG_PLATFORM));
+  config.set(cmdline);
+}
+
+static bool has_arch_define(const std::string &macro)
+{
+  const auto &defines = config.ansi_c.arch_defines;
+  return std::find(defines.begin(), defines.end(), macro) != defines.end();
+}
+
+TEST_CASE("Data model options select the x86 architecture", "[core][util]")
+{
+  SECTION("--32 on x86_64 selects i386")
+  {
+    set_config({"--arch", "x86_64", "--os", "linux", "--32"});
+    REQUIRE(config.ansi_c.arch == "i386");
+    REQUIRE(config.ansi_c.pointer_width == 32);
+    REQUIRE(config.ansi_c.long_int_width == 32);
+    REQUIRE(has_arch_define("__i386__"));
+    REQUIRE_FALSE(has_arch_define("_LP64"));
+    REQUIRE_FALSE(has_arch_define("__LP64__"));
+    REQUIRE_FALSE(has_arch_define("__x86_64__"));
+  }
+
+  SECTION("--LP32 on x86_64 selects i386 and keeps 16-bit int")
+  {
+    set_config({"--arch", "x86_64", "--os", "linux", "--LP32"});
+    REQUIRE(config.ansi_c.arch == "i386");
+    REQUIRE(config.ansi_c.int_width == 16);
+    REQUIRE(config.ansi_c.pointer_width == 32);
+    REQUIRE_FALSE(has_arch_define("__x86_64__"));
+  }
+
+  SECTION("--64 on i386 selects x86_64")
+  {
+    set_config({"--i386-linux", "--64"});
+    REQUIRE(config.ansi_c.arch == "x86_64");
+    REQUIRE(config.ansi_c.pointer_width == 64);
+    REQUIRE(has_arch_define("__x86_64__"));
+    REQUIRE_FALSE(has_arch_define("__i386__"));
+  }
+
+  SECTION("--32 on Windows x86_64 selects i386")
+  {
+    set_config({"--winx64", "--32"});
+    REQUIRE(config.ansi_c.arch == "i386");
+    REQUIRE(has_arch_define("_M_IX86"));
+    REQUIRE_FALSE(has_arch_define("_M_X64"));
+  }
+
+  SECTION("--32 on x32 keeps x32")
+  {
+    set_config({"--arch", "x32", "--os", "linux", "--32"});
+    REQUIRE(config.ansi_c.arch == "x32");
+    REQUIRE(has_arch_define("__ILP32__"));
+  }
+
+  SECTION("--32 on other architectures keeps the architecture")
+  {
+    set_config({"--arch", "arm64", "--os", "linux", "--32"});
+    REQUIRE(config.ansi_c.arch == "arm64");
+    REQUIRE(config.ansi_c.pointer_width == 32);
+  }
+
+  config.set(cmdlinet{});
+}
+
+TEST_CASE("Architecture macros are kept apart from -D options", "[core][util]")
+{
+  set_config({"--arch", "x86_64", "--os", "linux", "-DFOO=1"});
+  REQUIRE(
+    config.ansi_c.defines == std::list<std::string>{std::string{"FOO=1"}});
+  REQUIRE(has_arch_define("__x86_64__"));
+
+  // goto-cc calls set_arch_spec_* after configt::set, e.g. for -m32
+  config.ansi_c.set_arch_spec_i386();
+  REQUIRE(has_arch_define("__i386__"));
+  REQUIRE_FALSE(has_arch_define("__x86_64__"));
+  REQUIRE_FALSE(has_arch_define("_LP64"));
+  REQUIRE(
+    config.ansi_c.defines == std::list<std::string>{std::string{"FOO=1"}});
+
+  config.set(cmdlinet{});
+}
