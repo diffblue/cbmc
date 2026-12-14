@@ -6,6 +6,7 @@ import Flattening.Impl.Static
 import Flattening.Impl.Adder
 import Flattening.Impl.Compare
 import Flattening.Impl.Shift
+import Flattening.Impl.Popcount
 import Flattening.Impl.Multiplier
 import Flattening.Impl.Divider
 import Flattening.Proof.Basic
@@ -22,3 +23,7 @@ import Flattening.Proof.Consistency
 import Flattening.Proof.NoOverflow
 import Flattening.Proof.Divider
 import Flattening.Proof.Static
+import Flattening.Proof.SignedOverflow
+import Flattening.Proof.Saturate
+import Flattening.Proof.ShiftGen
+import Flattening.Proof.Popcount

@@ -89,3 +89,22 @@ import Flattening
 #print axioms Flattening.toInt_signExtension
 #print axioms Flattening.toNat_concatenate
 #print axioms Flattening.toNat_extract
+
+-- signed overflow
+#print axioms Flattening.overflowAdd_signed_enc
+#print axioms Flattening.overflowSub_signed_enc
+#print axioms Flattening.adderNoOverflow_signed_enc
+
+-- saturating_add_sub
+#print axioms Flattening.saturatingAddSub_unsigned_enc
+#print axioms Flattening.saturatingAddSub_signed_enc
+
+-- the barrel shifter: arithmetic right shift and rotations
+#print axioms Flattening.shiftStages_rel
+#print axioms Flattening.shiftConst_aright_toInt
+#print axioms Flattening.shiftBv_aright_enc
+#print axioms Flattening.shiftBv_rotl_enc
+#print axioms Flattening.shiftBv_rotr_enc
+
+-- address_bits (popcount's stages are not proved)
+#print axioms Flattening.addressBits_spec
