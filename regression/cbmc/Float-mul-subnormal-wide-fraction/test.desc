@@ -1,0 +1,16 @@
+KNOWNBUG no-new-smt
+main.c
+--floatbv
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The product of two tiny subnormals in a format whose fraction is much wider
+than 2^e (here f = 15, e = 3) rounds to +inf instead of 0. The product
+exponent e1 + e2 + 1 has e + 2 bits, and the rounder extends it to
+max(address_bits(f), e) + 1 bits before normalization_shift; the exponent
+after normalisation, 2 * (1 - bias) + 1 - (2f + 1), then wraps to a large
+positive value. float_bvt::mul and float_utilst::mul are both affected; the
+constant folder (ieee_floatt) gives 0. No C standard type is affected.

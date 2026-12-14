@@ -1,0 +1,14 @@
+KNOWNBUG no-new-smt
+main.c
+--floatbv
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Converting the smallest subnormal of a wide-fraction format (f = 39, e = 3)
+to a narrower one (f = 15, e = 3) gives +inf instead of 0: the exponent of
+the source is extended by the rounder to too few bits, so that after
+normalization_shift it wraps like in Float-mul-subnormal-wide-fraction.
+Both float_bvt and float_utilst are affected. No C standard type is affected.
