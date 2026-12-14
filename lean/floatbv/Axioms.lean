@@ -61,3 +61,11 @@ import Floatbv
 #print axioms Floatbv.roundIntegral_special
 #print axioms Floatbv.roundIntegral_big
 #print axioms Floatbv.buildConstantF_enc
+
+-- mul
+#print axioms Floatbv.mul_enc
+#print axioms Floatbv.mulBody_enc
+#print axioms Floatbv.mulSpec_eq_roundVal
+#print axioms Floatbv.mul_roundVal
+#print axioms Floatbv.roundValCpp_exeq
+#print axioms Floatbv.muldiv_rap_enc

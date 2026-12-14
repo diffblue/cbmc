@@ -107,3 +107,22 @@ IEEE comparison is `FVal.flt`, `FVal.feq`, `FVal.fle`.
 * **B3** — the rounding-mode literals are one-hot for the mode in force
   (`ModeBits.Denotes`); `set_rounding_mode` ensures that for the five
   values of `__CPROVER_rounding_mode`, and is not modelled.
+
+## Multiplication
+
+`mul_enc` (`Proof/Mul.lean`): `float_utilst::mul` returns the pattern of
+`mulSpec sp rm a b` (`Spec/Mul.lean`): the rounding (`roundValCpp`, so with
+finding G1) of the exact product `xMul` of the values `a`, `b` the operands
+denote.  `xMul` is IEEE 754 §6.1/§6.3/§7.2: NaN if an operand is NaN or
+`0 * inf` is formed, an infinity of the XOR of the signs if an operand is an
+infinity and the other is not a zero, and otherwise the exact product with
+the XOR of the signs, also for zeros.  `mulSpec_eq_roundVal`: outside
+round-ties-to-away this is IEEE `roundVal`.  Preconditions: the operands are
+patterns of the format, the mode literals denote the mode (B3),
+`f < 2^e` (true of every IEEE interchange format; it makes the exponent of
+the double-width product fit the width the rounder works with, `mul_expWide`)
+and `max e (address_bits f) + 4 ≤ 64` (B4).  The double-width fraction is
+exact (`mul_frac_val`), the exponent sum does not wrap (`mul_exp_val`), and
+`ExEq`/`roundValCpp_exeq` say that equal exact values round equally.  This
+supersedes the mention of `mul` under "Not modelled" above.
+

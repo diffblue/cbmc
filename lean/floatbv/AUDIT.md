@@ -119,6 +119,7 @@ wrong verdict on a defined program; no KNOWNBUG test was added.
 | `unpack`, `float_utils.cpp:1514` | `unpack` | `unpack_enc` (`Proof/Unpack`) |
 | `pack`, `float_utils.cpp:1543` | `pack` | `pack_enc` (`Proof/Pack`) |
 | `sticky_right_shift`, `float_utils.cpp:1588` | `stickyRightShift` | `stickyRightShift_enc` (`Proof/Normalize`) |
+| `mul`, `float_utils.cpp:528` | `mul`, `mulBody` (`Impl/Mul`) | `mul_enc` (`Proof/Mul`), against `mulSpec` (`Spec/Mul`) (G1) |
 
 Where C++ leaves the order of nested call arguments unspecified, the model
 evaluates left to right; no theorem depends on it.

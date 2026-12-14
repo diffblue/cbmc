@@ -28,3 +28,9 @@ import Floatbv.Proof.BuildConst
 import Floatbv.Proof.RtiMath
 import Floatbv.Proof.RtiCircuit
 import Floatbv.Proof.RoundIntegral
+import Floatbv.Impl.Mul
+import Floatbv.Spec.Mul
+import Floatbv.Proof.MulMath
+import Floatbv.Proof.MulLength
+import Floatbv.Proof.MulCircuit
+import Floatbv.Proof.Mul
