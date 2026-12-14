@@ -61,3 +61,21 @@ import Floatbv
 #print axioms Floatbv.roundIntegral_special
 #print axioms Floatbv.roundIntegral_big
 #print axioms Floatbv.buildConstantF_enc
+
+-- add_sub (add, sub)
+#print axioms Floatbv.addSub_roundMag_sticky
+#print axioms Floatbv.addSub_sticky_rel
+#print axioms Floatbv.addSub_round_aligned
+#print axioms Floatbv.addSub_value
+#print axioms Floatbv.addSub_limitDistance_enc
+#print axioms Floatbv.addSub_align_enc
+#print axioms Floatbv.addSub_shift_enc
+#print axioms Floatbv.addSub_sum_enc
+#print axioms Floatbv.addSub_exp_enc
+#print axioms Floatbv.addSub_flags_enc
+#print axioms Floatbv.addSub_final
+#print axioms Floatbv.addSubCore_enc
+#print axioms Floatbv.addSub_decode_eq
+#print axioms Floatbv.addSub_enc
+#print axioms Floatbv.addSub_enc_ieee
+#print axioms Floatbv.addSub_standard_formats

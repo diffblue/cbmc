@@ -73,12 +73,12 @@ theorem addSub_value (sp : FSpec) (rm : RM) (s1 s2 : Bool) (F1 F2 : Nat) (E1 E2 
       have e2 : (E2 - min E1 E2).toNat = d := by simp only [d]; omega
       rw [e1, e2]
       simp only [sb, Fb, Fs, ite_pos' hlt]
-      cases s1 <;> cases s2 <;> simp [Int.mul_assoc, Int.mul_add, Int.add_mul, Int.neg_mul, Int.mul_neg] <;> omega
+      cases s1 <;> cases s2 <;> simp [Int.mul_assoc, Int.mul_add, Int.neg_mul, Int.mul_neg] <;> omega
     · have e1 : (E1 - min E1 E2).toNat = d := by simp only [d]; omega
       have e2 : (E2 - min E1 E2).toNat = 0 := by omega
       rw [e1, e2]
       simp only [sb, Fb, Fs, ite_neg' hlt]
-      cases s1 <;> cases s2 <;> simp [Int.mul_assoc, Int.mul_add, Int.add_mul, Int.neg_mul, Int.mul_neg] <;> omega
+      cases s1 <;> cases s2 <;> simp [Int.mul_assoc, Int.mul_add, Int.neg_mul, Int.mul_neg] <;> omega
   unfold addFinX
   simp only []
   generalize FVal.signedMag s1 F1 * 2 ^ (E1 - min E1 E2).toNat +
@@ -103,7 +103,7 @@ theorem addSub_value (sp : FSpec) (rm : RM) (s1 s2 : Bool) (F1 F2 : Nat) (E1 E2 
       have hn' := hn
       by_cases hsb : sb = true
       · rw [ite_pos' hsb] at hS
-        simp only [hsb, Bool.true_xor, decide_not]
+        simp only [hsb, Bool.true_xor]
         by_cases hv : VA < 0
         · have : Vt < 0 := hn.mp hv
           simp only [hv, decide_true, Bool.not_true]
