@@ -34,3 +34,7 @@ import Floatbv.Proof.MulMath
 import Floatbv.Proof.MulLength
 import Floatbv.Proof.MulCircuit
 import Floatbv.Proof.Mul
+import Floatbv.Spec.Div
+import Floatbv.Proof.DivMath
+import Floatbv.Impl.Div
+import Floatbv.Proof.DivValue
