@@ -94,3 +94,7 @@ import Flattening
 #print axioms Flattening.overflowAdd_signed_enc
 #print axioms Flattening.overflowSub_signed_enc
 #print axioms Flattening.adderNoOverflow_signed_enc
+
+-- saturating_add_sub
+#print axioms Flattening.saturatingAddSub_unsigned_enc
+#print axioms Flattening.saturatingAddSub_signed_enc
