@@ -1,0 +1,17 @@
+CORE
+nondet_in_loop1.c
+--no-safety --unwind 2
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ property 1: REFUTED$
+--
+SUCCESS
+--
+The two nondeterministic choices are made at one program location, so the
+constraint that encodes them is used twice on a path that goes through the
+loop body twice.  Each use needs its own copy of the symbols the constraint
+quantifies over; sharing them makes the two choices equal and the assertion
+provable.  Needs --unwind 2 to get a refutation rather than a DROPPED
+verdict, because the counterexample needs two iterations of the loop and the
+engine only reports REFUTED for an obligation it has not generalized yet;
+nondet_in_loop3.desc is the same program at the default unwinding.

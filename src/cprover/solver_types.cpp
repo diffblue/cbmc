@@ -12,6 +12,7 @@ Author: Daniel Kroening, dkr@amazon.com
 #include "solver_types.h"
 
 #include <util/format_expr.h>
+#include <util/substitute_symbols.h>
 
 #include "free_symbols.h"
 
@@ -58,6 +59,31 @@ void framet::add_obligation(exprt obligation)
     obligations_set.insert(obligation);
     obligations.push_back(std::move(obligation));
   }
+}
+
+framet::implicationt framet::implicationt::renamed(std::size_t traversal) const
+{
+  if(nondet_symbols.empty())
+    return *this;
+
+  std::map<irep_idt, exprt> substitutions;
+
+  for(const auto &symbol : nondet_symbols)
+  {
+    auto new_identifier =
+      id2string(symbol.get_identifier()) + '!' + std::to_string(traversal);
+    substitutions.emplace(
+      symbol.get_identifier(), symbol_exprt(new_identifier, symbol.type()));
+  }
+
+  auto new_lhs = substitute_symbols(substitutions, lhs);
+  auto new_rhs = substitute_symbols(substitutions, rhs);
+
+  return implicationt(
+    new_lhs.has_value() ? std::move(*new_lhs) : lhs,
+    new_rhs.has_value() ? to_function_application_expr(std::move(*new_rhs))
+                        : rhs,
+    nondet_symbols);
 }
 
 frame_mapt build_frame_map(const std::vector<framet> &frames)
@@ -112,8 +138,20 @@ void find_implications(
         auto s_it = frame_map.find(rhs_symbol);
         if(s_it != frame_map.end())
         {
+          // The constraint may quantify over the nondeterministic choices
+          // that the instruction it encodes makes, besides the state.  Those
+          // are bound variables, and must be renamed apart each time the
+          // constraint is used -- see framet::implicationt::renamed.
+          std::vector<symbol_exprt> nondet_symbols;
+
+          for(const auto &variable : to_forall_expr(c).variables())
+            if(variable.type().id() != ID_state)
+              nondet_symbols.push_back(variable);
+
           frames[s_it->second.index].implications.emplace_back(
-            implication.lhs(), to_function_application_expr(implication.rhs()));
+            implication.lhs(),
+            to_function_application_expr(implication.rhs()),
+            std::move(nondet_symbols));
         }
       }
     }

@@ -67,12 +67,30 @@ public:
   // formulas where this frame is on the rhs of ⇒
   struct implicationt
   {
-    implicationt(exprt __lhs, function_application_exprt __rhs)
-      : lhs(std::move(__lhs)), rhs(std::move(__rhs))
+    implicationt(
+      exprt __lhs,
+      function_application_exprt __rhs,
+      std::vector<symbol_exprt> __nondet_symbols)
+      : lhs(std::move(__lhs)),
+        rhs(std::move(__rhs)),
+        nondet_symbols(std::move(__nondet_symbols))
     {
     }
     exprt lhs;
     function_application_exprt rhs;
+
+    /// The variables the constraint quantifies over, apart from the state:
+    /// one per nondeterministic choice the corresponding instruction makes.
+    /// These are bound variables, so each use of the constraint needs its own
+    /// copy of them.
+    std::vector<symbol_exprt> nondet_symbols;
+
+    /// This constraint with its nondeterminism symbols renamed apart for the
+    /// given use of the constraint.  Two uses with distinct \p traversal
+    /// numbers get distinct symbols, and hence independent choices.
+    /// \param traversal: a number that identifies the use of this constraint
+    /// \return the constraint with \ref nondet_symbols renamed
+    implicationt renamed(std::size_t traversal) const;
 
     implies_exprt as_expr() const
     {
@@ -178,8 +196,6 @@ struct workt
   exprt invariant;
 
   patht path;
-
-  std::size_t nondet_counter = 0;
 };
 
 #endif // CPROVER_CPROVER_SOLVER_TYPES_H
