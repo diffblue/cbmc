@@ -5,3 +5,6 @@ import FloatBv.Proof.Classify
 import FloatBv.Proof.Relation
 import FloatBv.Impl.Unpack
 import FloatBv.Proof.Unpack
+import FloatBv.Spec.Integral
+import FloatBv.Impl.ToInteger
+import FloatBv.Proof.ToInteger
