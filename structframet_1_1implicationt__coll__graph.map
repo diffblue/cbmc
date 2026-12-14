@@ -1,31 +1,36 @@
 <map id="framet::implicationt" name="framet::implicationt">
-<area shape="rect" id="Node000001" title=" " alt="" coords="2423,72,2575,100"/>
-<area shape="rect" id="Node000002" href="$classexprt.html" title="Base class for all expressions." alt="" coords="1763,69,1818,97"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1833,68,1879,58,1928,54,2272,54,2351,58,2426,71,2421,71,2350,64,2272,59,1929,59,1879,64,1834,73"/>
-<area shape="rect" id="Node000017" href="$classexpr__protectedt.html" title="Base class for all expressions." alt="" coords="1868,96,1992,124"/>
-<area shape="poly" id="edge15_Node000017_Node000002" title=" " alt="" coords="1834,89,1870,98,1864,98,1834,94"/>
-<area shape="rect" id="Node000003" href="$classirept.html" title="There are a large number of kinds of tree structured or tree&#45;like data in CPROVER." alt="" coords="1662,69,1714,97"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="1729,80,1765,83,1760,83,1729,86"/>
-<area shape="rect" id="Node000004" href="$classsharing__treet.html" title=" " alt="" coords="1448,52,1613,114"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="1628,80,1665,83,1659,83,1629,86"/>
-<area shape="rect" id="Node000005" href="$classtree__nodet.html" title=" " alt="" coords="708,61,895,105"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="910,64,919,63,1061,54,1172,50,1282,53,1424,63,1450,68,1445,68,1423,68,1282,58,1172,55,1061,59,920,68,911,69"/>
-<area shape="rect" id="Node000014" href="$classsharing__treet.html" title="Base class for tree&#45;like data structures with sharing." alt="" coords="1008,95,1189,140"/>
-<area shape="poly" id="edge11_Node000014_Node000005" title=" " alt="" coords="897,106,920,110,1010,119,1005,119,919,116,897,112"/>
-<area shape="rect" id="Node000006" href="$structref__count__ift.html" title="Used in tree_nodet for activating or not reference counting." alt="" coords="261,35,446,62"/>
-<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="461,50,684,64,710,70,705,70,684,70,461,55"/>
-<area shape="rect" id="Node000007" href="$classtree__nodet.html" title="A node with data in a tree, it contains:" alt="" coords="249,94,458,139"/>
-<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="474,120,576,120,684,112,724,106,729,106,684,117,577,126,474,126"/>
-<area shape="rect" id="Node000008" href="$structref__count__ift_3_01true_01_4.html" title=" " alt="" coords="5,51,164,78"/>
-<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="179,75,225,83,263,93,258,94,224,88,179,80"/>
-<area shape="rect" id="Node000010" href="$classdstringt.html" title="dstringt has one field, an unsigned integer no which is an index into a static table of strings." alt="" coords="49,103,120,130"/>
-<area shape="poly" id="edge8_Node000007_Node000010" title=" " alt="" coords="135,114,250,115,246,118,136,119"/>
-<area shape="rect" id="Node000011" title=" " alt="" coords="9,159,160,186"/>
-<area shape="poly" id="edge9_Node000007_Node000011" title=" " alt="" coords="175,154,224,144,255,140,261,139,225,149,176,159"/>
-<area shape="poly" id="edge10_Node000004_Node000014" title=" " alt="" coords="1204,120,1310,120,1423,110,1445,109,1450,108,1424,116,1311,125,1204,126"/>
-<area shape="rect" id="Node000015" href="$classfunction__application__exprt.html" title="Application of (mathematical) function." alt="" coords="2194,94,2347,139"/>
-<area shape="poly" id="edge12_Node000001_Node000015" title=" " alt="" coords="2362,102,2399,97,2420,97,2426,97,2400,103,2363,108"/>
-<area shape="rect" id="Node000016" href="$classbinary__exprt.html" title="A base class for binary expressions." alt="" coords="2041,104,2145,132"/>
-<area shape="poly" id="edge13_Node000015_Node000016" title=" " alt="" coords="2160,115,2196,117,2191,117,2160,120"/>
-<area shape="poly" id="edge14_Node000016_Node000017" title=" " alt="" coords="2007,111,2044,115,2038,115,2007,116"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="2907,125,3058,153"/>
+<area shape="rect" id="Node000002" href="$classexprt.html" title="Base class for all expressions." alt="" coords="2246,92,2302,120"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="2317,91,2362,81,2412,77,2755,77,2810,81,2863,93,2951,125,2946,124,2861,98,2809,86,2755,82,2412,82,2363,86,2317,96"/>
+<area shape="rect" id="Node000017" href="$classexpr__protectedt.html" title="Base class for all expressions." alt="" coords="2351,119,2475,146"/>
+<area shape="poly" id="edge16_Node000017_Node000002" title=" " alt="" coords="2318,111,2353,121,2348,120,2317,117"/>
+<area shape="rect" id="Node000003" href="$classirept.html" title="There are a large number of kinds of tree structured or tree&#45;like data in CPROVER." alt="" coords="2114,92,2165,120"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="2181,103,2248,106,2243,106,2181,108"/>
+<area shape="rect" id="Node000004" href="$classsharing__treet.html" title=" " alt="" coords="1867,75,2033,137"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="2048,103,2116,106,2111,106,2048,108"/>
+<area shape="rect" id="Node000005" href="$classtree__nodet.html" title=" " alt="" coords="1128,56,1315,100"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="1330,70,1566,67,1705,71,1844,82,1869,88,1864,88,1843,87,1705,77,1566,73,1331,75"/>
+<area shape="rect" id="Node000014" href="$classsharing__treet.html" title="Base class for tree&#45;like data structures with sharing." alt="" coords="1428,114,1608,159"/>
+<area shape="poly" id="edge12_Node000014_Node000005" title=" " alt="" coords="1276,105,1307,119,1340,129,1384,136,1430,141,1425,141,1383,142,1338,134,1305,124,1275,110"/>
+<area shape="rect" id="Node000006" href="$structref__count__ift.html" title="Used in tree_nodet for activating or not reference counting." alt="" coords="681,5,865,33"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="881,15,989,20,1104,35,1166,55,1161,55,1103,40,989,25,881,20"/>
+<area shape="rect" id="Node000007" href="$classtree__nodet.html" title="A node with data in a tree, it contains:" alt="" coords="668,65,878,110"/>
+<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="893,85,1104,83,1130,84,1125,84,1104,88,894,91"/>
+<area shape="rect" id="Node000008" href="$structref__count__ift_3_01true_01_4.html" title=" " alt="" coords="309,21,467,49"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="482,37,562,43,645,54,687,64,681,64,644,59,561,49,483,42"/>
+<area shape="rect" id="Node000010" href="$classdstringt.html" title="dstringt has one field, an unsigned integer no which is an index into a static table of strings." alt="" coords="352,73,424,101"/>
+<area shape="poly" id="edge8_Node000007_Node000010" title=" " alt="" coords="439,85,670,86,665,88,440,90"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="312,129,464,157"/>
+<area shape="poly" id="edge9_Node000007_Node000011" title=" " alt="" coords="478,134,559,127,644,115,679,111,685,110,645,120,560,132,479,140"/>
+<area shape="rect" id="Node000012" title=" " alt="" coords="5,157,134,185"/>
+<area shape="poly" id="edge10_Node000011_Node000012" title=" " alt="" coords="149,162,313,147,310,152,149,167"/>
+<area shape="rect" id="Node000018" title=" " alt="" coords="491,177,644,222"/>
+<area shape="poly" id="edge18_Node000018_Node000012" title=" " alt="" coords="133,186,158,191,247,199,337,203,493,203,488,204,336,208,247,205,157,196,133,192"/>
+<area shape="poly" id="edge11_Node000004_Node000014" title=" " alt="" coords="1624,138,1730,138,1843,129,1864,128,1869,128,1844,134,1730,143,1624,144"/>
+<area shape="rect" id="Node000015" href="$classfunction__application__exprt.html" title="Application of (mathematical) function." alt="" coords="2677,117,2831,162"/>
+<area shape="poly" id="edge13_Node000001_Node000015" title=" " alt="" coords="2846,137,2909,139,2904,139,2846,142"/>
+<area shape="rect" id="Node000016" href="$classbinary__exprt.html" title="A base class for binary expressions." alt="" coords="2525,127,2628,154"/>
+<area shape="poly" id="edge14_Node000015_Node000016" title=" " alt="" coords="2643,137,2679,140,2674,140,2643,143"/>
+<area shape="poly" id="edge15_Node000016_Node000017" title=" " alt="" coords="2491,134,2527,138,2522,138,2491,139"/>
+<area shape="poly" id="edge17_Node000001_Node000018" title=" " alt="" coords="660,197,1001,196,2755,197,2809,192,2861,180,2946,154,2951,153,2863,186,2810,197,2755,202,1001,202,660,202"/>
 </map>
