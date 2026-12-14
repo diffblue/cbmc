@@ -607,4 +607,96 @@ theorem addXSpec_scale (rm : RM) (z : Bool) (x y : XVal) (a b : Nat) :
         rw [hx] at this
         rw [this]
 
+
+/-! ### `add_sub` is IEEE addition and subtraction -/
+
+/-- Negation of an exact value (the sign flips, also of an infinity). -/
+def addSubFlip : XVal → XVal
+  | .nan => .nan
+  | .inf s => .inf (!s)
+  | .fin s M X => .fin (!s) M X
+
+/-- IEEE 754 `a + b` (`sub = false`) and `a - b` (`sub = true`) before rounding: the exact
+result of §6.3 and §6.1, in the mode `rm` (which decides the sign of an exact zero). -/
+def addSubSpec (rm : RM) (sub : Bool) (a b : FVal) : XVal :=
+  addXSpec (decide (rm = .minusInf)) (a.toX sp) ((if sub then b.neg else b).toX sp)
+
+theorem addSub_ufVal_flip (u : UFloat) : ufVal { u with sign := !u.sign } = addSubFlip (ufVal u) := by
+  unfold ufVal
+  cases u.NaN <;> cases u.infinity <;> simp [addSubFlip]
+
+theorem addSub_scaleX_flip (x : XVal) (a : Nat) : scaleX (addSubFlip x) a = addSubFlip (scaleX x a) := by
+  cases x <;> simp [scaleX, addSubFlip]
+
+theorem addSub_toX_neg (d : FVal) : (d.neg).toX sp = addSubFlip (d.toX sp) := by
+  cases d <;> simp [FVal.neg, FVal.toX, addSubFlip]
+
+theorem addSub_okflip (u : UFloat) (h : AddSubOk sp u) : AddSubOk sp { u with sign := !u.sign } :=
+  ⟨h.fw, h.fwf, h.ew, h.ewf, h.fin⟩
+
+/-- An operand's exact value is that of its unpacked float, up to the unit. -/
+theorem addSub_unpack_scale (x : BV) (hx : x.w = sp.width) :
+    ∃ a : Nat, (dec sp x).toX sp = scaleX (ufVal (unpack sp x)) a := by
+  obtain ⟨hnan, hinf, -, -⟩ := unpack_flags sp x hx
+  have hsame := unpack_spec sp x hx
+  cases hd : dec sp x with
+  | nan =>
+    refine ⟨0, ?_⟩
+    have : (unpack sp x).NaN = true := by rw [hnan, hd]; rfl
+    simp [ufVal, this, scaleX, FVal.toX]
+  | inf s =>
+    refine ⟨0, ?_⟩
+    have h1 : (unpack sp x).NaN = false := by rw [hnan, hd]; rfl
+    have h2 : (unpack sp x).infinity = true := by rw [hinf, hd]; rfl
+    rw [hd] at hsame
+    simp only [ufVal, h1, h2, Bool.false_eq_true, ite_false, ite_true, FVal.toX, XVal.Same] at hsame ⊢
+    simp [scaleX, hsame]
+  | fin s N =>
+    obtain ⟨k, hsg, hfw, -, hN, hE, -⟩ := addSub_unpack_fin sp x hx s N hd
+    refine ⟨k, ?_⟩
+    have h1 : (unpack sp x).NaN = false := by rw [hnan, hd]; rfl
+    have h2 : (unpack sp x).infinity = false := by rw [hinf, hd]; rfl
+    simp only [ufVal, h1, h2, Bool.false_eq_true, ite_false, FVal.toX, scaleX, hsg, hfw]
+    rw [hN, hE]
+    congr 1
+    have : sp.qmin = 1 - (sp.bias : Int) - sp.f := rfl
+    push_cast
+    omega
+
+/-- **`add_sub` is IEEE 754 addition and subtraction.**  For operands of `sp.width` bits that
+denote `a` and `b`, a rounding-mode operand of at least three bits that holds the code of
+`rmode`, and a format in which the alignment distance is not clamped too early (`hlim`, finding
+O5 of `AUDIT.md`), `add_sub(sub, x, y, rm)` decodes to the rounding (`roundValC`: IEEE rounding,
+except for the overflow rule of finding G1) of the exact `a + b` or `a - b` of `addSubSpec`:
+NaN propagates, `inf - inf` is NaN, an exact zero sum is `+0` (`-0` in roundTowardNegative),
+except that `x + x` and `x - (-x)` keep the sign of `x`. -/
+theorem addSub_spec (sub : Bool) (x y rm : BV) (rmode : RM) (hx : x.w = sp.width)
+    (hy : y.w = sp.width) (hrm3 : 3 ≤ rm.w) (hrm : rm = ⟨rm.w, rmCode rmode⟩)
+    (hlim : sp.f + 3 < 2 ^ addressBits (sp.f + 3) ∨ sp.e ≤ addressBits (sp.f + 3)) :
+    (addSub sp sub x y rm).w = sp.width ∧
+    dec sp (addSub sp sub x y rm) =
+      roundValC sp rmode (addSubSpec sp rmode sub (dec sp x) (dec sp y)) := by
+  have hb : (RMBits.get rm).Denotes rmode := by
+    rw [hrm]; exact rmBits_get rmode rm.w hrm3
+  have hok1 := addSub_unpack_ok sp x hx
+  have hok2 := addSub_unpack_ok sp y hy
+  obtain ⟨a, ha⟩ := addSub_unpack_scale sp x hx
+  obtain ⟨c, hc⟩ := addSub_unpack_scale sp y hy
+  unfold addSub addSubUnpacked
+  cases sub
+  · obtain ⟨hw, hd⟩ := addSubUFloat_spec sp (RMBits.get rm) rmode hb (unpack sp x) (unpack sp y) hok1
+      hok2 hlim
+    refine ⟨hw, ?_⟩
+    simp only [Bool.false_eq_true, ite_false]
+    rw [hd]
+    simp only [addSubSpec, Bool.false_eq_true, ite_false]
+    rw [ha, hc, addXSpec_scale]
+  · obtain ⟨hw, hd⟩ := addSubUFloat_spec sp (RMBits.get rm) rmode hb (unpack sp x)
+      { unpack sp y with sign := !(unpack sp y).sign } hok1 (addSub_okflip sp _ hok2) hlim
+    refine ⟨hw, ?_⟩
+    simp only [ite_true]
+    rw [hd]
+    simp only [addSubSpec, ite_true]
+    rw [addSub_toX_neg, hc, ha, ← addSub_scaleX_flip, addXSpec_scale, addSub_ufVal_flip]
+
 end FloatBv
