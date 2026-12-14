@@ -92,13 +92,13 @@ theorem half_key : ∃ Eh Fh, Fh < 2 ^ sp.f ∧ Eh < sp.maxExp ∧ halfPacked sp
   unfold halfPacked
   by_cases hb : 2 ≤ sp.bias
   · refine ⟨sp.bias - 1, 0, Nat.two_pow_pos _, by omega, ?_, ?_⟩
-    · rw [if_pos hb]; rw [Nat.mul_comm]; omega
+    · rw [ite_pos' hb]; rw [Nat.mul_comm]; omega
     · unfold scaledMag
       rw [ite_neg' (by omega), Nat.add_zero, ← Nat.pow_add]
       congr 1; omega
   · refine ⟨0, 2 ^ (sp.f - 1), ?_, maxExp_pos sp, ?_, ?_⟩
     · exact Nat.pow_lt_pow_right (by decide) (by omega)
-    · rw [if_neg hb]; omega
+    · rw [ite_neg' hb]; omega
     · unfold scaledMag
       rw [ite_pos' rfl]
       congr 1; omega

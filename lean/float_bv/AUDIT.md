@@ -22,7 +22,10 @@ functions listed in section 2.  Observations:
   header comment (`float_bv.cpp:598`): in formats whose `bias < f`
   (for instance `__CPROVER_floatbv[28][23]`) rounding up one of the largest
   finite values carries into the all-ones exponent.  This is the IEEE
-  overflow-to-infinity result for the modes that round up.
+  overflow-to-infinity result for the modes that round up, and
+  `roundToIntegral_spec` states it (`rtiSpec`, `Spec/Integral.lean`).
+  `onePacked` and `halfPacked` model `ieee_floatt::pack()` of `1` and
+  `0.5` (`one_key`, `half_key` check their magnitudes).
 * The rounder of `float_bv.cpp` has the same omission of `round_to_away`
   in `overflow_to_inf` as `float_utils.cpp` (finding G1 of
   `../floatbv/AUDIT.md`, now at `float_bv.cpp:1714`); it is outside the
@@ -49,8 +52,8 @@ satisfies the integral-part, direction and tie properties for all
 | `sign_bit`, `float_bv.cpp:332` | `signBit` | `signBit_spec` |
 | `to_integer`, `float_bv.cpp:402` | `toInteger`, `toIntegerOf` (`Impl/ToInteger`) | `toInteger_spec` (`Proof/ToInteger`) |
 | `address_bits`, `arith_tools.cpp:190` | `addressBits` | `addressBits_spec` |
-| `round_up`, `float_bv.cpp:555` | `roundUpB` (`Impl/RoundToIntegral`) | see `Proof/RoundToIntegral` |
-| `round_to_integral`, `float_bv.cpp:609` | `roundToIntegral` | see `Proof/RoundToIntegral` |
+| `round_up`, `float_bv.cpp:555` | `roundUpB` (`Impl/RoundToIntegral`) | `roundUpB_lt1`, `roundUpB_ge1` (`Proof/RoundToIntegral`, `Proof/RtiGe1`) |
+| `round_to_integral`, `float_bv.cpp:609` | `roundToIntegral`, `rtiExponent`, `rtiResult` | `roundToIntegral_spec` (`Proof/RoundToIntegral`) |
 | `isnormal`, `float_bv.cpp:686` | `isnormal` | `isnormal_eq` |
 | `relation`, `float_bv.cpp:1197` | `relation`, `relationBase` | `relation_spec` (`Proof/Relation`) |
 | `isinf`, `float_bv.cpp:1282` | `isinf` | `isinf_spec` |

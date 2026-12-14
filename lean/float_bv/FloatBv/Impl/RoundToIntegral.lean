@@ -11,9 +11,9 @@ constants (`RMBits.get`, `Impl/Classify.lean`).
 (`ieee_floatt::from_integer(1)`, `build(1, -1)`).  In a format with
 `bias ≥ 2` these are the patterns with biased exponent `bias` and `bias - 1`
 and zero fraction; with `bias = 1` (two exponent bits) `0.5` is the
-subnormal with the top fraction bit set.  `decode_onePacked` and
-`decode_halfPacked` (`Proof/RoundToIntegral.lean`) check that they denote
-`1` and `0.5`.
+subnormal with the top fraction bit set.  `one_key` and `half_key`
+(`Proof/RtiSpec.lean`) check that their scaled magnitudes are those of `1`
+and `0.5`.
 -/
 
 import FloatBv.Impl.ToInteger

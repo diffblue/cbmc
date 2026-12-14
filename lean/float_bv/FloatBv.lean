@@ -13,4 +13,5 @@ import FloatBv.Proof.Bits
 import FloatBv.Proof.RtiArith
 import FloatBv.Proof.RtiBV
 import FloatBv.Proof.RtiSpec
+import FloatBv.Proof.RtiGe1
 import FloatBv.Proof.RoundToIntegral

@@ -36,11 +36,16 @@ For every format `(f, e)` with `f ≥ 1`, `e ≥ 2`, and every operand of
   part fits the destination width it returns that integer, negated for a
   negative operand and a signed destination, modulo `2^dest_width`
   (`toInteger_spec`, `Proof/ToInteger.lean`);
-* `rounding_mode_bitst::get` is one-hot for the mode (`rmBits_get`).
-
-## Modelled, not yet proved
-
-`round_up` and `round_to_integral` (`Impl/RoundToIntegral.lean`).
+* `rounding_mode_bitst::get` is one-hot for the mode (`rmBits_get`);
+* `round_to_integral` (with `round_up`) is IEEE roundToIntegral in the
+  mode the rounding-mode operand holds: NaN and infinities are unchanged,
+  a finite value is rounded to an integer, keeping its sign (`-0.3`
+  rounds to `-0`), and a round up past the largest finite value is an
+  infinity (`roundToIntegral_spec`, `Proof/RoundToIntegral.lean`;
+  specification `rtiSpec`, `Spec/Integral.lean`).  The proof covers
+  `|x| < 1` (`rti_lt1`), `1 ≤ |x| < 2^f` (`rti_ge1`, with the carry into
+  the exponent field, `rti_arith`) and the values that are already
+  integral (`spec_fixed`).
 
 ## Not modelled
 
