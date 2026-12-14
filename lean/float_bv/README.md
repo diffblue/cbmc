@@ -81,12 +81,31 @@ For every format `(f, e)` with `f ≥ 1`, `e ≥ 2`, and every operand of
   (`Proof/MulScale.lean`) says that rounding depends on the value
   `M * 2^X` only.
 
+* `div` is IEEE division: for operands that unpack to values `a` and `b`
+  and mode literals that denote `rm`, the result decodes to the rounding of
+  the exact quotient, for every value the divider circuit may produce for a
+  zero divisor (`div_spec`, `Proof/Div.lean`; no hypothesis on the format).
+  NaN operands, `0 / 0` and `inf / inf` give NaN; `x / 0` is an infinity for
+  finite non-zero `x` and for `x = inf`; a finite value over an infinity is a
+  signed zero; the sign is the exclusive or of the signs; otherwise the exact
+  quotient is rounded (`divValC`).  The circuit divides the padded fractions
+  and puts "there is a remainder" below the quotient as a sticky bit.  That
+  this rounds like the exact quotient is the arithmetic lemma `div_core`
+  (`Proof/DivArith.lean`, independent of the circuit): if `N / B` has at
+  least `f + 2` bits, `(2 * (N / B) + sticky) * 2^(Y - 1)` rounds like
+  `N / B * 2^Y`.  The rounding of a rational is specified directly
+  (`divRatMag`: the granularity from `floor(log2)` of the value, then
+  nearest or directed rounding on the exact remainder) and checked against
+  `roundMag` on integers (`div_ratMag_one`).  `Proof/DivNorm.lean` and
+  `Proof/DivParts.lean` say what the dividend normalization, the quotient
+  fraction and the exponent arithmetic compute.
+
 ## Not modelled
 
-`add_sub`, `div`, `fma`, `conversion`, `from_signed_integer`,
+`add_sub`, `fma`, `conversion`, `from_signed_integer`,
 `from_unsigned_integer`, the `convert` dispatcher, and
 `float_approximation.cpp`.  `rounder_spec` is the theorem they are built
-on; it is not applied to them here.
+on; here it is applied to `mul` and `div`.
 
 ## Specification
 

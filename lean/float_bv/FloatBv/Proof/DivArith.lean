@@ -228,4 +228,119 @@ theorem div_core (rm : RM) (neg : Bool) (N B : Nat) (Y : Int) (hB : 0 < B)
     (Nat.mod_lt _ hPe) (Nat.mod_lt _ hB)
   rw [hup, hsb]
 
+/-! ### The rational depends on the value only -/
+
+theorem div_round_scale (rm : RM) (neg : Bool) (n d g : Nat) (hg : 0 < g) :
+    divRound rm neg (n * g) (d * g) = divRound rm neg n d := by
+  unfold divRound
+  rw [Nat.mul_div_mul_right _ _ hg, Nat.mul_mod_mul_right]
+  have e1 : (d * g < 2 * (n % d * g)) ↔ (d < 2 * (n % d)) := by
+    rw [← Nat.mul_assoc 2, Nat.mul_lt_mul_right hg]
+  have e2 : (2 * (n % d * g) = d * g) ↔ (2 * (n % d) = d) := by
+    rw [← Nat.mul_assoc 2]
+    constructor
+    · intro h; exact Nat.eq_of_mul_eq_mul_right hg h
+    · intro h; rw [h]
+  have e3 : (d * g ≤ 2 * (n % d * g)) ↔ (d ≤ 2 * (n % d)) := by
+    rw [← Nat.mul_assoc 2, Nat.mul_le_mul_right_iff hg]
+  have e4 : (0 < n % d * g) ↔ (0 < n % d) := Nat.mul_pos_iff_of_pos_right hg
+  unfold divRoundUp
+  cases rm <;> simp only [decide_eq_decide.mpr e1, decide_eq_decide.mpr e2,
+    decide_eq_decide.mpr e3, decide_eq_decide.mpr e4]
+
+theorem div_flog2_scale (n d a b : Nat) (hn : 0 < n) (hd : 0 < d) :
+    divFlog2 (n * 2 ^ a) (d * 2 ^ b) = divFlog2 n d + (a : Int) - (b : Int) := by
+  have hd0 : d ≠ 0 := by omega
+  unfold divFlog2
+  rw [mul_log2_shift d b hd0]
+  have hlt : d < 2 ^ (Nat.log2 d + 1) := Nat.lt_log2_self
+  have hZ : 1 ≤ n * 2 ^ (Nat.log2 d + 1) / d := by
+    rw [Nat.le_div_iff_mul_le hd]
+    have : 1 ≤ n * 2 ^ (Nat.log2 d + 1) := Nat.mul_pos hn (Nat.two_pow_pos _)
+    calc 1 * d = d := Nat.one_mul d
+      _ ≤ 2 ^ (Nat.log2 d + 1) := Nat.le_of_lt hlt
+      _ = 1 * 2 ^ (Nat.log2 d + 1) := (Nat.one_mul _).symm
+      _ ≤ n * 2 ^ (Nat.log2 d + 1) := Nat.mul_le_mul_right _ hn
+  have e1 : n * 2 ^ a * 2 ^ (Nat.log2 d + b + 1) =
+      n * 2 ^ (Nat.log2 d + 1) * 2 ^ a * 2 ^ b := by
+    rw [show Nat.log2 d + b + 1 = (Nat.log2 d + 1) + b by omega, Nat.pow_add (2) (Nat.log2 d + 1) b]
+    ac_rfl
+  rw [e1, Nat.mul_div_mul_right _ _ (Nat.two_pow_pos b), div_log2_ext _ d a hd hZ]
+  push_cast
+  omega
+
+theorem div_ratMag_scale (rm : RM) (neg : Bool) (n d a b : Nat) (X : Int) (hn : 0 < n)
+    (hd : 0 < d) :
+    divRatMag sp rm neg (n * 2 ^ a) (d * 2 ^ b) X = divRatMag sp rm neg n d (X + a - b) := by
+  have hn1 : n * 2 ^ a ≠ 0 := Nat.mul_ne_zero (by omega) (by have := Nat.two_pow_pos a; omega)
+  have hn2 : n ≠ 0 := by omega
+  unfold divRatMag
+  simp only [hn1, hn2, ite_false]
+  rw [div_flog2_scale n d a b hn hd]
+  obtain ⟨q, hq⟩ : ∃ q : Int, q = max sp.qmin (divFlog2 n d + (X + a - b) - sp.f) := ⟨_, rfl⟩
+  have hq' : max sp.qmin (divFlog2 n d + a - b + X - sp.f) = q := by rw [hq]; omega
+  rw [hq', ← hq]
+  obtain ⟨u, hu1, hu2⟩ : ∃ u, (X - q).toNat + a = (X + a - b - q).toNat + u ∧
+      (q - X).toNat + b = (q - (X + a - b)).toNat + u :=
+    ⟨a + (X - q).toNat - (X + a - b - q).toNat, by omega, by omega⟩
+  have e1 : n * 2 ^ a * 2 ^ (X - q).toNat = n * 2 ^ (X + a - b - q).toNat * 2 ^ u := by
+    rw [Nat.mul_assoc, ← Nat.pow_add, Nat.mul_assoc, ← Nat.pow_add, Nat.add_comm a, hu1]
+  have e2 : d * 2 ^ b * 2 ^ (q - X).toNat = d * 2 ^ (q - (X + a - b)).toNat * 2 ^ u := by
+    rw [Nat.mul_assoc, ← Nat.pow_add, Nat.mul_assoc, ← Nat.pow_add, Nat.add_comm b, hu2]
+  rw [e1, e2, div_round_scale _ _ _ _ _ (Nat.two_pow_pos u)]
+
+/-! ### `divRatMag` is `roundMag` on integers -/
+
+theorem div_up_one (rm : RM) (neg : Bool) (m0 R d : Nat) (hd : 1 ≤ d) :
+    divRoundUp rm neg m0 R (2 ^ d) = roundUp rm neg m0 R d := by
+  obtain ⟨d', rfl⟩ : ∃ d', d = d' + 1 := ⟨d - 1, by omega⟩
+  have hP : 2 ^ (d' + 1) = 2 * 2 ^ d' := Nat.pow_succ'
+  unfold divRoundUp roundUp
+  rw [hP, Nat.add_sub_cancel]
+  have e1 : (2 * 2 ^ d' < 2 * R) ↔ (R > 2 ^ d') := by omega
+  have e2 : (2 * R = 2 * 2 ^ d') ↔ (R = 2 ^ d') := by omega
+  have e3 : (2 * 2 ^ d' ≤ 2 * R) ↔ (R ≥ 2 ^ d') := by omega
+  cases rm <;> simp only [decide_eq_decide.mpr e1, decide_eq_decide.mpr e2,
+    decide_eq_decide.mpr e3]
+
+/-- On integers (`den = 1`) the rational rounding is `roundMag`. -/
+theorem div_ratMag_one (rm : RM) (neg : Bool) (M : Nat) (X : Int) :
+    divRatMag sp rm neg M 1 X = roundMag sp rm neg M X := by
+  by_cases hM : M = 0
+  · subst hM; simp [divRatMag, roundMag]
+  unfold divRatMag roundMag
+  simp only [hM, ite_false]
+  have hl : divFlog2 M 1 = (Nat.log2 M : Int) := by
+    unfold divFlog2
+    have h1 : Nat.log2 1 = 0 := rfl
+    have h2 := mul_log2_shift M 1 hM
+    rw [h1]
+    simp only [Nat.zero_add, Nat.pow_one, Nat.div_one]
+    rw [h2]; push_cast; omega
+  rw [hl]
+  unfold FSpec.qmin
+  obtain ⟨q, hq⟩ : ∃ q : Int, q = max (1 - (sp.bias : Int) - sp.f) ((Nat.log2 M : Int) + X - sp.f) :=
+    ⟨_, rfl⟩
+  have hq2 : max (1 - (sp.bias : Int) - sp.f) (X + ((Nat.log2 M + 1 : Nat) : Int) -
+      ((sp.f + 1 : Nat) : Int)) = q := by rw [hq]; omega
+  rw [hq2, ← hq]
+  by_cases h : q ≤ X
+  · rw [ite_pos' h]
+    have h1 : (q - X).toNat = 0 := by omega
+    simp only [h1, Nat.pow_zero, Nat.mul_one]
+    unfold divRound
+    rw [Nat.div_one, Nat.mod_one]
+    have hz : divRoundUp rm neg (M * 2 ^ (X - q).toNat) 0 1 = false := by
+      cases rm <;> simp [divRoundUp]
+    rw [hz, Bool.toNat_false, Nat.add_zero, Nat.mul_assoc, ← Nat.pow_add]
+    congr 2
+    omega
+  · rw [ite_neg' h]
+    obtain ⟨d, hd⟩ : ∃ d, d = (q - X).toNat := ⟨_, rfl⟩
+    have h1 : (X - q).toNat = 0 := by omega
+    have hd1 : 1 ≤ d := by omega
+    simp only [h1, ← hd, Nat.pow_zero, Nat.mul_one, Nat.one_mul]
+    unfold divRound
+    rw [div_up_one rm neg _ _ d hd1]
+
 end FloatBv

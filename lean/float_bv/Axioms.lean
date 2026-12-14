@@ -67,3 +67,19 @@ import FloatBv
 #print axioms FloatBv.mul_val
 #print axioms FloatBv.mul_roundMag_scale
 #print axioms FloatBv.mul_exponent
+
+-- div
+#print axioms FloatBv.div_spec
+#print axioms FloatBv.div_val
+#print axioms FloatBv.div_fin_fin
+#print axioms FloatBv.div_core
+#print axioms FloatBv.div_ratMag_one
+#print axioms FloatBv.div_ratMag_scale
+#print axioms FloatBv.div_up_eq
+#print axioms FloatBv.div_round_scale
+#print axioms FloatBv.div_flog2_scale
+#print axioms FloatBv.div_flog2_eq
+#print axioms FloatBv.div_norm_spec
+#print axioms FloatBv.divFrac_spec
+#print axioms FloatBv.divExp_toInt
+#print axioms FloatBv.div_unpacked_facts

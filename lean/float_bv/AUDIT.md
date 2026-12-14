@@ -110,6 +110,17 @@ int main()
 }
 ```
 
+* **O6 — `div` by a zero fraction.**  `div_exprt` and `mod_exprt` of the
+  padded fractions are `bv_utilst::divider`, which constrains the quotient
+  and remainder only for a non-zero divisor.  A zero divisor fraction occurs
+  for a zero, an infinity or a NaN divisor; in each case the flags
+  (`infinity`, `NaN`) or `force_zero` override the fraction, so the
+  unconstrained quotient is never used.  `div` takes the two values as
+  arguments (`zq`, `zr`) and `div_spec` holds for all of them.
+  The comment above `div` in `float_bv.cpp` states the other subtlety: a
+  subnormal dividend is normalized first, which is what makes the quotient
+  carry `f + 2` significant bits (`div_core` requires them).
+
 A differential check of the model against the C++ was run with
 `cbmc --z3` (the SMT-LIB back end, which bit-blasts floats through
 `float_bvt`): for every rounding mode, `__CPROVER_round_to_integralf(x, m)`
@@ -153,6 +164,8 @@ satisfies the integral-part, direction and tie properties for all
 | `pack`, `float_bv.cpp:1855` | `pack` | `pack_spec`, `dec_concat` (`Proof/RounderFinish`) |
 | `sticky_right_shift`, `float_bv.cpp:1889` | `stickyRightShift`, `stickyLoop` | `stickyLoop_spec` (`Proof/RounderDenorm`) |
 | `mul`, `float_bv.cpp:884` | `mul`, `mulUnpacked` (`Impl/Mul`) | `mul_spec` (`Proof/Mul`; G1, O5), `mul_val`, `mul_roundMag_scale` (`Proof/MulScale`) |
+| `div`, `float_bv.cpp:935` | `div`, `divUnpacked` (`Impl/Div`) | `div_spec` (`Proof/Div`; G1, O6), `div_val`, `div_fin_fin` (`Proof/DivFin`), `div_core`, `div_ratMag_scale`, `div_ratMag_one` (`Proof/DivArith`), `div_norm_spec` (`Proof/DivNorm`), `divFrac_spec`, `divExp_toInt` (`Proof/DivParts`) |
+| `float_div_exponent_width`, `float_utils.cpp:706` | `floatDivExponentWidth` (`Impl/Div`) | `div_pow_ge` (`Proof/DivNorm`) |
 
 ## 3. The operators (`Spec/ExprSem.lean`)
 
@@ -172,6 +185,6 @@ Conventions the model rests on, with where they were read off:
 
 ## 4. Not modelled
 
-`add_sub`, `div`, `fma`, `conversion`, `from_signed_integer`,
+`add_sub`, `fma`, `conversion`, `from_signed_integer`,
 `from_unsigned_integer`, `convert` (the dispatcher),
 `rounding_mode_bitst` as a C++ class beyond `get`.  `float_approximation.cpp` is not modelled either.
