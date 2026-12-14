@@ -7,6 +7,7 @@ patterns of `k + 1` bits as arithmetic on integers, and `address_bits`.
 
 import FloatBv.Impl.Rounder
 import FloatBv.Proof.Unpack
+import FloatBv.Proof.ToInteger
 import Flattening.Proof.Basic
 
 namespace FloatBv
@@ -128,5 +129,61 @@ theorem toInt_add (k : Nat) (a b : BV) (hw : a.w = k + 1) (y : Int)
   rw [hw] at h2
   rw [hbw, hw] at h3
   rw [Int.add_emod, ← h2, ← h3, ← Int.add_emod]
+
+/-- Sign extension (`typecast_exprt` from a signed type to a wider type) keeps the
+signed value. -/
+theorem resize_toInt (a : BV) (w' : Nat) (h1 : 1 ≤ a.w) (h2 : a.w ≤ w') (wf : a.Wf) :
+    (a.resize true w').toInt = a.toInt ∧ (a.resize true w').w = w' ∧ (a.resize true w').Wf := by
+  obtain ⟨k0, hk0⟩ : ∃ k0, a.w = k0 + 1 := ⟨a.w - 1, by omega⟩
+  obtain ⟨k, hk⟩ : ∃ k, w' = k + 1 := ⟨w' - 1, by omega⟩
+  have hrange := toInt_range k0 a hk0 wf
+  have hpk : 2 ^ k0 ≤ 2 ^ k := Nat.pow_le_pow_right (by decide) (by omega)
+  have hI : ((2 ^ k : Nat) : Int) = 2 ^ k := by push_cast; rfl
+  have hI0 : ((2 ^ k0 : Nat) : Int) = 2 ^ k0 := by push_cast; rfl
+  have hwf : a.v < 2 ^ a.w := wf
+  rcases Nat.eq_or_lt_of_le h2 with heq | hlt
+  · have : a.resize true w' = a := by
+      obtain ⟨aw, av⟩ := a
+      simp only [] at heq hwf
+      subst heq
+      simp only [BV.resize, Nat.le_refl, ite_true, Nat.mod_eq_of_lt hwf]
+    rw [this]
+    exact ⟨rfl, heq, wf⟩
+  · have hnle : ¬ w' ≤ a.w := by omega
+    have hpw : 2 ^ a.w ≤ 2 ^ w' := Nat.pow_le_pow_right (by decide) h2
+    have hMw : ((2 ^ (k + 1) : Nat) : Int) = ((2 ^ w' : Nat) : Int) := by rw [hk]
+    by_cases hn : a.isNeg = true
+    · have hv : a.resize true w' = ⟨w', a.v + 2 ^ w' - 2 ^ a.w⟩ := by
+        unfold BV.resize; simp [hnle, hn]
+      have ht : a.toInt = (a.v : Int) - ((2 ^ a.w : Nat) : Int) := by
+        unfold BV.toInt; simp [hn]
+      have hwf2 : (BV.mk w' (a.v + 2 ^ w' - 2 ^ a.w)).Wf := by
+        unfold BV.Wf; simp only []; omega
+      rw [hv]
+      refine ⟨?_, rfl, hwf2⟩
+      refine toInt_of_emod k _ (by simp [hk]) hwf2 a.toInt ?_ ?_ ?_
+      · have := hrange.1; rw [← hI0] at this; rw [← hI]; omega
+      · have := hrange.2; rw [← hI0] at this; rw [← hI]; omega
+      · simp only []
+        rw [hMw, hk, ht]
+        have : ((a.v + 2 ^ (k + 1) - 2 ^ a.w : Nat) : Int) =
+            ((a.v : Int) - ((2 ^ a.w : Nat) : Int)) + ((2 ^ (k + 1) : Nat) : Int) := by
+          have hpw' : 2 ^ a.w ≤ 2 ^ (k + 1) := by rw [← hk]; exact hpw
+          omega
+        rw [this]
+        exact Int.add_emod_right _ _
+    · have hv : a.resize true w' = ⟨w', a.v⟩ := by
+        unfold BV.resize; simp [hnle, hn]
+      have ht : a.toInt = (a.v : Int) := by
+        unfold BV.toInt; simp [hn]
+      have hwf2 : (BV.mk w' a.v).Wf := by
+        unfold BV.Wf; simp only []; omega
+      rw [hv]
+      refine ⟨?_, rfl, hwf2⟩
+      refine toInt_of_emod k _ (by simp [hk]) hwf2 a.toInt ?_ ?_ ?_
+      · have := hrange.1; rw [← hI0] at this; rw [← hI]; omega
+      · have := hrange.2; rw [← hI0] at this; rw [← hI]; omega
+      · simp only []
+        rw [ht]
 
 end FloatBv

@@ -181,4 +181,87 @@ theorem normLoop_spec (n ext : Nat) : ∀ (d : Nat) (fr dl : BV),
             · right; exact Nat.le_trans (Nat.pow_le_pow_right (by decide) (by omega)) hD)
         hdm2 b hb1 hbn hlo hhi hb2
 
+theorem addressBitsLoop_ge (size : Nat) : ∀ fuel r x, r ≤ addressBitsLoop size fuel r x := by
+  intro fuel
+  induction fuel with
+  | zero => intro r x; simp [addressBitsLoop]
+  | succ fuel ih =>
+    intro r x
+    simp only [addressBitsLoop]
+    by_cases h : x < size
+    · simp only [h, ite_true]; have := ih (r + 1) (2 * x); omega
+    · simp only [h, ite_false]; omega
+
+theorem addressBitsLoop_min (size : Nat) : ∀ fuel r x, x = 2 ^ r → 1 ≤ r → 2 ^ (r - 1) < size →
+    2 ^ (addressBitsLoop size fuel r x - 1) < size := by
+  intro fuel
+  induction fuel with
+  | zero => intro r x _ _ h; simpa [addressBitsLoop] using h
+  | succ fuel ih =>
+    intro r x hx hr h
+    simp only [addressBitsLoop]
+    by_cases hlt : x < size
+    · simp only [hlt, ite_true]
+      refine ih (r + 1) (2 * x) (by rw [Nat.pow_succ', hx]) (by omega) ?_
+      rw [Nat.add_sub_cancel, ← hx]; exact hlt
+    · simp only [hlt, ite_false]; exact h
+
+theorem addressBits_ge1 (n : Nat) : 1 ≤ addressBits n := addressBitsLoop_ge n n 1 2
+
+theorem addressBits_min (n : Nat) (h : 2 ≤ n) : 2 ^ (addressBits n - 1) < n := by
+  unfold addressBits
+  exact addressBitsLoop_min n n 1 2 rfl (by omega) (by omega)
+
+/-- `normalization_shift`. -/
+theorem normalizationShift_spec (fr ex : BV) (hn : 2 ≤ fr.w) (wf : fr.Wf) (hex1 : 1 ≤ ex.w)
+    (hexw : ex.Wf) :
+    let ext := max (addressBits fr.w) (ex.w + 1)
+    (normalizationShift fr ex).1.w = fr.w ∧ (normalizationShift fr ex).2.w = ext ∧
+    (fr.v = 0 → (normalizationShift fr ex).1.v = 0) ∧
+    ∀ b, 1 ≤ b → b ≤ fr.w → 2 ^ (b - 1) ≤ fr.v → fr.v < 2 ^ b →
+      -(2 ^ (ext - 1) : Int) ≤ ex.toInt - ((fr.w - b : Nat) : Int) →
+      (normalizationShift fr ex).1 = ⟨fr.w, fr.v * 2 ^ (fr.w - b)⟩ ∧
+      (normalizationShift fr ex).2.toInt = ex.toInt - ((fr.w - b : Nat) : Int) := by
+  intro ext
+  have hA1 := addressBits_ge1 fr.w
+  have hAmin := addressBits_min fr.w hn
+  have hAspec := addressBits_spec fr.w
+  have hext : addressBits fr.w ≤ ext := Nat.le_max_left _ _
+  have hext2 : ex.w + 1 ≤ ext := Nat.le_max_right _ _
+  have hdl0 : (BV.ofNat ext 0).w = ext ∧ (BV.ofNat ext 0).v = 0 := by
+    unfold BV.ofNat; simp
+  have hw := normLoop_w (addressBits fr.w) fr (BV.ofNat ext 0)
+  refine ⟨hw.1, ?_, fun h => normLoop_zero _ _ _ h, ?_⟩
+  · show (ex.resize true ext |>.sub _).w = ext
+    show (ex.resize true ext).w = ext
+    exact (resize_toInt ex ext hex1 (by omega) hexw).2.1
+  · intro b hb1 hbn hlo hhi hfit
+    have hloop := normLoop_spec fr.w ext (addressBits fr.w) fr (BV.ofNat ext 0) rfl wf hdl0.1
+      (by rw [hdl0.2]; exact Nat.two_pow_pos _) hext (Or.inr (by omega))
+      (by rw [hdl0.2]; simp) b hb1 hbn hlo hhi
+      (by have : fr.w - b < fr.w := by omega
+          omega)
+    obtain ⟨hl1, hl2⟩ := hloop
+    obtain ⟨hr1, hr2, hr3⟩ := resize_toInt ex ext hex1 (by omega) hexw
+    have hd : (BV.ofNat ext 0).v = 0 := hdl0.2
+    refine ⟨?_, ?_⟩
+    · unfold normalizationShift; simp only []; rw [hl1]
+    · unfold normalizationShift
+      simp only []
+      rw [hl2]
+      obtain ⟨k, hk⟩ : ∃ k, ext = k + 1 := ⟨ext - 1, by omega⟩
+      obtain ⟨k0, hk0⟩ : ∃ k0, ex.w = k0 + 1 := ⟨ex.w - 1, by omega⟩
+      have hrg := toInt_range k0 ex hk0 hexw
+      have hpk : 2 ^ k0 ≤ 2 ^ k := Nat.pow_le_pow_right (by decide) (by omega)
+      have hI : ((2 ^ k : Nat) : Int) = 2 ^ k := by push_cast; rfl
+      have hI0 : ((2 ^ k0 : Nat) : Int) = 2 ^ k0 := by push_cast; rfl
+      have hAe : 2 ^ addressBits fr.w ≤ 2 ^ ext := Nat.pow_le_pow_right (by decide) hext
+      have hfit' : -(2 ^ k : Int) ≤ ex.toInt - ((fr.w - b : Nat) : Int) := by
+        have : ext - 1 = k := by omega
+        rw [this] at hfit; exact hfit
+      refine (toInt_sub k (ex.resize true ext) ⟨ext, 0 + (fr.w - b)⟩ (by rw [hr2]; exact hk)
+        (by rw [hr2]; show 0 + (fr.w - b) < _; omega) _ ?_ hfit' ?_).1
+      · rw [hr1]; show _ = _ - ((0 + (fr.w - b) : Nat) : Int); simp
+      · rw [← hI0] at hrg; rw [← hI] ; omega
+
 end FloatBv
