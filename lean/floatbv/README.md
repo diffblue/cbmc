@@ -77,6 +77,39 @@ For every format `(f, e)` with `f ≥ 1`, `e ≥ 2`:
   to infinity in formats so small that `2^f` is not finite.  It models
   `round_up` and `build_constant` (of `1` and `0.5`, `Proof/BuildConst.lean`).
 
+* `addSub_enc` (`Proof/AddSub.lean`): `add_sub` (so `add` and `sub`, which
+  are `add_sub(a, b, false)` and `add_sub(a, b, true)`) returns the IEEE 754
+  sum or difference of the decoded operands, `addSubSpec` (`Spec/AddSub.lean`):
+  NaN propagates, `inf - inf` is NaN, an infinity absorbs a finite operand,
+  an exact zero sum is `+0` (`-0` in round-toward-negative, and the sign of
+  the operands when they agree), and otherwise the exact sum is rounded by
+  `roundValCpp` (the rounder's specification, with finding G1).  The
+  preconditions are those of `roundAndPack_correct` for a fraction of
+  `f + 6` bits and an exponent of `e + 1` bits (`hwide`, `hsz`), the mode
+  literals denoting the mode (B3), and what `limit_distance` needs:
+  `address_bits(f+3) ≤ e + 1` and `≤ 64`.  `addSub_standard_formats` checks
+  them for binary16, bfloat16, binary32, binary64 and binary128.
+  **Finding G3**: `limit_distance` caps the alignment shift at
+  `2^nb - 1`, `nb = address_bits(f + 3)`.  That suffices unless `f + 3 = 2^nb`
+  (f = 1, 5, 13, 29, 61, 125, …), where an exponent difference of `2^nb` or
+  more makes round-to-nearest (even and away) wrong by one unit in the last
+  place (the shifted-out bits are lost without a sticky bit).  `addSub_enc`
+  therefore assumes `AddSubDistPat`: `f + 3` is not a power of two, or the
+  finite operands' exponents differ by less than `2^nb`; `addSub_enc_ieee`
+  is the corollary for the formats where `f + 3` is not a power of two (all
+  of the standard ones), with no assumption on the operands.  The proof is in
+  stages, each an `Encodes` theorem: `addSub_align_enc` (exponent
+  difference, swap, `limit_distance`), `addSub_shift_enc` (padding, sticky
+  shift), `addSub_sum_enc` (the signed sum), `addSub_exp_enc`,
+  `addSub_flags_enc` (NaN, infinity, the sign incl. the zero sign), composed
+  in `addSubCore_enc` with `roundAndPack_enc`.  The arithmetic core, free
+  of circuits, is `Proof/AddSubMath.lean`: `addSub_roundMag_sticky` (a value
+  within one of an odd number with at least `f + 3` bits rounds like it, in
+  every mode), `addSub_sticky_rel` (what the sticky shift keeps),
+  `addSub_round_aligned` (rounding the aligned sum is rounding the exact
+  sum), and `Proof/AddSubValue.lean` (`addSub_value`: the same for the signs
+  and the swap).
+
 ## Modelled, not yet proved
 
 `sub_bias` (`Impl/Unpack.lean`).  The specification of the rounder,
@@ -86,7 +119,7 @@ overflowToInf`, so that `roundValCpp` is `roundValWith overflowToInfCpp`.
 
 ## Not modelled
 
-`add_sub`, `mul`, `div`, `rem`, `fma`, `conversion`, `from_signed_integer`,
+`mul`, `div`, `rem`, `fma`, `conversion`, `from_signed_integer`,
 `from_unsigned_integer`, `set_rounding_mode`, and all of `float_bv.cpp` (the
 `exprt`-level twin of `float_utils.cpp`) and `float_approximation.cpp`.
 
