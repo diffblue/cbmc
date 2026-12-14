@@ -29,3 +29,4 @@ import FloatBv.Proof.Rounder
 import FloatBv.Impl.Mul
 import FloatBv.Proof.MulScale
 import FloatBv.Proof.Mul
+import FloatBv.Proof.DivArith
