@@ -1,0 +1,14 @@
+KNOWNBUG no-new-smt
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+float_utilst::limit_distance and float_bvt::limit_distance cap the
+alignment distance in add_sub at 2^address_bits(f + 3) - 1, which is f + 2
+when f + 3 is a power of two. The smaller operand is then shifted one place
+too little, and 127.015625 rounds to 126 instead of 128. The constant folder
+(ieee_floatt) gives 128.
