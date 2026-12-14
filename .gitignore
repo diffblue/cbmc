@@ -71,6 +71,7 @@ regression/goto-instrument-wmm-core/*/*.txt
 regression/goto-instrument-wmm-core/*/*.dot
 jbmc/regression/**/tests.log
 jbmc/regression/**/tests-*.log
+jbmc/regression/**/target/
 unit/memory-analyzer/input.inc
 unit/memory-analyzer/test.inc
 unit/gdb.txt

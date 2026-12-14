@@ -1003,6 +1003,16 @@ static std::size_t get_bytecode_type_width(const typet &ty)
   return to_bitvector_type(ty).get_width();
 }
 
+/// According to JLS 15.19 Shift Operators
+/// a mask 0b11111 is applied for int and 0b111111 for long.
+static exprt
+mask_shift_distance(const irep_idt &statement, const exprt &distance)
+{
+  const typet type = java_type_from_char(statement[0]);
+  const std::size_t width = get_bytecode_type_width(type);
+  return bitand_exprt(distance, from_integer(width - 1, distance.type()));
+}
+
 code_blockt java_bytecode_convert_methodt::convert_parameter_annotations(
   const methodt &method,
   const java_method_typet &method_type)
@@ -1513,12 +1523,12 @@ java_bytecode_convert_methodt::convert_instructions(const methodt &method)
     else if(bytecode == patternt("?shl"))
     {
       PRECONDITION(op.size() == 2 && results.size() == 1);
-      results = convert_shl(statement, op, results);
+      results[0] = shl_exprt(op[0], mask_shift_distance(statement, op[1]));
     }
     else if(bytecode == patternt("?shr"))
     {
       PRECONDITION(op.size() == 2 && results.size() == 1);
-      results[0]=ashr_exprt(op[0], op[1]);
+      results[0] = ashr_exprt(op[0], mask_shift_distance(statement, op[1]));
     }
     else if(bytecode == patternt("?ushr"))
     {
@@ -2784,23 +2794,6 @@ exprt::operandst &java_bytecode_convert_methodt::convert_cmp(
   return results;
 }
 
-exprt::operandst &java_bytecode_convert_methodt::convert_shl(
-  const irep_idt &statement,
-  const exprt::operandst &op,
-  exprt::operandst &results) const
-{
-  const typet type = java_type_from_char(statement[0]);
-
-  const std::size_t width = get_bytecode_type_width(type);
-
-  // According to JLS 15.19 Shift Operators
-  // a mask 0b11111 is applied for int and 0b111111 for long.
-  exprt mask = from_integer(width - 1, op[1].type());
-
-  results[0] = shl_exprt(op[0], bitand_exprt(op[1], mask));
-  return results;
-}
-
 exprt::operandst &java_bytecode_convert_methodt::convert_ushr(
   const irep_idt &statement,
   const exprt::operandst &op,
@@ -2812,7 +2805,8 @@ exprt::operandst &java_bytecode_convert_methodt::convert_ushr(
   typet target = unsignedbv_typet(width);
 
   exprt lhs = typecast_exprt::conditional_cast(op[0], target);
-  exprt rhs = typecast_exprt::conditional_cast(op[1], target);
+  exprt rhs = typecast_exprt::conditional_cast(
+    mask_shift_distance(statement, op[1]), target);
 
   results[0] =
     typecast_exprt::conditional_cast(lshr_exprt(lhs, rhs), op[0].type());
