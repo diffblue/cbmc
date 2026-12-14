@@ -14,6 +14,7 @@ var java__bytecode__convert__method_8cpp =
     [ "java_bytecode_convert_method", "java__bytecode__convert__method_8cpp.html#a716935c3e6c6ba66bde7b4181fb1f289", null ],
     [ "java_bytecode_convert_method_lazy", "java__bytecode__convert__method_8cpp.html#af2bff2f3b0636c018f11f3f562fc660e", null ],
     [ "java_bytecode_initialize_parameter_names", "java__bytecode__convert__method_8cpp.html#a4f247857d8b270bbb72f422996e0fe8f", null ],
+    [ "mask_shift_distance", "java__bytecode__convert__method_8cpp.html#af68382a699696e528d9f217e8dc90b42", null ],
     [ "member_type_lazy", "java__bytecode__convert__method_8cpp.html#ac09bde331e0cb798587b3f264238bc19", null ],
     [ "to_member", "java__bytecode__convert__method_8cpp.html#a4fdbbbd5b036173cd10369877a41af29", null ]
 ];

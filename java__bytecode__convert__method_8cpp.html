@@ -158,6 +158,8 @@ Functions</h2></td></tr>
 <tr class="memdesc:a4fdbbbd5b036173cd10369877a41af29"><td class="mdescLeft">&#160;</td><td class="mdescRight">Build a member exprt for accessing a specific field that may come from a base class.  <br /></td></tr>
 <tr class="memitem:a3481fcc976b366b3da74c4321a044823" id="r_a3481fcc976b366b3da74c4321a044823"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3481fcc976b366b3da74c4321a044823">gather_symbol_live_ranges</a> (<a class="el" href="classjava__bytecode__convert__methodt.html#ac9b745c4aede089f1f3a527c4d381991">java_bytecode_convert_methodt::method_offsett</a> pc, const <a class="el" href="classexprt.html">exprt</a> &amp;e, std::map&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a>, <a class="el" href="classjava__bytecode__convert__methodt_1_1variablet.html">java_bytecode_convert_methodt::variablet</a> &gt; &amp;result)</td></tr>
 <tr class="memitem:ac9b217a160f54e6fb1f9023a3c6ebe7d" id="r_ac9b217a160f54e6fb1f9023a3c6ebe7d"><td class="memItemLeft" align="right" valign="top">static std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac9b217a160f54e6fb1f9023a3c6ebe7d">get_bytecode_type_width</a> (const <a class="el" href="classtypet.html">typet</a> &amp;ty)</td></tr>
+<tr class="memitem:af68382a699696e528d9f217e8dc90b42" id="r_af68382a699696e528d9f217e8dc90b42"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classexprt.html">exprt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af68382a699696e528d9f217e8dc90b42">mask_shift_distance</a> (const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;statement, const <a class="el" href="classexprt.html">exprt</a> &amp;distance)</td></tr>
+<tr class="memdesc:af68382a699696e528d9f217e8dc90b42"><td class="mdescLeft">&#160;</td><td class="mdescRight">According to JLS 15.19 Shift Operators a mask 0b11111 is applied for int and 0b111111 for long.  <br /></td></tr>
 <tr class="memitem:aec5007cd147cba9c501db6c282418aa8" id="r_aec5007cd147cba9c501db6c282418aa8"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aec5007cd147cba9c501db6c282418aa8">adjust_invoke_argument_types</a> (const <a class="el" href="classjava__method__typet.html#a1dbdc4c360c98cf99fc147d904ca223d">java_method_typet::parameterst</a> &amp;parameters, <a class="el" href="classcode__function__callt.html#ae6df2d22f56ce957078f12ce2d83427d">code_function_callt::argumentst</a> &amp;arguments)</td></tr>
 <tr class="memitem:a5e90a49aa670371db7755335ce200e95" id="r_a5e90a49aa670371db7755335ce200e95"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classexprt.html">exprt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5e90a49aa670371db7755335ce200e95">conditional_array_cast</a> (const <a class="el" href="classexprt.html">exprt</a> &amp;expr, char type_char)</td></tr>
 <tr class="memdesc:a5e90a49aa670371db7755335ce200e95"><td class="mdescLeft">&#160;</td><td class="mdescRight">Add typecast if necessary to <code class="param">expr</code> to make it compatible with array type corresponding to <code class="param">type_char</code> (see <a class="el" href="java__types_8cpp.html#a7ecbe4e4b0f146c9880aab7850c8cbf2">java_array_type(const char)</a>).  <br /></td></tr>
@@ -197,7 +199,7 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="java__bytecode__convert__method_8cpp_source.html#l02207">2207</a> of file <a class="el" href="java__bytecode__convert__method_8cpp_source.html">java_bytecode_convert_method.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="java__bytecode__convert__method_8cpp_source.html#l02217">2217</a> of file <a class="el" href="java__bytecode__convert__method_8cpp_source.html">java_bytecode_convert_method.cpp</a>.</p>
 
 </div>
 </div>
@@ -277,7 +279,7 @@ Functions</h2></td></tr>
 <p>Add typecast if necessary to <code class="param">expr</code> to make it compatible with array type corresponding to <code class="param">type_char</code> (see <a class="el" href="java__types_8cpp.html#a7ecbe4e4b0f146c9880aab7850c8cbf2">java_array_type(const char)</a>). </p>
 <p>Character 'b' is used both for <span class="tt">byte</span> and <span class="tt">boolean</span> arrays, so if <code class="param">expr</code> is a boolean array and we are using a <span class="tt">b</span> operation we can skip the typecast. </p>
 
-<p class="definition">Definition at line <a class="el" href="java__bytecode__convert__method_8cpp_source.html#l02981">2981</a> of file <a class="el" href="java__bytecode__convert__method_8cpp_source.html">java_bytecode_convert_method.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="java__bytecode__convert__method_8cpp_source.html#l02975">2975</a> of file <a class="el" href="java__bytecode__convert__method_8cpp_source.html">java_bytecode_convert_method.cpp</a>.</p>
 
 </div>
 </div>
@@ -628,7 +630,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="java__bytecode__convert__method_8cpp_source.html#l03281">3281</a> of file <a class="el" href="java__bytecode__convert__method_8cpp_source.html">java_bytecode_convert_method.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="java__bytecode__convert__method_8cpp_source.html#l03275">3275</a> of file <a class="el" href="java__bytecode__convert__method_8cpp_source.html">java_bytecode_convert_method.cpp</a>.</p>
 
 </div>
 </div>
@@ -717,7 +719,40 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="java__bytecode__convert__method_8cpp_source.html#l03203">3203</a> of file <a class="el" href="java__bytecode__convert__method_8cpp_source.html">java_bytecode_convert_method.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="java__bytecode__convert__method_8cpp_source.html#l03197">3197</a> of file <a class="el" href="java__bytecode__convert__method_8cpp_source.html">java_bytecode_convert_method.cpp</a>.</p>
+
+</div>
+</div>
+<a id="af68382a699696e528d9f217e8dc90b42" name="af68382a699696e528d9f217e8dc90b42"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af68382a699696e528d9f217e8dc90b42">&#9670;&#160;</a></span>mask_shift_distance()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classexprt.html">exprt</a> mask_shift_distance </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>statement</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classexprt.html">exprt</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>distance</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>According to JLS 15.19 Shift Operators a mask 0b11111 is applied for int and 0b111111 for long. </p>
+
+<p class="definition">Definition at line <a class="el" href="java__bytecode__convert__method_8cpp_source.html#l01009">1009</a> of file <a class="el" href="java__bytecode__convert__method_8cpp_source.html">java_bytecode_convert_method.cpp</a>.</p>
 
 </div>
 </div>
