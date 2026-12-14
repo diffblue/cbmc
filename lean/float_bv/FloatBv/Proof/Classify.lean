@@ -192,4 +192,26 @@ theorem negation_spec (a : BV) (h : a.w = sp.width) : dec sp (negation a) = (dec
   · split <;> rfl
   · rfl
 
+/-! ### The rounding-mode bits -/
+
+theorem ofNat_small (w k : Nat) (hw : 3 ≤ w) (hk : k < 8) : BV.ofNat w k = ⟨w, k⟩ := by
+  unfold BV.ofNat
+  have : 2 ^ 3 ≤ 2 ^ w := Nat.pow_le_pow_right (by decide) hw
+  simp only [BV.mk.injEq, true_and]
+  exact Nat.mod_eq_of_lt (by omega)
+
+/-- `rounding_mode_bitst::get` on the value `rmCode r` of a rounding-mode
+operand at least three bits wide is one-hot for `r`. -/
+theorem rmBits_get (r : RM) (w : Nat) (hw : 3 ≤ w) :
+    let b := RMBits.get ⟨w, rmCode r⟩
+    b.even = decide (r = .even) ∧ b.zero = decide (r = .zero) ∧
+    b.plusInf = decide (r = .plusInf) ∧ b.minusInf = decide (r = .minusInf) ∧
+    b.away = decide (r = .away) := by
+  intro b
+  unfold b RMBits.get
+  simp only [ofNat_small w 0 hw (by decide), ofNat_small w 1 hw (by decide),
+    ofNat_small w 2 hw (by decide), ofNat_small w 3 hw (by decide),
+    ofNat_small w 4 hw (by decide)]
+  cases r <;> simp [rmCode]
+
 end FloatBv
