@@ -86,6 +86,7 @@ var structconfigt_1_1ansi__ct =
     [ "alignment", "structconfigt_1_1ansi__ct.html#a3a1f1f515ac8e081248449148b424a44", null ],
     [ "allow_anonymous_struct_embedding", "structconfigt_1_1ansi__ct.html#aa583d153c3ccd5ca495199f1772ab794", null ],
     [ "arch", "structconfigt_1_1ansi__ct.html#a6bc9c3ac2fc058af96d8c7dedf8deec2", null ],
+    [ "arch_defines", "structconfigt_1_1ansi__ct.html#a87f1566f156452ec22dacc004627b09a", null ],
     [ "arch_is_x86_family", "structconfigt_1_1ansi__ct.html#a53b8b2a2a639e477694d34035776e674", null ],
     [ "argument_evaluation_order", "structconfigt_1_1ansi__ct.html#a4ef32da5f9a133eabaa179e7b0d8bd62", null ],
     [ "bf16_type", "structconfigt_1_1ansi__ct.html#a3c4101388cc403921d3179527ede3d99", null ],
