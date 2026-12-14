@@ -23,3 +23,4 @@ import FloatBv.Proof.RounderRound
 import FloatBv.Proof.RounderFinish
 import FloatBv.Proof.RounderArith
 import FloatBv.Proof.RounderCore
+import FloatBv.Proof.RounderMag
