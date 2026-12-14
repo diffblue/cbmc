@@ -66,6 +66,11 @@ int main()
 }
 ```
 
+All symbolic back ends agree on `c != 2` (plain, `--smt2`, `--z3`), and
+`--conversion-check` reports the conversion as an overflow, so this is an
+inconsistency with the constant folder for an undefined conversion, not a
+wrong verdict on a defined program; no KNOWNBUG test was added.
+
 `toIntegerSpec` (`Spec/ToInteger.lean`) states the actual behaviour;
 `toIntegerSpec_of_lt` the in-range one.
 
