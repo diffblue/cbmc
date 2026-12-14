@@ -1327,6 +1327,9 @@ exprt float_bvt::isnan(
                    not_exprt(fraction_all_zeros(src, spec)));
 }
 
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/Rounder.lean,
+// normalizationShift.
+// Theorem: normalizationShift_spec (Proof/RounderNorm.lean).
 /// normalize fraction/exponent pair returns 'zero' if fraction is zero
 void float_bvt::normalization_shift(
   exprt &fraction,
@@ -1382,6 +1385,9 @@ void float_bvt::normalization_shift(
   exponent=minus_exprt(exponent, exponent_delta);
 }
 
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/Rounder.lean,
+// denormalizationShift.
+// Theorem: denormalizationShift_spec (Proof/RounderDenorm.lean).
 /// make sure exponent is not too small; the exponent is unbiased
 void float_bvt::denormalization_shift(
   exprt &fraction,
@@ -1461,6 +1467,8 @@ void float_bvt::denormalization_shift(
       exponent);
 }
 
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/Rounder.lean, rounder.
+// Theorem: rounder_spec (Proof/Rounder.lean).
 exprt float_bvt::rounder(
   const unbiased_floatt &src,
   const exprt &rm,
@@ -1503,6 +1511,9 @@ exprt float_bvt::rounder(
   return pack(bias(result, spec), spec);
 }
 
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/Rounder.lean,
+// fractionRoundingDecision.
+// Theorem: frd_spec (Proof/RounderRound.lean).
 /// rounding decision for fraction using sticky bit
 exprt float_bvt::fraction_rounding_decision(
   const std::size_t dest_bits,
@@ -1568,6 +1579,8 @@ exprt float_bvt::fraction_rounding_decision(
   // clang-format off
 }
 
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/Rounder.lean, roundFraction.
+// Theorem: roundFraction_spec (Proof/RounderRound.lean).
 void float_bvt::round_fraction(
   unbiased_floatt &result,
   const rounding_mode_bitst &rounding_mode_bits,
@@ -1675,6 +1688,9 @@ void float_bvt::round_fraction(
   }
 }
 
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/Rounder.lean, roundExponent.
+// Theorem: finish_spec (Proof/RounderFinish.lean).
+// Finding G1 (lean/float_bv/AUDIT.md): overflow_to_inf omits round_to_away.
 void float_bvt::round_exponent(
   unbiased_floatt &result,
   const rounding_mode_bitst &rounding_mode_bits,
@@ -1740,6 +1756,8 @@ void float_bvt::round_exponent(
   }
 }
 
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/Rounder.lean, bias.
+// Theorem: bias_pack_spec (Proof/RounderFinish.lean).
 /// takes an unbiased float, and applies the bias
 float_bvt::biased_floatt float_bvt::bias(
   const unbiased_floatt &src,
@@ -1773,6 +1791,8 @@ float_bvt::biased_floatt float_bvt::bias(
   return result;
 }
 
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/Rounder.lean, addBias.
+// Theorem: bias_pack_spec (Proof/RounderFinish.lean).
 exprt float_bvt::add_bias(
   const exprt &src,
   const ieee_float_spect &spec)
@@ -1830,6 +1850,8 @@ float_bvt::unbiased_floatt float_bvt::unpack(
   return result;
 }
 
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/Rounder.lean, pack.
+// Theorem: pack_spec (Proof/RounderFinish.lean).
 exprt float_bvt::pack(
   const biased_floatt &src,
   const ieee_float_spect &spec)
@@ -1861,6 +1883,9 @@ exprt float_bvt::pack(
     spec.to_type());
 }
 
+// Modelled in Lean: lean/float_bv/FloatBv/Impl/Rounder.lean,
+// stickyRightShift.
+// Theorem: stickyLoop_spec (Proof/RounderDenorm.lean).
 exprt float_bvt::sticky_right_shift(
   const exprt &op,
   const exprt &dist,

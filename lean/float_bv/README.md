@@ -47,11 +47,36 @@ For every format `(f, e)` with `f ≥ 1`, `e ≥ 2`, and every operand of
   the exponent field, `rti_arith`) and the values that are already
   integral (`spec_fixed`).
 
+* the **rounder**: `rounder` (`normalization_shift`,
+  `denormalization_shift`, `sticky_right_shift`,
+  `fraction_rounding_decision`, `round_fraction`, `round_exponent`, `bias`,
+  `add_bias`, `pack`) turns an unpacked float `src` into the packed result
+  that decodes to the IEEE 754 rounding of the exact value `src` denotes
+  (`rounder_spec`, `Proof/Rounder.lean`; `roundVal` of
+  `../floatbv/Floatbv/Spec/Round.lean`), for every format, every mode and
+  every fraction width `n ≥ 2` and exponent whose normalized value fits the
+  extended exponent type (hypothesis `hfit`).  **Exception, finding G1:**
+  `round_exponent` omits `round_to_away` from `overflow_to_inf`, so an
+  overflow under round-to-away gives the largest finite value instead of
+  infinity.  `rounder_spec` is stated for the actual behaviour
+  (`roundValC`); `roundValC_eq_roundVal` shows that it is `roundVal` for
+  every other mode and `roundValC_away_of_noOverflow` that it is `roundVal`
+  under round-to-away when the result does not overflow
+  (`roundValC_away_overflow` is the overflow case).  The parts have theorems
+  of their own: `normalizationShift_spec` (the loop shifts out the leading
+  zeros and the exponent delta counts them), `stickyLoop_spec`,
+  `denormalizationShift_spec`, `frd_spec`, `roundFraction_spec`,
+  `pack_spec`, `bias_pack_spec` and `finish_spec` (`round_exponent`,
+  `bias` and `pack` together).  The arithmetic is in `Proof/RounderCore.lean`
+  (the fraction and exponent after rounding, and when they overflow) and
+  `Proof/RounderMag.lean` (they are `roundMag`).
+
 ## Not modelled
 
 `add_sub`, `mul`, `div`, `fma`, `conversion`, `from_signed_integer`,
-`from_unsigned_integer`, `rounder` and its helpers, `bias`, `pack`, the
-`convert` dispatcher, and `float_approximation.cpp`.
+`from_unsigned_integer`, the `convert` dispatcher, and
+`float_approximation.cpp`.  `rounder_spec` is the theorem they are built
+on; it is not applied to them here.
 
 ## Specification
 
@@ -67,7 +92,9 @@ integer part of an exact value.
   `irept` machinery is not modelled.
 * **C2** — shift distances are below `2^31` (constant) and at most 64 bits
   wide (symbolic); beyond that finding F1 of `../flattening/AUDIT.md`
-  applies.  `float_bv.cpp` stays far below both.
+  applies.  `float_bv.cpp` stays far below both, except that the constant
+  distances `2^stage` of `sticky_right_shift` need an exponent type of at
+  most 29 bits (`AUDIT.md`, O4).
 * **C3** — the rounding-mode operand is at least three bits wide, so that
   the five mode constants are distinct (`rmBits_get`), and holds one of
   the five modes.
