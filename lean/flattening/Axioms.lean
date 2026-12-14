@@ -89,3 +89,8 @@ import Flattening
 #print axioms Flattening.toInt_signExtension
 #print axioms Flattening.toNat_concatenate
 #print axioms Flattening.toNat_extract
+
+-- signed overflow
+#print axioms Flattening.overflowAdd_signed_enc
+#print axioms Flattening.overflowSub_signed_enc
+#print axioms Flattening.adderNoOverflow_signed_enc
