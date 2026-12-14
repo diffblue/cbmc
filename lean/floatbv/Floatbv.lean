@@ -38,3 +38,4 @@ import Floatbv.Spec.Div
 import Floatbv.Proof.DivMath
 import Floatbv.Impl.Div
 import Floatbv.Proof.DivValue
+import Floatbv.Proof.Div

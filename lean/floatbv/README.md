@@ -126,3 +126,31 @@ exact (`mul_frac_val`), the exponent sum does not wrap (`mul_exp_val`), and
 `ExEq`/`roundValCpp_exeq` say that equal exact values round equally.  This
 supersedes the mention of `mul` under "Not modelled" above.
 
+## Division
+
+`div_enc` (`Proof/Div.lean`): `float_utilst::div` returns the pattern of
+`divSpec sp rm a b` (`Spec/Div.lean`), IEEE 754 §6.1/§6.3/§7.2/§7.3/§4.3: NaN
+if an operand is NaN, for `0/0` and for `inf/inf`; an infinity of the XOR of
+the signs for `x/0` with `x` non-zero (including `inf/0`) and for `inf/x`; a
+zero of the XOR of the signs for `x/inf` and `0/x`; otherwise the rounding
+(`roundValCpp`, so with finding G1) of the exact quotient of the operands.
+Preconditions: the operands are patterns of the format, the mode literals
+denote the mode (B3), and `max e (address_bits f) + 5 ≤ 64` (B4).  No
+`f < 2^e`: the exponent of the normalised dividend is extended to
+`max(e, address_bits f) + 2` bits, which is enough for every format.
+
+The exact quotient of two finite values is rational, so rounding is stated
+for a quotient `N / D * 2^X` (`roundMagQ0`, `roundMagQ`, `roundValQ`);
+`roundMagQ0_one` says that for `D = 1` it is `roundMag`, `roundMagQ0_eq` that
+it depends only on the value of the rational, `roundMagQ_of_le` that the
+scaling `roundMagQ` uses for `D > N` does not matter.  The arithmetic lemma
+the circuit rests on is independent of any circuit: `div_roundMag`, the
+quotient `q = A / B` of naturals with `2^(f+1) ≤ q` and a sticky bit for a
+non-zero remainder (`M = 2 q + st`, exponent one lower) rounds like the exact
+quotient `A / B`.  The circuit divides the normalised dividend, shifted up by
+`f + 2` bits, by the divisor, so `q ≥ 2^(f+1)` holds whenever both operands
+are non-zero finite (`div_value_fin`); a zero dividend gives a zero fraction,
+an infinite divisor is forced to zero (`force_zero`), and a zero divisor is
+handled by the flags (the divider's output is unconstrained then and
+ignored).  This supersedes the mention of `div` under "Not modelled" above.
+

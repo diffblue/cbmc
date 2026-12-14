@@ -336,4 +336,52 @@ theorem div_value_fin (sp : FSpec) (rm : RM) (neg : Bool) (N1 N2 F1 F2 δ M : Na
   rw [roundValCpp_fin, hY', hmag, hQ]
   rfl
 
+theorem roundUpQ_pow (rm : RM) (neg : Bool) (m0 r d : Nat) (hd : 1 ≤ d) :
+    roundUpQ rm neg m0 r (2 ^ d) = roundUp rm neg m0 r d := by
+  have h : 2 ^ d = 2 * 2 ^ (d - 1) := by
+    rw [← Nat.pow_succ']; congr 1; omega
+  have h2 : 2 * r = 2 ^ d ↔ r = 2 ^ (d - 1) := by omega
+  have h3 : 2 ^ d < 2 * r ↔ 2 ^ (d - 1) < r := by omega
+  have h4 : 2 ^ d ≤ 2 * r ↔ 2 ^ (d - 1) ≤ r := by omega
+  cases rm <;> simp only [roundUpQ, roundUp, h2, h3, h4, gt_iff_lt, ge_iff_le]
+
+/-- Sanity check of the rational rounding: for the quotient by one it is
+`roundMag`. -/
+theorem roundMagQ0_one (sp : FSpec) (rm : RM) (neg : Bool) (N : Nat) (X : Int) (hN : N ≠ 0) :
+    roundMagQ0 sp rm neg N 1 X = roundMag sp rm neg N X := by
+  unfold roundMagQ0 roundMag roundMagFin
+  simp only []
+  rw [ite_neg' hN, Nat.div_one]
+  have hq : max sp.qmin (X + ((Nat.log2 N : Nat) : Int) - (sp.f : Int)) =
+      max sp.qmin (X + ((Nat.log2 N + 1 : Nat) : Int) - ((sp.f + 1 : Nat) : Int)) := by
+    push_cast; omega
+  rw [hq]
+  generalize hQ' : max sp.qmin (X + ((Nat.log2 N + 1 : Nat) : Int) - ((sp.f + 1 : Nat) : Int)) = Q
+  have hQ1 : sp.qmin ≤ Q := by omega
+  by_cases h : Q ≤ X
+  · rw [ite_pos' h]
+    have e1 : (-(X - Q)).toNat = 0 := by omega
+    rw [e1, Nat.pow_zero, Nat.one_mul, Nat.div_one, Nat.mod_one]
+    have : roundUpQ rm neg (N * 2 ^ (X - Q).toNat) 0 1 = false := by
+      cases rm <;> simp [roundUpQ]
+    rw [this]
+    simp only [Bool.toNat_false, Nat.add_zero]
+    rw [Nat.mul_assoc, pow_toNat_add _ _ (by omega)]
+    congr 2; omega
+  · rw [ite_neg' h]
+    have e1 : (X - Q).toNat = 0 := by omega
+    obtain ⟨d, hd⟩ : ∃ d, (Q - X).toNat = d := ⟨_, rfl⟩
+    have e2 : (-(X - Q)).toNat = d := by omega
+    have hd1 : 1 ≤ d := by omega
+    rw [e1, e2, hd, Nat.pow_zero, Nat.mul_one, Nat.one_mul, roundUpQ_pow rm neg _ _ d hd1]
+
+/-- `roundMagQ` agrees with `roundMagQ0` where the latter is defined: the
+choice of the scale `k` in `roundMagQ` does not matter. -/
+theorem roundMagQ_of_le (sp : FSpec) (rm : RM) (neg : Bool) (N D : Nat) (X : Int)
+    (hD : 0 < D) (hDN : D ≤ N) :
+    roundMagQ sp rm neg N D X = roundMagQ0 sp rm neg N D X := by
+  unfold roundMagQ
+  rw [ite_neg' (show N ≠ 0 by omega)]
+  exact roundMagQ0_scaleN sp rm neg N D _ X hD hDN
+
 end Floatbv

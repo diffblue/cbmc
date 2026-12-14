@@ -22,23 +22,12 @@ variable (P : PropIface) (sp : FSpec) (mb : ModeBits)
 `std::max(spec.e, address_bits(spec.f)) + 2`. -/
 def floatDivExponentWidth : Nat := max sp.e (addressBits sp.f) + 2
 
-/-- The part of `div` after the two `unpack`s, as a function of the unpacked
-operands `u1` (of `src1`) and `u2` (of `src2`): see `div`.  The dividend is
-first normalised (`normalization_shift` extends its exponent by one bit
-to `float_div_exponent_width + 1`), `fraction1` is the normalised dividend
-shifted up by `n + 1` bits (`div_width = 2 n + 1` for `n` fraction bits), and
-the remainder's non-zero flag becomes the lowest bit of the quotient. -/
-def divBody (u1 u2 : UFloat) (s : P.St) : Bv × P.St :=
-  let dex0 := signExt u1.exponent (floatDivExponentWidth sp)
-  let nrm := normalizationShift P u1.fraction dex0 s
-  let dfr := nrm.1.1
-  let dex := nrm.1.2
-  let divWidth := dfr.length * 2 + 1
-  let fraction1 := zeros (divWidth - dfr.length) ++ dfr
-  let fraction2 := zeroExt u2.fraction divWidth
-  let dv := unsignedDivider P fraction1 fraction2 nrm.2
-  let hr := isNotZero P dv.1.2 dv.2
-  let fr := hr.1 :: dv.1.1
+/-- The last part of `div`, from the `is_not_zero(rem)` on, as a function of
+the unpacked operands, the normalised dividend's exponent `dex`, the quotient
+`q` and the remainder `rem` of the division: see `div`. -/
+def divFinish (u1 u2 : UFloat) (dex q rem : Bv) (s : P.St) : Bv × P.St :=
+  let hr := isNotZero P rem s
+  let fr := hr.1 :: q
   let exponent2 := signExt u2.exponent dex.length
   let added := sub P dex exponent2 hr.2
   let ex := add P added.1 (buildConstant (sp.f : Int) added.1.length) added.2
@@ -58,6 +47,27 @@ def divBody (u1 u2 : UFloat) (s : P.St) : Bv × P.St :=
   roundAndPack P sp mb
     { fraction := fr'.1, exponent := ex.1, sign := sg.1, infinity := inf.1, NaN := nan.1 }
     fr'.2
+
+/-- The middle part of `div`, from `fraction1` to the division, as a function
+of the unpacked operands and the normalised dividend's fraction `dfr` and
+exponent `dex`: `fraction1` is `dfr` shifted up by `n + 1` bits (`div_width =
+2 n + 1` for `n` fraction bits), `fraction2` the divisor's fraction
+zero-extended. -/
+def divTail (u1 u2 : UFloat) (dfr dex : Bv) (s : P.St) : Bv × P.St :=
+  let divWidth := dfr.length * 2 + 1
+  let fraction1 := zeros (divWidth - dfr.length) ++ dfr
+  let fraction2 := zeroExt u2.fraction divWidth
+  let dv := unsignedDivider P fraction1 fraction2 s
+  divFinish P sp mb u1 u2 dex dv.1.1 dv.1.2 dv.2
+
+/-- The part of `div` after the two `unpack`s, as a function of the unpacked
+operands `u1` (of `src1`) and `u2` (of `src2`): see `div`.  The dividend is
+first normalised (`normalization_shift` extends its exponent by one bit
+to `float_div_exponent_width + 1`). -/
+def divBody (u1 u2 : UFloat) (s : P.St) : Bv × P.St :=
+  let dex0 := signExt u1.exponent (floatDivExponentWidth sp)
+  let nrm := normalizationShift P u1.fraction dex0 s
+  divTail P sp mb u1 u2 nrm.1.1 nrm.1.2 nrm.2
 
 /-- `float_utilst::div(src1, src2)`:
 ```cpp
