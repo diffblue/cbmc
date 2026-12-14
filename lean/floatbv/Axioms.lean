@@ -29,3 +29,21 @@ import Floatbv
 
 -- comparison
 #print axioms Floatbv.relation_enc
+
+-- rounding: the specification against the C++, and the parts of the rounder
+#print axioms Floatbv.roundValCpp_eq_roundVal
+#print axioms Floatbv.roundValCpp_away
+#print axioms Floatbv.normalizationShift_enc
+#print axioms Floatbv.stickyRightShift_enc
+#print axioms Floatbv.denormalizationShift_enc
+#print axioms Floatbv.fractionRoundingDecision_enc
+#print axioms Floatbv.roundFraction_enc
+#print axioms Floatbv.roundExponent_enc
+#print axioms Floatbv.bias_enc
+#print axioms Floatbv.pack_enc
+#print axioms Floatbv.pipeline_correct
+
+-- round_and_pack and build_constant
+#print axioms Floatbv.roundAndPack_enc
+#print axioms Floatbv.roundAndPack_correct
+#print axioms Floatbv.fBuildConstant_enc

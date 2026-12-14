@@ -86,14 +86,33 @@ def roundMag (sp : FSpec) (rm : RM) (neg : Bool) (M : Nat) (X : Int) : Nat :=
       let m := m0 + (roundUp rm neg m0 (M % 2 ^ d) d).toNat
       m * 2 ^ (q - sp.qmin).toNat
 
-/-- IEEE 754 rounding of an exact value to the format. -/
-def roundVal (sp : FSpec) (rm : RM) : XVal → FVal
+/-- Whether an overflow rounds to infinity in `float_utilst::round_exponent`
+(`overflow_to_inf`): `round_to_away` is missing, so overflow under
+`ROUND_TO_AWAY` gives the largest finite value (finding G1 in `AUDIT.md`). -/
+def overflowToInfCpp (rm : RM) (neg : Bool) : Bool :=
+  match rm with
+  | .even => true
+  | .away => false
+  | .zero => false
+  | .plusInf => !neg
+  | .minusInf => neg
+
+/-- Rounding of an exact value to the format, with the overflow behaviour
+`ovf` as a parameter. -/
+def roundValWith (ovf : RM → Bool → Bool) (sp : FSpec) (rm : RM) : XVal → FVal
   | .nan => .nan
   | .inf s => .inf s
   | .fin s M X =>
     let N := roundMag sp rm s M X
     if N ≤ sp.maxN then .fin s N
-    else if overflowToInf rm s then .inf s else .fin s sp.maxN
+    else if ovf rm s then .inf s else .fin s sp.maxN
+
+/-- IEEE 754 rounding of an exact value to the format. -/
+def roundVal (sp : FSpec) (rm : RM) : XVal → FVal := roundValWith overflowToInf sp rm
+
+/-- What `float_utilst` computes: `roundVal` with `overflowToInf` replaced
+by `overflowToInfCpp`. -/
+def roundValCpp (sp : FSpec) (rm : RM) : XVal → FVal := roundValWith overflowToInfCpp sp rm
 
 /-- The literals of `rounding_mode_bitst` denote the mode `rm`: exactly the
 one for `rm` is true. -/
