@@ -1004,8 +1004,8 @@ bvt bv_utilst::unsigned_multiplier_no_overflow(
   for(std::size_t i=0; i<product.size(); i++)
     product[i]=const_literal(false);
 
-  for(std::size_t sum=0; sum<op0.size(); sum++)
-    if(op0[sum]!=const_literal(false))
+  for(std::size_t sum = 0; sum < _op0.size(); sum++)
+    if(_op0[sum] != const_literal(false))
     {
       bvt tmpop;
 
@@ -1015,12 +1015,12 @@ bvt bv_utilst::unsigned_multiplier_no_overflow(
         tmpop.push_back(const_literal(false));
 
       for(std::size_t idx=sum; idx<product.size(); idx++)
-        tmpop.push_back(prop.land(op1[idx-sum], op0[sum]));
+        tmpop.push_back(prop.land(_op1[idx - sum], _op0[sum]));
 
       product = adder_no_overflow(product, tmpop);
 
-      for(std::size_t idx=op1.size()-sum; idx<op1.size(); idx++)
-        prop.l_set_to_false(prop.land(op1[idx], op0[sum]));
+      for(std::size_t idx = _op1.size() - sum; idx < _op1.size(); idx++)
+        prop.l_set_to_false(prop.land(_op1[idx], _op0[sum]));
     }
 
   return product;
