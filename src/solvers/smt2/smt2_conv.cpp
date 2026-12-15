@@ -1854,6 +1854,12 @@ void smt2_convt::convert_expr(const exprt &expr)
       const auto &distance_type = shift_expr.distance().type();
       std::size_t width_op0 = boolbv_width(shift_expr.op().type());
 
+      // Shifts do not change the width of the operand; the shift
+      // expression's type must therefore match the operand's width.
+      if(boolbv_width(shift_expr.type()) != width_op0)
+        UNEXPECTEDCASE(
+          "unsupported result width for " + shift_expr.id_string());
+
       // The distance width; for integer/natural constants we size the
       // distance to the operand width (as before).
       bool distance_is_constant =
