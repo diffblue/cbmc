@@ -30,6 +30,8 @@ Author: Daniel Kroening, kroening@kroening.com
 #  include <malloc/malloc.h>
 #else
 #  include <sys/resource.h>
+
+#  include "invariant.h"
 #endif
 
 #include <ostream>
