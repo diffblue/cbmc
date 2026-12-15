@@ -418,6 +418,16 @@ inline bitnand_exprt &to_bitnand_expr(exprt &expr)
 }
 
 /// \brief A base class for shift and rotate operators
+///
+/// In contrast to SMT-LIB, the width of the shift operand and the width of
+/// the distance are not required to be equal. A distance of a bit-vector type,
+/// signed or not, is read as the unsigned number that its bits represent. A
+/// distance of type integer or natural has no bit pattern: a negative one
+/// counts as at least the width of the shifted operand. Shifting by at least
+/// that width gives 0 for shl and lshr, and copies of the most significant bit
+/// for ashr. Rotates take the distance modulo the width; for a negative
+/// integer distance this is the remainder from 0 to the width minus 1, so that
+/// rotating left by -1 rotates right by 1.
 class shift_exprt : public binary_exprt
 {
 public:

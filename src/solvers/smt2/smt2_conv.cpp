@@ -4135,6 +4135,11 @@ void smt2_convt::convert_shift(const shift_exprt &shift_expr)
     type.id() == ID_unsignedbv || type.id() == ID_signedbv ||
     type.id() == ID_bv)
   {
+    // Shifts do not change the width of the operand; the shift expression's
+    // type must therefore match the operand's width.
+    if(boolbv_width(type) != boolbv_width(shift_expr.op().type()))
+      UNEXPECTEDCASE("unsupported result width for " + shift_expr.id_string());
+
     if(shift_expr.id() == ID_ashr)
       out << "(bvashr ";
     else if(shift_expr.id() == ID_lshr)

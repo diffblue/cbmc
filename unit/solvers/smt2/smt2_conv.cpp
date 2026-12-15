@@ -19,6 +19,7 @@
 
 #include <solvers/smt2/smt2_conv.h>
 #include <solvers/smt2/smt2_dec.h>
+#include <testing-utils/invariant.h>
 #include <testing-utils/use_catch.h>
 
 #include <regex>
@@ -263,6 +264,42 @@ TEST_CASE(
       "((_ zero_extend 8) ua) ((_ zero_extend 8) ub)))) "
       "(mk-struct.0 ((_ extract 7 0) prod) "
       "(bvuge prod (_ bv256 16))))) (_ bv0 8))))");
+  }
+}
+
+TEST_CASE("smt2_convt unsupported shifts", "[core][solvers][smt2]")
+{
+  const cbmc_invariants_should_throwt invariants_throw;
+
+  const unsignedbv_typet u8{8};
+  const symbol_exprt x8{"x", u8};
+
+  SECTION("an operand that is not a bit-vector")
+  {
+    const symbol_exprt f{"f", ieee_float_spect::single_precision().to_type()};
+    REQUIRE_THROWS_MATCHES(
+      get_assert(equal_exprt{shl_exprt{f, symbol_exprt{"d", u8}}, f}),
+      invariant_failedt,
+      invariant_failure_containing("unsupported type for shl: floatbv"));
+  }
+
+  SECTION("a result that is wider than the operand")
+  {
+    shl_exprt shl{x8, symbol_exprt{"d", u8}};
+    shl.type() = unsignedbv_typet{16};
+    REQUIRE_THROWS_MATCHES(
+      get_assert(equal_exprt{shl, symbol_exprt{"y", shl.type()}}),
+      invariant_failedt,
+      invariant_failure_containing("unsupported result width for shl"));
+  }
+
+  SECTION("a distance that is not a bit-vector or an integer")
+  {
+    REQUIRE_THROWS_MATCHES(
+      get_assert(
+        equal_exprt{shl_exprt{x8, symbol_exprt{"d", real_typet{}}}, x8}),
+      invariant_failedt,
+      invariant_failure_containing("unsupported distance type for shl: real"));
   }
 }
 
