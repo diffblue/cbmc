@@ -1206,15 +1206,19 @@ exprt float_bvt::fmod_via_significand(
     typecast_exprt(abs_exprt(d_signed), unsignedbv_typet(dw)),
     mp_integer(int_width));
 
-  // Align: shift the operand with the larger exponent left.
+  // Align: if ex < ey, then |x| < |y| (also for a subnormal x, whose
+  // exponent is that of the smallest normal number), so fmod(x, y) = x
+  // and the truncated quotient is 0. Otherwise the fmod significand is
+  // (mx * 2^(ex - ey)) mod my: the divisor is my itself, whose bits above
+  // the significand are zero, which keeps the bit-level divider small.
   const exprt mx = typecast_exprt(unpacked1.fraction, iwt);
   const exprt my = typecast_exprt(unpacked2.fraction, iwt);
-  const exprt mx_aligned = if_exprt(ex_ge_ey, shl_exprt(mx, dist), mx);
-  const exprt my_aligned = if_exprt(ex_ge_ey, my, shl_exprt(my, dist));
+  const exprt mx_aligned = shl_exprt(mx, dist);
 
   // Integer remainder = fmod significand; quotient LSB = tie-break parity.
-  const exprt r_int = mod_exprt(mx_aligned, my_aligned);
-  trunc_q_odd = extractbit_exprt(div_exprt(mx_aligned, my_aligned), 0);
+  const exprt r_int = if_exprt(ex_ge_ey, mod_exprt(mx_aligned, my), mx);
+  trunc_q_odd =
+    and_exprt(ex_ge_ey, extractbit_exprt(div_exprt(mx_aligned, my), 0));
 
   const exprt min_exp =
     if_exprt(ex_ge_ey, unpacked2.exponent, unpacked1.exponent);

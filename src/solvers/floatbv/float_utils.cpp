@@ -867,26 +867,43 @@ bvt float_utilst::rem(const bvt &src1, const bvt &src2)
   bvt mx = bv_utils.zero_extension(unpacked1.fraction, int_width);
   bvt my = bv_utils.zero_extension(unpacked2.fraction, int_width);
 
-  // Align: shift the one with larger exponent left
-  bvt mx_aligned = bv_utils.select(
-    ex_ge_ey,
-    bv_utils.shift(mx, bv_utilst::shiftt::SHIFT_LEFT, shift_dist),
-    mx);
-  bvt my_aligned = bv_utils.select(
-    ex_ge_ey,
-    my,
-    bv_utils.shift(my, bv_utilst::shiftt::SHIFT_LEFT, shift_dist));
+  // If ex < ey, then |x| < |y| (also for a subnormal x, whose exponent is
+  // that of the smallest normal number), so fmod(x, y) = x and the
+  // truncated quotient is 0. Otherwise the fmod significand is
+  // (mx * 2^(ex - ey)) mod my, so that only mx needs to be shifted, and
+  // the divisor is my itself.
+  bvt mx_aligned =
+    bv_utils.shift(mx, bv_utilst::shiftt::SHIFT_LEFT, shift_dist);
 
-  // Integer remainder: fmod significand (unsigned)
-  bvt r_int = bv_utils.remainder(
-    mx_aligned, my_aligned, bv_utilst::representationt::UNSIGNED);
-
-  // Integer quotient LSB (needed for remainder tie-breaking).
-  // Only the parity matters; a specialised divider that stops one step
-  // early could avoid computing the full quotient.
-  bvt q_int = bv_utils.divider(
-    mx_aligned, my_aligned, bv_utilst::representationt::UNSIGNED);
-  literalt trunc_q_odd = q_int[0];
+  // Integer quotient and remainder: the remainder is the fmod significand
+  // (unsigned), and the parity of the quotient breaks ties for the IEEE
+  // remainder. These are the constraints of bv_utilst::unsigned_divider,
+  // q_int * my + r_aligned = mx_aligned and r_aligned < my if my is not
+  // zero, but with the product formed over the bits of my: all but its
+  // frac_bits least significant bits are constant zeros, so that the
+  // product takes frac_bits partial products rather than int_width.
+  bvt q_int, r_aligned;
+  if(bv_utils.is_constant(mx_aligned) && bv_utils.is_constant(my))
+  {
+    bv_utils.divider(
+      mx_aligned, my, q_int, r_aligned, bv_utilst::representationt::UNSIGNED);
+  }
+  else
+  {
+    q_int = prop.new_variables(int_width);
+    r_aligned = prop.new_variables(int_width);
+    const literalt my_not_zero = prop.lor(my);
+    const bvt product = bv_utils.multiplier_no_overflow(
+      my, q_int, bv_utilst::representationt::UNSIGNED);
+    const bvt sum = bv_utils.add_sub_no_overflow(
+      product, r_aligned, false, bv_utilst::representationt::UNSIGNED);
+    prop.l_set_to_true(
+      prop.limplies(my_not_zero, bv_utils.equal(sum, mx_aligned)));
+    prop.l_set_to_true(
+      prop.limplies(my_not_zero, bv_utils.unsigned_less_than(r_aligned, my)));
+  }
+  bvt r_int = bv_utils.select(ex_ge_ey, r_aligned, mx);
+  literalt trunc_q_odd = prop.land(ex_ge_ey, q_int[0]);
 
   // Pack as float: value = r_int * 2^min(ex,ey), sign = sign(x)
   bvt min_exp = bv_utils.select(ex_ge_ey, exp2, exp1);
