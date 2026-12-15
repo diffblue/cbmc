@@ -151,12 +151,56 @@ exprt field_sensitivityt::apply_byte_extract(
   return be;
 }
 
+/// Whether \p expr is a member expression, or an index expression with a
+/// constant index within the bounds of an array of constant size, whose
+/// operand is an SSA expression or again such an expression.
+static bool is_constant_access_path(const exprt &expr)
+{
+  if(expr.id() == ID_member)
+  {
+    const exprt &struct_op = to_member_expr(expr).struct_op();
+    return is_ssa_expr(struct_op) || is_constant_access_path(struct_op);
+  }
+#ifdef ENABLE_ARRAY_FIELD_SENSITIVITY
+  else if(expr.id() == ID_index)
+  {
+    const index_exprt &index = to_index_expr(expr);
+    if(index.array().type().id() != ID_array)
+      return false;
+    const auto index_value = numeric_cast<mp_integer>(index.index());
+    const auto size =
+      numeric_cast<mp_integer>(to_array_type(index.array().type()).size());
+    if(
+      !index_value.has_value() || !size.has_value() || *index_value < 0 ||
+      *index_value >= *size)
+    {
+      return false;
+    }
+    return is_ssa_expr(index.array()) || is_constant_access_path(index.array());
+  }
+#endif // ENABLE_ARRAY_FIELD_SENSITIVITY
+  return false;
+}
+
 exprt field_sensitivityt::apply(
   const namespacet &ns,
   goto_symex_statet &state,
   exprt expr,
   bool write) const
 {
+  if(!write && should_simplify && is_constant_access_path(expr))
+  {
+    // Turn the access path into the SSA expression of the field or element
+    // it denotes, as for an assignment, and expand only that one. Rewriting
+    // the operands first (below) expands the whole struct or array into an
+    // expression of all its fields, of which simplification then keeps one.
+    // Without simplification that expression would remain, so this is only
+    // done when simplifying, which keeps the result the same.
+    exprt leaf = apply(ns, state, expr, true);
+    if(is_ssa_expr(leaf))
+      return get_fields(ns, state, to_ssa_expr(leaf), true);
+  }
+
   if(expr.id() != ID_address_of)
   {
     Forall_operands(it, expr)
