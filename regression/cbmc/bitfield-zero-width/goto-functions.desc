@@ -1,0 +1,11 @@
+CORE
+main.c
+--show-goto-functions
+^        ASSIGN global := \{ 0, 0,
+^EXIT=0$
+^SIGNAL=0$
+--
+Invariant check failed
+--
+The initialisers of structs with zero-width bit-fields print, see
+symbol-table.desc.

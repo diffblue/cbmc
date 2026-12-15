@@ -1,0 +1,13 @@
+CORE broken-smt-backend no-new-smt
+main.c
+--trace --xml-ui
+activate-multi-line-match
+<full_lhs>global\.\$anon0</full_lhs>\n\s*<full_lhs_value binary="">0</full_lhs_value>
+<result property="main\.assertion\.2" status="FAILURE">
+^EXIT=10$
+^SIGNAL=0$
+--
+Invariant check failed
+--
+As trace.desc, with --xml-ui: the value of the signed zero-width bit-field
+is 0 with an empty bit string. broken-smt-backend: see trace.desc.
