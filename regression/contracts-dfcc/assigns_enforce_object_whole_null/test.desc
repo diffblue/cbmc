@@ -1,0 +1,10 @@
+CORE
+main.c
+--dfcc main --enforce-contract foo
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+--
+Checks that __CPROVER_object_whole(NULL) and __CPROVER_object_from(NULL) in
+assigns clauses produce an empty CAR without failing the CAR size assertion.
