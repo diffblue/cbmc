@@ -241,7 +241,7 @@ void simple_slice(symex_target_equationt &equation)
       it=equation.SSA_steps.begin();
       it!=equation.SSA_steps.end();
       it++)
-    if(it->is_assert())
+    if(it->is_assert() && !it->ignore)
       last_assertion=it;
 
   // slice away anything after it
