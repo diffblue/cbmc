@@ -1,0 +1,22 @@
+CORE
+enter-exit.c
+--function-enter h --function-exit h --dump-c
+^\s+\$return_value = r \+ 1;$
+^\s+return \$return_value;$
+^\[f\.assertion\.1\] line \d+ assertion n == 3 - x: SUCCESS$
+^\[f\.assertion\.2\] line \d+ assertion n == 3 \+ x: SUCCESS$
+^\[main\.assertion\.1\] line \d+ assertion n == 1: SUCCESS$
+^\[main\.assertion\.2\] line \d+ assertion r == 2 && n == 6: SUCCESS$
+^\[main\.assertion\.3\] line \d+ assertion n == 2: SUCCESS$
+^\[main\.assertion\.4\] line \d+ assertion n == 2: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^\s+return (0|r \+ 1);$
+^warning: ignoring
+--
+enter-exit.desc with --dump-c: the C program that goto-instrument writes calls
+h once when a function is entered and once when it is left, also when the
+recursive f leaves through a return statement in a block with a local
+variable.
