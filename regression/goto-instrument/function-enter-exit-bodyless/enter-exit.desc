@@ -1,0 +1,26 @@
+CORE
+enter-exit.c
+--function-enter h --function-exit h
+^\[main\.assertion\.1\] line \d+ main is entered: SUCCESS$
+^\[f\.assertion\.1\] line \d+ f is entered once per call: SUCCESS$
+^\[f\.assertion\.2\] line \d+ f is left once per call: SUCCESS$
+^\[main\.assertion\.2\] line \d+ f\(2\) returns 2: SUCCESS$
+^\[main\.assertion\.3\] line \d+ paths is entered and left once on each path: SUCCESS$
+^\[main\.assertion\.4\] line \d+ a call through a function pointer enters and leaves once: SUCCESS$
+^\s+CALL h\(.*"spin"
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^Invariant check failed
+^warning: ignoring
+--
+With the same function h for --function-enter and --function-exit, h is
+called once when a function is entered and once when it is left: in each call
+of the recursive f, which leaves through one of two return statements; on
+each of the three paths out of paths (a return statement, a goto to the end
+of the body, the end of the body); and when paths is called through a
+function pointer. spin never returns, so the call of h at its end is
+unreachable, but it is inserted all the same. h used to be called also before
+each SET_RETURN_VALUE instruction, so that each return statement of f called
+it twice, and f.assertion.2 and main.assertion.2 failed.

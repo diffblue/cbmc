@@ -125,50 +125,20 @@ void function_exit(
     if(!gf_entry.second.body_available())
       continue;
 
-    // patch in a call to `id' at the exit points
+    // patch in a call to `id' at the exit point
     goto_programt &body = gf_entry.second.body;
 
     // make sure we have END_OF_FUNCTION
-    if(body.instructions.empty() ||
-       !body.instructions.back().is_end_function())
-    {
+    if(!body.instructions.back().is_end_function())
       body.add(goto_programt::make_end_function());
-    }
 
-    Forall_goto_program_instructions(i_it, body)
-    {
-      if(i_it->is_set_return_value())
-      {
-        goto_programt::instructiont call = goto_programt::make_function_call(
-          function_to_call(goto_model.symbol_table, id, gf_entry.first));
-        body.insert_before_swap(i_it, call);
-
-        // move on
-        i_it++;
-      }
-    }
-
-    // exiting without return
-    goto_programt::targett last=body.instructions.end();
-    last--;
-    DATA_INVARIANT(last->is_end_function(), "must be end of function");
-
-    // is there already a return?
-    bool has_set_return_value = false;
-
-    if(last!=body.instructions.begin())
-    {
-      goto_programt::targett before_last=last;
-      --before_last;
-      if(before_last->is_set_return_value())
-        has_set_return_value = true;
-    }
-
-    if(!has_set_return_value)
-    {
-      goto_programt::instructiont call = goto_programt::make_function_call(
-        function_to_call(goto_model.symbol_table, id, gf_entry.first));
-      body.insert_before_swap(last, call);
-    }
+    // Each path that leaves the function reaches END_FUNCTION: a
+    // SET_RETURN_VALUE instruction only sets the return value, and goto
+    // conversion follows it by a jump to END_FUNCTION. A single call before
+    // END_FUNCTION is thus made exactly once whenever the function is left.
+    // insert_before_swap makes the jumps to END_FUNCTION reach the call.
+    goto_programt::instructiont call = goto_programt::make_function_call(
+      function_to_call(goto_model.symbol_table, id, gf_entry.first));
+    body.insert_before_swap(body.get_end_function(), call);
   }
 }
