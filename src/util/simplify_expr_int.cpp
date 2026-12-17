@@ -1125,45 +1125,32 @@ simplify_exprt::simplify_shifts(const shift_exprt &expr)
     expr.op().type().id() == ID_unsignedbv ||
     expr.op().type().id() == ID_signedbv || expr.op().type().id() == ID_bv)
   {
+    if(*distance < 0)
+      return unchanged(expr);
+
+    // The operand is a bit pattern of the given width: the back ends fill
+    // the vacated bits of an ashr with the top bit whatever the type.
     const std::size_t width = to_bitvector_type(expr.op().type()).get_width();
 
-    if(expr.id()==ID_lshr)
-    {
-      // this is to guard against large values of distance
-      if(*distance >= width)
-      {
-        return from_integer(0, expr.type());
-      }
-      else if(*distance >= 0)
-      {
-        if(*value < 0)
-          *value += power(2, width);
-        *value /= power(2, *distance);
-        return from_integer(*value, expr.type());
-      }
-    }
-    else if(expr.id()==ID_ashr)
-    {
-      if(*distance >= 0)
-      {
-        // this is to simulate an arithmetic right shift
-        mp_integer new_value = *value >> *distance;
-        return from_integer(new_value, expr.type());
-      }
-    }
-    else if(expr.id()==ID_shl)
-    {
-      // this is to guard against large values of distance
-      if(*distance >= width)
-      {
-        return from_integer(0, expr.type());
-      }
-      else if(*distance >= 0)
-      {
-        *value *= power(2, *distance);
-        return from_integer(*value, expr.type());
-      }
-    }
+    if(width == 0)
+      return unchanged(expr);
+
+    mp_integer new_value;
+
+    if(expr.id() == ID_lshr)
+      new_value = logic_right_shift(*value, *distance, width);
+    else if(expr.id() == ID_ashr)
+      new_value = arith_right_shift(*value, *distance, width);
+    else if(expr.id() == ID_shl)
+      new_value = arith_left_shift(*value, *distance, width);
+    else if(expr.id() == ID_rol)
+      new_value = rotate_left(*value, *distance, width);
+    else if(expr.id() == ID_ror)
+      new_value = rotate_right(*value, *distance, width);
+    else
+      return unchanged(expr);
+
+    return from_integer(new_value, expr.type());
   }
   else if(
     expr.op().type().id() == ID_integer || expr.op().type().id() == ID_natural)
