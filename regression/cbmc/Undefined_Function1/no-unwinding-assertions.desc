@@ -1,0 +1,16 @@
+CORE
+unchanged.c
+--no-unwinding-assertions
+^\*\*\*\* WARNING: no body for function f; its calls are assumed to return a nondeterministic value and to have no other effect$
+^\[main\.assertion\.1\] line 9 g is 0: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+no body for callee
+^warning: ignoring
+--
+With --no-unwinding-assertions cbmc makes no assertion for the call of f,
+which has no body: the call is assumed to change nothing but its return value,
+so "g is 0" holds. cbmc must then warn that f has no body; before, nothing in
+the output named f.
