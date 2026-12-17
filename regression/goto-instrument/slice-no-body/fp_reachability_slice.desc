@@ -1,0 +1,15 @@
+CORE
+fp_reachability_slice.c
+--fp-reachability-slice a
+^\[a\.no-body\.f\] line 5 no body for callee f: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+should_be_sliced_away
+Removing call to f
+^warning: ignoring
+--
+The slicer keeps the call of f, which has no body, on the paths through a, so
+symbolic execution adds the assertion that f has no body. b is not on such a
+path and is sliced away.

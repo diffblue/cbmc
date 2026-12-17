@@ -49,7 +49,9 @@ public:
   ///  \brief Removes the body of all functions except those on the
   /// shortest path or functions
   /// that are reachable from functions on the shortest path within
-  /// N calls, where N is given by the parameter "distance"
+  /// N calls, where N is given by the parameter "distance". Calls of the
+  /// functions whose bodies are removed are replaced by an evaluation of
+  /// their arguments and a nondeterministic assignment to their lhs.
   void doit();
 
   /// \brief Adds a list of functions to the set of functions for the aggressive
