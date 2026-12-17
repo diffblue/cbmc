@@ -16,6 +16,8 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/simplify_expr.h>
 #include <util/std_expr.h>
 
+#include <goto-programs/set_properties.h>
+
 #include <langapi/language_util.h>
 
 #include "goto_symex.h"
@@ -796,20 +798,15 @@ void goto_symext::loop_bound_exceeded(
   statet &state,
   const exprt &guard)
 {
-  const std::string loop_number = std::to_string(state.source.pc->loop_number);
-
   exprt negated_cond = boolean_negate(guard);
 
   if(symex_config.unwinding_assertions)
   {
     // Generate VCC for unwinding assertion.
-    const std::string property_id =
-      id2string(state.source.pc->source_location().get_function()) +
-      ".unwind." + loop_number;
     vcc(
       negated_cond,
-      property_id,
-      "unwinding assertion loop " + loop_number,
+      unwinding_assertion_property_id(*state.source.pc),
+      unwinding_assertion_description(*state.source.pc),
       state);
   }
 

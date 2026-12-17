@@ -1,0 +1,12 @@
+CORE
+main.c
+--unwind 5 --property main.unwind.1
+^Reason: property main\.unwind\.1 unknown$
+^EXIT=1$
+^SIGNAL=0$
+--
+^VERIFICATION
+^warning: ignoring
+--
+There is no loop 1, so there is no such unwinding assertion: the name is
+still rejected.
