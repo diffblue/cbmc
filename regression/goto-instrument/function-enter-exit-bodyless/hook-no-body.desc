@@ -1,0 +1,17 @@
+CORE
+hook-no-body.c
+--function-enter h --function-exit h
+^\s+CALL h\(.*"f"
+^\[main\.assertion\.1\] line \d+ f returns its argument: SUCCESS$
+no body for callee h: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^h /\* h \*/$
+^Invariant check failed
+^warning: ignoring
+--
+A hook without a body is called like one with a body; it is not instrumented
+itself, so it remains without a body, and cbmc reports its calls as calls of
+a function without a body. Control: this passes without the fixes, too.
