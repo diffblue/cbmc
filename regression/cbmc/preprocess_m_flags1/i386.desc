@@ -1,0 +1,10 @@
+CORE
+main.c
+--arch i386
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+unrecognized command-line option
+--
+Like test.desc, for -m32.
