@@ -22,6 +22,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <goto-programs/name_mangler.h>
 
 #include "ansi_c_declaration.h"
+#include "c_qualifiers.h"
 #include "c_storage_spec.h"
 #include "expr2c.h"
 
@@ -792,6 +793,74 @@ static typet *find_auto_typeof(typet &type)
   return nullptr;
 }
 
+/// \return true if the type of a declarator, \p declarator_type, declares
+///   more than a plain identifier with attributes: a pointer, an array or a
+///   function
+static bool has_declarator_type_constructor(const typet &declarator_type)
+{
+  if(declarator_type.id() == ID_merged_type)
+  {
+    for(const auto &subtype : to_type_with_subtypes(declarator_type).subtypes())
+    {
+      if(has_declarator_type_constructor(subtype))
+        return true;
+    }
+    return false;
+  }
+  else
+  {
+    return declarator_type.id() == ID_frontend_pointer ||
+           declarator_type.id() == ID_block_pointer ||
+           declarator_type.id() == ID_array || declarator_type.id() == ID_code;
+  }
+}
+
+void c_typecheck_baset::typecheck_inferred_type(
+  ansi_c_declarationt &declaration,
+  typet &auto_type)
+{
+  // Declarations with several declarators, or with a declarator that is not a
+  // plain identifier, keep the type typeof(<first initializer>) that the
+  // parser gave them.
+  if(declaration.declarators().size() != 1)
+    return;
+
+  ansi_c_declaratort &declarator = declaration.declarator();
+  if(has_declarator_type_constructor(declarator.type()))
+    return;
+
+  exprt &initializer = declarator.value();
+  if(initializer.is_nil())
+    return;
+
+  // The initializer is type checked here, before the declared object, and only
+  // once: type checking it again would re-create any declarations, tags,
+  // enumeration constants or labels in a statement expression.
+  typecheck_expr(initializer);
+
+  // We use "bool" for the result of relational, equality and logical
+  // operators, which have type int in C (C11 6.5.3.3, 6.5.8, 6.5.9, 6.5.13,
+  // 6.5.14); an object declared as __CPROVER_bool keeps its type.
+  if(initializer.is_boolean() && !initializer.get_bool(ID_C_lvalue))
+    initializer = typecast_exprt{initializer, signed_int_type()};
+
+  // As in GCC, the inferred type is the type of the initializer after lvalue
+  // conversion, which removes all qualifiers, and array to pointer conversion;
+  // the type checker has already converted function designators to pointers.
+  typet type = initializer.type();
+  if(type.id() == ID_array)
+    type = pointer_type(to_array_type(type).element_type());
+
+  c_qualifierst::clear(type);
+  type.remove(ID_C_atomic);
+  type.add_source_location() = auto_type.source_location();
+
+  already_typechecked_exprt::make_already_typechecked(initializer);
+
+  auto_type = std::move(type);
+  already_typechecked_typet::make_already_typechecked(auto_type);
+}
+
 void c_typecheck_baset::typecheck_declaration(
   ansi_c_declarationt &declaration)
 {
@@ -808,22 +877,10 @@ void c_typecheck_baset::typecheck_declaration(
     c_storage_spect c_storage_spec(declaration.type());
 
     // GCC's __auto_type: the parser produces `typeof(init) v = init;` with two
-    // copies of the initializer. Typecheck the initializer once and use the
-    // result for both copies: typechecking it twice would re-create any
-    // declarations, tags, enumerators or labels in a statement expression.
+    // copies of the initializer. Typecheck the initializer once and infer the
+    // type from it.
     if(typet *auto_type = find_auto_typeof(declaration.type()))
-    {
-      if(
-        declaration.declarators().size() == 1 &&
-        declaration.declarator().value().is_not_nil())
-      {
-        exprt &init = declaration.declarator().value();
-        typecheck_expr(init);
-        to_unary_expr((exprt &)*auto_type).op() =
-          already_typechecked_exprt{init};
-        already_typechecked_exprt::make_already_typechecked(init);
-      }
-    }
+      typecheck_inferred_type(declaration, *auto_type);
 
     // first typecheck the type of the declaration
     typecheck_type(declaration.type());

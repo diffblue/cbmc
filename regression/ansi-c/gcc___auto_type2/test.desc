@@ -1,0 +1,15 @@
+CORE gcc-only
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+__auto_type took the type of the initializer as typeof does: arrays and
+function designators were not converted to pointers, so that initializing an
+object from an array was an "invalid array initializer", a string literal gave
+a char array, and a function designator gave a function ("function ... is
+initialized with symbol"). GCC 13, 14 and 16 give the types checked here;
+Clang 18 and 20 keep _Atomic for k, whereas CBMC follows GCC in all modes.

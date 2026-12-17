@@ -289,6 +289,13 @@ protected:
 
   // top-level stuff
   void typecheck_declaration(ansi_c_declarationt &);
+  /// Infer the type of a declaration with GCC's `__auto_type` from its
+  /// initializer, which gets type checked here.
+  /// \param declaration: declaration whose type is or contains \p auto_type
+  /// \param [in,out] auto_type: the `typeof` type that the parser created
+  ///   for the type to be inferred, which becomes the inferred type
+  void
+  typecheck_inferred_type(ansi_c_declarationt &declaration, typet &auto_type);
   void typecheck_symbol(symbolt &symbol);
   void typecheck_new_symbol(symbolt &symbol);
   void typecheck_redefinition_type(symbolt &old_symbol, symbolt &new_symbol);
