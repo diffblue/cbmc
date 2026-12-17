@@ -14,7 +14,9 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/c_types.h>
 #include <util/config.h>
 #include <util/cprover_prefix.h>
+#include <util/expr_iterator.h>
 #include <util/expr_util.h>
+#include <util/find_symbols.h>
 #include <util/mathematical_expr.h>
 #include <util/std_types.h>
 #include <util/symbol_table_base.h>
@@ -25,6 +27,8 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "c_qualifiers.h"
 #include "c_storage_spec.h"
 #include "expr2c.h"
+
+#include <algorithm>
 
 std::string c_typecheck_baset::to_string(const exprt &expr)
 {
@@ -866,10 +870,92 @@ void c_typecheck_baset::typecheck_inferred_type(
   type.remove(ID_C_atomic);
   type.add_source_location() = source_location;
 
+  move_array_size_declarations(initializer, type, "__auto_type");
+
   already_typechecked_exprt::make_already_typechecked(initializer);
 
   auto_type = std::move(type);
   already_typechecked_typet::make_already_typechecked(auto_type);
+}
+
+/// \return the identifiers of the objects that \p code declares, also in
+///   nested blocks
+static find_symbols_sett declared_identifiers(const exprt &code)
+{
+  find_symbols_sett result;
+  for(auto it = code.depth_cbegin(); it != code.depth_cend(); ++it)
+  {
+    if(it->id() == ID_code && to_code(*it).get_statement() == ID_decl)
+      result.insert(to_code_frontend_decl(to_code(*it)).get_identifier());
+  }
+  return result;
+}
+
+void c_typecheck_baset::move_array_size_declarations(
+  exprt &initializer,
+  const typet &type,
+  const irep_idt &keyword)
+{
+  find_symbols_sett type_symbols;
+  find_type_and_expr_symbols(type, type_symbols);
+  if(type_symbols.empty())
+    return;
+
+  // typecheck_expr_typecast and typecheck_expr_sizeof put the declarations
+  // of array-size symbols into a statement expression consisting of a
+  // decl_block
+  std::list<codet> moved_code;
+  for(auto it = initializer.depth_begin(); it != initializer.depth_end(); ++it)
+  {
+    if(
+      it->id() != ID_side_effect ||
+      to_side_effect_expr(*it).get_statement() != ID_statement_expression ||
+      it->operands().size() != 1 || to_unary_expr(*it).op().id() != ID_code ||
+      to_code(to_unary_expr(*it).op()).get_statement() != ID_decl_block)
+    {
+      continue;
+    }
+
+    const find_symbols_sett declared =
+      declared_identifiers(to_unary_expr(*it).op());
+    if(std::none_of(
+         declared.begin(),
+         declared.end(),
+         [&type_symbols](const irep_idt &identifier)
+         { return type_symbols.find(identifier) != type_symbols.end(); }))
+    {
+      continue;
+    }
+
+    codet &decl_block = to_code(to_unary_expr(it.mutate()).op());
+    for(auto &statement : decl_block.operands())
+      moved_code.push_back(std::move(to_code(statement)));
+    decl_block.operands().clear();
+  }
+
+  // What remains declared in the initializer is only known after evaluating
+  // it, and cannot be used before the declared object.
+  const find_symbols_sett declared = declared_identifiers(initializer);
+  bool depends_on_initializer = std::any_of(
+    declared.begin(),
+    declared.end(),
+    [&type_symbols](const irep_idt &identifier)
+    { return type_symbols.find(identifier) != type_symbols.end(); });
+  for(const auto &code : moved_code)
+  {
+    for(const auto &identifier : find_symbol_identifiers(code))
+      depends_on_initializer |= declared.find(identifier) != declared.end();
+  }
+
+  if(depends_on_initializer)
+  {
+    throw errort().with_location(initializer.source_location())
+      << "'" << keyword
+      << "' with a variably modified type that depends on declarations in "
+         "the initializer is not supported";
+  }
+
+  clean_code.splice(clean_code.end(), moved_code);
 }
 
 void c_typecheck_baset::typecheck_declaration(
