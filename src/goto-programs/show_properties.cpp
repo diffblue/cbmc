@@ -199,7 +199,7 @@ static void show_properties_json(
   msg.result() << json_result;
 }
 
-static void show_properties(
+void show_properties(
   const namespacet &ns,
   ui_message_handlert &ui_message_handler,
   const goto_functionst &goto_functions,

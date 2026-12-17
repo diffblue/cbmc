@@ -1,0 +1,14 @@
+CORE symex-driven-lazy-loading-expected-failure
+Loop
+--function Loop.f --unwind 20 --property 'java::Loop.f:()V.unwind.0' -cp target/classes
+^\[java::Loop\.f:\(\)V\.unwind\.0\] line 8 unwinding assertion loop 0: SUCCESS$
+^\*\* 0 of 1 failed
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^\[java::Loop\.f:\(\)V\.assertion\.1\]
+^warning: ignoring
+--
+With --unwind 20 symbolic execution unwinds the loop completely and adds no
+unwinding assertion.  The selected property is still reported, and it holds.

@@ -49,6 +49,15 @@ void show_properties(
   ui_message_handlert &ui_message_handler,
   const goto_functionst &goto_functions);
 
+/// Show the properties of \p goto_functions and, after those of each
+/// function, those of the ASSERT instructions that \p further_assertions has
+/// for that function (see the overload taking a goto_modelt).
+void show_properties(
+  const namespacet &ns,
+  ui_message_handlert &ui_message_handler,
+  const goto_functionst &goto_functions,
+  const std::map<irep_idt, goto_programt> &further_assertions);
+
 /// \brief Returns a source_locationt that corresponds
 /// to the property given by an irep_idt.
 /// \param property: irep_idt that identifies property
