@@ -14,6 +14,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <util/irep.h>
 
+#include <map>
 #include <optional>
 
 class json_arrayt;
@@ -32,6 +33,15 @@ class ui_message_handlert;
 
 void show_properties(
   const goto_modelt &,
+  ui_message_handlert &ui_message_handler);
+
+/// Show the properties of \p goto_model and, after those of each function,
+/// those of the ASSERT instructions that \p further_assertions has for that
+/// function: assertions that are not part of the program (such as those that
+/// symbolic execution adds).
+void show_properties(
+  const goto_modelt &goto_model,
+  const std::map<irep_idt, goto_programt> &further_assertions,
   ui_message_handlert &ui_message_handler);
 
 void show_properties(

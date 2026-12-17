@@ -24,6 +24,7 @@ Author: Michael Tautschnig
 #include "shadow_memory.h"
 #include "symex_config.h"
 
+#include <algorithm>
 #include <vector>
 
 /// Whether goto_symext::symex_goto may replace the loop that \p backward_goto
@@ -152,6 +153,30 @@ std::map<irep_idt, symex_assertiont> potential_symex_assertions(
         }
       }
     }
+  }
+
+  return result;
+}
+
+std::map<irep_idt, goto_programt>
+as_goto_programs(const std::map<irep_idt, symex_assertiont> &symex_assertions)
+{
+  std::map<irep_idt, std::vector<const symex_assertiont *>> by_function;
+  for(const auto &entry : symex_assertions)
+    by_function[entry.second.function_id].push_back(&entry.second);
+
+  std::map<irep_idt, goto_programt> result;
+  for(auto &entry : by_function)
+  {
+    std::stable_sort(
+      entry.second.begin(),
+      entry.second.end(),
+      [](const symex_assertiont *a, const symex_assertiont *b)
+      { return a->site->location_number < b->site->location_number; });
+
+    goto_programt &goto_program = result[entry.first];
+    for(const symex_assertiont *symex_assertion : entry.second)
+      goto_program.add(goto_programt::instructiont{symex_assertion->assertion});
   }
 
   return result;

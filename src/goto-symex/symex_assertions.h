@@ -60,4 +60,9 @@ std::map<irep_idt, symex_assertiont> potential_symex_assertions(
   const namespacet &ns,
   const symex_configt &config);
 
+/// The assertions of \p symex_assertions as ASSERT instructions, one goto
+/// program per function, in the order of their sites
+std::map<irep_idt, goto_programt>
+as_goto_programs(const std::map<irep_idt, symex_assertiont> &symex_assertions);
+
 #endif // CPROVER_GOTO_SYMEX_SYMEX_ASSERTIONS_H

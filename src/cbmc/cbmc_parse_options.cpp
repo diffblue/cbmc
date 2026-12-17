@@ -636,7 +636,13 @@ int cbmc_parse_optionst::doit()
   if(cmdline.isset("show-claims") || // will go away
      cmdline.isset("show-properties")) // use this one
   {
-    show_properties(goto_model, ui_message_handler);
+    // also show the assertions that symbolic execution may add
+    const namespacet ns{goto_model.symbol_table};
+    show_properties(
+      goto_model,
+      as_goto_programs(potential_symex_assertions(
+        goto_model.goto_functions, ns, symex_configt{options})),
+      ui_message_handler);
     return CPROVER_EXIT_SUCCESS;
   }
 
