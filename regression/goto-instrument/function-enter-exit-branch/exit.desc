@@ -1,0 +1,24 @@
+CORE
+exit.c
+--function-exit h
+^\[f\.assertion\.1\] line \d+ f is not yet left: SUCCESS$
+^\[main\.assertion\.1\] line \d+ f is left: SUCCESS$
+^\[main\.no-body\.k\] line \d+ no body for callee k: FAILURE$
+^\[main\.no-body\.g\] line \d+ no body for callee g: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^Invariant check failed
+^warning: ignoring
+--
+goto-instrument --function-exit h inserts a call of h before the end of every
+function that has a body. g and k are declared but have no body: they are left
+alone, so that their calls remain calls of functions without a body, which
+cbmc reports. Inserting the call into them gave each of them a body consisting
+of that call and END_FUNCTION, without an identifier for the parameter of g,
+so that the goto-instrument run that prints the program and cbmc stopped with
+an invariant failure ("identifier  was not found", looked up by
+local_bitvector_analysist::is_tracked via goto_check_c); without g, k got a
+body and its no-body check disappeared. f has no return statement, so that
+this test does not depend on exit-return.desc.

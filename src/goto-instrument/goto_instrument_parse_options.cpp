@@ -1989,7 +1989,7 @@ void goto_instrument_parse_optionst::help()
     " of variables with static lifetime matching regex {ur}\n"
     " {y--function-enter} {uf}, {y--function-exit} {uf}, {y--branch} {uf} \t"
     " instruments a call to {uf} at the beginning, the exit, or a branch point,"
-    " respectively\n"
+    " respectively (functions with a body only)\n"
     " {y--splice-call} {ucaller},{ucallee} \t prepends a call to {ucallee} in"
     " the body of {ucaller}\n"
     " {y--check-call-sequence} {useq} \t instruments checks to assert that all"

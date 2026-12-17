@@ -1,0 +1,14 @@
+CORE
+exit-body.c
+--function-exit h
+^\[f\.assertion\.1\] line \d+ f is not yet left: SUCCESS$
+^\[main\.assertion\.1\] line \d+ f is left: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Control for exit.desc: --function-exit h calls h at the exit of each
+function other than h, here once when f, which has no return statement,
+is left.

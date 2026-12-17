@@ -89,6 +89,12 @@ void function_enter(
     if(gf_entry.first == id)
       continue;
 
+    // a function without a body has no entry point to instrument; it must
+    // remain without a body so that cbmc can add a library model for it or
+    // report calls of it
+    if(!gf_entry.second.body_available())
+      continue;
+
     // patch in a call to `id' at the entry point
     goto_programt &body = gf_entry.second.body;
 
@@ -112,6 +118,11 @@ void function_exit(
     // don't instrument the function to be called,
     // or otherwise this will be recursive
     if(gf_entry.first == id)
+      continue;
+
+    // a function without a body has no exit point to instrument, see
+    // function_enter
+    if(!gf_entry.second.body_available())
       continue;
 
     // patch in a call to `id' at the exit points

@@ -1,5 +1,5 @@
 CORE
-main.c
+enter-name.c
 --function-enter marker _ --pointer-check
 ^EXIT=0$
 ^SIGNAL=0$
