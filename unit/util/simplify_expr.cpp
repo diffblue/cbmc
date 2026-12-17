@@ -234,6 +234,57 @@ TEST_CASE("Simplify shift", "[core][util]")
   REQUIRE(
     simplify_expr(lshr_exprt(from_integer(-4, signedbv_typet(8)), 1), ns) ==
     from_integer(126, signedbv_typet(8)));
+
+  // ashr fills with the top bit of the pattern, whatever the type
+  REQUIRE(
+    simplify_expr(ashr_exprt(from_integer(0x80, unsignedbv_typet(8)), 1), ns) ==
+    from_integer(0xc0, unsignedbv_typet(8)));
+
+  const bv_typet bv8{8};
+  REQUIRE(
+    simplify_expr(
+      ashr_exprt(constant_exprt(integer2bvrep(0x90, 8), bv8), 4), ns) ==
+    constant_exprt(integer2bvrep(0xf9, 8), bv8));
+
+  REQUIRE(
+    simplify_expr(shl_exprt(from_integer(0x40, signedbv_typet(8)), 1), ns) ==
+    from_integer(-128, signedbv_typet(8)));
+
+  REQUIRE(
+    simplify_expr(shl_exprt(from_integer(5, unsignedbv_typet(8)), 8), ns) ==
+    from_integer(0, unsignedbv_typet(8)));
+
+  REQUIRE(
+    simplify_expr(ashr_exprt(from_integer(-4, signedbv_typet(8)), 100), ns) ==
+    from_integer(-1, signedbv_typet(8)));
+
+  const unsignedbv_typet u128{128};
+  REQUIRE(
+    simplify_expr(shl_exprt(from_integer(3, u128), 127), ns) ==
+    from_integer(power(2, 127), u128));
+}
+
+TEST_CASE("Simplify rotate", "[core][util]")
+{
+  const unsignedbv_typet u8{8};
+  const auto rotate = [](irep_idt id, const exprt &op, std::size_t d)
+  {
+    return simplify_expr(
+      binary_exprt(op, id, from_integer(d, unsignedbv_typet(8)), op.type()),
+      empty_namespace);
+  };
+
+  REQUIRE(rotate(ID_ror, from_integer(0xcf, u8), 5) == from_integer(0x7e, u8));
+  REQUIRE(rotate(ID_rol, from_integer(0xcf, u8), 5) == from_integer(0xf9, u8));
+  REQUIRE(rotate(ID_rol, from_integer(0xcf, u8), 8) == from_integer(0xcf, u8));
+  REQUIRE(rotate(ID_ror, from_integer(0xcf, u8), 13) == from_integer(0x7e, u8));
+  REQUIRE(
+    rotate(ID_rol, from_integer(-128, signedbv_typet(8)), 1) ==
+    from_integer(1, signedbv_typet(8)));
+
+  // a symbolic operand is left alone
+  const symbol_exprt x("x", u8);
+  REQUIRE(rotate(ID_rol, x, 3).id() == ID_rol);
 }
 
 TEST_CASE("Simplify dynamic object comparison", "[core][util]")
