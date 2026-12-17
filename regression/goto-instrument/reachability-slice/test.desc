@@ -1,9 +1,15 @@
 CORE
 main.c
 --reachability-slice
-Removing call to undefined_function, which has no body
+^\[a\.no-body\.undefined_function\] line 7 no body for callee undefined_function: FAILURE$
+^\[main\.assertion\.1\] line 19 reach me: FAILURE$
 ^VERIFICATION FAILED$
 ^EXIT=10$
 ^SIGNAL=0$
 --
 should_be_sliced_away
+Removing call to undefined_function
+--
+The slicer keeps the call of undefined_function, which has no body, and the
+code of a before it; symbolic execution adds the assertion that the callee has
+no body. b, called after the assertion, is sliced away.
