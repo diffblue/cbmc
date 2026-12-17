@@ -819,19 +819,25 @@ void c_typecheck_baset::typecheck_inferred_type(
   ansi_c_declarationt &declaration,
   typet &auto_type)
 {
-  // Declarations with several declarators, or with a declarator that is not a
-  // plain identifier, keep the type typeof(<first initializer>) that the
-  // parser gave them.
+  const source_locationt source_location = auto_type.source_location();
+
+  // GCC's constraints, with GCC's messages
   if(declaration.declarators().size() != 1)
-    return;
+  {
+    throw errort().with_location(source_location)
+      << "'__auto_type' may only be used with a single declarator";
+  }
 
   ansi_c_declaratort &declarator = declaration.declarator();
   if(has_declarator_type_constructor(declarator.type()))
-    return;
+  {
+    throw errort().with_location(source_location)
+      << "'__auto_type' requires a plain identifier as declarator";
+  }
 
   exprt &initializer = declarator.value();
-  if(initializer.is_nil())
-    return;
+  DATA_INVARIANT(
+    initializer.is_not_nil(), "the grammar requires an initializer");
 
   // The initializer is type checked here, before the declared object, and only
   // once: type checking it again would re-create any declarations, tags,
@@ -848,12 +854,17 @@ void c_typecheck_baset::typecheck_inferred_type(
   // conversion, which removes all qualifiers, and array to pointer conversion;
   // the type checker has already converted function designators to pointers.
   typet type = initializer.type();
-  if(type.id() == ID_array)
+  if(type.id() == ID_c_bit_field)
+  {
+    throw errort().with_location(source_location)
+      << "'__auto_type' used with a bit-field initializer";
+  }
+  else if(type.id() == ID_array)
     type = pointer_type(to_array_type(type).element_type());
 
   c_qualifierst::clear(type);
   type.remove(ID_C_atomic);
-  type.add_source_location() = auto_type.source_location();
+  type.add_source_location() = source_location;
 
   already_typechecked_exprt::make_already_typechecked(initializer);
 
