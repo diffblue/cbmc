@@ -52,6 +52,12 @@ bool boolbvt::type_conversion(
       c_bit_field_replacement_type(to_c_bit_field_type(dest_type), ns),
       dest);
 
+  // The signedness checks below inspect the underlying type of a c_enum
+  // source, which a c_enum_tag only refers to.
+  if(src_type.id() == ID_c_enum_tag)
+    return type_conversion(
+      ns.follow_tag(to_c_enum_tag_type(src_type)), src, dest_type, dest);
+
   std::size_t src_width = src.size();
   std::size_t dest_width = boolbv_width(dest_type);
 
