@@ -8,3 +8,7 @@ main.c
 ^warning: ignoring
 ^CONVERSION ERROR$
 redeclaration of
+--
+Nested __auto_type declarations in GCC statement expressions: the initializer
+of each is type checked only once, so that the objects declared in the
+statement expressions are not redeclared.
