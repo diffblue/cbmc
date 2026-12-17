@@ -1,0 +1,12 @@
+CORE no-new-smt gcc-only
+fixedbv.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Integer-to-fixedbv conversion of enumerations with an unsigned underlying type
+must zero-extend. The incremental SMT2 back end does not implement casts to
+fixedbv.
