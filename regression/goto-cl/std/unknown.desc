@@ -1,0 +1,13 @@
+CORE
+main.ii
+/std:c++98 --verbosity 2 /c /Founknown.obj
+^unknown language standard c\+\+98$
+^EXIT=0$
+^SIGNAL=0$
+--
+^PARSING ERROR$
+^CONVERSION ERROR$
+--
+Visual Studio has no /std:c++98. An unknown value gives a warning and leaves
+the default of Visual Studio, C++14, in place; it used to leave C++98 on hosts
+other than Windows.

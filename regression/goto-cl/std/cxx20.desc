@@ -1,0 +1,14 @@
+CORE
+main.ii
+/std:c++20 --verbosity 2 /c /Focxx20.obj
+^/std:c\+\+20: C\+\+ standards after C\+\+17 are not supported, using C\+\+17$
+^EXIT=0$
+^SIGNAL=0$
+--
+^unknown language standard
+^PARSING ERROR$
+^CONVERSION ERROR$
+--
+/std:c++20 selects C++17, the newest C++ standard that CBMC knows, with a
+warning. It used to be unknown, which left the C++ standard at C++98 on hosts
+other than Windows.

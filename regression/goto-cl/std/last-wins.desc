@@ -1,0 +1,12 @@
+CORE
+c23.i
+/std:c17 /std:clatest --verbosity 2 /c /Folast-wins.obj
+^EXIT=0$
+^SIGNAL=0$
+--
+^unknown language standard
+^PARSING ERROR$
+^CONVERSION ERROR$
+--
+As in cl, the last /std option wins: C23, in which typeof and thread_local
+are keywords.

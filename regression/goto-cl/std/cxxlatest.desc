@@ -1,0 +1,14 @@
+CORE
+main.ii
+/std:c++latest --verbosity 2 /c /Focxxlatest.obj
+^/std:c\+\+latest: C\+\+ standards after C\+\+17 are not supported, using C\+\+17$
+^EXIT=0$
+^SIGNAL=0$
+--
+^unknown language standard
+^PARSING ERROR$
+^CONVERSION ERROR$
+--
+/std:c++latest (C++26 draft features with cl 19.51) selects C++17, the newest
+C++ standard that CBMC knows, with a warning. It used to select C++14 without
+a warning.
