@@ -1,0 +1,11 @@
+CORE no-new-smt
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The read of p[0] at byte offset i * 16 + 8 into a used to be resolved as
+a[0].node[i * 16], an index past that member, giving an unconstrained value.

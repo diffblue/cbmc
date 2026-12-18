@@ -768,6 +768,70 @@ std::optional<exprt> get_subexpression_at_offset(
       const bytest elem_size_bytes =
         bits_to_bytes_trunc(*elem_size_bits, config.ansi_c.char_width);
 
+      // If we have an offset K * i + C or C + K * i (where K is a multiple of
+      // the element size and C is a constant) then K * i selects the element:
+      // index the array with K / elem_size * i + C / elem_size and recurse
+      // into that element with offset C % elem_size.  This has to come before
+      // looking at the member at offset C below: for C + K * i that member
+      // is within element 0, and K * i would wrongly index into it rather
+      // than into this array.  An offset K * i + x with a non-constant x
+      // recurses into the element with x, as before.
+      if(offset.id() == ID_plus && offset.operands().size() == 2)
+      {
+        const plus_exprt &offset_plus = to_plus_expr(offset);
+        for(std::size_t m = 0; m < 2; ++m)
+        {
+          const exprt &mul_op = offset_plus.operands()[m];
+          if(!is_multiplication_by_constant(mul_op))
+            continue;
+          const mult_exprt &mul = to_mult_expr(mul_op);
+          const auto &const_factor = numeric_cast_v<bytest>(
+            to_constant_expr(mul.op0().is_constant() ? mul.op0() : mul.op1()));
+          if(const_factor % elem_size_bytes != bytest{0})
+            continue;
+          const exprt &other_factor =
+            mul.op0().is_constant() ? mul.op1() : mul.op0();
+          const exprt &rest = offset_plus.operands()[1 - m];
+          const auto rest_bytes = numeric_cast<bytest>(rest);
+          if(!rest_bytes.has_value() && m != 0)
+            continue;
+
+          exprt index = mult_exprt{
+            other_factor,
+            from_integer(const_factor / elem_size_bytes, other_factor.type())};
+
+          if(rest_bytes.has_value())
+          {
+            if(*rest_bytes < bytest{0})
+              return {};
+            if(*rest_bytes >= elem_size_bytes)
+            {
+              index = plus_exprt{
+                index,
+                from_integer(
+                  *rest_bytes / elem_size_bytes, other_factor.type())};
+            }
+            return get_subexpression_at_offset(
+              index_exprt{
+                expr,
+                typecast_exprt::conditional_cast(
+                  index, array_type->index_type())},
+              *rest_bytes % elem_size_bytes,
+              target_type,
+              ns);
+          }
+
+          return get_subexpression_at_offset(
+            index_exprt{
+              expr,
+              typecast_exprt::conditional_cast(
+                index, array_type->index_type())},
+            rest,
+            target_type,
+            ns);
+        }
+      }
+
       // If we have an offset C + x (where C is a constant) we can try to
       // recurse by first looking at the member at offset C.
       if(
@@ -796,38 +860,6 @@ std::optional<exprt> get_subexpression_at_offset(
             target_type,
             ns);
         }
-      }
-      // If we have an offset that is a sum of multiplications of the form K * i
-      // or i * K (where K is a constant) then try to recurse while removing one
-      // element from this sum.
-      else if(
-        offset.id() == ID_plus && offset.operands().size() == 2 &&
-        is_multiplication_by_constant(to_multi_ary_expr(offset).op0()))
-      {
-        const plus_exprt &offset_plus = to_plus_expr(offset);
-        const mult_exprt &mul = to_mult_expr(offset_plus.op0());
-        const exprt &remaining_offset = offset_plus.op1();
-        const auto &const_factor = numeric_cast_v<bytest>(
-          to_constant_expr(mul.op0().is_constant() ? mul.op0() : mul.op1()));
-        const exprt &other_factor =
-          mul.op0().is_constant() ? mul.op1() : mul.op0();
-
-        if(const_factor % elem_size_bytes != bytest{0})
-        {
-          return {};
-        }
-
-        exprt index = mult_exprt{
-          other_factor,
-          from_integer(const_factor / elem_size_bytes, other_factor.type())};
-
-        return get_subexpression_at_offset(
-          index_exprt{
-            expr,
-            typecast_exprt::conditional_cast(index, array_type->index_type())},
-          remaining_offset,
-          target_type,
-          ns);
       }
 
       // give up if the offset expression isn't of the form K * i or i * K
