@@ -108,6 +108,17 @@ static void remove_vector(exprt &expr)
     return;
   }
 
+  // The C front-end turns casts between a vector and a scalar into bit casts
+  // (see c_typecheck_baset::typecheck_expr_typecast), so that a typecast from
+  // a vector has a vector type or discards the vector, as `(void)v` does.
+  // Once the vector is an array, a typecast to a scalar would be meaningless.
+  DATA_INVARIANT_WITH_DIAGNOSTICS(
+    expr.id() != ID_typecast ||
+      to_typecast_expr(expr).op().type().id() != ID_vector ||
+      expr.type().id() == ID_vector || expr.type().id() == ID_empty,
+    "a typecast from a vector has a vector type or void",
+    irep_pretty_diagnosticst{expr});
+
   Forall_operands(it, expr)
     remove_vector(*it);
 
