@@ -236,7 +236,7 @@ SCENARIO(
     {
       ASSUME_TRUE(x, ID_lt, y, environment, ns);
 
-      EXPECT_RESULT(x, val2, val3, y, val2, val5, environment, ns);
+      EXPECT_RESULT(x, val2, val3, y, val3, val5, environment, ns);
     }
   }
   WHEN(" x < y when x = [ 1, 5 ], y = [ 2, 3 ]")
@@ -248,7 +248,7 @@ SCENARIO(
     {
       ASSUME_TRUE(x, ID_lt, y, environment, ns);
 
-      EXPECT_RESULT(x, val1, val3, y, val2, val3, environment, ns);
+      EXPECT_RESULT(x, val1, val2, y, val2, val3, environment, ns);
     }
   }
   WHEN(" x < y when x = [ 2, 5 ], y = [ 1, 3 ]")
@@ -260,7 +260,7 @@ SCENARIO(
     {
       ASSUME_TRUE(x, ID_lt, y, environment, ns);
 
-      EXPECT_RESULT(x, val2, val3, y, val2, val3, environment, ns);
+      EXPECT_RESULT(x, val2, val2, y, val3, val3, environment, ns);
     }
   }
   WHEN(" x < y when x = { 2, 3 }, y = { 1, [2, 5] }")
@@ -278,7 +278,7 @@ SCENARIO(
         x,
         {val2, val3},
         y,
-        {constant_interval_exprt(val2, val5)},
+        {constant_interval_exprt(val3, val5)},
         environment,
         ns);
     }
@@ -296,7 +296,7 @@ SCENARIO(
 
       EXPECT_RESULT(
         x,
-        {val1, constant_interval_exprt(val2, val3)},
+        {val1, constant_interval_exprt(val2, val2)},
         y,
         {val2, val3},
         environment,
@@ -318,9 +318,9 @@ SCENARIO(
 
       EXPECT_RESULT(
         x,
-        {constant_interval_exprt(val2, val3)},
+        {constant_interval_exprt(val2, val2)},
         y,
-        {constant_interval_exprt(val2, val3)},
+        {constant_interval_exprt(val3, val3)},
         environment,
         ns);
     }
@@ -337,7 +337,7 @@ SCENARIO(
       ASSUME_TRUE(x, ID_lt, y, environment, ns);
 
       EXPECT_RESULT(
-        x, min_value_exprt(type), val5, y, val1, val5, environment, ns);
+        x, min_value_exprt(type), val4, y, val1, val5, environment, ns);
     }
   }
 
@@ -352,7 +352,7 @@ SCENARIO(
       ASSUME_TRUE(x, ID_lt, y, environment, ns);
 
       EXPECT_RESULT(
-        x, val1, val5, y, val1, max_value_exprt(type), environment, ns);
+        x, val1, val5, y, val2, max_value_exprt(type), environment, ns);
     }
   }
 
@@ -426,7 +426,7 @@ SCENARIO(
     {
       ASSUME_TRUE(y, ID_gt, x, environment, ns);
 
-      EXPECT_RESULT(x, val2, val3, y, val2, val5, environment, ns);
+      EXPECT_RESULT(x, val2, val3, y, val3, val5, environment, ns);
     }
   }
   WHEN(" y > x when x = [ 1, 5 ], y = [ 2, 3 ]")
@@ -438,7 +438,7 @@ SCENARIO(
     {
       ASSUME_TRUE(y, ID_gt, x, environment, ns);
 
-      EXPECT_RESULT(x, val1, val3, y, val2, val3, environment, ns);
+      EXPECT_RESULT(x, val1, val2, y, val2, val3, environment, ns);
     }
   }
   WHEN(" y > x when x = [ 2, 5 ], y = [ 1, 3 ]")
@@ -450,7 +450,7 @@ SCENARIO(
     {
       ASSUME_TRUE(y, ID_gt, x, environment, ns);
 
-      EXPECT_RESULT(x, val2, val3, y, val2, val3, environment, ns);
+      EXPECT_RESULT(x, val2, val2, y, val3, val3, environment, ns);
     }
   }
 
@@ -469,7 +469,7 @@ SCENARIO(
         x,
         {val2, val3},
         y,
-        {constant_interval_exprt(val2, val5)},
+        {constant_interval_exprt(val3, val5)},
         environment,
         ns);
     }
@@ -487,7 +487,7 @@ SCENARIO(
 
       EXPECT_RESULT(
         x,
-        {val1, constant_interval_exprt(val2, val3)},
+        {val1, constant_interval_exprt(val2, val2)},
         y,
         {val2, val3},
         environment,
@@ -509,9 +509,9 @@ SCENARIO(
 
       EXPECT_RESULT(
         x,
-        {constant_interval_exprt(val2, val3)},
+        {constant_interval_exprt(val2, val2)},
         y,
-        {constant_interval_exprt(val2, val3)},
+        {constant_interval_exprt(val3, val3)},
         environment,
         ns);
     }
@@ -535,9 +535,9 @@ SCENARIO(
 
       EXPECT_RESULT(
         x,
-        {constant_interval_exprt(val2, val3)},
+        {constant_interval_exprt(val2, val2)},
         y,
-        {constant_interval_exprt(val2, val3)},
+        {constant_interval_exprt(val3, val3)},
         environment,
         ns);
     }

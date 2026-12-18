@@ -6,6 +6,7 @@
 
 \*******************************************************************/
 
+#include <util/arith_tools.h>
 #include <util/expr_util.h>
 #include <util/namespace.h>
 #include <util/simplify_expr.h>
@@ -781,9 +782,25 @@ exprt assume_noteq(
   return false_exprt();
 }
 
+/// The bound of the values that satisfy a relation with \p bound: for a strict
+/// relation over integers (\p strict), the next value in \p direction (-1 or 1)
+/// if \p bound is a constant, and \p bound itself otherwise.
+static exprt adjust_bound(const exprt &bound, bool strict, int direction)
+{
+  if(!strict || !bound.is_constant())
+    return bound;
+
+  const auto value = numeric_cast<mp_integer>(bound);
+  if(!value.has_value())
+    return bound;
+
+  return from_integer(*value + direction, bound.type());
+}
+
 exprt assume_less_than_unbounded(
   abstract_environmentt &env,
   const left_and_right_valuest &operands,
+  const bool strict,
   const namespacet &ns)
 {
   if(operands.left->is_top() && is_assignable(operands.lhs))
@@ -791,7 +808,7 @@ exprt assume_less_than_unbounded(
     // TOP < x, so prune range is min->right.upper
     auto pruned_expr = constant_interval_exprt(
       min_value_exprt(operands.left->type()),
-      operands.right_interval().get_upper(),
+      adjust_bound(operands.right_interval().get_upper(), strict, -1),
       operands.left->type());
     auto constrained =
       std::make_shared<interval_abstract_valuet>(pruned_expr, env, ns);
@@ -801,7 +818,7 @@ exprt assume_less_than_unbounded(
   {
     // x < TOP, so prune range is left.lower->max
     auto pruned_expr = constant_interval_exprt(
-      operands.left_interval().get_lower(),
+      adjust_bound(operands.left_interval().get_lower(), strict, 1),
       max_value_exprt(operands.right->type()),
       operands.right->type());
     auto constrained =
@@ -821,8 +838,13 @@ exprt assume_less_than(
   if(operands.are_bad())
     return nil_exprt();
 
+  // A strict relation over integers excludes the bound itself.
+  const bool strict =
+    expr.id() == ID_lt &&
+    constant_interval_exprt::is_int(to_binary_expr(expr).lhs().type());
+
   if(operands.has_top())
-    return assume_less_than_unbounded(env, operands, ns);
+    return assume_less_than_unbounded(env, operands, strict, ns);
 
   auto left_interval = operands.left_interval();
   auto right_interval = operands.right_interval();
@@ -838,7 +860,7 @@ exprt assume_less_than(
     if(is_assignable(operands.lhs))
     {
       auto pruned_upper = constant_interval_exprt::get_min(
-        left_interval.get_upper(), right_upper);
+        left_interval.get_upper(), adjust_bound(right_upper, strict, -1));
       auto constrained =
         as_value(operands.left)->constrain(left_lower, pruned_upper);
       prune_assign(env, operands.left, operands.lhs, constrained, ns);
@@ -846,7 +868,7 @@ exprt assume_less_than(
     if(is_assignable(operands.rhs))
     {
       auto pruned_lower = constant_interval_exprt::get_max(
-        left_lower, right_interval.get_lower());
+        adjust_bound(left_lower, strict, 1), right_interval.get_lower());
       auto constrained =
         as_value(operands.right)->constrain(pruned_lower, right_upper);
       prune_assign(env, operands.right, operands.rhs, constrained, ns);
