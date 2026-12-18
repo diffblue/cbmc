@@ -12,6 +12,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/c_types.h>
 #include <util/config.h>
 #include <util/message.h>
+#include <util/namespace.h>
 #include <util/pointer_expr.h>
 #include <util/symbol_table_base.h>
 
@@ -50,6 +51,286 @@ exprt::operandst build_function_environment(
   }
 
   return main_arguments;
+}
+
+/// Whether the argument count `argc` can be passed to a parameter of `main`
+/// of type \p type
+static bool is_argc_parameter_type(const typet &type)
+{
+  return type.id() == ID_signedbv || type.id() == ID_unsignedbv ||
+         type.id() == ID_c_bool || type.id() == ID_c_enum_tag;
+}
+
+/// Add the symbol `argc'`, the argument count passed to `main`, to
+/// \p symbol_table, and the assumptions on its value to \p init_code.
+/// \param [in,out] init_code: code of the start function
+/// \param [in,out] symbol_table: the symbol table of the program
+/// \param message_handler: the message handler
+/// \return the symbol, or an empty optional if an error was reported
+static std::optional<symbol_exprt> add_argc(
+  code_blockt &init_code,
+  symbol_table_baset &symbol_table,
+  message_handlert &message_handler)
+{
+  symbolt argc_symbol{"argc'", signed_int_type(), ID_C};
+  argc_symbol.base_name = "argc'";
+  argc_symbol.is_static_lifetime = true;
+  argc_symbol.is_lvalue = true;
+
+  auto r = symbol_table.insert(argc_symbol);
+  if(!r.second && r.first != argc_symbol)
+  {
+    messaget message(message_handler);
+    message.error() << "argc already exists but is not usable" << messaget::eom;
+    return {};
+  }
+
+  const symbol_exprt argc = argc_symbol.symbol_expr();
+
+  // Assume argc is at least zero. Note that we don't assume it's
+  // at least one, since this isn't guaranteed, as exemplified by
+  // https://www.qualys.com/2022/01/25/cve-2021-4034/pwnkit.txt
+  // The C standard only guarantees "The value of argc shall be
+  // nonnegative." and "argv[argc] shall be a null pointer."
+  init_code.add(code_assumet{
+    binary_relation_exprt{argc, ID_ge, from_integer(0, argc.type())}});
+
+  if(config.ansi_c.max_argc.has_value())
+  {
+    init_code.add(code_assumet{binary_relation_exprt{
+      argc, ID_le, from_integer(*config.ansi_c.max_argc, argc.type())}});
+  }
+
+  // record argc as an input
+  init_code.add(code_inputt{"argc", argc});
+
+  return argc;
+}
+
+/// Add the symbol `argv'`, the array of `argc + 1` pointers that the argument
+/// vector passed to `main` points to, to \p symbol_table, and the assignment
+/// of a null pointer to `argv'[argc']` to \p init_code.
+/// \param argc: the symbol `argc'`
+/// \param [in,out] init_code: code of the start function
+/// \param [in,out] symbol_table: the symbol table of the program
+/// \param message_handler: the message handler
+/// \return the symbol, or an empty optional if an error was reported
+static std::optional<symbol_exprt> add_argv(
+  const symbol_exprt &argc,
+  code_blockt &init_code,
+  symbol_table_baset &symbol_table,
+  message_handlert &message_handler)
+{
+  // we make the type of this thing an array of pointers
+  // need to add one to the size -- the array is terminated
+  // with NULL
+  const plus_exprt size_expr{argc, from_integer(1, argc.type())};
+  const array_typet argv_type{pointer_type(char_type()), size_expr};
+
+  symbolt argv_symbol{"argv'", argv_type, ID_C};
+  argv_symbol.base_name = "argv'";
+  argv_symbol.is_static_lifetime = true;
+  argv_symbol.is_lvalue = true;
+
+  auto r = symbol_table.insert(argv_symbol);
+  if(!r.second && r.first != argv_symbol)
+  {
+    messaget message(message_handler);
+    message.error() << "argv already exists but is not usable" << messaget::eom;
+    return {};
+  }
+
+  const symbol_exprt argv = argv_symbol.symbol_expr();
+
+  // assign argv[argc] to NULL
+  index_exprt index_expr{
+    argv, typecast_exprt::conditional_cast(argc, argv_type.index_type())};
+  init_code.add(code_frontend_assignt{
+    std::move(index_expr),
+    null_pointer_exprt{to_pointer_type(argv_type.element_type())}});
+  // disable bounds check on that one
+  init_code.statements().back().add_source_location().add_pragma(
+    "disable:bounds-check");
+
+  return argv;
+}
+
+/// Add the symbols `envp_size'` and `envp'`, the array of pointers that the
+/// environment passed to `main` points to, to \p symbol_table, and the
+/// assumptions on them to \p init_code.
+/// \param [in,out] init_code: code of the start function
+/// \param [in,out] symbol_table: the symbol table of the program
+/// \param message_handler: the message handler
+/// \return the symbol `envp'`, or an empty optional if an error was reported
+static std::optional<symbol_exprt> add_envp(
+  code_blockt &init_code,
+  symbol_table_baset &symbol_table,
+  message_handlert &message_handler)
+{
+  symbolt envp_size_symbol{"envp_size'", size_type(), ID_C};
+  envp_size_symbol.base_name = "envp_size'";
+  envp_size_symbol.is_static_lifetime = true;
+  const symbol_exprt envp_size = envp_size_symbol.symbol_expr();
+
+  if(!symbol_table.insert(std::move(envp_size_symbol)).second)
+  {
+    messaget message(message_handler);
+    message.error() << "failed to insert envp_size symbol" << messaget::eom;
+    return {};
+  }
+
+  const array_typet envp_type{pointer_type(char_type()), envp_size};
+  symbolt envp_symbol{"envp'", envp_type, ID_C};
+  envp_symbol.base_name = "envp'";
+  envp_symbol.is_static_lifetime = true;
+  const symbol_exprt envp = envp_symbol.symbol_expr();
+
+  if(!symbol_table.insert(std::move(envp_symbol)).second)
+  {
+    messaget message(message_handler);
+    message.error() << "failed to insert envp symbol" << messaget::eom;
+    return {};
+  }
+
+  // assume envp_size is INTMAX-1
+  const mp_integer max = to_integer_bitvector_type(envp_size.type()).largest();
+  init_code.add(code_assumet{binary_relation_exprt{
+    envp_size, ID_le, from_integer(max - 1, envp_size.type())}});
+
+  // assume envp[envp_size] is NULL
+  index_exprt index_expr{
+    envp, typecast_exprt::conditional_cast(envp_size, envp_type.index_type())};
+  init_code.add(code_assumet{equal_exprt{
+    std::move(index_expr),
+    null_pointer_exprt{to_pointer_type(envp_type.element_type())}}});
+  // disable bounds check on that one
+  init_code.statements().back().add_source_location().add_pragma(
+    "disable:bounds-check");
+
+  return envp;
+}
+
+/// The address of the first element of \p array, converted to \p type
+static exprt
+address_of_first_element(const symbol_exprt &array, const typet &type)
+{
+  index_exprt index_expr{
+    array, from_integer(0, to_array_type(array.type()).index_type())};
+  // disable bounds check on that one
+  index_expr.add_source_location().add_pragma("disable:bounds-check");
+
+  return typecast_exprt::conditional_cast(address_of_exprt{index_expr}, type);
+}
+
+/// Build the arguments of the call of `main` in the start function.
+///
+/// The start-up code of hosted implementations calls `main` with the argument
+/// count, the argument vector and the environment (`argc`, `argv`, `envp`),
+/// whatever parameters `main` is defined with. C11 5.1.2.2.1 lists
+/// `int main(void)` and `int main(int argc, char *argv[])` "or equivalent",
+/// and permits "some other implementation-defined manner"; GCC accepts any
+/// parameters (with -Wmain warnings), Clang accepts e.g. `int main(int argc)`.
+/// So the first three parameters receive `argc`, `argv` and `envp` if their
+/// types permit (an integer type, a pointer type, a pointer type). Any other
+/// parameter receives a nondeterministic value, with a warning.
+/// \param main_symbol: the function `main`
+/// \param [in,out] init_code: code of the start function
+/// \param [out] arguments: the arguments of the call of `main`
+/// \param [in,out] symbol_table: the symbol table of the program
+/// \param message_handler: the message handler
+/// \param object_factory_parameters: configuration parameters for the object
+///   factory
+/// \return true iff an error was reported
+static bool generate_main_arguments(
+  const symbolt &main_symbol,
+  code_blockt &init_code,
+  exprt::operandst &arguments,
+  symbol_table_baset &symbol_table,
+  message_handlert &message_handler,
+  const c_object_factory_parameterst &object_factory_parameters)
+{
+  const code_typet::parameterst &parameters =
+    to_code_type(main_symbol.type).parameters();
+  arguments.resize(parameters.size());
+
+  const bool pass_argc =
+    !parameters.empty() && is_argc_parameter_type(parameters[0].type());
+  const bool pass_argv =
+    parameters.size() >= 2 && parameters[1].type().id() == ID_pointer;
+  const bool pass_envp =
+    parameters.size() >= 3 && parameters[2].type().id() == ID_pointer;
+
+  if(pass_argc || pass_argv)
+  {
+    const auto argc = add_argc(init_code, symbol_table, message_handler);
+    if(!argc.has_value())
+      return true;
+
+    if(pass_argc)
+    {
+      arguments[0] =
+        typecast_exprt::conditional_cast(*argc, parameters[0].type());
+    }
+
+    if(pass_argv)
+    {
+      const auto argv =
+        add_argv(*argc, init_code, symbol_table, message_handler);
+      if(!argv.has_value())
+        return true;
+
+      arguments[1] = address_of_first_element(*argv, parameters[1].type());
+    }
+  }
+
+  if(pass_envp)
+  {
+    const auto envp = add_envp(init_code, symbol_table, message_handler);
+    if(!envp.has_value())
+      return true;
+
+    arguments[2] = address_of_first_element(*envp, parameters[2].type());
+  }
+
+  code_typet::parameterst other_parameters;
+  std::vector<std::size_t> other_positions;
+  for(std::size_t i = 0; i < parameters.size(); ++i)
+  {
+    if((i == 0 && pass_argc) || (i == 1 && pass_argv) || (i == 2 && pass_envp))
+      continue;
+
+    other_parameters.push_back(parameters[i]);
+    if(other_parameters.back().get_base_name().empty())
+      other_parameters.back().set_base_name("argument#" + std::to_string(i));
+    other_positions.push_back(i);
+  }
+
+  if(other_parameters.empty())
+    return false;
+
+  messaget message(message_handler);
+  message.warning().source_location = main_symbol.location;
+  message.warning() << "'main' with signature '"
+                    << type2c(main_symbol.type, namespacet{symbol_table})
+                    << "' found, which is not one of:\n"
+                    << "   int main(void)\n"
+                    << "   int main(int argc, char *argv[])\n"
+                    << "   int main(int argc, char *argv[], char *envp[])\n"
+                    << "using nondeterministic values for parameter"
+                    << (other_parameters.size() == 1 ? " " : "s ");
+  for(std::size_t i = 0; i < other_parameters.size(); ++i)
+  {
+    message.warning() << (i == 0 ? "'" : ", '")
+                      << other_parameters[i].get_base_name() << '\'';
+  }
+  message.warning() << messaget::eom;
+
+  const exprt::operandst other_arguments = build_function_environment(
+    other_parameters, init_code, symbol_table, object_factory_parameters);
+  for(std::size_t i = 0; i < other_positions.size(); ++i)
+    arguments[other_positions[i]] = other_arguments[i];
+
+  return false;
 }
 
 void record_function_outputs(
@@ -237,264 +518,14 @@ bool generate_ansi_c_start_function(
 
   if(symbol.name==ID_main)
   {
-    if(parameters.empty())
+    if(generate_main_arguments(
+         symbol,
+         init_code,
+         call_main.arguments(),
+         symbol_table,
+         message_handler,
+         object_factory_parameters))
     {
-      // ok
-    }
-    // The C standard (and any related architecture descriptions) enforces an
-    // order of parameters. The user, however, may supply arbitrary
-    // (syntactically valid) C code, even one that does not respect the calling
-    // conventions set out in the C standard. If the user does supply such code,
-    // then we can only tell them that they got it wrong, which is what we do
-    // via the error message in the else branch of this code.
-    else if(
-      parameters.size() >= 2 && parameters[1].type().id() == ID_pointer &&
-      (parameters.size() == 2 ||
-       (parameters.size() == 3 && parameters[2].type().id() == ID_pointer)))
-    {
-      namespacet ns(symbol_table);
-
-      {
-        symbolt argc_symbol{"argc'", signed_int_type(), ID_C};
-        argc_symbol.base_name = "argc'";
-        argc_symbol.is_static_lifetime = true;
-        argc_symbol.is_lvalue = true;
-
-        auto r = symbol_table.insert(argc_symbol);
-        if(!r.second && r.first != argc_symbol)
-        {
-          messaget message(message_handler);
-          message.error() << "argc already exists but is not usable"
-                          << messaget::eom;
-          return true;
-        }
-      }
-
-      const symbolt &argc_symbol = ns.lookup("argc'");
-
-      {
-        // we make the type of this thing an array of pointers
-        // need to add one to the size -- the array is terminated
-        // with NULL
-        const exprt one_expr = from_integer(1, argc_symbol.type);
-        const plus_exprt size_expr(argc_symbol.symbol_expr(), one_expr);
-        const array_typet argv_type(pointer_type(char_type()), size_expr);
-
-        symbolt argv_symbol{"argv'", argv_type, ID_C};
-        argv_symbol.base_name = "argv'";
-        argv_symbol.is_static_lifetime = true;
-        argv_symbol.is_lvalue = true;
-
-        auto r = symbol_table.insert(argv_symbol);
-        if(!r.second && r.first != argv_symbol)
-        {
-          messaget message(message_handler);
-          message.error() << "argv already exists but is not usable"
-                          << messaget::eom;
-          return true;
-        }
-      }
-
-      const symbolt &argv_symbol=ns.lookup("argv'");
-      const array_typet &argv_array_type = to_array_type(argv_symbol.type);
-
-      {
-        // Assume argc is at least zero. Note that we don't assume it's
-        // at least one, since this isn't guaranteed, as exemplified by
-        // https://www.qualys.com/2022/01/25/cve-2021-4034/pwnkit.txt
-        // The C standard only guarantees "The value of argc shall be
-        // nonnegative." and "argv[argc] shall be a null pointer."
-        exprt zero = from_integer(0, argc_symbol.type);
-
-        binary_relation_exprt ge(
-          argc_symbol.symbol_expr(), ID_ge, std::move(zero));
-
-        init_code.add(code_assumet(std::move(ge)));
-      }
-
-      if(config.ansi_c.max_argc.has_value())
-      {
-        exprt bound_expr =
-          from_integer(*config.ansi_c.max_argc, argc_symbol.type);
-
-        binary_relation_exprt le(
-          argc_symbol.symbol_expr(), ID_le, std::move(bound_expr));
-
-        init_code.add(code_assumet(std::move(le)));
-      }
-
-      // record argc as an input
-      init_code.add(code_inputt{"argc", argc_symbol.symbol_expr()});
-
-      if(parameters.size()==3)
-      {
-        {
-          symbolt envp_size_symbol{"envp_size'", size_type(), ID_C};
-          envp_size_symbol.base_name = "envp_size'";
-          envp_size_symbol.is_static_lifetime = true;
-
-          if(!symbol_table.insert(std::move(envp_size_symbol)).second)
-          {
-            messaget message(message_handler);
-            message.error()
-              << "failed to insert envp_size symbol" << messaget::eom;
-            return true;
-          }
-        }
-
-        const symbolt &envp_size_symbol=ns.lookup("envp_size'");
-
-        {
-          symbolt envp_symbol{
-            "envp'",
-            array_typet(
-              pointer_type(char_type()), envp_size_symbol.symbol_expr()),
-            ID_C};
-          envp_symbol.base_name = "envp'";
-          envp_symbol.is_static_lifetime = true;
-
-          if(!symbol_table.insert(std::move(envp_symbol)).second)
-          {
-            messaget message(message_handler);
-            message.error() << "failed to insert envp symbol" << messaget::eom;
-            return true;
-          }
-        }
-
-        // assume envp_size is INTMAX-1
-        const mp_integer max =
-          to_integer_bitvector_type(envp_size_symbol.type).largest();
-
-        exprt max_minus_one=from_integer(max-1, envp_size_symbol.type);
-
-        binary_relation_exprt le(
-          envp_size_symbol.symbol_expr(), ID_le, std::move(max_minus_one));
-
-        init_code.add(code_assumet(le));
-      }
-
-      {
-        /* zero_string doesn't work yet */
-
-        /*
-        exprt zero_string(ID_zero_string, array_typet());
-        zero_string.type().subtype()=char_type();
-        zero_string.type().set(ID_size, "infinity");
-        const index_exprt index(zero_string, from_integer(0, uint_type()));
-        exprt address_of =
-          typecast_exprt::conditional_cast(
-            address_of_exprt(index, pointer_type(char_type())),
-            argv_symbol.type.subtype());
-
-        // assign argv[*] to the address of a string-object
-        array_of_exprt array_of(address_of, argv_symbol.type);
-
-        init_code.copy_to_operands(
-          code_assignt(argv_symbol.symbol_expr(), array_of));
-        */
-      }
-
-      {
-        // assign argv[argc] to NULL
-        const null_pointer_exprt null(
-          to_pointer_type(argv_array_type.element_type()));
-
-        index_exprt index_expr(
-          argv_symbol.symbol_expr(),
-          typecast_exprt::conditional_cast(
-            argc_symbol.symbol_expr(), argv_array_type.index_type()));
-
-        init_code.add(code_frontend_assignt(index_expr, null));
-        // disable bounds check on that one
-        init_code.statements().back().add_source_location().add_pragma(
-          "disable:bounds-check");
-      }
-
-      if(parameters.size()==3)
-      {
-        const symbolt &envp_symbol=ns.lookup("envp'");
-        const array_typet &envp_array_type = to_array_type(envp_symbol.type);
-        const symbolt &envp_size_symbol=ns.lookup("envp_size'");
-
-        // assume envp[envp_size] is NULL
-        null_pointer_exprt null(
-          to_pointer_type(envp_array_type.element_type()));
-
-        index_exprt index_expr(
-          envp_symbol.symbol_expr(),
-          typecast_exprt::conditional_cast(
-            envp_size_symbol.symbol_expr(), envp_array_type.index_type()));
-
-        equal_exprt is_null(std::move(index_expr), std::move(null));
-
-        init_code.add(code_assumet(is_null));
-        // disable bounds check on that one
-        init_code.statements().back().add_source_location().add_pragma(
-          "disable:bounds-check");
-      }
-
-      {
-        exprt::operandst &operands=call_main.arguments();
-
-        if(parameters.size()==3)
-          operands.resize(3);
-        else
-          operands.resize(2);
-
-        exprt &op0=operands[0];
-        exprt &op1=operands[1];
-
-        op0 = typecast_exprt::conditional_cast(
-          argc_symbol.symbol_expr(), parameters[0].type());
-
-        {
-          index_exprt index_expr(
-            argv_symbol.symbol_expr(),
-            from_integer(0, argv_array_type.index_type()));
-          // disable bounds check on that one
-          index_expr.add_source_location().add_pragma("disable:bounds-check");
-
-          const pointer_typet &pointer_type =
-            to_pointer_type(parameters[1].type());
-
-          op1 = typecast_exprt::conditional_cast(
-            address_of_exprt(index_expr), pointer_type);
-        }
-
-        // do we need envp?
-        if(parameters.size()==3)
-        {
-          const symbolt &envp_symbol=ns.lookup("envp'");
-          const array_typet &envp_array_type = to_array_type(envp_symbol.type);
-
-          index_exprt index_expr(
-            envp_symbol.symbol_expr(),
-            from_integer(0, envp_array_type.index_type()));
-
-          const pointer_typet &pointer_type =
-            to_pointer_type(parameters[2].type());
-
-          operands[2] = typecast_exprt::conditional_cast(
-            address_of_exprt(index_expr), pointer_type);
-        }
-      }
-    }
-    else
-    {
-      const namespacet ns{symbol_table};
-      const std::string main_signature = type2c(symbol.type, ns);
-      messaget message(message_handler);
-      message.error().source_location = symbol.location;
-      message.error() << "'main' with signature '" << main_signature
-                      << "' found,"
-                      << " but expecting one of:\n"
-                      << "   int main(void)\n"
-                      << "   int main(int argc, char *argv[])\n"
-                      << "   int main(int argc, char *argv[], char *envp[])\n"
-                      << "If this is a non-standard main entry point please "
-                         "provide a custom\n"
-                      << "entry function and use --function instead"
-                      << messaget::eom;
       return true;
     }
   }
