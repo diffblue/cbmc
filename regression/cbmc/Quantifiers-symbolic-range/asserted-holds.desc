@@ -1,0 +1,12 @@
+CORE no-new-smt
+asserted-holds.c
+
+^\[main.assertion.1\] line .* all elements below n are zero: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+A universal quantifier whose range is not constant, asserted through a
+variable, that holds: no witness exists.

@@ -7,12 +7,17 @@ Author: Daniel Kroening, kroening@kroening.com
 \*******************************************************************/
 
 #include <util/arith_tools.h>
+#include <util/bitvector_expr.h>
 #include <util/bitvector_types.h>
 #include <util/expr_util.h>
 #include <util/invariant.h>
+#include <util/magic.h>
 #include <util/simplify_expr.h>
+#include <util/ssa_expr.h>
 
 #include "boolbv.h"
+
+#include <algorithm>
 
 /// A method to detect equivalence between experts that can contain typecast
 static bool expr_eq(const exprt &expr1, const exprt &expr2)
@@ -290,12 +295,267 @@ literalt boolbvt::convert_quantifier(const quantifier_exprt &src)
   return quantifier_list.back().l;
 }
 
+/// Whether \p expr is the symbol \p var, possibly under typecasts and zero
+/// extensions (the SMT2 parser turns a widened index into a zero extension).
+static bool is_var(const exprt &expr, const symbol_exprt &var)
+{
+  const exprt *e = &skip_typecast(expr);
+  while(e->id() == ID_zero_extend)
+    e = &skip_typecast(to_zero_extend_expr(*e).op());
+  return *e == var;
+}
+
+/// Whether \p expr mentions the symbol \p var.
+static bool mentions(const exprt &expr, const symbol_exprt &var)
+{
+  return has_subexpr(expr, [&var](const exprt &e) { return e == var; });
+}
+
+/// The part of the array index \p index that does not depend on \p var, if
+/// \p index is `var + offset` (or `offset + var`, `var - offset`, or `var`,
+/// with `var` possibly under a typecast) and `offset` does not mention `var`.
+static std::optional<exprt>
+index_offset(const exprt &index, const symbol_exprt &var)
+{
+  if(is_var(index, var))
+    return from_integer(0, index.type());
+  if(index.id() == ID_plus)
+  {
+    std::size_t var_operands = 0;
+    exprt::operandst others;
+    for(const auto &op : index.operands())
+    {
+      if(is_var(op, var))
+        ++var_operands;
+      else if(mentions(op, var))
+        return {};
+      else
+        others.push_back(op);
+    }
+    if(var_operands != 1)
+      return {};
+    if(others.empty())
+      return from_integer(0, index.type());
+    if(others.size() == 1)
+      return others.front();
+    return plus_exprt{others, index.type()};
+  }
+  if(index.id() == ID_minus)
+  {
+    const auto &minus = to_minus_expr(index);
+    if(is_var(minus.lhs(), var) && !mentions(minus.rhs(), var))
+      return unary_minus_exprt{minus.rhs()};
+  }
+  return {};
+}
+
+/// Whether the arrays \p a and \p b are versions of the same array: equal up
+/// to the SSA version (level 2) of the symbols they are built from.
+static bool same_array(const exprt &a, const exprt &b)
+{
+  if(a.id() != b.id())
+    return false;
+  if(auto ssa_a = expr_try_dynamic_cast<ssa_exprt>(a))
+  {
+    auto ssa_b = expr_try_dynamic_cast<ssa_exprt>(b);
+    return ssa_b && ssa_a->get_l1_object_identifier() ==
+                      ssa_b->get_l1_object_identifier();
+  }
+  if(a.id() == ID_member)
+    return to_member_expr(a).get_component_name() ==
+             to_member_expr(b).get_component_name() &&
+           same_array(
+             to_member_expr(a).compound(), to_member_expr(b).compound());
+  if(a.id() == ID_index)
+    return to_index_expr(a).index() == to_index_expr(b).index() &&
+           same_array(to_index_expr(a).array(), to_index_expr(b).array());
+  // An array that field sensitivity split into its elements.
+  if(a.id() == ID_array)
+    return a.operands().size() == b.operands().size() && std::equal(
+                                                           a.operands().begin(),
+                                                           a.operands().end(),
+                                                           b.operands().begin(),
+                                                           same_array);
+  return a == b;
+}
+
+/// The terms to instantiate the single variable \p var of a quantifier with
+/// body \p where at: for each array read `a[var + offset]` in the body and each
+/// read `a'[index]` of the same array in \p cache (the converted formula),
+/// the value `index - offset`, which makes the two reads read the same element;
+/// and, if `a` has a constant size of at most `MAX_FLATTENED_ARRAY_SIZE` and
+/// the offset is constant, the values that read each of its elements.
+static std::vector<exprt> instantiation_terms(
+  const exprt &where,
+  const symbol_exprt &var,
+  const std::unordered_map<const exprt, bvt, irep_hash> &cache,
+  const namespacet &ns)
+{
+  std::vector<std::pair<exprt, exprt>> reads; // (array, offset)
+  where.visit_pre(
+    [&](const exprt &e)
+    {
+      if(e.id() != ID_index)
+        return;
+      const auto &read = to_index_expr(e);
+      if(!mentions(read.index(), var) || mentions(read.array(), var))
+        return;
+      if(auto offset = index_offset(read.index(), var))
+        reads.emplace_back(read.array(), *offset);
+    });
+  std::vector<exprt> terms;
+  if(reads.empty())
+    return terms;
+  // Every element of an array of a small constant size, read at a constant
+  // offset, for formulas that use the array whole (an array equality reads no
+  // element through an index). With an offset that is not constant, each such
+  // instance would read through a multiplexer over the whole array.
+  for(const auto &read : reads)
+  {
+    if(
+      read.first.type().id() != ID_array ||
+      !simplify_expr(read.second, ns).is_constant())
+    {
+      continue;
+    }
+    const auto size =
+      numeric_cast<mp_integer>(to_array_type(read.first.type()).size());
+    if(!size.has_value() || *size > MAX_FLATTENED_ARRAY_SIZE)
+      continue;
+    const typet &index_type = to_array_type(read.first.type()).index_type();
+    for(mp_integer element = 0; element < *size; ++element)
+    {
+      exprt term = typecast_exprt::conditional_cast(
+        minus_exprt{
+          from_integer(element, index_type),
+          typecast_exprt::conditional_cast(read.second, index_type)},
+        var.type());
+      terms.push_back(simplify_expr(std::move(term), ns));
+    }
+  }
+  for(const auto &entry : cache)
+  {
+    // A read of an element of a multi-dimensional array, `a[e][f]`, also reads
+    // the row `a[e]`, which is not in the cache when `a` is not flattened.
+    for(const exprt *e = &entry.first; e->id() == ID_index;
+        e = &to_index_expr(*e).array())
+    {
+      const auto &ground = to_index_expr(*e);
+      for(const auto &read : reads)
+      {
+        if(!same_array(read.first, ground.array()))
+          continue;
+        // A zero extension of a value of the variable's type is that value,
+        // so that the instance reads the element through the same index.
+        const exprt &index =
+          ground.index().id() == ID_zero_extend &&
+              to_zero_extend_expr(ground.index()).op().type() == var.type() &&
+              read.second.is_zero()
+            ? to_zero_extend_expr(ground.index()).op()
+            : ground.index();
+        exprt term = typecast_exprt::conditional_cast(
+          read.second.is_zero()
+            ? index
+            : minus_exprt{
+                index,
+                typecast_exprt::conditional_cast(read.second, index.type())},
+          var.type());
+        terms.push_back(simplify_expr(std::move(term), ns));
+      }
+    }
+  }
+  // Deterministic order (the cache is unordered), without duplicates.
+  std::sort(terms.begin(), terms.end());
+  terms.erase(std::unique(terms.begin(), terms.end()), terms.end());
+  return terms;
+}
+
+/// Quantifiers whose range eager instantiation cannot expand (its bounds are
+/// not constant, as when a loop counter bounds it) get two kinds of
+/// constraints on their literal `l`. For `forall x. W(x)`:
+/// 1. a Skolem witness for "false": `!l ==> !W(s)`, with `s` fresh;
+/// 2. instances for "true": `l ==> W(t)`, for each term `t` of a finite set.
+/// (`exists x. W(x)` is the dual: `l ==> W(s)`, and `!l ==> !W(t)`.)
+/// Every model of the formula with the quantifier extends to a model of these
+/// constraints (`l` set to the quantifier's value, `s` to a witness if there is
+/// one), whatever set of terms is used and wherever the quantifier occurs: no
+/// counterexample is lost. A model may set `l` to true where the quantifier is
+/// false, if no instance is a witness: such a counterexample can be spurious.
+/// The terms are the indices at which the formula reads the arrays that the
+/// body reads at the variable (`instantiation_terms`), so that an assumed
+/// quantifier over a prefix of an array, such as the invariant of a search
+/// loop, constrains every element of the array that the formula reads,
+/// including the witnesses of other quantifiers.
 void boolbvt::finish_eager_conversion_quantifiers()
 {
-  if(quantifier_list.empty())
-    return;
+  // Converting the constraints may add nested quantifiers to the list.
+  while(!quantifier_list.empty())
+  {
+    quantifier_listt quantifiers;
+    std::swap(quantifiers, quantifier_list);
 
-  // we do not yet have any elaborate post-processing
-  for(const auto &q : quantifier_list)
-    conversion_failed(q.expr);
+    // The witnesses first: their reads become instantiation terms.
+    for(const auto &q : quantifiers)
+    {
+      const auto &quantifier = to_quantifier_expr(q.expr);
+      if(quantifier.variables().size() > 1)
+      {
+        // Qx,y.P(x,y) is Qy.Qx.P(x,y), as in eager_quantifier_instantiation:
+        // the outer quantifier gets instantiated, and its instances' inner
+        // quantifiers are converted on the next round.
+        auto inner_variables = quantifier.variables();
+        inner_variables.pop_back();
+        const quantifier_exprt nested{
+          quantifier.id(),
+          quantifier.variables().back(),
+          quantifier_exprt{
+            quantifier.id(), inner_variables, quantifier.where()}};
+        prop.l_set_to_true(prop.lequal(q.l, convert(nested)));
+        continue;
+      }
+      exprt::operandst skolems;
+      for(const auto &s : fresh_binding(quantifier))
+        skolems.push_back(s);
+      const literalt witness = convert(quantifier.instantiate(skolems));
+      if(quantifier.id() == ID_forall)
+        prop.l_set_to_true(prop.lor(q.l, !witness));
+      else
+        prop.l_set_to_true(prop.limplies(q.l, witness));
+    }
+
+    // The terms of every quantifier, taken from the formula before any
+    // instance is added: the instances read the arrays too, and their reads as
+    // terms of the next quantifier would double the instances at each one.
+    std::vector<std::vector<exprt>> terms;
+    terms.reserve(quantifiers.size());
+    for(const auto &q : quantifiers)
+    {
+      const auto &quantifier = to_quantifier_expr(q.expr);
+      if(quantifier.variables().size() != 1)
+        terms.emplace_back(); // converted through its nested form above
+      else
+        terms.push_back(instantiation_terms(
+          quantifier.where(), quantifier.symbol(), bv_cache, ns));
+    }
+
+    auto quantifier_terms = terms.begin();
+    for(const auto &q : quantifiers)
+    {
+      const auto &quantifier = to_quantifier_expr(q.expr);
+      const std::vector<exprt> &instance_terms = *quantifier_terms++;
+      if(quantifier.variables().size() != 1)
+        continue;
+      log.statistics() << "quantifier with a non-constant range: "
+                       << instance_terms.size() << " instances"
+                       << messaget::eom;
+      for(const auto &term : instance_terms)
+      {
+        const literalt instance = convert(quantifier.instantiate({term}));
+        if(quantifier.id() == ID_forall)
+          prop.l_set_to_true(prop.limplies(q.l, instance));
+        else
+          prop.l_set_to_true(prop.lor(q.l, !instance));
+      }
+    }
+  }
 }
