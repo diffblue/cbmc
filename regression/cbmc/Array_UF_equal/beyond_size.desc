@@ -1,0 +1,14 @@
+CORE broken-smt-backend no-new-smt
+beyond_size.c
+--arrays-uf-always --unwind 66
+^\[main\.assertion\.1\] line \d+ a and b differ: FAILURE$
+^\*\* 1 of \d+ failed
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+All N elements of a and b are y, so the assertion fails. The array theory also
+compared the arrays at index N, beyond their size, where a is 0 and b is 1, and
+proved the assertion.

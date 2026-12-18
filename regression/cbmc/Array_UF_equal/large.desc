@@ -1,0 +1,12 @@
+CORE broken-smt-backend no-new-smt
+large.c
+--arrays-uf-always
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+a and b are equal. When the array theory decides this equality, nothing
+implied that the arrays differ when the literal of the equality was false, so
+the assertion failed.
