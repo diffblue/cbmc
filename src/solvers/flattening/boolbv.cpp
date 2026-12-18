@@ -521,9 +521,35 @@ bool boolbvt::boolbv_set_equality_to_true(const equal_exprt &expr)
   return true;
 }
 
+void boolbvt::collect_positive_array_equalities(const exprt &expr, bool value)
+{
+  if(expr.id() == ID_not)
+    collect_positive_array_equalities(to_not_expr(expr).op(), !value);
+  else if(expr.id() == ID_and || expr.id() == ID_or)
+  {
+    for(const auto &op : expr.operands())
+      collect_positive_array_equalities(op, value);
+  }
+  else if(expr.id() == ID_implies)
+  {
+    collect_positive_array_equalities(to_implies_expr(expr).lhs(), !value);
+    collect_positive_array_equalities(to_implies_expr(expr).rhs(), value);
+  }
+  else if(
+    value && expr.id() == ID_equal &&
+    is_unbounded_array(to_equal_expr(expr).lhs().type()))
+  {
+    positive_array_equalities.insert(expr);
+  }
+}
+
 void boolbvt::set_to(const exprt &expr, bool value)
 {
   PRECONDITION(expr.is_boolean());
+
+  // see positive_array_equalities
+  if(expr.id() != ID_equal)
+    collect_positive_array_equalities(expr, value);
 
   const auto equal_expr = expr_try_dynamic_cast<equal_exprt>(expr);
   if(value && equal_expr && !boolbv_set_equality_to_true(*equal_expr))

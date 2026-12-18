@@ -9,6 +9,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/arith_tools.h>
 #include <util/byte_operators.h>
 #include <util/invariant.h>
+#include <util/ssa_expr.h>
 #include <util/std_expr.h>
 
 #include "boolbv.h"
@@ -41,6 +42,21 @@ static exprt array_byte_extract_to_typecast(const exprt &expr)
   return typecast_exprt{byte_extract.op(), byte_extract.type()};
 }
 
+/// \return True if \p lhs and \p rhs are SSA versions of the same object,
+///   or of the same field of an object, such as the read and the write that
+///   a read-from constraint of the memory model equates.
+static bool versions_of_one_object(const exprt &lhs, const exprt &rhs)
+{
+  if(!is_ssa_expr(lhs) || !is_ssa_expr(rhs))
+    return false;
+
+  ssa_exprt lhs_l1 = to_ssa_expr(lhs);
+  lhs_l1.remove_level_2();
+  ssa_exprt rhs_l1 = to_ssa_expr(rhs);
+  rhs_l1.remove_level_2();
+  return lhs_l1 == rhs_l1;
+}
+
 literalt boolbvt::convert_equality(const equal_exprt &expr)
 {
   const bool equality_types_match = expr.lhs().type() == expr.rhs().type();
@@ -64,12 +80,17 @@ literalt boolbvt::convert_equality(const equal_exprt &expr)
         : retyped;
 
     // Equalities of (nested) arrays in constraints of the array decision
-    // procedure compare all elements. Equalities of an array with itself,
+    // procedure compare all elements, as do those that occur positively and
+    // equate two versions of one object, as the memory model's read-from
+    // constraints do: like the equalities of assignments, these define one
+    // array in terms of another one. Equalities of an array with itself,
     // which are used to ensure arrays are known to the decision procedure,
     // trivially hold. We cannot compare elements that do not have a fixed
     // width.
+    const bool positive = positive_array_equalities.count(expr) != 0;
     if(
       converting_array_constraints || lowered.lhs() == lowered.rhs() ||
+      (positive && versions_of_one_object(lowered.lhs(), lowered.rhs())) ||
       !bv_width
          .get_width_opt(to_array_type(lowered.lhs().type()).element_type())
          .has_value())
@@ -77,7 +98,7 @@ literalt boolbvt::convert_equality(const equal_exprt &expr)
       return record_array_equality(lowered);
     }
 
-    return convert_unbounded_array_equality(lowered);
+    return convert_unbounded_array_equality(lowered, !positive);
   }
 
   const bvt &lhs_bv = convert_bv(expr.lhs());
@@ -130,7 +151,9 @@ literalt boolbvt::convert_verilog_case_equality(
     return bv_utils.equal(lhs_bv, rhs_bv);
 }
 
-literalt boolbvt::convert_unbounded_array_equality(const equal_exprt &expr)
+literalt boolbvt::convert_unbounded_array_equality(
+  const equal_exprt &expr,
+  bool witness_of_difference)
 {
   const array_typet &array_type = to_array_type(expr.lhs().type());
   const exprt &size = array_type.size();
@@ -178,6 +201,9 @@ literalt boolbvt::convert_unbounded_array_equality(const equal_exprt &expr)
     arrays.make_union(lhs, expr.lhs());
     collect_arrays(expr.lhs());
   }
+
+  if(!witness_of_difference)
+    return equal;
 
   // The array decision procedure only adds constraints of the form
   // equal ==> lhs[i] = rhs[i]. If the arrays are not equal, there must be an

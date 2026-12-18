@@ -25,6 +25,8 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "boolbv_width.h"
 #include "bv_utils.h" // IWYU pragma: keep
 
+#include <unordered_set>
+
 class binary_overflow_exprt;
 class bitreverse_exprt;
 class bswap_exprt;
@@ -152,7 +154,13 @@ protected:
   virtual literalt convert_equality(const equal_exprt &expr);
   /// Convert an equality of unbounded arrays, which, like equality in C,
   /// only compares the elements at indices below the size of the arrays.
-  literalt convert_unbounded_array_equality(const equal_exprt &expr);
+  /// \param expr: the equality
+  /// \param witness_of_difference: whether to constrain the arrays to differ
+  ///   at some index when the equality is false; not needed for an equality
+  ///   that only occurs positively
+  literalt convert_unbounded_array_equality(
+    const equal_exprt &expr,
+    bool witness_of_difference);
   virtual literalt convert_verilog_case_equality(
     const binary_relation_exprt &expr);
   virtual literalt convert_ieee_float_rel(const binary_relation_exprt &);
@@ -300,6 +308,18 @@ protected:
 
   // to generate fresh symbols in convert_unbounded_array_equality
   std::size_t array_equality_counter = 0;
+
+  /// Equalities of unbounded arrays that occur positively in formulas that
+  /// are set to true, such as r = w in the memory model's constraint
+  /// s ==> (g && r = w). Where an equality occurs only positively, a model in
+  /// which it is false and the arrays are equal remains a model when it is
+  /// true: such equalities need no witness of a difference, which adds an
+  /// index to the class of the arrays (for each element of nested arrays).
+  std::unordered_set<exprt, irep_hash> positive_array_equalities;
+
+  /// Add the equalities of unbounded arrays that occur positively in \p expr
+  /// when \p expr is set to \p value to positive_array_equalities.
+  void collect_positive_array_equalities(const exprt &expr, bool value);
 
   /// create new, unique variables for the given binding
   binding_exprt::variablest fresh_binding(const binding_exprt &);
