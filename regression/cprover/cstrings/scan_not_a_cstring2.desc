@@ -1,0 +1,9 @@
+CORE
+scan_not_a_cstring2.c
+
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.pointer\.1\] line \d+ pointer input \+ .*i safe: REFUTED$
+--
+--
+The loop does not stop at the terminator of the C string.

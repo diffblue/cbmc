@@ -1,0 +1,10 @@
+CORE
+scan_to_terminator1.c
+
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.pointer\.1\] line \d+ pointer input \+ .*i safe: SUCCESS$
+--
+--
+The loop stops at the terminator of a C string; the invariant
+__CPROVER_is_cstring(input + i) is found.
