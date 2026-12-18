@@ -1,0 +1,22 @@
+KNOWNBUG smt-backend no-new-smt
+three-dimensional.c
+--cprover-smt2
+^\[main\.assertion\.1\] line \d+ stored element: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+Needs smt2_solver on the PATH. With the fix for test.desc, the SMT-LIB 2
+that cbmc emits for this program is correct: without the WRONG assertion,
+Z3 reports unsat for it, and the default SAT back-end, --z3 and --cvc5 report
+SUCCESS for "stored element". smt2_solver, however, reports sat, so
+"stored element" fails. smt2_convt::unflatten rebuilds arr[i].b from the bits
+of arr[i] as ((as const (Array I (Array I E))) ...) around let-bound terms,
+which smt2_solver gets wrong; on a reduced form of such a term it crashes in
+arrayst::record_array_index. Before the fix for test.desc, smt2_solver
+failed an invariant on this program instead.
