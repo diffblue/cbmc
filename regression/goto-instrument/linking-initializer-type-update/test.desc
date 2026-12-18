@@ -1,0 +1,15 @@
+CORE
+main.c
+decl.c --show-symbol-table _ --validate-goto-model
+^Value\.+: \(signed int \(\*\)\(\)\)twice$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^Value\.+: twice$
+^warning: ignoring
+--
+Linking main.c, which defines twice with a prototype, updates the type of twice
+in the initializer of twice_address, which decl.c (linked first) declares
+without one: the initializer then converts the address of the defined function
+to the type of twice_address.

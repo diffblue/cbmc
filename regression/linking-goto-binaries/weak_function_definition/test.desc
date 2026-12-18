@@ -1,0 +1,12 @@
+CORE gcc-only
+main.c
+supp.c
+^EXIT=0$
+^SIGNAL=0$
+\[main.assertion.1\] line [0-9]+ assertion value\(\) == 2: SUCCESS
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Linking main.gb, then supp.gb: the strong definition of value in supp.gb
+replaces the weak one of main.gb that the goto model linked so far has.

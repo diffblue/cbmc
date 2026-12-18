@@ -1,0 +1,18 @@
+CORE
+main.c
+one.c two.c three.c --show-goto-functions
+^EXIT=0$
+^SIGNAL=0$
+ASSIGN fp := cast\(address_of\(f\), code\*\)$
+ASSIGN gp := cast\(address_of\(g\), code\*\)$
+ASSIGN kp := cast\(address_of\(k\), code\*\)$
+--
+ASSIGN [fgk]p := address_of
+^warning: ignoring
+--
+The goto binaries are linked one at a time, in the order main, one, two,
+three. Each of one, two and three defines a function that the files linked
+before it declare without a prototype and refer to in an initializer, the
+address of which then has another type than the pointer it initializes. The
+type of the function must be updated in each of these initializers, which
+are added to the program by different linking steps.

@@ -17,6 +17,8 @@ Author:
 #include <util/tempfile.h>
 #include <util/unicode.h>
 
+#include <linking/initializer_references.h>
+
 #include "elf_reader.h"
 #include "goto_model.h"
 #include "link_goto_model.h"
@@ -260,11 +262,14 @@ bool is_goto_binary(
 /// \param file_name: file name of the goto binary
 /// \param dest: the goto model returned
 /// \param message_handler: for diagnostics
+/// \param initializer_references: index of the values of \p dest (see
+///   \ref link_goto_model)
 /// \return nullopt on error, type replacements to be applied otherwise
 static std::optional<replace_symbolt::expr_mapt> read_object_and_link(
   const std::string &file_name,
   goto_modelt &dest,
-  message_handlert &message_handler)
+  message_handlert &message_handler,
+  initializer_referencest &initializer_references)
 {
   messaget(message_handler).status()
     << "Reading GOTO program from file " << file_name << messaget::eom;
@@ -274,7 +279,8 @@ static std::optional<replace_symbolt::expr_mapt> read_object_and_link(
   if(!temp_model.has_value())
     return {};
 
-  return link_goto_model(dest, std::move(*temp_model), message_handler);
+  return link_goto_model(
+    dest, std::move(*temp_model), message_handler, &initializer_references);
 }
 
 bool read_objects_and_link(
@@ -286,10 +292,12 @@ bool read_objects_and_link(
     return false;
 
   replace_symbolt::expr_mapt object_type_updates;
+  initializer_referencest initializer_references;
 
   for(const auto &file_name : file_names)
   {
-    auto updates_opt = read_object_and_link(file_name, dest, message_handler);
+    auto updates_opt = read_object_and_link(
+      file_name, dest, message_handler, initializer_references);
     if(!updates_opt.has_value())
       return true;
 
