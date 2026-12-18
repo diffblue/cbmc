@@ -88,7 +88,7 @@ renamedt<ssa_exprt, L2> goto_symex_statet::assignment(
   irep_idt l1_identifier = lhs.identifier();
 
   // the type might need renaming
-  rename<L2>(lhs.type(), l1_identifier, ns);
+  rename<L2>(lhs.type(), l1_type_identifier(lhs), ns);
   if(rhs_is_simplified)
     simplify_expr_with_value_sett{value_set, language_mode, ns}.simplify(lhs);
   lhs.update_type();
@@ -187,7 +187,7 @@ goto_symex_statet::rename(exprt expr, const namespacet &ns)
     else
     {
       ssa = set_indices<L1>(std::move(ssa), ns).get();
-      rename<level>(expr.type(), ssa.identifier(), ns);
+      rename<level>(expr.type(), l1_type_identifier(ssa), ns);
       ssa.update_type();
 
       // renaming taken care of by l2_thread_encoding, or already at L2
@@ -210,7 +210,17 @@ goto_symex_statet::rename(exprt expr, const namespacet &ns)
 
         if(p_it.has_value())
         {
-          return renamedt<exprt, level>(*p_it); // already L2
+          const exprt &value = p_it->get(); // already L2
+
+          // The type of an object of static storage duration can change while
+          // the object is alive: the size of a variable length array that a
+          // pointer points to is evaluated each time the declaration is
+          // reached (C11 6.8p3), while the pointer keeps its value. Pointer
+          // arithmetic must use the size in effect when the pointer is used.
+          if(value.type() != ssa.type() && ssa.type().id() == ID_pointer)
+            return renamedt<exprt, level>(typecast_exprt{value, ssa.type()});
+
+          return renamedt<exprt, level>(value);
         }
         else
         {
@@ -577,7 +587,7 @@ void goto_symex_statet::rename_address(exprt &expr, const namespacet &ns)
     // only do L1!
     ssa = set_indices<L1>(std::move(ssa), ns).get();
 
-    rename<level>(expr.type(), ssa.identifier(), ns);
+    rename<level>(expr.type(), l1_type_identifier(ssa), ns);
     ssa.update_type();
   }
   else if(expr.id()==ID_symbol)
@@ -642,6 +652,14 @@ void goto_symex_statet::rename_address(exprt &expr, const namespacet &ns)
         rename_address<level>(*it, ns);
     }
   }
+}
+
+irep_idt goto_symex_statet::l1_type_identifier(const ssa_exprt &ssa) const
+{
+  if(ssa.get_level_1().empty() && !ssa.type().get_bool(ID_C_dynamic))
+    return irep_idt{};
+  else
+    return ssa.identifier();
 }
 
 /// Return true if, and only if, the \p type or one of its subtypes requires SSA

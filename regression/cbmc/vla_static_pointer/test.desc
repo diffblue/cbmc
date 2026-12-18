@@ -1,0 +1,14 @@
+CORE
+main.c
+
+^\[main.assertion.4\] line 39 assertion p == &B\[3\]\[0\]: FAILURE$
+^\*\* 1 of 9 failed
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+The type of a static pointer to a variable length array must use the array size
+evaluated when the declaration was last reached, also after a recursive call
+returns.
