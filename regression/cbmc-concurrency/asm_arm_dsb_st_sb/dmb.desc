@@ -1,0 +1,12 @@
+CORE
+dmb.i
+--arch arm64 --mm tso
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 22 store buffering: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+dmb ishst only orders stores before later stores, so the store may be
+delayed beyond the later load.

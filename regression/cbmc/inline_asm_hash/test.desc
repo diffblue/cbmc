@@ -1,0 +1,14 @@
+CORE
+main.i
+--arch arm64
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 10 v unchanged: FAILURE$
+^\[main\.assertion\.2\] line 15 w unchanged: SUCCESS$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+On AArch64, '#' starts a comment only at the start of a line or statement.
+The assembler lexer of remove_asm treated it as a comment anywhere, so the
+store after "dmb #11" was lost and the statement was modeled as a fence.

@@ -1,0 +1,12 @@
+CORE
+comments.i
+--arch x86_64 --show-goto-functions
+^EXIT=0$
+^SIGNAL=0$
+^ *CALL __asm_mfence\(\)$
+^ *FENCE WW RR RW WR$
+--
+^warning: ignoring
+inline assembly statement at
+--
+On x86, '#' starts a comment anywhere on a line.

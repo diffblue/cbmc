@@ -1,0 +1,12 @@
+CORE
+comments.i
+--arch ppc64le --show-goto-functions
+^EXIT=0$
+^SIGNAL=0$
+^ *CALL __asm_mfence\(\)$
+^ *FENCE WW RR RW WR$
+--
+^warning: ignoring
+inline assembly statement at
+--
+On Power, '#' starts a comment anywhere on a line.

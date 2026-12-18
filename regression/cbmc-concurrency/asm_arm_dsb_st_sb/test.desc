@@ -1,0 +1,14 @@
+CORE
+dsb.i
+--arch arm64 --mm tso
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 22 store buffering: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+A dsb waits for the accesses it orders, here the stores, to complete before
+any later instruction executes, so it also orders the store before the later
+load, and store buffering is prevented. dsb ishst used to be modeled like
+dmb ishst, which only orders stores before later stores.
