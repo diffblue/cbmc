@@ -75,8 +75,8 @@ jobs:
         with:
           path: .ccache
           key: ${{ steps.restore-ccache.outputs.cache-primary-key }}
-  check-macos-15-intel-cmake-clang-rust:
-    runs-on: macos-15-intel
+  check-macos-26-cmake-clang-rust:
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v7
         with:
@@ -90,10 +90,10 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: .ccache
-          key: ${{ runner.os }}-Release-Minisat-${{ github.ref }}-${{ github.sha }}-PR-Rust-API
+          key: ${{ runner.os }}-26-Release-Minisat-${{ github.ref }}-${{ github.sha }}-PR-Rust-API
           restore-keys: |
-            ${{ runner.os }}-Release-Minisat-${{ github.ref }}
-            ${{ runner.os }}-Release-Minisat
+            ${{ runner.os }}-26-Release-Minisat-${{ github.ref }}
+            ${{ runner.os }}-26-Release-Minisat
       - name: ccache environment
         run: |
           echo "CCACHE_BASEDIR=$PWD" >> $GITHUB_ENV
