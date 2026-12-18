@@ -637,6 +637,11 @@ goto_convertt::clean_expr_resultt goto_convertt::remove_overflow(
   const irep_idt &statement = expr.get_statement();
   const exprt &lhs = expr.lhs();
   const exprt &rhs = expr.rhs();
+  // If this is a pointer, the built-in stores the result of the operation in
+  // the object that it points to. Dump-C prints the assignments that this
+  // function creates for this case as calls of the built-in, see
+  // overflow_builtin_assignment in goto-instrument/goto_program2code.cpp:
+  // keep the two in step.
   const exprt &result = expr.result();
 
   clean_expr_resultt side_effects;

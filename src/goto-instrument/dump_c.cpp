@@ -54,6 +54,51 @@ static std::string clean_identifier(const irep_idt &id)
   return result;
 }
 
+/// The name that \ref dump_ct::convert_compound declares \p component of a
+/// struct or union type with, and that member expressions print.
+static irep_idt
+declared_component_name(const struct_union_typet::componentt &component)
+{
+  return clean_identifier(component.get_name());
+}
+
+/// Make expr2c print the components of \p type in member expressions with
+/// the name that \ref declared_component_name returns. expr2c prints the
+/// pretty name of a component, or its name if the pretty name is empty.
+static void clean_component_names(struct_union_typet &type)
+{
+  for(auto &component : type.components())
+  {
+    const irep_idt declared_name = declared_component_name(component);
+    const irep_idt &printed_name = component.get_pretty_name().empty()
+                                     ? component.get_name()
+                                     : component.get_pretty_name();
+    if(printed_name != declared_name)
+      component.set_pretty_name(declared_name);
+  }
+}
+
+/// Declare the Boolean components of \p type as _Bool rather than
+/// __CPROVER_bool, which changes the layout of \p type. Only use this for the
+/// type of a symbol whose struct or union type has no tag, such as a temporary
+/// that holds the result of one of GCC's overflow built-ins: dump-c introduces
+/// the tag of such a type, and the program cannot observe its layout.
+/// This works around a false alarm of `cbmc --pointer-check`, "dereference
+/// failure: pointer outside object bounds", for a dereference of a pointer
+/// into an object that has a __CPROVER_bool component, such as the pointer to
+/// the result component that the dumped program passes to the built-in:
+/// size_of_expr returns no size for __CPROVER_bool, and therefore none for
+/// such an object, whose size then remains unconstrained. Remove this once
+/// size_of_expr supports such types.
+static void use_c_bool_components(struct_union_typet &type)
+{
+  for(auto &component : type.components())
+  {
+    if(component.type().id() == ID_bool)
+      component.type() = c_bool_type();
+  }
+}
+
 dump_c_configurationt dump_c_configurationt::default_configuration =
   dump_c_configurationt();
 
@@ -92,19 +137,11 @@ void dump_ct::operator()(std::ostream &os)
       (symbol.type.id() == ID_union || symbol.type.id() == ID_struct) &&
       !symbol.is_type)
     {
-      std::string tag_name;
-      if(mode == ID_C)
-        tag_name = "tag-" + type2name(symbol.type, ns);
-      else if(mode == ID_cpp)
-        tag_name = "tag-" + cpp_type2name(symbol.type);
-      else
-        UNREACHABLE;
-      type_symbolt ts{tag_name, symbol.type, symbol.mode};
-      typet &type = it.get_writeable_symbol().type;
-      if(ts.type.id() == ID_union)
-        type = union_tag_typet{ts.name};
-      else
-        type = struct_tag_typet{ts.name};
+      typet tag = untagged_compound_tag(symbol.type);
+      type_symbolt ts{
+        to_tag_type(tag).get_identifier(), symbol.type, symbol.mode};
+      use_c_bool_components(to_struct_union_type(ts.type));
+      it.get_writeable_symbol().type = std::move(tag);
       additional_symbols.add(ts);
     }
 
@@ -203,7 +240,10 @@ void dump_ct::operator()(std::ostream &os)
         symbol.base_name=new_tag;
       }
       else
+      {
         symbol.type.set(ID_tag, new_tag);
+        clean_component_names(to_struct_union_type(symbol.type));
+      }
     }
 
     // we don't want to dump in full all definitions; in particular
@@ -565,7 +605,7 @@ void dump_ct::convert_compound(
     struct_body << indent(1) << "// " << comp.get_name() << '\n';
     struct_body << indent(1);
 
-    irep_idt comp_name = clean_identifier(comp.get_name());
+    irep_idt comp_name = declared_component_name(comp);
 
     // component names such as "main" would collide with other objects in the
     // namespace
@@ -1590,18 +1630,40 @@ void dump_ct::cleanup_expr(exprt &expr)
       expr = unary_exprt{ID_initializer_list, bu.value()};
     }
   }
-  else if(expr.id() == ID_member)
-  {
-    member_exprt &member_expr = to_member_expr(expr);
-    member_expr.set_component_name(
-      clean_identifier(member_expr.get_component_name()));
-  }
+}
+
+typet dump_ct::untagged_compound_tag(const typet &type) const
+{
+  PRECONDITION(type.id() == ID_struct || type.id() == ID_union);
+
+  std::string identifier;
+  if(mode == ID_C)
+    identifier = "tag-" + type2name(type, ns);
+  else if(mode == ID_cpp)
+    identifier = "tag-" + cpp_type2name(type);
+  else
+    UNREACHABLE;
+
+  if(type.id() == ID_union)
+    return union_tag_typet{identifier};
+  else
+    return struct_tag_typet{identifier};
 }
 
 void dump_ct::cleanup_type(typet &type)
 {
   for(typet &subtype : to_type_with_subtypes(type).subtypes())
     cleanup_type(subtype);
+
+  if(type.id() == ID_struct || type.id() == ID_union)
+  {
+    // use the tag introduced for symbols of this type, if any, to refer to the
+    // declaration of this type
+    typet tag = untagged_compound_tag(type);
+    const symbolt *tag_symbol;
+    if(!ns.lookup(to_tag_type(tag).get_identifier(), tag_symbol))
+      type = std::move(tag);
+  }
 
   if(type.id()==ID_code)
   {
