@@ -850,6 +850,14 @@ jobs:
         run: cd build; ninja -j3
       - name: Print ccache stats
         run: ccache -s
+      # The build includes the static library that the Rust API links against
+      - name: Run Rust API tests
+        run: |
+          cargo --version
+          export MACOSX_DEPLOYMENT_TARGET=11.0
+          VERSION=$(cat src/config.inc | python3 -c "import sys,re;line = [line for line in sys.stdin if re.search(r'CBMC_VERSION = (\d+\.\d+\.\d+)', line)];sys.stdout.write(re.search(r'CBMC_VERSION = (\d+\.\d+\.\d+)', line[0]).group(1))")
+          cd src/libcprover-rust
+          CBMC_INCLUDE_DIR=../../src/libcprover-cpp/ CBMC_LIB_DIR=../../build/lib CBMC_VERSION=$VERSION cargo test -- --test-threads=1
       - name: Run CTest
         run: cd build; ctest -V -L CORE . -j3
 
