@@ -40,6 +40,33 @@ static const typet &follow_tags_symbols(
     return type;
 }
 
+/// Determine whether \p declared is an enumerated type that a translation unit
+/// declared with a fixed underlying type, but without enumerators (C23
+/// `enum identifier : type;`), and \p defined is the same enumerated type with
+/// enumerators. C23 6.2.7 only compares the enumerators of enumerated types
+/// that are completed by an enumerator list in both translation units, so the
+/// two are compatible if their fixed underlying types are.
+static bool
+is_c_enum_declaration_of(const typet &declared, const typet &defined)
+{
+  if(
+    declared.id() != ID_c_enum || defined.id() != ID_c_enum ||
+    to_c_enum_type(declared).is_incomplete() ||
+    declared.find(ID_body).is_not_nil() || defined.find(ID_body).is_nil())
+  {
+    return false;
+  }
+
+  const typet &declared_underlying =
+    declared.find_type(ID_enum_underlying_type);
+  const typet &defined_underlying = defined.find_type(ID_enum_underlying_type);
+
+  return declared_underlying.is_not_nil() &&
+         declared_underlying == defined_underlying &&
+         declared_underlying.get(ID_C_c_type) ==
+           defined_underlying.get(ID_C_c_type);
+}
+
 irep_idt
 linkingt::rename(const symbol_table_baset &src_symbol_table, const irep_idt &id)
 {
@@ -804,6 +831,19 @@ void linkingt::duplicate_type_symbol(
     return;
   }
 
+  if(is_c_enum_declaration_of(old_symbol.type, new_symbol.type))
+  {
+    old_symbol.type = new_symbol.type;
+    old_symbol.location = new_symbol.location;
+    return;
+  }
+
+  if(is_c_enum_declaration_of(new_symbol.type, old_symbol.type))
+  {
+    // ok, keep old
+    return;
+  }
+
   if(
     old_symbol.type.id() == ID_array && new_symbol.type.id() == ID_array &&
     to_array_type(old_symbol.type).element_type() ==
@@ -878,6 +918,13 @@ linkingt::renamingt linkingt::needs_renaming_type(
     !to_union_type(old_symbol.type).is_incomplete() &&
     new_symbol.type.id() == ID_union &&
     to_union_type(new_symbol.type).is_incomplete())
+  {
+    return renamingt::NO_RENAMING; // not different
+  }
+
+  if(
+    is_c_enum_declaration_of(old_symbol.type, new_symbol.type) ||
+    is_c_enum_declaration_of(new_symbol.type, old_symbol.type))
   {
     return renamingt::NO_RENAMING; // not different
   }

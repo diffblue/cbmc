@@ -283,6 +283,23 @@ protected:
     const mp_integer &max,
     bool is_packed) const;
 
+  /// Type check the fixed underlying type (C23 enum type specifier) that the
+  /// parser stored as `ID_enum_underlying_type` in the enum type \p type.
+  void typecheck_c_enum_underlying_type(typet &type);
+
+  /// Declare the enumeration tag \p tag with fixed underlying type
+  /// \p underlying_type, as `enum tag : underlying_type` does in C23. If the
+  /// tag is not yet declared, this adds a complete enumerated type without
+  /// enumerators to the symbol table. Otherwise, the previous declaration must
+  /// have a compatible fixed underlying type (C23 6.7.2.2).
+  /// \param tag: the tag as produced by the parser (with `ID_identifier`)
+  /// \param underlying_type: the type-checked fixed underlying type
+  /// \param source_location: location for error messages and a new symbol
+  void declare_c_enum_with_fixed_underlying_type(
+    const irept &tag,
+    const typet &underlying_type,
+    const source_locationt &source_location);
+
   // this cleans expressions in array types
   std::list<codet> clean_code;
 

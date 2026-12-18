@@ -1,0 +1,11 @@
+CORE
+incompatible.c
+
+^EXIT=(1|64)$
+^SIGNAL=0$
+enum underlying type 'signed int' is incompatible with previous declaration \('signed short int'\)$
+^CONVERSION ERROR$
+--
+--
+C23 6.7.2.2: declarations of the same enumerated type with fixed underlying
+types must use compatible underlying types.

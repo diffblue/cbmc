@@ -1259,6 +1259,86 @@ bitvector_typet c_typecheck_baset::enum_underlying_type(
   }
 }
 
+/// Determine whether \p type is an enumerated type that has been declared with
+/// a fixed underlying type (`enum identifier : type;`), but whose enumerators
+/// have not been seen yet.
+static bool is_c_enum_declaration_without_enumerators(const typet &type)
+{
+  return type.id() == ID_c_enum && !to_c_enum_type(type).is_incomplete() &&
+         type.find(ID_body).is_nil();
+}
+
+void c_typecheck_baset::typecheck_c_enum_underlying_type(typet &type)
+{
+  typet &underlying_type = type.add_type(ID_enum_underlying_type);
+  typecheck_type(underlying_type);
+
+  if(!is_signed_or_unsigned_bitvector(underlying_type))
+  {
+    throw errort().with_location(type.source_location())
+      << "non-integral type '" << underlying_type.get(ID_C_c_type)
+      << "' is an invalid underlying type";
+  }
+}
+
+void c_typecheck_baset::declare_c_enum_with_fixed_underlying_type(
+  const irept &tag,
+  const typet &underlying_type,
+  const source_locationt &source_location)
+{
+  const irep_idt &identifier = tag.get(ID_identifier);
+  const symbolt *existing_symbol = symbol_table.lookup(identifier);
+
+  if(existing_symbol == nullptr)
+  {
+    // The type is complete, but has no enumerators yet. We store the fixed
+    // underlying type to check later declarations and the definition.
+    c_enum_typet enum_type{underlying_type};
+    enum_type.add(ID_tag) = tag;
+    enum_type.add_type(ID_enum_underlying_type) = underlying_type;
+    enum_type.add_source_location() = source_location;
+
+    type_symbolt enum_tag_symbol{identifier, enum_type, mode};
+    enum_tag_symbol.location = source_location;
+    enum_tag_symbol.is_file_local = true;
+    enum_tag_symbol.base_name = tag.get(ID_C_base_name);
+
+    symbolt *new_symbol;
+    move_symbol(enum_tag_symbol, new_symbol);
+    return;
+  }
+
+  if(existing_symbol->type.id() != ID_c_enum)
+  {
+    throw errort().with_location(source_location)
+      << "use of tag that does not match previous declaration";
+  }
+
+  // C23 6.7.2.2: "If two enum specifiers that include an enum type specifier
+  // declare the same type, the underlying types shall be compatible."
+  const typet &previous_underlying_type =
+    existing_symbol->type.find_type(ID_enum_underlying_type);
+
+  if(previous_underlying_type.is_nil())
+  {
+    throw errort().with_location(source_location)
+      << "enum declared both with and without fixed underlying type";
+  }
+
+  // Compatible integer types are the same type, which for distinct types of
+  // the same width (e.g., long and long long) only the C type tells.
+  if(
+    previous_underlying_type != underlying_type ||
+    previous_underlying_type.get(ID_C_c_type) !=
+      underlying_type.get(ID_C_c_type))
+  {
+    throw errort().with_location(source_location)
+      << "enum underlying type '" << to_string(underlying_type)
+      << "' is incompatible with previous declaration ('"
+      << to_string(previous_underlying_type) << "')";
+  }
+}
+
 void c_typecheck_baset::typecheck_c_enum_type(typet &type)
 {
   // These come with the declarations
@@ -1279,16 +1359,17 @@ void c_typecheck_baset::typecheck_c_enum_type(typet &type)
 
   if(have_underlying_type)
   {
-    typecheck_type(type.add_type(ID_enum_underlying_type));
+    typecheck_c_enum_underlying_type(type);
 
-    const typet &underlying_type =
-      static_cast<const typet &>(type.find(ID_enum_underlying_type));
-
-    if(!is_signed_or_unsigned_bitvector(underlying_type))
+    // C23 6.7.2.2: an enumerated type with a fixed underlying type is complete
+    // once its enum type specifier ends, so declare the tag before the
+    // enumerators, which may use it (e.g., in sizeof).
+    if(type.find(ID_tag).is_not_nil())
     {
-      throw errort().with_location(source_location)
-        << "non-integral type '" << underlying_type.get(ID_C_c_type)
-        << "' is an invalid underlying type";
+      declare_c_enum_with_fixed_underlying_type(
+        type.find(ID_tag),
+        type.find_type(ID_enum_underlying_type),
+        source_location);
     }
   }
 
@@ -1467,6 +1548,18 @@ void c_typecheck_baset::typecheck_c_enum_type(typet &type)
       // This gives us the members and the subtype.
       existing_symbol->type = enum_tag_symbol.type;
     }
+    else if(is_c_enum_declaration_without_enumerators(symbol.type))
+    {
+      // Declared before with a fixed underlying type, which
+      // declare_c_enum_with_fixed_underlying_type checked against ours.
+      if(!have_underlying_type)
+      {
+        throw errort().with_location(source_location)
+          << "enum declared with but defined without fixed underlying type";
+      }
+
+      existing_symbol->type = enum_tag_symbol.type;
+    }
     else
     {
       // We might already have the same anonymous enum, and this is
@@ -1485,9 +1578,12 @@ void c_typecheck_baset::typecheck_c_enum_type(typet &type)
     move_symbol(enum_tag_symbol, new_symbol);
   }
 
-  // We produce a c_enum_tag as the resulting type.
+  // We produce a c_enum_tag as the resulting type. The underlying type is
+  // kept in the symbol table only, so that this type is the same as that of
+  // any other reference to the tag.
   type.id(ID_c_enum_tag);
   type.remove(ID_tag);
+  type.remove(ID_enum_underlying_type);
   type.set(ID_identifier, identifier);
 }
 
@@ -1503,8 +1599,14 @@ void c_typecheck_baset::typecheck_c_enum_tag_type(c_enum_tag_typet &type)
 
   if(type.find(ID_enum_underlying_type).is_not_nil())
   {
-    warning().source_location = type.source_location();
-    warning() << "ignoring specification of underlying type for enum" << eom;
+    // C23 6.7.2.2: `enum identifier : type;` declares a complete enumerated
+    // type with a fixed underlying type.
+    typecheck_c_enum_underlying_type(type);
+    declare_c_enum_with_fixed_underlying_type(
+      type.find(ID_tag),
+      type.find_type(ID_enum_underlying_type),
+      type.source_location());
+    type.remove(ID_enum_underlying_type);
   }
 
   source_locationt source_location=type.source_location();

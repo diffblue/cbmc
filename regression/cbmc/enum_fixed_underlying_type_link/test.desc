@@ -1,0 +1,13 @@
+CORE
+main.c
+module.c
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+conflicting
+--
+An enumerated type with a fixed underlying type that one translation unit only
+declares (C23 `enum flags : long long;`) is compatible with its definition in
+another translation unit (C23 6.2.7), so linking must not rename it and the
+variable and functions using it must not conflict.
