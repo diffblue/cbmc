@@ -656,7 +656,8 @@ simplify_exprt::simplify_object_size(const object_size_exprt &expr)
   {
     const auto &op_object = to_address_of_expr(op).object();
 
-    if(op_object.id() == ID_symbol)
+    // an array constant, such as a wide string literal, is an object as well
+    if(op_object.id() == ID_symbol || op_object.id() == ID_array)
     {
       // just get the type
       auto size_opt = size_of_expr(op_object.type(), ns);
