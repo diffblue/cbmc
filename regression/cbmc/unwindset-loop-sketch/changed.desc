@@ -1,0 +1,13 @@
+CORE
+main.c
+--unwind 10 --unwinding-assertions --no-standard-checks --unwindset main.L-2-fa74d0bcb0328401:2
+^loop identifier main\.L-2-fa74d0bcb0328401 provided with unwindset: the loop has changed; its current identifier is main\.L-2-fa747dbcb0c78421$
+^\[main\.unwind\.2\] line 16 unwinding assertion loop 2: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+--
+--show-loops printed this identifier for the while loop when its body called a
+function h instead of f, and did not contain "g ^= sum;". The loop is still the
+most similar one, but the user should check whether the bound is still right.

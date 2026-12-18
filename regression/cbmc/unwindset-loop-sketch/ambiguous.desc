@@ -1,0 +1,13 @@
+CORE
+main.c
+--unwind 10 --unwinding-assertions --no-standard-checks --unwindset main.L-1-a26c00bcb039d411:2
+^loop identifier main\.L-1-a26c00bcb039d411 provided with unwindset: no loop clearly matches the sketch; using the loop with the same index, whose current identifier is main\.L-1-a26c00bcb039d411$
+^\[main\.unwind\.1\] line 13 unwinding assertion loop 1: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+unwinding assertion loop 0: FAILURE
+--
+The two for loops have the same sketch, so the sketch does not tell them apart
+and the index decides.

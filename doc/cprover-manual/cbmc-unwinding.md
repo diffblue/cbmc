@@ -104,6 +104,59 @@ As an example, consider a program with two loops in the function main:
 This sets a bound of 10 for the first loop, and a bound of 20 for the
 second loop.
 
+#### Loop IDs that ignore pseudo-loops
+
+Loop IDs of the form `F.N` count all loops of the function `F`. This
+includes *pseudo-loops*: loops whose condition is constant false, such
+as the `do { ... } while(0)` that C macros commonly expand to. These
+loops never iterate, but adding or removing such a macro before a loop
+changes the loop ID of that loop. `--show-loops` therefore also shows a
+loop ID of the form `F.L-N`, where `N` only counts the loops of `F` that
+are not pseudo-loops:
+
+    Loop main.0:
+      file example.c line 10 function main
+      pseudo-loop, never iterates
+
+    Loop main.1:
+      file example.c line 11 function main
+      real loop main.L-0-3a6f586ca04f045c
+
+Both forms of loop IDs can be used with `--unwindset`, for example:
+
+    --unwindset main.L-0-3a6f586ca04f045c:10
+
+A pseudo-loop has no ID of the form `F.L-N`. As a bound for a
+pseudo-loop has no effect, `--unwindset` warns when a loop ID refers to
+a pseudo-loop.
+
+#### Loop IDs that find a loop again
+
+The 16 hexadecimal digits at the end of an ID of the form `F.L-N-S` are
+a *sketch* of the instructions of the loop. The sketch does not depend
+on the names of local variables, on types, or on the values of
+constants, and it changes little when the loop changes little. Checks
+such as `--pointer-check` add assertions, which the sketch ignores.
+`--unwindset` uses the sketch to find the loop again after a loop was
+inserted before it in the same function, or after the loop was edited:
+
+* The loop of `F` whose sketch is most similar to `S` is used, provided
+  that it is clearly more similar than all other loops of `F`. If this
+  is not the loop with index `N`, `--unwindset` warns that the loop has
+  moved. If the sketches are not similar enough to consider the loop
+  unchanged, `--unwindset` warns that the loop has changed, as its bound
+  may need to change, too.
+* If no loop clearly matches the sketch, the loop with index `N` is
+  used, and `--unwindset` warns about this.
+
+Each of these warnings includes the current ID of the loop, which can
+replace the one given to `--unwindset`. Short loops have fewer
+instructions that tell them apart, so their sketches are more likely to
+be similar to each other. The thresholds that decide what is "clearly
+more similar" and "similar enough" may change in future versions.
+Without a sketch, as in `--unwindset main.L-0:10`, only the index `N`
+is used, and no warning is given.
+
 What if the number of unwindings specified is too small? In this case,
 bugs that require paths that are deeper may be missed. In order to
 address this problem, CBMC can optionally insert checks that the given

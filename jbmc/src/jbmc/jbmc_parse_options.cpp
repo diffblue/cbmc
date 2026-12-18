@@ -783,7 +783,9 @@ bool jbmc_parse_optionst::show_loaded_functions(
 {
   if(cmdline.isset("show-loops"))
   {
-    show_loop_ids(ui_message_handler.get_ui(), goto_model.get_goto_functions());
+    const namespacet ns{goto_model.get_symbol_table()};
+    show_loop_ids(
+      ui_message_handler.get_ui(), ns, goto_model.get_goto_functions());
     return true;
   }
 
