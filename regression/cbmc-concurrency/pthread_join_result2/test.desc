@@ -1,0 +1,12 @@
+CORE pthread
+main.c
+--no-standard-checks
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 17 assertion res == 42: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+As pthread_join_result1, with the value that the thread passes to
+pthread_exit (#9318).

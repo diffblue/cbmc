@@ -292,6 +292,9 @@ int pthread_mutex_destroy(pthread_mutex_t *mutex)
 #endif
 
 __CPROVER_bool __CPROVER_threads_exited[__CPROVER_constant_infinity_uint];
+// (the values that the threads' start routines return or pass to
+// pthread_exit, for pthread_join)
+void *__CPROVER_thread_return_value[__CPROVER_constant_infinity_uint];
 __CPROVER_thread_local unsigned long __CPROVER_thread_id = 0;
 #if 0
   // Destructor support is disabled as it is too expensive due to its extensive
@@ -318,6 +321,8 @@ void pthread_exit(void *value_ptr)
       __CPROVER_thread_key_dtors[i](key);
   }
 #endif
+  // (before the thread is marked as exited: pthread_join gets value_ptr)
+  __CPROVER_thread_return_value[__CPROVER_thread_id] = value_ptr;
   __CPROVER_threads_exited[__CPROVER_thread_id]=1;
   __CPROVER_assume(0);
 #ifdef LIBRARY_CHECK
@@ -338,6 +343,9 @@ void pthread_exit(void *value_ptr)
 #endif
 
 __CPROVER_bool __CPROVER_threads_exited[__CPROVER_constant_infinity_uint];
+// (the values that the threads' start routines return or pass to
+// pthread_exit, for pthread_join)
+void *__CPROVER_thread_return_value[__CPROVER_constant_infinity_uint];
 #ifndef LIBRARY_CHECK
 __CPROVER_thread_local unsigned long __CPROVER_thread_id = 0;
 #endif
@@ -354,9 +362,15 @@ __CPROVER_HIDE:;
 #endif
 
   if((unsigned long)thread>__CPROVER_next_thread_id) return ESRCH;
-  if((unsigned long)thread==__CPROVER_thread_id) return EDEADLK;
-  if(value_ptr!=0) (void)**(char**)value_ptr;
+  if((unsigned long)thread == __CPROVER_thread_id)
+    return EDEADLK;
   __CPROVER_assume(__CPROVER_threads_exited[(unsigned long)thread]);
+  // the value that the thread returned or passed to pthread_exit (POSIX);
+  // where *value_ptr is a pointer that threads share, symex rejects this
+  // write ("pointer handling for concurrency is unsound", #305), unless an
+  // atomic section hid it
+  if(value_ptr != 0)
+    *value_ptr = __CPROVER_thread_return_value[(unsigned long)thread];
 
   return 0;
 }
@@ -377,6 +391,9 @@ __CPROVER_HIDE:;
 
 #ifdef __APPLE__
 __CPROVER_bool __CPROVER_threads_exited[__CPROVER_constant_infinity_uint];
+// (the values that the threads' start routines return or pass to
+// pthread_exit, for pthread_join)
+void *__CPROVER_thread_return_value[__CPROVER_constant_infinity_uint];
 #  ifndef LIBRARY_CHECK
 __CPROVER_thread_local unsigned long __CPROVER_thread_id = 0;
 unsigned long __CPROVER_next_thread_id;
@@ -393,9 +410,15 @@ __CPROVER_HIDE:;
 #endif
 
   if((unsigned long)thread>__CPROVER_next_thread_id) return ESRCH;
-  if((unsigned long)thread==__CPROVER_thread_id) return EDEADLK;
-  if(value_ptr!=0) (void)**(char**)value_ptr;
+  if((unsigned long)thread == __CPROVER_thread_id)
+    return EDEADLK;
   __CPROVER_assume(__CPROVER_threads_exited[(unsigned long)thread]);
+  // the value that the thread returned or passed to pthread_exit (POSIX);
+  // where *value_ptr is a pointer that threads share, symex rejects this
+  // write ("pointer handling for concurrency is unsound", #305), unless an
+  // atomic section hid it
+  if(value_ptr != 0)
+    *value_ptr = __CPROVER_thread_return_value[(unsigned long)thread];
 
   return 0;
 }
@@ -545,6 +568,9 @@ int pthread_rwlock_wrlock(pthread_rwlock_t *lock)
 /* FUNCTION: __spawned_thread */
 
 __CPROVER_bool __CPROVER_threads_exited[__CPROVER_constant_infinity_uint];
+// (the values that the threads' start routines return or pass to
+// pthread_exit, for pthread_join)
+void *__CPROVER_thread_return_value[__CPROVER_constant_infinity_uint];
 #ifndef LIBRARY_CHECK
 __CPROVER_thread_local unsigned long __CPROVER_thread_id = 0;
 #endif
@@ -583,7 +609,7 @@ __CPROVER_HIDE:;
   __CPROVER_clear_must(0, "mutex-locked");
   __CPROVER_clear_may(0, "mutex-locked");
 #endif
-  start_routine(arg);
+  void *result = start_routine(arg);
   __CPROVER_fence(
     "WWfence",
     "RRfence",
@@ -604,6 +630,8 @@ __CPROVER_HIDE:;
       __CPROVER_thread_key_dtors[i](key);
   }
 #endif
+  // (before the thread is marked as exited: pthread_join gets the result)
+  __CPROVER_thread_return_value[this_thread_id] = result;
   __CPROVER_threads_exited[this_thread_id] = 1;
 }
 

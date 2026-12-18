@@ -1,0 +1,16 @@
+KNOWNBUG pthread
+main.c
+--no-standard-checks
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 17 assertion res == &B: SUCCESS$
+^\[main\.assertion\.2\] line 18 assertion res == &A: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+As pthread_join_result1, with a pointer: pthread_join writes the thread's
+result to res, a pointer that main shares (its address is taken), after
+main started the thread. Symex does not track pointers that threads pass to
+each other (#305) and rejects such writes ("pointer handling for
+concurrency is unsound").
