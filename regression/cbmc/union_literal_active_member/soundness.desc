@@ -1,0 +1,10 @@
+CORE no-new-smt
+soundness.c
+--little-endian -DTEST_LE
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Type punning, bitfields, nested unions, and pointers are value-exact on LE.
