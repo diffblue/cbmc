@@ -1,0 +1,9 @@
+CORE gcc-only
+single_declarator.c
+-std=c2x
+^EXIT=(1|64)$
+^SIGNAL=0$
+^single_declarator.c:3:\d+: error: 'auto' may only be used with a single declarator$
+^CONVERSION ERROR$
+--
+^warning: ignoring
