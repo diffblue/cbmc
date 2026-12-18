@@ -287,6 +287,73 @@ void goto_program2codet::convert_labels(
     latest_block->add(code_skipt());
 }
 
+/// The name of the GCC built-in function that performs the arithmetic
+/// operation of \p overflow_result and checks whether it overflows, or an
+/// empty string if there is none.
+static irep_idt overflow_builtin(const exprt &overflow_result)
+{
+  if(overflow_result.id() == ID_overflow_result_plus)
+    return "__builtin_add_overflow";
+  else if(overflow_result.id() == ID_overflow_result_minus)
+    return "__builtin_sub_overflow";
+  else if(overflow_result.id() == ID_overflow_result_mult)
+    return "__builtin_mul_overflow";
+  else
+    return irep_idt{};
+}
+
+/// The C front end converts GCC's __builtin_{add,sub,mul}_overflow to
+/// assignments of an \ref overflow_result_exprt, which C cannot express. If
+/// assigning \p rhs to \p lhs is such an assignment, return the
+/// corresponding call of the built-in. This applies to assigning an
+/// overflow_result_exprt to a struct, which then holds the result of the
+/// arithmetic operation and whether it overflowed, and to assigning the
+/// result component of an overflow_result_exprt to an lvalue of the same
+/// type.
+static std::optional<code_function_callt>
+overflow_builtin_assignment(const exprt &lhs, const exprt &rhs)
+{
+  const exprt &overflow_result =
+    rhs.id() == ID_member ? to_member_expr(rhs).compound() : rhs;
+  const irep_idt builtin = overflow_builtin(overflow_result);
+  if(builtin.empty() || overflow_result.type().id() != ID_struct)
+    return {};
+
+  const auto &components = to_struct_type(overflow_result.type()).components();
+  if(components.size() != 2)
+    return {};
+
+  // the object that the built-in stores the result of the operation in
+  exprt result;
+  // the object that the return value of the built-in is assigned to, if any
+  exprt overflow = nil_exprt{};
+  if(rhs.id() == ID_member)
+  {
+    if(
+      to_member_expr(rhs).get_component_name() != components[0].get_name() ||
+      lhs.type() != rhs.type())
+    {
+      return {};
+    }
+    result = lhs;
+  }
+  else
+  {
+    result = member_exprt{lhs, components[0]};
+    overflow = member_exprt{lhs, components[1]};
+  }
+
+  const exprt result_address = result.id() == ID_dereference
+                                 ? to_dereference_expr(result).pointer()
+                                 : exprt{address_of_exprt{result}};
+  const auto &operation = to_overflow_result_expr(overflow_result);
+
+  return code_function_callt{
+    std::move(overflow),
+    symbol_exprt{builtin, code_typet{{}, bool_typet{}}},
+    {operation.op0(), operation.op1(), result_address}};
+}
+
 goto_programt::const_targett goto_program2codet::convert_assign(
   goto_programt::const_targett target,
   goto_programt::const_targett upper_bound,
@@ -412,6 +479,10 @@ void goto_program2codet::convert_assign_rec(
       convert_assign_rec(code_assignt(index, op), dest);
     }
   }
+  else if(auto call = overflow_builtin_assignment(assign.lhs(), assign.rhs()))
+  {
+    dest.add(std::move(*call));
+  }
   else
     dest.add(assign);
 }
@@ -472,8 +543,10 @@ goto_programt::const_targett goto_program2codet::convert_decl(
      (next->is_assign() || next->is_function_call()))
   {
     exprt lhs = next->is_assign() ? next->assign_lhs() : next->call_lhs();
-    if(lhs==symbol &&
-       va_list_expr.find(lhs)==va_list_expr.end())
+    if(
+      lhs == symbol && va_list_expr.find(lhs) == va_list_expr.end() &&
+      !(next->is_assign() &&
+        overflow_builtin_assignment(next->assign_lhs(), next->assign_rhs())))
     {
       if(next->is_assign())
       {
