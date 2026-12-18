@@ -132,6 +132,36 @@ TEST_CASE("div_overflow expression lowering", "[core][util][expr]")
   }
 }
 
+TEST_CASE("unary_minus_overflow expression lowering", "[core][util][expr]")
+{
+  console_message_handlert message_handler;
+  message_handler.set_verbosity(0);
+
+  const std::vector<integer_bitvector_typet> types{
+    signedbv_typet{8}, unsignedbv_typet{8}};
+  for(const auto &type : types)
+  {
+    // the propositional encoding agrees with the lowering
+    satcheckt satcheck{message_handler};
+    boolbvt boolbv{empty_namespace, satcheck, message_handler};
+    const unary_minus_overflow_exprt overflow{symbol_exprt{"a", type}};
+    boolbv << notequal_exprt{overflow, overflow.lower()};
+    REQUIRE(boolbv() == decision_proceduret::resultt::D_UNSATISFIABLE);
+
+    // and so does the simplifier on constants
+    for(mp_integer i = type.smallest(); i <= type.largest(); ++i)
+    {
+      const unary_minus_overflow_exprt constant_overflow{from_integer(i, type)};
+      const exprt simplified =
+        simplify_expr(constant_overflow, empty_namespace);
+      REQUIRE(simplified.is_constant());
+      REQUIRE(
+        simplified ==
+        simplify_expr(constant_overflow.lower(), empty_namespace));
+    }
+  }
+}
+
 TEST_CASE("onehot expression lowering", "[core][util][expr]")
 {
   console_message_handlert message_handler;

@@ -1292,7 +1292,9 @@ inline void validate_expr(const unary_overflow_exprt &value)
 }
 
 /// \brief A Boolean expression returning true, iff negation would result in an
-/// overflow when applied to the (single) operand.
+/// overflow when applied to the (single) operand: for signed operands, iff the
+/// operand is the smallest value of its type; for unsigned operands, iff the
+/// operand is not zero.
 class unary_minus_overflow_exprt : public unary_overflow_exprt
 {
 public:
@@ -1315,6 +1317,10 @@ public:
   {
     check(expr, vm);
   }
+
+  /// Lower a unary_minus_overflow_exprt to arithmetic and logic expressions.
+  /// \return Semantically equivalent expression
+  exprt lower() const;
 };
 
 template <>

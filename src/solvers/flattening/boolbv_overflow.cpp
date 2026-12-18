@@ -188,6 +188,10 @@ literalt boolbvt::convert_unary_overflow(const unary_overflow_exprt &expr)
   {
     const bvt &bv = convert_bv(unary_minus_overflow->op());
 
+    // the negation of any non-zero unsigned value is negative
+    if(can_cast_type<unsignedbv_typet>(unary_minus_overflow->op().type()))
+      return prop.lor(bv);
+
     return bv_utils.overflow_negate(bv);
   }
 
