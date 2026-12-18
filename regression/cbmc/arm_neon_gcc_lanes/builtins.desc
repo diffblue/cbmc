@@ -1,0 +1,12 @@
+CORE
+builtins.i
+--arch arm64 --os linux
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+no body for callee
+^CONVERSION ERROR$
+--
+The built-in functions and intrinsics that rearrange the bits of vectors in
+GCC's <arm_neon.h> have GCC's semantics, independent of the host.

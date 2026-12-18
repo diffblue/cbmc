@@ -1,0 +1,13 @@
+CORE
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+no body for callee
+--
+NEON intrinsics that reinterpret, split or combine vectors have GCC's
+semantics with the arm_neon.h of GCC 11 to 16. Elsewhere this test is trivially
+successful.

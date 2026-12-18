@@ -22,6 +22,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/pointer_expr.h>
 #include <util/pointer_offset_size.h>
 #include <util/pointer_predicates.h>
+#include <util/prefix.h>
 #include <util/range.h>
 #include <util/simplify_expr.h>
 #include <util/string_constant.h>
@@ -1513,6 +1514,23 @@ void c_typecheck_baset::typecheck_expr_rel(
 
 void c_typecheck_baset::typecheck_expr_rel_vector(binary_exprt &expr)
 {
+  // GCC also compares a vector with a scalar, which it converts to the vector
+  // type (replicating it in each lane) as for arithmetic operators.
+  exprt &op0 = expr.op0();
+  exprt &op1 = expr.op1();
+  if(
+    op0.type().id() == ID_vector && op1.type().id() != ID_vector &&
+    is_number(op1.type()))
+  {
+    op1 = typecast_exprt{op1, op0.type()};
+  }
+  else if(
+    op0.type().id() != ID_vector && op1.type().id() == ID_vector &&
+    is_number(op0.type()))
+  {
+    op0 = typecast_exprt{op0, op1.type()};
+  }
+
   const typet &o_type0 = as_const(expr).op0().type();
   const typet &o_type1 = as_const(expr).op1().type();
 
@@ -2634,7 +2652,118 @@ void c_typecheck_baset::typecheck_side_effect_function_call(
   if(tmp.is_not_nil())
     expr.swap(tmp);
   else
+  {
     typecheck_function_call_arguments(expr);
+
+    exprt intrinsic = typecheck_gcc_aarch64_neon_intrinsic(expr);
+    if(intrinsic.is_not_nil())
+      expr.swap(intrinsic);
+  }
+}
+
+exprt c_typecheck_baset::typecheck_gcc_aarch64_neon_intrinsic(
+  side_effect_expr_function_callt &expr)
+{
+  if(
+    config.ansi_c.arch != "arm64" ||
+    config.ansi_c.mode != configt::ansi_ct::flavourt::GCC ||
+    expr.function().id() != ID_symbol)
+  {
+    return nil_exprt{};
+  }
+
+  const irep_idt &identifier = to_symbol_expr(expr.function()).identifier();
+  const std::string &name = id2string(identifier);
+  const bool reinterpret = has_prefix(name, "vreinterpret");
+  const bool low = has_prefix(name, "vget_low_") ||
+                   has_prefix(name, "__builtin_aarch64_get_low") ||
+                   has_prefix(name, "__builtin_aarch64_vget_lo_half");
+  const bool high = has_prefix(name, "vget_high_") ||
+                    has_prefix(name, "__builtin_aarch64_get_high") ||
+                    has_prefix(name, "__builtin_aarch64_vget_hi_half");
+  const bool combine = has_prefix(name, "vcombine_") ||
+                       has_prefix(name, "__builtin_aarch64_combine");
+  if(!reinterpret && !low && !high && !combine)
+    return nil_exprt{};
+
+  // only the declarations of builtin_factory, not functions that a header or
+  // the program declare or define (possibly after this call)
+  const symbolt *symbol = symbol_table.lookup(identifier);
+  if(
+    symbol == nullptr || symbol->value.is_not_nil() ||
+    !symbol->location.is_built_in())
+  {
+    return nil_exprt{};
+  }
+
+  const typet &result_type = expr.type();
+  const auto result_size = pointer_offset_size(result_type, *this);
+  if(!result_size.has_value())
+    return nil_exprt{};
+
+  exprt result = nil_exprt{};
+
+  if(combine && result_type.id() == ID_vector && expr.arguments().size() == 2)
+  {
+    // the lanes of the first argument, then those of the second one, where
+    // an argument may be a single lane
+    const vector_typet &vector_type = to_vector_type(result_type);
+    exprt::operandst lanes;
+    for(const exprt &argument : expr.arguments())
+    {
+      if(argument.type().id() == ID_vector)
+      {
+        const auto n =
+          numeric_cast<mp_integer>(to_vector_type(argument.type()).size());
+        if(!n.has_value())
+          return nil_exprt{};
+        for(mp_integer i = 0; i < *n; ++i)
+        {
+          lanes.push_back(typecast_exprt::conditional_cast(
+            index_exprt{argument, from_integer(i, c_index_type())},
+            vector_type.element_type()));
+        }
+      }
+      else
+      {
+        lanes.push_back(typecast_exprt::conditional_cast(
+          argument, vector_type.element_type()));
+      }
+    }
+    if(numeric_cast<mp_integer>(vector_type.size()) == lanes.size())
+      result = vector_exprt{std::move(lanes), vector_type};
+  }
+  else if(expr.arguments().size() == 1)
+  {
+    const exprt &argument = expr.arguments().front();
+    const auto argument_size = pointer_offset_size(argument.type(), *this);
+    if(!argument_size.has_value())
+      return nil_exprt{};
+
+    if(
+      reinterpret &&
+      (argument.type().id() == ID_vector || result_type.id() == ID_vector) &&
+      *argument_size == *result_size)
+    {
+      // the same bits, as a cast between vector types in GCC (poly128_t, an
+      // integer, is the only operand or result that is not a vector)
+      result = bit_cast_exprt{argument, result_type}.lower();
+    }
+    else if(
+      (low || high) && argument.type().id() == ID_vector &&
+      *argument_size == mp_integer{2} * *result_size)
+    {
+      // the lower or upper half of the lanes, which are in memory order
+      result = make_byte_extract(
+        argument,
+        from_integer(high ? result_size->get() : mp_integer{0}, c_index_type()),
+        result_type);
+    }
+  }
+
+  if(result.is_not_nil())
+    result.add_source_location() = expr.source_location();
+  return result;
 }
 
 exprt c_typecheck_baset::do_special_functions(
