@@ -1,0 +1,9 @@
+CORE gcc-only
+invalid.c
+-DNOT_ARRAY
+^EXIT=(1|64)$
+^SIGNAL=0$
+the argument to '__builtin_counted_by_ref' must be an array
+^CONVERSION ERROR$
+--
+^warning: ignoring
