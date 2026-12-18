@@ -621,6 +621,15 @@ void c_typecheck_baset::typecheck_array_type(array_typet &type)
     // We simplify it, for the benefit of array initialisation.
 
     exprt tmp_size=size;
+    // only the size of an array that is a local variable need not be
+    // constant: elsewhere __builtin_constant_p and __builtin_object_size
+    // give the front end's answer
+    if(
+      current_symbol.is_static_lifetime || !current_symbol.is_lvalue ||
+      current_symbol.is_type)
+    {
+      resolve_compile_time_answers(tmp_size);
+    }
     // GCC's `a ? : b` is kept as a side effect for once-only evaluation; in
     // this constant context there are no side effects, so lower it to an
     // if-expression that the simplifier below can fold (e.g. a kernel array
@@ -1314,6 +1323,9 @@ void c_typecheck_baset::typecheck_c_enum_type(typet &type)
     {
       exprt tmp_v=v;
       typecheck_expr(tmp_v);
+      // the front end's answers of __builtin_constant_p and
+      // __builtin_object_size in this constant expression
+      resolve_compile_time_answers(tmp_v);
       // GCC's `a ? : b` is kept as a side effect for once-only evaluation;
       // in this constant context there are no side effects, so lower it to
       // an if-expression that the simplifier below can fold.
