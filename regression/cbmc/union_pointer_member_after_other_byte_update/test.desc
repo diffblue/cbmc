@@ -1,0 +1,24 @@
+CORE
+main.c
+--unwind 1 --unwinding-assertions
+^\[call\.assertion\.1\] line \d+ owns written: SUCCESS$
+^\[call\.assertion\.2\] line \d+ functions unchanged: SUCCESS$
+^\[main\.assertion\.1\] line \d+ call runs once: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+recursion unwinding assertion
+^warning: ignoring
+--
+Writing owns updates the union with a byte_update of the byte of owns; the
+read of functions is a member of a member of that byte_update.  It was not
+simplified to the stored pointer, and value_sett::get_value_set_rec passed
+the member suffix to the byte_update's value (the _Bool TRUE), which added
+`unknown' to the value set of the pointer.  The call through it then also
+dispatched to an invalid object, which may be call, so that symex recursed
+into call (cut only by the unwinding bound; without --unwind symex did not
+terminate).  The program does not recurse: the bytes of functions are not
+the ones written.

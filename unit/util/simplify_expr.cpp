@@ -899,3 +899,47 @@ TEST_CASE("Simplify sign", "[core][util]")
       sign_exprt{ieee_float_valuet::zero(float_type).to_expr()},
       empty_namespace) == false_exprt{});
 }
+
+TEST_CASE("Simplify a member of a byte update of other bytes", "[core][util]")
+{
+  // this test requires a proper architecture to be set up so that pointers
+  // and _Bool have a width
+  const cmdlinet cmdline;
+  config.set(cmdline);
+
+  // union { struct { int *p; _Bool b; } s; } u;
+  const pointer_typet int_pointer = pointer_type(signed_int_type());
+  const struct_typet handle{{{"p", int_pointer}, {"b", c_bool_type()}}};
+  const union_typet storage{{{"s", handle}}};
+  const symbol_exprt u{"u", storage};
+  const std::size_t pointer_bytes =
+    config.ansi_c.pointer_width / config.ansi_c.char_width;
+  const constant_exprt true_c_bool = from_integer(1, c_bool_type());
+  const member_exprt u_s_p{member_exprt{u, "s", handle}, "p", int_pointer};
+
+  SECTION("an update of the bytes of b leaves s.p unchanged")
+  {
+    for(const irep_idt &id :
+        {ID_byte_update_little_endian, ID_byte_update_big_endian})
+    {
+      const byte_update_exprt update{
+        id,
+        u,
+        from_integer(pointer_bytes, c_index_type()),
+        true_c_bool,
+        config.ansi_c.char_width};
+      const member_exprt read{
+        member_exprt{update, "s", handle}, "p", int_pointer};
+      REQUIRE(simplify_expr(read, empty_namespace) == u_s_p);
+    }
+  }
+
+  SECTION("an update of a byte of s.p is kept")
+  {
+    const byte_update_exprt update = make_byte_update(
+      u, from_integer(pointer_bytes - 1, c_index_type()), true_c_bool);
+    const member_exprt read{
+      member_exprt{update, "s", handle}, "p", int_pointer};
+    REQUIRE(simplify_expr(read, empty_namespace) == read);
+  }
+}
