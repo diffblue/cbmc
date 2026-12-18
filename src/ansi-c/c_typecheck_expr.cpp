@@ -22,6 +22,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/pointer_expr.h>
 #include <util/pointer_offset_size.h>
 #include <util/pointer_predicates.h>
+#include <util/prefix.h>
 #include <util/range.h>
 #include <util/simplify_expr.h>
 #include <util/string_constant.h>
@@ -263,19 +264,7 @@ void c_typecheck_baset::typecheck_expr_main(exprt &expr)
     expr.add_source_location()=source_location;
   }
   else if(expr.id() == ID_gcc_builtin_has_attribute)
-  {
-    // __builtin_has_attribute(expr-or-type, attribute-name).  CBMC does
-    // not model the full set of GCC attributes, so we conservatively
-    // report that the operand does NOT carry the queried attribute.  This
-    // is the sound choice for the kernel's fortify-string _Static_asserts
-    // (which assert a buffer is a NUL-terminated C-string, i.e. NOT marked
-    // __nonstring); returning false keeps those assertions satisfied.  The
-    // first operand is unevaluated (a compile-time query), so it is simply
-    // discarded.
-    source_locationt source_location = expr.source_location();
-    expr = make_boolean_expr(false);
-    expr.add_source_location() = source_location;
-  }
+    typecheck_expr_builtin_has_attribute(expr);
   else if(expr.id()==ID_clang_builtin_convertvector)
   {
     // This has one operand and a type, and acts like a typecast
@@ -622,6 +611,149 @@ void c_typecheck_baset::typecheck_expr_cw_va_arg_typeof(exprt &expr)
 
   // these return an integer
   expr.type()=signed_int_type();
+}
+
+void c_typecheck_baset::typecheck_expr_builtin_has_attribute(exprt &expr)
+{
+  // GCC manual, "Other Built-in Functions": __builtin_has_attribute(
+  // type-or-expression, attribute) is an integer constant expression that
+  // is true if the symbol or type that the first argument references has
+  // been declared with the attribute. Neither argument is evaluated. An
+  // expression that does not reference a symbol is checked by its type.
+  const irept &attribute = expr.find(ID_gcc_attribute);
+  std::string name = id2string(attribute.get(ID_identifier));
+  // the forms with and without leading and trailing "__"
+  if(name.size() > 4 && has_prefix(name, "__") && has_suffix(name, "__"))
+    name = name.substr(2, name.size() - 4);
+  exprt::operandst arguments =
+    static_cast<const exprt &>(attribute.find(ID_arguments)).operands();
+
+  const source_locationt source_location = expr.source_location();
+
+  // the declared object, function or member that the first argument
+  // references, if any, and the type to check
+  const exprt *declared = nullptr;
+  typet type;
+  if(expr.operands().empty())
+  {
+    type = static_cast<const typet &>(expr.find(ID_type_arg));
+    typecheck_type(type);
+  }
+  else
+  {
+    // GCC folds *&e to e
+    const exprt *op_ptr = &to_unary_expr(expr).op();
+    while(op_ptr->id() == ID_dereference &&
+          to_dereference_expr(*op_ptr).pointer().id() == ID_address_of)
+    {
+      op_ptr =
+        &to_address_of_expr(to_dereference_expr(*op_ptr).pointer()).object();
+    }
+    // the implicit &f that typecheck_expr_symbol makes of a function
+    // designator f
+    if(op_ptr->id() == ID_address_of && op_ptr->get_bool(ID_C_implicit))
+      op_ptr = &to_address_of_expr(*op_ptr).object();
+    const exprt &op = *op_ptr;
+    if(op.id() == ID_symbol || op.id() == ID_member)
+      declared = &op;
+    type = op.type();
+  }
+
+  auto no_arguments = [&]()
+  {
+    if(!arguments.empty())
+    {
+      throw errort().with_location(source_location)
+        << "wrong number of arguments specified for '" << name << "' attribute";
+    }
+  };
+
+  bool result = false;
+  if(name == "nonstring")
+  {
+    no_arguments();
+    if(declared && declared->id() == ID_symbol)
+    {
+      result = nonstring_objects.find(to_symbol_expr(*declared).identifier()) !=
+               nonstring_objects.end();
+    }
+    else if(declared)
+    {
+      const member_exprt &member = to_member_expr(*declared);
+      const typet &compound_type = member.compound().type();
+      if(
+        compound_type.id() == ID_struct_tag ||
+        compound_type.id() == ID_union_tag)
+      {
+        const auto &component =
+          follow_tag(to_struct_or_union_tag_type(compound_type))
+            .get_component(member.get_component_name());
+        result = component.is_not_nil() && component.get_bool(ID_C_nonstring);
+      }
+    }
+  }
+  else if(name == "weak")
+  {
+    no_arguments();
+    if(declared && declared->id() == ID_symbol)
+      result = lookup(to_symbol_expr(*declared).identifier()).is_weak;
+  }
+  else if(name == "noreturn")
+  {
+    no_arguments();
+    // _Noreturn and the attribute may end up on the return type
+    result = declared && declared->id() == ID_symbol && type.id() == ID_code &&
+             (type.get_bool(ID_C_noreturn) ||
+              to_code_type(type).return_type().get_bool(ID_C_noreturn));
+  }
+  else if(name == "packed")
+  {
+    no_arguments();
+    result =
+      type.get_bool(ID_C_packed) ||
+      ((type.id() == ID_struct_tag || type.id() == ID_union_tag) &&
+       follow_tag(to_struct_or_union_tag_type(type)).get_bool(ID_C_packed));
+  }
+  else if(name == "aligned")
+  {
+    // an alignment given by an attribute or _Alignas, of the object or
+    // member, or of its type
+    const irept *alignment_irep = &type.find(ID_C_alignment);
+    if(
+      alignment_irep->is_nil() &&
+      (type.id() == ID_struct_tag || type.id() == ID_union_tag))
+    {
+      alignment_irep =
+        &follow_tag(to_struct_or_union_tag_type(type)).find(ID_C_alignment);
+    }
+    const exprt &alignment = static_cast<const exprt &>(*alignment_irep);
+    if(arguments.size() > 1)
+    {
+      throw errort().with_location(source_location)
+        << "wrong number of arguments specified for 'aligned' attribute";
+    }
+    else if(arguments.empty())
+      result = alignment.is_not_nil();
+    else if(alignment.is_not_nil() && alignment.id() != ID_default)
+    {
+      typecheck_expr(arguments.front());
+      make_constant(arguments.front());
+      const auto requested = numeric_cast<mp_integer>(arguments.front());
+      const auto actual = numeric_cast<mp_integer>(alignment);
+      result =
+        requested.has_value() && actual.has_value() && *requested == *actual;
+    }
+  }
+  else
+  {
+    // CBMC does not record this attribute
+    warning().source_location = source_location;
+    warning() << "__builtin_has_attribute does not support attribute '" << name
+              << "', assuming it is absent" << eom;
+  }
+
+  expr = make_boolean_expr(result);
+  expr.add_source_location() = source_location;
 }
 
 void c_typecheck_baset::typecheck_expr_builtin_offsetof(exprt &expr)
