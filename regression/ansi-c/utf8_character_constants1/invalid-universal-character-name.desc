@@ -1,0 +1,12 @@
+CORE gcc-only
+invalid.c
+-std=c2x -DUNIVERSAL_CHARACTER_NAME
+UTF-8 character constant must be a single character encodable in a single code unit$
+^EXIT=70$
+^SIGNAL=0$
+--
+^warning: ignoring
+^Invariant check failed$
+--
+C23 6.4.4.4 requires the value of a UTF-8 character constant to be encodable
+as a single UTF-8 code unit; GCC and Clang reject this constant.

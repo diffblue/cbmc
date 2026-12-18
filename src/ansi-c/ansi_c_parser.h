@@ -34,6 +34,8 @@ public:
       mode(modet::NONE),
       cpp98(false),
       cpp11(false),
+      c17(false),
+      c23(false),
       for_has_scope(false),
       ts_18661_3_Floatn_types(false),
       __float128_is_keyword(false),
