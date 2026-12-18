@@ -112,6 +112,34 @@ int __finitef(float f) { return __CPROVER_isfinitef(f); }
 
 int __finitel(long double ld) { return __CPROVER_isfiniteld(ld); }
 
+/* FUNCTION: __isfinite */
+
+int __isfinite(double d)
+{
+  return __CPROVER_isfinited(d);
+}
+
+/* FUNCTION: __isfinited */
+
+int __isfinited(double d)
+{
+  return __CPROVER_isfinited(d);
+}
+
+/* FUNCTION: __isfinitef */
+
+int __isfinitef(float f)
+{
+  return __CPROVER_isfinitef(f);
+}
+
+/* FUNCTION: __isfinitel */
+
+int __isfinitel(long double ld)
+{
+  return __CPROVER_isfiniteld(ld);
+}
+
 /* FUNCTION: isinf */
 
 #undef isinf
@@ -156,6 +184,13 @@ int __isinfl(long double ld)
   return __CPROVER_isinfld(ld);
 }
 
+/* FUNCTION: __isinfd */
+
+int __isinfd(double d)
+{
+  return __CPROVER_isinfd(d);
+}
+
 /* FUNCTION: isnan */
 
 #undef isnan
@@ -198,6 +233,13 @@ int isnanl(long double ld)
 int __isnanl(long double ld)
 {
   return __CPROVER_isnanld(ld);
+}
+
+/* FUNCTION: __isnand */
+
+int __isnand(double d)
+{
+  return __CPROVER_isnand(d);
 }
 
 /* FUNCTION: isnormal */
