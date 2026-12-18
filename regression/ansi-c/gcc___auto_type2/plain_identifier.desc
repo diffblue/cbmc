@@ -1,0 +1,12 @@
+CORE gcc-only
+plain_identifier.c
+
+^EXIT=(1|64)$
+^SIGNAL=0$
+^plain_identifier.c:3:\d+: error: '__auto_type' requires a plain identifier as declarator$
+^CONVERSION ERROR$
+--
+^warning: ignoring
+--
+GCC 13, 14 and 16 reject this; Clang 18, 20 and 23 accept it (p has type
+int *). CBMC follows GCC in all modes.

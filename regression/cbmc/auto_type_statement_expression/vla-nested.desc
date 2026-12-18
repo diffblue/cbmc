@@ -1,0 +1,13 @@
+CORE gcc-only
+vla-nested.c
+
+^file vla-nested.c line \d+ function main: '__auto_type' with a variably modified type that depends on declarations in the initializer is not supported$
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^Invariant check failed
+--
+GCC accepts this program. CBMC declares the object before evaluating its
+initializer, and so cannot give it a type whose array size is computed from
+an object that the initializer declares.
