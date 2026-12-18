@@ -1,0 +1,14 @@
+CORE
+main.c
+-fms-extensions -c -o main.gb
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+failed to find struct component
+--
+With -fms-extensions, a designator may name a member of an anonymous member
+of tagged struct or union type, also when that anonymous member is nested in
+an untagged anonymous union. goto-cc reported "failed to find struct
+component" for the former and initialized the wrong member, here reported as
+a conversion error, for the latter.
