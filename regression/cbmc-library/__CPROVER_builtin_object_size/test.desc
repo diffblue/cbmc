@@ -1,0 +1,23 @@
+CORE gcc-only
+main.c
+
+^\[main\.assertion\.1\] line \d+ type 0: an upper bound: SUCCESS$
+^\[main\.assertion\.2\] line \d+ type 2: a lower bound: SUCCESS$
+^\[main\.assertion\.3\] line \d+ type 3: a lower bound: SUCCESS$
+^\[main\.assertion\.4\] line \d+ malloc: an upper bound: SUCCESS$
+^\[main\.assertion\.5\] line \d+ type 0 may be don't know: FAILURE$
+^\[main\.assertion\.6\] line \d+ type 0 may be exact: FAILURE$
+^\[main\.assertion\.7\] line \d+ type 2 may be don't know: FAILURE$
+^\[main\.assertion\.8\] line \d+ type 2 may be exact: FAILURE$
+^\[main\.assertion\.9\] line \d+ type 1 may be anything: FAILURE$
+^\[main\.assertion\.10\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 6 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^\[__CPROVER_builtin_object_size\..*: FAILURE$
+^warning: ignoring
+--
+The answers for a pointer variable are nondeterministic, within the bounds
+that gcc 10-16 and clang 14-23 respect at every optimisation level.

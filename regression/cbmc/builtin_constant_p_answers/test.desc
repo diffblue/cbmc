@@ -1,0 +1,18 @@
+CORE gcc-only
+main.c
+
+^\[main\.assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 103 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^\[main\.assertion\.\d+\] line \d+ [01]: .*: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ i\+\+ not evaluated: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ may be [01]: .*: SUCCESS$
+^warning: ignoring
+--
+Outside constant expressions __builtin_constant_p is 1 for constant
+expressions, 0 for evaluated side effects, and otherwise 0 or 1: the
+answer of gcc 10-16 and clang 14-23 depends on the compiler, its version and
+the optimisation level (-O0 to -O3, -Os).

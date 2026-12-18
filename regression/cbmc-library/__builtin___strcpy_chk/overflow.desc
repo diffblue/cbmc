@@ -1,0 +1,14 @@
+CORE
+main.c
+-DOVERFLOW
+^\[__builtin___strcpy_chk\.precondition\.\d+\] line \d+ strcpy buffer overflow detected: FAILURE$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+--
+^\[.*pointer_dereference.*: FAILURE$
+^warning: ignoring
+--
+The size of s.small is too small for the result, which still fits into s.
+The model reports what glibc's __strcpy_chk would detect, and copies the whole
+string.
