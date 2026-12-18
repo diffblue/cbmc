@@ -1407,18 +1407,17 @@ typeof_specifier:
         ;
 
 typeof_type_specifier:
-          typeof_specifier
-        | type_qualifier_list typeof_specifier
+          typeof_specifier gcc_type_attribute_opt
         {
           $$=merge($1, $2);
         }
-        | type_qualifier_list typeof_specifier type_qualifier_list
+        | type_qualifier_list typeof_specifier gcc_type_attribute_opt
         {
           $$=merge($1, merge($2, $3));
         }
-        | typeof_specifier type_qualifier_list
+        | typeof_type_specifier type_qualifier gcc_type_attribute_opt
         {
-          $$=merge($1, $2);
+          $$=merge($1, merge($2, $3));
         }
         ;
 
