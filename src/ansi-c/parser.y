@@ -1714,9 +1714,9 @@ gcc_type_attribute:
         { $$=$1; set($$, ID_static); } /* GCC extern inline - cleanup in ansi_c_declarationt::to_symbol */
         | TOK_GCC_ATTRIBUTE_WEAK
         { $$=$1; set($$, ID_weak); }
-        | TOK_GCC_ATTRIBUTE_ALIAS '(' TOK_STRING ')'
+        | TOK_GCC_ATTRIBUTE_ALIAS '(' gcc_attribute_string ')'
         { $$=$1; set($$, ID_alias); mto($$, $3); }
-        | TOK_GCC_ATTRIBUTE_SECTION '(' TOK_STRING ')'
+        | TOK_GCC_ATTRIBUTE_SECTION '(' gcc_attribute_string ')'
         { $$=$1; set($$, ID_section); mto($$, $3); }
         | TOK_GCC_ATTRIBUTE_NORETURN
         { $$=$1; set($$, ID_noreturn); }
@@ -1726,6 +1726,14 @@ gcc_type_attribute:
         { $$=$1; set($$, ID_destructor); }
         | TOK_GCC_ATTRIBUTE_USED
         { $$=$1; set($$, ID_used); }
+        ;
+
+// GCC parses attribute arguments as expressions, so a string literal
+// argument may be parenthesized, as in section((".text.init"))
+gcc_attribute_string:
+          TOK_STRING
+        | '(' gcc_attribute_string ')'
+        { $$=$2; }
         ;
 
 gcc_attribute:

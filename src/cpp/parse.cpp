@@ -368,6 +368,7 @@ protected:
   bool moreVarName();
 
   bool rString(cpp_tokent &tk);
+  bool rAttributeString(cpp_tokent &tk);
 
   // GCC extensions
   std::optional<codet> rGCCAsmStatement();
@@ -465,6 +466,22 @@ bool Parser::rString(cpp_tokent &tk)
     return false;
 
   return true;
+}
+
+/// Parse the string-literal argument of a GCC attribute such as `section` or
+/// `alias`. GCC parses attribute arguments as expressions, so the string
+/// literal may be parenthesized, as in `section((".text.init"))`.
+/// \param [out] tk: the string-literal token
+/// \return true iff a (possibly parenthesized) string literal was parsed
+bool Parser::rAttributeString(cpp_tokent &tk)
+{
+  if(lex.LookAhead(0) != '(')
+    return rString(tk);
+
+  cpp_tokent op, cp;
+  lex.get_token(op);
+
+  return rAttributeString(tk) && lex.get_token(cp) == ')';
 }
 
 void Parser::merge_types(const typet &src, typet &dest)
@@ -2322,7 +2339,7 @@ bool Parser::rGCCAttribute(typet &t)
       if(lex.get_token(tk2)!='(')
         return false;
 
-      if(!rString(tk3))
+      if(!rAttributeString(tk3))
         return false;
 
       if(lex.get_token(tk4)!=')')
@@ -2342,7 +2359,7 @@ bool Parser::rGCCAttribute(typet &t)
       if(lex.get_token(tk2)!='(')
         return false;
 
-      if(!rString(tk3))
+      if(!rAttributeString(tk3))
         return false;
 
       if(lex.get_token(tk4)!=')')
