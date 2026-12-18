@@ -13,6 +13,8 @@ Date: January 2010
 
 #include "uninitialized.h"
 
+#include <util/pointer_expr.h>
+
 #include <analyses/uninitialized_domain.h>
 
 class uninitializedt
@@ -125,6 +127,23 @@ void uninitializedt::add_assertions(
     {
       std::list<exprt> read=objects_read(instruction);
       std::list<exprt> written=objects_written(instruction);
+
+      // a variable whose address is taken may be initialized through the
+      // pointer, e.g., by a function that the address is passed to
+      for(const auto &expr : expressions_read(instruction))
+      {
+        expr.visit_pre(
+          [&written](const exprt &e)
+          {
+            if(e.id() != ID_address_of)
+              return;
+            const exprt *object = &to_address_of_expr(e).object();
+            while(object->id() == ID_index || object->id() == ID_member)
+              object = &object->operands().front();
+            if(object->id() == ID_symbol)
+              written.push_back(*object);
+          });
+      }
 
       // if(instruction.is_function_call())
       // const code_function_callt &code_function_call=

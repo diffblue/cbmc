@@ -13,6 +13,7 @@ Date: January 2010
 
 #include "uninitialized_domain.h"
 
+#include <util/pointer_expr.h>
 #include <util/std_expr.h>
 
 #include <list>
@@ -49,6 +50,18 @@ void uninitialized_domaint::transform(
     // we only care about the *first* uninitalized use
     for(const auto &expr : read)
       assign(expr);
+
+    // a variable whose address is taken may be initialized through the
+    // pointer, e.g., by a function that the address is passed to
+    for(const auto &expr : read)
+    {
+      expr.visit_pre(
+        [this](const exprt &e)
+        {
+          if(e.id() == ID_address_of)
+            assign(to_address_of_expr(e).object());
+        });
+    }
   }
 }
 
