@@ -1,0 +1,10 @@
+CORE
+main.c
+use_int.c def_void.c use_void.c def_int.c
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+As test.desc, but each declaration is linked before the definition.
