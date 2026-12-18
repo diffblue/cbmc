@@ -274,6 +274,40 @@ exprt mult_overflow_exprt::lower() const
     exact_result};
 }
 
+exprt shl_overflow_exprt::lower() const
+{
+  const auto &type = to_integer_bitvector_type(lhs().type());
+  const std::size_t width = type.get_width();
+  const auto &distance_type = to_integer_bitvector_type(rhs().type());
+
+  // a negative distance is not an overflow
+  const exprt negative_distance =
+    distance_type.id() == ID_signedbv
+      ? exprt{binary_relation_exprt{
+          rhs(), ID_lt, from_integer(0, distance_type)}}
+      : exprt{false_exprt{}};
+
+  // a distance greater than the width overflows for any non-zero value
+  const exprt too_far = distance_type.largest() > width
+                          ? exprt{binary_relation_exprt{
+                              rhs(), ID_gt, from_integer(width, distance_type)}}
+                          : exprt{false_exprt{}};
+
+  // any other distance overflows iff the result, which is exact when
+  // computed with twice the width, is not representable
+  integer_bitvector_typet double_type{type.id(), 2 * width};
+  const shl_exprt shifted{typecast_exprt{lhs(), double_type}, rhs()};
+  const notequal_exprt not_representable{
+    typecast_exprt{typecast_exprt{shifted, type}, double_type}, shifted};
+
+  return and_exprt{
+    not_exprt{negative_distance},
+    if_exprt{
+      too_far,
+      notequal_exprt{lhs(), from_integer(0, type)},
+      not_representable}};
+}
+
 exprt div_overflow_exprt::lower() const
 {
   // Overflow on signed division: INT_MIN / -1 is undefined.
