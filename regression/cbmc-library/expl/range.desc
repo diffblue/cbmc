@@ -1,0 +1,11 @@
+CORE
+range.c
+--nan-check
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The approximation could write a negative or NaN encoding just above
+the threshold of underflow and just below that of overflow.
