@@ -1,0 +1,14 @@
+CORE gcc-only
+main.c
+--arch s390
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+error:
+--
+gcc and clang only accept the options that select the pointer width of their
+own architecture family, e.g., gcc and clang for x86 and arm64 reject -m31 of
+s390. They then preprocess for their own architecture. The Visual Studio
+flavour does not support s390.

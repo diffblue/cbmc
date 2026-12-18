@@ -431,6 +431,30 @@ bool c_preprocess_codewarrior(
   return false;
 }
 
+/// Whether gcc or clang for architecture \p host can preprocess for
+/// architecture \p arch when given the options that select the pointer
+/// width, as these options only select among the variants of one family.
+static bool same_architecture_family(const irep_idt &arch, const irep_idt &host)
+{
+  const auto family = [](const irep_idt &a) -> std::string
+  {
+    if(a == "i386" || a == "x86_64" || a == "x32")
+      return "x86";
+    else if(a.starts_with("mips"))
+      return "mips";
+    else if(a == "powerpc" || a == "ppc64" || a == "ppc64le")
+      return "powerpc";
+    else if(a == "s390" || a == "s390x")
+      return "s390";
+    else if(a == "sparc" || a == "sparc64")
+      return "sparc";
+    else
+      return id2string(a);
+  };
+
+  return family(arch) == family(host);
+}
+
 /// ANSI-C preprocessing
 bool c_preprocess_gcc_clang(
   const std::string &file,
@@ -459,14 +483,20 @@ bool c_preprocess_gcc_clang(
 
   const irep_idt &arch = config.ansi_c.arch;
 
-  if(config.ansi_c.pointer_width == 16)
+  // The preprocessor is the one of the host, which rejects the options of
+  // other architecture families, e.g., gcc for arm64 rejects -m64, and then
+  // preprocesses for its own architecture.
+  const bool select_pointer_width =
+    same_architecture_family(arch, configt::this_architecture());
+
+  if(select_pointer_width && config.ansi_c.pointer_width == 16)
   {
     if(arch == "i386" || arch == "x86_64" || arch == "x32")
       argv.push_back("-m16");
     else if(arch.starts_with("mips"))
       argv.push_back("-mips16");
   }
-  else if(config.ansi_c.pointer_width == 32)
+  else if(select_pointer_width && config.ansi_c.pointer_width == 32)
   {
     if(arch == "i386" || arch == "x86_64")
       argv.push_back("-m32");
@@ -481,7 +511,7 @@ bool c_preprocess_gcc_clang(
     else if(arch == "sparc" || arch == "sparc64")
       argv.push_back("-m32");
   }
-  else if(config.ansi_c.pointer_width == 64)
+  else if(select_pointer_width && config.ansi_c.pointer_width == 64)
   {
     if(arch == "i386" || arch == "x86_64" || arch == "x32")
       argv.push_back("-m64");
