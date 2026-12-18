@@ -1358,7 +1358,13 @@ void goto_convertt::do_function_call_symbol(
     }
 
     exprt dest_expr = make_va_list(arguments[0], ns);
-    const typecast_exprt src_expr(arguments[1], dest_expr.type());
+    // With the aarch64 va_list struct, make_va_list selects the member that
+    // holds the position in the argument list; copy that member, not the
+    // struct converted to a pointer.
+    exprt src = arguments[1].type().id() == ID_struct_tag
+                  ? make_va_list(arguments[1], ns)
+                  : arguments[1];
+    const typecast_exprt src_expr{std::move(src), dest_expr.type()};
 
     if(!is_assignable(dest_expr))
     {
