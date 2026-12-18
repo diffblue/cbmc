@@ -1,0 +1,14 @@
+CORE no-new-smt
+main.c
+--smt2 --outfile -
+^\((define-fun \|symex::args::0\| \(\) \(_ BitVec [0-9]+\)|assert \(= \|symex::args::0\|) .*\)$
+^\((define-fun \|symex::io::0\| \(\) \(_ BitVec 8\)|assert \(= \|symex::io::0\|) \|main::1::c!0@1#1\|\)\)?$
+^EXIT=0$
+^SIGNAL=0$
+--
+^\(assert \(= .+ \|symex::(args|io)::[0-9]+\|\)\)$
+^warning: ignoring
+--
+The symbols that only the trace reads are defined as the argument they stand
+for, with the symbol on the left-hand side: a define-fun, or, with Z3, a
+declare-fun and an equality (the Z3 back end defines all symbols that way).
