@@ -180,6 +180,15 @@ propertyt::tracet counterexample(
   return trace;
 }
 
+// Modelled in Lean: lean/chc_solver/ChcSolver/Impl/Propagate.lean,
+// counterexampleFound and firstViolation.  Theorems:
+// baseFail_counterexample, baseFail_fails
+// (lean/chc_solver/ChcSolver/Proof/Chain.lean).
+// Both answers of the query below are trusted: 'unsatisfiable' is what makes
+// PASS sound and 'satisfiable' is what makes REFUTED sound (assumption A3 in
+// lean/chc_solver/README.md).  The query is asked in the same state the
+// initial-state predicate constrains, i.e. it ignores the right-hand side's
+// state expression -- assumption A4, finding F3.
 std::optional<propertyt::tracet> counterexample_found(
   const std::vector<framet> &frames,
   const workt &work,

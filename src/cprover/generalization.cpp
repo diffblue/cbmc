@@ -80,6 +80,12 @@ protected:
   }
 };
 
+// Modelled in Lean: lean/chc_solver/ChcSolver/Impl/Generalization.lean,
+// generalize.  Theorems: generalize_cases, generalize_genSound
+// (lean/chc_solver/ChcSolver/Proof/Generalization.lean).  No soundness result
+// depends on what this function chooses: GenSound -- it may add candidate
+// invariants, but must not drop one or invent an auxiliary fact -- is all the
+// proofs assume about it.
 void generalization(
   std::vector<framet> &frames,
   const workt &dropped,
