@@ -1,0 +1,17 @@
+CORE broken-smt-backend no-new-smt
+mixed_sizes.c
+--no-bounds-check
+^\[main\.assertion\.1\] line \d+ equal: constant size: SUCCESS$
+^\[main\.assertion\.2\] line \d+ array_equal: part: SUCCESS$
+^\[main\.assertion\.3\] line \d+ b and a \+ 1 may be equal: FAILURE$
+^\*\* 1 of 3 failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+The elements of the left-hand side must be compared at the indices at which it
+is read, also when the right-hand side is an array of constant size, which the
+array decision procedure does not track, or part of another array, which yields
+an array comprehension.
