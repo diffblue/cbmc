@@ -54,6 +54,8 @@ public:
 
   void set_frozen(literalt);
   void set_frozen(const bvt &);
+  void set_unfrozen(literalt);
+  void set_unfrozen(const bvt &);
   void set_all_frozen();
 
   literalt convert(const exprt &expr) override;
