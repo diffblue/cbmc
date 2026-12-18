@@ -74,7 +74,17 @@ void report_properties(const std::vector<propertyt> &properties)
 
     case propertyt::DROPPED:
       consolet::out() << consolet::red << consolet::bold << "DROPPED"
-                      << consolet::reset;
+                      << consolet::reset << " (";
+      switch(property.drop_reason)
+      {
+      case propertyt::ITERATION_LIMIT:
+        consolet::out() << "iteration limit";
+        break;
+      case propertyt::OVER_GENERALIZED:
+        consolet::out() << "over-generalized";
+        break;
+      }
+      consolet::out() << ')';
       break;
 
     case propertyt::UNKNOWN:
