@@ -793,6 +793,52 @@ void c_typecheck_baset::typecheck_vector_type(typet &type)
   type = new_type.with_source_location(source_location);
 }
 
+/// Whether \p a and \p b, which are equal (operator== does not compare
+/// comments), also agree in those comments that make a difference to a type:
+/// qualifiers, packing and alignment.
+/// \param a: a type or a part of one
+/// \param b: a type or a part of one, equal to \p a
+/// \return true iff the qualifiers, packing and alignment attributes of \p a
+///   and \p b and of all their parts are the same
+static bool same_type_attributes(const irept &a, const irept &b)
+{
+  for(const irep_idt &id :
+      {ID_C_constant,
+       ID_C_volatile,
+       ID_C_restricted,
+       ID_C_atomic,
+       ID_C_packed,
+       ID_C_transparent_union})
+  {
+    if(a.get_bool(id) != b.get_bool(id))
+      return false;
+  }
+
+  if(a.find(ID_C_alignment) != b.find(ID_C_alignment))
+    return false;
+
+  const irept::subt &a_sub = a.get_sub();
+  const irept::subt &b_sub = b.get_sub();
+  PRECONDITION(a_sub.size() == b_sub.size());
+  for(std::size_t i = 0; i < a_sub.size(); ++i)
+  {
+    if(!same_type_attributes(a_sub[i], b_sub[i]))
+      return false;
+  }
+
+  for(const auto &named_sub : a.get_named_sub())
+  {
+    if(
+      !irept::is_comment(named_sub.first) &&
+      !same_type_attributes(named_sub.second, b.find(named_sub.first)))
+    {
+      return false;
+    }
+  }
+
+  return true;
+}
+
 void c_typecheck_baset::typecheck_compound_type(struct_union_typet &type)
 {
   // These get replaced by symbol types later.
@@ -900,8 +946,30 @@ void c_typecheck_baset::typecheck_compound_type(struct_union_typet &type)
       }
       else if(have_body)
       {
-        throw errort().with_location(type.source_location())
-          << "redefinition of body of '" << s_it->second.pretty_name << "'";
+        // C23 6.7.2.3 permits redefining a structure or union in the same
+        // scope with the same content: corresponding members have the same
+        // names, the same (not merely compatible) types, and the same
+        // alignment specifiers and bit-field widths (N3037).
+        if(config.ansi_c.c_standard < configt::ansi_ct::c_standardt::C23)
+        {
+          throw errort().with_location(type.source_location())
+            << "redefinition of body of '" << s_it->second.pretty_name << "'";
+        }
+
+        irep_idt base_name = type.find(ID_tag).get(ID_C_base_name);
+        type.remove(ID_tag);
+        type.set(ID_tag, base_name);
+
+        typecheck_compound_body(type);
+
+        // type checking the body may have added symbols
+        const symbolt &previous = lookup(identifier);
+        if(type != previous.type || !same_type_attributes(type, previous.type))
+        {
+          throw errort().with_location(type.source_location())
+            << "redefinition of body of '" << previous.pretty_name
+            << "' differs from the previous definition";
+        }
       }
     }
   }
