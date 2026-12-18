@@ -1,4 +1,4 @@
-CORE
+CORE no-new-smt
 main.c
 
 ^VERIFICATION SUCCESSFUL$
@@ -9,3 +9,6 @@ main.c
 --
 Union of same-typed members should not cause performance explosion.
 See GitHub issue diffblue/cbmc#8813.
+The incremental SMT back end cannot convert the update of the union, whose
+members are structs with an array ("type cast to bit vector from type:
+array").
