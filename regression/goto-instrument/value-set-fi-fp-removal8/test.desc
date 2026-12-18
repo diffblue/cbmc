@@ -1,0 +1,16 @@
+CORE
+main.c
+--value-set-fi-fp-removal
+^\s*IF allocate = address_of\(malloc\) THEN GOTO [0-9]+$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^Invariant check failed
+--
+The value set of allocate only contains NULL, so the value-set-fi-based
+function pointer removal leaves the call, and the worst-case removal that
+follows it makes malloc a candidate. When cbmc then adds the C library, which
+defines malloc, linking replaces each use of malloc and requires symbol
+expressions with source locations; the call and comparison inserted by
+function pointer removal did not have one.

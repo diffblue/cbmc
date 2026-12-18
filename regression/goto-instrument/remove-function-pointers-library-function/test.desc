@@ -1,0 +1,15 @@
+CORE
+main.c
+--remove-function-pointers
+^\s*IF allocate = address_of\(malloc\) THEN GOTO [0-9]+$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^Invariant check failed
+--
+Worst-case function pointer removal makes malloc, whose address is taken, a
+candidate for the call through allocate. When cbmc then adds the C library,
+which defines malloc, linking replaces each use of malloc and requires symbol
+expressions with source locations; the call and comparison inserted by
+function pointer removal did not have one.
