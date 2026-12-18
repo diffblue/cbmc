@@ -1,0 +1,12 @@
+CORE
+after.c
+--full-slice
+^\[main\.assertion\.1\] line 6 x is not 5: FAILURE$
+^\[main\.no-body\.f\] line 7 no body for callee f: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+As after.desc, with the full slicer: no assertion depends on the call of f.
