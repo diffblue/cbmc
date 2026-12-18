@@ -1,0 +1,18 @@
+CORE
+annotation_built_ins.c
+
+^\[main\.no-body\.f\] line 19 no body for callee f: FAILURE$
+^\[main\.assertion\.1\] line 20 reached: SUCCESS$
+^\*\* 1 of 2 failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+no body for callee __CPROVER
+^warning: ignoring
+--
+These built-ins have no body by design: an instrumentation or analysis
+interprets their calls (--cover cover, the custom bit-vector and escape
+analyses, the pointer checks, the code-contracts instrumentation), and they do
+nothing otherwise. Symbolic execution must not report their calls as calls of
+functions without a body, while it still does so for f.
