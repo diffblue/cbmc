@@ -1,0 +1,20 @@
+KNOWNBUG unix
+thread.c
+--no-standard-checks
+^\[check\.assertion\.1\] line \d+ registered by the thread, called at exit: SUCCESS$
+^\[check\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+no body for callee
+^warning: ignoring
+--
+The registrations are shared by all threads: the function the second thread
+registers is to be called when main returns.  gcc 13 and clang 18 print only
+the WRONG assertion's message.  CBMC fails the first assertion: the function
+pointer the second thread stores is read by the main thread, and the call
+through it does not reach handler (CBMC's symbolic execution of several
+threads does not handle shared pointers, issue #305; comparing such a pointer
+in main reports "pointer handling for concurrency is unsound").
