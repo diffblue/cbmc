@@ -104,6 +104,32 @@ As an example, consider a program with two loops in the function main:
 This sets a bound of 10 for the first loop, and a bound of 20 for the
 second loop.
 
+#### Loop IDs that ignore pseudo-loops
+
+Loop IDs of the form `F.N` count all loops of the function `F`. This
+includes *pseudo-loops*: loops whose condition is constant false, such
+as the `do { ... } while(0)` that C macros commonly expand to. These
+loops never iterate, but adding or removing such a macro before a loop
+changes the loop ID of that loop. `--show-loops` therefore also shows a
+loop ID of the form `F.L-N`, where `N` only counts the loops of `F` that
+are not pseudo-loops:
+
+    Loop main.0:
+      file example.c line 10 function main
+      pseudo-loop, never iterates
+
+    Loop main.1:
+      file example.c line 11 function main
+      real loop main.L-0
+
+Both forms of loop IDs can be used with `--unwindset`, for example:
+
+    --unwindset main.L-0:10
+
+A pseudo-loop has no ID of the form `F.L-N`. As a bound for a
+pseudo-loop has no effect, `--unwindset` warns when a loop ID refers to
+a pseudo-loop.
+
 What if the number of unwindings specified is too small? In this case,
 bugs that require paths that are deeper may be missed. In order to
 address this problem, CBMC can optionally insert checks that the given
