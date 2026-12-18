@@ -297,6 +297,9 @@ bool c_preprocess_visual_studio(
     for(const auto &define : config.ansi_c.defines)
       command_file << "/D" << shell_quote(define) << "\n";
 
+    for(const auto &undefine : config.ansi_c.undefines)
+      command_file << "/U" << shell_quote(undefine) << "\n";
+
     for(const auto &include_path : config.ansi_c.include_paths)
       command_file << "/I" << shell_quote(include_path) << "\n";
 
@@ -626,6 +629,9 @@ bool c_preprocess_gcc_clang(
   for(const auto &define : config.ansi_c.defines)
     argv.push_back("-D" + define);
 
+  for(const auto &undefine : config.ansi_c.undefines)
+    argv.push_back("-U" + undefine);
+
   for(const auto &include_path : config.ansi_c.include_paths)
     argv.push_back("-I" + include_path);
 
@@ -733,6 +739,9 @@ bool c_preprocess_arm(
 
   for(const auto &define : config.ansi_c.defines)
     argv.push_back("-D" + define);
+
+  for(const auto &undefine : config.ansi_c.undefines)
+    argv.push_back("-U" + undefine);
 
   for(const auto &include_path : config.ansi_c.include_paths)
     argv.push_back("-I" + include_path);
