@@ -559,10 +559,12 @@ void boolbvt::set_to(const exprt &expr, bool value)
   // constrains the arrays to be the same on all indices, as is required to
   // define one array in terms of another one. Other equalities of unbounded
   // arrays only compare the elements within bounds, see
-  // convert_unbounded_array_equality.
+  // convert_unbounded_array_equality. Two array literals compare their
+  // operands, see convert_equality.
   if(
     value && equal_expr && assumption_stack.empty() &&
-    is_unbounded_array(equal_expr->lhs().type()))
+    is_unbounded_array(equal_expr->lhs().type()) &&
+    (equal_expr->lhs().id() != ID_array || equal_expr->rhs().id() != ID_array))
   {
     const literalt equal = record_array_equality(
       has_byte_operator(*equal_expr)

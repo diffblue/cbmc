@@ -9,6 +9,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/arith_tools.h>
 #include <util/byte_operators.h>
 #include <util/invariant.h>
+#include <util/range.h>
 #include <util/ssa_expr.h>
 #include <util/std_expr.h>
 
@@ -69,6 +70,25 @@ literalt boolbvt::convert_equality(const equal_exprt &expr)
   // see if it is an unbounded array
   if(is_unbounded_array(expr.lhs().type()))
   {
+    // Two array literals, such as those of arrays that field sensitivity
+    // divides into their elements, are equal when their operands are. The
+    // array theory would compare them only at the indices of their class,
+    // which need not include those of the operands: an equality of the
+    // literals that holds would then imply nothing about the operands.
+    if(
+      expr.lhs().id() == ID_array && expr.rhs().id() == ID_array &&
+      expr.lhs().operands().size() == expr.rhs().operands().size())
+    {
+      exprt::operandst equalities;
+      equalities.reserve(expr.lhs().operands().size());
+      for(const auto &operands :
+          make_range(expr.lhs().operands()).zip(expr.rhs().operands()))
+      {
+        equalities.push_back(equal_exprt{operands.first, operands.second});
+      }
+      return convert(conjunction(std::move(equalities)));
+    }
+
     const equal_exprt retyped{
       array_byte_extract_to_typecast(expr.lhs()),
       array_byte_extract_to_typecast(expr.rhs())};

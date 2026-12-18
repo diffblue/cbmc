@@ -1,0 +1,13 @@
+CORE broken-smt-backend no-new-smt
+nested.c
+--arrays-uf-always
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Field sensitivity divides a and b into their rows, and the operands of the
+equality are the literals { a[[0]], a[[1]] } and { b[[0]], b[[1]] }. In the
+array theory, their indices were not in the index set: the equality of a and b
+implied nothing about their rows.
