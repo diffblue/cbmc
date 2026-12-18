@@ -1,0 +1,15 @@
+CORE
+let-rebinding.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^unsat$
+--
+^sat$
+^\(error
+--
+Two let expressions of array type bind the same name to bit-vectors of
+different widths.  The array theory collected the arrays of each let's body
+with the bound name free, so the constraints of both bodies referred to one
+free symbol of two widths, which failed an invariant in
+boolbv_mapt::get_literals.
