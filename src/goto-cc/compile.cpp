@@ -17,7 +17,6 @@ Date: June 2006
 #include <util/config.h>
 #include <util/get_base_name.h>
 #include <util/run.h>
-#include <util/symbol_table_builder.h>
 #include <util/tempdir.h>
 #include <util/tempfile.h>
 #include <util/unicode.h>
@@ -703,32 +702,30 @@ void compilet::add_compiler_specific_defines() const
 
 void compilet::convert_symbols(goto_modelt &goto_model)
 {
-  symbol_table_buildert symbol_table_builder =
-    symbol_table_buildert::wrap(goto_model.symbol_table);
+  symbol_tablet &symbol_table = goto_model.symbol_table;
 
-  goto_convert_functionst converter(
-    symbol_table_builder, log.get_message_handler());
+  goto_convert_functionst converter(symbol_table, log.get_message_handler());
 
   // the compilation may add symbols!
 
   symbol_tablet::symbolst::size_type before=0;
 
-  while(before != symbol_table_builder.symbols.size())
+  while(before != symbol_table.symbols.size())
   {
-    before = symbol_table_builder.symbols.size();
+    before = symbol_table.symbols.size();
 
     typedef std::set<irep_idt> symbols_sett;
     symbols_sett symbols;
 
-    for(const auto &named_symbol : symbol_table_builder.symbols)
+    for(const auto &named_symbol : symbol_table.symbols)
       symbols.insert(named_symbol.first);
 
     // the symbol table iterators aren't stable
     for(const auto &symbol : symbols)
     {
       symbol_tablet::symbolst::const_iterator s_it =
-        symbol_table_builder.symbols.find(symbol);
-      CHECK_RETURN(s_it != symbol_table_builder.symbols.end());
+        symbol_table.symbols.find(symbol);
+      CHECK_RETURN(s_it != symbol_table.symbols.end());
 
       if(
         s_it->second.is_function() && !s_it->second.is_compiled() &&
@@ -737,7 +734,7 @@ void compilet::convert_symbols(goto_modelt &goto_model)
         log.debug() << "Compiling " << s_it->first << messaget::eom;
         converter.convert_function(
           s_it->first, goto_model.goto_functions.function_map[s_it->first]);
-        symbol_table_builder.get_writeable_ref(symbol).set_compiled();
+        symbol_table.get_writeable_ref(symbol).set_compiled();
       }
     }
   }
