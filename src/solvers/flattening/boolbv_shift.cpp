@@ -6,11 +6,9 @@ Author: Daniel Kroening, kroening@kroening.com
 
 \*******************************************************************/
 
-#include "boolbv.h"
-
-#include <limits>
-
 #include <util/arith_tools.h>
+
+#include "boolbv.h"
 
 bvt boolbvt::convert_shift(const binary_exprt &expr)
 {
@@ -51,16 +49,34 @@ bvt boolbvt::convert_shift(const binary_exprt &expr)
   {
     mp_integer i = numeric_cast_v<mp_integer>(to_constant_expr(expr.op1()));
 
+    // The symbolic path treats the distance bits as an unsigned number,
+    // and the simplifier does not fold negative distances. We follow
+    // the symbolic path: a negative constant stands for its two's
+    // complement bit pattern read as unsigned.
+    if(i < 0)
+      i += power(2, boolbv_width(expr.op1().type()));
+
+    if(type_id == ID_verilog_signedbv || type_id == ID_verilog_unsignedbv)
+      i *= 2;
+
     std::size_t distance;
 
-    if(i<0 || i>std::numeric_limits<signed>::max())
-      distance=0;
+    if(width == 0)
+      distance = 0;
+    else if(
+      shift == bv_utilst::shiftt::ROTATE_LEFT ||
+      shift == bv_utilst::shiftt::ROTATE_RIGHT)
+    {
+      // rotating by the width is the identity
+      distance = numeric_cast_v<std::size_t>(i % mp_integer(width));
+    }
     else
-      distance = numeric_cast_v<std::size_t>(i);
-
-    if(type_id==ID_verilog_signedbv ||
-       type_id==ID_verilog_unsignedbv)
-      distance*=2;
+    {
+      // shifting by at least the width shifts all bits out; clamp so that
+      // large distances cannot overflow std::size_t
+      distance =
+        i >= mp_integer(width) ? width : numeric_cast_v<std::size_t>(i);
+    }
 
     return bv_utils.shift(op, shift, distance);
   }
