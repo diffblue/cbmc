@@ -1,0 +1,16 @@
+CORE
+main.c
+weak.c strong.c
+^EXIT=0$
+^SIGNAL=0$
+^\s*ASSIGN banner := \{ 115, 116, 114,
+^\s*ASSIGN counter := 2$
+--
+conflicting
+^\s*ASSIGN counter := 1$
+--
+A weak definition that replaces an earlier declaration stays weak, so that a
+strong definition linked later replaces it. GCC 15 and GNU ld link the three
+files the same way. goto-cc used to keep the definition from weak.c, but
+marked it strong, and then failed with "conflicting array sizes for variable
+'banner'".

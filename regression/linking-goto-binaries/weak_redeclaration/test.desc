@@ -1,0 +1,13 @@
+CORE
+main.c
+other.c
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+conflicting
+--
+A weak attribute on a later declaration makes the symbol weak, so that the
+strong definitions in other.c replace the weak ones when linking. GCC 15 and
+GNU ld link the two files the same way.
