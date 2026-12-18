@@ -1,0 +1,13 @@
+CORE
+main.c
+--no-standard-checks
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 16 v is raw\[4\] even if c holds: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+The case for other at offset -1 must be selected when p points there. Its
+guard must not compare pointer_offset(p) with the offset converted to an
+unsigned type, as pointer_offset does not sign-extend negative offsets.
