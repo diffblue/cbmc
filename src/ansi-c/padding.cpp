@@ -93,6 +93,13 @@ bytest alignment(const typet &type, const namespacet &ns)
 
   if(type.id()==ID_array)
     result = alignment(to_array_type(type).element_type(), ns);
+  else if(type.id() == ID_complex)
+  {
+    // C11 6.2.5p13: "Each complex type has the same representation and
+    // alignment requirements as an array type containing exactly two
+    // elements of the corresponding real type"
+    result = alignment(to_complex_type(type).subtype(), ns);
+  }
   else if(type.id()==ID_struct || type.id()==ID_union)
   {
     // get the max

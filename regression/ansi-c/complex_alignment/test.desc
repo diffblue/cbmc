@@ -1,0 +1,12 @@
+CORE gcc-only
+main.i
+
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+alignment() had no case for complex types, which therefore had alignment 1:
+struct { char c; _Complex double z; } had size 17 instead of 24 (gcc,
+Clang).
