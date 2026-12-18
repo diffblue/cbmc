@@ -991,12 +991,21 @@ bvt bv_utilst::unsigned_multiplier_no_overflow(
   const bvt &op0,
   const bvt &op1)
 {
-  bvt _op0=op0, _op1=op1;
+  PRECONDITION(op0.size() == op1.size());
 
-  PRECONDITION(_op0.size() == _op1.size());
-
-  if(is_constant(_op1))
-    _op0.swap(_op1);
+  // One partial product per bit of the first operand that is not constant
+  // false: that operand is the one with fewer such bits, e.g. a constant
+  // or a zero-extended value.
+  const auto not_false = [](const bvt &bv)
+  {
+    return std::count_if(
+      bv.begin(),
+      bv.end(),
+      [](const literalt &l) { return l != const_literal(false); });
+  };
+  const bool swap = not_false(op1) < not_false(op0);
+  const bvt &_op0 = swap ? op1 : op0;
+  const bvt &_op1 = swap ? op0 : op1;
 
   bvt product;
   product.resize(_op0.size());
@@ -1004,8 +1013,8 @@ bvt bv_utilst::unsigned_multiplier_no_overflow(
   for(std::size_t i=0; i<product.size(); i++)
     product[i]=const_literal(false);
 
-  for(std::size_t sum=0; sum<op0.size(); sum++)
-    if(op0[sum]!=const_literal(false))
+  for(std::size_t sum = 0; sum < _op0.size(); sum++)
+    if(_op0[sum] != const_literal(false))
     {
       bvt tmpop;
 
@@ -1015,12 +1024,12 @@ bvt bv_utilst::unsigned_multiplier_no_overflow(
         tmpop.push_back(const_literal(false));
 
       for(std::size_t idx=sum; idx<product.size(); idx++)
-        tmpop.push_back(prop.land(op1[idx-sum], op0[sum]));
+        tmpop.push_back(prop.land(_op1[idx - sum], _op0[sum]));
 
       product = adder_no_overflow(product, tmpop);
 
-      for(std::size_t idx=op1.size()-sum; idx<op1.size(); idx++)
-        prop.l_set_to_false(prop.land(op1[idx], op0[sum]));
+      for(std::size_t idx = _op1.size() - sum; idx < _op1.size(); idx++)
+        prop.l_set_to_false(prop.land(_op1[idx], _op0[sum]));
     }
 
   return product;
