@@ -1,0 +1,11 @@
+CORE
+main.c
+--program-only
+^EXIT=0$
+^SIGNAL=0$
+--
+dynamic_object#1\.\.
+^warning: ignoring
+--
+The zero initialisation of the objects has no SSA steps: no step defines
+generation 1 of their fields, the one their initialisation gives them.

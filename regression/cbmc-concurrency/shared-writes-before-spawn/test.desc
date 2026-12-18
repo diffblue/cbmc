@@ -1,0 +1,15 @@
+CORE
+main.c
+
+^\[thread\.assertion\.1\] line \d+ g as written before the spawn: SUCCESS$
+^\[thread\.assertion\.2\] line \d+ a\[1\] as written before the spawn: SUCCESS$
+^\[thread\.assertion\.3\] line \d+ h before the write after the spawn: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+Symbolic execution records the shared writes before the first thread is
+spawned only then (symex_target_equationt::shared_write); the spawned
+thread must still read the last values written before the spawn.

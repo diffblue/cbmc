@@ -774,6 +774,23 @@ protected:
     statet &state,
     const exprt &lhs,
     const side_effect_exprt &code);
+  /// Initialise the fields of \p object, a fresh dynamic object, with
+  /// \p zero_value. While there is one thread and constant propagation is
+  /// enabled, this happens without SSA steps where possible: the fields get
+  /// their L2 generation, value and value set in \p state only (see
+  /// symex_target_equationt::deferred_initialisation()).
+  /// \param state: Symbolic execution state for current instruction
+  /// \param object: The dynamic object
+  /// \param zero_value: Its zero value
+  void symex_zero_initialisation(
+    statet &state,
+    const symbol_exprt &object,
+    const exprt &zero_value);
+  /// Add the write events and assignments of the objects initialised
+  /// without SSA steps (see symex_zero_initialisation()), which threads need,
+  /// before the first thread is spawned.
+  /// \param state: Symbolic execution state for current instruction
+  void add_deferred_initialisations(statet &state);
   /// Symbolically execute an OTHER instruction that does a CPP `delete`
   /// \param state: Symbolic execution state for current instruction
   /// \param code: The cleaned up CPP `delete` instruction
