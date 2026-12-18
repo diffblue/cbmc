@@ -118,8 +118,12 @@ void goto_symext::parameter_assignments(
 
       assignment_typet assignment_type;
 
-      // We hide if we are in a hidden function.
-      if(state.call_stack().top().hidden_function)
+      // We hide if a hidden function calls a hidden function, as then the
+      // call is hidden too; the caller's frame is below the new one of the
+      // function being called
+      if(
+        state.call_stack().previous_frame().hidden_function &&
+        goto_function.is_hidden())
         assignment_type =
           symex_targett::assignment_typet::HIDDEN_ACTUAL_PARAMETER;
       else

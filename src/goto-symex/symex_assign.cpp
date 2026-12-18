@@ -259,7 +259,12 @@ void symex_assignt::assign_non_struct_symbol(
       l1_lhs,
       assignment.rhs,
       target,
-      symex_config.allow_pointer_unsoundness);
+      symex_config.allow_pointer_unsoundness,
+      current_assignment_type == symex_targett::assignment_typet::HIDDEN ||
+          current_assignment_type ==
+            symex_targett::assignment_typet::HIDDEN_ACTUAL_PARAMETER
+        ? symex_targett::assignment_typet::HIDDEN
+        : symex_targett::assignment_typet::STATE);
   }
 }
 

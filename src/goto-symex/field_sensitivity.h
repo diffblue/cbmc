@@ -11,6 +11,8 @@ Author: Michael Tautschnig
 
 #include <util/ssa_expr.h>
 
+#include "symex_target.h"
+
 class byte_extract_exprt;
 class namespacet;
 class goto_symex_statet;
@@ -143,13 +145,16 @@ public:
   ///   the full object
   /// \param target: symbolic execution equation store
   /// \param allow_pointer_unsoundness: allow pointer unsoundness
+  /// \param assignment_type: the type of the assignments to the fields:
+  ///   hidden if the assignment to \p lhs is, and state otherwise
   void field_assignments(
     const namespacet &ns,
     goto_symex_statet &state,
     const ssa_exprt &lhs,
     const exprt &rhs,
     symex_targett &target,
-    bool allow_pointer_unsoundness) const;
+    bool allow_pointer_unsoundness,
+    symex_targett::assignment_typet assignment_type) const;
 
   /// Turn an expression \p expr into a field-sensitive SSA expression.
   /// Field-sensitive SSA expressions have individual symbols for each
@@ -216,7 +221,8 @@ private:
     const exprt &lhs_fs,
     const exprt &ssa_rhs,
     symex_targett &target,
-    bool allow_pointer_unsoundness) const;
+    bool allow_pointer_unsoundness,
+    symex_targett::assignment_typet assignment_type) const;
 
   [[nodiscard]] exprt simplify_opt(
     exprt e,
