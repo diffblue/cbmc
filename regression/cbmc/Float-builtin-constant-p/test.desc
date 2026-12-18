@@ -1,0 +1,11 @@
+CORE gcc-only
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+__builtin_constant_p binds the rounding mode of its argument, as a
+translation-time evaluation does, so that the simplifier can fold it.
