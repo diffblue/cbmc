@@ -13,10 +13,30 @@ Author: Daniel Kroening, 2018
 #include <util/string_utils.h>
 #include <util/tempfile.h>
 
+#include <cstdlib>
 #include <fstream>
+#include <map>
+#include <utility>
 
 void gcc_versiont::get(const std::string &executable)
 {
+  // Each call runs the compiler twice (for the C and the C++ macros), and
+  // cbmc and goto-cc call this, and then the C++ front end again for each
+  // parser and each type checker it constructs: these were 6 of the 7 runs
+  // of gcc when goto-cc compiles a C++ file.
+  // The answer depends only on the executable that the search path finds.
+  // Not thread-safe; no front end asks from more than one thread.
+  static std::map<std::pair<std::string, std::string>, gcc_versiont> known;
+  const char *search_path = std::getenv("PATH");
+  std::pair<std::string, std::string> key{
+    executable, search_path == nullptr ? "" : search_path};
+  const auto known_it = known.find(key);
+  if(known_it != known.end())
+  {
+    *this = known_it->second;
+    return;
+  }
+
   temporary_filet tmp_file_in("goto-gcc.", ".in");
   temporary_filet tmp_file_out("goto-gcc.", ".out");
   temporary_filet tmp_file_err("goto-gcc.", ".err");
@@ -131,6 +151,8 @@ void gcc_versiont::get(const std::string &executable)
       }
     }
   }
+
+  known.emplace(std::move(key), *this);
 }
 
 bool gcc_versiont::is_at_least(
