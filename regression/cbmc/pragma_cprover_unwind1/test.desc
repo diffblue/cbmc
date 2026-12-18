@@ -1,0 +1,20 @@
+CORE
+main.c
+--unwind 10 --unwinding-assertions
+^\[for_loops\.unwind\.1\] line 4 unwinding assertion loop 1: FAILURE$
+^\[while_exceeded\.unwind\.0\] line 22 unwinding assertion loop 0: FAILURE$
+^\[do_while_exceeded\.unwind\.0\] line 40 unwinding assertion loop 0: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^\[for_loops\.unwind\.0\] .*: FAILURE$
+^\[for_in_bounds\.unwind\.0\] .*: FAILURE$
+^\[while_in_bounds\.unwind\.0\] .*: FAILURE$
+^\[do_while_in_bounds\.unwind\.0\] .*: FAILURE$
+^warning: ignoring
+--
+#pragma CPROVER unwind N bounds the loop that immediately follows to N, as
+--unwindset does: each of the for, while and do-while loops that the pragma
+bounds below its number of iterations fails its unwinding assertion, the others
+do not. The inner loop of for_loops has no pragma and uses the bound of --unwind.

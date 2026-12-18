@@ -1,0 +1,14 @@
+CORE
+main.c
+--unwind 10 --unwindset for_in_bounds.0:2 --unwinding-assertions
+^\[for_in_bounds\.unwind\.0\] line 14 unwinding assertion loop 0: FAILURE$
+^\[for_loops\.unwind\.1\] line 4 unwinding assertion loop 1: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^\[while_in_bounds\.unwind\.0\] .*: FAILURE$
+^warning: ignoring
+--
+A bound that --unwindset gives for a loop takes precedence over that of a
+#pragma CPROVER unwind.

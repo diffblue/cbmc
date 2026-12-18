@@ -1,0 +1,15 @@
+CORE
+main.c
+--unwind 1 --unwinding-assertions
+^\[for_loops\.unwind\.0\] line 6 unwinding assertion loop 0: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^\[for_in_bounds\.unwind\.0\] .*: FAILURE$
+^\[while_in_bounds\.unwind\.0\] .*: FAILURE$
+^\[do_while_in_bounds\.unwind\.0\] .*: FAILURE$
+^warning: ignoring
+--
+A #pragma CPROVER unwind takes precedence over --unwind, which only bounds the
+loop without a pragma.

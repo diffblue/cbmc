@@ -1,0 +1,11 @@
+CORE
+overflow.c
+
+^file overflow\.c line 4( function main)?: loop unwinding bound 99999999999999999999999 of #pragma CPROVER unwind is too large$
+^PARSING ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^Invariant check failed
+--
+The bound must fit an unsigned int, as for --unwindset.
