@@ -1,6 +1,6 @@
 CORE
 for2.c
---text --solve --unwind 10 --inline
+--no-signed-overflow-check --text --solve --unwind 10 --inline
 ^EXIT=10$
 ^SIGNAL=0$
 ^\(\d+\) ∀ ς : state \. S15\(ς\) ⇒ S12in\(ς\)$

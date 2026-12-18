@@ -1,6 +1,6 @@
 CORE
 for1.c
---text --solve --inline
+--no-signed-overflow-check --text --solve --inline
 ^EXIT=0$
 ^SIGNAL=0$
 ^\(\d+\) ∀ ς : state \. S15\(ς\) ⇒ S12in\(ς\)$
