@@ -1,5 +1,6 @@
 SRC = address_taken.cpp \
       axioms.cpp \
+      bounded_refutation.cpp \
       bv_pointers_wide.cpp \
       c_safety_checks.cpp \
       cprover_main.cpp \
