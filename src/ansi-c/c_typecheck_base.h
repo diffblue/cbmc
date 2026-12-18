@@ -218,6 +218,11 @@ protected:
   virtual void typecheck_expr_symbol(exprt &expr);
   virtual void typecheck_expr_sizeof(exprt &expr);
   virtual void typecheck_expr_alignof(exprt &expr);
+  /// Replace a C2y `_Countof` expression by the number of elements of the
+  /// array type of its operand, an expression or a type name. The operand is
+  /// evaluated only when that number of elements is not constant.
+  /// \param [in,out] expr: the `_Countof` expression
+  virtual void typecheck_expr_countof(exprt &expr);
   virtual void typecheck_expr_function_identifier(exprt &expr);
   virtual void typecheck_side_effect_gcc_conditional_expression(
     side_effect_exprt &expr);

@@ -777,6 +777,15 @@ enable_or_disable ("enable"|"disable")
 "_typeof_unqual" { return conditional_keyword(PARSER.c23, TOK_TYPEOF_UNQUAL); }
 
 %{
+/* C2y Keywords */
+%}
+
+"_Countof"      { // N3369; GCC 16 and Clang 21 accept it in all C modes, and
+                  // it is a reserved identifier in earlier C standards
+                  return conditional_keyword(!PARSER.cpp98, TOK_COUNTOF);
+                }
+
+%{
 /* C++ Keywords and Operators */
 %}
 

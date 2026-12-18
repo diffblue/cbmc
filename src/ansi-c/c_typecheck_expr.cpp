@@ -218,6 +218,8 @@ void c_typecheck_baset::typecheck_expr_main(exprt &expr)
     typecheck_expr_sizeof(expr);
   else if(expr.id()==ID_alignof)
     typecheck_expr_alignof(expr);
+  else if(expr.id() == ID_countof)
+    typecheck_expr_countof(expr);
   else if(
     expr.id() == ID_plus || expr.id() == ID_minus || expr.id() == ID_mult ||
     expr.id() == ID_div || expr.id() == ID_mod || expr.id() == ID_bitand ||
@@ -1145,6 +1147,86 @@ void c_typecheck_baset::typecheck_expr_alignof(exprt &expr)
   tmp.add_source_location()=expr.source_location();
 
   expr.swap(tmp);
+}
+
+void c_typecheck_baset::typecheck_expr_countof(exprt &expr)
+{
+  // C2y 6.5.4.5 (N3369): the operand of _Countof is an expression or a
+  // parenthesized type name of complete array type.
+  PRECONDITION(expr.operands().size() <= 1);
+
+  const source_locationt location = expr.source_location();
+  typet type;
+  // code that evaluates the non-constant array sizes of a type name
+  std::list<codet> type_code;
+
+  if(expr.operands().empty())
+  {
+    type.swap(static_cast<typet &>(expr.add(ID_type_arg)));
+    std::list<codet> saved_clean_code;
+    saved_clean_code.swap(clean_code);
+    typecheck_type(type);
+    type_code.swap(clean_code);
+    clean_code.swap(saved_clean_code);
+  }
+  else
+    type = to_unary_expr(as_const(expr)).op().type();
+
+  if(type.id() != ID_array)
+  {
+    throw errort().with_location(location)
+      << "invalid application of '_Countof' to type '" << to_string(type)
+      << "'";
+  }
+
+  const array_typet &array_type = to_array_type(type);
+
+  if(array_type.is_incomplete())
+  {
+    throw errort().with_location(location)
+      << "invalid application of '_Countof' to incomplete type '"
+      << to_string(type) << "'";
+  }
+  else if(array_type.get_bool(ID_C_flexible_array_member))
+  {
+    // the type checker turned the incomplete array type into a zero-length
+    // one
+    throw errort().with_location(location)
+      << "invalid application of '_Countof' to a flexible array member";
+  }
+
+  exprt result =
+    typecast_exprt::conditional_cast(array_type.size(), size_type());
+
+  if(array_type.size().is_constant())
+  {
+    // The operand is not evaluated and the result is an integer constant
+    // expression, even if the element type is a variable length array.
+    simplify(result, *this);
+  }
+  else if(!type_code.empty())
+  {
+    // A variable length array type name: evaluate its array sizes.
+    side_effect_exprt side_effect_expr{
+      ID_statement_expression, void_type(), location};
+    auto decl_block = code_blockt::from_list(type_code);
+    decl_block.set_statement(ID_decl_block);
+    side_effect_expr.copy_to_operands(decl_block);
+
+    result = binary_exprt{
+      std::move(side_effect_expr), ID_comma, result, result.type()};
+  }
+  else if(
+    !expr.operands().empty() &&
+    has_subexpr(to_unary_expr(as_const(expr)).op(), ID_side_effect))
+  {
+    // An expression of variable length array type: evaluate it.
+    result = binary_exprt{
+      to_unary_expr(as_const(expr)).op(), ID_comma, result, result.type()};
+  }
+
+  result.add_source_location() = location;
+  expr.swap(result);
 }
 
 void c_typecheck_baset::typecheck_expr_typecast(exprt &expr)
