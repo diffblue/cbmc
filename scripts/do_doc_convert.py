@@ -11,7 +11,6 @@ Run this from CBMC's top-level directory.
 def main():
     IGNORE_LIST = [
             r'src/big-int/.*',
-            r'src/miniz/.*',
             r'src/ansi-c/arm_builtin_headers.h',
             r'src/ansi-c/clang_builtin_headers.h',
             r'src/ansi-c/cw_builtin_headers.h',
