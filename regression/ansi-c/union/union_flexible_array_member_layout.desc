@@ -1,0 +1,12 @@
+CORE gcc-only
+union_flexible_array_member_layout.c
+
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+^warning: ignoring
+--
+Checks size, alignment and member offsets of unions with flexible array
+members (a GCC and Clang extension) against those computed by GCC 15 and
+Clang 21.

@@ -24,4 +24,11 @@ void rewrite_union(goto_modelt &);
 
 void restore_union(exprt &, const namespacet &);
 
+/// Determine whether \p expr is an access to a union member, as
+/// \ref rewrite_union replaces `u.m` by a byte extract at offset zero from `u`.
+/// \param expr: expression to inspect
+/// \return True if, and only if, \p expr is a byte extract at offset zero
+///   from an object of union type.
+bool is_union_member_byte_extract(const exprt &expr);
+
 #endif // CPROVER_GOTO_PROGRAMS_REWRITE_UNION_H

@@ -98,6 +98,21 @@ void rewrite_union(exprt &expr)
   }
 }
 
+bool is_union_member_byte_extract(const exprt &expr)
+{
+  if(
+    expr.id() != ID_byte_extract_little_endian &&
+    expr.id() != ID_byte_extract_big_endian)
+  {
+    return false;
+  }
+
+  const byte_extract_exprt &be = to_byte_extract_expr(expr);
+  return (be.op().type().id() == ID_union ||
+          be.op().type().id() == ID_union_tag) &&
+         be.offset().is_zero();
+}
+
 void rewrite_union(goto_functionst::goto_functiont &goto_function)
 {
   for(auto &instruction : goto_function.body.instructions)
