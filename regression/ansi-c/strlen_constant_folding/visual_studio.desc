@@ -1,0 +1,12 @@
+CORE
+visual_studio.c
+--i386-win32
+^EXIT=(1|64)$
+^SIGNAL=0$
+enum is not a constant
+^CONVERSION ERROR$
+--
+^warning: ignoring
+--
+Visual Studio does not evaluate __builtin_strlen of a string literal at
+compile time in C.

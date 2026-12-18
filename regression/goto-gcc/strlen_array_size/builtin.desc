@@ -1,0 +1,11 @@
+CORE gcc-only
+builtin.c
+-c -o builtin.gb
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+GCC accepts arrays sized by __builtin_strlen of a string literal as constant
+arrays, and strlen of a string literal in static assertions, enumerators and
+case labels.

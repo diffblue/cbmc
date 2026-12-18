@@ -1,0 +1,12 @@
+CORE clang-only
+clang_cpp.cpp
+
+^EXIT=(1|64)$
+^SIGNAL=0$
+^clang_cpp\.cpp:6:\d+: error: expected constant expression, but got 'strlen\("abc"\) == 3
+^CONVERSION ERROR$
+--
+^warning: ignoring
+--
+clang++ rejects strlen in a static assertion ("static assertion expression is
+not an integral constant expression"), but evaluates __builtin_strlen.

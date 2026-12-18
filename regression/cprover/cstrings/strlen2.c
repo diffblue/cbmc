@@ -2,6 +2,7 @@ __CPROVER_size_t strlen(const char *);
 
 int main()
 {
-  strlen("foo"); // safe
+  const char *s = "foo";
+  strlen(s);     // safe
   strlen(0);     // unsafe
 }

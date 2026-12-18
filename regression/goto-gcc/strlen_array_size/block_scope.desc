@@ -1,0 +1,11 @@
+CORE gcc-only
+block_scope.c
+-c -o block_scope.gb
+^EXIT=(1|64)$
+^SIGNAL=0$
+expected constant expression, but got 'a\$array_size == 3
+^CONVERSION ERROR$
+--
+--
+GCC makes an array whose size uses strlen of a string literal a
+variable-length array, so that its size is not a constant expression.

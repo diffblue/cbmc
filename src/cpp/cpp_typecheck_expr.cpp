@@ -1832,6 +1832,23 @@ void cpp_typecheckt::typecheck_side_effect_function_call(
     expr.swap(tmp);
 }
 
+exprt cpp_typecheckt::do_special_functions(
+  side_effect_expr_function_callt &expr)
+{
+  // Clang's C++ front end does not evaluate strlen at compile time where a
+  // constant expression is required (strlen is not constexpr; Clang 3.3 to
+  // 23), unlike its C front end and g++, while __builtin_strlen is constexpr.
+  if(
+    config.ansi_c.mode == configt::ansi_ct::flavourt::CLANG &&
+    expr.function().id() == ID_symbol &&
+    to_symbol_expr(expr.function()).identifier() == "strlen")
+  {
+    return nil_exprt{};
+  }
+
+  return c_typecheck_baset::do_special_functions(expr);
+}
+
 /// \param expr: function call whose arguments need to be checked
 void cpp_typecheckt::typecheck_function_call_arguments(
   side_effect_expr_function_callt &expr)
