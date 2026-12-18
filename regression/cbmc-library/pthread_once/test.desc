@@ -1,0 +1,11 @@
+CORE unix
+main.c
+--pointer-check --bounds-check
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+pthread_once calls init_routine the first time only: CBMC had no model of
+pthread_once, so that increment never ran.
