@@ -1,0 +1,8 @@
+CORE
+bvshift-wide-ashr.smt2
+
+^unsat$
+^EXIT=0$
+^SIGNAL=0$
+--
+^sat$
