@@ -1,0 +1,15 @@
+CORE
+assign.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+Invariant check failed
+--
+Shift assignments of vectors (>>= and <<=) follow the same rules as shifts:
+the shift count may be a scalar or a vector, and >>= is an arithmetic shift
+for signed and a logical shift for unsigned elements. >>= on a vector failed
+an invariant in goto conversion. The expected values are those of GCC 13 and
+Clang 18 on x86-64 and of GCC on 32-bit Arm.
