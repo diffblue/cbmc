@@ -777,8 +777,9 @@ void c_typecheck_baset::check_was_freed(
   }
 }
 
-/// Find the `typeof` type that the parser created for a GCC `__auto_type`
-/// declaration, possibly merged with type qualifiers.
+/// Find the `typeof` type that the parser created for GCC's `__auto_type`
+/// (the type specifier, see typeof_specifier in parser.y), possibly merged
+/// with other declaration specifiers.
 /// \return pointer to the `typeof` type, or nullptr if there is none
 static typet *find_auto_typeof(typet &type)
 {
@@ -825,14 +826,14 @@ void c_typecheck_baset::typecheck_inferred_type(
 {
   const source_locationt source_location = auto_type.source_location();
 
-  // GCC's constraints, with GCC's messages
-  if(declaration.declarators().size() != 1)
+  // GCC's constraints, with GCC's messages, in GCC's order
+  if(declaration.declarators().empty())
   {
     throw errort().with_location(source_location)
-      << "'__auto_type' may only be used with a single declarator";
+      << "'__auto_type' in empty declaration";
   }
 
-  ansi_c_declaratort &declarator = declaration.declarator();
+  ansi_c_declaratort &declarator = declaration.declarators().front();
   if(has_declarator_type_constructor(declarator.type()))
   {
     throw errort().with_location(source_location)
@@ -840,8 +841,17 @@ void c_typecheck_baset::typecheck_inferred_type(
   }
 
   exprt &initializer = declarator.value();
-  DATA_INVARIANT(
-    initializer.is_not_nil(), "the grammar requires an initializer");
+  if(initializer.is_nil())
+  {
+    throw errort().with_location(source_location)
+      << "'__auto_type' requires an initialized data declaration";
+  }
+
+  if(declaration.declarators().size() != 1)
+  {
+    throw errort().with_location(source_location)
+      << "'__auto_type' may only be used with a single declarator";
+  }
 
   // The initializer is type checked here, before the declared object, and only
   // once: type checking it again would re-create any declarations, tags,
@@ -973,9 +983,9 @@ void c_typecheck_baset::typecheck_declaration(
     // get storage spec
     c_storage_spect c_storage_spec(declaration.type());
 
-    // GCC's __auto_type: the parser produces `typeof(init) v = init;` with two
-    // copies of the initializer. Typecheck the initializer once and infer the
-    // type from it.
+    // GCC's __auto_type: the parser produces a `typeof` type marked as a
+    // type to be inferred. Typecheck the initializer once and infer the type
+    // from it.
     if(typet *auto_type = find_auto_typeof(declaration.type()))
       typecheck_inferred_type(declaration, *auto_type);
 

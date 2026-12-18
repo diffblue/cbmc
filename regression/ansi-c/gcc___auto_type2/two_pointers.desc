@@ -1,0 +1,13 @@
+CORE gcc-only
+two_pointers.c
+
+^EXIT=(1|64)$
+^SIGNAL=0$
+^two_pointers.c:5:\d+: error: '__auto_type' requires a plain identifier as declarator$
+^CONVERSION ERROR$
+--
+^warning: ignoring
+--
+GCC 13 and 14 check the first declarator before the number of declarators;
+CBMC used to report "'__auto_type' may only be used with a single declarator".
+Clang 18 and 20 accept this (p and q have type int *).

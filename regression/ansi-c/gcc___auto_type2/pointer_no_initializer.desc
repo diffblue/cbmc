@@ -1,0 +1,13 @@
+CORE gcc-only
+pointer_no_initializer.c
+
+^EXIT=(1|64)$
+^SIGNAL=0$
+^pointer_no_initializer.c:3:\d+: error: '__auto_type' requires a plain identifier as declarator$
+^CONVERSION ERROR$
+--
+^warning: ignoring
+--
+GCC 13 and 14 check the declarator before the initializer (Clang 18 and 20:
+"declaration of variable 'p' with deduced type '__auto_type *' requires an
+initializer"); it used to be a syntax error.

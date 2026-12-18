@@ -1,0 +1,13 @@
+CORE gcc-only
+not_a_type.c
+
+^EXIT=(1|64)$
+^SIGNAL=0$
+^not_a_type.c:3:\d+: error: '__auto_type' not allowed here$
+^CONVERSION ERROR$
+--
+^warning: ignoring
+--
+__auto_type only stands for a type in a declaration with an initializer. GCC
+13 and 14 ("expected specifier-qualifier-list before '__auto_type'") and Clang
+18 and 20 ("expected expression") reject this; it used to be a syntax error.
