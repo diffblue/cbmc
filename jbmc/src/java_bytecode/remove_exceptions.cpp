@@ -693,7 +693,9 @@ void remove_exceptions(
   const namespacet ns(symbol_table);
   std::map<irep_idt, std::set<irep_idt>> exceptions_map;
 
-  uncaught_exceptions(goto_functions, ns, exceptions_map);
+  // which handlers catch an exception follows the instanceof checks of the
+  // dispatch, which use class_hierarchy
+  uncaught_exceptions(goto_functions, ns, class_hierarchy, exceptions_map);
 
   remove_exceptionst::function_may_throwt function_may_throw =
     [&exceptions_map](const irep_idt &id) {
