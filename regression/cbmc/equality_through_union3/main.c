@@ -10,7 +10,7 @@ union u
 
 union u pass_through_union (uint32_t q)
 {
-  union u un;
+  union u un = {0};
 
   un.z[0] = 0x0;
   un.y = q;
@@ -22,7 +22,7 @@ union u pass_through_union (uint32_t q)
 
 int main (void)
 {
-  uint32_t q;
+  uint32_t q = __VERIFIER_nondet_uint32_t();
 
   __CPROVER_assume((q & q - 1) == 0);
   __CPROVER_assume(256 <= q && q <= (1 << 23));

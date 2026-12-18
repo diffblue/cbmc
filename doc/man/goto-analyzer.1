@@ -558,6 +558,10 @@ checks that all enum type expressions have values in the enum range
 \fB\-\-pointer\-primitive\-check\fR
 checks that all pointers in pointer primitives are valid or null
 .TP
+\fB\-\-uninitialized\-check\fR
+check for reads of uninitialized local variables whose address has never
+been taken (undefined behavior)
+.TP
 \fB\-\-retain\-trivial\-checks\fR
 include checks that are trivially true
 .TP
