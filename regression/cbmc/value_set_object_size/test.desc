@@ -1,0 +1,21 @@
+CORE no-new-smt
+main.c
+
+^\[main\.assertion\.1\] line \d+ assertion __CPROVER_OBJECT_SIZE\(p\) == 10: SUCCESS$
+^\[main\.assertion\.2\] line \d+ assertion !__CPROVER_is_invalid_pointer\(p\): SUCCESS$
+^\[main\.assertion\.3\] line \d+ assertion .*sizeof\(struct S\): SUCCESS$
+^\[main\.assertion\.4\] line \d+ assertion !__CPROVER_is_invalid_pointer\(q\): SUCCESS$
+^\[main\.assertion\.5\] line \d+ assertion .* == 20: SUCCESS$
+^\[main\.assertion\.6\] line \d+ assertion __CPROVER_OBJECT_SIZE\(r\) == 10: FAILURE$
+^\[main\.assertion\.7\] line \d+ assertion .*sizeof\(int\): FAILURE$
+^\*\* 2 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+The object size of a pointer that may point to objects of one size only, and
+the validity of a pointer to known objects, follow from the value set.  The
+size of the null object is unconstrained, also when the value set says that a
+pointer to int is null.
