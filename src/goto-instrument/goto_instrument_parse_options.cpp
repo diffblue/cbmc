@@ -1070,7 +1070,7 @@ void goto_instrument_parse_optionst::instrument_goto_program()
     cmdline.isset("add-library") || cmdline.isset("mm") ||
     cmdline.isset("reachability-slice") ||
     cmdline.isset("reachability-slice-fb") ||
-    cmdline.isset("fp-reachability-slice"))
+    cmdline.isset("fp-reachability-slice") || cmdline.isset("full-slice"))
   {
     if(cmdline.isset("show-custom-bitvector-analysis") ||
        cmdline.isset("custom-bitvector-analysis"))

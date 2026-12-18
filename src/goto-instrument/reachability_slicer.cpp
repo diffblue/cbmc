@@ -391,7 +391,8 @@ void reachability_slicert::slice(goto_functionst &goto_functions)
 }
 
 /// Perform reachability slicing on goto_model, with respect to the
-/// criterion given by all properties.
+/// criterion given by all properties and the calls of functions without a
+/// body (symbolic execution adds an assertion at each of them).
 /// \param goto_model: Goto program to slice
 /// \param include_forward_reachability: Determines if only instructions
 ///   from which the criterion is reachable should be kept (false) or also
@@ -404,13 +405,16 @@ void reachability_slicer(
 {
   reachability_slicert s;
   assert_criteriont a;
+  or_calls_without_body_criteriont c{a, goto_model.goto_functions};
   s(goto_model.goto_functions,
-    a,
+    c,
     include_forward_reachability,
     message_handler);
 }
 
-/// Perform reachability slicing on goto_model for selected properties.
+/// Perform reachability slicing on goto_model for selected properties and
+/// the calls of functions without a body (symbolic execution adds an assertion
+/// at each of them, whichever properties are selected).
 /// \param goto_model: Goto program to slice
 /// \param properties: The properties relevant for the slicing (i.e. starting
 ///   point for the search in the cfg)
@@ -426,8 +430,9 @@ void reachability_slicer(
 {
   reachability_slicert s;
   properties_criteriont p(properties);
+  or_calls_without_body_criteriont c{p, goto_model.goto_functions};
   s(goto_model.goto_functions,
-    p,
+    c,
     include_forward_reachability,
     message_handler);
 }
