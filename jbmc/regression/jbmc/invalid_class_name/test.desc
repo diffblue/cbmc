@@ -1,0 +1,18 @@
+CORE
+left_square.class
+
+^EXIT=6$
+^SIGNAL=0$
+^Unsupported class signature: array type without element type: \[$
+^Error: Could not find or load main class left_square.class$
+--
+^Invariant check failed
+--
+The class file declares a class named "[", which is not a valid class name.
+JBMC must report this as an error rather than crash. The class file was
+created by compiling
+
+  public class Bad { public static void main(String[] args) {} }
+
+and replacing the class-name constant "Bad" by "[". The JVM rejects it with
+"java.lang.ClassFormatError: Illegal class name".

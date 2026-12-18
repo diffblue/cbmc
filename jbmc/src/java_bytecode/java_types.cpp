@@ -312,17 +312,24 @@ void add_generic_type_information(
     parse_list_types(type_arguments, class_name_prefix, '<', '>');
 
   // We should have at least one generic type argument
-  CHECK_RETURN(!type_arguments_types.empty());
+  if(type_arguments_types.empty())
+  {
+    throw unsupported_java_class_signature_exceptiont(
+      "empty list of generic type arguments: " + type_arguments);
+  }
 
   // Add the type arguments to the generic type
   std::transform(
     type_arguments_types.begin(),
     type_arguments_types.end(),
     std::back_inserter(generic_type.generic_type_arguments()),
-    [](const typet &type) -> reference_typet
+    [&type_arguments](const typet &type) -> reference_typet
     {
-      INVARIANT(
-        is_reference(type), "All generic type arguments should be references");
+      if(!is_reference(type))
+      {
+        throw unsupported_java_class_signature_exceptiont(
+          "generic type argument is not a reference type: " + type_arguments);
+      }
       return to_reference_type(type);
     });
 }
@@ -401,9 +408,7 @@ std::vector<typet> parse_list_types(
   for(const std::string &raw_type :
       parse_raw_list_types(src, opening_bracket, closing_bracket))
   {
-    auto new_type = java_type_from_string(raw_type, class_name_prefix);
-    INVARIANT(new_type.has_value(), "Failed to parse type");
-    type_list.push_back(std::move(*new_type));
+    type_list.push_back(java_type_from_string(raw_type, class_name_prefix));
   }
   return type_list;
 }
@@ -446,7 +451,14 @@ std::vector<std::string> parse_raw_list_types(
 
       // type is a type variable/parameter
       else if(src[i] == 'T')
+      {
         i = src.find(';', i); // ends on ;
+        if(i == std::string::npos)
+        {
+          throw unsupported_java_class_signature_exceptiont(
+            "type variable name must end on ';': " + src);
+        }
+      }
 
       // type is an atomic type (just one character)
       else
@@ -519,20 +531,26 @@ size_t find_closing_semi_colon_for_reference_type(
 {
   PRECONDITION(src[starting_point] == 'L');
   size_t next_semi_colon = src.find(';', starting_point);
-  INVARIANT(
-    next_semi_colon != std::string::npos,
-    "There must be a semi-colon somewhere in the input");
   size_t next_angle_bracket = src.find('<', starting_point);
 
   while(next_angle_bracket < next_semi_colon)
   {
     size_t end_bracket =
       find_closing_delimiter(src, next_angle_bracket, '<', '>');
-    INVARIANT(
-      end_bracket != std::string::npos, "Must find matching angle bracket");
+    if(end_bracket == std::string::npos)
+    {
+      throw unsupported_java_class_signature_exceptiont(
+        "Parsing type with unmatched generic bracket: " + src);
+    }
 
     next_semi_colon = src.find(';', end_bracket + 1);
     next_angle_bracket = src.find('<', end_bracket + 1);
+  }
+
+  if(next_semi_colon == std::string::npos)
+  {
+    throw unsupported_java_class_signature_exceptiont(
+      "class type must end on ';': " + src);
   }
 
   return next_semi_colon;
@@ -558,12 +576,14 @@ java_reference_typet java_reference_array_type(const struct_tag_typet &subtype)
 /// \param class_name_prefix: name of class to append to generic type
 ///   variables/parameters
 /// \return internal type representation for GOTO programs
-std::optional<typet> java_type_from_string(
+/// \throws unsupported_java_class_signature_exceptiont if \p src is malformed
+///   or uses features that are not supported
+typet java_type_from_string(
   const std::string &src,
   const std::string &class_name_prefix)
 {
   if(src.empty())
-    return {};
+    throw unsupported_java_class_signature_exceptiont("empty type descriptor");
 
   // a java type is encoded in different ways
   //  - a method type is encoded as '(...)R' where the parenthesis include the
@@ -607,16 +627,16 @@ std::optional<typet> java_type_from_string(
           "Cannot currently parse bounds on generic types");
       }
 
-      auto method_type = java_type_from_string(
+      typet method_type = java_type_from_string(
         src.substr(closing_generic + 1, std::string::npos), class_name_prefix);
 
-      // This invariant being violated means that tkiley has not understood
-      // part of the signature spec.
       // Only class and method signatures can start with a '<' and classes are
       // handled separately.
-      INVARIANT(
-        method_type.has_value() && method_type->id() == ID_code,
-        "This should correspond to method signatures only");
+      if(method_type.id() != ID_code)
+      {
+        throw unsupported_java_class_signature_exceptiont(
+          "formal type parameters not followed by a method signature: " + src);
+      }
 
       return method_type;
     }
@@ -624,9 +644,12 @@ std::optional<typet> java_type_from_string(
     {
       std::size_t e_pos=src.rfind(')');
       if(e_pos==std::string::npos)
-        return {};
+      {
+        throw unsupported_java_class_signature_exceptiont(
+          "Failed to find method signature closing delimiter: " + src);
+      }
 
-      auto return_type = java_type_from_string(
+      typet return_type = java_type_from_string(
         std::string(src, e_pos + 1, std::string::npos), class_name_prefix);
 
       std::vector<typet> param_types =
@@ -640,7 +663,7 @@ std::optional<typet> java_type_from_string(
         std::back_inserter(parameters),
         [](const typet &type) { return java_method_typet::parametert(type); });
 
-      return java_method_typet(std::move(parameters), std::move(*return_type));
+      return java_method_typet(std::move(parameters), std::move(return_type));
     }
 
   case '[': // array type
@@ -648,9 +671,17 @@ std::optional<typet> java_type_from_string(
       // If this is a reference array, we generate a plain array[reference]
       // with void* members, but note the real type in ID_element_type.
       if(src.size()<=1)
-        return {};
+      {
+        throw unsupported_java_class_signature_exceptiont(
+          "array type without element type: " + src);
+      }
       char subtype_letter=src[1];
-      auto subtype = java_type_from_string(
+      if(std::string{"BCDFIJSZL[T"}.find(subtype_letter) == std::string::npos)
+      {
+        throw unsupported_java_class_signature_exceptiont(
+          "invalid array element type: " + src);
+      }
+      typet subtype = java_type_from_string(
         src.substr(1, std::string::npos), class_name_prefix);
       if(subtype_letter=='L' || // [L denotes a reference array of some sort.
          subtype_letter=='[' || // Array-of-arrays
@@ -660,7 +691,7 @@ std::optional<typet> java_type_from_string(
       if(subtype_letter == 'a')
       {
         return java_reference_array_type(
-          to_struct_tag_type(to_java_reference_type(*subtype).base_type()));
+          to_struct_tag_type(to_java_reference_type(subtype).base_type()));
       }
       else
         return java_array_type(subtype_letter);
@@ -678,17 +709,30 @@ std::optional<typet> java_type_from_string(
   case 'T':
   {
     // parse name of type variable
-    INVARIANT(src[src.size()-1]==';', "Generic type name must end on ';'.");
-    PRECONDITION(!class_name_prefix.empty());
+    if(src.size() < 3 || src.back() != ';')
+    {
+      throw unsupported_java_class_signature_exceptiont(
+        "type variable name must end on ';': " + src);
+    }
+    if(class_name_prefix.empty())
+    {
+      throw unsupported_java_class_signature_exceptiont(
+        "type variable outside of a generic signature: " + src);
+    }
     irep_idt type_var_name(class_name_prefix+"::"+src.substr(1, src.size()-2));
     return java_generic_parametert(
       type_var_name,
       to_struct_tag_type(
-        to_java_reference_type(*java_type_from_string("Ljava/lang/Object;"))
+        to_java_reference_type(java_type_from_string("Ljava/lang/Object;"))
           .base_type()));
   }
   case 'L':
     {
+      if(src.size() < 3 || src.back() != ';')
+      {
+        throw unsupported_java_class_signature_exceptiont(
+          "class type must end on ';': " + src);
+      }
       return build_class_name(src, class_name_prefix);
     }
   case '*':
@@ -701,7 +745,8 @@ std::optional<typet> java_type_from_string(
     throw unsupported_java_class_signature_exceptiont("wild card generic");
   }
   default:
-    return {};
+    throw unsupported_java_class_signature_exceptiont(
+      "unknown type descriptor: " + src);
   }
 }
 
@@ -786,7 +831,7 @@ std::vector<typet> java_generic_type_from_string(
     java_generic_parametert type_var_type(
       type_var_name,
       to_struct_tag_type(
-        to_java_reference_type(*java_type_from_string(bound_type, class_name))
+        to_java_reference_type(java_type_from_string(bound_type, class_name))
           .base_type()));
 
     types.push_back(type_var_type);
@@ -810,7 +855,7 @@ struct_tag_typet java_classname(const std::string &id)
 {
   if(!id.empty() && id[0]=='[')
     return to_struct_tag_type(
-      to_java_reference_type(*java_type_from_string(id)).base_type());
+      to_java_reference_type(java_type_from_string(id)).base_type());
 
   std::string class_name=id;
 
@@ -1012,9 +1057,9 @@ void get_dependencies_from_generic_parameters(
     // class signature without bounds and without wildcards
     else if(signature.find('*') == std::string::npos)
     {
-      auto type_from_string =
-        java_type_from_string(signature, erase_type_arguments(signature));
-      get_dependencies_from_generic_parameters_rec(*type_from_string, refs);
+      get_dependencies_from_generic_parameters_rec(
+        java_type_from_string(signature, erase_type_arguments(signature)),
+        refs);
     }
   }
   catch(unsupported_java_class_signature_exceptiont &)
@@ -1052,9 +1097,9 @@ java_generic_struct_tag_typet::java_generic_struct_tag_typet(
   : struct_tag_typet(type)
 {
   set(ID_C_java_generic_symbol, true);
-  const auto base_type = java_type_from_string(base_ref, class_name_prefix);
-  PRECONDITION(is_java_generic_type(*base_type));
-  const java_generic_typet &gen_base_type = to_java_generic_type(*base_type);
+  const typet base_type = java_type_from_string(base_ref, class_name_prefix);
+  PRECONDITION(is_java_generic_type(base_type));
+  const java_generic_typet &gen_base_type = to_java_generic_type(base_type);
   INVARIANT(
     type.get_identifier() ==
       to_struct_tag_type(gen_base_type.base_type()).get_identifier(),
