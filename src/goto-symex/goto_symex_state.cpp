@@ -822,6 +822,8 @@ ssa_exprt goto_symex_statet::add_object(
   const ssa_exprt ssa = rename_ssa<L1>(renamed.get(), ns).get();
   const bool inserted = frame.local_objects.insert(ssa.identifier()).second;
   INVARIANT(inserted, "l1_name expected to be unique by construction");
+  if(field_sensitivity.is_divisible(ssa, false))
+    frame.divisible_local_objects.push_back(ssa);
 
   return ssa;
 }

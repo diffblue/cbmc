@@ -42,6 +42,9 @@ struct framet
   symex_level1t old_level1;
 
   std::set<irep_idt> local_objects;
+  /// the local objects that field sensitivity divides into fields (whose
+  /// L2 names are those of their fields)
+  std::vector<ssa_exprt> divisible_local_objects;
 
   // exceptions
   std::map<irep_idt, goto_programt::targett> catch_map;
