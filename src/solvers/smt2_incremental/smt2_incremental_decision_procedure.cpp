@@ -312,6 +312,12 @@ static exprt lower_overflow_predicates(exprt expr)
       {
         expr = unary_minus_overflow->lower();
       }
+      else if(
+        const auto shl_overflow =
+          expr_try_dynamic_cast<shl_overflow_exprt>(expr))
+      {
+        expr = shl_overflow->lower();
+      }
     });
   return expr;
 }

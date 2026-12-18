@@ -1207,6 +1207,12 @@ inline bool can_cast_expr<mult_overflow_exprt>(const exprt &base)
   return base.id() == ID_overflow_mult;
 }
 
+/// \brief A Boolean expression returning true, iff shifting \p lhs to the left
+/// by \p rhs bits would overflow: a negative distance is not an overflow, a
+/// distance greater than the width of \p lhs overflows for any non-zero
+/// \p lhs, and any other distance overflows iff the exact result of
+/// multiplying \p lhs by the corresponding power of two is not representable
+/// in the type of \p lhs.
 class shl_overflow_exprt : public binary_overflow_exprt
 {
 public:
@@ -1214,6 +1220,10 @@ public:
     : binary_overflow_exprt(std::move(_lhs), ID_overflow_shl, std::move(_rhs))
   {
   }
+
+  /// Lower a shl_overflow_exprt to arithmetic and logic expressions.
+  /// \return Semantically equivalent expression
+  exprt lower() const;
 };
 
 template <>
