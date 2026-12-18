@@ -1,0 +1,15 @@
+CORE
+annotation_built_ins.c
+--no-unwinding-assertions
+^\[main\.assertion\.1\] line 20 reached: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+no body for callee
+no body for function __CPROVER
+^warning: ignoring
+--
+As annotation_built_ins.desc, without the assertions that calls of functions
+without a body get. Nothing is to be reported for the calls of the annotation
+built-ins, neither an assertion nor a warning that they have no body.
