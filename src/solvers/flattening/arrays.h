@@ -145,7 +145,37 @@ protected:
 
   // adds all the constraints eagerly
   void add_array_constraints();
-  void add_array_Ackermann_constraints();
+
+  /// For each array, indexed by its number in the union-find structure
+  /// `arrays`: the root of its equivalence class and the size of that class's
+  /// index set when the constraints of the array were last added.
+  using constrained_index_setst =
+    std::vector<std::optional<std::pair<std::size_t, std::size_t>>>;
+
+  /// Add the constraints for if, with, array_of, ... of all arrays in the
+  /// equivalence classes with roots \p roots_to_process, and repeat this for
+  /// all classes that this adds indices to.
+  /// \param roots_to_process: roots of the equivalence classes to process
+  /// \param [in,out] constrained_index_sets: updated for each array processed
+  /// \return For each array number: whether the array was processed.
+  std::vector<bool> add_array_constraints_for_classes(
+    std::set<std::size_t> roots_to_process,
+    constrained_index_setst &constrained_index_sets);
+
+  /// \param constrained_index_sets: as updated by
+  ///   \ref add_array_constraints_for_classes
+  /// \return The roots of the equivalence classes with an array that has not
+  ///   been processed yet, or whose class or index set has changed since.
+  std::set<std::size_t>
+  changed_classes(const constrained_index_setst &constrained_index_sets);
+
+  /// Add the Ackermann constraints `i = j => a[i] = a[j]` for each array `a`
+  /// marked in \p arrays_to_constrain and each pair of indices `i`, `j` of its
+  /// equivalence class.
+  /// \param arrays_to_constrain: for each array number: whether to add the
+  ///   constraints of that array
+  void
+  add_array_Ackermann_constraints(const std::vector<bool> &arrays_to_constrain);
   void add_array_constraints_equality(
     const index_sett &index_set, const array_equalityt &array_equality);
   void add_array_constraints(
