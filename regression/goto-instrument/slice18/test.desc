@@ -1,4 +1,4 @@
-KNOWNBUG
+CORE
 main.c
 --full-slice
 ^EXIT=0$
@@ -6,3 +6,7 @@ main.c
 ^VERIFICATION SUCCESSFUL$
 --
 ^warning: ignoring
+--
+exit, which does not return, has no body when goto-instrument slices unless
+the library is added first; the full slicer then removed the call (no
+assertion depends on it) and the assertion became reachable.

@@ -1,0 +1,14 @@
+CORE
+after.c
+--reachability-slice
+^\[main\.assertion\.1\] line 6 x is not 5: FAILURE$
+^\[main\.no-body\.f\] line 7 no body for callee f: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+No assertion is reachable from the call of f, which has no body. The slicer
+must still keep the call, as symbolic execution adds the assertion that f has
+no body.

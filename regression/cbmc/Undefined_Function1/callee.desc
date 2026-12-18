@@ -1,0 +1,15 @@
+CORE
+callee.c
+--reachability-slice
+^\[g\.no-body\.f\] line 6 no body for callee f: FAILURE$
+^\[main\.assertion\.1\] line 14 r is not 0: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+The call of f, which has no body, is in a function that main calls before the
+assertion. The reachability slicer must walk back from the end of g through
+that call to the start of g; if it stops at the call, the start of g is
+replaced by ASSUME false and the assertion holds vacuously.
