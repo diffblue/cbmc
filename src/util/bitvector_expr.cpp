@@ -288,6 +288,24 @@ exprt div_overflow_exprt::lower() const
   return false_exprt{};
 }
 
+exprt unary_minus_overflow_exprt::lower() const
+{
+  const typet &type = op().type();
+
+  if(type.id() == ID_signedbv)
+    return equal_exprt{op(), to_signedbv_type(type).smallest_expr()};
+  else if(type.id() == ID_unsignedbv || type.id() == ID_natural)
+    return notequal_exprt{op(), from_integer(0, type)};
+  else if(
+    type.id() == ID_integer || type.id() == ID_rational || type.id() == ID_real)
+  {
+    return false_exprt{};
+  }
+
+  UNIMPLEMENTED_FEATURE(
+    "lowering of unary minus overflow over " + type.id_string());
+}
+
 exprt find_first_set_exprt::lower() const
 {
   exprt x = op();

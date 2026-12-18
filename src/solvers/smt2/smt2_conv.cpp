@@ -2549,6 +2549,12 @@ void smt2_convt::convert_expr(const exprt &expr)
   {
     convert_expr(div_overflow->lower());
   }
+  else if(
+    const auto unary_minus_overflow =
+      expr_try_dynamic_cast<unary_minus_overflow_exprt>(expr))
+  {
+    convert_expr(unary_minus_overflow->lower());
+  }
   else if(expr.id() == ID_saturating_plus || expr.id() == ID_saturating_minus)
   {
     const bool subtract = expr.id() == ID_saturating_minus;
