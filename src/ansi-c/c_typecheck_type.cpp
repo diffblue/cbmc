@@ -1651,7 +1651,13 @@ void c_typecheck_baset::typecheck_typeof_type(typet &type)
       expr = to_address_of_expr(expr).object();
     }
 
-    type.swap(expr.type());
+    // We use "bool" for the result of relational, equality and logical
+    // operators, which have type "int" in C (C11 6.5.3.3, 6.5.8, 6.5.9,
+    // 6.5.13, 6.5.14). An object declared as __CPROVER_bool keeps its type.
+    if(expr.is_boolean() && !expr.get_bool(ID_C_lvalue))
+      type = signed_int_type();
+    else
+      type.swap(expr.type());
   }
 
   type.add_source_location()=source_location;
