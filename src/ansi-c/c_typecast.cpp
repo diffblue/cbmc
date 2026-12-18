@@ -24,6 +24,41 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <algorithm>
 
+/// True if \p type is a bit-precise integer type whose objects have padding
+static bool is_bitint_with_padding(const typet &type)
+{
+  return is_bitint_type(type) &&
+         bitint_width(type) != to_bitvector_type(type).get_width();
+}
+
+bool needs_bitint_conversion(const typet &src_type, const typet &dest_type)
+{
+  if(!is_bitint_with_padding(src_type) && !is_bitint_with_padding(dest_type))
+    return false;
+
+  // irept::operator== ignores the annotations that make these types
+  // bit-precise integer types
+  return src_type != dest_type || !is_bitint_type(src_type) ||
+         !is_bitint_type(dest_type) ||
+         bitint_width(src_type) != bitint_width(dest_type);
+}
+
+exprt bitint_typecast(exprt expr, const typet &dest_type)
+{
+  if(is_bitint_with_padding(expr.type()))
+    expr = typecast_exprt{expr, bitint_value_type(expr.type())};
+
+  if(is_bitint_with_padding(dest_type))
+  {
+    const typet value_type = bitint_value_type(dest_type);
+    if(expr.type() != value_type || !is_bitint_type(expr.type()))
+      expr = typecast_exprt{expr, value_type};
+    return typecast_exprt{expr, dest_type};
+  }
+
+  return typecast_exprt::conditional_cast(expr, dest_type);
+}
+
 bool c_implicit_typecast(
   exprt &expr,
   const typet &dest_type,
@@ -516,8 +551,89 @@ c_typecastt::c_typet c_typecastt::minimum_promotion(
 
 void c_typecastt::implicit_typecast_arithmetic(exprt &expr)
 {
+  // C23 6.3.1.1p2: the integer promotions do not apply to bit-precise
+  // integer types; values have the type of the value (see bitint_type)
+  if(is_bitint_type(expr.type()))
+  {
+    const typet value_type = bitint_value_type(expr.type());
+    if(needs_bitint_conversion(expr.type(), value_type))
+      do_typecast(expr, value_type);
+    return;
+  }
+
+  // GCC promotes a bit-field of bit-precise integer type to its declared
+  // type
+  if(
+    expr.type().id() == ID_c_bit_field &&
+    is_bitint_type(to_c_bit_field_type(expr.type()).underlying_type()))
+  {
+    do_typecast(
+      expr,
+      bitint_value_type(to_c_bit_field_type(expr.type()).underlying_type()));
+    return;
+  }
+
   c_typet c_type=minimum_promotion(expr.type());
   implicit_typecast_arithmetic(expr, c_type);
+}
+
+/// The type of the result of the usual arithmetic conversions (C23
+/// 6.3.1.8) of integer operands of types \p type1 and \p type2, after the
+/// integer promotions, where at least one is a bit-precise integer type
+/// (see bitint_type) or a bit-field of such a type.
+static typet bitint_common_type(const typet &type1, const typet &type2)
+{
+  // the type of the values (bitint_value_type), and the width
+  const auto value_type = [](const typet &type)
+  { return is_bitint_type(type) ? typet{bitint_value_type(type)} : type; };
+  const typet t1 = value_type(type1), t2 = value_type(type2);
+  const std::size_t width1 = to_bitvector_type(t1).get_width();
+  const std::size_t width2 = to_bitvector_type(t2).get_width();
+
+  // C23 6.3.1.1p1: the rank of a bit-precise integer type is greater than
+  // that of an integer type with less width, and less than that of a
+  // standard integer type with the same width
+  const auto rank_greater =
+    [&](const typet &a, std::size_t wa, const typet &b, std::size_t wb)
+  {
+    if(wa != wb)
+      return wa > wb;
+    return !is_bitint_type(a) && is_bitint_type(b);
+  };
+
+  const bool signed1 = t1.id() == ID_signedbv;
+  const bool signed2 = t2.id() == ID_signedbv;
+
+  if(signed1 == signed2)
+    return rank_greater(t2, width2, t1, width1) ? t2 : t1;
+
+  const typet &unsigned_type = signed1 ? t2 : t1;
+  const typet &signed_type = signed1 ? t1 : t2;
+  const std::size_t unsigned_width = signed1 ? width2 : width1;
+  const std::size_t signed_width = signed1 ? width1 : width2;
+
+  if(!rank_greater(signed_type, signed_width, unsigned_type, unsigned_width))
+    return unsigned_type;
+  else if(signed_width > unsigned_width)
+    return signed_type;
+  else
+  {
+    // the unsigned type corresponding to the signed one; for a bit-precise
+    // signed type, the rank of the unsigned type would be at least as large
+    // as its own, so this is a standard integer type
+    typet result = signed_type;
+    result.id(ID_unsignedbv);
+    const irep_idt &c_type = signed_type.get(ID_C_c_type);
+    if(c_type == ID_signed_int)
+      result.set(ID_C_c_type, ID_unsigned_int);
+    else if(c_type == ID_signed_long_int)
+      result.set(ID_C_c_type, ID_unsigned_long_int);
+    else if(c_type == ID_signed_long_long_int)
+      result.set(ID_C_c_type, ID_unsigned_long_long_int);
+    else if(c_type == ID_signed_int128)
+      result.set(ID_C_c_type, ID_unsigned_int128);
+    return result;
+  }
 }
 
 void c_typecastt::implicit_typecast(
@@ -654,14 +770,59 @@ void c_typecastt::implicit_typecast_followed(
 
   if(check_c_implicit_typecast(src_type, dest_type))
     errors.push_back("implicit conversion not permitted");
-  else if(src_type!=dest_type)
+  else if(src_type != dest_type || needs_bitint_conversion(src_type, dest_type))
+  {
     do_typecast(expr, orig_dest_type);
+  }
 }
 
 void c_typecastt::implicit_typecast_arithmetic(
   exprt &expr1,
   exprt &expr2)
 {
+  const auto is_bitint_operand = [](const typet &type)
+  {
+    return is_bitint_type(type) ||
+           (type.id() == ID_c_bit_field &&
+            is_bitint_type(to_c_bit_field_type(type).underlying_type()));
+  };
+
+  if(is_bitint_operand(expr1.type()) || is_bitint_operand(expr2.type()))
+  {
+    // the integer promotions, which do not apply to bit-precise integer
+    // types
+    implicit_typecast_arithmetic(expr1);
+    implicit_typecast_arithmetic(expr2);
+
+    const auto is_integer = [](const typet &type)
+    { return type.id() == ID_signedbv || type.id() == ID_unsignedbv; };
+
+    if(is_integer(expr1.type()) && is_integer(expr2.type()))
+    {
+      const typet common_type = bitint_common_type(expr1.type(), expr2.type());
+      for(exprt *expr : {&expr1, &expr2})
+      {
+        if(
+          expr->type() != common_type ||
+          needs_bitint_conversion(expr->type(), common_type))
+        {
+          do_typecast(*expr, common_type);
+        }
+        else if(
+          is_bitint_type(expr->type()) != is_bitint_type(common_type) ||
+          (is_bitint_type(common_type) &&
+           bitint_width(expr->type()) != bitint_width(common_type)))
+        {
+          // the same bit vector type, but another C type, such as
+          // _BitInt(64) and long
+          *expr = typecast_exprt{*expr, common_type};
+        }
+      }
+      return;
+    }
+    // otherwise, a floating-point or other type decides, below
+  }
+
   const typet &type1 = expr1.type();
   const typet &type2 = expr2.type();
 
@@ -772,6 +933,22 @@ void c_typecastt::do_typecast(exprt &expr, const typet &dest_type)
 
     index_exprt index(expr, from_integer(0, c_index_type()));
     expr = typecast_exprt::conditional_cast(address_of_exprt(index), dest_type);
+    return;
+  }
+
+  if(needs_bitint_conversion(src_type, dest_type))
+  {
+    if(is_bitint_with_padding(dest_type))
+    {
+      // via the type of the value
+      do_typecast(expr, bitint_value_type(dest_type));
+      expr = bitint_typecast(expr, dest_type);
+      return;
+    }
+
+    // the value of the object is in its bitint_width bits
+    expr = typecast_exprt{expr, bitint_value_type(src_type)};
+    do_typecast(expr, dest_type);
     return;
   }
 

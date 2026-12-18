@@ -41,6 +41,18 @@ bool c_implicit_typecast_arithmetic(
   exprt &expr1, exprt &expr2,
   const namespacet &ns);
 
+/// True if converting a value of type \p src_type to \p dest_type needs
+/// \ref bitint_typecast, because one of them is a bit-precise integer type
+/// with padding (see bitint_type), and they are not the same type.
+bool needs_bitint_conversion(const typet &src_type, const typet &dest_type);
+
+/// The conversion of \p expr to \p dest_type (see needs_bitint_conversion):
+/// the value of an object of bit-precise integer type is in its bitint_width
+/// least significant bits, the others are padding, and a conversion to a
+/// bit-precise integer type first converts to the type of the value
+/// (bitint_value_type), then sign- or zero-extends to the type of objects.
+exprt bitint_typecast(exprt expr, const typet &dest_type);
+
 class c_typecastt
 {
 public:

@@ -1,0 +1,15 @@
+CORE
+padding_concrete.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Comparisons (including == and != with an operand of the same type or of a
+standard integer type of the same width), conversions, arithmetic and
+assignments to bit-fields use the value of an object of type _BitInt(N), not
+its padding bits, here set by memcpy or through another member of a union.
+The expected results are those of GCC 15 and Clang 21 (-O0 and -O2) on
+AArch64.

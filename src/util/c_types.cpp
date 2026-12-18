@@ -13,6 +13,8 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "pointer_offset_size.h"
 #include "std_types.h"
 
+#include <algorithm>
+
 bitvector_typet c_index_type()
 {
   // same as signed size type
@@ -245,6 +247,77 @@ reference_typet reference_type(const typet &subtype)
 empty_typet void_type()
 {
   static const auto result = empty_typet();
+  return result;
+}
+
+std::size_t bitint_object_width(std::size_t width)
+{
+  // AAPCS64 and the x86-64 psABI: bit-precise integers of up to 128 (64)
+  // bits are stored like the smallest fundamental integer type that can hold
+  // them; larger ones in chunks of 128 (64) bits
+  const std::size_t chunk = config.ansi_c.arch == "arm64" ? 128 : 64;
+
+  if(width > chunk)
+    return (width + chunk - 1) / chunk * chunk;
+
+  std::size_t result = 8;
+  while(result < width)
+    result *= 2;
+  return result;
+}
+
+std::size_t bitint_alignment(std::size_t width)
+{
+  const std::size_t chunk = config.ansi_c.arch == "arm64" ? 128 : 64;
+  return std::min(bitint_object_width(width), chunk) / 8;
+}
+
+std::size_t bitint_max_width()
+{
+  if(config.ansi_c.mode == configt::ansi_ct::flavourt::CLANG)
+    return config.ansi_c.arch == "arm64" ? 128 : 8388608;
+  else
+    return 65535;
+}
+
+bitvector_typet bitint_type(std::size_t width, bool is_signed)
+{
+  const irep_idt c_type = is_signed ? ID_c_signed_bitint : ID_c_unsigned_bitint;
+  bitvector_typet result{
+    is_signed ? ID_signedbv : ID_unsignedbv, bitint_object_width(width)};
+  result.set(ID_C_c_type, c_type);
+  result.set_size_t(ID_C_c_bitint_width, width);
+  return result;
+}
+
+bool is_bitint_type(const typet &type)
+{
+  if(type.id() != ID_signedbv && type.id() != ID_unsignedbv)
+    return false;
+
+  const irep_idt &c_type = type.get(ID_C_c_type);
+  return c_type == ID_c_signed_bitint || c_type == ID_c_unsigned_bitint;
+}
+
+std::size_t bitint_width(const typet &type)
+{
+  PRECONDITION(is_bitint_type(type));
+  return type.get_size_t(ID_C_c_bitint_width);
+}
+
+bitvector_typet bitint_value_type(const typet &type)
+{
+  PRECONDITION(is_bitint_type(type));
+  bitvector_typet result = to_bitvector_type(type);
+  result.set_width(bitint_width(type));
+  return result;
+}
+
+bitvector_typet bitint_object_type(const typet &type)
+{
+  PRECONDITION(is_bitint_type(type));
+  bitvector_typet result = to_bitvector_type(type);
+  result.set_width(bitint_object_width(bitint_width(type)));
   return result;
 }
 

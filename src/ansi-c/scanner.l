@@ -211,7 +211,8 @@ identifier      (({letter}|"_"|"$"|{utf8letter}|{universal_character})({letter}|
 integer         {digit}+
 binary          {bindigit}+
 msiw_suffix     ([iI]("8"|"16"|"32"|"64"|"128"))
-int_suffix      [uUlLiIjJ]*|[uU]?{msiw_suffix}
+bitint_suffix   ([uU]?("wb"|"WB"))|(("wb"|"WB")[uU])
+int_suffix      [uUlLiIjJ]*|[uU]?{msiw_suffix}|{bitint_suffix}
 bininteger      "0"[bB]({bindigit}|"'")+{int_suffix}
 decinteger      [1-9]({digit}|"'")*{int_suffix}
 octinteger      "0"({octdigit}|"'")*{int_suffix}
@@ -773,7 +774,9 @@ enable_or_disable ("enable"|"disable")
 /* C23 Keywords */
 %}
 
-"_BitInt"       { return conditional_keyword(PARSER.c23, TOK_BITINT); }
+"_BitInt"       { // C23, and an extension of GCC and Clang
+                  return conditional_keyword(!PARSER.cpp98, TOK_BITINT);
+                }
 "_typeof_unqual" { return conditional_keyword(PARSER.c23, TOK_TYPEOF_UNQUAL); }
 
 %{

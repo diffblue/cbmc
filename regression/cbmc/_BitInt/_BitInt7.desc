@@ -1,0 +1,14 @@
+CORE
+_BitInt7.c
+--signed-overflow-check
+^EXIT=10$
+^SIGNAL=0$
+^\[add\.overflow\.1\] line 3 arithmetic overflow on signed \+ in .*: FAILURE$
+^\[shift\.overflow\.1\] line 8 arithmetic overflow on signed shl in .*: FAILURE$
+^\[main\.overflow\.1\] line 17 arithmetic overflow on signed \+ in .*: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+Signed arithmetic on _BitInt(4) overflows at 4 bits, not at the width of
+int nor at the size of the object (8 bits).

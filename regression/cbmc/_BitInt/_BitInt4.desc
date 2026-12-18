@@ -1,4 +1,4 @@
-KNOWNBUG
+CORE
 _BitInt4.c
 --c23
 ^EXIT=0$
@@ -6,5 +6,3 @@ _BitInt4.c
 --
 ^warning: ignoring
 ^CONVERSION ERROR$
---
-_BitInt implementation is missing.
