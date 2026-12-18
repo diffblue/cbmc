@@ -1,4 +1,4 @@
-KNOWNBUG
+CORE unix
 main.c
 --pointer-check --bounds-check
 ^EXIT=0$
@@ -6,3 +6,5 @@ main.c
 ^VERIFICATION SUCCESSFUL$
 --
 ^warning: ignoring
+--
+sem_wait decrements the value (it did not).

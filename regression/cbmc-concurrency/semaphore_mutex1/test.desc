@@ -1,0 +1,13 @@
+CORE pthread
+main.c
+--no-standard-checks
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+A semaphore of value 1 used as a mutex (as in SV-COMP's
+pthread-race-challenges/semaphore-posix): sem_wait neither waited nor
+decremented the value, so that the other thread's write of data could come
+between a thread's write and its assertion, which failed.

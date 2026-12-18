@@ -1,4 +1,4 @@
-KNOWNBUG
+CORE unix
 main.c
 --pointer-check --bounds-check
 ^EXIT=0$
@@ -6,3 +6,6 @@ main.c
 ^VERIFICATION SUCCESSFUL$
 --
 ^warning: ignoring
+--
+sem_init sets the value (it set nothing), and fails for a value above
+SEM_VALUE_MAX.

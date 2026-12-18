@@ -1,4 +1,4 @@
-KNOWNBUG unix
+CORE unix
 main.c
 --pointer-check --bounds-check
 ^EXIT=0$
@@ -6,3 +6,8 @@ main.c
 ^VERIFICATION SUCCESSFUL$
 --
 ^warning: ignoring
+--
+With a count of 1, each pthread_barrier_wait completes a round and gives
+PTHREAD_BARRIER_SERIAL_THREAD (it returned an arbitrary int). See
+cbmc-concurrency/barrier_* for rounds of several threads. macOS has no
+pthread_barrier_t: there, the test checks nothing.

@@ -839,7 +839,34 @@ int pthread_spin_trylock(pthread_spinlock_t *lock)
 #define __CPROVER_PTHREAD_H_INCLUDED
 #endif
 
+#ifndef __CPROVER_ERRNO_H_INCLUDED
+#  include <errno.h>
+#  define __CPROVER_ERRNO_H_INCLUDED
+#endif
+
 int __VERIFIER_nondet_int(void);
+
+#ifndef __CPROVER_BARRIER_STATE_DEFINED
+#  define __CPROVER_BARRIER_STATE_DEFINED
+// With glibc, whose pthread_barrier_t has room for it (16 bytes; glibc's
+// has 20 or 32), the state of a barrier is at its start (elsewhere,
+// pthread_barrier_wait neither waits nor synchronises): the number of
+// threads that each round waits for, an unsigned int that only
+// pthread_barrier_init writes, and a 64-bit word at offset 8 whose bits
+// 0-30 count the threads that have arrived in the current round, bit 31
+// says whether one of them gets PTHREAD_BARRIER_SERIAL_THREAD, and bits
+// 32-63 count the completed rounds (a waiter passes once they differ from
+// those at its arrival; 2^32 rounds would bring them back). Few words:
+// symex's steps grow with the offsets that the threads access.
+#  if defined(__SIZEOF_PTHREAD_BARRIER_T) && __SIZEOF_PTHREAD_BARRIER_T >= 16
+#    define __CPROVER_BARRIER_STATE
+#    define __CPROVER_BARRIER_COUNT(b) (*(unsigned *)(b))
+#    define __CPROVER_BARRIER_WORD(b) (((unsigned long long *)(b))[1])
+#    define __CPROVER_BARRIER_ARRIVED 0x7fffffffull
+#    define __CPROVER_BARRIER_SERIAL (1ull << 31)
+#    define __CPROVER_BARRIER_ROUNDS (0xffffffffull << 32)
+#  endif
+#endif
 
 // no pthread_barrier_t on the Mac
 // slightly different declaration on OpenBSD
@@ -849,18 +876,30 @@ int pthread_barrier_init(
   const pthread_barrierattr_t *restrict attr,
   unsigned count)
 {
-  __CPROVER_HIDE:;
+__CPROVER_HIDE:;
   (void)barrier;
   (void)attr;
   (void)count;
 
-  #ifdef __CPROVER_CUSTOM_BITVECTOR_ANALYSIS
+#  ifdef __CPROVER_CUSTOM_BITVECTOR_ANALYSIS
   __CPROVER_set_must(barrier, "barrier-init");
   __CPROVER_clear_may(barrier, "barrier-destroyed");
-  #endif
+#  endif
 
+#  ifdef __CPROVER_BARRIER_STATE
+  if(attr != 0)
+    (void)*attr;
+  // POSIX: EINVAL for a count of 0; glibc also for one of at least
+  // UINT_MAX / 2 (BARRIER_IN_THRESHOLD)
+  if(count == 0 || count >= 2147483647u)
+    return EINVAL;
+  __CPROVER_BARRIER_COUNT(barrier) = count;
+  __CPROVER_BARRIER_WORD(barrier) = 0;
+  return 0;
+#  else
   int result=__VERIFIER_nondet_int();
   return result;
+#  endif
 }
 #endif
 
@@ -924,24 +963,77 @@ int pthread_barrier_destroy(pthread_barrier_t *barrier)
 #endif
 
 int __VERIFIER_nondet_int(void);
+__CPROVER_bool __VERIFIER_nondet___CPROVER_bool(void);
+
+#ifndef __CPROVER_BARRIER_STATE_DEFINED
+#  define __CPROVER_BARRIER_STATE_DEFINED
+// With glibc, whose pthread_barrier_t has room for it (16 bytes; glibc's
+// has 20 or 32), the state of a barrier is at its start (elsewhere,
+// pthread_barrier_wait neither waits nor synchronises): the number of
+// threads that each round waits for, an unsigned int that only
+// pthread_barrier_init writes, and a 64-bit word at offset 8 whose bits
+// 0-30 count the threads that have arrived in the current round, bit 31
+// says whether one of them gets PTHREAD_BARRIER_SERIAL_THREAD, and bits
+// 32-63 count the completed rounds (a waiter passes once they differ from
+// those at its arrival; 2^32 rounds would bring them back). Few words:
+// symex's steps grow with the offsets that the threads access.
+#  if defined(__SIZEOF_PTHREAD_BARRIER_T) && __SIZEOF_PTHREAD_BARRIER_T >= 16
+#    define __CPROVER_BARRIER_STATE
+#    define __CPROVER_BARRIER_COUNT(b) (*(unsigned *)(b))
+#    define __CPROVER_BARRIER_WORD(b) (((unsigned long long *)(b))[1])
+#    define __CPROVER_BARRIER_ARRIVED 0x7fffffffull
+#    define __CPROVER_BARRIER_SERIAL (1ull << 31)
+#    define __CPROVER_BARRIER_ROUNDS (0xffffffffull << 32)
+#  endif
+#endif
 
 // no pthread_barrier_t on the Mac
 #ifndef __APPLE__
+// Waits until the count of threads that pthread_barrier_init gave have
+// called this for the round (the last one to arrive completes it), and
+// gives one of them PTHREAD_BARRIER_SERIAL_THREAD: POSIX leaves which one
+// unspecified (glibc: the last).
 int pthread_barrier_wait(pthread_barrier_t *barrier)
 {
-  __CPROVER_HIDE:;
+__CPROVER_HIDE:;
 
   (void)barrier;
 
-  #ifdef __CPROVER_CUSTOM_BITVECTOR_ANALYSIS
+#  ifdef __CPROVER_CUSTOM_BITVECTOR_ANALYSIS
   __CPROVER_assert(__CPROVER_get_must(barrier, "barrier-init"),
                    "pthread barrier must be initialized");
   __CPROVER_assert(!__CPROVER_get_may(barrier, "barrier-destroyed"),
                    "pthread barrier must not be destroyed");
-  #endif
+#  endif
 
+#  ifdef __CPROVER_BARRIER_STATE
+  __CPROVER_bool claim = __VERIFIER_nondet___CPROVER_bool();
+  unsigned long long old, rounds;
+  __CPROVER_bool last, serial;
+  __CPROVER_atomic_begin();
+  old = __CPROVER_BARRIER_WORD(barrier);
+  rounds = old & __CPROVER_BARRIER_ROUNDS;
+  last =
+    (old & __CPROVER_BARRIER_ARRIVED) + 1 == __CPROVER_BARRIER_COUNT(barrier);
+  serial = !(old & __CPROVER_BARRIER_SERIAL) && (last || claim);
+  if(last)
+    __CPROVER_BARRIER_WORD(barrier) = rounds + (1ull << 32);
+  else
+    __CPROVER_BARRIER_WORD(barrier) =
+      (old + 1) | (serial ? __CPROVER_BARRIER_SERIAL : 0);
+  __CPROVER_atomic_end();
+  if(!last)
+  {
+    __CPROVER_atomic_begin();
+    __CPROVER_assume(
+      (__CPROVER_BARRIER_WORD(barrier) & __CPROVER_BARRIER_ROUNDS) != rounds);
+    __CPROVER_atomic_end();
+  }
+  return serial ? PTHREAD_BARRIER_SERIAL_THREAD : 0;
+#  else
   int result=__VERIFIER_nondet_int();
   return result;
+#  endif
 }
 #endif
 
