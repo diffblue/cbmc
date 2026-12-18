@@ -1,6 +1,6 @@
 CORE
 main.c
---winx64 --unsigned-char
+--os windows --unsigned-char
 ^EXIT=0$
 ^SIGNAL=0$
 ^\[main\.assertion\.1\] line \d+ _CHAR_UNSIGNED and unsigned char: SUCCESS$

@@ -14,8 +14,12 @@ int main()
 #ifdef __x86_64__
   __CPROVER_assert(sizeof(void *) == 8, "x86_64 has 64-bit pointers");
 #endif
-#if defined(_LP64) || defined(__LP64__)
+// Only x86 hosts get their macros from --32 and --arch; elsewhere the
+// system preprocessor defines _LP64 whatever the data model says.
+#if defined(__i386__) || defined(__x86_64__)
+#  if defined(_LP64) || defined(__LP64__)
   __CPROVER_assert(sizeof(long) == 8, "_LP64 implies 64-bit long");
   __CPROVER_assert(sizeof(void *) == 8, "_LP64 implies 64-bit pointers");
+#  endif
 #endif
 }
