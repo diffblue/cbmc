@@ -1,0 +1,17 @@
+CORE paths-lifo-expected-failure
+main.c
+--program-only
+^\(\d+\) called#\d+ == 6$
+^\(\d+\) called#\d+ == 7$
+^EXIT=0$
+^SIGNAL=0$
+--
+^\(\d+\) called#\d+ == [1-5]$
+--
+Symbolic execution decides comparisons of a pointer with the address of an
+array element (which the simplifier writes as &a[0] + i) from the pointer's
+value set, also where the value set does not know the offset because the
+pointer is one of two elements of an array: a pointer into another object is
+neither equal to an address in that array nor NULL. The comparisons that may
+hold remain. Disabled for paths-lifo mode, which does not support
+--program-only.

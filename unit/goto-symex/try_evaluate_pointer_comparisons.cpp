@@ -6,9 +6,12 @@ Author: Romain Brenguier, romain.brenguier@diffblue.com
 
 \*******************************************************************/
 
+#include <util/arith_tools.h>
 #include <util/c_types.h>
+#include <util/config.h>
 #include <util/magic.h>
 #include <util/namespace.h>
+#include <util/pointer_expr.h>
 #include <util/symbol_table.h>
 
 #include <goto-programs/goto_program.h>
@@ -271,6 +274,115 @@ SCENARIO(
       THEN("Evaluation succeeds")
       {
         REQUIRE(renamed_comparison.get() == false_exprt{});
+      }
+    }
+  }
+
+  GIVEN("Pointers into arrays, with the offsets known or not")
+  {
+    // pointer arithmetic needs pointer and index types of non-zero width
+    config.set_arch("none");
+    const pointer_typet array_ptr_type = pointer_type(int_type);
+    const symbol_exprt ptr{"ptr", array_ptr_type};
+    add_to_symbol_table(symbol_table, ptr);
+    const address_of_exprt address{value1};
+    const null_pointer_exprt null{array_ptr_type};
+    const array_typet array_type{int_type, from_integer(4, size_type())};
+    const symbol_exprt array1{"array1", array_type};
+    const symbol_exprt array2{"array2", array_type};
+    add_to_symbol_table(symbol_table, array1);
+    add_to_symbol_table(symbol_table, array2);
+    // &array[i] as the simplifier writes it: &array[0] + i
+    const auto element = [&](const symbol_exprt &array, int i) -> exprt
+    {
+      const address_of_exprt first{
+        index_exprt{array, from_integer(0, c_index_type())}};
+      if(i == 0)
+        return first;
+      return plus_exprt{first, from_integer(i, signed_long_int_type())};
+    };
+    const auto evaluate = [&](const value_sett &value_set, const exprt &expr)
+    {
+      renamedt<exprt, L2> renamed = state.rename(expr, ns);
+      simplify_expr_with_value_sett simp{value_set, ID_java, ns};
+      renamed.simplify(simp);
+      return renamed.get();
+    };
+
+    WHEN("ptr can only point to `&array1[1]`")
+    {
+      value_sett value_set;
+      value_set.assign(
+        state.rename<L1>(ptr, ns).get(),
+        state.rename<L1>(element(array1, 1), ns).get(),
+        ns,
+        false,
+        false);
+
+      THEN("Comparisons with elements of the array are decided")
+      {
+        REQUIRE(
+          evaluate(value_set, equal_exprt{ptr, element(array1, 1)}) ==
+          true_exprt{});
+        REQUIRE(
+          evaluate(value_set, equal_exprt{ptr, element(array1, 2)}) ==
+          false_exprt{});
+        REQUIRE(
+          evaluate(value_set, equal_exprt{ptr, element(array1, 0)}) ==
+          false_exprt{});
+      }
+      THEN("Comparisons with elements of another array are decided")
+      {
+        REQUIRE(
+          evaluate(value_set, equal_exprt{ptr, element(array2, 1)}) ==
+          false_exprt{});
+      }
+    }
+
+    WHEN(
+      "ptr can point to `&array1[0]` or `&array1[1]`, so that its offset is "
+      "unknown")
+    {
+      value_sett value_set;
+      value_set.assign(
+        state.rename<L1>(ptr, ns).get(),
+        state
+          .rename<L1>(if_exprt{b, element(array1, 0), element(array1, 1)}, ns)
+          .get(),
+        ns,
+        false,
+        false);
+      const auto descriptors =
+        value_set.get_value_set(state.rename<L1>(ptr, ns).get(), ns);
+      REQUIRE(descriptors.size() == 1);
+      REQUIRE(
+        to_object_descriptor_expr(descriptors.front()).offset().id() ==
+        ID_unknown);
+
+      THEN("Comparisons with elements of another array are decided")
+      {
+        REQUIRE(
+          evaluate(value_set, equal_exprt{ptr, element(array2, 0)}) ==
+          false_exprt{});
+        REQUIRE(
+          evaluate(value_set, notequal_exprt{ptr, element(array2, 1)}) ==
+          true_exprt{});
+        REQUIRE(
+          evaluate(value_set, equal_exprt{ptr, address}) == false_exprt{});
+      }
+      THEN("Comparisons with the null pointer are decided")
+      {
+        REQUIRE(evaluate(value_set, notequal_exprt{ptr, null}) == true_exprt{});
+      }
+      THEN("Comparisons with elements of the same array are not decided")
+      {
+        for(int i : {0, 1, 2})
+        {
+          const exprt result =
+            evaluate(value_set, equal_exprt{ptr, element(array1, i)});
+          REQUIRE(result != true_exprt{});
+          REQUIRE(result != false_exprt{});
+        }
       }
     }
   }
