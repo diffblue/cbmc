@@ -1,0 +1,9 @@
+CORE
+main.c
+
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] .* torn write visible: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
