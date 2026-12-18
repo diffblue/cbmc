@@ -1,0 +1,11 @@
+CORE
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+GCC and Clang fold the difference of two pointers that are integers converted
+to pointers, including null pointers, to a constant of type ptrdiff_t.
