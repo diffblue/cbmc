@@ -37,6 +37,12 @@ Date: August 2012
 #  include <fcntl.h>
 #  include <signal.h>
 #  include <unistd.h>
+// POSIX defines S_IRUSR and S_IWUSR in sys/stat.h. glibc's fcntl.h also
+// defines them, so include-what-you-use, which runs with glibc, would ask to
+// remove this include.
+#  ifndef __GLIBC__
+#    include <sys/stat.h>
+#  endif
 
 #endif
 
