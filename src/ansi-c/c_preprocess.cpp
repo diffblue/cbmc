@@ -653,6 +653,16 @@ bool c_preprocess_gcc_clang(
   for(const auto &define : config.ansi_c.arch_defines)
     argv.push_back("-D" + define);
 
+  // gcc and clang define _LP64 and __LP64__ for the data model of the
+  // architecture they preprocess for, which differs from CBMC's when no
+  // option above selects the latter, e.g., for --32 on arm64 or --LLP64 on
+  // x86_64. Like gcc and clang, define them iff the data model is LP64.
+  const bool lp64 = config.ansi_c.int_width == 32 &&
+                    config.ansi_c.long_int_width == 64 &&
+                    config.ansi_c.pointer_width == 64;
+  for(const std::string macro : {"_LP64", "__LP64__"})
+    argv.push_back((lp64 ? "-D" : "-U") + macro);
+
   for(const auto &define : config.ansi_c.defines)
     argv.push_back("-D" + define);
 
