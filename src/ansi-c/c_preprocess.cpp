@@ -431,6 +431,25 @@ bool c_preprocess_codewarrior(
   return false;
 }
 
+/// Groups the architectures for which one compiler accepts the same -m flags.
+/// \param arch: an architecture name as in configt::ansi_ct::arch
+/// \return the same name for all architectures of one family
+static irep_idt architecture_family(const irep_idt &arch)
+{
+  if(arch == "i386" || arch == "x86_64" || arch == "x32")
+    return "x86";
+  else if(arch.starts_with("mips"))
+    return "mips";
+  else if(arch == "powerpc" || arch == "ppc64" || arch == "ppc64le")
+    return "powerpc";
+  else if(arch == "s390" || arch == "s390x")
+    return "s390";
+  else if(arch == "sparc" || arch == "sparc64")
+    return "sparc";
+  else
+    return arch;
+}
+
 /// ANSI-C preprocessing
 bool c_preprocess_gcc_clang(
   const std::string &file,
@@ -459,14 +478,21 @@ bool c_preprocess_gcc_clang(
 
   const irep_idt &arch = config.ansi_c.arch;
 
-  if(config.ansi_c.pointer_width == 16)
+  // The -m flags below select a data model of the host compiler. A compiler
+  // for another architecture family rejects them, so pass them only when the
+  // target architecture is of the same family as the host.
+  const bool pass_m_flags =
+    architecture_family(arch) ==
+    architecture_family(configt::this_architecture());
+
+  if(pass_m_flags && config.ansi_c.pointer_width == 16)
   {
     if(arch == "i386" || arch == "x86_64" || arch == "x32")
       argv.push_back("-m16");
     else if(arch.starts_with("mips"))
       argv.push_back("-mips16");
   }
-  else if(config.ansi_c.pointer_width == 32)
+  else if(pass_m_flags && config.ansi_c.pointer_width == 32)
   {
     if(arch == "i386" || arch == "x86_64")
       argv.push_back("-m32");
@@ -481,7 +507,7 @@ bool c_preprocess_gcc_clang(
     else if(arch == "sparc" || arch == "sparc64")
       argv.push_back("-m32");
   }
-  else if(config.ansi_c.pointer_width == 64)
+  else if(pass_m_flags && config.ansi_c.pointer_width == 64)
   {
     if(arch == "i386" || arch == "x86_64" || arch == "x32")
       argv.push_back("-m64");

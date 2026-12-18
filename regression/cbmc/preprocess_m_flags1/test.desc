@@ -1,0 +1,11 @@
+CORE
+main.c
+--arch x86_64
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+unrecognized command-line option
+--
+The -m64 flag selects a data model of an x86 compiler. When the host is not
+x86 (an arm64 CI runner), a target of x86_64 must not pass it to the host gcc.
