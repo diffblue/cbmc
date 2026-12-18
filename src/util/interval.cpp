@@ -19,6 +19,7 @@
 #include "arith_tools.h"
 #include "bitvector_expr.h"
 #include "c_types.h"
+#include "interval_overflow.h"
 #include "namespace.h"
 #include "simplify_expr.h"
 #include "std_expr.h"
@@ -790,6 +791,28 @@ exprt constant_interval_exprt::generate_modulo_expression(
   return simplified_expr(modulo_expr);
 }
 
+/// The integer interval of the values in \p interval; unset bounds stand for
+/// extremes and for bounds that are not integer constants.
+static integer_intervalt
+to_integer_interval(const constant_interval_exprt &interval)
+{
+  integer_intervalt result;
+
+  if(interval.get_lower().is_constant())
+  {
+    if(const auto lower = numeric_cast<mp_integer>(interval.get_lower()))
+      result.make_ge_than(*lower);
+  }
+
+  if(interval.get_upper().is_constant())
+  {
+    if(const auto upper = numeric_cast<mp_integer>(interval.get_upper()))
+      result.make_le_than(*upper);
+  }
+
+  return result;
+}
+
 constant_interval_exprt constant_interval_exprt::eval(const irep_idt &id) const
 {
   if(id == ID_unary_plus)
@@ -807,6 +830,11 @@ constant_interval_exprt constant_interval_exprt::eval(const irep_idt &id) const
   if(id == ID_not)
   {
     return tvt_to_interval(logical_not());
+  }
+  if(id == ID_overflow_unary_minus)
+  {
+    return tvt_to_interval(
+      evaluate_unary_minus_overflow(type(), to_integer_interval(*this)));
   }
 
   return top();
@@ -891,6 +919,15 @@ constant_interval_exprt constant_interval_exprt::eval(
   if(binary_operator == ID_xor)
   {
     return tvt_to_interval(logical_xor(other));
+  }
+  if(binary_overflow_exprt::valid_id(binary_operator))
+  {
+    return tvt_to_interval(evaluate_binary_overflow(
+      binary_operator,
+      type(),
+      to_integer_interval(*this),
+      other.type(),
+      to_integer_interval(other)));
   }
 
   return top();

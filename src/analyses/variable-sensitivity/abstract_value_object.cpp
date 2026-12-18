@@ -7,6 +7,7 @@
 \*******************************************************************/
 
 #include <util/arith_tools.h>
+#include <util/bitvector_expr.h>
 #include <util/bitvector_types.h>
 #include <util/ieee_float.h>
 #include <util/simplify_expr.h>
@@ -384,6 +385,14 @@ abstract_object_pointert constants_expression_transform(
 
 ///////////////////////////////////////////////////////
 // intervals expression transform
+/// Whether \p expr is one of the overflow predicates, which
+/// constant_interval_exprt::eval evaluates.
+static bool is_overflow_predicate(const exprt &expr)
+{
+  return can_cast_expr<binary_overflow_exprt>(expr) ||
+         can_cast_expr<unary_minus_overflow_exprt>(expr);
+}
+
 class interval_evaluator
 {
 public:
@@ -458,7 +467,17 @@ private:
         {
           const auto op_as_constant = op->to_constant();
           if(op_as_constant.is_nil())
-            return std::vector<constant_interval_exprt>();
+          {
+            // The overflow predicates may be decided by the interval of one
+            // operand alone, so take the top value as the interval of all
+            // values of its type.
+            if(!op->is_top() || !is_overflow_predicate(expression))
+              return std::vector<constant_interval_exprt>();
+
+            interval_operands.push_back(
+              constant_interval_exprt::top(op->type()));
+            continue;
+          }
 
           iav = make_interval(op_as_constant);
         }
