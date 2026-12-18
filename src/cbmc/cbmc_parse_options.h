@@ -114,7 +114,7 @@ protected:
   void register_languages() override;
   void get_command_line_options(optionst &);
   void preprocessing(const optionst &);
-  bool set_properties();
+  bool set_properties(const optionst &);
 };
 
 #endif // CPROVER_CBMC_CBMC_PARSE_OPTIONS_H

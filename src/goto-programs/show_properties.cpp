@@ -172,10 +172,11 @@ void convert_properties_json(
   }
 }
 
-void show_properties_json(
+static void show_properties_json(
   const namespacet &ns,
   message_handlert &message_handler,
-  const goto_functionst &goto_functions)
+  const goto_functionst &goto_functions,
+  const std::map<irep_idt, goto_programt> &further_assertions)
 {
   messaget msg(message_handler);
   json_arrayt json_properties;
@@ -183,7 +184,16 @@ void show_properties_json(
   // sort alphabetically
   const auto sorted = goto_functions.sorted();
   for(const auto &it : sorted)
+  {
     convert_properties_json(json_properties, ns, it->first, it->second.body);
+
+    const auto further_it = further_assertions.find(it->first);
+    if(further_it != further_assertions.end())
+    {
+      convert_properties_json(
+        json_properties, ns, it->first, further_it->second);
+    }
+  }
 
   json_objectt json_result{{"properties", json_properties}};
   msg.result() << json_result;
@@ -192,28 +202,54 @@ void show_properties_json(
 void show_properties(
   const namespacet &ns,
   ui_message_handlert &ui_message_handler,
-  const goto_functionst &goto_functions)
+  const goto_functionst &goto_functions,
+  const std::map<irep_idt, goto_programt> &further_assertions)
 {
   ui_message_handlert::uit ui = ui_message_handler.get_ui();
   if(ui == ui_message_handlert::uit::JSON_UI)
-    show_properties_json(ns, ui_message_handler, goto_functions);
+  {
+    show_properties_json(
+      ns, ui_message_handler, goto_functions, further_assertions);
+  }
   else
   {
     // sort alphabetically
     const auto sorted = goto_functions.sorted();
     for(const auto &it : sorted)
+    {
       show_properties(ns, it->first, ui_message_handler, ui, it->second.body);
+
+      const auto further_it = further_assertions.find(it->first);
+      if(further_it != further_assertions.end())
+      {
+        show_properties(
+          ns, it->first, ui_message_handler, ui, further_it->second);
+      }
+    }
   }
+}
+
+void show_properties(
+  const namespacet &ns,
+  ui_message_handlert &ui_message_handler,
+  const goto_functionst &goto_functions)
+{
+  show_properties(ns, ui_message_handler, goto_functions, {});
 }
 
 void show_properties(
   const goto_modelt &goto_model,
   ui_message_handlert &ui_message_handler)
 {
-  ui_message_handlert::uit ui = ui_message_handler.get_ui();
+  show_properties(goto_model, {}, ui_message_handler);
+}
+
+void show_properties(
+  const goto_modelt &goto_model,
+  const std::map<irep_idt, goto_programt> &further_assertions,
+  ui_message_handlert &ui_message_handler)
+{
   const namespacet ns(goto_model.symbol_table);
-  if(ui == ui_message_handlert::uit::JSON_UI)
-    show_properties_json(ns, ui_message_handler, goto_model.goto_functions);
-  else
-    show_properties(ns, ui_message_handler, goto_model.goto_functions);
+  show_properties(
+    ns, ui_message_handler, goto_model.goto_functions, further_assertions);
 }

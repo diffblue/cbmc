@@ -1,0 +1,14 @@
+CORE
+recursion.c
+--unwind 3 --property f.recursion --full-slice
+^\[f\.recursion\] line 7 recursion unwinding assertion: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^\[main\.assertion\.1\]
+property f\.recursion unknown
+^warning: ignoring
+--
+The full slicer keeps the calls of f, where symbolic execution adds the
+selected recursion unwinding assertion.

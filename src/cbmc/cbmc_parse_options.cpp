@@ -54,6 +54,8 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <goto-instrument/nondet_static.h>
 #include <goto-instrument/reachability_slicer.h>
 #include <goto-symex/path_storage.h>
+#include <goto-symex/symex_assertions.h>
+#include <goto-symex/symex_config.h>
 #include <langapi/language.h>
 #include <langapi/mode.h>
 #include <pointer-analysis/add_failed_symbols.h>
@@ -64,6 +66,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <fstream> // IWYU pragma: keep
 #include <iostream>
 #include <memory>
+#include <unordered_set>
 
 cbmc_parse_optionst::cbmc_parse_optionst(int argc, const char **argv)
   : parse_options_baset(
@@ -633,11 +636,17 @@ int cbmc_parse_optionst::doit()
   if(cmdline.isset("show-claims") || // will go away
      cmdline.isset("show-properties")) // use this one
   {
-    show_properties(goto_model, ui_message_handler);
+    // also show the assertions that symbolic execution may add
+    const namespacet ns{goto_model.symbol_table};
+    show_properties(
+      goto_model,
+      as_goto_programs(potential_symex_assertions(
+        goto_model.goto_functions, ns, symex_configt{options})),
+      ui_message_handler);
     return CPROVER_EXIT_SUCCESS;
   }
 
-  if(set_properties())
+  if(set_properties(options))
     return CPROVER_EXIT_SET_PROPERTIES_FAILED;
 
   // At this point, our goto-model should be in symex-ready-goto form (all of
@@ -798,13 +807,32 @@ int cbmc_parse_optionst::doit()
   return result_to_exit_code(result);
 }
 
-bool cbmc_parse_optionst::set_properties()
+bool cbmc_parse_optionst::set_properties(const optionst &options)
 {
+  if(!cmdline.isset("claim") && !cmdline.isset("property"))
+    return false;
+
+  // The assertions that symbolic execution adds are not in the goto program;
+  // they can be selected as well (but are not removed when not selected).
+  const namespacet ns{goto_model.symbol_table};
+  std::unordered_set<irep_idt> symex_property_ids;
+  for(const auto &entry : potential_symex_assertions(
+        goto_model.goto_functions, ns, symex_configt{options}))
+  {
+    symex_property_ids.insert(entry.first);
+  }
+
   if(cmdline.isset("claim")) // will go away
-    ::set_properties(goto_model, cmdline.get_values("claim"));
+  {
+    ::set_properties(
+      goto_model, cmdline.get_values("claim"), symex_property_ids);
+  }
 
   if(cmdline.isset("property")) // use this one
-    ::set_properties(goto_model, cmdline.get_values("property"));
+  {
+    ::set_properties(
+      goto_model, cmdline.get_values("property"), symex_property_ids);
+  }
 
   return false;
 }

@@ -22,6 +22,7 @@ Author: Daniel Kroening, Peter Schrammel
 #include <chrono> // IWYU pragma: keep
 #include <memory>
 
+class abstract_goto_modelt;
 class decision_proceduret;
 class goto_symex_property_decidert;
 class goto_tracet;
@@ -99,6 +100,15 @@ void output_coverage_report(
   const abstract_goto_modelt &goto_model,
   const symex_bmct &symex,
   ui_message_handlert &ui_message_handler);
+
+/// Returns the properties in \p goto_model (see \ref initialize_properties)
+/// and those of the assertions that symbolic execution adds (see
+/// \ref potential_symex_assertions) that \p options selects with `property`.
+/// Symbolic execution need not add these; they are reported like the
+/// properties of the goto program that it does not reach.
+propertiest initialize_properties(
+  const abstract_goto_modelt &goto_model,
+  const optionst &options);
 
 /// Sets property status to PASS for properties whose
 /// conditions are constant true in the \p equation.

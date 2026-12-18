@@ -1,0 +1,12 @@
+CORE
+main.c
+--unwind 5 --no-unwinding-assertions --property main.unwind.0
+^Reason: property main\.unwind\.0 unknown$
+^EXIT=1$
+^SIGNAL=0$
+--
+^VERIFICATION
+^warning: ignoring
+--
+Without unwinding assertions symbolic execution adds no unwinding assertion,
+so the name is rejected.

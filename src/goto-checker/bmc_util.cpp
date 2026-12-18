@@ -12,8 +12,11 @@ Author: Daniel Kroening, Peter Schrammel
 #include "bmc_util.h"
 
 #include <util/json_stream.h>
+#include <util/namespace.h>
+#include <util/options.h>
 #include <util/ui_message.h>
 
+#include <goto-programs/abstract_goto_model.h>
 #include <goto-programs/graphml_witness.h>
 #include <goto-programs/json_goto_trace.h>
 #include <goto-programs/xml_goto_trace.h>
@@ -21,6 +24,8 @@ Author: Daniel Kroening, Peter Schrammel
 #include <goto-symex/build_goto_trace.h>
 #include <goto-symex/memory_model_pso.h>
 #include <goto-symex/slice.h>
+#include <goto-symex/symex_assertions.h>
+#include <goto-symex/symex_config.h>
 #include <goto-symex/symex_target_equation.h>
 #include <solvers/decision_procedure.h>
 
@@ -211,6 +216,34 @@ void slice(
   msg.statistics() << "Generated " << symex.get_total_vccs() << " VCC(s), "
                    << symex.get_remaining_vccs()
                    << " remaining after simplification" << messaget::eom;
+}
+
+propertiest initialize_properties(
+  const abstract_goto_modelt &goto_model,
+  const optionst &options)
+{
+  propertiest properties = initialize_properties(goto_model);
+
+  if(!options.is_set("property"))
+    return properties;
+
+  const namespacet ns{goto_model.get_symbol_table()};
+  const auto symex_assertions = potential_symex_assertions(
+    goto_model.get_goto_functions(), ns, symex_configt{options});
+  for(const auto &property_id : options.get_list_option("property"))
+  {
+    const auto it = symex_assertions.find(property_id);
+    if(it == symex_assertions.end())
+      continue;
+    properties.emplace(
+      property_id,
+      property_infot{
+        it->second.site,
+        id2string(it->second.assertion.source_location().get_comment()),
+        property_statust::NOT_CHECKED});
+  }
+
+  return properties;
 }
 
 void update_properties_status_from_symex_target_equation(

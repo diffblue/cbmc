@@ -16,6 +16,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/find_symbols.h>
 
 #include <goto-programs/remove_skip.h>
+#include <goto-programs/set_properties.h>
 
 void full_slicert::add_dependencies(
   const cfgt::nodet &node,
@@ -391,4 +392,39 @@ void property_slicer(
 
 slicing_criteriont::~slicing_criteriont()
 {
+}
+
+bool properties_criteriont::operator()(
+  const irep_idt &,
+  goto_programt::const_targett target) const
+{
+  if(target->is_assert())
+    return is_selected(target->source_location().get_property_id());
+
+  // Symbolic execution adds an unwinding assertion at the backward goto of a
+  // loop, and assertions at function calls: that of a recursion, and that of
+  // a call of a function without a body.
+  if(target->is_backwards_goto())
+    return is_selected(unwinding_assertion_property_id(*target));
+
+  if(target->is_function_call() && target->call_function().id() == ID_symbol)
+  {
+    const irep_idt &callee =
+      to_symbol_expr(target->call_function()).identifier();
+    return is_selected(recursion_property_id(callee)) ||
+           is_selected(no_body_property_id(*target, callee));
+  }
+
+  return false;
+}
+
+bool properties_criteriont::is_selected(const irep_idt &property_id) const
+{
+  for(const auto &selected : property_ids)
+  {
+    if(selected == id2string(property_id))
+      return true;
+  }
+
+  return false;
 }

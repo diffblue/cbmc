@@ -30,7 +30,7 @@ public:
       goto_model(goto_model),
       incremental_goto_checker(options, ui_message_handler, goto_model)
   {
-    properties = std::move(initialize_properties(goto_model));
+    properties = std::move(initialize_properties(goto_model, options));
   }
 
   resultt operator()() override
