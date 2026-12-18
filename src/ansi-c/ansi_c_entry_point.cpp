@@ -103,6 +103,151 @@ void record_function_outputs(
   #endif
 }
 
+/// The table of the functions that normal program termination calls, in the
+/// reverse order of their registration: the library's push and pop functions
+/// (__CPROVER_push_exit_handler, __CPROVER_pop_exit_handler) declare it as an
+/// array of unknown size, and generate_exit_handlers_function defines it.
+#define EXIT_HANDLERS_TABLE CPROVER_PREFIX "exit_handlers"
+
+/// Append to \p body \p capacity calls of the library function \p pop, each
+/// of which calls the most recently registered function in the table
+/// \p table, if any, after removing it, and define \p table (the library
+/// declares it as an array of unknown size) with \p capacity elements, one
+/// for each registration there can be.  The bound matters to symbolic
+/// execution: it tracks the elements of a small array one by one, so each
+/// call of \p pop resolves to one function when the registrations do not
+/// depend on the input, whereas with an unbounded array each call branches to
+/// every function whose address the program takes.
+/// \param symbol_table: the program, to which the table (and the
+///   declaration of \p pop, for the library to define) are added
+/// \param table: the identifier of the table
+/// \param pop: the identifier of the library function that calls the most
+///   recently registered function
+/// \param capacity: the number of registrations there can be
+/// \param source_location: the location of the entry function
+/// \param [out] body: the code to which the calls are appended
+static void add_registered_function_calls(
+  symbol_table_baset &symbol_table,
+  const irep_idt &table,
+  const irep_idt &pop,
+  std::size_t capacity,
+  const source_locationt &source_location,
+  code_blockt &body)
+{
+  const code_typet function_type{{}, void_type()};
+
+  symbolt table_symbol{
+    table,
+    array_typet{
+      pointer_type(function_type), from_integer(capacity, size_type())},
+    ID_C};
+  table_symbol.base_name = table;
+  table_symbol.location = source_location;
+  table_symbol.is_static_lifetime = true;
+  table_symbol.is_lvalue = true;
+  symbol_table.insert(std::move(table_symbol));
+
+  symbolt pop_symbol{pop, function_type, ID_C};
+  pop_symbol.base_name = pop;
+  pop_symbol.location = source_location;
+  const symbol_exprt pop_expr = pop_symbol.symbol_expr();
+  symbol_table.insert(std::move(pop_symbol));
+  for(std::size_t i = 0; i < capacity; ++i)
+  {
+    code_function_callt call{pop_expr};
+    call.add_source_location() = source_location;
+    body.add(std::move(call));
+  }
+}
+
+/// N3220 7.24.4.4/3: normal program termination -- a call of exit, or the
+/// return from the initial call of main (5.1.2.3.4/1) -- first calls the
+/// functions registered with atexit, in the reverse order of their
+/// registration (a function registered while they are called is called
+/// next).  GCC's destructor functions (__attribute__((destructor))) run
+/// after them, as glibc runs them from the handler its start-up code
+/// registers before any other.  Define EXIT_HANDLERS_FUNCTION, which the
+/// start function and the library's model of exit call, as these calls when
+/// the program registers functions or has destructor functions; otherwise the
+/// library provides it, doing nothing, for a program that calls exit.
+///
+/// The registered functions are called by as many calls of the library's
+/// __CPROVER_pop_exit_handler (each calls the most recently registered
+/// function, if any) as there can be registrations: atexit supports 32
+/// (7.24.4.2/3).  A loop over the registrations instead would not terminate
+/// in symbolic execution when a registration depends on the input (the
+/// number of registrations is not a constant), and would count towards
+/// --unwind.  The table of the registered functions has as many elements:
+/// see add_registered_function_calls.
+/// \param symbol_table: the program, to which the functions and the table are
+///   added
+/// \param source_location: the location of the entry function
+static void generate_exit_handlers_function(
+  symbol_table_baset &symbol_table,
+  const source_locationt &source_location)
+{
+  // a goto binary linked before may contain the function and the table: they
+  // are generated again for the program as it is now
+  symbol_table.remove(EXIT_HANDLERS_FUNCTION);
+  symbol_table.remove(EXIT_HANDLERS_TABLE);
+
+  code_blockt body;
+  body.add(code_labelt(CPROVER_PREFIX "HIDE", code_skipt()));
+
+  // functions are registered when the program calls the library's atexit
+  // (not one of its own): it declares atexit without defining it, or a goto
+  // binary linked before contains the library's atexit (and its count of
+  // registrations)
+  const symbolt *atexit_symbol = symbol_table.lookup("atexit");
+  const bool registers =
+    (atexit_symbol != nullptr && atexit_symbol->type.id() == ID_code &&
+     atexit_symbol->value.is_nil()) ||
+    symbol_table.has_symbol(CPROVER_PREFIX "atexit_registrations");
+  // the number of functions the library's atexit registers at most
+  const std::size_t atexit_limit = 32;
+  if(registers)
+  {
+    add_registered_function_calls(
+      symbol_table,
+      EXIT_HANDLERS_TABLE,
+      CPROVER_PREFIX "pop_exit_handler",
+      atexit_limit,
+      source_location,
+      body);
+  }
+
+  // the destructor functions (a GCC extension)
+  bool destructor_functions = false;
+  for(const auto &symbol_table_entry : symbol_table.symbols)
+  {
+    const symbolt &symbol = symbol_table_entry.second;
+
+    if(symbol.type.id() != ID_code)
+      continue;
+
+    const code_typet &code_type = to_code_type(symbol.type);
+    if(
+      code_type.return_type().id() == ID_destructor &&
+      code_type.parameters().empty())
+    {
+      code_function_callt destructor_call(symbol.symbol_expr());
+      destructor_call.add_source_location() = symbol.location;
+      body.add(std::move(destructor_call));
+      destructor_functions = true;
+    }
+  }
+
+  if(!registers && !destructor_functions)
+    return;
+
+  symbolt exit_handlers{
+    EXIT_HANDLERS_FUNCTION, code_typet{{}, void_type()}, ID_C};
+  exit_handlers.base_name = EXIT_HANDLERS_FUNCTION;
+  exit_handlers.location = source_location;
+  exit_handlers.value = std::move(body);
+  symbol_table.insert(std::move(exit_handlers));
+}
+
 bool ansi_c_entry_point(
   symbol_table_baset &symbol_table,
   message_handlert &message_handler,
@@ -166,6 +311,9 @@ bool ansi_c_entry_point(
                     << "' has no body" << messaget::eom;
     return false; // give up
   }
+
+  // before the initialization of the variables, as it defines one
+  generate_exit_handlers_function(symbol_table, symbol.location);
 
   static_lifetime_init(symbol_table, symbol.location);
 
@@ -512,24 +660,13 @@ bool generate_ansi_c_start_function(
 
   record_function_outputs(symbol, init_code, symbol_table);
 
-  // now call destructor functions (a GCC extension)
-
-  for(const auto &symbol_table_entry : symbol_table.symbols)
+  // N3220 5.1.2.3.4/1: a return from the initial call of main is equivalent
+  // to calling exit (likewise for any other entry function)
+  if(const symbolt *exit_handlers = symbol_table.lookup(EXIT_HANDLERS_FUNCTION))
   {
-    const symbolt &symbol = symbol_table_entry.second;
-
-    if(symbol.type.id() != ID_code)
-      continue;
-
-    const code_typet &code_type = to_code_type(symbol.type);
-    if(
-      code_type.return_type().id() == ID_destructor &&
-      code_type.parameters().empty())
-    {
-      code_function_callt destructor_call(symbol.symbol_expr());
-      destructor_call.add_source_location() = symbol.location;
-      init_code.add(std::move(destructor_call));
-    }
+    code_function_callt call_exit_handlers{exit_handlers->symbol_expr()};
+    call_exit_handlers.add_source_location() = symbol.location;
+    init_code.add(std::move(call_exit_handlers));
   }
 
   // add the entry point symbol

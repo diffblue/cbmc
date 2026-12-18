@@ -1,0 +1,12 @@
+CORE
+memory_leak.c
+--memory-leak-check -DNO_RELEASE
+^\[__CPROVER__start\.memory-leak\.1\] dynamically allocated memory never freed in __CPROVER_memory_leak == NULL: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+no body for callee
+^warning: ignoring
+--
+Without the registration the memory is leaked.

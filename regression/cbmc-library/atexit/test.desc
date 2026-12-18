@@ -1,0 +1,19 @@
+CORE
+main.c
+
+^\[first\.assertion\.1\] line \d+ called in the reverse order of registration: SUCCESS$
+^\[first\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\[main\.assertion\.1\] line \d+ registered: SUCCESS$
+^\[main\.assertion\.2\] line \d+ not called before termination: SUCCESS$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+no body for callee
+^warning: ignoring
+--
+Returning from main calls the registered functions, last registered first.
+gcc 13 and clang 18 (with a __CPROVER_assert that prints a message without
+exiting) print only the WRONG assertion's message.  Before, atexit had no
+model ("no body for callee atexit") and the functions were never called.

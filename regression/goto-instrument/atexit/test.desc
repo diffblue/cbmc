@@ -1,0 +1,14 @@
+CORE
+main.c
+--memory-leak-check
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+dynamically allocated memory never freed.*FAILURE
+no body for callee
+^warning: ignoring
+--
+goto-instrument adds the leak check at the end of the entry point, after the
+call of the registered functions (whose model the library adds when cbmc
+runs).

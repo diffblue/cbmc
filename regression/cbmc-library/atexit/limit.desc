@@ -1,0 +1,18 @@
+CORE
+limit.c
+
+^\[check\.assertion\.1\] line \d+ every registered function is called: SUCCESS$
+^\[check\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\[main\.assertion\.1\] line \d+ 32 functions registered: SUCCESS$
+^\[main\.assertion\.2\] line \d+ the 33rd registration fails: SUCCESS$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+no body for callee
+^warning: ignoring
+--
+The model supports the 32 registrations that N3220 7.24.4.2/3 requires (the
+entry point calls as many functions at termination); a 33rd fails.  glibc
+supports more: natively, main's second assertion fails.

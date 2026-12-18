@@ -1,0 +1,16 @@
+CORE
+nested.c
+
+^\[check\.assertion\.1\] line \d+ registered during termination: called next: SUCCESS$
+^\[check\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+no body for callee
+^warning: ignoring
+--
+f registers g while the registered functions are called: g is called before
+check, which was registered before f.  gcc 13 and 14 and clang 18 and 20 print
+only the WRONG assertion's message.
