@@ -1,0 +1,11 @@
+CORE
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+C11 6.5.3.4p2: the operand of sizeof is evaluated if, and only if, its type is
+a variable length array type.

@@ -993,6 +993,21 @@ void c_typecheck_baset::typecheck_side_effect_statement_expression(
   }
 }
 
+/// Check whether \p type is an array type of which the size, or the size of
+/// one of its (nested) element types, is not a constant, as for a variable
+/// length array type (C11 6.7.6.2p4).
+/// \param type: type to check
+/// \return true if \p type is an array type of non-constant size
+static bool has_non_constant_array_size(const typet &type)
+{
+  if(type.id() != ID_array)
+    return false;
+
+  const array_typet &array_type = to_array_type(type);
+  return !array_type.size().is_constant() ||
+         has_non_constant_array_size(array_type.element_type());
+}
+
 void c_typecheck_baset::typecheck_expr_sizeof(exprt &expr)
 {
   typet type;
@@ -1101,6 +1116,21 @@ void c_typecheck_baset::typecheck_expr_sizeof(exprt &expr)
   new_expr.swap(expr);
   expr.add_source_location() = location;
   expr.add(ID_C_c_sizeof_type)=type;
+
+  // C11 6.5.3.4p2: if the type of the operand is a variable length array
+  // type, the operand is evaluated. Only its side effects are observable, and
+  // evaluating an operand without them (as in the common
+  // `int (*p)[n] = malloc(sizeof *p);`) would just add spurious checks.
+  if(
+    !new_expr.operands().empty() && has_non_constant_array_size(type) &&
+    has_subexpr(to_unary_expr(new_expr).op(), ID_side_effect))
+  {
+    exprt comma_expr =
+      binary_exprt{
+        std::move(to_unary_expr(new_expr).op()), ID_comma, expr, expr.type()}
+        .with_source_location(location);
+    expr.swap(comma_expr);
+  }
 
   // The type may contain side-effects.
   if(!clean_code.empty())
