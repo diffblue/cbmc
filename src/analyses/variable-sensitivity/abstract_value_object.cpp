@@ -23,6 +23,7 @@
 #include "context_abstract_object.h" // IWYU pragma: keep
 
 #include <algorithm>
+#include <optional>
 
 class empty_index_ranget : public index_range_implementationt
 {
@@ -438,6 +439,9 @@ private:
     if(num_operands == 1)
       return evaluate_unary_expr(interval_operands);
 
+    if(const auto difference = evaluate_difference(interval_operands))
+      return make_interval(*difference);
+
     constant_interval_exprt result = interval_operands[0];
 
     for(size_t opIndex = 1; opIndex != interval_operands.size(); ++opIndex)
@@ -450,6 +454,44 @@ private:
       result.is_top() || result.type() == expression.type(),
       "Type of result interval should match expression type");
     return make_interval(result);
+  }
+
+  /// The simplifier rewrites `a - b` to `a + (-b)`. Negating an interval of
+  /// unsigned values that contains zero and some other value wraps around and
+  /// yields top, so evaluate the subtraction instead.
+  /// \return The interval of `a - b` if \p expression is `a + (-b)` or
+  ///   `(-b) + a` over integer bit-vectors, or an empty optional otherwise
+  std::optional<constant_interval_exprt> evaluate_difference(
+    const std::vector<constant_interval_exprt> &interval_operands) const
+  {
+    if(
+      expression.id() != ID_plus || interval_operands.size() != 2 ||
+      !can_cast_type<integer_bitvector_typet>(expression.type()))
+    {
+      return {};
+    }
+
+    for(std::size_t i = 0; i < 2; ++i)
+    {
+      const exprt &negation = expression.operands()[i];
+      if(negation.id() != ID_unary_minus)
+        continue;
+
+      const auto subtrahend =
+        std::dynamic_pointer_cast<const abstract_value_objectt>(
+          environment.eval(to_unary_minus_expr(negation).op(), ns)
+            ->unwrap_context());
+      if(subtrahend == nullptr)
+        continue;
+
+      const constant_interval_exprt &minuend = interval_operands[1 - i];
+      const constant_interval_exprt subtrahend_interval =
+        subtrahend->to_interval();
+      if(subtrahend_interval.type() == minuend.type())
+        return minuend.minus(subtrahend_interval);
+    }
+
+    return {};
   }
 
   std::vector<constant_interval_exprt> operands_as_intervals() const

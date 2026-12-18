@@ -1,0 +1,15 @@
+CORE
+main.c
+--vsd --vsd-values intervals --no-standard-checks --verify
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ u <= 20: SUCCESS$
+^\[main\.assertion\.2\] line \d+ v < 11: SUCCESS$
+^\[main\.assertion\.3\] line \d+ u - v <= 20: SUCCESS$
+^\[main\.assertion\.4\] line \d+ 30 - w <= 20: UNKNOWN$
+^\[main\.assertion\.5\] line \d+ x \+ 2 > 0: FAILURE \(if reachable\)$
+--
+^warning: ignoring
+--
+Interval arithmetic must account for results that wrap around, and the
+assumption of a strict inequality excludes its bound.
