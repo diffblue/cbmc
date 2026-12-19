@@ -1119,7 +1119,9 @@ void goto_convertt::do_function_call_symbol(
   }
   else if(identifier.starts_with(CPROVER_PREFIX "uninterpreted_"))
   {
-    // make it a side effect if there is an LHS
+    // The C type checker already turns calls of uninterpreted functions into
+    // function applications; this handles the other front ends, such as C++.
+    // Make it a side effect if there is an LHS.
     if(lhs.is_nil())
       return;
 
