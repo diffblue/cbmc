@@ -22,6 +22,13 @@ STATIC_ASSERT(L'a'=='a');
 STATIC_ASSERT(L'\x12345678'==0x12345678L);
 #endif
 
+// u and U ones have the types char16_t and char32_t, which are uint_least16_t
+// and uint_least32_t (C11 6.4.4.4p9)
+STATIC_ASSERT(sizeof(u'a') == 2);
+STATIC_ASSERT(sizeof(U'a') == 4);
+STATIC_ASSERT(u'\xffff' > 0);
+STATIC_ASSERT(U'\xffffffff' > 0);
+
 int main()
 {
 }

@@ -37,8 +37,11 @@ exprt convert_character_literal(
     // the parser rejects empty character constants
     CHECK_RETURN(!value.empty());
 
-    // L is wchar_t, u is char16_t, U is char32_t
-    typet type=wchar_t_type();
+    // L is wchar_t, u is char16_t, U is char32_t (C11 6.4.4.4p9, C++11
+    // [lex.ccon]/2), as for string literals
+    const typet type = src[0] == 'L'   ? typet{wchar_t_type()}
+                       : src[0] == 'u' ? typet{char16_t_type()}
+                                       : typet{char32_t_type()};
 
     if(value.size() == 1)
     {
@@ -57,7 +60,6 @@ exprt convert_character_literal(
         x+=z;
       }
 
-      // always wchar_t
       result=from_integer(x, type);
     }
     else
