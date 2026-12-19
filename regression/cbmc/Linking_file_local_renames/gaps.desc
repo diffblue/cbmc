@@ -1,0 +1,14 @@
+CORE
+gaps.c
+gaps2.c --list-goto-functions
+^EXIT=0$
+^SIGNAL=0$
+^helper /\* helper \*/$
+^helper /\* helper\$link7 \*/$
+--
+helper\$link3
+--
+gaps.c, which is linked before gaps2.c, names globals helper$link1, 2, 4, 5
+and 6. The search for a free number assumes that the numbers taken are 1 to n,
+as linking chose them, and finds 7 (it tries 1, 2, 4, 8, 6 and 7) rather than
+the first gap, 3. The result is still free.

@@ -1,0 +1,14 @@
+CORE
+skip.c
+skip2.c --list-goto-functions
+^EXIT=0$
+^SIGNAL=0$
+^helper /\* helper \*/$
+^helper /\* helper\$link3 \*/$
+--
+helper\$link[12] \*/
+--
+The search for a free number finds 1, as the main symbol table only has
+helper$link2. Linking then continues linearly: skip2.c, the symbol table being
+linked, has helper$link1, and the main symbol table has helper$link2, so the
+helper of skip2.c becomes helper$link3.

@@ -1,0 +1,14 @@
+CORE
+wrap.c
+wrap2.c
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+wrap.c, which is linked before wrap2.c, names globals helper$link0 and
+helper$link<2^i> for each i from 0 to 63. When renaming the helper of wrap2.c,
+the search for a free number doubled its candidate past the largest power of
+two that a std::size_t can hold, which wrapped around to 0, and then kept
+trying helper$link0.
