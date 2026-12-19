@@ -267,6 +267,45 @@ for cmakefile in "$REPO_ROOT"/src/*/CMakeLists.txt \
   fi
 done
 
+# --- Man page installation ---
+# Every man page must be installed by a CMake rule of the form
+#   install(DIRECTORY ${CMAKE_SOURCE_DIR}/doc/man/ ...
+#     FILES_MATCHING PATTERN "<glob>")    (or REGEX "<regex>")
+# in one of the CMakeLists.txt files that refer to doc/man/.
+
+rule_re='FILES_MATCHING[[:space:]]+(PATTERN|REGEX)[[:space:]]+"[^"]+"'
+man_rules=$(grep -lZ 'doc/man/' "$REPO_ROOT"/src/*/CMakeLists.txt \
+              "$REPO_ROOT"/jbmc/src/*/CMakeLists.txt | xargs -0 cat |
+            tr '\n' ' ' | grep -oE "$rule_re" |
+            sed -E 's/[[:space:]]+/ /g') || true
+
+man_globs=()
+man_regexes=()
+while IFS= read -r rule; do
+  value=${rule#* \"}
+  value=${value%\"}
+  case "$rule" in
+    *PATTERN*) man_globs+=("$value") ;;
+    *REGEX*) man_regexes+=("$value") ;;
+  esac
+done <<< "$man_rules"
+
+for manfile in "$MAN_DIR"/*.1; do
+  page=$(basename "$manfile")
+  installed=false
+  for glob in "${man_globs[@]}"; do
+    # $glob is unquoted so that it is matched as a pattern.
+    if [[ "$page" == $glob ]]; then installed=true; fi
+  done
+  for regex in "${man_regexes[@]}"; do
+    if [[ "$page" =~ $regex ]]; then installed=true; fi
+  done
+  if [ "$installed" = false ]; then
+    error "$page: not installed by any FILES_MATCHING rule for doc/man/" \
+      "in src/*/CMakeLists.txt or jbmc/src/*/CMakeLists.txt"
+  fi
+done
+
 # --- Summary ---
 if [ "$errors" -gt 0 ]; then
   echo "FAILED: $errors error(s) found in man page consistency checks" >&2
