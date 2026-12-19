@@ -1,0 +1,11 @@
+CORE
+main.c
+--program-only
+^EXIT=0$
+^SIGNAL=0$
+n!0@1#\d+ == 0l$
+--
+dynamic_object_size
+--
+The difference of two identical (here: null) pointers must be simplified to 0
+so that the subsequent allocation has a constant size.
