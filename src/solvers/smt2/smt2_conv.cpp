@@ -4383,6 +4383,18 @@ void smt2_convt::convert_relation(const binary_relation_exprt &expr)
       "unsupported type for "+expr.id_string()+": "+op_type.id_string());
 }
 
+/// \return an SMT-LIB bit-vector literal of the given width for \p value,
+/// which may be negative or exceed the width; the value is taken
+/// modulo 2^width.
+static std::string bv_literal(const mp_integer &value, std::size_t width)
+{
+  const mp_integer modulus = power(2, width);
+  mp_integer bits = value % modulus;
+  if(bits < 0)
+    bits += modulus;
+  return "(_ bv" + integer2string(bits) + " " + std::to_string(width) + ")";
+}
+
 void smt2_convt::convert_plus(const plus_exprt &expr)
 {
   if(
@@ -4434,8 +4446,8 @@ void smt2_convt::convert_plus(const plus_exprt &expr)
       convert_expr(expr.op0());
       out << " (bvadd ";
       convert_expr(expr.op1());
-      out << " (_ bv" << range_type.from() << ' ' << width
-          << ")))"; // bv, bvadd, bvadd
+      out << ' ' << bv_literal(range_type.from(), width)
+          << "))"; // bvadd, bvadd
     }
     else
     {
@@ -4700,7 +4712,7 @@ void smt2_convt::convert_minus(const minus_exprt &expr)
     convert_expr(expr.op0());
     out << ' ';
     convert_expr(expr.op1());
-    out << ") (_ bv" << range_type.from() << ' ' << width << "))"; // bv, bvsub
+    out << ") " << bv_literal(range_type.from(), width) << ')'; // bvsub
   }
   else
     UNEXPECTEDCASE("unsupported type for -: "+expr.type().id_string());
