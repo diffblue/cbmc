@@ -15,9 +15,55 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "expr_util.h"
 #include "invariant.h"
 #include "namespace.h"
+#include "pointer_expr.h"
 #include "pointer_offset_size.h"
 #include "simplify_utils.h"
 #include "std_expr.h"
+
+#include <algorithm>
+
+/// Returns true if \p object is a symbol or a string literal, or an element
+/// at a constant index or a member of such an object.
+static bool is_constant_address(const exprt &object)
+{
+  if(object.id() == ID_symbol || object.id() == ID_string_constant)
+    return true;
+  else if(object.id() == ID_index)
+  {
+    const index_exprt &index_expr = to_index_expr(object);
+    return index_expr.index().is_constant() &&
+           is_constant_address(index_expr.array());
+  }
+  else if(object.id() == ID_member)
+    return is_constant_address(to_member_expr(object).compound());
+  else
+    return false;
+}
+
+/// Returns true if \p expr is made only of constants, the addresses of
+/// objects that is_constant_address accepts, conversions of these to pointer
+/// types, and structs, unions, arrays, vectors and compound literals of these.
+/// Evaluating such an expression has no side effects and cannot fail a
+/// check, so the simplifier may drop it.
+static bool is_constant_data(const exprt &expr)
+{
+  if(expr.is_constant() || expr.id() == ID_string_constant)
+    return true;
+  else if(expr.id() == ID_address_of)
+    return is_constant_address(to_address_of_expr(expr).object());
+  else if(expr.id() == ID_typecast && expr.type().id() == ID_pointer)
+    return is_constant_data(to_typecast_expr(expr).op());
+  else if(
+    expr.id() == ID_struct || expr.id() == ID_union || expr.id() == ID_array ||
+    expr.id() == ID_vector || expr.id() == ID_array_of ||
+    expr.id() == ID_empty_union || expr.id() == ID_compound_literal)
+  {
+    return std::all_of(
+      expr.operands().begin(), expr.operands().end(), is_constant_data);
+  }
+  else
+    return false;
+}
 
 simplify_exprt::resultt<>
 simplify_exprt::simplify_member(const member_exprt &expr)
@@ -124,6 +170,20 @@ simplify_exprt::simplify_member(const member_exprt &expr)
         "member expression type must match component type");
       return op.operands()[number];
     }
+  }
+  else if(
+    op.id() == ID_compound_literal && is_constant_data(to_unary_expr(op).op()))
+  {
+    // member(compound_literal(v), .m) -> member(v, .m): read as an rvalue, a
+    // compound literal has the value of its initializer v. The struct and
+    // union rules keep only the selected member and drop the rest of v, so
+    // only unwrap v when it is constant data. Other initializers may have
+    // side effects, be volatile reads or need checks (such as a division or
+    // a dereference), and a static initializer that uses them is not a
+    // constant.
+    auto new_expr = expr;
+    new_expr.struct_op() = to_unary_expr(op).op();
+    return changed(simplify_member(new_expr));
   }
   else if(op.id()==ID_byte_extract_little_endian ||
           op.id()==ID_byte_extract_big_endian)
