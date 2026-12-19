@@ -556,16 +556,19 @@ void boolbvt::finish_eager_conversion_quantifiers()
       const auto &quantifier = to_quantifier_expr(q.expr);
       if(quantifier.variables().size() > 1)
       {
-        // Qx,y.P(x,y) is Qy.Qx.P(x,y), as in eager_quantifier_instantiation:
-        // the outer quantifier gets instantiated, and its instances' inner
-        // quantifiers are converted on the next round.
-        auto inner_variables = quantifier.variables();
-        inner_variables.pop_back();
+        // Qx,y.P(x,y) is Qx.Qy.P(x,y): the outer quantifier gets instantiated,
+        // and its instances' inner quantifiers are converted on the next
+        // round. The last variable is innermost, so that it binds a name that
+        // occurs twice, as in binding_exprt::instantiate.
+        const auto &variables = quantifier.variables();
         const quantifier_exprt nested{
           quantifier.id(),
-          quantifier.variables().back(),
+          variables.front(),
           quantifier_exprt{
-            quantifier.id(), inner_variables, quantifier.where()}};
+            quantifier.id(),
+            binding_exprt::variablest(
+              std::next(variables.begin()), variables.end()),
+            quantifier.where()}};
         prop.l_set_to_true(prop.lequal(q.l, convert(nested)));
         continue;
       }
