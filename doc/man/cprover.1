@@ -37,13 +37,17 @@ When
 .B \-\-contract
 is given,
 .B cprover
-checks the specified function against its contract (requires
-.B __CPROVER_requires
-and
+checks the specified function against its contract, given by any of
+.BR __CPROVER_requires ,
 .B __CPROVER_ensures
-annotations in the source).
+and
+.B __CPROVER_assigns
+clauses in the source.
 .SH OPTIONS
 .SS "Verification"
+.TP
+\fB\-\-safety\fR
+Enable the automatic safety checks (the default).
 .TP
 \fB\-\-no\-safety\fR
 Disable the automatic safety checks (pointer safety, array bounds).
@@ -54,12 +58,15 @@ Remove all assertions from the program.
 This is useful when only the encoding output is desired.
 .TP
 \fB\-\-contract\fR \fIfunction\fR
-Check the contract of the given \fIfunction\fR.
-The function must have
-.B __CPROVER_requires
-and
+Check the contract of the given \fIfunction\fR, which consists of any of its
+.BR __CPROVER_requires ,
 .B __CPROVER_ensures
-annotations.
+and
+.B __CPROVER_assigns
+clauses.
+This option cannot be combined with \fB\-\-inline\fR, nor with
+\fB\-\-smt2\fR unless \fB\-\-no\-inline\fR is also given: with inlining,
+\fBcprover\fR checks \fBmain\fR instead.
 .TP
 \fB\-\-unwind\fR \fIN\fR
 Set the loop unwinding limit to \fIN\fR (default is 1).
