@@ -738,9 +738,26 @@ jobs:
           submodules: recursive
       - name: Fetch dependencies
         run: |
+          # Homebrew no longer provides binary packages for macOS on Intel.
+          # Building ccache from source requires building LLVM and Rust,
+          # which exceeds the job's time limit, and building flex and z3 also
+          # takes a long time. Use the flex and bison provided by Xcode
+          # (Homebrew's are keg-only and thus were not on the PATH anyway),
+          # and install ccache and z3 from upstream release binaries below.
+          # GNU parallel has an architecture-independent binary package.
           # maven is already installed and upgrading to a newer version yields
           # symlink conflicts as previously reported in https://github.com/actions/runner-images/issues/4020
-          brew install flex bison parallel ccache z3
+          brew install parallel
+          flex --version
+          bison --version
+      - name: Install ccache
+        uses: ./.github/actions/install-ccache
+        with:
+          version: 4.14.4
+      - name: Install z3
+        uses: ./.github/actions/install-z3
+        with:
+          version: 5.5.0
       - name: Set up Maven
         uses: ./.github/actions/setup-maven
       - name: Confirm z3 solver is available and log the version installed
@@ -833,6 +850,14 @@ jobs:
         run: cd build; ninja -j3
       - name: Print ccache stats
         run: ccache -s
+      # The build includes the static library that the Rust API links against
+      - name: Run Rust API tests
+        run: |
+          cargo --version
+          export MACOSX_DEPLOYMENT_TARGET=11.0
+          VERSION=$(cat src/config.inc | python3 -c "import sys,re;line = [line for line in sys.stdin if re.search(r'CBMC_VERSION = (\d+\.\d+\.\d+)', line)];sys.stdout.write(re.search(r'CBMC_VERSION = (\d+\.\d+\.\d+)', line[0]).group(1))")
+          cd src/libcprover-rust
+          CBMC_INCLUDE_DIR=../../src/libcprover-cpp/ CBMC_LIB_DIR=../../build/lib CBMC_VERSION=$VERSION cargo test -- --test-threads=1
       - name: Run CTest
         run: cd build; ctest -V -L CORE . -j3
 

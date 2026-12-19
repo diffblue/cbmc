@@ -1,0 +1,13 @@
+CORE
+main.c
+--ILP64
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+error:
+--
+No option makes gcc or clang preprocess for 64-bit int, and on 64-bit hosts
+they defined _LP64, which, like gcc and clang, CBMC only defines for 32-bit int
+and 64-bit long and pointers.

@@ -9,9 +9,10 @@ env:
   default_solver: "minisat2"
   default_include_dir: "src/libcprover-cpp/"
 
-# For now, we support two jobs: A Linux and a MacOS based one.
-# Both of the jobs use CMake, as we only support building the Rust
-# API with CMake (due to dependencies on CMake plugins).
+# This workflow tests the Rust API on Linux; check-macos-26-cmake-clang in
+# pull-request-checks.yaml tests it on macOS, reusing that job's build. Both
+# use CMake, as we only support building the Rust API with CMake (due to
+# dependencies on CMake plugins).
 jobs:
   check-ubuntu-22_04-cmake-clang-rust:
     runs-on: ubuntu-22.04
@@ -69,52 +70,6 @@ jobs:
           CBMC_INCLUDE_DIR=../../${{env.default_include_dir}} CBMC_LIB_DIR=../../${{env.default_build_dir}}/lib CBMC_VERSION=$VERSION cargo test -- --test-threads=1
 
 
-      - name: Save ccache
-        if: always()
-        uses: actions/cache/save@v6
-        with:
-          path: .ccache
-          key: ${{ steps.restore-ccache.outputs.cache-primary-key }}
-  check-macos-15-intel-cmake-clang-rust:
-    runs-on: macos-15-intel
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          submodules: recursive
-      - name: Fetch dependencies
-        run: brew install cmake ninja flex bison ccache
-      - name: Log cargo/rust version
-        run: cargo --version
-      - name: Restore ccache
-        id: restore-ccache
-        uses: actions/cache/restore@v6
-        with:
-          path: .ccache
-          key: ${{ runner.os }}-Release-Minisat-${{ github.ref }}-${{ github.sha }}-PR-Rust-API
-          restore-keys: |
-            ${{ runner.os }}-Release-Minisat-${{ github.ref }}
-            ${{ runner.os }}-Release-Minisat
-      - name: ccache environment
-        run: |
-          echo "CCACHE_BASEDIR=$PWD" >> $GITHUB_ENV
-          echo "CCACHE_DIR=$PWD/.ccache" >> $GITHUB_ENV
-      - name: Zero ccache stats and limit in size
-        run: ccache -z --max-size=500M
-      - name: Configure using CMake
-        run: cmake -S. -B${{env.default_build_dir}} -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DWITH_JBMC=OFF
-      - name: Build with Ninja
-        run: cd ${{env.default_build_dir}}; ninja -j4 cprover-api-cpp
-      - name: Print ccache stats
-        run: ccache -s
-      # We won't be running any of the regular regression tests, as these are covered
-      # by the other jobs already present in `pull-request-checks.yaml`.
-      - name: Run Rust API tests
-        run: |
-          export MACOSX_DEPLOYMENT_TARGET=11.0
-          VERSION=$(cat src/config.inc | python3 -c "import sys,re;line = [line for line in sys.stdin if re.search(r'CBMC_VERSION = (\d+\.\d+\.\d+)', line)];sys.stdout.write(re.search(r'CBMC_VERSION = (\d+\.\d+\.\d+)', line[0]).group(1))")
-          cd src/libcprover-rust;\
-          cargo clean;\
-          CBMC_INCLUDE_DIR=../../${{env.default_include_dir}} CBMC_LIB_DIR=../../${{env.default_build_dir}}/lib CBMC_VERSION=$VERSION cargo test -- --test-threads=1
       - name: Save ccache
         if: always()
         uses: actions/cache/save@v6

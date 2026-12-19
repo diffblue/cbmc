@@ -1,67 +1,107 @@
-name: 'Install Z3 (Windows)'
+name: 'Install Z3'
 description: |
-  Download and install a Z3 release binary on a Windows runner.
+  Download and install a Z3 release binary on a Windows or macOS runner.
 
   Downloaded archives are verified against a hard-coded SHA-256 hash
-  table embedded in this action; an unknown (version, arch) pair
+  table embedded in this action; an unknown (version, platform) pair
   causes the step to fail. To support a new Z3 version, append a row
   to the case statement in the "Resolve Z3 asset hash" step. Hashes
-  can be obtained by downloading the asset and running:
-    sha256sum z3-<VERSION>-<ARCH>.zip
+  can be obtained from the GitHub release API:
+    curl -sL "https://api.github.com/repos/Z3Prover/z3/releases/tags/z3-<VERSION>" \
+      | jq -r '.assets[] | "\(.name) \(.digest)"'
+  or by downloading the asset and running:
+    sha256sum <asset>.zip
 
-  After this action runs, `z3` is on PATH for subsequent steps (the
-  PATH update only takes effect from the next step onward; the action
-  verifies the binary in-place via its absolute path).
+  After this action runs, `z3` is on PATH for subsequent steps (on
+  Windows, the PATH update only takes effect from the next step onward;
+  the action verifies the binary in-place via its absolute path).
 
-  Linux and macOS runners install Z3 via the system package manager
-  (apt / brew) elsewhere in the workflow; this action only covers
-  Windows, which has no comparable distribution channel.
+  Linux runners install Z3 via apt elsewhere in the workflow. macOS
+  runners on Apple Silicon may install it via brew, but Homebrew no
+  longer provides binary packages for macOS on Intel, where building Z3
+  from source would take a substantial part of the job's time.
 
 inputs:
   version:
     description: 'Z3 version, e.g. 4.8.10'
     required: true
   arch:
-    description: 'Architecture suffix used in the upstream asset name'
+    description: |
+      Architecture suffix used in the upstream asset name on Windows;
+      ignored on macOS, where the runner's architecture determines it
     required: false
     default: 'x64-win'
 
 runs:
   using: composite
   steps:
-    - name: install-z3 is currently Windows-only
-      if: runner.os != 'Windows'
+    - name: install-z3 only supports Windows and macOS
+      if: runner.os != 'Windows' && runner.os != 'macOS'
       shell: bash
       run: |
-        echo "::error ::install-z3 currently only supports Windows; install Z3 via apt (Linux) or brew (macOS) directly"
+        echo "::error ::install-z3 only supports Windows and macOS; install Z3 via apt on Linux"
         exit 1
 
     - name: Resolve Z3 asset hash
-      if: runner.os == 'Windows'
       id: meta
       shell: bash
       run: |
         set -euo pipefail
-        case "${{ inputs.version }}-${{ inputs.arch }}" in
+        if [ "${{ runner.os }}" = "Windows" ]; then
+          platform="${{ inputs.arch }}"
+        else
+          platform="${{ runner.os }}-${{ runner.arch }}"
+        fi
+        case "${{ inputs.version }}-${platform}" in
           4.8.10-x64-win)
+            asset=z3-4.8.10-x64-win
             sha256=688c8f96f4f89cb474de4ecd740c812c6e695318e4b50fd790722513285b2fcb ;;
+          5.5.0-macOS-X64)
+            asset=z3-5.5.0-x64-osx-13.3
+            sha256=20039fc7c6d9298da5deca1bee8d2f38a5ab820080fbaa9b3df02875f2c286f1 ;;
+          5.5.0-macOS-ARM64)
+            asset=z3-5.5.0-arm64-osx-13.3
+            sha256=ee0afc8a316653cf3b81a6aeb715d69fe910b761465d2e9f0d8d42de2e6bc44b ;;
           *)
-            echo "::error ::install-z3 has no SHA-256 entry for Z3 ${{ inputs.version }} (${{ inputs.arch }}); add a case to .github/actions/install-z3/action.yaml"
+            echo "::error ::install-z3 has no SHA-256 entry for Z3 ${{ inputs.version }} (${platform}); add a case to .github/actions/install-z3/action.yaml"
             exit 1
             ;;
         esac
+        echo "asset=${asset}" >> "$GITHUB_OUTPUT"
         echo "sha256=${sha256}" >> "$GITHUB_OUTPUT"
+
+    - name: Install Z3 (macOS)
+      if: runner.os == 'macOS'
+      shell: bash
+      env:
+        ASSET: ${{ steps.meta.outputs.asset }}
+        EXPECTED_SHA256: ${{ steps.meta.outputs.sha256 }}
+        VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        url="https://github.com/Z3Prover/z3/releases/download/z3-${VERSION}/${ASSET}.zip"
+        curl --fail --silent --show-error --location --output "${ASSET}.zip" "${url}"
+        actual=$(shasum -a 256 "${ASSET}.zip" | cut -d' ' -f1)
+        if [ "${actual}" != "${EXPECTED_SHA256}" ]; then
+          echo "::error ::SHA-256 mismatch for ${ASSET}.zip"
+          echo "  expected: ${EXPECTED_SHA256}"
+          echo "  actual:   ${actual}"
+          exit 1
+        fi
+        unzip -j -d /usr/local/bin "${ASSET}.zip" "${ASSET}/bin/z3"
+        rm "${ASSET}.zip"
+        z3 --version
 
     - name: Install Z3 (Windows)
       if: runner.os == 'Windows'
       shell: pwsh
       env:
-        VERSION: ${{ inputs.version }}
-        ARCH: ${{ inputs.arch }}
+        ASSET: ${{ steps.meta.outputs.asset }}
         EXPECTED_SHA256: ${{ steps.meta.outputs.sha256 }}
+        VERSION: ${{ inputs.version }}
       run: |
         $ErrorActionPreference = 'Stop'
-        $name = "z3-$env:VERSION-$env:ARCH"
+        $name = $env:ASSET
         $url = "https://github.com/Z3Prover/z3/releases/download/z3-$env:VERSION/$name.zip"
         Invoke-WebRequest -Uri $url -OutFile '.\z3.zip'
         $actual = (Get-FileHash -Algorithm SHA256 '.\z3.zip').Hash.ToLower()

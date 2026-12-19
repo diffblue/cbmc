@@ -1,0 +1,12 @@
+CORE
+main.c
+--LLP64
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+error:
+--
+No option makes gcc or clang preprocess for 32-bit long and 64-bit pointers,
+and on 64-bit hosts they defined _LP64.

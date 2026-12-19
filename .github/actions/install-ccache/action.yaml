@@ -1,0 +1,71 @@
+name: 'Install ccache (macOS)'
+description: |
+  Download and install a ccache release binary on a macOS runner. The
+  upstream macOS binary is universal (x86_64 and arm64).
+
+  Homebrew no longer provides binary packages for macOS on Intel, and
+  building ccache from source there requires building LLVM and Rust,
+  which exceeds the time limit of a job. Linux runners and macOS runners
+  on Apple Silicon install ccache via apt or brew elsewhere in the
+  workflow.
+
+  Downloaded archives are verified against a hard-coded SHA-256 hash
+  table embedded in this action; an unknown version causes the step to
+  fail. To support a new ccache version, append a row to the case
+  statement in the "Resolve ccache asset hash" step. Hashes can be
+  obtained from the GitHub release API:
+    curl -sL "https://api.github.com/repos/ccache/ccache/releases/tags/v<VERSION>" \
+      | jq -r '.assets[] | select(.name | test("darwin\\.tar\\.gz$")) | "\(.name) \(.digest)"'
+
+  After this action runs, `ccache` is on PATH for subsequent steps.
+
+inputs:
+  version:
+    description: 'ccache version (without the "v" tag prefix), e.g. 4.14.4'
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: install-ccache only supports macOS
+      if: runner.os != 'macOS'
+      shell: bash
+      run: |
+        echo "::error ::install-ccache only supports macOS; install ccache via apt on Linux"
+        exit 1
+
+    - name: Resolve ccache asset hash
+      id: meta
+      shell: bash
+      run: |
+        set -euo pipefail
+        case "${{ inputs.version }}" in
+          4.14.4)
+            sha256=de1429cbcd37d761c5b01153aa99f6f7df7b9a6796d0bd6661bea72782954c72 ;;
+          *)
+            echo "::error ::install-ccache has no SHA-256 entry for ccache ${{ inputs.version }}; add a case to .github/actions/install-ccache/action.yaml"
+            exit 1
+            ;;
+        esac
+        echo "sha256=${sha256}" >> "$GITHUB_OUTPUT"
+
+    - name: Install ccache
+      shell: bash
+      env:
+        EXPECTED_SHA256: ${{ steps.meta.outputs.sha256 }}
+        VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        asset="ccache-${VERSION}-darwin"
+        url="https://github.com/ccache/ccache/releases/download/v${VERSION}/${asset}.tar.gz"
+        curl --fail --silent --show-error --location --output "${asset}.tar.gz" "${url}"
+        actual=$(shasum -a 256 "${asset}.tar.gz" | cut -d' ' -f1)
+        if [ "${actual}" != "${EXPECTED_SHA256}" ]; then
+          echo "::error ::SHA-256 mismatch for ${asset}.tar.gz"
+          echo "  expected: ${EXPECTED_SHA256}"
+          echo "  actual:   ${actual}"
+          exit 1
+        fi
+        tar -xzf "${asset}.tar.gz" -C /usr/local/bin --strip-components=1 "${asset}/ccache"
+        rm "${asset}.tar.gz"
+        ccache --version

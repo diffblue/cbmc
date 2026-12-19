@@ -15,6 +15,7 @@ int main()
   __CPROVER_assert(sizeof(void *) == 8, "x86_64 has 64-bit pointers");
 #endif
 #if defined(_LP64) || defined(__LP64__)
+  __CPROVER_assert(sizeof(int) == 4, "_LP64 implies 32-bit int");
   __CPROVER_assert(sizeof(long) == 8, "_LP64 implies 64-bit long");
   __CPROVER_assert(sizeof(void *) == 8, "_LP64 implies 64-bit pointers");
 #endif
