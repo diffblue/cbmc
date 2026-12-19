@@ -270,6 +270,9 @@ SCENARIO("byte_extract_lowering", "[core][util][lowering][byte_extract]")
       array_typet(u8, size),
       array_typet(s32, size),
       array_typet(u64, size),
+      array_typet{bv_typet{1}, from_integer(128, size_type())},
+      array_typet{bv_typet{3}, from_integer(40, size_type())},
+      array_typet{bv_typet{12}, from_integer(10, size_type())},
       unsignedbv_typet(24),
       unsignedbv_typet(128),
       signedbv_typet(24),
@@ -342,14 +345,17 @@ SCENARIO("byte_extract_lowering", "[core][util][lowering][byte_extract]")
               config.ansi_c.char_width,
               t2);
 
+            INFO(
+              "extract " + t2.pretty() + " from " + t1.pretty() + " (" +
+              id2string(endianness) + ")");
             const exprt lower_be = lower_byte_extract(be, ns);
             const exprt lower_be_s = simplify_expr(lower_be, ns);
 
             REQUIRE(!has_subexpr(lower_be, ID_byte_extract_little_endian));
             REQUIRE(!has_subexpr(lower_be, ID_byte_extract_big_endian));
             REQUIRE(lower_be.type() == be.type());
-            REQUIRE(lower_be == *r);
-            REQUIRE(lower_be_s == *r);
+            CHECK(lower_be == *r);
+            CHECK(lower_be_s == *r);
           }
         }
       }
@@ -438,6 +444,16 @@ SCENARIO("byte_update_lowering", "[core][util][lowering][byte_update]")
       // complex_typet(u64)
     };
 
+    // Arrays of elements that are not a whole number of bytes wide, as
+    // values only: updating such arrays is not yet lowered correctly.
+    std::vector<typet> value_types = types;
+    value_types.push_back(
+      array_typet{bv_typet{1}, from_integer(128, size_type())});
+    value_types.push_back(
+      array_typet{bv_typet{3}, from_integer(40, size_type())});
+    value_types.push_back(
+      array_typet{bv_typet{12}, from_integer(10, size_type())});
+
     THEN("byte_update lowering yields the expected value")
     {
       for(const auto &endianness :
@@ -462,7 +478,7 @@ SCENARIO("byte_update_lowering", "[core][util][lowering][byte_update]")
             s_string, t1, endianness == ID_byte_update_little_endian, ns);
           REQUIRE(s.has_value());
 
-          for(const auto &t2 : types)
+          for(const auto &t2 : value_types)
           {
             oss.str("");
             for(int i = 64; i < 128; ++i)
@@ -500,6 +516,9 @@ SCENARIO("byte_update_lowering", "[core][util][lowering][byte_update]")
               *u,
               config.ansi_c.char_width);
 
+            INFO(
+              "update " + t1.pretty() + " with " + t2.pretty() + " (" +
+              id2string(endianness) + ")");
             const exprt lower_bu = lower_byte_operators(bu, ns);
             const exprt lower_bu_s = simplify_expr(lower_bu, ns);
 
@@ -507,11 +526,98 @@ SCENARIO("byte_update_lowering", "[core][util][lowering][byte_update]")
             REQUIRE(!has_subexpr(lower_bu, ID_byte_extract_big_endian));
             REQUIRE(!has_subexpr(lower_bu, ID_byte_extract_little_endian));
             REQUIRE(lower_bu.type() == bu.type());
-            REQUIRE(lower_bu == *r);
-            REQUIRE(lower_bu_s == *r);
+            CHECK(lower_bu == *r);
+            CHECK(lower_bu_s == *r);
           }
         }
       }
     }
+  }
+}
+
+TEST_CASE(
+  "byte extract with arrays of elements that are not whole bytes",
+  "[core][util][lowering][byte_extract]")
+{
+  cmdlinet cmdline;
+  config.set(cmdline);
+  const namespacet &ns = empty_namespace;
+  const bv_typet bv3{3};
+  const unsignedbv_typet u8{8};
+
+  // an array of 3-bit elements, element i at bits 3 * i to 3 * i + 2
+  const auto bit_array = [&bv3](std::size_t size, std::size_t index)
+  {
+    exprt::operandst elements{size, from_integer(0, bv3)};
+    elements[index] = from_integer(7, bv3);
+    return array_exprt{
+      std::move(elements), array_typet{bv3, from_integer(size, size_type())}};
+  };
+  const auto extract =
+    [&ns](irep_idt id, const exprt &op, std::size_t offset, const typet &type)
+  {
+    const byte_extract_exprt be{
+      id, op, from_integer(offset, c_index_type()), 8, type};
+    const exprt lowered = simplify_expr(lower_byte_extract(be, ns), ns);
+    REQUIRE(!has_subexpr(lowered, ID_byte_extract_little_endian));
+    REQUIRE(!has_subexpr(lowered, ID_byte_extract_big_endian));
+    // where the simplifier can evaluate the byte extract, it must agree
+    const exprt simplified = simplify_expr(be, ns);
+    if(
+      !has_subexpr(simplified, ID_byte_extract_little_endian) &&
+      !has_subexpr(simplified, ID_byte_extract_big_endian))
+    {
+      CHECK(simplified == lowered);
+    }
+    return lowered;
+  };
+  const irep_idt little = ID_byte_extract_little_endian;
+  const irep_idt big = ID_byte_extract_big_endian;
+
+  SECTION("an element that straddles a byte")
+  {
+    // element 5 is bits 15 to 17: the last bit of byte 1 and the first two
+    // bits of byte 2, which are the least significant ones with
+    // little-endian and the most significant ones with big-endian byte order
+    const array_exprt array = bit_array(8, 5);
+    CHECK(extract(little, array, 1, u8) == from_integer(0x80, u8));
+    CHECK(extract(little, array, 2, u8) == from_integer(0x03, u8));
+    CHECK(extract(big, array, 1, u8) == from_integer(0x01, u8));
+    CHECK(extract(big, array, 2, u8) == from_integer(0xC0, u8));
+  }
+
+  SECTION("a partial last byte")
+  {
+    // 5 elements are 15 bits: the last bit of byte 1 is padding
+    const array_exprt array = bit_array(5, 4);
+    CHECK(extract(little, array, 1, u8) == from_integer(0x70, u8));
+    CHECK(extract(big, array, 1, u8) == from_integer(0x0E, u8));
+  }
+
+  SECTION("an offset past the end")
+  {
+    const symbol_exprt array{
+      "array", array_typet{bv3, from_integer(8, size_type())}};
+    for(const irep_idt &id : {little, big})
+    {
+      const byte_extract_exprt be{
+        id, array, from_integer(4, c_index_type()), 8, u8};
+      const exprt lowered = lower_byte_extract(be, ns);
+      CHECK(!has_subexpr(lowered, ID_byte_extract_little_endian));
+      CHECK(!has_subexpr(lowered, ID_byte_extract_big_endian));
+    }
+  }
+
+  SECTION("extracting an array whose elements straddle a byte")
+  {
+    // element 2 is bits 6 to 8
+    const array_typet type{bv3, from_integer(5, size_type())};
+    const constant_exprt value = from_integer(0x0100, unsignedbv_typet{16});
+    const exprt little_result = extract(little, value, 0, type);
+    REQUIRE(little_result.id() == ID_array);
+    CHECK(little_result.operands()[2] == from_integer(4, bv3));
+    const exprt big_result = extract(big, value, 0, type);
+    REQUIRE(big_result.id() == ID_array);
+    CHECK(big_result.operands()[2] == from_integer(2, bv3));
   }
 }
