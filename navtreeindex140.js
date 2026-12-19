@@ -1,5 +1,12 @@
 var NAVTREEINDEX140 =
 {
+"string__refinement_8cpp.html#aaea4a14c3de95dcc0267c6e8ebc4b637":[6,0,2,27,10,30,26],
+"string__refinement_8cpp.html#ab21a130d97489a6b2752b728a2608de7":[6,0,2,27,10,30,6],
+"string__refinement_8cpp.html#ab79aa0cbcaa3af3ecdb93d42693bbfea":[6,0,2,27,10,30,9],
+"string__refinement_8cpp.html#abbb198cdcba7146f53b39447923ed879":[6,0,2,27,10,30,23],
+"string__refinement_8cpp.html#abf4ca87ce96f52665b50685416e276fd":[6,0,2,27,10,30,24],
+"string__refinement_8cpp.html#ac19b40ec64e6315fb050b965fca62e51":[6,0,2,27,10,30,33],
+"string__refinement_8cpp.html#ac5d76a2d787e4165df1a39c6772026f0":[6,0,2,27,10,30,14],
 "string__refinement_8cpp.html#ac871a1614ff2ca00aeac5dbd91d2369b":[6,0,2,27,10,30,5],
 "string__refinement_8cpp.html#acf58eb79147bd2487ac6225f6fee8687":[6,0,2,27,10,30,29],
 "string__refinement_8cpp.html#acf78f45de76eb13e6ad4569b9ab902da":[6,0,2,27,10,30,20],
@@ -242,12 +249,5 @@ var NAVTREEINDEX140 =
 "structapi__sessiont.html#a2fafaa8bf6d389b992008d40d2ee7a51":[5,0,82,9],
 "structapi__sessiont.html#a5e43feafe651b75a8deaef0066dee0ef":[5,0,82,7],
 "structapi__sessiont.html#a646b35f758870049c73c30b523ed7134":[5,0,82,6],
-"structapi__sessiont.html#a703f70350e66e0be5597fa15852afe14":[5,0,82,5],
-"structapi__sessiont.html#a82e5c6217f2ee63844e12a5cc6130518":[5,0,82,12],
-"structapi__sessiont.html#a9f46c4d48b00c26c4e87555d76dd24ac":[5,0,82,10],
-"structapi__sessiont.html#aa858032a31cc493c67f82ec1cca9cb3e":[5,0,82,3],
-"structapi__sessiont.html#aa8a7742671eed31e88a14c44c0dfe8a5":[5,0,82,11],
-"structapi__sessiont.html#aaa3cafffc780ab20bd764e319871a4a3":[5,0,82,13],
-"structapi__sessiont.html#abd292e751c8cc99001ba4107745f6e96":[5,0,82,0],
-"structapi__sessiont.html#adf0aa09167bf2a8ee61e15b9263612fb":[5,0,82,2]
+"structapi__sessiont.html#a703f70350e66e0be5597fa15852afe14":[5,0,82,5]
 };

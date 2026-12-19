@@ -138,6 +138,8 @@ Functions</h2></td></tr>
 <tr class="memitem:a6c6731b26b116bf722e669ec54c95218" id="r_a6c6731b26b116bf722e669ec54c95218"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6c6731b26b116bf722e669ec54c95218">c_preprocess</a> (const std::string &amp;path, std::ostream &amp;outstream, <a class="el" href="classmessage__handlert.html">message_handlert</a> &amp;message_handler)</td></tr>
 <tr class="memitem:a981923ae4c05c778f8ebb7e7a64f94ee" id="r_a981923ae4c05c778f8ebb7e7a64f94ee"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a981923ae4c05c778f8ebb7e7a64f94ee">postprocess_codewarrior</a> (std::istream &amp;instream, std::ostream &amp;outstream)</td></tr>
 <tr class="memdesc:a981923ae4c05c778f8ebb7e7a64f94ee"><td class="mdescLeft">&#160;</td><td class="mdescRight">post-processing specifically for CodeWarrior  <br /></td></tr>
+<tr class="memitem:a2b3aa9332489aabe547ada1a2c9ce144" id="r_a2b3aa9332489aabe547ada1a2c9ce144"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2b3aa9332489aabe547ada1a2c9ce144">same_architecture_family</a> (const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;arch, const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;host)</td></tr>
+<tr class="memdesc:a2b3aa9332489aabe547ada1a2c9ce144"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether gcc or clang for architecture <code class="param">host</code> can preprocess for architecture <code class="param">arch</code> when given the options that select the pointer width, as these options only select among the variants of one family.  <br /></td></tr>
 <tr class="memitem:aa7db733520f841f5fc46e376215c0dd1" id="r_aa7db733520f841f5fc46e376215c0dd1"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa7db733520f841f5fc46e376215c0dd1">test_c_preprocessor</a> (<a class="el" href="classmessage__handlert.html">message_handlert</a> &amp;message_handler)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
@@ -230,7 +232,7 @@ Variables</h2></td></tr>
 
 <p>ANSI-C preprocessing. </p>
 
-<p class="definition">Definition at line <a class="el" href="c__preprocess_8cpp_source.html#l00675">675</a> of file <a class="el" href="c__preprocess_8cpp_source.html">c_preprocess.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__preprocess_8cpp_source.html#l00715">715</a> of file <a class="el" href="c__preprocess_8cpp_source.html">c_preprocess.cpp</a>.</p>
 
 </div>
 </div>
@@ -295,7 +297,7 @@ Variables</h2></td></tr>
 
 <p>ANSI-C preprocessing. </p>
 
-<p class="definition">Definition at line <a class="el" href="c__preprocess_8cpp_source.html#l00435">435</a> of file <a class="el" href="c__preprocess_8cpp_source.html">c_preprocess.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__preprocess_8cpp_source.html#l00459">459</a> of file <a class="el" href="c__preprocess_8cpp_source.html">c_preprocess.cpp</a>.</p>
 
 </div>
 </div>
@@ -325,7 +327,7 @@ Variables</h2></td></tr>
 
 <p>ANSI-C preprocessing. </p>
 
-<p class="definition">Definition at line <a class="el" href="c__preprocess_8cpp_source.html#l00762">762</a> of file <a class="el" href="c__preprocess_8cpp_source.html">c_preprocess.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__preprocess_8cpp_source.html#l00802">802</a> of file <a class="el" href="c__preprocess_8cpp_source.html">c_preprocess.cpp</a>.</p>
 
 </div>
 </div>
@@ -485,6 +487,39 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="a2b3aa9332489aabe547ada1a2c9ce144" name="a2b3aa9332489aabe547ada1a2c9ce144"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2b3aa9332489aabe547ada1a2c9ce144">&#9670;&#160;</a></span>same_architecture_family()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool same_architecture_family </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>arch</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>host</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Whether gcc or clang for architecture <code class="param">host</code> can preprocess for architecture <code class="param">arch</code> when given the options that select the pointer width, as these options only select among the variants of one family. </p>
+
+<p class="definition">Definition at line <a class="el" href="c__preprocess_8cpp_source.html#l00437">437</a> of file <a class="el" href="c__preprocess_8cpp_source.html">c_preprocess.cpp</a>.</p>
+
+</div>
+</div>
 <a id="aa7db733520f841f5fc46e376215c0dd1" name="aa7db733520f841f5fc46e376215c0dd1"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa7db733520f841f5fc46e376215c0dd1">&#9670;&#160;</a></span>test_c_preprocessor()</h2>
 
@@ -500,7 +535,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__preprocess_8cpp_source.html#l00798">798</a> of file <a class="el" href="c__preprocess_8cpp_source.html">c_preprocess.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__preprocess_8cpp_source.html#l00838">838</a> of file <a class="el" href="c__preprocess_8cpp_source.html">c_preprocess.cpp</a>.</p>
 
 </div>
 </div>
@@ -523,7 +558,7 @@ Variables</h2></td></tr>
 </div><!-- fragment -->
 <p>tests ANSI-C preprocessing </p>
 
-<p class="definition">Definition at line <a class="el" href="c__preprocess_8cpp_source.html#l00793">793</a> of file <a class="el" href="c__preprocess_8cpp_source.html">c_preprocess.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__preprocess_8cpp_source.html#l00833">833</a> of file <a class="el" href="c__preprocess_8cpp_source.html">c_preprocess.cpp</a>.</p>
 
 </div>
 </div>

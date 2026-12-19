@@ -1,5 +1,12 @@
 var NAVTREEINDEX126 =
 {
+"miniz_8cpp.html#a7404f7bc991e709650d4e39264faa64c":[6,0,1,0,4,0,80],
+"miniz_8cpp.html#a748f79765e051773e6babaefc20a81cb":[6,0,1,0,4,0,52],
+"miniz_8cpp.html#a7ab43238d8cd27afaf9ee668c8f6ab70":[6,0,1,0,4,0,7],
+"miniz_8cpp.html#a7ac2826eb7d5b0df83a06d43a4489f4f":[6,0,1,0,4,0,100],
+"miniz_8cpp.html#a7bdc0af59e4ca6d7bd8b7d5d005ff55e":[6,0,1,0,4,0,37],
+"miniz_8cpp.html#a7dd776de8caf03a8e44e7f0329953b68":[6,0,1,0,4,0,26],
+"miniz_8cpp.html#a80ddaceba9dd334197d0555048e01bd8":[6,0,1,0,4,0,83],
 "miniz_8cpp.html#a84813b57c1313c2e2d94a1f62d3ab9b3":[6,0,1,0,4,0,97],
 "miniz_8cpp.html#a8b262a8e0d2b58d0d0d5523655bd07bc":[6,0,1,0,4,0,95],
 "miniz_8cpp.html#a8b7cb38252f297265f6b850ab4ae0f01":[6,0,1,0,4,0,36],
@@ -242,12 +249,5 @@ var NAVTREEINDEX126 =
 "namespace_8cpp_source.html":[6,0,2,30,140],
 "namespace_8h.html":[6,0,2,30,141],
 "namespace_8h_source.html":[6,0,2,30,141],
-"namespace_ca_di_ca_l.html":[4,0,0],
-"namespace_glucose.html":[4,0,2],
-"namespace_minisat.html":[4,0,4],
-"namespacedetail.html":[4,0,1],
-"namespacedetail.html#a1e78b96b30ab3780ae8ded64d5058ce4":[4,0,1,4],
-"namespacedetail.html#a2329a33bcac0a825cbec18448c1bfa91":[4,0,1,8],
-"namespacedetail.html#a434cd54fea5ce8422a394345fefb8dc3":[4,0,1,5],
-"namespacedetail.html#a6500ba327a08ad092bf17fab12c6e898":[4,0,1,6]
+"namespace_ca_di_ca_l.html":[4,0,0]
 };

@@ -1,5 +1,6 @@
 var NAVTREEINDEX39 =
 {
+"classguarded__range__domaint.html#a96e72f64bbd738179ef30cb4018c5aa1":[5,0,609,8],
 "classguarded__range__domaint.html#aa40eb1db4d0dbd7191ca7783cac3d91c":[5,0,609,7],
 "classguarded__range__domaint.html#ab1e3248a1120b71e6b4b17860c45f49c":[5,0,609,3],
 "classhardness__collectort.html":[5,0,610],
@@ -248,6 +249,5 @@ var NAVTREEINDEX39 =
 "classincremental__dirtyt.html":[5,0,634],
 "classincremental__dirtyt.html#a12f927bbda9e31bb657ce01c9d1b3783":[5,0,634,1],
 "classincremental__dirtyt.html#a5b0a0bddbc96b5cd1a0b2b301fac1492":[5,0,634,4],
-"classincremental__dirtyt.html#ab00fd6532ef9351e702d37c6277429b7":[5,0,634,2],
-"classincremental__dirtyt.html#ac0241afe58ac09d6216efda8eeeebef5":[5,0,634,0]
+"classincremental__dirtyt.html#ab00fd6532ef9351e702d37c6277429b7":[5,0,634,2]
 };

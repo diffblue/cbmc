@@ -1,5 +1,6 @@
 var NAVTREEINDEX12 =
 {
+"classauxiliary__symbolt.html#ab8ff6f246bc245a022f35d410b405eab":[5,0,107,0],
 "classaxiomst.html":[5,0,108],
 "classaxiomst.html#a0fe27f4bc9e23d09142408d14bc1408e":[5,0,108,7],
 "classaxiomst.html#a16d31ca07cc719530bbff2433b4f53e6":[5,0,108,22],
@@ -248,6 +249,5 @@ var NAVTREEINDEX12 =
 "classboolbv__widtht.html#ad92110fe177f7e57ee9fa6234fcb0eaf":[5,0,135,8],
 "classboolbv__widtht.html#ade9b19b7d0aa9012fed4936571e5c06e":[5,0,135,7],
 "classboolbvt.html":[5,0,136],
-"classboolbvt.html#a0326e0dfdcdd592422359881e00b503e":[5,0,136,83],
-"classboolbvt.html#a04c4f06ddb5cc56b57bb753b8d7092bd":[5,0,136,96]
+"classboolbvt.html#a0326e0dfdcdd592422359881e00b503e":[5,0,136,83]
 };

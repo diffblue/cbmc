@@ -11,6 +11,7 @@ var c__preprocess_8cpp =
     [ "error_parse_line", "c__preprocess_8cpp.html#a87f2874493b4d3c5266cf0fbee7c6622", null ],
     [ "is_dot_i_file", "c__preprocess_8cpp.html#ae97d5f7ab2b09e524207a0eb72023c83", null ],
     [ "postprocess_codewarrior", "c__preprocess_8cpp.html#a981923ae4c05c778f8ebb7e7a64f94ee", null ],
+    [ "same_architecture_family", "c__preprocess_8cpp.html#a2b3aa9332489aabe547ada1a2c9ce144", null ],
     [ "test_c_preprocessor", "c__preprocess_8cpp.html#aa7db733520f841f5fc46e376215c0dd1", null ],
     [ "c_test_program", "c__preprocess_8cpp.html#a694427aaa3d287f70d267a2bcf3c472f", null ]
 ];

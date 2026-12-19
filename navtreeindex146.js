@@ -1,5 +1,12 @@
 var NAVTREEINDEX146 =
 {
+"structloop__contracts__clauset.html#aa3fb68d71ca5744739be40c1ae31cb89":[5,0,807,1],
+"structloop__contracts__clauset.html#ab1d019022e33b21f1a152d57a57fc633":[5,0,807,2],
+"structloop__contracts__clauset.html#ab5650a780b54f2ed7fd8215432da8de6":[5,0,807,4],
+"structloop__idt.html":[5,0,809],
+"structloop__idt.html#a05c357d99dda04095e8cdead1bbdd907":[5,0,809,3],
+"structloop__idt.html#a0f037c2af5e1fb61063267b7d54c3d19":[5,0,809,1],
+"structloop__idt.html#aa52a0085ed49753abbfe52f72dba9007":[5,0,809,5],
 "structloop__idt.html#ab51f54b84f8ea67f7b4e7dd6ee36cd1d":[5,0,809,0],
 "structloop__idt.html#acd960c249df10e118b0139444528b13d":[5,0,809,6],
 "structloop__idt.html#adb5a4cf239caf24b438d9d2df09d81e8":[5,0,809,2],
@@ -242,12 +249,5 @@ var NAVTREEINDEX146 =
 "structreaching__definitiont.html#a458a9293ac4e4819b035e9697bade6b8":[5,0,993,0],
 "structreaching__definitiont.html#a9e596e10cabd7e5c1a935ca9cab5e051":[5,0,993,4],
 "structreaching__definitiont.html#ab67379110be5eb9d302c426f7273b3fc":[5,0,993,2],
-"structrecursive__initialization__configt.html":[5,0,999],
-"structrecursive__initialization__configt.html#a2004d0bbea7be22d0491b0fdfcd6b136":[5,0,999,10],
-"structrecursive__initialization__configt.html#a20809d92cca54fbb64bc669ccd1f17f3":[5,0,999,11],
-"structrecursive__initialization__configt.html#a274ecf98ba7ade5da0dd28d59b394e4a":[5,0,999,3],
-"structrecursive__initialization__configt.html#a27ec18dc5a6226347b77e5a1a2477579":[5,0,999,0],
-"structrecursive__initialization__configt.html#a327406c22afee0f118a462763da22fb1":[5,0,999,13],
-"structrecursive__initialization__configt.html#a3889b3492917d1af5ac04d39d604ddfe":[5,0,999,2],
-"structrecursive__initialization__configt.html#a3d189ec54aea80b11914fe7d40d73e16":[5,0,999,4]
+"structrecursive__initialization__configt.html":[5,0,999]
 };

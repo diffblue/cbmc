@@ -1,5 +1,6 @@
 var NAVTREEINDEX73 =
 {
+"compilation-and-development.html#compilation-and-development-subsection-gprof-profiling":[0,4,7,5,1],
 "compilation-and-development.html#compilation-and-development-subsection-makefiles":[0,4,7,0,0],
 "compilation-and-development.html#compilation-and-development-subsection-perf-profiling":[0,4,7,5,0],
 "compilation-and-development.html#compilation-and-development-subsection-personal-configuration":[0,4,7,0,2],
@@ -248,6 +249,5 @@ var NAVTREEINDEX73 =
 "contracts-requires-ensures.html#autotoc_md125":[1,0,2,0],
 "contracts-requires-ensures.html#autotoc_md126":[1,0,2,1],
 "contracts-requires-ensures.html#autotoc_md127":[1,0,2,1,0],
-"contracts-requires-ensures.html#autotoc_md128":[1,0,2,1,1],
-"contracts-requires-ensures.html#autotoc_md129":[1,0,2,2]
+"contracts-requires-ensures.html#autotoc_md128":[1,0,2,1,1]
 };
