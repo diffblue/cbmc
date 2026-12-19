@@ -548,19 +548,25 @@ Set the classpath and main class for a JAR:
 .SH EXIT STATUS
 .TP
 .B 0
-All properties verified successfully.
+All properties verified successfully, or an option such as
+\fB\-\-show\-properties\fR, \fB\-\-help\fR or \fB\-\-version\fR completed.
 .TP
 .B 1
-Usage error: invalid or conflicting command line options.
+Conflicting or unsupported command line options.
 .TP
-.B 2
-Parse error: an input file could not be parsed.
+.B 5
+Verification inconclusive: some property could not be decided.
 .TP
 .B 6
-An internal error or unhandled exception occurred.
+Error: a class could not be found, parsed or converted, an option is
+missing its argument, or an internal error, unhandled exception or
+out-of-memory condition occurred.
 .TP
 .B 10
 One or more properties were violated.
+.TP
+.B 64
+Unknown or malformed command line option (1 on Windows).
 .SH ENVIRONMENT
 .TP
 .B TMPDIR

@@ -691,13 +691,19 @@ If you encounter a problem please create an issue at
 .SH EXIT STATUS
 .TP
 .B 0
-Analysis completed successfully.
+Analysis completed.  With \fB\-\-verify\fR, this also holds when properties
+are reported as failing or unknown: inspect the output rather than the exit
+status.
 .TP
 .B 1
 Usage error (invalid command line).
 .TP
 .B 6
-An internal error occurred.
+The input could not be read, parsed or type-checked, an output file could
+not be written, or an internal error occurred.
+.TP
+.B 64
+Unknown or malformed command line option (1 on Windows).
 .SH SEE ALSO
 .BR cbmc (1),
 .BR goto\-cc (1),

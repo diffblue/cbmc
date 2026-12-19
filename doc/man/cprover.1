@@ -137,17 +137,19 @@ Print the version number and exit.
 .SH EXIT STATUS
 .TP
 .B 0
-All properties verified successfully (or \fB\-\-help\fR/\fB\-\-version\fR
-was given).
+All properties verified successfully, formula output was written without
+solving (\fB\-\-smt2\fR/\fB\-\-text\fR without \fB\-\-solve\fR), or
+\fB\-\-help\fR/\fB\-\-version\fR was given.
 .TP
 .B 1
 Usage error (invalid command line).
 .TP
 .B 2
-Parse error (source file could not be processed).
+The file given with \fB\-\-outfile\fR could not be opened.
 .TP
 .B 6
-Internal error, incorrect task, or unexpected exception.
+The input could not be parsed or type-checked, or an internal error,
+incorrect task, or unexpected exception occurred.
 .TP
 .B 10
 At least one property was refuted (verification unsafe).

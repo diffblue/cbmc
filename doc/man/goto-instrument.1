@@ -1137,10 +1137,18 @@ If you encounter a problem please create an issue at
 Transformation or analysis completed successfully.
 .TP
 .B 1
-Usage error (invalid command line).
+Usage error (invalid command line), e.g. a transformation without an output
+file.
 .TP
 .B 6
-An internal error occurred.
+The input could not be read, parsed or type-checked, or an internal error
+occurred.
+.TP
+.B 10
+The output GOTO binary could not be written.
+.TP
+.B 64
+Unknown or malformed command line option (1 on Windows).
 .SH SEE ALSO
 .BR cbmc (1),
 .BR goto\-analyzer (1),

@@ -129,70 +129,41 @@ for manfile in "$MAN_DIR"/*.1; do
 done
 
 # --- Exit codes ---
-# Extract exit code definitions from src/util/exit_codes.h and verify
-# that man pages document them correctly.
+# The EXIT STATUS section of each listed page must document exactly the exit
+# codes below, in this order. The constants in src/util/exit_codes.h do not
+# say which condition yields which code: cbmc, for example, reports parse and
+# type errors with CPROVER_EXIT_EXCEPTION (6), and unknown options with
+# EX_USAGE from <sysexits.h> (64, or 1 on Windows). The expected codes are
+# therefore listed per tool. Update an entry together with the man page when
+# a tool's exit codes change; regression tests such as
+# regression/cbmc/bad_option check the codes the tools actually return.
 
-EXIT_CODES_H="$REPO_ROOT/src/util/exit_codes.h"
+declare -A EXPECTED_EXIT_CODES=(
+  [cbmc]="0 1 5 6 10 64"
+  [cprover]="0 1 2 6 10"
+  [goto-analyzer]="0 1 6 64"
+  [goto-cc]="0 1"
+  [goto-instrument]="0 1 6 10 64"
+  [jbmc]="0 1 5 6 10 64"
+)
 
-get_exit_code() {
-  local name="$1"
-  grep "#define $name" "$EXIT_CODES_H" | awk '{print $3}' || true
-}
-
-SAFE=$(get_exit_code CPROVER_EXIT_VERIFICATION_SAFE)
-UNSAFE=$(get_exit_code CPROVER_EXIT_VERIFICATION_UNSAFE)
-EXCEPTION=$(get_exit_code CPROVER_EXIT_EXCEPTION)
-USAGE=$(get_exit_code CPROVER_EXIT_USAGE_ERROR)
-PARSE=$(get_exit_code CPROVER_EXIT_PARSE_ERROR)
-
-if [ -z "$SAFE" ] || [ -z "$UNSAFE" ] || [ -z "$EXCEPTION" ] ||
-   [ -z "$USAGE" ] || [ -z "$PARSE" ]; then
-  error "Could not extract one or more exit codes from $EXIT_CODES_H"
-else
-  for manpage in cbmc jbmc; do
-  MANFILE="$MAN_DIR/${manpage}.1"
-  if [ ! -f "$MANFILE" ]; then
-    error "$manpage.1: file not found"
-    continue
-  fi
-
-  if ! grep -q "EXIT STATUS" "$MANFILE"; then
-    error "$manpage.1: missing EXIT STATUS section"
-    continue
-  fi
-
-  # Check that the documented exit codes match the implementation
-  if ! grep -q "^\.B $SAFE\$" "$MANFILE"; then
-    error "$manpage.1: EXIT STATUS does not document exit code" \
-      "$SAFE (VERIFICATION_SAFE)"
-  fi
-  if ! grep -q "^\.B $UNSAFE\$" "$MANFILE"; then
-    error "$manpage.1: EXIT STATUS does not document exit code" \
-      "$UNSAFE (VERIFICATION_UNSAFE)"
-  fi
-  if ! grep -q "^\.B $USAGE\$" "$MANFILE"; then
-    error "$manpage.1: EXIT STATUS does not document exit code" \
-      "$USAGE (USAGE_ERROR)"
-  fi
-  if ! grep -q "^\.B $PARSE\$" "$MANFILE"; then
-    error "$manpage.1: EXIT STATUS does not document exit code" \
-      "$PARSE (PARSE_ERROR)"
-  fi
-  if ! grep -q "^\.B $EXCEPTION\$" "$MANFILE"; then
-    error "$manpage.1: EXIT STATUS does not document exit code" \
-      "$EXCEPTION (EXCEPTION/INTERNAL_ERROR)"
-  else
-    # Presence alone is not enough: exit code 6 covers internal errors and
-    # unhandled exceptions (not parse/usage errors), so check the description
-    # text too. This guards against mis-attributing 6 to parse/option errors.
-    desc=$(grep -A1 "^\.B $EXCEPTION\$" "$MANFILE" | tail -1)
-    if ! printf '%s' "$desc" | grep -qiE 'internal|exception'; then
-      error "$manpage.1: EXIT STATUS description for exit code $EXCEPTION" \
-        "should mention an internal error or exception, but reads: $desc"
+for manfile in "$MAN_DIR"/*.1; do
+  name=$(basename "$manfile" .1)
+  documented=$(awk '
+    /^\.SH "?EXIT STATUS"?$/ { found = 1; next }
+    found && /^\.SH/ { exit }
+    found && /^\.B [0-9]+$/ { printf "%s%s", sep, $2; sep = " " }
+  ' "$manfile")
+  if [ -z "${EXPECTED_EXIT_CODES[$name]+set}" ]; then
+    if [ -n "$documented" ]; then
+      error "$name.1: documents exit codes ($documented), but" \
+        "EXPECTED_EXIT_CODES in $(basename "$0") has no entry for $name"
     fi
+  elif [ "$documented" != "${EXPECTED_EXIT_CODES[$name]}" ]; then
+    error "$name.1: EXIT STATUS documents exit codes \"$documented\"," \
+      "expected \"${EXPECTED_EXIT_CODES[$name]}\""
   fi
 done
-fi
 
 # --- Documented defaults ---
 # Print the .TP entry (tag and description) that documents option $2 in man
