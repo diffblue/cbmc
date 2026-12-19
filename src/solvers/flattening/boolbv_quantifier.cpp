@@ -14,10 +14,12 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/magic.h>
 #include <util/simplify_expr.h>
 #include <util/ssa_expr.h>
+#include <util/std_expr.h>
 
 #include "boolbv.h"
 
 #include <algorithm>
+#include <unordered_set>
 
 /// A method to detect equivalence between experts that can contain typecast
 static bool expr_eq(const exprt &expr1, const exprt &expr2)
@@ -311,6 +313,41 @@ static bool mentions(const exprt &expr, const symbol_exprt &var)
   return has_subexpr(expr, [&var](const exprt &e) { return e == var; });
 }
 
+/// The identifiers of the variables that binders inside \p expr bind
+/// (quantifiers, lambdas, array comprehensions and lets).
+static std::unordered_set<irep_idt> bound_identifiers(const exprt &expr)
+{
+  std::unordered_set<irep_idt> result;
+  expr.visit_pre(
+    [&result](const exprt &e)
+    {
+      if(const auto binding = expr_try_dynamic_cast<binding_exprt>(e))
+      {
+        for(const auto &variable : binding->variables())
+          result.insert(variable.get_identifier());
+      }
+      else if(const auto let = expr_try_dynamic_cast<let_exprt>(e))
+      {
+        for(const auto &variable : let->variables())
+          result.insert(variable.get_identifier());
+      }
+    });
+  return result;
+}
+
+/// Whether \p expr mentions a symbol whose identifier is in \p identifiers.
+static bool
+mentions_any(const exprt &expr, const std::unordered_set<irep_idt> &identifiers)
+{
+  return has_subexpr(
+    expr,
+    [&identifiers](const exprt &e)
+    {
+      return e.id() == ID_symbol &&
+             identifiers.count(to_symbol_expr(e).get_identifier()) != 0;
+    });
+}
+
 /// The part of the array index \p index that does not depend on \p var, if
 /// \p index is `var + offset` (or `offset + var`, `var - offset`, or `var`,
 /// with `var` possibly under a typecast) and `offset` does not mention `var`.
@@ -381,16 +418,23 @@ static bool same_array(const exprt &a, const exprt &b)
 
 /// The terms to instantiate the single variable \p var of a quantifier with
 /// body \p where at: for each array read `a[var + offset]` in the body and each
-/// read `a'[index]` of the same array in \p cache (the converted formula),
-/// the value `index - offset`, which makes the two reads read the same element;
-/// and, if `a` has a constant size of at most `MAX_FLATTENED_ARRAY_SIZE` and
-/// the offset is constant, the values that read each of its elements.
+/// read `a'[index]` of the same array in \p ground_reads (the array reads of
+/// the converted formula), the value `index - offset`, which makes the two
+/// reads read the same element; and, if `a` has a constant size of at most
+/// `MAX_FLATTENED_ARRAY_SIZE` and the offset is constant, the values that read
+/// each of its elements.
+/// No term mentions a variable that a binder inside \p where binds: the
+/// instantiation would capture it, and the instance would not be implied by
+/// the quantifier (for `forall x. exists y. a[x + y] == 1`, the term `e - y`
+/// for a read `a[e]` would give `exists y. a[e] == 1`).
 static std::vector<exprt> instantiation_terms(
   const exprt &where,
   const symbol_exprt &var,
-  const std::unordered_map<const exprt, bvt, irep_hash> &cache,
+  const std::vector<exprt> &ground_reads,
   const namespacet &ns)
 {
+  std::unordered_set<irep_idt> bound = bound_identifiers(where);
+  bound.insert(var.get_identifier());
   std::vector<std::pair<exprt, exprt>> reads; // (array, offset)
   where.visit_pre(
     [&](const exprt &e)
@@ -400,7 +444,8 @@ static std::vector<exprt> instantiation_terms(
       const auto &read = to_index_expr(e);
       if(!mentions(read.index(), var) || mentions(read.array(), var))
         return;
-      if(auto offset = index_offset(read.index(), var))
+      auto offset = index_offset(read.index(), var);
+      if(offset.has_value() && !mentions_any(*offset, bound))
         reads.emplace_back(read.array(), *offset);
     });
   std::vector<exprt> terms;
@@ -433,11 +478,11 @@ static std::vector<exprt> instantiation_terms(
       terms.push_back(simplify_expr(std::move(term), ns));
     }
   }
-  for(const auto &entry : cache)
+  for(const auto &ground_read : ground_reads)
   {
     // A read of an element of a multi-dimensional array, `a[e][f]`, also reads
     // the row `a[e]`, which is not in the cache when `a` is not flattened.
-    for(const exprt *e = &entry.first; e->id() == ID_index;
+    for(const exprt *e = &ground_read; e->id() == ID_index;
         e = &to_index_expr(*e).array())
     {
       const auto &ground = to_index_expr(*e);
@@ -464,7 +509,15 @@ static std::vector<exprt> instantiation_terms(
       }
     }
   }
-  // Deterministic order (the cache is unordered), without duplicates.
+  // The reads of the converted formula do not mention bound variables, but an
+  // instance with one would not follow from the quantifier, so make sure.
+  terms.erase(
+    std::remove_if(
+      terms.begin(),
+      terms.end(),
+      [&bound](const exprt &term) { return mentions_any(term, bound); }),
+    terms.end());
+  // Deterministic order (the caches are unordered), without duplicates.
   std::sort(terms.begin(), terms.end());
   terms.erase(std::unique(terms.begin(), terms.end()), terms.end());
   return terms;
@@ -526,6 +579,19 @@ void boolbvt::finish_eager_conversion_quantifiers()
     // The terms of every quantifier, taken from the formula before any
     // instance is added: the instances read the arrays too, and their reads as
     // terms of the next quantifier would double the instances at each one.
+    // Reads of Boolean elements are converted to literals, which are cached
+    // apart from the bit-vectors.
+    std::vector<exprt> ground_reads;
+    for(const auto &entry : bv_cache)
+    {
+      if(entry.first.id() == ID_index)
+        ground_reads.push_back(entry.first);
+    }
+    for(const auto &entry : get_cache())
+    {
+      if(entry.first.id() == ID_index)
+        ground_reads.push_back(entry.first);
+    }
     std::vector<std::vector<exprt>> terms;
     terms.reserve(quantifiers.size());
     for(const auto &q : quantifiers)
@@ -535,7 +601,7 @@ void boolbvt::finish_eager_conversion_quantifiers()
         terms.emplace_back(); // converted through its nested form above
       else
         terms.push_back(instantiation_terms(
-          quantifier.where(), quantifier.symbol(), bv_cache, ns));
+          quantifier.where(), quantifier.symbol(), ground_reads, ns));
     }
 
     auto quantifier_terms = terms.begin();
