@@ -1,5 +1,7 @@
 var NAVTREEINDEX140 =
 {
+"string__refinement_8cpp.html#a3721dd8d00b760e5f30fdff62604fa9f":[6,0,2,27,10,30,30],
+"string__refinement_8cpp.html#a3bc8b23573f6ea21b43715c62b7a7593":[6,0,2,27,10,30,16],
 "string__refinement_8cpp.html#a3bf58cc244529e0d571be73b493ceddc":[6,0,2,27,10,30,7],
 "string__refinement_8cpp.html#a479ec7cdc1b70d68eefdc14deaaabfab":[6,0,2,27,10,30,3],
 "string__refinement_8cpp.html#a49c3b1ce089bc308eec0b577a8ce4021":[6,0,2,27,10,30,0],
@@ -247,7 +249,5 @@ var NAVTREEINDEX140 =
 "structacceleration__utilst_1_1polynomial__array__assignmentt.html#ad142a41da6e8b9dfd4c00c09898ecdf0":[5,0,34,0,2],
 "structacceleration__utilst_1_1polynomial__array__assignmentt.html#ad8bcc3f36434c07cb6ebc14928afc04c":[5,0,34,0,0],
 "structai__history__baset_1_1compare__historyt.html":[5,0,45,0],
-"structai__history__baset_1_1compare__historyt.html#ac94d6d9e414fc981fd51b397cfb56376":[5,0,45,0,0],
-"structanonymous__tag__namet.html":[5,0,68],
-"structanonymous__tag__namet.html#a57c6d79ba3ce4b420f413a252328d6ac":[5,0,68,1]
+"structai__history__baset_1_1compare__historyt.html#ac94d6d9e414fc981fd51b397cfb56376":[5,0,45,0,0]
 };

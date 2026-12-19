@@ -130,10 +130,10 @@
 <!-- Node62 -->
 <g id="Node000062" class="node">
 <title>Node62</title>
-<g id="a_Node000062"><a xlink:href="static__lifetime__init_8h.html" target="_top" xlink:title=" ">
-<polygon fill="white" stroke="#666666" points="255,-809.5 132.5,-809.5 132.5,-776 255,-776 255,-809.5"/>
-<text xml:space="preserve" text-anchor="start" x="140.5" y="-796" font-family="Helvetica,sans-Serif" font-size="10.00">linking/static_lifetime</text>
-<text xml:space="preserve" text-anchor="middle" x="193.75" y="-783.25" font-family="Helvetica,sans-Serif" font-size="10.00">_init.h</text>
+<g id="a_Node000062"><a xlink:href="initialize__function_8h.html" target="_top" xlink:title="Defines INITIALIZE_FUNCTION, the name of the function that initializes all non&#45;function symbols with ...">
+<polygon fill="white" stroke="#666666" points="258.25,-809.5 125.25,-809.5 125.25,-776 258.25,-776 258.25,-809.5"/>
+<text xml:space="preserve" text-anchor="start" x="133.25" y="-796" font-family="Helvetica,sans-Serif" font-size="10.00">goto&#45;programs/initialize</text>
+<text xml:space="preserve" text-anchor="middle" x="191.75" y="-783.25" font-family="Helvetica,sans-Serif" font-size="10.00">_function.h</text>
 </a>
 </g>
 </g>
@@ -141,8 +141,8 @@
 <g id="edge102_Node000001_Node000062" class="edge">
 <title>Node1&#45;&gt;Node62</title>
 <g id="a_edge102_Node000001_Node000062"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1066.17,-861.95C890.32,-848.2 443.05,-813.24 266.76,-799.46"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="267.05,-795.97 256.81,-798.68 266.5,-802.95 267.05,-795.97"/>
+<path fill="none" stroke="#63b8ff" d="M1066.4,-861.98C892.11,-848.38 450.1,-813.9 269.96,-799.85"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="270.49,-796.38 260.25,-799.09 269.95,-803.36 270.49,-796.38"/>
 </a>
 </g>
 </g>
@@ -1439,7 +1439,7 @@
 <g id="edge103_Node000062_Node000003" class="edge">
 <title>Node62&#45;&gt;Node3</title>
 <g id="a_edge103_Node000062_Node000003"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M140.55,-775.55C121.67,-767.49 101.68,-755.98 87.75,-740 61.54,-709.94 59.75,-694.63 59.75,-654.75 59.75,-654.75 59.75,-654.75 59.75,-583.25 59.75,-549.4 58.5,-510.09 57.61,-486.5"/>
+<path fill="none" stroke="#63b8ff" d="M140.08,-775.58C121.4,-767.49 101.54,-755.94 87.75,-740 61.66,-709.84 59.75,-694.63 59.75,-654.75 59.75,-654.75 59.75,-654.75 59.75,-583.25 59.75,-549.4 58.5,-510.09 57.61,-486.5"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="61.12,-486.52 57.23,-476.67 54.12,-486.79 61.12,-486.52"/>
 </a>
 </g>

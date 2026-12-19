@@ -96,10 +96,10 @@
 <!-- Node71 -->
 <g id="Node000071" class="node">
 <title>Node71</title>
-<g id="a_Node000071"><a xlink:href="static__lifetime__init_8h.html" target="_top" xlink:title=" ">
-<polygon fill="white" stroke="#666666" points="180,-866.25 57.5,-866.25 57.5,-832.75 180,-832.75 180,-866.25"/>
-<text xml:space="preserve" text-anchor="start" x="65.5" y="-852.75" font-family="Helvetica,sans-Serif" font-size="10.00">linking/static_lifetime</text>
-<text xml:space="preserve" text-anchor="middle" x="118.75" y="-840" font-family="Helvetica,sans-Serif" font-size="10.00">_init.h</text>
+<g id="a_Node000071"><a xlink:href="initialize__function_8h.html" target="_top" xlink:title="Defines INITIALIZE_FUNCTION, the name of the function that initializes all non&#45;function symbols with ...">
+<polygon fill="white" stroke="#666666" points="183.25,-866.25 50.25,-866.25 50.25,-832.75 183.25,-832.75 183.25,-866.25"/>
+<text xml:space="preserve" text-anchor="start" x="58.25" y="-852.75" font-family="Helvetica,sans-Serif" font-size="10.00">goto&#45;programs/initialize</text>
+<text xml:space="preserve" text-anchor="middle" x="116.75" y="-840" font-family="Helvetica,sans-Serif" font-size="10.00">_function.h</text>
 </a>
 </g>
 </g>
@@ -107,8 +107,8 @@
 <g id="edge124_Node000001_Node000071" class="edge">
 <title>Node1&#45;&gt;Node71</title>
 <g id="a_edge124_Node000001_Node000071"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M357.63,-912.54C308.05,-899.66 241.75,-882.44 191.57,-869.41"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="192.51,-866.04 181.95,-866.91 190.75,-872.81 192.51,-866.04"/>
+<path fill="none" stroke="#63b8ff" d="M357.57,-912.64C307.75,-899.78 241,-882.56 190.41,-869.51"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="191.58,-866.19 181.02,-867.08 189.83,-872.97 191.58,-866.19"/>
 </a>
 </g>
 </g>
@@ -1667,8 +1667,8 @@
 <g id="edge125_Node000071_Node000062" class="edge">
 <title>Node71&#45;&gt;Node62</title>
 <g id="a_edge125_Node000071_Node000062"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M113.57,-832.31C102.33,-797.19 75.72,-714.02 63.32,-675.28"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="66.67,-674.28 60.29,-665.82 60.01,-676.41 66.67,-674.28"/>
+<path fill="none" stroke="#63b8ff" d="M111.74,-832.31C100.86,-797.19 75.11,-714.02 63.11,-675.28"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="66.48,-674.34 60.18,-665.82 59.79,-676.41 66.48,-674.34"/>
 </a>
 </g>
 </g>

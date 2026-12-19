@@ -1,5 +1,8 @@
 var NAVTREEINDEX134 =
 {
+"signal__catcher_8h.html#a264f6985168e8af9efbdfd700c13a060":[6,0,2,30,202,2],
+"signal__catcher_8h.html#a38f6f1a92c627cb15aae14b888d6e0ae":[6,0,2,30,202,0],
+"signal__catcher_8h.html#aa5451896d7271fc1e41e2609a4ae999f":[6,0,2,30,202,3],
 "signal__catcher_8h.html#ac2fe251653825161c628a05a4ba646c2":[6,0,2,30,202,4],
 "signal__catcher_8h.html#adaf1353fdc4025080123cce151b2d54b":[6,0,2,30,202,1],
 "signal__catcher_8h_source.html":[6,0,2,30,202],
@@ -144,12 +147,12 @@ var NAVTREEINDEX134 =
 "slice_8h.html#adcd383e4726c590807912ee85d92f6bd":[6,0,2,17,51,2],
 "slice_8h.html#ae2d5f6d4003beae5a7ebc218939afbdb":[6,0,2,17,51,5],
 "slice_8h_source.html":[6,0,2,17,51],
-"slice__global__inits_8cpp.html":[6,0,2,16,113],
-"slice__global__inits_8cpp.html#a0ca5308563109e2faa1d5bd90dd3fe66":[6,0,2,16,113,0],
-"slice__global__inits_8cpp_source.html":[6,0,2,16,113],
-"slice__global__inits_8h.html":[6,0,2,16,114],
-"slice__global__inits_8h.html#a0ca5308563109e2faa1d5bd90dd3fe66":[6,0,2,16,114,1],
-"slice__global__inits_8h_source.html":[6,0,2,16,114],
+"slice__global__inits_8cpp.html":[6,0,2,16,114],
+"slice__global__inits_8cpp.html#a0ca5308563109e2faa1d5bd90dd3fe66":[6,0,2,16,114,0],
+"slice__global__inits_8cpp_source.html":[6,0,2,16,114],
+"slice__global__inits_8h.html":[6,0,2,16,115],
+"slice__global__inits_8h.html#a0ca5308563109e2faa1d5bd90dd3fe66":[6,0,2,16,115,1],
+"slice__global__inits_8h_source.html":[6,0,2,16,115],
 "small__map_8h.html":[6,0,2,30,215],
 "small__map_8h_source.html":[6,0,2,30,215],
 "small__shared__n__way__ptr_8h.html":[6,0,2,30,216],
@@ -246,8 +249,5 @@ var NAVTREEINDEX134 =
 "smt__commands_8h.html#a0c210d1b94361689254547c86247c5d3":[6,0,2,27,9,0,2,13],
 "smt__commands_8h_source.html":[6,0,2,27,9,0,2],
 "smt__core__theory_8cpp.html":[6,0,2,27,9,2,4],
-"smt__core__theory_8cpp_source.html":[6,0,2,27,9,2,4],
-"smt__core__theory_8h.html":[6,0,2,27,9,2,5],
-"smt__core__theory_8h_source.html":[6,0,2,27,9,2,5],
-"smt__index_8cpp.html":[6,0,2,27,9,0,3]
+"smt__core__theory_8cpp_source.html":[6,0,2,27,9,2,4]
 };

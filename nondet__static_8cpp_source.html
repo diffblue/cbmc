@@ -111,183 +111,182 @@ $(function(){initNavTree('nondet__static_8cpp_source.html','',''); });
 <div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="preprocessor">#include &lt;<a class="code" href="std__code_8h.html">util/std_code.h</a>&gt;</span></div>
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span> </div>
 <div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="preprocessor">#include &lt;<a class="code" href="goto__model_8h.html">goto-programs/goto_model.h</a>&gt;</span></div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span> </div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="preprocessor">#include &lt;<a class="code" href="static__lifetime__init_8h.html">linking/static_lifetime_init.h</a>&gt;</span></div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span> </div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="preprocessor">#include &lt;regex&gt;</span></div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span></div>
-<div class="foldopen" id="foldopen00036" data-start="{" data-end="}">
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno"><a class="line" href="nondet__static_8cpp.html#a34f2156001911cb67e82a7b3183828c3">   36</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="nondet__static_8cpp.html#a34f2156001911cb67e82a7b3183828c3">is_nondet_initializable_static</a>(</div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>  <span class="keyword">const</span> <a class="code hl_class" href="classsymbol__exprt.html">symbol_exprt</a> &amp;symbol_expr,</div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>  <span class="keyword">const</span> <a class="code hl_class" href="classnamespacet.html">namespacet</a> &amp;ns)</div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>{</div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;<span class="keywordtype">id</span> = symbol_expr.<a class="code hl_function" href="classsymbol__exprt.html#ac83e3934dad7472108fbb9126cad96ef">identifier</a>();</div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span> </div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>  <span class="comment">// is it a __CPROVER_* variable?</span></div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>  <span class="keywordflow">if</span>(<span class="keywordtype">id</span>.starts_with(<a class="code hl_define" href="cprover__prefix_8h.html#a5f537726f4fcb4d977cbd151c99a39df">CPROVER_PREFIX</a>))</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span> </div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>  <span class="comment">// variable not in symbol table such as symex variable?</span></div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>  <span class="keywordflow">if</span>(!ns.<a class="code hl_function" href="classnamespacet.html#a967e22662cc0ac50ed5df75b48061d6a">get_symbol_table</a>().<a class="code hl_function" href="classsymbol__table__baset.html#ac8982a03617781cd0b38cc32c49110f5">has_symbol</a>(<span class="keywordtype">id</span>))</div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span> </div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>  <span class="keyword">const</span> <a class="code hl_class" href="classsymbolt.html">symbolt</a> &amp;symbol = ns.<a class="code hl_function" href="classnamespacet.html#a564f54a32d91e10781812a6681e62c39">lookup</a>(<span class="keywordtype">id</span>);</div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span> </div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>  <span class="comment">// is the symbol explicitly marked as not to be nondet initialized?</span></div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>  <span class="keywordflow">if</span>(symbol.<a class="code hl_variable" href="classsymbolt.html#ae9f24768cf9a0096bc3a9163a9662bdd">value</a>.<a class="code hl_function" href="classirept.html#a030ec896c0bc2a939c90834d0fb4cbc1">get_bool</a>(ID_C_no_nondet_initialization))</div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>  {</div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>  }</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span> </div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>  <span class="comment">// is the type explicitly marked as not to be nondet initialized?</span></div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>  <span class="keywordflow">if</span>(symbol.<a class="code hl_variable" href="classsymbolt.html#ab2a27b105ccbeb19c64265c09198bb17">type</a>.<a class="code hl_function" href="classirept.html#a030ec896c0bc2a939c90834d0fb4cbc1">get_bool</a>(ID_C_no_nondet_initialization))</div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span> </div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>  <span class="comment">// is the type explicitly marked as not to be initialized?</span></div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>  <span class="keywordflow">if</span>(symbol.<a class="code hl_variable" href="classsymbolt.html#ab2a27b105ccbeb19c64265c09198bb17">type</a>.<a class="code hl_function" href="classirept.html#a030ec896c0bc2a939c90834d0fb4cbc1">get_bool</a>(ID_C_no_initialization_required))</div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span> </div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>  <span class="comment">// static lifetime?</span></div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>  <span class="keywordflow">if</span>(!symbol.<a class="code hl_variable" href="classsymbolt.html#a6317578dd5e0ea50e815d1ee89b4f3f8">is_static_lifetime</a>)</div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span> </div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>  <span class="comment">// constant?</span></div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>  <span class="keywordflow">return</span> !<a class="code hl_function" href="std__types_8cpp.html#a18e4a59ae2eb98714160959b789312a3">is_constant_or_has_constant_components</a>(symbol_expr.<a class="code hl_function" href="classexprt.html#aaa42a73726d07e9a03fb51e14bb4ac16">type</a>(), ns) &amp;&amp;</div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>         !<a class="code hl_function" href="std__types_8cpp.html#a18e4a59ae2eb98714160959b789312a3">is_constant_or_has_constant_components</a>(symbol.<a class="code hl_variable" href="classsymbolt.html#ab2a27b105ccbeb19c64265c09198bb17">type</a>, ns);</div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>}</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="preprocessor">#include &lt;<a class="code" href="initialize__function_8h.html">goto-programs/initialize_function.h</a>&gt;</span></div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span> </div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span><span class="preprocessor">#include &lt;regex&gt;</span></div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span></div>
+<div class="foldopen" id="foldopen00035" data-start="{" data-end="}">
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno"><a class="line" href="nondet__static_8cpp.html#a34f2156001911cb67e82a7b3183828c3">   35</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="nondet__static_8cpp.html#a34f2156001911cb67e82a7b3183828c3">is_nondet_initializable_static</a>(</div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>  <span class="keyword">const</span> <a class="code hl_class" href="classsymbol__exprt.html">symbol_exprt</a> &amp;symbol_expr,</div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>  <span class="keyword">const</span> <a class="code hl_class" href="classnamespacet.html">namespacet</a> &amp;ns)</div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>{</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;<span class="keywordtype">id</span> = symbol_expr.<a class="code hl_function" href="classsymbol__exprt.html#ac83e3934dad7472108fbb9126cad96ef">identifier</a>();</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span> </div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>  <span class="comment">// is it a __CPROVER_* variable?</span></div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>  <span class="keywordflow">if</span>(<span class="keywordtype">id</span>.starts_with(<a class="code hl_define" href="cprover__prefix_8h.html#a5f537726f4fcb4d977cbd151c99a39df">CPROVER_PREFIX</a>))</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span> </div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>  <span class="comment">// variable not in symbol table such as symex variable?</span></div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>  <span class="keywordflow">if</span>(!ns.<a class="code hl_function" href="classnamespacet.html#a967e22662cc0ac50ed5df75b48061d6a">get_symbol_table</a>().<a class="code hl_function" href="classsymbol__table__baset.html#ac8982a03617781cd0b38cc32c49110f5">has_symbol</a>(<span class="keywordtype">id</span>))</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span> </div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>  <span class="keyword">const</span> <a class="code hl_class" href="classsymbolt.html">symbolt</a> &amp;symbol = ns.<a class="code hl_function" href="classnamespacet.html#a564f54a32d91e10781812a6681e62c39">lookup</a>(<span class="keywordtype">id</span>);</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span> </div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>  <span class="comment">// is the symbol explicitly marked as not to be nondet initialized?</span></div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>  <span class="keywordflow">if</span>(symbol.<a class="code hl_variable" href="classsymbolt.html#ae9f24768cf9a0096bc3a9163a9662bdd">value</a>.<a class="code hl_function" href="classirept.html#a030ec896c0bc2a939c90834d0fb4cbc1">get_bool</a>(ID_C_no_nondet_initialization))</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>  {</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>  }</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span> </div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>  <span class="comment">// is the type explicitly marked as not to be nondet initialized?</span></div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>  <span class="keywordflow">if</span>(symbol.<a class="code hl_variable" href="classsymbolt.html#ab2a27b105ccbeb19c64265c09198bb17">type</a>.<a class="code hl_function" href="classirept.html#a030ec896c0bc2a939c90834d0fb4cbc1">get_bool</a>(ID_C_no_nondet_initialization))</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span> </div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>  <span class="comment">// is the type explicitly marked as not to be initialized?</span></div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>  <span class="keywordflow">if</span>(symbol.<a class="code hl_variable" href="classsymbolt.html#ab2a27b105ccbeb19c64265c09198bb17">type</a>.<a class="code hl_function" href="classirept.html#a030ec896c0bc2a939c90834d0fb4cbc1">get_bool</a>(ID_C_no_initialization_required))</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span> </div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>  <span class="comment">// static lifetime?</span></div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>  <span class="keywordflow">if</span>(!symbol.<a class="code hl_variable" href="classsymbolt.html#a6317578dd5e0ea50e815d1ee89b4f3f8">is_static_lifetime</a>)</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span> </div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>  <span class="comment">// constant?</span></div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>  <span class="keywordflow">return</span> !<a class="code hl_function" href="std__types_8cpp.html#a18e4a59ae2eb98714160959b789312a3">is_constant_or_has_constant_components</a>(symbol_expr.<a class="code hl_function" href="classexprt.html#aaa42a73726d07e9a03fb51e14bb4ac16">type</a>(), ns) &amp;&amp;</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>         !<a class="code hl_function" href="std__types_8cpp.html#a18e4a59ae2eb98714160959b789312a3">is_constant_or_has_constant_components</a>(symbol.<a class="code hl_variable" href="classsymbolt.html#ab2a27b105ccbeb19c64265c09198bb17">type</a>, ns);</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>}</div>
 </div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span></div>
-<div class="foldopen" id="foldopen00083" data-start="{" data-end="}">
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno"><a class="line" href="nondet__static_8cpp.html#a743e38643a739320eb740cb4dd51f385">   83</a></span><span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code hl_function" href="nondet__static_8cpp.html#a743e38643a739320eb740cb4dd51f385">nondet_static</a>(</div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>  <span class="keyword">const</span> <a class="code hl_class" href="classnamespacet.html">namespacet</a> &amp;ns,</div>
-<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>  <a class="code hl_class" href="classgoto__modelt.html">goto_modelt</a> &amp;goto_model,</div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;fct_name)</div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>{</div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>  goto_functionst::function_mapt::iterator fct_entry =</div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>    goto_model.<a class="code hl_variable" href="classgoto__modelt.html#ae63ccd9b824a94422f0bcead059bcaa2">goto_functions</a>.<a class="code hl_variable" href="classgoto__functionst.html#a749020112f81660d0cd07a2cb2201cb9">function_map</a>.find(fct_name);</div>
-<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>  <a class="code hl_define" href="src_2util_2invariant_8h.html#a3846e19582b97ae45a1650a541cac0a2">CHECK_RETURN</a>(fct_entry != goto_model.<a class="code hl_variable" href="classgoto__modelt.html#ae63ccd9b824a94422f0bcead059bcaa2">goto_functions</a>.<a class="code hl_variable" href="classgoto__functionst.html#a749020112f81660d0cd07a2cb2201cb9">function_map</a>.end());</div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span> </div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>  <a class="code hl_class" href="classgoto__programt.html">goto_programt</a> &amp;init = fct_entry-&gt;second.body;</div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span> </div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>  <span class="keywordflow">for</span>(<span class="keyword">auto</span> &amp;instruction : init.<a class="code hl_variable" href="classgoto__programt.html#a02da75dda2bb6a101b93ebbca2e01ea1">instructions</a>)</div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>  {</div>
-<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>    <span class="keywordflow">if</span>(instruction.is_assign())</div>
-<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>    {</div>
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>      <span class="keyword">const</span> <a class="code hl_class" href="classsymbol__exprt.html">symbol_exprt</a> sym =</div>
-<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>        <a class="code hl_function" href="std__expr_8h.html#ab73d10aafcdec6cfd5992704af55dd51">to_symbol_expr</a>(<a class="code hl_function" href="as__const_8h.html#af961234674de4b5c069792b1893008a1">as_const</a>(instruction).assign_lhs());</div>
-<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span> </div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>      <span class="keywordflow">if</span>(<a class="code hl_function" href="nondet__static_8cpp.html#a34f2156001911cb67e82a7b3183828c3">is_nondet_initializable_static</a>(sym, ns))</div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>      {</div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>        <a class="code hl_class" href="classside__effect__expr__nondett.html">side_effect_expr_nondett</a> nondet{</div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>          sym.<a class="code hl_function" href="classexprt.html#aaa42a73726d07e9a03fb51e14bb4ac16">type</a>(), instruction.<a class="code hl_function" href="classtypet.html#a7933f9df2d8c2e6118fd81b5eec552e6">source_location</a>()};</div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>        instruction.assign_rhs_nonconst() = nondet;</div>
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>        goto_model.<a class="code hl_variable" href="classgoto__modelt.html#aa4063c1728aada83299deb1296363803">symbol_table</a>.<a class="code hl_function" href="classsymbol__table__baset.html#a1bd5ef2a4f8922f3578a4576dc168283">get_writeable_ref</a>(sym.<a class="code hl_function" href="classsymbol__exprt.html#ac83e3934dad7472108fbb9126cad96ef">identifier</a>()).<a class="code hl_variable" href="classsymbolt.html#ae9f24768cf9a0096bc3a9163a9662bdd">value</a> =</div>
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>          nondet;</div>
-<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>      }</div>
-<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>    }</div>
-<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>    <span class="keywordflow">else</span> <span class="keywordflow">if</span>(instruction.is_function_call())</div>
-<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>    {</div>
-<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>      <span class="keyword">const</span> <a class="code hl_class" href="classsymbol__exprt.html">symbol_exprt</a> &amp;fsym = <a class="code hl_function" href="std__expr_8h.html#ab73d10aafcdec6cfd5992704af55dd51">to_symbol_expr</a>(instruction.call_function());</div>
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span> </div>
-<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>      <span class="comment">// see cpp/cpp_typecheck.cpp, which creates initialization functions</span></div>
-<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>      <span class="keywordflow">if</span>(fsym.<a class="code hl_function" href="classsymbol__exprt.html#ac83e3934dad7472108fbb9126cad96ef">identifier</a>().starts_with(<span class="stringliteral">&quot;#cpp_dynamic_initialization#&quot;</span>))</div>
-<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>      {</div>
-<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>        <a class="code hl_function" href="nondet__static_8cpp.html#a743e38643a739320eb740cb4dd51f385">nondet_static</a>(ns, goto_model, fsym.<a class="code hl_function" href="classsymbol__exprt.html#ac83e3934dad7472108fbb9126cad96ef">identifier</a>());</div>
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>      }</div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>    }</div>
-<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>  }</div>
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span> </div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>  <span class="comment">// update counters etc.</span></div>
-<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>  goto_model.<a class="code hl_variable" href="classgoto__modelt.html#ae63ccd9b824a94422f0bcead059bcaa2">goto_functions</a>.<a class="code hl_function" href="classgoto__functionst.html#ab0e44849e3d2a7afe582edb65c726b7e">update</a>();</div>
-<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>}</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span></div>
+<div class="foldopen" id="foldopen00082" data-start="{" data-end="}">
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno"><a class="line" href="nondet__static_8cpp.html#a743e38643a739320eb740cb4dd51f385">   82</a></span><span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code hl_function" href="nondet__static_8cpp.html#a743e38643a739320eb740cb4dd51f385">nondet_static</a>(</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>  <span class="keyword">const</span> <a class="code hl_class" href="classnamespacet.html">namespacet</a> &amp;ns,</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>  <a class="code hl_class" href="classgoto__modelt.html">goto_modelt</a> &amp;goto_model,</div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;fct_name)</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>{</div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>  goto_functionst::function_mapt::iterator fct_entry =</div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>    goto_model.<a class="code hl_variable" href="classgoto__modelt.html#ae63ccd9b824a94422f0bcead059bcaa2">goto_functions</a>.<a class="code hl_variable" href="classgoto__functionst.html#a749020112f81660d0cd07a2cb2201cb9">function_map</a>.find(fct_name);</div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>  <a class="code hl_define" href="src_2util_2invariant_8h.html#a3846e19582b97ae45a1650a541cac0a2">CHECK_RETURN</a>(fct_entry != goto_model.<a class="code hl_variable" href="classgoto__modelt.html#ae63ccd9b824a94422f0bcead059bcaa2">goto_functions</a>.<a class="code hl_variable" href="classgoto__functionst.html#a749020112f81660d0cd07a2cb2201cb9">function_map</a>.end());</div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span> </div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>  <a class="code hl_class" href="classgoto__programt.html">goto_programt</a> &amp;init = fct_entry-&gt;second.body;</div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span> </div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>  <span class="keywordflow">for</span>(<span class="keyword">auto</span> &amp;instruction : init.<a class="code hl_variable" href="classgoto__programt.html#a02da75dda2bb6a101b93ebbca2e01ea1">instructions</a>)</div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>  {</div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>    <span class="keywordflow">if</span>(instruction.is_assign())</div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>    {</div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>      <span class="keyword">const</span> <a class="code hl_class" href="classsymbol__exprt.html">symbol_exprt</a> sym =</div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>        <a class="code hl_function" href="std__expr_8h.html#ab73d10aafcdec6cfd5992704af55dd51">to_symbol_expr</a>(<a class="code hl_function" href="as__const_8h.html#af961234674de4b5c069792b1893008a1">as_const</a>(instruction).assign_lhs());</div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span> </div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>      <span class="keywordflow">if</span>(<a class="code hl_function" href="nondet__static_8cpp.html#a34f2156001911cb67e82a7b3183828c3">is_nondet_initializable_static</a>(sym, ns))</div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>      {</div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>        <a class="code hl_class" href="classside__effect__expr__nondett.html">side_effect_expr_nondett</a> nondet{</div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>          sym.<a class="code hl_function" href="classexprt.html#aaa42a73726d07e9a03fb51e14bb4ac16">type</a>(), instruction.<a class="code hl_function" href="classtypet.html#a7933f9df2d8c2e6118fd81b5eec552e6">source_location</a>()};</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>        instruction.assign_rhs_nonconst() = nondet;</div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>        goto_model.<a class="code hl_variable" href="classgoto__modelt.html#aa4063c1728aada83299deb1296363803">symbol_table</a>.<a class="code hl_function" href="classsymbol__table__baset.html#a1bd5ef2a4f8922f3578a4576dc168283">get_writeable_ref</a>(sym.<a class="code hl_function" href="classsymbol__exprt.html#ac83e3934dad7472108fbb9126cad96ef">identifier</a>()).<a class="code hl_variable" href="classsymbolt.html#ae9f24768cf9a0096bc3a9163a9662bdd">value</a> =</div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>          nondet;</div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>      }</div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>    }</div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>    <span class="keywordflow">else</span> <span class="keywordflow">if</span>(instruction.is_function_call())</div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>    {</div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>      <span class="keyword">const</span> <a class="code hl_class" href="classsymbol__exprt.html">symbol_exprt</a> &amp;fsym = <a class="code hl_function" href="std__expr_8h.html#ab73d10aafcdec6cfd5992704af55dd51">to_symbol_expr</a>(instruction.call_function());</div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span> </div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>      <span class="comment">// see cpp/cpp_typecheck.cpp, which creates initialization functions</span></div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>      <span class="keywordflow">if</span>(fsym.<a class="code hl_function" href="classsymbol__exprt.html#ac83e3934dad7472108fbb9126cad96ef">identifier</a>().starts_with(<span class="stringliteral">&quot;#cpp_dynamic_initialization#&quot;</span>))</div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>      {</div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>        <a class="code hl_function" href="nondet__static_8cpp.html#a743e38643a739320eb740cb4dd51f385">nondet_static</a>(ns, goto_model, fsym.<a class="code hl_function" href="classsymbol__exprt.html#ac83e3934dad7472108fbb9126cad96ef">identifier</a>());</div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>      }</div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>    }</div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>  }</div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span> </div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>  <span class="comment">// update counters etc.</span></div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>  goto_model.<a class="code hl_variable" href="classgoto__modelt.html#ae63ccd9b824a94422f0bcead059bcaa2">goto_functions</a>.<a class="code hl_function" href="classgoto__functionst.html#ab0e44849e3d2a7afe582edb65c726b7e">update</a>();</div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>}</div>
 </div>
-<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span></div>
-<div class="foldopen" id="foldopen00131" data-start="{" data-end="}">
-<div class="line"><a id="l00131" name="l00131"></a><span class="lineno"><a class="line" href="nondet__static_8cpp.html#a1579d8c541b56c3455e8df6212039f7d">  131</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="nondet__static_8cpp.html#a743e38643a739320eb740cb4dd51f385">nondet_static</a>(<a class="code hl_class" href="classgoto__modelt.html">goto_modelt</a> &amp;goto_model)</div>
-<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>{</div>
-<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>  <span class="keyword">const</span> <a class="code hl_class" href="classnamespacet.html">namespacet</a> ns(goto_model.<a class="code hl_variable" href="classgoto__modelt.html#aa4063c1728aada83299deb1296363803">symbol_table</a>);</div>
-<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>  <a class="code hl_function" href="nondet__static_8cpp.html#a743e38643a739320eb740cb4dd51f385">nondet_static</a>(ns, goto_model, <a class="code hl_define" href="static__lifetime__init_8h.html#a2f0ae8a1c812a7205d351da820888c98">INITIALIZE_FUNCTION</a>);</div>
-<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>}</div>
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span></div>
+<div class="foldopen" id="foldopen00130" data-start="{" data-end="}">
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno"><a class="line" href="nondet__static_8cpp.html#a1579d8c541b56c3455e8df6212039f7d">  130</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="nondet__static_8cpp.html#a743e38643a739320eb740cb4dd51f385">nondet_static</a>(<a class="code hl_class" href="classgoto__modelt.html">goto_modelt</a> &amp;goto_model)</div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>{</div>
+<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>  <span class="keyword">const</span> <a class="code hl_class" href="classnamespacet.html">namespacet</a> ns(goto_model.<a class="code hl_variable" href="classgoto__modelt.html#aa4063c1728aada83299deb1296363803">symbol_table</a>);</div>
+<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>  <a class="code hl_function" href="nondet__static_8cpp.html#a743e38643a739320eb740cb4dd51f385">nondet_static</a>(ns, goto_model, <a class="code hl_define" href="initialize__function_8h.html#a2f0ae8a1c812a7205d351da820888c98">INITIALIZE_FUNCTION</a>);</div>
+<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>}</div>
 </div>
-<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span></div>
-<div class="foldopen" id="foldopen00143" data-start="{" data-end="}">
-<div class="line"><a id="l00143" name="l00143"></a><span class="lineno"><a class="line" href="nondet__static_8cpp.html#a67b45e04cb643457a60313cf2da08605">  143</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="nondet__static_8cpp.html#a743e38643a739320eb740cb4dd51f385">nondet_static</a>(</div>
-<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>  <a class="code hl_class" href="classgoto__modelt.html">goto_modelt</a> &amp;goto_model,</div>
-<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>  <span class="keyword">const</span> std::set&lt;std::string&gt; &amp;except_values)</div>
-<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>{</div>
-<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>  <span class="keyword">const</span> <a class="code hl_class" href="classnamespacet.html">namespacet</a> ns(goto_model.<a class="code hl_variable" href="classgoto__modelt.html#aa4063c1728aada83299deb1296363803">symbol_table</a>);</div>
-<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>  std::set&lt;std::string&gt; to_exclude;</div>
-<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span> </div>
-<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>  <span class="keywordflow">for</span>(<span class="keyword">auto</span> <span class="keyword">const</span> &amp;except : except_values)</div>
-<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>  {</div>
-<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>    <span class="keyword">const</span> <span class="keywordtype">bool</span> file_prefix_found = except.find(<span class="stringliteral">&quot;:&quot;</span>) != std::string::npos;</div>
-<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span> </div>
-<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>    <span class="keywordflow">if</span>(file_prefix_found)</div>
-<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>    {</div>
-<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>      to_exclude.insert(except);</div>
-<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>      <span class="keywordflow">if</span>(<a class="code hl_function" href="converter_8cpp.html#ad8e2b943a39300fa9ca5cd4b40266848">has_prefix</a>(except, <span class="stringliteral">&quot;./&quot;</span>))</div>
-<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>      {</div>
-<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>        to_exclude.insert(except.substr(2, except.length() - 2));</div>
-<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>      }</div>
-<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>      <span class="keywordflow">else</span></div>
-<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>      {</div>
-<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>        to_exclude.insert(<span class="stringliteral">&quot;./&quot;</span> + except);</div>
-<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>      }</div>
-<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>    }</div>
-<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>    <span class="keywordflow">else</span></div>
-<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>    {</div>
-<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>      <a class="code hl_typedef" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> symbol_name(except);</div>
-<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>      <a class="code hl_class" href="classsymbolt.html">symbolt</a> lookup_results = ns.<a class="code hl_function" href="classnamespacet.html#a564f54a32d91e10781812a6681e62c39">lookup</a>(symbol_name);</div>
-<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>      to_exclude.insert(</div>
-<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>        <a class="code hl_function" href="irep_8h.html#ac5e91c37aa36daafdb4168bd34a42ced">id2string</a>(lookup_results.<a class="code hl_variable" href="classsymbolt.html#a8a5e457ca222a34e8930b9f09c805124">location</a>.<a class="code hl_function" href="classsource__locationt.html#a756e0ce5326c85392a09c0b533163d37">get_file</a>()) + <span class="stringliteral">&quot;:&quot;</span> + except);</div>
-<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>    }</div>
-<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>  }</div>
-<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span> </div>
-<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>  <a class="code hl_class" href="classsymbol__tablet.html">symbol_tablet</a> &amp;symbol_table = goto_model.<a class="code hl_variable" href="classgoto__modelt.html#aa4063c1728aada83299deb1296363803">symbol_table</a>;</div>
-<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span> </div>
-<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>  <span class="keywordflow">for</span>(<a class="code hl_class" href="classsymbol__table__baset_1_1iteratort.html">symbol_tablet::iteratort</a> symbol_it = symbol_table.<a class="code hl_function" href="classsymbol__tablet.html#a37f5fc099e1a366d89564aaa3b1f51a4">begin</a>();</div>
-<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>      symbol_it != symbol_table.<a class="code hl_function" href="classsymbol__tablet.html#ae1a1ccd9256b23858358c9c7d579756e">end</a>();</div>
-<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>      symbol_it++)</div>
-<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>  {</div>
-<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>    <a class="code hl_class" href="classsymbolt.html">symbolt</a> &amp;symbol = symbol_it.get_writeable_symbol();</div>
-<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>    std::string qualified_name = <a class="code hl_function" href="irep_8h.html#ac5e91c37aa36daafdb4168bd34a42ced">id2string</a>(symbol.<a class="code hl_variable" href="classsymbolt.html#a8a5e457ca222a34e8930b9f09c805124">location</a>.<a class="code hl_function" href="classsource__locationt.html#a756e0ce5326c85392a09c0b533163d37">get_file</a>()) + <span class="stringliteral">&quot;:&quot;</span> +</div>
-<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>                                 <a class="code hl_function" href="irep_8h.html#ac5e91c37aa36daafdb4168bd34a42ced">id2string</a>(symbol.<a class="code hl_function" href="classsymbolt.html#ad93fcfec5558365207cb875dc0ec6848">display_name</a>());</div>
-<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>    <span class="keywordflow">if</span>(to_exclude.find(qualified_name) != to_exclude.end())</div>
-<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>    {</div>
-<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>      symbol.<a class="code hl_variable" href="classsymbolt.html#ae9f24768cf9a0096bc3a9163a9662bdd">value</a>.<a class="code hl_function" href="classirept.html#a5bdc635315eaaa92f3a0560c91b0d53a">set</a>(ID_C_no_nondet_initialization, 1);</div>
-<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>    }</div>
-<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>    <span class="keywordflow">else</span> <span class="keywordflow">if</span>(<a class="code hl_function" href="nondet__static_8cpp.html#a34f2156001911cb67e82a7b3183828c3">is_nondet_initializable_static</a>(symbol.<a class="code hl_function" href="classsymbolt.html#a9de2ce93a8d7b742d0d057110832c432">symbol_expr</a>(), ns))</div>
-<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>    {</div>
-<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>      symbol.<a class="code hl_variable" href="classsymbolt.html#ae9f24768cf9a0096bc3a9163a9662bdd">value</a> = <a class="code hl_class" href="classside__effect__expr__nondett.html">side_effect_expr_nondett</a>(symbol.<a class="code hl_variable" href="classsymbolt.html#ab2a27b105ccbeb19c64265c09198bb17">type</a>, symbol.<a class="code hl_variable" href="classsymbolt.html#a8a5e457ca222a34e8930b9f09c805124">location</a>);</div>
-<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>    }</div>
-<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>  }</div>
-<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span> </div>
-<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>  <a class="code hl_function" href="nondet__static_8cpp.html#a743e38643a739320eb740cb4dd51f385">nondet_static</a>(ns, goto_model, <a class="code hl_define" href="static__lifetime__init_8h.html#a2f0ae8a1c812a7205d351da820888c98">INITIALIZE_FUNCTION</a>);</div>
-<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>}</div>
+<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span></div>
+<div class="foldopen" id="foldopen00142" data-start="{" data-end="}">
+<div class="line"><a id="l00142" name="l00142"></a><span class="lineno"><a class="line" href="nondet__static_8cpp.html#a67b45e04cb643457a60313cf2da08605">  142</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="nondet__static_8cpp.html#a743e38643a739320eb740cb4dd51f385">nondet_static</a>(</div>
+<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>  <a class="code hl_class" href="classgoto__modelt.html">goto_modelt</a> &amp;goto_model,</div>
+<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>  <span class="keyword">const</span> std::set&lt;std::string&gt; &amp;except_values)</div>
+<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>{</div>
+<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>  <span class="keyword">const</span> <a class="code hl_class" href="classnamespacet.html">namespacet</a> ns(goto_model.<a class="code hl_variable" href="classgoto__modelt.html#aa4063c1728aada83299deb1296363803">symbol_table</a>);</div>
+<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>  std::set&lt;std::string&gt; to_exclude;</div>
+<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span> </div>
+<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>  <span class="keywordflow">for</span>(<span class="keyword">auto</span> <span class="keyword">const</span> &amp;except : except_values)</div>
+<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>  {</div>
+<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>    <span class="keyword">const</span> <span class="keywordtype">bool</span> file_prefix_found = except.find(<span class="stringliteral">&quot;:&quot;</span>) != std::string::npos;</div>
+<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span> </div>
+<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>    <span class="keywordflow">if</span>(file_prefix_found)</div>
+<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>    {</div>
+<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>      to_exclude.insert(except);</div>
+<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>      <span class="keywordflow">if</span>(<a class="code hl_function" href="converter_8cpp.html#ad8e2b943a39300fa9ca5cd4b40266848">has_prefix</a>(except, <span class="stringliteral">&quot;./&quot;</span>))</div>
+<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>      {</div>
+<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>        to_exclude.insert(except.substr(2, except.length() - 2));</div>
+<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>      }</div>
+<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>      <span class="keywordflow">else</span></div>
+<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>      {</div>
+<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>        to_exclude.insert(<span class="stringliteral">&quot;./&quot;</span> + except);</div>
+<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>      }</div>
+<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>    }</div>
+<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>    <span class="keywordflow">else</span></div>
+<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>    {</div>
+<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>      <a class="code hl_typedef" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> symbol_name(except);</div>
+<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>      <a class="code hl_class" href="classsymbolt.html">symbolt</a> lookup_results = ns.<a class="code hl_function" href="classnamespacet.html#a564f54a32d91e10781812a6681e62c39">lookup</a>(symbol_name);</div>
+<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>      to_exclude.insert(</div>
+<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>        <a class="code hl_function" href="irep_8h.html#ac5e91c37aa36daafdb4168bd34a42ced">id2string</a>(lookup_results.<a class="code hl_variable" href="classsymbolt.html#a8a5e457ca222a34e8930b9f09c805124">location</a>.<a class="code hl_function" href="classsource__locationt.html#a756e0ce5326c85392a09c0b533163d37">get_file</a>()) + <span class="stringliteral">&quot;:&quot;</span> + except);</div>
+<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>    }</div>
+<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>  }</div>
+<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span> </div>
+<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>  <a class="code hl_class" href="classsymbol__tablet.html">symbol_tablet</a> &amp;symbol_table = goto_model.<a class="code hl_variable" href="classgoto__modelt.html#aa4063c1728aada83299deb1296363803">symbol_table</a>;</div>
+<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span> </div>
+<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>  <span class="keywordflow">for</span>(<a class="code hl_class" href="classsymbol__table__baset_1_1iteratort.html">symbol_tablet::iteratort</a> symbol_it = symbol_table.<a class="code hl_function" href="classsymbol__tablet.html#a37f5fc099e1a366d89564aaa3b1f51a4">begin</a>();</div>
+<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>      symbol_it != symbol_table.<a class="code hl_function" href="classsymbol__tablet.html#ae1a1ccd9256b23858358c9c7d579756e">end</a>();</div>
+<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>      symbol_it++)</div>
+<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>  {</div>
+<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>    <a class="code hl_class" href="classsymbolt.html">symbolt</a> &amp;symbol = symbol_it.get_writeable_symbol();</div>
+<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>    std::string qualified_name = <a class="code hl_function" href="irep_8h.html#ac5e91c37aa36daafdb4168bd34a42ced">id2string</a>(symbol.<a class="code hl_variable" href="classsymbolt.html#a8a5e457ca222a34e8930b9f09c805124">location</a>.<a class="code hl_function" href="classsource__locationt.html#a756e0ce5326c85392a09c0b533163d37">get_file</a>()) + <span class="stringliteral">&quot;:&quot;</span> +</div>
+<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>                                 <a class="code hl_function" href="irep_8h.html#ac5e91c37aa36daafdb4168bd34a42ced">id2string</a>(symbol.<a class="code hl_function" href="classsymbolt.html#ad93fcfec5558365207cb875dc0ec6848">display_name</a>());</div>
+<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>    <span class="keywordflow">if</span>(to_exclude.find(qualified_name) != to_exclude.end())</div>
+<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>    {</div>
+<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>      symbol.<a class="code hl_variable" href="classsymbolt.html#ae9f24768cf9a0096bc3a9163a9662bdd">value</a>.<a class="code hl_function" href="classirept.html#a5bdc635315eaaa92f3a0560c91b0d53a">set</a>(ID_C_no_nondet_initialization, 1);</div>
+<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>    }</div>
+<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>    <span class="keywordflow">else</span> <span class="keywordflow">if</span>(<a class="code hl_function" href="nondet__static_8cpp.html#a34f2156001911cb67e82a7b3183828c3">is_nondet_initializable_static</a>(symbol.<a class="code hl_function" href="classsymbolt.html#a9de2ce93a8d7b742d0d057110832c432">symbol_expr</a>(), ns))</div>
+<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>    {</div>
+<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>      symbol.<a class="code hl_variable" href="classsymbolt.html#ae9f24768cf9a0096bc3a9163a9662bdd">value</a> = <a class="code hl_class" href="classside__effect__expr__nondett.html">side_effect_expr_nondett</a>(symbol.<a class="code hl_variable" href="classsymbolt.html#ab2a27b105ccbeb19c64265c09198bb17">type</a>, symbol.<a class="code hl_variable" href="classsymbolt.html#a8a5e457ca222a34e8930b9f09c805124">location</a>);</div>
+<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>    }</div>
+<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>  }</div>
+<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span> </div>
+<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span>  <a class="code hl_function" href="nondet__static_8cpp.html#a743e38643a739320eb740cb4dd51f385">nondet_static</a>(ns, goto_model, <a class="code hl_define" href="initialize__function_8h.html#a2f0ae8a1c812a7205d351da820888c98">INITIALIZE_FUNCTION</a>);</div>
+<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>}</div>
 </div>
-<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span></div>
-<div class="foldopen" id="foldopen00203" data-start="{" data-end="}">
-<div class="line"><a id="l00203" name="l00203"></a><span class="lineno"><a class="line" href="nondet__static_8cpp.html#a15f41649a8405317b77113d47bafb36d">  203</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="nondet__static_8cpp.html#a15f41649a8405317b77113d47bafb36d">nondet_static_matching</a>(<a class="code hl_class" href="classgoto__modelt.html">goto_modelt</a> &amp;goto_model, <span class="keyword">const</span> std::string &amp;regex)</div>
-<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>{</div>
-<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>  <span class="keyword">const</span> <span class="keyword">auto</span> regex_matcher = std::regex(regex);</div>
-<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>  <a class="code hl_class" href="classsymbol__tablet.html">symbol_tablet</a> &amp;symbol_table = goto_model.<a class="code hl_variable" href="classgoto__modelt.html#aa4063c1728aada83299deb1296363803">symbol_table</a>;</div>
-<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span> </div>
-<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>  <span class="keywordflow">for</span>(<a class="code hl_class" href="classsymbol__table__baset_1_1iteratort.html">symbol_tablet::iteratort</a> symbol_it = symbol_table.<a class="code hl_function" href="classsymbol__tablet.html#a37f5fc099e1a366d89564aaa3b1f51a4">begin</a>();</div>
-<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>      symbol_it != symbol_table.<a class="code hl_function" href="classsymbol__tablet.html#ae1a1ccd9256b23858358c9c7d579756e">end</a>();</div>
-<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>      symbol_it++)</div>
-<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>  {</div>
-<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>    <a class="code hl_class" href="classsymbolt.html">symbolt</a> &amp;symbol = symbol_it.get_writeable_symbol();</div>
-<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>    std::string qualified_name = <a class="code hl_function" href="irep_8h.html#ac5e91c37aa36daafdb4168bd34a42ced">id2string</a>(symbol.<a class="code hl_variable" href="classsymbolt.html#a8a5e457ca222a34e8930b9f09c805124">location</a>.<a class="code hl_function" href="classsource__locationt.html#a756e0ce5326c85392a09c0b533163d37">get_file</a>()) + <span class="stringliteral">&quot;:&quot;</span> +</div>
-<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>                                 <a class="code hl_function" href="irep_8h.html#ac5e91c37aa36daafdb4168bd34a42ced">id2string</a>(symbol.<a class="code hl_function" href="classsymbolt.html#ad93fcfec5558365207cb875dc0ec6848">display_name</a>());</div>
-<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>    <span class="keywordflow">if</span>(!std::regex_match(qualified_name, regex_matcher))</div>
-<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>    {</div>
-<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>      symbol.<a class="code hl_variable" href="classsymbolt.html#ae9f24768cf9a0096bc3a9163a9662bdd">value</a>.<a class="code hl_function" href="classirept.html#a5bdc635315eaaa92f3a0560c91b0d53a">set</a>(ID_C_no_nondet_initialization, 1);</div>
-<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>    }</div>
-<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>  }</div>
-<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span> </div>
-<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>  <span class="keyword">const</span> <a class="code hl_class" href="classnamespacet.html">namespacet</a> ns(goto_model.<a class="code hl_variable" href="classgoto__modelt.html#aa4063c1728aada83299deb1296363803">symbol_table</a>);</div>
-<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>  <a class="code hl_function" href="nondet__static_8cpp.html#a743e38643a739320eb740cb4dd51f385">nondet_static</a>(ns, goto_model, <a class="code hl_define" href="static__lifetime__init_8h.html#a2f0ae8a1c812a7205d351da820888c98">INITIALIZE_FUNCTION</a>);</div>
-<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>}</div>
+<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span></div>
+<div class="foldopen" id="foldopen00202" data-start="{" data-end="}">
+<div class="line"><a id="l00202" name="l00202"></a><span class="lineno"><a class="line" href="nondet__static_8cpp.html#a15f41649a8405317b77113d47bafb36d">  202</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="nondet__static_8cpp.html#a15f41649a8405317b77113d47bafb36d">nondet_static_matching</a>(<a class="code hl_class" href="classgoto__modelt.html">goto_modelt</a> &amp;goto_model, <span class="keyword">const</span> std::string &amp;regex)</div>
+<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>{</div>
+<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>  <span class="keyword">const</span> <span class="keyword">auto</span> regex_matcher = std::regex(regex);</div>
+<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>  <a class="code hl_class" href="classsymbol__tablet.html">symbol_tablet</a> &amp;symbol_table = goto_model.<a class="code hl_variable" href="classgoto__modelt.html#aa4063c1728aada83299deb1296363803">symbol_table</a>;</div>
+<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span> </div>
+<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>  <span class="keywordflow">for</span>(<a class="code hl_class" href="classsymbol__table__baset_1_1iteratort.html">symbol_tablet::iteratort</a> symbol_it = symbol_table.<a class="code hl_function" href="classsymbol__tablet.html#a37f5fc099e1a366d89564aaa3b1f51a4">begin</a>();</div>
+<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>      symbol_it != symbol_table.<a class="code hl_function" href="classsymbol__tablet.html#ae1a1ccd9256b23858358c9c7d579756e">end</a>();</div>
+<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>      symbol_it++)</div>
+<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>  {</div>
+<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>    <a class="code hl_class" href="classsymbolt.html">symbolt</a> &amp;symbol = symbol_it.get_writeable_symbol();</div>
+<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>    std::string qualified_name = <a class="code hl_function" href="irep_8h.html#ac5e91c37aa36daafdb4168bd34a42ced">id2string</a>(symbol.<a class="code hl_variable" href="classsymbolt.html#a8a5e457ca222a34e8930b9f09c805124">location</a>.<a class="code hl_function" href="classsource__locationt.html#a756e0ce5326c85392a09c0b533163d37">get_file</a>()) + <span class="stringliteral">&quot;:&quot;</span> +</div>
+<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>                                 <a class="code hl_function" href="irep_8h.html#ac5e91c37aa36daafdb4168bd34a42ced">id2string</a>(symbol.<a class="code hl_function" href="classsymbolt.html#ad93fcfec5558365207cb875dc0ec6848">display_name</a>());</div>
+<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>    <span class="keywordflow">if</span>(!std::regex_match(qualified_name, regex_matcher))</div>
+<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>    {</div>
+<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>      symbol.<a class="code hl_variable" href="classsymbolt.html#ae9f24768cf9a0096bc3a9163a9662bdd">value</a>.<a class="code hl_function" href="classirept.html#a5bdc635315eaaa92f3a0560c91b0d53a">set</a>(ID_C_no_nondet_initialization, 1);</div>
+<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>    }</div>
+<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>  }</div>
+<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span> </div>
+<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>  <span class="keyword">const</span> <a class="code hl_class" href="classnamespacet.html">namespacet</a> ns(goto_model.<a class="code hl_variable" href="classgoto__modelt.html#aa4063c1728aada83299deb1296363803">symbol_table</a>);</div>
+<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>  <a class="code hl_function" href="nondet__static_8cpp.html#a743e38643a739320eb740cb4dd51f385">nondet_static</a>(ns, goto_model, <a class="code hl_define" href="initialize__function_8h.html#a2f0ae8a1c812a7205d351da820888c98">INITIALIZE_FUNCTION</a>);</div>
+<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>}</div>
 </div>
 <div class="ttc" id="aas__const_8h_html_af961234674de4b5c069792b1893008a1"><div class="ttname"><a href="as__const_8h.html#af961234674de4b5c069792b1893008a1">as_const</a></div><div class="ttdeci">const T &amp; as_const(T &amp;value)</div><div class="ttdoc">Return a reference to the same object but ensures the type is const.</div><div class="ttdef"><b>Definition</b> <a href="as__const_8h_source.html#l00014">as_const.h:14</a></div></div>
 <div class="ttc" id="aclassexprt_html_aaa42a73726d07e9a03fb51e14bb4ac16"><div class="ttname"><a href="classexprt.html#aaa42a73726d07e9a03fb51e14bb4ac16">exprt::type</a></div><div class="ttdeci">typet &amp; type()</div><div class="ttdoc">Return the type of the expression.</div><div class="ttdef"><b>Definition</b> <a href="expr_8h_source.html#l00084">expr.h:84</a></div></div>
@@ -324,15 +323,15 @@ $(function(){initNavTree('nondet__static_8cpp_source.html','',''); });
 <div class="ttc" id="aconverter_8cpp_html_ad8e2b943a39300fa9ca5cd4b40266848"><div class="ttname"><a href="converter_8cpp.html#ad8e2b943a39300fa9ca5cd4b40266848">has_prefix</a></div><div class="ttdeci">bool has_prefix(const std::string &amp;s, const std::string &amp;prefix)</div><div class="ttdef"><b>Definition</b> <a href="converter_8cpp_source.html#l00013">converter.cpp:13</a></div></div>
 <div class="ttc" id="acprover__prefix_8h_html_a5f537726f4fcb4d977cbd151c99a39df"><div class="ttname"><a href="cprover__prefix_8h.html#a5f537726f4fcb4d977cbd151c99a39df">CPROVER_PREFIX</a></div><div class="ttdeci">#define CPROVER_PREFIX</div><div class="ttdef"><b>Definition</b> <a href="cprover__prefix_8h_source.html#l00014">cprover_prefix.h:14</a></div></div>
 <div class="ttc" id="agoto__model_8h_html"><div class="ttname"><a href="goto__model_8h.html">goto_model.h</a></div><div class="ttdoc">Symbol Table + CFG.</div></div>
+<div class="ttc" id="ainitialize__function_8h_html"><div class="ttname"><a href="initialize__function_8h.html">initialize_function.h</a></div><div class="ttdoc">Defines INITIALIZE_FUNCTION, the name of the function that initializes all non-function symbols with ...</div></div>
+<div class="ttc" id="ainitialize__function_8h_html_a2f0ae8a1c812a7205d351da820888c98"><div class="ttname"><a href="initialize__function_8h.html#a2f0ae8a1c812a7205d351da820888c98">INITIALIZE_FUNCTION</a></div><div class="ttdeci">#define INITIALIZE_FUNCTION</div><div class="ttdef"><b>Definition</b> <a href="initialize__function_8h_source.html#l00018">initialize_function.h:18</a></div></div>
 <div class="ttc" id="airep_8h_html_ac5e91c37aa36daafdb4168bd34a42ced"><div class="ttname"><a href="irep_8h.html#ac5e91c37aa36daafdb4168bd34a42ced">id2string</a></div><div class="ttdeci">const std::string &amp; id2string(const irep_idt &amp;d)</div><div class="ttdef"><b>Definition</b> <a href="irep_8h_source.html#l00044">irep.h:44</a></div></div>
-<div class="ttc" id="anondet__static_8cpp_html_a15f41649a8405317b77113d47bafb36d"><div class="ttname"><a href="nondet__static_8cpp.html#a15f41649a8405317b77113d47bafb36d">nondet_static_matching</a></div><div class="ttdeci">void nondet_static_matching(goto_modelt &amp;goto_model, const std::string &amp;regex)</div><div class="ttdoc">Nondeterministically initializes global scope variables that match the given regex.</div><div class="ttdef"><b>Definition</b> <a href="#l00203">nondet_static.cpp:203</a></div></div>
-<div class="ttc" id="anondet__static_8cpp_html_a34f2156001911cb67e82a7b3183828c3"><div class="ttname"><a href="nondet__static_8cpp.html#a34f2156001911cb67e82a7b3183828c3">is_nondet_initializable_static</a></div><div class="ttdeci">bool is_nondet_initializable_static(const symbol_exprt &amp;symbol_expr, const namespacet &amp;ns)</div><div class="ttdoc">See the return.</div><div class="ttdef"><b>Definition</b> <a href="#l00036">nondet_static.cpp:36</a></div></div>
-<div class="ttc" id="anondet__static_8cpp_html_a743e38643a739320eb740cb4dd51f385"><div class="ttname"><a href="nondet__static_8cpp.html#a743e38643a739320eb740cb4dd51f385">nondet_static</a></div><div class="ttdeci">static void nondet_static(const namespacet &amp;ns, goto_modelt &amp;goto_model, const irep_idt &amp;fct_name)</div><div class="ttdoc">Nondeterministically initializes global scope variables in a goto-function.</div><div class="ttdef"><b>Definition</b> <a href="#l00083">nondet_static.cpp:83</a></div></div>
+<div class="ttc" id="anondet__static_8cpp_html_a15f41649a8405317b77113d47bafb36d"><div class="ttname"><a href="nondet__static_8cpp.html#a15f41649a8405317b77113d47bafb36d">nondet_static_matching</a></div><div class="ttdeci">void nondet_static_matching(goto_modelt &amp;goto_model, const std::string &amp;regex)</div><div class="ttdoc">Nondeterministically initializes global scope variables that match the given regex.</div><div class="ttdef"><b>Definition</b> <a href="#l00202">nondet_static.cpp:202</a></div></div>
+<div class="ttc" id="anondet__static_8cpp_html_a34f2156001911cb67e82a7b3183828c3"><div class="ttname"><a href="nondet__static_8cpp.html#a34f2156001911cb67e82a7b3183828c3">is_nondet_initializable_static</a></div><div class="ttdeci">bool is_nondet_initializable_static(const symbol_exprt &amp;symbol_expr, const namespacet &amp;ns)</div><div class="ttdoc">See the return.</div><div class="ttdef"><b>Definition</b> <a href="#l00035">nondet_static.cpp:35</a></div></div>
+<div class="ttc" id="anondet__static_8cpp_html_a743e38643a739320eb740cb4dd51f385"><div class="ttname"><a href="nondet__static_8cpp.html#a743e38643a739320eb740cb4dd51f385">nondet_static</a></div><div class="ttdeci">static void nondet_static(const namespacet &amp;ns, goto_modelt &amp;goto_model, const irep_idt &amp;fct_name)</div><div class="ttdoc">Nondeterministically initializes global scope variables in a goto-function.</div><div class="ttdef"><b>Definition</b> <a href="#l00082">nondet_static.cpp:82</a></div></div>
 <div class="ttc" id="anondet__static_8h_html"><div class="ttname"><a href="nondet__static_8h.html">nondet_static.h</a></div><div class="ttdoc">Nondeterministically initializes global scope variables, except for constants (such as string literal...</div></div>
 <div class="ttc" id="aprefix_8h_html"><div class="ttname"><a href="prefix_8h.html">prefix.h</a></div></div>
 <div class="ttc" id="asrc_2util_2invariant_8h_html_a3846e19582b97ae45a1650a541cac0a2"><div class="ttname"><a href="src_2util_2invariant_8h.html#a3846e19582b97ae45a1650a541cac0a2">CHECK_RETURN</a></div><div class="ttdeci">#define CHECK_RETURN(CONDITION)</div><div class="ttdef"><b>Definition</b> <a href="src_2util_2invariant_8h_source.html#l00495">invariant.h:495</a></div></div>
-<div class="ttc" id="astatic__lifetime__init_8h_html"><div class="ttname"><a href="static__lifetime__init_8h.html">static_lifetime_init.h</a></div></div>
-<div class="ttc" id="astatic__lifetime__init_8h_html_a2f0ae8a1c812a7205d351da820888c98"><div class="ttname"><a href="static__lifetime__init_8h.html#a2f0ae8a1c812a7205d351da820888c98">INITIALIZE_FUNCTION</a></div><div class="ttdeci">#define INITIALIZE_FUNCTION</div><div class="ttdef"><b>Definition</b> <a href="static__lifetime__init_8h_source.html#l00024">static_lifetime_init.h:24</a></div></div>
 <div class="ttc" id="astd__code_8h_html"><div class="ttname"><a href="std__code_8h.html">std_code.h</a></div></div>
 <div class="ttc" id="astd__expr_8h_html_ab73d10aafcdec6cfd5992704af55dd51"><div class="ttname"><a href="std__expr_8h.html#ab73d10aafcdec6cfd5992704af55dd51">to_symbol_expr</a></div><div class="ttdeci">const symbol_exprt &amp; to_symbol_expr(const exprt &amp;expr)</div><div class="ttdoc">Cast an exprt to a symbol_exprt.</div><div class="ttdef"><b>Definition</b> <a href="std__expr_8h_source.html#l00221">std_expr.h:221</a></div></div>
 <div class="ttc" id="astd__types_8cpp_html_a18e4a59ae2eb98714160959b789312a3"><div class="ttname"><a href="std__types_8cpp.html#a18e4a59ae2eb98714160959b789312a3">is_constant_or_has_constant_components</a></div><div class="ttdeci">bool is_constant_or_has_constant_components(const typet &amp;type, const namespacet &amp;ns)</div><div class="ttdoc">Identify whether a given type is constant itself or contains constant components.</div><div class="ttdef"><b>Definition</b> <a href="std__types_8cpp_source.html#l00177">std_types.cpp:177</a></div></div>

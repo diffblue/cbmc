@@ -7,7 +7,7 @@ var searchData=
   ['inflight_5fexception_5fvariable_5fbasename_4',['INFLIGHT_EXCEPTION_VARIABLE_BASENAME',['../remove__exceptions_8h.html#aa34e5264477cb0b360480d4dc90ce8f9',1,'remove_exceptions.h']]],
   ['inflight_5fexception_5fvariable_5fname_5',['INFLIGHT_EXCEPTION_VARIABLE_NAME',['../remove__exceptions_8h.html#ab4864ba9becccfa863b026f17c3c70e6',1,'remove_exceptions.h']]],
   ['init_5finvariant_6',['INIT_INVARIANT',['../utils_8h.html#abaebb3ff8b3755a0e5c13cb4de8bff42',1,'utils.h']]],
-  ['initialize_5ffunction_7',['INITIALIZE_FUNCTION',['../static__lifetime__init_8h.html#a2f0ae8a1c812a7205d351da820888c98',1,'static_lifetime_init.h']]],
+  ['initialize_5ffunction_7',['INITIALIZE_FUNCTION',['../initialize__function_8h.html#a2f0ae8a1c812a7205d351da820888c98',1,'initialize_function.h']]],
   ['invariant_8',['INVARIANT',['../src_2util_2invariant_8h.html#ab5a3ae9c361c72d5dc551b87f56824de',1,'invariant.h']]],
   ['invariant_5fstructured_9',['INVARIANT_STRUCTURED',['../src_2util_2invariant_8h.html#a19756947ba9bc0a9e72987004581da53',1,'invariant.h']]],
   ['invariant_5fwith_5fdiagnostics_10',['INVARIANT_WITH_DIAGNOSTICS',['../src_2util_2invariant_8h.html#ab4691937c31ef00244566d19d59e7449',1,'invariant.h']]],

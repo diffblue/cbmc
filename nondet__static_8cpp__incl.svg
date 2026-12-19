@@ -95,10 +95,10 @@
 <!-- Node63 -->
 <g id="Node000063" class="node">
 <title>Node63</title>
-<g id="a_Node000063"><a xlink:href="static__lifetime__init_8h.html" target="_top" xlink:title=" ">
-<polygon fill="white" stroke="#666666" points="1124.75,-784 1002.25,-784 1002.25,-750.5 1124.75,-750.5 1124.75,-784"/>
-<text xml:space="preserve" text-anchor="start" x="1010.25" y="-770.5" font-family="Helvetica,sans-Serif" font-size="10.00">linking/static_lifetime</text>
-<text xml:space="preserve" text-anchor="middle" x="1063.5" y="-757.75" font-family="Helvetica,sans-Serif" font-size="10.00">_init.h</text>
+<g id="a_Node000063"><a xlink:href="initialize__function_8h.html" target="_top" xlink:title="Defines INITIALIZE_FUNCTION, the name of the function that initializes all non&#45;function symbols with ...">
+<polygon fill="white" stroke="#666666" points="1132,-784 999,-784 999,-750.5 1132,-750.5 1132,-784"/>
+<text xml:space="preserve" text-anchor="start" x="1007" y="-770.5" font-family="Helvetica,sans-Serif" font-size="10.00">goto&#45;programs/initialize</text>
+<text xml:space="preserve" text-anchor="middle" x="1065.5" y="-757.75" font-family="Helvetica,sans-Serif" font-size="10.00">_function.h</text>
 </a>
 </g>
 </g>
@@ -106,8 +106,8 @@
 <g id="edge86_Node000001_Node000063" class="edge">
 <title>Node1&#45;&gt;Node63</title>
 <g id="a_edge86_Node000001_Node000063"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M690.41,-889.06C709.62,-879.08 731.7,-866.64 750.5,-853.5 768.95,-840.6 768.27,-829.88 788.5,-820 823.34,-802.99 921.64,-787.07 990.72,-777.5"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="991.04,-780.99 1000.47,-776.16 990.09,-774.05 991.04,-780.99"/>
+<path fill="none" stroke="#63b8ff" d="M690.41,-889.06C709.62,-879.08 731.7,-866.64 750.5,-853.5 768.95,-840.6 768.26,-829.87 788.5,-820 822.81,-803.27 918.23,-787.71 987.5,-778.1"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="987.88,-781.58 997.32,-776.76 986.93,-774.65 987.88,-781.58"/>
 </a>
 </g>
 </g>
@@ -1223,8 +1223,8 @@
 <g id="edge87_Node000063_Node000061" class="edge">
 <title>Node63&#45;&gt;Node61</title>
 <g id="a_edge87_Node000063_Node000061"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1065.72,-750.01C1068.77,-727.71 1074.26,-687.61 1077.62,-663.04"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1081.07,-663.67 1078.96,-653.28 1074.13,-662.72 1081.07,-663.67"/>
+<path fill="none" stroke="#63b8ff" d="M1067.46,-750.01C1070.15,-727.71 1074.99,-687.61 1077.96,-663.04"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1081.41,-663.64 1079.14,-653.29 1074.46,-662.8 1081.41,-663.64"/>
 </a>
 </g>
 </g>
