@@ -115,8 +115,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ae70b7ff858df53235463c1313d79d022" id="r_ae70b7ff858df53235463c1313d79d022"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae70b7ff858df53235463c1313d79d022">dfcc_contract_handlert</a> (<a class="el" href="classgoto__modelt.html">goto_modelt</a> &amp;<a class="el" href="#aa6f1cac114a3090b39106a77e291a792">goto_model</a>, <a class="el" href="classmessage__handlert.html">message_handlert</a> &amp;<a class="el" href="#a8dcc2f76375f5a01e405eea687f375cd">message_handler</a>, <a class="el" href="classdfcc__libraryt.html">dfcc_libraryt</a> &amp;<a class="el" href="#ac3a64cabaf77d081f97d57308210ee21">library</a>, <a class="el" href="classdfcc__instrumentt.html">dfcc_instrumentt</a> &amp;<a class="el" href="#adea7316e3279c817e44fa630df2bf131">instrument</a>, <a class="el" href="classdfcc__lift__memory__predicatest.html">dfcc_lift_memory_predicatest</a> &amp;<a class="el" href="#a8dad3ebcd8161b8d0c49de5649eecabe">memory_predicates</a>, <a class="el" href="classdfcc__spec__functionst.html">dfcc_spec_functionst</a> &amp;<a class="el" href="#a2ac6a0435b941b1aa3612c49ee079666">spec_functions</a>, <a class="el" href="classdfcc__contract__clauses__codegent.html">dfcc_contract_clauses_codegent</a> &amp;<a class="el" href="#a8f6d1537a05db72bb2b29f062ce0b6ab">contract_clauses_codegen</a>)</td></tr>
 <tr class="memitem:ad1969d716e7596726c9a9125d0c6f765" id="r_ad1969d716e7596726c9a9125d0c6f765"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad1969d716e7596726c9a9125d0c6f765">add_contract_instructions</a> (const <a class="el" href="dfcc__contract__mode_8h.html#aca46d96b7bc82a0be2fde065a61067a5">dfcc_contract_modet</a> contract_mode, const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;wrapper_id, const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;wrapped_id, const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;contract_id, const <a class="el" href="classsymbolt.html">symbolt</a> &amp;wrapper_write_set_symbol, <a class="el" href="classgoto__programt.html">goto_programt</a> &amp;dest, std::set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt; &amp;function_pointer_contracts)</td></tr>
 <tr class="memdesc:ad1969d716e7596726c9a9125d0c6f765"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds instructions in <span class="tt">dest</span> modeling contract checking, assuming that <span class="tt">ret_t wrapper_id(params)</span> is the function receiving the instructions.  <br /></td></tr>
-<tr class="memitem:a9fdfdf20a85c9109fbc89db67ce87756" id="r_a9fdfdf20a85c9109fbc89db67ce87756"><td class="memItemLeft" align="right" valign="top">const std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9fdfdf20a85c9109fbc89db67ce87756">get_assigns_clause_size</a> (const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;contract_id)</td></tr>
-<tr class="memdesc:a9fdfdf20a85c9109fbc89db67ce87756"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the size assigns clause of the given contract in number of targets.  <br /></td></tr>
+<tr class="memitem:a389e39ea14bdf5a777c41b60da8efa66" id="r_a389e39ea14bdf5a777c41b60da8efa66"><td class="memItemLeft" align="right" valign="top">std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a389e39ea14bdf5a777c41b60da8efa66">get_max_assigns_clause_size</a> () const</td></tr>
+<tr class="memdesc:a389e39ea14bdf5a777c41b60da8efa66"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the number of targets of the largest assigns clause of the contracts that this handler has instantiated so far.  <br /></td></tr>
 <tr class="memitem:a3deb1b75f27594deae072463e12d79d7" id="r_a3deb1b75f27594deae072463e12d79d7"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="classsymbolt.html">symbolt</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3deb1b75f27594deae072463e12d79d7">get_pure_contract_symbol</a> (const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;contract_id, const std::optional&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt; function_id_opt={})</td></tr>
 <tr class="memdesc:a3deb1b75f27594deae072463e12d79d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Searches for a symbol named "contract::contract_id" in the symbol table.  <br /></td></tr>
 </table><table class="memberdecls">
@@ -206,7 +206,7 @@ Static Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__contract__handler_8cpp_source.html#l00026">26</a> of file <a class="el" href="dfcc__contract__handler_8cpp_source.html">dfcc_contract_handler.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__contract__handler_8cpp_source.html#l00028">28</a> of file <a class="el" href="dfcc__contract__handler_8cpp_source.html">dfcc_contract_handler.cpp</a>.</p>
 
 </div>
 </div>
@@ -269,7 +269,7 @@ Static Protected Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__contract__handler_8cpp_source.html#l00076">76</a> of file <a class="el" href="dfcc__contract__handler_8cpp_source.html">dfcc_contract_handler.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__contract__handler_8cpp_source.html#l00080">80</a> of file <a class="el" href="dfcc__contract__handler_8cpp_source.html">dfcc_contract_handler.cpp</a>.</p>
 
 </div>
 </div>
@@ -321,28 +321,7 @@ Static Protected Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__contract__handler_8cpp_source.html#l00144">144</a> of file <a class="el" href="dfcc__contract__handler_8cpp_source.html">dfcc_contract_handler.cpp</a>.</p>
-
-</div>
-</div>
-<a id="a9fdfdf20a85c9109fbc89db67ce87756" name="a9fdfdf20a85c9109fbc89db67ce87756"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9fdfdf20a85c9109fbc89db67ce87756">&#9670;&#160;</a></span>get_assigns_clause_size()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">const std::size_t dfcc_contract_handlert::get_assigns_clause_size </td>
-          <td>(</td>
-          <td class="paramtype">const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>contract_id</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Returns the size assigns clause of the given contract in number of targets. </p>
-
-<p class="definition">Definition at line <a class="el" href="dfcc__contract__handler_8cpp_source.html#l00071">71</a> of file <a class="el" href="dfcc__contract__handler_8cpp_source.html">dfcc_contract_handler.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__contract__handler_8cpp_source.html#l00148">148</a> of file <a class="el" href="dfcc__contract__handler_8cpp_source.html">dfcc_contract_handler.cpp</a>.</p>
 
 </div>
 </div>
@@ -371,7 +350,28 @@ Static Protected Attributes</h2></td></tr>
 
 <p>Returns the <span class="tt"><a class="el" href="classdfcc__contract__functionst.html" title="Generates GOTO functions modelling a contract assigns and frees clauses.">dfcc_contract_functionst</a></span> object for the given contract from the cache, creates it if it does not exists. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__contract__handler_8cpp_source.html#l00047">47</a> of file <a class="el" href="dfcc__contract__handler_8cpp_source.html">dfcc_contract_handler.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__contract__handler_8cpp_source.html#l00049">49</a> of file <a class="el" href="dfcc__contract__handler_8cpp_source.html">dfcc_contract_handler.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a389e39ea14bdf5a777c41b60da8efa66" name="a389e39ea14bdf5a777c41b60da8efa66"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a389e39ea14bdf5a777c41b60da8efa66">&#9670;&#160;</a></span>get_max_assigns_clause_size()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t dfcc_contract_handlert::get_max_assigns_clause_size </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Returns the number of targets of the largest assigns clause of the contracts that this handler has instantiated so far. </p>
+
+<p class="definition">Definition at line <a class="el" href="dfcc__contract__handler_8cpp_source.html#l00072">72</a> of file <a class="el" href="dfcc__contract__handler_8cpp_source.html">dfcc_contract_handler.cpp</a>.</p>
 
 </div>
 </div>
@@ -397,7 +397,7 @@ Static Protected Attributes</h2></td></tr>
 <p>Searches for a symbol named "contract::contract_id" in the symbol table. </p>
 <p>If the "contract::contract_id" is found and <code class="param">function_id_opt</code> is present, type signature compatibility is checked between the contract and the function, and an exception is thrown if they are incompatible. If the symbol was not found and <code class="param">function_id_opt</code> was provided, the function is used as a template to derive a new default contract with empty requires, empty assigns, empty frees, empty ensures clauses. If the symbol was not found and <code class="param">function_id_opt</code> was not provided, a PRECONDITION is triggered. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__contract__handler_8cpp_source.html#l00099">99</a> of file <a class="el" href="dfcc__contract__handler_8cpp_source.html">dfcc_contract_handler.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__contract__handler_8cpp_source.html#l00103">103</a> of file <a class="el" href="dfcc__contract__handler_8cpp_source.html">dfcc_contract_handler.cpp</a>.</p>
 
 </div>
 </div>
@@ -422,7 +422,7 @@ Static Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__contract__handler_8h_source.html#l00127">127</a> of file <a class="el" href="dfcc__contract__handler_8h_source.html">dfcc_contract_handler.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__contract__handler_8h_source.html#l00128">128</a> of file <a class="el" href="dfcc__contract__handler_8h_source.html">dfcc_contract_handler.h</a>.</p>
 
 </div>
 </div>
@@ -446,7 +446,7 @@ Static Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__contract__handler_8h_source.html#l00123">123</a> of file <a class="el" href="dfcc__contract__handler_8h_source.html">dfcc_contract_handler.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__contract__handler_8h_source.html#l00124">124</a> of file <a class="el" href="dfcc__contract__handler_8h_source.html">dfcc_contract_handler.h</a>.</p>
 
 </div>
 </div>
@@ -470,7 +470,7 @@ Static Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__contract__handler_8h_source.html#l00116">116</a> of file <a class="el" href="dfcc__contract__handler_8h_source.html">dfcc_contract_handler.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__contract__handler_8h_source.html#l00117">117</a> of file <a class="el" href="dfcc__contract__handler_8h_source.html">dfcc_contract_handler.h</a>.</p>
 
 </div>
 </div>
@@ -494,7 +494,7 @@ Static Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__contract__handler_8h_source.html#l00120">120</a> of file <a class="el" href="dfcc__contract__handler_8h_source.html">dfcc_contract_handler.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__contract__handler_8h_source.html#l00121">121</a> of file <a class="el" href="dfcc__contract__handler_8h_source.html">dfcc_contract_handler.h</a>.</p>
 
 </div>
 </div>
@@ -518,7 +518,7 @@ Static Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__contract__handler_8h_source.html#l00119">119</a> of file <a class="el" href="dfcc__contract__handler_8h_source.html">dfcc_contract_handler.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__contract__handler_8h_source.html#l00120">120</a> of file <a class="el" href="dfcc__contract__handler_8h_source.html">dfcc_contract_handler.h</a>.</p>
 
 </div>
 </div>
@@ -542,7 +542,7 @@ Static Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__contract__handler_8h_source.html#l00118">118</a> of file <a class="el" href="dfcc__contract__handler_8h_source.html">dfcc_contract_handler.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__contract__handler_8h_source.html#l00119">119</a> of file <a class="el" href="dfcc__contract__handler_8h_source.html">dfcc_contract_handler.h</a>.</p>
 
 </div>
 </div>
@@ -566,7 +566,7 @@ Static Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__contract__handler_8h_source.html#l00121">121</a> of file <a class="el" href="dfcc__contract__handler_8h_source.html">dfcc_contract_handler.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__contract__handler_8h_source.html#l00122">122</a> of file <a class="el" href="dfcc__contract__handler_8h_source.html">dfcc_contract_handler.h</a>.</p>
 
 </div>
 </div>
@@ -590,7 +590,7 @@ Static Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__contract__handler_8h_source.html#l00117">117</a> of file <a class="el" href="dfcc__contract__handler_8h_source.html">dfcc_contract_handler.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__contract__handler_8h_source.html#l00118">118</a> of file <a class="el" href="dfcc__contract__handler_8h_source.html">dfcc_contract_handler.h</a>.</p>
 
 </div>
 </div>
@@ -614,7 +614,7 @@ Static Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__contract__handler_8h_source.html#l00124">124</a> of file <a class="el" href="dfcc__contract__handler_8h_source.html">dfcc_contract_handler.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__contract__handler_8h_source.html#l00125">125</a> of file <a class="el" href="dfcc__contract__handler_8h_source.html">dfcc_contract_handler.h</a>.</p>
 
 </div>
 </div>
@@ -638,7 +638,7 @@ Static Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__contract__handler_8h_source.html#l00122">122</a> of file <a class="el" href="dfcc__contract__handler_8h_source.html">dfcc_contract_handler.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__contract__handler_8h_source.html#l00123">123</a> of file <a class="el" href="dfcc__contract__handler_8h_source.html">dfcc_contract_handler.h</a>.</p>
 
 </div>
 </div>

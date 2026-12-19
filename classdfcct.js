@@ -23,7 +23,6 @@ var classdfcct =
     [ "library", "classdfcct.html#a9cc1c63e43fea45a8bf5557be05c6d91", null ],
     [ "log", "classdfcct.html#a6e85cf09b373a87f153f40ac5003d18b", null ],
     [ "loop_contract_config", "classdfcct.html#a2a826ea1b556ca12bb24f6792212f209", null ],
-    [ "max_assigns_clause_size", "classdfcct.html#a8b6e9e9bd01786b03cb827f7e6cc465d", null ],
     [ "memory_predicates", "classdfcct.html#a5d4f8fdd6358c4053754f8eefa056244", null ],
     [ "message_handler", "classdfcct.html#ab25bd5b238085ffa1288f5ba32268991", null ],
     [ "ns", "classdfcct.html#af821789c256e8056a7288423e0b5ba05", null ],
