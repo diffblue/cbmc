@@ -12,6 +12,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "goto_symex.h"
 
 #include <util/arith_tools.h>
+#include <util/byte_operators.h>
 #include <util/c_types.h>
 #include <util/format_expr.h>
 #include <util/fresh_symbol.h>
@@ -28,6 +29,56 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "symex_assign.h"
 
 #include <climits>
+
+/// Return true if an assignment to \p lhs (an L1-renamed left-hand side
+/// after dereferencing and field sensitivity) may write several
+/// field-sensitive symbols, most of them with the values they had: \p lhs,
+/// or a part of its lvalue below type casts, member accesses, byte extracts
+/// at a constant offset and either case of a conditional, is an index
+/// (field sensitivity has replaced constant indices) or a byte extract at
+/// an offset that is not constant. Assigning a whole symbol that field
+/// sensitivity divides, \p whole_object (below type casts and conditionals
+/// only), also writes all of its fields. A byte update at a constant offset
+/// assigns only the fields that it overlaps (see
+/// \ref field_sensitivityt::field_assignments), and a member access only
+/// that member.
+static bool may_assign_several_fields(
+  const exprt &lhs,
+  bool whole_object,
+  const field_sensitivityt &field_sensitivity)
+{
+  if(lhs.id() == ID_index)
+    return true;
+  else if(const auto extract = expr_try_dynamic_cast<byte_extract_exprt>(lhs))
+  {
+    return !extract->offset().is_constant() ||
+           may_assign_several_fields(extract->op(), false, field_sensitivity);
+  }
+  else if(const auto typecast = expr_try_dynamic_cast<typecast_exprt>(lhs))
+  {
+    return may_assign_several_fields(
+      typecast->op(), whole_object, field_sensitivity);
+  }
+  else if(const auto member = expr_try_dynamic_cast<member_exprt>(lhs))
+  {
+    return may_assign_several_fields(
+      member->compound(), false, field_sensitivity);
+  }
+  else if(const auto if_expr = expr_try_dynamic_cast<if_exprt>(lhs))
+  {
+    return may_assign_several_fields(
+             if_expr->true_case(), whole_object, field_sensitivity) ||
+           may_assign_several_fields(
+             if_expr->false_case(), whole_object, field_sensitivity);
+  }
+  else if(is_ssa_expr(lhs))
+  {
+    return whole_object &&
+           field_sensitivity.is_divisible(to_ssa_expr(lhs), false);
+  }
+  else
+    return false;
+}
 
 void goto_symext::do_simplify(exprt &expr, const value_sett &value_set)
 {
@@ -131,13 +182,9 @@ void goto_symext::symex_assign(
     // of multiple fields. In such cases, we must do so atomically to avoid
     // overwriting components modified by another thread. Note that this also
     // implies multiple shared reads on the rhs being treated as atomic.
-    const bool maybe_divisible =
-      lhs.id() == ID_index ||
-      (is_ssa_expr(lhs) &&
-       state.field_sensitivity.is_divisible(to_ssa_expr(lhs), false));
-    const bool need_atomic_section = maybe_divisible &&
-                                     state.threads.size() > 1 &&
-                                     state.atomic_section_id == 0;
+    const bool need_atomic_section =
+      state.threads.size() > 1 && state.atomic_section_id == 0 &&
+      may_assign_several_fields(lhs, true, state.field_sensitivity);
 
     if(need_atomic_section)
       symex_atomic_begin(state);
