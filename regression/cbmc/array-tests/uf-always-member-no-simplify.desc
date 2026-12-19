@@ -1,0 +1,18 @@
+KNOWNBUG
+uf-always-member-no-simplify.c
+--arrays-uf-always --no-simplify
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^Invariant check failed
+--
+With --arrays-uf-always and --no-simplify, reading an array member of a struct
+fails an invariant in arrayst::add_array_constraints ("unexpected array
+expression (add_array_constraints): 'member'"): field sensitivity rebuilds the
+struct as a struct literal, and without simplification the read becomes
+member(struct literal, a), whose struct operand is neither a symbol nor a
+nondet_symbol. Neither the write nor the field x is needed to trigger this.
+Without --no-simplify, the assertion is proved. Issue #9521 reports the same
+invariant for a member of an index expression.
