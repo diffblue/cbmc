@@ -1,0 +1,11 @@
+CORE no-new-smt
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The overflow built-ins compute the result with infinite precision, also when
+the type of the third argument cannot represent all values of the operands.

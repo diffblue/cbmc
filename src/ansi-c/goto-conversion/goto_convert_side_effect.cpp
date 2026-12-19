@@ -13,6 +13,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <util/arith_tools.h>
 #include <util/bitvector_expr.h>
+#include <util/bitvector_types.h>
 #include <util/c_types.h>
 #include <util/expr_util.h>
 #include <util/fresh_symbol.h>
@@ -23,6 +24,8 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <ansi-c/c_expr.h>
 
 #include "destructor.h"
+
+#include <algorithm>
 
 goto_convertt::clean_expr_resultt goto_convertt::remove_assignment(
   side_effect_exprt &expr,
@@ -629,6 +632,60 @@ goto_convertt::clean_expr_resultt goto_convertt::remove_statement_expression(
   return side_effects;
 }
 
+/// Whether \p type, an integer bit-vector type, can represent all values of
+/// \p other_type, another integer bit-vector type.
+static bool contains_all_values(const typet &type, const typet &other_type)
+{
+  const auto &bv_type = to_integer_bitvector_type(type);
+  const auto &other_bv_type = to_integer_bitvector_type(other_type);
+  return bv_type.smallest() <= other_bv_type.smallest() &&
+         bv_type.largest() >= other_bv_type.largest();
+}
+
+/// The exact result of applying \p arithmetic_operation (ID_plus, ID_minus or
+/// ID_mult) to \p lhs and \p rhs, in a signed type that is wide enough to hold
+/// this result as well as all values of \p result_type.
+static exprt exact_result(
+  const irep_idt &arithmetic_operation,
+  const exprt &lhs,
+  const exprt &rhs,
+  const typet &result_type)
+{
+  // the width of the smallest signed type that can represent all values of
+  // the given type
+  auto signed_width = [](const typet &type)
+  {
+    return to_bitvector_type(type).get_width() +
+           (type.id() == ID_unsignedbv ? 1 : 0);
+  };
+
+  const std::size_t lhs_width = signed_width(lhs.type());
+  const std::size_t rhs_width = signed_width(rhs.type());
+  const std::size_t width = std::max(
+    arithmetic_operation == ID_mult ? lhs_width + rhs_width
+                                    : std::max(lhs_width, rhs_width) + 1,
+    signed_width(result_type));
+  const signedbv_typet wide_type{width};
+
+  return binary_exprt{
+    typecast_exprt{lhs, wide_type},
+    arithmetic_operation,
+    typecast_exprt{rhs, wide_type},
+    wide_type};
+}
+
+/// Whether \p exact, of a signed type that can represent all values of
+/// \p result_type, cannot be represented in \p result_type.
+static exprt not_representable(const exprt &exact, const typet &result_type)
+{
+  const auto &bv_type = to_integer_bitvector_type(result_type);
+  return or_exprt{
+    binary_relation_exprt{
+      exact, ID_lt, from_integer(bv_type.smallest(), exact.type())},
+    binary_relation_exprt{
+      exact, ID_gt, from_integer(bv_type.largest(), exact.type())}};
+}
+
 goto_convertt::clean_expr_resultt goto_convertt::remove_overflow(
   side_effect_expr_overflowt &expr,
   bool result_is_used,
@@ -641,7 +698,59 @@ goto_convertt::clean_expr_resultt goto_convertt::remove_overflow(
 
   clean_expr_resultt side_effects;
 
-  if(result.type().id() != ID_pointer)
+  const typet &arith_type = result.type().id() == ID_pointer
+                              ? to_pointer_type(result.type()).base_type()
+                              : result.type();
+  const irep_idt arithmetic_operation =
+    statement == ID_overflow_plus    ? ID_plus
+    : statement == ID_overflow_minus ? ID_minus
+    : statement == ID_overflow_mult  ? ID_mult
+                                     : ID_nil;
+  CHECK_RETURN(arithmetic_operation != ID_nil);
+
+  // The built-ins compute the result with infinite precision and check
+  // whether it can be represented in arith_type. When arith_type can represent
+  // all values of the operands, this is an overflow of the operation over
+  // arith_type. Otherwise, compute the result in a wider type.
+  if(
+    !contains_all_values(arith_type, lhs.type()) ||
+    !contains_all_values(arith_type, rhs.type()))
+  {
+    exprt exact = exact_result(arithmetic_operation, lhs, rhs, arith_type);
+    exact.add_source_location() = expr.source_location();
+
+    if(result.type().id() != ID_pointer)
+    {
+      // result of the arithmetic operation is _not_ used, just evaluate side
+      // effects
+      exprt tmp = result;
+      side_effects.add(clean_expr(tmp, mode, false));
+    }
+    else
+    {
+      if(result_is_used)
+      {
+        side_effects.add_temporary(make_temp_symbol(
+          exact, "overflow_result", side_effects.side_effects, mode));
+      }
+
+      code_assignt result_assignment{
+        dereference_exprt{result},
+        typecast_exprt{exact, arith_type},
+        expr.source_location()};
+      convert_assign(result_assignment, side_effects.side_effects, mode);
+    }
+
+    if(result_is_used)
+    {
+      exprt overflow_check = not_representable(exact, arith_type);
+      overflow_check.add_source_location() = expr.source_location();
+      expr.swap(overflow_check);
+    }
+    else
+      expr.make_nil();
+  }
+  else if(result.type().id() != ID_pointer)
   {
     // result of the arithmetic operation is _not_ used, just evaluate side
     // effects
@@ -663,12 +772,6 @@ goto_convertt::clean_expr_resultt goto_convertt::remove_overflow(
   }
   else
   {
-    const typet &arith_type = to_pointer_type(result.type()).base_type();
-    irep_idt arithmetic_operation = statement == ID_overflow_plus    ? ID_plus
-                                    : statement == ID_overflow_minus ? ID_minus
-                                    : statement == ID_overflow_mult  ? ID_mult
-                                                                     : ID_nil;
-    CHECK_RETURN(arithmetic_operation != ID_nil);
     exprt overflow_with_result = overflow_result_exprt{
       typecast_exprt::conditional_cast(lhs, arith_type),
       arithmetic_operation,
