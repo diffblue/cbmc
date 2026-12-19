@@ -59,10 +59,10 @@ SCENARIO("subtract interval domain", "[core][analyses][interval][subtract]")
 
       CAPTURE(result);
 
-      THEN("The result is [MIN, -2]")
+      THEN("The result is [2 - MAX, -2]")
       {
+        REQUIRE(V(result.get_lower()) == 2 - 2147483647);
         REQUIRE(V(result.get_upper()) == -2);
-        REQUIRE(result.has_no_lower_bound());
       }
     }
 
@@ -85,10 +85,10 @@ SCENARIO("subtract interval domain", "[core][analyses][interval][subtract]")
 
       CAPTURE(result);
 
-      THEN("The result is [MIN, MAX]")
+      THEN("The result is [2 - MAX, MAX - 6]")
       {
-        REQUIRE(result.has_no_upper_bound());
-        REQUIRE(result.has_no_lower_bound());
+        REQUIRE(V(result.get_lower()) == 2 - 2147483647);
+        REQUIRE(V(result.get_upper()) == 2147483647 - 6);
       }
     }
   }

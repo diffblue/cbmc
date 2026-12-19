@@ -116,7 +116,10 @@ protected:
   void assume_rec(const exprt &, bool negation=false);
   void assume_rec(const exprt &lhs, irep_idt id, const exprt &rhs);
   void assign(const exprt &lhs, const exprt &rhs);
-  integer_intervalt get_int_rec(const exprt &);
+  /// The values that the integer-typed expression \p expr can take: the
+  /// interval of a symbol or a constant, or of a type conversion of one that
+  /// preserves its values; the unbounded interval otherwise.
+  integer_intervalt get_int_rec(const exprt &expr) const;
   ieee_float_intervalt get_float_rec(const exprt &);
 };
 
