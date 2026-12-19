@@ -1,0 +1,9 @@
+CORE no-new-smt
+sum-comparison.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--

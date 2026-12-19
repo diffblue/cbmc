@@ -1,0 +1,8 @@
+CORE
+nan-relations.c
+--no-div-by-zero-check
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
