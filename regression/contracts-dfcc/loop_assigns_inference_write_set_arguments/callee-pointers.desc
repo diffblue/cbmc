@@ -1,0 +1,16 @@
+CORE dfcc-only
+callee-pointers.c
+--dfcc main --apply-loop-contracts _ --no-standard-checks
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] .* x unchanged: FAILURE$
+^VERIFICATION FAILED$
+--
+^\[.*\.assigns\.\d+\] .*: FAILURE$
+^\[.*\.loop_assigns\.\d+\] .*: FAILURE$
+^Invariant check failed$
+--
+As callee.desc, but the arguments of c_set are pointers, so that the
+mismatch does not stop the inliner. c_set's write set parameter got &x and
+its parameter p got &y, so the inferred assigns clause of the loop lacked x,
+and the check of c_set's assignment to *p failed.
