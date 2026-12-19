@@ -318,7 +318,7 @@ time and how many fields they have this may increase the amount of memory used
 by \fBgoto-analyzer\fR by a reasonable amount.  But this means that the analysis
 will be field-sensitive.
 .TP
-\fB\-\-vsd\-arrays\fR
+\fB\-\-vsd\-arrays\fR \
 [\fBtop\-bottom\fR|\fBsmash\fR|\fBup\-to\-n\-elements\fR|\fBevery\-element\fR]
 This controls how arrays are handled.  As with structures, the default is
 \fBtop-bottom\fR which effectively ignores writes to the array and returns top
@@ -481,11 +481,11 @@ Set analysis operating system, which defaults to the host operating system. Use
 one of: \fBfreebsd\fR, \fBlinux\fR, \fBmacos\fR, \fBnetbsd\fR, \fBopenbsd\fR,
 \fBsolaris\fR, \fBhurd\fR, or \fBwindows\fR.
 .TP
-\fB\-\-i386\-linux\fR, \fB\-\-i386\-win32\fR, \fB\-\-i386\-macos\fR,
+\fB\-\-i386\-linux\fR, \fB\-\-i386\-win32\fR, \fB\-\-i386\-macos\fR, \
 \fB\-\-ppc\-macos\fR, \fB\-\-win32\fR, \fB\-\-winx64\fR
 Set analysis architecture and operating system.
 .TP
-\fB\-\-LP64\fR, \fB\-\-ILP64\fR, \fB\-\-LLP64\fR, \fB\-\-ILP32\fR,
+\fB\-\-LP64\fR, \fB\-\-ILP64\fR, \fB\-\-LLP64\fR, \fB\-\-ILP32\fR, \
 \fB\-\-LP32\fR
 Set width of int, long and pointers, but don't override default architecture and
 operating system, except that a change of pointer width selects \fBi386\fR or

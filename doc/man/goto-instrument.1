@@ -525,10 +525,10 @@ associated with a non-pointer parameter. Requesting to havoc a parameter with a
 number higher than the number of parameters a given function takes will also
 results in an error report.
 .TP
-\fB\-\-generate\-havocing\-body\fR \fIoption\fR
+\fB\-\-generate\-havocing\-body\fR \fIoption\fR \
 \fIfun_name\fR,\fBparams:\fR\fIp_n1\fR;\fIp_n2\fR;..
 .TQ
-\fB\-\-generate\-havocing\-body\fR \fIoption\fR
+\fB\-\-generate\-havocing\-body\fR \fIoption\fR \
 \fIfun_name\fR[,\fIcall\-site\-id\fR,\fBparams:\fR\fIp_n1\fR;\fIp_n2\fR;..>]+
 Request a different implementation for a number of
 call-sites of a single function. The option \fB\-\-generate\-havocing\-body\fR
@@ -583,8 +583,9 @@ int \fBmain\fP() {
 .in
 .EE
 .TP
-\fB\-\-restrict\-function\-pointer\fR
-\fIpointer_name\fR/\fItarget\fR[,\fItargets\fR]* Replace function pointers by a
+\fB\-\-restrict\-function\-pointer\fR \
+\fIpointer_name\fR/\fItarget\fR[,\fItargets\fR]*
+Replace function pointers by a
 user-defined set of targets. This may be required when
 \fB\-\-remove\-function\-pointers\fR creates to large a set of direct calls.
 Consider the example presented for \fB\-\-remove\-function\-pointers\fR. Assume
@@ -718,7 +719,7 @@ have the correct type), the error message will refer to the command line option
 \fB\-\-restrict\-function\-pointer\fR regardless of whether the restriction in
 question came from the command line or a file.
 .TP
-\fB\-\-restrict\-function\-pointer\-by\-name\fR
+\fB\-\-restrict\-function\-pointer\-by\-name\fR \
 \fIsymbol_name\fR/\fItarget\fR[,\fItargets\fR]*
 Restrict a function pointer where \fIsymbol_name\fR is the unmangled name,
 before labeling function pointers.
