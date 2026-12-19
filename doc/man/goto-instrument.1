@@ -9,8 +9,8 @@ goto\-instrument \- Perform analysis or instrumentation of goto binaries
 .SH DESCRIPTION
 \fBgoto\-instrument\fR reads a GOTO binary (as produced by \fBgoto\-cc\fR(1)),
 performs program transformations or analyses, and optionally writes the
-resulting program as a new GOTO binary.  When no output file is given,
-the tool performs analysis only and prints results to standard output.
+resulting program as a new GOTO binary.  Display and analysis options do not
+need an output file; transformations require one.
 .SH EXAMPLES
 Display the GOTO program instructions:
 .IP
@@ -32,8 +32,7 @@ Full verification pipeline:
 .RS
 .nf
 goto\-cc \-o program.gb program.c
-goto\-instrument \-\-bounds\-check \-\-pointer\-check program.gb
-program\-instr.gb
+goto\-instrument \-\-bounds\-check \-\-pointer\-check program.gb program\-instr.gb
 cbmc program\-instr.gb
 .fi
 .RE
@@ -417,7 +416,8 @@ Instrument an interrupt service routine: insert calls to \fIfunction\fR
 at context-switch points.
 .TP
 \fB\-\-mmio\fR
-Instrument memory-mapped I/O accesses as non-deterministic reads.
+Instrument memory-mapped I/O.  This option currently has no effect: the
+instrumentation is disabled in the implementation.
 .TP
 \fB\-\-nondet\-static\fR
 Initialize all variables with static lifetime to non-deterministic
@@ -570,8 +570,9 @@ int \fBfunction_1\fP(int *first, int *second, int *third) {
   *third = \fBnondet_int\fP();
 }
 
-int \fBfunction_2\fP(int *first, int *second, int *third) { *second =
-\fBnondet_int\fP(); }
+int \fBfunction_2\fP(int *first, int *second, int *third) {
+  *second = \fBnondet_int\fP();
+}
 
 int \fBmain\fP() {
   int a = 10;
@@ -587,7 +588,7 @@ int \fBmain\fP() {
 \fIpointer_name\fR/\fItarget\fR[,\fItargets\fR]*
 Replace function pointers by a
 user-defined set of targets. This may be required when
-\fB\-\-remove\-function\-pointers\fR creates to large a set of direct calls.
+\fB\-\-remove\-function\-pointers\fR creates too large a set of direct calls.
 Consider the example presented for \fB\-\-remove\-function\-pointers\fR. Assume
 that \fIcall\fR will always receive pointers to either \fIf\fR or \fIg\fR during
 actual executions of the program, and symbolic execution for \fIh\fR is too
@@ -652,7 +653,8 @@ int \fBfs_open\fP(filesystem_t *filesystem, \fBconst\fP char *file_name) {
 }
 
 int \fBnullfs_open\fP(filesystem_t *filesystem, \fBconst\fP char *file_name) {
-\fBreturn\fP -1; }
+  \fBreturn\fP -1;
+}
 
 filesystem_t nullfs_val = {.open = nullfs_open};
 filesystem *\fBconst\fP nullfs = &nullfs_val;
