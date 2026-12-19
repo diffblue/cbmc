@@ -100,6 +100,10 @@ public:
   /// contracts that this handler has instantiated so far
   std::size_t get_max_assigns_clause_size() const;
 
+  /// Returns the number of targets of the largest frees clause of the
+  /// contracts that this handler has instantiated so far
+  std::size_t get_max_frees_clause_size() const;
+
   /// Searches for a symbol named "contract::contract_id" in the symbol table.
   /// If the "contract::contract_id" is found and \p function_id_opt is present,
   /// type signature compatibility is checked between the contract and
