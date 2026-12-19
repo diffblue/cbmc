@@ -1,0 +1,8 @@
+CORE
+element_address_smt2.c
+--smt2 --inline
+^EXIT=0$
+^SIGNAL=0$
+^\(declare-fun element-address-p(\d+)_s(\d+) \(\(_ BitVec \1\) \(_ BitVec \2\) \(_ BitVec \2\)\) \(_ BitVec \1\)\)$
+--
+^\(declare-fun element-address-p\d+ \(
