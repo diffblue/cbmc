@@ -2682,6 +2682,32 @@ simplify_exprt::simplify_overflow_binary(const binary_overflow_exprt &expr)
     return false_exprt{};
   }
 
+  // Left shifts take a distance of any integer type: a negative distance is
+  // not an overflow, a distance greater than the width overflows for any
+  // non-zero value, and any other distance overflows iff the exact result is
+  // not representable.
+  if(
+    can_cast_expr<shl_overflow_exprt>(expr) &&
+    can_cast_type<integer_bitvector_typet>(expr.op0().type()))
+  {
+    const auto value = numeric_cast<mp_integer>(expr.op0());
+    const auto distance = numeric_cast<mp_integer>(expr.op1());
+    if(!distance.has_value())
+      return unchanged(expr);
+    else if(*distance < 0)
+      return false_exprt{};
+
+    if(!value.has_value())
+      return unchanged(expr);
+
+    const auto &type = to_integer_bitvector_type(expr.op0().type());
+    if(*distance > type.get_width())
+      return make_boolean_expr(*value != 0);
+
+    const mp_integer exact = *value * power(2, *distance);
+    return make_boolean_expr(exact < type.smallest() || exact > type.largest());
+  }
+
   // we only handle the case of same operand types
   if(expr.op0().type() != expr.op1().type())
     return unchanged(expr);
@@ -2702,6 +2728,29 @@ simplify_exprt::simplify_overflow_binary(const binary_overflow_exprt &expr)
   if(op_type_id != ID_signedbv && op_type_id != ID_unsignedbv)
     return unchanged(expr);
 
+  // A signed division overflows only for INT_MIN / -1; an unsigned one
+  // never does.
+  if(can_cast_expr<div_overflow_exprt>(expr))
+  {
+    if(op_type_id == ID_unsignedbv)
+      return false_exprt{};
+
+    const mp_integer int_min = to_signedbv_type(expr.op0().type()).smallest();
+    const auto op0_value = numeric_cast<mp_integer>(expr.op0());
+    const auto op1_value = numeric_cast<mp_integer>(expr.op1());
+
+    if(
+      (op0_value.has_value() && *op0_value != int_min) ||
+      (op1_value.has_value() && *op1_value != -1))
+    {
+      return false_exprt{};
+    }
+    else if(op0_value.has_value() && op1_value.has_value())
+      return true_exprt{};
+    else
+      return unchanged(expr);
+  }
+
   if(!expr.op0().is_constant() || !expr.op1().is_constant())
     return unchanged(expr);
 
@@ -2717,8 +2766,6 @@ simplify_exprt::simplify_overflow_binary(const binary_overflow_exprt &expr)
     no_overflow_result = *op0_value - *op1_value;
   else if(can_cast_expr<mult_overflow_exprt>(expr))
     no_overflow_result = *op0_value * *op1_value;
-  else if(can_cast_expr<shl_overflow_exprt>(expr))
-    no_overflow_result = *op0_value << *op1_value;
   else
     UNREACHABLE;
 

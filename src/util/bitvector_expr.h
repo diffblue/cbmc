@@ -1100,7 +1100,8 @@ public:
   static bool valid_id(const irep_idt &id)
   {
     return id == ID_overflow_plus || id == ID_overflow_mult ||
-           id == ID_overflow_minus || id == ID_overflow_shl;
+           id == ID_overflow_minus || id == ID_overflow_shl ||
+           id == ID_overflow_div;
   }
 
 private:
@@ -1133,9 +1134,7 @@ inline void validate_expr(const binary_overflow_exprt &value)
 /// \return Object of type \ref binary_overflow_exprt
 inline const binary_overflow_exprt &to_binary_overflow_expr(const exprt &expr)
 {
-  PRECONDITION(
-    expr.id() == ID_overflow_plus || expr.id() == ID_overflow_mult ||
-    expr.id() == ID_overflow_minus || expr.id() == ID_overflow_shl);
+  PRECONDITION(binary_overflow_exprt::valid_id(expr.id()));
   const binary_overflow_exprt &ret =
     static_cast<const binary_overflow_exprt &>(expr);
   validate_expr(ret);
@@ -1145,9 +1144,7 @@ inline const binary_overflow_exprt &to_binary_overflow_expr(const exprt &expr)
 /// \copydoc to_binary_overflow_expr(const exprt &)
 inline binary_overflow_exprt &to_binary_overflow_expr(exprt &expr)
 {
-  PRECONDITION(
-    expr.id() == ID_overflow_plus || expr.id() == ID_overflow_mult ||
-    expr.id() == ID_overflow_minus || expr.id() == ID_overflow_shl);
+  PRECONDITION(binary_overflow_exprt::valid_id(expr.id()));
   binary_overflow_exprt &ret = static_cast<binary_overflow_exprt &>(expr);
   validate_expr(ret);
   return ret;
@@ -1210,6 +1207,12 @@ inline bool can_cast_expr<mult_overflow_exprt>(const exprt &base)
   return base.id() == ID_overflow_mult;
 }
 
+/// \brief A Boolean expression returning true, iff shifting \p lhs to the left
+/// by \p rhs bits would overflow: a negative distance is not an overflow, a
+/// distance greater than the width of \p lhs overflows for any non-zero
+/// \p lhs, and any other distance overflows iff the exact result of
+/// multiplying \p lhs by the corresponding power of two is not representable
+/// in the type of \p lhs.
 class shl_overflow_exprt : public binary_overflow_exprt
 {
 public:
@@ -1217,12 +1220,37 @@ public:
     : binary_overflow_exprt(std::move(_lhs), ID_overflow_shl, std::move(_rhs))
   {
   }
+
+  /// Lower a shl_overflow_exprt to arithmetic and logic expressions.
+  /// \return Semantically equivalent expression
+  exprt lower() const;
 };
 
 template <>
 inline bool can_cast_expr<shl_overflow_exprt>(const exprt &base)
 {
   return base.id() == ID_overflow_shl;
+}
+
+/// \brief A Boolean expression returning true iff signed division of \p lhs by
+/// \p rhs would overflow. Unsigned division never overflows.
+class div_overflow_exprt : public binary_overflow_exprt
+{
+public:
+  div_overflow_exprt(exprt _lhs, exprt _rhs)
+    : binary_overflow_exprt(std::move(_lhs), ID_overflow_div, std::move(_rhs))
+  {
+  }
+
+  /// Lower a div_overflow_exprt to arithmetic and logic expressions.
+  /// \return Semantically equivalent expression
+  exprt lower() const;
+};
+
+template <>
+inline bool can_cast_expr<div_overflow_exprt>(const exprt &base)
+{
+  return base.id() == ID_overflow_div;
 }
 
 /// \brief A Boolean expression returning true, iff operation \c kind would
@@ -1264,7 +1292,9 @@ inline void validate_expr(const unary_overflow_exprt &value)
 }
 
 /// \brief A Boolean expression returning true, iff negation would result in an
-/// overflow when applied to the (single) operand.
+/// overflow when applied to the (single) operand: for signed operands, iff the
+/// operand is the smallest value of its type; for unsigned operands, iff the
+/// operand is not zero.
 class unary_minus_overflow_exprt : public unary_overflow_exprt
 {
 public:
@@ -1287,6 +1317,10 @@ public:
   {
     check(expr, vm);
   }
+
+  /// Lower a unary_minus_overflow_exprt to arithmetic and logic expressions.
+  /// \return Semantically equivalent expression
+  exprt lower() const;
 };
 
 template <>

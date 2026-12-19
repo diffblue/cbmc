@@ -1,0 +1,14 @@
+CORE
+unary_minus_overflow_predicate.c
+
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ signed: SUCCESS$
+^\[main\.assertion\.2\] line \d+ unsigned: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^Invariant check failed
+--
+All solver back-ends agree with the simplifier: negating any non-zero
+unsigned value overflows.
