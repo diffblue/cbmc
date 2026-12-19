@@ -15,10 +15,12 @@
 #include <util/message.h>
 #include <util/namespace.h>
 #include <util/std_expr.h>
+#include <util/std_types.h>
 #include <util/symbol_table.h>
 
 #include <solvers/smt2/smt2_conv.h>
 #include <solvers/smt2/smt2_dec.h>
+#include <testing-utils/invariant.h>
 #include <testing-utils/use_catch.h>
 
 #include <regex>
@@ -1189,4 +1191,515 @@ TEST_CASE(
   CHECK(
     result.find("(|struct.0.S::y| (|update-struct.0.S::x| s ") !=
     std::string::npos);
+}
+
+TEST_CASE(
+  "smt2_convt declares the sorts of quantifier-bound variables",
+  "[core][solvers][smt2]")
+{
+  // The struct type is used only as the type of a bound variable that does
+  // not occur in the body, so nothing else declares its datatype.
+  const struct_typet struct_type{{{"x", unsignedbv_typet{8}}}};
+  const symbol_exprt bound{"q", struct_type};
+
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
+  null_message_handlert message_handler;
+  smt2_dect smt2_dec{
+    ns, "unit test", "", "ALL", smt2_dect::solvert::Z3, "", message_handler};
+
+  SECTION("exists over a struct-typed variable")
+  {
+    smt2_dec << exists_exprt{bound, true_exprt{}};
+    REQUIRE(smt2_dec() == decision_proceduret::resultt::D_SATISFIABLE);
+  }
+
+  SECTION("forall over a struct-typed variable")
+  {
+    smt2_dec << forall_exprt{bound, false_exprt{}};
+    REQUIRE(smt2_dec() == decision_proceduret::resultt::D_UNSATISFIABLE);
+  }
+}
+
+TEST_CASE(
+  "smt2_convt declares the datatype of an array index type",
+  "[core][solvers][smt2]")
+{
+  // An array keyed by a struct (a "map"), as front ends that model heaps as
+  // struct-keyed maps produce.
+  const unsignedbv_typet u8{8};
+  const struct_typet key_type{{{"id", u8}}};
+  array_typet map_type{u8, infinity_exprt{size_type()}};
+  map_type.index_type_nonconst() = key_type;
+  const symbol_exprt map{"map", map_type};
+  const symbol_exprt key{"key", key_type};
+
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
+  null_message_handlert message_handler;
+  smt2_dect smt2_dec{
+    ns,
+    "unit test",
+    "",
+    "QF_AUFBV",
+    smt2_dect::solvert::Z3,
+    "",
+    message_handler};
+
+  SECTION("the index sort is declared before the array that uses it")
+  {
+    // `map` is declared before `key`, so the key datatype must be declared
+    // when `map`'s type is visited.
+    smt2_dec << equal_exprt{index_exprt{map, key}, from_integer(1, u8)};
+    smt2_dec << equal_exprt{index_exprt{map, key}, from_integer(2, u8)};
+    REQUIRE(smt2_dec() == decision_proceduret::resultt::D_UNSATISFIABLE);
+  }
+
+  SECTION("the index sort is declared when no key value occurs")
+  {
+    const symbol_exprt other{"other", map_type};
+    smt2_dec << notequal_exprt{map, other};
+    REQUIRE(smt2_dec() == decision_proceduret::resultt::D_SATISFIABLE);
+  }
+}
+
+/// Build an ADT as described by smt2_convt::adt_layout: a `$tag` component,
+/// followed by the fields of all constructors, and an `#adt_constructors`
+/// annotation that lists each constructor's name and fields.
+static struct_typet make_adt(
+  const irep_idt &tag,
+  const std::vector<std::pair<irep_idt, struct_typet::componentst>>
+    &constructors)
+{
+  struct_typet::componentst components{{"$tag", unsignedbv_typet{32}}};
+  irept annotation;
+  for(const auto &[name, fields] : constructors)
+  {
+    irept constructor;
+    constructor.set(ID_name, name);
+    irept &field_names = constructor.add(ID_fields);
+    for(const auto &field : fields)
+    {
+      components.push_back(field);
+      field_names.get_sub().emplace_back(field.get_name());
+    }
+    annotation.get_sub().push_back(constructor);
+  }
+  struct_typet type{std::move(components)};
+  type.set_tag(tag);
+  type.add(ID_C_adt_constructors) = annotation;
+  return type;
+}
+
+/// An option type: `none` or `some(value)`.
+static struct_typet make_option(const irep_idt &tag)
+{
+  return make_adt(
+    tag, {{"none", {}}, {"some", {{"value", unsignedbv_typet{32}}}}});
+}
+
+static exprt adt_value(const struct_typet &type, const exprt::operandst &ops)
+{
+  return struct_exprt{ops, type};
+}
+
+static constant_exprt u32_constant(unsigned value)
+{
+  return from_integer(value, unsignedbv_typet{32});
+}
+
+TEST_CASE(
+  "smt2_convt encodes ADTs with a datatype constructor per alternative",
+  "[core][solvers][smt2]")
+{
+  const struct_typet option = make_option("option");
+  const unsignedbv_typet u32{32};
+  const symbol_exprt s{"s", option};
+  const exprt none = adt_value(option, {u32_constant(0), u32_constant(0)});
+  const exprt some7 = adt_value(option, {u32_constant(1), u32_constant(7)});
+  const member_exprt tag{s, "$tag", u32};
+  const member_exprt value{s, "value", u32};
+
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
+
+  SECTION("declaration")
+  {
+    std::ostringstream out;
+    smt2_convt conv{ns, "test", "", "QF_AUFBV", smt2_convt::solvert::Z3, out};
+    conv.set_to_true(equal_exprt{s, some7});
+    CHECK(
+      out.str().find("(declare-datatypes ((struct.0 0)) "
+                     "(((mk-struct.0.none) (mk-struct.0.some "
+                     "(struct.0.value (_ BitVec 32))))))") !=
+      std::string::npos);
+  }
+
+  null_message_handlert message_handler;
+  smt2_dect smt2_dec{
+    ns,
+    "unit test",
+    "",
+    "QF_AUFBV",
+    smt2_dect::solvert::Z3,
+    "",
+    message_handler};
+
+  SECTION("values are read back from the solver")
+  {
+    smt2_dec << equal_exprt{s, some7};
+    REQUIRE(smt2_dec() == decision_proceduret::resultt::D_SATISFIABLE);
+    const exprt model = smt2_dec.get(s);
+    REQUIRE(model.id() == ID_struct);
+    CHECK(model.operands()[0] == u32_constant(1));
+    CHECK(model.operands()[1] == u32_constant(7));
+  }
+
+  SECTION("nullary constructor values are read back from the solver")
+  {
+    smt2_dec << equal_exprt{s, none};
+    REQUIRE(smt2_dec() == decision_proceduret::resultt::D_SATISFIABLE);
+    const exprt model = smt2_dec.get(s);
+    REQUIRE(model.id() == ID_struct);
+    CHECK(model.operands()[0] == u32_constant(0));
+    CHECK(model.operands()[1].is_nil());
+  }
+
+  SECTION("the tag is the index of the constructor")
+  {
+    smt2_dec << equal_exprt{s, some7};
+    smt2_dec << notequal_exprt{tag, u32_constant(1)};
+    REQUIRE(smt2_dec() == decision_proceduret::resultt::D_UNSATISFIABLE);
+  }
+
+  SECTION("a field is read with its selector")
+  {
+    smt2_dec << equal_exprt{s, some7};
+    smt2_dec << notequal_exprt{value, u32_constant(7)};
+    REQUIRE(smt2_dec() == decision_proceduret::resultt::D_UNSATISFIABLE);
+  }
+
+  SECTION("equality ignores the fields of other constructors")
+  {
+    smt2_dec << notequal_exprt{
+      none, adt_value(option, {u32_constant(0), u32_constant(1)})};
+    REQUIRE(smt2_dec() == decision_proceduret::resultt::D_UNSATISFIABLE);
+  }
+
+  SECTION("a non-constant tag selects the constructor")
+  {
+    const symbol_exprt t{"t", u32};
+    smt2_dec << equal_exprt{s, adt_value(option, {t, u32_constant(7)})};
+    SECTION("tag 0")
+    {
+      smt2_dec << equal_exprt{t, u32_constant(0)};
+      smt2_dec << notequal_exprt{s, none};
+      REQUIRE(smt2_dec() == decision_proceduret::resultt::D_UNSATISFIABLE);
+    }
+    SECTION("tag 1")
+    {
+      smt2_dec << equal_exprt{t, u32_constant(1)};
+      smt2_dec << notequal_exprt{s, some7};
+      REQUIRE(smt2_dec() == decision_proceduret::resultt::D_UNSATISFIABLE);
+    }
+    SECTION("a tag that is not a constructor index selects the last one")
+    {
+      smt2_dec << equal_exprt{t, u32_constant(5)};
+      smt2_dec << notequal_exprt{s, some7};
+      REQUIRE(smt2_dec() == decision_proceduret::resultt::D_UNSATISFIABLE);
+    }
+  }
+
+  SECTION("a constant tag must be a constructor index")
+  {
+    const exprt out_of_range =
+      adt_value(option, {u32_constant(2), u32_constant(7)});
+    const cbmc_invariants_should_throwt invariants_throw;
+    REQUIRE_THROWS_MATCHES(
+      smt2_dec << (equal_exprt{s, out_of_range}),
+      invariant_failedt,
+      invariant_failure_containing(
+        "a constant ADT tag shall be the index of a constructor"));
+  }
+
+  SECTION("updating a field")
+  {
+    const with_exprt update{s, member_designatort{"value"}, u32_constant(9)};
+    SECTION("of the value's constructor changes the field")
+    {
+      smt2_dec << equal_exprt{s, some7};
+      smt2_dec << notequal_exprt{
+        update, adt_value(option, {u32_constant(1), u32_constant(9)})};
+      REQUIRE(smt2_dec() == decision_proceduret::resultt::D_UNSATISFIABLE);
+    }
+    SECTION("of another constructor leaves the value unchanged")
+    {
+      smt2_dec << equal_exprt{s, none};
+      smt2_dec << notequal_exprt{update, none};
+      REQUIRE(smt2_dec() == decision_proceduret::resultt::D_UNSATISFIABLE);
+    }
+  }
+
+  SECTION("updating the tag changes the constructor")
+  {
+    SECTION("to a constant")
+    {
+      smt2_dec << equal_exprt{s, some7};
+      smt2_dec << notequal_exprt{
+        with_exprt{s, member_designatort{"$tag"}, u32_constant(0)}, none};
+      REQUIRE(smt2_dec() == decision_proceduret::resultt::D_UNSATISFIABLE);
+    }
+    SECTION("to a non-constant value")
+    {
+      const symbol_exprt t{"t", u32};
+      const with_exprt update{s, member_designatort{"$tag"}, t};
+      smt2_dec << equal_exprt{s, some7};
+      SECTION("of another constructor")
+      {
+        smt2_dec << equal_exprt{t, u32_constant(0)};
+        smt2_dec << notequal_exprt{update, none};
+        REQUIRE(smt2_dec() == decision_proceduret::resultt::D_UNSATISFIABLE);
+      }
+      SECTION("of the same constructor, which keeps the fields")
+      {
+        smt2_dec << equal_exprt{t, u32_constant(1)};
+        smt2_dec << notequal_exprt{update, some7};
+        REQUIRE(smt2_dec() == decision_proceduret::resultt::D_UNSATISFIABLE);
+      }
+    }
+  }
+
+  SECTION("an ADT value is stored in and read from a union")
+  {
+    const union_typet union_type{{{"m", option}}};
+    const symbol_exprt u{"u", union_type};
+    const member_exprt m{u, "m", option};
+    SECTION("unflatten")
+    {
+      smt2_dec << equal_exprt{m, some7};
+      smt2_dec << notequal_exprt{
+        member_exprt{m, "value", u32}, u32_constant(7)};
+      REQUIRE(smt2_dec() == decision_proceduret::resultt::D_UNSATISFIABLE);
+    }
+    SECTION("flatten2bv and unflatten")
+    {
+      smt2_dec << notequal_exprt{
+        member_exprt{union_exprt{"m", some7, union_type}, "m", option}, some7};
+      REQUIRE(smt2_dec() == decision_proceduret::resultt::D_UNSATISFIABLE);
+    }
+  }
+}
+
+TEST_CASE(
+  "smt2_convt encodes ADTs with a single constructor",
+  "[core][solvers][smt2]")
+{
+  const unsignedbv_typet u32{32};
+  const struct_typet record = make_adt("record", {{"r", {{"x", u32}}}});
+  const symbol_exprt s{"s", record};
+
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
+  null_message_handlert message_handler;
+  smt2_dect smt2_dec{
+    ns,
+    "unit test",
+    "",
+    "QF_AUFBV",
+    smt2_dect::solvert::Z3,
+    "",
+    message_handler};
+  smt2_dec << equal_exprt{
+    s, adt_value(record, {u32_constant(0), u32_constant(7)})};
+
+  SECTION("the tag is 0")
+  {
+    smt2_dec << notequal_exprt{member_exprt{s, "$tag", u32}, u32_constant(0)};
+    REQUIRE(smt2_dec() == decision_proceduret::resultt::D_UNSATISFIABLE);
+  }
+
+  SECTION("updating a field")
+  {
+    smt2_dec << notequal_exprt{
+      member_exprt{
+        with_exprt{s, member_designatort{"x"}, u32_constant(9)}, "x", u32},
+      u32_constant(9)};
+    REQUIRE(smt2_dec() == decision_proceduret::resultt::D_UNSATISFIABLE);
+  }
+
+  SECTION("values are read back from the solver")
+  {
+    REQUIRE(smt2_dec() == decision_proceduret::resultt::D_SATISFIABLE);
+    const exprt model = smt2_dec.get(s);
+    REQUIRE(model.id() == ID_struct);
+    CHECK(model.operands()[0] == u32_constant(0));
+    CHECK(model.operands()[1] == u32_constant(7));
+  }
+}
+
+TEST_CASE(
+  "smt2_convt qualifies and quotes ADT constructor names",
+  "[core][solvers][smt2]")
+{
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
+  null_message_handlert message_handler;
+  smt2_dect smt2_dec{
+    ns,
+    "unit test",
+    "",
+    "QF_AUFBV",
+    smt2_dect::solvert::Z3,
+    "",
+    message_handler};
+
+  SECTION("two ADTs with constructors of the same name")
+  {
+    const struct_typet option = make_option("option");
+    const struct_typet maybe = make_option("maybe");
+    smt2_dec << equal_exprt{
+      symbol_exprt{"a", option},
+      adt_value(option, {u32_constant(0), u32_constant(0)})};
+    smt2_dec << equal_exprt{
+      symbol_exprt{"b", maybe},
+      adt_value(maybe, {u32_constant(0), u32_constant(0)})};
+    REQUIRE(smt2_dec() == decision_proceduret::resultt::D_SATISFIABLE);
+  }
+
+  SECTION("constructor names that are not simple symbols")
+  {
+    const struct_typet odd =
+      make_adt("odd", {{"a b|", {}}, {"c::d", {{"f", unsignedbv_typet{8}}}}});
+    const symbol_exprt s{"s", odd};
+    smt2_dec << equal_exprt{
+      s,
+      adt_value(odd, {u32_constant(0), from_integer(0, unsignedbv_typet{8})})};
+    REQUIRE(smt2_dec() == decision_proceduret::resultt::D_SATISFIABLE);
+    CHECK(smt2_dec.get(s).operands()[0] == u32_constant(0));
+  }
+}
+
+/// Subclass exposing the protected \ref smt2_convt::parse_rec method so that
+/// solver outputs that Z3 does not produce can be parsed.
+class adt_parse_smt2_convt : public smt2_convt
+{
+public:
+  using smt2_convt::parse_rec;
+  using smt2_convt::smt2_convt;
+};
+
+TEST_CASE("smt2_convt parses ADT values in all forms", "[core][solvers][smt2]")
+{
+  const struct_typet option = make_option("option");
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
+  std::ostringstream out;
+  adt_parse_smt2_convt conv{
+    ns, "test", "", "QF_AUFBV", smt2_convt::solvert::Z3, out};
+  // declare the datatype
+  const symbol_exprt s{"s", option};
+  conv.set_to_true(equal_exprt{s, s});
+
+  const auto qualified = [](const irep_idt &constructor)
+  {
+    irept as;
+    as.get_sub().emplace_back("as");
+    as.get_sub().emplace_back(constructor);
+    as.get_sub().emplace_back("struct.0");
+    return as;
+  };
+
+  SECTION("(as C sort)")
+  {
+    const exprt value = conv.parse_rec(qualified("mk-struct.0.none"), option);
+    CHECK(value.operands()[0] == u32_constant(0));
+  }
+
+  SECTION("((as C sort) v)")
+  {
+    irept application;
+    application.get_sub().push_back(qualified("mk-struct.0.some"));
+    application.get_sub().emplace_back("#x00000007");
+    const exprt value = conv.parse_rec(application, option);
+    CHECK(value.operands()[0] == u32_constant(1));
+    CHECK(value.operands()[1] == u32_constant(7));
+  }
+
+  SECTION("an unknown constructor")
+  {
+    const cbmc_invariants_should_throwt invariants_throw;
+    REQUIRE_THROWS_MATCHES(
+      conv.parse_rec(irept{"mk-struct.0.other"}, option),
+      invariant_failedt,
+      invariant_failure_containing("shall use one of its constructors"));
+  }
+}
+
+TEST_CASE(
+  "smt2_convt rejects ADTs that do not follow the layout",
+  "[core][solvers][smt2]")
+{
+  const unsignedbv_typet u32{32};
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
+  const auto convert = [&ns](const struct_typet &type)
+  {
+    std::ostringstream out;
+    smt2_convt conv{ns, "test", "", "QF_AUFBV", smt2_convt::solvert::Z3, out};
+    const symbol_exprt s{"s", type};
+    conv.set_to_true(equal_exprt{s, s});
+  };
+  const cbmc_invariants_should_throwt invariants_throw;
+
+  SECTION("the first component is not the tag")
+  {
+    struct_typet type = make_option("option");
+    std::swap(type.components()[0], type.components()[1]);
+    REQUIRE_THROWS_MATCHES(
+      convert(type),
+      invariant_failedt,
+      invariant_failure_containing("the first component of an ADT"));
+  }
+
+  SECTION("a field of two constructors")
+  {
+    REQUIRE_THROWS_MATCHES(
+      convert(make_adt("dup", {{"c0", {{"v", u32}}}, {"c1", {{"v", u32}}}})),
+      invariant_failedt,
+      invariant_failure_containing("shall be distinct components"));
+  }
+
+  SECTION("a component that is not a field")
+  {
+    struct_typet type = make_option("option");
+    type.components().emplace_back("extra", u32);
+    REQUIRE_THROWS_MATCHES(
+      convert(type),
+      invariant_failedt,
+      invariant_failure_containing("shall be a field of a constructor"));
+  }
+
+  SECTION("constructors of the same name")
+  {
+    REQUIRE_THROWS_MATCHES(
+      convert(make_adt("dup", {{"c", {}}, {"c", {}}})),
+      invariant_failedt,
+      invariant_failure_containing("non-empty and unique"));
+  }
+
+  SECTION("the same struct type with and without ADT constructors")
+  {
+    const struct_typet option = make_option("option");
+    struct_typet plain = option;
+    plain.remove(ID_C_adt_constructors);
+    std::ostringstream out;
+    smt2_convt conv{ns, "test", "", "QF_AUFBV", smt2_convt::solvert::Z3, out};
+    conv.set_to_true(
+      equal_exprt{symbol_exprt{"a", option}, symbol_exprt{"a", option}});
+    REQUIRE_THROWS_MATCHES(
+      conv.set_to_true(
+        equal_exprt{symbol_exprt{"b", plain}, symbol_exprt{"b", plain}}),
+      invariant_failedt,
+      invariant_failure_containing("differ only in their ADT constructors"));
+  }
 }
