@@ -29,6 +29,8 @@ Author: Remi Delmas, delmarsd@amazon.com
 #include "dfcc_lift_memory_predicates.h"
 #include "dfcc_utils.h"
 
+#include <algorithm>
+
 invalid_function_contract_pair_exceptiont::
   invalid_function_contract_pair_exceptiont(
     std::string reason,
@@ -166,8 +168,7 @@ dfcct::dfcct(
       library,
       instrument,
       spec_functions,
-      contract_handler),
-    max_assigns_clause_size(0)
+      contract_handler)
 {
   transform_goto_model();
 }
@@ -405,12 +406,6 @@ void dfcct::wrap_checked_function()
 
     if(other_symbols.find(wrapper_id) != other_symbols.end())
       other_symbols.erase(wrapper_id);
-
-    // update max contract size
-    const std::size_t assigns_clause_size =
-      contract_handler.get_assigns_clause_size(contract_id);
-    if(assigns_clause_size > max_assigns_clause_size)
-      max_assigns_clause_size = assigns_clause_size;
   }
 }
 
@@ -559,10 +554,12 @@ void dfcct::transform_goto_model()
   check_numbering("wrap_discovered_function_pointer_contracts");
   instrument_other_functions();
 
-  // take the max of function of loop contracts assigns clauses
-  auto assigns_clause_size = instrument.get_max_assigns_clause_size();
-  if(assigns_clause_size > max_assigns_clause_size)
-    max_assigns_clause_size = assigns_clause_size;
+  // The library functions that loop over a write set run over the targets of
+  // an assigns clause of a contract (checked, or replacing a call) or of a
+  // loop contract.
+  const std::size_t max_assigns_clause_size = std::max(
+    contract_handler.get_max_assigns_clause_size(),
+    instrument.get_max_assigns_clause_size());
 
   log.status() << "Specializing cprover_contracts functions for assigns "
                   "clauses of at most "

@@ -1,0 +1,14 @@
+CORE dfcc-only
+loop.c
+--dfcc main --enforce-contract foo --apply-loop-contracts _ --unwind 2 --unwinding-assertions
+^EXIT=0$
+^SIGNAL=0$
+^\[foo\.loop_assigns\.\d+\] line \d+ Check assigns clause inclusion for loop foo\.0: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^\[.*unwind.*\] .*: FAILURE$
+--
+The check that the assigns clause of a loop is included in the write set of
+the code around it, here foo's, loops over the clause's 7 targets: DFCC unwinds
+it as far as the largest assigns clause, as its other loops over write sets,
+rather than as --unwind says.

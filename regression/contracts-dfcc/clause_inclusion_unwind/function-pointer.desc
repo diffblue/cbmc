@@ -1,0 +1,12 @@
+CORE dfcc-only
+function-pointer.c
+--restrict-function-pointer foo.CALL/h_contract --dfcc main --enforce-contract foo _ --unwind 2 --unwinding-assertions
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^\[.*unwind.*\] .*: FAILURE$
+--
+The call through fp calls h_contract, a contract that DFCC discovers through
+__CPROVER_obeys_contract and with which it replaces the call. The check that
+its 6 targets are included in foo's write set loops over them.
