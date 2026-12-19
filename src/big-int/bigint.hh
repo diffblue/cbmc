@@ -134,10 +134,17 @@ private:
   onedig_t *digit;			// Least significant first.
   bool positive;			// Signed magnitude representation.
 
-  // Create or resize this.
+  // Storage of the digits. Invariant: length <= size, unless size is 0 (see
+  // the auxiliary constructor below).
+  // Allocate new storage for at least \p digits digits; the length is 0.
   inline void allocate (unsigned digits);
-  inline void reallocate (unsigned digits);
-  inline void resize (unsigned digits);
+  // Make room for at least \p digits digits, discarding the value: the
+  // length is 0 afterwards, and the caller sets the digits and the length.
+  inline void discard_and_reserve(unsigned digits);
+  // Make room for at least \p digits digits, keeping the value, i.e., the
+  // first \c length digits. As std::vector::reserve, this does not change
+  // the length: set it after calling this, not before.
+  inline void reserve(unsigned digits);
 
   // Adjust length (e.g. after subtraction).
   inline void adjust();
