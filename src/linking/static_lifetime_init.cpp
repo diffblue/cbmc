@@ -17,6 +17,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/symbol_table_base.h>
 
 #include <goto-programs/goto_model.h>
+#include <goto-programs/initialize_function.h>
 
 #include <ansi-c/goto-conversion/goto_convert_functions.h>
 

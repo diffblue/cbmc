@@ -19,7 +19,7 @@ Author: Daniel Kroening
 #include <util/std_types.h>
 #include <util/symbol_table_base.h>
 
-#include "static_lifetime_init.h"
+#include <goto-programs/initialize_function.h>
 
 static void get_symbols(
   const namespacet &ns,

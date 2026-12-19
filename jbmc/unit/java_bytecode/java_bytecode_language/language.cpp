@@ -11,9 +11,10 @@ Author: Diffblue Limited.
 #include <util/message.h>
 #include <util/options.h>
 
+#include <goto-programs/initialize_function.h>
+
 #include <java-testing-utils/require_type.h>
 #include <java_bytecode/java_bytecode_language.h>
-#include <linking/static_lifetime_init.h>
 #include <testing-utils/use_catch.h>
 
 SCENARIO(

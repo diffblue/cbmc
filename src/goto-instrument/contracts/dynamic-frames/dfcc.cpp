@@ -15,6 +15,7 @@ Author: Remi Delmas, delmarsd@amazon.com
 #include <util/symbol_table_base.h>
 
 #include <goto-programs/goto_model.h>
+#include <goto-programs/initialize_function.h>
 #include <goto-programs/remove_skip.h>
 #include <goto-programs/remove_unused_functions.h>
 

@@ -13,6 +13,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <goto-programs/compute_called_functions.h>
 #include <goto-programs/goto_model.h>
+#include <goto-programs/initialize_function.h>
 #include <goto-programs/link_goto_model.h>
 
 #include <linking/static_lifetime_init.h>

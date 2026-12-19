@@ -6,19 +6,21 @@ Author: Chris Smowton, chris.smowton@diffblue.com
 
 \*******************************************************************/
 
-#include "java_string_literals.h"
 #include "java_root_class.h"
-#include "java_string_literal_expr.h"
-#include "java_types.h"
-#include "java_utils.h"
 
-#include <linking/static_lifetime_init.h>
 #include <util/arith_tools.h>
 #include <util/expr_initializer.h>
 #include <util/namespace.h>
 #include <util/string_utils.h>
 #include <util/symbol_table_base.h>
 #include <util/unicode.h>
+
+#include <goto-programs/initialize_function.h>
+
+#include "java_string_literal_expr.h"
+#include "java_string_literals.h"
+#include "java_types.h"
+#include "java_utils.h"
 
 /// Convert UCS-2 or UTF-16 to an array expression.
 /// \param in: wide string to convert
