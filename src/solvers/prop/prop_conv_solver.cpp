@@ -326,7 +326,9 @@ bool prop_conv_solvert::set_equality_to_true(const equal_exprt &expr)
   // optimization for constraint of the form
   // new_variable = value
 
-  if(expr.lhs().id() == ID_symbol)
+  if(
+    expr.lhs().id() == ID_symbol && expr.lhs().is_boolean() &&
+    expr.rhs().is_boolean())
   {
     const irep_idt &identifier = to_symbol_expr(expr.lhs()).identifier();
 
@@ -347,6 +349,16 @@ bool prop_conv_solvert::set_equality_to_true(const equal_exprt &expr)
 void prop_conv_solvert::add_constraints_to_prop(const exprt &expr, bool value)
 {
   PRECONDITION(expr.is_boolean());
+
+  // Equalities that are set to true may be used to define the symbol on
+  // the left-hand side, unless that symbol has been converted already.
+  // This is done for equalities over any type, including those that
+  // are nested in conjunctions.
+  if(value && expr.id() == ID_equal)
+  {
+    if(!set_equality_to_true(to_equal_expr(expr)))
+      return;
+  }
 
   const bool has_only_boolean_operands = std::all_of(
     expr.operands().begin(), expr.operands().end(), [](const exprt &expr) {
@@ -397,11 +409,6 @@ void prop_conv_solvert::add_constraints_to_prop(const exprt &expr, bool value)
           literalt l_rhs = convert(implies_expr.rhs());
           prop.lcnf(!l_lhs, l_rhs);
           return;
-        }
-        else if(expr.id() == ID_equal)
-        {
-          if(!set_equality_to_true(to_equal_expr(expr)))
-            return;
         }
       }
       else
