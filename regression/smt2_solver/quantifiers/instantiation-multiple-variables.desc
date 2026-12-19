@@ -1,0 +1,11 @@
+CORE
+instantiation-multiple-variables.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^unsat$
+--
+^sat$
+--
+A quantifier with two variables whose range is not constant is instantiated
+one variable at a time.

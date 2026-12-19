@@ -1,0 +1,10 @@
+CORE
+instantiation-let.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^unsat$
+--
+^sat$
+--
+A quantifier whose range is not constant, with a let in its body.

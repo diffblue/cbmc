@@ -1,0 +1,11 @@
+CORE
+instantiation-zero-extend.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^unsat$
+--
+^sat$
+--
+An array read at a zero extension of the variable gives instantiation terms
+for a quantifier whose range is not constant.
