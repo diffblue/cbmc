@@ -2,11 +2,14 @@ CORE
 pointer_values_2.c
 --trace
 \[main\.assertion\.1\] line \d should fail as b can also be assigned 0xDEADBEEF: FAILURE
-a=\(signed int \*\)3735928559
-b=\(signed int \*\)3735928559
+^\s*a=(\(\(signed int \*\)NULL\) \+ 3735928559l|INVALID-222) \(
+^\s*b=(\(\(signed int \*\)NULL\) \+ 3735928559l|INVALID-222) \(
 ^EXIT=10$
 ^SIGNAL=0$
 --
 --
 3735928559 is the decimal value of the hex constant 0xDEADBEEF that
-the pointer is assumed to point to in this example.
+the pointer is assumed to point to in this example. With 64-bit pointers
+this is offset 0xDEADBEEF from NULL. With 32-bit pointers, the default
+8 object bits make this object 222 (0xDE), which is not an object of
+the program, so the trace shows INVALID-222, like the SAT back end.

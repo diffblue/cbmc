@@ -1,0 +1,14 @@
+CORE
+main.c
+--trace
+^EXIT=10$
+^SIGNAL=0$
+^\s*in_element=\(char \*\)a!0@1 \+ 5l? \(.*\)$
+^\s*across_elements=\(signed int \*\)\(\(char \*\)&a!0@1 \+ 2l?\) \(.*\)$
+^VERIFICATION FAILED$
+--
+^\s*in_element=\(char \*\)a!0@1 \+ 9l? 
+--
+A pointer into a part of an object, such as an array element, used to be
+shown with the offset into the whole object added to the address of the
+part, here as a + 9 instead of a + 5.

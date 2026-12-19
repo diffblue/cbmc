@@ -1,0 +1,14 @@
+CORE
+main.c
+--trace
+^EXIT=10$
+^SIGNAL=0$
+^\s*h=\(signed int \*\)&dynamic_object \(.*\)$
+^\s*h2=\(signed int \*\)\(dynamic_object \+ 12l?\) \(.*\)$
+^\s*v=\(const void \*\)\(\((unsigned )?char \*\)&global \+ 2l?\) \(.*\)$
+^\s*fp=f \(.*\)$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+All back ends show these pointers as the same address expressions.
