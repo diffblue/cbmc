@@ -1,0 +1,11 @@
+CORE
+other-error1.smt2
+
+^EXIT=20$
+^SIGNAL=0$
+^\(error "line 5: model is not available"\)$
+^sat$
+--
+^unknown$
+--
+Only errors in assertions drop constraints, so sat is still reported.

@@ -1,0 +1,12 @@
+CORE
+chained-eq1.smt2
+
+^EXIT=20$
+^SIGNAL=0$
+^\(error "line 3: expression must have two operands"\)$
+^unknown$
+--
+^sat$
+--
+The assertion fails to parse and is dropped. A model of the remaining
+assertions need not satisfy it, so the solver must not report sat.

@@ -1,0 +1,11 @@
+CORE
+unsat1.smt2
+
+^EXIT=20$
+^SIGNAL=0$
+^\(error "line 3: expression must have two operands"\)$
+^unsat$
+--
+^unknown$
+--
+Dropping an assertion only adds models, so unsat is still reported.
