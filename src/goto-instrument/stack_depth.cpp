@@ -18,6 +18,7 @@ Date: November 2011
 #include <util/c_types.h>
 
 #include <goto-programs/goto_model.h>
+#include <goto-programs/initialize_function.h>
 
 #include <linking/static_lifetime_init.h>
 

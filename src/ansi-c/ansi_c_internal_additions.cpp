@@ -11,7 +11,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/c_types.h>
 #include <util/config.h>
 
-#include <linking/static_lifetime_init.h>
+#include <goto-programs/initialize_function.h>
 
 #include "ansi_c_parser.h"
 

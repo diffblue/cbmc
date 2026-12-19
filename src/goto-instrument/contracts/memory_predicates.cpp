@@ -22,6 +22,7 @@ Date: July 2021
 
 #include <goto-programs/goto_functions.h>
 #include <goto-programs/goto_model.h>
+#include <goto-programs/initialize_function.h>
 
 #include <ansi-c/ansi_c_language.h>
 #include <linking/static_lifetime_init.h>
