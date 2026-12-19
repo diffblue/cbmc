@@ -549,6 +549,9 @@ void dfcct::transform_goto_model()
   // documented in dfcc_instrumentt::instrument_goto_function.
   lift_memory_predicates();
   check_numbering("lift_memory_predicates");
+  // the code generated for contract clauses inlines the functions that these
+  // clauses call as they are before instrumentation
+  contract_clauses_codegen.record_function_bodies();
   instrument_harness_function();
   check_numbering("instrument_harness_function");
   wrap_checked_function();

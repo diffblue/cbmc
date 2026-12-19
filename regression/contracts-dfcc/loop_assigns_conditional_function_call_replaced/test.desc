@@ -1,0 +1,14 @@
+CORE dfcc-only
+main.c
+--dfcc main --apply-loop-contracts --replace-call-with-contract is_ok
+^EXIT=0$
+^SIGNAL=0$
+^\[foo.assigns.\d+\] line \d+ Check that a\[\(signed (long )*int\)0\] is assignable: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+A function called in the condition of a conditional target is inlined into the
+code for the clause with its body as written, even when calls of it are
+replaced by its contract. The body returns 1, so a[0] is assignable; with the
+contract, the result could be 0.
