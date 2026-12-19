@@ -260,6 +260,49 @@ void sharing_map_internals_test()
       REQUIRE(delta_view[0].k == (unsigned)(1 << (2 * chunk)));
     }
   }
+
+  SECTION("delta view (a leaf and a container at the last level)")
+  {
+    const std::size_t chunk = sharing_map_unsignedt::chunk;
+    const std::size_t levels = sharing_map_unsignedt::levels;
+
+    // keys whose hashes differ only in the last chunk
+    const unsigned x = 0;
+    const unsigned y = 1u << (chunk * (levels - 1));
+    const unsigned z = 2u << (chunk * (levels - 1));
+    const unsigned w = 3u << (chunk * (levels - 1));
+
+    // inserting y moves x down to the last level, where both are leaves;
+    // z then goes into a container there
+    sharing_map_unsignedt sm1;
+    sm1.insert(x, "x");
+    sm1.insert(y, "y");
+    sm1.insert(z, "z");
+
+    // z and w are leaves at the last level
+    sharing_map_unsignedt sm2;
+    sm2.insert(z, "z");
+    sm2.insert(w, "w");
+
+    sharing_map_unsignedt::delta_viewt delta_view;
+    sm2.get_delta_view(sm1, delta_view, false);
+    REQUIRE(delta_view.size() == 2);
+    for(const auto &item : delta_view)
+    {
+      REQUIRE((item.k == z || item.k == w));
+      REQUIRE(item.is_in_both_maps() == (item.k == z));
+    }
+
+    delta_view.clear();
+    sm2.get_delta_view(sm1, delta_view, true);
+    REQUIRE(delta_view.size() == 1);
+    REQUIRE(delta_view[0].k == z);
+    REQUIRE(delta_view[0].get_other_map_value() == "z");
+
+    delta_view.clear();
+    sm1.get_delta_view(sm2, delta_view, false);
+    REQUIRE(delta_view.size() == 3);
+  }
 }
 
 TEST_CASE("Sharing map internals test", "[core][util]")
