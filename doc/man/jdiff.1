@@ -82,6 +82,11 @@ Show change impact analysis:
 .B jdiff \-\-change\-impact old.jar new.jar
 .SH ENVIRONMENT
 .TP
+.B CLASSPATH
+The class search path, as a colon-separated list of directories and JAR
+archives (semicolon-separated on Windows).  If it is not set, the class
+path is the current directory.
+.TP
 .B TMPDIR
 All CProver tools honor this variable when creating temporary files and
 directories.

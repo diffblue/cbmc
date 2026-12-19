@@ -27,6 +27,15 @@ properties such as array bounds and null pointer dereferences.
 \fBjbmc\fR can read Java class files, JAR archives, or pre-compiled GOTO
 binaries.  It shares the same verification back-end as \fBcbmc\fR(1) but
 uses a Java bytecode front-end.
+.PP
+The entry point is selected as follows.  Given a \fImethod-name\fR, the fully
+qualified name of a method such as \fI'mypackage.Myclass.foo:(I)Z'\fR, that
+method is the entry point.  Otherwise, it is the method given with
+\fB\-\-function\fR or, failing that, the
+.B public static void main(String[])
+method of the given \fIclass-name\fR, of the class given with
+\fB\-\-main\-class\fR, or (for \fB\-jar\fR) of the main class given in the JAR
+manifest, checked in this order.
 .SH OPTIONS
 .TP
 \fB\-classpath\fR \fIdirs/jars\fR, \fB\-cp\fR \fIdirs/jars\fR, \
@@ -568,6 +577,10 @@ One or more properties were violated.
 .B 64
 Unknown or malformed command line option (1 on Windows).
 .SH ENVIRONMENT
+.TP
+.B CLASSPATH
+The class search path used when neither \fB\-classpath\fR nor \fB\-cp\fR is
+given.  If it is not set either, the class path is the current directory.
 .TP
 .B TMPDIR
 All CProver tools honor this variable when creating temporary files and

@@ -26,6 +26,15 @@ executions (at the cost of potential false alarms).
 .PP
 See \fBgoto\-analyzer\fR(1) for the C/C++ equivalent and a more detailed
 description of the abstract interpretation framework.
+.PP
+The entry point is selected as follows.  Given a \fImethod-name\fR, the fully
+qualified name of a method such as \fI'mypackage.Myclass.foo:(I)Z'\fR, that
+method is the entry point.  Otherwise, it is the method given with
+\fB\-\-function\fR or, failing that, the
+.B public static void main(String[])
+method of the given \fIclass-name\fR, of the class given with
+\fB\-\-main\-class\fR, or (for \fB\-jar\fR) of the main class given in the JAR
+manifest, checked in this order.
 .SH EXAMPLES
 Verify all properties using abstract interpretation:
 .IP
@@ -348,6 +357,10 @@ Set the verbosity level to \fIn\fR (default: 6).
 Print microsecond\-precision timestamps.  \fBmonotonic\fR: stamps increase
 monotonically.  \fBwall\fR: ISO\-8601 wall clock timestamps.
 .SH ENVIRONMENT
+.TP
+.B CLASSPATH
+The class search path used when neither \fB\-classpath\fR nor \fB\-cp\fR is
+given.  If it is not set either, the class path is the current directory.
 .TP
 .B TMPDIR
 All CProver tools honor this variable when creating temporary files and
