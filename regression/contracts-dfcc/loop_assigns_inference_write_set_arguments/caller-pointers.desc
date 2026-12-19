@@ -1,0 +1,17 @@
+CORE dfcc-only
+caller-pointers.c
+--dfcc main --apply-loop-contracts _ --no-standard-checks
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] .* x unchanged: FAILURE$
+^VERIFICATION FAILED$
+--
+^\[.*\.assigns\.\d+\] .*: FAILURE$
+^\[.*\.loop_assigns\.\d+\] .*: FAILURE$
+^Invariant check failed$
+--
+As caller.desc, but the arguments of set_x are pointers, so that the
+mismatch does not stop the inliner. set_x's parameter p got the write set
+and q got &x, and the inference did not find the write to x. The assigns
+clause of the loop of second then lacked x, which made the check that the
+loop of first, which assigns x, is included in it fail.
