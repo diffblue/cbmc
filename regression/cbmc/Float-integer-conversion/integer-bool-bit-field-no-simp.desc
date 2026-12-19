@@ -1,4 +1,4 @@
-CORE broken-smt-backend no-new-smt
+CORE broken-smt-backend
 integer-bool-bit-field-no-simp.c
 --no-simplify
 ^EXIT=0$
