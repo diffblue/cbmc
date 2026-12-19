@@ -467,7 +467,10 @@ static const std::map<dfcc_funt, int> to_unwind = {
   {dfcc_funt::WRITE_SET_CHECK_ARRAY_COPY, 0},
   {dfcc_funt::WRITE_SET_CHECK_ARRAY_REPLACE, 0},
   {dfcc_funt::WRITE_SET_CHECK_HAVOC_OBJECT, 0},
-  {dfcc_funt::WRITE_SET_RECORD_DEALLOCATED, 0}};
+  {dfcc_funt::WRITE_SET_RECORD_DEALLOCATED, 0},
+  // Loops over the targets of the candidate write set's assigns clause, which
+  // has at most as many as the largest assigns clause.
+  {dfcc_funt::WRITE_SET_CHECK_ASSIGNS_CLAUSE_INCLUSION, 0}};
 
 bool dfcc_libraryt::specialized = false;
 

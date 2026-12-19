@@ -182,10 +182,6 @@ protected:
   dfcc_contract_handlert contract_handler;
   dfcc_swap_and_wrapt swap_and_wrap;
 
-  /// Tracks the maximum number of targets in any assigns clause handled in the
-  /// transformation (used to specialize/unwind loops in DFCC library functions)
-  std::size_t max_assigns_clause_size;
-
   // partition the set of functions of the goto_model
   std::set<irep_idt> pure_contract_symbols;
   std::set<irep_idt> other_symbols;

@@ -96,8 +96,9 @@ public:
     goto_programt &dest,
     std::set<irep_idt> &function_pointer_contracts);
 
-  /// Returns the size assigns clause of the given contract in number of targets
-  const std::size_t get_assigns_clause_size(const irep_idt &contract_id);
+  /// Returns the number of targets of the largest assigns clause of the
+  /// contracts that this handler has instantiated so far
+  std::size_t get_max_assigns_clause_size() const;
 
   /// Searches for a symbol named "contract::contract_id" in the symbol table.
   /// If the "contract::contract_id" is found and \p function_id_opt is present,
