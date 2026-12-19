@@ -98,6 +98,7 @@ Variants of goto-cc</h3>
 </table>
 <p>The primary difference between the variants is the preprocessor called. Furthermore, the language recognized varies slightly. The variants can be obtained by simply renaming the goto-cc executable. On Linux/MacOS, the variants can be obtained by creating a symbolic link.</p>
 <p>The “hybrid” executables contain both the control-flow graph for verification purposes and the usual, executable machine code.</p>
+<p>The hybrid variants goto-gcc, goto-ld and goto-as print exactly what the native gcc, ld and as print when asked for <span class="tt">--version</span> or <span class="tt">--help</span>, and add nothing of their own to the output of <span class="tt">-v</span>, as configure scripts parse this output (for example, to determine the version of the linker). Run <span class="tt">goto-cc --version</span> or <span class="tt">goto-cc --help</span> to see goto-cc’s own version and options.</p>
 <h3 class="doxsection"><a class="anchor" id="example-building-wu-ftpd"></a>
 Example: Building wu-ftpd</h3>
 <p>This example assumes a Unix-like machine.</p>
@@ -175,7 +176,7 @@ Architectural Settings</h2>
 <div class="line">  printf(<span class="stringliteral">&quot;Bytes of i: %d, %d, %d, %d\n&quot;</span>, p[0], p[1], p[2], p[3]);</div>
 <div class="line">  assert(0);</div>
 <div class="line">}</div>
-</div><!-- fragment --><p>Last modified: 2026-12-19 01:30:07 +0100 </p>
+</div><!-- fragment --><p>Last modified: 2026-12-18 23:59:58 -0800 </p>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 <!-- start footer part -->

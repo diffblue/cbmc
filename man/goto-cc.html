@@ -50,6 +50,13 @@ command-line options.</p>
 preprocessor and enables support for CodeWarrior's C dialect and
 command-line options.</p>
 </blockquote>
+<p><strong>goto-gcc</strong>, <strong>goto-ld</strong> and
+<strong>goto-as</strong> print exactly what the native tool prints when
+invoked with <strong>--version</strong> or <strong>--help</strong>, and
+add nothing of their own to the output of <strong>-v</strong>, as
+configure scripts parse this output. Use <strong>goto-cc
+--version</strong> and <strong>goto-cc --help</strong> to see the
+version and options of <strong>goto-cc</strong>.</p>
 <h1>OPTIONS</h1>
 <p><strong>goto-cc</strong> understands the options of
 <strong>gcc</strong>(1) plus the following.</p>
