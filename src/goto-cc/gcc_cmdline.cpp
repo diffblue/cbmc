@@ -140,6 +140,7 @@ const char *gcc_options_without_argument[]=
   "-###",
   "-help",
   "-target-help",
+  "--target-help",
   "--version",
   "-ansi",
   "-trigraphs",

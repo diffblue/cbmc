@@ -1,0 +1,33 @@
+CORE gnu-ld-only
+test.sh
+
+^same: gcc --version$
+^same: gcc --help$
+^same: gcc --target-help$
+^same: gcc -v$
+^same: ld --version$
+^same: ld --help$
+^same: ld --target-help$
+^same: ld --print-sysroot$
+^same: ld -v$
+^same: as --version$
+^same: as -version$
+^same: as --help$
+^same: as --target-help$
+^same: ld -v -r -o main-r.o main.o$
+^ld -v: main /\* main \*/$
+^same: as -v -o main-as.o main.s$
+^as -v: main /\* main \*/$
+^same: number of version lines of gcc -v -c$
+^gcc -v: main /\* main \*/$
+^EXIT=0$
+^SIGNAL=0$
+--
+^differs:
+goto-cc
+--
+Configure scripts parse the output of these commands. For example, libffi's
+configure takes the ld version from the first line of "ld --version", and
+disables symbol versioning if it finds none. Hence goto-gcc, goto-ld and goto-as
+must print what the native tools print, without a goto-cc banner, help text,
+version or debug output of their own.
