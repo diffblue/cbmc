@@ -1,0 +1,15 @@
+CORE
+same_tag1.c
+same_tag2.c --validate-goto-model --validate-ssa-equation
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ x: SUCCESS$
+^\[main\.assertion\.2\] line \d+ get: SUCCESS$
+^\[get\.assertion\.1\] line \d+ c: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Structs with the same tag but different bodies are different types. The names
+of the anonymous unions that refer to them do not include the bodies of the
+structs, so linking must rename the union along with struct A and struct S.

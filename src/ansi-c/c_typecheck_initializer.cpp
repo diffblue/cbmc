@@ -1055,7 +1055,7 @@ exprt c_typecheck_baset::do_initializer_list(
         // mimic bits of typecheck_compound_type to produce a new struct tag
         actual_struct_type.remove(ID_tag);
         const anonymous_tag_namet tag_name =
-          anonymous_tag_name(type2name(actual_struct_type, *this));
+          anonymous_tag_name(anonymous_type2name(actual_struct_type, *this));
         const irep_idt &tag_identifier = tag_name.identifier;
         type_symbolt compound_symbol{tag_identifier, actual_struct_type, mode};
         compound_symbol.base_name = tag_name.base_name;
