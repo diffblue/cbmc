@@ -1,0 +1,12 @@
+CORE gcc-only
+main.cpp
+
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+Without -std, goto-cc parses with the native compiler's default standard, as
+the native compiler preprocesses with it. For GCC 16, whose default is C++20
+(__cplusplus is 202002L), this must not be C++98, which lacks nullptr.

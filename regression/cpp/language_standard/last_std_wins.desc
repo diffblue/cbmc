@@ -1,0 +1,11 @@
+CORE gcc-only
+main.cpp
+-std=c++98 -std=c++11 -DPREVIOUS=199711L -DLATEST=201103L
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+As with GCC, the last -std wins. Develop parses with the first one, C++98,
+which lacks nullptr.

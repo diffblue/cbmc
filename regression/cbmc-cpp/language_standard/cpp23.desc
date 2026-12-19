@@ -1,0 +1,9 @@
+CORE
+main.cpp
+--cpp23 -D PREVIOUS=202002L -D LATEST=202302L
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ p is null: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring

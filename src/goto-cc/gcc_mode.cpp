@@ -303,6 +303,89 @@ bool gcc_modet::needs_preprocessing(const std::string &file)
          has_suffix(file, ".c++") || has_suffix(file, ".C");
 }
 
+/// Select the C or the C++ standard that GCC's option `-std=` \p std_string
+/// names, with the provisional names (e.g., c++1z for C++17) that GCC's
+/// manual lists; other values change nothing.
+static void set_language_standard(const std::string &std_string)
+{
+  if(std_string == "gnu89" || std_string == "c89")
+    config.ansi_c.set_c89();
+
+  if(
+    std_string == "gnu99" || std_string == "c99" ||
+    std_string == "iso9899:1999" || std_string == "gnu9x" ||
+    std_string == "c9x" || std_string == "iso9899:199x")
+  {
+    config.ansi_c.set_c99();
+  }
+
+  if(
+    std_string == "gnu11" || std_string == "c11" || std_string == "gnu1x" ||
+    std_string == "c1x")
+  {
+    config.ansi_c.set_c11();
+  }
+
+  if(
+    std_string == "gnu17" || std_string == "c17" || std_string == "gnu18" ||
+    std_string == "c18")
+  {
+    config.ansi_c.set_c17();
+  }
+
+  if(
+    std_string == "gnu2x" || std_string == "c2x" || std_string == "gnu23" ||
+    std_string == "c23")
+  {
+    config.ansi_c.set_c23();
+  }
+
+  if(std_string == "c++98" || std_string == "gnu++98")
+    config.cpp.set_cpp98();
+
+  if(std_string == "c++03" || std_string == "gnu++03")
+    config.cpp.set_cpp03();
+
+  if(
+    std_string == "c++11" || std_string == "c++0x" || std_string == "c++1x" ||
+    std_string == "gnu++11" || std_string == "gnu++0x" ||
+    std_string == "gnu++1x")
+  {
+    config.cpp.set_cpp11();
+  }
+
+  if(
+    std_string == "c++14" || std_string == "c++1y" || std_string == "gnu++14" ||
+    std_string == "gnu++1y")
+  {
+    config.cpp.set_cpp14();
+  }
+
+  if(
+    std_string == "c++17" || std_string == "c++1z" || std_string == "gnu++17" ||
+    std_string == "gnu++1z")
+  {
+    config.cpp.set_cpp17();
+  }
+
+  if(
+    std_string == "c++20" || std_string == "c++2a" || std_string == "gnu++20" ||
+    std_string == "gnu++2a")
+  {
+    config.cpp.set_cpp20();
+  }
+
+  // C++26 (GCC 14 and later) is parsed as C++23, the newest standard here,
+  // as with a native default of C++26 (see gcc_versiont::cpp_standard)
+  if(
+    std_string == "c++23" || std_string == "c++2b" || std_string == "gnu++23" ||
+    std_string == "gnu++2b" || std_string == "c++26" || std_string == "c++2c" ||
+    std_string == "gnu++26" || std_string == "gnu++2c")
+  {
+    config.cpp.set_cpp23();
+  }
+}
+
 /// does it.
 int gcc_modet::doit()
 {
@@ -663,44 +746,9 @@ int gcc_modet::doit()
 
   if(cmdline.isset("std"))
   {
-    std::string std_string=cmdline.get_value("std");
-
-    if(std_string=="gnu89" || std_string=="c89")
-      config.ansi_c.set_c89();
-
-    if(std_string=="gnu99" || std_string=="c99" || std_string=="iso9899:1999" ||
-       std_string=="gnu9x" || std_string=="c9x" || std_string=="iso9899:199x")
-      config.ansi_c.set_c99();
-
-    if(std_string=="gnu11" || std_string=="c11" ||
-       std_string=="gnu1x" || std_string=="c1x")
-      config.ansi_c.set_c11();
-
-    if(
-      std_string == "gnu17" || std_string == "c17" || std_string == "gnu18" ||
-      std_string == "c18")
-    {
-      config.ansi_c.set_c17();
-    }
-
-    if(
-      std_string == "gnu2x" || std_string == "c2x" || std_string == "gnu23" ||
-      std_string == "c23")
-    {
-      config.ansi_c.set_c23();
-    }
-
-    if(std_string=="c++11" || std_string=="c++1x" ||
-       std_string=="gnu++11" || std_string=="gnu++1x" ||
-       std_string=="c++1y" ||
-       std_string=="gnu++1y")
-      config.cpp.set_cpp11();
-
-    if(std_string=="gnu++14" || std_string=="c++14")
-      config.cpp.set_cpp14();
-
-    if(std_string == "gnu++17" || std_string == "c++17")
-      config.cpp.set_cpp17();
+    // as with GCC, the last -std for a language wins
+    for(const std::string &std_string : cmdline.get_values("std"))
+      set_language_standard(std_string);
   }
   else
   {

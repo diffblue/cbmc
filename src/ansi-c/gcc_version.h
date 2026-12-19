@@ -39,6 +39,11 @@ public:
   configt::ansi_ct::c_standardt default_c_standard;
   configt::cppt::cpp_standardt default_cxx_standard;
 
+  /// \return the C++ standard whose value of `__cplusplus` is \p cplusplus,
+  ///   such as 201703L; C++98 when \p cplusplus is no integer constant
+  static configt::cppt::cpp_standardt
+  cpp_standard(const std::string &cplusplus);
+
   gcc_versiont()
     : v_major(0),
       v_minor(0),
