@@ -202,6 +202,7 @@ var searchData=
   ['_7everification_5fresultt_199',['~verification_resultt',['../structverification__resultt.html#a45c32f1148e8891200849e0a302f04f4',1,'verification_resultt']]],
   ['_7ewitness_5fprovidert_200',['~witness_providert',['../classwitness__providert.html#af2cdbb5ce265d296d5111ebd011cd864',1,'witness_providert']]],
   ['_7ewrite_5flocation_5fcontextt_201',['~write_location_contextt',['../classwrite__location__contextt.html#aa93acd763099eb65bb32c9029f6dfaae',1,'write_location_contextt']]],
-  ['_7ewrite_5fstack_5fentryt_202',['~write_stack_entryt',['../classwrite__stack__entryt.html#a700ea5f823a6908467ed06291b236458',1,'write_stack_entryt']]],
-  ['_7exml_5fparsert_203',['~xml_parsert',['../classxml__parsert.html#af47755ad49bb1cd604b15873d05ac10c',1,'xml_parsert']]]
+  ['_7ewrite_5fset_5fargumentst_202',['~write_set_argumentst',['../classwrite__set__argumentst.html#a94a93cb9e8eafc7c7b52d6abdb05d5bd',1,'write_set_argumentst']]],
+  ['_7ewrite_5fstack_5fentryt_203',['~write_stack_entryt',['../classwrite__stack__entryt.html#a700ea5f823a6908467ed06291b236458',1,'write_stack_entryt']]],
+  ['_7exml_5fparsert_204',['~xml_parsert',['../classxml__parsert.html#af47755ad49bb1cd604b15873d05ac10c',1,'xml_parsert']]]
 ];

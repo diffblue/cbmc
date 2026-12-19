@@ -121,16 +121,16 @@ $(function(){initNavTree('dfcc__infer__loop__assigns_8h.html','',''); });
 Functions</h2></td></tr>
 <tr class="memitem:ab713f4b7df89146259e715c028492b65" id="r_ab713f4b7df89146259e715c028492b65"><td class="memItemLeft" align="right" valign="top">std::unordered_set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab713f4b7df89146259e715c028492b65">gen_loop_locals_set</a> (<a class="el" href="classgoto__functiont.html">goto_functiont</a> &amp;goto_function, const <a class="el" href="structdfcc__loop__nesting__graph__nodet.html">dfcc_loop_nesting_graph_nodet</a> &amp;loop)</td></tr>
 <tr class="memdesc:ab713f4b7df89146259e715c028492b65"><td class="mdescLeft">&#160;</td><td class="mdescRight">Collect identifiers that are local to <span class="tt">loop</span>, i.e., those of variables declared inside <span class="tt">loop</span>.  <br /></td></tr>
-<tr class="memitem:ac5875df4b0b91a9b6642ad68e5df8e11" id="r_ac5875df4b0b91a9b6642ad68e5df8e11"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac5875df4b0b91a9b6642ad68e5df8e11">dfcc_infer_loop_assigns_for_function</a> (std::map&lt; std::size_t, <a class="el" href="havoc__utils_8h.html#a3cb48127eadbd7ae4878b91c91439bee">assignst</a> &gt; &amp;inferred_loop_assigns_map, <a class="el" href="classgoto__functionst.html">goto_functionst</a> &amp;goto_functions, const <a class="el" href="classgoto__functiont.html">goto_functiont</a> &amp;goto_function, <a class="el" href="classmessage__handlert.html">message_handlert</a> &amp;message_handler, const <a class="el" href="classnamespacet.html">namespacet</a> &amp;ns)</td></tr>
-<tr class="memdesc:ac5875df4b0b91a9b6642ad68e5df8e11"><td class="mdescLeft">&#160;</td><td class="mdescRight">Infer assigns clause targets for loops in <span class="tt">goto_function</span> from their instructions and an alias analysis at the function level (with inlining), and store the result in <span class="tt">inferred_loop_assigns_map</span>, a map from loop numbers to the set of inferred assigns targets.  <br /></td></tr>
+<tr class="memitem:a9200eaf2d41aff8298cde351831bea7e" id="r_a9200eaf2d41aff8298cde351831bea7e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9200eaf2d41aff8298cde351831bea7e">dfcc_infer_loop_assigns_for_function</a> (std::map&lt; std::size_t, <a class="el" href="havoc__utils_8h.html#a3cb48127eadbd7ae4878b91c91439bee">assignst</a> &gt; &amp;inferred_loop_assigns_map, <a class="el" href="classgoto__functionst.html">goto_functionst</a> &amp;goto_functions, const <a class="el" href="classgoto__functiont.html">goto_functiont</a> &amp;goto_function, const <a class="el" href="classtypet.html">typet</a> &amp;write_set_type, <a class="el" href="classmessage__handlert.html">message_handlert</a> &amp;message_handler, const <a class="el" href="classnamespacet.html">namespacet</a> &amp;ns)</td></tr>
+<tr class="memdesc:a9200eaf2d41aff8298cde351831bea7e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Infer assigns clause targets for loops in <span class="tt">goto_function</span> from their instructions and an alias analysis at the function level (with inlining), and store the result in <span class="tt">inferred_loop_assigns_map</span>, a map from loop numbers to the set of inferred assigns targets.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Infer a set of assigns clause targets for a natural loop. </p>
 
 <p class="definition">Definition in file <a class="el" href="dfcc__infer__loop__assigns_8h_source.html">dfcc_infer_loop_assigns.h</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="ac5875df4b0b91a9b6642ad68e5df8e11" name="ac5875df4b0b91a9b6642ad68e5df8e11"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac5875df4b0b91a9b6642ad68e5df8e11">&#9670;&#160;</a></span>dfcc_infer_loop_assigns_for_function()</h2>
+<a id="a9200eaf2d41aff8298cde351831bea7e" name="a9200eaf2d41aff8298cde351831bea7e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9200eaf2d41aff8298cde351831bea7e">&#9670;&#160;</a></span>dfcc_infer_loop_assigns_for_function()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -153,6 +153,11 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">const <a class="el" href="classtypet.html">typet</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>write_set_type</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
           <td class="paramtype"><a class="el" href="classmessage__handlert.html">message_handlert</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>message_handler</em></span>, </td>
         </tr>
         <tr>
@@ -164,8 +169,9 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Infer assigns clause targets for loops in <span class="tt">goto_function</span> from their instructions and an alias analysis at the function level (with inlining), and store the result in <span class="tt">inferred_loop_assigns_map</span>, a map from loop numbers to the set of inferred assigns targets. </p>
+<p><code class="param">write_set_type</code> is the type of the write set that DFCC passes to the functions it instruments. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00821">821</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00985">985</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
 
 </div>
 </div>

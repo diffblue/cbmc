@@ -1409,6 +1409,7 @@ var annotated_dup =
     [ "workt", "structworkt.html", "structworkt" ],
     [ "wrapper_goto_modelt", "classwrapper__goto__modelt.html", "classwrapper__goto__modelt" ],
     [ "write_location_contextt", "classwrite__location__contextt.html", "classwrite__location__contextt" ],
+    [ "write_set_argumentst", "classwrite__set__argumentst.html", "classwrite__set__argumentst" ],
     [ "write_stack_entryt", "classwrite__stack__entryt.html", "classwrite__stack__entryt" ],
     [ "write_stackt", "classwrite__stackt.html", "classwrite__stackt" ],
     [ "writeable_object_exprt", "classwriteable__object__exprt.html", "classwriteable__object__exprt" ],
