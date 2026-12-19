@@ -899,3 +899,115 @@ TEST_CASE("Simplify sign", "[core][util]")
       sign_exprt{ieee_float_valuet::zero(float_type).to_expr()},
       empty_namespace) == false_exprt{});
 }
+
+TEST_CASE("Simplify equalities by algebraic laws", "[core][util]")
+{
+  const symbol_tablet symbol_table;
+  const namespacet ns{symbol_table};
+
+  const auto is_true = [&ns](const exprt &lhs, const exprt &rhs)
+  {
+    return simplify_expr(equal_exprt{lhs, rhs}, ns) == true_exprt{} &&
+           simplify_expr(notequal_exprt{lhs, rhs}, ns) == false_exprt{};
+  };
+  const auto is_undecided = [&ns](const exprt &lhs, const exprt &rhs)
+  {
+    const exprt equal = simplify_expr(equal_exprt{lhs, rhs}, ns);
+    return equal.id() == ID_equal;
+  };
+
+  // The simplifier already decides equalities of sums whose operands are
+  // reordered, by cancelling common terms. The cases here are not decided
+  // without equal_by_algebraic_laws.
+  for(const typet &type :
+      {typet{unsignedbv_typet{32}},
+       typet{signedbv_typet{8}},
+       typet{integer_typet{}}})
+  {
+    const symbol_exprt a{"a", type};
+    const symbol_exprt b{"b", type};
+    const symbol_exprt c{"c", type};
+    const symbol_exprt d{"d", type};
+
+    SECTION("commutativity of * for " + type.id_string())
+    {
+      REQUIRE(is_true(mult_exprt{a, b}, mult_exprt{b, a}));
+    }
+
+    SECTION("distributivity for " + type.id_string())
+    {
+      const mult_exprt product{a, plus_exprt{b, c}};
+      REQUIRE(is_true(product, plus_exprt{mult_exprt{a, b}, mult_exprt{a, c}}));
+      REQUIRE(is_true(product, plus_exprt{mult_exprt{c, a}, mult_exprt{b, a}}));
+      REQUIRE(is_true(plus_exprt{mult_exprt{a, b}, mult_exprt{a, c}}, product));
+    }
+
+    SECTION(
+      "distributivity of a product of three factors for " + type.id_string())
+    {
+      const multi_ary_exprt product{ID_mult, {a, b, plus_exprt{c, d}}, type};
+      const multi_ary_exprt abc{ID_mult, {a, b, c}, type};
+      const multi_ary_exprt dba{ID_mult, {d, b, a}, type};
+      REQUIRE(is_true(product, plus_exprt{dba, abc}));
+    }
+
+    SECTION("different expressions stay undecided for " + type.id_string())
+    {
+      REQUIRE(is_undecided(mult_exprt{a, b}, mult_exprt{a, c}));
+      REQUIRE(is_undecided(
+        mult_exprt{a, plus_exprt{b, c}},
+        plus_exprt{mult_exprt{a, b}, mult_exprt{b, c}}));
+    }
+  }
+
+  SECTION("bit-wise operators")
+  {
+    const unsignedbv_typet u8{8};
+    const symbol_exprt a{"a", u8};
+    const symbol_exprt b{"b", u8};
+    const symbol_exprt c{"c", u8};
+    REQUIRE(is_true(
+      bitand_exprt{bitand_exprt{a, b}, c},
+      bitand_exprt{c, bitand_exprt{b, a}}));
+    REQUIRE(is_true(
+      bitor_exprt{bitor_exprt{a, b}, c}, bitor_exprt{c, bitor_exprt{b, a}}));
+    REQUIRE(is_true(
+      bitxor_exprt{bitxor_exprt{a, b}, c},
+      bitxor_exprt{c, bitxor_exprt{b, a}}));
+  }
+
+  SECTION("fixed-point multiplication is neither associative nor distributive")
+  {
+    const fixedbv_typet fixed = []
+    {
+      fixedbv_typet t;
+      t.set_width(8);
+      t.set_integer_bits(4);
+      return t;
+    }();
+    const symbol_exprt a{"a", fixed};
+    const symbol_exprt b{"b", fixed};
+    const symbol_exprt c{"c", fixed};
+    REQUIRE(is_undecided(
+      mult_exprt{mult_exprt{a, b}, c}, mult_exprt{a, mult_exprt{b, c}}));
+    REQUIRE(is_undecided(
+      mult_exprt{a, plus_exprt{b, c}},
+      plus_exprt{mult_exprt{a, b}, mult_exprt{a, c}}));
+  }
+
+  SECTION("floating-point + and * are neither associative nor distributive")
+  {
+    const floatbv_typet float_type =
+      ieee_float_spect::single_precision().to_type();
+    const symbol_exprt a{"a", float_type};
+    const symbol_exprt b{"b", float_type};
+    const symbol_exprt c{"c", float_type};
+    REQUIRE(is_undecided(
+      plus_exprt{plus_exprt{a, b}, c}, plus_exprt{c, plus_exprt{b, a}}));
+    REQUIRE(is_undecided(
+      mult_exprt{mult_exprt{a, b}, c}, mult_exprt{c, mult_exprt{b, a}}));
+    REQUIRE(is_undecided(
+      mult_exprt{a, plus_exprt{b, c}},
+      plus_exprt{mult_exprt{a, b}, mult_exprt{a, c}}));
+  }
+}

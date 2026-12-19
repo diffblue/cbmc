@@ -1426,6 +1426,86 @@ simplify_exprt::simplify_bitnot(const bitnot_exprt &expr)
   return unchanged(expr);
 }
 
+/// \return True if multiplication distributes over addition for \p type, as
+///   it does for exact and for modular arithmetic. Fixed-point and
+///   floating-point multiplication round each product.
+static bool mult_distributes_over_plus(const typet &type)
+{
+  const irep_idt &id = type.id();
+  return id == ID_unsignedbv || id == ID_signedbv || id == ID_integer ||
+         id == ID_natural || id == ID_rational || id == ID_real;
+}
+
+/// Expand a product that has a sum among its operands, as in
+/// `a * (b + c)` to `a * b + a * c`, if multiplication distributes over
+/// addition for the type of \p expr.
+static std::optional<exprt> distribute_mult_over_plus(const exprt &expr)
+{
+  if(expr.id() != ID_mult || !mult_distributes_over_plus(expr.type()))
+    return {};
+
+  const exprt::operandst &factors = expr.operands();
+  const auto sum = std::find_if(
+    factors.begin(),
+    factors.end(),
+    [&expr](const exprt &factor)
+    { return factor.id() == ID_plus && factor.type() == expr.type(); });
+  if(sum == factors.end())
+    return {};
+
+  exprt::operandst products;
+  products.reserve(sum->operands().size());
+  for(const exprt &summand : sum->operands())
+  {
+    exprt product = expr;
+    product.operands()[std::distance(factors.begin(), sum)] = summand;
+    products.push_back(std::move(product));
+  }
+  return multi_ary_exprt{ID_plus, std::move(products), expr.type()};
+}
+
+/// Sort the operands of \p expr, and of its operands, where the operator is
+/// associative and commutative for the type, see \ref sort_and_join.
+static exprt sort_operands_for_comparison(exprt expr)
+{
+  for(exprt &op : expr.operands())
+    sort_and_join(op);
+  sort_and_join(expr);
+  return expr;
+}
+
+/// \return True if \p lhs and \p rhs are equal by the commutativity and
+///   associativity of addition, multiplication and the bit-wise operators,
+///   and by the distributivity of multiplication over addition, for the
+///   types for which these laws hold. False if they are not equal or this
+///   cannot tell.
+static bool equal_by_algebraic_laws(const exprt &lhs, const exprt &rhs)
+{
+  const auto is_sortable = [](const irep_idt &id)
+  {
+    return id == ID_plus || id == ID_mult || id == ID_bitand ||
+           id == ID_bitor || id == ID_bitxor;
+  };
+  if(
+    lhs.id() == rhs.id() && is_sortable(lhs.id()) &&
+    sort_operands_for_comparison(lhs) == sort_operands_for_comparison(rhs))
+  {
+    return true;
+  }
+
+  const auto equal_after_distribution =
+    [](const exprt &product, const exprt &sum)
+  {
+    if(sum.id() != ID_plus)
+      return false;
+    const auto expanded = distribute_mult_over_plus(product);
+    return expanded.has_value() && sort_operands_for_comparison(*expanded) ==
+                                     sort_operands_for_comparison(sum);
+  };
+  return equal_after_distribution(lhs, rhs) ||
+         equal_after_distribution(rhs, lhs);
+}
+
 /// simplifies inequalities !=, <=, <, >=, >, and also ==
 simplify_exprt::resultt<>
 simplify_exprt::simplify_inequality(const binary_relation_exprt &expr)
@@ -1439,6 +1519,13 @@ simplify_exprt::simplify_inequality(const binary_relation_exprt &expr)
   // types must match
   if(tmp0.type() != tmp1.type())
     return unchanged(expr);
+
+  if(
+    (expr.id() == ID_equal || expr.id() == ID_notequal) &&
+    equal_by_algebraic_laws(tmp0, tmp1))
+  {
+    return make_boolean_expr(expr.id() == ID_equal);
+  }
 
   // if rhs is ID_if (and lhs is not), swap operands for == and !=
   if((expr.id()==ID_equal || expr.id()==ID_notequal) &&

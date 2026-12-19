@@ -57,6 +57,7 @@ bool sort_operands(exprt::operandst &operands)
 // aren't associative. Addition to pointers isn't really
 // associative.
 
+// clang-format off
 struct saj_tablet
 {
   const irep_idt id;
@@ -72,6 +73,8 @@ struct saj_tablet
                ID_signedbv   ,
                ID_fixedbv    ,
                irep_idt()  }},
+  // Not ID_fixedbv: fixed-point multiplication truncates each product, so it
+  // is not associative.
   { ID_mult,  {ID_integer    ,
                ID_natural    ,
                ID_real       ,
@@ -79,7 +82,6 @@ struct saj_tablet
                ID_rational   ,
                ID_unsignedbv ,
                ID_signedbv   ,
-               ID_fixedbv    ,
                irep_idt()  }},
   { ID_and,   {ID_bool       ,
                irep_idt()  }},
@@ -104,6 +106,7 @@ struct saj_tablet
                irep_idt()  }},
   { irep_idt(), { irep_idt() }}
 };
+// clang-format on
 
 static bool is_associative_and_commutative_for_type(
   const struct saj_tablet &saj_entry,
