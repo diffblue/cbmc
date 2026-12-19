@@ -90,7 +90,10 @@ renamedt<ssa_exprt, L2> goto_symex_statet::assignment(
   // the type might need renaming
   rename<L2>(lhs.type(), l1_identifier, ns);
   if(rhs_is_simplified)
-    simplify_expr_with_value_sett{value_set, language_mode, ns}.simplify(lhs);
+  {
+    simplify_expr_with_value_sett{value_set, language_mode, ns, &constant_sets}
+      .simplify(lhs);
+  }
   lhs.update_type();
   if(run_validation_checks)
   {
@@ -127,6 +130,9 @@ renamedt<ssa_exprt, L2> goto_symex_statet::assignment(
   }
   else
     propagation.erase_if_exists(l1_identifier);
+
+  if(!is_shared && record_value)
+    constant_sets.record(lhs, rhs, ns);
 
   value_set.assign(lhs, rhs, ns, rhs_is_simplified, is_shared);
 

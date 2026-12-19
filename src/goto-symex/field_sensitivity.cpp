@@ -171,14 +171,14 @@ exprt field_sensitivityt::apply(
     !write && expr.id() == ID_member &&
     to_member_expr(expr).struct_op().id() == ID_struct)
   {
-    return simplify_opt(std::move(expr), state.value_set, ns);
+    return simplify_opt(std::move(expr), state, ns);
   }
 #ifdef ENABLE_ARRAY_FIELD_SENSITIVITY
   else if(
     !write && expr.id() == ID_index &&
     to_index_expr(expr).array().id() == ID_array)
   {
-    return simplify_opt(std::move(expr), state.value_set, ns);
+    return simplify_opt(std::move(expr), state, ns);
   }
 #endif // ENABLE_ARRAY_FIELD_SENSITIVITY
   else if(expr.id() == ID_member)
@@ -224,7 +224,8 @@ exprt field_sensitivityt::apply(
     index_exprt &index = to_index_expr(expr);
     if(should_simplify)
     {
-      simplify_expr_with_value_sett{state.value_set, language_mode, ns}
+      simplify_expr_with_value_sett{
+        state.value_set, language_mode, ns, &state.constant_sets}
         .simplify(index.index());
     }
 
@@ -238,7 +239,8 @@ exprt field_sensitivityt::apply(
       auto l2_index = state.rename(index.index(), ns).get();
       if(should_simplify)
       {
-        simplify_expr_with_value_sett{state.value_set, language_mode, ns}
+        simplify_expr_with_value_sett{
+          state.value_set, language_mode, ns, &state.constant_sets}
           .simplify(l2_index);
       }
       bool was_l2 = !tmp.get_level_2().empty();
@@ -472,9 +474,7 @@ void field_sensitivityt::field_assignments_rec(
         ns,
         state,
         simplify_opt(
-          member_exprt{ssa_rhs, comp.get_name(), comp.type()},
-          state.value_set,
-          ns),
+          member_exprt{ssa_rhs, comp.get_name(), comp.type()}, state, ns),
         false);
 
       const exprt &member_lhs = *fs_it;
@@ -518,7 +518,7 @@ void field_sensitivityt::field_assignments_rec(
         simplify_opt(
           make_byte_extract(
             ssa_rhs, from_integer(0, c_index_type()), comp.type()),
-          state.value_set,
+          state,
           ns),
         false);
 
@@ -558,9 +558,7 @@ void field_sensitivityt::field_assignments_rec(
         ns,
         state,
         simplify_opt(
-          index_exprt{ssa_rhs, from_integer(i, type->index_type())},
-          state.value_set,
-          ns),
+          index_exprt{ssa_rhs, from_integer(i, type->index_type())}, state, ns),
         false);
 
       const exprt &index_lhs = *fs_it;
@@ -644,12 +642,14 @@ bool field_sensitivityt::is_divisible(
 
 exprt field_sensitivityt::simplify_opt(
   exprt e,
-  const value_sett &value_set,
+  const goto_symex_statet &state,
   const namespacet &ns) const
 {
   if(!should_simplify)
     return e;
 
-  simplify_expr_with_value_sett{value_set, language_mode, ns}.simplify(e);
+  simplify_expr_with_value_sett{
+    state.value_set, language_mode, ns, &state.constant_sets}
+    .simplify(e);
   return e;
 }
