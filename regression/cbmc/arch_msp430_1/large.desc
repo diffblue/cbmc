@@ -1,0 +1,11 @@
+CORE
+main.c
+--arch msp430x
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.5\] line \d+ pointers stored in 32 bits: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The large data model of the MSP430X: 20-bit pointers stored in 32 bits.

@@ -525,9 +525,45 @@ bool c_preprocess_gcc_clang(
       argv.push_back("-m64");
   }
 
-  // The width of wchar_t depends on the OS!
-  if(config.ansi_c.wchar_t_width == config.ansi_c.short_int_width)
+  // Microcontrollers: clang can preprocess for them without a
+  // cross-compiler; the system's gcc cannot.
+  if(arch == "avr" || arch == "msp430" || arch == "msp430x")
+  {
+    messaget log{message_handler};
+    if(preprocessor == configt::ansi_ct::preprocessort::CLANG)
+    {
+      if(arch == "avr")
+      {
+        argv.push_back("--target=avr");
+        // -mmcu matters for linking only
+        argv.push_back("-Wno-avr-rtlib-linking-quirks");
+      }
+      else
+        argv.push_back("--target=msp430");
+      if(arch == "msp430x")
+      {
+        log.warning() << "clang has no large data model for msp430x; the "
+                         "predefined macros describe 16-bit pointers"
+                      << messaget::eom;
+      }
+    }
+    else
+    {
+      log.warning() << "gcc cannot preprocess for " << arch
+                    << ": the predefined macros describe the host; --clang "
+                       "preprocesses for the target"
+                    << messaget::eom;
+    }
+  }
+
+  // The width of wchar_t depends on the OS! Where int has 16 bits, the
+  // compiler's int is wchar_t already.
+  if(
+    config.ansi_c.wchar_t_width == config.ansi_c.short_int_width &&
+    config.ansi_c.wchar_t_width != config.ansi_c.int_width)
+  {
     argv.push_back("-fshort-wchar");
+  }
 
   if(config.ansi_c.char_is_unsigned)
   {

@@ -1,0 +1,10 @@
+CORE
+main.c
+--arch cray-t3e
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The Cray T3E (UNICOS/mk) gives an ILP64 target with a 32-bit short.

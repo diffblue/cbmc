@@ -1,0 +1,11 @@
+CORE
+main.c
+--arch msp430
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.5\] line \d+ 16-bit pointers: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The small memory model of the MSP430.
