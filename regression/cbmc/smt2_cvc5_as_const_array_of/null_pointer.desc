@@ -1,0 +1,13 @@
+CORE smt-backend no-new-smt
+null_pointer.c
+--cvc5
+^\[main\.assertion\.1\] line 7 fails: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+A null pointer is a value, so the array of null pointers is a constant array
+written with (as const ...). The quantified initialisation used for other
+elements would make cvc5 answer "unknown", and the counterexample would be lost.
