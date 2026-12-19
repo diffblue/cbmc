@@ -1,0 +1,8 @@
+CORE no-new-smt
+double-to-float-bound.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring

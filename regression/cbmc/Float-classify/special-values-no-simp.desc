@@ -1,0 +1,8 @@
+CORE broken-cprover-smt-backend thorough-paths no-new-smt
+special-values.c
+--floatbv --no-simplify --no-standard-checks
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
