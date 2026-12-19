@@ -20,6 +20,7 @@ Author: Kiro
 
 #include <memory>
 #include <optional>
+#include <utility>
 #include <vector>
 
 class namespacet;
@@ -58,6 +59,12 @@ public:
   /// all of them; else (also when \p expr has no or several symbols, or its
   /// symbol has no set) nothing.
   std::optional<exprt> evaluate(const exprt &expr, const namespacet &ns) const;
+
+  /// If \p condition (L2) has one symbol and all constants of its set but one
+  /// make \p condition false: the symbol and that constant, which is the
+  /// symbol's value where \p condition holds.
+  std::optional<std::pair<symbol_exprt, exprt>>
+  only_value(const exprt &condition, const namespacet &ns) const;
 
   /// The constants of the set of \p l2_identifier, in no particular order, or
   /// nothing if it has no set.

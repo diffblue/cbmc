@@ -340,6 +340,8 @@ private:
 struct classt
 {
   bool holds;
+  /// the class's one constant, if it is known to have exactly one
+  std::optional<mp_integer> value;
   /// whether the class is known to have a constant of the set
   bool certain;
 };
@@ -356,7 +358,7 @@ std::vector<classt> classes(
   for(const auto &point : points)
   {
     if(set.constants.has_key(from_integer(point, type)))
-      result.push_back({formula.holds(point), true});
+      result.push_back({formula.holds(point), point, true});
   }
   // the ranges below, between and above the points
   for(std::size_t i = 0; i <= points.size(); ++i)
@@ -369,7 +371,10 @@ std::vector<classt> classes(
       continue;
     // (the least and the greatest constant are constants of the set)
     const bool certain = low == set.least || high == set.greatest;
-    result.push_back({formula.holds(low), certain});
+    std::optional<mp_integer> value;
+    if(certain && low == high)
+      value = low;
+    result.push_back({formula.holds(low), value, certain});
   }
   return result;
 }
@@ -433,4 +438,57 @@ constant_setst::evaluate(const exprt &expr, const namespacet &ns) const
     result = std::move(value);
   }
   return result;
+}
+
+std::optional<std::pair<symbol_exprt, exprt>>
+constant_setst::only_value(const exprt &condition, const namespacet &ns) const
+{
+  if(sets.empty())
+    return {};
+  const symbol_exprt *symbol = first_symbol(condition);
+  if(symbol == nullptr)
+    return {};
+  const sett *set = find(symbol->get_identifier());
+  if(set == nullptr || !is_only_symbol(condition, *symbol))
+    return {};
+
+  if(set->integers && is_integer_type(symbol->type()))
+  {
+    comparisonst formula{condition, *symbol};
+    if(formula.parse())
+    {
+      std::vector<classt> holding;
+      for(const auto &c : classes(formula, *set, symbol->type()))
+      {
+        if(c.holds)
+          holding.push_back(c);
+      }
+      const auto certain = std::count_if(
+        holding.begin(),
+        holding.end(),
+        [](const classt &c) { return c.certain; });
+      if(holding.empty() || certain >= 2)
+        return {};
+      if(holding.size() == 1 && holding.front().value.has_value())
+      {
+        return std::pair<symbol_exprt, exprt>{
+          *symbol, from_integer(*holding.front().value, symbol->type())};
+      }
+      // (it depends on which constants the set has in a range)
+    }
+  }
+
+  // each constant
+  std::optional<exprt> found;
+  for(const auto &entry : set->constants.get_view())
+  {
+    if(instance(condition, *symbol, entry.first, ns).is_false())
+      continue;
+    if(found.has_value())
+      return {};
+    found = entry.first;
+  }
+  if(!found.has_value())
+    return {};
+  return std::pair<symbol_exprt, exprt>{*symbol, *found};
 }

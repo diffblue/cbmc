@@ -140,6 +140,26 @@ SCENARIO("Sets of constants of L2 names", "[core][goto-symex][constant-sets]")
         .simplify(disjunction);
       REQUIRE(disjunction == true_exprt{});
     }
+    THEN("a condition that one constant of the set satisfies gives it")
+    {
+      const auto only =
+        state.constant_sets.only_value(notequal_exprt{l2_x, one}, ns);
+      REQUIRE(only.has_value());
+      REQUIRE(only->first == l2_x);
+      REQUIRE(only->second == two);
+      REQUIRE_FALSE(state.constant_sets
+                      .only_value(binary_relation_exprt{l2_x, ID_lt, three}, ns)
+                      .has_value());
+    }
+    THEN("applying such a condition propagates the constant")
+    {
+      goto_statet branch{state};
+      branch.apply_condition(notequal_exprt{l2_x, one}, state, ns);
+      const auto propagated =
+        branch.propagation.find(to_ssa_expr(l2_x).get_l1_object_identifier());
+      REQUIRE(propagated.has_value());
+      REQUIRE(propagated->get() == two);
+    }
   }
 
   GIVEN("Copies and merges of x")
@@ -223,6 +243,13 @@ SCENARIO("Sets of constants of L2 names", "[core][goto-symex][constant-sets]")
         evaluate(binary_relation_exprt{l2_y, ID_lt, from_integer(50, int_type)})
           .has_value());
     }
+    THEN("a condition that one constant satisfies gives it")
+    {
+      const auto only = state.constant_sets.only_value(
+        binary_relation_exprt{l2_y, ID_ge, from_integer(100, int_type)}, ns);
+      REQUIRE(only.has_value());
+      REQUIRE(only->second == from_integer(100, int_type));
+    }
   }
 
   GIVEN("x merged with 10, so that x is 1, 2 or 10")
@@ -242,6 +269,13 @@ SCENARIO("Sets of constants of L2 names", "[core][goto-symex][constant-sets]")
     {
       REQUIRE(evaluate(between) == false_exprt{});
       REQUIRE(evaluate(not_exprt{between}) == true_exprt{});
+    }
+    THEN("so is the constant that satisfies a condition")
+    {
+      const auto only = state.constant_sets.only_value(
+        or_exprt{between, binary_relation_exprt{l2_y, ID_gt, three}}, ns);
+      REQUIRE(only.has_value());
+      REQUIRE(only->second == from_integer(10, int_type));
     }
   }
 
