@@ -1,0 +1,13 @@
+CORE no-new-smt
+main.c
+--little-endian --no-simplify
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Byte-update lowering used to place a value that does not fill its last byte in
+the most significant bits of that byte, where byte-extract lowering does not
+look for it on little-endian targets. The incremental SMT2 back-end does not
+yet support extending bit-fields.
