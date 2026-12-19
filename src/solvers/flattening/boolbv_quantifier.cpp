@@ -16,7 +16,10 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/ssa_expr.h>
 #include <util/std_expr.h>
 
+#include <solvers/prop/literal_expr.h>
+
 #include "boolbv.h"
+#include "literal_vector_expr.h"
 
 #include <algorithm>
 #include <unordered_set>
@@ -566,10 +569,15 @@ void boolbvt::finish_eager_conversion_quantifiers()
         prop.l_set_to_true(prop.lequal(q.l, convert(nested)));
         continue;
       }
-      exprt::operandst skolems;
-      for(const auto &s : fresh_binding(quantifier))
-        skolems.push_back(s);
-      const literalt witness = convert(quantifier.instantiate(skolems));
+      // The Skolem constant is made of fresh literals rather than a symbol:
+      // a symbol of the formula, even one declared after this conversion,
+      // could have the name of a fresh symbol.
+      const typet &type = quantifier.symbol().type();
+      const exprt skolem = type.id() == ID_bool
+                             ? exprt{literal_exprt{prop.new_variable()}}
+                             : exprt{literal_vector_exprt{
+                                 prop.new_variables(boolbv_width(type)), type}};
+      const literalt witness = convert(quantifier.instantiate({skolem}));
       if(quantifier.id() == ID_forall)
         prop.l_set_to_true(prop.lor(q.l, !witness));
       else
