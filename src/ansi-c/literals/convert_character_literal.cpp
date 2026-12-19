@@ -21,7 +21,6 @@ Author: Daniel Kroening, kroening@kroening.com
 
 exprt convert_character_literal(
   const std::string &src,
-  bool force_integer_type,
   bool cpp,
   const source_locationt &source_location)
 {
@@ -53,8 +52,11 @@ exprt convert_character_literal(
     // the parser rejects empty character constants
     CHECK_RETURN(!value.empty());
 
-    // L is wchar_t, u is char16_t, U is char32_t
-    typet type=wchar_t_type();
+    // L is wchar_t, u is char16_t, U is char32_t (C11 6.4.4.4p9, C++11
+    // [lex.ccon]/2), as for string literals
+    const typet type = src[0] == 'L'   ? typet{wchar_t_type()}
+                       : src[0] == 'u' ? typet{char16_t_type()}
+                                       : typet{char32_t_type()};
 
     if(value.size() == 1)
     {
@@ -73,7 +75,6 @@ exprt convert_character_literal(
         x+=z;
       }
 
-      // always wchar_t
       result=from_integer(x, type);
     }
     else
@@ -107,7 +108,8 @@ exprt convert_character_literal(
       // host char.
       const constant_exprt char_value =
         from_integer(static_cast<unsigned char>(value[0]), char_type());
-      if(force_integer_type)
+      // int in C (C11 6.4.4.4p10), char in C++ (C++11 [lex.ccon]/1)
+      if(!cpp)
       {
         result = from_integer(
           numeric_cast_v<mp_integer>(char_value), signed_int_type());

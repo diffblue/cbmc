@@ -313,8 +313,10 @@ enable_or_disable ("enable"|"disable")
 <GRAMMAR>{char_lit} {
                   loc();
                   source_locationt l=parser_stack(yyansi_clval).source_location();
+                  // An ordinary character literal has type int in C, but
+                  // type char in C++.
                   parser_stack(yyansi_clval)=
-                    convert_character_literal(yytext, true, PARSER.cpp98, l);
+                    convert_character_literal(yytext, PARSER.cpp98, l);
                   return TOK_CHARACTER;
                 }
 
