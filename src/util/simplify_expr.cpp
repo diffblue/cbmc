@@ -3401,6 +3401,32 @@ simplify_exprt::resultt<> simplify_exprt::simplify_node(const exprt &node)
   return r;
 }
 
+namespace
+{
+/// Hides all entries of a replace map while alive, and restores them on
+/// destruction.
+class suspend_replace_mapt
+{
+public:
+  explicit suspend_replace_mapt(replace_mapt &map) : map(map)
+  {
+    saved.swap(map);
+  }
+
+  suspend_replace_mapt(const suspend_replace_mapt &) = delete;
+  suspend_replace_mapt &operator=(const suspend_replace_mapt &) = delete;
+
+  ~suspend_replace_mapt()
+  {
+    map.swap(saved);
+  }
+
+private:
+  replace_mapt &map;
+  replace_mapt saved;
+};
+} // namespace
+
 simplify_exprt::resultt<> simplify_exprt::simplify_rec(const exprt &expr)
 {
   // look up in cache
@@ -3422,10 +3448,24 @@ simplify_exprt::resultt<> simplify_exprt::simplify_rec(const exprt &expr)
   }
   #endif
 
+  // simplify_if_preorder records facts about the condition of an
+  // if-then-else in local_replace_map. A fact about a free symbol does not
+  // hold for a bound symbol of the same name, nor for terms that mention it,
+  // so the map must not be applied within a binder.
+  std::optional<suspend_replace_mapt> suspended_replace_map;
+  if(
+    !local_replace_map.empty() &&
+    (can_cast_expr<binding_exprt>(expr) || expr.id() == ID_let_binding))
+  {
+    suspended_replace_map.emplace(local_replace_map);
+  }
+
   // We work on a copy to prevent unnecessary destruction of sharing.
   auto simplify_node_preorder_result = simplify_node_preorder(expr);
 
   auto simplify_node_result = simplify_node(simplify_node_preorder_result.expr);
+
+  suspended_replace_map.reset();
 
   if(
     !simplify_node_result.has_changed() &&

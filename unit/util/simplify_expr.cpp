@@ -1102,3 +1102,92 @@ TEST_CASE(
     REQUIRE(simplify_expr(nested, ns) == if_exprt{a, x, if_exprt{b, y, w}});
   }
 }
+
+TEST_CASE(
+  "Simplify nested if: conditions are not substituted for bound variables",
+  "[core][util]")
+{
+  const namespacet &ns = empty_namespace;
+
+  const symbol_exprt y{"y", bool_typet{}};
+
+  SECTION("a quantifier binding the condition symbol")
+  {
+    // In if(x, forall x. x, y) the bound x is a different variable than the
+    // condition x.
+    const symbol_exprt x{"x", bool_typet{}};
+    const if_exprt e{x, forall_exprt{x, x}, y};
+    REQUIRE(simplify_expr(e, ns) == e);
+  }
+
+  // In if(i > 0, B, ...), where the binder B binds i, the condition i > 0 is
+  // about the free i and must not be substituted for i > 0 within B.
+  const symbol_exprt i{"i", integer_typet{}};
+  const binary_relation_exprt i_gt_0{
+    i, ID_gt, from_integer(0, integer_typet{})};
+  // Require that B is simplified within the true branch of if(i > 0, B, F)
+  // exactly as it is on its own.
+  const auto require_unaffected =
+    [&i_gt_0, &ns](const exprt &binder, const exprt &false_case)
+  {
+    const exprt result =
+      simplify_expr(if_exprt{i_gt_0, binder, false_case}, ns);
+    REQUIRE(result.id() == ID_if);
+    REQUIRE(to_if_expr(result).cond() == i_gt_0);
+    REQUIRE(to_if_expr(result).true_case() == simplify_expr(binder, ns));
+  };
+
+  SECTION("forall over a term that mentions the bound variable")
+  {
+    // forall i. i > 0 is false, whatever the value of the free i.
+    require_unaffected(forall_exprt{i, i_gt_0}, y);
+  }
+
+  SECTION("exists over a term that mentions the bound variable")
+  {
+    // exists i. !(i > 0) is true, whatever the value of the free i.
+    require_unaffected(exists_exprt{i, not_exprt{i_gt_0}}, y);
+  }
+
+  SECTION("lambda over a term that mentions the bound variable")
+  {
+    // lambda i. i > 0 is not the constant function true.
+    const lambda_exprt lambda{{i}, i_gt_0};
+    require_unaffected(lambda, symbol_exprt{"f", lambda.type()});
+  }
+
+  SECTION("array comprehension over a term that mentions the bound variable")
+  {
+    // The element at index 0 of array_comprehension i. i > 0 is false.
+    const array_typet array_type{
+      bool_typet{}, from_integer(2, integer_typet{})};
+    const array_comprehension_exprt comprehension{i, i_gt_0, array_type};
+    require_unaffected(comprehension, symbol_exprt{"a", array_type});
+  }
+
+  SECTION("let over a term that mentions the bound variable")
+  {
+    // let i = 0 in i > 0 is false, whatever the value of the free i.
+    require_unaffected(
+      let_exprt{i, from_integer(0, integer_typet{}), i_gt_0}, y);
+  }
+
+  SECTION("a let binding the condition symbol")
+  {
+    // In if(x, let x = y in x, y) the let-bound x is y, not true.
+    const symbol_exprt x{"x", bool_typet{}};
+    const if_exprt e{x, let_exprt{x, y, x}, y};
+    REQUIRE(simplify_expr(e, ns) == e);
+  }
+
+  SECTION("the value of a let is outside its scope")
+  {
+    // In if(x, let z = x in z, y) the value x is the condition x, which is
+    // true in the true branch.
+    const symbol_exprt x{"x", bool_typet{}};
+    const symbol_exprt z{"z", bool_typet{}};
+    const if_exprt e{x, let_exprt{z, x, z}, y};
+    REQUIRE(
+      simplify_expr(e, ns) == if_exprt{x, let_exprt{z, true_exprt{}, z}, y});
+  }
+}

@@ -1,0 +1,10 @@
+CORE
+ite-bound-variable.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+--
+Invariant check failed
+--
+Simplifying an if-then-else must not substitute its condition for a bound
+variable of the same name.
