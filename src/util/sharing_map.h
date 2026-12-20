@@ -1040,13 +1040,31 @@ SHARING_MAPT(void)
     }
     else if(ip1->is_leaf())
     {
-      SM_ASSERT(!ip2->is_container());
-
       if(ip2->is_internal())
       {
         SM_ASSERT(level != dummy_level);
 
         add_item_if_not_shared(*ip1, *ip2, level, delta_view, only_common);
+      }
+      else if(ip2->is_container())
+      {
+        // At the last level, insert makes a container for a key, while
+        // migrate, which moves a leaf down to make room for another key, puts
+        // the two keys' leaves there: a leaf can meet a container
+        const nodet *p = ip2->find_leaf(ip1->get_key());
+
+        if(p != nullptr)
+        {
+          if(!ip1->shares_with(*p))
+          {
+            delta_view.push_back(
+              {ip1->get_key(), ip1->get_value(), p->get_value()});
+          }
+        }
+        else if(!only_common)
+        {
+          delta_view.push_back({ip1->get_key(), ip1->get_value()});
+        }
       }
       else
       {
