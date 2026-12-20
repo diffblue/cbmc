@@ -13,6 +13,47 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "range.h"
 #include "std_expr.h"
 
+#include <vector>
+
+namespace
+{
+/// Adds entries to a replace map and removes exactly those entries again on
+/// \ref undo or destruction. Entries that were already present, which belong
+/// to an enclosing if-then-else, are neither overwritten nor removed.
+class replace_map_scopet
+{
+public:
+  explicit replace_map_scopet(replace_mapt &map) : map(map)
+  {
+  }
+
+  replace_map_scopet(const replace_map_scopet &) = delete;
+  replace_map_scopet &operator=(const replace_map_scopet &) = delete;
+
+  ~replace_map_scopet()
+  {
+    undo();
+  }
+
+  void insert(const exprt &key, exprt value)
+  {
+    if(map.emplace(key, std::move(value)).second)
+      inserted.push_back(key);
+  }
+
+  void undo()
+  {
+    for(const auto &key : inserted)
+      map.erase(key);
+    inserted.clear();
+  }
+
+private:
+  replace_mapt &map;
+  std::vector<exprt> inserted;
+};
+} // namespace
+
 bool simplify_exprt::simplify_if_implies(
   exprt &expr,
   const exprt &cond,
@@ -270,35 +311,32 @@ simplify_exprt::simplify_if_preorder(const if_exprt &expr)
     // AND condition is split into its operands in the true branch, as each of
     // them is true there, and an OR condition in the false branch; a `not`
     // operand flips the polarity.
-    replace_mapt map_before(local_replace_map);
-    const auto populate = [this](const exprt &cond_expr, bool branch_value)
+    replace_map_scopet scope{local_replace_map};
+    const auto populate = [&scope](const exprt &cond_expr, bool branch_value)
     {
       const bool split = (branch_value && cond_expr.id() == ID_and) ||
                          (!branch_value && cond_expr.id() == ID_or);
       if(!split)
       {
-        local_replace_map.insert({cond_expr, make_boolean_expr(branch_value)});
+        scope.insert(cond_expr, make_boolean_expr(branch_value));
         return;
       }
       for(const auto &op : cond_expr.operands())
       {
         if(op.id() == ID_not)
-          local_replace_map.insert(
-            {to_not_expr(op).op(), make_boolean_expr(!branch_value)});
+          scope.insert(to_not_expr(op).op(), make_boolean_expr(!branch_value));
         else
-          local_replace_map.insert({op, make_boolean_expr(branch_value)});
+          scope.insert(op, make_boolean_expr(branch_value));
       }
     };
 
     populate(r_cond.expr, true);
     auto r_truevalue = simplify_rec(swap_branches ? falsevalue : truevalue);
-
-    local_replace_map = map_before;
+    scope.undo();
 
     populate(r_cond.expr, false);
     auto r_falsevalue = simplify_rec(swap_branches ? truevalue : falsevalue);
-
-    local_replace_map.swap(map_before);
+    scope.undo();
 
     if(swap_branches)
     {

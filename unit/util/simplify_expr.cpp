@@ -1058,3 +1058,47 @@ TEST_CASE(
   const if_exprt nested{not_exprt{c}, inner, w};
   REQUIRE(simplify_expr(nested, ns) == if_exprt{c, w, z});
 }
+
+TEST_CASE(
+  "Simplify nested if: conditions are split only where that is sound",
+  "[core][util]")
+{
+  const namespacet &ns = empty_namespace;
+
+  const symbol_exprt a{"a", bool_typet{}};
+  const symbol_exprt b{"b", bool_typet{}};
+  const symbol_exprt x{"x", signedbv_typet{32}};
+  const symbol_exprt y{"y", signedbv_typet{32}};
+  const symbol_exprt z{"z", signedbv_typet{32}};
+  const symbol_exprt w{"w", signedbv_typet{32}};
+
+  SECTION("an AND condition is not split in the false branch")
+  {
+    // a && b being false says nothing about a alone.
+    const if_exprt nested{and_exprt{a, b}, y, if_exprt{a, z, w}};
+    REQUIRE(simplify_expr(nested, ns) == nested);
+  }
+
+  SECTION("an OR condition is not split in the true branch")
+  {
+    // a || b being true says nothing about a alone.
+    const if_exprt nested{or_exprt{a, b}, if_exprt{a, z, w}, y};
+    REQUIRE(simplify_expr(nested, ns) == nested);
+  }
+
+  SECTION("a negated disjunct is true in the false branch")
+  {
+    // In the false branch of if(a || !b, ...), !b is false, i.e., b is true.
+    const or_exprt cond{a, not_exprt{b}};
+    const if_exprt nested{cond, y, if_exprt{b, z, w}};
+    REQUIRE(simplify_expr(nested, ns) == if_exprt{cond, y, z});
+  }
+
+  SECTION("facts of an enclosing if survive a nested if")
+  {
+    // a is false in the false branch of the outer if, including below the
+    // if on b.
+    const if_exprt nested{a, x, if_exprt{b, y, if_exprt{a, z, w}}};
+    REQUIRE(simplify_expr(nested, ns) == if_exprt{a, x, if_exprt{b, y, w}});
+  }
+}
