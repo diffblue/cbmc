@@ -126,10 +126,12 @@ static void init_static_symbols(std::unordered_set<irep_idt> &static_symbols)
     static_symbols.insert(CPROVER_PREFIX "deallocated");
     static_symbols.insert(CPROVER_PREFIX "fpu_control_word");
     static_symbols.insert(CPROVER_PREFIX "jsa_jump_buffer");
+    static_symbols.insert(CPROVER_PREFIX "malloc_failure_mode");
     static_symbols.insert(CPROVER_PREFIX "malloc_failure_mode_return_null");
     static_symbols.insert(CPROVER_PREFIX
                           "malloc_failure_mode_assert_then_assume");
     static_symbols.insert(CPROVER_PREFIX "malloc_is_new_array");
+    static_symbols.insert(CPROVER_PREFIX "malloc_may_fail");
     static_symbols.insert(CPROVER_PREFIX "max_malloc_size");
     static_symbols.insert(CPROVER_PREFIX "memory_leak");
     static_symbols.insert(CPROVER_PREFIX "pipe_offset");

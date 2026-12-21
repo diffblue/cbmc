@@ -1,0 +1,14 @@
+CORE
+main.c
+--add-library --no-malloc-may-fail _ --malloc-may-fail --malloc-fail-assert
+^EXIT=10$
+^SIGNAL=0$
+^\[malloc\.assertion\.\d+\] line \d+ max allocation may fail: FAILURE$
+^\[main\.assertion\.1\] line 6 malloc does not fail: SUCCESS$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+goto-instrument adds the model of malloc with --no-malloc-may-fail. CBMC's
+--malloc-fail-assert must nevertheless apply: an allocation that may fail is
+reported as a failed property rather than returning NULL.
