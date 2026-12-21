@@ -77,9 +77,9 @@ get_checked_pointer_from_null_pointer_check(const exprt &violation)
   UNREACHABLE;
 }
 
-void cegis_verifiert::preprocess_goto_model()
+void cegis_verifiert::link_library()
 {
-  // Preprocess `goto_model`. Copied from `cbmc_parse_options.cpp`.
+  // Copied from `cbmc_parse_options.cpp`.
   remove_asm(goto_model, log.get_message_handler());
   link_to_library(
     goto_model, log.get_message_handler(), cprover_cpp_library_factory);
@@ -94,6 +94,11 @@ void cegis_verifiert::preprocess_goto_model()
     link_to_library(
       goto_model, log.get_message_handler(), cprover_c_library_factory);
   }
+}
+
+void cegis_verifiert::preprocess_goto_model()
+{
+  // Preprocess `goto_model`. Copied from `cbmc_parse_options.cpp`.
   process_goto_program(goto_model, options, log);
 
   add_failed_symbols(goto_model.symbol_table);
@@ -562,8 +567,15 @@ std::optional<cext> cegis_verifiert::verify()
   // 3. construct the formatted counterexample from the violated property and
   //    its trace.
 
-  // Store the original functions when they have a body (library functions might
-  // not yet have one). We will restore them after the verification.
+  // Link the library first, so that the functions we restore after the
+  // verification include the library functions and the initialisation of any
+  // globals that the library adds. Restoring a __CPROVER_initialize that does
+  // not initialise them would leave them uninitialised in later
+  // verifications, as the library is then not linked again.
+  link_library();
+
+  // Store the original functions when they have a body. We will restore them
+  // after the verification.
   for(const auto &fun_entry : goto_model.goto_functions.function_map)
   {
     if(fun_entry.second.body_available())
