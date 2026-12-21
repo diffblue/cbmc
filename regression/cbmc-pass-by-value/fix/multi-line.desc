@@ -1,0 +1,12 @@
+CORE
+multi-line.cpp
+--fix
+^void f\($
+^  irep_idt$
+^    name\);$
+^EXIT=0$
+^SIGNAL=0$
+--
+const irep_idt
+--
+A declaration across several lines keeps its line breaks.

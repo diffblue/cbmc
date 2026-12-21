@@ -1,0 +1,12 @@
+CORE
+inheriting-constructor.cpp
+
+inheriting-constructor\.cpp:5:33: warning: parameter 'id'
+^EXIT=0$
+^SIGNAL=0$
+--
+inheriting-constructor\.cpp:10:
+--
+The constructors that a using-declaration inherits are not reported, but the
+constructor they are inherited from is. The inherited constructor is only
+declared when it is used.

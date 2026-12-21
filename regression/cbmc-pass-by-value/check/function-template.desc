@@ -1,0 +1,12 @@
+CORE
+function-template.cpp
+
+function-template\.cpp:11:24: warning: parameter 'id'
+^EXIT=0$
+^SIGNAL=0$
+--
+function-template\.cpp:4:
+parameter 't'
+--
+An instantiation of a function template whose parameter type is a template
+parameter is not reported.

@@ -1,0 +1,10 @@
+CORE
+attribute.cpp
+--fix
+^void f\(\[\[maybe_unused\]\] irep_idt m\);$
+^EXIT=0$
+^SIGNAL=0$
+--
+const irep_idt
+--
+Attributes in the declaration are kept.

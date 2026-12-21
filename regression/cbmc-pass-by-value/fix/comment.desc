@@ -1,0 +1,10 @@
+CORE
+comment.cpp
+--fix
+^void f\(int x, /\* c1 \*/ irep_idt /\* c2 \*/ w\);$
+^EXIT=0$
+^SIGNAL=0$
+--
+const irep_idt
+--
+Comments in the declaration are kept.

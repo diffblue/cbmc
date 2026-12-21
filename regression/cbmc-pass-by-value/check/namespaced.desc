@@ -1,0 +1,10 @@
+CORE
+namespaced.cpp
+
+namespaced\.cpp:14:26: warning: parameter 'y'
+^EXIT=0$
+^SIGNAL=0$
+--
+namespaced\.cpp:13:
+--
+Cheap types are matched by their qualified name.

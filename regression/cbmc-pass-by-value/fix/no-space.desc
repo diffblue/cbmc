@@ -1,0 +1,10 @@
+CORE
+no-space.cpp
+--fix
+^void f\(irep_idt x, dstringt y\);$
+^EXIT=0$
+^SIGNAL=0$
+--
+const
+--
+The spelling of the type, irep_idt or dstringt, is kept.

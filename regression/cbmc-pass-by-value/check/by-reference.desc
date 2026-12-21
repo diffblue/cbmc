@@ -1,0 +1,9 @@
+CORE
+by-reference.cpp
+
+^.*by-reference\.cpp:3:24: warning: parameter 'id' has type 'const irep_idt &' which is cheap to copy; pass by value \[cprover-pass-cheap-by-value\]: const irep_idt &id$
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+A cheap type passed by const reference is reported.

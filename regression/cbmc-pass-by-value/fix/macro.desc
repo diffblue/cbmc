@@ -1,0 +1,9 @@
+CORE
+macro.cpp
+--fix
+^void g\(ID\(const irep_idt &\) z\);$
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+A parameter whose type is spelled in a macro expansion is not rewritten.

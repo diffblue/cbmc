@@ -1,0 +1,12 @@
+CORE
+special-members.cpp
+
+special-members\.cpp:7:28: warning: parameter 'other'
+^EXIT=0$
+^SIGNAL=0$
+--
+special-members\.cpp:5:
+special-members\.cpp:6:
+--
+Copy constructors and copy assignment operators are not reported, other
+member functions are.

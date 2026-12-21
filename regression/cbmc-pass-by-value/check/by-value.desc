@@ -1,0 +1,10 @@
+CORE
+by-value.cpp
+
+^EXIT=0$
+^SIGNAL=0$
+--
+cheap to copy
+--
+Cheap types passed by value, by pointer, or by non-const reference are not
+reported.

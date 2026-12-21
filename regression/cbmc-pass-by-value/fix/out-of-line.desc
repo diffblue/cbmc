@@ -1,0 +1,11 @@
+CORE
+out-of-line.cpp
+--fix
+^  void m\(irep_idt in_class\);$
+^void S::m\(irep_idt out_of_line\)$
+^EXIT=0$
+^SIGNAL=0$
+--
+const irep_idt
+--
+An in-class declaration and its out-of-line definition are both rewritten.
