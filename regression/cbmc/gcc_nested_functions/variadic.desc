@@ -1,0 +1,10 @@
+CORE
+variadic.c
+--unwind 3 --unwinding-assertions
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+A variadic nested function that uses a variable of the enclosing function.

@@ -15,6 +15,7 @@ SRC = allocate_objects.cpp \
       printf_formatter.cpp \
       c_expr.cpp \
       c_misc.cpp \
+      c_nested_functions.cpp \
       c_nondet_symbol_factory.cpp \
       c_object_factory_parameters.cpp \
       c_preprocess.cpp \

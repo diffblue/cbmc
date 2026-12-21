@@ -12,7 +12,9 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/c_types.h>
 #include <util/config.h>
 #include <util/cprover_prefix.h>
+#include <util/expr_iterator.h>
 #include <util/expr_util.h>
+#include <util/pointer_expr.h>
 #include <util/range.h>
 #include <util/string_constant.h>
 #include <util/symbol_table_base.h>
@@ -314,7 +316,20 @@ void c_typecheck_baset::typecheck_decl(codet &code)
     // see if it's a typedef
     // or a function
     // or static
-    if(symbol.is_type || symbol.type.id() == ID_code)
+    if(symbol.type.id() == ID_code && declaration.get_is_nested_function())
+    {
+      // Keep a marker for each declaration of a GCC nested function: once
+      // the enclosing function has been type checked, the marker is replaced
+      // by code that records the locations of the variables the nested
+      // function uses (see lower_nested_functions).
+      code_skipt marker;
+      marker.add_source_location() = symbol.location;
+      marker.set(ID_C_nested_function, identifier);
+      marker.set(ID_C_nested_function_definition, d.value().is_not_nil());
+      new_code.push_back(marker);
+      nested_function_names.insert(identifier);
+    }
+    else if(symbol.is_type || symbol.type.id() == ID_code)
     {
       // we ignore
     }
@@ -325,6 +340,24 @@ void c_typecheck_baset::typecheck_decl(codet &code)
       {
         exprt init_value = symbol.value;
         make_constant(init_value);
+
+        // The address of a GCC nested function is not a constant, as it
+        // depends on the activation of the enclosing function.
+        for(auto it = init_value.depth_cbegin(); it != init_value.depth_cend();
+            ++it)
+        {
+          if(
+            it->id() == ID_address_of &&
+            to_address_of_expr(*it).object().id() == ID_symbol &&
+            nested_function_names.count(
+              to_symbol_expr(to_address_of_expr(*it).object())
+                .get_identifier()) != 0)
+          {
+            error().source_location = it->find_source_location();
+            error() << "initializer element is not constant" << eom;
+            throw 0;
+          }
+        }
       }
     }
     else

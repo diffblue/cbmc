@@ -19,6 +19,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/message.h>
 #include <util/pointer_expr.h>
 #include <util/pointer_offset_size.h>
+#include <util/pointer_predicates.h>
 #include <util/source_location.h>
 #include <util/std_code.h>
 #include <util/std_expr.h>
@@ -76,6 +77,16 @@ protected:
   type_mapt type_map;
 };
 
+/// True if \p function_type has a static chain parameter, as GCC nested
+/// functions that use variables of the functions enclosing them do (see
+/// lower_nested_functions). A pointer to such a function points to the function
+/// with an offset that is the static chain to pass.
+static bool has_static_chain(const code_typet &function_type)
+{
+  return !function_type.parameters().empty() &&
+         function_type.parameters().front().get_bool(ID_C_static_chain);
+}
+
 remove_function_pointerst::remove_function_pointerst(
   message_handlert &_message_handler,
   symbol_tablet &_symbol_table,
@@ -94,8 +105,11 @@ remove_function_pointerst::remove_function_pointerst(
   // build type map
   for(const auto &gf_entry : goto_functions.function_map)
   {
-    type_map.emplace(
-      gf_entry.first, to_code_type(ns.lookup(gf_entry.first).type));
+    code_typet function_type = to_code_type(ns.lookup(gf_entry.first).type);
+    // callers do not pass the static chain
+    if(has_static_chain(function_type))
+      function_type.parameters().erase(function_type.parameters().begin());
+    type_map.emplace(gf_entry.first, std::move(function_type));
   }
 }
 
@@ -292,7 +306,9 @@ void remove_function_pointerst::remove_function_pointer(
     // pointer)
     CHECK_RETURN(found_functions || functions.empty());
 
-    if(functions.size()==1)
+    if(
+      functions.size() == 1 &&
+      !has_static_chain(to_code_type(functions.cbegin()->type())))
     {
       target->call_function() = *functions.cbegin();
       return;
@@ -407,11 +423,32 @@ void remove_function_pointer(
   goto_programt new_code_calls;
   goto_programt new_code_gotos;
 
-  for(const auto &fun : functions)
+  // the dereferenced pointer, with any pointer to a function with static chain
+  // replaced by a pointer to the function itself
+  exprt dereferenced_pointer = pointer;
+
+  for(const auto &candidate : functions)
   {
+    // use the type of the function's symbol, which includes any static chain
+    const symbolt *function_symbol =
+      symbol_table.lookup(candidate.identifier());
+    const symbol_exprt fun =
+      function_symbol == nullptr ? candidate : function_symbol->symbol_expr();
+
+    const bool static_chain = has_static_chain(to_code_type(fun.type()));
+
+    code_function_callt::argumentst arguments = target->call_arguments();
+    if(static_chain)
+    {
+      arguments.insert(
+        arguments.begin(),
+        typecast_exprt::conditional_cast(
+          pointer_offset(pointer),
+          to_code_type(fun.type()).parameters().front().type()));
+    }
+
     // call function
-    auto new_call =
-      code_function_callt(target->call_lhs(), fun, target->call_arguments());
+    auto new_call = code_function_callt(target->call_lhs(), fun, arguments);
 
     // the signature of the function might not match precisely
     fix_argument_types(new_call);
@@ -434,8 +471,20 @@ void remove_function_pointer(
     const auto casted_address =
       typecast_exprt::conditional_cast(address_of, pointer.type());
 
-    new_code_gotos.add(goto_programt::make_goto(
-      call, equal_exprt(pointer, casted_address), target->source_location()));
+    if(static_chain)
+    {
+      // the pointer offset is the static chain
+      const exprt condition = same_object(pointer, casted_address);
+      new_code_gotos.add(
+        goto_programt::make_goto(call, condition, target->source_location()));
+      dereferenced_pointer =
+        if_exprt{condition, casted_address, dereferenced_pointer};
+    }
+    else
+    {
+      new_code_gotos.add(goto_programt::make_goto(
+        call, equal_exprt(pointer, casted_address), target->source_location()));
+    }
   }
 
   // fall-through
@@ -461,7 +510,9 @@ void remove_function_pointer(
 
   // We preserve the original dereferencing to possibly catch
   // further pointer-related errors.
-  code_expressiont code_expression(function);
+  dereference_exprt dereference = to_dereference_expr(function);
+  dereference.pointer() = dereferenced_pointer;
+  code_expressiont code_expression(dereference);
   code_expression.add_source_location()=function.source_location();
   *target =
     goto_programt::make_other(code_expression, target->source_location());

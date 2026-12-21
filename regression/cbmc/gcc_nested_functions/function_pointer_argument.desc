@@ -7,5 +7,6 @@ function_pointer_argument.c
 --
 ^warning: ignoring
 --
-The enclosing function is not recursive, so the result is the same as with
-GCC.
+Pointers to nested functions that use local variables of the enclosing function
+(directly, or via another nested function), and to one that does not, called by
+another function.

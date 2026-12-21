@@ -1,0 +1,8 @@
+CORE
+defined_in_loop.c
+--unwind 4 --unwinding-assertions
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring

@@ -1,0 +1,11 @@
+CORE
+dangling_pointer.c
+
+^EXIT=10$
+^SIGNAL=0$
+^\[get\.pointer_dereference\.\d+\] line 12 dereference failure: dead object in .*: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+The nested function accesses x of an activation of setup that has ended.

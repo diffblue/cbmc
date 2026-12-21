@@ -1,0 +1,12 @@
+CORE
+nonlocal_goto.c
+
+^EXIT=6$
+^SIGNAL=0$
+branching label '.*out' is not defined in function
+^CONVERSION ERROR$
+--
+^VERIFICATION
+--
+Jumps from a nested function to a label of an enclosing function are not
+supported.

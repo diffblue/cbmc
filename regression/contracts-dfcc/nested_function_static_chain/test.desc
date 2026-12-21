@@ -1,0 +1,11 @@
+CORE
+main.c
+--dfcc main --enforce-contract scale
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+--
+The function under contract defines a nested function that uses its parameter,
+and passes a pointer to it to another function. Updating the (internal) static
+chain of the nested function is not a violation of the assigns clause.

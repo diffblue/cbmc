@@ -21,6 +21,9 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "designator.h"
 
 #include <map>
+#include <unordered_set>
+#include <utility>
+#include <vector>
 
 class ansi_c_declarationt;
 class bitvector_typet;
@@ -197,11 +200,12 @@ protected:
   /// the body of the enclosing function has only been partly checked: a nested
   /// function must neither inherit the enclosing function's state (e.g., a
   /// `break` in a nested function defined in a loop is not allowed) nor
-  /// clobber it (e.g., the enclosing function's return type).
+  /// clobber it (e.g., the enclosing function's return type). Also maintains
+  /// `function_body_stack`.
   class function_body_statet
   {
   public:
-    explicit function_body_statet(c_typecheck_baset &);
+    function_body_statet(c_typecheck_baset &, const irep_idt &function);
     ~function_body_statet();
     function_body_statet(const function_body_statet &) = delete;
     function_body_statet &operator=(const function_body_statet &) = delete;
@@ -215,6 +219,18 @@ protected:
     typet return_type;
     std::map<irep_idt, source_locationt> labels_defined, labels_used;
   };
+
+  /// The functions whose bodies are currently being type checked, innermost
+  /// last. There is more than one while type checking a GCC nested function.
+  std::vector<irep_idt> function_body_stack;
+
+  /// The GCC nested functions defined (at any depth) in the outermost function
+  /// whose body is currently being type checked, in the order of their
+  /// definitions, each with the function it is defined in.
+  std::vector<std::pair<irep_idt, irep_idt>> nested_function_definitions;
+
+  /// All GCC nested functions declared so far.
+  std::unordered_set<irep_idt> nested_function_names;
 
   // expressions
   virtual void typecheck_expr_builtin_va_arg(exprt &expr);

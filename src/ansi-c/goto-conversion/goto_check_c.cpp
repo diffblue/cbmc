@@ -1400,6 +1400,12 @@ void goto_check_ct::pointer_overflow_check(
   if(expr.id() != ID_plus && expr.id() != ID_minus)
     return;
 
+  // The address of a GCC nested function with a static chain is the address of
+  // the function with the activation number as offset (see
+  // lower_nested_functions), which is not an out-of-bounds pointer.
+  if(expr.get_bool(ID_C_static_chain))
+    return;
+
   DATA_INVARIANT(
     expr.operands().size() == 2,
     "pointer arithmetic expected to have exactly 2 operands");

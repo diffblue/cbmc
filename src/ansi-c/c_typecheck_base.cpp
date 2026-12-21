@@ -22,6 +22,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <goto-programs/name_mangler.h>
 
 #include "ansi_c_declaration.h"
+#include "c_nested_functions.h"
 #include "c_storage_spec.h"
 #include "expr2c.h"
 
@@ -623,7 +624,13 @@ void c_typecheck_baset::typecheck_function_body(symbolt &symbol)
 
   // A function body may contain GCC nested function definitions, each of which
   // is type-checked by a recursive call to this method.
-  function_body_statet function_body_state{*this};
+  function_body_statet function_body_state{*this, symbol.name};
+  const bool is_nested_function = function_body_stack.size() > 1;
+  if(is_nested_function)
+  {
+    nested_function_definitions.emplace_back(
+      symbol.name, function_body_stack[function_body_stack.size() - 2]);
+  }
 
   // A function declaration int foo(); does not specify the parameter list, but
   // a function definition int foo() { ... } does fix the parameter list to be
@@ -654,10 +661,23 @@ void c_typecheck_baset::typecheck_function_body(symbolt &symbol)
       throw 0;
     }
   }
+
+  // Once the outermost function has been type checked, so have all nested
+  // functions defined in it.
+  if(!is_nested_function && !nested_function_definitions.empty())
+  {
+    lower_nested_functions(
+      symbol_table,
+      symbol.name,
+      to_code(symbol.value),
+      nested_function_definitions);
+    nested_function_definitions.clear();
+  }
 }
 
 c_typecheck_baset::function_body_statet::function_body_statet(
-  c_typecheck_baset &_typecheck)
+  c_typecheck_baset &_typecheck,
+  const irep_idt &function)
   : typecheck{_typecheck},
     break_is_allowed{std::exchange(_typecheck.break_is_allowed, false)},
     continue_is_allowed{std::exchange(_typecheck.continue_is_allowed, false)},
@@ -667,10 +687,12 @@ c_typecheck_baset::function_body_statet::function_body_statet(
     labels_defined{std::exchange(_typecheck.labels_defined, {})},
     labels_used{std::exchange(_typecheck.labels_used, {})}
 {
+  typecheck.function_body_stack.push_back(function);
 }
 
 c_typecheck_baset::function_body_statet::~function_body_statet()
 {
+  typecheck.function_body_stack.pop_back();
   typecheck.break_is_allowed = break_is_allowed;
   typecheck.continue_is_allowed = continue_is_allowed;
   typecheck.case_is_allowed = case_is_allowed;

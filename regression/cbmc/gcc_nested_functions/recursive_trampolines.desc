@@ -1,0 +1,13 @@
+CORE
+recursive_trampolines.c
+--pointer-overflow-check --conversion-check --unsigned-overflow-check
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Pointers to a nested function taken in different activations of the enclosing
+function differ, and each one uses the variables of its activation. The checks
+of pointer arithmetic and conversions must not flag the (internal)
+activation-specific addresses.
