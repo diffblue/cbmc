@@ -12,6 +12,7 @@ Author: Remi Delmas, delmasrd@amazon.com
 #include <util/find_symbols.h>
 #include <util/pointer_expr.h>
 #include <util/prefix.h>
+#include <util/rename_symbol.h>
 #include <util/std_code.h>
 
 #include <goto-programs/goto_inline.h>
@@ -1090,6 +1091,64 @@ private:
   }
 };
 
+/// Gives the parameters of \p goto_function and the locals it declares
+/// identifiers that no symbol has, and returns the renaming that restores
+/// them. The inference inlines the calls in a copy of the function whose loops
+/// it infers assigns for. In a recursive function, this inlines copies of the
+/// function's own body, whose parameters and locals belong to frames of their
+/// own, but have the same identifiers as those of the copy: the declaration of
+/// a local in an inlined copy would make that variable of the loop's frame a
+/// loop local, and the assignment to a parameter in an inlined copy would make
+/// that parameter of the loop's frame a target. This renames the copy rather
+/// than the inlined copies, as inlining looks up the parameters of the
+/// functions it inlines in the symbol table, which has no symbols for the new
+/// identifiers.
+static rename_symbolt
+rename_frame(goto_functiont &goto_function, const namespacet &ns)
+{
+  std::unordered_set<irep_idt> locals{
+    goto_function.parameter_identifiers.begin(),
+    goto_function.parameter_identifiers.end()};
+  for(const auto &instruction : goto_function.body.instructions)
+  {
+    if(instruction.is_decl())
+      locals.insert(instruction.decl_symbol().identifier());
+  }
+  locals.erase(irep_idt{});
+
+  std::unordered_map<irep_idt, irep_idt> fresh;
+  rename_symbolt rename;
+  rename_symbolt restore;
+  for(const auto &local : locals)
+  {
+    irep_idt identifier;
+    const symbolt *symbol;
+    for(std::size_t n = 0;; ++n)
+    {
+      identifier = id2string(local) + "$frame" + std::to_string(n);
+      if(ns.lookup(identifier, symbol))
+        break;
+    }
+    fresh.emplace(local, identifier);
+    rename.insert_expr(local, identifier);
+    restore.insert_expr(identifier, local);
+  }
+
+  for(auto &parameter : goto_function.parameter_identifiers)
+  {
+    const auto entry = fresh.find(parameter);
+    if(entry != fresh.end())
+      parameter = entry->second;
+  }
+  for(auto &instruction : goto_function.body.instructions)
+  {
+    rename(instruction.code_nonconst());
+    if(instruction.has_condition())
+      rename(instruction.condition_nonconst());
+  }
+  return restore;
+}
+
 void dfcc_infer_loop_assigns_for_function(
   std::map<std::size_t, dfcc_inferred_loop_assignst> &inferred_loop_assigns_map,
   goto_functionst &goto_functions,
@@ -1099,9 +1158,6 @@ void dfcc_infer_loop_assigns_for_function(
   const namespacet &ns)
 {
   messaget log(message_handler);
-
-  // Collect all candidate targets---identifiers visible in `goto_function`.
-  const auto candidate_targets = find_symbol_identifiers(goto_function.body);
 
   // We infer loop assigns based on the copy of `goto_function`.
   goto_functiont goto_function_copy;
@@ -1115,6 +1171,13 @@ void dfcc_infer_loop_assigns_for_function(
   // skip function without loop.
   if(topsorted.empty())
     return;
+
+  // Give the frame of the copy identifiers of its own, see `rename_frame`.
+  const rename_symbolt restore_frame = rename_frame(goto_function_copy, ns);
+
+  // Collect all candidate targets---identifiers visible in the copy.
+  const auto candidate_targets =
+    find_symbol_identifiers(goto_function_copy.body);
 
   // Map from targett in `goto_function_copy` to loop number.
   std::
@@ -1168,13 +1231,27 @@ void dfcc_infer_loop_assigns_for_function(
         loop_number_map[inlined_loop_nesting_graph[inlined_id].head];
       const auto inlined_loop = inlined_loop_nesting_graph[inlined_id];
 
-      inferred_loop_assigns_map[loop_number] = dfcc_infer_loop_assigns_for_loop(
-        local_may_alias,
-        goto_function_copy,
-        inlined_loop,
-        candidate_targets,
-        message_handler,
-        ns);
+      const dfcc_inferred_loop_assignst inferred =
+        dfcc_infer_loop_assigns_for_loop(
+          local_may_alias,
+          goto_function_copy,
+          inlined_loop,
+          candidate_targets,
+          message_handler,
+          ns);
+      dfcc_inferred_loop_assignst &assigns =
+        inferred_loop_assigns_map[loop_number];
+      assigns = {};
+      for(exprt target : inferred.frame)
+      {
+        restore_frame(target);
+        assigns.frame.insert(std::move(target));
+      }
+      for(exprt target : inferred.havoc_only)
+      {
+        restore_frame(target);
+        assigns.havoc_only.insert(std::move(target));
+      }
     }
   }
   // Restore the function boyd of `malloc` and `free`.

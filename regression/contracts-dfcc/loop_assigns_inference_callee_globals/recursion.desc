@@ -1,4 +1,4 @@
-KNOWNBUG dfcc-only
+CORE dfcc-only
 recursion.c
 --dfcc main --apply-loop-contracts _ --no-standard-checks
 ^EXIT=10$
@@ -10,9 +10,11 @@ recursion.c
 ^\[.*\.assigns\.\d+\] .*: FAILURE$
 ^\[.*\.loop_assigns\.\d+\] .*: FAILURE$
 --
-The loop calls its own function through back. Inlining does not rename the
-locals of the inlined copy of l_loop, so the loop contains a DECL of i, which
-makes i a loop local, and i is missing from the inferred set: "Check that i is
-assignable" fails. Treating i as a variable of the loop's frame instead would
-also add n, which the copy's parameter assignment writes, so that the havoc of
-n makes the recursion unbounded. The inlined copies need locals of their own.
+The loop calls its own function through back. The copy of l_loop that the
+inference works on and the copy of l_loop that inlining back adds to it used
+the same identifiers for their locals. The DECL of i in the inlined copy made i
+a loop local, and i was missing from the inferred set: "Check that i is
+assignable" failed, and as i was not havocked, the loop could not exit and the
+assertion after the call held. The parameter assignment of the inlined copy
+writes n, which must not be a target either: the havoc of n would make the
+recursion unbounded.
