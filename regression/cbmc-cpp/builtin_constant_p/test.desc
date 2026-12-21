@@ -1,0 +1,35 @@
+CORE gcc-only
+main.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ k \* 2 at run time: SUCCESS$
+^\[main\.assertion\.2\] line \d+ file-scope array size: SUCCESS$
+^\[main\.assertion\.3\] line \d+ local array size: SUCCESS$
+^\[main\.assertion\.4\] line \d+ array of constant size: SUCCESS$
+^\[main\.assertion\.5\] line \d+ constant variable: SUCCESS$
+^\[main\.assertion\.6\] line \d+ constexpr double: SUCCESS$
+^\[main\.assertion\.7\] line \d+ constexpr pointer: SUCCESS$
+^\[main\.assertion\.8\] line \d+ constant initialization: SUCCESS$
+^\[main\.assertion\.9\] line \d+ may be 0: s1: FAILURE$
+^\[main\.assertion\.10\] line \d+ may be 1: s1: FAILURE$
+^\[main\.assertion\.11\] line \d+ may be 0: s2: FAILURE$
+^\[main\.assertion\.12\] line \d+ may be 1: s2: FAILURE$
+^\[main\.assertion\.13\] line \d+ may be 0: t: FAILURE$
+^\[main\.assertion\.14\] line \d+ may be 1: t: FAILURE$
+^\[main\.assertion\.15\] line \d+ may be 1: g: FAILURE$
+^\[main\.assertion\.16\] line \d+ may be 0: forty_two\(\): FAILURE$
+^\[main\.assertion\.17\] line \d+ may be 1: forty_two\(\): FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+Static assertions and array sizes get the front end's answer of
+__builtin_constant_p, as do the initializers that are constant-evaluated: of a
+const-qualified integral variable with a constant initializer, of a constexpr
+variable of any type, and the constant initializer of a variable of static
+storage duration.  A dynamically initialized variable (s2, t) keeps either
+answer, as does a constant initializer whose answer depends on a call of a
+constexpr function (s1), which the C++ front end does not evaluate.
+Elsewhere the answer may be 0 or 1.

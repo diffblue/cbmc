@@ -21,7 +21,7 @@ Author: Daniel Kroening, kroening@cs.cmu.edu
 #include "cpp_typecheck_fargs.h"
 
 /// Initialize an object with a value
-void cpp_typecheckt::convert_initializer(symbolt &symbol)
+void cpp_typecheckt::convert_initializer(symbolt &symbol, bool is_constexpr)
 {
   // this is needed for template arguments that are types
 
@@ -172,6 +172,28 @@ void cpp_typecheckt::convert_initializer(symbolt &symbol)
     if(!simplify.simplify(tmp_value))
       symbol.value.swap(tmp_value);
     #endif
+
+    // An initializer that is constant-evaluated is a constant expression, in
+    // which __builtin_constant_p gives the front end's answer, also at run
+    // time: that of a constexpr variable, and a constant initializer of a
+    // variable of static storage duration ([basic.start.static]) or of a
+    // potentially-constant type ([expr.const]).  A variable that is
+    // initialized dynamically keeps the run-time choice: g++ -O2 and clang++
+    // answer 1 in `int s = id(__builtin_constant_p(forty_two()));`.  So do the
+    // answers that the front end is not certain of (a call of the constexpr
+    // function forty_two() in `int s = __builtin_constant_p(forty_two());`).
+    if(has_run_time_value(symbol.value))
+    {
+      exprt front_end_value = symbol.value;
+      strip_run_time_values(front_end_value);
+      if(
+        is_constexpr || ((symbol.is_static_lifetime ||
+                          is_potentially_constant_type(symbol.type)) &&
+                         is_constant_expression(front_end_value)))
+      {
+        strip_certain_run_time_values(symbol.value);
+      }
+    }
   }
   else
   {

@@ -14,9 +14,31 @@ Author: Michael Tautschnig, tautschn@amazon.com
 /// The answers of GCC and Clang depend on the compiler version and on the
 /// optimisation level, where the optimisers learn more than the front end
 /// does (the argument of an inlined function).  The result of
-/// `__builtin_constant_p(e)` is the answer of the front end of the compiler
-/// that the configuration selects (builtin_constant_pt, modelled after gcc 13
-/// and clang 18 without optimisation), which constant expressions need.
+/// `__builtin_constant_p(e)` is therefore an integer constant: the answer of
+/// the front end of the compiler that the configuration selects
+/// (builtin_constant_pt, modelled after gcc 13 and clang 18 without
+/// optimisation), which constant expressions need.  Outside constant
+/// expressions the answer is exact only where all compilers agree
+/// (builtin_constant_p_answer).  Elsewhere the constant carries, in the
+/// comment ID_C_run_time_value, a nondeterministic choice of 0 or 1, which
+/// goto conversion substitutes for it (except in the body of a quantifier,
+/// which keeps the front end's answer).  Each evaluation makes a choice of
+/// its own: two iterations of a loop may see different answers.  This means
+/// that a program may take a branch that no compiler takes for the same
+/// input (`__builtin_constant_p(n) ? table[n] : f(n)` with n unknown): a
+/// compiler may answer 1 for n where it knows n, and CBMC does not track
+/// which arguments a compiler knows.
+///
+/// Constant expressions use the front end's answer (strip_run_time_values):
+/// array sizes, enumerators, bit-field widths, case labels and static
+/// assertions, as do contracts, which no compiler translates.  The constant
+/// expressions that are kept for run time use it where CBMC's model of the
+/// front end is certain (strip_certain_run_time_values): initializers of
+/// objects of static storage duration and, in C++, initializers that are
+/// constant-evaluated.  In the GCC flavour, the size of an array that is
+/// evaluated at run time and that depends on an answer that GCC leaves to its
+/// optimiser makes a variable-length array (typecheck_array_type), as GCC
+/// folds `__builtin_constant_p` of a non-constant only after inlining.
 
 #include <util/arith_tools.h>
 #include <util/bitvector_types.h>
@@ -112,23 +134,23 @@ bool is_const_qualified(const typet &type)
 }
 
 /// The value of \p e if it names a C++ variable that is usable in constant
-/// expressions: a const-qualified (not volatile) variable of integral or
-/// enumeration type that a constant initializes (N5008 [expr.const]/3).
+/// expressions: one of a potentially-constant type
+/// (c_typecheck_baset::is_potentially_constant_type) that a constant
+/// initializes (N5008 [expr.const]/3).
 std::optional<exprt>
 cpp_constant_value(const symbol_exprt &e, const namespacet &ns)
 {
   const symbolt *symbol = nullptr;
-  if(ns.lookup(e.identifier(), symbol) || symbol->mode != ID_cpp)
-    return {};
-  const typet &type = symbol->type;
   if(
-    !is_const_qualified(type) ||
-    (type.id() != ID_signedbv && type.id() != ID_unsignedbv &&
-     type.id() != ID_bool && type.id() != ID_c_bool &&
-     type.id() != ID_c_enum_tag))
+    ns.lookup(e.identifier(), symbol) || symbol->mode != ID_cpp ||
+    !c_typecheck_baset::is_potentially_constant_type(symbol->type))
   {
     return {};
   }
+  // an answer of __builtin_constant_p in the initializer that may differ at
+  // run time makes the value unknown
+  if(c_typecheck_baset::has_run_time_value(symbol->value))
+    return {};
   exprt value = simplify_expr(symbol->value, ns);
   if(!value.is_constant())
     return {};
@@ -196,64 +218,270 @@ bool raises_floating_point_exception(const exprt &e, const namespacet &ns)
           !value1.is_infinity());
 }
 
+/// The side effects that an expression may have, ordered by strength.
+enum class side_effectt
+{
+  /// none
+  NONE,
+  /// a side effect that a compiler may fold or discard: a call of a named
+  /// function (is_foldable_callee) or a statement expression, which a
+  /// compiler may fold when the function is const or pure, or a built-in
+  /// (CBMC's front end makes `sizeof(int[j])` a statement expression as well,
+  /// which clang folds when it knows j), or a side effect in an operand that
+  /// a compiler discards when it knows the value of a condition
+  MAYBE,
+  /// an assignment, an increment, a volatile read, a call through a pointer
+  /// that is not const-qualified, ..., which is evaluated
+  OTHER
+};
+
 /// The value of a condition, if it is known.
 using known_conditiont = std::function<std::optional<bool>(const exprt &)>;
 
-/// Whether \p e has a side effect in an operand that is evaluated: the
-/// operands that a known condition of `?:`, `&&` and `||` discards are not.
-/// \p read says whether the value of \p e is read (it is not for the operand
-/// of `&`).  The known condition is only asked for where it matters.
-bool has_evaluated_side_effect(
+/// A variable that is not const-qualified: no compiler knows its value when
+/// it decides __builtin_constant_p.
+bool is_unknown_variable(const exprt &e)
+{
+  return e.id() == ID_symbol && e.type().id() != ID_code &&
+         !is_const_qualified(e.type());
+}
+
+/// The range of the values of the integer type \p type, if it is a
+/// bit-vector integer or a Boolean type.
+std::optional<std::pair<mp_integer, mp_integer>>
+integer_range(const typet &type)
+{
+  if(type.id() == ID_bool || type.id() == ID_c_bool)
+    return std::pair<mp_integer, mp_integer>{0, 1};
+  if(const auto bv = type_try_dynamic_cast<integer_bitvector_typet>(type))
+    return std::pair<mp_integer, mp_integer>{bv->smallest(), bv->largest()};
+  return {};
+}
+
+/// The range of the values that \p e may have, if it is an integer variable
+/// whose value is unknown (is_unknown_variable), possibly converted: the
+/// range of the type of the variable, or that of the type of a conversion
+/// that does not include it, as such a conversion wraps around.
+std::optional<std::pair<mp_integer, mp_integer>>
+unknown_variable_range(const exprt &e)
+{
+  if(e.id() == ID_typecast)
+  {
+    const auto source = unknown_variable_range(to_typecast_expr(e).op());
+    const auto target = integer_range(e.type());
+    if(!source.has_value() || !target.has_value())
+      return {};
+    if(source->first >= target->first && source->second <= target->second)
+      return source;
+    return target;
+  }
+  if(is_unknown_variable(e))
+    return integer_range(e.type());
+  return {};
+}
+
+/// Whether no compiler knows the value of the condition \p condition when it
+/// decides __builtin_constant_p: a variable that is not const-qualified,
+/// possibly negated or compared with a constant.  GCC folds a comparison that
+/// the range of the type of an integer variable decides (`uc == 300` and
+/// `uc < 300` for an unsigned char uc), so that it is unknown only if both
+/// outcomes are possible in that range.
+bool is_unknown_condition(const exprt &condition)
+{
+  const exprt &c = skip_typecast(condition);
+  if(c.id() == ID_not)
+    return is_unknown_condition(to_not_expr(c).op());
+  if(
+    c.id() == ID_equal || c.id() == ID_notequal || c.id() == ID_lt ||
+    c.id() == ID_le || c.id() == ID_gt || c.id() == ID_ge)
+  {
+    const exprt &op0 = to_binary_expr(c).op0();
+    const exprt &op1 = to_binary_expr(c).op1();
+    // the comparison as `variable relation constant'
+    const bool constant_right = op1.is_constant();
+    const exprt &constant = constant_right ? op1 : op0;
+    const exprt &variable = constant_right ? op0 : op1;
+    if(!constant.is_constant())
+      return false;
+    irep_idt relation = c.id();
+    if(!constant_right)
+    {
+      if(relation == ID_lt)
+        relation = ID_gt;
+      else if(relation == ID_le)
+        relation = ID_ge;
+      else if(relation == ID_gt)
+        relation = ID_lt;
+      else if(relation == ID_ge)
+        relation = ID_le;
+    }
+    const auto range = unknown_variable_range(variable);
+    const auto k = numeric_cast<mp_integer>(constant);
+    if(!range.has_value() || !k.has_value())
+    {
+      // a pointer or floating-point variable compared for equality
+      return (relation == ID_equal || relation == ID_notequal) &&
+             is_unknown_variable(skip_typecast(variable));
+    }
+    const mp_integer &min = range->first;
+    const mp_integer &max = range->second;
+    // whether the relation holds for some, and fails for other values
+    if(relation == ID_equal || relation == ID_notequal)
+      return min <= *k && *k <= max && min < max;
+    if(relation == ID_lt)
+      return min < *k && *k <= max;
+    if(relation == ID_le)
+      return min <= *k && *k < max;
+    if(relation == ID_gt)
+      return min <= *k && *k < max;
+    return min < *k && *k <= max;
+  }
+  return is_unknown_variable(c);
+}
+
+/// Whether a compiler may fold a call of \p function: a named function,
+/// also called as `(*f)()` or `(&f)()`, or a call through a const-qualified
+/// function pointer that the address of a function initializes, which GCC
+/// with optimisation folds for a const function.
+bool is_foldable_callee(const exprt &function, const namespacet &ns)
+{
+  const exprt *callee = &skip_typecast(function);
+  while(callee->id() == ID_dereference)
+  {
+    const exprt &pointer =
+      skip_typecast(to_dereference_expr(*callee).pointer());
+    if(pointer.id() == ID_address_of)
+      callee = &skip_typecast(to_address_of_expr(pointer).object());
+    else if(pointer.id() == ID_symbol)
+    {
+      const symbolt *symbol = nullptr;
+      if(
+        ns.lookup(to_symbol_expr(pointer).identifier(), symbol) ||
+        !is_const_qualified(symbol->type))
+      {
+        return false;
+      }
+      const exprt &value = skip_typecast(symbol->value);
+      return value.id() == ID_address_of &&
+             to_address_of_expr(value).object().id() == ID_symbol &&
+             to_address_of_expr(value).object().type().id() == ID_code;
+    }
+    else
+      return false;
+  }
+  return callee->id() == ID_symbol;
+}
+
+/// The strongest side effect that \p e has in an operand that is evaluated:
+/// the operands that a known condition of `?:`, `&&` and `||` discards are
+/// not.  With \p may_discard, a side effect in an operand that a condition
+/// discards, whose value \p known_condition does not know, is one that a
+/// compiler may discard (side_effectt::MAYBE): GCC with optimisation and
+/// Clang know the values of const-qualified objects, GCC uses algebraic
+/// identities (`j * 0`).  \p read says whether the value of \p e is read (it
+/// is not for the operand of `&`).  The known condition is only asked for
+/// where it matters.  The results of nested compile-time queries are
+/// constants, which have no side effects.  \p ns resolves the function
+/// pointers of calls (is_foldable_callee).
+side_effectt evaluated_side_effect(
   const exprt &e,
   bool read,
-  const known_conditiont &known_condition)
+  const known_conditiont &known_condition,
+  bool may_discard,
+  const namespacet &ns)
 {
-  auto has_side_effect = [&](const exprt &op, bool read_op = true)
-  { return has_evaluated_side_effect(op, read_op, known_condition); };
+  auto effect_of = [&](const exprt &op, bool read_op = true)
+  {
+    return evaluated_side_effect(op, read_op, known_condition, may_discard, ns);
+  };
+
+  auto strongest = [&](const exprt::operandst &operands, bool read_operands)
+  {
+    side_effectt result = side_effectt::NONE;
+    for(const auto &op : operands)
+      result = std::max(result, effect_of(op, read_operands));
+    return result;
+  };
+
+  // the side effect of an operand that \p condition, whose value is not
+  // known, may discard
+  auto discardable = [may_discard](side_effectt effect, const exprt &condition)
+  {
+    return may_discard && !is_unknown_condition(condition)
+             ? std::min(effect, side_effectt::MAYBE)
+             : effect;
+  };
 
   if(e.id() == ID_side_effect)
-    return true;
+  {
+    const irep_idt &statement = to_side_effect_expr(e).get_statement();
+    if(statement == ID_function_call)
+    {
+      const auto &call = to_side_effect_expr_function_call(e);
+      if(!is_foldable_callee(call.function(), ns))
+        return side_effectt::OTHER;
+      return std::max(side_effectt::MAYBE, strongest(call.arguments(), true));
+    }
+    if(statement == ID_statement_expression)
+      return std::max(side_effectt::MAYBE, strongest(e.operands(), true));
+    return side_effectt::OTHER;
+  }
 
   if(read && is_volatile_read(e))
-    return true;
+    return side_effectt::OTHER;
 
   if(e.id() == ID_if)
   {
     const if_exprt &if_expr = to_if_expr(e);
-    if(has_side_effect(if_expr.cond()))
-      return true;
-    const bool true_case = has_side_effect(if_expr.true_case());
-    const bool false_case = has_side_effect(if_expr.false_case());
-    if(true_case == false_case)
-      return true_case;
-    const auto condition = known_condition(if_expr.cond());
-    return !condition.has_value() || (*condition ? true_case : false_case);
+    const side_effectt condition_effect = effect_of(if_expr.cond());
+    const side_effectt true_effect = effect_of(if_expr.true_case());
+    const side_effectt false_effect = effect_of(if_expr.false_case());
+    if(
+      true_effect == false_effect ||
+      std::max(true_effect, false_effect) <= condition_effect)
+    {
+      return std::max(condition_effect, true_effect);
+    }
+    if(const auto condition = known_condition(if_expr.cond()))
+      return std::max(
+        condition_effect, *condition ? true_effect : false_effect);
+    // one of the operands is evaluated
+    return std::max(
+      {condition_effect,
+       std::min(true_effect, false_effect),
+       discardable(std::max(true_effect, false_effect), if_expr.cond())});
   }
 
   if(e.id() == ID_and || e.id() == ID_or)
   {
+    // `0 && x' and `1 || x' do not evaluate x
     const auto &operands = e.operands();
+    side_effectt result = side_effectt::NONE;
+    // the operands before `checked' do not short-circuit, and one of them
+    // may be known to a compiler if `maybe_known' is set
+    std::size_t checked = 0;
+    bool maybe_known = false;
     for(std::size_t i = 0; i < operands.size(); ++i)
     {
-      if(!has_side_effect(operands[i]))
+      side_effectt effect = effect_of(operands[i]);
+      if(effect <= result)
         continue;
-      // `0 && x' and `1 || x' do not evaluate x
-      for(std::size_t k = 0; k < i; ++k)
+      for(; checked < i; ++checked)
       {
-        const auto condition = known_condition(operands[k]);
-        if(condition.has_value() && *condition == (e.id() == ID_or))
-          return false;
+        const auto value = known_condition(operands[checked]);
+        if(!value.has_value())
+          maybe_known |= !is_unknown_condition(operands[checked]);
+        else if(*value == (e.id() == ID_or))
+          return result;
       }
-      return true;
+      if(may_discard && maybe_known)
+        effect = std::min(effect, side_effectt::MAYBE);
+      result = std::max(result, effect);
     }
-    return false;
+    return result;
   }
 
-  const bool read_operands = e.id() != ID_address_of;
-  return std::any_of(
-    e.operands().begin(),
-    e.operands().end(),
-    [&](const exprt &op) { return has_side_effect(op, read_operands); });
+  return strongest(e.operands(), e.id() != ID_address_of);
 }
 
 /// Decides `__builtin_constant_p(e)` for the front end of the compiler that
@@ -288,11 +516,14 @@ public:
 
   bool operator()(const exprt &e) const
   {
-    if(has_evaluated_side_effect(
-         e,
-         true,
-         [this](const exprt &condition)
-         { return constant_condition(condition); }))
+    if(
+      evaluated_side_effect(
+        e,
+        true,
+        [this](const exprt &condition)
+        { return constant_condition(condition); },
+        false,
+        ns) != side_effectt::NONE)
     {
       return false;
     }
@@ -630,6 +861,327 @@ private:
   }
 };
 
+/// Constant expressions of C (C11 6.6) or C++ (N5008 [expr.const]) whose
+/// evaluation is defined: no division by zero, overflow, shift beyond the
+/// width or out-of-range conversion of a floating-point value to an integer,
+/// and no floating-point operation that raises an exception
+/// (raises_floating_point_exception), which GCC does not fold.  Every
+/// compiler evaluates these at compile time, so __builtin_constant_p answers
+/// 1.  String literals (more precisely the address of their first
+/// character) and the results of __builtin_constant_p, which are compile-time
+/// constants, count as well.  The operand that a known condition of `?:`,
+/// `&&` or `||` discards does not matter: no compiler answers 0 for `0 && j`.
+/// A result of __builtin_constant_p that may differ at run time (which
+/// carries ID_C_run_time_value) is a constant, but its value is not known:
+/// `__builtin_constant_p(__builtin_constant_p(j))` is 1, but GCC with
+/// optimisation and Clang answer 0 for `__builtin_constant_p(
+/// __builtin_constant_p(j) ? g : 1)` and GCC without optimisation 1, so that
+/// such a result is not used as a condition or as an operand.
+///
+/// This class differs from is_compile_time_constantt (c_typecheck_expr.cpp),
+/// which make_constant uses after simplification to decide whether an
+/// expression is a constant expression: that class accepts what the
+/// simplifier folds and the addresses of objects of static storage duration
+/// (C11 6.6p9), whereas this class evaluates the operators of C11 6.6 itself,
+/// rejects undefined evaluations, and accepts no address other than that of a
+/// string literal, for which neither GCC nor Clang always answers 1.
+class constant_expressiont
+{
+public:
+  explicit constant_expressiont(const namespacet &ns) : ns(ns)
+  {
+  }
+
+  bool operator()(const exprt &e) const
+  {
+    return is_run_time_answer(e) || value(e).has_value();
+  }
+
+  /// The value of the condition \p condition if it is a constant expression.
+  std::optional<bool> known_condition(const exprt &condition) const
+  {
+    const auto v = value(condition);
+    if(!v.has_value() || !v->is_constant())
+      return {};
+    return *v != 0 && *v != false;
+  }
+
+private:
+  const namespacet &ns;
+
+  static bool is_arithmetic(const typet &type)
+  {
+    return type.id() == ID_signedbv || type.id() == ID_unsignedbv ||
+           type.id() == ID_floatbv || type.id() == ID_c_bool ||
+           type.id() == ID_bool || type.id() == ID_c_enum_tag ||
+           type.id() == ID_c_enum || type.id() == ID_c_bit_field ||
+           type.id() == ID_complex;
+  }
+
+  /// Whether \p e is a result of __builtin_constant_p that may differ at run
+  /// time.
+  static bool is_run_time_answer(const exprt &e)
+  {
+    return e.find(ID_C_run_time_value).is_not_nil();
+  }
+
+  /// The value of \p e if it is a constant expression whose evaluation is
+  /// defined: a constant, or a string literal (or the address of its first
+  /// character).  The operands are evaluated once, bottom-up.
+  std::optional<exprt> value(const exprt &e) const
+  {
+    if(is_run_time_answer(e))
+      return {};
+
+    if(is_constant_value(e) || is_string_literal(e) || is_string_start(e, ns))
+      return e;
+
+    if(e.id() == ID_symbol)
+      return cpp_constant_value(to_symbol_expr(e), ns);
+
+    if(e.id() == ID_typecast)
+      return typecast_value(to_typecast_expr(e));
+
+    if(e.id() == ID_if)
+    {
+      const if_exprt &if_expr = to_if_expr(e);
+      const auto condition = known_condition(if_expr.cond());
+      if(!condition.has_value())
+        return {};
+      return value(*condition ? if_expr.true_case() : if_expr.false_case());
+    }
+
+    if(e.id() == ID_and || e.id() == ID_or)
+    {
+      for(const auto &op : e.operands())
+      {
+        const auto condition = known_condition(op);
+        if(!condition.has_value())
+          return {};
+        if(*condition == (e.id() == ID_or))
+          return constant_exprt{*condition ? ID_true : ID_false, e.type()};
+      }
+      return constant_exprt{e.id() == ID_and ? ID_true : ID_false, e.type()};
+    }
+
+    if(
+      e.type().id() == ID_complex &&
+      (e.id() == ID_unary_minus || e.id() == ID_plus || e.id() == ID_minus))
+    {
+      return complex_arithmetic_value(e);
+    }
+
+    // `__real__` and `__imag__`
+    if(e.id() == ID_complex_real || e.id() == ID_complex_imag)
+    {
+      const auto v = value(to_unary_expr(e).op());
+      if(!v.has_value() || v->id() != ID_complex)
+        return {};
+      return e.id() == ID_complex_real ? to_complex_expr(*v).real()
+                                       : to_complex_expr(*v).imag();
+    }
+
+    if(
+      e.id() == ID_unary_minus || e.id() == ID_unary_plus || e.id() == ID_not ||
+      e.id() == ID_bitnot || e.id() == ID_plus || e.id() == ID_minus ||
+      e.id() == ID_mult || e.id() == ID_div || e.id() == ID_mod ||
+      e.id() == ID_shl || e.id() == ID_ashr || e.id() == ID_lshr ||
+      e.id() == ID_bitand || e.id() == ID_bitor || e.id() == ID_bitxor ||
+      e.id() == ID_equal || e.id() == ID_notequal ||
+      e.id() == ID_ieee_float_equal || e.id() == ID_ieee_float_notequal ||
+      e.id() == ID_lt || e.id() == ID_le || e.id() == ID_gt || e.id() == ID_ge)
+    {
+      if(e.operands().empty())
+        return {};
+      exprt folded = e;
+      for(auto &op : folded.operands())
+      {
+        if(!is_arithmetic(op.type()))
+          return {};
+        auto v = value(op);
+        if(!v.has_value())
+          return {};
+        op = std::move(*v);
+      }
+      if(!is_defined(folded))
+        return {};
+      c_typecheck_baset::add_rounding_mode(folded);
+      simplify(folded, ns);
+      if(!is_constant_value(folded))
+        return {};
+      return folded;
+    }
+
+    return {};
+  }
+
+  /// The value of a negation, sum or difference of complex numbers, which
+  /// CBMC's simplifier does not fold: the values of the real and of the
+  /// imaginary parts.  Products and quotients are not folded.
+  std::optional<exprt> complex_arithmetic_value(const exprt &e) const
+  {
+    const complex_typet &type = to_complex_type(e.type());
+    exprt real = e;
+    exprt imag = e;
+    real.type() = type.subtype();
+    imag.type() = type.subtype();
+    for(std::size_t i = 0; i < e.operands().size(); ++i)
+    {
+      const auto v = value(e.operands()[i]);
+      if(!v.has_value() || v->id() != ID_complex || v->type() != type)
+        return {};
+      real.operands()[i] = to_complex_expr(*v).real();
+      imag.operands()[i] = to_complex_expr(*v).imag();
+    }
+    auto real_value = value(real);
+    auto imag_value = value(imag);
+    if(!real_value.has_value() || !imag_value.has_value())
+      return {};
+    return complex_exprt{std::move(*real_value), std::move(*imag_value), type};
+  }
+
+  /// The value of a conversion from or to a complex type, which CBMC's
+  /// simplifier does not fold: a real value becomes the real part, and the
+  /// real part of a complex value becomes a real value.
+  std::optional<exprt> complex_typecast_value(const typecast_exprt &e) const
+  {
+    const exprt &op = e.op();
+    auto v = value(op);
+    if(!v.has_value())
+      return {};
+    if(op.type().id() == ID_complex && v->id() != ID_complex)
+      return {};
+    exprt real = op.type().id() == ID_complex ? to_complex_expr(*v).real() : *v;
+    if(e.type().id() != ID_complex)
+      return typecast_value(typecast_exprt{std::move(real), e.type()});
+    const complex_typet &type = to_complex_type(e.type());
+    auto real_value =
+      typecast_value(typecast_exprt{std::move(real), type.subtype()});
+    auto imag_value = op.type().id() == ID_complex
+                        ? typecast_value(typecast_exprt{
+                            to_complex_expr(*v).imag(), type.subtype()})
+                        : std::optional<exprt>{from_integer(0, type.subtype())};
+    if(!real_value.has_value() || !imag_value.has_value())
+      return {};
+    return complex_exprt{std::move(*real_value), std::move(*imag_value), type};
+  }
+
+  /// The value of a conversion: of the address of a string literal to a
+  /// Boolean, of a null pointer constant to a pointer, or of an arithmetic
+  /// value to an arithmetic type, where a floating-point value must be in the
+  /// range of an integer type (C11 6.3.1.4p1).
+  std::optional<exprt> typecast_value(const typecast_exprt &e) const
+  {
+    const exprt &op = e.op();
+    // the address of a string literal is not a null pointer
+    if(
+      (e.type().id() == ID_bool || e.type().id() == ID_c_bool) &&
+      is_string_start(op, ns))
+    {
+      return from_integer(1, e.type());
+    }
+    if(e.type().id() == ID_pointer)
+    {
+      if(op.is_constant() && simplify_expr(op, ns) == 0)
+        return e;
+      return {};
+    }
+    if(!is_arithmetic(e.type()) || !is_arithmetic(op.type()))
+      return {};
+    if(e.type().id() == ID_complex || op.type().id() == ID_complex)
+      return complex_typecast_value(e);
+    auto v = value(op);
+    if(!v.has_value())
+      return {};
+    if(
+      op.type().id() == ID_floatbv &&
+      (e.type().id() == ID_signedbv || e.type().id() == ID_unsignedbv ||
+       e.type().id() == ID_c_bit_field || e.type().id() == ID_c_enum_tag))
+    {
+      if(!v->is_constant())
+        return {};
+      const ieee_float_valuet f{to_constant_expr(*v)};
+      if(f.is_NaN() || f.is_infinity())
+        return {};
+      const mp_integer truncated = f.to_integer();
+      const typet &target =
+        e.type().id() == ID_c_enum_tag
+          ? ns.follow_tag(to_c_enum_tag_type(e.type())).underlying_type()
+          : e.type();
+      const auto bv = type_try_dynamic_cast<integer_bitvector_typet>(target);
+      if(
+        bv == nullptr || truncated < bv->smallest() ||
+        truncated > bv->largest())
+      {
+        return {};
+      }
+    }
+    exprt folded = typecast_exprt{std::move(*v), e.type()};
+    c_typecheck_baset::add_rounding_mode(folded);
+    simplify(folded, ns);
+    if(!is_constant_value(folded))
+      return {};
+    return folded;
+  }
+
+  /// Whether the evaluation of \p e, whose operands are constant values, is
+  /// defined.
+  bool is_defined(const exprt &e) const
+  {
+    if(raises_floating_point_exception(e, ns))
+      return false;
+
+    if(e.type().id() != ID_signedbv && e.type().id() != ID_unsignedbv)
+      return true;
+
+    std::vector<mp_integer> operands;
+    for(const auto &op : e.operands())
+    {
+      const auto v = numeric_cast<mp_integer>(op);
+      if(!v.has_value())
+        return true;
+      operands.push_back(*v);
+    }
+
+    const std::size_t width = to_bitvector_type(e.type()).get_width();
+    if((e.id() == ID_div || e.id() == ID_mod) && operands.at(1) == 0)
+      return false;
+    if(e.id() == ID_shl || e.id() == ID_ashr || e.id() == ID_lshr)
+    {
+      if(operands.at(1) < 0 || operands.at(1) >= width)
+        return false;
+    }
+    if(e.type().id() != ID_signedbv)
+      return true;
+
+    // the exact value of a signed operation must be representable
+    std::optional<mp_integer> exact;
+    if(e.id() == ID_plus && operands.size() == 2)
+      exact = operands.at(0) + operands.at(1);
+    else if(e.id() == ID_minus && operands.size() == 2)
+      exact = operands.at(0) - operands.at(1);
+    else if(e.id() == ID_mult && operands.size() == 2)
+      exact = operands.at(0) * operands.at(1);
+    else if(e.id() == ID_unary_minus)
+      exact = -operands.at(0);
+    else if(e.id() == ID_div || e.id() == ID_mod)
+    {
+      // the quotient must be representable for both (C11 6.5.5p6):
+      // INT_MIN % -1 is undefined as INT_MIN / -1 is
+      exact = operands.at(0) / operands.at(1);
+    }
+    else if(e.id() == ID_shl)
+    {
+      if(operands.at(0) < 0)
+        return false;
+      exact = operands.at(0) * power(2, operands.at(1));
+    }
+    if(!exact.has_value())
+      return true;
+    const signedbv_typet &type = to_signedbv_type(e.type());
+    return *exact >= type.smallest() && *exact <= type.largest();
+  }
+};
 } // namespace
 
 /// Whether GCC and Clang both fold `__builtin_nan` (and its variants) with
@@ -704,11 +1256,156 @@ static void fold_nan_builtins(exprt &expr, const namespacet &ns)
   }
 }
 
-bool c_typecheck_baset::builtin_constant_p(const exprt &argument) const
+// The answers outside constant expressions.
+//
+// Measured on gcc 10, 11, 12, 13, 14 and 16.2 and clang 14, 15, 16, 17, 18,
+// 20 and 23, each at -O0, -O1, -O2, -O3 and -Os (65 configurations), the
+// answers differ between compiler versions and optimisation levels.  Outside
+// constant expressions an answer is therefore exact only where the
+// documentation fixes it or where all these configurations agree: 1 for a
+// constant expression whose evaluation is defined, 0 for an argument with an
+// evaluated side effect other than a call of a named function or a
+// statement expression (GCC answers 1 for some of these, as for
+// `__builtin_abs(-3)` or `({ 3; })`), and either answer otherwise.  A side
+// effect in an operand that a condition discards is evaluated only if no
+// compiler knows the value of the condition: Clang and GCC with optimisation
+// know the values of const-qualified objects (`cj ? 1 : j++`), GCC uses
+// algebraic identities (`j * 0 ? j++ : 1`).
+
+/// Whether the argument \p e of __builtin_constant_p reads a const-qualified
+/// object that is not usable in constant expressions (cpp_constant_value).
+/// The front ends use the values of such objects depending on the compiler,
+/// its version and the optimisation level: in a function body, GCC uses them
+/// only with optimisation, and clang 14 to 16 do not use the elements of
+/// const-qualified arrays.
+static bool reads_const_object(const exprt &e, const namespacet &ns)
+{
+  if(e.id() == ID_address_of)
+    return false;
+  if(e.id() == ID_symbol)
+  {
+    return e.type().id() != ID_code && is_const_qualified(e.type()) &&
+           !cpp_constant_value(to_symbol_expr(e), ns).has_value();
+  }
+  return std::any_of(
+    e.operands().begin(),
+    e.operands().end(),
+    [&ns](const exprt &op) { return reads_const_object(op, ns); });
+}
+
+exprt c_typecheck_baset::builtin_constant_p_answer(
+  const exprt &argument,
+  const typet &type,
+  const source_locationt &source_location) const
 {
   exprt e = argument;
   lower_gcc_conditional_expressions(e);
   fold_nan_builtins(e, *this);
-  return builtin_constant_pt{
-    *this, config.ansi_c.mode == configt::ansi_ct::flavourt::CLANG}(e);
+
+  const constant_expressiont is_constant_expression{*this};
+  const side_effectt side_effect = evaluated_side_effect(
+    e,
+    true,
+    [&is_constant_expression](const exprt &condition)
+    { return is_constant_expression.known_condition(condition); },
+    true,
+    *this);
+
+  // documented: "Any expression that has side-effects makes the function
+  // return 0"
+  if(side_effect == side_effectt::OTHER)
+    return from_integer(0, type).with_source_location(source_location);
+
+  if(side_effect == side_effectt::NONE && is_constant_expression(e))
+    return from_integer(1, type).with_source_location(source_location);
+
+  // the front end's answer for constant expressions, and 0 or 1 at run time
+  const bool clang = config.ansi_c.mode == configt::ansi_ct::flavourt::CLANG;
+  exprt result =
+    from_integer(builtin_constant_pt{*this, clang}(e) ? 1 : 0, type);
+  result.add_source_location() = source_location;
+  result.add(ID_C_run_time_value) = typecast_exprt{
+    side_effect_expr_nondett{bool_typet{}, source_location}, type};
+  // The front end's answer is CBMC's model of the front end, which does not
+  // fold calls and statement expressions, which compilers fold where they can
+  // (`__builtin_abs(-3)`, a call of a constexpr function in C++, `({ 3; })`),
+  // and which models the use of const-qualified objects by one compiler
+  // version and optimisation level only.  A constant expression that is kept
+  // for run time then keeps the choice (strip_certain_run_time_values).
+  if(side_effect == side_effectt::MAYBE || reads_const_object(e, *this))
+    result.set(ID_C_uncertain_front_end_answer, true);
+  return result;
+}
+
+/// Replace the answers of __builtin_constant_p in \p expr by the front end's
+/// answers, and the expressions that carry ID_C_front_end_value by that
+/// value.  With \p certain_only, keep the answers that carry
+/// ID_C_uncertain_front_end_answer.
+static void remove_run_time_values(exprt &expr, bool certain_only)
+{
+  if(const irept &value = expr.find(ID_C_front_end_value); value.is_not_nil())
+  {
+    exprt front_end_value = static_cast<const exprt &>(value);
+    expr.swap(front_end_value);
+    return;
+  }
+  if(!certain_only || !expr.get_bool(ID_C_uncertain_front_end_answer))
+  {
+    expr.remove(ID_C_run_time_value);
+    expr.remove(ID_C_uncertain_front_end_answer);
+  }
+  for(auto &op : expr.operands())
+    remove_run_time_values(op, certain_only);
+}
+
+void c_typecheck_baset::strip_run_time_values(exprt &expr)
+{
+  remove_run_time_values(expr, false);
+}
+
+void c_typecheck_baset::strip_certain_run_time_values(exprt &expr)
+{
+  remove_run_time_values(expr, true);
+}
+
+bool c_typecheck_baset::has_run_time_value(const exprt &expr)
+{
+  if(
+    expr.find(ID_C_run_time_value).is_not_nil() ||
+    expr.find(ID_C_front_end_value).is_not_nil())
+  {
+    return true;
+  }
+  return std::any_of(
+    expr.operands().begin(),
+    expr.operands().end(),
+    [](const exprt &op) { return has_run_time_value(op); });
+}
+
+bool c_typecheck_baset::has_deferred_answer(const exprt &expr)
+{
+  if(
+    (expr.find(ID_C_run_time_value).is_not_nil() && expr.is_constant() &&
+     to_constant_expr(expr).is_zero()) ||
+    expr.find(ID_C_front_end_value).is_not_nil())
+  {
+    return true;
+  }
+  return std::any_of(
+    expr.operands().begin(),
+    expr.operands().end(),
+    [](const exprt &op) { return has_deferred_answer(op); });
+}
+
+bool c_typecheck_baset::is_constant_expression(const exprt &expr) const
+{
+  return constant_expressiont{*this}(expr);
+}
+
+bool c_typecheck_baset::is_potentially_constant_type(const typet &type)
+{
+  return is_const_qualified(type) &&
+         (type.id() == ID_signedbv || type.id() == ID_unsignedbv ||
+          type.id() == ID_bool || type.id() == ID_c_bool ||
+          type.id() == ID_c_enum_tag);
 }

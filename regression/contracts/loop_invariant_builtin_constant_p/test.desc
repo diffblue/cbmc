@@ -1,0 +1,16 @@
+CORE
+main.c
+--apply-loop-contracts
+^\[main\.\d+\] .* Check loop invariant before entry: SUCCESS$
+^\[main\.\d+\] .* Check that loop invariant is preserved: SUCCESS$
+^\[main\.assertion\.\d+\] .* i == 3: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+Loop invariant is not side-effect free
+^warning: ignoring
+--
+The answer of __builtin_constant_p is a constant, not a side effect, so that it
+is allowed in a loop invariant, and it is the front end's answer (0 for i) in
+the base case and in the step.

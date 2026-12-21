@@ -24,6 +24,20 @@ IREP_ID_ONE(x86_extended)
 IREP_ID_TWO(C_source_location, #source_location)
 IREP_ID_TWO(C_end_location, #end_location)
 IREP_ID_TWO(C_is_padding, #is_padding)
+// The C front end's answer of __builtin_constant_p is a constant, which
+// constant expressions use.  Where compilers may give the other answer at run
+// time, the constant carries #run_time_value: an expression that goto
+// conversion (clean_expr) substitutes for the constant.  Comments do not take
+// part in comparisons and hashing, so a pass that rebuilds the constant drops
+// the choice and leaves the front end's answer.  #uncertain_front_end_answer
+// marks the answers that CBMC's model of the front end may get wrong, which
+// the initializers of objects of static storage duration therefore leave to
+// run time.  #front_end_value is the size in the front end of a
+// variable-length array that such a choice makes, which constant expressions
+// use instead of the size at run time.
+IREP_ID_TWO(C_run_time_value, #run_time_value)
+IREP_ID_TWO(C_uncertain_front_end_answer, #uncertain_front_end_answer)
+IREP_ID_TWO(C_front_end_value, #front_end_value)
 IREP_ID_ONE(C_do_not_dump)
 IREP_ID_ONE(file)
 IREP_ID_ONE(line)

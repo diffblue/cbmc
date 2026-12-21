@@ -246,6 +246,13 @@ void c_typecheck_baset::do_initializer(symbolt &symbol)
 
   if(symbol.is_macro)
     make_constant(symbol.value);
+  else if(symbol.is_static_lifetime)
+  {
+    // the initializer is a constant expression (C11 6.7.9p4), in which
+    // __builtin_constant_p gives the front end's answer, also at run time,
+    // where that answer is certain
+    strip_certain_run_time_values(symbol.value);
+  }
 }
 
 void c_typecheck_baset::designator_enter(

@@ -4,7 +4,9 @@
 // gives the answer of GCC's or of Clang's front end, which CBMC models after
 // gcc-13 and clang-18 without optimisation (gcc-13 and clang-18 accept this
 // file).  Other versions differ: clang 14 to 16 answer 0 for carr[1], and
-// clang 21 answers 1 for (int[]){1, 2}[1].
+// clang 21 answers 1 for (int[]){1, 2}[1].  Outside constant expressions CBMC
+// gives either answer wherever compilers differ: see
+// regression/cbmc/builtin_constant_p_answers.
 
 static int sv;
 enum
@@ -39,6 +41,7 @@ int main(int argc, char **argv)
   _Static_assert(__builtin_constant_p(0 << 3), "0 << 3");
   _Static_assert(__builtin_constant_p(16 >> 2), "16 >> 2");
   _Static_assert(__builtin_constant_p(1.0 / 3.0), "1.0 / 3.0");
+  _Static_assert(__builtin_constant_p(1.0 + 2.0i), "1.0 + 2.0i");
   _Static_assert(
     __builtin_constant_p(__builtin_nan("") + 1), "__builtin_nan(\"\") + 1");
   _Static_assert(

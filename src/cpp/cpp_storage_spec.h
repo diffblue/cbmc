@@ -47,6 +47,13 @@ public:
   {
     return get_bool(ID_weak);
   }
+  /// Whether the declaration is constexpr, which is not a storage class but
+  /// another decl-specifier ([dcl.constexpr]): the C++ front end represents
+  /// it as const in the type.
+  bool is_constexpr() const
+  {
+    return get_bool(ID_constexpr);
+  }
 
   void set_static()       { set(ID_static, true); }
   void set_extern()       { set(ID_extern, true); }
@@ -58,6 +65,10 @@ public:
   void set_weak()
   {
     set(ID_weak, true);
+  }
+  void set_constexpr()
+  {
+    set(ID_constexpr, true);
   }
 
   bool is_empty() const
@@ -84,6 +95,8 @@ public:
       set_asm();
     if(other.is_weak())
       set_weak();
+    if(other.is_constexpr())
+      set_constexpr();
 
     return *this;
   }

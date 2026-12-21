@@ -110,6 +110,30 @@ member's fields into the enclosing struct and accounting for its size.
 Without the flag such a member is ignored, matching the default gcc and
 Clang behaviour.
 
+goto-cc models `__builtin_constant_p(e)` as follows.  GCC and Clang answer it
+differently, and their answers change with the version and the optimisation
+level: with optimisation, they answer 1 for the parameter of an inlined
+function whose callers pass a constant.  CBMC therefore answers
+
+-   1 where every compiler does: for a constant expression whose evaluation
+    is defined, such as `__builtin_constant_p(3 * 4)`;
+-   0 where every compiler does: for an argument with a side effect, such as
+    `x++`, other than a call of a function or a statement expression;
+-   either 0 or 1 elsewhere, chosen anew at each evaluation.
+
+In the third case CBMC explores both branches of code such as
+`__builtin_constant_p(n) ? table[n] : slow(n)`, also where `n` is unknown, as
+a compiler may know `n` after inlining.  This can show failures, such as an
+out-of-bounds read of `table`, that a compiled program does not have, as there
+the branch that reads `table[n]` is taken for a constant `n` only.  Constant
+expressions, such as array sizes, case labels and
+static assertions, and contracts use the answer of the front end of the
+emulated compiler: GCC without optimisation, or Clang.  So do the initializers
+of static objects, unless the argument contains a call or reads a
+const-qualified object, where the compilers' front ends may answer otherwise.
+In GCC mode, a local array whose size depends on an answer that GCC leaves to
+its optimiser is a variable-length array, as with `gcc -O2`.
+
 Here are additional examples on how to use goto-cc:
 
 -   \ref man_goto-cc-linux "Linux Kernel"

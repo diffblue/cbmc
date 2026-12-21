@@ -117,6 +117,10 @@ void cpp_typecheckt::convert_non_template_declaration(
   // the name anonymous tag types
   declaration.name_anon_struct_union();
 
+  // type checking makes constexpr const
+  if(cpp_storage_spect(declaration_type).is_constexpr())
+    declaration.storage_spec().set_constexpr();
+
   // do the type of the declaration
   if(declaration.declarators().empty() || !has_auto(declaration_type))
     typecheck_type(declaration_type);

@@ -638,8 +638,11 @@ void c_typecheck_baset::typecheck_function_body(symbolt &symbol)
   // Add the parameter declarations into the symbol table
   add_parameters_to_symbol_table(symbol);
 
-  // typecheck the body code
+  // typecheck the body code, whose array bounds are evaluated at run time
+  const bool previous_array_bounds_at_run_time = array_bounds_at_run_time;
+  array_bounds_at_run_time = true;
   typecheck_code(to_code(symbol.value));
+  array_bounds_at_run_time = previous_array_bounds_at_run_time;
 
   // check the labels
   for(const auto &label : labels_used)
@@ -813,6 +816,26 @@ void c_typecheck_baset::typecheck_declaration(
       // now check other half of type
       typecheck_type(symbol.type);
 
+      // A variable-length array cannot be initialized (C11 6.7.9p3).  GCC
+      // with optimisation rejects such an initialization when an answer of
+      // __builtin_constant_p that it leaves to its optimiser makes the size,
+      // while GCC without optimisation and Clang accept it: use the size in
+      // the front end (see typecheck_array_type).
+      if(symbol.value.is_not_nil() && symbol.type.id() != ID_code)
+      {
+        for(typet *type = &symbol.type; type->id() == ID_array;
+            type = &to_array_type(*type).element_type())
+        {
+          exprt &size = to_array_type(*type).size();
+          if(const irept &value = size.find(ID_C_front_end_value);
+             value.is_not_nil())
+          {
+            exprt front_end_size = static_cast<const exprt &>(value);
+            size.swap(front_end_size);
+          }
+        }
+      }
+
       if(!full_spec.alias.empty())
       {
         if(symbol.value.is_not_nil())
@@ -924,6 +947,9 @@ void c_typecheck_baset::typecheck_declaration(
         {
           typecheck_expr(c_requires);
           implicit_typecast_bool(c_requires);
+          // the front end's answers of __builtin_constant_p, see
+          // typecheck_spec_condition
+          strip_run_time_values(c_requires);
           std::string clause_type = "preconditions";
           check_history_expr_return_value(c_requires, clause_type);
           check_was_freed(c_requires, clause_type);
@@ -954,6 +980,9 @@ void c_typecheck_baset::typecheck_declaration(
         {
           typecheck_expr(ensures);
           implicit_typecast_bool(ensures);
+          // the front end's answers of __builtin_constant_p, see
+          // typecheck_spec_condition
+          strip_run_time_values(ensures);
           disallow_subexpr_by_id(
             ensures,
             ID_loop_entry,

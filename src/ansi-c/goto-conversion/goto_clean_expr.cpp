@@ -333,6 +333,10 @@ bool goto_convertt::needs_cleaning(const exprt &expr)
     return true;
   }
 
+  // an answer of __builtin_constant_p that may differ at run time
+  if(expr.find(ID_C_run_time_value).is_not_nil())
+    return true;
+
   // We can't flatten quantified expressions by introducing new literals for
   // conditional expressions.  This is because the body of the quantified
   // may refer to bound variables, which are not visible outside the scope
@@ -454,6 +458,17 @@ goto_convertt::clean_expr_resultt goto_convertt::clean_expr(
 
   if(!needs_cleaning(expr))
     return {};
+
+  // The answer of __builtin_constant_p where compilers differ: the constant
+  // is the front end's answer, and at run time either answer is possible
+  // (see c_typecheck_compile_time_builtins.cpp).  The body of a quantifier,
+  // which is not cleaned, keeps the front end's answer.
+  if(const irept &value = expr.find(ID_C_run_time_value); value.is_not_nil())
+  {
+    exprt run_time_value = static_cast<const exprt &>(value);
+    expr.swap(run_time_value);
+    return clean_expr(expr, mode, result_is_used);
+  }
 
   if(expr.id() == ID_and || expr.id() == ID_or || expr.id() == ID_implies)
   {

@@ -1,0 +1,12 @@
+CORE
+main.c
+--dfcc main --enforce-contract f
+^\[f\.postcondition\.\d+\] line \d+ Check ensures clause( of contract contract::f for function f)?: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+The requires clause is assumed, and the ensures clause checked, with the front
+end's answer of __builtin_constant_p.
