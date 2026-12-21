@@ -251,9 +251,7 @@ void smt2_convt::write_footer()
       << "\n";
 }
 
-void smt2_convt::define_object_size(
-  const irep_idt &id,
-  const object_size_exprt &expr)
+void smt2_convt::define_object_size(irep_idt id, const object_size_exprt &expr)
 {
   const exprt &ptr = expr.pointer();
   std::size_t pointer_width = boolbv_width(ptr.type());
@@ -1081,7 +1079,7 @@ static bool is_smt2_simple_identifier(const std::string &identifier)
   return true;
 }
 
-std::string smt2_convt::convert_identifier(const irep_idt &identifier)
+std::string smt2_convt::convert_identifier(irep_idt identifier)
 {
   // Is this a "simple identifier"?
   if(is_smt2_simple_identifier(id2string(identifier)))
@@ -1123,7 +1121,7 @@ std::string smt2_convt::convert_identifier(const irep_idt &identifier)
 /// the name via convert_identifier as for any other identifier.
 std::string smt2_convt::datatype_selector_name(
   const std::string &smt_typename,
-  const irep_idt &component_name)
+  irep_idt component_name)
 {
   return convert_identifier(smt_typename + "." + id2string(component_name));
 }
@@ -1133,7 +1131,7 @@ std::string smt2_convt::datatype_selector_name(
 /// \ref datatype_selector_name.
 std::string smt2_convt::datatype_update_name(
   const std::string &smt_typename,
-  const irep_idt &component_name)
+  irep_idt component_name)
 {
   return convert_identifier(
     "update-" + smt_typename + "." + id2string(component_name));

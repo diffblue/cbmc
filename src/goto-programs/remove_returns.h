@@ -98,15 +98,15 @@ void restore_returns(goto_modelt &);
 
 /// produces the identifier that is used to store the return
 /// value of the function with the given identifier
-irep_idt return_value_identifier(const irep_idt &);
+irep_idt return_value_identifier(irep_idt);
 
 /// produces the symbol that is used to store the return
 /// value of the function with the given identifier
-symbol_exprt return_value_symbol(const irep_idt &, const namespacet &);
+symbol_exprt return_value_symbol(irep_idt, const namespacet &);
 
 /// Returns true if \p id is a special return-value symbol produced by
 /// \ref return_value_identifier
-bool is_return_value_identifier(const irep_idt &id);
+bool is_return_value_identifier(irep_idt id);
 
 /// Returns true if \p symbol_expr is a special return-value symbol produced by
 /// \ref return_value_symbol

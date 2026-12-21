@@ -86,7 +86,7 @@ public:
   /// Find a symbol in the symbol table for read-write access.
   /// \param name: The name of the symbol to look for
   /// \return A pointer to the found symbol if it exists, nullptr otherwise.
-  virtual symbolt *get_writeable(const irep_idt &name) override
+  symbolt *get_writeable(irep_idt name) override
   {
     symbolst::iterator it = internal_symbols.find(name);
     return it != internal_symbols.end() ? &it->second : nullptr;

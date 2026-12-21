@@ -93,7 +93,7 @@ public:
     return ret;
   }
 
-  virtual symbolt *get_writeable(const irep_idt &identifier) override
+  symbolt *get_writeable(irep_idt identifier) override
   {
     symbolt *result = base_symbol_table.get_writeable(identifier);
     if(result)
@@ -133,12 +133,12 @@ public:
   virtual iteratort begin() override
   {
     return iteratort(
-      base_symbol_table.begin(), [this](const irep_idt &id) { on_update(id); });
+      base_symbol_table.begin(), [this](irep_idt id) { on_update(id); });
   }
   virtual iteratort end() override
   {
     return iteratort(
-      base_symbol_table.end(), [this](const irep_idt &id) { on_update(id); });
+      base_symbol_table.end(), [this](irep_idt id) { on_update(id); });
   }
 
   using symbol_table_baset::begin;
@@ -164,19 +164,19 @@ public:
   }
 
 private:
-  void on_insert(const irep_idt &id)
+  void on_insert(irep_idt id)
   {
     if(removed.erase(id) == 0)
       inserted.insert(id);
     updated.insert(id);
   }
 
-  void on_update(const irep_idt &id)
+  void on_update(irep_idt id)
   {
     updated.insert(id);
   }
 
-  void on_remove(const irep_idt &id)
+  void on_remove(irep_idt id)
   {
     if(inserted.erase(id) == 0)
       removed.insert(id);

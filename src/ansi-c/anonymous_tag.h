@@ -37,14 +37,14 @@ inline anonymous_tag_namet anonymous_tag_name(const std::string &typestr)
 
 /// True if \p identifier is the identifier of the tag of an anonymous struct
 /// or union type, as returned by anonymous_tag_name.
-inline bool is_anonymous_tag(const irep_idt &identifier)
+inline bool is_anonymous_tag(irep_idt identifier)
 {
   return has_prefix(id2string(identifier), "tag-#anon#");
 }
 
 /// The base name of the tag of an anonymous struct or union type with
 /// identifier \p identifier, as returned by anonymous_tag_name.
-inline irep_idt anonymous_tag_base_name(const irep_idt &identifier)
+inline irep_idt anonymous_tag_base_name(irep_idt identifier)
 {
   PRECONDITION(is_anonymous_tag(identifier));
   return id2string(identifier).substr(std::string{"tag-"}.size());

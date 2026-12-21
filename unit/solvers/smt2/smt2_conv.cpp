@@ -527,10 +527,8 @@ TEST_CASE(
 
 /// Helper: build an application of a CPROVER string/regex built-in function
 /// over the given SMT-LIB-native operands.
-static function_application_exprt string_builtin_app(
-  const irep_idt &fn,
-  std::vector<exprt> args,
-  const typet &codomain)
+static function_application_exprt
+string_builtin_app(irep_idt fn, std::vector<exprt> args, const typet &codomain)
 {
   std::vector<typet> domain;
   for(const auto &a : args)
@@ -751,7 +749,7 @@ TEST_CASE(
 
   SECTION("nullary regex operators all/allchar/none")
   {
-    auto in = [&](const irep_idt &id)
+    auto in = [&](irep_idt id)
     {
       return string_builtin_app(
         ID_cprover_string_in_regex_func,
@@ -914,7 +912,7 @@ public:
 };
 
 /// Helper: build an irept node carrying just an id.
-static irept smt_node(const irep_idt &id)
+static irept smt_node(irep_idt id)
 {
   irept node;
   node.id(id);

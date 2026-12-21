@@ -434,9 +434,9 @@ bool c_preprocess_codewarrior(
 /// Whether gcc or clang for architecture \p host can preprocess for
 /// architecture \p arch when given the options that select the pointer
 /// width, as these options only select among the variants of one family.
-static bool same_architecture_family(const irep_idt &arch, const irep_idt &host)
+static bool same_architecture_family(irep_idt arch, irep_idt host)
 {
-  const auto family = [](const irep_idt &a) -> std::string
+  const auto family = [](irep_idt a) -> std::string
   {
     if(a == "i386" || a == "x86_64" || a == "x32")
       return "x86";

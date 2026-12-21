@@ -23,10 +23,9 @@ namespace require_symbol
 #if defined(__GNUC__) && __GNUC__ >= 14
 [[gnu::no_dangling]]
 #endif
-const symbolt &
-require_symbol_exists(
+const symbolt &require_symbol_exists(
   const symbol_tablet &symbol_table,
-  const irep_idt &symbol_identifier);
+  irep_idt symbol_identifier);
 }
 
 #endif // CPROVER_TESTING_UTILS_REQUIRE_SYMBOL_H

@@ -105,7 +105,7 @@ protected:
     unsigned unwind) override;
 
   bool get_unwind_recursion(
-    const irep_idt &identifier,
+    irep_idt identifier,
     unsigned thread_nr,
     unsigned unwind) override;
 

@@ -106,7 +106,7 @@ public:
   rename_ssa(ssa_exprt ssa, const namespacet &ns);
 
   template <levelt level = L2>
-  void rename(typet &type, const irep_idt &l1_identifier, const namespacet &ns);
+  void rename(typet &type, irep_idt l1_identifier, const namespacet &ns);
 
   [[nodiscard]] exprt l2_rename_rvalues(exprt lvalue, const namespacet &ns);
 
@@ -230,13 +230,13 @@ public:
   unsigned remaining_vccs = 0;
 
   /// Drops an L1 name from the local L2 map
-  void drop_existing_l1_name(const irep_idt &l1_identifier)
+  void drop_existing_l1_name(irep_idt l1_identifier)
   {
     level2.current_names.erase(l1_identifier);
   }
 
   /// Drops an L1 name from the local L2 map
-  void drop_l1_name(const irep_idt &l1_identifier)
+  void drop_l1_name(irep_idt l1_identifier)
   {
     level2.current_names.erase_if_exists(l1_identifier);
   }

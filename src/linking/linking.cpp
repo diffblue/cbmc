@@ -42,7 +42,7 @@ static const typet &follow_tags_symbols(
 }
 
 irep_idt
-linkingt::rename(const symbol_table_baset &src_symbol_table, const irep_idt &id)
+linkingt::rename(const symbol_table_baset &src_symbol_table, irep_idt id)
 {
   const std::string prefix = id2string(id) + "$link";
   const auto in_main = [this, &prefix](std::size_t number)

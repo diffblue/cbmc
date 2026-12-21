@@ -208,7 +208,7 @@ goto_modelt initialize_goto_model(
   set_up_custom_entry_point(
     language_files,
     goto_model.symbol_table,
-    [&goto_model](const irep_idt &id) { return goto_model.unload(id); },
+    [&goto_model](irep_idt id) { return goto_model.unload(id); },
     options,
     true,
     message_handler);

@@ -699,7 +699,7 @@ static bool requires_renaming(const typet &type, const namespacet &ns)
 template <levelt level>
 void goto_symex_statet::rename(
   typet &type,
-  const irep_idt &l1_identifier,
+  irep_idt l1_identifier,
   const namespacet &ns)
 {
   // check whether there are symbol expressions in the type; if not, there
