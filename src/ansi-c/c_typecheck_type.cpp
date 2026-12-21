@@ -13,6 +13,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/c_types.h>
 #include <util/config.h>
 #include <util/cprover_prefix.h>
+#include <util/expr_util.h>
 #include <util/fresh_symbol.h>
 #include <util/mathematical_types.h>
 #include <util/pointer_expr.h>
@@ -626,6 +627,7 @@ void c_typecheck_baset::typecheck_array_type(array_typet &type)
     // if-expression that the simplifier below can fold (e.g. a kernel array
     // sized `(N + 0) ? : DEFAULT`).
     lower_gcc_conditional_expressions(tmp_size);
+    const bool has_side_effects = has_subexpr(tmp_size, ID_side_effect);
     add_rounding_mode(tmp_size);
     simplify(tmp_size, *this);
 
@@ -646,7 +648,16 @@ void c_typecheck_baset::typecheck_array_type(array_typet &type)
           << s;
       }
 
-      size=tmp_size;
+      if(has_side_effects && !current_symbol.is_static_lifetime)
+      {
+        // The layout is constant, but the original bound still has to run
+        // once at the declaration.
+        code_expressiont evaluate_bound(size);
+        evaluate_bound.add_source_location() = size_source_location;
+        clean_code.push_back(std::move(evaluate_bound));
+      }
+
+      size = std::move(tmp_size);
     }
     else if(tmp_size.id()==ID_infinity)
     {
