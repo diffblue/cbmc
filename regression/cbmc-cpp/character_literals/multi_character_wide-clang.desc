@@ -1,0 +1,11 @@
+CORE
+multi_character_wide.ii
+--os macos
+multi-character literal cannot have an encoding prefix$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+^VERIFICATION
+--
+clang++ (measured: 14 to 23) rejects the literal.
