@@ -39,7 +39,7 @@ public:
     return get(ID_identifier);
   }
 
-  void set_identifier(const irep_idt &identifier)
+  void set_identifier(irep_idt identifier)
   {
     return set(ID_identifier, identifier);
   }

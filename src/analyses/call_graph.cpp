@@ -51,7 +51,7 @@ call_grapht::call_grapht(
 
 static void forall_callsites(
   const goto_programt &body,
-  std::function<void(goto_programt::const_targett, const irep_idt &)> call_task)
+  std::function<void(goto_programt::const_targett, irep_idt)> call_task)
 {
   forall_goto_program_instructions(i_it, body)
   {

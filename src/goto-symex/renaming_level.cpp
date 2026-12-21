@@ -137,7 +137,7 @@ unsigned symex_level2t::latest_index(irep_idt identifier) const
 std::size_t symex_level2t::increase_generation(
   irep_idt l1_identifier,
   const ssa_exprt &lhs,
-  std::function<std::size_t(const irep_idt &)> fresh_l2_name_provider)
+  std::function<std::size_t(irep_idt)> fresh_l2_name_provider)
 {
   const std::size_t n = fresh_l2_name_provider(l1_identifier);
 

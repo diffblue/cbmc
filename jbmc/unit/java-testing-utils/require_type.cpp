@@ -314,17 +314,16 @@ java_generic_class_typet require_type::require_java_generic_class(
   const java_generic_class_typet::generic_typest &generic_type_vars =
     java_generic_class_type.generic_types();
   REQUIRE(generic_type_vars.size() == type_variables.size());
-  REQUIRE(
-    std::equal(
-      type_variables.begin(),
-      type_variables.end(),
-      generic_type_vars.begin(),
-      [](
-        const irep_idt &type_var_name,
-        const java_generic_parametert &param) { //NOLINT
-        REQUIRE(is_java_generic_parameter(param));
-        return param.type_variable().get_identifier() == type_var_name;
-      }));
+  REQUIRE(std::equal(
+    type_variables.begin(),
+    type_variables.end(),
+    generic_type_vars.begin(),
+    [](
+      irep_idt type_var_name,
+      const java_generic_parametert &param) { //NOLINT
+      REQUIRE(is_java_generic_parameter(param));
+      return param.type_variable().get_identifier() == type_var_name;
+    }));
 
   return java_generic_class_type;
 }

@@ -43,10 +43,8 @@ private:
 
   const class_hierarchyt &class_hierarchy;
 
-  typedef std::function<
-    std::optional<resolve_inherited_componentt::inherited_componentt>(
-      const irep_idt &,
-      const irep_idt &)>
+  typedef std::function<std::optional<
+    resolve_inherited_componentt::inherited_componentt>(irep_idt, irep_idt)>
     function_call_resolvert;
   void get_child_functions_rec(
     irep_idt,

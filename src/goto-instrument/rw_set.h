@@ -117,7 +117,7 @@ public:
   _rw_set_loct(
     const namespacet &_ns,
     value_setst &_value_sets,
-    const irep_idt &_function_id,
+    irep_idt _function_id,
     goto_programt::const_targett _target,
     local_may_aliast &may,
     message_handlert &message_handler)
@@ -184,7 +184,7 @@ public:
   rw_set_loct(
     const namespacet &_ns,
     value_setst &_value_sets,
-    const irep_idt &_function_id,
+    irep_idt _function_id,
     goto_programt::const_targett _target,
     local_may_aliast &may,
     message_handlert &message_handler)
@@ -254,7 +254,7 @@ public:
   rw_set_with_trackt(
     const namespacet &_ns,
     value_setst &_value_sets,
-    const irep_idt &_function_id,
+    irep_idt _function_id,
     goto_programt::const_targett _target,
     local_may_aliast &may,
     message_handlert &message_handler)

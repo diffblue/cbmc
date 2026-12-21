@@ -186,7 +186,7 @@ static void clone_parameters(
   irep_idt mode,
   irep_idt module,
   const source_locationt &location,
-  std::function<const irep_idt(const irep_idt &)> &trans_param,
+  std::function<const irep_idt(irep_idt)> &trans_param,
   irep_idt new_function_id,
   code_typet::parameterst &new_params)
 {
@@ -248,8 +248,8 @@ static void clone_parameters(
 static const symbolt &clone_and_rename_function(
   goto_modelt &goto_model,
   irep_idt function_id,
-  std::function<const irep_idt(const irep_idt &)> &trans_fun,
-  std::function<const irep_idt(const irep_idt &)> &trans_param,
+  std::function<const irep_idt(irep_idt)> &trans_fun,
+  std::function<const irep_idt(irep_idt)> &trans_param,
   std::function<const typet(const typet &)> &trans_ret_type,
   std::function<const source_locationt(const source_locationt &)> &trans_loc)
 {
@@ -302,11 +302,11 @@ const symbolt &dfcc_utilst::clone_and_rename_function(
   irep_idt new_function_id,
   std::optional<typet> new_return_type = {})
 {
-  std::function<const irep_idt(const irep_idt &)> trans_fun =
-    [&](irep_idt old_name) { return new_function_id; };
+  std::function<const irep_idt(irep_idt)> trans_fun = [&](irep_idt old_name)
+  { return new_function_id; };
 
-  std::function<const irep_idt(const irep_idt &)> trans_param =
-    [&](irep_idt old_name) { return old_name; };
+  std::function<const irep_idt(irep_idt)> trans_param = [&](irep_idt old_name)
+  { return old_name; };
 
   std::function<const typet(const typet &)> trans_ret_type =
     [&](const typet &old_type) {
@@ -359,8 +359,8 @@ void dfcc_utilst::wrap_function(
   // Re-insert a symbol for `function_id` which is now the wrapper function
   symbolt wrapper_sym = *old_sym;
 
-  std::function<const irep_idt(const irep_idt &)> trans_param =
-    [&](irep_idt old_param) { return id2string(old_param) + "_wrapper"; };
+  std::function<const irep_idt(irep_idt)> trans_param = [&](irep_idt old_param)
+  { return id2string(old_param) + "_wrapper"; };
 
   // create new code_type with renamed parameters for the wrapper
   const auto &old_code_type = to_code_type(old_sym->type);

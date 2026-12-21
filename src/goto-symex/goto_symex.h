@@ -89,8 +89,7 @@ public:
   /// \remarks
   /// This allows goto_symext to be divorced from the particular type of
   /// goto_modelt that provides the function bodies
-  typedef
-    std::function<const goto_functionst::goto_functiont &(const irep_idt &)>
+  typedef std::function<const goto_functionst::goto_functiont &(irep_idt)>
     get_goto_functiont;
 
   /// Return a function to get/load a goto function from the given goto model

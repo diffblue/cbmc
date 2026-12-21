@@ -85,7 +85,7 @@ class symbol_exprt;
 
 void remove_returns(symbol_table_baset &, goto_functionst &);
 
-typedef std::function<bool(const irep_idt &)> function_is_stubt;
+typedef std::function<bool(irep_idt)> function_is_stubt;
 
 void remove_returns(goto_model_functiont &, function_is_stubt);
 

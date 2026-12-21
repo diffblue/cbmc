@@ -104,7 +104,7 @@ private:
   typedef std::function<codet(
     const java_method_typet &,
     const source_locationt &,
-    const irep_idt &,
+    irep_idt,
     symbol_table_baset &,
     message_handlert &)>
     conversion_functiont;

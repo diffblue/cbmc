@@ -81,7 +81,7 @@ struct symex_level2t
   std::size_t increase_generation(
     irep_idt l1_identifier,
     const ssa_exprt &lhs,
-    std::function<std::size_t(const irep_idt &)> fresh_l2_name_provider);
+    std::function<std::size_t(irep_idt)> fresh_l2_name_provider);
 };
 
 /// Undo all levels of renaming

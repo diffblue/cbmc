@@ -181,7 +181,7 @@ public:
   {
   private:
     symbolst::iterator it;
-    std::function<void(const irep_idt &id)> on_get_writeable;
+    std::function<void(irep_idt id)> on_get_writeable;
 
   public:
     explicit iteratort(symbolst::iterator it) : it(std::move(it))
@@ -189,8 +189,8 @@ public:
     }
 
     iteratort(
-        const iteratort &it,
-        std::function<void(const irep_idt &id)> on_get_writeable)
+      const iteratort &it,
+      std::function<void(irep_idt id)> on_get_writeable)
       : it(it.it), on_get_writeable(std::move(on_get_writeable))
     {
     }

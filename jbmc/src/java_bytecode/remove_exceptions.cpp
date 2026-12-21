@@ -84,7 +84,7 @@ class remove_exceptionst
   typedef std::vector<catch_handlerst> stack_catcht;
 
 public:
-  typedef std::function<bool(const irep_idt &)> function_may_throwt;
+  typedef std::function<bool(irep_idt)> function_may_throwt;
 
   explicit remove_exceptionst(
     symbol_table_baset &_symbol_table,

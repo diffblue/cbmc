@@ -33,7 +33,7 @@ public:
     parse_tree_with_overridest_mapt;
 
   /// A function that yields a list of extra dependencies based on a class name.
-  typedef std::function<std::vector<irep_idt>(const irep_idt &)>
+  typedef std::function<std::vector<irep_idt>(irep_idt)>
     get_extra_class_refs_functiont;
 
   java_class_loadert()

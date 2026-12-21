@@ -88,8 +88,7 @@ public:
   }
 };
 
-typedef std::function<
-  bool(const irep_idt &function_id, ci_lazy_methods_neededt)>
+typedef std::function<bool(irep_idt function_id, ci_lazy_methods_neededt)>
   method_convertert;
 
 typedef std::function<std::vector<irep_idt>(const symbol_table_baset &)>

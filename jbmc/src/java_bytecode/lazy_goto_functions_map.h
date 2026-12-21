@@ -51,13 +51,13 @@ public:
   typedef std::size_t size_type;
 
   typedef std::function<void(
-    const irep_idt &name,
+    irep_idt name,
     goto_functionst::goto_functiont &function,
     journalling_symbol_tablet &function_symbols)>
     post_process_functiont;
-  typedef std::function<bool(const irep_idt &name)> can_generate_function_bodyt;
+  typedef std::function<bool(irep_idt name)> can_generate_function_bodyt;
   typedef std::function<bool(
-    const irep_idt &function_name,
+    irep_idt function_name,
     symbol_table_baset &symbol_table,
     goto_functiont &function,
     bool body_available)>
