@@ -1,0 +1,7 @@
+// A u or U character literal with more than one character is ill-formed
+// (C++11 [lex.ccon]/2).
+int main()
+{
+  (void)u'ab';
+  return 0;
+}

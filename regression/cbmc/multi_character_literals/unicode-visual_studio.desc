@@ -1,0 +1,11 @@
+CORE
+unicode.i
+--winx64
+multi-character literal cannot have an encoding prefix$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+^VERIFICATION
+--
+Visual Studio (measured: 19.51) rejects the literal (error C2015).
