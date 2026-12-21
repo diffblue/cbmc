@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp14_default_member_aggregate.cpp
+--cpp14
+^\[main\.assertion\.\d+\] line \d+ x is 5: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ y uses default: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [dcl.init.aggr]: in aggregate initialization, a member without an
+initializer in the list is initialized from its default member
+initializer.  A class with default member initializers is an aggregate
+since C++14 (N3653).
+The last assertion is WRONG and must fail.
+Fails on develop: the assertion "y uses default" fails.

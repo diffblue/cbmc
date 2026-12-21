@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp14_perfect_forward_struct_arity.cpp
+--cpp14
+^\[main\.assertion\.1\] line \d+ bind_back from member template resolves: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+dropped the body
+--
+The perfect-forward CTAD chain (__bind_back(_Fn...) with a non-pack
+_Fn, the reduced libc++ ranges shape) called from a member function
+template.  [dcl.fct]/24: as _Fn is not a template parameter pack,
+`_Fn...' is parsed as `_Fn, ...' (an ellipsis parameter), not as a
+function parameter pack.  Runtime-verified g++ 13 / clang++ 18.
+The last assertion is WRONG and must fail.
+Fails on develop: invariant violation in the C++ front end
+(disambiguate_template_classes, "!primary_templates.empty()"), EXIT=134.

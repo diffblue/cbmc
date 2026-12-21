@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp14_generic_lambda_in_member_function_passed_to_template.cpp
+--cpp14
+^\[main\.assertion\.1\] line \d+ generic lambda capturing this: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [expr.prim.lambda.closure]/4: a generic lambda passed to a function
+template is called with a double; its call operator is instantiated for
+double, also when the lambda captures `this' in a member function, so only
+fmt<double> is instantiated.  See cpp14_generic_lambda_by_reference_capture.
+g++ 13 and clang++ 18 accept this program (-std=c++14), and it fails only
+its WRONG assertion.
+Fails on develop: PARSING ERROR at the generic lambda
+`[this](auto &a) { ... }' (line 29).

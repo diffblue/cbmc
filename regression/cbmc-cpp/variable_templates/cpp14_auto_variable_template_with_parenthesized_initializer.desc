@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp14_auto_variable_template_with_parenthesized_initializer.cpp
+--cpp14
+^\[main\.assertion\.1\] line \d+ deduced type: SUCCESS$
+^\[main\.assertion\.2\] line \d+ value: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [dcl.type.auto.deduct]/2, [temp.type]/1: a variable template
+declared with a placeholder type and a parenthesized initializer
+(`auto vb(7)').  Every use of vb<char> denotes the one variable of the
+deduced type int, initialized once.
+Fails on develop: PARSING ERROR at `int x = vb<char>;' (line 17).

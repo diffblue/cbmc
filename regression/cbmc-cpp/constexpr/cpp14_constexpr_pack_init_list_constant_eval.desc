@@ -1,0 +1,28 @@
+KNOWNBUG
+cpp14_constexpr_pack_init_list_constant_eval.cpp
+--cpp14
+^\[main\.assertion\.\d+\] line \d+ runtime: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ constexpr after runtime use: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ targ: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ enable_if default: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ non-type default: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [expr.const] + [temp.inst]/5: a constexpr function template whose
+body initialises a local array from a pack expansion and reads it back in a
+loop (libstdc++'s __find_uniq_type_in_pack) is folded when required as a
+constant: directly, through a wrapping template, as an enable_if default
+template argument, and after a prior run-time use of the same
+specialization.  This needs constant evaluation of for-loops, compound
+assignments, increments, and constexpr local arrays.
+The last assertion is WRONG and must fail.
+Fails on develop: PARSING ERROR at the pack expansion in the braced
+initializer `{__is_same(T, Ts)...}' (line 19).

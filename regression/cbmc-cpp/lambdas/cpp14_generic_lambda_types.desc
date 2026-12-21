@@ -1,0 +1,25 @@
+KNOWNBUG
+cpp14_generic_lambda_types.cpp
+--cpp14
+^\[main\.assertion\.\d+\] line \d+ struct identity x: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ struct identity y: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ double identity: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ double add: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ const ref generic: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+C++14 generic lambdas (N5008 [expr.prim.lambda.closure]/4) called with
+struct and double argument types: an identity lambda, an adding lambda and
+a `const auto &pt' parameter whose body reads `pt.x'.  The template
+operator()'s body is checked only at instantiation ([temp.inst]), so `pt.x'
+is valid for the struct argument.
+The last assertion is WRONG and must fail.
+Fails on develop: PARSING ERROR at the generic lambdas, first at line 10.

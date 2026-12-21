@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp14_deduced_return_type_template_redeclared.cpp
+--cpp14
+^\[main\.assertion\.1\] line \d+ deduced return: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+already declared with different type
+--
+N5008 [dcl.spec.auto.general]/16, [temp.friend]/1: a function template
+with the return type `auto &&', declared before its definition and
+redeclared as a friend in each tup<...>, is one template.  Instantiating it
+twice with the same arguments yields one function, whose return type is
+deduced from the definition, not a conflicting redeclaration ("already
+declared with different type").  The MSVC STL's _Tuple_get, used by
+std::pair's piecewise constructor (std::map::emplace), has this shape.
+Fails on develop: PARSING ERROR at `int a = tget<0>(tup<int>{5});' (line
+24, "parse error before 'a = tget <'").

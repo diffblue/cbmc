@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp14_variable_template_specialization_is_an_lvalue.cpp
+--cpp14
+^\[main\.assertion\.1\] line \d+ initialized: SUCCESS$
+^\[main\.assertion\.2\] line \d+ assigned and incremented: SUCCESS$
+^\[main\.assertion\.3\] line \d+ through its address: SUCCESS$
+^\[main\.assertion\.4\] line \d+ lvalue: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [expr.prim.id.unqual]/12, [temp.pre]/1: a specialization of a
+variable template is a variable, so `counter<char>' is an lvalue that can
+be assigned, incremented and have its address taken, and
+decltype((counter<char>)) is int &.  Only specializations usable in
+constant expressions (constexpr or const) may be replaced by their
+initializer.
+Fails on develop: PARSING ERROR at `counter<long> == 3' (line 17).

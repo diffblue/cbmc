@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp14_lambda_capture_per_instance.cpp
+--cpp14 --object-bits 12 --no-unwinding-assertions
+^\[main\.assertion\.1\] line \d+ first closure keeps its own capture: SUCCESS$
+^\[main\.assertion\.2\] line \d+ second closure keeps its own capture: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+[expr.prim.lambda.closure]/1 -- each closure is a distinct object with its own
+capture members, so a factory returning a fresh capturing lambda per call
+yields independent closures: make_adder(3) and make_adder(10) do not share
+capture storage.
+The last assertion is WRONG and must fail.
+Fails on develop: PARSING ERROR at the lambda-expression ("parse error
+before '[ n ] ('").

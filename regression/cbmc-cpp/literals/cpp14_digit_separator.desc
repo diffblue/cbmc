@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp14_digit_separator.cpp
+--cpp14
+^\[main\.assertion\.1\] line \d+ digit separator: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [lex.icon]: digit separators in an integer literal are ignored when
+determining its value, so 1'000'000 is 1000000.  g++ 13 and clang++ 18
+accept this program (-std=c++14 -pedantic-errors), and it fails only its
+WRONG assertion.
+Fails on develop: the assertion "digit separator" fails: develop gives
+1'000'000 the value 0.
+#9593 ("C front-end: C23 and C++14 digit separators in all numeric
+constants") fixes this; whichever of #9593 and this test is merged second
+must make this desc CORE.

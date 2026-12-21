@@ -1,0 +1,37 @@
+KNOWNBUG
+cpp14_static_member_variable_template.cpp
+--cpp14
+^\[main\.assertion\.\d+\] line \d+ N char: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ N int: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ N int2: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ N char2: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ S int: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ S char: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ S int2: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ S char2: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ direct: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ member fn: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ member fn template: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ ctor int: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ ctor double: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.pre]/3, [temp.type]/1, [temp.mem]/1: a static data member
+template of a class (template).  Each specialization is a distinct
+variable, not a redeclaration of the first one; its initializer may name the
+enclosing class template's parameters (`same<T, X>`) and be referenced
+from a member function template body or a constructor mem-initializer
+with the member template's own parameter; a repeated reference finds the
+existing specialization.  Also: the template arguments of a variable
+template-id are type-checked at the point of use
+(`std::in_place_index<idx<Tp>>` naming a class member, [basic.lookup.unqual]).
+The last assertion is WRONG and must fail.
+Fails on develop: PARSING ERROR ("parse error before ') ; template <'").

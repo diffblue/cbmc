@@ -1,0 +1,25 @@
+KNOWNBUG
+cpp14_fwdref_pack_ctor_recursive_base.cpp
+--cpp14
+^\[main\.assertion\.\d+\] line \d+ get<0> keeps its int value under forwarding: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ get<1> keeps its double value under forwarding: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.variadic]/5-6 + [temp.deduct.call]/3: a variadic constructor
+with a FORWARDING-REFERENCE parameter pack, `tuple(_U&&... __e) :
+_Tuple_impl<0,_E...>(static_cast<_U&&>(__e)...)`, forwarding each element
+through a recursive base, stores the correct element values for a
+heterogeneously-typed pack (tuple<int,double>).  The type pack `_U` in
+`static_cast<_U&&>` must be substituted per element in lockstep with the
+value pack.  This is the forwarding-reference core of libstdc++ std::tuple's
+3+-element constructor.  Non-vacuous: both element reads would be
+nondeterministic if the elements were not initialised.
+The last assertion is WRONG and must fail.
+Fails on develop: CONVERSION ERROR at `tuple<int, double> t(11, 22.0);` in
+main, "too many template arguments (expected 1, but got 2)".

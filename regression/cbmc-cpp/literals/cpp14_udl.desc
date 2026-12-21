@@ -1,0 +1,16 @@
+KNOWNBUG
+cpp14_udl.cpp
+--cpp14
+^\[main\.assertion\.\d+\] line \d+ assertion sz == 4096: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+User-defined literals in C++14.
+The last assertion is WRONG and must fail.
+Fails on develop: PARSING ERROR ("parse error before ' _kb ( unsigned'").

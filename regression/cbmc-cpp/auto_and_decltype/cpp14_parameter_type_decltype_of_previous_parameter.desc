@@ -1,0 +1,25 @@
+KNOWNBUG
+cpp14_parameter_type_decltype_of_previous_parameter.cpp
+--cpp14
+^\[main\.assertion\.1\] line \d+ parameter type spelled with decltype of a previous parameter: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+is unknown$
+dropped the body
+--
+N5008 [basic.scope.param]/1: a function parameter's scope begins at its
+declaration and includes the rest of the parameter-declaration-clause, so a
+later parameter's type may be spelled `decltype(f(orig_iter))' where
+`orig_iter' is an earlier parameter (an unevaluated operand,
+[dcl.type.decltype]/1).  This is libc++'s `__unwrap_range_impl<Iter,
+Iter>::__rewrap(Iter __orig_iter, decltype(std::__unwrap_iter(__orig_iter))
+__iter)', reached from every std::copy / std::equal on pointers.
+Fails on develop: CONVERSION ERROR, "not enough template arguments
+(expected 3, but got 1)" for the call rewrap_range<const char *>(text,
+text + 2) in main.

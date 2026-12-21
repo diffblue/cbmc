@@ -1,0 +1,28 @@
+KNOWNBUG
+cpp14_nested_member_nsdmi.cpp
+--cpp14
+^\[main\.assertion\.1\] line \d+ nested member NSDMI \(local\): SUCCESS$
+^\[main\.assertion\.2\] line \d+ nested member NSDMI \(global\): SUCCESS$
+^\[main\.assertion\.3\] line \d+ two-level nested NSDMI: SUCCESS$
+^\[main\.assertion\.4\] line \d+ array-of-NSDMI element: SUCCESS$
+^\[main\.assertion\.5\] line \d+ member array-of-NSDMI element: SUCCESS$
+^\[main\.assertion\.6\] line \d+ aggregate list element preserved: SUCCESS$
+^\[main\.assertion\.7\] line \d+ aggregate NSDMI for unlisted member preserved: SUCCESS$
+^\[main\.assertion\.8\] line \d+ WRONG: must fail: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [class.base.init]/9-10 + [class.default.ctor]/3: a class-type member not
+named by a mem-initializer is default-constructed by the enclosing class's
+implicit default constructor, applying the member class's default member
+initializer (NSDMI), transitively: `struct inner { int t = 5; }; struct outer
+{ inner q; }; outer o;` gives `o.q.t == 5', for locals, globals, members of
+members and elements of arrays of such classes.  C++14 aggregates may have
+NSDMIs, so braced aggregate initialization still applies (assertions 6-7).
+assertion.8 provides non-vacuity.
+Fails on develop: assertions 1-5 and 7 fail.

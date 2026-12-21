@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp14_instantiated_variables_of_class_type_are_constructed.cpp
+--cpp14
+^\[main\.assertion\.1\] line \d+ direct-initialization: SUCCESS$
+^\[main\.assertion\.2\] line \d+ copy-initialization: SUCCESS$
+^\[main\.assertion\.3\] line \d+ list-initialization: SUCCESS$
+^\[main\.assertion\.4\] line \d+ deduced type: SUCCESS$
+^\[main\.assertion\.5\] line \d+ same specialization: SUCCESS$
+^\[main\.assertion\.6\] line \d+ static data member: SUCCESS$
+^\[main\.assertion\.7\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [basic.start.dynamic]/1: a variable template specialization or a
+static data member of a class template specialization of class type is
+dynamically initialized by its constructor, also when the specialization
+is first named in a function body.  Covers direct-, copy- and
+list-initialization, a deduced type and a static data member.
+Fails on develop: PARSING ERROR at `deduced<char>.k' (line 37).

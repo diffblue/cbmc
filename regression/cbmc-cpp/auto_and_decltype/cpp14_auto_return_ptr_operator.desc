@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp14_auto_return_ptr_operator.cpp
+--cpp14
+^\[main\.assertion\.\d+\] line \d+ values: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+static_assert condition could not be evaluated
+dropped the body
+--
+N5008 [dcl.type.auto.deduct]: placeholder deduction for return types with a
+ptr-operator (`auto *f()', `auto &f()') keeps both the ptr-operator and the
+cv-qualifiers of the deduced type, so `auto &f() { return ci; }' and
+`auto &r = ci' deduce `const int &' for a `const int' ci.  Also covers a
+return expression naming a body-local variable, member functions, const
+`this', volatile, pointer-to-pointer, and a range-for with `const auto &'.
+Non-vacuous: the last assertion states a wrong value and must FAIL.
+Fails on develop: PARSING ERROR, first at the static assertion
+`__is_same(decltype(r1), const int &)' (line 72).

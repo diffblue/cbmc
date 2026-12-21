@@ -1,0 +1,14 @@
+CORE
+cpp14_binary_literal.cpp
+--cpp14
+^\[main\.assertion\.\d+\] line \d+ binary literal: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+dropped the body
+--
+C++14 binary literals
+The last assertion is WRONG and must fail.

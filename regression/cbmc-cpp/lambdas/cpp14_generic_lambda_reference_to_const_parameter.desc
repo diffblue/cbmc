@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp14_generic_lambda_reference_to_const_parameter.cpp
+--cpp14
+^\[main\.assertion\.1\] line \d+ lvalue: SUCCESS$
+^\[main\.assertion\.2\] line \d+ rvalue: SUCCESS$
+^\[main\.assertion\.3\] line \d+ class rvalue: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [dcl.spec.auto.general]/2, [dcl.fct]/20, [expr.prim.lambda.closure]/4:
+the closure's operator() template takes `const T &' for `const auto &' (only
+`auto' is replaced by the invented template parameter), so the parameter
+binds to an rvalue argument, also of class type ([dcl.init.ref]/5.3).
+g++ 13 and clang++ 18 accept this program, and it fails only its WRONG
+assertion.
+Fails on develop: PARSING ERROR at the generic lambda
+`[k](const auto &x) { ... }' (line 12).

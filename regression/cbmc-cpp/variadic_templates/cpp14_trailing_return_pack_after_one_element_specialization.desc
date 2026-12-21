@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp14_trailing_return_pack_after_one_element_specialization.cpp
+--cpp14
+^\[main\.assertion\.1\] line \d+ both invoked: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+The first call's specialization has a one-element pack, whose parameter
+a2 was put into invoke's template scope as a plain parameter symbol of
+type int.  For the second call that symbol hid the two-element pack in the
+trailing return type, so static_cast<S &>(a2) was checked against an int
+and the call had no candidate.
+Fails on develop: PARSING ERROR ("parse error before 'struct inv1 ;
+template'").

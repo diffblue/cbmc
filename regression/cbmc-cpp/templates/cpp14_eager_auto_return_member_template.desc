@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp14_eager_auto_return_member_template.cpp
+--cpp14
+^\[main\.assertion\.1\] line \d+ eager auto-return under instance map: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+dropped the body
+--
+A member function template with an `auto` return type is converted
+EAGERLY at the call site (typecheck_method_application) so the return
+type is available; that conversion must install the instance's template
+map first ([temp.inst]/4) -- the body names the method's own template
+parameter (`_Np(21)`).  Kernel of the libc++ ranges pipe reproducer's
+first layer.  Runtime-verified g++ 13 / clang++ 18.
+The last assertion is WRONG and must fail.
+Fails on develop: CONVERSION ERROR
+("'factoryt::template.make<Type0>(cpp_name(name(identifier=_Np)))->(signed_int)'
+is not static member of class 'struct factoryt'").

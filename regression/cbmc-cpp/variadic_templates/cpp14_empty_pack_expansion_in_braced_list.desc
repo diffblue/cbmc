@@ -1,0 +1,26 @@
+KNOWNBUG
+cpp14_empty_pack_expansion_in_braced_list.cpp
+--cpp14
+^\[main\.assertion\.1\] line \d+ empty pack: one element: SUCCESS$
+^\[main\.assertion\.2\] line \d+ two: three elements: SUCCESS$
+^\[main\.assertion\.3\] line \d+ sizeof pattern, empty pack: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+static assertion failed
+dropped the body
+--
+N5008 [temp.variadic]/16: the instantiation of a pack expansion over an EMPTY
+pack produces an empty list, so `{1, f<Ts>()...}' with no Ts is an array of
+one element.  Covers a function body, a `sizeof(Ts)...' pattern and a
+constexpr function's constexpr local array, which is constant-evaluated:
+libc++'s `constexpr _CCC __type_kinds[] = {_StrongOrd,
+__type_to_enum<_Ts>()...}' in __get_comp_type for
+common_comparison_category_t<>.
+Fails on develop: PARSING ERROR at each `f<Ts>()...' / `sizeof(Ts)...'
+expansion (lines 10, 16 and 23).

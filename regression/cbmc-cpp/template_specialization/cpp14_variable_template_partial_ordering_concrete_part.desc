@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp14_variable_template_partial_ordering_concrete_part.cpp
+--cpp14
+^\[main\.assertion\.1\] line \d+ more specialized chosen: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+Partial ordering deduced G's parameters from F's arguments but did not
+check that the parts of G's arguments naming none of its parameters were
+identical to F's: `int *' was taken to match `C *', so both partial
+specializations were at least as specialized as each other and the first
+one declared won.  A template-id with defaulted arguments omitted
+(`equal_to<>') had fewer arguments than `equal_to<C>' and matched
+nothing.
+Fails on develop: PARSING ERROR ("parse error before '>> = 4 ;'").
