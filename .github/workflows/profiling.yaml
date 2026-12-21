@@ -46,7 +46,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends -yq \
-            cmake ninja-build gcc g++ flex bison ccache libgoogle-perftools-dev \
+            cmake ninja-build gcc g++ flex bison ccache libgoogle-perftools-dev libjemalloc-dev \
             linux-tools-common linux-tools-generic
           PERF_REAL=$(find /usr/lib/linux-tools-*/perf -maxdepth 0 2>/dev/null | head -1)
           if [ -z "$PERF_REAL" ]; then
@@ -79,7 +79,7 @@ jobs:
           cmake -S ../base-worktree -B../base-worktree/build -G Ninja \
             -DWITH_JBMC=OFF -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_C_COMPILER=/usr/bin/gcc \
-            -DCMAKE_CXX_COMPILER=/usr/bin/g++
+            -DCMAKE_CXX_COMPILER=/usr/bin/g++ -DCBMC_ALLOCATOR=jemalloc
           touch ../base-worktree/build/src/{ansi-c,cpp}/library-check.stamp
           ninja -C ../base-worktree/build cbmc -j$(nproc)
           python3 scripts/profile_cbmc.py --auto --runs 3 --timeout 120 \
@@ -90,7 +90,7 @@ jobs:
           cmake -S . -Bbuild -G Ninja -DWITH_JBMC=OFF \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_C_COMPILER=/usr/bin/gcc \
-            -DCMAKE_CXX_COMPILER=/usr/bin/g++
+            -DCMAKE_CXX_COMPILER=/usr/bin/g++ -DCBMC_ALLOCATOR=jemalloc
           touch build/src/{ansi-c,cpp}/library-check.stamp
           ninja -C build cbmc -j$(nproc)
 
@@ -181,7 +181,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends -yq \
-            cmake ninja-build gcc g++ flex bison ccache libgoogle-perftools-dev \
+            cmake ninja-build gcc g++ flex bison ccache libgoogle-perftools-dev libjemalloc-dev \
             linux-tools-common linux-tools-generic
           PERF_REAL=$(find /usr/lib/linux-tools-*/perf -maxdepth 0 2>/dev/null | head -1)
           if [ -z "$PERF_REAL" ]; then
@@ -208,7 +208,7 @@ jobs:
           cmake -S . -Bbuild -G Ninja -DWITH_JBMC=OFF \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_C_COMPILER=/usr/bin/gcc \
-            -DCMAKE_CXX_COMPILER=/usr/bin/g++
+            -DCMAKE_CXX_COMPILER=/usr/bin/g++ -DCBMC_ALLOCATOR=jemalloc
           touch build/src/{ansi-c,cpp}/library-check.stamp
           ninja -C build cbmc -j$(nproc)
 

@@ -196,6 +196,96 @@ if("${CMAKE_CXX_COMPILER_ID}" STREQUAL "Clang" OR
     endif()
 endif()
 
+# Alternative memory allocator. jemalloc and tcmalloc are faster than glibc's
+# malloc on CBMC's allocation pattern (many small irept tree nodes); jemalloc
+# needs less memory than tcmalloc. "auto" links the first of them that is found
+# and that a test program links with, except with MSVC, where linking either
+# library does not replace the C runtime's malloc.
+set(CBMC_ALLOCATOR "auto" CACHE STRING
+    "Memory allocator to link: auto, jemalloc, tcmalloc, or system")
+set_property(CACHE CBMC_ALLOCATOR PROPERTY STRINGS auto jemalloc tcmalloc system)
+if(NOT CBMC_ALLOCATOR MATCHES "^(auto|jemalloc|tcmalloc|system)$")
+    message(FATAL_ERROR
+        "Invalid CBMC_ALLOCATOR='${CBMC_ALLOCATOR}'; "
+        "expected one of: auto, jemalloc, tcmalloc, system")
+endif()
+if(MSVC AND CBMC_ALLOCATOR MATCHES "^(jemalloc|tcmalloc)$")
+    message(FATAL_ERROR
+        "CBMC_ALLOCATOR=${CBMC_ALLOCATOR} is not supported with MSVC: linking "
+        "it does not replace the C runtime's malloc")
+endif()
+
+set(cbmc_allocator_candidates)
+if(CBMC_ALLOCATOR STREQUAL "auto")
+    if(NOT MSVC)
+        set(cbmc_allocator_candidates jemalloc tcmalloc)
+    endif()
+elseif(NOT CBMC_ALLOCATOR STREQUAL "system")
+    set(cbmc_allocator_candidates ${CBMC_ALLOCATOR})
+endif()
+set(cbmc_allocator_names_jemalloc jemalloc)
+set(cbmc_allocator_names_tcmalloc tcmalloc_minimal tcmalloc)
+set(cbmc_allocator_lib)
+include(CheckCXXSourceCompiles)
+foreach(cbmc_allocator IN LISTS cbmc_allocator_candidates)
+    string(TOUPPER ${cbmc_allocator} cbmc_allocator_upper)
+    set(cbmc_allocator_var CBMC_${cbmc_allocator_upper}_LIB)
+    find_library(${cbmc_allocator_var}
+        NAMES ${cbmc_allocator_names_${cbmc_allocator}})
+    mark_as_advanced(${cbmc_allocator_var})
+    if(NOT ${cbmc_allocator_var})
+        if(NOT CBMC_ALLOCATOR STREQUAL "auto")
+            message(FATAL_ERROR "${cbmc_allocator} requested but not found")
+        endif()
+        continue()
+    endif()
+    # A static archive must be linked whole, so that its malloc, free, ...
+    # replace those of the C library also for the calls in shared libraries
+    # (libstdc++'s operator new, for instance), and not only for the calls that
+    # the linker happens to resolve against it.
+    set(cbmc_allocator_link ${${cbmc_allocator_var}})
+    if(cbmc_allocator_link MATCHES "\\.a$" AND NOT APPLE)
+        set(cbmc_allocator_link
+            -Wl,--whole-archive ${cbmc_allocator_link} -Wl,--no-whole-archive)
+    endif()
+    # The library must also link with the flags in use: a shared library, for
+    # instance, does not link into a static executable (-static).
+    set(CMAKE_REQUIRED_LIBRARIES ${cbmc_allocator_link})
+    set(CMAKE_REQUIRED_QUIET ON)
+    unset(cbmc_allocator_links CACHE)
+    check_cxx_source_compiles(
+        "#include <cstdlib>\nint main() { std::free(std::malloc(1)); }"
+        cbmc_allocator_links)
+    unset(CMAKE_REQUIRED_LIBRARIES)
+    unset(CMAKE_REQUIRED_QUIET)
+    if(cbmc_allocator_links)
+        set(cbmc_allocator_lib ${cbmc_allocator_link})
+        message(STATUS "Using ${cbmc_allocator} (CBMC_ALLOCATOR="
+            "${CBMC_ALLOCATOR}): ${${cbmc_allocator_var}}; use "
+            "-DCBMC_ALLOCATOR=system for builds to be checked with Valgrind")
+        break()
+    elseif(NOT CBMC_ALLOCATOR STREQUAL "auto")
+        message(FATAL_ERROR "${cbmc_allocator} requested, but a test program "
+            "does not link with ${${cbmc_allocator_var}} and the current flags")
+    endif()
+    message(STATUS "Not using ${cbmc_allocator}: a test program does not "
+        "link with ${${cbmc_allocator_var}} and the current flags")
+endforeach()
+if(NOT cbmc_allocator_lib)
+    message(STATUS
+        "Using the system allocator (CBMC_ALLOCATOR=${CBMC_ALLOCATOR})")
+endif()
+
+# Expose the chosen allocator via an interface library. It is attached to the
+# `util` library (see src/util/CMakeLists.txt), which every CBMC/JBMC
+# executable and the unit-test binary transitively link, so the allocator is
+# applied uniformly without per-executable boilerplate. When no alternative
+# allocator is selected this is an empty interface library, i.e. a no-op.
+add_library(cprover_allocator INTERFACE)
+if(cbmc_allocator_lib)
+    target_link_libraries(cprover_allocator INTERFACE ${cbmc_allocator_lib})
+endif()
+
 function(cprover_default_properties)
     set(CBMC_CXX_STANDARD ${CMAKE_CXX_STANDARD})
     set(CBMC_CXX_STANDARD_REQUIRED ${CMAKE_CXX_STANDARD_REQUIRED})

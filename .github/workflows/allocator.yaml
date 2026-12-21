@@ -1,0 +1,167 @@
+name: Memory allocator selection
+
+on:
+  pull_request:
+    branches: [ develop ]
+    paths:
+      - 'CMakeLists.txt'
+      - 'src/util/CMakeLists.txt'
+      - 'src/common'
+      - '.github/workflows/allocator.yaml'
+
+jobs:
+  # Configure with each CBMC_ALLOCATOR value and confirm the allocator that the
+  # configuration chooses. The explicit values have both libraries available,
+  # so that they cannot pass by falling back to whatever is installed.
+  cmake-allocator-selection:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - allocator: system
+            packages: libgoogle-perftools-dev libjemalloc-dev
+            expect: "Using the system allocator"
+          - allocator: jemalloc
+            packages: libgoogle-perftools-dev libjemalloc-dev
+            expect: "Using jemalloc"
+          - allocator: tcmalloc
+            packages: libgoogle-perftools-dev libjemalloc-dev
+            expect: "Using tcmalloc"
+          - allocator: auto
+            packages: libgoogle-perftools-dev libjemalloc-dev
+            expect: "Using jemalloc"
+          - allocator: auto
+            packages: libgoogle-perftools-dev
+            expect: "Using tcmalloc"
+          - allocator: auto
+            packages: ""
+            expect: "Using the system allocator"
+          # a shared library does not link into a static executable
+          - allocator: auto
+            packages: libgoogle-perftools-dev libjemalloc-dev
+            flags: -DBUILD_SHARED_LIBS=OFF -DCMAKE_EXE_LINKER_FLAGS=-static
+            expect: "Using the system allocator"
+    steps:
+      - uses: actions/checkout@v7
+      - name: Fetch dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -yq cmake ninja-build g++ flex bison ${{ matrix.packages }}
+      - name: Configure with CBMC_ALLOCATOR=${{ matrix.allocator }}
+        shell: bash
+        run: |
+          cmake -S . -Bbuild -G Ninja -DWITH_JBMC=OFF \
+            -DCBMC_ALLOCATOR=${{ matrix.allocator }} ${{ matrix.flags }} | tee configure.log
+          grep -q -- "-- ${{ matrix.expect }}" configure.log \
+            || { echo "ERROR: expected '${{ matrix.expect }}'"; exit 1; }
+
+  # Configuration must fail, with the expected message, for an invalid value,
+  # for an allocator that is not installed, and for one that does not link.
+  cmake-allocator-errors:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Fetch dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -yq cmake ninja-build g++ flex bison libjemalloc-dev
+      - name: Configuration fails with the expected message
+        shell: bash
+        run: |
+          check() {
+            local expect="$1"
+            shift
+            rm -rf build-check
+            if cmake -S . -B build-check -G Ninja -DWITH_JBMC=OFF "$@" > configure.log 2>&1
+            then
+              echo "ERROR: configuration with $* succeeded"
+              exit 1
+            fi
+            grep -q -- "$expect" configure.log \
+              || { cat configure.log; echo "ERROR: expected '$expect' for $*"; exit 1; }
+          }
+          check "Invalid CBMC_ALLOCATOR='bogus'" -DCBMC_ALLOCATOR=bogus
+          check "tcmalloc requested but not found" -DCBMC_ALLOCATOR=tcmalloc
+          check "jemalloc requested, but a test program does not link" \
+            -DCBMC_ALLOCATOR=jemalloc -DBUILD_SHARED_LIBS=OFF \
+            -DCMAKE_EXE_LINKER_FLAGS=-static
+
+  # Build and run cbmc with each alternative allocator, and confirm that the
+  # binary uses it.
+  cmake-allocator-build:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - allocator: jemalloc
+          - allocator: tcmalloc
+          # linked statically, as in the release packages
+          - allocator: jemalloc
+            flags: -DCBMC_JEMALLOC_LIB=/usr/lib/x86_64-linux-gnu/libjemalloc_pic.a
+            static: true
+    steps:
+      - uses: actions/checkout@v7
+      - name: Fetch dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -yq cmake ninja-build g++ flex bison libgoogle-perftools-dev libjemalloc-dev
+      - name: Configure with CBMC_ALLOCATOR=${{ matrix.allocator }}
+        run: cmake -S . -Bbuild -G Ninja -DWITH_JBMC=OFF -DCBMC_ALLOCATOR=${{ matrix.allocator }} ${{ matrix.flags }}
+      - name: Build cbmc
+        run: cmake --build build --target cbmc -j$(nproc)
+      - name: Confirm that the binary links ${{ matrix.allocator }} dynamically
+        if: ${{ !matrix.static }}
+        run: |
+          ldd build/bin/cbmc | grep -iE "tcmalloc|jemalloc" || true
+          ldd build/bin/cbmc | grep -q ${{ matrix.allocator }} \
+            || { echo "ERROR: ${{ matrix.allocator }} not linked"; exit 1; }
+      - name: Confirm that the binary uses jemalloc linked statically
+        if: ${{ matrix.static }}
+        run: |
+          if ldd build/bin/cbmc | grep -q jemalloc
+          then
+            echo "ERROR: jemalloc linked dynamically"
+            exit 1
+          fi
+          MALLOC_CONF=stats_print:true build/bin/cbmc --version 2>&1 \
+            | grep -q "Begin jemalloc statistics" \
+            || { echo "ERROR: jemalloc not used"; exit 1; }
+      - name: Run cbmc
+        run: |
+          build/bin/cbmc --version
+          cd regression/cbmc/Malloc1 && ../../../build/bin/cbmc main.c --no-malloc-may-fail
+
+  # The Makefile build does not auto-detect an allocator; confirm that the
+  # documented manual approach (LIBS=-ljemalloc) produces a binary linking
+  # jemalloc.
+  makefile-jemalloc:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Fetch dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -yq g++ flex bison libjemalloc-dev
+      - name: Build cbmc with make, linking jemalloc via LIBS
+        run: |
+          make -C src minisat2-download
+          make -C src LIBS="-ljemalloc" -j$(nproc) cbmc.dir
+      - name: Confirm that the binary links jemalloc
+        run: |
+          ldd src/cbmc/cbmc | grep -iE "jemalloc" || true
+          ldd src/cbmc/cbmc | grep -q jemalloc \
+            || { echo "ERROR: jemalloc not linked"; exit 1; }
+      - name: Run cbmc
+        run: |
+          src/cbmc/cbmc --version
+          cd regression/cbmc/Malloc1 && ../../../src/cbmc/cbmc main.c --no-malloc-may-fail
