@@ -81,7 +81,7 @@ public:
   void operator()();
 
 protected:
-  const irep_idt &func_name;
+  irep_idt func_name;
   const goto_programt &goto_program;
   symbol_tablet &symbol_table;
   const namespacet ns;

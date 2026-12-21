@@ -313,7 +313,7 @@ public:
   }
 
 private:
-  const irep_idt &function_id;
+  irep_idt function_id;
   goto_functiont &goto_function;
   const exprt &top_level_write_set;
   const namespacet ns;

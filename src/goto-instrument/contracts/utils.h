@@ -123,7 +123,7 @@ public:
   namespacet ns;
   cleanert cleaner;
   messaget log;
-  const irep_idt &mode;
+  irep_idt mode;
 };
 
 /// \brief Generate a validity check over all dereferences in an expression

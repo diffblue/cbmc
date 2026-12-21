@@ -471,7 +471,7 @@ public:
 
 protected:
   /// Name of the instrumented function
-  const irep_idt &function_id;
+  irep_idt function_id;
 
   /// Other functions of the model
   const goto_functionst &functions;
@@ -489,7 +489,7 @@ protected:
   messaget log;
 
   /// Language mode
-  const irep_idt &mode;
+  irep_idt mode;
 
   /// Track and generate snaphsot instructions and target validity
   /// checking assertions for a conditional target group from an assigns clause

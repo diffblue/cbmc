@@ -43,7 +43,7 @@ public:
   }
 
 protected:
-  const irep_idt &function_id;
+  irep_idt function_id;
   goto_functiont &goto_function;
   local_may_aliast local_may_alias;
   natural_loops_mutablet natural_loops;

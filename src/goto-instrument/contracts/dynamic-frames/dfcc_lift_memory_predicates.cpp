@@ -127,7 +127,7 @@ std::set<irep_idt> dfcc_lift_memory_predicatest::lift_predicates(
   // some predicates were found, build dependency graph
   struct dep_graph_nodet : public graph_nodet<empty_edget>
   {
-    const irep_idt &function_id;
+    irep_idt function_id;
     explicit dep_graph_nodet(const irep_idt &function_id)
       : function_id(function_id)
     {

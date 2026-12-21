@@ -349,8 +349,7 @@ const symbol_exprt *try_get_unique_symbol_assigned_to_symbol(
 /// \return The identifier of the symbol which is (possibly indirectly) assigned
 ///   to \p input_symbol_identifier and which does not have any symbol assigned
 ///   to it
-static const irep_idt &
-get_ultimate_source_symbol(
+static irep_idt get_ultimate_source_symbol(
   const std::vector<codet> &entry_point_instructions,
   const irep_idt &input_symbol_identifier)
 {

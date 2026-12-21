@@ -273,7 +273,7 @@ protected:
   // set of expressions.
   const bool is_exchangeable = false;
 
-  const irep_idt &op_id;
+  irep_idt op_id;
 };
 
 /// Enumerators that enumerates expressions in the union of enumerated

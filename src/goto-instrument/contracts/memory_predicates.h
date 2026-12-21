@@ -53,7 +53,7 @@ protected:
 
   goto_modelt &goto_model;
   message_handlert &message_handler;
-  const irep_idt &fun_id;
+  irep_idt fun_id;
 
   // written by the child classes.
   std::string memmap_name;

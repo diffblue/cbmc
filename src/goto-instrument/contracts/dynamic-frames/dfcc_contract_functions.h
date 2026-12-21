@@ -107,7 +107,7 @@ public:
   const irep_idt spec_frees_function_id;
 
   /// Language mode of the contract symbol
-  const irep_idt &language_mode;
+  irep_idt language_mode;
 
 protected:
   goto_modelt &goto_model;
