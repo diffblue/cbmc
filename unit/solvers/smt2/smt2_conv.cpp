@@ -281,7 +281,7 @@ TEST_CASE(
   REQUIRE(get_assert(equal_exprt{concat, x}) == "(assert (= x x))");
 }
 
-TEST_CASE("smt2_convt range encoding", "[core][solvers][smt2]")
+TEST_CASE("smt2_convt range encoding", "[core][solvers][smt2][z3]")
 {
   symbol_tablet symbol_table;
   namespacet ns{symbol_table};
@@ -1012,7 +1012,7 @@ TEST_CASE(
 
 TEST_CASE(
   "smt2_convt range-to-range typecast with offset",
-  "[core][solvers][smt2]")
+  "[core][solvers][smt2][z3]")
 {
   // Range values are stored as (value - from). A typecast between range
   // types with different lower bounds must adjust by (src_from - dest_from).
@@ -1087,7 +1087,7 @@ TEST_CASE(
 
 TEST_CASE(
   "smt2_convt extractbit with non-constant index uses bit-vector widening",
-  "[core][solvers][smt2]")
+  "[core][solvers][smt2][z3]")
 {
   // extractbit(src, idx) shifts src right by idx and checks bit 0.
   // The shift operands must have the same width. The old code typecast the

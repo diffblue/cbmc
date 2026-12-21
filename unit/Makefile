@@ -347,6 +347,11 @@ all: $(CATCH_TEST)
 
 clean: testing-utils-clean
 
+# Test cases tagged [z3] need z3 on the PATH
+ifeq ($(shell command -v z3 > /dev/null 2>&1 && echo found),)
+  TAGS ?= ~[z3]
+endif
+
 test: $(CATCH_TEST)
 	# Include hidden tests by specifying "*,[.]" for tests to count
 	if ! ./$(CATCH_TEST) "*,[.]" -l | grep -q "^$(N_CATCH_TESTS) matching test cases" ; then \

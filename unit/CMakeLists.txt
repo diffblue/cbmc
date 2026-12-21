@@ -99,9 +99,17 @@ if(WITH_MEMORY_ANALYZER)
   target_link_libraries(unit memory-analyzer-lib)
 endif()
 
+# Test cases tagged [z3] need z3 on the PATH.
+find_program(Z3_SOLVER z3)
+if(Z3_SOLVER)
+  set(unit_test_spec "")
+else()
+  set(unit_test_spec "~[z3]")
+endif()
+
 add_test(
     NAME unit
-    COMMAND $<TARGET_FILE:unit>
+    COMMAND $<TARGET_FILE:unit> ${unit_test_spec}
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
 )
 

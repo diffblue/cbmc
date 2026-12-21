@@ -211,7 +211,7 @@ TEST_CASE(
 
 TEST_CASE(
   "Use a created piped process instance of z3 to test wait_receivable",
-  "[core][util][piped_process]")
+  "[core][util][piped_process][z3]")
 {
   std::vector<std::string> commands;
   commands.push_back("z3");
