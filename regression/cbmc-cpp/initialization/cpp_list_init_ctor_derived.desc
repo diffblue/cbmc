@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp_list_init_ctor_derived.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ assertion c\.sum == 7: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+^.*invalid implicit conversion.*$
+dropped the body
+--
+List-initialization of a non-aggregate (here base-derived) class must
+select a constructor (dcl.init.list, over.match.list), not be rejected
+as an invalid conversion.
+Fails on develop: CONVERSION ERROR ("invalid implicit conversion from '{ ...
+}' to 'struct comp'").

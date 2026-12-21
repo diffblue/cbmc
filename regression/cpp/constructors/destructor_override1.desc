@@ -1,0 +1,10 @@
+KNOWNBUG
+destructor_override1.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Fails on develop: PARSING ERROR ("parse error before ') noexcept override
+;'").

@@ -1,0 +1,9 @@
+KNOWNBUG
+template_nested_class1.cpp
+-std=c++98
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+Fails on develop: CONVERSION ERROR ("qualifiers not expected here").

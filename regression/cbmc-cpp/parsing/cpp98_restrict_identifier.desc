@@ -1,0 +1,16 @@
+KNOWNBUG
+cpp98_restrict_identifier.cpp
+--cpp98
+^\[main\.assertion\.1\] line \d+ restrict is an identifier in C\+\+: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+^PARSING ERROR$
+dropped the body
+--
+`restrict' is a keyword only in C (C11 6.4.1); C++ treats it as an
+identifier ([lex.key]), so a function named restrict is valid.  CBMC's own
+miniBDD declares `mini_bddt restrict(const mini_bddt &, ...)'.
+Fails on develop: PARSING ERROR at `int restrict(int x)' (line 11).

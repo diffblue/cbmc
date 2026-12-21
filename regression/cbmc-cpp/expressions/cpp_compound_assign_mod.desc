@@ -1,0 +1,15 @@
+KNOWNBUG
+cpp_compound_assign_mod.cpp
+--cpp98
+^\[main\.assertion\.\d+\] line \d+ 17 %= 5 leaves 2: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [over.match.oper]/3, [expr.assign]/6: `a %= b' on objects of a
+non-POD class type (BigNum has a user-declared destructor) calls the
+user-declared operator%=.
+Fails on develop: CONVERSION ERROR, "bad assignment operator 'assign_mod'"
+at `a %= b'.

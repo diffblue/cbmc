@@ -1,0 +1,10 @@
+KNOWNBUG
+rvalue_reference_binding.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+Fails on develop: CONVERSION ERROR ("invalid implicit conversion from
+'struct A' to 'struct A &&'").

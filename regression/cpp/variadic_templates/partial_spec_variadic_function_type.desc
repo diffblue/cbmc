@@ -1,0 +1,10 @@
+KNOWNBUG
+partial_spec_variadic_function_type.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Fails on develop: CONVERSION ERROR ("symbol 'result_type' not found in scope
+'A<(char)->(bool)>::'").

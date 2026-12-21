@@ -1,0 +1,20 @@
+KNOWNBUG gcc-only gcc16 libstdcxx16
+gcc16_unordered_set_insert.cpp
+--cpp11 --object-bits 12 --unwind 4 --no-unwinding-assertions
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ unordered_set insert: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+std::unordered_set<int>::insert, size and count with the headers of
+libstdc++ 16.  _Hashtable::find declares `__location_type (__trans_tmp_3);',
+a parenthesized declarator of a nested class declared later
+([stmt.ambig]), and converts with `const_iterator(__loc)' through
+`explicit operator const_iterator()' ([over.match.copy]/1.2).
+gcc16/libstdcxx16: runs only where the host gcc is 16 or later.
+Fails on develop: PARSING ERROR in <initializer_list> and <type_traits>
+(in this run, the headers of libstdc++ 13).

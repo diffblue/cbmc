@@ -1,0 +1,38 @@
+KNOWNBUG gnu-extensions
+cpp_pragma_pack.cpp
+--cpp17 --64
+^\[main\.assertion\.\d+\] line \d+ pack\(1\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pack\(1\): bit-field \+ long: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pack\(1\) caps an aligned\(16\) enum member: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pack\(1\) \+ packed: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ member functions and static members are not laid out: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pack\(2\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pack\(2\) caps aligned\(16\) to 2: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ after pop: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pack\(4\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ after pack\(\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ anonymous struct members under pack\(4\): the type's aligned\(16\) is capped: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ named member of an aligned\(16\) anonymous type under pack\(4\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ aligned\(16\) union type under pack\(4\): placed at 4, but 16 bytes long: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ derived class under pack\(4\): base \(12 bytes, align 4\) then c, i: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ derived class under pack\(2\) of a base defined outside: the base members do not raise the alignment above 2: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ bool member with aligned\(8\) under pack\(4\): capped to 4: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ packed, aligned\(4\) array member under pack\(2\): at 2: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ member function of a packed class: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+#pragma pack(n) (GCC/MSVC extension), with push, pop and pack(), caps the
+alignment of the members declared while it is in effect, as in C: also of
+aligned(16) types, enum members, bases and anonymous members.  Member
+functions and static members take no storage.  gnu-extensions: the test
+also uses __attribute__((packed)) and __attribute__((aligned)).
+The expected sizes and offsets are those of the LP64 x86_64 data model
+(`--64'); the test is not meaningful in a 32-bit configuration.
+Fails on develop: PARSING ERROR, first at `__builtin_offsetof(Q1, ...)'
+(line 141).

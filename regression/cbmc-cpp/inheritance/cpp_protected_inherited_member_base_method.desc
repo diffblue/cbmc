@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp_protected_inherited_member_base_method.cpp
+--cpp98
+^\[main\.assertion\.\d+\] line \d+ assertion derived::sum\(d, 2\) == 7: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+^warning: ignoring
+dropped the body
+--
+A member function of a class may access a protected member it declares
+on an object of any derived type ([class.access.base]/5.4), not only via
+`this`.  Access control must be anchored on the declaring class, not on
+the (more-derived) type of the object through which the member is named.
+Fails on develop: an invariant fails ("we are assuming that a name exists in
+the namespace when this function is called - identifier
+base<tag-derived>::base(this) was not found").

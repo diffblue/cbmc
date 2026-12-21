@@ -1,0 +1,7 @@
+CORE
+missing_template_member_symbol.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$

@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp98_constructor_with_only_an_ellipsis_parameter.cpp
+--cpp98
+^\[main\.assertion\.1\] line \d+ S: ellipsis constructor: SUCCESS$
+^\[main\.assertion\.2\] line \d+ E: only an ellipsis: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+typecheck_method_application converted the first argument of `S(...)' to the
+object argument ("invalid implicit conversion from 'signed int' to 'struct
+S &'").  g++ 13 and clang++ 18 accept this program, and it fails only its
+WRONG assertion.
+Fails on develop: CONVERSION ERROR ("invalid implicit conversion from
+'struct T' to 'struct S &'").

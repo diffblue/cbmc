@@ -1,0 +1,11 @@
+KNOWNBUG
+adl_with_template_rejection.cpp
+-std=c++98
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Fails on develop: CONVERSION ERROR
+("'ns::template.operator+<Type0>(reference(cpp_name(#constant=1_1,name(identifier=C),template_args(arguments=(ambiguous(type=cpp_name(name(identifier=T))))))),reference(cpp_name(#constant=1_1,name(identifier=T))))->(cpp_name(name(identifier=C),template_args(arguments=(ambiguous(type=cpp_name(name(identifier=T)))))))'
+is not static member of class 'struct ns::S'").

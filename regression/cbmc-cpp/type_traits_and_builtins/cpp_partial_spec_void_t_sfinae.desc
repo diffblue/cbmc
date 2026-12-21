@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp_partial_spec_void_t_sfinae.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ int: no ::mem -> primary: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ WithMem: ::mem -> specialization: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ int: no \.foo\(\) -> primary: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ WithMem: \.foo\(\) -> specialization: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+Classic void_t partial-specialization SFINAE (a member-type probe and an
+expression-decltype probe), also as members of a class template, N5008
+[temp.spec.partial.match]/2, [temp.deduct.general]/8: the specialization
+is selected exactly when the probed member type or expression is
+well-formed.
+Fails on develop: invariant violation in disambiguate_template_classes
+("!primary_templates.empty()").

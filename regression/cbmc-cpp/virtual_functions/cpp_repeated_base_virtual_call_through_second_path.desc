@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp_repeated_base_virtual_call_through_second_path.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ through B: SUCCESS$
+^\[main\.assertion\.2\] line \d+ through C: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [class.virtual]/2, [class.mi]/4: D has two A subobjects (through B
+and through C) sharing one virtual base V, and a virtual call of V::g
+through either reaches the final overrider D::g.  The virtual table that
+the A subobject through C points to must have the layout of C's table,
+because the conversion from C to the virtual base V reads it as one.
+g++ 13 and clang++ 18 accept this program, and it fails only its WRONG
+assertion.
+Fails on develop: PARSING ERROR at D's member `int g() const override'
+(line 29).

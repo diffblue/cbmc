@@ -1,0 +1,11 @@
+KNOWNBUG
+template_operator_overload.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+Fails on develop: CONVERSION ERROR
+("'template.operator+<Type0>(reference(cpp_name(#constant=1_1,name(identifier=S))),reference(cpp_name(#constant=1_1,name(identifier=T))))->(cpp_name(name(identifier=S)))'
+is not static member of class 'struct S'").

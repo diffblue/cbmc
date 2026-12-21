@@ -1,0 +1,11 @@
+KNOWNBUG
+using_declaration_class_body.cpp
+-std=c++98
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+Test that using declarations inside class bodies bring base class
+members into the derived class scope alongside local overloads.
+Fails on develop: CONVERSION ERROR ("found no match for symbol 'foo',
+candidates are:").

@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp98_virtual_call_candidates_from_virtual_tables.cpp
+--cpp98
+^\[main\.assertion\.1\] line \d+ final overrider: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+As the desc without suffix, verifying the program: p->f() returns 1 or 4,
+the result of the final overrider for a numpunct or a derived.  The extra
+candidates of the virtual call are infeasible, so this desc does not
+depend on the candidate list.  g++ 13 and clang++ 18 accept this program,
+and it fails only its WRONG assertion.
+Fails on develop: CONVERSION ERROR in derived::~derived(), "found no match
+for symbol '~numpunct'".

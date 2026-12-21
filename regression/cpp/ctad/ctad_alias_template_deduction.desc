@@ -1,0 +1,13 @@
+KNOWNBUG gcc-only
+ctad_alias_template_deduction.cpp
+-std=c++20
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+Class template argument deduction for an alias template (P1814R0), which g++
+10 and later and clang++ 19 and later accept.  The ill-formed variant is
+ctad_alias_template_conflicting_deduction.
+Fails on develop: "found no match for symbol 'same'".

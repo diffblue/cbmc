@@ -1,0 +1,15 @@
+CORE
+cpp_protected_base_ctor_implicit_init.cpp
+--cpp98
+^\[main\.assertion\.\d+\] line \d+ assertion d\.get\(\) == 7: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+^.*' is not accessible$
+dropped the body
+--
+A protected base constructor is accessible to a derived class
+initializing its base subobject, per class.access.base: implicit base
+initialization must be accepted.

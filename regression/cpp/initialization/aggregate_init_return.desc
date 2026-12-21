@@ -1,0 +1,10 @@
+KNOWNBUG
+aggregate_init_return.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+Fails on develop: CONVERSION ERROR ("invalid implicit conversion from
+'signed int' to 'struct S'").

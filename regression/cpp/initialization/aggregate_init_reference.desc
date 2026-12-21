@@ -1,0 +1,10 @@
+KNOWNBUG
+aggregate_init_reference.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+Fails on develop: CONVERSION ERROR ("reference must be explicitly
+initialized").

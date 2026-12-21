@@ -1,0 +1,13 @@
+KNOWNBUG
+cpp_defaulted_base_copy_ctor_odr_use.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ defaulted base copy constructor preserves value: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+dropped the body
+--
+Fails on develop: CONVERSION ERROR ("too many template arguments (expected
+1, but got 2)").

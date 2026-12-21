@@ -1,0 +1,11 @@
+KNOWNBUG
+variadic_template_args1.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+too many template arguments
+--
+Fails on develop: CONVERSION ERROR ("too many template arguments (expected
+1, but got 2)").

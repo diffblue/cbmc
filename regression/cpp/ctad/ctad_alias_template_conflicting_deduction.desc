@@ -1,0 +1,14 @@
+CORE
+ctad_alias_template_conflicting_deduction.cpp
+-std=c++20
+^EXIT=(64|1)$
+^SIGNAL=0$
+^CONVERSION ERROR$
+--
+^warning: ignoring
+--
+T cannot be deduced as both int and long, so the program is ill-formed.
+Develop rejects it for another reason: it implements no class template
+argument deduction for alias templates ("found no match for symbol 'same'"),
+which ctad_alias_template_deduction (KNOWNBUG) checks; once that is
+implemented, this test checks the rejection of the conflict.

@@ -1,0 +1,12 @@
+KNOWNBUG
+libcxx_comma_in_template_arg.cpp
+--cpp17
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+dropped the body
+--
+Comma operator in non-type template arguments not evaluated.
+Fails on develop: CONVERSION ERROR ("too many template arguments (expected
+1, but got 2)").

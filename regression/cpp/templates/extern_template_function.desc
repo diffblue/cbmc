@@ -1,0 +1,10 @@
+KNOWNBUG
+extern_template_function.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^.*error:.*$
+--
+Fails on develop: CONVERSION ERROR ("symbol 'get_ptr(signed int)' already
+declared with different type:").

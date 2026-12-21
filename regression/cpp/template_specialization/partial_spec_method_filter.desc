@@ -1,0 +1,10 @@
+KNOWNBUG
+partial_spec_method_filter.cpp
+-std=c++98
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+Test that out-of-line methods of partial specializations are not applied
+when instantiating the primary template.
+Fails on develop: CONVERSION ERROR ("class template 'S' is ambiguous").

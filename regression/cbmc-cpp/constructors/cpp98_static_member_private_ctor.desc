@@ -1,0 +1,16 @@
+KNOWNBUG
+cpp98_static_member_private_ctor.cpp
+--cpp98
+^\[main\.assertion\.1\] line \d+ static member built by private ctor: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [class.access.general]/7: an out-of-class static data member
+definition has member access and may call the class's private
+constructor; its initializer is in the scope of the class.  This is the
+shape of trace_optionst::default_options in CBMC's own
+src/goto-programs/goto_trace.cpp.
+Fails on develop: cbmc crashes during type-checking (EXIT=139).

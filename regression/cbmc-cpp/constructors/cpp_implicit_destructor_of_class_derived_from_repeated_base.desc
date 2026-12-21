@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp_implicit_destructor_of_class_derived_from_repeated_base.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ both A subobjects destroyed: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [class.dtor]/13, [class.mi]/3: E's implicit destructor destroys D and
+so both A subobjects (through B and through C).  A is an ambiguous base of
+D only for conversions, which the destructor does not need.
+Fails on develop: CONVERSION ERROR, "non-virtual base class tag-A
+inherited multiple times".

@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp_compound_assignment_to_compound_assignment_through_reference-prefix.cpp
+--cpp98
+^\[main\.assertion\.1\] line \d+ prefix increment of prefix increment: SUCCESS$
+^\[main\.assertion\.2\] line \d+ assignment to assignment: SUCCESS$
+^\[main\.assertion\.3\] line \d+ through a pointer: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [expr.pre.incr]/1, [expr.assign]/1: the results of a prefix increment
+and of an assignment or compound assignment are lvalues referring to the
+operand, so ++(++x), (x = 5) = 7 and (*p *= 2) -= 1 each update b (see
+the desc without suffix).  g++ 13 and clang++ 18 accept this program, and
+it fails only its WRONG assertion.
+Fails on develop: CONVERSION ERROR, "prefix operator error: '++(*x)' not
+an lvalue".

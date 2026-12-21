@@ -1,0 +1,17 @@
+KNOWNBUG
+inline_function_shared_by_cpp_and_c_translation_units.cpp
+--cpp98 inline_function_shared_by_cpp_and_c_translation_units-other.c
+^\[main\.assertion\.1\] line \d+ C\+\+ caller: SUCCESS$
+^\[main\.assertion\.2\] line \d+ C caller: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+conflicting function declarations
+--
+Linking rejected the two definitions of stream_position.
+Fails on develop: CONVERSION ERROR ("conflicting function declarations
+'stream_position(struct stream *)'").

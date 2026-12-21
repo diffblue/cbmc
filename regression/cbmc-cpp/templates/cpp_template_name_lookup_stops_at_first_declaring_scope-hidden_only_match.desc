@@ -1,0 +1,14 @@
+KNOWNBUG
+cpp_template_name_lookup_stops_at_first_declaring_scope-hidden_only_match.cpp
+--cpp11
+^EXIT=6$
+^SIGNAL=0$
+^CONVERSION ERROR$
+--
+^warning: ignoring
+^VERIFICATION
+--
+N5008 [basic.lookup.unqual]/2, as in the desc without suffix: ::f is hidden
+by n::f, so `f<int>(0, 0)' in n::g has no viable candidate and the program
+is ill-formed.  g++ 13 and clang++ 18 reject this program.
+Fails on develop: the program is accepted (VERIFICATION SUCCESSFUL).

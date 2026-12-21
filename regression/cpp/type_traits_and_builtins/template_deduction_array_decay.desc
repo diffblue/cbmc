@@ -1,0 +1,67 @@
+KNOWNBUG
+template_deduction_array_decay.cpp
+-std=c++98
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+Test that array types decay to pointer types during function template
+argument deduction.
+Fails on develop: CONVERSION ERROR ("function call expects function or
+function pointer as argument, but got 'irep("(\"cpp_declaration\" \"\"
+(\"cpp_declarator\" \"type\" (\"function_type\" \"\" (\"nil\")
+\"parameters\" (\"\" \"\" (\"cpp_declaration\" \"\" (\"cpp_declarator\"
+\"type\" (\"nil\") \"#source_location\" (\"nil\") \"value\" (\"nil\")
+\"name\" (\"cpp_name\" \"\" (\"name\" \"#source_location\" (\"\" \"file\"
+(\"template_deduction_array_decay.cpp\") \"line\" (\"4\")) \"identifier\"
+(\"first1\")) \"#source_location\" (\"\" \"file\"
+(\"template_deduction_array_decay.cpp\") \"line\" (\"4\"))) \"is_parameter\"
+(\"1\")) \"type\" (\"cpp_name\" \"\" (\"name\" \"#source_location\" (\"\"
+\"file\" (\"template_deduction_array_decay.cpp\") \"line\" (\"4\"))
+\"identifier\" (\"T1\")) \"#source_location\" (\"\" \"file\"
+(\"template_deduction_array_decay.cpp\") \"line\" (\"4\")))) \"\"
+(\"cpp_declaration\" \"\" (\"cpp_declarator\" \"type\" (\"nil\")
+\"#source_location\" (\"nil\") \"value\" (\"nil\") \"name\" (\"cpp_name\"
+\"\" (\"name\" \"#source_location\" (\"\" \"file\"
+(\"template_deduction_array_decay.cpp\") \"line\" (\"4\")) \"identifier\"
+(\"last1\")) \"#source_location\" (\"\" \"file\"
+(\"template_deduction_array_decay.cpp\") \"line\" (\"4\"))) \"is_parameter\"
+(\"1\")) \"type\" (\"cpp_name\" \"\" (\"name\" \"#source_location\" (\"\"
+\"file\" (\"template_deduction_array_decay.cpp\") \"line\" (\"4\"))
+\"identifier\" (\"T1\")) \"#source_location\" (\"\" \"file\"
+(\"template_deduction_array_decay.cpp\") \"line\" (\"4\")))) \"\"
+(\"cpp_declaration\" \"\" (\"cpp_declarator\" \"type\" (\"nil\")
+\"#source_location\" (\"nil\") \"value\" (\"nil\") \"name\" (\"cpp_name\"
+\"\" (\"name\" \"#source_location\" (\"\" \"file\"
+(\"template_deduction_array_decay.cpp\") \"line\" (\"4\")) \"identifier\"
+(\"first2\")) \"#source_location\" (\"\" \"file\"
+(\"template_deduction_array_decay.cpp\") \"line\" (\"4\"))) \"is_parameter\"
+(\"1\")) \"type\" (\"cpp_name\" \"\" (\"name\" \"#source_location\" (\"\"
+\"file\" (\"template_deduction_array_decay.cpp\") \"line\" (\"4\"))
+\"identifier\" (\"T2\")) \"#source_location\" (\"\" \"file\"
+(\"template_deduction_array_decay.cpp\") \"line\" (\"4\"))))))
+\"#source_location\" (\"nil\") \"value\" (\"code\" \"\" (\"code\" \"\"
+(\"typecast\" \"\" (\"constant\" \"type\" (\"bool\") \"value\" (\"true\"))
+\"type\" (\"c_bool\" \"width\" (\"8\")) \"#source_location\" (\"\" \"file\"
+(\"template_deduction_array_decay.cpp\") \"line\" (\"6\") \"function\"
+(\"my_equal\"))) \"type\" (\"empty\") \"#source_location\" (\"\" \"file\"
+(\"template_deduction_array_decay.cpp\") \"line\" (\"6\") \"function\"
+(\"my_equal\")) \"statement\" (\"return\")) \"type\" (\"empty\")
+\"#source_location\" (\"\" \"file\" (\"template_deduction_array_decay.cpp\")
+\"line\" (\"5\") \"function\" (\"my_equal\")) \"statement\" (\"block\"))
+\"name\" (\"cpp_name\" \"\" (\"name\" \"#source_location\" (\"\" \"file\"
+(\"template_deduction_array_decay.cpp\") \"line\" (\"4\")) \"identifier\"
+(\"my_equal\")) \"#source_location\" (\"\" \"file\"
+(\"template_deduction_array_decay.cpp\") \"line\" (\"4\")))) \"type\"
+(\"c_bool\" \"#source_location\" (\"\" \"file\"
+(\"template_deduction_array_decay.cpp\") \"line\" (\"4\"))) \"is_template\"
+(\"1\") \"template_type\" (\"template\" \"#source_location\" (\"\" \"file\"
+(\"template_deduction_array_decay.cpp\") \"line\" (\"3\"))
+\"template_parameters\" (\"\" \"\" (\"type\" \"type\"
+(\"template_parameter_symbol_type\" \"#source_location\" (\"\" \"file\"
+(\"template_deduction_array_decay.cpp\") \"line\" (\"3\")) \"identifier\"
+(\"template::0::T1\"))) \"\" (\"type\" \"type\"
+(\"template_parameter_symbol_type\" \"#source_location\" (\"\" \"file\"
+(\"template_deduction_array_decay.cpp\") \"line\" (\"3\")) \"identifier\"
+(\"template::0::T2\"))))) \"storage_spec\" (\"cpp_storage_spec\")
+\"member_spec\" (\"\"))")'").

@@ -1,0 +1,10 @@
+KNOWNBUG
+noexcept_spec1.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+Fails on develop: PARSING ERROR ("parse error before 'int value ( )'").

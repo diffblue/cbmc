@@ -1,0 +1,10 @@
+KNOWNBUG
+template_static_member_spec1.cpp
+-std=c++98
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+Fails on develop: CONVERSION ERROR ("expected function template
+specialization").

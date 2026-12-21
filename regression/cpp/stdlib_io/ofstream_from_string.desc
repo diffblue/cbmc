@@ -1,0 +1,15 @@
+KNOWNBUG
+ofstream_from_string.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+Compile-only: goto-cc converts a program that constructs a std::ofstream
+from a std::string, including the destructor chain of basic_ofstream and
+the locale and ios_base parts of <fstream>.  Verifying such a program does
+not finish in BMC (filebuf/locale state space), so only the conversion is
+checked.
+Fails on develop: PARSING ERROR in <type_traits> (libstdc++ 13), EXIT=1.

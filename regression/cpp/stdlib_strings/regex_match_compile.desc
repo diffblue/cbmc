@@ -1,0 +1,16 @@
+KNOWNBUG gcc-only
+regex_match_compile.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+Compile-only: goto-cc converts a program that constructs a std::regex and
+calls std::regex_match.  Verifying such a program is beyond BMC's scaling
+(the <regex> automaton's state space), so only the conversion is checked.
+gcc-only: the test targets libstdc++'s <regex>; with Apple's libc++ headers
+(Xcode 16) type-checking fails (an invalid implicit conversion in
+__mutex/mutex.h).
+Fails on develop: PARSING ERROR in <type_traits> (libstdc++ 13), EXIT=1.

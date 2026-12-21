@@ -1,0 +1,10 @@
+KNOWNBUG
+template_template_parameter.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+Test template template parameters.
+Fails on develop: an invariant fails ("declaration.declarators().size() ==
+1").

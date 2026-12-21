@@ -1,0 +1,10 @@
+KNOWNBUG
+forwarding_reference.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+Fails on develop: an invariant fails
+("can_cast_type<reference_typet>(type)").

@@ -1,0 +1,10 @@
+KNOWNBUG
+variable_template_constexpr1.cpp
+-std=c++17
+^EXIT=0$
+^SIGNAL=0$
+--
+^PARSING ERROR$
+^CONVERSION ERROR$
+--
+Fails on develop: PARSING ERROR ("parse error before '% _Yp > ;'").

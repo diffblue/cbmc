@@ -1,0 +1,27 @@
+KNOWNBUG
+cpp_member_qualified_name_member_typedef_in_member_function.cpp
+--cpp98
+^\[main\.assertion\.1\] line \d+ member function: SUCCESS$
+^\[main\.assertion\.2\] line \d+ data member: SUCCESS$
+^\[main\.assertion\.3\] line \d+ outside a member function: SUCCESS$
+^\[main\.assertion\.4\] line \d+ repeated base: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not fully type-check
+--
+N5008 [basic.lookup.qual.general]/2-3: in x.eh::get() the member-qualified
+name eh is looked up in the type of x, where it is a member typedef naming
+the base H, so the call is H::get on x's H subobject.  The same holds for a
+data member (x.eh::v), outside a member function, and for rb::i with A
+twice in D's lattice ([class.access.base]/6, [class.mi]/4).  libstdc++'s
+_Hash_code_base::_M_swap (`__x.__ebo_hash::_M_get()', used by
+std::unordered_map::swap) has this shape.  g++ 13 and clang++ 18 accept
+this program (-std=c++98), and it fails only its WRONG assertion.
+Fails on develop: CONVERSION ERROR, D is rejected with "non-virtual base
+class tag-A inherited multiple times".

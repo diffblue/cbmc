@@ -1,0 +1,12 @@
+KNOWNBUG
+catch_unknown_type.cpp
+--cpp98
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^Invariant check failed$
+dropped the body
+--
+Catch clause with unknown type name should produce a type-checking error.
+Fails on develop: an invariant fails ("expr.id() == ID_symbol").

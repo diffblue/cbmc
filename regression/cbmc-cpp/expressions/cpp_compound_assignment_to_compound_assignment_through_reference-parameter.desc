@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp_compound_assignment_to_compound_assignment_through_reference-parameter.cpp
+--cpp98
+^\[main\.assertion\.1\] line \d+ refers to the left operand: SUCCESS$
+^\[main\.assertion\.2\] line \d+ both assignments: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+address_arithmetic does not handle side_effect
+--
+N5008 [expr.assign]/1, as in the desc without suffix, through a reference
+parameter: add returns `(x += a) += c' by reference, which must refer to
+b.  The shape arises from a fold over a compound assignment operator,
+`(x += ... += v)' with two elements.  g++ 13 and clang++ 18 accept this
+program, and it fails only its WRONG assertion.
+Fails on develop: symbolic execution aborts with
+"goto_symext::address_arithmetic does not handle side_effect".

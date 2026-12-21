@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp_delete_through_second_base_with_virtual_destructor.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ through the second base: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [expr.delete]/3, /6: deleting a Z through a Y *, Y being Z's second
+base with a virtual destructor, passes the address of the most derived
+object (computed as for dynamic_cast<void *>, [expr.dynamic.cast]/8) to the
+deallocation function, so CBMC's "delete argument must have offset zero"
+check holds.
+Fails on develop: invariant violation in the C++ front end's
+convert_function ("symbol.value.get(ID_statement) == ID_block").

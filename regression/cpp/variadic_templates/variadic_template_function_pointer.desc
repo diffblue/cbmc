@@ -1,0 +1,11 @@
+KNOWNBUG
+variadic_template_function_pointer.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^error:
+^CONVERSION ERROR$
+--
+Fails on develop: CONVERSION ERROR ("ellipsis only allowed as last
+parameter").

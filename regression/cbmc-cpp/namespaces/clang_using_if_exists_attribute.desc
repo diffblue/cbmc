@@ -1,0 +1,18 @@
+KNOWNBUG gnu-extensions
+clang_using_if_exists_attribute.cpp
+--cpp98
+^\[main\.assertion\.1\] line \d+ existing name: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+A clang extension, not ISO C++ (g++ 13 rejects the program, as it does not
+implement the attribute).  clang++ 18 accepts this program, and it fails
+only its WRONG assertion.  Found while reducing an invoke_result_t failure
+with libc++ headers.
+Fails on develop: CONVERSION ERROR ("using identifier 'no_such_thing' not
+found").

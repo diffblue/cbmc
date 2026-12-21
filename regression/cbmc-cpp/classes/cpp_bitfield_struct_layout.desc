@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp_bitfield_struct_layout.cpp
+--cpp20 --pointer-check --bounds-check
+^\[main\.assertion\.1\] line \d+ bit-field-only struct has its ABI size: SUCCESS$
+^\[main\.assertion\.2\] line \d+ read bit-field through reference \(in bounds\): SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+outside object bounds.*: FAILURE
+^CONVERSION ERROR$
+--
+N5008 [class.bit]/1, [basic.align]/1: a struct whose only member is an
+`unsigned' bit-field occupies one 4-byte allocation unit, as in C, and
+reading the bit-field through a reference stays within the object.
+Fails on develop: assertion 'bit-field-only struct has its ABI size'
+fails, and --pointer-check reports "pointer outside object bounds in
+m->b" in read_ref.

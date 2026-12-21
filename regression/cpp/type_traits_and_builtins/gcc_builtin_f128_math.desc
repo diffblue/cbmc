@@ -1,0 +1,12 @@
+KNOWNBUG gcc-only
+gcc_builtin_f128_math.cpp
+-std=c++98
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+^PARSING ERROR$
+--
+The _Float128 math builtins that the libstdc++ headers use must type-check.
+Fails on develop: "symbol '__builtin_fabsf128' is unknown".

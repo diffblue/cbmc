@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp98_constructor_exception_destroys_constructed_subobjects.cpp
+--cpp98
+^\[main\.assertion\.1\] line \d+ unwound in reverse: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [except.ctor]/3: when the initialization of member t of S throws,
+the already constructed m2 and base B (and its member b) are destroyed in
+reverse order of construction before the handler runs.  g++ 13 and
+clang++ 18 accept this program, and it fails only its WRONG assertion.
+Fails on develop: invariant violation in to_symbol_expr
+("expr.id() == ID_symbol") during type-checking.

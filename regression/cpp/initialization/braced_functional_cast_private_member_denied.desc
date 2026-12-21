@@ -1,0 +1,12 @@
+KNOWNBUG
+braced_functional_cast_private_member_denied.cpp
+-std=c++11
+^EXIT=(64|1)$
+^SIGNAL=0$
+^CONVERSION ERROR$
+--
+^warning: ignoring
+--
+Fails on develop: the program is rejected with another diagnostic
+(PARSING ERROR in <initializer_list>: "parse error before 'constexpr
+initializer_list ( const_iterator'").

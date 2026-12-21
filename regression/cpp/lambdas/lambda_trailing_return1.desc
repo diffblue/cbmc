@@ -1,0 +1,9 @@
+KNOWNBUG
+lambda_trailing_return1.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Fails on develop: PARSING ERROR ("parse error before 'S && other )'").

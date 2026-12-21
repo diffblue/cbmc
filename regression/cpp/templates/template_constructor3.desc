@@ -1,0 +1,60 @@
+KNOWNBUG
+template_constructor3.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+Fails on develop: CONVERSION ERROR ("function call expects function or
+function pointer as argument, but got 'irep("(\"cpp_declaration\" \"\"
+(\"cpp_declarator\" \"type\" (\"function_type\" \"\" (\"nil\")
+\"parameters\" (\"\" \"\" (\"cpp_declaration\" \"\" (\"cpp_declarator\"
+\"type\" (\"frontend_pointer\" \"\" (\"nil\") \"#source_location\" (\"\"
+\"file\" (\"template_constructor3.cpp\") \"line\" (\"29\")) \"#reference\"
+(\"1\")) \"#source_location\" (\"nil\") \"value\" (\"nil\") \"name\"
+(\"cpp_name\" \"\" (\"name\" \"#source_location\" (\"\" \"file\"
+(\"template_constructor3.cpp\") \"line\" (\"29\")) \"identifier\" (\"r\"))
+\"#source_location\" (\"\" \"file\" (\"template_constructor3.cpp\") \"line\"
+(\"29\"))) \"is_parameter\" (\"1\")) \"type\" (\"merged_type\" \"\"
+(\"const\" \"#source_location\" (\"\" \"file\"
+(\"template_constructor3.cpp\") \"line\" (\"29\"))) \"\" (\"cpp_name\" \"\"
+(\"name\" \"#source_location\" (\"\" \"file\"
+(\"template_constructor3.cpp\") \"line\" (\"29\")) \"identifier\"
+(\"Rep2\")) \"#source_location\" (\"\" \"file\"
+(\"template_constructor3.cpp\") \"line\" (\"29\"))) \"#source_location\"
+(\"\" \"file\" (\"template_constructor3.cpp\") \"line\" (\"29\"))))))
+\"#source_location\" (\"nil\") \"value\" (\"code\" \"type\" (\"empty\")
+\"#source_location\" (\"\" \"file\" (\"template_constructor3.cpp\") \"line\"
+(\"30\") \"function\" (\"duration\")) \"statement\" (\"block\")) \"name\"
+(\"cpp_name\" \"\" (\"name\" \"#source_location\" (\"\" \"file\"
+(\"template_constructor3.cpp\") \"line\" (\"29\")) \"identifier\"
+(\"duration\")) \"#source_location\" (\"\" \"file\"
+(\"template_constructor3.cpp\") \"line\" (\"29\"))) \"method_qualifier\"
+(\"nil\") \"throw_decl\" (\"nil\")) \"type\" (\"constructor\") \"#access\"
+(\"public\") \"is_template\" (\"1\") \"template_type\" (\"template\"
+\"#source_location\" (\"\" \"file\" (\"template_constructor3.cpp\") \"line\"
+(\"28\")) \"template_parameters\" (\"\" \"\" (\"type\" \"type\"
+(\"template_parameter_symbol_type\" \"#source_location\" (\"\" \"file\"
+(\"template_constructor3.cpp\") \"line\" (\"28\")) \"identifier\"
+(\"duration::template::2::Rep2\"))) \"\" (\"type\" \"type\"
+(\"template_parameter_symbol_type\" \"#source_location\" (\"\" \"file\"
+(\"template_constructor3.cpp\") \"line\" (\"28\")) \"identifier\"
+(\"duration::template::2::anon#1\")) \"#default_value\" (\"type\" \"type\"
+(\"cpp_name\" \"\" (\"name\" \"#source_location\" (\"\" \"file\"
+(\"template_constructor3.cpp\") \"line\" (\"28\")) \"identifier\" (\"std\"))
+\"\" (\"::\" \"#source_location\" (\"\" \"file\"
+(\"template_constructor3.cpp\") \"line\" (\"28\"))) \"\" (\"name\"
+\"#source_location\" (\"\" \"file\" (\"template_constructor3.cpp\") \"line\"
+(\"28\")) \"identifier\" (\"enable_if\")) \"\" (\"template_args\"
+\"arguments\" (\"\" \"\" (\"typecast\" \"\" (\"constant\" \"type\"
+(\"bool\") \"value\" (\"true\")) \"type\" (\"c_bool\" \"width\" (\"8\"))
+\"#source_location\" (\"\" \"file\" (\"template_constructor3.cpp\") \"line\"
+(\"28\"))) \"#source_location\" (\"\" \"file\"
+(\"template_constructor3.cpp\") \"line\" (\"28\")))) \"\" (\"::\"
+\"#source_location\" (\"\" \"file\" (\"template_constructor3.cpp\") \"line\"
+(\"28\"))) \"\" (\"name\" \"#source_location\" (\"\" \"file\"
+(\"template_constructor3.cpp\") \"line\" (\"28\")) \"identifier\"
+(\"type\")) \"#source_location\" (\"\" \"file\"
+(\"template_constructor3.cpp\") \"line\" (\"28\"))))))) \"storage_spec\"
+(\"cpp_storage_spec\") \"member_spec\" (\"\" \"explicit\" (\"1\")))")'").

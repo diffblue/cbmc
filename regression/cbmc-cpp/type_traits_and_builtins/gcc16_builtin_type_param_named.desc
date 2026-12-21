@@ -1,0 +1,19 @@
+KNOWNBUG
+gcc16_builtin_type_param_named.cpp
+--cpp23
+^\[main\.assertion\.1\] line \d+ builtin param type: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+A function parameter declared with the type-yielding builtin and a name,
+`int probe(__add_rvalue_reference(_Tp) v)': the builtin's call form
+followed by a declarator name is a parameter declaration.  libstdc++ 16's
+headers use the named form (the helper of is_trivially_move_assignable_v);
+gcc16_builtin_type_param_instantiate covers the unnamed form.
+__add_rvalue_reference is a g++ 16 builtin: g++ 16.2 accepts the program,
+g++ 13 does not know the builtin.
+Fails on develop: PARSING ERROR, "parse error before ') { return v'"
+(line 3).

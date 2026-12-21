@@ -1,0 +1,9 @@
+KNOWNBUG
+constexpr_skip_stmt.cpp
+-std=c++14
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+Fails on develop: PARSING ERROR ("parse error before 'constexpr S ( int'").

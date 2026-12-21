@@ -1,0 +1,24 @@
+KNOWNBUG
+template_partial_spec_nested_template_id.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ member typedef cp resolves to int: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ partial specialization body elaborated: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ cp member has type int: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+^.*symbol .*X.* is unknown.*$
+^.*member designator index.*out of bounds.*$
+dropped the body
+--
+Class-template partial specialization keyed on a nested class-template-id
+(`base<holder<T>>`, the libstdc++ `allocator_traits<allocator<T>>` shape),
+N5008 [temp.spec.partial.match]/2.  When the member is named through a
+namespace-scope qualified-id (`base<holder<int>>::cp`), the nested template-id
+argument `holder<int>` must be elaborated so the partial specialization is
+selected (and instantiated to completion) rather than falling back to the
+body-less primary template.  [temp.inst]/2, [temp.point]/7.
+Fails on develop: CONVERSION ERROR at the typedef, "symbol 'cp' not found
+in scope 'base<tag-holder<signed_int>>::'".

@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp_partial_spec_function_type_ref_param.cpp
+--cpp11
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+^warning: ignoring
+dropped the body
+--
+N5008 [temp.deduct.type]: the partial specialization fn_traits<R(A)> over a
+function type matches int(const int &) and int(int *), with A deduced as
+const int & and int *: the parameter's reference or pointer is part of
+the type.
+`--cpp11': static_assert is a C++11 keyword.
+Fails on develop: CONVERSION ERROR, "symbol 'arity' not found in scope
+'fn_traits<(const_signed_int)->(signed_int)>::'" (the reference is lost
+and the incomplete primary template is used).

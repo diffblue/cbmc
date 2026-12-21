@@ -1,0 +1,29 @@
+KNOWNBUG
+cpp98_dynamic_cast_runtime_check.cpp
+--cpp98
+^\[main\.assertion\.1\] line \d+ cross-cast: SUCCESS$
+^\[main\.assertion\.2\] line \d+ cross-cast, deeper: SUCCESS$
+^\[main\.assertion\.3\] line \d+ downcast to an intermediate class: SUCCESS$
+^\[main\.assertion\.4\] line \d+ downcast failing: SUCCESS$
+^\[main\.assertion\.5\] line \d+ private base: SUCCESS$
+^\[main\.assertion\.6\] line \d+ no such base: SUCCESS$
+^\[main\.assertion\.7\] line \d+ null: SUCCESS$
+^\[main\.assertion\.8\] line \d+ from the second base: SUCCESS$
+^\[main\.assertion\.9\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [expr.dynamic.cast]/9-10: dynamic_cast<C *>(v) with C not a base
+of v's class yields a pointer to the C subobject of the most derived
+object, if unique and public (a down- or cross-cast), else null; a null v
+yields null (/4).  The cases cover cross-casts, a downcast to an
+intermediate class, failing downcasts, a private base, a class without
+such a base, a null operand and an operand in the second base.  g++ 13 and
+clang++ 18 accept this program, and it fails only its WRONG assertion.
+Fails on develop: CONVERSION ERROR at a cross-cast, "type mismatch on
+dynamic_cast: operand type: 'struct A *' cast type: 'struct B *'".

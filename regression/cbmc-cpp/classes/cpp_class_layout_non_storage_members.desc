@@ -1,0 +1,35 @@
+KNOWNBUG gnu-extensions
+cpp_class_layout_non_storage_members.cpp
+--cpp17 --64
+^\[main\.assertion\.\d+\] line \d+ bit-field struct with a static constexpr member: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ bit-field struct with a member alias: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ bit-field struct with a static member and a method: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static data member takes no storage: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ member typedef takes no storage: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ a static member's type does not align the class: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ offsetof skips the member alias: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ union: a member typedef does not size it: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ union: alias, static member and method take no storage: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ attributed class template with a member alias: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ alias of the instance: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ aligned class template with a member alias: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ instances as members: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ values: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ bit-field values: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [class.mem]: member typedefs, alias-declarations, static data members
+and member functions are members but not subobjects, so they take no
+storage and do not change the size, offsets or alignment of a class, union
+or class template instance.  gnu-extensions: some classes are declared
+with __attribute__((packed)) or __attribute__((aligned(16))).
+`--64': the expected values are those of the LP64 data model (the 32-bit CI
+build otherwise computes ILP32 layouts/types).
+Fails on develop: PARSING ERROR, first at `alignas(1)' (line 60), then at a
+constexpr constructor and a member function body of a class template.

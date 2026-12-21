@@ -1,0 +1,18 @@
+KNOWNBUG
+unwinding_assertions_of_same_named_functions.cpp
+--cpp98 --unwind 2 --unwinding-assertions
+^\[a::fill\(signed_int\)\.unwind\.0\] line \d+ unwinding assertion loop 0: FAILURE$
+^\[b::fill\(signed_int\)\.unwind\.0\] line \d+ unwinding assertion loop 0: FAILURE$
+^\*\* 2 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Two functions a::fill and b::fill each have a loop; with --unwind 2 both
+unwinding assertions fail, and each must be reported under a property id
+that names its goto function, as --show-loops and --unwindset do.  For C,
+function identifiers are their names, so both forms of id agree.
+Fails on develop: the property is named after the source location's
+function, `fill' for both, so only one result "[fill.unwind.0]" is reported.

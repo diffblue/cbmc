@@ -1,0 +1,13 @@
+KNOWNBUG
+member_function_template_deduction1.cpp
+-std=c++98
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+Member function templates with implicit template argument deduction.
+Fails on develop: CONVERSION ERROR
+("'S::template.foo<Type0>(cpp_name(name(identifier=T)))->(void)' is not
+static member of class 'struct S'").

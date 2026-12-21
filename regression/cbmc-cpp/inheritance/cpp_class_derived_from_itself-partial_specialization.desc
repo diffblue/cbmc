@@ -1,0 +1,16 @@
+KNOWNBUG
+cpp_class_derived_from_itself-partial_specialization.cpp
+--cpp98
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [class.derived.general]/2, as in the desc without suffix, for
+P<int &>, an instance of the partial specialization P<T &>, which is
+incomplete in its own base-specifier-list.  The error inside the
+instantiation makes the program ill-formed.  g++ 13 and clang++ 18 reject
+it.
+Fails on develop: the program is accepted (VERIFICATION SUCCESSFUL,
+EXIT=0) instead of a CONVERSION ERROR.

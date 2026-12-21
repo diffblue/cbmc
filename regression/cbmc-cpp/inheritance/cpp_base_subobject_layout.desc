@@ -1,0 +1,39 @@
+KNOWNBUG gnu-extensions
+cpp_base_subobject_layout.cpp
+--cpp17 --arch x86_64
+^\[main\.assertion\.\d+\] line \d+ POD base keeps its tail padding: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ bit-field after a POD base: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ non-POD base: member in its tail padding: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ bit-field then int in the tail padding: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ bit-field after a POD bit-field base: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ bit-field after a non-POD bit-field base: next byte: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ second base subobject aligned for the base: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ second \(POD\) base placed at dsize of a non-POD first base: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ empty base: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ bit-field run then short after a POD base: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ packed derived class keeps the base alignment \(alignas\(32\) base\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ derived \(also packed\) of an over-aligned base: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ derived from a packed base: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ packed base with an anonymous union: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ the packed base's members keep their packed offsets: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ flattened base layout keeps the base's padding between its subobjects: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ a zero-width bit-field of a flattened base keeps the base's layout: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ base at an odd offset: its zero-width bit-field is not re-applied at the absolute offset: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ members accessible: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+Invariant check failed
+dropped the body
+--
+Classes with base classes are laid out over their flattened components: base
+subobjects aligned for the base (ID_C_base_alignment), tail padding of a
+non-POD base reused, POD base tail padding kept (Itanium C++ ABI 2.4).
+The expected sizes and offsets are those of x86-64 (--arch x86_64): the
+test is not meaningful in a 32-bit configuration, and on AArch64 an unnamed
+zero-width bit-field raises the alignment of the class.
+Fails on develop: PARSING ERROR ("parse error before '__builtin_offsetof (
+D1 ,'").

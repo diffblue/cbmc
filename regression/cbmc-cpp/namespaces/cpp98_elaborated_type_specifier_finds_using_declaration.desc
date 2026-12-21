@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp98_elaborated_type_specifier_finds_using_declaration.cpp
+--cpp98
+^\[main\.assertion\.1\] line \d+ namespace function: SUCCESS$
+^\[main\.assertion\.2\] line \d+ member function: SUCCESS$
+^\[main\.assertion\.3\] line \d+ global scope: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [basic.lookup.elab]/1, [namespace.udecl]/1: an elaborated-type-
+specifier `struct timespec' in namespace n finds ::timespec through the
+using-declaration, so no new, incomplete n::timespec is declared; the
+same holds in a member function and at global scope.  Found from
+libstdc++'s __platform_semaphore::_M_try_acquire_until_impl (through
+<ctime>).  g++ 13 and clang++ 18 accept this program, and it fails only
+its WRONG assertion.
+Fails on develop: CONVERSION ERROR, "type 'struct timespec' is still
+incomplete -- cannot initialize".

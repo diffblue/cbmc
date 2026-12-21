@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp_inherited_private_base_member_5_4.cpp
+--cpp98
+^\[main\.assertion\.\d+\] line \d+ assertion base<derived>::call\(d\) == 7: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+^warning: ignoring
+dropped the body
+--
+A base class member function may name a private member it declares on an
+object of a derived type, even though that member is inaccessible as
+named through the derived type ([class.access.base]/5.4).
+Fails on develop: an invariant fails ("we are assuming that a name exists in
+the namespace when this function is called - identifier
+base<tag-derived>::call(ref_struct_tag(identifier=tag-derived)) was not
+found").

@@ -1,0 +1,8 @@
+KNOWNBUG
+is_convertible_builtin.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+Fails on develop: PARSING ERROR ("parse error before ', long ) ,'").

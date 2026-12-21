@@ -1,0 +1,27 @@
+KNOWNBUG
+cpp_string_literal_const_type.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ sizeof literal: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ explicit ctor with a std::string parameter from a literal: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ direct-init from a literal: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ std::string from __func__: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ legacy char \* from a literal: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ non-template preferred on a tie: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ const char \* beats the deprecated char \* conversion: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+does not uniquely resolve
+dropped the body
+--
+N5008 [lex.string]/1: string literals are `const char[n]' lvalues, __func__ is
+`static const char[]' ([dcl.fct.def.general]/8), sizeof of a reference type is
+the size of the referenced type ([expr.sizeof]/2), and an array bound is
+normalised to the index type so equal array types compare equal whichever way
+the bound was spelled.  The legacy string-literal-to-`char *' conversion
+(C++03 [conv.array]/2) is still accepted, ranked below every standard
+conversion.
+Fails on develop: PARSING ERROR ("parse error before 'constexpr operator
+value_type ('").

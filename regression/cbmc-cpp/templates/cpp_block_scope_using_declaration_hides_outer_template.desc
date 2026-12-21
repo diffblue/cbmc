@@ -1,0 +1,26 @@
+KNOWNBUG
+cpp_block_scope_using_declaration_hides_outer_template.cpp
+--cpp98
+^\[main\.assertion\.1\] line \d+ block-scope using-declaration: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [basic.lookup.general]/1, [basic.lookup.unqual]/2: unqualified name
+lookup stops at the first scope in which a declaration of the name is
+found, also for template names: in f, the block-scope using-declaration
+`using d::is_mi;' hides the class template s::is_mi, so `is_mi<int>(p)'
+calls d::is_mi.  libstdc++ 13's ranges::__copy_or_move, used by
+std::ranges::copy, has `using __detail::__is_move_iterator;' (a variable
+template) while the class template std::__is_move_iterator is visible
+(bits/ranges_algobase.h).  The namespace-scope case is
+cpp_template_name_lookup_stops_at_first_declaring_scope.  g++ 13 and
+clang++ 18 accept this program (-std=c++98), and it fails only its WRONG
+assertion.
+Fails on develop: invariant violation in the C++ parser's rStatement
+("Unimplemented").

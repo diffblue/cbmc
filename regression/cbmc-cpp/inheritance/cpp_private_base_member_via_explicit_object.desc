@@ -1,0 +1,16 @@
+KNOWNBUG
+cpp_private_base_member_via_explicit_object.cpp
+--cpp98
+^file .* function bad: member '.*s.*' is not accessible$
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^VERIFICATION
+dropped the body
+--
+Naming a private base member through an explicit object from a derived
+class's member function must be rejected: access is judged from the
+point of use, not from the object's static type ([class.access]).
+Fails on develop: the program is rejected with another diagnostic ("member
+'B::s($constthis)' is not accessible (noaccess)").
