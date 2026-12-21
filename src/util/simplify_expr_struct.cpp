@@ -84,8 +84,8 @@ static std::optional<std::pair<bitst, bitst>> byte_aligned_member_chain_bits(
 
 /// Whether the byte update \p update leaves the bits [\p offset, \p offset +
 /// \p width) of its operand unchanged, because none of them is in a byte that
-/// it writes.  This requires a constant offset of \p update and a value of
-/// known size.
+/// it writes.  This requires a constant offset of \p update, and a value of
+/// known size unless the bits end before the update starts.
 static bool byte_update_leaves_bits_unchanged(
   const byte_update_exprt &update,
   const bitst &offset,
@@ -97,6 +97,10 @@ static bool byte_update_leaves_bits_unchanged(
     return false;
   const std::size_t bits_per_byte = update.get_bits_per_byte();
   const bitst update_start = bytes_to_bits(*update_offset, bits_per_byte);
+  // the bits before the update are unchanged whatever the size of its value,
+  // which need not be constant, e.g., after a memcpy of non-constant size
+  if(offset + width <= update_start)
+    return true;
 
   const auto value_bits = pointer_offset_bits(update.value().type(), ns);
   if(!value_bits.has_value())
@@ -106,7 +110,7 @@ static bool byte_update_leaves_bits_unchanged(
   const bitst update_end = bytes_to_bits(
     *update_offset + bits_to_bytes_ceil(*value_bits, bits_per_byte),
     bits_per_byte);
-  return offset + width <= update_start || update_end <= offset;
+  return update_end <= offset;
 }
 
 /// The chain of members \p access with its innermost compound replaced by
@@ -352,7 +356,8 @@ simplify_exprt::simplify_member(const member_exprt &expr)
     op.id() == ID_byte_update_big_endian)
   {
     // e.g., a pointer in a struct in a union, read after another member of
-    // that struct was written
+    // that struct was written, or a member of a struct read after a copy of
+    // non-constant size into a later member
     auto unchanged_member = member_of_byte_update_operand(expr, ns);
     if(unchanged_member.has_value())
       return changed(simplify_rec(*unchanged_member));

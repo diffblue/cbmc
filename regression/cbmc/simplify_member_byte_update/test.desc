@@ -1,0 +1,15 @@
+CORE
+main.c
+--unwind 3 --unwinding-assertions --verbosity 9
+^Unwinding loop main\.0 iteration 1 file
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^Unwinding loop main\.0 iteration 2 file
+^Not unwinding loop main\.0 iteration
+--
+A copy of non-constant size into one member of a struct must not make symbolic
+execution lose the value of another member that the copy cannot overlap: the
+loop over g.n must be left after its first iteration rather than be unwound to
+the bound.

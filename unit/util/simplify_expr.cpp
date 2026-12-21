@@ -1045,3 +1045,70 @@ TEST_CASE("Simplify a member of a byte update of other bytes", "[core][util]")
       member_exprt{member_exprt{tagged_u, "s", handle_tag}, "p", int_pointer});
   }
 }
+
+TEST_CASE("Simplify a member of a byte update of a struct", "[core][util]")
+{
+  // byte operators need an architecture with a defined endianness
+  cmdlinet cmdline;
+  config.set(cmdline);
+  const namespacet &ns = empty_namespace;
+
+  // struct { unsigned n; char buf[16]; char tail; } s;
+  const unsignedbv_typet u32{32};
+  const array_typet buf_type{char_type(), from_integer(16, size_type())};
+  const struct_typet struct_type{
+    {{"n", u32}, {"buf", buf_type}, {"tail", char_type()}}};
+  const symbol_exprt s{"s", struct_type};
+  const auto buf_offset = from_integer(4, c_index_type());
+
+  // an update of buf whose size is not a constant
+  const array_typet value_type{char_type(), symbol_exprt{"size", size_type()}};
+  const symbol_exprt v{"v", value_type};
+  const byte_update_exprt update{
+    ID_byte_update_little_endian, s, buf_offset, v, config.ansi_c.char_width};
+
+  SECTION("A member that ends before the update starts")
+  {
+    REQUIRE(
+      simplify_expr(member_exprt{update, "n", u32}, ns) ==
+      member_exprt{s, "n", u32});
+  }
+
+  SECTION("A member of a member that ends before the update starts")
+  {
+    // union { struct { unsigned n; char buf[16]; char tail; } s; } u;
+    const symbol_exprt u{"u", union_typet{{{"s", struct_type}}}};
+    const byte_update_exprt union_update{
+      ID_byte_update_big_endian, u, buf_offset, v, config.ansi_c.char_width};
+    REQUIRE(
+      simplify_expr(
+        member_exprt{member_exprt{union_update, "s", struct_type}, "n", u32},
+        ns) == member_exprt{member_exprt{u, "s", struct_type}, "n", u32});
+  }
+
+  SECTION("A member that the update may overlap")
+  {
+    const member_exprt buf{update, "buf", buf_type};
+    REQUIRE(simplify_expr(buf, ns) == buf);
+    const member_exprt tail{update, "tail", char_type()};
+    REQUIRE(simplify_expr(tail, ns) == tail);
+  }
+
+  SECTION("A member that starts after an update of known size ends")
+  {
+    // straddles n and buf, so simplify_byte_update cannot split it
+    const byte_update_exprt sized_update{
+      ID_byte_update_big_endian,
+      s,
+      from_integer(2, c_index_type()),
+      symbol_exprt{"w", u32},
+      config.ansi_c.char_width};
+    REQUIRE(
+      simplify_expr(member_exprt{sized_update, "tail", char_type()}, ns) ==
+      member_exprt{s, "tail", char_type()});
+    const member_exprt n{sized_update, "n", u32};
+    REQUIRE(simplify_expr(n, ns) == n);
+    const member_exprt buf{sized_update, "buf", buf_type};
+    REQUIRE(simplify_expr(buf, ns) == buf);
+  }
+}
