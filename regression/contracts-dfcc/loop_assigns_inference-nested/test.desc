@@ -1,0 +1,18 @@
+CORE dfcc-only
+main.c
+--dfcc main --apply-loop-contracts --verbosity 10 _ --no-standard-checks
+^EXIT=10$
+^SIGNAL=0$
+^No assigns clause provided for loop main\.0 at .*\. The inferred set \{g, main::1::1::1::1::j\} might be incomplete
+^\[main.assertion.\d+\] .* g written in the inner loop: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+--
+^Skipping loop assigns inference
+^No assigns clause provided for loop main\.1
+^\[.*\.assigns\.\d+\] .*: FAILURE$
+^\[main\.loop_assigns\.\d+\] .*: FAILURE$
+--
+This test checks that the loop assigns inference runs when only an inner loop
+lacks an assigns clause, and that the inner loop havocs its inferred target g:
+the outer loop has the explicit clause `__CPROVER_assigns(i, g)`.
