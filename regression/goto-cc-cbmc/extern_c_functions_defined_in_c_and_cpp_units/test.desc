@@ -1,0 +1,23 @@
+CORE
+cpp_unit.cpp
+c_unit.c --cpp98 --signed-overflow-check
+^\[main\.assertion\.1\] line \d+ C\+\+ definition: SUCCESS$
+^\[main\.assertion\.2\] line \d+ C\+\+ definition called from C: SUCCESS$
+^\[main\.assertion\.3\] line \d+ C definition: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\[c_shift\.overflow\.\d+\] line \d+ arithmetic overflow on signed shl in x << 31: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+^\[cpp_shift\.overflow\.\d+\] .*: FAILURE$
+--
+goto-cc compiles cpp_unit.cpp, and cbmc links the goto binary with the C
+source c_unit.c (as regression/cbmc-cpp/linking/
+cpp98_extern_c_functions_defined_in_c_and_cpp_units.desc, which links two
+sources).  cpp_shift, which cpp_unit.cpp defines and c_unit.c
+declares, follows C++98's rule for 1 << 31, and c_shift, which c_unit.c
+defines, C11's.  Without the fix, cpp_shift has mode C and fails "arithmetic
+overflow on signed shl".

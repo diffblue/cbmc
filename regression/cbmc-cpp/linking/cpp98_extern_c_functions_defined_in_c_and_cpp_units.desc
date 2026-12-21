@@ -1,0 +1,26 @@
+CORE
+cpp98_extern_c_functions_defined_in_c_and_cpp_units.cpp
+cpp98_extern_c_functions_defined_in_c_and_cpp_units-c_unit.c --cpp98 --signed-overflow-check
+^\[main\.assertion\.1\] line \d+ C\+\+ definition: SUCCESS$
+^\[main\.assertion\.2\] line \d+ C\+\+ definition called from C: SUCCESS$
+^\[main\.assertion\.3\] line \d+ C definition: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\[c_shift\.overflow\.\d+\] line \d+ arithmetic overflow on signed shl in x << 31: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+^\[cpp_shift\.overflow\.\d+\] .*: FAILURE$
+--
+cbmc links the C unit first: it links its source files in the order of
+their names, so either order on the command line does that
+(goto-cc-cbmc/extern_c_functions_defined_in_c_and_cpp_units links in both
+orders).  cpp_shift, which the C++ unit defines and the C unit declares,
+follows C++98's rule for 1 << 31, and c_shift, which the C unit defines,
+C11's.  Without the fix, cpp_shift has mode C, and the linked symbol keeps
+the mode of the first declaration (src/linking/linking.cpp), so it would
+follow C's rule even with mode cpp for the C++ definition.  Natively (gcc
+13 and 14 and clang 18 and 20 -std=c11 for the C unit, linked with the
+matching g++ or clang++ -std=c++98) only the WRONG assertion fails.

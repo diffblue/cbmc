@@ -1,0 +1,21 @@
+CORE
+cpp98_shift_in_main_and_extern_c_functions.cpp
+--cpp98 --signed-overflow-check
+^\[main\.assertion\.1\] line \d+ main: SUCCESS$
+^\[main\.assertion\.2\] line \d+ extern C: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+^\[(main|g|h)\.overflow\.\d+\] .*: FAILURE$
+--
+C++98 [expr.shift]/2 defines 1 << 31, and CBMC does not report it in a
+function with C++ language linkage; main, g and h are C++ functions too.
+Without the fix they have mode C, and goto_check_ct::integer_overflow_check
+applies C11's rule (the default C standard): "arithmetic overflow on
+signed shl in x << 31" fails in main, g and h.  g++ 13 and 14 and clang++
+18 and 20 (-std=c++98) fail only the WRONG assertion.
