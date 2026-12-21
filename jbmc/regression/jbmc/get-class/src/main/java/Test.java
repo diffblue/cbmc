@@ -85,6 +85,20 @@ public class Test {
     assert i.getClass() == I.class;
   }
 
+  public static void objectReceiver() {
+    Object o = new Object();
+    assert o.getClass() == Object.class;
+    assert new Object().getClass() == o.getClass();
+    assert new A(1).getClass() != o.getClass();
+    assert o.getClass().getName().equals("java.lang.Object");
+  }
+
+  public static void nondetObject(Object o) {
+    if(o == null)
+      return;
+    assert o.getClass() == o.getClass();
+  }
+
   public static void array() {
     String[] a = new String[0];
     assert a.getClass() == a.getClass();
