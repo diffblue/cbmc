@@ -167,6 +167,23 @@ static std::ostream &format_rec(std::ostream &os, const ternary_exprt &src)
   return os;
 }
 
+/// This formats the bits of a constant of bit-vector type: the 0/1 bit
+/// pattern, starting with the bit that has the highest index, in vector
+/// notation [...] to avoid confusion with decimal numbers.
+static std::ostream &
+format_bit_pattern(std::ostream &os, const constant_exprt &src)
+{
+  auto width = to_bitvector_type(src.type()).get_width();
+  std::string result;
+  result.reserve(width + 2);
+  auto &value = src.get_value();
+  result += '[';
+  for(std::size_t i = 0; i < width; i++)
+    result += get_bvrep_bit(value, width, width - i - 1) ? '1' : '0';
+  result += ']';
+  return os << result;
+}
+
 /// This formats a constant
 static std::ostream &format_rec(std::ostream &os, const constant_exprt &src)
 {
@@ -184,22 +201,18 @@ static std::ostream &format_rec(std::ostream &os, const constant_exprt &src)
   else if(
     type == ID_unsignedbv || type == ID_signedbv || type == ID_c_bool ||
     type == ID_c_bit_field)
-    return os << *numeric_cast<mp_integer>(src);
+  {
+    if(const auto value = numeric_cast<mp_integer>(src))
+      return os << *value;
+    // A bit-field whose underlying type is an enumeration tag has no
+    // numerical interpretation without a namespace, which would give the
+    // signedness of the enumeration's underlying type.
+    return format_bit_pattern(os, src);
+  }
   else if(type == ID_bv)
   {
     // These do not have a numerical interpretation.
-    // We'll print the 0/1 bit pattern, starting with the bit
-    // that has the highest index. We use vector notation
-    // [...] to avoid confusion with decimal numbers.
-    auto width = to_bv_type(src.type()).get_width();
-    std::string result;
-    result.reserve(width + 2);
-    auto &value = src.get_value();
-    result += '[';
-    for(std::size_t i = 0; i < width; i++)
-      result += get_bvrep_bit(value, width, width - i - 1) ? '1' : '0';
-    result += ']';
-    return os << result;
+    return format_bit_pattern(os, src);
   }
   else if(
     type == ID_integer || type == ID_natural || type == ID_rational ||
