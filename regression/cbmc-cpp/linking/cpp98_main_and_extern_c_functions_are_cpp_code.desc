@@ -1,0 +1,22 @@
+CORE
+cpp98_main_and_extern_c_functions_are_cpp_code.cpp
+--show-symbol-table
+activate-multi-line-match
+^Symbol\.+: main\nPretty name\.+: [^\n]*\nModule\.+: cpp98_main_and_extern_c_functions_are_cpp_code\nBase name\.+: main\nMode\.+: cpp$
+^Symbol\.+: g\nPretty name\.+: [^\n]*\nModule\.+: cpp98_main_and_extern_c_functions_are_cpp_code\nBase name\.+: g\nMode\.+: cpp$
+^Symbol\.+: g::x\nPretty name\.+: [^\n]*\nModule\.+: cpp98_main_and_extern_c_functions_are_cpp_code\nBase name\.+: x\nMode\.+: cpp$
+^Symbol\.+: h\nPretty name\.+: [^\n]*\nModule\.+: cpp98_main_and_extern_c_functions_are_cpp_code\nBase name\.+: h\nMode\.+: cpp$
+^Symbol\.+: h::y\nPretty name\.+: [^\n]*\nModule\.+: cpp98_main_and_extern_c_functions_are_cpp_code\nBase name\.+: y\nMode\.+: cpp$
+^Symbol\.+: v\nPretty name\.+: [^\n]*\nModule\.+: cpp98_main_and_extern_c_functions_are_cpp_code\nBase name\.+: v\nMode\.+: cpp$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+The symbols of main, of the functions with C language linkage g and h, of
+their parameters and of the variable v have mode cpp: they are C++ code
+(N5008 [dcl.link]/1).  Their names stay undecorated (g, h, main), which is
+how a name with C language linkage is represented and how main is named.
+Without the fix they have mode C, so every analysis that is keyed on a
+function's mode applies C's rules to them
+(cpp98_shift_in_main_and_extern_c_functions.desc).
