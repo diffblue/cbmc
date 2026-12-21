@@ -1,0 +1,15 @@
+CORE
+branch.c
+--interval-analysis
+^EXIT=0$
+^SIGNAL=0$
+^\s+ASSUME 5 ≤ main::1::x( //.*)?$
+^\s+ASSIGN main#return_value := 0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Guards against the "SET_RETURN_VALUE must be removed before analysis"
+invariant failure: --interval-analysis ran the interval analysis without
+removing returns. The analysis result after the branch is written to the
+output as an assumption, and the output has returns removed.
