@@ -14,6 +14,8 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/symbol.h>
 
 class code_blockt; // IWYU pragma: keep
+class java_class_typet;
+class namespacet;
 class select_pointer_typet;
 class symbol_table_baset;
 struct java_object_factory_parameterst;
@@ -135,6 +137,56 @@ struct main_function_resultt
 ///   boolean isEnum);
 /// \return Class initializer method's symbol name.
 irep_idt get_java_class_literal_initializer_signature();
+
+/// Get the String literal holding the name of class \p class_id, which is
+/// passed to the initializer of its class literal (see
+/// \ref get_java_class_literal_initializer_signature).
+/// \param class_id: class identifier
+/// \param symbol_table: global symbol table, to which the String literal is
+///   added if it does not exist yet
+/// \param string_refinement_enabled: true if --refine-strings is enabled
+/// \return the String literal symbol
+symbol_exprt get_or_create_class_name_literal(
+  irep_idt class_id,
+  symbol_table_baset &symbol_table,
+  bool string_refinement_enabled);
+
+/// Get the arguments, other than `this`, of the initializer of a class
+/// literal (see \ref get_java_class_literal_initializer_signature): the
+/// name of the class, then isAnnotation, isArray, isInterface, isSynthetic,
+/// isLocalClass, isMemberClass and isEnum. isLocalClass and isMemberClass are
+/// nondeterministic, the other flags are determined by \p class_type and
+/// \p is_array.
+/// \param class_type: the class
+/// \param is_array: whether the class is an array type
+/// \param name: the name of the class (a String)
+/// \param source_location: source location of the nondeterministic flags
+/// \return the arguments
+exprt::operandst java_class_literal_initializer_arguments(
+  const java_class_typet &class_type,
+  bool is_array,
+  exprt name,
+  const source_locationt &source_location);
+
+/// Append to \p code the initialisation of the class literal
+/// \p class_literal: assign it a zero-initialised object, as before a
+/// constructor call, then call \p initializer with the address of
+/// \p class_literal and \p arguments.
+/// \param class_literal: class literal symbol
+/// \param initializer: initializer of class literals (see
+///   \ref get_java_class_literal_initializer_signature)
+/// \param arguments: arguments of \p initializer other than `this` (see
+///   \ref java_class_literal_initializer_arguments)
+/// \param ns: namespace
+/// \param message_handler: message handler
+/// \param [out] code: code block to append to
+void java_initialize_class_literal(
+  const symbol_exprt &class_literal,
+  const symbolt &initializer,
+  exprt::operandst arguments,
+  const namespacet &ns,
+  message_handlert &message_handler,
+  code_blockt &code);
 
 /// Figures out the entry point of the code to verify
 main_function_resultt get_main_symbol(
