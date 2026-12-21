@@ -1,0 +1,16 @@
+CORE
+signed_shift_negative.cpp
+--cpp20 --undefined-shift-check --signed-overflow-check
+^\[main\.assertion\.1\] line \d+ -1 << 1 is -2: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+shift operand is negative
+arithmetic overflow on signed shl
+--
+C++20 (N5008 [expr.shift]/2) defines the left shift of a negative value: -1
+<< 1 is -2. g++ 13 and 14 and clang++ 18 and 20 with -std=c++20
+-fsanitize=undefined report nothing. The checks of the shift distance
+remain.

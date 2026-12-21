@@ -15,7 +15,6 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/array_name.h>
 #include <util/bitvector_expr.h>
 #include <util/c_types.h>
-#include <util/config.h>
 #include <util/cprover_prefix.h>
 #include <util/expr_util.h>
 #include <util/find_symbols.h>
@@ -37,6 +36,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <analyses/local_bitvector_analysis.h>
 #include <ansi-c/c_expr.h>
+#include <ansi-c/signed_left_shift.h>
 #include <langapi/language.h>
 #include <langapi/mode.h>
 
@@ -625,7 +625,11 @@ void goto_check_ct::undefined_shift_check(
       expr,
       guard);
 
-    if(op_type.id() == ID_signedbv && expr.id() == ID_shl)
+    // a left shift of a negative value is undefined unless the standard
+    // defines it for every value (C++20 and later), see signed_left_shiftt
+    if(
+      op_type.id() == ID_signedbv && expr.id() == ID_shl &&
+      signed_left_shift_rule(mode) != signed_left_shiftt::ALL_VALUES)
     {
       binary_relation_exprt inequality(
         expr.op(), ID_ge, from_integer(0, op_type));
@@ -965,13 +969,10 @@ void goto_check_ct::integer_overflow_check(
   }
   else if(expr.id() == ID_shl)
   {
-    // Since C++20 ([expr.shift]/2, P1236R1), E1 << E2 is the value congruent
-    // to E1 * 2^E2 modulo 2^N for every E1: a signed left shift does not
-    // overflow.
-    if(
-      type.id() == ID_signedbv &&
-      (mode != ID_cpp ||
-       config.cpp.cpp_standard < configt::cppt::cpp_standardt::CPP20))
+    // the left shift of a signed value overflows when the standard defines
+    // it only for some values, see signed_left_shiftt
+    const signed_left_shiftt rule = signed_left_shift_rule(mode);
+    if(type.id() == ID_signedbv && rule != signed_left_shiftt::ALL_VALUES)
     {
       const auto &shl_expr = to_shl_expr(expr);
       const auto &op = shl_expr.op();
@@ -1016,34 +1017,11 @@ void goto_check_ct::integer_overflow_check(
 
       const exprt op_ext_shifted = shl_exprt(op_ext, distance);
 
-      // The semantics of signed left shifts are contentious for the case
-      // that a '1' is shifted into the signed bit.
-      // Assuming 32-bit integers, 1<<31 is implementation-defined
-      // in ANSI C and C++98, but is explicitly undefined by C99,
-      // C11, C17, C23 and C++11. C++14 and C++17 ([expr.shift]/2, CWG1457)
-      // define it, as E1 * 2^E2 is representable in the corresponding
-      // unsigned type.
-      bool allow_shift_into_sign_bit = true;
-
-      if(mode == ID_C)
-      {
-        if(
-          config.ansi_c.c_standard == configt::ansi_ct::c_standardt::C99 ||
-          config.ansi_c.c_standard == configt::ansi_ct::c_standardt::C11 ||
-          config.ansi_c.c_standard == configt::ansi_ct::c_standardt::C17 ||
-          config.ansi_c.c_standard == configt::ansi_ct::c_standardt::C23)
-        {
-          allow_shift_into_sign_bit = false;
-        }
-      }
-      else if(mode == ID_cpp)
-      {
-        if(config.cpp.cpp_standard == configt::cppt::cpp_standardt::CPP11)
-          allow_shift_into_sign_bit = false;
-      }
-
+      // the top bits of the exact result that must be zero: those beyond
+      // the unsigned type, or those beyond the value bits of the signed type
       const unsigned number_of_top_bits =
-        allow_shift_into_sign_bit ? op_width : op_width + 1;
+        rule == signed_left_shiftt::NON_NEGATIVE_FITS_UNSIGNED ? op_width
+                                                               : op_width + 1;
 
       const exprt top_bits = extractbits_exprt(
         op_ext_shifted,

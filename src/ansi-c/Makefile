@@ -57,6 +57,7 @@ SRC = allocate_objects.cpp \
       literals/unescape_string.cpp \
       padding.cpp \
       preprocessor_line.cpp \
+      signed_left_shift.cpp \
       type2name.cpp \
       # Empty last line
 
