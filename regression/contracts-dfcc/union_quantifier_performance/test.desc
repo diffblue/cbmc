@@ -1,4 +1,4 @@
-CORE dfcc-only smt-backend
+CORE dfcc-only smt-backend z3
 main.c
 --dfcc harness --replace-call-with-contract stub _ --slice-formula --z3
 ^VERIFICATION SUCCESSFUL$

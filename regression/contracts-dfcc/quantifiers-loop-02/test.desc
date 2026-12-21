@@ -1,4 +1,4 @@
-CORE smt-backend broken-cprover-smt-backend thorough-smt-backend dfcc-only
+CORE smt-backend broken-cprover-smt-backend thorough-smt-backend dfcc-only z3
 main.c
 --dfcc main --apply-loop-contracts _ --z3
 ^EXIT=0$
