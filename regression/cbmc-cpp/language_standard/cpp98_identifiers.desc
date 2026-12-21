@@ -1,0 +1,13 @@
+CORE
+cpp98_identifiers.cpp
+--cpp98
+^\[main\.assertion\.1\] line \d+ C\+\+11 keywords are identifiers: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+The scanner flag for C23 keywords, which the C++ front end did not set, was
+uninitialised: whether nullptr and the others were keywords in C++98
+depended on memory contents (valgrind reports the uninitialised read).

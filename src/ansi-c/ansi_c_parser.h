@@ -27,19 +27,7 @@ public:
   ansi_c_parse_treet parse_tree;
 
   explicit ansi_c_parsert(message_handlert &message_handler)
-    : parsert(message_handler),
-      tag_following(false),
-      asm_block_following(false),
-      parenthesis_counter(0),
-      mode(modet::NONE),
-      cpp98(false),
-      cpp11(false),
-      for_has_scope(false),
-      ts_18661_3_Floatn_types(false),
-      __float128_is_keyword(false),
-      float16_type(false),
-      bf16_type(false),
-      fp16_type(false)
+    : parsert(message_handler)
   {
     // set up global scope
     scopes.clear();
@@ -52,27 +40,30 @@ public:
   }
 
   // internal state of the scanner
-  bool tag_following;
-  bool asm_block_following;
-  unsigned parenthesis_counter;
+  bool tag_following = false;
+  bool asm_block_following = false;
+  unsigned parenthesis_counter = 0;
   std::string string_literal;
   std::list<exprt> pragma_pack;
 
   typedef configt::ansi_ct::flavourt modet;
-  modet mode;
+  modet mode = modet::NONE;
 
   // recognize C++98, C++11, C17, C23 keywords
-  bool cpp98, cpp11, c17, c23;
+  bool cpp98 = false;
+  bool cpp11 = false;
+  bool c17 = false;
+  bool c23 = false;
 
   // in C99 and upwards, for(;;) has a scope
-  bool for_has_scope;
+  bool for_has_scope = false;
 
   // ISO/IEC TS 18661-3:2015
-  bool ts_18661_3_Floatn_types;
-  bool __float128_is_keyword;
-  bool float16_type;
-  bool bf16_type;
-  bool fp16_type;
+  bool ts_18661_3_Floatn_types = false;
+  bool __float128_is_keyword = false;
+  bool float16_type = false;
+  bool bf16_type = false;
+  bool fp16_type = false;
 
   typedef ansi_c_identifiert identifiert;
   typedef ansi_c_scopet scopet;
