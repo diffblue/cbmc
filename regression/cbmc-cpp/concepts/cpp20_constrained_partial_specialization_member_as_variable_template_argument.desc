@@ -1,0 +1,25 @@
+KNOWNBUG
+cpp20_constrained_partial_specialization_member_as_variable_template_argument.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ class template argument: SUCCESS$
+^\[main\.assertion\.2\] line \d+ variable template argument: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [temp.spec.partial.match]/1, [temp.constr.decl], [temp.arg.type]:
+impl<int, long> selects the constrained partial specialization, whose `type'
+is long; that type is a valid argument of a class template and of a
+variable template.  The specialization's written argument list <T1, T2> is
+matched against the completed list <int, long, 1>.  Reduced from
+libstdc++ 16's `is_same_v<common_reference_t<int &, long &>, long>' (see
+cpp20_common_reference_int_lvalue_rvalue).  The -defaulted_parameter
+variant covers a satisfied, an unsatisfied and the primary case.  g++ 13
+and clang++ 18 accept the program, and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR at the end of the constrained partial
+specialization (line 21).

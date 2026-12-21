@@ -1,0 +1,19 @@
+KNOWNBUG libstdcxx
+cpp20_defaulted_spaceship_declares_equality.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ == and != from the defaulted <=>: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [class.compare.default]/4: a class that declares no operator== gets an
+implicit, defaulted operator== for each defaulted operator<=> ([class.eq]/3:
+memberwise ==).  `a == b' uses it, and `a != c' is rewritten to !(a == c)
+([over.match.oper]/3.4).  The user-declared operator== of R suppresses the
+implicit one.  This variant uses libstdc++'s <compare>.
+Fails on develop: PARSING ERROR in <type_traits>.

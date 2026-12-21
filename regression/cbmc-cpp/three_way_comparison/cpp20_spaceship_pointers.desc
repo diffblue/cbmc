@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp20_spaceship_pointers.cpp
+--cpp20
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ less: SUCCESS$
+^\[main\.assertion\.2\] line \d+ equal: SUCCESS$
+^\[main\.assertion\.3\] line \d+ greater: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+found no match for symbol
+dropped the body
+--
+N5008 [expr.spaceship]/6: three-way comparison of pointers yields
+std::strong_ordering, also when it initializes an auto variable in an if
+statement with initializer whose value is returned as strong_ordering.  This
+is the shape of libstdc++ 16's _Bit_iterator_base::operator<=>, used by
+std::vector<bool>.  Non-vacuous: the last assertion is deliberately wrong and
+must FAIL.
+Fails on develop: PARSING ERROR in <type_traits>.

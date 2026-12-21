@@ -1,0 +1,15 @@
+KNOWNBUG
+cpp20_ctad_guide_array_reference.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ deduction guide preserves array reference: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.deduct.call]/2-3: no decay against a reference parameter;
+for a forwarding reference an lvalue argument deduces `lvalue reference
+to A` -- here R = int(&)[3], preserved by the guide's alias.
+Fails on develop: CONVERSION ERROR ("found no match for symbol 'holder',
+candidates are:").

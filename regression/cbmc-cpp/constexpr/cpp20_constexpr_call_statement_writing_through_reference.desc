@@ -1,0 +1,17 @@
+CORE
+cpp20_constexpr_call_statement_writing_through_reference.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ write through reference argument: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [stmt.expr]/1, [dcl.constexpr]: a call statement in a constexpr
+function may modify an object through a reference argument, so f() is 2
+and so is `constexpr int v = f()'.  The test checks only the value, which
+is the same whether v is initialized at compile time or at run time.  The
+last assertion is WRONG and must fail.

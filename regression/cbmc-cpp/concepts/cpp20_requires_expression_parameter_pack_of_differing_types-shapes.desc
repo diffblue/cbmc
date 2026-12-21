@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp20_requires_expression_parameter_pack_of_differing_types-shapes.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ two parameters: SUCCESS$
+^\[main\.assertion\.2\] line \d+ pack, simple requirement: SUCCESS$
+^\[main\.assertion\.3\] line \d+ pack, compound requirement: SUCCESS$
+^\[main\.assertion\.4\] line \d+ pack by value, empty pack: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [expr.prim.req.general]/4, [temp.variadic]/9: requires-expression
+parameter packs by forwarding reference and by value, in simple and
+compound requirements, including an empty pack.  The pack of differing
+element types is in
+cpp20_requires_expression_parameter_pack_of_differing_types.  g++ 13 and
+clang++ 18 accept this program, and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR at the first assertion,
+`k_long2<int &, long>' (line 33).

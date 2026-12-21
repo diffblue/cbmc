@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp20_lambda_closure_in_variable_template_specialization.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ closure in variable template: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [expr.prim.lambda.closure]/1, /4: a lambda in a variable template's
+initializer has a closure type per specialization, and its function call
+operator is defined in that specialization; here fits<base<int>::U> is
+instantiated from a static member of base<int>, and F is bound in the
+closure's body.  This is the shape of libc++'s __fits_in_tail_padding in
+<expected>.  Non-vacuous: the last assertion is deliberately wrong and must
+FAIL.
+
+Fails on develop: PARSING ERROR at the lambda in the variable template's
+initializer (first "parse error before '[ ] ( )'", line 8).

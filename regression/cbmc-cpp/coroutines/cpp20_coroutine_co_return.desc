@@ -1,0 +1,17 @@
+KNOWNBUG libstdcxx
+cpp20_coroutine_co_return.cpp
+--cpp20
+^\[unsupported\.1\] file cpp20_coroutine_co_return\.cpp line \d+ coroutines are not supported: coro\(\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+dropped the body
+--
+A coroutine with co_return, its promise type from libstdc++'s <coroutine>.
+Coroutines are not supported, so the call of coro() must fail the property
+that says so rather than run the coroutine as an ordinary function.  The
+libstdcxx tag: the test includes libstdc++'s <coroutine>.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits> (the fold
+expression in invoke_result's static_assert).

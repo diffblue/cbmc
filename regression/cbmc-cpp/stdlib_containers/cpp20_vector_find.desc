@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp20_vector_find.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ element 2 is found: SUCCESS$
+^\[main\.assertion\.2\] line \d+ found element has the searched value: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^.*is unknown.*$
+^CONVERSION ERROR$
+^.*no body for callee.*$
+dropped the body
+--
+std::find over a populated std::vector.  The iterator instance's member
+functions are instantiated on demand ([iterator.concepts.general],
+[temp.inst]/2, [dcl.typedef]): the C++20 iterator_concept member alias is
+only instantiated when used, and the iterator keeps its operator*, operator++
+and comparison members.  The negative patterns guard against an iterator
+without methods ("no body for callee") and against a vacuous pass; the
+assertion-SUCCESS lines require the search result to be checked exactly.
+Fails on develop: PARSING ERROR in <type_traits>.

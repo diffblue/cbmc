@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp20_apple_libcxx_basic.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ vector size: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ string size: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ optional has value: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^PARSING ERROR$
+^CONVERSION ERROR$
+^.*is unknown.*$
+dropped the body
+--
+Basic STL headers (<optional>, <string>, <vector>) with the system standard
+library (libc++ on macOS).  Symex executes the real containers: their member
+typedefs are complete ([temp.inst]/2, [dcl.typedef]), and in-class
+static-member initializers that read class-local typedefs or siblings are
+evaluated in the complete-class context ([class.mem.general]/9) rather than
+being nondeterministic.
+Fails on develop: PARSING ERROR in <type_traits>.

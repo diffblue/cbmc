@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp20_ctad_ctor_array_decay.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ ctor CTAD decays ref-array member: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [over.match.class.deduct]/1.1 + [temp.deduct.call]/2: the constructor
+wrap(I i, int) yields a hypothetical deduction guide, and for its by-value
+parameter `I i' an argument of type int(&)[1] decays to int*, so
+`wrap(base_, 1)' deduces wrap<int*>, not wrap<int[1]>.  This is the shape of
+the ranges pipe's counted_iterator(base_, count_) with base_ of type
+int(&)[1].
+
+Fails on develop: invariant violation, "struct member must not be of code
+type" (EXIT=134).

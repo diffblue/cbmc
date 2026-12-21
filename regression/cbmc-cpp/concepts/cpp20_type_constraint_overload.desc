@@ -1,0 +1,28 @@
+KNOWNBUG
+cpp20_type_constraint_overload.cpp
+--cpp20
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ type-constraint overloads: SUCCESS$
+^\[main\.assertion\.2\] line \d+ requires-clause overloads: SUCCESS$
+^\[main\.assertion\.3\] line \d+ qualified concept: SUCCESS$
+^\[main\.assertion\.4\] line \d+ standard concepts: SUCCESS$
+^\[main\.assertion\.5\] line \d+ type-constraint with arguments: SUCCESS$
+^\[main\.assertion\.6\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not fully type-check
+dropped the body
+--
+N5008 [temp.param]/9 (a type-constraint introduces C<T>), [temp.constr.decl]/3,
+[over.match.viable]: overloads that differ only in a type-constraint (plain,
+qualified, a standard concept, or with its own arguments) or in a
+requires-clause are each selected for their own argument type, whichever is
+declared first.  Non-vacuous: the last assertion is deliberately wrong and
+must FAIL.
+
+Fails on develop: PARSING ERROR in <type_traits> (first at
+integral_constant's 'constexpr operator value_type (').

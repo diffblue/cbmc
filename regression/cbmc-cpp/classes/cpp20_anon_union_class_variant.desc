@@ -1,0 +1,16 @@
+KNOWNBUG
+cpp20_anon_union_class_variant.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ variant member accessible: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Anonymous union with a class-type variant member that has a base: the
+class builds, and the variant member is visible and assignable (N5008
+[class.union.anon]/1, POD-ness is not required).  The shape of libc++'s
+__optional_destruct_base, used by <map>.
+
+Fails on develop: CONVERSION ERROR, invalid initializer '__null_state_'.

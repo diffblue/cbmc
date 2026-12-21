@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp20_requires_static_call_atom.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ null pointer constant selected: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.constr.decl]/1, [temp.constr.atomic]/3, [expr.const]: the
+constrained constructor's requires-clause calls the constexpr static member
+function template ok<U2>(), whose body uses the enclosing class's parameter
+T2.  ok<int>() of pr<nodet *> is false, so the candidate is not viable and
+pr(const T2 &) converts the literal 0 as a null pointer constant
+([conv.ptr]/1).  Header-free; cpp20_requires_class_param_atom is the
+inline-atom variant.
+Fails on develop: PARSING ERROR at the end of class template pr (line 41).

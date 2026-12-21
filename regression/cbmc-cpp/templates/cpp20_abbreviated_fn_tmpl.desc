@@ -1,0 +1,13 @@
+CORE
+cpp20_abbreviated_fn_tmpl.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ abbreviated fn tmpl: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+C++20 abbreviated function template (N5008 [dcl.fct]): int add(auto a, auto b)
+is a function template with one invented type template parameter per auto
+parameter, and add(1, 2) returns 3.

@@ -1,0 +1,12 @@
+KNOWNBUG
+cpp20_numbers_basic.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ pi: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+dropped the body
+--
+Fails on develop: PARSING ERROR ("parse error before 'constexpr operator
+value_type ('").

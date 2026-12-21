@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp20_conversion_template_constraint.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ constrained templated conversion operator: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+^.*is unknown.*$
+dropped the body
+--
+N5008 [temp.deduct.general]/5, [temp.deduct.conv], [temp.constr.decl]: a
+conversion-function template whose associated constraints
+(requires-clause) are not satisfied by the deduced arguments is removed
+from the candidate set. Models libstdc++'s __max_size_type /
+__max_diff_type, whose templated conversion operators are constrained to
+integral destination types.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits> (included
+via <concepts>).

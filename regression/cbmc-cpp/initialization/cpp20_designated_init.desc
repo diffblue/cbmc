@@ -1,0 +1,13 @@
+KNOWNBUG
+cpp20_designated_init.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ x: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ y: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ z: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Fails on develop: PARSING ERROR ("parse error before '. x = 1'").

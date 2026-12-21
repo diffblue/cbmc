@@ -1,0 +1,25 @@
+KNOWNBUG
+cpp20_nested_function_template_no_body.cpp
+--cpp20 --object-bits 11
+^\[main\.assertion\.1\] line \d+ nested template helper body: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+no body for callee
+dropped the body
+--
+N5008 [temp.inst]/5, [temp.point]/1: an odr-used function template
+specialization is implicitly instantiated, including its definition, so a
+call to it must reach a real body.  A reduced, header-free model of
+the libstdc++ std::get<0> chain (std::get -> std::__get_helper ->
+_Tuple_impl::_M_head); returns 42 under a conforming compiler (verified
+g++).  __get_helper's non-deduced trailing parameter pack _Tail is empty for
+__get_helper<0>, so the body qualifier _Tuple_impl<__i, int, _Tail...> is
+_Tuple_impl<__i, int> and the inherited _M_head is found.  Non-vacuous:
+assertion 2 (a wrong value) must FAIL.
+Fails on develop: CONVERSION ERROR, "base type is incomplete" at tuple's
+base _Tuple_impl<0, _Elements...>.

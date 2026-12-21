@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp20_optional_basic.cpp
+--cpp20 --show-goto-functions
+^EXIT=0$
+^SIGNAL=0$
+^.*std::(__1::)?optional<signed_int>::optional\(this,rref_signed_int\).*$
+--
+^CONVERSION ERROR$
+^PARSING ERROR$
+dropped the body
+--
+C++20 std::optional copy-initialization from a value
+(std::optional<int> o = 42;): the front end selects std::optional's
+converting constructor optional(_Up&&) and constructs the contained value.
+Checked at the goto-program level rather than via full BMC: a correctly
+elaborated std::optional<int> pulls in the whole _Optional_base /
+_Optional_payload instantiation graph, which exceeds symbolic-execution
+memory limits.  The pattern confirms that the converting constructor is
+called with the int&& value.
+Fails on develop: PARSING ERROR in <type_traits>.

@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp20_requires_trait_value_atom.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ second is null: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.constr.atomic]/1, 3: the atomic constraint
+is_constructible<T, U>::value, a static constexpr bool member of a trait
+class, is false for T = nodet *, U = int, so the forwarding constructor is
+not viable and `prt<nodet *>(0)' uses the const-ref constructor, for which
+the literal 0 is a null pointer constant ([conv.ptr]/1).  This is the shape
+of libstdc++'s std::map, whose _M_get_insert_*_pos return
+pair<_Base_ptr, _Base_ptr>(0, __y).
+Fails on develop: PARSING ERROR at the template-head of the forwarding
+constructor (line 33).

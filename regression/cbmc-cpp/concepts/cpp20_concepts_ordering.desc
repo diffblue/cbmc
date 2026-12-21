@@ -1,0 +1,13 @@
+KNOWNBUG
+cpp20_concepts_ordering.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ non-pointer: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pointer to non-integral: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pointer to integral: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+dropped the body
+--
+Fails on develop: PARSING ERROR ("parse error before 'category < T >'").

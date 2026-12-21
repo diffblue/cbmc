@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp20_nttp_string.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ class NTTP: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+C++20 class-type non-type template parameter with a parenthesized argument:
+get<Fixed(42)>() returns 42 (cpp20_class_nttp_brace is the braced form).  The
+constexpr constructor call on a temporary folds into a struct constant
+([expr.const]/22, [class.base.init]), the template argument and the
+instance's template parameter carry that constant ([temp.arg.nontype]/1,
+[temp.param]/12), and template-argument equivalence follows the constant's
+value ([temp.type]/1).
+Fails on develop: PARSING ERROR in the test's own source (the constexpr
+constructor, line 5).

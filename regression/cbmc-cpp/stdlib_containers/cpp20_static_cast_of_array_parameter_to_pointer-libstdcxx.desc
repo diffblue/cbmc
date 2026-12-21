@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp20_static_cast_of_array_parameter_to_pointer-libstdcxx.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ span of an array: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+span line 189: C\+\+ front-end dropped the body
+--
+libstdc++'s std::span from an array (span:189), the library shape of
+cpp11_static_cast_of_array_parameter_to_pointer.desc.  g++ 13 accepts the
+program.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits> (the fold
+expression in invoke_result's static_assert).

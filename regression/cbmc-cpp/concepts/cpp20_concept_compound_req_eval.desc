@@ -1,0 +1,15 @@
+KNOWNBUG
+cpp20_concept_compound_req_eval.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ A derefs to int&: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ B derefs to double&: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Compound requirements ({ expr } -> concept<type>;) in requires-expressions
+are not evaluated. The parser skips them and returns true.
+Fails on develop: PARSING ERROR ("parse error before 'constexpr operator
+value_type ('").

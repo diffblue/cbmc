@@ -1,0 +1,26 @@
+KNOWNBUG gnu-extensions
+cpp20_requires_clause_before_attribute.cpp
+--cpp20
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ member: SUCCESS$
+^\[main\.assertion\.2\] line \d+ free: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.pre]/1, [dcl.attr.grammar], [temp.constr.decl]: a requires-clause
+followed by `[[nodiscard]] __attribute__((visibility("hidden")))'; overloads
+that differ only in their requires-clause are each selected for their own
+argument type.  This is libc++'s shape for every function (`[[nodiscard]]
+_LIBCPP_HIDE_FROM_ABI constexpr ...'), including the operator() overloads of
+its ranges customization-point objects.  Non-vacuous: the last assertion is
+deliberately wrong and must FAIL.  gnu-extensions: the program uses a GNU
+__attribute__.
+
+Fails on develop: PARSING ERROR at the concept definitions (first "parse
+error before ') ; template <'", line 14).

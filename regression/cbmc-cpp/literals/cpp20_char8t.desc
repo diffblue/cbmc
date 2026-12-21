@@ -1,0 +1,12 @@
+KNOWNBUG
+cpp20_char8t.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ char8_t: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+C++20 char8_t type
+Fails on develop: PARSING ERROR ("parse error before '= u8 'A' ;'").

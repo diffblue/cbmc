@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp20_constructor_requires_clause.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ unsatisfied requires-clause removes the constrained ctor: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+^.*operator '-' not defined.*$
+dropped the body
+--
+A constructor template whose requires-clause is unsatisfied for the deduced
+arguments must be removed from overload resolution ([temp.constr.decl]/1,
+[over.match.viable]/3).  The substituted atomic constraint
+is_convertible_v<int, unsigned long> is a constant expression that evaluates
+to true ([temp.constr.atomic]/3), so the clause !is_convertible_v<U, unsigned
+long> is false and S(int *, unsigned long) is chosen.  This is a reduced
+analogue of the libstdc++ std::span(ptr, count) vs span(_It, _End) selection
+(see cpp20_span and cpp20_span_basic).
+
+Fails on develop: PARSING ERROR in <type_traits> (first at
+integral_constant's 'constexpr operator value_type (').

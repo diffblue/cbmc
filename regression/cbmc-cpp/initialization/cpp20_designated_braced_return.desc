@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp20_designated_braced_return.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ designated braced return, rest value-initialised: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nested designators: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ return \{\} with a union return type: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ union designated return: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ designated argument: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [stmt.return]/2 + [dcl.init.list]: a braced return copy-list-initializes
+the result object, also with a designated-initializer-list ([dcl.init.aggr]/3,
+the other members value-initialized), with nested designators, and with an
+empty list for a union return type ([dcl.init.list]/3.4, [dcl.init.aggr]/5.5).
+A designated braced argument initializes a by-value parameter the same way.
+
+Fails on develop: PARSING ERROR at the designated initializers (first "parse
+error before '. a = i'", line 33).

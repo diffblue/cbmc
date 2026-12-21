@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp20_concepts_requires_type.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ Container inner type is double: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ int inner type is int: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+A requires-expression with a type requirement constrains a partial
+specialization (N5008 [expr.prim.req.type]/1, [temp.constr]).  For T = int,
+`typename T::value_type' is an invalid type, so the requirement is false and
+the primary template is used; Container selects the specialization.
+Fails on develop: PARSING ERROR at the end of the constrained partial
+specialization (line 17).

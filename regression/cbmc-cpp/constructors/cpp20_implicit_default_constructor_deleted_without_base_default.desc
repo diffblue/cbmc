@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp20_implicit_default_constructor_deleted_without_base_default.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ values: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+static assertion failed
+--
+N5008 [class.default.ctor]/2.3: the implicitly declared default
+constructor is defined as deleted when a direct base (or a member of class
+type without a default member initializer) has no usable default
+constructor, and this deletion belongs to the declaration: E and M are not
+default-constructible for __is_constructible and a requires-expression,
+although their constructors are never odr-used.  The related test
+cpp11_inheriting_constructors_keep_implicit_default_constructor covers
+inheriting using-declarations.  g++ 13 and clang++ 18 accept this program,
+and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR right after
+`static_assert(!default_constructible<E>);' (reported at line 45).

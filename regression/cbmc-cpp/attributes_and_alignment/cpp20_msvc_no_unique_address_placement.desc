@@ -1,0 +1,32 @@
+KNOWNBUG
+cpp20_msvc_no_unique_address_placement.cpp
+--winx64
+^\[main\.assertion\.1\] line \d+ R1: e at 1: SUCCESS$
+^\[main\.assertion\.2\] line \d+ R2: e at 1: SUCCESS$
+^\[main\.assertion\.3\] line \d+ Q: d at 1: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Layout of empty [[msvc::no_unique_address]] members in Visual Studio mode
+(--winx64).  The expected offsets are clang++ 18's Microsoft C++ ABI layout
+for x86_64-pc-windows-msvc; no MSVC compiler was available to check MSVC
+itself.  The Microsoft ABI tries offset 0 and then the following offsets
+in steps of the member's alignment, where the Itanium C++ ABI used for
+[[no_unique_address]] starts at the data size of the preceding members
+(see cpp20_no_unique_address_overaligned_empty_member).  Both layouts
+conform to N5008: the placement of a potentially-overlapping subobject is
+implementation-defined ([intro.object]/8).  The MSVC STL headers of Visual
+Studio 2022 do not use the attribute.
+
+Not included: clang's Microsoft layout of `struct { E arr[100];
+[[msvc::no_unique_address]] E e; }' puts e at offset 1, the address of
+arr[1], an object of the same type; N5008 [intro.object]/10 forbids that.
+GCC and Clang put e at offset 100 for [[no_unique_address]].
+
+Fails on develop: CONVERSION ERROR, symbol 'A8' is unknown (line 29, the
+[[msvc::no_unique_address]] A8 member).

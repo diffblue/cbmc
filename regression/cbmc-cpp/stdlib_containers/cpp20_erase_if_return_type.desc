@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp20_erase_if_return_type.cpp
+--cpp20 --unwind 4 --no-unwinding-assertions
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^.*invariant violation.*$
+^.*lhs\.type\(\) == rhs\.type\(\).*$
+^CONVERSION ERROR$
+dropped the body
+--
+Discarding the std::erase_if(...) result (vector::size_type) must not change
+the type of main's later return 0;, which converts to the enclosing function's
+return type (N5008 [stmt.return]/2).  If the return type set while converting
+erase_if's body leaks into main, the 0 becomes a size_t while main's return
+slot is int, and symex aborts on the invariant lhs.type() == rhs.type()
+(goto_symex.cpp).  The negative patterns guard against that crash and against
+a conversion error.  The vector's contents are not asserted
+(cpp20_vector_erase_if does that); --unwind bounds the genuine vector::erase.
+Fails on develop: PARSING ERROR in <type_traits>.

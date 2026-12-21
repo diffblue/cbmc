@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp20_concept_requires_eval.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ Addable<int> selected int: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+C++20 concept evaluation via requires-expressions ([expr.prim.req],
+[temp.names]/9).  A concept whose constraint-expression is a requires-expression
+(simple-requirement and type-requirement) is evaluated to a constexpr bool, and
+a concept-id is used as a non-type bool template argument.  Compound
+requirements are tested by cpp20_concept_compound_requirement and
+cpp20_compound_requirement_xvalue, soft failure by
+cpp20_concept_requirement_soft_failure.
+
+Fails on develop: PARSING ERROR at the requires-expression of Addable
+(first "parse error before ') { a +'", line 20).

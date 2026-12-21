@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp20_recursive_member_alias_base.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ through recursive alias base: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+A recursive member alias template used as a base-specifier, the shape of
+libc++'s _OrImpl behind _Or, _And and __libcpp_is_contiguous_iterator
+(reached from std::vector::push_back).  The recursion is well-founded, so the
+base is a real class, and a qualified use of its member in a later template
+body must resolve.  Reduced from a preprocessed <memory> and <iterator>
+translation unit; g++ and clang++ compile and run it.
+Fails on develop: invariant violation in disambiguate_template_classes
+(!primary_templates.empty()), EXIT=134.

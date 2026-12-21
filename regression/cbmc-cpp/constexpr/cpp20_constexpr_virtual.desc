@@ -1,0 +1,11 @@
+KNOWNBUG
+cpp20_constexpr_virtual.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ virtual dispatch: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Fails on develop: PARSING ERROR ("parse error before 'constexpr int f ('").

@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp20_concept_id_substitution_failure.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ unsatisfied concept picks else: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.names]/9, [temp.constr.atomic]/3: a concept-id whose template
+argument substitution fails (common_reference_t<int> names `type' in the
+incomplete class common_reference<int>) evaluates to false rather than
+being an error, so cond<...> selects B.  This is libc++'s
+common_reference_with, evaluated in <vector>, <map> and <string> for types
+without a common_reference<...>::type.
+Fails on develop: PARSING ERROR at the end of the concept definition
+common_reference_with (line 17).

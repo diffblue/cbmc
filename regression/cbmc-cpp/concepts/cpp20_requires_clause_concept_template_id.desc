@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp20_requires_clause_concept_template_id.cpp
+--cpp20
+^\[main\.assertion\.2\] line \d+ unconstrained wins for double: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ constrained overload wins for int: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+A trailing requires-clause whose constraint is a concept template-id with
+two arguments (`requires same_as<T, int>'; N5008 [temp.pre],
+[temp.constr.decl]/3): pick(0) selects the constrained overload and
+pick(0.0) the unconstrained one.  g++ and clang++ compile and run this
+program.
+Fails on develop: PARSING ERROR, reported at the closing brace of main
+(line 36).

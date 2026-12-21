@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp20_incrementable_traits_pointer.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ array element: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ distance over pointers: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+elaborate_class_template refuses to re-enter the elaboration of a
+specialization whose partial specializations are being matched
+(elaborations_in_progress).
+Fails on develop: PARSING ERROR ("parse error before 'constexpr operator
+value_type ('").

@@ -1,0 +1,13 @@
+KNOWNBUG
+cpp20_three_way_comparison.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ less than: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ not greater: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Fails on develop: PARSING ERROR ("parse error before 'constexpr operator
+value_type ('").

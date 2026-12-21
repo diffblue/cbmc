@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp20_defaulted_comparison_subobjects.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ common comparison type: SUCCESS$
+^\[main\.assertion\.2\] line \d+ base, then array elements: SUCCESS$
+^\[main\.assertion\.3\] line \d+ defaulted ==: SUCCESS$
+^\[main\.assertion\.4\] line \d+ declared return type: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [class.spaceship]/2-4, [class.eq]/2-3, [class.compare.default]/5:
+defaulted operator<=> and operator== compare the expanded list of
+subobjects (direct bases, then members, arrays element by element), and an
+auto operator<=> returns the common comparison type of the element
+comparisons (partial_ordering with a double member).  A defaulted <=> with a
+declared return type R converts each xi <=> yi to R.  g++ 13 and clang++ 18
+accept this program, and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR in <type_traits>.

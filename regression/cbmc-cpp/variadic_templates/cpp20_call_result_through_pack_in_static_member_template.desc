@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp20_call_result_through_pack_in_static_member_template.cpp
+--cpp20
+^\[__invoke\.assertion\.1\] line \d+ two-parameter operator\(\) selected: SUCCESS$
+^\[main\.assertion\.1\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [temp.variadic]/8-9: in the __invoke specialization instantiated from
+_Binder::_S_call, whose own pack __call_args has one element, the expansion
+`_Args...' in decltype(_S_test<_Callable, _Args...>(0)) yields every element
+of __invoke's two-element pack.  _S_test therefore selects the constrained
+two-parameter operator() of _Transform, not the C-style variadic operator()
+that returns _Partial.  Reduced from
+cpp20_range_adaptor_closure_invoked_through_invoke_impl.
+Fails on develop: PARSING ERROR in the test's own source, first at the
+expansion declval<_Args>... in _S_test's return type.

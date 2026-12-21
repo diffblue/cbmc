@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp20_concept_conjunction_requires_params.cpp
+--cpp20
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+^.*error.*$
+dropped the body
+--
+C++20 requires-expression parameter binding when the requires-expression is a
+conjunct of a larger constraint-expression ([expr.prim.req.general]/4).  A
+concept of the shape `<concept-id> && requires(params){...}' -- the shape of
+std::assignable_from, std::movable and std::copyable -- must bind the
+requires-expression's parameters even though the requires-expression is not
+the whole constraint-expression.  The test uses a hand-written mirror of
+assignable_from and the library concepts from <concepts>.
+
+Fails on develop: PARSING ERROR in <type_traits> (first at
+integral_constant's 'constexpr operator value_type (').

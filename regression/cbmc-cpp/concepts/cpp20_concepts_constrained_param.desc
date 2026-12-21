@@ -1,0 +1,15 @@
+KNOWNBUG
+cpp20_concepts_constrained_param.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ square int: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ cube int: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+dropped the body
+--
+Abbreviated function templates with concept-constrained auto.
+CBMC skips concept constraints (treats as always satisfied).
+Fails on develop: PARSING ERROR ("parse error before 'auto square (
+Number'").

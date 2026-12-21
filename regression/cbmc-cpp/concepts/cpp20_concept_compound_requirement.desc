@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp20_concept_compound_requirement.cpp
+--cpp20
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+C++20 compound requirement `{ E } -> C' ([expr.prim.req.compound]/1):
+the return-type-requirement is checked as C<decltype((E))>.  Pre-increment
+of an arithmetic lvalue yields an lvalue ([expr.pre.incr]/1), so
+decltype((++a)) is an lvalue reference and SameAs<decltype((++a)), int&>
+holds.  The type-constraint's explicit argument `T &' (a compound type
+naming the enclosing template parameter) is substituted before the
+concept-id is evaluated.
+
+Fails on develop: PARSING ERROR at the requires-expressions (first "parse
+error before ') { { ++'", line 11).

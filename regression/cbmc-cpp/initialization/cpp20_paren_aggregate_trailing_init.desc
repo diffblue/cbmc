@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp20_paren_aggregate_trailing_init.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ given elements: SUCCESS$
+^\[main\.assertion\.2\] line \d+ trailing element value-initialized: SUCCESS$
+^\[main\.assertion\.3\] line \d+ base element: SUCCESS$
+^\[main\.assertion\.4\] line \d+ trailing member after base: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [dcl.init.aggr]/5, [dcl.init.general]/16.6.2.2 (C++20 parenthesized
+aggregate initialization, P0960): elements without a corresponding
+expression are initialized from their default member initializer or from
+an empty initializer list, so `aggt x(1, 2)' gives x.c == 0, and
+`derivedt d(7)' initializes the base from 7 and gives d.w == 0.  g++ and
+clang++ compile and run this program.
+Fails on develop: CONVERSION ERROR, "initialization of POD requires one
+argument, but got 2" at `aggt x(1, 2)' (line 37).

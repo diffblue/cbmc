@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp20_iterator_t_of_pointer_undeduced_declval.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ ranges take: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+type_traits line 2386: C\+\+ front-end dropped the body
+--
+N5008 [range.access.begin], [iterator.concept.readable]: for int * (through
+ranges::iterator_t of the array's views), libstdc++'s concept checks name
+declval<...>() of types such as iterator_t<char *>.  declval's body
+(type_traits:2386, whose static_assert must fire only if it is odr-used) must
+not be instantiated for such an undeduced return type; the second negative
+pattern rejects a dropped declval body.  This needs deduced-return members of
+class template specializations to be instantiated on use, and a single
+compound requirement to be checked like any other requirement.  g++ 13
+accepts the program.  With the libstdc++ 16 headers the program also needs
+cpp20_concept_disjunction_first_operand_substitution_failure.
+Fails on develop: PARSING ERROR in <type_traits>.

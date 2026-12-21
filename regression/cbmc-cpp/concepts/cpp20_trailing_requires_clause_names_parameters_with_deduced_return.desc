@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp20_trailing_requires_clause_names_parameters_with_deduced_return.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ pipe through the closure: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+does not uniquely resolve
+--
+N5008 [basic.scope.param]/1, [dcl.decl.general]/4: the trailing
+requires-clause of a function template with a deduced return type
+(decltype(auto)) names the function parameters l and r, the shape of the
+MSVC STL's range adaptor closure operator|.  The parameters are in scope
+both for the deduced return type and in the trailing requires-clause, and
+each name refers to its single parameter, so `a | c' calls pipe::third.
+Non-vacuous: the last assertion is deliberately wrong and must FAIL.
+
+Fails on develop: PARSING ERROR at the declaration of operator| (first
+"parse error before '( auto ) operator'", line 18).

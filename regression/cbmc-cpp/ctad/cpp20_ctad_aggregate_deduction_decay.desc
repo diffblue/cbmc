@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp20_ctad_aggregate_deduction_decay.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ agg guide decay: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [over.match.class.deduct]/1.10 + [temp.deduct.call]/2: the C++20
+aggregate deduction candidate deduces take_view<int*>, not
+take_view<int[1]>, from an argument of type int[1], because an array
+argument decays for a by-value parameter; the member of dependent-alias
+type range_difference_t<_View> is a non-deduced context
+([temp.deduct.type]/5).  Reduced from the libc++ views::take pipe.
+Runtime-verified with g++ and clang++.
+
+Fails on develop: invariant violation, precondition
+"can_cast_type<reference_typet>(type)" (EXIT=134).

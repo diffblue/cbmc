@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp20_invoke_chain_pack_forwarding.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ no pack bleed in invoke chain: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.variadic]/9: a pack expansion whose pattern is the bare pack
+reference is substituted element-wise when template arguments are
+replicated, so the heterogeneous pack (int*, int) stays (int*, int) through
+the __invoke / __invokable_r / invoke_result_t chain instead of collapsing to
+(int*, int*).  If main is dropped, no assertion remains, so the assertion
+pattern guards against a vacuous pass.  Runtime-verified with g++ and
+clang++.
+Fails on develop: PARSING ERROR in main (at the call argument fn{}).

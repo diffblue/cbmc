@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp20_map_basic.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ map access: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+^.*is unknown.*$
+dropped the body
+--
+C++20 <map>: std::map<int, int> insert via operator[] and read-back, through
+libstdc++'s real std::map / _Rb_tree code ([temp.inst]/2, [dcl.typedef]: the
+member typedefs of the container are complete, so its operations are not
+havocked).  The C++20 headers construct the node through std::construct_at
+and std::pair's piecewise constructor; cpp20_pair_converting_ctor,
+cpp20_pair_piecewise_construct and cpp20_map_piecewise_value_loss reduce parts
+of that chain.  _Rb_tree_insert_and_rebalance and the other tree.cc entry
+points are compiled into libstdc++, not defined in its headers, so they need
+models.
+Fails on develop: PARSING ERROR in <type_traits>.

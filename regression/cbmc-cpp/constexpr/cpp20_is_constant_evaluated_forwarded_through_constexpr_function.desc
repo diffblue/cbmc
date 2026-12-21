@@ -1,0 +1,27 @@
+KNOWNBUG gnu-extensions
+cpp20_is_constant_evaluated_forwarded_through_constexpr_function.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ constant evaluation: SUCCESS$
+^\[main\.assertion\.2\] line \d+ run time: SUCCESS$
+^\[main\.assertion\.3\] line \d+ case label: SUCCESS$
+^\[main\.assertion\.4\] line \d+ default: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+expected constant expression
+--
+N5008 [meta.const.eval]/1: __builtin_is_constant_evaluated() (type _Bool),
+forwarded through a constexpr function, is true in a manifestly
+constant-evaluated context: the initializer of a constexpr variable (which()
+is 1 there and 2 at run time) and a case label (escapes()[1] in
+should_escape).  This is libstdc++'s std::__is_constant_evaluated() as used
+by string_view::operator[] in GCC 16's <format>.
+gnu-extensions: the program calls __builtin_unreachable, which Visual
+Studio mode does not declare.
+
+Fails on develop: PARSING ERROR at the consteval function escapes (first
+"parse error before '( ) { return'", line 34).

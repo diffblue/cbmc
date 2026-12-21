@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp20_requires_class_param_atom.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ null pointer constant selected: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.inst]/17, [temp.constr.decl]/1, [temp.deduct.general]/5: the
+associated constraints of a constrained member of a class template include
+the enclosing template's parameters.  The atom __is_constructible(T2, U2)
+of pr<nodet *> is false for U2 = int, so the constrained constructor is not
+viable and pr(const T2 &) converts the literal 0 as a null pointer
+constant.  libstdc++'s C++20 std::pair constrains its converting
+constructors this way.  g++ and clang++ compile and run this program.
+Fails on develop: PARSING ERROR at the end of class template pr (line 36).

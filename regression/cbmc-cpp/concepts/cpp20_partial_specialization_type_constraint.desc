@@ -1,0 +1,30 @@
+KNOWNBUG
+cpp20_partial_specialization_type_constraint.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ floating-point specialization: SUCCESS$
+^\[main\.assertion\.2\] line \d+ its member template: SUCCESS$
+^\[main\.assertion\.3\] line \d+ integral specialization: SUCCESS$
+^\[main\.assertion\.4\] line \d+ its member template too: SUCCESS$
+^\[main\.assertion\.5\] line \d+ satisfied: SUCCESS$
+^\[main\.assertion\.6\] line \d+ unsatisfied: primary: SUCCESS$
+^\[main\.assertion\.7\] line \d+ variable template: SUCCESS$
+^\[main\.assertion\.8\] line \d+ requires-clause: SUCCESS$
+^\[main\.assertion\.9\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [temp.spec.partial.match]/2, [temp.param]/9: a partial
+specialization `template <C T> struct S<T>' matches only if C<T> is
+satisfied by the deduced T, also when the concept's body names a variable
+or class template (`is_integral_v<T>'); the type-constraints and
+requires-clauses of variable template partial specializations are checked
+the same way.  Reduced from libstdc++ <format>, where formatter<int, char>
+must be the integral specialization, not the floating-point one.  g++ 13
+and clang++ 18 accept this program, and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits> (the fold
+expression in invoke_result's static_assert).

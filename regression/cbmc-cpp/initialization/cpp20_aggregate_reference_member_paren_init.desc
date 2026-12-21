@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp20_aggregate_reference_member_paren_init.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ reference member braced init: SUCCESS$
+^\[main\.assertion\.2\] line \d+ reference member paren init: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [dcl.init.general]/16.6.2.2 (C++20 parenthesized aggregate
+initialization) + [dcl.init.aggr]/4.3 + [dcl.init.ref]: an aggregate whose
+element is a reference is initializable with (...) as with {...}, and the
+reference element is bound to its initializer.
+
+Fails on develop: CONVERSION ERROR, "reference must be explicitly
+initialized" (line 11, the member r_).

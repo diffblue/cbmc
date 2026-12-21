@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp20_span.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ size: SUCCESS$
+^\[main\.assertion\.2\] line \d+ first: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^.*is unknown.*$
+^CONVERSION ERROR$
+^.*does not uniquely resolve.*$
+dropped the body
+--
+Non-vacuous verification of a populated std::span<int> (size and first
+element).  std::span(pointer, size_type)'s body sets
+_M_ptr = std::to_address(__first).  For the lvalue pointer argument, N5008
+[temp.func.order] partial ordering makes __to_address(_Tp*) more specialized
+than __to_address(const _Ptr&), so the call is not ambiguous ("does not
+uniquely resolve") and _M_ptr is the supplied pointer.  With the MSVC STL
+(VS 2022 14.44 and VS 2026 14.51) the iterator constructor is viable only
+because a constexpr static data member of class type is const.
+Fails on develop: PARSING ERROR in <type_traits>.

@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp20_constrained_converting_constructor_of_class_template.cpp
+--cpp20
+^\[main\.assertion\.[0-9]\] .* plain: SUCCESS$
+^\[main\.assertion\.[0-9]\] .* converted: SUCCESS$
+^\[main\.assertion\.3\] .* WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [over.match.viable]/3, [temp.inst]/17: a constructor whose trailing
+requires-clause is not satisfied for the class template's arguments is
+not a viable candidate. g++ 13 and clang++ 18 accept this program, and it
+fails only its WRONG assertion.
+Fails on develop: PARSING ERROR at the constrained constructor, "parse
+error before 'iterator < ! Const'".

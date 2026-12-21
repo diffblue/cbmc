@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp20_variable_template_of_class_type_is_an_object.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ extent from the variable template: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.pre]/1, [basic.pre]/7: v<E>, an instance of the variable
+template declared as template <long N> constexpr integral_constant<N> v{};,
+names an object of class type; initializing an int from it calls the
+conversion function on that object, so the instance cannot be replaced by its
+initializer value.  Reduced from libstdc++ 16's span constructor
+span(type_identity_t<element_type> (&)[_ArrayExtent]) : _M_ptr(__arr),
+_M_extent(__v<_ArrayExtent>) (span:201).  g++ 13 and clang++ 18 accept the
+program.
+Fails on develop: PARSING ERROR in the test's own source (the conversion
+function, line 6).

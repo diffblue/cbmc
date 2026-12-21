@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp20_constrained_hidden_friend_per_specialization.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ range \| closure: SUCCESS$
+^\[main\.assertion\.2\] line \d+ other specialization: SUCCESS$
+^\[main\.assertion\.3\] line \d+ closure \| closure: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [temp.friend]/9: a friend function template whose constraint depends
+on a template parameter of the enclosing class template (`requires
+same_as<Tp, C>') declares a different template in each specialization, so
+closure_base<other> and closure_base<closure_t<bound>> each define their
+own operator| templates, and `arr | c' selects the range | closure overload.
+libc++'s __range_adaptor_closure<_Tp> (views::take) is written this way.
+g++ 13 and clang++ 18 accept this program, and it fails only its WRONG
+assertion.
+Fails on develop: PARSING ERROR at the end of closure_base's second friend
+template (line 50).

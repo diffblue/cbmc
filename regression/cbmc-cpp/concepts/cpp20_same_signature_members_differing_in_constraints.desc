@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp20_same_signature_members_differing_in_constraints.cpp
+--cpp20
+^\[main\.assertion\.1\] .* unconstrained copy constructor: SUCCESS$
+^\[main\.assertion\.2\] .* more constrained, other return type: SUCCESS$
+^\[main\.assertion\.3\] .* unsatisfied twin: SUCCESS$
+^\[main\.assertion\.4\] .* WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+The later twin gets its own symbol (#requires_twin); overload resolution
+drops the less constrained one.  g++ 13 and clang++ 18 accept this
+program, and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR ("parse error before 'const wrapper &
+other'").

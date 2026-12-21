@@ -1,0 +1,16 @@
+KNOWNBUG
+cpp20_member_class_template_of_constrained_class_template.cpp
+--cpp20
+^\[main\.assertion\.[0-9]\] .* Const = false: SUCCESS$
+^\[main\.assertion\.[0-9]\] .* Const = true: SUCCESS$
+^\[main\.assertion\.3\] .* WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+g++ 13 and clang++ 18 accept this program, and it fails only its WRONG
+assertion.
+Fails on develop: PARSING ERROR ("parse error before 'view { template <'").

@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp20_requires_parameter_of_incomplete_type.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ parameter of incomplete type: SUCCESS$
+^\[main\.assertion\.2\] line \d+ complete type: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [expr.call]/6: "When a function is called, the type of any
+parameter shall not be a class type that is either incomplete or
+abstract."  The requirement `a - b' of subtractable<wrapper<incomplete>>
+calls operator-(wrapper<T>, wrapper<T>), whose by-value parameters have
+the incomplete type wrapper<incomplete> (instantiating it is attempted
+first, [temp.inst]/2), so the requirement is ill-formed and the concept is
+not satisfied ([expr.prim.req.general]/5).  g++ 13 and clang++ 18 accept
+this program, and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR at the first assertion (line 22).

@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp20_undeduced_auto_overload_rank.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ decayed pointer: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [dcl.spec.auto.general]/13, [over.match.best]: for an array argument,
+the defined operator()(T (&)[N]) of an anonymous-struct function object, with
+an auto return type, is more specialized than its declared-but-undefined
+sibling operator()(T), so it is selected and returns the decayed pointer.
+Reduced from libc++'s ranges end niebloid in a preprocessed <vector>.
+Fails on develop: CONVERSION ERROR, symbol 'operator()' does not uniquely
+resolve.

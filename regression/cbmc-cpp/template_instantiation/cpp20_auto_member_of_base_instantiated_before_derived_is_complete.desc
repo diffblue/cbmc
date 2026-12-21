@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp20_auto_member_of_base_instantiated_before_derived_is_complete.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ member begin found: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [temp.inst]/11, [dcl.spec.auto.general]/15, [class.mem.general]/10:
+view_interface<ref_view<int>>::front() has a deduced return type and is
+never used, so its definition is not instantiated; ref_view<int> is complete
+where __member_begin<ref_view<int> &> is evaluated, and its member begin
+satisfies the requirement.  Instantiating front()'s body while
+view_interface<ref_view<int>> (ref_view's base) is being instantiated, before
+ref_view<int> has its members, would evaluate that constraint as false and
+keep the result for the later use.  Reduced from libstdc++'s <ranges>
+(cpp20_ranges_basic).  g++ 13 and clang++ 18 accept the program.
+Fails on develop: PARSING ERROR in the test's own source (from line 4).

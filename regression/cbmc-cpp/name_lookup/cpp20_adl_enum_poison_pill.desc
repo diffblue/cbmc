@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp20_adl_enum_poison_pill.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ adl make_error_code: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [basic.lookup.argdep]/3.3, 4: the associated namespaces of an
+enumeration type include its innermost enclosing namespace, so in
+std::error_code's converting constructor `make_error_code(e)' finds the
+global make_error_code(io_errc) through ADL next to the deleted "poison
+pill" brought in by `using __adl_only::make_error_code;', as in libc++'s
+<system_error>.
+Fails on develop: invariant violation "Unimplemented" in the parser
+(rStatement) at the block-scope using-declaration, EXIT=134.

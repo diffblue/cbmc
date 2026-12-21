@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp20_constrained_partial_specialization_reached_through_base_chain.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ two steps: SUCCESS$
+^\[main\.assertion\.2\] line \d+ one step: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [temp.spec.partial.match]/1, [temp.constr.decl]/1: impl<int, 2>
+derives from impl<int, 3>, which derives from impl<int, 4>, an instance of
+the constrained partial specialization; a partial specialization is a
+template of its own ([temp.spec.partial.general]/2).  This is the shape of
+libstdc++ 16's __common_reference_impl<_Tp1, _Tp2, _Bullet> (see
+cpp20_common_reference_int_lvalue_rvalue).  The -unsatisfied variant adds
+unsatisfied constrained specializations on the way.  g++ 13 and clang++ 18
+accept both programs, and they fail only their WRONG assertion.
+Fails on develop: PARSING ERROR at the first assertion (line 20).

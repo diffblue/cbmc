@@ -1,0 +1,16 @@
+KNOWNBUG libstdcxx13 libstdcxx
+cpp20_libstdcxx_header_drops-format.cpp
+--cpp20 --show-goto-functions
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body of system-header function
+could not fully type-check
+--
+libstdc++ 13 <format>: std::format("{}", 42) is converted without dropping a
+system-header body (--show-goto-functions, no verification);
+cpp20_libstdcxx_header_drops-format.desc verifies the program.
+libstdcxx13: <format> needs libstdc++ 13.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits>.

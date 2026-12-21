@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp20_concepts_requires_expr.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ add ints: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ add doubles: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [expr.prim.req.general]/4, [temp.constr]: a requires-expression with a
+requirement-parameter-list used directly as a function template's
+requires-clause (`requires requires(T a, U b) { a + b; }'); the requirement
+parameters a and b must be in scope while the constraint is checked.  Both
+assertions call the constrained template.
+Fails on develop: CONVERSION ERROR, "symbol 'T' is unknown" at the
+template's declarator `auto add(T a, U b)' (line 6).

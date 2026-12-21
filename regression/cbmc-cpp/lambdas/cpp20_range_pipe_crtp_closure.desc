@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp20_range_pipe_crtp_closure.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ range pipe through CRTP closure: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+End-to-end range-pipe shape of libc++ views::take: a CRTP
+__range_adaptor_closure base with a hidden friend template operator|
+([temp.friend]/1), a take-closure created by aggregate initialization
+with an empty-base element ([dcl.init.aggr]/2.2), and an array lvalue
+binding the constrained forwarding reference ([temp.deduct.call]/2-3).
+Fails on develop: PARSING ERROR, reported at the closing brace of main
+(line 46).

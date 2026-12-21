@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp20_anon_union_variant_meminit.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ variant member value-initialized: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+A mem-initializer naming a variant member of an anonymous union
+(`: __null_state_()', [class.base.init]/2) value-initializes that member
+([dcl.init.general]/9), so __null_state_ is 0.  This is the shape of
+libc++'s __optional_destruct_base.  g++ and clang++ compile and run this
+program.
+Fails on develop: CONVERSION ERROR, "invalid initializer '__null_state_'"
+at the constructor (line 24).
