@@ -14,7 +14,8 @@ selects Lean 4.29.0.  Then, in this directory:
 
 The build succeeds if and only if all proofs check.  To see that the main
 theorem depends on no axioms beyond Lean's standard ones, add
-`#print axioms BigIntDiv.div_spec` to a file that imports `BigIntDiv`.
+`#print axioms BigIntDiv.div_spec` (or one of the other theorems below) to a
+file that imports `BigIntDiv`, and run `lake env lean` on it.
 
 ## What is proved
 
@@ -30,6 +31,10 @@ maintains), `div` returns `(q, r)` with
 Hence `q` is `x / y` rounded towards zero, as in C.  `div_signed` states the
 results as signs and magnitudes: `|q| = |x| / |y|` with sign
 `x.positive == y.positive`, and `|r| = |x| % |y|` with the sign of `x`.
+
+`BigIntDiv.div_canonical` (in `BigIntDiv/Div.lean`): if `x` and `y` satisfy
+the invariant of `BigInt` (`Canonical`: no leading zero digits, and zero is
+positive), so do `q` and `r`.
 
 ## The model
 
@@ -76,7 +81,9 @@ zero (`guessQ_bounds`).  The scaling, which according to the C code makes
 the divisor's leading digit at least half the base, limits the number of
 iterations of `guess_q`'s loop; that bound is not proved here.  The proof
 does show that scaling neither overflows the divisor nor changes the
-quotient, and that unscaling the remainder is exact.
+quotient, and that unscaling the remainder is exact and leaves at most one
+leading zero digit (`normal_dropLastZero_divDigit`), which is why `div` can
+drop just one.
 
-Not covered: that `q` and `r` again have no leading zero digits, and the
-copies of the division algorithm in `operator/=` and `operator%=`.
+Not covered: the copies of the division algorithm in `operator/=` and
+`operator%=`.

@@ -7,6 +7,6 @@ import BigIntDiv.Div
 /-!
 # A proof of `BigInt::div`
 
-See `README.md`.  The main theorem is `BigIntDiv.div_spec` in
-`BigIntDiv/Div.lean`.
+See `README.md`.  The main theorems are `BigIntDiv.div_spec` and
+`BigIntDiv.div_canonical` in `BigIntDiv/Div.lean`.
 -/

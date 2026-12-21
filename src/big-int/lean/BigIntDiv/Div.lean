@@ -139,6 +139,123 @@ theorem ofNat_spec {B : Nat} (hB : 2 ≤ B) (n : Nat) :
       simp only [val_cons, i1]
       exact Nat.mod_add_div n B
 
+/-! ## Normal digit strings -/
+
+theorem top_cons (d : Nat) {l : List Nat} (h : l ≠ []) :
+    (d :: l).getD ((d :: l).length - 1) 0 = l.getD (l.length - 1) 0 := by
+  cases l with
+  | nil => exact absurd rfl h
+  | cons e es => simp [List.getD] <;> rfl
+
+theorem Normal.nil (B : Nat) : Normal B [] := ⟨Digits.nil B, Or.inl rfl⟩
+
+theorem Normal.single {B d : Nat} (hd : 0 < d) (hdB : d < B) : Normal B [d] :=
+  ⟨Digits.cons hdB (Digits.nil B), Or.inr (by simpa [List.getD] using hd)⟩
+
+theorem Normal.cons {B d : Nat} {l : List Nat} (hd : d < B) (h : Normal B l)
+    (hne : l ≠ []) : Normal B (d :: l) := by
+  refine ⟨Digits.cons hd h.1, Or.inr ?_⟩
+  rw [top_cons d hne]
+  rcases h.2 with h' | h'
+  · exact absurd h' hne
+  · exact h'
+
+theorem Normal.tail {B d : Nat} {l : List Nat} (h : Normal B (d :: l))
+    (hne : l ≠ []) : Normal B l := by
+  refine ⟨h.1.tail, Or.inr ?_⟩
+  rcases h.2 with h' | h'
+  · cases h'
+  · rwa [top_cons d hne] at h'
+
+/-- `adjust()` leaves no most significant zero digit. -/
+theorem strip_normal {B : Nat} {l : List Nat} (h : Digits B l) :
+    Normal B (strip l) := by
+  induction l with
+  | nil => exact Normal.nil B
+  | cons d ds ih =>
+    have ih' := ih h.tail
+    simp only [strip]
+    cases hs : strip ds with
+    | nil =>
+      by_cases hd : d = 0
+      · simp only [hd, if_true]; exact Normal.nil B
+      · simp only [hd, if_false]; exact Normal.single (by omega) h.head
+    | cons r rs =>
+      rw [hs] at ih'
+      exact Normal.cons h.head ih' (by simp)
+
+theorem strip_of_normal {B : Nat} {l : List Nat} (h : Normal B l) :
+    strip l = l := by
+  induction l with
+  | nil => rfl
+  | cons d ds ih =>
+    cases ds with
+    | nil =>
+      have hd : d ≠ 0 := by
+        rcases h.2 with h' | h'
+        · cases h'
+        · simp [List.getD] at h'; omega
+      simp [strip, hd]
+    | cons e es =>
+      rw [strip.eq_2, ih (h.tail (by simp))]
+
+theorem dropLastZero_of_normal {B : Nat} {l : List Nat} (h : Normal B l) :
+    dropLastZero l = l := by
+  unfold dropLastZero
+  rcases h.2 with h' | h'
+  · subst h'; rfl
+  · rw [if_neg (by omega)]
+
+theorem strip_append_zero (l : List Nat) : strip (l ++ [0]) = strip l := by
+  induction l with
+  | nil => rfl
+  | cons d ds ih => simp only [List.cons_append, strip, ih]
+
+theorem strip_dropLastZero (l : List Nat) : strip (dropLastZero l) = strip l := by
+  unfold dropLastZero
+  split
+  · rename_i h
+    rcases List.eq_nil_or_concat l with hl | ⟨L, b, hl⟩
+    · subst hl; rfl
+    · rw [List.concat_eq_append] at hl
+      subst hl
+      have hb : b = 0 := by simpa [List.getD] using h
+      subst hb
+      rw [List.dropLast_concat, strip_append_zero]
+  · rfl
+
+/-- If dropping one most significant zero digit leaves none, `adjust()` and
+`if (al && a[al - 1] == 0) --al;` agree. -/
+theorem strip_eq_dropLastZero {B : Nat} {l : List Nat}
+    (h : Normal B (dropLastZero l)) : strip l = dropLastZero l := by
+  rw [← strip_dropLastZero, strip_of_normal h]
+
+theorem ofNat_normal {B : Nat} (hB : 2 ≤ B) (n : Nat) : Normal B (ofNat B n) := by
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+    unfold ofNat
+    split
+    · exact Normal.nil B
+    · rename_i h
+      have hlt : n / B < n := Nat.div_lt_self (by omega) (by omega)
+      have hd : n % B < B := Nat.mod_lt _ (by omega)
+      by_cases h0 : n / B = 0
+      · have hnB : n < B := by
+          rcases Nat.lt_or_ge n B with h' | h'
+          · exact h'
+          · exfalso
+            have : 1 ≤ n / B := (Nat.le_div_iff_mul_le (by omega)).2 (by omega)
+            omega
+        have he : ofNat B (n / B) = [] := by rw [h0]; unfold ofNat; simp
+        rw [he, Nat.mod_eq_of_lt hnB]
+        exact Normal.single (by omega) hnB
+      · have hne : ofNat B (n / B) ≠ [] := by
+          intro he
+          have := (ofNat_spec hB (n / B)).1
+          rw [he, val_nil] at this
+          omega
+        exact Normal.cons hd (ih (n / B) hlt) hne
+
 /-- For normal digit strings, `ucompare` compares the magnitudes. -/
 theorem ucompare_eq {B : Nat} (hB : 0 < B) {x y : BigInt} (hx : Normal B x.digits)
     (hy : Normal B y.digits) : ucompare x y = compare (x.mag B) (y.mag B) := by
@@ -231,6 +348,47 @@ theorem top_pos {B : Nat} {l : List Nat} (hl : Digits B l) (hne : l ≠ [])
   · rw [h0, Nat.mul_zero] at hv; omega
   · exact h0
 
+/-- Dividing a normal digit string by a digit `d ≤ B` leaves at most one most
+significant zero digit: `digit_div (a, al, scale); if (al && a[al - 1] == 0)
+--al;` is normal. -/
+theorem normal_dropLastZero_divDigit {B d : Nat} (hd : 0 < d) (hdB : d ≤ B)
+    {m : List Nat} (hm : Normal B m) :
+    Normal B (dropLastZero (divDigit B d m).1) := by
+  have hql : (divDigit B d m).1.length = m.length := divDigit_length B d m
+  have hqd : Digits B (divDigit B d m).1 := divDigit_digits hd hm.1
+  obtain ⟨s1, s2⟩ := divDigit_spec (B := B) hd m
+  generalize (divDigit B d m).1 = q at hql hqd s1
+  generalize (divDigit B d m).2 = rem at s1 s2
+  unfold dropLastZero
+  split
+  · rename_i htop
+    rcases List.eq_nil_or_concat q with h0 | ⟨q', b, hq'⟩
+    · subst h0; exact Normal.nil B
+    · rw [List.concat_eq_append] at hq'
+      subst hq'
+      have hb : b = 0 := by simpa [List.getD] using htop
+      subst hb
+      rw [List.dropLast_concat]
+      by_cases hq'0 : q' = []
+      · rw [hq'0]; exact Normal.nil B
+      · refine ⟨hqd.left, Or.inr (top_pos hqd.left hq'0 ?_)⟩
+        -- B ^ q'.length ≤ val m < d * (val q' + 1) ≤ B * (val q' + 1)
+        have hmne : m ≠ [] := by
+          intro h; rw [h] at hql; simp at hql
+        have hp := hm.pow_le hmne
+        simp only [List.length_append, List.length_singleton] at hql
+        rw [← hql, Nat.add_sub_cancel, ← s1, val_append_zero] at hp
+        have hk : q'.length = (q'.length - 1) + 1 := by
+          have : q'.length ≠ 0 := fun h => hq'0 (List.eq_nil_of_length_eq_zero h)
+          omega
+        rw [hk, Nat.pow_succ] at hp
+        have h1 : d * (val B q' + 1) ≤ B * (val B q' + 1) := Nat.mul_le_mul_right _ hdB
+        have h2 : B ^ (q'.length - 1) * B < B * (val B q' + 1) := by nat_omega
+        rw [Nat.mul_comm] at h2
+        exact Nat.le_of_lt_succ (Nat.lt_of_mul_lt_mul_left h2)
+  · rename_i htop
+    exact ⟨hqd, Or.inr (by omega)⟩
+
 /-- Of two digit strings of the same length, the one with the smaller top
 digit denotes the smaller number. -/
 theorem val_lt_of_top_lt {B : Nat} {l m : List Nat} (hl : Digits B l)
@@ -265,7 +423,8 @@ theorem divLong_spec {B : Nat} (hB : 2 ≤ B) {xd yd : List Nat}
     (hx : Normal B xd) (hy : Normal B yd) (hy2 : 2 ≤ yd.length)
     (hgt : val B yd < val B xd) :
     val B (divLong B xd yd).1 = val B xd / val B yd ∧
-    val B (divLong B xd yd).2 = val B xd % val B yd := by
+    val B (divLong B xd yd).2 = val B xd % val B yd ∧
+    Digits B (divLong B xd yd).1 ∧ Normal B (divLong B xd yd).2 := by
   have hB0 : 0 < B := by omega
   have hyne : yd ≠ [] := by intro h; rw [h] at hy2; simp at hy2
   have hxne : xd ≠ [] := by intro h; rw [h] at hgt; simp at hgt
@@ -419,7 +578,15 @@ theorem divLong_spec {B : Nat} (hB : 2 ≤ B) {xd yd : List Nat}
       (c := val B r.2) (Nat.mul_pos hs0 hYpos)).mpr ⟨by nat_omega, l2⟩
     rw [Nat.mul_div_mul_left _ _ hs0, Nat.mul_mod_mul_left] at hu
     exact ⟨hu.1.symm, hu.2.symm⟩
-  refine ⟨hqr.1, ?_⟩
+  refine ⟨hqr.1, ?_, l5, ?_⟩
+  rotate_left
+  · -- at most one most significant zero digit is left after unscaling
+    split
+    · have : s * 1 ≤ s * (yd.getD (yd.length - 1) 0 + 1) :=
+        Nat.mul_le_mul_left s (by omega)
+      exact normal_dropLastZero_divDigit hs0 (by omega) (strip_normal l4)
+    · rw [dropLastZero_of_normal (strip_normal l4)]
+      exact strip_normal l4
   rw [val_dropLastZero]
   split
   · -- unscale: divide the remainder by s
@@ -479,7 +646,47 @@ theorem div_gt_spec {B small : Nat} (hB : 2 ≤ B) {x y : BigInt}
       have h2 : 2 ≤ y.digits.length := by
         have : y.digits.length ≠ 0 := fun h => hy0 (List.eq_nil_of_length_eq_zero h)
         omega
-      exact divLong_spec hB hx hy h2 hgt
+      have := divLong_spec hB hx hy h2 hgt
+      exact ⟨this.1, this.2.1⟩
+
+/-- In the same cases, the quotient's digits are digits and the remainder
+has no most significant zero digit. -/
+theorem div_gt_normal {B small : Nat} (hB : 2 ≤ B) {x y : BigInt}
+    (hx : Normal B x.digits) (hy : Normal B y.digits) (hy0 : y.digits ≠ [])
+    (hgt : y.mag B < x.mag B) :
+    let qr : List Nat × List Nat :=
+      if x.digits.length ≤ small then
+        (ofNat B (val B x.digits / val B y.digits),
+         ofNat B (val B x.digits % val B y.digits))
+      else if y.digits.length = 1 then
+        let r := divDigit B (y.digits.getD 0 0) x.digits
+        (r.1, if r.2 = 0 then [] else [r.2])
+      else divLong B x.digits y.digits
+    Digits B qr.1 ∧ Normal B qr.2 := by
+  intro qr
+  unfold BigInt.mag at *
+  simp only [qr]
+  split
+  · exact ⟨(ofNat_spec hB _).2, ofNat_normal hB _⟩
+  · split
+    · rename_i _ h1
+      have hd : 0 < y.digits.getD 0 0 := by
+        rcases hy.2 with h | h
+        · exact absurd h hy0
+        · rw [h1] at h; exact h
+      have hdB : y.digits.getD 0 0 < B := getD_lt (by omega) hy.1 0
+      refine ⟨divDigit_digits hd hx.1, ?_⟩
+      split
+      · exact Normal.nil B
+      · rename_i h0
+        exact Normal.single (by omega)
+          (Nat.lt_trans (divDigit_spec (B := B) hd x.digits).2 hdB)
+    · rename_i _ h1
+      have h2 : 2 ≤ y.digits.length := by
+        have : y.digits.length ≠ 0 := fun h => hy0 (List.eq_nil_of_length_eq_zero h)
+        omega
+      have := divLong_spec hB hx hy h2 hgt
+      exact ⟨this.2.2.1, this.2.2.2⟩
 
 /-! ## The theorem -/
 
@@ -585,5 +792,40 @@ theorem div_spec {B small : Nat} (hB : 2 ≤ B) {x y : BigInt}
     · left; rw [h0, signed_zero]
     · right
       cases x.positive <;> simp [signed] <;> omega
+
+/-! ## The representation of the results -/
+
+/-- The invariant of a `BigInt`: its digits are normal, and zero is
+positive. -/
+def Canonical (B : Nat) (x : BigInt) : Prop :=
+  Normal B x.digits ∧ (x.digits = [] → x.positive = true)
+
+/-- `BigInt::div` maintains the invariant: the quotient and the remainder
+have no most significant zero digit, and zero is positive. -/
+theorem div_canonical {B small : Nat} (hB : 2 ≤ B) {x y : BigInt}
+    (hx : Canonical B x) (hy : Canonical B y) (hy0 : y.digits ≠ []) :
+    Canonical B (div B small x y).1 ∧ Canonical B (div B small x y).2 := by
+  have hc := ucompare_eq (by omega : 0 < B) hx.1 hy.1
+  unfold div
+  split
+  · exact ⟨⟨Normal.nil B, fun _ => rfl⟩, hx⟩
+  · exact ⟨⟨Normal.single (by omega) (by omega), fun h => by cases h⟩,
+      ⟨Normal.nil B, fun _ => rfl⟩⟩
+  · rename_i h
+    rw [hc] at h
+    have hgt := Nat.compare_eq_gt.mp h
+    obtain ⟨h1, h2⟩ := div_gt_normal (small := small) hB hx.1 hy.1 hy0 hgt
+    generalize (if x.digits.length ≤ small then
+        (ofNat B (val B x.digits / val B y.digits),
+         ofNat B (val B x.digits % val B y.digits))
+      else if y.digits.length = 1 then
+        let r := divDigit B (y.digits.getD 0 0) x.digits
+        (r.1, if r.2 = 0 then [] else [r.2])
+      else divLong B x.digits y.digits) = qr at h1 h2 ⊢
+    refine ⟨⟨strip_normal h1, fun h0 => ?_⟩, ⟨h2, fun h0 => ?_⟩⟩
+    · simp only at h0 ⊢
+      simp [h0]
+    · simp only at h0 ⊢
+      simp [h0]
 
 end BigIntDiv
