@@ -27,13 +27,14 @@ Author: Daniel Kroening, kroening@kroening.com
 /// C11 6.4.4.4p11 leaves the value implementation-defined.  In C++, such a
 /// literal with prefix u or U is ill-formed, and one with prefix L is
 /// conditionally-supported with an implementation-defined value (C++11
-/// [lex.ccon]/2).
+/// [lex.ccon]/2) up to C++20, and ill-formed from C++23 on (P2362R3).
 ///
 /// Measured with GCC 10 to 16, Clang 14 to 23 and Visual Studio 19.51:
 /// GCC gives the last character, except that it rejects a prefix u or U in
-/// C++; Clang rejects all of these literals; Visual Studio gives the first
-/// character of an L literal and rejects a u or U literal.  Other flavours
-/// are treated like GCC (not measured).
+/// C++, and, from GCC 13 on, a prefix L in C++23 and later; Clang rejects
+/// all of these literals; Visual Studio gives the first character of an L
+/// literal, except with /std:c++latest, and rejects a u or U literal.  Other
+/// flavours are treated like GCC (not measured).
 /// \param prefix: L, u or U
 /// \param value: the characters, at least two
 /// \param cpp: the literal is C++ rather than C
@@ -52,7 +53,8 @@ static char32_t multi_character_value(
 
   if(
     flavour == flavourt::CLANG ||
-    (prefix != 'L' && (cpp || flavour == flavourt::VISUAL_STUDIO)))
+    (prefix != 'L' && (cpp || flavour == flavourt::VISUAL_STUDIO)) ||
+    (cpp && config.cpp.cpp_standard >= configt::cppt::cpp_standardt::CPP23))
   {
     throw invalid_source_file_exceptiont{
       "multi-character literal cannot have an encoding prefix",
