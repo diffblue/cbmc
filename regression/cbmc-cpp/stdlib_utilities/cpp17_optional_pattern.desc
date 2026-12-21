@@ -1,0 +1,15 @@
+CORE
+cpp17_optional_pattern.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ empty: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ has value: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ value is 42: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+A C++17 optional-like class template (a has_val flag and a value, with
+default and converting constructors), header-free: an empty and an engaged
+instance report has_value() and value() correctly.

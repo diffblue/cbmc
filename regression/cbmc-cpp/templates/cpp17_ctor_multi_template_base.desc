@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp17_ctor_multi_template_base.cpp
+--cpp17
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+^.*does not uniquely resolve.*$
+dropped the body
+--
+[class.base.init]: the implicit default constructor of a class derived from
+two specializations of the same template (ebo<1, ...> and ebo<2, ...>)
+initializes each base subobject with the constructor of its own
+specialization, although both bases have the same unqualified name `ebo'.
+Mirrors libstdc++'s _Hash_code_base, which derives from two
+_Hashtable_ebo_helper specializations.
+Fails on develop: CONVERSION ERROR, "symbol 'ebo' does not uniquely resolve"
+(two constructors ebo(struct ebo *)).

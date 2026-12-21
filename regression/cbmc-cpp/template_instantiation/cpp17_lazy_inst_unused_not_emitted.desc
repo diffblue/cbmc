@@ -1,0 +1,17 @@
+CORE
+cpp17_lazy_inst_unused_not_emitted.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ v preserved: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+must never appear
+dropped the body
+--
+N5008 [temp.inst]/11: an unused non-virtual member function shall not be
+implicitly instantiated.  unused() is never odr-used, so its assertion "must
+never appear" does not enter the goto program and the forbidden pattern must
+be absent.  Unlike the other lazy-instantiation tests here, whose unused
+bodies are ill-formed, instantiating this body would be visible in the
+output.

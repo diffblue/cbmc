@@ -1,0 +1,29 @@
+KNOWNBUG
+cpp17_return_optional_from_value.cpp
+--cpp17 --show-goto-functions
+^EXIT=0$
+^SIGNAL=0$
+^.*std::(__1::)?optional<signed_int>::optional\(this,(ref|rref)_signed_int\).*$
+--
+^CONVERSION ERROR$
+^PARSING ERROR$
+^.*invalid implicit conversion.*to 'struct optional'.*$
+dropped the body
+--
+`return x;` into a std::optional<int> return type copy-initializes the
+optional from an int via its converting constructor template
+`optional(_Up&&)', whose SFINAE constraint `is_constructible<_Tp, _Up>' uses
+the class template parameter _Tp ([class.temp.mem], [temp.deduct.call]).
+Deducing this member constructor template of the instantiated class template
+std::optional<int> needs _Tp bound to int, also for a class template in a
+namespace.
+
+Checked at the goto-program level (full BMC of std::optional exceeds symex
+memory limits): the goto program must contain the converting-constructor
+call with the int rvalue, and must not report "invalid implicit conversion
+... to 'struct optional'".
+
+Four files in CBMC's own source (substitute_symbols.cpp,
+pointer_offset_size.cpp, source_location.cpp, c_types.cpp) return a value
+into a std::optional this way.
+Fails on develop: PARSING ERROR in <type_traits>.

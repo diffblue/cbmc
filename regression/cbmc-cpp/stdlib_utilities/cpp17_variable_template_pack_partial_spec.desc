@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp17_variable_template_pack_partial_spec.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ pack variable-template partial spec: size 2: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pack variable-template partial spec: size 3: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ real std::tuple_size_v: size 2: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.spec.partial] + [temp.variadic]/5-6.  A VARIABLE TEMPLATE partial
+specialization whose pattern deduces a parameter PACK
+(`tsize_v<tup<E...>> = sizeof...(E)`), exactly libstdc++'s
+std::tuple_size_v<tuple<_Types...>> used by std::apply to size its index
+sequence.  The deduced pack has one argument per element, as for a class
+template partial specialization (tsize_v<tup<int,int>> == 2).  Covers the
+hand-written shape (sizes 2, 3) and the real std::tuple_size_v.
+Non-vacuous: each assertion is a concrete function of the deduced pack arity.
+Fails on develop: PARSING ERROR in <type_traits>.

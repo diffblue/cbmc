@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp17_static_constexpr_class_array_member.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ N = 2, class-typed elements: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ N = 1: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ brace elements of an aggregate: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ inline const array: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ inline const scalar: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ N = 3: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+In-class static constexpr and inline const arrays of class type are
+initialised element-wise ([dcl.init.aggr]/4), and an inline static data
+member's in-class declaration is a definition ([class.static.data]/4).
+Fails on develop: PARSING ERROR at V's constexpr constructor ("parse error
+before 'constexpr V ( int'").

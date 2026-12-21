@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp17_nested_instantiations_of_one_class_template.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ call after the trait: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [temp.inst]/16: three different specializations of invokable_r
+nested in one another are not an infinite recursion; the only bound is the
+implementation-defined limit on the total depth.  A heuristic bound on
+nested instantiations of one template must therefore allow at least
+three.  The shape is libc++'s std::views::take closure.  g++ 13 and
+clang++ 18 accept this program, and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR at
+`static_assert(is_invocable_v<decltype(c), int *>);'.

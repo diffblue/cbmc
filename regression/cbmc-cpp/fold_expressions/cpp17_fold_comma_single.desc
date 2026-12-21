@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp17_fold_comma_single.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ one-element comma fold yields it: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ multi-element comma fold yields last: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ one-element right fold: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ one-element left fold: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ one-element binary fold: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ two-element binary fold: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ one-element && fold true: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ one-element && fold false: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+[temp.variadic]/14: folds over a one-element pack reduce to the single pattern
+instance (binary folds to one application against the init operand), not to
+`true'.  Covers unary right/left, binary, comma and && shapes at one and more
+elements.  Runtime-verified against g++ and clang++.
+Fails on develop: PARSING ERROR at the first fold expression (line 12).

@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp17_ctad_functional_notation.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ CTAD deduced Box<int>: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [over.match.class.deduct]: `C(args)` naming a class template without
+template arguments is class template argument deduction through a
+deduction guide (the std::optional(x) shape), not a function call.
+assertion.2 provides non-vacuity.
+Fails on develop: invariant violation in disambiguate_functions ("first
+parameter should be `this'").

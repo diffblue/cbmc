@@ -1,0 +1,12 @@
+KNOWNBUG
+cpp17_if_constexpr.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ if constexpr discard: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+C++17 if constexpr
+Fails on develop: PARSING ERROR ("parse error before '( sizeof ( T'").

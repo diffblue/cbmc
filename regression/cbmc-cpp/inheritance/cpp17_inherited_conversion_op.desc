@@ -1,0 +1,14 @@
+KNOWNBUG
+cpp17_inherited_conversion_op.cpp
+--cpp17
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+^\[main\.assertion\.1\] line \d+ inherited operator bool found and applied: SUCCESS$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+invalid implicit conversion
+Fails on develop: CONVERSION ERROR ("invalid implicit conversion from
+'struct derived' to 'bool'").

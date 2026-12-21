@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp17_two_range_for_aux_symbol_collision.cpp
+--cpp17
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^.*symbol 'first' is unknown.*$
+^CONVERSION ERROR$
+dropped the body
+--
+Two range-based fors in the same function with different element types:
+each has its own __range/__begin/__end variables ([stmt.ranged]/1), so the
+second loop variable is deduced as pair_t, not as the first loop's elem_t,
+and `entry.first` is well-formed.  The same pattern is in CBMC's
+irep.cpp, lispirep.cpp and merge_irep.cpp.
+Fails on develop: PARSING ERROR at the first range-for ("parse error before
+'const auto & e'").

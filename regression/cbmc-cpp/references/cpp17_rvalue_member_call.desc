@@ -1,0 +1,16 @@
+KNOWNBUG
+cpp17_rvalue_member_call.cpp
+--cpp17
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+found no match for symbol 'with_source_location'
+dropped the body
+--
+Rvalue-receiver member call dispatch ([over.match.funcs.general]/4):
+`std::move(receiver).method()' binds the implicit object parameter of an
+`&&'-qualified member function to an xvalue.  Reduced from
+src/util/type.h's typet::with_source_location.
+Fails on develop: PARSING ERROR in GCC 13's <type_traits>.

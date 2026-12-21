@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp17_ctad_copy_initialization_explicit_constructor-converting.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ converting constructor: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [over.match.class.deduct]/5, [over.match.copy]/1.1,
+[over.match.viable]/2.3: in copy-initialization `G g = 1;' the guide from
+the explicit constructor is not a candidate, and the one from the
+converting constructor, viable through its default arguments, deduces
+G<int>; see cpp17_ctad_copy_initialization_explicit_constructor.  g++ 13
+and clang++ 18 accept this program (-std=c++17), and it fails only its
+WRONG assertion.
+Fails on develop: CONVERSION ERROR, "found no match for symbol 'G'"
+(line 20).

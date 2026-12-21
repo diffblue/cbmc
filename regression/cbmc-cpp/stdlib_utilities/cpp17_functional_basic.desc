@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp17_functional_basic.cpp
+--cpp17 --unwind 5 --no-unwinding-assertions
+^\[main\.assertion\.1\] line \d+ multi-arg function call: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+Multi-argument std::function construction and call (C++17): construction
+resolves the converting constructor and sets up the handler pointers,
+operator() forwards all arguments, and the _M_invoke/__invoke_r dispatch
+returns the correct result.  This needs an explicit leading template
+argument with a deduced trailing pack that expands the function parameter
+pack to exactly the deduced length, pack deduction for a partial
+specialization, member function-pointer types over a pack, and pack
+expansion in a method body.  N5008 [func.wrap.func], [temp.variadic]/9,
+[temp.deduct.call]/3.  Non-vacuous (assertion 2 must FAIL).
+Fails on develop: PARSING ERROR in <type_traits>.

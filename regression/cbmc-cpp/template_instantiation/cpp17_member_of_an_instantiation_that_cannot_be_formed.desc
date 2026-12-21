@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp17_member_of_an_instantiation_that_cannot_be_formed.cpp
+--cpp17
+^file .* line \d+: instantiating 'my_template' with <char> at file .* line \d+$
+^cannot instantiate the declaration of member 'x' of my_template$
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^VERIFICATION SUCCESSFUL$
+scope 'T' not found
+--
+N5008 [temp.inst]/3: instantiating my_template<char> instantiates the
+declarations of its members, and `typename T::nested x' cannot be formed for
+T = char, so the program is ill-formed and must be rejected, as g++ 13 and
+clang++ 18 do.  CBMC must say that the declaration of x cannot be
+instantiated; the -valid desc, a well-formed variant with T = S, where
+S::nested is int, must convert and verify.
+Fails on develop: CONVERSION ERROR for another reason: after "instantiating
+'my_template' with <char>" develop prints "scope 'T' not found", which it
+also prints for the well-formed -valid program.

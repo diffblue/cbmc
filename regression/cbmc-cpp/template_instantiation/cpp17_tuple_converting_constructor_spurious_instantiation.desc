@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp17_tuple_converting_constructor_spurious_instantiation.cpp
+--cpp17
+^\[main\.assertion\.1\] .* WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+dropped the body of function
+--
+N5008 [temp.inst]/11, [meta.unary.prop]/9: checking is_constructible
+selects tuple<int>'s constructor template without instantiating its
+definition (which is ill-formed for these arguments).  Reduced from libc++
+18's <tuple> (std::bind_back over a tuple).
+Fails on develop: PARSING ERROR, first at the braced temporary `_FromArgs{}'
+inside decltype.

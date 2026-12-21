@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp17_fold_empty_pack.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ empty && fold yields true: SUCCESS$
+^\[main\.assertion\.2\] line \d+ empty \|\| fold yields false: SUCCESS$
+^\[main\.assertion\.3\] line \d+ empty binary fold yields the init operand: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ one-element binary fold still applies op: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+[temp.variadic]/14: folds over an empty pack yield the operator's identity
+(unary && / ||) or the init operand (binary), so the calls return those
+values rather than nondeterministic ones.  Runtime-verified against g++ and
+clang++.
+Fails on develop: PARSING ERROR at the first fold expression (line 13).

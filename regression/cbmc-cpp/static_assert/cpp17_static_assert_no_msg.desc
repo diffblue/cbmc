@@ -1,0 +1,11 @@
+KNOWNBUG
+cpp17_static_assert_no_msg.cpp
+--cpp17
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+C++17 static_assert without message
+Fails on develop: PARSING ERROR ("parse error before '; int main ('").

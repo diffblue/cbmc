@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp17_class_to_arith_conv_in_relop.cpp
+--cpp17
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^.*implicit arithmetic conversion not permitted.*$
+dropped the body
+--
+A class operand with a single arithmetic user-defined conversion operator
+(operator long, like std::fpos's operator streamoff) in a built-in `>`
+with an int operand, both as an rvalue (function return) and as an lvalue
+(named local).  No operator overload is selected, so the built-in operator
+is used and the operand is converted by the user-defined conversion
+([over.match.oper]/11, [over.built]).  This is the shape of
+`this->tellp() > 0` in CBMC's src/util/message.h.
+Fails on develop: CONVERSION ERROR, "conversion from 'struct fpos' to
+'signed int': implicit arithmetic conversion not permitted".

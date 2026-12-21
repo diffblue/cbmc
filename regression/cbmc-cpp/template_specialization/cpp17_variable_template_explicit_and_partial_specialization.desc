@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp17_variable_template_explicit_and_partial_specialization.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ explicit specialization: SUCCESS$
+^\[main\.assertion\.2\] line \d+ partial specialization: SUCCESS$
+^\[main\.assertion\.3\] line \d+ primary template: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [temp.expl.spec]/1: the explicit specialization of a variable template
+that also has a matching partial specialization declares the specialization
+itself, with its own initializer; it is not an instance of the partial
+specialization ([temp.spec.partial.match]).  The MSVC STL's
+_Classify_category (common_comparison_category_t, three_way_comparable) has
+this shape.
+Fails on develop: PARSING ERROR at `classify<partial_ordering> == 0`.

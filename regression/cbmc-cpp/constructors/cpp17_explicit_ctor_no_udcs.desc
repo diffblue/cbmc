@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp17_explicit_ctor_no_udcs.cpp
+--cpp17
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+does not uniquely resolve
+dropped the body
+--
+Direct-initialisation `Bad b(7)` of a class with an explicit constructor
+Bad(M), where M is constructible from int, and two template constructors
+that need at least two arguments.  Bad(M) is the only viable candidate:
+the implicit copy constructor would need int converted to Bad through the
+explicit Bad(M), which no implicit conversion sequence may use
+([class.conv.ctor], [over.ics.user], [over.match.copy]).
+Fails on develop: CONVERSION ERROR, "symbol 'Bad' does not uniquely
+resolve", listing the two template constructors, for argument type signed
+int.

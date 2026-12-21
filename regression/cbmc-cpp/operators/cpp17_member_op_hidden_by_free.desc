@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp17_member_op_hidden_by_free.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ member operator== found by unqualified call: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [over.call.func]/3, [basic.lookup.argdep]/1: the explicit call
+`operator==(o)' inside a member function uses ordinary unqualified lookup;
+finding the member makes it a member call (this->operator==) and
+suppresses ADL, even though a free operator== exists.  The
+member-stripping of [over.match.oper]/3.2 applies only to operator
+expressions.  Found dog-fooding src/goto-programs/loop_ids.cpp
+(loop_idt::operator!=).
+Fails on develop: invariant violation in expr_initializer_rec ("struct
+member must not be of code type").

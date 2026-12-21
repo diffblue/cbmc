@@ -1,0 +1,14 @@
+CORE
+cpp17_wide_string_overload_fallback.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ narrow literal picks char overload: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Overloads on basic_string<char> and basic_string<wchar_t> called with a
+narrow string literal: only the char overload is viable
+([over.match.viable], [conv.ptr]), and trying the wchar_t one must not
+leave diagnostics behind.  Reduced from std::stoll(string literal).

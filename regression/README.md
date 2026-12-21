@@ -46,6 +46,12 @@ This folder contains the CProver regression test-suite.
   Tests motivated by the libstdc++ 16 header shapes; a grouping tag only (the
   test may pass with older headers too).  Combine with `libstdcxx16` when the
   newer headers are required.
+- `cbmc-sources`:
+  Tests that type-check CBMC's own sources or headers (`cbmc_sources/`): what
+  they test changes whenever those sources, or the headers they include,
+  change.  Neither `regression/cbmc-cpp`'s CMake nor its Makefile excludes
+  them; use `-X cbmc-sources` to skip them or `-I cbmc-sources` to run only
+  them.
 - `gnu-extensions`:
   Tests of GNU extensions (`__attribute__`, `__alignof__`, GNU builtins,
   `__complex__`) that both gcc and clang accept; excluded with MSVC.

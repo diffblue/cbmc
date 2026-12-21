@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp17_sfinae_nil_template_arg.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ conversion completed; op1 has a body: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.deduct.general]/8: a template argument that fails to form while
+matching an overloaded candidate (a nil type in `_Requires<_Bn...>' after
+`__enable_if_t<_Bn::value>...' is removed by SFINAE) is a deduction
+failure that removes the candidate.  The shape of std::optional's two
+_Requires'd converting constructors under the copy-list-initialization
+`return {op1()};'; cpp17_optional_requires_ctor_pair is the variant with
+a data member.
+Fails on develop: PARSING ERROR at the decltype base-specifier (line 36).

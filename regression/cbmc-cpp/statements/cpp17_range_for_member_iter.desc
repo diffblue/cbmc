@@ -1,0 +1,15 @@
+KNOWNBUG
+cpp17_range_for_member_iter.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ sum is 15: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [stmt.ranged]/1.3.2: a range-based for over a class with member
+begin() and end() that return an iterator class with overloaded *, ++ and
+!=; the loop sums the five array elements.
+Fails on develop: PARSING ERROR at `return iter_t{data};' in begin()
+(line 40).

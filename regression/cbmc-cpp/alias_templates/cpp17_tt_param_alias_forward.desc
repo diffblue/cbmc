@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp17_tt_param_alias_forward.cpp
+--cpp17
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+^\[main\.assertion\.1\] line \d+ TT-param alias forwarding works: SUCCESS$
+--
+^CONVERSION ERROR$
+dropped the body
+expected template name for template template parameter
+--
+An alias template forwards its template template parameter to another
+template's template template parameter, as libstdc++'s __detected_or_t does;
+the alias is used with a class-scoped alias template (like
+__allocator_traits_base::__pointer) as that argument ([temp.arg.template]/1).
+The front end must not report "expected template name for template template
+parameter" for the forwarded argument.
+Fails on develop: invariant violation (declaration.declarators().size() == 1)
+while type-checking the template parameters.

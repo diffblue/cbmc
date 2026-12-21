@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp17_is_constructible_with_several_arguments.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ pack expansion: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+static assertion failed
+--
+N5008 [meta.unary.prop]/9, [dcl.init.general]/16.6.2: __is_constructible
+with several argument types means direct-initialization by a constructor,
+and an lvalue-reference argument type gives an lvalue argument (libc++'s
+tuple and __perfect_forward_impl are constrained this way).  The static
+assertions are checked at compile time; a wrong evaluation reports "static
+assertion failed" and a CONVERSION ERROR.  g++ 13 and clang++ 18 accept this
+program, and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR at the first static assertion,
+`__is_constructible(two, int, char)'.

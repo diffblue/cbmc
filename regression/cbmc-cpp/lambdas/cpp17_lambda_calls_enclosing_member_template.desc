@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp17_lambda_calls_enclosing_member_template.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ slow path via lambda: SUCCESS$
+^\[main\.assertion\.2\] line \d+ fast path via lambda: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+A `[&]` lambda inside a member function template calls a sibling
+member function TEMPLATE of the enclosing class unqualified, expanding
+the enclosing function's parameter pack (libc++ vector::emplace_back's
+__if_likely_else fast/slow-path lambdas).  Per N5008
+[expr.prim.id.general]/2 the call is `(*this).slow_path(...)` on the
+ENCLOSING object, which the capture-default captures
+([expr.prim.lambda.capture]/7), not on the closure object.
+Fails on develop: PARSING ERROR at the fold expressions `(args + ...)'
+(line 18).

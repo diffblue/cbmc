@@ -1,0 +1,27 @@
+KNOWNBUG
+cpp17_builtin_invoke.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ function: SUCCESS$
+^\[main\.assertion\.2\] line \d+ lambda: SUCCESS$
+^\[main\.assertion\.3\] line \d+ member, object: SUCCESS$
+^\[main\.assertion\.4\] line \d+ member, derived: SUCCESS$
+^\[main\.assertion\.5\] line \d+ member, pointer: SUCCESS$
+^\[main\.assertion\.6\] line \d+ member, reference_wrapper: SUCCESS$
+^\[main\.assertion\.7\] line \d+ data member: SUCCESS$
+^\[main\.assertion\.8\] line \d+ data member, pointer: SUCCESS$
+^\[main\.assertion\.9\] line \d+ data member is an lvalue: SUCCESS$
+^\[main\.assertion\.10\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Clang's __builtin_invoke(f, t1, ..., tN) is INVOKE of N5008 [func.require]/1
+(pointers to members applied to an object, a reference_wrapper or a pointer,
+and any other callable); Xcode 26's libc++ builds std::invoke,
+std::invoke_result and std::is_invocable on it, and hence std::function,
+std::bind and std::apply.  Compiled natively, the macro maps the builtin to
+std::invoke.  The last assertion is deliberately wrong and must FAIL.
+Fails on develop: PARSING ERROR in <type_traits>.

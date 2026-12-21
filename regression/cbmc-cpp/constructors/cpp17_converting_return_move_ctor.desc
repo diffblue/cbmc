@@ -1,0 +1,11 @@
+KNOWNBUG
+cpp17_converting_return_move_ctor.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ converting return in switch: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Fails on develop: PARSING ERROR ("parse error before 'int id ( )'").

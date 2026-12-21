@@ -1,0 +1,27 @@
+KNOWNBUG
+cpp17_out_of_line_member_template_parameter_names.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ char branch: SUCCESS$
+^\[main\.assertion\.2\] line \d+ converted branch: SUCCESS$
+^\[__throw_conversion_error\.assertion\.\d+\] line \d+ unreachable: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+is unknown$
+dropped the body
+could not fully type-check
+--
+N5008 [temp.mem]/1, [dcl.fct]/3: the out-of-line definition of a member
+function template of a non-template class names its parameters differently
+from the in-class declaration (`__f, __l' vs `first, last'); the body refers
+to the definition's names.  The parameter names in scope in the body are
+those of the definition, so the instantiated body's uses of `__f' and `__l'
+must resolve (libstdc++'s std::filesystem::path::_S_convert).  The
+`if constexpr' chain and the deduced return type are the header's shape.
+Fails on develop: PARSING ERROR, first at the `if constexpr' in the
+out-of-line definition.

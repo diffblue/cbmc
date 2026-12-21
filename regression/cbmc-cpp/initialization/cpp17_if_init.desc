@@ -1,0 +1,12 @@
+KNOWNBUG
+cpp17_if_init.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ if init: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ switch init: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Fails on develop: PARSING ERROR ("parse error before 'x > 0 )'").

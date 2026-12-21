@@ -1,0 +1,11 @@
+CORE
+cpp17_nodiscard.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ nodiscard: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+The C++17 [[nodiscard]] attribute on a function whose result is used.

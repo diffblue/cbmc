@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp17_template_arg_completed_later_ctor.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ stale instance re-elaborated: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Constructor variant of cpp17_template_arg_completed_later: the
+specialization first named at a declaration-only point (incomplete argument
+type, [temp.inst]/2) has a constructor whose base mem-initializer names the
+template parameter, and a get() returning *this through the
+derived-to-private-base conversion.  At the later point of instantiation
+([temp.point]) the completed type is the base and the constructor
+initializes it.  g++ and clang++ accept and verify at runtime.
+Fails on develop: CONVERSION ERROR, "base type is incomplete".

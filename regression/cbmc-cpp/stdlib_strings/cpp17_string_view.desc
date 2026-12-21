@@ -1,0 +1,14 @@
+KNOWNBUG
+cpp17_string_view.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ size is 5: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ first char: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+dropped the body
+--
+Fails on develop: PARSING ERROR ("parse error before 'constexpr operator
+value_type ('").

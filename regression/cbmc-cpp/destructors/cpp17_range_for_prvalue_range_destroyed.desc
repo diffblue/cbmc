@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp17_range_for_prvalue_range_destroyed.cpp
+--cpp17 --unwind 3
+^\[main\.assertion\.1\] line \d+ alive in the loop: SUCCESS$
+^\[main\.assertion\.2\] line \d+ destroyed once each: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [stmt.ranged]/1, [class.temporary]/6: the range-initializer
+initializes `auto &&__range', and a prvalue it binds to lives until the
+end of the loop and is then destroyed once; in C++17 the prvalue
+initializes the object directly ([dcl.init.general]/16.6.1).  g++ 13 and
+clang++ 18 accept this program, and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR at the range-based for (line 36).

@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp17_virtual_base_braced_init.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ braced init with virtual base: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [dcl.init.list]/3.7, [class.mi]: the direct-list-initialization
+`derived x{}' of a class with a virtual base selects and calls its
+constructor, like the parenthesized form; the constructed object is an
+lvalue ([expr.prim.id.unqual]).  cpp17_virtual_base_ctor_member_write
+covers constructor bodies that write members.  g++/clang++ accept the
+program.
+Fails on develop: CONVERSION ERROR, "assignment error: 'x.@most_derived'
+not an lvalue" (line 25).

@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp17_ctad_guide_extra_arg.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ guide P<int,int>: first member from argument: SUCCESS$
+^\[main\.assertion\.2\] line \d+ guide P<int,int>: second member value-initialised: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+not enough template arguments
+^CONVERSION ERROR$
+--
+N5008 [temp.deduct.guide], [over.match.class.deduct]: the deduction
+guide `P(T) -> P<T, int>' makes `P p{n}' deduce P<int, int>, and the
+aggregate's second member is value-initialised to 0.
+Fails on develop: CONVERSION ERROR at `P p{n}', "found no match for
+symbol 'P'".

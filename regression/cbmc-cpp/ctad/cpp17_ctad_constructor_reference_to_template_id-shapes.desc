@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp17_ctad_constructor_reference_to_template_id-shapes.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ const T &: SUCCESS$
+^\[main\.assertion\.2\] line \d+ T &: SUCCESS$
+^\[main\.assertion\.3\] line \d+ const W<T> \*: SUCCESS$
+^\[main\.assertion\.4\] line \d+ const volatile W<T> &: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [over.match.class.deduct]/1.1, [temp.deduct.call]/3: deduction
+guides from constructors taking const T &, T &, const W<T> * and
+const volatile W<T> &; see cpp17_ctad_constructor_reference_to_template_id.
+g++ 13 and clang++ 18 accept this program, and it fails only its WRONG
+assertion.
+Fails on develop: CONVERSION ERROR, "found no match for symbol 'P1'"
+(line 53).

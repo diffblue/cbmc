@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp17_braced_arg_private_member.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ private member usable in braced arg: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [class.access.general]/4, /6: a member function may name its own
+private member inside a braced-init-list argument to a constructor call;
+the elements are checked in the scope of the call, and a single-element
+list binds a reference parameter ([over.ics.list]/9).  The shape of
+guard_exprt::add's `and_exprt a({this->expr})' in
+src/analyses/guard_expr.cpp.
+Fails on develop: CONVERSION ERROR, "found no match for symbol 'wrapt'"
+(line 35).

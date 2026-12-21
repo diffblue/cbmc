@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp17_nested_brace_function_decay.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ function decay in nested brace: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [conv.func]/1 + [over.ics.list]: in `mapt{{1, twice}}` the free
+function `twice` decays to a function pointer for the aggregate element of
+the constructor's pairt argument.  The shape of variable-sensitivity's
+std::map<irep_idt, assume_function>{{ID_not, assume_not}, ...} in
+abstract_environment.cpp.  g++/clang++ accept and verify at runtime.
+Fails on develop: PARSING ERROR after `auto table = mapt{{1, twice}};`.

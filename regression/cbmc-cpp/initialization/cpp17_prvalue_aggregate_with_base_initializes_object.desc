@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp17_prvalue_aggregate_with_base_initializes_object.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ direct-list-initialization: SUCCESS$
+^\[main\.assertion\.2\] line \d+ from the prvalue: SUCCESS$
+^\[main\.assertion\.3\] line \d+ empty and non-empty bases: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [dcl.init.aggr]/2, /4, [dcl.init.general]/16.6.1: `D t = D{{6}, 7};'
+initializes t directly from the prvalue, whose base E is initialized from
+{6} and whose member w from 7 (the {6} clause does not go to t.w).  A
+class with empty and non-empty bases (struct M : Empty, E, F) is covered
+too.  The last assertion is WRONG and must fail.
+Fails on develop: PARSING ERROR at `D t = D{{6}, 7};' (line 31).

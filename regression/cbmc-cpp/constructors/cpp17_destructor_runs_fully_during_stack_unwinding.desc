@@ -1,0 +1,21 @@
+KNOWNBUG libstdcxx
+cpp17_destructor_runs_fully_during_stack_unwinding.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ destructor body completes: SUCCESS$
+^\[main\.assertion\.2\] line \d+ one uncaught exception: SUCCESS$
+^\[main\.assertion\.3\] line \d+ inner exception caught: SUCCESS$
+^\[main\.assertion\.4\] line \d+ outer exception caught: SUCCESS$
+^\[main\.assertion\.5\] line \d+ none after the handler: SUCCESS$
+^\[main\.assertion\.6\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [except.ctor]/1-2, [except.throw]/6: a destructor called during
+stack unwinding runs its whole body, an exception thrown and caught inside
+it does not affect the one being unwound, and std::uncaught_exceptions()
+is 1 there.  The -libcxx desc runs the same program with libc++.
+Fails on develop: PARSING ERROR in GCC 13's <type_traits>.

@@ -1,0 +1,27 @@
+KNOWNBUG
+cpp17_constexpr_lambda_call_in_constant_expression.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ default template argument: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not be evaluated
+--
+N5008 [expr.prim.lambda.closure]/6: the function call operator of a
+closure type is constexpr if it satisfies the requirements of a constexpr
+function, so the lambda call in plus_one is a constant expression and
+plus_one(0) can be a default template argument.  A front end that does
+not treat the operator as constexpr rejects that argument with "expected
+constant expression, but got '(unsigned int)plus_one(0)'".  In
+libstdc++ 16, __literal_encoding_is_unicode, which a default template
+argument of <format>'s __do_vformat_to calls, calls a lambda in a
+consteval function.  g++ 13 and clang++ 18 accept this program
+(-std=c++17 -pedantic-errors), and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR at the lambda,
+"parse error before 'f = [ ]'" (line 9) and
+"parse error before 'return f ( y'" (line 10).

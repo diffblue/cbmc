@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp17_qualified_template_template_argument_use.cpp
+--cpp17
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ run time: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+--
+static_assert condition could not be evaluated
+static assertion failed
+found no match for symbol
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.arg.template]/1, [temp.param]/7.3, [temp.param]/1: a qualified
+template-name (ns::is_ptr, std::is_integral) bound to a template template
+parameter and used with arguments inside the template (Pred<T>::value) names
+the bound template in its namespace.  libc++'s variant uses this shape.  The
+last assertion is deliberately wrong and must FAIL; the negative patterns
+also exclude a "found no match for symbol" message for a namespace prefix.
+Fails on develop: PARSING ERROR in <type_traits>.

@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp17_ctad_multiparam.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ first component: SUCCESS$
+^\[main\.assertion\.2\] line \d+ second component: SUCCESS$
+^\[main\.assertion\.3\] line \d+ auto-form first component: SUCCESS$
+^\[main\.assertion\.4\] line \d+ auto-form second component \(char\): SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+not enough template arguments
+^CONVERSION ERROR$
+--
+N5008 [over.match.class.deduct]: each template parameter of Pair is
+deduced from its own constructor argument, so `Pair p{1, 2}' is
+Pair<int, int> even though both arguments have the same type, and
+`auto q = Pair{7, 'c'}' is Pair<int, char>.
+Fails on develop: PARSING ERROR at the CTAD prvalue, "parse error before
+'q = Pair {'".

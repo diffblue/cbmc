@@ -1,0 +1,39 @@
+KNOWNBUG cbmc-sources
+cpp17_restrict_function_pointers_tu.cpp
+--cpp17 -I ../../../src --object-bits 12 --unwind 1 --no-unwinding-assertions --property main.assertion.1 --property main.assertion.2 ../../../src/goto-programs/restrict_function_pointers.cpp
+^\[main\.assertion\.1\] line \d+ restrict_function_pointers converts: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of 2 failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+front-end (dropped the body of (system-header )?function|could not fully type-check) '(__shared_count|_Sp_counted_ptr|_M_dispose)'
+--
+Dog-food: CBMC's own restrict_function_pointers.cpp converts, the harness
+assertion verifies and the WRONG one fails.  The TU instantiates an
+unordered_map emplace with <dstringt, unordered_set> and constructs
+std::ofstream{std::string}.
+N5008 [temp.inst]/4, [temp.deduct.general]/8: std::__shared_count's
+converting constructor template `template<typename _Ptr> explicit
+__shared_count(_Ptr __p) : _M_pi(0) { ... new _Sp_counted_ptr<_Ptr,
+_Lp>(__p); ... }' must not be instantiated with _Ptr = std::nullptr_t in
+this translation unit, and neither must _Sp_counted_ptr<nullptr_t>'s
+constructor and _M_dispose (`delete _M_ptr' on a nullptr_t).  No
+shared_ptr is constructed from nullptr here; such instances can only come
+from overload-resolution probes (through fs_path.h's __shared_ptr<const
+_Impl> and __shared_count's operator==).  A small shared_ptr program
+(construction from nullptr, reset, assignment of nullptr) does not
+reproduce the shape, so this test names the real TU.  Besides any
+conversion error, it forbids by name that the front end drops or fails to
+type-check these three functions; their line numbers differ between
+libstdc++ versions (shared_ptr_base.h lines 913, 423 and 427 in GCC 13).
+--property restricts BMC to the harness assertions: the TU's other
+properties fire only on CBMC-internal bookkeeping havocked for functions
+defined outside the TU (get_nil_irep etc. have no body in this TU), which
+is sound behaviour.  Type-checking the TU takes several minutes.  The
+cbmc-sources tag: what this test checks changes whenever CBMC's sources,
+or the headers they include, change.
+Fails on develop: PARSING ERROR in GCC 13's <initializer_list> and
+<type_traits>.

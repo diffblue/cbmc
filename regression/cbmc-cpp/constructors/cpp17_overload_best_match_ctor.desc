@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp17_overload_best_match_ctor.cpp
+--cpp17
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+found no match for symbol 'power'
+dropped the body
+--
+Overload resolution among multiple converting constructors per
+[over.match.best].  In
+
+    BigInt power(const BigInt&, const BigInt&);
+    power(2, size_t{});
+
+BigInt(int) is an exact match for the int argument and
+BigInt(unsigned long) for the size_t argument, so each implicit
+conversion has a unique best constructor; a conversion is ambiguous only
+on a tie at the best rank.  Reduced from src/util/fixedbv.cpp.
+Fails on develop: PARSING ERROR at `return BigInt{};' (line 35).

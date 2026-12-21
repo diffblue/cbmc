@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp17_filesystem_path_from_string.cpp
+--cpp17 --object-bits 12 --unwind 8 --no-unwinding-assertions
+^\[main\.assertion\.1\] line \d+ path from a std::string is not empty: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [fs.path.construct]/4: path(const Source &) with a std::string source
+stores the string, so the path is not empty.  The constructor must call the
+basic_string overload of __detail::__effective_range rather than the generic
+__effective_range(const _Source &): partial ordering selects it, whatever
+the number of template arguments of each candidate.  g++ 13 accepts this
+program, and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR in <type_traits>.

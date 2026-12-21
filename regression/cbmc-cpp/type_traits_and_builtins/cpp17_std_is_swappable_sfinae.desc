@@ -1,0 +1,27 @@
+KNOWNBUG
+cpp17_std_is_swappable_sfinae.cpp
+--cpp17
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+unexpected expression: struct_tag
+found no match for symbol 'swap'
+\* identifier: std::tag-__not_<
+dropped the body
+--
+Per [temp.deduct.general]/7-8 substitution failures during the deduction
+process (including default-template-argument substitution) are
+silently absorbed during overload resolution: no diagnostic is
+emitted and the failing candidate is simply discarded.  libstdc++'s
+`std::is_swappable<T>' goes through `swap(_Tp&, _Tp&)' whose return type
+is `_Require<__not_<__is_tuple_like<_Tp>>, ...>'; the negative patterns
+reject the diagnostics a leaked substitution failure would produce
+("unexpected expression: struct_tag", "found no match for symbol 'swap'").
+`static_assert(std::is_swappable<double>::value)' must hold without any
+diagnostic.  Distilled from a user harness that includes <array>, which
+instantiates `std::array<double, N>' -> `std::__array_traits<double, N>'
+-> `std::__is_swappable<double>' -> `std::__is_swappable_impl<double>'.
+Fails on develop: PARSING ERROR in <type_traits> (first at
+integral_constant's `constexpr operator value_type()').

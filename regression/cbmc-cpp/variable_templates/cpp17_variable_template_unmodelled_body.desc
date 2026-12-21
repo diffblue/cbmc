@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp17_variable_template_unmodelled_body.cpp
+--cpp17
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+^.*invalid implicit conversion from '<<type:.*'.*$
+dropped the body
+--
+[temp.pre]/3: a variable template (helper_v, shaped like libstdc++'s
+is_trivially_destructible_v<T> = is_trivially_destructible<T>::value) used
+as the default argument of a non-type bool template parameter, for a trivial
+class and for a class with a user-provided destructor.  Each use must be a
+bool value, not an "invalid implicit conversion from '<<type:>>'".
+__is_trivially_destructible is a Clang builtin: clang++ 18 accepts the
+program, g++ 13 and 14 reject it.
+Fails on develop: PARSING ERROR at `struct payload', whose template
+parameter list ends in the default argument `helper_v<T>>'.

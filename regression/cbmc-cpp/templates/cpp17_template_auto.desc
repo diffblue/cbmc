@@ -1,0 +1,12 @@
+CORE
+cpp17_template_auto.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ template auto: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+C++17 `template <auto V>`: the type of a non-type template parameter
+declared with a placeholder is deduced from its argument (int for get<42>).

@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp17_template_arg_completed_later.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ instance re-elaborated when completed: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+A class template instantiated with a then-incomplete argument type in a
+declaration-only context ([temp.inst]/2 requires no instantiation there);
+the argument type is completed later and the specialization is then used.
+The later use is a new point of instantiation with the complete type
+([temp.point]), where the base-specifier `T` denotes the argument
+([temp.param]/7.1, [temp.dep.type]/3).  cpp17_template_arg_completed_later_ctor
+is the variant with a base mem-initializer; cpp17_incomplete_template_arg_decl
+is the declaration-only case.  g++ and clang++ accept and verify at runtime.
+Fails on develop: CONVERSION ERROR, "base type is incomplete".

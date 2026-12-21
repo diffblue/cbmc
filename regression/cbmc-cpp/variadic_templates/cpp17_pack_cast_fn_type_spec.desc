@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp17_pack_cast_fn_type_spec.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ pack cast dispatch: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+In a partial specialization over a function type (W<R(Args...)>), a member
+whose parameter is the pack (Args... args) and whose body contains the
+pack-expanded functional cast `Args(args)...`.  With Args = int & each element
+is a single-argument functional cast ([expr.type.conv]/1), so sink receives a
+reference to v.  The shape of libstdc++ std::function::operator()'s
+forwarding call; see cpp17_function_handler_dispatch.  g++/clang++/valgrind
+run clean.
+Fails on develop: CONVERSION ERROR, "member operator got incomplete type on
+left hand side" at w.run(v).

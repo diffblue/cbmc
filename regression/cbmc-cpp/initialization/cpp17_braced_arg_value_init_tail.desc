@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp17_braced_arg_value_init_tail.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ given elements stored: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [dcl.init.aggr]/5, [over.ics.list]: a braced-init-list argument may
+have fewer initializers than the aggregate parameter has elements; the
+remaining elements are value-initialized.  An implicitly declared
+constructor (from the non-POD member) does not stop the class from being
+an aggregate ([dcl.init.aggr]/1 excludes only user-declared ones).  The
+shape of cpp_scope.h's lookup cache `cache[{this, name}]' with trailing
+defaulted key fields.
+Fails on develop: CONVERSION ERROR, "invalid implicit conversion from
+'{ ... }' to 'signed long int'" in lookup (line 53).

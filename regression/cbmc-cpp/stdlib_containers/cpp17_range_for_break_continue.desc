@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp17_range_for_break_continue.cpp
+--cpp17 --show-symbol-table
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+^.*continue not allowed here.*$
+^.*break not allowed here.*$
+dropped the body
+--
+`break` and `continue` inside the body of a range-based for over a
+std::vector<int> ([stmt.ranged]/1, [stmt.break], [stmt.cont]).  The test
+only type-checks (--show-symbol-table); the negative patterns reject
+"continue not allowed here" and "break not allowed here".
+Fails on develop: PARSING ERROR in <ext/type_traits.h>
+("parse error before '... ) ) ;'") and <type_traits>
+("parse error before 'constexpr operator value_type ('").

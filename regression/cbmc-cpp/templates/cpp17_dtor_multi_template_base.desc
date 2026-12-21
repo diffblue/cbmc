@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp17_dtor_multi_template_base.cpp
+--cpp17
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+^.*does not uniquely resolve.*$
+dropped the body
+--
+[class.dtor]: the implicit destructor of a class derived from two
+specializations of the same template (ebo<1, ...> and ebo<2, ...>) calls the
+destructor of each base subobject's own specialization, although both are
+named ~ebo; the lookup must not report "does not uniquely resolve".  The
+constructors name their bases in mem-initializer lists, so only the
+destructor depends on this lookup; cpp17_ctor_multi_template_base covers the
+implicit default constructor.
+Fails on develop: PARSING ERROR at the mem-initializer lists of the base1
+and base2 constructors (`base1() : ebo<1, empty1>{}, ebo<2, empty1>{}').

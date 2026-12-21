@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp17_vector_emplace_nondefault_pair.cpp
+--cpp17 --object-bits 12 --unwind 4 --no-unwinding-assertions
+^\[main\.assertion\.1\] line \d+ emplace_back pair with non-default-constructible member: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+vector<pair<T, U>>::emplace_back(t, u) where T has a user constructor and no
+default constructor.  pair's constructors are constrained via SFINAE on
+is_constructible/is_default_constructible ([pairs.pair]); a failing
+constraint must only discard that candidate ([temp.deduct.general]/8), and
+the forwarded pack <T, U> keeps its distinct element types
+([temp.variadic]/9).  Distilled from std::pair<ssa_exprt, unsigned long> in
+util/sharing_node.h.  Related: cpp17_umap_emplace_mixed_categories.
+Fails on develop: PARSING ERROR in <type_traits>.

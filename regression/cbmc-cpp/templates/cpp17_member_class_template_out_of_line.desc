@@ -1,0 +1,16 @@
+KNOWNBUG
+cpp17_member_class_template_out_of_line.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ sentinel: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.mem]/1, [class.nest]/2: a member class template of a class
+template defined out of line (libc++'s take_view sentinel shape) completes
+the in-class declaration, so `__sentinel<true>{}' has a complete type.
+Runtime-verified with g++ and clang++.
+Fails on develop: CONVERSION ERROR, "qualifiers not expected here" at the
+out-of-line definition `class take_view<V>::__sentinel'.

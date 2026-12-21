@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp17_optional_requires_ctor_pair.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ SFINAE'd candidate dropped: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.deduct.general]/8, [over.match.viable]: std::optional's pair
+of _Requires'd converting constructors (GCC 13 <optional>): the second
+must be removed by SFINAE and the first selected, for direct- and
+copy-initialization.  The constraint expands an alias with a defaulted
+parameter over a pack (`__enable_if_t<_Bn::value>...`), which is empty
+here ([temp.variadic]/1); cpp17_alias_default_pack_expansion is the
+minimal form.  The assertion-line pattern rejects a vacuous pass where the
+declaration and the rest of main are silently dropped.
+Fails on develop: PARSING ERROR at the decltype base-specifier (line 35).

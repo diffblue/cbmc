@@ -1,0 +1,16 @@
+KNOWNBUG
+cpp17_forward_in_auto_return_member.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ forward through auto-return member: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+An auto-returning member function template forwards its parameter to
+an rvalue-reference callee (N5008 [dcl.spec.auto], [forward]/4,
+[dcl.init.ref]/5.3; the libc++ take-closure shape).  The forwarded xvalue
+must bind sink's rvalue-reference parameter, and sink's body must be kept.
+Fails on develop: CONVERSION ERROR, "invalid implicit conversion from
+'signed int &&' to 'signed int'" in sink.

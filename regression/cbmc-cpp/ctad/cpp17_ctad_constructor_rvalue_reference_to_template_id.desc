@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp17_ctad_constructor_rvalue_reference_to_template_id.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ rvalue: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [over.match.class.deduct]/1.1, [temp.deduct.call]/3: the guide formed
+from the constructor P(W<T> &&) deduces T = short from the prvalue
+W<short>{3}.  The -arguments desc covers a call result, an xvalue and
+functional casts, and cpp17_ctad_constructor_reference_to_template_id the
+lvalue-reference forms.  g++ 13 and clang++ 18 accept this program, and it
+fails only its WRONG assertion.
+Fails on develop: PARSING ERROR at `P d(W<short>{3});' (line 29).

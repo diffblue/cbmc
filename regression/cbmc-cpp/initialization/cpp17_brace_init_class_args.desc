@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp17_brace_init_class_args.cpp
+--cpp17
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+found no match for symbol 'ireptish'
+unexpected expression: struct
+invalid implicit conversion
+dropped the body
+--
+Brace-init arguments for class-typed reference parameters of a base
+constructor called from a mem-initializer ([over.match.list],
+[over.ics.list]):
+  * an empty `{}` for a class with a default constructor gives a
+    value-initialized temporary;
+  * a non-empty `{x}` for a class with an initializer_list<int>
+    constructor builds the initializer_list and calls that constructor.
+This is the pattern of CBMC's typet constructor in src/util/type.h,
+`irept(std::move(_id), {}, {std::move(_subtype)})`.
+Fails on develop: PARSING ERROR in <initializer_list> ("parse error before
+'constexpr initializer_list ( const_iterator'").

@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp17_variant_basic.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ holds int: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ get int: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+std::variant<int, double> v = 42 with libstdc++: holds_alternative and get
+of the held int.  The converting constructor needs pack expansion in
+braced-init-lists and folds over type packs, constant evaluation of
+__find_uniq_type_in_pack (loops, local arrays), static data member
+templates (__exactly_once, __accepted_index), using-declarator pack
+expansion (_Build_FUNs), the member alias __to_type's default argument,
+variable template-ids as template arguments, and std::get<T> vs
+std::get<N> as a template-argument kind mismatch that removes a candidate.
+The patterns also guard against a partially type-checked main, which must
+not give a SUCCESSFUL result over a truncated body.
+Fails on develop: PARSING ERROR in <initializer_list> and <type_traits>.

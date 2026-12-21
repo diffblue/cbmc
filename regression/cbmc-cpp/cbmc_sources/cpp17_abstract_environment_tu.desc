@@ -1,0 +1,18 @@
+KNOWNBUG cbmc-sources
+cpp17_abstract_environment_tu.cpp
+--cpp17 -I ../../../src --object-bits 12 --unwind 1 --no-unwinding-assertions --property main.assertion.1 ../../../src/analyses/variable-sensitivity/abstract_environment.cpp
+^\[main\.assertion\.1\] line \d+ abstract_environment converts: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+Dog-food: CBMC's own abstract_environment.cpp converts and the harness
+assertion verifies.  The TU's static map initializer takes the address of
+a function returning a class (see
+cpp17_returned_class_function_address_taken).  --property restricts BMC
+to the harness assertion; the TU's other properties fail only on sound
+havoc of functions defined outside the TU.  The cbmc-sources tag: what
+this test checks changes whenever CBMC's sources, or the headers they
+include, change.
+Fails on develop: PARSING ERROR in GCC 13's <type_traits>.

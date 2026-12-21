@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp17_alias_template_nontype_pack_deduce.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ non-type alias pack: 1\+2==3: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ type alias pack: count==3: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.alias]/2 + [temp.deduct.type] + [temp.variadic]/5-6.  Deducing a
+parameter pack THROUGH an alias template with a leading argument that is
+not deduced (`template <SIZE... I> using idxseq = iseq<SIZE, I...>;` then
+`f(idxseq<J...>)`), the std::index_sequence shape used by std::apply's
+__apply_impl.  Covers a non-type and a type pack, each with a
+deducing-function pack name DIFFERENT from the alias's own parameter (a
+genuine substitution, not an accidental name match).  Non-vacuous: each
+assertion is a concrete function of the deduced pack.
+Fails on develop: PARSING ERROR at the call
+count_impl(talias<char, char, char>{}).

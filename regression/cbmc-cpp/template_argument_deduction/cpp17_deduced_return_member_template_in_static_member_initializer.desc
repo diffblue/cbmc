@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp17_deduced_return_member_template_in_static_member_initializer.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ called: SUCCESS$
+^\[main\.assertion\.2\] line \d+ deduced: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [dcl.spec.auto.general]/15: decltype(invoke()) in a static data
+member's initializer, where invoke calls a member template with a deduced
+return type (element<N>(1)), is int: both return types are deduced from
+their definitions while the class template gen<2> is instantiated.
+--cpp17 for the inline variable templates.
+Fails on develop: PARSING ERROR at `static decltype(auto) element(int v)'
+(line 10).

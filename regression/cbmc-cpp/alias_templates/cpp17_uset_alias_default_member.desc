@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp17_uset_alias_default_member.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ member insert resolved: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+The shape of libstdc++'s unordered_set, reduced from CBMC's
+remove_const_function_pointers.cpp: the member insert's return type names an
+alias template whose default argument evaluates a static member inherited
+through a decltype base chain (std::__and_ : decltype(object)).  The front
+end must use this definition of std::__and_ ([basic.def.odr]) so that the
+member insert is found.
+Fails on develop: PARSING ERROR at the decltype base-specifier of std::__and_
+("parse error before 'decltype ( __trans_tmp_1 )'").

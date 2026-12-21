@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp17_function_handler_dispatch.cpp
+--cpp17
+^\[apply\.assertion\.1\] line \d+ handler ran through std::function: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+A header-free mimic of libstdc++ std::function dispatch: the callable (a
+function object) is stored via the _Function_handler pattern and invoked
+through the _M_invoker function pointer; the call must reach the
+callable's body so the by-reference increment is seen.
+cpp17_pack_cast_fn_type_spec is the minimal form of the pack-expanded
+functional cast in this pattern.  g++/clang++ accept and run clean.
+Fails on develop: PARSING ERROR at `apply(incrementer{});' (line 94).

@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp17_replace_first_arg.cpp
+--cpp17
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+^\[main\.assertion\.1\] line \d+ rebind through TT param yields B: SUCCESS$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+[temp.spec.partial.match], [temp.deduct.type]: libstdc++'s
+__replace_first_arg (used by __alloc_rebind) is a partial specialization
+with a template template parameter.  For
+__replace_first_arg<allocator<A>, B> it deduces _SomeTemplate = allocator
+(the template, not the instance) and an empty _Types pack, so `type' is
+allocator<B>, whose value_type is B.
+Fails on develop: invariant violation (condition
+"declaration.declarators().size() == 1"), EXIT=134.

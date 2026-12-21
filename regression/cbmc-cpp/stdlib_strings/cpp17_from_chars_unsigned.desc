@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp17_from_chars_unsigned.cpp
+--cpp17 --object-bits 12 --unwind 10 --no-unwinding-assertions
+^\[main\.assertion\.\d+\] line \d+ from_chars: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ from_chars fail: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+^found no match
+dropped the body
+--
+std::from_chars for an unsigned integer, as in string2optional<unsigned> in
+src/util/config.cpp.  libstdc++'s __integer_from_chars_result_type<_Tp> is
+an enable_if_t over an __or_ of a false and a true alternative, which must
+yield true_type.  libstdc++'s __from_chars_alnum_to_val_table<false>::value
+is constant-initialized; built at run time instead, --unwind 10 would cut
+its loops and the end of main would be unreachable.
+Fails on develop: PARSING ERROR in <type_traits>.

@@ -1,0 +1,15 @@
+CORE
+cpp17_noexcept_type.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ pointer to noexcept function: SUCCESS$
+^\[main\.assertion\.2\] line \d+ function pointer conversion: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+noexcept as part of the function type (C++17): a pointer to a non-throwing
+function, and its conversion to a pointer to a potentially-throwing function.
