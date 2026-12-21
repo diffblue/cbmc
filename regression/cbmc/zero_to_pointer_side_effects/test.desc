@@ -1,0 +1,18 @@
+CORE
+main.c
+
+^\[main\.assertion\.1\] line \d+ both calls are evaluated: SUCCESS$
+^\[main\.assertion\.2\] line \d+ the result is not a null pointer: SUCCESS$
+^\[main\.assertion\.3\] line \d+ both pointer calls are evaluated: SUCCESS$
+^\[main\.assertion\.4\] line \d+ the pointer result is not a null pointer: SUCCESS$
+^\[main\.assertion\.5\] line \d+ the assignment is evaluated: SUCCESS$
+^\[main\.assertion\.6\] line \d+ the assignment's result is a null pointer: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+The implicit conversion of an integer whose value simplifies to 0 to a pointer
+replaced the integer by a null pointer, dropping the calls. The simplifier
+cancels `f() - f()` as if both calls returned the same value.
