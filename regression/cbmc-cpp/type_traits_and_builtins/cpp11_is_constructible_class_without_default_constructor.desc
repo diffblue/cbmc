@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp11_is_constructible_class_without_default_constructor.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ no default constructor at run time: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [meta.unary.prop]/9: is_constructible<T, Args...> holds iff the
+variable definition `T t(declval<Args>()...);' is well-formed (only the
+immediate context counts); for an empty Args that is `T t;'.  So the
+built-in __is_constructible(T) (behind std::is_default_constructible<T>)
+is false for a class whose only constructor takes an argument, and
+libstdc++ pair's default constructors, constrained on
+is_default_constructible of their element types, are then removed from
+overload resolution.
+Fails on develop: PARSING ERROR at `__is_constructible(no_default, int)'.

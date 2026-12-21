@@ -1,0 +1,27 @@
+KNOWNBUG
+cpp11_alias_template_volatile_partial_specialization_pattern.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ unqualified, const: SUCCESS$
+^\[main\.assertion\.2\] line \d+ volatile through the alias: SUCCESS$
+^\[main\.assertion\.3\] line \d+ const volatile through the alias: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.alias]/2, [temp.spec.partial.match]/1, [temp.deduct.type]/8:
+the partial specialization pattern `A<ident<volatile T, int>>' is
+`A<volatile T>' and matches A<volatile tup> with T = tup; likewise for
+`const volatile T'.  This needs a type-name resolving to a volatile type to
+keep the volatile, the qualifier check in deduction for `const volatile T',
+and ranking that prefers the more qualified alias pattern.  libc++'s
+cv-qualified tuple_size specializations are written exactly this way
+(__enable_if_tuple_size_imp<volatile _Tp, ...>), so without this
+tuple_size<volatile tuple<...>> has no value.  g++ 13 and clang++ 18
+accept the program.
+Fails on develop: assertions 1 to 3 fail and the WRONG assertion holds.

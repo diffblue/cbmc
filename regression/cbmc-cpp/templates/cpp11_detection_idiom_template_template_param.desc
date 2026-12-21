@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp11_detection_idiom_template_template_param.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ Op<WithFoo> valid -> detected: SUCCESS$
+^\[main\.assertion\.2\] line \d+ Op<NoFoo> invalid -> not detected: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+^PARSING ERROR$
+dropped the body
+--
+N5008 [temp.arg.template], [temp.spec.partial.match], [temp.deduct]: the
+detection idiom's partial specialization has<Op, Arg, void_t<Op<Arg>>> must
+be selected when Op<Arg> is valid, here with the template template
+parameter Op bound to the alias template foo_t (the shape of libstdc++
+std::__detected_or).  Non-vacuous: assertion 3 must FAIL.
+Fails on develop: invariant violation in typecheck_template_parameters
+(declaration.declarators().size() == 1), EXIT=134.

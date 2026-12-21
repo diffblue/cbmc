@@ -1,0 +1,28 @@
+KNOWNBUG
+cpp11_deduce_const_funptr_member_template.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ member-template deduction from const funptr arg: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+^.*no body for callee.*$
+dropped the body
+--
+N5008 [temp.deduct.call]/3: for a forwarding reference Fn&& and an lvalue
+argument of type `const FP` (a const function pointer), Fn is deduced as
+`const FP&`, so the deduced parameter `const FP&` binds a const
+function-pointer lvalue.  The deduced reference keeps the pointer's
+top-level cv-qualifiers ([dcl.ptr], [basic.type.qualifier]); with `FP&' the
+sole template candidate would not be viable and the instantiated member
+Mgr<FP>::clone would have no body (which the "no body for callee" negative
+pattern catches).  This is the shape of libstdc++ std::function's
+_Function_base::_Base_manager<F>::_M_manager __clone_functor case calling
+_M_init_functor(__dest, *const_cast<const _Functor*>(...)), reached by a
+single `std::function<int(int)> f = &fn;'.  Non-vacuous (the
+deliberately-wrong assertion must FAIL).
+Fails on develop: invariant violation during type checking ("identifier
+Mgr<ptr_(signed_int)->(signed_int)>::clone() was not found").

@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp11_alias_template_pack_expansion_shadowed_parameter_name.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ pack expanded: SUCCESS$
+^\[main\.assertion\.2\] line \d+ nested in a compound type: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [temp.alias]/2, [temp.variadic]/9: holder_of<int &, long &> is
+holder<char, int &, long &>: the i-th element of the expansion of
+`typename id<A>::type...' substitutes the i-th element of the alias's
+pack A, also where the function template using the alias has its own pack
+named A.  g++ 13 and clang++ 18 accept this program, and it fails only its
+WRONG assertion.
+Fails on develop: PARSING ERROR at the pack expansion
+`{0, int(sizeof(A))...}'.

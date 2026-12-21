@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_deduced_nontype_kind_mismatch.cpp
+--cpp11
+no match
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^VERIFICATION SUCCESSFUL$
+--
+Rejects-invalid test.  N5008 [temp.deduct.type]/20 compares the two
+declared parameter types (the pattern's `long... _Uf' against `indices''
+`unsigned long...'), not the types of the deduced values, so deducing
+`long... _Uf' from indices<0ul, 1ul> fails and no constructor matches
+("no match").  An explicitly specified argument is exempt (Example 13:
+`f<1>(a)' is OK) and cv-qualifiers are ignored.
+cpp11_deduced_nontype_kind_match_ok is the valid counterpart; valid libc++
+tuple code (__make_integer_seq) must still deduce.  g++ and clang++ reject
+the program.
+Fails on develop: the program is rejected with "too many template arguments
+(expected 1, but got 2)" for indices<0ul, 1ul>, not with "no match".

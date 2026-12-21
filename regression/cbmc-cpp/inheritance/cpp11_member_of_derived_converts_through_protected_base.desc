@@ -1,0 +1,15 @@
+KNOWNBUG
+cpp11_member_of_derived_converts_through_protected_base.cpp
+--cpp11
+^\[main\.assertion\.1\] .* protected base via member of derived: SUCCESS$
+^\[main\.assertion\.2\] .* WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Only public base edges were accepted outside the members of N.
+Fails on develop: the assertion "protected base via member of derived"
+fails.

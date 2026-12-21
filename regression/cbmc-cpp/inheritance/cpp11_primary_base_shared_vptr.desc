@@ -1,0 +1,49 @@
+KNOWNBUG
+cpp11_primary_base_shared_vptr.cpp
+--cpp11 --64
+^\[main\.assertion\.\d+\] line \d+ P: vptr, p: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ X shares P's vptr: vptr, p, x: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ Y: vptr, p, x, y, padding: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ S: \[vptr p\] r s: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ T: \[vptr p\] \[vptr q\] t padding: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ Y: p after the vptr: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ Y: x after p: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ Y: y after x: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ P\* to Y: X::f: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ P\* to Y: Y::h: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ X\* to Y: Y::g: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ X\* to Y: X::f: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ Y::k: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ P\* to X: X::f: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ P\* to X: P::h: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ X::g: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ S: p after the vptr: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ S: R after P's dsize: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ S: s after r: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ S: P subobject at 0: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ S: R subobject at 12: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ P\* to S: S::f: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ S: member values: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ T: p: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ T: q after Q's vptr: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ T: t: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ T: Q subobject at 16: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ P\* to T: T::f: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ Q\* to T: T::m through the thunk: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ T::g: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+could not fully type-check
+dropped the body
+--
+Itanium C++ ABI 2.4 II.1 (g++/clang; N5008 leaves the layout of a dynamic
+class to the implementation): a class shares its primary base's virtual
+pointer -- its vtable struct embeds the primary base's as `@base' -- and the
+primary base subobject is laid out first.  Before: `X : P' with new virtuals
+was 24 bytes (own `@vtable_pointer'), and `S : R, P' kept declaration order.
+The expected sizes and offsets are those of the LP64 x86_64 data model
+(`--64'); the test is not meaningful in a 32-bit configuration.
+Fails on develop: PARSING ERROR ("parse error before 'int f ( )'").

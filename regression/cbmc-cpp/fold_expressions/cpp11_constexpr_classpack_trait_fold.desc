@@ -1,0 +1,26 @@
+KNOWNBUG
+cpp11_constexpr_classpack_trait_fold.cpp
+--cpp11 --object-bits 11 --no-unwinding-assertions
+^\[main\.assertion\.1\] line \d+ class-pack trait folds true: SUCCESS$
+^\[main\.assertion\.2\] line \d+ class-pack trait folds false: SUCCESS$
+^\[main\.assertion\.3\] line \d+ explicit-constructible shape folds true: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+[temp.variadic]/5-6 + [expr.const]: a constexpr function body that expands a
+class parameter pack into a trait -- `__and_<is_default_constructible<_Types>
+...>::value`, the shape of std::tuple's constructor SFINAE
+(_TupleConstraints::__is_explicitly_default_constructible /
+__is_explicitly_constructible) -- must fold, with the pattern expanded once
+per element of a pack of two or more types.  Assertions 1-3 cover the
+default-constructible shape (true/false) and the explicit-constructible
+shape (multi-arg __and_ with nested __not_<__and_<...>>); assertion 4 (a
+wrong value) must FAIL, proving non-vacuity.
+Fails on develop: invariant violation in typecheck_expr_main
+(cpp_typecheck_expr.cpp, "Unreachable") during type-checking.

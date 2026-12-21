@@ -1,0 +1,25 @@
+KNOWNBUG
+cpp11_virtual_base_indirect_mem_initializer.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ V constructed once: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ the most derived class's initializer wins: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ members: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ through B2\*: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ V destroyed once: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ destruction order: D, B2, B1, then the virtual base V: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ as a complete object, B1 initializes V: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ complete B1 owns its V: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+The most derived class's mem-initializer for an indirect virtual base is
+the one used (N5008 [class.base.init]/7, /13); the intermediate bases'
+initializers for it are ignored, and their base-object constructors and
+destructors (hidden `@most_derived' parameter false, Itanium C++ ABI 5.1.4)
+neither construct nor destroy it.
+Fails on develop: CONVERSION ERROR ("invalid initializer 'V'").

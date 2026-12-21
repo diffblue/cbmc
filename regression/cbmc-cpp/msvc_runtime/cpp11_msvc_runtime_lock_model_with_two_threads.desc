@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp11_msvc_runtime_lock_model_with_two_threads.cpp
+--cpp11
+^pointer handling for concurrency is unsound$
+^EXIT=6$
+^SIGNAL=0$
+--
+^VERIFICATION
+--
+N5008 [res.on.data.races]/1-3, [locale.id]/1: the standard library prevents
+data races on its internal objects, so one locale::id has one index even when
+two threads call the MSVC STL's _Get_index, which assigns the index from the
+static counter _Id_cnt under the runtime lock _Lockit.  The program declares
+_Lockit and _Id_cnt without defining them, as the MSVC STL's headers do (the
+runtime defines them); g++ and clang++ accept it with those two definitions
+added.
+The desc expects symbolic execution to stop with "pointer handling for
+concurrency is unsound" (goto_symex_state.cpp, #305) before any property is
+checked.  Past that point, if _Lockit has no effect, assertion 1, "one index
+per id", is expected to FAIL (two threads each assign a new index); if
+_Lockit excludes the second thread, it holds and only "WRONG (must FAIL)"
+fails.
+Fails on develop: PARSING ERROR at `decltype(sizeof(0))' ("parse error
+before 'sizeof ( 0 )'"); the desc passes no --cpp11 option.

@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp11_initializer_list_of_class_elements_argument.cpp
+--cpp11 --object-bits 12 --unwind 4 --no-unwinding-assertions
+^\[main\.assertion\.\d+\] line \d+ class elements: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ aggregates: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ std::pair elements: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ map value_type elements: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ the entries: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+^found no match
+--
+N5008 [over.ics.list]: an initializer_list<X> argument whose elements are
+nested braced-init-lists list-initializes each element of type X (a class,
+an aggregate, std::pair, a map value_type).  Found by dog-fooding
+src/goto-programs (json_objectt({{...}, {...}})).  The map keys are one
+character long: `--unwind 4' cuts the strlen of longer ones, and the map
+assertions are not reached.
+Fails on develop: PARSING ERROR in libstdc++'s <initializer_list>.

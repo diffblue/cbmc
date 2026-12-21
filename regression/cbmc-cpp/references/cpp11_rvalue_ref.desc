@@ -1,0 +1,14 @@
+KNOWNBUG
+cpp11_rvalue_ref.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ assertion global == 42: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+Rvalue references and move semantics in C++11.
+Fails on develop: CONVERSION ERROR ("invalid implicit conversion from
+'signed int &&' to 'signed int'").

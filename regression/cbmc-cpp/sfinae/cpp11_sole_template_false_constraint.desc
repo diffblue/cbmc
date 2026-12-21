@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_sole_template_false_constraint.cpp
+--cpp11
+found no match for symbol 'f'$
+^EXIT=6$
+^SIGNAL=0$
+^CONVERSION ERROR$
+--
+^VERIFICATION SUCCESSFUL$
+dropped the body
+--
+N5008 [temp.deduct.general]/5: substituting the deduced arguments into the sole
+function template `f' makes its non-deduced defaulted template parameter have
+the non-existent type `enable_if<false,int>::type', a substitution failure
+that removes the only candidate and leaves `f(5)' with no viable function.
+The program is ill-formed and must be rejected (CONVERSION ERROR); g++/clang++
+reject it.  The well-formed true-constraint counterpart is
+cpp11_sole_template_true_constraint.
+Fails on develop: the program is rejected for another reason ("function call
+expects function or function pointer as argument"), as is its well-formed
+counterpart.

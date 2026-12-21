@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp11_spec_match_incomplete_instance.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ pair1 declared: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.deduct.type]: matching a partial specialization against a class
+template specialization needs only that instance's template arguments, not a
+completed definition.  __tree_node is only declared, yet
+__tree_node_types<__tree_node<int, void> *> must match the partial
+specialization (the libc++ <__tree> shape reached from std::set).
+Fails on develop: CONVERSION ERROR, symbol 'element_type' not found in the
+scope of pointer_traits<__tree_node<int, void> *>.

@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp11_shift_right_after_less_than_is_not_a_template_id.cpp
+--cpp11
+^\[main\.assertion\.1\] .* conditional with a shift: SUCCESS$
+^\[main\.assertion\.2\] .* less-than then shift: SUCCESS$
+^\[main\.assertion\.3\] .* template-ids closed by >>: SUCCESS$
+^\[main\.assertion\.4\] .* WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^PARSING ERROR$
+--
+N5008 [temp.names]/3-4: `<' after a name that is not a template-name is the
+less-than operator, so the `>>' in `x < 8 && 2u >> 1' and in
+`bit < 8 ? (1u << bit) << 8 : (1u << bit) >> 8' (from CBMC's own sources)
+is a right shift; only a template-argument list may be closed by `>>', as
+in box<box<int>>.  g++ 13 (-fsanitize=address,undefined) and clang++ 18
+accept this program, and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR, first at
+`auto f = [](int k) -> unsigned { ... }'.

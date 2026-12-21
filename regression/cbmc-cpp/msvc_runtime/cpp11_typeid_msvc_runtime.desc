@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_typeid_msvc_runtime.ii
+--winx64 --cpp11
+^\[main\.assertion\.1\] line \d+ same type: SUCCESS$
+^\[main\.assertion\.2\] line \d+ different types: SUCCESS$
+^\[main\.assertion\.3\] line \d+ hash of the same type: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+no body for callee
+--
+N5008 [expr.typeid]/1, [type.info]/2: with the MSVC runtime, type_info is
+declared in the global namespace, and its comparison calls the runtime's
+__std_type_info_compare.  cbmc gives each type one type_info object, so
+the model compares equal iff both are the same object.
+Fails on develop: CONVERSION ERROR, "unexpected expression: typeid".

@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp11_sfinae_nested_template_ctor_conversion.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ convertible: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+^found no match
+dropped the body
+--
+N5008 [over.best.ics.general]/4, [temp.deduct.general]/8: a constructor
+template's constraint evaluates an is_convertible probe whose parameter
+copy-initialization needs another class's converting constructor template
+(default_delete<D> -> default_delete<B>).  That nested user-defined
+conversion is a separate conversion sequence and is considered while a
+substitution is in progress.  This is libstdc++ 11's unique_ptr<U, E>&&
+converting constructor (its is_convertible is the SFINAE probe, not the
+__is_convertible builtin).
+Fails on develop: invariant violation in convert_function
+("symbol.value.get(ID_statement) == ID_block"), EXIT=134.

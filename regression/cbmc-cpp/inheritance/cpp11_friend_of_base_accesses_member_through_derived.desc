@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_friend_of_base_accesses_member_through_derived.cpp
+--cpp11
+^\[main\.assertion\.1\] .* friend of the base: SUCCESS$
+^\[main\.assertion\.2\] .* in a template: SUCCESS$
+^\[main\.assertion\.3\] .* in decltype: SUCCESS$
+^\[main\.assertion\.4\] .* private member of the base: SUCCESS$
+^\[main\.assertion\.5\] .* WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [class.access.base]/5.4: friends of a base class may name its members
+through an object of a derived class, directly, in a template and in a
+decltype.  Reduced from libc++'s std::visit implementation.
+Fails on develop: CONVERSION ERROR, "member 'base::as_base(this)' is not
+accessible (protected)" in visitor::direct.

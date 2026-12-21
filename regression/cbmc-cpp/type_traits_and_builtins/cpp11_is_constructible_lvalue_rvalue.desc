@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp11_is_constructible_lvalue_rvalue.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ two is_constructible queries on one type resolve independently: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+invalid implicit conversion
+dropped the body
+--
+N5008 [dcl.init.ref]/5: a non-const lvalue reference does not bind an rvalue, so
+a converting constructor `T(X&)` is not viable for an rvalue argument.
+Regression test for two __is_constructible queries on one type (lvalue then
+rvalue) where the first instantiates `T(X&)` and the second reached it with an
+rvalue, aborting type-checking ("invalid implicit conversion") and dropping the
+function body.  Non-vacuous: assertion.2 must FAIL.
+Fails on develop: PARSING ERROR ("parse error before 'const bool from_lvalue
+='").

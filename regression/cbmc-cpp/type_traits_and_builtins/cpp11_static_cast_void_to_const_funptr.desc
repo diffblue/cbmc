@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp11_static_cast_void_to_const_funptr.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ static_cast void\* -> const function-pointer\*: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [expr.static.cast]/13, [conv.qual]: static_cast from a (cv) void* to a
+pointer-to-T is valid when the target is at least as cv-qualified.  This must
+hold when T is a function pointer (const void* -> const FP*).  Underlies
+std::function's _Base_manager::_M_get_pointer.
+Fails on develop: CONVERSION ERROR, "type mismatch on static_cast".

@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp11_partial_spec_ordering_cv_pointer.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ const T\* specialization is more specialized: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ value_type strips const: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.spec.partial.order]/1 + [temp.func.order]: `traits<const
+T*>` is more specialised than `traits<T*>` (the latter deduces from the
+former, not vice versa; [temp.deduct.type]/8 makes cv part of the
+pattern).  libstdc++'s iterator_traits<const char*> shape: choosing
+`_Tp*` with `_Tp = const char` would make value_type `const char`, and
+std::regex's _Executor would then be instantiated over
+basic_regex<const char, ...> and match no constructor.
+Fails on develop: CONVERSION ERROR, "symbol 'which' not found in scope
+'traits<ptr_const_char>::'".

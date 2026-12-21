@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp11_adl_instantiates_class_template_specialization.cpp
+--cpp11
+^\[main\.assertion\.1\] .* found by ADL: SUCCESS$
+^\[main\.assertion\.2\] .* WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+g++ 13 (-fsanitize=address,undefined) and clang++ 18 accept this program,
+and it fails only its WRONG assertion.
+Fails on develop: an invariant fails ("struct member must not be of code
+type").

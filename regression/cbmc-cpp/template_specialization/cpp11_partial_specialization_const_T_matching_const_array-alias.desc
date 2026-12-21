@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp11_partial_specialization_const_T_matching_const_array-alias.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ alias: SUCCESS$
+^\[main\.assertion\.2\] line \d+ typedef element: SUCCESS$
+^\[main\.assertion\.3\] line \d+ reference to array of const char: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [basic.type.qualifier]/3 and Note 2: `const T' with T = char[3] (an
+alias template's `const T &') and `const A3' with A3 a typedef of char[3]
+are arrays of const char, so `cref<char[3]>' is `const char (&)[3]' and
+binds to a string literal (not "bad reference initializer").  libstdc++'s
+basic_format_string(const _Tp &) relies on this to be viable for
+std::format's format string.  g++ 13 and clang++ 18 accept this program,
+and it fails only its WRONG assertion.
+Fails on develop: invariant violation in disambiguate_template_classes
+("!primary_templates.empty()").

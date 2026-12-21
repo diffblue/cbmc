@@ -1,0 +1,12 @@
+KNOWNBUG
+cpp11_type_traits_verify.cpp
+--cpp11
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+dropped the body
+--
+Fails on develop: PARSING ERROR ("parse error before 'constexpr operator
+value_type ('").

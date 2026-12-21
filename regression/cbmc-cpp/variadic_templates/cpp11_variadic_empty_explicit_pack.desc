@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp11_variadic_empty_explicit_pack.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ empty explicit pack -> arity 0: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.arg.explicit]/4 + [temp.variadic]/5,8: a trailing template
+parameter pack given an EMPTY explicit argument list (`make_box<>()`) whose
+return type is a non-bare pack-expansion (`box<typename identity<E>::type...>`)
+is deduced as an empty sequence, so arity(make_box<>()) == 0.  The empty pack
+must be recognised in the non-bare pattern; otherwise the argument stays an
+unresolved pack reference and the candidate is dropped ("found no match").
+Non-vacuous: arity is a genuine run-time sizeof...(E).
+Fails on develop: CONVERSION ERROR at `arity(make_box<>())` in main, "not
+enough template arguments (expected 1, but got 0)".

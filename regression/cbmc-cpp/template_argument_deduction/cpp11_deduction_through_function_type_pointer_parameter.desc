@@ -1,0 +1,100 @@
+KNOWNBUG
+cpp11_deduction_through_function_type_pointer_parameter.cpp
+--cpp11
+^\[main\.assertion\.1\] .* T \* deduced: SUCCESS$
+^\[main\.assertion\.2\] .* T & deduced: SUCCESS$
+^\[main\.assertion\.3\] .* const T & deduced: SUCCESS$
+^\[main\.assertion\.4\] .* WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+g++ 13 (-fsanitize=address,undefined) and clang++ 18 accept this program,
+and it fails only its WRONG assertion.
+Fails on develop: CONVERSION ERROR ("function call expects function or
+function pointer as argument, but got 'irep("(\"cpp_declaration\" \"\"
+(\"cpp_declarator\" \"type\" (\"function_type\" \"\" (\"nil\")
+\"parameters\" (\"\" \"\" (\"cpp_declaration\" \"\" (\"cpp_declarator\"
+\"type\" (\"nil\") \"#source_location\" (\"nil\") \"value\" (\"nil\")
+\"name\" (\"nil\") \"is_parameter\" (\"1\")) \"type\" (\"cpp_name\" \"\"
+(\"name\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_deduction_through_function_type_pointer_parameter.cpp\") \"line\"
+(\"24\")) \"identifier\" (\"fn\")) \"\" (\"template_args\" \"arguments\"
+(\"\" \"\" (\"type\" \"type\" (\"code\" \"return_type\" (\"void\"
+\"#source_location\" (\"\" \"file\"
+(\"cpp11_deduction_through_function_type_pointer_parameter.cpp\") \"line\"
+(\"24\"))) \"parameters\" (\"\" \"\" (\"cpp_declaration\" \"\"
+(\"cpp_declarator\" \"type\" (\"frontend_pointer\" \"\" (\"nil\")
+\"#source_location\" (\"\" \"file\"
+(\"cpp11_deduction_through_function_type_pointer_parameter.cpp\") \"line\"
+(\"24\")) \"#reference\" (\"1\")) \"#source_location\" (\"nil\") \"value\"
+(\"nil\") \"name\" (\"nil\") \"is_parameter\" (\"1\")) \"type\"
+(\"cpp_name\" \"\" (\"name\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_deduction_through_function_type_pointer_parameter.cpp\") \"line\"
+(\"24\")) \"identifier\" (\"T\")) \"#source_location\" (\"\" \"file\"
+(\"cpp11_deduction_through_function_type_pointer_parameter.cpp\") \"line\"
+(\"24\")))))) \"#source_location\" (\"nil\")) \"#source_location\" (\"\"
+\"file\" (\"cpp11_deduction_through_function_type_pointer_parameter.cpp\")
+\"line\" (\"24\")))) \"#source_location\" (\"\" \"file\"
+(\"cpp11_deduction_through_function_type_pointer_parameter.cpp\") \"line\"
+(\"24\")))))) \"#source_location\" (\"nil\") \"value\" (\"code\" \"\"
+(\"code\" \"\" (\"if\" \"\" (\"=\" \"\" (\"sizeof\" \"#source_location\"
+(\"\" \"file\"
+(\"cpp11_deduction_through_function_type_pointer_parameter.cpp\") \"line\"
+(\"26\") \"function\" (\"by_reference\")) \"type_arg\" (\"cpp_name\" \"\"
+(\"name\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_deduction_through_function_type_pointer_parameter.cpp\") \"line\"
+(\"26\") \"function\" (\"by_reference\")) \"identifier\" (\"T\"))
+\"#source_location\" (\"\" \"file\"
+(\"cpp11_deduction_through_function_type_pointer_parameter.cpp\") \"line\"
+(\"26\") \"function\" (\"by_reference\")))) \"\" (\"sizeof\"
+\"#source_location\" (\"\" \"file\"
+(\"cpp11_deduction_through_function_type_pointer_parameter.cpp\") \"line\"
+(\"26\") \"function\" (\"by_reference\")) \"type_arg\" (\"cpp_name\" \"\"
+(\"name\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_deduction_through_function_type_pointer_parameter.cpp\") \"line\"
+(\"26\") \"function\" (\"by_reference\")) \"identifier\" (\"ex\"))
+\"#source_location\" (\"\" \"file\"
+(\"cpp11_deduction_through_function_type_pointer_parameter.cpp\") \"line\"
+(\"26\") \"function\" (\"by_reference\")))) \"#source_location\" (\"\"
+\"file\" (\"cpp11_deduction_through_function_type_pointer_parameter.cpp\")
+\"line\" (\"26\") \"function\" (\"by_reference\"))) \"\" (\"constant\"
+\"type\" (\"signedbv\" \"width\" (\"32\") \"#c_type\" (\"signed_int\"))
+\"#source_location\" (\"\" \"file\"
+(\"cpp11_deduction_through_function_type_pointer_parameter.cpp\") \"line\"
+(\"26\") \"function\" (\"by_reference\") \"working_directory\"
+(\"/home/ubuntu/cbmc-cppstd-t/regression/cbmc-cpp/template_argument_deduction\"))
+\"value\" (\"1\") \"#base\" (\"10\")) \"\" (\"constant\" \"type\"
+(\"signedbv\" \"width\" (\"32\") \"#c_type\" (\"signed_int\"))
+\"#source_location\" (\"\" \"file\"
+(\"cpp11_deduction_through_function_type_pointer_parameter.cpp\") \"line\"
+(\"26\") \"function\" (\"by_reference\") \"working_directory\"
+(\"/home/ubuntu/cbmc-cppstd-t/regression/cbmc-cpp/template_argument_deduction\"))
+\"value\" (\"0\") \"#base\" (\"10\")) \"type\" (\"\") \"#source_location\"
+(\"\" \"file\"
+(\"cpp11_deduction_through_function_type_pointer_parameter.cpp\") \"line\"
+(\"26\") \"function\" (\"by_reference\"))) \"type\" (\"empty\")
+\"#source_location\" (\"\" \"file\"
+(\"cpp11_deduction_through_function_type_pointer_parameter.cpp\") \"line\"
+(\"26\") \"function\" (\"by_reference\")) \"statement\" (\"return\"))
+\"type\" (\"empty\") \"#source_location\" (\"\" \"file\"
+(\"cpp11_deduction_through_function_type_pointer_parameter.cpp\") \"line\"
+(\"25\") \"function\" (\"by_reference\")) \"statement\" (\"block\"))
+\"name\" (\"cpp_name\" \"\" (\"name\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_deduction_through_function_type_pointer_parameter.cpp\") \"line\"
+(\"24\")) \"identifier\" (\"by_reference\")) \"#source_location\" (\"\"
+\"file\" (\"cpp11_deduction_through_function_type_pointer_parameter.cpp\")
+\"line\" (\"24\")))) \"type\" (\"int\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_deduction_through_function_type_pointer_parameter.cpp\") \"line\"
+(\"24\"))) \"is_template\" (\"1\") \"template_type\" (\"template\"
+\"#source_location\" (\"\" \"file\"
+(\"cpp11_deduction_through_function_type_pointer_parameter.cpp\") \"line\"
+(\"23\")) \"template_parameters\" (\"\" \"\" (\"type\" \"type\"
+(\"template_parameter_symbol_type\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_deduction_through_function_type_pointer_parameter.cpp\") \"line\"
+(\"23\")) \"identifier\" (\"template::2::T\"))))) \"storage_spec\"
+(\"cpp_storage_spec\") \"member_spec\" (\"\"))")'").

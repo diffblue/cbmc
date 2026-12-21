@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp11_function_type_template_argument_identity.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ function type: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [temp.type]/1, [dcl.fct]/3: two template-ids are the same when their
+type arguments are the same type; decltype(cb) and the type-id void(int)
+denote the same function type, so same<decltype(cb), void(int)> uses the
+partial specialization same<A, A>.  The variants
+cpp11_function_type_template_argument_identity-partial_specialization.desc
+and -deduced.desc cover tr<R(A)> and tr<R(int &, A...)> for decltype,
+deduced and typedef function types.  See also
+cpp11_decltype_of_function_name.  g++ 13 and clang++ 18 accept this
+program, and it fails only its WRONG assertion.
+Fails on develop: assertion 'function type' fails.

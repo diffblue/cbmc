@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp11_member_fn_template_vs_nontemplate_overload.cpp
+--cpp11 --object-bits 11 --no-unwinding-assertions
+^\[main\.assertion\.1\] line \d+ f<char>\(\) == 1: SUCCESS$
+^\[main\.assertion\.2\] line \d+ f<int>\(\) distinct entity: SUCCESS$
+^\[main\.assertion\.3\] line \d+ non-template f\(\) == 0: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG: f<int>\(\)==0 only under collision \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+[temp.fct.general]/2 + [over.match]: a member function template and a
+non-template member function may share a signature (`unsigned f()` vs
+`template<class U> unsigned f()`).  `f<U>()` selects the template, `f()` the
+non-template; each specialization is a distinct entity, so f<char>(),
+f<int>() and f() must not share a symbol or a body.  Assertions 1-3 check
+the three values; assertion 4 holds only if they collide and must FAIL,
+proving non-vacuity.
+Fails on develop: CONVERSION ERROR, "failed to insert new method symbol:
+TC::f(this)".

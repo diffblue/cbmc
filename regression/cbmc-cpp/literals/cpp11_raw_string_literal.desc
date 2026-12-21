@@ -1,0 +1,13 @@
+KNOWNBUG
+cpp11_raw_string_literal.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ raw string: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ raw string quote: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+C++11 raw string literals
+Fails on develop: PARSING ERROR ("parse error before 'const char * s'").

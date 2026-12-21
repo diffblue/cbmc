@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp11_is_swappable_unevaluated.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ int swappable: SUCCESS$
+^\[main\.assertion\.2\] line \d+ probe checks the declaration only, not the definition: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [basic.scope.class]: an __is_swappable-style SFINAE probe (two-overload
+__declval chain + decltype default template argument), read through a
+class-local typedef by an in-class static data member initializer.  The
+initializer is in the scope of the class, so `static const bool value =
+type::value;' must resolve the earlier-declared typedef.  swap's
+declaration is viable for NoCopy while its definition is ill-formed, and
+the unevaluated probe must not instantiate the definition ([temp.inst]/5).
+g++/clang++ runtime-verified.
+Fails on develop: CONVERSION ERROR, "function call expects function or
+function pointer as argument" in the decltype default template argument.

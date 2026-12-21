@@ -1,0 +1,33 @@
+KNOWNBUG
+cpp11_partial_ordering_ignores_template_argument_count.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ more specialized: SUCCESS$
+^\[main\.assertion\.2\] line \d+ copy-initialization: SUCCESS$
+^\[main\.assertion\.3\] line \d+ only the generic one: SUCCESS$
+^\[main\.assertion\.4\] line \d+ by reference to const: SUCCESS$
+^\[main\.assertion\.5\] line \d+ non-deduced constant: SUCCESS$
+^\[main\.assertion\.6\] line \d+ deduced constant: SUCCESS$
+^\[main\.assertion\.7\] line \d+ rvalue reference: SUCCESS$
+^\[main\.assertion\.8\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [over.match.best.general]/2.5, [temp.func.order]: between two function
+template specializations with equally good conversion sequences the more
+specialized template is selected, whatever the number of template
+arguments: for a basic_string argument `effective_range(const
+basic_string<C, T, A> &)' (three) beats `effective_range(const Source &)'
+(one), and likewise for make.  Also: the reference-binding tie-breakers
+apply only between two reference bindings ([over.ics.rank]/3.2.3, /3.2.6;
+`wrap(const I &, I)' against `wrap(From, To)'), and a non-deduced constant
+template argument of a pattern matches only the same constant
+([temp.deduct.type]/8.3; `pick(idx<0>, ...)' against `pick(idx<N>,
+...)').  Shapes from libstdc++'s filesystem::path(const std::string &),
+__niter_wrap, _Variadic_union and pair's constructors.  g++ 13 and clang++
+18 accept this program, and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR at `R{s.size + 1}' in the body of make.

@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp11_reinterpret_cast_enumeration_to_pointer.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ enumeration to pointer: SUCCESS$
+^\[main\.assertion\.2\] line \d+ invalid handle: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [expr.reinterpret.cast]/5: a value of enumeration type can be
+converted to a pointer with reinterpret_cast.  The MSVC STL's <filesystem>
+(__std_fs_file_handle, xfilesystem_abi.h) converts handles this way.
+Fails on develop: CONVERSION ERROR, "type mismatch on reinterpret_cast"
+(operand type 'enum handle', cast type 'void *').

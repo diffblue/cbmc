@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp11_addrof_member_compare.cpp
+--cpp11
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+^Invariant check failed$
+dropped the body
+--
+Exercises [expr.unary.op]/3.1 and [expr.eq]/4 in the pattern !(&x::f != 0),
+which the simplifier turns into &x::f == 0: symex must keep the
+pointer-to-member attribute (to_member) on the address_of operand so that
+both operands of the comparison have the same pointer type.  Apple libc++'s
+assert() expands to '!(cond)', which produces this pattern.
+Fails on develop: invariant violation in equal_exprt
+(lhs().type() == rhs().type()), EXIT=134.

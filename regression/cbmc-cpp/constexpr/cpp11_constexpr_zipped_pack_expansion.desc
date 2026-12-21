@@ -1,0 +1,26 @@
+KNOWNBUG
+cpp11_constexpr_zipped_pack_expansion.cpp
+--cpp11 --object-bits 11 --no-unwinding-assertions --LP64
+^\[main\.assertion\.1\] line \d+ zipped two-pack expansion folds: SUCCESS$
+^\[main\.assertion\.2\] line \d+ zipped two-pack expansion folds \(false\): SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+[temp.variadic]/8 + [expr.const]: a constexpr member function template of a
+class template instantiation may expand the enclosing class's parameter pack
+and its own pack simultaneously in one (zipped) pack expansion, e.g.
+`And<ge<Ts, Us>...>::value' -- the shape of libstdc++'s tuple constructor
+constraints `__and_<is_constructible<_Types, _UTypes>...>::value'.  Both
+packs must be bound when the member's definition is instantiated, so the
+constexpr call folds.  Assertions 1-2 prove the zipped expansion folds to the
+correct value; assertion 3 (a wrong value) must FAIL, proving non-vacuity.
+The expected values need sizeof(long) > sizeof(int), hence --LP64; the test
+is not meaningful in a 32-bit configuration.
+Fails on develop: invariant violation (Unreachable) in typecheck_expr_main
+(EXIT=134).

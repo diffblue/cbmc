@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_pointer_to_member_call_on_reference_result.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ \(ref\(\)\.\*f\)\(5\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ \(ptr\(\)->\*f\)\(5\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ decltype \(dv<S&>\(\)\.\*f\)\(5\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ decltype \(dv<S&>\(\)\.\*dv<PMF&>\(\)\)\(dv<int>\(\)\): SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not fully type-check
+dropped the body
+--
+N5008 [expr.mptr.oper]/2: (ref().*pmf)(args) where ref() returns S& -- the
+bound object is a plain S*, not a reference-typed pointer (libstdc++'s
+__invoke_memfun_deref).
+Fails on develop: CONVERSION ERROR ("found no match for symbol 'mul',
+candidates are:").

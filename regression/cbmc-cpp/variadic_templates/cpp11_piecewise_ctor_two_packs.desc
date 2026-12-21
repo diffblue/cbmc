@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp11_piecewise_ctor_two_packs.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ two-pack piecewise ctor: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.param]/18 + [temp.variadic]/5: two independent deduced packs in
+a member constructor template (std::pair's piecewise constructor shape);
+instantiation keeps each pack's own deduced elements (A1 = {int&&},
+A2 = {}).  second(sizeof...(A1)) checks the deduced arity; a swapped
+instantiation would fail to resolve or read t1.v from tuple<>.
+g++/clang++ runtime-verified.
+Fails on develop: PARSING ERROR at `T p(pc_t{}, t1, t2);` in make.

@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp11_member_fn_template_distinct_instances.cpp
+--cpp11 --object-bits 11 --no-unwinding-assertions
+^\[main\.assertion\.1\] line \d+ sz<char> == 1: SUCCESS$
+^\[main\.assertion\.2\] line \d+ sz<int> == sizeof\(int\) \(distinct entity\): SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG: sz<int>==1 only under collision \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+[temp.type]/1 + [temp.inst]/5: each specialization of a member function
+template is a distinct entity.  When the template parameters are not
+reflected in the parameter types (e.g. `template<class U> static constexpr
+unsigned sz()`), the specializations share a function signature, yet
+sz<char> and sz<int> must keep their own bodies.  This is the shape of
+std::get<N>(tuple), std::tuple_element, etc.  Assertions 1-2 check the
+values; assertion 3 holds only if the specializations collide on one
+symbol and must FAIL, proving non-vacuity.
+Fails on develop: CONVERSION ERROR, "failed to insert new method symbol:
+TC::sz()".

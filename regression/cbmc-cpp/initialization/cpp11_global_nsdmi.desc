@@ -1,0 +1,27 @@
+KNOWNBUG
+cpp11_global_nsdmi.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ global NSDMI applied: SUCCESS$
+^\[main\.assertion\.2\] line \d+ global NSDMI first member: SUCCESS$
+^\[main\.assertion\.3\] line \d+ global NSDMI second member: SUCCESS$
+^\[main\.assertion\.4\] line \d+ global NSDMI with a non-NSDMI member: SUCCESS$
+^\[main\.assertion\.5\] line \d+ non-NSDMI member zero-initialized: SUCCESS$
+^\[main\.assertion\.6\] line \d+ file-static NSDMI applied: SUCCESS$
+^\[main\.assertion\.7\] line \d+ WRONG: must fail: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [class.default.ctor]/3 + [basic.start.static]: a default member
+initializer (NSDMI) gives a class a non-trivial default constructor, so a
+value-less namespace-scope / file-static object must run that constructor and
+receive its declared member defaults, not merely be zero-initialized as a POD
+would be.  Members without an NSDMI keep their static zero-initialization
+([basic.start.static]/2).  assertion.7 provides non-vacuity.  Nested
+(member-subobject) NSDMIs are covered by cpp14_nested_member_nsdmi.
+Fails on develop: the NSDMI assertions 1-4 and 6 fail, and the WRONG
+assertion 7 holds (every member is 0).

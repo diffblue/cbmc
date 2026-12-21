@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp11_parameter_declarator_in_trailing_return_type.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ pointer declarator: SUCCESS$
+^\[main\.assertion\.2\] line \d+ reference declarator: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [dcl.meaning.general]/5, [basic.scope.param]/1: in
+`auto pipe(X *p) -> decltype(make2(p))', p has type X *, the
+decl-specifier type modified by the parameter's declarator; likewise r
+in pipe_ref is an X &.  g++ 13 and clang++ 18 accept this program, and it
+fails only its WRONG assertion.
+Fails on develop: CONVERSION ERROR, "symbol 'p' is unknown" in the
+trailing return type (line 20).

@@ -1,0 +1,15 @@
+KNOWNBUG
+cpp11_inline_namespace.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ assertion Outer::x == 1: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ assertion Outer::V1::x == 1: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+Inline namespaces in C++11.
+Fails on develop: CONVERSION ERROR ("symbol 'x' not found in scope
+'Outer::'").

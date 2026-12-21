@@ -1,0 +1,29 @@
+KNOWNBUG
+cpp11_set_erase.cpp
+--cpp11 --unwind 8 --no-unwinding-assertions
+^\[main\.assertion\.\d+\] line \d+ size after two-child erase: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ erased element absent: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ left child still present: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ right child still present: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ still sorted after erase: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ min and max correct after erase: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ erase\(key\) reports one element removed: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ size after erase\(key\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ erased key absent: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ remaining element is 70: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ erase of absent key removes nothing: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+^no body for callee$
+dropped the body
+--
+std::set erase uses std::_Rb_tree_rebalance_for_erase, which libstdc++
+defines in its compiled library, so verification needs a model of it: the
+binary-search-tree erase plus header maintenance suffice, as the red-black
+rebalancing does not affect the results.  Both erase(iterator) and
+erase(key) are exercised; erase(key) additionally goes through equal_range,
+which returns a std::pair<iterator, iterator> by value.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits>.

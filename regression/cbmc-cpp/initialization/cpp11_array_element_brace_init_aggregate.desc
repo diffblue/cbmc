@@ -1,0 +1,18 @@
+CORE
+cpp11_array_element_brace_init_aggregate.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ aggregate array elements initialized member-wise, incl. nested array: SUCCESS$
+^\[main\.assertion\.2\] line \d+ bound deduced to 2: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+[dcl.init.aggr]: array of an aggregate element type initialized element-wise
+from brace-clauses (incl. a nested array member).  Mirrors the saj_table of
+src/util/simplify_utils.cpp; the companion cpp11_array_element_brace_init
+covers element types with a user-provided constructor.  Non-vacuous.

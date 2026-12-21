@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp11_throw_moves_a_move_eligible_operand.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ declared outside: copied: SUCCESS$
+^\[main\.assertion\.2\] line \d+ declared inside: moved: SUCCESS$
+^\[main\.assertion\.3\] line \d+ nested block: moved: SUCCESS$
+^\[main\.assertion\.4\] line \d+ value of the exception object: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [class.copy.elision]/3, [expr.prim.id.unqual]/15: a throw operand
+naming an automatic variable declared inside the try block (also in a nested
+block) is treated as an rvalue and moved; one declared outside the try block
+is copied.  The exception object is initialized through the selected
+constructor, not as a bitwise copy.
+Fails on develop: CONVERSION ERROR, "unexpected statement: default" for
+`E() = default;`.

@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp11_regex_match.cpp
+--cpp11 --object-bits 12 --unwind 5 --no-unwinding-assertions
+^\[main\.assertion\.1\] line \d+ regex match: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+std::regex construction and regex_match over libstdc++ <regex> (about 40 s,
+0.7 GB).  The qualified friend `__detail::__regex_algo_impl' of
+match_results makes its `_Unchecked& __res = __m' binding to the private
+vector base accessible, and iterator_traits<const char*> selects the
+`const _Tp*' partial specialisation (value_type `char', not `const char'),
+so the _Executor is built over basic_regex<char, ...>.  _AnyMatcher's
+block-scope static `__nul' must not be initialized at program start
+(cpp11_block_scope_static_dynamic_initialization).  The -conversion desc
+checks the conversion only.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits>.

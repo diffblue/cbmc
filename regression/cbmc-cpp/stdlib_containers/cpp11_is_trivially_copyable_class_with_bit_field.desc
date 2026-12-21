@@ -1,0 +1,28 @@
+KNOWNBUG
+cpp11_is_trivially_copyable_class_with_bit_field.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ trivially copyable at run time: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [class.prop]/1, [basic.types.general]/9: a class is trivially
+copyable when its copy/move constructors, assignment operators and
+destructor are all trivial (or deleted, with one non-deleted); a
+bit-field member does not affect that: it is judged by its underlying
+type, so the built-in __is_trivially_copyable(T) is true for
+`struct bits { int a : 3; };'.  libc++'s <format> asserts
+`is_trivially_copyable_v<__parsed_specifications<char>>'
+(parser_std_format_spec.h:324/327; the struct has a bit-field in an
+anonymous union);
+cpp11_is_trivially_copyable_class_with_bit_field-libcxx.desc is such a
+program and forbids the drops of those static_asserts.  g++ 13 and
+clang++ 18 accept both programs.
+Fails on develop: CONVERSION ERROR, "symbol 'bits' does not uniquely
+resolve" (its default and copy constructors).

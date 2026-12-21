@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_earlier_specialization_not_a_candidate_for_exact_match.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ deduced per call: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+dropped the body of
+--
+N5008 [temp.over]/1, [temp.inst]/5: the specialization pair(int, tup<>,
+tup<>) instantiated for holder(int) is not a candidate for the call in
+holder(); that call deduces its own specialization, so the definition of
+tup's constructor template for U = tup<int> is not needed and must not be
+instantiated.  Reduced from libc++'s std::function.  g++ 13 and clang++ 18
+accept this program, and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR at the constructor template
+`constexpr tup(U...)'.

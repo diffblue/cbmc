@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_hidden_friend_instantiated_only_when_used-libstdcxx.cpp
+--cpp11 --object-bits 12 --unwind 3 --no-unwinding-assertions
+^\[main\.assertion\.1\] line \d+ map with a non-comparable mapped type: SUCCESS$
+^\[main\.assertion\.2\] line \d+ set of list iterators: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+The libstdc++ case of cpp11_hidden_friend_instantiated_only_when_used:
+std::map<std::string, value> and std::set<std::list<int>::iterator, cmp>
+instantiate _Rb_tree, whose hidden friend operator< nothing uses to compare
+two containers; the element comparisons it would need (stl_pair.h:835,
+predefined_ops.h:44) must not be instantiated, and no body may be dropped.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits>.

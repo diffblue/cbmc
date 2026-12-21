@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_qualified_friend_template.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ qualified friend template binds private-base reference: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [dcl.meaning.general]/2 + [temp.friend]/1: a friend function
+template declared with a QUALIFIED name (`friend int det::algo(...)`)
+refers to the template previously declared in that namespace and
+introduces no new name; the referred-to template is a friend, so its
+body may bind a reference to the class's PRIVATE base.  libstdc++'s
+match_results (privately derived from vector<sub_match>) befriends
+`__detail::__regex_algo_impl', whose `_Unchecked& __res = __m' every
+std::regex_match relies on.
+Fails on develop: CONVERSION ERROR, "friend template not supported".

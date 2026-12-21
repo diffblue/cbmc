@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp11_variadic_empty_pack_call.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ empty-pack call expands to base\(\): SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^.*found no match for symbol.*$
+^CONVERSION ERROR$
+dropped the body
+--
+[temp.variadic]/16 -- expanding an empty parameter pack in a function-call
+argument list yields an empty argument list, so `base(a...)` with zero pack
+elements is the call `base()`: the instantiated call0<> has no parameters,
+and the body's `a...` expands to no arguments.
+Fails on develop: CONVERSION ERROR, "ellipsis only allowed as last
+parameter".

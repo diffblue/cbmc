@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp11_pair_by_value_return.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ direct construction preserves members: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ move constructor preserves members: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ copy constructor preserves members: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ by-value return preserves \.first: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ by-value return preserves \.second: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ make_pair preserves \.first: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+Returning a class (here std::pair) by value move-constructs the result via the
+defaulted move constructor.  CBMC must generate the memberwise body for the
+defaulted *move* constructor (rvalue-reference parameter), not only the copy
+constructor, and for class-typed members, otherwise the returned object is left
+nondet.
+Fails on develop: PARSING ERROR ("parse error before 'constexpr operator
+value_type ('").

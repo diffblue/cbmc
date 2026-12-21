@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp11_empty_pack_expansion_innermost_binding.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ braced list to const pair<int, function>& -- first use of function<int\(\)>: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nested braces: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not fully type-check
+no body for callee
+dropped the body
+--
+Same-named packs of nested instantiations: the most recently bound one wins
+(template_mapt::generation_map); std::function/std::pair braced arguments.
+Fails on develop: PARSING ERROR ("parse error before 'constexpr operator
+value_type ('").

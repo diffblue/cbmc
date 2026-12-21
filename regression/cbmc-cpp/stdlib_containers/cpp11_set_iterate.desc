@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp11_set_iterate.cpp
+--cpp11 --unwind 6 --no-unwinding-assertions
+^\[main\.assertion\.\d+\] line \d+ forward iteration visits both elements: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ forward iteration sums the elements: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+^no body for callee$
+dropped the body
+--
+std::set forward iteration uses std::_Rb_tree_increment, which libstdc++
+defines in its compiled library; verification needs a model of it as the
+in-order successor over the tree that the model of
+_Rb_tree_insert_and_rebalance builds (see cpp11_set_insert).
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits>.

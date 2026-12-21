@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp11_out_of_line_defaulted_member_of_class_template.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ defaulted copy: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [dcl.fct.def.default]/5: a special member function may be declared
+in the class and explicitly defaulted on its first declaration outside it
+(`template <class C> buf<C>::buf(const buf &) = default;'); it is then
+user-provided but behaves as the implicit one, a memberwise copy.
+libstdc++'s basic_streambuf defines its copy constructor and copy
+assignment this way (streambuf:835/840, the constructor declared at
+streambuf:812), which cpp11_ofstream_from_string needs; the -libstdcxx desc
+is that program and forbids only the streambuf:812 drop.  g++ 13 and
+clang++ 18 accept both programs.
+Fails on develop: CONVERSION ERROR, "unexpected statement: default".

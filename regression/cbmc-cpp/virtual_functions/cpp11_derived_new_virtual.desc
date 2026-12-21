@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp11_derived_new_virtual.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ override dispatches through base pointer: SUCCESS$
+^\[main\.assertion\.2\] line \d+ newly-introduced derived virtual dispatches: SUCCESS$
+^\[main\.assertion\.3\] line \d+ override dispatches through derived pointer: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+not found
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [class.virtual]/2: a virtual function newly introduced by a derived
+class (mid_m::extra) is dispatched correctly next to an override of a base
+virtual (mid_m::who), through base and derived pointers.  With one vtable
+pointer per class that introduces virtuals, mid_m carries two, and the call
+to extra() must use the one whose vtable contains it, not the first (the
+base's).  CBMC's own messaget/typecheckt hierarchy (ui_message.cpp,
+cout_message.cpp) has this shape.  Non-vacuous (assertion 4 must FAIL).
+Fails on develop: PARSING ERROR in mid_m, first at `int who() override'.

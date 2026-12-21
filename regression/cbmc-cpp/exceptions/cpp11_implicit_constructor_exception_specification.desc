@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_implicit_constructor_exception_specification.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ implicit default constructor: SUCCESS$
+^\[main\.assertion\.2\] line \d+ implicit copy constructor: SUCCESS$
+^\[main\.assertion\.3\] line \d+ trivial copy constructor: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [except.spec]/6, [expr.unary.noexcept]/2: an implicitly-declared
+or defaulted constructor is potentially-throwing if and only if a
+constructor it invokes for a subobject is.  So Holder's implicit default
+and copy constructors may throw (Throws' constructors are not noexcept),
+while Plain's trivial copy constructor does not.
+Fails on develop: assertion "trivial copy constructor" fails
+(noexcept(Plain(p)) evaluates to false).

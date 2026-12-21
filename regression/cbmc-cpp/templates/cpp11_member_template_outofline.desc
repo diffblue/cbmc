@@ -1,0 +1,12 @@
+KNOWNBUG
+cpp11_member_template_outofline.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ member template out-of-line: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Fails on develop: CONVERSION ERROR ("instantiating 'S' with <signed int> at
+file cpp11_member_template_outofline.cpp line 19 function main").

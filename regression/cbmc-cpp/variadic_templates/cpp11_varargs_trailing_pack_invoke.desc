@@ -1,0 +1,68 @@
+KNOWNBUG
+cpp11_varargs_trailing_pack_invoke.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ varargs\+pack invoke: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Runtime-verified with g++ and clang++.
+Fails on develop: CONVERSION ERROR ("function call expects function or
+function pointer as argument, but got 'irep("(\"cpp_declaration\" \"\"
+(\"cpp_declarator\" \"type\" (\"function_type\" \"\" (\"nil\")
+\"parameters\" (\"\" \"\" (\"cpp_declaration\" \"\" (\"cpp_declarator\"
+\"type\" (\"nil\") \"#source_location\" (\"nil\") \"value\" (\"nil\")
+\"name\" (\"cpp_name\" \"\" (\"name\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_varargs_trailing_pack_invoke.cpp\") \"line\" (\"14\"))
+\"identifier\" (\"f\")) \"#source_location\" (\"\" \"file\"
+(\"cpp11_varargs_trailing_pack_invoke.cpp\") \"line\" (\"14\")))
+\"is_parameter\" (\"1\")) \"type\" (\"cpp_name\" \"\" (\"name\"
+\"#source_location\" (\"\" \"file\"
+(\"cpp11_varargs_trailing_pack_invoke.cpp\") \"line\" (\"14\"))
+\"identifier\" (\"F\")) \"#source_location\" (\"\" \"file\"
+(\"cpp11_varargs_trailing_pack_invoke.cpp\") \"line\" (\"14\")))) \"\"
+(\"ellipsis\"))) \"#source_location\" (\"nil\") \"value\" (\"code\" \"\"
+(\"code\" \"\" (\"side_effect\" \"\" (\"cpp_name\" \"\" (\"name\"
+\"#source_location\" (\"\" \"file\"
+(\"cpp11_varargs_trailing_pack_invoke.cpp\") \"line\" (\"16\") \"function\"
+(\"invoke_\")) \"identifier\" (\"f\")) \"#source_location\" (\"\" \"file\"
+(\"cpp11_varargs_trailing_pack_invoke.cpp\") \"line\" (\"16\") \"function\"
+(\"invoke_\"))) \"\" (\"arguments\" \"type\" (\"\")) \"type\" (\"\")
+\"#source_location\" (\"\" \"file\"
+(\"cpp11_varargs_trailing_pack_invoke.cpp\") \"line\" (\"16\") \"function\"
+(\"invoke_\")) \"statement\" (\"function_call\")) \"type\" (\"empty\")
+\"#source_location\" (\"\" \"file\"
+(\"cpp11_varargs_trailing_pack_invoke.cpp\") \"line\" (\"16\") \"function\"
+(\"invoke_\")) \"statement\" (\"return\")) \"type\" (\"empty\")
+\"#source_location\" (\"\" \"file\"
+(\"cpp11_varargs_trailing_pack_invoke.cpp\") \"line\" (\"15\") \"function\"
+(\"invoke_\")) \"statement\" (\"block\")) \"name\" (\"cpp_name\" \"\"
+(\"name\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_varargs_trailing_pack_invoke.cpp\") \"line\" (\"14\"))
+\"identifier\" (\"invoke_\")) \"#source_location\" (\"\" \"file\"
+(\"cpp11_varargs_trailing_pack_invoke.cpp\") \"line\" (\"14\")))) \"type\"
+(\"decltype\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_varargs_trailing_pack_invoke.cpp\") \"line\" (\"14\")) \"expr_arg\"
+(\"side_effect\" \"\" (\"side_effect\" \"\" (\"cpp_name\" \"\" (\"name\"
+\"#source_location\" (\"\" \"file\"
+(\"cpp11_varargs_trailing_pack_invoke.cpp\") \"line\" (\"14\"))
+\"identifier\" (\"F\")) \"#source_location\" (\"\" \"file\"
+(\"cpp11_varargs_trailing_pack_invoke.cpp\") \"line\" (\"14\"))) \"\"
+(\"arguments\" \"type\" (\"\")) \"type\" (\"\") \"#source_location\" (\"\"
+\"file\" (\"cpp11_varargs_trailing_pack_invoke.cpp\") \"line\" (\"14\"))
+\"statement\" (\"function_call\")) \"\" (\"arguments\" \"type\" (\"\"))
+\"type\" (\"\") \"#source_location\" (\"\" \"file\"
+(\"cpp11_varargs_trailing_pack_invoke.cpp\") \"line\" (\"14\"))
+\"statement\" (\"function_call\"))) \"is_template\" (\"1\")
+\"template_type\" (\"template\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_varargs_trailing_pack_invoke.cpp\") \"line\" (\"13\"))
+\"template_parameters\" (\"\" \"\" (\"type\" \"type\"
+(\"template_parameter_symbol_type\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_varargs_trailing_pack_invoke.cpp\") \"line\" (\"13\"))
+\"identifier\" (\"template::0::F\"))) \"\" (\"type\" \"type\"
+(\"template_parameter_symbol_type\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_varargs_trailing_pack_invoke.cpp\") \"line\" (\"13\"))
+\"identifier\" (\"template::0::anon#1\"))))) \"storage_spec\"
+(\"cpp_storage_spec\") \"member_spec\" (\"\"))")'").

@@ -1,0 +1,13 @@
+KNOWNBUG
+cpp11_alias_ref_spec_pointer_arg.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ decay_t_<int\*> is int\*: SUCCESS$
+^\[main\.assertion\.2\] line \d+ decay_t_<int&> is int: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Runtime-verified with g++ and clang++ (-std=c++11 and -std=c++20).
+Fails on develop: an invariant fails ("!primary_templates.empty()").

@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp11_forwarding_ref_pack_partial_spec.cpp
+--cpp11 --unwind 4 --object-bits 11 --no-unwinding-assertions
+^\[main\.assertion\.1\] line \d+ forwarding-ref pack member function address is assigned: SUCCESS$
+^\[main\.assertion\.2\] line \d+ type-erased call through the forwarding-ref pack: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^.*no body for callee.*$
+^.*invalid implicit conversion.*$
+^CONVERSION ERROR$
+dropped the body
+--
+[temp.variadic]/9 + [dcl.ref]: a forwarding-reference parameter pack `A&&...`
+expands, for each element E, to the reference E&&/E& (reference collapsing), not
+to a by-value E.  A partial-specialization static member like
+_Function_handler<R(A...), F>::_M_invoke(_Any_data&, A&&...) must get type
+R(*)(_Any_data&, int&&), matching the std::function member `_M_invoker` of
+type R(*)(_Any_data&, int&&); with a by-value expansion the
+`_M_invoker = &_M_invoke` assignment is rejected, the constructor body is
+left empty, and std::function calls dereference a null function pointer.
+Fails on develop: PARSING ERROR at `myfunc<int(int)> f = Fn{};` in main
+("parse error before ') > f ='").

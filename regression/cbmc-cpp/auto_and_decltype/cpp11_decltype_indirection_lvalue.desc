@@ -1,0 +1,15 @@
+KNOWNBUG
+cpp11_decltype_indirection_lvalue.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ assigned through iterator: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [dcl.type.decltype]/1.5, [expr.unary.op]/1: decltype of an
+indirection is T&, so an iterator whose operator* returns
+decltype(*p) (libc++'s iter_reference_t) can be assigned through.
+Fails on develop: invariant violation "!primary_templates.empty()" in
+disambiguate_template_classes (EXIT=134).

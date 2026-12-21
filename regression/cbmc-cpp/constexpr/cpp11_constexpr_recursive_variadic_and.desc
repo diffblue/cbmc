@@ -1,0 +1,26 @@
+KNOWNBUG
+cpp11_constexpr_recursive_variadic_and.cpp
+--cpp11 --object-bits 11 --no-unwinding-assertions
+^\[main\.assertion\.1\] line \d+ And<true, true> folds to true: SUCCESS$
+^\[main\.assertion\.2\] line \d+ And<true, false> folds to false: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+[temp.deduct]/[temp.variadic]: a variadic class template partial
+specialization whose base-class non-type argument names the same template with
+its own pack -- libstdc++'s `__and_<B1, Bn...> : ... && __and_<Bn...>::value'
+-- recurses by peeling one pack element per level.  Instantiated with two
+arguments inside a constexpr function body (a nested instantiation), each
+recursive `And<Bn...>' step must deduce its own pack, empty at the last
+step, and not reuse the enclosing instance's binding.  This is also the
+shape of std::tuple's constructor SFINAE.  Assertions 1-2 prove correct
+folding (true and false); assertion 3 (a wrong value) must FAIL, proving
+non-vacuity.
+Fails on develop: CONVERSION ERROR, "too many template arguments (expected
+1, but got 2)" for And<bc<true>, bc<true>> in all_true().

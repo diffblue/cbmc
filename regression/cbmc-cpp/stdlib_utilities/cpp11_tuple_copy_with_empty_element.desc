@@ -1,0 +1,17 @@
+KNOWNBUG libstdcxx
+cpp11_tuple_copy_with_empty_element.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ copied: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Copying a tuple with an empty element: the copy of an empty class object
+must not read its source, which lies in zero bytes at the end of the tuple;
+reading it reads a byte past the end of the object and fails a pointer
+check (with libstdc++ on 32-bit hosts also in the std::bind tests).
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits>.

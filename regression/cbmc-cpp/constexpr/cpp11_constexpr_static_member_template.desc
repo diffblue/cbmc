@@ -1,0 +1,16 @@
+CORE
+cpp11_constexpr_static_member_template.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ constexpr static member: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+A static constexpr data member of a class template whose initializer reads a
+class template with a non-type parameter (Abs<N>::value) gets the substituted
+value, S<1>::v == 1, read here at run time.  This is the shape of libc++'s
+std::ratio and std::chrono::duration; cpp11_constexpr_static_assert_template
+uses the same member in a static_assert.

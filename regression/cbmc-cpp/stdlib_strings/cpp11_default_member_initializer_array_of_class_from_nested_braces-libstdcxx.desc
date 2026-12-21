@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp11_default_member_initializer_array_of_class_from_nested_braces-libstdcxx.cpp
+--cpp11 --show-properties
+^Property main\.assertion\.2:$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+regex_scanner\.h line 91: C\+\+ front-end dropped the body
+--
+libstdc++'s regex _ScannerBase constructor (regex_scanner.h:91), whose
+default member initializer is an array of std::pair from nested braces
+(see cpp11_default_member_initializer_array_of_class_from_nested_braces).
+g++ 13 accepts the program.  Conversion only (--show-properties, about 60
+s): verifying std::regex construction under --unwind 1 does not finish
+within 900 s; the header-free desc of this test and its -shapes desc
+verify the semantics.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits>.

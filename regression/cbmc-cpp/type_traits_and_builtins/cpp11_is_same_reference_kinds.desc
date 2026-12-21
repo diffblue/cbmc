@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_is_same_reference_kinds.cpp
+--cpp11
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ forwarding reference kinds: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+--
+static assertion failed
+static_assert condition could not be evaluated
+^warning: ignoring
+dropped the body
+--
+N5008 [dcl.ref], [meta.rel] (is_same): `T &' and `T &&' are distinct types
+for __is_same and for std::is_same; libc++'s iter_rvalue_reference_t checks
+rely on this.  Non-vacuous: the last assertion is deliberately wrong and must
+FAIL.
+Fails on develop: PARSING ERROR in <type_traits> (first at `constexpr
+operator value_type (') and at every __is_same with reference types.

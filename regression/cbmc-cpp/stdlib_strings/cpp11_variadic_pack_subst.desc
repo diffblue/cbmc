@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp11_variadic_pack_subst.cpp
+--cpp11
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+symbol 'tag-allocator<char>>' is unknown
+symbol 'std::__cxx11::tag-basic_string<.*' is unknown
+--
+Variadic pack expansion with a nested template type as the pack element
+(Params = const std::string &, forwarded to invariant_failedt's
+constructor), as in CBMC's src/util/invariant.h.  The substitution must
+keep the full std::basic_string<char, char_traits<char>, allocator<char>>
+type and not fail with "symbol 'tag-allocator<char>>' is unknown" or
+"symbol 'std::__cxx11::tag-basic_string<...>' is unknown".
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits>.

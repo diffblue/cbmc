@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp11_constexpr_call_untyped_body_in_template.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ static_assert: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ constexpr variable: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ run time: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+^not permitted
+dropped the body
+--
+A constexpr member function of an explicit class-template specialization
+whose body is an arithmetic expression (libstdc++'s
+numeric_limits<unsigned>::max(): `__INT_MAX__ * 2U + 1') is called in
+static_asserts, in a constexpr variable's initializer and at run time inside
+members of another class template.  CBMC's own <util/arith_tools.h> has this
+shape (numeric_castt's static_assert over numeric_limits).
+Fails on develop: CONVERSION ERROR, "expected constant expression, but got
+'max()() >= 1u'" in the first static_assert.

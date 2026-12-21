@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp11_constexpr_enum_paren_init.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ collate: SUCCESS$
+^\[main\.assertion\.2\] line \d+ ctype: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [dcl.ambig.res]/1 + [dcl.init.general]/16.9: a constexpr enum-typed
+variable direct-initialized with parentheses from an enumerator
+(`constexpr error_type error_collate(_S_error_collate);', as in libstdc++'s
+regex_constants error_type constants) is a variable declaration whose value
+is that enumerator.
+Fails on develop: CONVERSION ERROR, no match for symbol '_S_error_collate'
+(line 17).

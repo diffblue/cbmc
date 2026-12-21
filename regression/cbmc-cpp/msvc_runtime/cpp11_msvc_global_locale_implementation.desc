@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_msvc_global_locale_implementation.cpp
+--winx64 --cpp11
+^\[main\.assertion\.1\] line \d+ copies share the implementation: SUCCESS$
+^\[main\.assertion\.2\] line \d+ no facets of its own: SUCCESS$
+^\[main\.assertion\.3\] line \d+ the global locale: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [locale.cons]/1, [locale.facet]/3, [locale.statics]/5: default-
+constructed and copied locales denote the global locale.  The shape of the
+MSVC STL: locale::_Init must yield the global implementation object, which
+the locale copy constructor, ~locale and _Getfacet dereference.
+Fails on develop: PARSING ERROR at `c._Getfacet(3)' ("parse error before
+'. _Getfacet ( 3'").

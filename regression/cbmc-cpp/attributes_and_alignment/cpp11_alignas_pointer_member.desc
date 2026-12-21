@@ -1,0 +1,20 @@
+KNOWNBUG gnu-extensions
+cpp11_alignas_pointer_member.cpp
+--cpp11 --64
+^\[main\.assertion\.\d+\] line \d+ alignas\(16\) void \*m: the pointer is aligned: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ leading GCC attribute: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ trailing GCC attribute: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ reference member: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pack\(2\) caps the pointer's alignas\(16\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ reference member works: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+The expected sizes and offsets are those of the LP64 x86_64 data model
+(`--64'); the test is not meaningful in a 32-bit configuration.
+Fails on develop: PARSING ERROR ("parse error before 'alignas ( 16 )'").

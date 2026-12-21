@@ -1,0 +1,26 @@
+KNOWNBUG
+cpp11_unevaluated_operand_does_not_instantiate_definition.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ trait is true: the expression is valid: SUCCESS$
+^\[main\.assertion\.2\] line \d+ trait for a copyable type: SUCCESS$
+^\[main\.assertion\.3\] line \d+ swap really called: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.inst]/5 + [basic.def.odr]/3, 8: naming `swap(declval<T &>(),
+declval<T &>())' in an unevaluated operand (the decltype of a SFINAE
+default template argument) instantiates the DECLARATION of swap<NoCopy>
+only; the specialization is never odr-used, so its definition -- ill-formed
+for a type with a deleted copy -- is not instantiated (g++/clang++ accept
+the program).  The negative patterns forbid dropping the body of
+swap<NoCopy>, which no program can call.  See also
+cpp11_is_swappable_unevaluated.
+Fails on develop: PARSING ERROR at `struct is_swappable :
+decltype(do_is_swappable::test<T>(0))'.

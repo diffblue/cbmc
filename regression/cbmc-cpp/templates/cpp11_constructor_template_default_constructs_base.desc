@@ -1,0 +1,28 @@
+KNOWNBUG
+cpp11_constructor_template_default_constructs_base.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ non-template constructor: SUCCESS$
+^\[main\.assertion\.2\] line \d+ constructor template: SUCCESS$
+^\[main\.assertion\.3\] line \d+ vtable pointer and NSDMI: SUCCESS$
+^\[main\.assertion\.4\] line \d+ pack-expanded bases: SUCCESS$
+^\[main\.assertion\.5\] line \d+ value-initialized base: SUCCESS$
+^\[main\.assertion\.6\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [class.base.init]/9, /13: a constructor, also a specialization of a
+constructor template, default-initializes the bases and members its
+mem-initializer-list does not name and installs the virtual pointers.
+[class.base.init]/3: a template-id in a mem-initializer denotes that
+specialization, so `element<0, int>(a)' and `element<1, long>(a)'
+initialize different bases; an empty mem-initializer `B()' of a POD base
+value-initializes it ([dcl.init.general]/9).  Reduced from libc++'s
+__tuple_impl.  g++ 13 and clang++ 18 accept this program, and it fails only
+its WRONG assertion.
+Fails on develop: PARSING ERROR in struct D ("parse error before 'int f ( )'",
+after the constructor template).

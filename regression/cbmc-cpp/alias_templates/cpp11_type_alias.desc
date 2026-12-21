@@ -1,0 +1,14 @@
+KNOWNBUG
+cpp11_type_alias.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ type alias: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ alias template: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+C++11 type alias and alias template
+Fails on develop: CONVERSION ERROR ("found no match for symbol 'IntPtr',
+candidates are:").

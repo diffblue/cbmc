@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp11_pack_deduced_from_class_argument_with_default.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ two elements: SUCCESS$
+^\[main\.assertion\.2\] line \d+ empty: SUCCESS$
+^\[main\.assertion\.3\] line \d+ converting constructor: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [temp.deduct.type]/9, [temp.param]/18, [temp.variadic]/10: in
+`template <class... U, int N = sizeof...(U)> int count(const tup<U...> &)'
+U is deduced from the class template argument, and the default template
+arguments that follow are substituted with all of U's elements, also when
+U is not a function parameter pack.  libc++'s converting constructor
+tuple(const tuple<_Up...> &) is constrained this way.  g++ 13 and clang++
+18 accept this program, and it fails only its WRONG assertion.
+Fails on develop: CONVERSION ERROR at `tup<int, char> t2;` in main, "too
+many template arguments (expected 1, but got 2)".

@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_set_of_class_completed_later.cpp
+--cpp11 --object-bits 12 --unwind 4 --no-unwinding-assertions
+^\[main\.assertion\.\d+\] line \d+ set of a late class: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+^incomplete type
+dropped the body
+--
+Deferred instantiation ([temp.inst]/2): class-body declarations whose
+declarators are all pointers/functions are typechecked without elaborating
+class-template instances, and the up-front elaboration of template
+arguments is limited to partial-specialization patterns that are
+template-ids; static_cast and overloaded-operator operands elaborate on
+demand.  Dog-fooding of src/util/find_symbols.cpp.
+Fails on develop: PARSING ERROR ("parse error before 'constexpr operator
+value_type ('").

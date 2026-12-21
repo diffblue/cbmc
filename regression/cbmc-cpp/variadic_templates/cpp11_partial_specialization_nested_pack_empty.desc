@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp11_partial_specialization_nested_pack_empty.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ counts: SUCCESS$
+^\[main\.assertion\.2\] line \d+ more specialized: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [temp.spec.partial.order]/1, [temp.deduct.type]/9: for tup<double>
+the specialization for tup<F, R...> matches with R deduced to an empty pack
+(the pattern is checked with R... expanded to nothing), and it is more
+specialized than the one for tup<Ts...>; in partial ordering an undeduced
+pack is not a deduction failure.  This is the shape of libstdc++ 11's
+__tuple_count, behind variant's converting constructor
+(`std::variant<int, double> v = 2.5').
+Fails on develop: PARSING ERROR at `cnt<double, tup<>>::value` in main
+("parse error before ', tup < >>'").

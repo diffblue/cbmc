@@ -1,0 +1,27 @@
+KNOWNBUG libstdcxx13
+cpp11_namespace_reopened_after_qualified_member_template_definition-libstdcxx.cpp
+--cpp20 --object-bits 12
+^\[main\.assertion\.1\] line \d+ the translation unit converts: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+libstdc++ 13's <format>: the four inline std::vformat overloads
+(format:3784/3793/3802/3811) must convert without "scope '__format' is
+ambiguous"; the header-free reduction is
+cpp11_namespace_reopened_after_qualified_member_template_definition.desc.
+The translation unit also needs format:1422
+and format:3124 _M_visit (cpp11_lambda_closure_per_template_specialization),
+_M_parse_format_spec (cpp11_specialization_distinguishes_fundamental_types)
+and format:1899
+(cpp11_member_template_argument_converted_to_non_deduced_parameter).
+libstdcxx13: <format> needs libstdc++ 13.  g++ 13 accepts this program,
+and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits> (the fold
+expression in invoke_result's static_assert).

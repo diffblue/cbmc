@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_covariant_return_through_non_primary_base.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ pointer result converted to B \*: SUCCESS$
+^\[main\.assertion\.2\] line \d+ converted result designates d: SUCCESS$
+^\[main\.assertion\.3\] line \d+ null result stays null: SUCCESS$
+^\[main\.assertion\.4\] line \d+ reference result converted: SUCCESS$
+^\[main\.assertion\.5\] line \d+ direct call: SUCCESS$
+^\[main\.assertion\.6\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [class.virtual]/8-9: called through B, the covariant overrider D::self
+has its result converted to B's return type.  B is not the primary base of
+D, so the D * is adjusted to the B subobject ([conv.ptr]/3), a null pointer
+stays null, and a D & result binds as a B & ([dcl.init.ref]/5).
+Fails on develop: PARSING ERROR, starting at `D *self() override`.

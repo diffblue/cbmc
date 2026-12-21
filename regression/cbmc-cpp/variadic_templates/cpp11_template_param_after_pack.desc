@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp11_template_param_after_pack.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ template parameter following a parameter pack: value deduced/returned: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.param]/18: a function-template parameter pack may be followed by
+further (deducible or defaulted) template parameters, e.g.
+`template<class U, class... W, class X = void> int first(U, W...)`.  A call
+`first(5,6,7)` deduces U=int, W={int,int}, X=void (default) and returns the
+first argument.  Deduction, default arguments, the expansion of the function
+parameter pack and a trailing parameter's `sizeof...` default must not
+assume that the pack is the last template parameter.  assertion.2 ("WRONG")
+must FAIL (non-vacuity).
+Fails on develop: CONVERSION ERROR at `first(5, 6, 7)` in main, "function
+call expects function or function pointer as argument", given a raw
+declaration.

@@ -1,0 +1,16 @@
+KNOWNBUG
+cpp11_array_new_ctor_call.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ array new ran default ctor 3 times: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ array delete\[\] ran 3 destructors: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [expr.new]/24 and [expr.delete]/5: `new T[N]' runs T's default
+constructor N times, and `delete[] ptr' runs T's destructor N times.
+Fails on develop: both assertions fail ("array new ran default ctor 3
+times" and "array delete[] ran 3 destructors").

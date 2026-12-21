@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_empty_pack_then_defaulted_param_body.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ empty pack expanded in body, trailing defaulted param: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ two-element pack: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not fully type-check
+dropped the body
+--
+N5008 [temp.param]/18 + [temp.variadic]/16: a member function template
+<class... Args, class Result = ...> called with zero arguments deduces Args
+empty; the pack's slot must stay a positional empty marker (so Result is not
+shifted into the pack), and the body's forward<Args>(args)... expansion must
+be stripped although the pack is not the trailing template parameter.
+Fails on develop: PARSING ERROR ("parse error before 'constexpr operator
+value_type ('").

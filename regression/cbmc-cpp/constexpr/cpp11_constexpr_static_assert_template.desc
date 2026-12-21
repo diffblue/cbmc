@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp11_constexpr_static_assert_template.cpp
+--cpp11
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+A constexpr static data member of a class template whose initializer reads
+another class template's static member (S<N>::v = Abs<N>::value) is a
+constant expression, usable in a namespace-scope static_assert.  This is
+the shape of libc++'s std::ratio and std::chrono::duration;
+cpp11_constexpr_static_member_template reads the same member at run time.
+Fails on develop: CONVERSION ERROR, "expected constant expression, but got
+'v == 1l'".

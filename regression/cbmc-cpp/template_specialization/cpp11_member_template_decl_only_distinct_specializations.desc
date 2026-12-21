@@ -1,0 +1,25 @@
+KNOWNBUG
+cpp11_member_template_decl_only_distinct_specializations.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ A first: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ A second \(pack \+ decltype\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ B first: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ B second \(no pack, decltype\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ C first: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ C second \(pack, no decltype\): SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not fully type-check
+dropped the body
+--
+N5008 [temp.type]/1: each specialization of a member function template is
+a distinct entity, whether or not it is defined.  Declaration-only member
+templates with the same parameter signature (libstdc++'s SFINAE probes
+_S_test<F, A...>, used only inside decltype) must not collapse onto one
+symbol, or every later specialization reports the first one's return
+type.  Three shapes: pack + decltype, decltype only, pack only.
+Fails on develop: CONVERSION ERROR after "unexpected expression".

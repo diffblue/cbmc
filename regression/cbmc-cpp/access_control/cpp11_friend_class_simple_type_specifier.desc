@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp11_friend_class_simple_type_specifier.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ friend B \(no keyword\) may write A's private: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+is not accessible
+dropped the body
+--
+N5008 [class.friend]/3: a friend declaration naming a class via a
+simple-type-specifier (`friend B;`, no class/struct keyword) befriends that
+class, so B may write A's private member (as libstdc++'s __max_size_type
+befriends __max_diff_type).
+Fails on develop: CONVERSION ERROR, "member 'A::secret' is not accessible
+(private)"; the friend declaration without a keyword is not recorded.

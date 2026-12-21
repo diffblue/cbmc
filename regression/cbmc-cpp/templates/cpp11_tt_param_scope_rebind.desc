@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp11_tt_param_scope_rebind.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ rebound: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.deduct.type]/8: a deduced template template parameter used as
+a qualified-name scope with arguments (`_Alloc<_Tp, _Args...>::template
+rebind<_Up>', libc++ __allocator_traits_rebind's partial-specialization
+body) names the template the bound instance was created from.  Header-free
+distillation of std::set's __node_allocator chain.
+Fails on develop: invariant violation in typecheck_template_parameters
+(declaration.declarators().size() == 1), EXIT=134.

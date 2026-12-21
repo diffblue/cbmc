@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp11_friend_of_derived_accesses_private_base_member_through_more_derived.cpp
+--cpp11
+^\[main\.assertion\.1\] .* access through the friend of D: SUCCESS$
+^\[main\.assertion\.2\] .* WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [class.access.base]/5.4: `e.m' names m in class E; D is a public base
+of E, and m as a member of D is private (A is a private base of D), so it is
+accessible in B, a friend of D.  g++ and clang++ accept the access.
+Fails on develop: CONVERSION ERROR, "member 'A::m' is not accessible
+(private)".

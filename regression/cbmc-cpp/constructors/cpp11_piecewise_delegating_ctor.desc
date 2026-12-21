@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_piecewise_delegating_ctor.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ first through delegation: SUCCESS$
+^\[main\.assertion\.2\] line \d+ second through delegation: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [class.base.init]/1,/6 + [temp.variadic]/5,8: std::pair's
+out-of-line DELEGATING piecewise constructor, whose delegation target has
+four packs (two type, two non-type index packs).  The ctor-initializer is
+part of the out-of-line definition ([class.base.init]/1); the same-named
+member constructor templates are distinct overloads ([basic.scope.scope]/4);
+an empty pack leaves `sizeof...(A2)' as 0 ([temp.variadic]/10) while its
+expansions vanish ([temp.variadic]/16).  g++/clang++ runtime-verified.
+Fails on develop: PARSING ERROR in main, reported before `return 0;'
+(line 101).

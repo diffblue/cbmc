@@ -1,0 +1,26 @@
+KNOWNBUG
+cpp11_member_template_argument_converted_to_non_deduced_parameter.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ non-template member: SUCCESS$
+^\[main\.assertion\.2\] line \d+ member template: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [temp.arg.explicit]/7: "Implicit conversions will be performed on
+a function argument to convert it to the type of the corresponding
+function parameter if the parameter type contains no template parameters
+that participate in template argument deduction."  In the member template
+fstr<char>::format<O>(sv<char>, O) only O is deduced, so "a" converts to
+sv<char> by its constructor.  C, a parameter of the enclosing class, is
+not being deduced ([temp.deduct.general]/5) and must not make deduction
+fail.  This is libstdc++'s formatter<const char *, char>::format
+(format:1899), reduced from cpp20_libstdcxx_header_drops-format.  g++ 13
+and clang++ 18 accept this program, and it fails only its WRONG assertion.
+Fails on develop: CONVERSION ERROR, "internal error: template parameter
+without instance" for C.

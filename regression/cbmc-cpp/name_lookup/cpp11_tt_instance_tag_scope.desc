@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp11_tt_instance_tag_scope.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ chain converts: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.deduct.type]/8: a deduced template template-parameter
+substituted into a qualified name (`typename _Alloc<_Tp>::template
+rebind<_Up>') names the class template, not the tag of the deduced
+instance.  Reduced from libc++'s __allocator_traits_rebind chain behind
+std::set's __node_allocator typedef; cpp11_set_insert-libcxx.desc in
+stdlib_containers keeps one further layer of that chain.
+Fails on develop: invariant violation in typecheck_template_parameters
+("declaration.declarators().size() == 1"), EXIT=134.

@@ -1,0 +1,20 @@
+KNOWNBUG libstdcxx
+cpp11_std_thread_starts_a_thread.cpp
+--cpp11 --object-bits 12 --unwind 4
+^pointer handling for concurrency is unsound$
+^EXIT=6$
+^SIGNAL=0$
+--
+no body for callee
+^warning: ignoring
+--
+std::thread must start a second thread.  This needs models of the
+standard library's thread start (libstdc++'s _M_start_thread, defined in
+libstdc++'s compiled library; libc++'s header calls pthread_create inline)
+and join (defined in both libraries' compiled code).  Symbolic execution
+then reaches the second thread and stops with "pointer handling for
+concurrency is unsound" (issue #305), as for any C++ program with two
+threads whose library code writes a shared pointer; this test expects that
+message.  cpp11_probe_std_thread expects the assertions' results.
+Fails on develop: PARSING ERROR in libstdc++'s <bits/move.h> ("parse error
+before '} template < typename'").

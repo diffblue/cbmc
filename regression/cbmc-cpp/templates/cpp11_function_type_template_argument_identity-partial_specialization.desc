@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp11_function_type_template_argument_identity-partial_specialization.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ decltype unary: SUCCESS$
+^\[main\.assertion\.2\] line \d+ written unary: SUCCESS$
+^\[main\.assertion\.3\] line \d+ decltype pack: SUCCESS$
+^\[main\.assertion\.4\] line \d+ written pack: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [temp.type]/1, [temp.spec.partial.match], [temp.deduct.type]/8: a
+function type argument, written or obtained through decltype, matches the
+partial specializations tr<R(A)> and tr<R(int &, A...)>.  Variant of
+cpp11_function_type_template_argument_identity.desc.  g++ 13 and clang++ 18
+accept this program, and it fails only its WRONG assertion.
+Fails on develop: all four tr<...>::v assertions fail (the primary template
+is used).

@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp11_initializer_list_array_of_full_expression_destroyed.cpp
+--cpp11 --object-bits 12 --unwind 5 --no-unwinding-assertions
+^\[main\.assertion\.1\] line \d+ argument array destroyed: SUCCESS$
+^\[main\.assertion\.2\] line \d+ array destroyed after initialization: SUCCESS$
+^\[main\.assertion\.3\] line \d+ vector elements destroyed: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [dcl.init.list]/6, [class.temporary]/4: the backing array of an
+initializer_list that does not initialize an initializer_list variable is
+a temporary of its full-expression, so its elements are destroyed at the
+end of that full-expression, here after the call of sum and after the
+initialization of a std::vector (std::_Destroy's header body destroys the
+vector's elements).  cpp11_initializer_list_elements_destroyed_with_the_array
+covers an initializer_list variable.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits> ("parse error
+before 'constexpr operator value_type ('" in integral_constant).

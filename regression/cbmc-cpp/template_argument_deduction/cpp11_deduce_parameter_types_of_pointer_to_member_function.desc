@@ -1,0 +1,89 @@
+KNOWNBUG
+cpp11_deduce_parameter_types_of_pointer_to_member_function.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ parameter types deduced: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+The code type of a member function lists the implicit object parameter
+first; deduction compared the pattern's first parameter A against it, so
+A was deduced as the `this' pointer type (or the pack had one element too
+many) and the partial specializations did not match.
+Fails on develop: CONVERSION ERROR ("function call expects function or
+function pointer as argument, but got 'irep("(\"cpp_declaration\" \"\"
+(\"cpp_declarator\" \"type\" (\"function_type\" \"\" (\"nil\")
+\"parameters\" (\"\" \"\" (\"cpp_declaration\" \"\" (\"cpp_declarator\"
+\"type\" (\"frontend_pointer\" \"\" (\"function_type\" \"\" (\"nil\")
+\"parameters\" (\"\" \"\" (\"cpp_declaration\" \"\" (\"cpp_declarator\"
+\"type\" (\"nil\") \"#source_location\" (\"nil\") \"value\" (\"nil\")
+\"name\" (\"nil\") \"is_parameter\" (\"1\")) \"type\" (\"cpp_name\" \"\"
+(\"name\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_deduce_parameter_types_of_pointer_to_member_function.cpp\")
+\"line\" (\"33\")) \"identifier\" (\"A\")) \"#source_location\" (\"\"
+\"file\"
+(\"cpp11_deduce_parameter_types_of_pointer_to_member_function.cpp\")
+\"line\" (\"33\")))))) \"to_member\" (\"cpp_name\" \"\" (\"name\"
+\"#source_location\" (\"\" \"file\"
+(\"cpp11_deduce_parameter_types_of_pointer_to_member_function.cpp\")
+\"line\" (\"33\")) \"identifier\" (\"C\")) \"\" (\"::\" \"#source_location\"
+(\"\" \"file\"
+(\"cpp11_deduce_parameter_types_of_pointer_to_member_function.cpp\")
+\"line\" (\"33\"))) \"#source_location\" (\"\" \"file\"
+(\"cpp11_deduce_parameter_types_of_pointer_to_member_function.cpp\")
+\"line\" (\"33\")))) \"#source_location\" (\"nil\") \"value\" (\"nil\")
+\"name\" (\"nil\") \"is_parameter\" (\"1\") \"method_qualifier\" (\"const\"
+\"#source_location\" (\"\" \"file\"
+(\"cpp11_deduce_parameter_types_of_pointer_to_member_function.cpp\")
+\"line\" (\"33\")))) \"type\" (\"cpp_name\" \"\" (\"name\"
+\"#source_location\" (\"\" \"file\"
+(\"cpp11_deduce_parameter_types_of_pointer_to_member_function.cpp\")
+\"line\" (\"33\")) \"identifier\" (\"R\")) \"#source_location\" (\"\"
+\"file\"
+(\"cpp11_deduce_parameter_types_of_pointer_to_member_function.cpp\")
+\"line\" (\"33\")))))) \"#source_location\" (\"nil\") \"value\" (\"code\"
+\"\" (\"code\" \"\" (\"constant\" \"type\" (\"signedbv\" \"width\" (\"32\")
+\"#c_type\" (\"signed_int\")) \"#source_location\" (\"\" \"file\"
+(\"cpp11_deduce_parameter_types_of_pointer_to_member_function.cpp\")
+\"line\" (\"35\") \"function\" (\"take\") \"working_directory\"
+(\"/home/ubuntu/cbmc-cppstd-t/regression/cbmc-cpp/template_argument_deduction\"))
+\"value\" (\"1\") \"#base\" (\"10\")) \"type\" (\"empty\")
+\"#source_location\" (\"\" \"file\"
+(\"cpp11_deduce_parameter_types_of_pointer_to_member_function.cpp\")
+\"line\" (\"35\") \"function\" (\"take\")) \"statement\" (\"return\"))
+\"type\" (\"empty\") \"#source_location\" (\"\" \"file\"
+(\"cpp11_deduce_parameter_types_of_pointer_to_member_function.cpp\")
+\"line\" (\"34\") \"function\" (\"take\")) \"statement\" (\"block\"))
+\"name\" (\"cpp_name\" \"\" (\"name\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_deduce_parameter_types_of_pointer_to_member_function.cpp\")
+\"line\" (\"33\")) \"identifier\" (\"take\")) \"#source_location\" (\"\"
+\"file\"
+(\"cpp11_deduce_parameter_types_of_pointer_to_member_function.cpp\")
+\"line\" (\"33\")))) \"type\" (\"merged_type\" \"\" (\"constexpr\"
+\"#source_location\" (\"\" \"file\"
+(\"cpp11_deduce_parameter_types_of_pointer_to_member_function.cpp\")
+\"line\" (\"33\"))) \"\" (\"int\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_deduce_parameter_types_of_pointer_to_member_function.cpp\")
+\"line\" (\"33\"))) \"#source_location\" (\"\" \"file\"
+(\"cpp11_deduce_parameter_types_of_pointer_to_member_function.cpp\")
+\"line\" (\"33\"))) \"is_template\" (\"1\") \"template_type\" (\"template\"
+\"#source_location\" (\"\" \"file\"
+(\"cpp11_deduce_parameter_types_of_pointer_to_member_function.cpp\")
+\"line\" (\"32\")) \"template_parameters\" (\"\" \"\" (\"type\" \"type\"
+(\"template_parameter_symbol_type\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_deduce_parameter_types_of_pointer_to_member_function.cpp\")
+\"line\" (\"32\")) \"identifier\" (\"template::3::R\"))) \"\" (\"type\"
+\"type\" (\"template_parameter_symbol_type\" \"#source_location\" (\"\"
+\"file\"
+(\"cpp11_deduce_parameter_types_of_pointer_to_member_function.cpp\")
+\"line\" (\"32\")) \"identifier\" (\"template::3::C\"))) \"\" (\"type\"
+\"type\" (\"template_parameter_symbol_type\" \"#source_location\" (\"\"
+\"file\"
+(\"cpp11_deduce_parameter_types_of_pointer_to_member_function.cpp\")
+\"line\" (\"32\")) \"identifier\" (\"template::3::A\"))))) \"storage_spec\"
+(\"cpp_storage_spec\") \"member_spec\" (\"\"))")'").

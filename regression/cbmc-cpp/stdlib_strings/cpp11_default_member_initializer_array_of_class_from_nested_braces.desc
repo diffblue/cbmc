@@ -1,0 +1,25 @@
+KNOWNBUG
+cpp11_default_member_initializer_array_of_class_from_nested_braces.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ table initialized: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [class.mem.general]/14, [dcl.init.aggr]/4, [dcl.init.list]/3.7: a
+default member initializer `pr tbl[2] = {{'^', t_begin}, {'$', t_end}};'
+initializes each array element by list-initialization from its braced
+list, calling pr(char, token).  The initializer must reach the
+mem-initializer as the list's clauses, not as one braced list like
+`tbl({...})'.  This is libstdc++'s regex _ScannerBase::_M_token_tbl (a
+const array of std::pair<char, _TokenT>), needed by _ScannerBase's
+constructor (regex_scanner.h:91) and so by the regex descs; the -libstdcxx
+desc is that program and forbids only that drop.  g++ 13 and clang++ 18
+accept both programs.
+Fails on develop: CONVERSION ERROR, "found no match for symbol 'pr'".

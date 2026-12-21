@@ -1,0 +1,33 @@
+KNOWNBUG gnu-extensions
+cpp11_packed_aligned_class_template.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ G1<u16> 16 bytes: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ G1<u64> 16 bytes: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ G2<u16,3> 16 bytes: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ G2<u32,5> 32 bytes: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ G3 attribute before body: 16 bytes: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ G4 alignas: 16 bytes: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ G5 packed aligned 8: 8 bytes: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ G6 aligned only: 16 bytes: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ G7 nested: 32 bytes: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ W containing an aligned template instance: 32 bytes: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ G8 __packed__ __aligned__: 16 bytes: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ typedef/alias of the instance: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ values: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not fully type-check
+no body for callee
+dropped the body
+--
+GNU attributes after a class-template body: packed, aligned(16) on the
+template, alignas, attribute before the body, nested aligned instances, a
+plain struct containing an aligned instance (W), typedef/alias of the
+instance.  sizeof and alignof must follow GCC (aligned(n) together with
+packed gives exactly n).
+Fails on develop: CONVERSION ERROR ("non-class template is expected to have
+a declarator").

@@ -1,0 +1,15 @@
+KNOWNBUG
+cpp11_sizeof_empty_class.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ empty struct has size >= 1: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [class.pre]/7, [expr.sizeof]/2: a complete object of class type has
+nonzero size; g++ and clang++ give sizeof(empty) == 1.  An empty closure type
+is such a class too.
+Fails on develop: assertion 'empty struct has size >= 1' fails (CBMC lays
+out empty classes with size 0).

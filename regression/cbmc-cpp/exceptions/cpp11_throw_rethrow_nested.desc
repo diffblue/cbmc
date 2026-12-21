@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp11_throw_rethrow_nested.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ outer handler reached after rethrow: SUCCESS$
+^\[main\.assertion\.2\] line \d+ outer rethrow re-propagates the outer exception E\(1\): SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [expr.throw]/3, [except.handle]/10: a bare `throw;` re-propagates the
+exception that the handler it appears in is handling, so a completed inner
+try/catch handling E(2) does not change what the outer handler's `throw;`
+rethrows: E(1).
+Fails on develop: invariant violation during type-checking
+(to_symbol_expr precondition expr.id() == ID_symbol).

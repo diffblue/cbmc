@@ -1,0 +1,15 @@
+KNOWNBUG
+cpp11_shared_ptr.cpp
+--cpp11 --unwind 5 --no-unwinding-assertions
+^\[main\.assertion\.\d+\] line \d+ make_shared value: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+No --depth: a bound of 20 steps made the end of main unreachable, so the
+test passed vacuously.
+Fails on develop: PARSING ERROR ("parse error before 'constexpr operator
+value_type ('").

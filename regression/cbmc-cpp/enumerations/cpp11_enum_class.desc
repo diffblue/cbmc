@@ -1,0 +1,13 @@
+CORE
+cpp11_enum_class.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ assertion c == Color::Green: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ assertion static_cast<int>\(c\) == 1: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+C++11 scoped enum (enum class).

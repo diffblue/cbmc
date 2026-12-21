@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp11_variadic_fwd_ref_heterogeneous.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ heterogeneous int,double pack size 2: SUCCESS$
+^\[main\.assertion\.2\] line \d+ heterogeneous S,R,int pack size 3: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG: must fail: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+^found no match for symbol 'count'$
+dropped the body
+--
+N5008 [temp.deduct.call]/1-4 + [temp.variadic]/9: a variadic function template
+with a forwarding-reference parameter pack `A&&...` deduces each pack element
+independently, and the elements may have distinct types; the instantiated
+function then has one parameter per element with its own type, so a later
+argument of a type different from the first one binds to its own parameter.
+Reduced from CBMC's src/util/validate_expressions.cpp
+`call_on_expr<...>(ns, vm)`.  assertion.3 provides non-vacuity.
+Fails on develop: CONVERSION ERROR, "ellipsis only allowed as last
+parameter".

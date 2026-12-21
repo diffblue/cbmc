@@ -1,0 +1,22 @@
+KNOWNBUG gnu-extensions
+cpp11_packed_enum.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ negative enumerator value preserved: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ value preserved: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+User-reported: `__attribute__((__packed__))' on an enum must shrink it as
+in C, so `static_assert(sizeof(E) == 1)' holds (packed-enum ABIs, 1-byte
+instruction fields in firmware).  The underlying type of an unscoped enum
+without enumeration-base is implementation-defined (N5008 [dcl.enum]/7);
+packed selects the smallest sufficient type, matching g++/clang++.  Scoped
+enums have a fixed underlying type ([dcl.enum]/5) and are not affected.
+The gnu-extensions tag: the test uses __attribute__((__packed__)).
+Fails on develop: PARSING ERROR before `__attribute__ ( ( __packed__' after
+the enum-key (in the declarations of E5 and E4).

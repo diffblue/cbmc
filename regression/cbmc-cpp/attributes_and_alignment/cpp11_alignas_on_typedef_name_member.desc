@@ -1,0 +1,25 @@
+KNOWNBUG gnu-extensions
+cpp11_alignas_on_typedef_name_member.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ S1 alignas\(32\) on an aligned\(1\) typedef: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ S3 aligned\(1\) typedef: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ S4 aligned\(4\) attribute on an aligned\(1\) typedef member: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ S5 leading GCC attribute on a typedef-name member: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ S6 built-in type: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ S7 trailing aligned\(4\) does not lower the typedef's 16: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ S8 trailing aligned\(64\) raises: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ S9 packed: the member's own aligned\(4\) counts, the typedef's 8 does not: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [dcl.align]/5: alignas / __attribute__((aligned)) before a
+typedef-name in a member declaration; the stronger of the specifier and the
+typedef alignment wins.  The gnu-extensions tag: the test uses GCC aligned
+and packed attributes and __builtin_offsetof.
+Fails on develop: PARSING ERROR, "parse error before 'alignas ( 32 )'"
+(also for alignas on the built-in-type member of S6).

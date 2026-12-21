@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp11_friend_template_definition_body.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ friend get: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.over.link]/6, [class.friend]/1, [temp.friend]/1: an in-class
+friend declaration of a function template and its later namespace-scope
+definition, spelled with different template parameter names, declare the
+same entity, and friendship extends to that template's specializations, so
+the definition may access the private member.  The libc++ <tuple> get
+shape.
+Fails on develop: CONVERSION ERROR, "too many template arguments (expected
+1, but got 2)" at get<0>(t).

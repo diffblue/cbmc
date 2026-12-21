@@ -1,0 +1,29 @@
+KNOWNBUG
+cpp11_constexpr_class_object_value.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ namespace objects: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ local objects: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ member call and member: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ through pointer/ref: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ address identity: SUCCESS$
+^\[main\.assertion\.6\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+static_assert condition could not be evaluated
+dropped the body
+--
+N5008 [dcl.constexpr]/1, /6, [expr.const]: a constexpr object of class type
+is a const object usable in constant expressions, with a value computed from
+default member initializers, constexpr constructors or value-initialized
+temporaries.  Its members and constexpr member functions fold in a
+static_assert, and at run time it is an initialized object (`constexpr S g;'
+reads 3, not 0), at namespace and at block scope.  The negative pattern
+catches static_asserts that cannot be evaluated.  Non-vacuous: the last
+assertion states a wrong value and must FAIL.
+Fails on develop: PARSING ERROR at the constexpr constructor
+`constexpr P(int x)' (line 23).

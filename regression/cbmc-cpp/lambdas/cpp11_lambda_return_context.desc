@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp11_lambda_return_context.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ enclosing return conversion intact: SUCCESS$
+^\[main\.assertion\.2\] line \d+ double arithmetic on result: SUCCESS$
+^\[half\.assertion\.\d+\] line \d+ deduced-return lambda: SUCCESS$
+^\[half\.assertion\.\d+\] line \d+ explicit-return lambda: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [stmt.return]/2, [expr.prim.lambda]: return statements in a lambda body
+convert to the lambda's return type, and those of the enclosing function to
+the enclosing function's, so `return 1;' in half() still converts to
+double after the int- and long-returning lambdas are type-checked.  The
+test guards the saving and restoring of the enclosing return type around
+the type-checking of a lambda body.  Runtime-verified with g++ and clang++.
+Fails on develop: PARSING ERROR at the lambda-expressions in half().

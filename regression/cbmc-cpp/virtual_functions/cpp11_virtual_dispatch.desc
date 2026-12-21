@@ -1,0 +1,12 @@
+KNOWNBUG
+cpp11_virtual_dispatch.cpp
+--cpp11
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+Virtual dispatch with override and virtual destructor in C++11.
+Fails on develop: PARSING ERROR ("parse error before 'int value ( )'").

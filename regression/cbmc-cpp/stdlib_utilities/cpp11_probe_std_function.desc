@@ -1,0 +1,16 @@
+KNOWNBUG libstdcxx
+cpp11_probe_std_function.cpp
+--cpp11 --object-bits 12 --unwind 8 --no-unwinding-assertions
+^\[main\.assertion\.1\] line \d+ std::function call: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [func.wrap.func]: std::function holding a lambda.  The last assertion
+is WRONG and must fail, so a pass is not vacuous.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits>.

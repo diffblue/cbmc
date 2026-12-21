@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp11_delegating_ctor_virtual_base.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ complete object: V constructed once: SUCCESS$
+^\[main\.assertion\.2\] line \d+ complete object: target ran: SUCCESS$
+^\[main\.assertion\.3\] line \d+ base subobject: one more V: SUCCESS$
+^\[main\.assertion\.4\] line \d+ base subobject: target ran: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [class.base.init]/6-7, /13.1: the target of a delegating constructor
+initializes the complete class object, so it constructs the virtual bases
+exactly when the delegating constructor would have: for a complete B
+object, but not for the B subobject of D.  The MSVC STL's
+basic_ofstream(const string &) delegates in a class with the virtual base
+basic_ios.
+Fails on develop: CONVERSION ERROR, "invalid initializer 'B'" at the
+delegating mem-initializer (line 30).

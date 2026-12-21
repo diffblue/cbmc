@@ -1,0 +1,13 @@
+CORE
+cpp11_explicit_arg_not_deduced.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ explicit arg converts: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Explicit template arguments must survive the deduction pass
+([temp.arg.explicit]/7): deduction from convertible call arguments must
+not overwrite them.

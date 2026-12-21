@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp11_is_constructible_real_pair.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ pair<const int,int> is_constructible from pair<int,int>&&: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [meta.unary.prop], [meta.rel]/2: is_constructible<pair<const int,int>,
+pair<int,int>&&> is true (g++/clang++ agree).  libstdc++'s converting move
+constructor is constrained via
+_PCCFP = conditional<!is_same<_T1,_U1> || ..., _PCC<true,...>, _PCC<false,...>>,
+so is_same<const int,int> must be false for the constructor to be viable;
+see cpp11_is_same_cv_qualifiers.  This guards std::map/std::unordered_map
+insert(_Pair&&) for a convertible pair.  Non-vacuous: assertion 2 must FAIL.
+Fails on develop: PARSING ERROR in <type_traits> (first at
+integral_constant's `constexpr operator value_type()').

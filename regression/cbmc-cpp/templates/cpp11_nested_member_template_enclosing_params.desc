@@ -1,0 +1,25 @@
+KNOWNBUG
+cpp11_nested_member_template_enclosing_params.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ ctor defined out of line: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ const member with renamed parameters: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static member: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not fully type-check
+dropped the body
+--
+N5008 [basic.scope.temp]/2 + [temp.mem]: members of a member class
+template of a class template may use the ENCLOSING template's
+parameters (`N`, or `T` as an expression).  Only the innermost
+instance's parameters were bound while converting a deferred member
+body, so `k + N` hit an unbound template parameter and the body was
+dropped ("could not fully type-check").  Covers constructor with
+mem-initializer, const member with renamed parameters, and a static
+member, all defined out of line with two-level headers.
+Fails on develop: CONVERSION ERROR ("internal error: template parameter
+without instance:").

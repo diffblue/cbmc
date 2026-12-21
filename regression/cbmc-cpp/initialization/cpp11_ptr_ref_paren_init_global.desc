@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp11_ptr_ref_paren_init_global.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ through global ref: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [dcl.init.general]/15.1, [dcl.ambig.res]/1: the namespace-scope
+`void *&child(__left_);' is a reference-to-pointer direct-initialized from
+the variable __left_, since name lookup finds a variable inside the
+parentheses.  Losing the pointer level gives "invalid implicit conversion
+from 'void *' to 'void'"; the `= init' spelling and local declarations
+are not affected.  Distilled from libc++'s __tree::__insert_unique
+(`__node_base_pointer& __child').
+Fails on develop: CONVERSION ERROR, "found no match for symbol '__left_'".

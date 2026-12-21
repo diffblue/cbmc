@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_decltype_return_nontype_pack_call.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ decltype-return add\(1,2\)==3: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ decltype-return add3\(1,2,3\)==6: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.deduct.general]/5,7 + [temp.variadic]/5-6: a function template
+whose trailing return type is a `decltype` of a call containing a pack
+expansion, `-> decltype(add(I...))`, with the non-type pack deduced from a
+class-template-id argument (`seq<1,2>`).  libstdc++ std::apply's
+`__apply_impl` has this shape: it returns
+`decltype(__invoke(f, get<_Idx>(t)...))`.  Non-vacuous: the returned value is
+a concrete function of the deduced pack.
+Fails on develop: CONVERSION ERROR at `seq<1, 2>{}` in main, a conversion
+from the template declaration of `seq` to 'signed int' ("implicit arithmetic
+conversion not permitted").

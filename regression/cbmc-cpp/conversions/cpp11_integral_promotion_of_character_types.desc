@@ -1,0 +1,26 @@
+KNOWNBUG
+cpp11_integral_promotion_of_character_types.cpp
+--cpp11 --arch x86_64
+^\[main\.assertion\.1\] .* char32_t through a converting constructor: SUCCESS$
+^\[main\.assertion\.2\] .* char16_t and wchar_t: SUCCESS$
+^\[main\.assertion\.3\] .* char32_t promotes to unsigned int: SUCCESS$
+^\[main\.assertion\.4\] .* char16_t, wchar_t promote to int: SUCCESS$
+^\[main\.assertion\.5\] .* WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [conv.prom]/6, [over.ics.rank]/4: char32_t promotes to unsigned int,
+char16_t and wchar_t to int, so overload resolution among integer overloads
+(directly, and through the converting constructors of a big-integer class)
+picks the promotion.  Assumes the x86-64 Linux data model (32-bit signed
+wchar_t).  g++ 13 (-fsanitize=address,undefined) and clang++ 18 accept this
+program, and it fails only its WRONG assertion.
+Fails on develop: CONVERSION ERROR, "found no match for symbol 'f'" for the
+char32_t argument.
+The expected promotions are those of x86-64 (--arch x86_64), where wchar_t
+is signed; on AArch64 it is unsigned.

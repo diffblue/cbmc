@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp11_decltype_pack_variadic_invoke_ctor.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ variadic-invoke two-arg-pack constructor: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.variadic]/9, [temp.deduct.call]: the libstdc++ std::function
+layer where a converting constructor is constrained through
+__invoke_result, which routes the call-argument pack through the variadic
+helper std::__invoke (modelled by invoke_fn here).  That variadic function
+template's pack must be deduced from a two-argument call in an unevaluated
+operand during constructor SFINAE, and its trailing return type
+decltype(f(args...)) expanded.  Builds on
+cpp11_decltype_pack_nested_trait_ctor.  Non-vacuous (assertion 2 must
+FAIL).
+Fails on develop: PARSING ERROR at `Fn<bool(bool, bool)>'.

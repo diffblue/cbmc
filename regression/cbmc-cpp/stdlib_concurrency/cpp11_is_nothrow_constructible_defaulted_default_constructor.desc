@@ -1,0 +1,27 @@
+KNOWNBUG
+cpp11_is_nothrow_constructible_defaulted_default_constructor.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ nothrow default construction: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [meta.unary.prop] is_nothrow_constructible, with [except.spec]/6:
+an implicitly-declared or defaulted default constructor is non-throwing
+unless the initialization of a subobject (default member initializers,
+bases and members' default constructors) is potentially-throwing.  So the
+built-in __is_nothrow_constructible(T) is true for mutex_like (a defaulted
+default constructor, a default member initializer) and false for a class
+whose default constructor is noexcept(false).  libc++'s <mutex> asserts
+`is_nothrow_default_constructible<mutex>::value' (mutex.h:47);
+cpp11_is_nothrow_constructible_defaulted_default_constructor-libcxx.desc
+is that program.  g++ 13 and clang++ 18 accept both programs.
+Fails on develop: CONVERSION ERROR, "symbol 'mutex_like' does not
+uniquely resolve" (its default and copy constructors) in the first
+static_assert.

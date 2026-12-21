@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp11_map_braced_pairs_at.cpp
+--cpp11 --object-bits 12
+^\[main\.assertion\.1\] line \d+ map braced pairs: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [dcl.init.general]/16.6.2: `auto m = std::map<...>{...}' constructs
+m from the materialized temporary with the copy/move constructor.  A
+bitwise copy followed by the temporary's destructor would free the tree
+nodes m still references ("deallocated dynamic object" in at()).
+Fails on develop: PARSING ERROR in libstdc++'s <bits/move.h> ("parse error
+before '} template < typename'").

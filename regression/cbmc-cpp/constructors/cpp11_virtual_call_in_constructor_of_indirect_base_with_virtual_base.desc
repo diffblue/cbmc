@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp11_virtual_call_in_constructor_of_indirect_base_with_virtual_base.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ A under construction: SUCCESS$
+^\[main\.assertion\.2\] line \d+ M under construction: SUCCESS$
+^\[main\.assertion\.3\] line \d+ after construction: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [class.cdtor]/4: a virtual function called, directly or indirectly,
+from a constructor on the object under construction is the final overrider
+in the constructor's class.  A, which has a virtual base, is constructed as
+a base subobject of M, itself a base subobject of D, so while A's
+constructor runs ask(*this) calls A::id, and while M's runs, M::id.  The
+Itanium C++ ABI (2.6.2) uses construction vtables, passed in a VTT, for
+this.
+Fails on develop: PARSING ERROR before `int id ( )' in D (line 45).

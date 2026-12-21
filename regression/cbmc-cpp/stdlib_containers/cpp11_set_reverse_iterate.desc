@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_set_reverse_iterate.cpp
+--cpp11 --unwind 6 --no-unwinding-assertions
+^\[main\.assertion\.\d+\] line \d+ rbegin is the largest element: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ reverse iteration visits both elements: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ reverse iteration sums the elements: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+^no body for callee$
+dropped the body
+--
+std::set reverse iteration uses std::_Rb_tree_decrement, which libstdc++
+defines in its compiled library; verification needs a model of it as the
+in-order predecessor over the tree, with the header special case.  The
+header is the red node whose grandparent is itself, which a red root would
+also satisfy, so the model of _Rb_tree_insert_and_rebalance colours
+ordinary nodes black.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits>.

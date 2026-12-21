@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp11_lambda_closure_in_std_function.cpp
+--cpp20 --unwind 4 --object-bits 12 --no-unwinding-assertions
+^\[main\.assertion\.1\] line \d+ std::function holds a lambda closure and calls it: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^.*CONVERSION ERROR.*$
+^.*address_arithmetic.*$
+dropped the body
+--
+[expr.prim.lambda.closure]/1: a lambda has a unique closure class type; a
+captureless, non-generic lambda is a closure object with an operator() (the
+body) and a non-explicit conversion to pointer-to-function
+([expr.prim.lambda.closure]/10).  std::function stores the closure object by
+value and the type-erased call invokes its operator().
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits>.

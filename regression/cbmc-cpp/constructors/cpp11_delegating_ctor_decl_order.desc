@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp11_delegating_ctor_decl_order.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ member initialized via delegation: SUCCESS$
+^\[main\.assertion\.2\] line \d+ scalar initialized via delegation: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [class.base.init]/6, /2, [class.pre]: a mem-initializer naming the
+class's injected-class-name makes a delegating constructor, also when it is
+declared before its target; the target is selected by overload resolution
+and no other member initialization takes place.  Member `c' has no default
+constructor, so default-initializing the members instead is ill-formed.
+goto_programt::instructiont in CBMC's own goto_program.h has this shape.
+g++/clang++ runtime-verified.
+Fails on develop: CONVERSION ERROR, "invalid initializer 'S'" at the
+delegating mem-initializer (line 29).

@@ -1,0 +1,25 @@
+KNOWNBUG
+cpp11_builtin_popcountg.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ char: SUCCESS$
+^\[main\.assertion\.2\] line \d+ short: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+Clang's `__builtin_popcountg(x)' (clang 19+; the type-generic GCC 14
+builtin): the number of 1 bits of an unsigned integer of any width, also
+in constant expressions (the static_asserts).  libc++ 23's numeric_limits
+computes `digits' with it
+(`__builtin_popcountg(static_cast<__make_unsigned_t<type>>(~__make_unsigned_t
+<type>()))', limits:121ff), and numeric_limits<>::max() depends on
+`digits'.  clang++ 18 does not have the builtin: the reference compiler for
+this test is clang 23.  Header-free.
+Fails on develop: CONVERSION ERROR, "symbol '__make_unsigned' is unknown"
+while instantiating limits<int>.

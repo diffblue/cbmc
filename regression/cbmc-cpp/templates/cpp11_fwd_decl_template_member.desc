@@ -1,0 +1,20 @@
+CORE
+cpp11_fwd_decl_template_member.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ member from later definition resolves: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+symbol 'read' is unknown
+dropped the body
+--
+N5008 [temp.inst]/2, [temp.point]: a class template specialization is
+completed only from a definition of the template.  Referencing S<char>
+while S is only forward-declared (as a by-value function parameter in a
+declaration, which does not require a complete type) must not fix its
+members, so the later definition's read() is found.  Reduced from a
+preprocessed <istream>, where <iosfwd> forward-declares std::basic_istream
+before <istream> defines it.

@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp11_swap_member_overload.cpp
+--cpp11
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+^\[main\.assertion\.1\].* member swap: x takes y's value: SUCCESS$
+^\[main\.assertion\.2\].* member swap: y takes x's value: SUCCESS$
+--
+dropped the body
+could not fully type-check
+^CONVERSION ERROR$
+--
+N5008 [temp.over.link]: std::swap on two unsigned members, called from a
+member function, instantiates the one-type-parameter generic overload,
+not the two-parameter pair overload of the same name. The post-swap
+values show that swap_self's body runs.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits> (included
+via <utility>).

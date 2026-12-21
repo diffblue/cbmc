@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_variadic_ctor_meminit_forward.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ leading arg forwarded: SUCCESS$
+^\[main\.assertion\.2\] line \d+ trailing pack last element forwarded: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.variadic]/9: a pack expansion `t...' in a base initializer
+forwards the pack's constructor arguments: the partial specialization
+`D<H, T...>' (the shape of libstdc++'s _Tuple_impl recursion step) passes
+its two-element trailing pack to the fixed-arity base initializer
+`Triple(h, t...)'.  Non-vacuous (assertion 3 must FAIL).
+Fails on develop: CONVERSION ERROR at `D<int, int, int>' in main, "too many
+template arguments (expected 1, but got 3)".

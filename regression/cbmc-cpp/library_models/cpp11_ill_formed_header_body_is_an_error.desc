@@ -1,0 +1,14 @@
+CORE
+cpp11_ill_formed_header_body_is_an_error.cpp
+--cpp17
+^file .*cpp11_ill_formed_header_body_is_an_error\.hpp line \d+ function bad_fn: member operator requires struct/union type on left hand side but got 'signed int'$
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+A function body that cannot be type-checked is an error wherever it is
+defined, including a header in an `include' directory, as library headers
+are.  bad_fn's body is ill-formed on purpose, so the test checks the
+diagnostic rather than requiring a reference compiler to accept the program.

@@ -1,0 +1,24 @@
+CORE
+cpp11_class_returned_from_variadic_function.cpp
+--cpp11 --pointer-check
+^\[main\.assertion\.1\] line \d+ returned through a variadic call: SUCCESS$
+^\[main\.assertion\.2\] line \d+ returned through a variadic template call: SUCCESS$
+^\[main\.assertion\.3\] line \d+ no variadic arguments: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [class.copy.elision], [stmt.return]/2: a by-value return of a class
+that is not trivially copyable constructs the result in the caller's
+storage, here for variadic functions ([dcl.fct]/2: a
+parameter-declaration-clause ending in an ellipsis, also `F first...' with
+a non-pack F -- libc++'s `__bind_back(_Fn...)'), a variadic template and a
+call without variadic arguments.  When the result object is passed as a
+hidden parameter, its address must not take the place of a variadic
+argument; --pointer-check reports "pointer invalid in *#result" if it does.

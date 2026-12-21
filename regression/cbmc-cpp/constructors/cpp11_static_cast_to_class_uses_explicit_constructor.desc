@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp11_static_cast_to_class_uses_explicit_constructor.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ explicit constructor used: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+type mismatch on static_cast
+--
+static_cast to a class type only tried an implicit conversion sequence,
+which does not consider explicit constructors.
+Fails on develop: PARSING ERROR ("parse error before 'constexpr explicit
+reversed ('").

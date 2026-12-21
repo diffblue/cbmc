@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp11_two_leaf_base_pack_meminit.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ leaf int: SUCCESS$
+^\[main\.assertion\.2\] line \d+ leaf char: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.variadic]/9: parallel expansion of a base pack and its
+mem-initializer pack over TWO heterogeneous elements
+(`impl(T... u) : leaf<T>(u)...`): each mem-initializer substitutes the
+function parameter pack and the mem-initializer-id's type pack in lockstep
+and resolves to the matching base constructor.  The single-element case and
+the tuple_leaf partial-specialization shape are in cpp11_tuple_leaf_no_body.
+g++/clang++ run clean.
+Fails on develop: CONVERSION ERROR at `impl<int, char> b(42, 'x');` in
+main, "too many template arguments (expected 1, but got 2)".

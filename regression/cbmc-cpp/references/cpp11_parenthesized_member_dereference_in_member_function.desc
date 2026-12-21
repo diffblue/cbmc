@@ -1,0 +1,25 @@
+KNOWNBUG
+cpp11_parenthesized_member_dereference_in_member_function.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ bit 2 is set: SUCCESS$
+^\[main\.assertion\.2\] line \d+ its complement is clear: SUCCESS$
+^\[main\.assertion\.3\] line \d+ bit 1 is clear: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [expr.cast]/2 + [dcl.ambig.res]: `(wp)' can only start a cast if `wp'
+names a type; here it names a data member, so `*(wp) & m' is
+`(*wp) & m' -- the parenthesized name is a primary expression, also when
+it names a MEMBER used inside a member function.  This is libstdc++'s
+bitset::reference::operator~ and operator bool (bitset:908 and 913), which
+every `b[i]' read of a std::bitset uses.  Header-free.
+Fails on develop: CONVERSION ERROR, "operator 'bitand' not defined for
+types 'unsigned long int *' and 'unsigned long int'": `*(wp) & m' is
+parsed as the dereference of `(wp) & m'.

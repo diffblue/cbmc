@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_function_type_template_argument_named_parameter.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ own fn<void\(hard &hardness\)>: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ std::function<void\(hard &hardness\)>: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ the two spellings are one type: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not fully type-check
+no body for callee
+dropped the body
+--
+[dcl.fct]/3: a named parameter inside a function-type template argument
+does not change the type; the named spelling produced a separate, never
+elaborated class template instance.
+Fails on develop: PARSING ERROR ("parse error before 'constexpr operator
+value_type ('").

@@ -1,0 +1,12 @@
+KNOWNBUG
+cpp11_constexpr_self_referential_typedef.cpp
+--cpp11
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+Fails on develop: CONVERSION ERROR ("expected constant expression, but got
+'0l % 0l'").

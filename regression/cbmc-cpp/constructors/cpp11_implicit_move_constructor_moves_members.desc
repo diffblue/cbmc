@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp11_implicit_move_constructor_moves_members.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ member moved: SUCCESS$
+^\[main\.assertion\.2\] line \d+ move is non-throwing: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [class.copy.ctor]/8, /14: a class without a user-declared copy
+constructor, copy assignment operator, move assignment operator or
+destructor has an implicitly-declared move constructor that moves each
+member, so Holder(std::move(a)) runs M's move constructor, not its copy
+constructor, and inherits its noexcept specification.
+Fails on develop: PARSING ERROR in libstdc++'s <bits/move.h> (line 86),
+included through <utility>.

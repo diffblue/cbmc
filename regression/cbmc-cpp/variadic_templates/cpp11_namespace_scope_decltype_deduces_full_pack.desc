@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp11_namespace_scope_decltype_deduces_full_pack.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ explicit argument and a pack: SUCCESS$
+^\[main\.assertion\.2\] line \d+ member trailing return type: SUCCESS$
+^\[main\.assertion\.3\] line \d+ deduced pack: SUCCESS$
+^\[main\.assertion\.4\] line \d+ call: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [temp.deduct.call]/1, [temp.variadic]/5: `get<0>(tup<int, char>())'
+deduces T = {int, char} and calls get<0, int, char>, also outside every
+function body: in a namespace-scope alias's decltype and in a member's
+trailing return type checked from one.  libc++'s
+__perfect_forward_impl::operator() (`decltype(_Op()(get<_Idx>(
+__bound_args_)...))') needs this under std::invoke_result_t.  g++ 13 and
+clang++ 18 accept this program, and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR at `__is_same(R1, int)` in main.

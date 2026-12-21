@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_catch_pointer.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ catch\(int \*\) handler type-checks; normal path runs: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+Invariant check failed
+to_reference_type
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [except.handle]/3: a `catch(T *)` handler, whose caught type is a
+genuine pointer rather than a reference, type-checks.  The throwing path is
+not taken, so control reaches the assertions normally; assertion 2 is WRONG
+and must fail.  CBMC's own typecheck.cpp contains such a handler.
+Fails on develop: invariant violation in to_reference_type ("Condition:
+can_cast_type<reference_typet>(type)"), EXIT=134.

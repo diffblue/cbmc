@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp11_friend_function_template_introduced_by_friend_declaration.cpp
+--cpp11
+^\[main\.assertion\.1\] .* friend function template has access: SUCCESS$
+^\[main\.assertion\.2\] .* WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+is not accessible
+--
+N5008 [temp.friend]/1: a friend declaration that introduces a function
+template (no earlier declaration) befriends all its specializations, so the
+definition of peek after the class may read loc's private member.  The shape
+of libstdc++'s __try_use_facet friend of std::locale.  g++ 13
+(-fsanitize=address,undefined) and clang++ 18 accept this program, and it
+fails only its WRONG assertion.
+Fails on develop: CONVERSION ERROR, "friend template not supported".

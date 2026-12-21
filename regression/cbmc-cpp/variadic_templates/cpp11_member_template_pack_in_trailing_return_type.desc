@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp11_member_template_pack_in_trailing_return_type.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ one element: SUCCESS$
+^\[main\.assertion\.2\] line \d+ by value, two: SUCCESS$
+^\[main\.assertion\.3\] line \d+ static, two: SUCCESS$
+^\[main\.assertion\.4\] line \d+ class template, forwarding: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [temp.variadic]/9, [dcl.fct]/1: `-> decltype(f(3, a...))' in a member
+function template expands the function parameter pack like the body does,
+for one and two elements, by value and by forwarding reference, in a plain
+class and in a class template.  libc++'s __perfect_forward_impl::operator()
+is declared this way.  g++ 13 and clang++ 18 accept this program, and it
+fails only its WRONG assertion.
+Fails on develop: CONVERSION ERROR, "ellipsis only allowed as last
+parameter".

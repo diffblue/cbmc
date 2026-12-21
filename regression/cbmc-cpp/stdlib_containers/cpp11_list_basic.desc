@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp11_list_basic.cpp
+--cpp11 --unwind 6 --no-unwinding-assertions
+^\[main\.assertion\.\d+\] line \d+ size after pushes: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ front element: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ back element: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ iteration visits all elements: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+Exercises std::list, whose node creation constructs a
+std::__allocated_ptr RAII guard via a braced-init-list.  Such a class (with
+user-provided constructors) is not an aggregate, so the braced-init must call a
+constructor rather than perform member-wise aggregate initialization.
+Fails on develop: PARSING ERROR ("parse error before 'constexpr operator
+value_type ('").

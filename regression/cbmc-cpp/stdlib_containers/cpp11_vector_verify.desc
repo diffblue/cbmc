@@ -1,0 +1,14 @@
+KNOWNBUG
+cpp11_vector_verify.cpp
+--cpp11 --unwind 2 --no-unwinding-assertions
+^\[main\.assertion\.\d+\] line \d+ assertion v\.size\(\) == 1: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ assertion v\[0\] == 42: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+Fails on develop: PARSING ERROR ("parse error before 'constexpr operator
+value_type ('").

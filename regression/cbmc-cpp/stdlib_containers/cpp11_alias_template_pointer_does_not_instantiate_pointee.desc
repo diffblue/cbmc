@@ -1,0 +1,30 @@
+KNOWNBUG
+cpp11_alias_template_pointer_does_not_instantiate_pointee.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ linked node: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.inst]/2: a class template specialization is implicitly
+instantiated only when a completely-defined object type is required;
+[temp.alias]/2: `rebind<node<void>>' is `node<void> *', which does not
+require node<void> to be complete; [class.member.lookup]: node<void>'s
+non-dependent base node_base<int> supplies `link_pointer'.  node<void> is
+substituted into the alias template inside node_traits<int>, which is
+instantiated while node_base<int> is being defined; instantiating
+node<void> there would give it an incomplete base ("symbol 'link_pointer'
+is unknown").  Writing `node<void> *' directly does not instantiate it.
+This is libc++'s list: __list_node_pointer_traits rebinds through
+pointer_traits<void *>::rebind to __list_node / __list_node_base, whose
+members __list_node::__as_link (list:271ff) and list::push_back use;
+cpp11_alias_template_pointer_does_not_instantiate_pointee-libcxx.desc is
+the std::list program.  Header-free.
+Fails on develop: invariant violation in disambiguate_template_classes
+("!primary_templates.empty()"), EXIT=134.

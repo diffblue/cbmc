@@ -1,0 +1,16 @@
+KNOWNBUG
+cpp11_auto_ref_ref_const_lvalue.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ auto&& binds a const lvalue: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [dcl.type.auto.deduct]/3, [temp.deduct.call]/3, [dcl.ref]/7:
+`auto &&r = l;' with l a const lvalue deduces auto as const listt & by
+the forwarding-reference rule, and reference collapsing gives r the type
+const listt &.
+Fails on develop: CONVERSION ERROR at `auto &&r = l;', "invalid
+implicit conversion from 'const struct listt' to 'signed int &&'".

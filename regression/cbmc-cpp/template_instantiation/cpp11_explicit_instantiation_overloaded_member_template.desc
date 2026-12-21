@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp11_explicit_instantiation_overloaded_member_template.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ rename<level>\(type, id, ns\) added level=1, then doubled: \(1\+1\)\*2: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ both overloads called once at L1: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ L0: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ default template argument L2: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+no match for symbol
+dropped the body
+--
+N5008 [temp.deduct.decl]/1: overloaded member templates with a non-type
+(enum) template parameter, explicitly instantiated with an explicit
+template argument; the explicit instantiation selects one of the two
+`rename' templates by its declaration.  The shape of CBMC's
+src/goto-symex/goto_symex_state.cpp.
+Fails on develop: CONVERSION ERROR, "member 'rename_address' not found in
+scope 'tag-S'".

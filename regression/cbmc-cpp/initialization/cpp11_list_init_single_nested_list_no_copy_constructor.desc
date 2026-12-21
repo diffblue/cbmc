@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_list_init_single_nested_list_no_copy_constructor.cpp
+--cpp11
+^\[main\.assertion\.1\] .* vector constructor: SUCCESS$
+^\[main\.assertion\.2\] .* functional form: SUCCESS$
+^\[main\.assertion\.3\] .* WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [over.match.list]/1.2, [over.best.ics.general]/4.5: in
+`conj c{{1, 2, 3, 4}}' the copy and move constructors would need a
+user-defined conversion from the inner list to conj, which is not
+considered, so conj(vec) is the only viable constructor. g++ 13
+(-fsanitize=address,undefined) and clang++ 18 accept this program, and
+it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR in libstdc++'s <initializer_list>.

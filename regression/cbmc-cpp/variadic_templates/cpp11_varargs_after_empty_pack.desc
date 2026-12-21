@@ -1,0 +1,16 @@
+KNOWNBUG
+cpp11_varargs_after_empty_pack.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ trailing pack param deduction: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [dcl.fct]/24, [temp.arg.explicit]/4: in `operator()(F, B...)' with B
+not a pack, `B...' is B followed by C varargs; the trailing template pack
+R is deduced empty and the call o(0UL, 1L) resolves to that operator.
+g++ and clang++ accept and run this program.
+Fails on develop: CONVERSION ERROR, the call's operator() template "is
+not static member of class 'struct op'".

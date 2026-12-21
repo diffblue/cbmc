@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp11_late_odr_use_of_implicit_copy_ctor.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ pair with forwarding-ctor value: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not fully type-check
+no body for callee
+dropped the body
+--
+N5008 [class.copy.ctor]/14 + [temp.inst]/4: the comparator copy in libstdc++
+_Rb_tree_key_compare(const _Key_compare&) odr-uses the implicitly-defined
+copy constructor of std::less<int>, so that constructor is defined, also
+when the odr-use is reached only through the construction of
+std::pair<const int, loop_like>, whose loop_like has a forwarding
+constructor template; without its body the pair construction would be
+havocked.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits> (a fold
+expression in a static_assert, "parse error before '... ) , '").

@@ -1,0 +1,25 @@
+KNOWNBUG
+cpp11_alias_template_defers_instantiation.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ member constructed \(alias template\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ member constructed \(alias\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ layout has the member: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+could not fully type-check
+dropped
+dropped the body
+--
+N5008 [temp.inst]/2: an alias declaration does not require a complete type,
+so `using str = basic_str<char>;' (an alias template naming a class template
+specialization whose argument is still incomplete) must not instantiate it
+(libstdc++ 11 pmr::string; here `a' would never be constructed and
+assertion 1 would fail).  A class body reached from within an alias (a
+qualified name looked up in the class, [temp.inst]/2) still has real uses in
+its bases and members, such as the base `enable_if<...>' of
+`__invoke_of<...>' that `invoke_result_t<...>' needs.
+Fails on develop: CONVERSION ERROR, "not enough template arguments
+(expected 3, but got 1)" at `using str = basic_str<char>;'.

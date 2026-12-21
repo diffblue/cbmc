@@ -1,0 +1,26 @@
+KNOWNBUG
+cpp11_variadic_pack_element_under_cast.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ or second true: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ or first true: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ or none: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ or third: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ or empty: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ and second false: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ and both: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ and empty: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ c-style cast: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static_cast: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static_cast none: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+template_mapt::apply(exprt &) substitutes operand sub-nodes as expressions
+(their own type and operands are visited); only type nodes and cpp_name
+components use the type-side dispatch.
+Fails on develop: PARSING ERROR ("parse error before 'decltype ( or_fn <'").

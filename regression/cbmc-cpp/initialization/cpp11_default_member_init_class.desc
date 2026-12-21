@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_default_member_init_class.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ plain member value-initialized: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ partial-spec member value-initialized: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ scalar NSDMI value-initialized: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ member-type NSDMI applied via default ctor: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+A defaulted default constructor value-initializes a class-typed member with an
+empty brace default member initializer (m{}), including in a partial
+specialization (the libstdc++ _Hashtable_ebo_helper shape), and
+default-constructs a member whose type has a default member initializer
+(N5008 [class.base.init], [dcl.init]).
+Fails on develop: CONVERSION ERROR, "unexpected statement: default" for
+`plain() = default;'.

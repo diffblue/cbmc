@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_protected_member_in_braced_functional_cast.cpp
+--cpp11
+^\[main\.assertion\.1\] .* protected member in a braced cast: SUCCESS$
+^\[main\.assertion\.2\] .* WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+is not accessible
+--
+N5008 [class.access.general]/6, [expr.type.conv]/1.4: in `V{bias, 3}' inside
+a member function of dec, the element `bias' names dec's protected member,
+which is accessible there; the elements must not be checked again in V's
+scope ("member 'dec::bias' is not accessible (protected)").  The shape
+occurs in CBMC's own smt2_dec.cpp.  g++ 13 (-fsanitize=address,undefined)
+and clang++ 18 accept this program, and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR in libstdc++'s <initializer_list> and at
+`V{bias, 3}'.

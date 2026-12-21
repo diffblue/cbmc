@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp11_fwd_decl_template_overload.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ declared-then-defined overload: SUCCESS$
+^\[main\.assertion\.2\] line \d+ tuple overloads distinct: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.over.link]/6, [dcl.fct]/2-3: two function template declarations
+declare the same template only when their template heads (pack-ness,
+non-type parameter types) and parameter types agree; parameter names do
+not matter.  The libc++ <__fwd/get.h> pattern declares a family of get
+overloads side by side, so `get<0>(x)' must use the definition of get(int)
+that follows the call, not that of another overload with the same arity.
+Fails on develop: PARSING ERROR at `get<0>(tuple<int>{})'.

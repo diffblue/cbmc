@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp11_decltype_pack_in_class_template.cpp
+--cpp11 --unwind 6 --no-unwinding-assertions
+^\[main\.assertion\.1\] line \d+ invoke via pack-expansion decltype trait counts 1: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+[temp.deduct.call]/1 + [temp.variadic]/9: a class template member typedef
+computed as decltype(declval<F>()(declval<A>()...)) -- a decltype whose call
+expression contains a pack expansion -- is used as the return type of the
+function template `invoke`, which is itself called with a *deduced* parameter
+pack A from inside another template (count_matches).  Elaborating the
+dependent return type invoke_result<F, A...>::type must expand
+declval<A>()... per element of the deduced pack.
+Fails on develop: PARSING ERROR at the lambda assigned to pred in main.

@@ -1,0 +1,19 @@
+CORE
+cpp11_private_member_dmi_default_ctor.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ class with private DMI-bearing member default-constructs: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [class.default.ctor]/1-4 + [class.access.general]/1: the
+implicitly-declared default constructor is public, and the member
+initializations it performs are done in the context of the class, where
+its own private members are accessible; so a `class' with a private member
+whose type has a default member initializer can be default-constructed.
+The context grants access to the class's own members only, not to private
+members of its bases: regression/cpp/Protection1 must still be rejected.
+Reduced from CBMC's own src/goto-symex/symex_throw.cpp; g++ and clang++
+accept and run it.

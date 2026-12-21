@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp11_range_for_reference_variable.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ A: auto& over array writes through: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ B: auto& struct over array: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ C: S& over array: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ D: auto& over vector writes through: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ E: const auto& to a list element \(no bitwise copy\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ F: const T& to a list element: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+Invariant check failed
+dropped the body
+--
+Reference-typed range-for variables (auto &, const auto &, T &) over arrays,
+std::vector and std::list elements bind to the element instead of copying it.
+Fails on develop: PARSING ERROR ("parse error before 'constexpr operator
+value_type ('").

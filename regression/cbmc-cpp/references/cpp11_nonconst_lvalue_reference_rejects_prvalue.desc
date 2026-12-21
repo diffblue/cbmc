@@ -1,0 +1,27 @@
+KNOWNBUG
+cpp11_nonconst_lvalue_reference_rejects_prvalue.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ T\{\}: only by-value viable: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ T\(\): only by-value viable: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ T\{\}: const S& only: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ T\{\}: S&& preferred: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ aggregate prvalue: template C& not viable \(trailing decltype\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ aggregate prvalue: template C& not viable: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ member template C& not viable for a prvalue: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ lvalue binds S&: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not fully type-check
+no body for callee
+dropped the body
+--
+[over.ics.ref]/3: a non-const lvalue reference parameter is not viable for a
+prvalue argument.  The front end marks a materialised temporary (and, via
+the shared C representation, a braced aggregate literal) with #lvalue, and
+reference binding took that for an lvalue: f(S&) vs f(S) called with S{1,2}
+was reported 'does not uniquely resolve'.
+Fails on develop: PARSING ERROR ("parse error before '1 , 2 }'").

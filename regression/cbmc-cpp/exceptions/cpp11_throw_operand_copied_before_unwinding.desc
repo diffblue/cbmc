@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp11_throw_operand_copied_before_unwinding.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ member of a local thrown: SUCCESS$
+^\[main\.assertion\.2\] line \d+ local object thrown: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [expr.throw]/2, [except.ctor]/1-2: the exception object is
+copy-initialized from the operand before stack unwinding destroys the
+automatic objects of the try block, so throwing a local (or its member)
+whose destructor clears it still yields the value 5.
+Fails on develop: CONVERSION ERROR, "unexpected statement: default" for
+`D() = default;`.

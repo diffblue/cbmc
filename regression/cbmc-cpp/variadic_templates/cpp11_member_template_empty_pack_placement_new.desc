@@ -1,0 +1,26 @@
+KNOWNBUG
+cpp11_member_template_empty_pack_placement_new.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ value-initialization through an empty pack: new\(\(void\*\)p\) int\(\): SUCCESS$
+^\[main\.assertion\.2\] line \d+ default constructor through an empty pack: SUCCESS$
+^\[main\.assertion\.3\] line \d+ arguments forwarded: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+no body for callee
+--
+N5008 [expr.new]/1 + [temp.variadic]/6.5,16: a new-initializer's expression
+list is a pack-expansion context; with an EMPTY pack `::new((void *)p)
+U(forward<Args>(args)...)' is `::new((void *)p) U()' (value-initialization,
+[dcl.init.general]/9).  Here the function template is a MEMBER function
+template of a class template, libc++'s `allocator<T>::construct(U *,
+Args &&...)'.  If the instance with no arguments is dropped, every libc++
+C++11 vector/list push_back reads the new element as nondet.
+Fails on develop: PARSING ERROR at `alignas(point) unsigned char
+raw[sizeof(point)];` in main.

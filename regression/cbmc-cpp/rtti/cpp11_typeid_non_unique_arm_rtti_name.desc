@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp11_typeid_non_unique_arm_rtti_name.cpp
+--os macos --arch arm64 --cpp11
+^\[main\.assertion\.1\] line \d+ same type: SUCCESS$
+^\[main\.assertion\.2\] line \d+ different types: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [expr.typeid]/1, [type.info]/3: two type_info objects compare equal
+iff they denote the same type.  This is the shape of libc++'s non-unique
+ARM RTTI on arm64 Darwin (hence --os macos --arch arm64): the name is an
+integer holding the address of the name string, and its most significant
+bit marks a name that may not be unique.  If symbolic execution cannot
+determine that bit, the strcmp branch is explored and its loop unwinds
+without bound.
+Fails on develop: CONVERSION ERROR, "unexpected expression: typeid".

@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_decltype_pack_sfinae_ctor.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ two-arg-pack SFINAE constructor selected: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.variadic]/9, [temp.deduct.general]/8: a converting constructor
+SFINAE-constrained by a decltype that expands a two-or-more-element pack
+(declval<A>()...) must be considered; the pack expansion in the
+function-call arguments yields one argument per deduced element.  This is
+the shape of libstdc++'s std::function<R(A...)> converting constructor
+(__is_invocable_r<R, F&, A...>).  assertion 2 is WRONG and must FAIL.
+Fails on develop: PARSING ERROR at the end of main ("parse error before
+'}'").

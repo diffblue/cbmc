@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_variadic_recursion_shrinking_pack.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ six at run time: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+^could not fully type-check
+dropped the body
+--
+N5008 [temp.variadic]: a variadic class template recursing on its own pack,
+one element shorter per level (libstdc++ 11's __and_ / __or_), converges on
+the pack length, so and_ of five or more traits gets its `value'.  A limit on
+re-entrant instantiations of one template has to admit an instance with
+strictly fewer template arguments than every enclosing instance, as for a
+strictly decreasing non-type integer argument.
+Fails on develop: CONVERSION ERROR at `and_<T, T, T, T>` in main, "too many
+template arguments (expected 1, but got 4)".

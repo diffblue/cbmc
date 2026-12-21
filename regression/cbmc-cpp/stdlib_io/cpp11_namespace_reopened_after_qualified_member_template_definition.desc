@@ -1,0 +1,27 @@
+KNOWNBUG
+cpp11_namespace_reopened_after_qualified_member_template_definition.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ fmt:: names the namespace: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [class.pre]/3: a member of a namespace may be defined outside it by a
+qualified name (`template <class, class...> class fmt::arg_store {};');
+[namespace.def.general]/2: a later `namespace fmt { }' extends the same
+namespace; [basic.lookup.qual.general]/1: `fmt::' then names that one
+namespace.  The qualified definition must not leave the current scope inside
+fmt, or the reopening creates a second fmt.  This is the shape of libstdc++
+13's <format>, which defines `template<typename _Context, typename...
+_Args> class __format::_Arg_store' at namespace std scope and reopens
+std::__format later; the four inline std::vformat overloads
+(format:3784-3811) use it.  The -libstdcxx desc includes <format>.  A
+header-free reduction.
+Fails on develop: CONVERSION ERROR, "simple name expected as class template
+tag" at the qualified class template definition.

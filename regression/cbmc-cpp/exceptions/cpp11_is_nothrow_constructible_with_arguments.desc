@@ -1,0 +1,22 @@
+KNOWNBUG libstdcxx
+cpp11_is_nothrow_constructible_with_arguments.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ copy throws: SUCCESS$
+^\[main\.assertion\.2\] line \d+ noexcept\(int\): SUCCESS$
+^\[main\.assertion\.3\] line \d+ throwing \(long\): SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [meta.unary.prop] Table 54: is_nothrow_constructible<T, Args...>
+holds if T is constructible from the arguments and `T t(declval<Args>()...);'
+is known not to throw, so it depends on the selected constructor: FromInt's
+noexcept constructor from int versus its potentially-throwing one from
+long.  is_nothrow_copy_constructible<T> is
+is_nothrow_constructible<T, const T &>.  The libstdcxx tag: the test
+includes <type_traits>.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits> (line 3030).

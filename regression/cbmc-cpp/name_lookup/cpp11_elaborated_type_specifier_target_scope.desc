@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp11_elaborated_type_specifier_target_scope.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ alias in namespace: SUCCESS$
+^\[main\.assertion\.2\] line \d+ member declarator in namespace: SUCCESS$
+^\[main\.assertion\.3\] line \d+ parameter in namespace: SUCCESS$
+^\[main\.assertion\.4\] line \d+ block scope: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [dcl.type.elab]/3: a class first declared by an
+elaborated-type-specifier belongs to the nearest enclosing namespace or
+block scope, so N::tag (from an alias template), N::inner_ref (a member
+declarator) and N::param_t (a parameter) are members of N, and `struct
+local' in block() is the local class defined later.
+Fails on develop: CONVERSION ERROR, "invalid implicit conversion from
+'struct block()::1::local *' to 'struct local *'".

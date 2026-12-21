@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_template_converting_fixed_param.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ converting fixed param, template viable: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [over.match.funcs]/[over.ics.user]: a function template with a fixed
+(non-deduced) class-type parameter S is viable when the argument is
+convertible to S via a user-defined conversion (const char* -> S), also
+when the argument is not itself of class type.  This is the
+util/invariant.h report_invariant_failure(const std::string&,...) shape.
+assertion.2 provides non-vacuity.
+Fails on develop: CONVERSION ERROR at g("f"), "function call expects
+function or function pointer as argument".

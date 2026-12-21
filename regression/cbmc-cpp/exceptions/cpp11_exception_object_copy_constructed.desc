@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp11_exception_object_copy_constructed.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ copy constructor ran once: SUCCESS$
+^\[main\.assertion\.2\] line \d+ handler binds to the copy: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [expr.throw]/2: the exception object is copy-initialized from the
+operand, so `throw e;' runs E's copy constructor once, and the handler's
+reference binds to the copy.  [class.copy.elision]/1.2 does not allow
+omitting this copy, because the scope of e extends beyond the innermost
+enclosing try block.
+Fails on develop: CONVERSION ERROR, "unexpected statement: default" at
+`E() = default;' (line 12).

@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp11_msvc_exception_copy_of_copy.cpp
+--winx64 --cpp11
+^\[main\.assertion\.1\] line \d+ the copy of a copy has the same message: SUCCESS$
+^\[main\.assertion\.2\] line \d+ destroyed: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+no body for callee
+--
+N5008 [exception]/2: an exception and its copy have equal what() strings,
+also for a copy of a copy, so the copy of the message must succeed.  The
+MSVC runtime defines __std_exception_copy and __std_exception_destroy
+(vcruntime_exception.h) in its compiled library; the negative pattern "no
+body for callee" catches calls left without a body.
+cpp11_standard_stream_objects_initialized_msvc reaches the same copy
+through the VS 2022 STL.
+Fails on develop: no body for callee __std_exception_copy and
+__std_exception_destroy, and all 23 properties fail.

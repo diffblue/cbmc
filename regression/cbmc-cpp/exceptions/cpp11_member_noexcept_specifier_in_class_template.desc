@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_member_noexcept_specifier_in_class_template.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ names a later non-throwing member: SUCCESS$
+^\[main\.assertion\.2\] line \d+ names a later throwing member: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [class.mem.general]/9.4, [expr.prim.this]/4, [except.spec]/12: the
+noexcept-specifier of a member function is a complete-class context, so
+`b()' in a's specifier calls this->b() of the same specialization, and in
+a class template specialization the specifier is instantiated when it is
+needed.  W<char>::a() is therefore non-throwing and W<int>::a() is
+potentially-throwing.  The non-template case is
+cpp11_member_noexcept_specifiers_in_complete_class_context.
+Fails on develop: assertion "names a later non-throwing member" fails.

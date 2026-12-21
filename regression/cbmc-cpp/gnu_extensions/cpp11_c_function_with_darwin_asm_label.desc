@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_c_function_with_darwin_asm_label.ii
+--cpp11 cpp11_c_function_with_darwin_asm_label-other.i --os macos --arch arm64 --no-library
+^\[main\.assertion\.1\] line \d+ the C definition is called: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+On macOS every C name is spelled with a leading "_" in object files, and
+Apple's <stdio.h> declares functions such as fopen with the asm label "_" +
+their name.  Such a label names the function it is attached to, so the C++
+call of open_file must reach the C definition; otherwise libc++'s
+basic_filebuf::open gets an arbitrary FILE pointer from fopen.  The files
+are preprocessed (.ii, .i), so that no clang is needed on other hosts.
+Fails on develop: the C front end renames the function to its label and the
+C++ front end does not, so the call has no body ("no body for callee
+open_file(const char *)") and assertion 'the C definition is called' fails.

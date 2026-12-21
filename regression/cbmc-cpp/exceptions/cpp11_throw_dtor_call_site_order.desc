@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp11_throw_dtor_call_site_order.cpp
+--cpp11
+^\[ctor_throws\.assertion\.\d+\] line \d+ enclosing object a destroyed: SUCCESS$
+^\[ctor_throws\.assertion\.\d+\] line \d+ object with throwing constructor NOT destroyed: SUCCESS$
+^\[reverse_order\.assertion\.\d+\] line \d+ both objects destroyed: SUCCESS$
+^\[reverse_order\.assertion\.\d+\] line \d+ reverse construction order: b then a: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+[except.ctor]/1-3 call-site unwinding details: an object whose constructor
+throws is not destroyed while the enclosing fully-constructed object is, and
+unwinding past a throwing callee destroys objects in reverse construction
+order.  Cross-checked against g++ and clang++.
+Fails on develop: an invariant fails ("expr.id() == ID_symbol").

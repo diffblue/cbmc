@@ -1,0 +1,12 @@
+KNOWNBUG
+cpp11_lambda_ref_capture.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ ref capture: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+C++11 lambda reference capture
+Fails on develop: PARSING ERROR ("parse error before 'f = [ &'").

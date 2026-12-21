@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp11_rvalue_reference_binds_braced_scalar_prvalue.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ temporary bound: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+^\[.*pointer_dereference.*\] .* pointer NULL .*: FAILURE$
+--
+`pointer{}' is represented as a C compound literal; binding `U &&' to it
+passed the literal's value (a null pointer) as the reference, so
+`v = static_cast<U &&>(n)' dereferenced null.
+Fails on develop: PARSING ERROR ("parse error before '* q = exchange'").

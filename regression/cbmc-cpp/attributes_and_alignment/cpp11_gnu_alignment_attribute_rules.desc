@@ -1,0 +1,38 @@
+KNOWNBUG gnu-extensions
+cpp11_gnu_alignment_attribute_rules.cpp
+--cpp17 --arch x86_64
+^\[main\.assertion\.\d+\] line \d+ typedef aligned\(1\) decreases: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ typedef aligned\(16\) of a class: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ alias-declaration: attribute on a class type ignored: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ member aligned\(2\) cannot decrease: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ member of unaligned typedef: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ member of aligned\(16\) typedef'd class: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ struct aligned\(2\) cannot decrease: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ packed struct, member with its own aligned\(4\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ packed struct ignores the member type's alignment: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ unnamed zero-width bit-field: aligns, occupies, no alignment: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ unnamed bit-field occupies its bits: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ attribute group on a long member: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ values: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not fully type-check
+no body for callee
+dropped the body
+--
+GCC alignment semantics in C++: aligned(n) increase-only on members and
+class definitions, exact in a typedef, ignored on a class type in an
+alias-declaration (g++); packed structs: byte-aligned members except those
+with their own aligned(n); unnamed bit-fields occupy bits but never raise the
+alignment; a two-attribute group on a member declarator keeps the base type
+(`long m __attribute__((packed, aligned(2)))' had become an int).
+The expected sizes and offsets are those of the LP64 x86_64 data model
+(`--64'); the test is not meaningful in a 32-bit configuration.
+The expected layouts are those of x86-64 (--arch x86_64); --64 sets only
+the width of pointers.
+Fails on develop: PARSING ERROR ("parse error before '__builtin_offsetof ( M
+,'").

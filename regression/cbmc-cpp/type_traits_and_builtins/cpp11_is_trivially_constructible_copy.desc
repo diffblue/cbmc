@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp11_is_trivially_constructible_copy.cpp
+--cpp11
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ run time: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+--
+static_assert condition could not be evaluated
+static assertion failed
+^warning: ignoring
+dropped the body
+--
+N5008 [meta.unary.prop] is_trivially_constructible, [class.copy.ctor]/11: a
+class with a user-provided copy constructor (NT), or with a member of such a
+class (Wrap), is not trivially copy constructible, while a converting
+construction is a call and also not trivial; libc++'s variant relies on this
+to decide whether its copy is trivial.  Non-vacuous: the last assertion is
+deliberately wrong and must FAIL.
+Fails on develop: PARSING ERROR in <type_traits> (first at `constexpr
+operator value_type (') and at the __is_trivially_constructible assertions.

@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp11_pod_base_mem_initializer_ctor_template.cpp
+--cpp11
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ POD base from a forwarding constructor: SUCCESS$
+^\[main\.assertion\.2\] line \d+ empty base, default: SUCCESS$
+^\[main\.assertion\.3\] line \d+ empty base, forwarding constructor: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+Invariant check failed
+dropped the body
+not found
+--
+N5008 [class.base.init]/7: a POD base named in a constructor template's
+mem-initializer-list is copy-initialized from the expression-list, as for
+a non-template constructor.  Also covers the libstdc++ _Hashtable_ebo_helper
+EBO shape, selected through is_empty ([meta.unary.prop]).
+Fails on develop: CONVERSION ERROR, "unexpected expression: __is_empty".

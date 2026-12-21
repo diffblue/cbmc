@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_paren_init_with_empty_braced_argument.cpp
+--cpp11
+^\[main\.assertion\.1\] .* constructed from \{\}: SUCCESS$
+^\[main\.assertion\.2\] .* WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [dcl.init.general]/16.6.2: `info i({})' direct-initializes i from one
+argument, the empty braced-init-list, which copy-list-initializes the
+`const fn &' constructor parameter ([over.ics.list]).  It is not the
+value-initialization `info i{}', which would need a default constructor.
+Reduced from CBMC's own contracts.cpp (`function_cfg_infot cfg_info({})').
+g++ 13 (-fsanitize=address,undefined) and clang++ 18 accept this program,
+and it fails only its WRONG assertion.
+Fails on develop: CONVERSION ERROR, "found no match for symbol 'info'".

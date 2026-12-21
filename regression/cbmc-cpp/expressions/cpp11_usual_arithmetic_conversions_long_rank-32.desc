@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp11_usual_arithmetic_conversions_long_rank.cpp
+--cpp11 --32
+^\[main\.assertion\.1\] line \d+ int \+ long is long: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+As cpp11_usual_arithmetic_conversions_long_rank.desc (N5008 [conv.rank]/1,
+[expr.arith.conv]/1.5: long ranks above int even where both are 32 bits),
+with --32 as in the i386 CI job, so that long has the width of int.
+Fails on develop: CONVERSION ERROR, "expected constant expression, but got
+'value != FALSE'" for the static_assert that 1 + l is a long.

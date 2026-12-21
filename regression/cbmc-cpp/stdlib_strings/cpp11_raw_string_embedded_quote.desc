@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp11_raw_string_embedded_quote.cpp
+--cpp11 --unwind 22 --no-unwinding-assertions
+^\[main\.assertion\.1\] line \d+ raw string content length: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^PARSING ERROR$
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [lex.string]: inner quotes in a raw string literal do not end it; the
+lexer must keep the longest suffix of the raw text that can still start the
+)delimiter" terminator.  The shape of gdb_api.h's regex patterns, so
+src/memory-analyzer converts.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits>.

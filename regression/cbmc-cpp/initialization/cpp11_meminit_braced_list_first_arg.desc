@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp11_meminit_braced_list_first_arg.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ braced-init-list as first mem-initializer argument: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^PARSING ERROR$
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [class.base.init]/1, [dcl.init.list]: a mem-initializer argument list may
+have a braced-init-list element, also as the first of several arguments, as
+in `m({a,b}, t)`.  The shape occurs in refined_string_exprt's
+`: struct_exprt({_length, _content}, type)` (src/util/string_expr.h).
+Fails on develop: PARSING ERROR, "parse error before ', t ) {'" at
+`m({a, b}, t)`.

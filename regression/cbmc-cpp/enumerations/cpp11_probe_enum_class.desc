@@ -1,0 +1,16 @@
+CORE
+cpp11_probe_enum_class.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ scoped enumeration: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+A basic C++11 probe ([dcl.enum]): a scoped enumeration with a fixed
+underlying type.  The last assertion is WRONG and must fail, so a pass is
+not vacuous.

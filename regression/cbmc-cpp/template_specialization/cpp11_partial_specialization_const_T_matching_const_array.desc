@@ -1,0 +1,25 @@
+KNOWNBUG
+cpp11_partial_specialization_const_T_matching_const_array.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ const array: SUCCESS$
+^\[main\.assertion\.2\] line \d+ T is the unqualified array: SUCCESS$
+^\[main\.assertion\.3\] line \d+ array of arrays of const int: SUCCESS$
+^\[main\.assertion\.4\] line \d+ non-const array: primary: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [basic.type.qualifier]/3, [temp.deduct.type]/1: an array of const char
+is "const T" with T = char[3].  Deducing T = const char[3] instead would
+make I<const char[3]> derive from itself, and the type checker would
+recurse without bound.  libstdc++'s incrementable_traits<const _Tp> :
+incrementable_traits<_Tp> takes this path for the type of a string literal
+(std::format("{}", 42), cpp20_libstdcxx_header_drops-format).  g++ 13 and
+clang++ 18 accept this program, and it fails only its WRONG assertion.
+Fails on develop: CONVERSION ERROR, "symbol 'depth' not found in scope"
+of I<const char[3]>.

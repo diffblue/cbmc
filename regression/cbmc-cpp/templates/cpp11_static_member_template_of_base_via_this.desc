@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp11_static_member_template_of_base_via_this.cpp
+--cpp11
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ deduced static member template of base: SUCCESS$
+^\[main\.assertion\.2\] line \d+ explicit template-id: SUCCESS$
+^\[main\.assertion\.3\] line \d+ non-template static member of base: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+no body for callee
+--
+N5008 [expr.ref]/7.3: a class member access naming a static member (here a
+member function template specialization of a base class) designates that
+member; the object's class only has to be the member's class or derived from
+it.  The shape of libc++ std::variant's __assignment::__emplace calling
+__ctor::__construct_alt, three bases up.
+Fails on develop: CONVERSION ERROR at d.emplace_explicit(slot, 4), "... is
+not static member of class 'struct Derived'".

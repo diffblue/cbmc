@@ -1,0 +1,25 @@
+KNOWNBUG
+cpp11_sfinae_probe_inside_copy_init.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ const char\* converted through str\(const char\*\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ derived-to-base is convertible: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ range constructor of a later class uses the same trait instance: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pointer arguments: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+could not fully type-check
+dropped the body
+--
+N5008 [over.best.ics.general]/4 only restricts the conversions for the
+constructor candidates of one copy-initialization; a SFINAE probe nested in that
+resolution (a constrained default template argument of a constructor template,
+[temp.deduct.general]/5 + [temp.deduct.general]/8) is a separate overload
+resolution and keeps the derived-to-base conversion ([over.best.ics.general]/7).
+This is the libstdc++ 11 basic_string / _RequireInputIter / is_convertible shape
+behind the Ubuntu 22.04 failures of cpp17_conversion_function_template_copy_init
+and cpp11_locale_ctype_facet.
+Fails on develop: CONVERSION ERROR ("found no match for symbol 'str',
+candidates are:").

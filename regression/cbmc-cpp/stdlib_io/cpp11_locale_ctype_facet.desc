@@ -1,0 +1,35 @@
+KNOWNBUG
+cpp11_locale_ctype_facet.cpp
+--cpp11 --object-bits 12
+^\[main\.assertion\.\d+\] line \d+ 5 is a digit: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ a is not a digit: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ a is alpha: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ a is xdigit: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ g is not xdigit: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ ' ' is space: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ tab is space: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 5 is not space: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ Z is upper: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ z is not upper: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ comma is punct: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 7 is not punct: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+FAILURE
+dropped the body
+--
+N5008 [locale.cons]/1, [locale.statics]/5 (startup global locale is the "C"
+locale) + C99 7.4 (the "C"-locale character classes).  libstdc++ initialises the
+locale facet table inside libstdc++.so, invisible to CBMC, so the classic
+ctype<char> facet needs a model: a static classification table in the glibc
+_ISbit encoding that the parsed headers give to std::ctype_base::digit etc.,
+plus a facet object returned by __try_use_facet<ctype<char>>; otherwise every
+use_facet/ctype access dereferences nondet pointers.  Positive AND negative
+membership checks for digit/alpha/xdigit/space/upper/punct; runtime-verified
+against g++/clang++.
+Fails on develop: PARSING ERROR in libstdc++'s <bits/char_traits.h> ("parse
+error before '} ; template <'").

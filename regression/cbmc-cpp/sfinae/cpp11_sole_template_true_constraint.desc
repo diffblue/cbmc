@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp11_sole_template_true_constraint.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ true-constrained sole template is viable: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.deduct.general]/5: the sole function template `f`'s non-deduced
+defaulted template parameter substitutes to `enable_if<true,int>::type` == int
+(a valid substitution), so `f` is viable and `f(5)` selects it.  Well-formed
+counterpart of cpp11_sole_template_false_constraint; a true constraint on the
+sole candidate's defaulted parameter must not be rejected.
+Fails on develop: CONVERSION ERROR, "function call expects function or
+function pointer as argument" at the call f(5).

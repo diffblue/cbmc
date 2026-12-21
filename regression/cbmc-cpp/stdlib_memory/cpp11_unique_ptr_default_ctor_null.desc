@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp11_unique_ptr_default_ctor_null.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ default-constructed unique_ptr is null: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+[unique.ptr.single.ctor]/3 -- a default-constructed unique_ptr is null.  This
+needs C++17 inheriting constructors ([class.inhctor.init]): a base default
+constructor inherited via using Base::Base makes the derived class (here
+libstdc++'s __uniq_ptr_data, which only declares defaulted move members)
+default-constructible, exactly as a defaulted default constructor would.
+Otherwise the constructor chain fails silently and the stored pointer is
+nondeterministic.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits>.

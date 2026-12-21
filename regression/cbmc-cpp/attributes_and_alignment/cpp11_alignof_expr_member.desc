@@ -1,0 +1,16 @@
+KNOWNBUG gnu-extensions
+cpp11_alignof_expr_member.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ alignof of an lvalue: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ alignas\(__alignof__\(expr\)\) reaches layout: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+GNU __alignof__ applied to an expression (an object name) rather than a
+type-id, used inside alignas as libstdc++'s __aligned_membuf does; the
+alignment must reach the layout of the class (sizeof 4).  The
+gnu-extensions tag: __alignof__(expression) is a GNU extension.
+Fails on develop: PARSING ERROR before `alignas ( __alignof__ (' (line 22).

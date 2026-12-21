@@ -1,0 +1,15 @@
+KNOWNBUG
+cpp11_variadic_empty_pack_meminit.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ empty-pack base initialized: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+Fails on develop: CONVERSION ERROR ("not enough template arguments (expected
+1, but got 0)").

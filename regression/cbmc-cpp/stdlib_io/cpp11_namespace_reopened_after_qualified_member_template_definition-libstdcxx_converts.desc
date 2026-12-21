@@ -1,0 +1,23 @@
+KNOWNBUG libstdcxx13
+cpp11_namespace_reopened_after_qualified_member_template_definition-libstdcxx.cpp
+--cpp20 --object-bits 12
+^\[main\.assertion\.1\] line \d+ the translation unit converts: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+^warning: ignoring
+Invariant check failed
+--
+libstdc++ 13's <format> converts without a CONVERSION ERROR or an invariant
+failure: std::__format is defined by qualified names and reopened (see
+cpp11_namespace_reopened_after_qualified_member_template_definition), and a
+decltype(auto) function whose return operand calls a function whose return
+type is not yet deduced must not take the operand's placeholder type
+("function must not return value" in visit_format_arg), N5008
+[dcl.spec.auto.general]/13.  The -libstdcxx desc of the same program also
+forbids dropped bodies.  libstdcxx13: <format> needs libstdc++ 13.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits>.

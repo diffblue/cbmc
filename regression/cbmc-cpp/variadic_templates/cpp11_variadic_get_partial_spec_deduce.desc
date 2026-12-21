@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp11_variadic_get_partial_spec_deduce.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ head value deduced through trailing pack: SUCCESS$
+^\[main\.assertion\.2\] line \d+ trailing pack has two elements: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG must FAIL: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.deduct.type]: a function template deduces a trailing parameter
+pack from an argument whose type is an instance of a class template selected
+through a partial specialization: from `W<0, int, int, int>' (matching
+`W<I, H, Tl...>'), `first<0>(w)' and `ntail<0>(w)' deduce H = int and the
+two-element pack T = <int, int>.  This is the deduction underlying
+libstdc++'s std::get / __get_helper on _Tuple_impl.  Non-vacuous (nondet
+operand, assertion 3 must FAIL).
+Fails on develop: CONVERSION ERROR at `W<0, int, int, int>' in main, "too
+many template arguments (expected 2, but got 4)".

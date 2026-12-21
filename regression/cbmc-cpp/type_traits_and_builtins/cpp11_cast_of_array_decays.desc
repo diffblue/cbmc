@@ -1,0 +1,26 @@
+KNOWNBUG
+cpp11_cast_of_array_decays.cpp
+--cpp11 --64
+^\[main\.assertion\.\d+\] line \d+ C-style cast, other element type: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ C-style cast, same element type: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ reinterpret_cast: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static_cast: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ second member: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ two casts: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ aligned storage at 16: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ read through the storage pointer: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ size: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+UNKNOWN
+dropped the body
+--
+N5008 [expr.reinterpret.cast]/1, [expr.const.cast]/1: casts of an array
+operand apply the array-to-pointer conversion; the libstdc++ node storage
+idiom (`reinterpret_cast<T *>(storage)') depends on it.
+The expected sizes and offsets are those of the LP64 x86_64 data model
+(`--64'); the test is not meaningful in a 32-bit configuration.
+Fails on develop: PARSING ERROR ("parse error before 'alignas ( T )'").

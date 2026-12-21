@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_restrict_reference.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ restrict-qualified reference params work: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+parse error
+dropped the body
+--
+N5008 [dcl.ref]/1: references cannot be cv-qualified, but GCC/Clang accept a
+`__restrict`-qualified reference (`T & __restrict`) as an extension. Any
+translation unit including <typeinfo> contains one: libstdc++'s <cxxabi.h>
+declares __class_type_info::__do_upcast with a `__upcast_result& __restrict`
+parameter. const/volatile on a reference remain ill-formed.
+Fails on develop: PARSING ERROR, "parse error before 'const R &
+__restrict'".

@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp11_is_same_cv_qualifiers.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ const int != int: SUCCESS$
+^\[main\.assertion\.2\] line \d+ int != const int: SUCCESS$
+^\[main\.assertion\.3\] line \d+ volatile int != int: SUCCESS$
+^\[main\.assertion\.4\] line \d+ const int\* != int\* \(nested cv\): SUCCESS$
+^\[main\.assertion\.5\] line \d+ int == int: SUCCESS$
+^\[main\.assertion\.6\] line \d+ const int == const int: SUCCESS$
+^\[main\.assertion\.7\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [meta.rel]/2: is_same<T,U> is true iff T and U are the same type
+including cv-qualifiers, at every nesting level: `const int' and `int', or
+`const int *' and `int *', differ.  libstdc++ std::pair's converting
+constructor constraints (_PCCFP) depend on this for pair<const int,int>;
+see cpp11_is_constructible_real_pair.  Non-vacuous: assertion 7 must FAIL.
+Fails on develop: PARSING ERROR at `__is_same(const int, int)'.

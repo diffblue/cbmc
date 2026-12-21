@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp11_qualified_nested_template_id_no_keyword.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ member template-id after non-dependent class-template-id \(true case\): SUCCESS$
+^\[main\.assertion\.2\] line \d+ member template-id after non-dependent class-template-id \(false case\): SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.names]/3.2.  The `template` keyword before a member template-id is
+only required for a dependent nested-name-specifier; for a non-dependent
+class-template-id such as `C<int>` it is optional, so
+`C<int>::al<char>::value` must parse and resolve like
+`C<int>::template al<char>::value`.  This is the shape of libstdc++'s
+`_TupleConstraints<_Types...>::__constructible<_UTypes...>` (written with
+the keyword there, so std::tuple does not depend on this).
+Fails on develop: invariant violation in disambiguate_template_classes
+(!primary_templates.empty()), EXIT=134.

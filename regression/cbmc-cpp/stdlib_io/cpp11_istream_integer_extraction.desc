@@ -1,0 +1,20 @@
+KNOWNBUG libstdcxx
+cpp11_istream_integer_extraction.cpp
+--cpp11 --object-bits 12 --unwind 12 --no-unwinding-assertions
+^\[main\.assertion\.1\] line \d+ no read error: SUCCESS$
+^\[main\.assertion\.2\] line \d+ failed: 0, a limit, or nothing extracted: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Extracting an integer from std::cin with libstdc++ needs a model of the
+"C" locale's num_get facet, which libstdc++.so provides, so that
+libstdc++'s own do_get parses the unknown input.  Without one the facet
+pointer is nondeterministic, __check_facet calls std::__throw_bad_cast
+(which has no body), and cin.fail() always holds.
+Fails on develop: PARSING ERROR in libstdc++'s <bits/move.h> ("parse error
+before '} template < typename'").
