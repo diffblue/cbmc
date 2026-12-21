@@ -1,9 +1,11 @@
-# Lean proof of BigInt::div {#bigint-div-lean}
+# Lean proof of BigInt division {#bigint-div-lean}
 
 This directory holds a [Lean 4](https://lean-lang.org/) model of
-`BigInt::div` (`src/big-int/bigint.cc`) and a proof that it divides
-correctly.  It uses only Lean's core library (no Mathlib), and it is not
-built in CI.
+`BigInt::div`, `BigInt::operator/=` and `BigInt::operator%=`
+(`src/big-int/bigint.cc`) and a proof that they divide correctly.
+`operator/` and `operator%`, which `mp_integer` uses, call `operator/=` and
+`operator%=` (`bigint.hh`).  The proof uses only Lean's core library (no
+Mathlib), and it is not built in CI.
 
 ## Building
 
@@ -36,9 +38,15 @@ results as signs and magnitudes: `|q| = |x| / |y|` with sign
 the invariant of `BigInt` (`Canonical`: no leading zero digits, and zero is
 positive), so do `q` and `r`.
 
+`BigIntDiv.divAssign_eq` and `BigIntDiv.modAssign_eq` (in
+`BigIntDiv/Assign.lean`): `operator/=` and `operator%=` compute the `q` and
+the `r` of `div`, so `assign_spec` and `assign_canonical` state `div_spec`
+and `div_canonical` for them.
+
 ## The model
 
-The model follows `BigInt::div` and the functions it calls, loop by loop:
+The model follows `BigInt::div`, `operator/=`, `operator%=` and the functions
+they call, loop by loop:
 
 | C (`bigint.cc`)                         | Lean                        | File          |
 |-----------------------------------------|-----------------------------|---------------|
@@ -52,10 +60,15 @@ The model follows `BigInt::div` and the functions it calls, loop by loop:
 | `digit_div (r, y, yl, q, ql)`           | `longDiv`                   | `LongDiv.lean`|
 | `normalisation_scale (leading_digit)`   | `scale`                     | `Div.lean`    |
 | `BigInt::ucompare (b)`                  | `ucompare`                  | `Div.lean`    |
-| `BigInt::adjust ()`                     | `strip`                     | `Div.lean`    |
+| `BigInt::adjust ()`                     | `strip` (digits), `adjust`  | `Div.lean`, `Assign.lean` |
+| `BigInt::negate ()`                     | `negate`                    | `Assign.lean` |
 | `BigInt::assign (ullong_t)`             | `ofNat`                     | `Div.lean`    |
 | general case of `BigInt::div`           | `divLong`                   | `Div.lean`    |
 | `BigInt::div (x, y)`                    | `div`                       | `Div.lean`    |
+| general case of `operator/= (y)`        | `divAssignLong`             | `Assign.lean` |
+| `BigInt::operator/= (y)`                | `divAssign`                 | `Assign.lean` |
+| general case of `operator%= (y)`        | `modAssignLong`             | `Assign.lean` |
+| `BigInt::operator%= (y)`                | `modAssign`                 | `Assign.lean` |
 
 Differences between the C code and the model:
 
@@ -72,8 +85,14 @@ Differences between the C code and the model:
 - The case `x.is_ulong()` divides `x.to_ulong()` by `y.to_ulong()`.  Since
   `small` digits fit in `ullong_t`, this is exact, and the model divides
   the magnitudes as numbers.
-- Memory management (`discard_and_reserve`, `alloca`) and the check for a divisor
-  of zero are not modelled; the theorem assumes `y` is not zero.
+- Memory management (`discard_and_reserve`, `reserve`, `alloca`), the check for a
+  divisor of zero and the check that the operand of `operator/=` and
+  `operator%=` is not `*this` are not modelled; the theorems assume that `y`
+  is not zero.
+- `operator/=` and `operator%=` update `*this` in place; their model, like
+  that of `div`, computes new digit strings instead.  The overloads for
+  `llong_t` and `ullong_t` operands, which convert the operand to a `BigInt`
+  and then call these, are not modelled.
 
 The correctness proof does not need the scale factor: `guess_q`'s estimate
 is the quotient digit or one more for any divisor whose leading digit is not
@@ -83,7 +102,4 @@ iterations of `guess_q`'s loop; that bound is not proved here.  The proof
 does show that scaling neither overflows the divisor nor changes the
 quotient, and that unscaling the remainder is exact and leaves at most one
 leading zero digit (`normal_dropLastZero_divDigit`), which is why `div` can
-drop just one.
-
-Not covered: the copies of the division algorithm in `operator/=` and
-`operator%=`.
+drop just one where `operator%=` calls `adjust ()`.
