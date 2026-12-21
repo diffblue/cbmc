@@ -16,8 +16,12 @@ ExcludedTests = list(map(lambda s: os.path.join(test_base_dir, s[0], s[1]), [
     ['array_of_bool_as_bitvec', 'test-smt2-outfile.desc'],
     ['deterministic-smt-output', 'test.desc'],
     ['members-without-bits', 'concat.desc'],
+    ['dimacs_no_vcc_remaining', 'smt2.desc'],
     ['z3-lambda-unflatten', 'test.desc'],
     ['smt2-fpa-logic', 'test.desc'],
+    # these tests dump the raw DIMACS output (using --dimacs)
+    ['dimacs_no_vcc_remaining', 'no_properties.desc'],
+    ['dimacs_no_vcc_remaining', 'test.desc'],
     # these tests expect input from stdin
     ['json-interface1', 'test_wrong_option.desc'],
     ['json-interface1', 'test.desc'],

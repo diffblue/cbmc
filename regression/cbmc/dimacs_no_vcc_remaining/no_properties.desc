@@ -1,0 +1,13 @@
+CORE paths-lifo-expected-failure no-new-smt broken-z3-smt-backend broken-cprover-smt-backend
+no_properties.c
+--dimacs --verbosity 8
+^Generated 0 VCC\(s\), 0 remaining after simplification$
+^0$
+^EXIT=0$
+^SIGNAL=0$
+--
+^p cnf [0-9]+ 0$
+^warning: ignoring
+--
+As test.desc, for a program without any properties: the DIMACS output must be
+unsatisfiable, as no property can fail (issue #9548).
