@@ -938,6 +938,9 @@ void c_typecheck_baset::typecheck_expr_symbol(exprt &expr)
     string_constantt s(source_location.get_function());
     s.add_source_location()=source_location;
     s.set(ID_C_lvalue, true);
+    // not a string literal, but a const-qualified array (C11 6.4.2.2), which
+    // __builtin_constant_p distinguishes
+    s.set(ID_C_identifier, identifier);
     expr.swap(s);
   }
   else
@@ -3783,35 +3786,10 @@ exprt c_typecheck_baset::do_special_functions(
       throw 0;
     }
 
-    // do not typecheck the argument - it is never evaluated, and thus side
-    // effects must not show up either
-
-    // try to produce constant
-    exprt tmp1=expr.arguments().front();
-    simplify(tmp1, *this);
-
-    bool is_constant=false;
-
-    // Need to do some special treatment for string literals,
-    // which are (void *)&("lit"[0])
-    if(
-      tmp1.id() == ID_typecast &&
-      to_typecast_expr(tmp1).op().id() == ID_address_of &&
-      to_address_of_expr(to_typecast_expr(tmp1).op()).object().id() ==
-        ID_index &&
-      to_index_expr(to_address_of_expr(to_typecast_expr(tmp1).op()).object())
-          .array()
-          .id() == ID_string_constant)
-    {
-      is_constant=true;
-    }
-    else
-      is_constant=tmp1.is_constant();
-
-    exprt tmp2=from_integer(is_constant, expr.type());
-    tmp2.add_source_location()=source_location;
-
-    return tmp2;
+    // the argument is not evaluated: its side effects do not take place
+    return from_integer(
+             builtin_constant_p(expr.arguments().front()) ? 1 : 0, expr.type())
+      .with_source_location(source_location);
   }
   else if(identifier=="__builtin_classify_type")
   {

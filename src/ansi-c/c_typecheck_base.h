@@ -75,6 +75,10 @@ public:
   /// apply the usual arithmetic conversions.
   virtual void typecheck_spec_decreases(codet &code);
 
+  /// Bind the floating-point operations in \p expr to the rounding mode of
+  /// compile time (round to even), so that the simplifier can fold them.
+  static void add_rounding_mode(exprt &);
+
 protected:
   symbol_table_baset &symbol_table;
   const irep_idt module;
@@ -212,7 +216,6 @@ protected:
   virtual void typecheck_expr_rel(binary_relation_exprt &expr);
   virtual void typecheck_expr_rel_vector(binary_exprt &expr);
   virtual void adjust_float_rel(binary_relation_exprt &);
-  static void add_rounding_mode(exprt &);
   virtual void typecheck_expr_index(exprt &expr);
   virtual void typecheck_expr_typecast(exprt &expr);
   virtual void typecheck_expr_symbol(exprt &expr);
@@ -229,6 +232,11 @@ protected:
   virtual void typecheck_function_call_arguments(
     side_effect_expr_function_callt &expr);
   virtual exprt do_special_functions(side_effect_expr_function_callt &expr);
+  /// The value of `__builtin_constant_p(argument)` that the front end of the
+  /// compiler that the configuration selects gives: whether it knows
+  /// \p argument to be a constant at compile time (see
+  /// c_typecheck_compile_time_builtins.cpp).
+  bool builtin_constant_p(const exprt &argument) const;
   exprt typecheck_builtin_overflow(
     side_effect_expr_function_callt &expr,
     const irep_idt &arith_op);
