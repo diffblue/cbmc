@@ -1,8 +1,12 @@
-KNOWNBUG
+CORE gcc-only
 main.c
---pointer-check --bounds-check
+--show-goto-functions
 ^EXIT=0$
 ^SIGNAL=0$
-^VERIFICATION SUCCESSFUL$
+^ *FENCE WW$
 --
+^ *FENCE .*R
 ^warning: ignoring
+--
+sfence orders stores before later stores, but it does not order stores
+before later loads, nor loads before later accesses.

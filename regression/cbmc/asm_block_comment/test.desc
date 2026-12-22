@@ -1,0 +1,17 @@
+CORE
+main.c
+
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 9 x unchanged: SUCCESS$
+^\[main\.assertion\.2\] line 17 y unchanged: FAILURE$
+^approximating inline assembly statement at file main\.c line 13 function main: instruction 'mov' is not modeled, so the local variables it names,
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+approximating inline assembly statement at file main\.c line 8
+--
+In MASM syntax, which MSVC-style blocks use, ';' starts a comment. The
+comment in the first block was taken as an instruction (mov x, 1), so the
+block was approximated and x changed. The second block shows that the
+comment ends at the end of the line.

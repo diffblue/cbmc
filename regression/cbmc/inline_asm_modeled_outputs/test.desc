@@ -1,0 +1,22 @@
+CORE gcc-only
+main.c
+
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 8 tied output: SUCCESS$
+^\[main\.assertion\.2\] line 13 tied named output: SUCCESS$
+^\[main\.assertion\.3\] line 19 untied output: FAILURE$
+^\[main\.assertion\.4\] line 24 in-out operand: SUCCESS$
+^\[main\.assertion\.5\] line 29 swapped: SUCCESS$
+^\[main\.assertion\.6\] line 35 wider output: FAILURE$
+^\[main\.assertion\.7\] line 40 written by fnstcw: SUCCESS$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+inline assembly statement at
+--
+The instructions of these statements are all modeled. Their outputs with an
+"=" constraint are written by the statement: an output tied to an input by a
+matching constraint receives the value of the input (if the types have the
+same width), any other output receives a nondeterministic value unless a
+modeled instruction writes it. These outputs used to keep their values.
