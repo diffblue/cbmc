@@ -193,6 +193,14 @@ option applies when C source files are converted to goto programs: pass it to
 \fBgoto\-cc\fR(1) when compiling to goto binaries, which \fBcbmc\fR then
 checks without the option.
 .TP
+\fB\-\-evaluation\-order\-strict\-symex\fR
+As \fB\-\-evaluation\-order\-strict\fR, but the memory accesses of the
+evaluations are tracked in symbolic execution. By default, they are tracked by
+ghost code that records the accesses to one nondeterministically chosen byte.
+Both report the same conflicts; which one is faster depends on the program.
+On goto binaries compiled with \fB\-\-evaluation\-order\-strict\fR, this
+option selects how they are checked.
+.TP
 \fB\-\-max\-nondet\-tree\-depth\fR N
 limit size of nondet (e.g. input) object tree;
 at level N pointers are set to null

@@ -337,24 +337,40 @@ variables directly cost the same as without the option. The message
 `Evaluation-order strict check: the static footprints of k of n
 evaluation(s) ...` reports how many evaluations this applies to.
 
-The accesses of the remaining evaluations are tracked through a *witness
-byte*: one byte of memory is chosen nondeterministically before the program
-starts, and ghost code records which evaluations have read and written it. As
-any byte may be chosen, a conflict on any byte fails the check for some
-choice, as for CBMC's checks of dead and deallocated objects. The cost grows
-with the number of accesses within these evaluations, including the accesses
-of the functions they call.
+The accesses of the remaining evaluations are tracked in one of two ways:
 
-An access at the null address (as in `*p` or `p[0]` with `p` null) accesses
-no memory: the dereference is undefined in any order, and `--pointer-check`
-reports it. A member or element at a nonzero offset from a null pointer
-(`p->x`, `p[1]`) is at an integer address, as described above, except for
-bit-fields, which count as accesses to the whole object and thus access no
-memory through a null pointer.
+- By default, through a *witness byte*: one byte of memory is chosen
+  nondeterministically before the program starts, and ghost code records
+  which evaluations have read and written it. As any byte may be chosen, a
+  conflict on any byte fails the check for some choice, as for CBMC's checks
+  of dead and deallocated objects. The cost grows with the number of accesses
+  within these evaluations, including the accesses of the functions they
+  call.
+- With `--evaluation-order-strict-symex` (an option of `cbmc`, given instead
+  of `--evaluation-order-strict`), symbolic execution records which bytes of
+  which objects each evaluation accesses, and compares each access with those
+  of the evaluations unordered with it. Accesses to different objects, and
+  accesses to one object at offsets that symbolic execution knows, are
+  decided at that point. Only accesses to one object at offsets that depend
+  on inputs (such as `a[i]` and `a[j]`), and accesses through pointers with
+  several possible targets, yield conditions for the solver.
+
+Both report the same conflicts. Which one is faster depends on the program:
+symbolic execution decides accesses to different objects, and at offsets that
+it knows, by itself, while the witness byte is faster when many accesses are
+at offsets that depend on inputs, as in a recursive sort of an array.
+
+For both, an access at the null address (as
+in `*p` or `p[0]` with `p` null) accesses no memory: the dereference is
+undefined in any order, and `--pointer-check` reports it. A member or element
+at a nonzero offset from a null pointer (`p->x`, `p[1]`) is at an integer
+address, as described above, except for bit-fields, which count as accesses
+to the whole object and thus access no memory through a null pointer.
 
 The option takes effect when converting C source code to a goto program: when
 using `goto-cc` to compile goto binaries, pass it to `goto-cc`; `cbmc` then
-checks the binaries without the option.
+checks the binaries without the option, or with
+`--evaluation-order-strict-symex` to track the accesses in symbolic execution.
 The option applies to C code only; see the limitations for the functions in
 C++ files that the C++ front end converts as C.
 
@@ -383,10 +399,11 @@ The check is a prototype with these limitations:
   expression that may jump out of them (by `return`, `goto`, `break` or
   `continue`) fail a property instead of being checked.
 - Programs with several threads are not supported: the ghost state of the
-  witness byte is not kept per thread.
+  witness byte and the log of symbolic execution are not kept per thread.
 - With `--cover`, which turns assertions into assumptions, a conflict does not
-  cut the path: the check chooses the witness byte nondeterministically, and
-  the solver may choose one outside the conflict.
+  cut the path: the checks choose a byte (the witness byte, and in symbolic
+  execution a witness offset for accesses at offsets that depend on inputs)
+  nondeterministically, and the solver may choose one outside the conflict.
   CBMC's check for dereferences of dead objects, which chooses the dead object
   in the same way, behaves alike.
 

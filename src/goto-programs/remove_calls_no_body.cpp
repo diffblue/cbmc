@@ -11,8 +11,10 @@ Author: Daniel Poetzl
 
 #include "remove_calls_no_body.h"
 
+#include <util/cprover_prefix.h>
 #include <util/invariant.h>
 #include <util/message.h>
+#include <util/prefix.h>
 #include <util/std_code.h>
 
 #include "goto_functions.h"
@@ -77,6 +79,11 @@ bool remove_calls_no_bodyt::is_opaque_function_call(
 
   const symbol_exprt &se = to_symbol_expr(f);
   const irep_idt id = se.identifier();
+
+  // the markers and queries of --evaluation-order-strict have no body as
+  // symex interprets them
+  if(has_prefix(id2string(id), CPROVER_PREFIX "evaluation_order_"))
+    return false;
 
   goto_functionst::function_mapt::const_iterator f_it =
     goto_functions.function_map.find(id);

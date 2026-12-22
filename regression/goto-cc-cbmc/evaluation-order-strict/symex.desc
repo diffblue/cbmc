@@ -1,0 +1,14 @@
+CORE
+main.c
+--evaluation-order-strict _ --evaluation-order-strict-symex
+^\[f\.evaluation-order\.\d+\] line 5 write of b does not conflict with an evaluation unordered with it: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+A goto binary that goto-cc has compiled with --evaluation-order-strict is
+checked with the footprints in symex when cbmc is given
+--evaluation-order-strict-symex. cbmc still warns that it does not convert the
+binary again.

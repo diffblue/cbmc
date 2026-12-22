@@ -24,6 +24,15 @@ add_test_pl_profile(
     "CORE"
 )
 
+# The tests of --evaluation-order-strict, keeping the footprints in symex
+# rather than through the witness byte.
+add_test_pl_profile(
+  "cbmc-evaluation-order-strict-symex"
+  "$<TARGET_FILE:cbmc> --evaluation-order-strict-symex"
+  "-C;-I;evaluation-order-strict;${gcc_only_string}-s;evaluation-order-strict-symex"
+  "CORE"
+)
+
 # If `-X` (exclude flag) is passed, test.pl will exclude the tests matching the label following it.
 add_test_pl_profile(
   "cbmc-new-smt-backend"

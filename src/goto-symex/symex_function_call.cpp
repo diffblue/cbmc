@@ -9,18 +9,18 @@ Author: Daniel Kroening, kroening@kroening.com
 /// \file
 /// Symbolic Execution of ANSI-C
 
-#include "goto_symex.h"
-
 #include <util/arith_tools.h>
 #include <util/byte_operators.h>
 #include <util/c_types.h>
 #include <util/exception_utils.h>
 #include <util/fresh_symbol.h>
 #include <util/invariant.h>
+#include <util/pointer_expr.h>
 #include <util/range.h>
 #include <util/std_code.h>
 
 #include "expr_skeleton.h"
+#include "goto_symex.h"
 #include "path_storage.h"
 #include "symex_assign.h"
 
@@ -197,6 +197,17 @@ void goto_symext::symex_function_call_symbol(
   const symbol_exprt &function,
   const exprt::operandst &arguments)
 {
+  PRECONDITION(function.id() == ID_symbol);
+  const irep_idt &identifier = to_symbol_expr(function).identifier();
+
+  // the markers of --evaluation-order-strict have constant arguments
+  if(symex_evaluation_ordert::is_marker(identifier))
+  {
+    symex_evaluation_order.symex_marker(state, identifier, arguments);
+    symex_transition(state);
+    return;
+  }
+
   exprt cleaned_lhs;
 
   if(lhs.is_nil())
@@ -209,12 +220,36 @@ void goto_symext::symex_function_call_symbol(
   exprt::operandst cleaned_arguments;
 
   for(auto &argument : arguments)
-    cleaned_arguments.push_back(clean_expr(argument, state, false));
+  {
+    // The first argument of __CPROVER_evaluation_order_access is the lvalue
+    // that is accessed. The access itself is not performed: we only resolve
+    // the address, as symex does when it performs the access.
+    if(
+      cleaned_arguments.empty() &&
+      identifier == CPROVER_PREFIX EVALUATION_ORDER_ACCESS)
+    {
+      cleaned_arguments.push_back(
+        clean_expr(address_of_exprt{argument}, state, false));
+    }
+    else
+      cleaned_arguments.push_back(clean_expr(argument, state, false));
+  }
+
+  // the queries of --evaluation-order-strict-symex
+  if(identifier == CPROVER_PREFIX EVALUATION_ORDER_ACCESS)
+  {
+    symex_evaluation_order.symex_access(state, cleaned_lhs, cleaned_arguments);
+    symex_transition(state);
+    return;
+  }
+  else if(identifier == CPROVER_PREFIX EVALUATION_ORDER_PENDING)
+  {
+    symex_evaluation_order.symex_pending(state, cleaned_lhs);
+    symex_transition(state);
+    return;
+  }
 
   target.location(state.guard.as_expr(), state.source);
-
-  PRECONDITION(function.id() == ID_symbol);
-  const irep_idt &identifier = to_symbol_expr(function).identifier();
 
   if(identifier == CPROVER_PREFIX SHADOW_MEMORY_GET_FIELD)
   {

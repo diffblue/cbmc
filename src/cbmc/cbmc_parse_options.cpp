@@ -299,6 +299,9 @@ void cbmc_parse_optionst::get_command_line_options(optionst &options)
   if(cmdline.isset("nondet-static"))
     options.set_option("nondet-static", true);
 
+  if(cmdline.isset("evaluation-order-strict-symex"))
+    options.set_option("evaluation-order-strict-symex", true);
+
   if(cmdline.isset("no-simplify"))
     options.set_option("simplify", false);
 
@@ -948,7 +951,12 @@ bool cbmc_parse_optionst::process_goto_program(
 
   // Check the footprints of unordered evaluations (--evaluation-order-strict);
   // this needs the complete program, with function pointers removed.
-  instrument_evaluation_order_strict(goto_model, log.get_message_handler());
+  instrument_evaluation_order_strict(
+    goto_model,
+    options.get_bool_option("evaluation-order-strict-symex")
+      ? evaluation_order_trackingt::SYMEX
+      : evaluation_order_trackingt::WITNESS,
+    log.get_message_handler());
 
   // add failed symbols
   // needs to be done before pointer analysis
@@ -1065,6 +1073,9 @@ void cbmc_parse_optionst::help()
     "order, and check that no two evaluations whose order the standard "
     "leaves open conflict; this is stricter than the standard, as it also "
     "reports conflicts whose behaviour is defined, as between two calls\n"
+    " {y--evaluation-order-strict-symex} \t as {y--evaluation-order-strict}, "
+    "but track the memory accesses of the evaluations in symbolic execution "
+    "rather than with ghost code\n"
     HELP_CONFIG_C_CPP
     HELP_ANSI_C_LANGUAGE
     HELP_FUNCTIONS

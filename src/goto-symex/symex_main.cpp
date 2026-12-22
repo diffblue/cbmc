@@ -677,7 +677,22 @@ void goto_symext::execute_next_instruction(
     if(state.reachable)
       symex_function_call(get_goto_function, state, instruction);
     else
+    {
+      // The markers of --evaluation-order-strict describe the position in the
+      // program: follow them in unreachable states as well, so that the
+      // regions they open are closed again (e.g., after a call to exit).
+      if(
+        instruction.call_function().id() == ID_symbol &&
+        symex_evaluation_ordert::is_marker(
+          to_symbol_expr(instruction.call_function()).identifier()))
+      {
+        symex_evaluation_order.symex_marker(
+          state,
+          to_symbol_expr(instruction.call_function()).identifier(),
+          instruction.call_arguments());
+      }
       symex_transition(state);
+    }
     break;
 
   case OTHER:

@@ -50,6 +50,9 @@ constexpr std::size_t mask_width = 64;
 const irep_idt begin_marker = CPROVER_PREFIX "evaluation_order_begin";
 const irep_idt node_marker = CPROVER_PREFIX "evaluation_order_node";
 const irep_idt end_marker = CPROVER_PREFIX "evaluation_order_end";
+const irep_idt access_function = CPROVER_PREFIX "evaluation_order_access";
+const irep_idt pending_function = CPROVER_PREFIX "evaluation_order_pending";
+const irep_idt result_variable = CPROVER_PREFIX "evaluation_order_result";
 
 /// Returns true if \p lvalue designates (part of) a volatile object. Reading
 /// such an object may change it (C11 5.1.2.3p2). The objects whose values
@@ -90,10 +93,13 @@ struct accesst
   /// The number of bytes accessed, or zero for an access to the whole object.
   mp_integer size = 0;
 
-  /// The lvalue of the accessed memory: \ref lvalue, or the variable or the
-  /// target of a pointer that it is part of, for an access to the whole
-  /// object.
+  /// For footprints in symex: the lvalue that symex resolves to the accessed
+  /// object: \ref lvalue, or the variable or the target of a pointer that it
+  /// is part of, for an access to the whole object.
   exprt resolved;
+  /// For footprints in symex: whether a pointer may point to the accessed
+  /// object; false for an access to a variable whose address is never taken.
+  bool may_be_pointed_to = true;
 
   /// For the witness byte: the object number of the object.
   exprt object;
@@ -481,10 +487,12 @@ class evaluation_order_instrumentert
 public:
   evaluation_order_instrumentert(
     goto_modelt &goto_model,
+    evaluation_order_trackingt tracking,
     message_handlert &message_handler)
     : goto_model(goto_model),
       ns(goto_model.symbol_table),
       log(message_handler),
+      tracking(tracking),
       mask_type(mask_width),
       witness_object(irep_idt{}, size_type()),
       witness_offset(irep_idt{}, unsignedbv_typet{offset_bits()}),
@@ -499,6 +507,8 @@ private:
   goto_modelt &goto_model;
   namespacet ns;
   messaget log;
+  /// Where the footprints of the evaluations are kept.
+  const evaluation_order_trackingt tracking;
 
   /// Variables whose address is taken somewhere in the program; only these
   /// (and dynamically allocated objects) can be accessed through pointers.
@@ -529,6 +539,33 @@ private:
     const goto_programt::instructiont &,
     std::vector<accesst> &before,
     std::vector<accesst> &after) const;
+
+  // Footprints in symex
+
+  /// The function that symex interprets as the question whether an access
+  /// conflicts with an evaluation unordered with the current one.
+  symbol_exprt access_query{irep_idt{}, typet{}};
+  /// The function that symex interprets as the question whether the current
+  /// evaluation is unordered with others.
+  symbol_exprt pending_query{irep_idt{}, typet{}};
+  /// The variable that holds the answer of symex up to the assertion that
+  /// follows.
+  symbol_exprt result{irep_idt{}, bool_typet{}};
+
+  symbol_exprt
+  add_symbol(const irep_idt &identifier, const typet &type, bool is_variable);
+  goto_programt query_accesses(
+    const std::vector<accesst> &,
+    const irep_idt &function_id,
+    const source_locationt &) const;
+  goto_programt
+  query_assumption(const exprt &condition, const source_locationt &) const;
+  void instrument_with_queries(
+    const irep_idt &function_id,
+    goto_programt &body,
+    bool instrument_all);
+
+  // The witness byte
 
   /// The type of the masks, as wide as the largest number of evaluations of
   /// one expression in the program.
@@ -637,6 +674,30 @@ void emit_if(
     skip_target, boolean_negate(condition), source_location));
   dest.destructive_append(body);
   dest.destructive_append(skip);
+}
+
+/// Returns the symbol \p identifier of \p type, adding it to the symbol
+/// table on first use: a variable if \p is_variable is set, else a function
+/// without a body.
+symbol_exprt evaluation_order_instrumentert::add_symbol(
+  const irep_idt &identifier,
+  const typet &type,
+  bool is_variable)
+{
+  if(const symbolt *existing = goto_model.symbol_table.lookup(identifier))
+    return existing->symbol_expr();
+
+  symbolt symbol{identifier, type, ID_C};
+  symbol.base_name = identifier;
+  symbol.pretty_name = identifier;
+  symbol.is_static_lifetime = is_variable;
+  symbol.is_lvalue = is_variable;
+  symbol.is_state_var = is_variable;
+  // each thread has its own copy, which is not a shared variable for symex
+  symbol.is_thread_local = is_variable;
+  symbol.location.set_file("<built-in-additions>");
+  goto_model.symbol_table.add(symbol);
+  return symbol.symbol_expr();
 }
 
 /// The ghost variable `__CPROVER_evaluation_order_<name>` with static
@@ -988,16 +1049,19 @@ void evaluation_order_instrumentert::prune()
 
   // the witness byte saves the state of these variables (see
   // begin_expression)
-  for(const auto &[function_id, function] : function_map)
+  if(tracking == evaluation_order_trackingt::WITNESS)
   {
-    compute_local(function_id);
-    const static_footprintt &footprint = local_footprints.at(function_id);
-    for(const auto *identifiers : {&footprint.reads, &footprint.writes})
+    for(const auto &[function_id, function] : function_map)
     {
-      for(const auto &identifier : *identifiers)
+      compute_local(function_id);
+      const static_footprintt &footprint = local_footprints.at(function_id);
+      for(const auto *identifiers : {&footprint.reads, &footprint.writes})
       {
-        if(is_tracked_variable(identifier))
-          all_variables.insert(identifier);
+        for(const auto &identifier : *identifiers)
+        {
+          if(is_tracked_variable(identifier))
+            all_variables.insert(identifier);
+        }
       }
     }
   }
@@ -1133,24 +1197,27 @@ void evaluation_order_instrumentert::prune()
           marker->turn_into_skip();
         continue;
       }
-      std::set<irep_idt> variables;
-      bool unknown_callee = false;
-      for(const auto &node : nodes)
+      if(tracking == evaluation_order_trackingt::WITNESS)
       {
-        unknown_callee = unknown_callee || node.footprint.unknown_callee;
-        for(const auto *identifiers :
-            {&node.footprint.reads, &node.footprint.writes})
+        std::set<irep_idt> variables;
+        bool unknown_callee = false;
+        for(const auto &node : nodes)
         {
-          for(const auto &identifier : *identifiers)
+          unknown_callee = unknown_callee || node.footprint.unknown_callee;
+          for(const auto *identifiers :
+              {&node.footprint.reads, &node.footprint.writes})
           {
-            if(is_tracked_variable(identifier))
-              variables.insert(identifier);
+            for(const auto &identifier : *identifiers)
+            {
+              if(is_tracked_variable(identifier))
+                variables.insert(identifier);
+            }
           }
         }
+        expression_variables.emplace(
+          &*region.markers.front(),
+          unknown_callee ? all_variables : std::move(variables));
       }
-      expression_variables.emplace(
-        &*region.markers.front(),
-        unknown_callee ? all_variables : std::move(variables));
 
       for(std::size_t i = 0; i < nodes.size(); ++i)
       {
@@ -1278,6 +1345,7 @@ void evaluation_order_instrumentert::add_access(
     const irep_idt &identifier = symbol_expr->get_identifier();
     if(address_taken.count(identifier) == 0)
     {
+      access.may_be_pointed_to = false;
       const symbolt *symbol = goto_model.symbol_table.lookup(identifier);
       // A local variable whose address is never taken is only accessed by
       // its own function, so it can only be in conflict within the
@@ -1507,9 +1575,10 @@ exprt evaluation_order_instrumentert::hits_witness(const accesst &access) const
       from_integer(access.size, offset_type)});
   }
   // An access at the null address accesses no memory for the check: it is
-  // undefined in every order, and --pointer-check reports it. A member at a
-  // nonzero offset of a null pointer is an integer address, as in CBMC's
-  // pointer encoding. (Integer addresses are
+  // undefined in every order, and --pointer-check reports it. This is the
+  // address that symex resolves with footprints in symex, so both report the
+  // same conflicts; a member at a nonzero offset of a null pointer is an
+  // integer address, as in CBMC's pointer encoding. (Integer addresses are
   // offsets in the object of the null pointer, so the object number alone
   // does not tell them apart.)
   if(access.through_pointer)
@@ -1994,6 +2063,133 @@ void evaluation_order_instrumentert::instrument(
   }
 }
 
+/// Footprints in symex: ask symex, for each of the \p accesses, whether it
+/// conflicts with an access of an unordered evaluation of any of the
+/// expressions that are being evaluated, and assert that it does not. Symex
+/// records the access.
+goto_programt evaluation_order_instrumentert::query_accesses(
+  const std::vector<accesst> &accesses,
+  const irep_idt &function_id,
+  const source_locationt &source_location) const
+{
+  goto_programt dest;
+
+  for(const auto &access : accesses)
+  {
+    dest.add(goto_programt::make_function_call(
+      result,
+      access_query,
+      {access.resolved,
+       from_integer(access.size, size_type()),
+       make_boolean_expr(access.is_write),
+       make_boolean_expr(access.may_be_pointed_to)},
+      source_location));
+
+    source_locationt annotated_location = source_location;
+    annotated_location.set_property_class("evaluation-order");
+    annotated_location.set_comment(
+      std::string{access.is_write ? "write of " : "read of "} +
+      from_expr(ns, function_id, access.lvalue) +
+      " does not conflict with an evaluation unordered with it");
+    dest.add(goto_programt::make_assertion(result, annotated_location));
+  }
+
+  return dest;
+}
+
+/// Footprints in symex: check that the assumption \p condition does not end
+/// the execution while evaluations are pending that are unordered with the
+/// current one.
+goto_programt evaluation_order_instrumentert::query_assumption(
+  const exprt &condition,
+  const source_locationt &source_location) const
+{
+  goto_programt dest;
+  dest.add(goto_programt::make_function_call(
+    result, pending_query, {}, source_location));
+
+  source_locationt annotated_location = source_location;
+  annotated_location.set_property_class("evaluation-order");
+  annotated_location.set_comment(
+    "execution does not end within an evaluation that is unordered with "
+    "others");
+  dest.add(goto_programt::make_assertion(
+    or_exprt{condition, not_exprt{result}}, annotated_location));
+  return dest;
+}
+
+/// Footprints in symex: instrument \p body of \p function_id with the
+/// queries, for the accesses and assumptions of all instructions if
+/// \p instrument_all is set, otherwise only of those within evaluations that
+/// are checked (see prune). The markers remain, for symex to interpret.
+void evaluation_order_instrumentert::instrument_with_queries(
+  const irep_idt &function_id,
+  goto_programt &body,
+  bool instrument_all)
+{
+  // For each enclosing expression with unordered evaluations, whether its
+  // current evaluation is checked (see prune).
+  std::vector<bool> open_regions;
+
+  for(auto it = body.instructions.begin(); it != body.instructions.end(); ++it)
+  {
+    if(is_marker(*it))
+    {
+      if(is_marker(*it, begin_marker))
+        open_regions.push_back(false);
+      else if(is_marker(*it, end_marker))
+      {
+        if(!open_regions.empty())
+          open_regions.pop_back();
+      }
+      else if(!open_regions.empty())
+        open_regions.back() = is_checked_node(*it);
+      continue;
+    }
+
+    const bool in_checked_evaluation =
+      std::find(open_regions.begin(), open_regions.end(), true) !=
+      open_regions.end();
+    if(!instrument_all && !in_checked_evaluation)
+      continue;
+
+    in_own_expression = !open_regions.empty();
+    std::vector<accesst> before, after;
+    collect_accesses(*it, before, after);
+
+    const source_locationt source_location = it->source_location();
+    goto_programt checks = query_accesses(before, function_id, source_location);
+    if(is_checked_assumption(*it, ns))
+    {
+      goto_programt assumption_check =
+        query_assumption(it->condition(), source_location);
+      checks.destructive_append(assumption_check);
+    }
+
+    // the write of the result of a call happens once the call returns
+    std::size_t after_size = 0;
+    if(!after.empty())
+    {
+      goto_programt after_checks =
+        query_accesses(after, function_id, source_location);
+      hide_in_traces(after_checks);
+      after_size = after_checks.instructions.size();
+      body.destructive_insert(std::next(it), after_checks);
+    }
+
+    if(!checks.instructions.empty())
+    {
+      hide_in_traces(checks);
+      const std::size_t size = checks.instructions.size();
+      body.insert_before_swap(it, checks);
+      std::advance(it, size);
+    }
+
+    // skip the instrumentation of the result of a call
+    std::advance(it, after_size);
+  }
+}
+
 /// Instrument the program, see instrument_evaluation_order_strict.
 void evaluation_order_instrumentert::operator()()
 {
@@ -2085,6 +2281,42 @@ void evaluation_order_instrumentert::operator()()
                << " function(s) with unordered evaluations, " << called.size()
                << " function(s) called within them" << messaget::eom;
 
+  if(tracking == evaluation_order_trackingt::SYMEX)
+  {
+    code_typet access_type{{}, bool_typet{}};
+    access_type.make_ellipsis();
+    access_query = add_symbol(access_function, access_type, false);
+    pending_query =
+      add_symbol(pending_function, code_typet{{}, bool_typet{}}, false);
+    result = add_symbol(result_variable, bool_typet{}, true);
+
+    for(auto &[function_id, function] : function_map)
+    {
+      if(!function.body_available())
+        continue;
+      const bool instrument_all = called.count(function_id) != 0;
+      if(instrument_all || with_markers.count(function_id) != 0)
+        instrument_with_queries(function_id, function.body, instrument_all);
+    }
+
+    // The markers and the queries remain in the program as calls of
+    // functions without a body, which symex interprets; like all functions,
+    // they need an entry in the function map (a goto binary has none for the
+    // markers).
+    for(const irep_idt &identifier :
+        {begin_marker,
+         node_marker,
+         end_marker,
+         access_function,
+         pending_function})
+    {
+      function_map.emplace(identifier, goto_functionst::goto_functiont{});
+    }
+
+    goto_model.goto_functions.update();
+    return;
+  }
+
   // The masks need one bit per evaluation of the largest expression.
   std::size_t width = 1;
   for(const auto &[function_id, function] : function_map)
@@ -2175,7 +2407,8 @@ void evaluation_order_instrumentert::operator()()
 
 void instrument_evaluation_order_strict(
   goto_modelt &goto_model,
+  evaluation_order_trackingt tracking,
   message_handlert &message_handler)
 {
-  evaluation_order_instrumentert{goto_model, message_handler}();
+  evaluation_order_instrumentert{goto_model, tracking, message_handler}();
 }

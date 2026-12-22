@@ -708,7 +708,8 @@ void goto_convertt::add_evaluation_order_event(
 /// \p number_of_arguments arguments of type \p argument_type, adding its
 /// declaration to \p symbol_table on first use.
 /// instrument_evaluation_order_strict (see evaluation_order_strict.h)
-/// replaces calls of the markers by ghost code.
+/// replaces calls of the markers by ghost code, or leaves them for symex to
+/// interpret (see goto-symex/symex_evaluation_order.h).
 static symbol_exprt evaluation_order_marker(
   symbol_table_baset &symbol_table,
   const std::string &name,

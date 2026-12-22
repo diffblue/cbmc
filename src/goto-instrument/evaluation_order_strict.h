@@ -44,8 +44,13 @@ Author: Iason Marmanis
 /// variable whose address is never taken is only tracked within the
 /// expressions of its own function, as no other evaluation can access it.
 ///
-/// The footprints of the evaluations are kept in ghost state of the
-/// program. Before the program starts, one byte (an object number and an
+/// The pass determines where memory is accessed in the same way for both
+/// ways of tracking the footprints of the evaluations
+/// (evaluation_order_trackingt), which differ in where the footprints are
+/// kept.
+///
+/// **Witness byte** (the default): the footprints are kept in ghost state of
+/// the program. Before the program starts, one byte (an object number and an
 /// offset) is chosen nondeterministically, and the ghost state records which
 /// evaluations of the current expression have read and written this byte,
 /// as two bit masks. Each access checks, if it accesses the witness byte,
@@ -53,11 +58,11 @@ Author: Iason Marmanis
 /// unordered with it. As any byte may be the witness, a conflict on any byte
 /// fails the check for some choice of the witness; this is how CBMC tracks
 /// deallocated and dead objects as well. An access at the null address
-/// accesses no memory; a member at a nonzero offset of a null pointer is at
-/// an integer address (but not a bit-field, whose access is one to the whole
-/// object). Scalar variables whose address is never taken are tracked in
-/// ghost variables of their own, which symex can mostly evaluate as
-/// constants.
+/// accesses no memory, as with footprints in symex (below); a member at a
+/// nonzero offset of a null pointer is at an integer address (but not a
+/// bit-field, whose access is one to the whole object). Scalar
+/// variables whose address is never taken are tracked in ghost variables of
+/// their own, which symex can mostly evaluate as constants.
 ///
 /// A call within an evaluation may evaluate an expression with unordered
 /// evaluations of its own, which opens a nested level; recursion nests one
@@ -72,6 +77,37 @@ Author: Iason Marmanis
 /// accesses are recorded as accesses of the enclosing evaluation that
 /// contains it. The variables with static lifetime that an expression saves
 /// are those in its static footprint (see below).
+///
+/// **Footprints in symex** (--evaluation-order-strict-symex): the footprints
+/// are not kept in the program. The markers remain, and the pass inserts,
+/// before each access that may execute within a marked evaluation (also in
+/// the functions called from one),
+///
+///     result = __CPROVER_evaluation_order_access(
+///       lvalue, size, is_write, may_be_pointed_to);
+///     ASSERT result
+///
+/// and, before each assumption that may end the execution,
+///
+///     result = __CPROVER_evaluation_order_pending();
+///     ASSERT condition || !result
+///
+/// Symex interprets these calls and the markers (see
+/// goto-symex/symex_evaluation_order.h): it logs the accesses of the
+/// evaluations of each expression that is being evaluated, by the object
+/// that it resolves the lvalue to, as for the access itself, and answers
+/// whether the access conflicts with a logged access of an evaluation that
+/// is unordered with the current one. Each access tells symex whether a
+/// pointer may point to the accessed object (\c may_be_pointed_to): false
+/// for a variable whose address the program never takes. Symex treats
+/// integer addresses as offsets in one pseudo-object, as CBMC's pointer
+/// encoding does, and an access through a null pointer as an access to no
+/// memory. An access through a pointer that symex cannot attribute to an
+/// object (an invalid pointer) is, for these values of the pointer, an
+/// access to unknown memory: it conflicts with the accesses to any object
+/// that a pointer may point to by the evaluations unordered with it, and is
+/// not reported if there are none (the pointer check reports invalid
+/// dereferences).
 ///
 /// Before instrumenting, the pass computes a static footprint of each
 /// evaluation: the variables that it and the functions it calls may read
@@ -94,13 +130,18 @@ Author: Iason Marmanis
 ///   assumptions to constrain their nondeterministic results (rand, the math
 ///   functions, input), which is only sound if each of them can be
 ///   satisfied from every state.
+/// - With footprints in symex, the check needs symex: other consumers of the
+///   goto program see calls of functions without a body. Transformations
+///   that run after this pass must keep these calls (the slicers do).
 /// - Programs with several threads are not supported: the ghost state of the
-///   witness byte is shared by all threads.
-/// - The checks are properties, not constraints: the witness byte is chosen
-///   nondeterministically, so a check that holds as an assumption does not
-///   exclude a conflict. With --cover, which turns assertions into
-///   assumptions, a conflict thus does not cut the path, as for the
-///   dead-object check and __CPROVER_dead_object.
+///   witness byte is shared by all threads, and symex keeps one stack of
+///   open expressions.
+/// - The checks are properties, not constraints: both back ends choose a
+///   byte nondeterministically (the witness byte; in symex, a witness offset
+///   per object for accesses at symbolic offsets), so a check that holds as
+///   an assumption does not exclude a conflict. With --cover, which turns
+///   assertions into assumptions, a conflict thus does not cut the path, as
+///   for the dead-object check and __CPROVER_dead_object.
 /// - Paths that symex cuts itself are not checked: unwinding assumptions
 ///   (use --unwinding-assertions), and loops with an empty body, which symex
 ///   turns into assumptions (use --no-self-loops-to-assumptions).
@@ -121,13 +162,28 @@ Author: Iason Marmanis
 class goto_modelt;
 class message_handlert;
 
+/// Where --evaluation-order-strict keeps the footprints of the evaluations,
+/// see the file description.
+enum class evaluation_order_trackingt
+{
+  /// In ghost state of the program, which records the accesses to one byte
+  /// that is chosen nondeterministically.
+  WITNESS,
+  /// In symex, which interprets the markers and the queries that the pass
+  /// inserts.
+  SYMEX
+};
+
 /// Instrument all accesses and assumptions that may execute within an
 /// evaluation that goto conversion has marked for --evaluation-order-strict,
-/// see the file description. The markers are replaced by ghost code.
+/// tracking the footprints as \p tracking says, see the file description.
+/// With evaluation_order_trackingt::WITNESS the markers are replaced by
+/// ghost code; with evaluation_order_trackingt::SYMEX they remain for symex.
 /// Call this once the program is complete (all functions linked, function
 /// pointers removed). Does nothing if \p goto_model contains no markers.
 void instrument_evaluation_order_strict(
   goto_modelt &goto_model,
+  evaluation_order_trackingt tracking,
   message_handlert &);
 
 #endif // CPROVER_GOTO_INSTRUMENT_EVALUATION_ORDER_STRICT_H
