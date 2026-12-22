@@ -190,10 +190,7 @@ static std::unordered_set<irep_idt> live_at(
 /// 2. A variable declared outside the loop is a loop local if
 ///    - its address is not taken (it is not dirty), so no pointer can reach
 ///      it,
-///    - no instruction outside the loop uses it, other than its DECL and DEAD
-///      and the assignments to CPROVER instrumentation variables (e.g. the
-///      `__CPROVER_dead_object` updates that front-ends use to model the
-///      lifetime of variables),
+///    - no instruction outside the loop uses it, other than its DECL and DEAD,
 ///    - it does not occur in the contract clauses of any loop of the
 ///      function, which are evaluated at points where they are not modelled
 ///      as instructions, and
@@ -242,13 +239,6 @@ std::unordered_set<irep_idt> gen_loop_locals_set(
     }
     if(i_it->is_decl() || i_it->is_dead())
       continue;
-    if(
-      i_it->is_assign() && i_it->assign_lhs().id() == ID_symbol &&
-      dfcc_is_cprover_static_symbol(
-        to_symbol_expr(i_it->assign_lhs()).get_identifier()))
-    {
-      continue;
-    }
     std::unordered_set<irep_idt> ids;
     gen_kill(*i_it, declared_outside, ids, ids);
     auto &used = loop.contains(i_it) ? used_inside : used_outside;
