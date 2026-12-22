@@ -26,6 +26,8 @@ Date: March 2023
 #include "dfcc_root_object.h"
 #include "dfcc_utils.h"
 
+#include <optional>
+
 /// Returns true iff some contract clause expression is attached
 /// to the latch condition of this loop
 static bool has_contract(
@@ -35,6 +37,21 @@ static bool has_contract(
   return get_loop_assigns(latch_target).is_not_nil() ||
          get_loop_invariants(latch_target, check_side_effect).is_not_nil() ||
          get_loop_decreases(latch_target, check_side_effect).is_not_nil();
+}
+
+/// Returns true iff the contract of this loop takes its assigns targets from
+/// the loop assigns inference: the loop has an invariant or a decreases clause
+/// but no assigns clause. An empty assigns clause `__CPROVER_assigns()` is not
+/// a missing one: it gives the loop an empty frame. Both
+/// default_loop_contract_clauses, which uses the inferred targets, and the
+/// dfcc_cfg_infot constructor, which runs the inference only if some loop
+/// needs it, decide with this predicate.
+static bool uses_inferred_assigns(
+  const goto_programt::const_targett &latch_target,
+  const bool check_side_effect)
+{
+  return get_loop_assigns(latch_target).is_nil() &&
+         has_contract(latch_target, check_side_effect);
 }
 
 void dfcc_loop_infot::output(std::ostream &out) const
@@ -307,12 +324,13 @@ struct contract_clausest
 };
 
 /// Generate defaults for all contract clauses of the loop with ID `loop_id` if
-/// at least one type of clause is defined
+/// at least one type of clause is defined. \p inferred_assigns are the
+/// inferred assigns targets of the loop, if the inference ran.
 static struct contract_clausest default_loop_contract_clauses(
   const dfcc_loop_nesting_grapht &loop_nesting_graph,
   const std::size_t loop_id,
   const irep_idt &function_id,
-  const assignst &inferred_assigns,
+  const std::optional<assignst> &inferred_assigns,
   const bool check_side_effect,
   message_handlert &message_handler,
   const namespacet &ns)
@@ -329,10 +347,9 @@ static struct contract_clausest default_loop_contract_clauses(
   struct contract_clausest result(
     get_loop_decreases(loop.latch, check_side_effect).operands());
 
-  // Generate defaults for all clauses if at least one type of clause is defined
-  if(
-    !invariant_clauses.empty() || !result.decreases_clauses.empty() ||
-    !assigns_clauses.empty())
+  // Generate defaults for all clauses if at least one type of clause is
+  // defined, which may be an empty assigns clause
+  if(has_contract(loop.latch, check_side_effect))
   {
     if(invariant_clauses.empty())
     {
@@ -353,7 +370,7 @@ static struct contract_clausest default_loop_contract_clauses(
     }
 
     // unpack assigns clause targets
-    if(!assigns_clauses.empty())
+    if(!uses_inferred_assigns(loop.latch, check_side_effect))
     {
       for(auto &operand : assigns_clauses)
       {
@@ -363,11 +380,15 @@ static struct contract_clausest default_loop_contract_clauses(
     else
     {
       // infer assigns clause targets if none given
+      INVARIANT(
+        inferred_assigns.has_value(),
+        "the loop assigns inference ran for every loop that uses inferred "
+        "assigns");
       log.debug() << "No assigns clause provided for loop " << function_id
                   << "." << loop.latch->loop_number << " at "
                   << loop.head->source_location() << ". The inferred set {";
       bool first = true;
-      for(const auto &expr : inferred_assigns)
+      for(const auto &expr : *inferred_assigns)
       {
         if(!first)
         {
@@ -379,7 +400,7 @@ static struct contract_clausest default_loop_contract_clauses(
       log.debug() << "} might be incomplete or imprecise, please provide an "
                      "assigns clause if the analysis fails."
                   << messaget::eom;
-      result.assigns = inferred_assigns;
+      result.assigns = *inferred_assigns;
     }
 
     if(result.decreases_clauses.empty())
@@ -400,7 +421,7 @@ static dfcc_loop_infot gen_dfcc_loop_info(
   goto_functiont &goto_function,
   const std::map<std::size_t, dfcc_loop_infot> &loop_info_map,
   dirtyt &dirty,
-  const assignst &inferred_assigns,
+  const std::optional<assignst> &inferred_assigns,
   const bool check_side_effect,
   message_handlert &message_handler,
   dfcc_libraryt &library,
@@ -549,15 +570,19 @@ dfcc_cfg_infot::dfcc_cfg_infot(
     auto topsorted = loop_nesting_graph.topsort();
 
     bool has_loops_with_contracts = false;
+    bool must_infer_loop_assigns = false;
     for(const auto idx : topsorted)
     {
       topsorted_loops.push_back(idx);
-      has_loops_with_contracts |= has_contract(
-        loop_nesting_graph[idx].latch, loop_contract_config.check_side_effect);
+      const auto &latch = loop_nesting_graph[idx].latch;
+      has_loops_with_contracts |=
+        has_contract(latch, loop_contract_config.check_side_effect);
+      must_infer_loop_assigns |=
+        uses_inferred_assigns(latch, loop_contract_config.check_side_effect);
     }
 
-    // We infer loop assigns for all loops in the function.
-    if(has_loops_with_contracts)
+    // The inference is costly: run it only if some loop uses its results.
+    if(must_infer_loop_assigns)
     {
       dfcc_infer_loop_assigns_for_function(
         inferred_loop_assigns_map,
@@ -566,6 +591,13 @@ dfcc_cfg_infot::dfcc_cfg_infot(
         library.dfcc_type[dfcc_typet::WRITE_SET_PTR],
         message_handler,
         ns);
+    }
+    else if(has_loops_with_contracts)
+    {
+      log.debug() << "Skipping loop assigns inference for function "
+                  << function_id
+                  << ": all loops with contracts have an assigns clause."
+                  << messaget::eom;
     }
   }
 
@@ -588,8 +620,12 @@ dfcc_cfg_infot::dfcc_cfg_infot(
 
   for(const auto &loop_id : topsorted_loops)
   {
-    auto inferred_loop_assigns =
-      inferred_loop_assigns_map[loop_nesting_graph[loop_id].latch->loop_number];
+    const auto inferred = inferred_loop_assigns_map.find(
+      loop_nesting_graph[loop_id].latch->loop_number);
+    const std::optional<assignst> inferred_loop_assigns =
+      inferred == inferred_loop_assigns_map.end()
+        ? std::optional<assignst>{}
+        : std::optional<assignst>{inferred->second};
     loop_info_map.insert(
       {loop_id,
        gen_dfcc_loop_info(
@@ -604,6 +640,16 @@ dfcc_cfg_infot::dfcc_cfg_infot(
          message_handler,
          library,
          symbol_table)});
+
+    // The sets of local variables rely on a skipped loop being nested in
+    // skipped loops only, see gen_dfcc_loop_info.
+    const dfcc_loop_infot &loop_info = loop_info_map.at(loop_id);
+    for(const auto inner_loop : loop_info.inner_loops)
+    {
+      INVARIANT(
+        loop_info.must_skip() || !loop_info_map.at(inner_loop).must_skip(),
+        "a loop nested in a loop with a contract has a contract");
+    }
 
     if(loop_nesting_graph.get_successors(loop_id).empty())
       top_level_loops.push_back(loop_id);

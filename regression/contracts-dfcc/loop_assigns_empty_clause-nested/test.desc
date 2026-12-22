@@ -1,0 +1,21 @@
+CORE dfcc-only
+main.c
+--dfcc main --apply-loop-contracts _ --no-standard-checks
+^EXIT=0$
+^SIGNAL=0$
+^\[main.loop_invariant_base.\d+\] line \d+ Check invariant before entry for loop main\.0: SUCCESS$
+^\[main.loop_assigns.\d+\] line \d+ Check assigns clause inclusion for loop main\.0: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^\[.*\] .*: FAILURE$
+does not have a contract, skipping instrumentation
+--
+The inner loop's only clause is the empty assigns clause `__CPROVER_assigns()`,
+and its body only writes k, which is declared in the body. The inner loop gets
+the default invariant true and an empty frame, and the write of k is not
+checked, as k is local to the loop. DFCC used to accept the inner loop as a loop
+with a contract, as it must be in a loop with a contract, but then left it
+without a contract: k ended up in no set of local variables, and the write of k
+failed the assigns check of the outer loop.
+The __CPROVER_assume(0) ends the paths that do not break out of the inner loop,
+so that cbmc also terminated while DFCC left the loop without a contract.

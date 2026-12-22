@@ -1,0 +1,17 @@
+CORE dfcc-only
+main.c
+--dfcc main --apply-loop-contracts _ --no-standard-checks
+^EXIT=10$
+^SIGNAL=0$
+^No invariant provided for loop main\.0 at .*\. Using 'true' as a sound default invariant\.
+^\[main.loop_invariant_base.\d+\] line \d+ Check invariant before entry for loop main\.0: SUCCESS$
+^\[main.assigns.\d+\] line \d+ Check that x is assignable: FAILURE$
+^VERIFICATION FAILED$
+--
+does not have a contract, skipping instrumentation
+--
+The loop's only clause is the empty assigns clause `__CPROVER_assigns()`, which
+allows no writes. The loop gets the default invariant true, and the write of x
+fails its assigns check, as it does with --apply-loop-contracts without --dfcc.
+DFCC used to treat the empty clause like a missing one and left the loop without
+a contract, so it checked no writes of the loop.

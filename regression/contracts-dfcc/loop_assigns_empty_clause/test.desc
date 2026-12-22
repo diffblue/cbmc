@@ -1,0 +1,16 @@
+CORE dfcc-only
+main.c
+--dfcc main --apply-loop-contracts --verbosity 10 _ --no-standard-checks
+^EXIT=10$
+^SIGNAL=0$
+^Skipping loop assigns inference for function main: all loops with contracts have an assigns clause\.$
+^\[main.assigns.\d+\] line \d+ Check that x is assignable: FAILURE$
+^VERIFICATION FAILED$
+--
+^No assigns clause provided for loop
+--
+The loop's empty assigns clause `__CPROVER_assigns()` allows no writes, so the
+write of x must fail its assigns check, as it does with --apply-loop-contracts
+without --dfcc and as it does under an empty assigns clause of a function. DFCC
+used to treat an empty loop assigns clause like a missing one: it inferred the
+targets {x}, and the write of x passed.

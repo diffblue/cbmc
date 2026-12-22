@@ -505,6 +505,8 @@ int foo()
 When loop invariant clauses are specified but loop assigns are not, CBMC will infer
 loop assigns clauses and use them to apply loop contracts. The idea of the inference
 is to include all the left hand side of assignments in the loop.
+An empty assigns clause `__CPROVER_assigns()` is not a missing one: it specifies
+that the loop assigns nothing, and no assigns targets are inferred for that loop.
 
 For example, in the loop in the following function, we assume that only the loop
 invariant `i <= SIZE` is specified. Then CBMC will infer loop assigns targets `i`, `j`
