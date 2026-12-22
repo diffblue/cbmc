@@ -1,0 +1,12 @@
+CORE clang-only
+clang_array_size.c
+
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+Clang folds strlen of a string literal in array sizes, so that the arrays are
+not variable-length arrays; GCC rejects this file (see
+goto-gcc/strlen_array_size).

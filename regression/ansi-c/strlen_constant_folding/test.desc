@@ -1,0 +1,12 @@
+CORE gcc-only
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+strlen of a string literal is a constant in GCC and Clang, which treat strlen
+as a built-in function unless -fno-builtin, -fno-builtin-strlen or
+-ffreestanding is given.

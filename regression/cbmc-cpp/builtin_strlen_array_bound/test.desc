@@ -1,0 +1,12 @@
+CORE gnu-extensions
+main.cpp
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+cpp_typecheckt uses c_typecheck_baset::do_special_functions, which folds
+__builtin_strlen.

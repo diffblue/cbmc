@@ -1,0 +1,12 @@
+CORE gcc-only
+file_scope.c
+-c -o file_scope.gb
+^EXIT=(1|64)$
+^SIGNAL=0$
+array size of static symbol 'a' is not constant
+^CONVERSION ERROR$
+--
+--
+GCC makes an array whose size uses strlen of a string literal a
+variable-length array, which is an error at file scope; Clang folds it to a
+constant array (see ansi-c/strlen_constant_folding/clang_array_size.desc).
