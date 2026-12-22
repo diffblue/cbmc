@@ -23,9 +23,9 @@ Author: Georg Weissenbacher, georg@weissenbacher.name
 #include <cstdint>
 #include <functional>
 #include <iosfwd>
-#include <list>
-#include <map>
+#include <set>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 /// Dominator graph. This computes a control-flow graph (see \ref cfgt) and
@@ -242,8 +242,11 @@ public:
   void output(std::ostream &) const;
 
 protected:
+  typedef typename cfgt::entryt entryt;
+
   void initialise(P &program);
   void fixedpoint(P &program);
+  std::vector<entryt> reverse_postorder(const std::vector<entryt> &roots) const;
 };
 
 /// Print the result of the dominator computation
@@ -275,8 +278,6 @@ void cfg_dominators_templatet<P, T, post_dom>::initialise(P &program)
 template <class P, class T, bool post_dom>
 void cfg_dominators_templatet<P, T, post_dom>::fixedpoint(P &program)
 {
-  std::list<T> worklist;
-
   if(cfgt::nodes_empty(program))
     return;
 
@@ -284,14 +285,12 @@ void cfg_dominators_templatet<P, T, post_dom>::fixedpoint(P &program)
     entry_node = cfgt::get_last_node(program);
   else
     entry_node = cfgt::get_first_node(program);
-  typename cfgt::nodet &n = cfg.get_node(entry_node);
-  n.dominators.insert(entry_node);
+  const entryt entry_index = cfg.get_node_index(entry_node);
+  cfg[entry_index].dominators.insert(entry_node);
 
-  for(typename cfgt::edgest::const_iterator
-      s_it=(post_dom?n.in:n.out).begin();
-      s_it!=(post_dom?n.in:n.out).end();
-      ++s_it)
-    worklist.push_back(cfg[s_it->first].PC);
+  // The nodes whose sets are known before the fixed point: the entry node and,
+  // for post-dominators, any further exit nodes.
+  std::vector<entryt> roots{entry_index};
 
   // A program may have multiple "exit" nodes when self loops or assume(false)
   // instructions are present.
@@ -299,7 +298,7 @@ void cfg_dominators_templatet<P, T, post_dom>::fixedpoint(P &program)
   {
     for(auto &cfg_entry : cfg.entry_map)
     {
-      if(cfg[cfg_entry.second].PC == entry_node)
+      if(cfg_entry.second == entry_index)
         continue;
 
       typename cfgt::nodet &n_it = cfg[cfg_entry.second];
@@ -307,30 +306,72 @@ void cfg_dominators_templatet<P, T, post_dom>::fixedpoint(P &program)
         n_it.out.empty() ||
         (n_it.out.size() == 1 && n_it.out.begin()->first == cfg_entry.second))
       {
-        n_it.dominators.insert(cfg[cfg_entry.second].PC);
-        for(const auto &predecessor : n_it.in)
-          worklist.push_back(cfg[predecessor.first].PC);
+        n_it.dominators.insert(n_it.PC);
+        roots.push_back(cfg_entry.second);
       }
     }
   }
 
+  // The worklist holds the ranks of nodes in a reverse post-order (see
+  // reverse_postorder), and the node of the lowest rank is visited first. In
+  // an acyclic part of the graph, all predecessors of a node (successors, for
+  // post-dominators) are then visited before it, so that its first set is
+  // already the intersection of all of theirs. With a first-in, first-out
+  // worklist, a node could instead be visited before all of its predecessors
+  // had a set, and its set, as well as every set computed from it, would have
+  // to be corrected later. Each correction removes elements, so that the
+  // corrected sets no longer share their representation, which in a chain of
+  // if-then-else statements needed memory quadratic in its length.
+  const std::vector<entryt> order = reverse_postorder(roots);
+  std::vector<std::size_t> rank(cfg.size(), order.size());
+  for(std::size_t r = 0; r < order.size(); ++r)
+    rank[order[r]] = r;
+
+  std::set<std::size_t> worklist;
+  const auto add_successors = [&](const typename cfgt::nodet &node)
+  {
+    for(const auto &edge : (post_dom ? node.in : node.out))
+    {
+      INVARIANT(
+        rank[edge.first] < order.size(),
+        "the depth-first search reaches the nodes added to the worklist");
+      worklist.insert(rank[edge.first]);
+    }
+  };
+
+  for(const entryt root : roots)
+    add_successors(cfg[root]);
+
   while(!worklist.empty())
   {
     // get node from worklist
-    T current=worklist.front();
-    worklist.pop_front();
+    const entryt current_index = order[*worklist.begin()];
+    worklist.erase(worklist.begin());
 
     bool changed=false;
-    typename cfgt::nodet &node = cfg.get_node(current);
+    typename cfgt::nodet &node = cfg[current_index];
+    const T &current = node.PC;
     if(node.dominators.empty())
     {
+      // Start from the smallest set of a predecessor, which keeps the set that
+      // the intersections below work on small.
+      const target_sett *smallest = nullptr;
       for(const auto &edge : (post_dom ? node.out : node.in))
-        if(!cfg[edge.first].dominators.empty())
+      {
+        const target_sett &other = cfg[edge.first].dominators;
+        if(
+          !other.empty() &&
+          (smallest == nullptr || other.size() < smallest->size()))
         {
-          node.dominators=cfg[edge.first].dominators;
-          node.dominators.insert(current);
-          changed=true;
+          smallest = &other;
         }
+      }
+      if(smallest != nullptr)
+      {
+        node.dominators = *smallest;
+        node.dominators.insert(current);
+        changed = true;
+      }
     }
 
     // compute intersection of predecessors
@@ -344,13 +385,61 @@ void cfg_dominators_templatet<P, T, post_dom>::fixedpoint(P &program)
     }
 
     if(changed) // fixed point for node reached?
+      add_successors(node);
+  }
+}
+
+/// Order the nodes that a depth-first search reaches from \p roots along the
+/// edges in the direction of the analysis (successors for dominators,
+/// predecessors for post-dominators) in reverse post-order: each node comes
+/// before the nodes that the search finishes before it. Unless an edge closes
+/// a cycle, its source comes before its target.
+/// \param roots: the nodes to start the search from, in this order
+/// \return the node indices of the reached nodes, in reverse post-order
+template <class P, class T, bool post_dom>
+std::vector<typename cfg_dominators_templatet<P, T, post_dom>::entryt>
+cfg_dominators_templatet<P, T, post_dom>::reverse_postorder(
+  const std::vector<entryt> &roots) const
+{
+  std::vector<entryt> postorder;
+  postorder.reserve(cfg.size());
+  std::vector<bool> visited(cfg.size(), false);
+  // The nodes on the path from the root of the search, each with the next
+  // of its edges to follow. The search is iterative, as the paths can be as
+  // long as the program.
+  std::vector<std::pair<entryt, typename cfgt::edgest::const_iterator>> path;
+
+  const auto edges = [this](entryt n) -> const typename cfgt::edgest &
+  { return post_dom ? cfg[n].in : cfg[n].out; };
+
+  for(const entryt root : roots)
+  {
+    if(visited[root])
+      continue;
+    visited[root] = true;
+    path.emplace_back(root, edges(root).begin());
+
+    while(!path.empty())
     {
-      for(const auto &edge : (post_dom ? node.in : node.out))
+      const entryt node = path.back().first;
+      if(path.back().second == edges(node).end())
       {
-        worklist.push_back(cfg[edge.first].PC);
+        postorder.push_back(node);
+        path.pop_back();
+        continue;
+      }
+
+      const entryt next = path.back().second->first;
+      ++path.back().second;
+      if(!visited[next])
+      {
+        visited[next] = true;
+        path.emplace_back(next, edges(next).begin());
       }
     }
   }
+
+  return {postorder.rbegin(), postorder.rend()};
 }
 
 /// Pretty-print a single node in the dominator tree. Supply a specialisation if
