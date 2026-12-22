@@ -1,0 +1,23 @@
+KNOWNBUG dfcc-only
+replaced-callee-pointer.c
+--dfcc main --replace-call-with-contract g --apply-loop-contracts
+^\[f.loop_assigns.\d+\] line \d+ Check assigns clause inclusion for loop f.0: SUCCESS$
+^\[g.assigns.\d+\] line \d+ Check that the assigns clause of contract\:\:g is included in the caller\'s assigns clause: SUCCESS$
+^\[main.assertion.\d+\] line \d+ post: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+--
+As replaced-callee.desc, for a target that the loop of f passes, through h, to
+g, which is replaced by its contract. The inference inlines h and the body that
+replaces g. That body havocs the targets of g's assigns clause by calling
+contract::g::assigns::havoc, which writes through the pointers stored in a
+write set, so the inference does not find that the loop assigns *a. The
+inferred assigns clause lacks *a, and the check that g's assigns clause is
+included in the loop's fails:
+[g.assigns.1] line 1 Check that the assigns clause of contract::g is included
+in the caller's assigns clause: FAILURE
+The program is correct, so this is a spurious failure. The result is not
+unsound: the havoc at the loop head omits *a, but the failed inclusion check
+reports the problem.

@@ -12,6 +12,7 @@ Author: Remi Delmas, delmarsd@amazon.com
 
 #include "dfcc_contract_handler.h"
 #include "dfcc_instrument.h"
+#include "dfcc_is_cprover_symbol.h"
 #include "dfcc_library.h"
 #include "dfcc_utils.h"
 
@@ -164,7 +165,7 @@ void dfcc_swap_and_wrapt::check_contract(
                          goto_model.symbol_table,
                          bool_typet(),
                          id2string(function_id),
-                         "__contract_check_in_progress",
+                         DFCC_CONTRACT_CHECK_IN_PROGRESS,
                          wrapper_symbol.location,
                          wrapper_symbol.mode,
                          wrapper_symbol.module,
@@ -175,7 +176,7 @@ void dfcc_swap_and_wrapt::check_contract(
                            goto_model.symbol_table,
                            bool_typet(),
                            id2string(function_id),
-                           "__contract_checked_once",
+                           DFCC_CONTRACT_CHECKED_ONCE,
                            wrapper_symbol.location,
                            wrapper_symbol.mode,
                            wrapper_symbol.module,

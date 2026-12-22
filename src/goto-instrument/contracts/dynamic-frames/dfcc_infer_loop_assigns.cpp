@@ -8,8 +8,10 @@ Author: Remi Delmas, delmasrd@amazon.com
 #include "dfcc_infer_loop_assigns.h"
 
 #include <util/c_types.h>
+#include <util/cprover_prefix.h>
 #include <util/find_symbols.h>
 #include <util/pointer_expr.h>
+#include <util/prefix.h>
 #include <util/std_code.h>
 
 #include <goto-programs/goto_inline.h>
@@ -39,7 +41,7 @@ make_object_whole_call_expr(const exprt &expr, const namespacet &ns)
 /// Returns true iff \p expr contains at least one identifier found in
 /// \p identifiers.
 static bool
-depends_on(const exprt &expr, std::unordered_set<irep_idt> identifiers)
+depends_on(const exprt &expr, const std::unordered_set<irep_idt> &identifiers)
 {
   const std::unordered_set<irep_idt> ids = find_symbol_identifiers(expr);
   for(const auto &id : ids)
@@ -128,39 +130,82 @@ find_symbol_identifiers(const goto_programt &src)
   return identifiers;
 }
 
-/// Infer loop assigns in the given `loop`. Loop assigns should depend
-/// on some identifiers in `candidate_targets`. `function_assigns_map`
-/// contains the function contracts used to infer loop assigns of
-/// function_call instructions.
-static assignst dfcc_infer_loop_assigns_for_loop(
-  const local_may_aliast &local_may_alias,
-  goto_functiont &goto_function,
-  const dfcc_loop_nesting_graph_nodet &loop,
+/// How a loop may change the object that an inferred assigns target denotes.
+enum class target_kindt
+{
+  /// Only locals of inlined callees: not a target of the loop.
+  NONE,
+  /// An object that the loop's frame must contain.
+  FRAME,
+  /// An object that the loop must havoc but that is not part of its frame:
+  /// DFCC adds the local statics of a function to the write set that the
+  /// function receives, and does not check the writes of the functions that
+  /// it does not instrument.
+  HAVOC_ONLY
+};
+
+/// Classifies the target \p expr, found in an instruction of the inlined copy
+/// of the function that the inferred clause is for. \p candidate_targets are
+/// the identifiers that the function mentions. \p checked tells whether DFCC
+/// checks the writes of the function that the instruction comes from.
+static target_kindt classify_target(
+  const exprt &expr,
   const std::unordered_set<irep_idt> &candidate_targets,
-  message_handlert &message_handler,
+  const bool checked,
   const namespacet &ns)
 {
-  // infer
-  assignst assigns;
-  infer_loop_assigns(local_may_alias, loop.instructions, assigns);
+  bool visible = false;
+  bool global = false;
+  bool callee_static = false;
+  for(const auto &id : find_symbol_identifiers(expr))
+  {
+    if(candidate_targets.find(id) != candidate_targets.end())
+    {
+      visible = true;
+      continue;
+    }
+    const symbolt *symbol;
+    if(
+      ns.lookup(id, symbol) || !symbol->is_static_lifetime ||
+      dfcc_is_cprover_static_symbol(id))
+    {
+      continue;
+    }
+    // a static that the function does not mention: a global, or a local
+    // static of another function, which DFCC adds to the write set that this
+    // function receives when it is called
+    if(symbol->location.get_function().empty())
+      global = true;
+    else
+      callee_static = true;
+  }
 
-  // compute locals
-  std::unordered_set<irep_idt> loop_locals =
-    gen_loop_locals_set(goto_function, loop);
+  // The function's own variables are part of the frame also where a function
+  // that DFCC does not instrument writes them: after inlining, the assignment
+  // of the result of a call comes from the callee.
+  if(visible)
+    return target_kindt::FRAME;
+  if(!global && !callee_static)
+    return target_kindt::NONE;
+  if(checked && global)
+    return target_kindt::FRAME;
+  return target_kindt::HAVOC_ONLY;
+}
 
+/// Widens or drops the targets in \p assigns that depend on locals of
+/// \p loop or that are not constant, and adds the result to \p result.
+static void widen_targets(
+  const assignst &assigns,
+  const std::unordered_set<irep_idt> &loop_locals,
+  const namespacet &ns,
+  assignst &result)
+{
   // widen or drop targets that depend on loop-locals or are non-constant,
   // ie. depend on other locations assigned by the loop.
   // e.g: if the loop assigns {i, a[i]}, then a[i] is non-constant.
   havoc_utils_can_forward_propagatet is_constant(assigns, ns);
-  assignst result;
   for(const auto &expr : assigns)
   {
-    // Skip targets that only depend on non-visible identifiers.
-    if(!depends_on(expr, candidate_targets))
-    {
-      continue;
-    }
-
     if(depends_on(expr, loop_locals))
     {
       // Target depends on loop locals, attempt widening to the root object
@@ -194,7 +239,68 @@ static assignst dfcc_infer_loop_assigns_for_loop(
       }
     }
   }
+}
 
+/// Infer loop assigns in the given `loop` of the inlined copy
+/// \p goto_function. Targets that depend only on locals of inlined callees are
+/// dropped; see target_kindt for the others.
+static dfcc_inferred_loop_assignst dfcc_infer_loop_assigns_for_loop(
+  const local_may_aliast &local_may_alias,
+  goto_functiont &goto_function,
+  const dfcc_loop_nesting_graph_nodet &loop,
+  const std::unordered_set<irep_idt> &candidate_targets,
+  message_handlert &message_handler,
+  const namespacet &ns)
+{
+  // infer, keeping apart the targets of the instructions of functions that
+  // DFCC does not instrument
+  assignst frame;
+  assignst havoc_only;
+  const auto not_cprover = [](const exprt &e)
+  {
+    return e.id() != ID_symbol ||
+           !has_prefix(
+             id2string(to_symbol_expr(e).identifier()), CPROVER_PREFIX);
+  };
+  for(const auto &target : loop.instructions)
+  {
+    exprt lhs;
+    if(target->is_assign())
+      lhs = target->assign_lhs();
+    else if(target->is_function_call())
+      lhs = target->call_lhs();
+    else
+      continue;
+
+    assignst assigns;
+    get_assigns_lhs(local_may_alias, target, lhs, assigns, not_cprover);
+    const bool checked = !dfcc_is_cprover_function_symbol(
+      target->source_location().get_function());
+    for(const auto &expr : assigns)
+    {
+      switch(classify_target(expr, candidate_targets, checked, ns))
+      {
+      case target_kindt::FRAME:
+        frame.insert(expr);
+        break;
+      case target_kindt::HAVOC_ONLY:
+        havoc_only.insert(expr);
+        break;
+      case target_kindt::NONE:
+        break;
+      }
+    }
+  }
+
+  // compute locals
+  std::unordered_set<irep_idt> loop_locals =
+    gen_loop_locals_set(goto_function, loop);
+
+  dfcc_inferred_loop_assignst result;
+  widen_targets(frame, loop_locals, ns, result.frame);
+  widen_targets(havoc_only, loop_locals, ns, result.havoc_only);
+  for(const auto &expr : result.frame)
+    result.havoc_only.erase(expr);
   return result;
 }
 
@@ -702,7 +808,9 @@ private:
     if(summary.unknown)
       return false;
     const symbolt &symbol = ns.lookup(id);
-    const source_locationt &location = symbol.location;
+    // the inference tells the writes of the summary apart by this function
+    source_locationt location = symbol.location;
+    location.set_function(id);
     for(const auto &global : summary.globals)
     {
       const symbol_exprt target = ns.lookup(global).symbol_expr();
@@ -983,7 +1091,7 @@ private:
 };
 
 void dfcc_infer_loop_assigns_for_function(
-  std::map<std::size_t, assignst> &inferred_loop_assigns_map,
+  std::map<std::size_t, dfcc_inferred_loop_assignst> &inferred_loop_assigns_map,
   goto_functionst &goto_functions,
   const goto_functiont &goto_function,
   const typet &write_set_type,

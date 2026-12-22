@@ -1,0 +1,17 @@
+CORE
+direct.c
+--dfcc main --apply-loop-contracts _ --no-standard-checks
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] .*: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+--
+^\[.*\.assigns\.\d+\] .*: FAILURE$
+^\[.*\.loop_assigns\.\d+\] .*: FAILURE$
+--
+set_x writes the global x, which l_loop does not mention. The
+inferred assigns clause of the loop lacked x: "Check that x is assignable"
+failed in set_x.
+The assertion fails only if the loop havocs x: the loop executes its body once
+before it havocs its assigns targets, so x == old alone would fail anyway.

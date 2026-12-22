@@ -1,0 +1,11 @@
+CORE dfcc-only
+enforced-global-fail.c
+--dfcc main --enforce-contract foo --apply-loop-contracts _ --no-standard-checks
+^EXIT=10$
+^SIGNAL=0$
+^\[foo.loop_assigns.\d+\] .* Check assigns clause inclusion for loop foo\.0: FAILURE$
+^VERIFICATION FAILED$
+--
+--
+As enforced-global.desc, but foo's assigns clause is empty, so the inferred
+assigns clause of the loop, which contains x, is not included in it.

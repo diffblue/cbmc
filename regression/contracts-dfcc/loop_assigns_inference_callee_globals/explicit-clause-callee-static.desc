@@ -1,0 +1,16 @@
+KNOWNBUG dfcc-only
+explicit-clause-callee-static.c
+--dfcc main --apply-loop-contracts _ --no-standard-checks
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] .*: FAILURE$
+^VERIFICATION FAILED$
+--
+--
+As static-local.desc, with an explicit loop assigns clause, which cannot name
+the local static n of count. DFCC adds the local statics of a function to the
+write set that the function receives, so no check fails, but only the
+inference makes the loop havoc n: verification succeeds although the
+assertion fails. Havocking the local statics of all functions that the loop
+may call, as DFCC does for the local statics of the function itself, would fix
+this.

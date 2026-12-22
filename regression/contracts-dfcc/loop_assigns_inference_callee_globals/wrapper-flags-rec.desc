@@ -1,0 +1,12 @@
+CORE dfcc-only
+wrapper-flags-rec.c
+--dfcc main --enforce-contract-rec foo --apply-loop-contracts _ --no-standard-checks
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+no definite size for lvalue assigns clause target
+^\[.*\] .*: FAILURE$
+--
+As wrapper-flags.desc, for a loop of the checked function itself, which calls
+the function recursively (--enforce-contract-rec).

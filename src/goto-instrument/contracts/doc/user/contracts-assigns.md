@@ -506,6 +506,16 @@ When loop invariant clauses are specified but loop assigns are not, CBMC will in
 loop assigns clauses and use them to apply loop contracts. The idea of the inference
 is to include all the left hand side of assignments in the loop.
 
+With `--dfcc`, the inferred clause also includes the objects of static lifetime
+that the functions called in the loop write, whether or not an execution of the
+loop reaches these writes; an explicit loop assigns clause is the way to be
+more precise. The inferred local static variables of the functions that the
+loop calls, and the inferred global variables that the enclosing function does
+not mention and that only functions that DFCC does not instrument (such as
+`__VERIFIER_` functions) write, are havocked by the loop but are not part of
+its frame, so the assigns clause of the enclosing function need not include
+them.
+
 For example, in the loop in the following function, we assume that only the loop
 invariant `i <= SIZE` is specified. Then CBMC will infer loop assigns targets `i`, `j`
 and `__CPROVER_object_whole(b)` for the loop.
