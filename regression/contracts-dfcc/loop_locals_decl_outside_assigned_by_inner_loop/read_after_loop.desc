@@ -1,0 +1,14 @@
+CORE dfcc-only
+read_after_loop.c
+--dfcc main --apply-loop-contracts
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assigns\.\d+\] line \d+ Check that t is assignable: FAILURE$
+^\[main\.loop_assigns\.\d+\] line \d+ Check assigns clause inclusion for loop main\.0: FAILURE$
+^VERIFICATION FAILED$
+--
+--
+Same as explicit.c, but `t` is read after the outer loop, so it is not a loop
+local of the outer loop and must be in its assigns clause: both the assignment
+`t = 0` in the outer loop and the assigns clause inclusion check of the inner
+loop, whose inferred assigns clause contains `t`, fail.

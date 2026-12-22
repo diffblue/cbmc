@@ -146,6 +146,7 @@ void dfcc_instrument_loopt::operator()(
     write_set_populate_instrs,
     invariant,
     assigns,
+    loop.tracked_declared_outside,
     loop.write_set_var,
     loop.addr_of_write_set_var,
     entered_loop,
@@ -215,6 +216,7 @@ dfcc_instrument_loopt::add_prehead_instructions(
   goto_programt &assigns_instrs,
   exprt &invariant,
   const exprt::operandst &assigns,
+  const std::unordered_set<irep_idt> &tracked_declared_outside,
   const symbol_exprt &loop_write_set,
   const symbol_exprt &addr_of_loop_write_set,
   const symbol_exprt &entered_loop,
@@ -238,6 +240,7 @@ dfcc_instrument_loopt::add_prehead_instructions(
   //   __write_set_create(ws_loop);
   //   __write_set_add(ws_loop, loop_assigns);
   //   __write_set_add(ws_loop, local_statics);
+  //   __write_set_add_decl(ws_loop, tracked_declared_outside);
   //   GOTO HEAD;
   // ```
 
@@ -310,6 +313,24 @@ dfcc_instrument_loopt::add_prehead_instructions(
       goto_programt::make_function_call(call, loop_head_location));
 
     pre_loop_head_instrs.destructive_append(assigns_instrs);
+  }
+
+  {
+    // A tracked loop local declared in the loop enters the loop's write set at
+    // its DECL (see dfcc_instrumentt::instrument_decl). The tracked loop
+    // locals declared before the loop have no DECL in it, so add them here,
+    // for the whole execution of the loop. An inner loop that assigns them
+    // can then include them in its write set.
+    // CALL __CPROVER_contracts_write_set_add_decl(write_set_ptr, &x);
+    for(const auto &id : tracked_declared_outside)
+    {
+      pre_loop_head_instrs.add(goto_programt::make_function_call(
+        library.write_set_add_decl_call(
+          addr_of_loop_write_set,
+          address_of_exprt{ns.lookup(id).symbol_expr()},
+          loop_head_location),
+        loop_head_location));
+    }
   }
 
   // goto HEAD;
