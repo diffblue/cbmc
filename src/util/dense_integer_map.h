@@ -135,7 +135,7 @@ private:
     iterator_templatet(UnderlyingIterator it, const map_typet &underlying_map)
       : underlying_iterator(it), underlying_map(underlying_map)
     {
-      it = skip_unset_values(it);
+      underlying_iterator = skip_unset_values(underlying_iterator);
     }
 
     /// Convert iterator to const_iterator

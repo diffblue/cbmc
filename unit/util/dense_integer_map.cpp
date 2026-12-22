@@ -246,3 +246,24 @@ TEST_CASE(
   REQUIRE(existing.first->first == 3);
   REQUIRE(existing.first->second == 30);
 }
+
+TEST_CASE(
+  "iteration skips leading unset entries",
+  "[core][util][dense_integer_map]")
+{
+  dense_integer_mapt<int, int> map;
+  std::vector<int> allowed_keys = {1, 2, 10};
+  map.setup_for_keys(allowed_keys.begin(), allowed_keys.end());
+
+  REQUIRE(map.begin() == map.end());
+
+  map.insert({10, 11});
+  REQUIRE(map.begin()->first == 10);
+  REQUIRE(std::distance(map.begin(), map.end()) == 1);
+
+  const auto &const_map = map;
+  REQUIRE(const_map.begin()->first == 10);
+  REQUIRE(
+    std::vector<std::pair<int, int>>{const_map.begin(), const_map.end()} ==
+    std::vector<std::pair<int, int>>{{10, 11}});
+}
