@@ -558,7 +558,7 @@ Variables</h2></td></tr>
 <p>Asserts that <code class="param">ptr</code> is found in <code class="param">set-&gt;contract_frees</code>. </p>
 <p>If proved, the assertion demonstrates that it is possible to assume that <span class="tt">was_freed(ptr)</span> holds as a post condition without causing a contradiction. </p>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l01680">1680</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l01691">1691</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -609,7 +609,7 @@ Variables</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>True iff a pointer satisfies the preconditions for the <span class="tt"><a class="el" href="stdlib_8c.html#afbedc913aa4651b3c3b4b3aecd9b4711">free</a></span> function and can hence be safely deallocated using <span class="tt"><a class="el" href="stdlib_8c.html#afbedc913aa4651b3c3b4b3aecd9b4711">free</a></span>.</dd></dl>
 <p>If called in an assumption context, only basic conditions are checked: the pointer has offset 0 and points to a dynamic object. If called in an assertion context, extra conditions depending on nondeterministic CPROVER instrumentation variables are checked, yielding the full set of conditions checked by the CPROVER library implementation of free. </p>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l01622">1622</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l01633">1633</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -657,7 +657,7 @@ Variables</h2></td></tr>
 <li>In assert contexts, returns false if another pointer predicate is already succesfully asserted, otherwise checks separation and size, mark *elem and elem as seen in the write set. </li>
 </ul>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l01290">1290</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l01301">1301</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -682,7 +682,7 @@ Variables</h2></td></tr>
 
 <p>Links <code class="param">write_set_to_link-&gt;allocated</code> to <code class="param">write_set_postconditions-&gt;linked_allocated</code> so that allocations performed by <a class="el" href="#aacf4b59741ead08d66b72005b2d442ec">__CPROVER_contracts_is_fresh</a> when evaluating ensures clauses are recorded in <code class="param">write_set_to_link</code>. </p>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l01117">1117</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l01128">1128</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -707,7 +707,7 @@ Variables</h2></td></tr>
 
 <p>Links <code class="param">write_set_to_link-&gt;deallocated</code> to <code class="param">write_set_postconditions-&gt;linked_deallocated</code> so that deallocations performed by the function get recorded in <code class="param">write_set_to_link-&gt;deallocated</code> and are later available to <a class="el" href="#a947ac49e226fbeab880aa2f195d5daf1">__CPROVER_contracts_was_freed</a> predicate when evaluating ensures clauses. </p>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l01142">1142</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l01153">1153</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -732,7 +732,7 @@ Variables</h2></td></tr>
 
 <p>Links <code class="param">is_fresh_set</code> to <code class="param">write_set-&gt;linked_ptr_pred_ctx</code> to share evaluation context between requires and ensures clauses for separation checks. </p>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l01095">1095</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l01106">1106</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -757,7 +757,7 @@ Variables</h2></td></tr>
 <li>simple: pointer is either null or pointing to a dead object of size zero. The simple model is activated by a CLI switch in goto-instrument. </li>
 </ul>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l01177">1177</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l01188">1188</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -818,7 +818,7 @@ Variables</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>True iff a function pointer points to the specified contract.</dd></dl>
 <p>If called in an assumption context, translates to an assignment <span class="tt">function_pointer = contract</span>. If called in an assertion context, translates to an <span class="tt">function_pointer == contract</span>. The function pointer is taken by reference to be able to update it using a side-effect in assumption contexts. </p>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l01715">1715</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l01726">1726</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -851,7 +851,7 @@ Variables</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00321">321</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00332">332</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -884,7 +884,7 @@ Variables</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00340">340</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00351">351</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -917,7 +917,7 @@ Variables</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True iff a pointer with the same object id exists in <code class="param">set</code> </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00379">379</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00390">390</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -950,7 +950,7 @@ Variables</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True iff <code class="param">ptr</code> exists in <code class="param">set</code> </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00396">396</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00407">407</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -982,7 +982,7 @@ Variables</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00285">285</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00296">296</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -1002,7 +1002,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Initialises a <a class="el" href="struct_____c_p_r_o_v_e_r__contracts__obj__set__t.html">__CPROVER_contracts_obj_set_t</a> object to use it in "indexed by object id" mode. </p>
-<p>The elements array is allocated to <span class="tt">2^OBJECT_BITS</span>, where object bits is calculated as the number of leading zeroes in the <span class="tt">__CPROVER_max_alloc_size</span> constant.</p>
+<p><span class="tt">max_elems</span> is <span class="tt">2^OBJECT_BITS</span>, where OBJECT_BITS is the number of leading zeroes of the <span class="tt"><a class="el" href="ansi-c_2library_2cprover_8h.html#a25b90c5c09c162016f22649dad66811a">__CPROVER_max_malloc_size</a></span> constant. The elements array has a non-constant size of <span class="tt">max_elems</span> or <span class="tt">max_elems + 1</span> (see the comment in the body).</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in,out]</td><td class="paramname">set</td><td>Pointer to the object to initialise </td></tr>
@@ -1010,7 +1010,7 @@ Variables</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00251">251</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00252">252</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -1031,7 +1031,7 @@ Variables</h2></td></tr>
 
 <p>Releases resources used by <code class="param">set</code>. </p>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00305">305</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00316">316</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -1063,7 +1063,7 @@ Variables</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00359">359</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00370">370</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -1108,7 +1108,7 @@ Variables</h2></td></tr>
 </dl>
 <p>The behaviour is as follows: When <code class="param">set-&gt;assume_requires_ctx</code> or <code class="param">set-&gt;assume_ensures_ctx</code> is <span class="tt">true</span>, the predicate nondeterministically invalidates <span class="tt">*ptr1</span> and returns <span class="tt">false</span>, or checks that <span class="tt">ptr2</span> is either NULL or valid, and assigns <span class="tt">*ptr1</span> to <span class="tt">ptr2</span>. When <code class="param">set-&gt;assert_requires_ctx</code> or <code class="param">set-&gt;assert_ensures_ctx</code> is <span class="tt">true</span>, the predicate checks that both <span class="tt">*ptr1</span> and <span class="tt">ptr2</span> are either NULL or valid, and returns the value of (*ptr1 == ptr2). </p>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l01210">1210</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l01221">1221</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -1162,7 +1162,7 @@ Variables</h2></td></tr>
 <li>When <code class="param">set-&gt;assert_requires_ctx</code> or <code class="param">set-&gt;assert_ensures_ctx</code> is <span class="tt">true</span>, the predicate checks that <code class="param">lb</code> and <code class="param">ub</code> are valid, into the same object, ordered, and assigns <code class="param">ptr</code> to some nondet offset between <code class="param">lb</code> and <code class="param">ub</code>. </li>
 </ul>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l01491">1491</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l01502">1502</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -1184,7 +1184,7 @@ Variables</h2></td></tr>
 <p>Resets the nondet tracker for pointer predicates in <code class="param">set</code>. </p>
 <p>Invoked between requires and ensures clauses evaluation to allow ensures clauses to establish different pointer predicates on the same pointers. </p>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00412">412</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00423">423</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -1206,7 +1206,7 @@ Variables</h2></td></tr>
 <p>Resets the nondet tracker for pointer predicates in <code class="param">set</code>. </p>
 <p>Invoked right between requires and ensures clauses to allow ensures clauses to establish a different pointer predicates on the same pointers. </p>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00424">424</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00435">435</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -1231,7 +1231,7 @@ Variables</h2></td></tr>
 
 <p>Returns true iff the pointer <code class="param">ptr</code> is found in <code class="param">set-&gt;deallocated</code>. </p>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l01654">1654</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l01665">1665</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -1263,7 +1263,7 @@ Variables</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00633">633</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00644">644</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -1295,7 +1295,7 @@ Variables</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00655">655</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00666">666</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -1327,7 +1327,7 @@ Variables</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00597">597</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00608">608</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -1355,7 +1355,7 @@ Variables</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True iff <code class="param">set-&gt;deallocated</code> is empty </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00759">759</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00770">770</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -1389,7 +1389,7 @@ Variables</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True iff the range of bytes starting at <code class="param">dest</code> and of <span class="tt">__CPROVER_OBJECT_SIZE(dest) - __CPROVER_POINTER_OFFSET(dest)</span> bytes is contained in <code class="param">set-&gt;allocated</code> or <code class="param">set-&gt;contract_assigns</code>. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00886">886</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00897">897</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -1430,7 +1430,7 @@ Variables</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>True iff the range of bytes starting at <code class="param">dest</code> and extending for <span class="tt">MIN(__CPROVER_OBJECT_SIZE(dest) - __CPROVER_POINTER_OFFSET(dest),
 __CPROVER_OBJECT_SIZE(src) - __CPROVER_POINTER_OFFSET(src))</span> bytes is contained in <code class="param">set-&gt;allocated</code> or <code class="param">set-&gt;contract_assigns</code>. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00909">909</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00920">920</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -1464,7 +1464,7 @@ __CPROVER_OBJECT_SIZE(src) - __CPROVER_POINTER_OFFSET(src))</span> bytes is cont
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True iff the range of bytes starting at <code class="param">dest</code> and of <span class="tt">__CPROVER_OBJECT_SIZE(dest) - __CPROVER_POINTER_OFFSET(dest)</span> bytes is contained in <code class="param">set-&gt;allocated</code> or <code class="param">set-&gt;contract_assigns</code>. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00866">866</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00877">877</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -1503,7 +1503,7 @@ __CPROVER_OBJECT_SIZE(src) - __CPROVER_POINTER_OFFSET(src))</span> bytes is cont
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True iff the range of bytes starting at <code class="param">ptr</code> of <code class="param">size</code> bytes is contained in <code class="param">set-&gt;allocated</code> or <code class="param">set-&gt;contract_assigns</code>. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00774">774</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00785">785</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -1537,7 +1537,7 @@ __CPROVER_OBJECT_SIZE(src) - __CPROVER_POINTER_OFFSET(src))</span> bytes is cont
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True iff all elements of <code class="param">candidate-&gt;contract_assigns</code> are included in some element of <code class="param">reference-&gt;contract_assigns</code> or <code class="param">reference-&gt;allocated</code> </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00981">981</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00992">992</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -1571,7 +1571,7 @@ __CPROVER_OBJECT_SIZE(src) - __CPROVER_POINTER_OFFSET(src))</span> bytes is cont
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True iff deallocation is allowed and <code class="param">ptr</code> is contained in <code class="param">set-&gt;contract_frees</code> or <code class="param">set-&gt;allocated</code>. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00952">952</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00963">963</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -1605,7 +1605,7 @@ __CPROVER_OBJECT_SIZE(src) - __CPROVER_POINTER_OFFSET(src))</span> bytes is cont
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True iff all elements of <code class="param">candidate-&gt;contract_frees</code> are included in some element of <code class="param">reference-&gt;contract_frees</code> or <code class="param">reference-&gt;allocated</code> </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l01012">1012</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l01023">1023</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -1638,7 +1638,7 @@ __CPROVER_OBJECT_SIZE(src) - __CPROVER_POINTER_OFFSET(src))</span> bytes is cont
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True iff the range of bytes starting at <span class="tt">(unsigned char *)ptr - __CPROVER_POINTER_OFFSET(ptr)</span> and of size <span class="tt">__CPROVER_OBJECT_SIZE(ptr)</span> is contained in <span class="tt">set-&gt;contract_assigns</span> or <span class="tt">set-&gt;allocated</span>. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00931">931</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00942">942</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -1712,7 +1712,7 @@ __CPROVER_OBJECT_SIZE(src) - __CPROVER_POINTER_OFFSET(src))</span> bytes is cont
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00447">447</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00458">458</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -1744,7 +1744,7 @@ __CPROVER_OBJECT_SIZE(src) - __CPROVER_POINTER_OFFSET(src))</span> bytes is cont
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l01057">1057</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l01068">1068</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -1769,7 +1769,7 @@ __CPROVER_OBJECT_SIZE(src) - __CPROVER_POINTER_OFFSET(src))</span> bytes is cont
 
 <p>Returns the start address of the conditional address range found at index <code class="param">idx</code> in <code class="param">set-&gt;contract_assigns</code>. </p>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l01567">1567</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l01578">1578</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -1794,7 +1794,7 @@ __CPROVER_OBJECT_SIZE(src) - __CPROVER_POINTER_OFFSET(src))</span> bytes is cont
 
 <p>Havocs the whole object pointed to by the lower bound pointer of the element stored at index <code class="param">idx</code> in <code class="param">set-&gt;contract_assigns</code>, if it is writable. </p>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l01586">1586</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l01597">1597</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -1819,7 +1819,7 @@ __CPROVER_OBJECT_SIZE(src) - __CPROVER_POINTER_OFFSET(src))</span> bytes is cont
 
 <p>Havocs the range of bytes represented byt the element stored at index <code class="param">idx</code> in <code class="param">set-&gt;contract_assigns</code>, if it is writable. </p>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l01599">1599</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l01610">1610</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -1863,7 +1863,7 @@ __CPROVER_OBJECT_SIZE(src) - __CPROVER_POINTER_OFFSET(src))</span> bytes is cont
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00521">521</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00532">532</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -1905,7 +1905,7 @@ __CPROVER_OBJECT_SIZE(src) - __CPROVER_POINTER_OFFSET(src))</span> bytes is cont
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00565">565</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00576">576</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -1949,7 +1949,7 @@ __CPROVER_OBJECT_SIZE(src) - __CPROVER_POINTER_OFFSET(src))</span> bytes is cont
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00584">584</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00595">595</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -1991,7 +1991,7 @@ __CPROVER_OBJECT_SIZE(src) - __CPROVER_POINTER_OFFSET(src))</span> bytes is cont
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00541">541</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00552">552</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -2024,7 +2024,7 @@ __CPROVER_OBJECT_SIZE(src) - __CPROVER_POINTER_OFFSET(src))</span> bytes is cont
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00680">680</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00691">691</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -2057,7 +2057,7 @@ __CPROVER_OBJECT_SIZE(src) - __CPROVER_POINTER_OFFSET(src))</span> bytes is cont
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00705">705</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00716">716</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>
@@ -2078,7 +2078,7 @@ __CPROVER_OBJECT_SIZE(src) - __CPROVER_POINTER_OFFSET(src))</span> bytes is cont
 
 <p>Releases resources used by <code class="param">set</code>. </p>
 
-<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00484">484</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cprover__contracts_8c_source.html#l00495">495</a> of file <a class="el" href="cprover__contracts_8c_source.html">cprover_contracts.c</a>.</p>
 
 </div>
 </div>

@@ -1,5 +1,7 @@
 var NAVTREEINDEX130 =
 {
+"qbf__qube_8cpp_source.html":[6,0,2,27,5,5],
+"qbf__qube_8h.html":[6,0,2,27,5,6],
 "qbf__qube_8h_source.html":[6,0,2,27,5,6],
 "qbf__qube__core_8cpp.html":[6,0,2,27,5,7],
 "qbf__qube__core_8cpp_source.html":[6,0,2,27,5,7],
@@ -247,7 +249,5 @@ var NAVTREEINDEX130 =
 "remove__function__pointers_8h.html#adcbbb61dec4ade79261bdbd77f4ebb52":[6,0,2,16,79,4],
 "remove__function__pointers_8h_source.html":[6,0,2,16,79],
 "remove__instanceof_8cpp.html":[6,0,1,0,1,107],
-"remove__instanceof_8cpp.html#a0748ad50b5f0739aad08a7bb3070c535":[6,0,1,0,1,107,6],
-"remove__instanceof_8cpp.html#a13b63b69ff3b414fe66c6074093595c1":[6,0,1,0,1,107,1],
-"remove__instanceof_8cpp.html#a382eec966dcd313c4692f1b186972f26":[6,0,1,0,1,107,2]
+"remove__instanceof_8cpp.html#a0748ad50b5f0739aad08a7bb3070c535":[6,0,1,0,1,107,6]
 };

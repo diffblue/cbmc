@@ -113,12 +113,15 @@ $(function(){initNavTree('converter_8cpp.html','',''); });
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:ad8e2b943a39300fa9ca5cd4b40266848" id="r_ad8e2b943a39300fa9ca5cd4b40266848"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad8e2b943a39300fa9ca5cd4b40266848">has_prefix</a> (const std::string &amp;s, const std::string &amp;prefix)</td></tr>
-<tr class="memitem:a7d20e8e9a589a70d77f56d6eb0f0da51" id="r_a7d20e8e9a589a70d77f56d6eb0f0da51"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7d20e8e9a589a70d77f56d6eb0f0da51">convert_line</a> (const std::string &amp;line, bool first)</td></tr>
+<tr class="memitem:a6c2a2744c990b2c2c413d4400a65f7d0" id="r_a6c2a2744c990b2c2c413d4400a65f7d0"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6c2a2744c990b2c2c413d4400a65f7d0">ends_with_backslash</a> (const std::string &amp;line)</td></tr>
+<tr class="memitem:ae69ad4f4b62774b40f32d72da81c27b3" id="r_ae69ad4f4b62774b40f32d72da81c27b3"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae69ad4f4b62774b40f32d72da81c27b3">is_comment_only_line</a> (const std::string &amp;line)</td></tr>
+<tr class="memitem:a4028a70ee5cd280817d41b6ee40fce99" id="r_a4028a70ee5cd280817d41b6ee40fce99"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4028a70ee5cd280817d41b6ee40fce99">convert_line</a> (const std::string &amp;line, bool first, bool spliced)</td></tr>
+<tr class="memdesc:a4028a70ee5cd280817d41b6ee40fce99"><td class="mdescLeft">&#160;</td><td class="mdescRight">Writes <code class="param">line</code> as part of the string literal of the current library entry, or starts a new entry.  <br /></td></tr>
 <tr class="memitem:a0ddf1224851353fc92bfbff6f499fa97" id="r_a0ddf1224851353fc92bfbff6f499fa97"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0ddf1224851353fc92bfbff6f499fa97">main</a> (int argc, char *argv[])</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="a7d20e8e9a589a70d77f56d6eb0f0da51" name="a7d20e8e9a589a70d77f56d6eb0f0da51"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7d20e8e9a589a70d77f56d6eb0f0da51">&#9670;&#160;</a></span>convert_line()</h2>
+<a id="a4028a70ee5cd280817d41b6ee40fce99" name="a4028a70ee5cd280817d41b6ee40fce99"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4028a70ee5cd280817d41b6ee40fce99">&#9670;&#160;</a></span>convert_line()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -134,7 +137,12 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>first</em></span>&#160;)</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>first</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>spliced</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -144,7 +152,38 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="converter_8cpp_source.html#l00018">18</a> of file <a class="el" href="converter_8cpp_source.html">converter.cpp</a>.</p>
+<p>Writes <code class="param">line</code> as part of the string literal of the current library entry, or starts a new entry. </p>
+<p><code class="param">spliced</code> tells whether the previous line ended in a backslash, so that <code class="param">line</code> continues it. </p>
+
+<p class="definition">Definition at line <a class="el" href="converter_8cpp_source.html#l00038">38</a> of file <a class="el" href="converter_8cpp_source.html">converter.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a6c2a2744c990b2c2c413d4400a65f7d0" name="a6c2a2744c990b2c2c413d4400a65f7d0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6c2a2744c990b2c2c413d4400a65f7d0">&#9670;&#160;</a></span>ends_with_backslash()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool ends_with_backslash </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>line</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<dl class="section return"><dt>Returns</dt><dd>True iff <code class="param">line</code> ends in a backslash, which splices the next line onto it. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="converter_8cpp_source.html#l00020">20</a> of file <a class="el" href="converter_8cpp_source.html">converter.cpp</a>.</p>
 
 </div>
 </div>
@@ -171,6 +210,34 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="ae69ad4f4b62774b40f32d72da81c27b3" name="ae69ad4f4b62774b40f32d72da81c27b3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae69ad4f4b62774b40f32d72da81c27b3">&#9670;&#160;</a></span>is_comment_only_line()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool is_comment_only_line </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>line</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<dl class="section return"><dt>Returns</dt><dd>True iff <code class="param">line</code> holds nothing but a <span class="tt">//</span> comment that does not continue on the next line. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="converter_8cpp_source.html#l00028">28</a> of file <a class="el" href="converter_8cpp_source.html">converter.cpp</a>.</p>
+
+</div>
+</div>
 <a id="a0ddf1224851353fc92bfbff6f499fa97" name="a0ddf1224851353fc92bfbff6f499fa97"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0ddf1224851353fc92bfbff6f499fa97">&#9670;&#160;</a></span>main()</h2>
 
@@ -190,7 +257,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="converter_8cpp_source.html#l00056">56</a> of file <a class="el" href="converter_8cpp_source.html">converter.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="converter_8cpp_source.html#l00084">84</a> of file <a class="el" href="converter_8cpp_source.html">converter.cpp</a>.</p>
 
 </div>
 </div>
