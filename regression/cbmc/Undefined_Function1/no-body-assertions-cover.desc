@@ -1,0 +1,10 @@
+CORE
+main.c
+--cover location --no-body-assertions
+^--cover and --no-body-assertions must not be given together$
+^EXIT=1$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+A no-body assertion is no coverage goal, as for unwinding assertions.
