@@ -1,4 +1,4 @@
-KNOWNBUG dfcc-only
+CORE dfcc-only
 main.c
 --dfcc main --apply-loop-contracts --verbosity 10 _ --no-standard-checks
 ^EXIT=10$
@@ -12,5 +12,5 @@ main.c
 The loop's empty assigns clause `__CPROVER_assigns()` allows no writes, so the
 write of x must fail its assigns check, as it does with --apply-loop-contracts
 without --dfcc and as it does under an empty assigns clause of a function. DFCC
-treats an empty loop assigns clause like a missing one: it infers the targets
-{x}, and the write of x passes.
+used to treat an empty loop assigns clause like a missing one: it inferred the
+targets {x}, and the write of x passed.

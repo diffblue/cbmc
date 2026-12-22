@@ -41,7 +41,8 @@ static bool has_contract(
 
 /// Returns true iff the contract of this loop takes its assigns targets from
 /// the loop assigns inference: the loop has an invariant or a decreases clause
-/// but its assigns clause gives no targets (it is missing or empty). Both
+/// but no assigns clause. An empty assigns clause `__CPROVER_assigns()` is not
+/// a missing one: it gives the loop an empty frame. Both
 /// default_loop_contract_clauses, which uses the inferred targets, and the
 /// dfcc_cfg_infot constructor, which runs the inference only if some loop
 /// needs it, decide with this predicate.
@@ -49,13 +50,8 @@ static bool uses_inferred_assigns(
   const goto_programt::const_targett &latch_target,
   const bool check_side_effect)
 {
-  return get_loop_assigns(latch_target).operands().empty() &&
-         (!get_loop_invariants(latch_target, check_side_effect)
-             .operands()
-             .empty() ||
-          !get_loop_decreases(latch_target, check_side_effect)
-             .operands()
-             .empty());
+  return get_loop_assigns(latch_target).is_nil() &&
+         has_contract(latch_target, check_side_effect);
 }
 
 void dfcc_loop_infot::output(std::ostream &out) const
@@ -344,10 +340,9 @@ static struct contract_clausest default_loop_contract_clauses(
   struct contract_clausest result(
     get_loop_decreases(loop.latch, check_side_effect).operands());
 
-  // Generate defaults for all clauses if at least one type of clause is defined
-  if(
-    !invariant_clauses.empty() || !result.decreases_clauses.empty() ||
-    !assigns_clauses.empty())
+  // Generate defaults for all clauses if at least one type of clause is
+  // defined, which may be an empty assigns clause
+  if(has_contract(loop.latch, check_side_effect))
   {
     if(invariant_clauses.empty())
     {
@@ -620,6 +615,16 @@ dfcc_cfg_infot::dfcc_cfg_infot(
          message_handler,
          library,
          symbol_table)});
+
+    // The sets of local variables rely on a skipped loop being nested in
+    // skipped loops only, see gen_dfcc_loop_info.
+    const dfcc_loop_infot &loop_info = loop_info_map.at(loop_id);
+    for(const auto inner_loop : loop_info.inner_loops)
+    {
+      INVARIANT(
+        loop_info.must_skip() || !loop_info_map.at(inner_loop).must_skip(),
+        "a loop nested in a loop with a contract has a contract");
+    }
 
     if(loop_nesting_graph.get_successors(loop_id).empty())
       top_level_loops.push_back(loop_id);
