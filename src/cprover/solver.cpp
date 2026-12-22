@@ -42,7 +42,16 @@ protected:
 };
 
 /// Try to prove a property by generalization.
+/// \param frames: the frames of the program
+/// \param address_taken: the variables whose address is taken
+/// \param solver_options: the options of the solver
+/// \param ns: the namespace of the program
+/// \param properties: all properties; the one that is checked is updated
+/// \param property_index: the index of the property in \p properties that is
+///   checked
 /// \param string_invariants: also propose C string invariants
+/// \return true iff a generalization step found a C string invariant that
+///   it could propose
 static bool solver_attempt(
   std::vector<framet> &frames,
   const std::unordered_set<symbol_exprt, irep_hash> &address_taken,

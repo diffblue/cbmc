@@ -17,6 +17,10 @@ Author: Daniel Kroening, dkr@amazon.com
 class solver_optionst;
 
 /// Generalize the invariants of the frame where the solver gave up.
+/// \param frames: the frames, whose invariants are generalized
+/// \param dropped: the obligation that the solver gave up on
+/// \param property: the property that is being checked
+/// \param solver_options: the options of the solver
 /// \param string_invariants: Instead of dropping disjuncts, propose
 ///   is_cstring(ς, p) as invariant when the frame has an obligation or
 ///   invariant r_ok(ς, p, 1) or is_cstring(ς, p).  A loop that scans a
@@ -26,8 +30,8 @@ class solver_optionst;
 bool generalization(
   std::vector<framet> &frames,
   const workt &dropped,
-  const propertyt &,
-  const solver_optionst &,
+  const propertyt &property,
+  const solver_optionst &solver_options,
   bool string_invariants);
 
 #endif // CPROVER_CPROVER_GENERALIZATION_H
