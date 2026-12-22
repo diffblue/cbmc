@@ -2,6 +2,7 @@ SRC = address_taken.cpp \
       axioms.cpp \
       bv_pointers_wide.cpp \
       c_safety_checks.cpp \
+      memory_leak_check.cpp \
       cprover_main.cpp \
       cprover_parse_options.cpp \
       counterexample_found.cpp \
