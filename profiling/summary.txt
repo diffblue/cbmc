@@ -1,0 +1,204 @@
+========================================================================
+CBMC PROFILING SUMMARY
+========================================================================
+
+--- CBMC Internal Timings ---
+
+Benchmark                 Symex    Convert     Solver      Total      Steps   ±Total
+---------------------------------------------------------------------------------
+linked_list              0.115s     0.066s     0.003s       1.0s       4433 ±0.00s
+array_ops                1.854s     0.071s     0.000s       3.0s      16448 ±0.01s
+structs                  0.018s     0.000s     0.000s       1.0s        312 ±0.00s
+
+--- Aggregated Top Functions (by samples) ---
+
+     %  Samples  Module                         Symbol
+------------------------------------------------------------------------
+ 10.5%      155  cbmc                           sharing_treet<irept, forward_list_as_mapt<dstringt, irept> >::remove_ref(tree_nodet<irept, forward_list_as_mapt<dstringt, irept>, true>*)
+  9.6%      142  libjemalloc.so.2               operator new(unsigned long)
+  9.3%      138  cbmc                           irept::get(dstringt const&) const
+  8.6%      127  cbmc                           irept::find(dstringt const&) const
+  6.8%      100  libjemalloc.so.2               operator delete(void*, unsigned long)
+  6.2%       92  libstdc++.so.6.0.33            std::basic_ostream<char, std::char_traits<char> >& std::__ostream_insert<char, std::char_traits<char> >(std::basic_ostream<char, std::char_traits<char> >&, char const*, long)
+  5.6%       83  cbmc                           sharing_treet<irept, forward_list_as_mapt<dstringt, irept> >::detach()
+  4.3%       63  cbmc                           irept::operator==(irept const&) const
+  3.9%       58  libstdc++.so.6.0.33            std::basic_streambuf<char, std::char_traits<char> >::xsputn(char const*, long)
+  3.5%       51  cbmc                           std::_Hashtable<std::basic_string_view<char, std::char_traits<char> >, std::pair<std::basic_string_view<char, std::char_traits<char> > const, unsigned int>, std::allocator<std::pair<std::basic_string_view<char, std::char_traits<char> > const, unsigned int> >, std::__detail::_Select1st, std::equal_to<std::basic_string_view<char, std::char_traits<char> > >, string_view_hasht, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits<true, false, true> >::_M_find_before_node(unsigned long, std::basic_string_view<char, std::char_traits<char> > const&, unsigned long) const [clone .isra.0]
+  3.2%       48  cbmc                           irept::add(dstringt const&)
+  2.1%       31  libjemalloc.so.2               operator new[](unsigned long)
+  2.0%       29  cbmc                           irept::add(dstringt const&, irept)
+  1.8%       26  libjemalloc.so.2               free
+  1.8%       26  cbmc                           hash_string(std::basic_string_view<char, std::char_traits<char> >)
+  1.6%       23  libstdc++.so.6.0.33            std::basic_ios<char, std::char_traits<char> >::_M_cache_locale(std::locale const&)
+  1.2%       17  cbmc                           constant_exprt::check(exprt const&, validation_modet)
+  1.2%       17  libstdc++.so.6.0.33            std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_replace(unsigned long, unsigned long, char const*, unsigned long)
+  1.1%       16  cbmc                           merge_irept::merged(irept const&)
+  1.1%       16  cbmc                           build_identifier(exprt const&, dstringt const&, dstringt const&, dstringt const&)
+  1.1%       16  libstdc++.so.6.0.33            std::ostream::put(char)
+  0.9%       14  libstdc++.so.6.0.33            std::locale::locale()
+  0.9%       13  cbmc                           dstringt::operator<<(std::ostream&) const
+  0.8%       12  libstdc++.so.6.0.33            std::ostream& std::ostream::_M_insert<long>(long)
+  0.8%       12  cbmc                           irept::irept(dstringt const&, forward_list_as_mapt<dstringt, irept> const&, std::vector<irept, std::allocator<irept> > const&)
+
+--- Sample Distribution ---
+  CBMC code:         875 (59.2%)
+  Libraries:         603 (40.8%)
+  Total:            1478
+
+--- Output Files ---
+  linked_list/flamegraph.svg
+  linked_list/perf-report.txt
+  array_ops/flamegraph.svg
+  array_ops/perf-report.txt
+  structs/flamegraph.svg
+  structs/perf-report.txt
+  aggregated.svg
+  summary.txt
+
+Results directory: profile-results
+========================================================================
+
+========================================================================
+ACTIONABLE HOTSPOT ANALYSIS
+========================================================================
+
+For each hotspot: callers are extracted from perf call stacks.
+Open the per-benchmark flamegraph SVGs for interactive exploration.
+
+────────────────────────────────────────────────────────────────────────
+  sharing_treet<...> >::remove_ref(tree_nodet<...>, true>*)
+  10.5% of total samples (155 samples)
+  Benchmarks: array_ops=134, linked_list=16, structs=5
+  Direct callers (from perf call stacks):
+     50.3%  sharing_treet<...> >::remove_ref
+     14.8%  simplify_exprt::simplify
+      4.3%  renamedt<exprt, 
+      3.1%  field_sensitivityt::get_fields
+      2.5%  simplify_exprt::simplify_rec
+  Top call paths (nearest CBMC caller → hotspot):
+     50.3%  sharing_treet<...> >::remove_ref
+     14.8%  simplify_exprt::simplify
+      4.3%  renamedt<exprt, 
+      3.1%  field_sensitivityt::get_fields
+
+────────────────────────────────────────────────────────────────────────
+  irept::get(dstringt const&) const
+  9.3% of total samples (138 samples)
+  Benchmarks: array_ops=127, linked_list=10, structs=1
+  Direct callers (from perf call stacks):
+     26.9%  ssa_exprt::check
+     26.9%  renamedt<exprt, 
+     11.5%  field_sensitivityt::apply
+      7.7%  value_sett::assign_rec
+      7.7%  value_sett::get_value_set_rec
+  Top call paths (nearest CBMC caller → hotspot):
+     26.9%  ssa_exprt::check
+     26.9%  renamedt<exprt, 
+     11.5%  field_sensitivityt::apply
+      7.7%  value_sett::assign_rec
+
+────────────────────────────────────────────────────────────────────────
+  irept::find(dstringt const&) const
+  8.6% of total samples (127 samples)
+  Benchmarks: array_ops=117, linked_list=7, structs=3
+  Direct callers (from perf call stacks):
+     26.0%  constant_exprt::check
+     16.5%  field_sensitivityt::get_fields
+      9.4%  update_identifier
+      7.1%  index_exprt::index_exprt
+      6.3%  simplify_exprt::simplify_node_preorder
+  Top call paths (nearest CBMC caller → hotspot):
+     26.0%  constant_exprt::check
+     16.5%  field_sensitivityt::get_fields
+      9.4%  update_identifier
+      7.1%  index_exprt::index_exprt
+
+────────────────────────────────────────────────────────────────────────
+  sharing_treet<...> >::detach()
+  5.6% of total samples (83 samples)
+  Benchmarks: array_ops=77, linked_list=6
+  Direct callers (from perf call stacks):
+     47.1%  irept::add
+     23.0%  irept::remove
+      6.3%  replace_nondet
+      2.9%  merge_irept::merged
+      2.9%  field_sensitivityt::apply
+  Top call paths (nearest CBMC caller → hotspot):
+     47.1%  irept::add
+     23.0%  irept::remove
+      6.3%  replace_nondet
+      2.9%  merge_irept::merged
+
+────────────────────────────────────────────────────────────────────────
+  irept::operator==(irept const&) const
+  4.3% of total samples (63 samples)
+  Benchmarks: linked_list=36, array_ops=27
+  Direct callers (from perf call stacks):
+     60.6%  irept::operator==
+     32.5%  merge_irept::merged
+      1.9%  simplify_exprt::simplify_typecast
+      1.2%  symex_bmct::symex_step
+      0.6%  simplify_exprt::simplify_overflow_binary
+  Top call paths (nearest CBMC caller → hotspot):
+     60.6%  irept::operator==
+     32.5%  merge_irept::merged
+      1.9%  simplify_exprt::simplify_typecast
+      1.2%  symex_bmct::symex_step
+
+────────────────────────────────────────────────────────────────────────
+  std::_Hashtable<...> >, std::pair<std::basic_string_view<char, std::char_traits<char> > const, unsigned int>, std::allocator<std::pair<std::basic_string_view<char, std::char_traits<char> > const, unsigned int> >, std::__detail::_Select1st, std::equal_to<std::basic_string_view<char, std::char_traits<char> > >, string_view_hasht, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits<true, false, true> >::_M_find_before_node(unsigned long, std::basic_string_view<char, std::char_traits<char> > const&, unsigned long) const
+  3.5% of total samples (51 samples)
+  Benchmarks: array_ops=49, structs=2
+  Direct callers (from perf call stacks):
+    100.0%  std::_Hashtable<...> >, std::pair<std::basic_string_view<char,...
+  Top call paths (nearest CBMC caller → hotspot):
+    100.0%  string_containert::get
+           → std::_Hashtable<...> >, std::pair<std::basic_string_...
+
+────────────────────────────────────────────────────────────────────────
+  irept::add(dstringt const&)
+  3.2% of total samples (48 samples)
+  Benchmarks: array_ops=44, linked_list=3, structs=1
+  Direct callers (from perf call stacks):
+     25.4%  renamedt<exprt, 
+     13.9%  update_identifier
+     11.0%  irept::set
+      8.7%  ssa_exprt::set_expression
+      6.4%  renamedt<ssa_exprt, 
+  Top call paths (nearest CBMC caller → hotspot):
+     25.4%  renamedt<exprt, 
+     13.9%  update_identifier
+     11.0%  irept::set
+      8.7%  ssa_exprt::set_expression
+
+────────────────────────────────────────────────────────────────────────
+  irept::add(dstringt const&, irept)
+  2.0% of total samples (29 samples)
+  Direct callers (from perf call stacks):
+     25.4%  renamedt<exprt, 
+     13.9%  update_identifier
+     11.0%  irept::set
+      8.7%  ssa_exprt::set_expression
+      6.4%  renamedt<ssa_exprt, 
+  Top call paths (nearest CBMC caller → hotspot):
+     25.4%  renamedt<exprt, 
+     13.9%  update_identifier
+     11.0%  irept::set
+      8.7%  ssa_exprt::set_expression
+
+────────────────────────────────────────────────────────────────────────
+DRILL-DOWN COMMANDS
+
+To investigate a specific function's callers in detail:
+  perf report -i profile-results/<benchmark>/perf.data \
+    --stdio --no-children --symbol-filter='<function>' \
+    -g caller,folded,0.5
+
+To get an interactive TUI for any benchmark:
+  perf report -i profile-results/<benchmark>/perf.data -g caller
+
+SYMEX-DOMINATED: array_ops
+  Symex takes >50% of wall time. Start with the flamegraph for
+  these benchmarks and look at goto_symext:: call subtrees.
+  Source: src/goto-symex/
+
