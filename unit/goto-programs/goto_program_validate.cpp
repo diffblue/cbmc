@@ -327,6 +327,16 @@ SCENARIO(
           incorrect_goto_program_exceptiont,
           exception_containing("location numbers must strictly increase"));
       }
+      THEN("both instructions are named by their index and type")
+      {
+        REQUIRE_THROWS_MATCHES(
+          body.validate_numbering(vm),
+          incorrect_goto_program_exceptiont,
+          exception_containing(
+            "the instruction at index 0 (SKIP) with location number 0 is "
+            "followed by the instruction at index 1 (GOTO) with location "
+            "number 0"));
+      }
     }
 
     WHEN("a jump target has no target number")
@@ -381,6 +391,25 @@ SCENARIO(
           body.validate_numbering(vm),
           incorrect_goto_program_exceptiont,
           exception_containing("loop numbers must be 0, 1, 2"));
+      }
+    }
+
+    WHEN("a backward goto with a source location has a wrong loop number")
+    {
+      source_locationt &location =
+        instructions.outer_back_goto->source_location_nonconst();
+      location.set_file("main.c");
+      location.set_line(7);
+      instructions.outer_back_goto->loop_number = 0;
+
+      THEN("it is named by its index, type and source location")
+      {
+        REQUIRE_THROWS_MATCHES(
+          body.validate_numbering(vm),
+          incorrect_goto_program_exceptiont,
+          exception_containing(
+            "the instruction at index 4 (GOTO, file main.c line 7) with "
+            "location number 4 has loop number 0, expected 1"));
       }
     }
 

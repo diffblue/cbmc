@@ -773,11 +773,20 @@ void goto_programt::compute_incoming_edges()
 }
 
 /// The text by which the diagnostics of goto_programt::validate_numbering
-/// identify \p instruction
-static std::string
-describe_for_numbering(const goto_programt::instructiont &instruction)
+/// identify \p instruction, which is at position \p index of its body. This
+/// does not rely only on the location number, which may be the stale data
+/// that the check found.
+static std::string describe_for_numbering(
+  const std::size_t index,
+  const goto_programt::instructiont &instruction)
 {
-  return "location number " + std::to_string(instruction.location_number);
+  std::string result = "the instruction at index " + std::to_string(index) +
+                       " (" + instruction.to_string();
+  const std::string location = instruction.source_location().as_string();
+  if(!location.empty())
+    result += ", " + location;
+  return result + ") with location number " +
+         std::to_string(instruction.location_number);
 }
 
 /// Checks the location numbers of \p program, see
@@ -788,15 +797,16 @@ static void validate_location_numbers(
   const validation_modet vm)
 {
   const auto &instructions = program.instructions;
-  for(auto it = instructions.begin(); it != instructions.end(); ++it)
+  std::size_t index = 0;
+  for(auto it = instructions.begin(); it != instructions.end(); ++it, ++index)
   {
     const auto next = std::next(it);
     DATA_CHECK_WITH_DIAGNOSTICS(
       vm,
       next == instructions.end() || it->location_number < next->location_number,
       "location numbers must strictly increase along the instructions",
-      describe_for_numbering(*it) + " is followed by " +
-        describe_for_numbering(*next));
+      describe_for_numbering(index, *it) + " is followed by " +
+        describe_for_numbering(index + 1, *next));
   }
 }
 
@@ -820,19 +830,20 @@ validate_target_numbers(const goto_programt &program, const validation_modet vm)
   }
 
   unsigned expected_target_number = 1;
-  for(auto it = instructions.begin(); it != instructions.end(); ++it)
+  std::size_t index = 0;
+  for(auto it = instructions.begin(); it != instructions.end(); ++it, ++index)
   {
     const bool is_jump_target = jump_targets.count(it) != 0;
     DATA_CHECK_WITH_DIAGNOSTICS(
       vm,
       !is_jump_target || it->is_target(),
       "an instruction that is a jump target must have a target number",
-      describe_for_numbering(*it));
+      describe_for_numbering(index, *it));
     DATA_CHECK_WITH_DIAGNOSTICS(
       vm,
       is_jump_target || !it->is_target(),
       "an instruction that is not a jump target must not have a target number",
-      describe_for_numbering(*it));
+      describe_for_numbering(index, *it));
 
     if(is_jump_target)
     {
@@ -840,7 +851,7 @@ validate_target_numbers(const goto_programt &program, const validation_modet vm)
         vm,
         it->target_number == expected_target_number,
         "target numbers must be 1, 2, 3, ... in the order of the instructions",
-        describe_for_numbering(*it) + " has target number " +
+        describe_for_numbering(index, *it) + " has target number " +
           std::to_string(it->target_number) + ", expected " +
           std::to_string(expected_target_number));
       ++expected_target_number;
@@ -855,6 +866,7 @@ static void
 validate_loop_numbers(const goto_programt &program, const validation_modet vm)
 {
   unsigned expected_loop_number = 0;
+  std::size_t index = 0;
   for(const auto &instruction : program.instructions)
   {
     if(instruction.is_backwards_goto())
@@ -863,11 +875,12 @@ validate_loop_numbers(const goto_programt &program, const validation_modet vm)
         vm,
         instruction.loop_number == expected_loop_number,
         "loop numbers must be 0, 1, 2, ... in the order of the backwards gotos",
-        describe_for_numbering(instruction) + " has loop number " +
+        describe_for_numbering(index, instruction) + " has loop number " +
           std::to_string(instruction.loop_number) + ", expected " +
           std::to_string(expected_loop_number));
       ++expected_loop_number;
     }
+    ++index;
   }
 }
 
@@ -894,7 +907,8 @@ validate_incoming_edges(const goto_programt &program, const validation_modet vm)
     }
   }
 
-  for(auto it = instructions.begin(); it != instructions.end(); ++it)
+  std::size_t index = 0;
+  for(auto it = instructions.begin(); it != instructions.end(); ++it, ++index)
   {
     const const_target_sett &expected = predecessors[it];
     DATA_CHECK_WITH_DIAGNOSTICS(
@@ -907,7 +921,7 @@ validate_incoming_edges(const goto_programt &program, const validation_modet vm)
           { return expected.count(edge) != 0; }),
       "the incoming edges of an instruction must be the instructions that "
       "have it as a successor",
-      describe_for_numbering(*it));
+      describe_for_numbering(index, *it));
   }
 }
 
