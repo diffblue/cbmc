@@ -152,6 +152,105 @@ TEST_CASE(
   }
 }
 
+/// The summary of `f` in \p code after adding an OTHER instruction with
+/// \p statement and \p operands to the end of its body.
+static dfcc_write_summaryt summary_with_other(
+  const std::string &code,
+  const irep_idt &statement,
+  const std::function<exprt::operandst(const namespacet &)> &operands)
+{
+  goto_modelt goto_model = get_goto_model_from_c(code);
+  const namespacet ns{goto_model.symbol_table};
+  goto_programt &body = goto_model.goto_functions.function_map.at("f").body;
+  codet other{statement};
+  other.operands() = operands(ns);
+  body.insert_before(
+    std::prev(body.instructions.end()), goto_programt::make_other(other));
+  return summary_of(goto_model, "f");
+}
+
+TEST_CASE(
+  "Write summaries of OTHER instructions",
+  "[core][goto-instrument][dfcc_write_summaries]")
+{
+  const std::string code =
+    "_Bool g;\n"
+    "void f(int *a, int *b) {}\n"
+    "void main() {}\n";
+
+  SECTION("array_equal writes its third operand")
+  {
+    const auto summary = summary_with_other(
+      code,
+      ID_array_equal,
+      [](const namespacet &ns)
+      {
+        return exprt::operandst{
+          ns.lookup("f::a").symbol_expr(),
+          ns.lookup("f::b").symbol_expr(),
+          ns.lookup("g").symbol_expr()};
+      });
+    REQUIRE(summary.globals == std::set<irep_idt>{"g"});
+    REQUIRE(summary.parameters.empty());
+    REQUIRE_FALSE(summary.unknown);
+  }
+
+  SECTION("Statements that write nothing")
+  {
+    for(const irep_idt &statement :
+        {ID_expression,
+         ID_printf,
+         ID_input,
+         ID_output,
+         ID_nondet,
+         ID_asm,
+         ID_fence,
+         ID_user_specified_predicate,
+         ID_user_specified_parameter_predicates,
+         ID_user_specified_return_predicates})
+    {
+      INFO(id2string(statement));
+      const auto summary = summary_with_other(
+        code,
+        statement,
+        [](const namespacet &ns)
+        { return exprt::operandst{ns.lookup("f::a").symbol_expr()}; });
+      REQUIRE(summary.globals.empty());
+      REQUIRE(summary.parameters.empty());
+      REQUIRE_FALSE(summary.unknown);
+    }
+  }
+
+  SECTION("Statements that write nothing, from C")
+  {
+    const auto summary = summary_of(
+      "void f(int *a)\n"
+      "{\n"
+      "  (void)*a;\n"
+      "  __asm__(\"nop\");\n"
+      "  " CPROVER_PREFIX
+      "input(\"in\", *a);\n"
+      "  " CPROVER_PREFIX
+      "output(\"out\", *a);\n"
+      "}\n"
+      "void main() {}\n",
+      "f");
+    REQUIRE(summary.globals.empty());
+    REQUIRE(summary.parameters.empty());
+    REQUIRE_FALSE(summary.unknown);
+  }
+
+  SECTION("A statement the analysis does not know")
+  {
+    const auto summary = summary_with_other(
+      code,
+      ID_cpp_delete,
+      [](const namespacet &ns)
+      { return exprt::operandst{ns.lookup("f::a").symbol_expr()}; });
+    REQUIRE(summary.unknown);
+  }
+}
+
 TEST_CASE(
   "Write summaries record what the result may point to",
   "[core][goto-instrument][dfcc_write_summaries]")
