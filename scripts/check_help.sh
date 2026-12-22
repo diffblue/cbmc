@@ -110,7 +110,8 @@ for t in  \
       for undoc in \
         -no-pointer-check -no-bounds-check -no-undefined-shift-check \
         -no-pointer-primitive-check -no-div-by-zero-check \
-        -no-signed-overflow-check ; do
+        -no-signed-overflow-check \
+        -uninitialized-check ; do
         echo "$undoc" >> help_string
         echo "$undoc" | sed 's/^/\\fB/;s/-/\\-/g;s/$/\\fR/' >> man_page_opts
       done
