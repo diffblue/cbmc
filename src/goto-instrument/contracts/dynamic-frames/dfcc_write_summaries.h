@@ -177,24 +177,36 @@ private:
   dfcc_originst reinterpreted_origins(const exprt &expr);
 };
 
-/// While it lives, replaces the body of each function that DFCC does not
+/// While it lives, replaces the bodies of the functions that DFCC does not
 /// instrument (`dfcc_is_cprover_function_symbol`) and that a given program
-/// may call by a summary of its writes, so that inlining it into the copy
-/// that the inference works on is cheap:
-/// a tool may instrument every instruction of a loop with calls to such
-/// functions (for example Kani's aliasing checks), and inlining their bodies
-/// can then run out of memory. Their writes are not checked against a write
-/// set, but the objects they write must still be havocked, so the summary
-/// writes a nondeterministic value to:
-/// - each global the function or its callees may write, whole;
-/// - the whole object each pointer parameter it may write through points to;
-/// - its result, which may point to the objects its result may point to.
-/// A function that may write through a pointer the summary cannot name keeps
-/// its body, but the writes to the globals and objects of parameters that
-/// the summary does name are added in front of it: the inference does not
-/// see all writes of an inlined body (for example those through a pointer
-/// loaded from memory, see #9393), and keeping the body must not write less
-/// than a summary would. The bodies are restored on destruction.
+/// may call, so that inlining them into the copy that the inference works on
+/// is cheap: a tool may instrument every instruction of a loop with calls to
+/// such functions (for example Kani's aliasing checks), and inlining their
+/// bodies can then run out of memory. Their writes are not checked against a
+/// write set, but the objects they write must still be havocked.
+///
+/// The body of a function whose summary names all objects it may write is
+/// removed, so that inlining leaves its calls in place, and `apply` replaces
+/// each of these calls by writes of nondeterministic values to:
+/// - each global the function or its callees may write;
+/// - the whole object that each pointer argument points to that they may
+///   write through;
+/// - the lhs of the call, which may point to the objects the result may point
+///   to.
+/// These writes name the objects through the arguments of the call. Writing
+/// them through the parameters of the function, after inlining has assigned
+/// the arguments to them, would leave the inference with what its alias
+/// analysis knows about the parameters, which does not include what the
+/// address of a member of a variable points to.
+///
+/// A function whose summary does not name all of the objects it may write
+/// keeps its body, but writes to the globals and objects of parameters that
+/// the summary does name are added in front of it: the inference does not see
+/// all writes of an inlined body (for example those through a pointer loaded
+/// from memory, see #9393), and keeping the body must not write less than
+/// applying the summary would.
+///
+/// The bodies are restored on destruction.
 class dfcc_write_summary_bodiest
 {
 public:
@@ -219,8 +231,18 @@ public:
   dfcc_write_summary_bodiest &
   operator=(const dfcc_write_summary_bodiest &) = delete;
 
+  /// Replaces each call in \p program of a function whose body this removed
+  /// by the writes of its summary, see above.
+  /// \param [in,out] program: the program the functions have been inlined
+  ///   into
+  void apply(goto_programt &program);
+
 private:
   goto_functionst &goto_functions;
+  const namespacet &ns;
+  dfcc_write_summariest summaries;
+  /// The functions whose bodies this removed.
+  std::set<irep_idt> summarized;
   std::vector<std::pair<irep_idt, goto_programt>> saved;
 };
 

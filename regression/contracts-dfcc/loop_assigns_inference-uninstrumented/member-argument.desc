@@ -1,0 +1,20 @@
+CORE dfcc-only
+member-argument.c
+--dfcc main --apply-loop-contracts _ --no-standard-checks
+^EXIT=10$
+^SIGNAL=0$
+^\[loop.assertion.1\] .* s.a written through the address of a member: FAILURE$
+^\[main.assertion.1\] .* t.b written through the address of a member: FAILURE$
+^VERIFICATION FAILED$
+--
+^\[loop\.assigns\.\d+\] .*: FAILURE$
+--
+`__VERIFIER_write` writes what its parameter points to, and its write summary
+says so. The calls pass the address of a member of a local and of what a
+parameter points to. The loop assigns inference must havoc the object that the
+argument points to, but the alias analysis that it uses cannot name what the
+address of a member points to. The writes of the summary are therefore made
+through the address of the variable, or through the pointer whose target the
+member is part of, at the call, rather than through the parameter of the
+function. Otherwise the loop havocs neither s nor *t, and both assertions
+wrongly hold.

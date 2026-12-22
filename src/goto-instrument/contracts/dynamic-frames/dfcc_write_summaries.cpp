@@ -10,6 +10,7 @@ Author: Felipe R. Monteiro, felisous@amazon.com
 
 #include <util/byte_operators.h>
 #include <util/c_types.h>
+#include <util/expr_util.h>
 #include <util/namespace.h>
 #include <util/pointer_expr.h>
 #include <util/std_code.h>
@@ -21,6 +22,7 @@ Author: Felipe R. Monteiro, felisous@amazon.com
 #include "dfcc_is_cprover_symbol.h"
 
 #include <functional>
+#include <optional>
 
 /// \p type, or the type its tag names.
 static const typet &follow_tags(const typet &type, const namespacet &ns)
@@ -625,6 +627,40 @@ dfcc_originst dfcc_write_summariest::reinterpreted_origins(const exprt &expr)
   return result;
 }
 
+/// Appends to \p body a write of a nondeterministic value to the whole object
+/// that \p pointer points to, through a pointer to char, which the loop
+/// assigns inference widens to the whole object. If \p pointer is the address
+/// of a part of a variable, the write is through the address of the variable,
+/// and if it is the address of a part of what a pointer points to, through
+/// that pointer: the alias analysis that the inference uses cannot name what
+/// the address of a member points to.
+static void havoc_object(
+  const exprt &pointer,
+  const source_locationt &location,
+  goto_programt &body)
+{
+  exprt object_pointer = pointer;
+  const exprt &stripped = skip_typecast(pointer);
+  if(stripped.id() == ID_address_of)
+  {
+    const exprt *root = &to_address_of_expr(stripped).object();
+    while(root->id() == ID_member || root->id() == ID_index ||
+          root->id() == ID_byte_extract_little_endian ||
+          root->id() == ID_byte_extract_big_endian || root->id() == ID_typecast)
+    {
+      root = &root->operands().front();
+    }
+    if(root->id() == ID_symbol)
+      object_pointer = address_of_exprt{*root};
+    else if(root->id() == ID_dereference)
+      object_pointer = to_dereference_expr(*root).pointer();
+  }
+  const dereference_exprt target{typecast_exprt::conditional_cast(
+    object_pointer, pointer_type(char_type()))};
+  body.add(goto_programt::make_assignment(
+    target, side_effect_expr_nondett(target.type(), location), location));
+}
+
 /// Appends a write of a nondeterministic value to the object each pointer in
 /// the value of \p value points to. Returns false if it cannot find them all.
 static bool havoc_pointees(
@@ -637,15 +673,7 @@ static bool havoc_pointees(
   const typet &type = value.type();
   if(type.id() == ID_pointer)
   {
-    const typet &pointee = to_pointer_type(type).base_type();
-    const bool sized = pointee.id() != ID_empty && pointee.id() != ID_code &&
-                       !(pointee.id() == ID_struct_tag &&
-                         follow_tags(pointee, ns).get_bool(ID_incomplete));
-    const exprt pointer =
-      sized ? value : exprt(typecast_exprt(value, pointer_type(char_type())));
-    const dereference_exprt target(pointer);
-    body.add(goto_programt::make_assignment(
-      target, side_effect_expr_nondett(target.type(), location), location));
+    havoc_object(value, location, body);
     return true;
   }
   if(!summaries.has_pointers(type))
@@ -666,14 +694,18 @@ static bool havoc_pointees(
   return false;
 }
 
+/// The value of each parameter of a function, by its index: the parameter
+/// itself in the body of the function, or the argument at a call.
+using parameter_valuest = std::function<exprt(std::size_t)>;
+
 /// Appends to \p body a write of a nondeterministic value to each global
-/// and to each object of a parameter that \p summary, the summary of
-/// \p function, says the function may write.
+/// and to each object of a parameter that \p summary says its function may
+/// write, where \p parameter gives the values of the parameters.
 /// \return false if it cannot name all of the objects of the parameters,
 ///   in which case \p body has the writes to those that it can name
 static bool add_writes(
-  const goto_functiont &function,
   const dfcc_write_summaryt &summary,
+  const parameter_valuest &parameter,
   dfcc_write_summariest &summaries,
   const namespacet &ns,
   const source_locationt &location,
@@ -687,72 +719,52 @@ static bool add_writes(
   }
   bool complete = true;
   for(const auto i : summary.parameters)
-  {
-    INVARIANT(
-      i < function.parameter_identifiers.size(),
-      "summaries only name parameters of the function");
-    const symbol_exprt parameter =
-      ns.lookup(function.parameter_identifiers[i]).symbol_expr();
-    complete &= havoc_pointees(parameter, summaries, ns, location, body);
-  }
+    complete &= havoc_pointees(parameter(i), summaries, ns, location, body);
   return complete;
 }
 
-/// The summary body of \p id. Returns false if it should keep its body.
-static bool make_body(
-  const irep_idt &id,
-  const goto_functiont &function,
+/// A value of the result of a function with \p summary and \p return_type,
+/// which may point to the objects that the result may point to, where
+/// \p parameter gives the values of the parameters; or nothing if the
+/// summary cannot name those objects.
+static std::optional<exprt> result_value(
   const dfcc_write_summaryt &summary,
+  const typet &return_type,
+  const parameter_valuest &parameter,
   dfcc_write_summariest &summaries,
   const namespacet &ns,
-  goto_programt &body)
+  const source_locationt &location)
 {
-  if(summary.unknown)
-    return false;
-  const symbolt &symbol = ns.lookup(id);
-  const source_locationt &location = symbol.location;
-  if(!add_writes(function, summary, summaries, ns, location, body))
-    return false;
-  const typet &return_type = to_code_type(symbol.type).return_type();
-  if(return_type.id() != ID_empty)
+  exprt result = side_effect_expr_nondett(return_type, location);
+  if(return_type.id() == ID_pointer && !summary.result.unknown)
   {
-    exprt result = side_effect_expr_nondett(return_type, location);
-    if(return_type.id() == ID_pointer && !summary.result.unknown)
+    // Choose among the objects the result may point into.
+    std::vector<exprt> candidates;
+    for(const auto &global : summary.result.globals)
     {
-      // Choose among the objects the result may point into.
-      std::vector<exprt> candidates;
-      for(const auto &global : summary.result.globals)
-      {
-        candidates.push_back(typecast_exprt::conditional_cast(
-          address_of_exprt(ns.lookup(global).symbol_expr()), return_type));
-      }
-      for(const auto i : summary.result.parameters)
-      {
-        INVARIANT(
-          i < function.parameter_identifiers.size(),
-          "summaries only name parameters of the function");
-        const symbol_exprt parameter =
-          ns.lookup(function.parameter_identifiers[i]).symbol_expr();
-        if(parameter.type().id() != ID_pointer)
-          return false;
-        candidates.push_back(
-          typecast_exprt::conditional_cast(parameter, return_type));
-      }
-      for(const auto &candidate : candidates)
-      {
-        result = if_exprt(
-          side_effect_expr_nondett(bool_typet(), location), candidate, result);
-      }
+      candidates.push_back(typecast_exprt::conditional_cast(
+        address_of_exprt(ns.lookup(global).symbol_expr()), return_type));
     }
-    else if(summaries.has_pointers(return_type))
+    for(const auto i : summary.result.parameters)
     {
-      // A result whose pointers the summary cannot name.
-      return false;
+      const exprt value = parameter(i);
+      if(value.type().id() != ID_pointer)
+        return {};
+      candidates.push_back(
+        typecast_exprt::conditional_cast(value, return_type));
     }
-    body.add(goto_programt::make_set_return_value(result, location));
+    for(const auto &candidate : candidates)
+    {
+      result = if_exprt(
+        side_effect_expr_nondett(bool_typet(), location), candidate, result);
+    }
   }
-  body.add(goto_programt::make_end_function(location));
-  return true;
+  else if(summaries.has_pointers(return_type))
+  {
+    // A result whose pointers the summary cannot name.
+    return {};
+  }
+  return result;
 }
 
 /// The functions that DFCC does not instrument and that \p program may call.
@@ -790,33 +802,102 @@ dfcc_write_summary_bodiest::dfcc_write_summary_bodiest(
   goto_functionst &goto_functions,
   const goto_programt &program,
   const namespacet &ns)
-  : goto_functions(goto_functions)
+  : goto_functions(goto_functions), ns(ns), summaries(goto_functions, ns)
 {
   const std::vector<irep_idt> roots =
     uninstrumented_callees(goto_functions, program);
-  dfcc_write_summariest summaries{goto_functions, ns};
   summaries.compute(roots);
   for(const auto &id : roots)
   {
     goto_functiont &function = goto_functions.function_map.at(id);
     const dfcc_write_summaryt &summary = summaries[id];
-    goto_programt body;
-    if(!make_body(id, function, summary, summaries, ns, body))
+    const symbolt &symbol = ns.lookup(id);
+    const parameter_valuest parameter = [&](std::size_t i) -> exprt
     {
-      // The function keeps its body, but the inference may not see all of
-      // its writes, so add those that the summary knows of.
-      body.clear();
-      add_writes(
-        function, summary, summaries, ns, ns.lookup(id).location, body);
-      if(body.empty())
-        continue;
-      goto_programt original;
-      original.copy_from(function.body);
-      body.destructive_append(original);
-      body.update();
+      INVARIANT(
+        i < function.parameter_identifiers.size(),
+        "summaries only name parameters of the function");
+      return ns.lookup(function.parameter_identifiers[i]).symbol_expr();
+    };
+    goto_programt body;
+    const bool complete =
+      add_writes(summary, parameter, summaries, ns, symbol.location, body);
+    if(
+      !summary.unknown && complete &&
+      result_value(
+        summary,
+        to_code_type(symbol.type).return_type(),
+        parameter,
+        summaries,
+        ns,
+        symbol.location)
+        .has_value())
+    {
+      // Inlining leaves the calls of a function without a body in place, and
+      // `apply` replaces them.
+      summarized.insert(id);
+      saved.emplace_back(id, std::move(function.body));
+      function.body.clear();
+      continue;
     }
+    // The function keeps its body, but the inference may not see all of its
+    // writes, so add those that the summary knows of.
+    if(body.empty())
+      continue;
+    goto_programt original;
+    original.copy_from(function.body);
+    body.destructive_append(original);
+    body.update();
     saved.emplace_back(id, std::move(function.body));
     function.body = std::move(body);
+  }
+}
+
+void dfcc_write_summary_bodiest::apply(goto_programt &program)
+{
+  for(auto it = program.instructions.begin(); it != program.instructions.end();
+      ++it)
+  {
+    if(!it->is_function_call() || it->call_function().id() != ID_symbol)
+      continue;
+    const irep_idt &callee = to_symbol_expr(it->call_function()).identifier();
+    if(summarized.find(callee) == summarized.end())
+      continue;
+    const goto_functiont &function = goto_functions.function_map.at(callee);
+    const dfcc_write_summaryt &summary = summaries[callee];
+    const symbolt &symbol = ns.lookup(callee);
+    const source_locationt &location = symbol.location;
+    const exprt::operandst arguments = it->call_arguments();
+    const exprt lhs = it->call_lhs();
+    // The values that inlining gives the parameters.
+    const parameter_valuest parameter = [&](std::size_t i) -> exprt
+    {
+      INVARIANT(
+        i < function.parameter_identifiers.size(),
+        "summaries only name parameters of the function");
+      const typet &type = ns.lookup(function.parameter_identifiers[i]).type;
+      if(i < arguments.size())
+        return typecast_exprt::conditional_cast(arguments[i], type);
+      return side_effect_expr_nondett(type, location);
+    };
+    goto_programt writes;
+    add_writes(summary, parameter, summaries, ns, location, writes);
+    if(lhs.is_not_nil())
+    {
+      const auto value = result_value(
+        summary,
+        to_code_type(symbol.type).return_type(),
+        parameter,
+        summaries,
+        ns,
+        location);
+      CHECK_RETURN(value.has_value());
+      writes.add(goto_programt::make_assignment(
+        lhs, typecast_exprt::conditional_cast(*value, lhs.type()), location));
+    }
+    // Keep the instruction, which may be the target of a jump.
+    it->turn_into_skip();
+    program.destructive_insert(std::next(it), writes);
   }
 }
 

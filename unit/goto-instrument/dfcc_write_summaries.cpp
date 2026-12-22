@@ -11,10 +11,13 @@ Author: Michael Tautschnig
 #include <util/byte_operators.h>
 #include <util/c_types.h>
 #include <util/cprover_prefix.h>
+#include <util/message.h>
 #include <util/namespace.h>
 #include <util/pointer_expr.h>
 #include <util/std_code.h>
 #include <util/std_expr.h>
+
+#include <goto-programs/goto_inline.h>
 
 #include <goto-instrument/contracts/dynamic-frames/dfcc_write_summaries.h>
 #include <testing-utils/get_goto_model_from_c.h>
@@ -22,7 +25,6 @@ Author: Michael Tautschnig
 
 #include <algorithm>
 #include <functional>
-#include <optional>
 #include <utility>
 
 /// The summary of \p function in \p goto_model.
@@ -354,29 +356,65 @@ static bool is_symbol(const exprt &expr, const irep_idt &identifier)
          to_symbol_expr(expr).identifier() == identifier;
 }
 
+/// Whether \p program calls \p function.
+static bool calls(const goto_programt &program, const irep_idt &function)
+{
+  for(const auto &instruction : program.instructions)
+  {
+    if(
+      instruction.is_function_call() &&
+      is_symbol(instruction.call_function(), function))
+    {
+      return true;
+    }
+  }
+  return false;
+}
+
+/// The pointer that \p lhs writes through as a pointer to char, which the
+/// loop assigns inference widens to the whole object, or nil.
+static exprt char_pointer_of(const exprt &lhs)
+{
+  if(lhs.id() != ID_dereference)
+    return nil_exprt{};
+  const exprt &pointer = to_dereference_expr(lhs).pointer();
+  if(pointer.id() != ID_typecast || pointer.type() != pointer_type(char_type()))
+    return nil_exprt{};
+  return to_typecast_expr(pointer).op();
+}
+
+/// The body of `main` in the program \p code, after
+/// `dfcc_write_summary_bodiest` has replaced the calls of the functions whose
+/// bodies it removes.
+static goto_programt main_with_summaries(const std::string &code)
+{
+  goto_modelt goto_model = get_goto_model_from_c(code);
+  const namespacet ns{goto_model.symbol_table};
+  goto_programt program;
+  program.copy_from(goto_model.goto_functions.function_map.at("main").body);
+  dfcc_write_summary_bodiest summary_bodies{
+    goto_model.goto_functions, program, ns};
+  summary_bodies.apply(program);
+  return program;
+}
+
 /// The body that `dfcc_write_summary_bodiest` gives \p function in the
-/// program \p code, for inlining into `main`, or nothing if \p function keeps
-/// its body.
-static std::optional<goto_programt>
-summary_body_of(const std::string &code, const irep_idt &function)
+/// program \p code, for inlining into `main`.
+static goto_programt
+body_for_inlining(const std::string &code, const irep_idt &function)
 {
   goto_modelt goto_model = get_goto_model_from_c(code);
   const namespacet ns{goto_model.symbol_table};
   auto &function_map = goto_model.goto_functions.function_map;
-  const goto_programt &body = function_map.at(function).body;
-  goto_programt original;
-  original.copy_from(body);
   dfcc_write_summary_bodiest summary_bodies{
     goto_model.goto_functions, function_map.at("main").body, ns};
-  if(body.equals(original))
-    return {};
-  std::optional<goto_programt> result{std::in_place};
-  result->copy_from(body);
+  goto_programt result;
+  result.copy_from(function_map.at(function).body);
   return result;
 }
 
 TEST_CASE(
-  "Write summary bodies replace and restore the bodies",
+  "Write summary bodies remove and restore the bodies",
   "[core][goto-instrument][dfcc_write_summaries]")
 {
   goto_modelt goto_model = get_goto_model_from_c(
@@ -408,30 +446,38 @@ TEST_CASE(
   user.copy_from(function_map.at("user").body);
 
   {
-    // The functions that the body of `loop` may call, directly or through
-    // `user` or `__VERIFIER_unknown`, are summarized.
+    goto_programt program;
+    program.copy_from(function_map.at("loop").body);
     dfcc_write_summary_bodiest summary_bodies{
-      goto_model.goto_functions, function_map.at("loop").body, ns};
-    const goto_programt &summary = function_map.at("__VERIFIER_record").body;
-    REQUIRE(summary.instructions.size() == 2);
-    REQUIRE(assigns(
-      summary,
-      [](const exprt &lhs)
-      {
-        return lhs.id() == ID_dereference &&
-               is_symbol(
-                 to_dereference_expr(lhs).pointer(), "__VERIFIER_record::p");
-      }));
-    REQUIRE(summary.instructions.back().is_end_function());
+      goto_model.goto_functions, program, ns};
+    // The functions that `program` may call, directly or through `user` or
+    // `__VERIFIER_unknown`, and whose summaries name what they write, lose
+    // their bodies, so that inlining leaves their calls in place.
+    REQUIRE_FALSE(function_map.at("__VERIFIER_record").body_available());
+    // This includes a function that `program` calls only through a function
+    // that keeps its body.
+    REQUIRE_FALSE(function_map.at("__VERIFIER_leaf").body_available());
     // A function that may write through a pointer the summary cannot name,
     // and a function DFCC instruments, keep their bodies.
     REQUIRE(function_map.at("__VERIFIER_unknown").body.equals(unknown));
     REQUIRE(function_map.at("user").body.equals(user));
-    // A function that `loop` calls only through a function that keeps its
-    // body is summarized as well.
-    REQUIRE_FALSE(function_map.at("__VERIFIER_leaf").body.equals(leaf));
-    // A function that `loop` cannot call keeps its body.
+    // A function that `program` cannot call keeps its body.
     REQUIRE(function_map.at("__VERIFIER_uncalled").body.equals(uncalled));
+
+    // After inlining, `apply` replaces the calls that remain by writes.
+    null_message_handlert null_message_handler;
+    goto_program_inline(
+      goto_model.goto_functions, program, ns, null_message_handler);
+    REQUIRE(calls(program, "__VERIFIER_record"));
+    REQUIRE(calls(program, "__VERIFIER_leaf"));
+    summary_bodies.apply(program);
+    REQUIRE_FALSE(calls(program, "__VERIFIER_record"));
+    REQUIRE_FALSE(calls(program, "__VERIFIER_leaf"));
+    // `__VERIFIER_record(p)` in `user` writes what `p` points to.
+    REQUIRE(assigns(
+      program,
+      [](const exprt &lhs)
+      { return is_symbol(char_pointer_of(lhs), "user::p"); }));
   }
 
   REQUIRE(function_map.at("__VERIFIER_record").body.equals(record));
@@ -451,121 +497,154 @@ TEST_CASE(
   original.copy_from(get_goto_model_from_c(code)
                        .goto_functions.function_map.at("__VERIFIER_mixed")
                        .body);
-  const auto body = summary_body_of(code, "__VERIFIER_mixed");
-  REQUIRE(body.has_value());
+  const goto_programt body = body_for_inlining(code, "__VERIFIER_mixed");
   // A write through `p`, followed by the original body.
-  REQUIRE(body->instructions.size() == original.instructions.size() + 1);
-  REQUIRE(body->instructions.front().is_assign());
-  const exprt &lhs = body->instructions.front().assign_lhs();
-  REQUIRE(lhs.id() == ID_dereference);
-  REQUIRE(is_symbol(to_dereference_expr(lhs).pointer(), "__VERIFIER_mixed::p"));
+  REQUIRE(body.instructions.size() == original.instructions.size() + 1);
+  REQUIRE(body.instructions.front().is_assign());
+  REQUIRE(is_symbol(
+    char_pointer_of(body.instructions.front().assign_lhs()),
+    "__VERIFIER_mixed::p"));
   goto_programt rest;
-  rest.copy_from(*body);
+  rest.copy_from(body);
   rest.instructions.pop_front();
   REQUIRE(rest.equals(original));
 }
 
 TEST_CASE(
-  "Write summary bodies havoc the objects the function may write",
+  "Write summaries at calls write the objects the function may write",
   "[core][goto-instrument][dfcc_write_summaries]")
 {
+  const std::string types = "struct T { int a; int b; };\n";
+  const std::string write = "void __VERIFIER_w(int *p) { *p = 1; }\n";
+
   SECTION("Through the pointers in a struct passed by value")
   {
-    const auto body = summary_body_of(
+    const goto_programt program = main_with_summaries(
       "struct S { int *p; };\n"
       "void __VERIFIER_s(struct S s) { *s.p = 1; }\n"
-      "void main() { struct S s; __VERIFIER_s(s); }\n",
-      "__VERIFIER_s");
-    REQUIRE(body.has_value());
+      "void main() { struct S s; __VERIFIER_s(s); }\n");
+    REQUIRE_FALSE(calls(program, "__VERIFIER_s"));
     REQUIRE(assigns(
-      *body,
+      program,
       [](const exprt &lhs)
       {
-        if(lhs.id() != ID_dereference)
-          return false;
-        const exprt &pointer = to_dereference_expr(lhs).pointer();
+        const exprt pointer = char_pointer_of(lhs);
         return pointer.id() == ID_member &&
                to_member_expr(pointer).get_component_name() == "p" &&
-               is_symbol(to_member_expr(pointer).compound(), "__VERIFIER_s::s");
+               is_symbol(to_member_expr(pointer).compound(), "main::1::s");
       }));
   }
 
-  SECTION("Through a pointer to void, as bytes")
+  SECTION("Through a pointer to void")
   {
-    const auto body = summary_body_of(
-      "void __VERIFIER_v(void *p) { " CPROVER_PREFIX
-      "havoc_object(p); }\n"
-      "void main() { int x; __VERIFIER_v(&x); }\n",
-      "__VERIFIER_v");
-    REQUIRE(body.has_value());
+    const goto_programt program =
+      main_with_summaries("void __VERIFIER_v(void *p) { " CPROVER_PREFIX
+                          "havoc_object(p); }\n"
+                          "void main() { int x; __VERIFIER_v(&x); }\n");
+    REQUIRE_FALSE(calls(program, "__VERIFIER_v"));
     REQUIRE(assigns(
-      *body,
+      program,
       [](const exprt &lhs)
       {
-        if(lhs.id() != ID_dereference)
-          return false;
-        const exprt &pointer = to_dereference_expr(lhs).pointer();
-        return pointer.id() == ID_typecast &&
-               pointer.type() == pointer_type(char_type()) &&
-               is_symbol(to_typecast_expr(pointer).op(), "__VERIFIER_v::p");
+        const exprt pointer = char_pointer_of(lhs);
+        return pointer.id() == ID_address_of &&
+               is_symbol(to_address_of_expr(pointer).object(), "main::1::x");
       }));
+  }
+
+  SECTION("Through the address of a member of a variable")
+  {
+    // The whole variable, as the alias analysis of the inference cannot name
+    // what `&s.b` points to.
+    const goto_programt program = main_with_summaries(
+      types + write + "void main() { struct T s; __VERIFIER_w(&s.b); }\n");
+    REQUIRE_FALSE(calls(program, "__VERIFIER_w"));
+    REQUIRE(assigns(
+      program,
+      [](const exprt &lhs)
+      {
+        const exprt pointer = char_pointer_of(lhs);
+        return pointer.id() == ID_address_of &&
+               is_symbol(to_address_of_expr(pointer).object(), "main::1::s");
+      }));
+  }
+
+  SECTION("Through the address of a member of what a pointer points to")
+  {
+    const goto_programt program = main_with_summaries(
+      types + write +
+      "void main() { struct T s; struct T *q = &s; __VERIFIER_w(&q->b); }\n");
+    REQUIRE_FALSE(calls(program, "__VERIFIER_w"));
+    REQUIRE(assigns(
+      program,
+      [](const exprt &lhs)
+      { return is_symbol(char_pointer_of(lhs), "main::1::q"); }));
   }
 }
 
 TEST_CASE(
-  "Write summary bodies return what the result may point to",
+  "Write summaries at calls return what the result may point to",
   "[core][goto-instrument][dfcc_write_summaries]")
 {
-  SECTION("A choice among a parameter and a global")
+  SECTION("A choice among an argument and a global")
   {
-    const auto body = summary_body_of(
+    const goto_programt program = main_with_summaries(
       "int g;\n"
       "int *__VERIFIER_r(int *p, int n) { return n ? p : &g; }\n"
-      "void main() { int x; __VERIFIER_r(&x, 1); }\n",
-      "__VERIFIER_r");
-    REQUIRE(body.has_value());
-    const auto set_return_value = std::find_if(
-      body->instructions.begin(),
-      body->instructions.end(),
-      [](const goto_programt::instructiont &instruction)
-      { return instruction.is_set_return_value(); });
-    REQUIRE(set_return_value != body->instructions.end());
+      "void main() { int x; int *r = __VERIFIER_r(&x, 1); }\n");
+    REQUIRE_FALSE(calls(program, "__VERIFIER_r"));
+    const auto assignment = std::find_if(
+      program.instructions.begin(),
+      program.instructions.end(),
+      [](const goto_programt::instructiont &instruction) {
+        return instruction.is_assign() &&
+               instruction.assign_rhs().id() == ID_if;
+      });
+    REQUIRE(assignment != program.instructions.end());
     // A chain of nondeterministic choices among the candidates, ending in an
     // unconstrained pointer.
-    bool returns_p = false;
+    bool returns_x = false;
     bool returns_g = false;
-    const exprt *value = &set_return_value->return_value();
+    const exprt *value = &assignment->assign_rhs();
     while(value->id() == ID_if)
     {
       const exprt &candidate = to_if_expr(*value).true_case();
-      returns_p |= is_symbol(candidate, "__VERIFIER_r::p");
+      returns_x |=
+        candidate.id() == ID_address_of &&
+        is_symbol(to_address_of_expr(candidate).object(), "main::1::x");
       returns_g |= candidate.id() == ID_address_of &&
                    is_symbol(to_address_of_expr(candidate).object(), "g");
       value = &to_if_expr(*value).false_case();
     }
-    REQUIRE(returns_p);
+    REQUIRE(returns_x);
     REQUIRE(returns_g);
     REQUIRE(can_cast_expr<side_effect_expr_nondett>(*value));
   }
 
   SECTION("Not a pointer in a struct passed by value")
   {
-    const auto body = summary_body_of(
+    const std::string code =
       "struct S { int *p; };\n"
       "int *__VERIFIER_m(struct S s) { return s.p; }\n"
-      "void main() { struct S s; __VERIFIER_m(s); }\n",
-      "__VERIFIER_m");
-    REQUIRE_FALSE(body.has_value());
+      "void main() { struct S s; __VERIFIER_m(s); }\n";
+    REQUIRE(calls(main_with_summaries(code), "__VERIFIER_m"));
+    REQUIRE(body_for_inlining(code, "__VERIFIER_m")
+              .equals(get_goto_model_from_c(code)
+                        .goto_functions.function_map.at("__VERIFIER_m")
+                        .body));
   }
 
   SECTION("Not a struct that contains pointers")
   {
-    const auto body = summary_body_of(
+    const std::string code =
       "struct S { int *p; };\n"
       "struct S __VERIFIER_t(int *p) { struct S s; s.p = p; return s; }\n"
-      "void main() { int x; __VERIFIER_t(&x); }\n",
-      "__VERIFIER_t");
-    REQUIRE_FALSE(body.has_value());
+      "void main() { int x; __VERIFIER_t(&x); }\n";
+    REQUIRE(calls(main_with_summaries(code), "__VERIFIER_t"));
+    REQUIRE(body_for_inlining(code, "__VERIFIER_t")
+              .equals(get_goto_model_from_c(code)
+                        .goto_functions.function_map.at("__VERIFIER_t")
+                        .body));
   }
 }
 
