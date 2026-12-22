@@ -1,0 +1,22 @@
+CORE gcc-only no-new-smt
+main.c
+--arch arm --unwind 2 --no-unwinding-assertions
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 37 returns the old value: SUCCESS$
+^\[main\.assertion\.2\] line 38 adds unless equal: SUCCESS$
+^\[main\.assertion\.3\] line 39 returns the value: SUCCESS$
+^\[main\.assertion\.4\] line 40 does not add if equal: SUCCESS$
+^\[main\.assertion\.5\] line 52 plain store: SUCCESS$
+^\[main\.assertion\.6\] line 53 status matches the store: SUCCESS$
+^\[main\.assertion\.7\] line 55 store-exclusive succeeds: FAILURE$
+^\[main\.assertion\.8\] line 56 store-exclusive fails: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+approximating inline assembly
+--
+The statements are interpreted. The program, built without __CPROVER__ by
+arm-linux-gnueabihf-gcc -O2 (-marm and -mthumb), passes on qemu-arm, where the
+store-exclusive after the plain store succeeds; the architecture permits it to
+fail.
