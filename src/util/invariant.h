@@ -388,8 +388,8 @@ CBMC_NORETURN void report_invariant_failure(
     file,
     function,
     line,
-    reason,
     condition,
+    reason,
     detail::assemble_diagnostics(std::forward<Diagnostics>(diagnostics)...));
 }
 
