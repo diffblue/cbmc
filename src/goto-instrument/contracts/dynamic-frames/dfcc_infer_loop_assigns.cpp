@@ -455,15 +455,16 @@ void dfcc_infer_loop_assigns_for_function(
   auto malloc_body = goto_functions.function_map.extract(irep_idt("malloc"));
   auto free_body = goto_functions.function_map.extract(irep_idt("free"));
 
+  // Make the write set arguments of the calls match the parameters of their
+  // callees, see `write_set_argumentst`. This comes first, as the write
+  // summaries map the parameters of a callee onto the arguments of a call.
+  write_set_argumentst write_set_arguments(
+    goto_functions, goto_function_copy.body, write_set_type, ns);
+
   // Replace the bodies of the functions that DFCC does not instrument by
   // summaries of their writes, see `dfcc_write_summary_bodiest`.
   dfcc_write_summary_bodiest summary_bodies{
     goto_functions, goto_function_copy.body, ns};
-
-  // Make the write set arguments of the calls match the parameters of their
-  // callees, see `write_set_argumentst`.
-  write_set_argumentst write_set_arguments(
-    goto_functions, goto_function_copy.body, write_set_type, ns);
 
   // Inline all function calls in goto_function_copy; this is best-effort
   // inlining, we can safely ignore warnings here.
