@@ -101,7 +101,8 @@ inductiveness_resultt inductiveness_check(
   const solver_optionst &solver_options,
   const namespacet &ns,
   std::vector<propertyt> &properties,
-  std::size_t property_index)
+  std::size_t property_index,
+  bool search_after_drop)
 {
   const auto frame_map = build_frame_map(frames);
   auto &property = properties[property_index];
@@ -242,10 +243,14 @@ inductiveness_resultt inductiveness_check(
     propagate(
       frames, work, address_taken, solver_options.verbose, ns, propagator);
 
-    // did we drop anything?
-    if(!dropped.empty())
+    // Did we drop anything? Unless asked to look for a counterexample on the
+    // remaining paths, stop here.
+    if(!dropped.empty() && !search_after_drop)
       return inductiveness_resultt::step_case_fail(std::move(dropped.front()));
   }
+
+  if(!dropped.empty())
+    return inductiveness_resultt::step_case_fail(std::move(dropped.front()));
 
   // done, saturated
   return inductiveness_resultt::inductive();

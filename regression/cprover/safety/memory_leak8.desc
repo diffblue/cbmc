@@ -1,0 +1,12 @@
+CORE
+memory_leak8.c
+--inline --memory-leak-check --no-safety --verbose
+^EXIT=0$
+^SIGNAL=0$
+^\[__CPROVER__start\.memory-leak\.1\] dynamically allocated memory never freed: SUCCESS$
+--
+^Doing .*tracked_object.* iteration 2$
+--
+The tracked object is NULL before the first allocation. The leak property
+must be proven without generalization, i.e., in the first iteration: its
+proof obligation must not be propagated into the loop.
