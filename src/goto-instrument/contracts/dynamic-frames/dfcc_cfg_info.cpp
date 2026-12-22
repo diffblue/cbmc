@@ -432,15 +432,8 @@ static dfcc_loop_infot gen_dfcc_loop_info(
   // to it through pointers are checked against the write set (and fail), which
   // is sound.
   {
-    std::unordered_set<irep_idt> declared_in_loop;
-    const auto &loop_instructions = loop_nesting_graph[loop_id].instructions;
-    for(auto it = goto_function.body.instructions.begin();
-        it != goto_function.body.instructions.end();
-        ++it)
-    {
-      if(it->is_decl() && loop_instructions.contains(it))
-        declared_in_loop.insert(it->decl_symbol().get_identifier());
-    }
+    const auto declared_in_loop =
+      gen_loop_declared_set(loop_nesting_graph[loop_id]);
     for(auto it = loop_tracked.begin(); it != loop_tracked.end();)
     {
       if(declared_in_loop.find(*it) == declared_in_loop.end())

@@ -26,6 +26,11 @@ std::unordered_set<irep_idt> gen_loop_locals_set(
   goto_functiont &goto_function,
   const dfcc_loop_nesting_graph_nodet &loop);
 
+/// Collect the identifiers of the variables declared inside `loop`, i.e.,
+/// those that have a DECL instruction in `loop`.
+std::unordered_set<irep_idt>
+gen_loop_declared_set(const dfcc_loop_nesting_graph_nodet &loop);
+
 /// \brief Infer assigns clause targets for loops in `goto_function` from their
 /// instructions and an alias analysis at the function level (with inlining),
 /// and store the result in `inferred_loop_assigns_map`, a map from loop

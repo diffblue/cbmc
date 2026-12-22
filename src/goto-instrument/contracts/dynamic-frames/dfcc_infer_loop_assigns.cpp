@@ -212,21 +212,16 @@ std::unordered_set<irep_idt> gen_loop_locals_set(
   goto_functiont &goto_function,
   const dfcc_loop_nesting_graph_nodet &loop_node)
 {
-  std::unordered_set<irep_idt> loop_locals;
-
   const auto &loop = loop_node.instructions;
+
+  std::unordered_set<irep_idt> loop_locals = gen_loop_declared_set(loop_node);
 
   // The variables declared outside the loop.
   std::unordered_set<irep_idt> declared_outside;
   Forall_goto_program_instructions(i_it, goto_function.body)
   {
-    if(!i_it->is_decl())
-      continue;
-    const auto &id = i_it->decl_symbol().get_identifier();
-    if(loop.contains(i_it))
-      loop_locals.insert(id);
-    else
-      declared_outside.insert(id);
+    if(i_it->is_decl() && !loop.contains(i_it))
+      declared_outside.insert(i_it->decl_symbol().get_identifier());
   }
 
   // The variables declared outside the loop that are used inside and outside
@@ -282,16 +277,14 @@ std::unordered_set<irep_idt> gen_loop_locals_set(
   return loop_locals;
 }
 
-/// The variables declared inside \p loop.
-static std::unordered_set<irep_idt> declared_in_loop(
-  goto_functiont &goto_function,
-  const dfcc_loop_nesting_graph_nodet &loop)
+std::unordered_set<irep_idt>
+gen_loop_declared_set(const dfcc_loop_nesting_graph_nodet &loop)
 {
   std::unordered_set<irep_idt> result;
-  Forall_goto_program_instructions(i_it, goto_function.body)
+  for(const auto &target : loop.instructions)
   {
-    if(i_it->is_decl() && loop.instructions.contains(i_it))
-      result.insert(i_it->decl_symbol().get_identifier());
+    if(target->is_decl())
+      result.insert(target->decl_symbol().get_identifier());
   }
   return result;
 }
@@ -354,7 +347,6 @@ find_symbol_identifiers(const goto_programt &src)
 /// function_call instructions.
 static assignst dfcc_infer_loop_assigns_for_loop(
   const local_may_aliast &local_may_alias,
-  goto_functiont &goto_function,
   const dfcc_loop_nesting_graph_nodet &loop,
   const std::unordered_set<irep_idt> &original_loop_locals,
   const std::unordered_set<irep_idt> &candidate_targets,
@@ -369,8 +361,7 @@ static assignst dfcc_infer_loop_assigns_for_loop(
   // function (which include the locals of the inlined callees), and the loop
   // locals of the original function, computed before inlining so that they
   // are the same as those that instrumentation uses (see `dfcc_cfg_infot`).
-  std::unordered_set<irep_idt> loop_locals =
-    declared_in_loop(goto_function, loop);
+  std::unordered_set<irep_idt> loop_locals = gen_loop_declared_set(loop);
   loop_locals.insert(original_loop_locals.begin(), original_loop_locals.end());
 
   // widen or drop targets that depend on loop-locals or are non-constant,
@@ -1291,7 +1282,6 @@ void dfcc_infer_loop_assigns_for_function(
 
       inferred_loop_assigns_map[loop_number] = dfcc_infer_loop_assigns_for_loop(
         local_may_alias,
-        goto_function_copy,
         inlined_loop,
         original_loop_locals[loop_number],
         candidate_targets,
