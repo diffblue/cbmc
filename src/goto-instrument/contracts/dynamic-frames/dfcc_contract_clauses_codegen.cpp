@@ -38,6 +38,39 @@ dfcc_contract_clauses_codegent::dfcc_contract_clauses_codegent(
 {
 }
 
+/// Throws an invalid_input_exceptiont if \p program, the code generated
+/// for an assigns or frees clause after inlining the functions called in its
+/// conditions, has a loop. The error names the function that the loop comes
+/// from; \p clause is the kind of clause.
+static void check_loop_free(
+  const goto_programt &program,
+  const std::string &clause,
+  const namespacet &ns,
+  messaget &log)
+{
+  if(is_loop_free(program, ns, log))
+    return;
+
+  for(const auto &instruction : program.instructions)
+  {
+    if(instruction.is_backwards_goto())
+    {
+      const source_locationt &location = instruction.source_location();
+      throw invalid_source_file_exceptiont{
+        "Function " + id2string(location.get_function()) +
+          ", called in the condition of a conditional target of " + clause +
+          " clause, contains a loop.\nPlease unwind this loop before "
+          "applying contracts.",
+        location};
+    }
+  }
+
+  throw invalid_input_exceptiont{
+    "The code for " + clause +
+    " clause contains a loop.\nPlease unwind loops in the functions called "
+    "in its conditions before applying contracts."};
+}
+
 void dfcc_contract_clauses_codegent::gen_spec_assigns_instructions(
   const irep_idt &language_mode,
   const exprt::operandst &assigns_clause,
@@ -60,10 +93,7 @@ void dfcc_contract_clauses_codegent::gen_spec_assigns_instructions(
   // inline resulting program and check for loops
   inline_and_check_warnings(dest);
   dest.update();
-  PRECONDITION_WITH_DIAGNOSTICS(
-    is_loop_free(dest, ns, log),
-    "loops in assigns clause specification functions must be unwound before "
-    "contracts instrumentation");
+  check_loop_free(dest, "an assigns", ns, log);
 }
 
 void dfcc_contract_clauses_codegent::gen_spec_frees_instructions(
@@ -87,10 +117,7 @@ void dfcc_contract_clauses_codegent::gen_spec_frees_instructions(
 
   // inline resulting program and check for loops
   inline_and_check_warnings(dest);
-  PRECONDITION_WITH_DIAGNOSTICS(
-    is_loop_free(dest, ns, log),
-    "loops in assigns clause specification functions must be unwound before "
-    "contracts instrumentation");
+  check_loop_free(dest, "a frees", ns, log);
 }
 
 void dfcc_contract_clauses_codegent::encode_assignable_target_group(
