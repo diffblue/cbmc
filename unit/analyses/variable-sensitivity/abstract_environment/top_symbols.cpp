@@ -13,6 +13,8 @@
 #include <util/arith_tools.h>
 #include <util/bitvector_types.h>
 
+#include <goto-programs/goto_program.h>
+
 #include <analyses/variable-sensitivity/abstract_environment.h>
 #include <analyses/variable-sensitivity/constant_abstract_value.h>
 #include <analyses/variable-sensitivity/variable_sensitivity_object_factory.h>
@@ -57,6 +59,43 @@ SCENARIO(
       REQUIRE(
         std::find(modified.begin(), modified.end(), x.identifier()) !=
         modified.end());
+    }
+  }
+
+  GIVEN("an environment that does not contain x, which is therefore top")
+  {
+    abstract_environmentt other{object_factory};
+    other.make_top();
+    other.assign(y, value3, ns);
+    REQUIRE(other.eval(x, ns)->is_top());
+
+    goto_programt program;
+    const goto_programt::const_targett location =
+      program.add(goto_programt::make_skip());
+
+    WHEN("it is merged into one in which x is 2")
+    {
+      abstract_environmentt merged{start};
+      const bool modified = merged.merge(other, location, widen_modet::no);
+
+      THEN("x is top in the result, and y is unchanged")
+      {
+        REQUIRE(modified);
+        REQUIRE(merged.eval(x, ns)->is_top());
+        REQUIRE(merged.eval(y, ns)->to_constant() == from_integer(3, type));
+      }
+    }
+
+    WHEN("one in which x is 2 is merged into it")
+    {
+      abstract_environmentt merged{other};
+      const bool modified = merged.merge(start, location, widen_modet::no);
+
+      THEN("x stays top")
+      {
+        REQUIRE(!modified);
+        REQUIRE(merged.eval(x, ns)->is_top());
+      }
     }
   }
 }

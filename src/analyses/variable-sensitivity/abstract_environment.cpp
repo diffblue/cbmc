@@ -378,6 +378,19 @@ bool abstract_environmentt::merge(
     map.replace(entry.k, merge_result.object);
   }
 
+  // A symbol that is not in env.map is top in env, e.g., after a write
+  // through a pointer that may point anywhere (see havoc), so that it is top
+  // in the result as well.
+  std::vector<map_keyt> top_in_env;
+  for(const auto &entry : map.get_delta_view(env.map, false))
+  {
+    if(!entry.is_in_both_maps())
+      top_in_env.push_back(entry.k);
+  }
+  for(const auto &key : top_in_env)
+    map.erase(key);
+  modified |= !top_in_env.empty();
+
   return modified;
 }
 
