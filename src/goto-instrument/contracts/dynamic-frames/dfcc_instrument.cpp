@@ -466,12 +466,8 @@ void dfcc_instrumentt::instrument_goto_function(
     cfg_info,
     function_pointer_contracts);
 
-  // Recalculate the numbers of this function only. Renumbering the whole
-  // program after each function costs time quadratic in the number of
-  // functions. Each body that DFCC creates or changes is renumbered when
-  // DFCC has finished changing it, so the other bodies keep valid numbers.
-  // dfcct::transform_goto_model renumbers the whole program after loading
-  // the DFCC library and at the end.
+  // Recalculate the numbers of this function only, which keeps the
+  // numbering invariant documented with dfcct::transform_goto_model.
   goto_model.goto_functions.update(body);
 
   if(loop_contract_config.apply_loop_contracts)

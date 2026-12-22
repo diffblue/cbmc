@@ -358,7 +358,8 @@ void dfcct::link_model_and_load_dfcc_library()
 
   // The library functions are numbered from 0 in each function. Number the
   // whole program once; from here on, each body that DFCC creates or changes
-  // is renumbered when DFCC has finished changing it.
+  // is renumbered when DFCC has finished changing it, see the documentation
+  // of transform_goto_model.
   goto_model.goto_functions.update();
 }
 
@@ -542,7 +543,7 @@ void dfcct::transform_goto_model()
   link_model_and_load_dfcc_library();
 
   // From here on, check after each stage the numbering invariant
-  // documented in dfcc_instrumentt::instrument_goto_function.
+  // documented with dfcct::transform_goto_model in dfcc.h.
   lift_memory_predicates();
   check_numbering("lift_memory_predicates");
   instrument_harness_function();
