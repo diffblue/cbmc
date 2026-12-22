@@ -54,25 +54,6 @@ depends_on(const exprt &expr, std::unordered_set<irep_idt> identifiers)
   return false;
 }
 
-/// Turns the assignments to `__CPROVER_dead_object` into SKIP instructions.
-static void remove_dead_object_assignment(goto_functiont &goto_function)
-{
-  Forall_goto_program_instructions(i_it, goto_function.body)
-  {
-    if(i_it->is_assign())
-    {
-      auto &lhs = i_it->assign_lhs();
-
-      if(
-        lhs.id() == ID_symbol &&
-        to_symbol_expr(lhs).identifier() == CPROVER_PREFIX "dead_object")
-      {
-        i_it->turn_into_skip();
-      }
-    }
-  }
-}
-
 /// Adds to \p gen the identifiers of \p candidates that \p instruction reads,
 /// and to \p kill those whose whole value it overwrites (or whose lifetime it
 /// starts or ends). A write to a part of a variable (e.g. `x.f = e`) does not
@@ -1010,6 +991,23 @@ private:
 
 /// Remove assignments to `__CPROVER_dead_object` to avoid aliasing all targets
 /// that are assigned to `__CPROVER_dead_object`.
+static void remove_dead_object_assignment(goto_functiont &goto_function)
+{
+  Forall_goto_program_instructions(i_it, goto_function.body)
+  {
+    if(i_it->is_assign())
+    {
+      auto &lhs = i_it->assign_lhs();
+
+      if(
+        lhs.id() == ID_symbol &&
+        to_symbol_expr(lhs).identifier() == CPROVER_PREFIX "dead_object")
+      {
+        i_it->turn_into_skip();
+      }
+    }
+  }
+}
 
 /// Whether the first parameter of \p code_type is the write set that DFCC adds
 /// to the functions it instruments, see dfcc_utilst::add_parameter. This
