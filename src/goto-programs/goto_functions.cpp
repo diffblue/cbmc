@@ -18,6 +18,8 @@ Date: June 2003
 #include <util/symbol.h>
 
 #include <algorithm>
+#include <utility>
+#include <vector>
 
 void goto_functionst::compute_location_numbers()
 {
@@ -150,15 +152,52 @@ void goto_functionst::validate(const namespacet &ns, const validation_modet vm)
   }
 }
 
+namespace
+{
+/// The location numbers of one function body, see
+/// goto_functionst::validate_numbering
+struct location_number_ranget
+{
+  unsigned first;
+  unsigned last;
+  irep_idt function_id;
+};
+} // namespace
+
+/// Checks that no two of \p ranges overlap.
+static void validate_location_number_ranges(
+  std::vector<location_number_ranget> ranges,
+  const validation_modet vm)
+{
+  std::sort(
+    ranges.begin(),
+    ranges.end(),
+    [](const location_number_ranget &a, const location_number_ranget &b)
+    {
+      return a.first != b.first
+               ? a.first < b.first
+               : id2string(a.function_id) < id2string(b.function_id);
+    });
+
+  // After sorting by the first number, an overlap shows between neighbours
+  for(std::size_t i = 1; i < ranges.size(); ++i)
+  {
+    const location_number_ranget &previous = ranges[i - 1];
+    const location_number_ranget &next = ranges[i];
+    DATA_CHECK_WITH_DIAGNOSTICS(
+      vm,
+      previous.last < next.first,
+      "the location numbers of functions " + id2string(previous.function_id) +
+        " and " + id2string(next.function_id) + " overlap",
+      "function " + id2string(previous.function_id) + " has location numbers " +
+        std::to_string(previous.first) + " to " + std::to_string(previous.last),
+      "function " + id2string(next.function_id) + " has location numbers " +
+        std::to_string(next.first) + " to " + std::to_string(next.last));
+  }
+}
+
 void goto_functionst::validate_numbering(const validation_modet vm) const
 {
-  struct location_number_ranget
-  {
-    unsigned first;
-    unsigned last;
-    irep_idt function_id;
-  };
-
   std::vector<location_number_ranget> ranges;
 
   for(const auto &entry : function_map)
@@ -198,28 +237,5 @@ void goto_functionst::validate_numbering(const validation_modet vm) const
       {body.instructions.front().location_number, last, function_id});
   }
 
-  std::sort(
-    ranges.begin(),
-    ranges.end(),
-    [](const location_number_ranget &a, const location_number_ranget &b)
-    {
-      return a.first != b.first
-               ? a.first < b.first
-               : id2string(a.function_id) < id2string(b.function_id);
-    });
-
-  for(std::size_t i = 1; i < ranges.size(); ++i)
-  {
-    const location_number_ranget &previous = ranges[i - 1];
-    const location_number_ranget &next = ranges[i];
-    DATA_CHECK_WITH_DIAGNOSTICS(
-      vm,
-      previous.last < next.first,
-      "the location numbers of functions " + id2string(previous.function_id) +
-        " and " + id2string(next.function_id) + " overlap",
-      "function " + id2string(previous.function_id) + " has location numbers " +
-        std::to_string(previous.first) + " to " + std::to_string(previous.last),
-      "function " + id2string(next.function_id) + " has location numbers " +
-        std::to_string(next.first) + " to " + std::to_string(next.last));
-  }
+  validate_location_number_ranges(std::move(ranges), vm);
 }

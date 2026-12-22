@@ -772,15 +772,22 @@ void goto_programt::compute_incoming_edges()
   }
 }
 
-void goto_programt::validate_numbering(const validation_modet vm) const
+/// The text by which the diagnostics of goto_programt::validate_numbering
+/// identify \p instruction
+static std::string
+describe_for_numbering(const goto_programt::instructiont &instruction)
 {
-  using const_target_sett =
-    std::unordered_set<const_targett, const_target_hash>;
+  return "location number " + std::to_string(instruction.location_number);
+}
 
-  const auto describe = [](const instructiont &instruction)
-  { return "location number " + std::to_string(instruction.location_number); };
-
-  // Location numbers, see compute_location_numbers
+/// Checks the location numbers of \p program, see
+/// goto_programt::compute_location_numbers: they strictly increase along the
+/// instructions, gaps are allowed.
+static void validate_location_numbers(
+  const goto_programt &program,
+  const validation_modet vm)
+{
+  const auto &instructions = program.instructions;
   for(auto it = instructions.begin(); it != instructions.end(); ++it)
   {
     const auto next = std::next(it);
@@ -788,10 +795,20 @@ void goto_programt::validate_numbering(const validation_modet vm) const
       vm,
       next == instructions.end() || it->location_number < next->location_number,
       "location numbers must strictly increase along the instructions",
-      describe(*it) + " is followed by " + describe(*next));
+      describe_for_numbering(*it) + " is followed by " +
+        describe_for_numbering(*next));
   }
+}
 
-  // Target numbers, see compute_target_numbers
+/// Checks the target numbers of \p program, see
+/// goto_programt::compute_target_numbers.
+static void
+validate_target_numbers(const goto_programt &program, const validation_modet vm)
+{
+  using const_target_sett =
+    std::unordered_set<goto_programt::const_targett, const_target_hash>;
+
+  const auto &instructions = program.instructions;
   const_target_sett jump_targets;
   for(const auto &instruction : instructions)
   {
@@ -810,12 +827,12 @@ void goto_programt::validate_numbering(const validation_modet vm) const
       vm,
       !is_jump_target || it->is_target(),
       "an instruction that is a jump target must have a target number",
-      describe(*it));
+      describe_for_numbering(*it));
     DATA_CHECK_WITH_DIAGNOSTICS(
       vm,
       is_jump_target || !it->is_target(),
       "an instruction that is not a jump target must not have a target number",
-      describe(*it));
+      describe_for_numbering(*it));
 
     if(is_jump_target)
     {
@@ -823,36 +840,54 @@ void goto_programt::validate_numbering(const validation_modet vm) const
         vm,
         it->target_number == expected_target_number,
         "target numbers must be 1, 2, 3, ... in the order of the instructions",
-        describe(*it) + " has target number " +
+        describe_for_numbering(*it) + " has target number " +
           std::to_string(it->target_number) + ", expected " +
           std::to_string(expected_target_number));
       ++expected_target_number;
     }
   }
+}
 
-  // Loop numbers, see compute_loop_numbers. This relies on the location
-  // numbers checked above, which is_backwards_goto compares.
+/// Checks the loop numbers of \p program, see
+/// goto_programt::compute_loop_numbers. This relies on valid location
+/// numbers, which is_backwards_goto compares.
+static void
+validate_loop_numbers(const goto_programt &program, const validation_modet vm)
+{
   unsigned expected_loop_number = 0;
-  for(auto it = instructions.begin(); it != instructions.end(); ++it)
+  for(const auto &instruction : program.instructions)
   {
-    if(it->is_backwards_goto())
+    if(instruction.is_backwards_goto())
     {
       DATA_CHECK_WITH_DIAGNOSTICS(
         vm,
-        it->loop_number == expected_loop_number,
+        instruction.loop_number == expected_loop_number,
         "loop numbers must be 0, 1, 2, ... in the order of the backwards gotos",
-        describe(*it) + " has loop number " + std::to_string(it->loop_number) +
-          ", expected " + std::to_string(expected_loop_number));
+        describe_for_numbering(instruction) + " has loop number " +
+          std::to_string(instruction.loop_number) + ", expected " +
+          std::to_string(expected_loop_number));
       ++expected_loop_number;
     }
   }
+}
 
-  // Incoming edges, see compute_incoming_edges
-  std::unordered_map<const_targett, const_target_sett, const_target_hash>
+/// Checks the incoming edges of \p program, see
+/// goto_programt::compute_incoming_edges.
+static void
+validate_incoming_edges(const goto_programt &program, const validation_modet vm)
+{
+  using const_target_sett =
+    std::unordered_set<goto_programt::const_targett, const_target_hash>;
+
+  const auto &instructions = program.instructions;
+  std::unordered_map<
+    goto_programt::const_targett,
+    const_target_sett,
+    const_target_hash>
     predecessors;
   for(auto it = instructions.begin(); it != instructions.end(); ++it)
   {
-    for(const auto &successor : get_successors(it))
+    for(const auto &successor : program.get_successors(it))
     {
       if(successor != instructions.end())
         predecessors[successor].insert(it);
@@ -868,12 +903,22 @@ void goto_programt::validate_numbering(const validation_modet vm) const
         std::all_of(
           it->incoming_edges.begin(),
           it->incoming_edges.end(),
-          [&expected](const targett &edge)
+          [&expected](const goto_programt::targett &edge)
           { return expected.count(edge) != 0; }),
       "the incoming edges of an instruction must be the instructions that "
       "have it as a successor",
-      describe(*it));
+      describe_for_numbering(*it));
   }
+}
+
+void goto_programt::validate_numbering(const validation_modet vm) const
+{
+  // One check per routine that update() calls. The loop numbers come after
+  // the location numbers because is_backwards_goto compares the latter.
+  validate_location_numbers(*this, vm);
+  validate_target_numbers(*this, vm);
+  validate_loop_numbers(*this, vm);
+  validate_incoming_edges(*this, vm);
 }
 
 bool goto_programt::instructiont::equals(const instructiont &other) const
