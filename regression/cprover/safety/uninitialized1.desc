@@ -1,0 +1,22 @@
+CORE
+uninitialized1.c
+--uninitialized-check --no-safety
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.uninitialized\.1\] line \d+ variable rec\.id is initialized: SUCCESS$
+^\[main\.uninitialized\.2\] line \d+ variable rec\.flags is initialized: REFUTED$
+^\[main\.uninitialized\.3\] line \d+ variable rec2\.id is initialized: SUCCESS$
+^\[main\.uninitialized\.4\] line \d+ variable rec2\.flags is initialized: SUCCESS$
+^\[main\.uninitialized\.5\] line \d+ variable n is initialized: SUCCESS$
+^\[main\.uninitialized\.6\] line \d+ variable n is initialized: SUCCESS$
+^\[main\.uninitialized\.7\] line \d+ variable mode is initialized: REFUTED$
+^\[main\.uninitialized\.8\] line \d+ variable n is initialized: SUCCESS$
+^\[main\.uninitialized\.9\] line \d+ variable mode2 is initialized: SUCCESS$
+^\[main\.uninitialized\.10\] line \d+ variable n is initialized: SUCCESS$
+^\[main\.uninitialized\.11\] line \d+ variable idx is initialized: SUCCESS$
+^\[main\.uninitialized\.12\] line \d+ variable vals\[(\(signed (long )*int\))?idx\] is initialized: REFUTED$
+^\[main\.uninitialized\.13\] line \d+ variable idx is initialized: SUCCESS$
+^\[main\.uninitialized\.14\] line \d+ variable vals2\[(\(signed (long )*int\))?idx\] is initialized: SUCCESS$
+^\[main\.uninitialized\.15\] line \d+ variable p is initialized: SUCCESS$
+^\[main\.uninitialized\.16\] line \d+ variable x is initialized: SUCCESS$
+--

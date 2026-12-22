@@ -40,6 +40,7 @@ Author: Daniel Kroening, dkr@amazon.com
 #include "instrument_contracts.h"
 #include "instrument_given_invariants.h"
 #include "state_encoding.h"
+#include "uninitialized_check.h"
 
 #include <fstream> // IWYU pragma: keep
 #include <iostream>
@@ -196,6 +197,9 @@ int cprover_parse_optionst::main()
         check_enabled("undefined-shift-check");
       c_safety_checks(goto_model, safety_options);
     }
+
+    if(cmdline.isset("uninitialized-check"))
+      uninitialized_check(goto_model);
 
     if(cmdline.isset("no-assertions"))
       no_assertions(goto_model);
@@ -359,6 +363,8 @@ void cprover_parse_optionst::help()
     " {y--no-undefined-shift-check} \t disable checks for undefined"
     " shifts\n"
     " {y--no-library} \t do not model C library functions\n"
+    " {y--uninitialized-check} \t check that local variables are"
+    " initialized before they are read\n"
     " {y--contract} {ufunction} \t check contract of given function\n"
     " {y--outfile} {ufile-name} \t set output file for formula\n"
     " {y--smt2} \t output formula in SMT-LIB2 format\n"
