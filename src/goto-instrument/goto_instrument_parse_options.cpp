@@ -106,6 +106,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <fstream> // IWYU pragma: keep
 #include <iostream>
 #include <memory>
+#include <set>
 
 #include "accelerate/accelerate.h"
 #include "contracts/contracts_wrangler.h"
@@ -1732,28 +1733,32 @@ void goto_instrument_parse_optionst::instrument_goto_program()
     k_induction(goto_model, base_case, step_case, k);
   }
 
+  // None of --function-enter, --function-exit and --branch instruments the
+  // function given to any of them: a function that calls itself or one of the
+  // others when it is entered, left or branches would recurse without bound.
+  std::set<irep_idt> hooks;
+  for(const char *option : {"function-enter", "function-exit", "branch"})
+  {
+    if(cmdline.isset(option))
+      hooks.insert(cmdline.get_value(option));
+  }
+
   if(cmdline.isset("function-enter"))
   {
     log.status() << "Function enter instrumentation" << messaget::eom;
-    function_enter(
-      goto_model,
-      cmdline.get_value("function-enter"));
+    function_enter(goto_model, cmdline.get_value("function-enter"), hooks);
   }
 
   if(cmdline.isset("function-exit"))
   {
     log.status() << "Function exit instrumentation" << messaget::eom;
-    function_exit(
-      goto_model,
-      cmdline.get_value("function-exit"));
+    function_exit(goto_model, cmdline.get_value("function-exit"), hooks);
   }
 
   if(cmdline.isset("branch"))
   {
     log.status() << "Branch instrumentation" << messaget::eom;
-    branch(
-      goto_model,
-      cmdline.get_value("branch"));
+    branch(goto_model, cmdline.get_value("branch"), hooks);
   }
 
   // add failed symbols
@@ -1989,7 +1994,8 @@ void goto_instrument_parse_optionst::help()
     " of variables with static lifetime matching regex {ur}\n"
     " {y--function-enter} {uf}, {y--function-exit} {uf}, {y--branch} {uf} \t"
     " instruments a call to {uf} at the beginning, the exit, or a branch point,"
-    " respectively (functions with a body only)\n"
+    " respectively (functions with a body only, excluding the functions given"
+    " to these options)\n"
     " {y--splice-call} {ucaller},{ucallee} \t prepends a call to {ucallee} in"
     " the body of {ucaller}\n"
     " {y--check-call-sequence} {useq} \t instruments checks to assert that all"

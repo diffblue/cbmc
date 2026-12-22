@@ -74,25 +74,35 @@ code_function_callt function_to_call(
   return call;
 }
 
+bool skip_instrumentation(
+  const irep_idt &name,
+  const goto_functiont &goto_function,
+  const std::set<irep_idt> &hooks)
+{
+  // don't instrument our internal functions
+  if(name.starts_with(CPROVER_PREFIX))
+    return true;
+
+  // don't instrument the hooks, or otherwise this will be recursive
+  if(hooks.find(name) != hooks.end())
+    return true;
+
+  // a function without a body has nothing to instrument; it must remain
+  // without a body so that cbmc can add a library model for it or report
+  // calls of it
+  return !goto_function.body_available();
+}
+
 void function_enter(
   goto_modelt &goto_model,
-  const irep_idt &id)
+  const irep_idt &id,
+  const std::set<irep_idt> &hooks)
 {
+  PRECONDITION(hooks.find(id) != hooks.end());
+
   for(auto &gf_entry : goto_model.goto_functions.function_map)
   {
-    // don't instrument our internal functions
-    if(gf_entry.first.starts_with(CPROVER_PREFIX))
-      continue;
-
-    // don't instrument the function to be called,
-    // or otherwise this will be recursive
-    if(gf_entry.first == id)
-      continue;
-
-    // a function without a body has no entry point to instrument; it must
-    // remain without a body so that cbmc can add a library model for it or
-    // report calls of it
-    if(!gf_entry.second.body_available())
+    if(skip_instrumentation(gf_entry.first, gf_entry.second, hooks))
       continue;
 
     // patch in a call to `id' at the entry point
@@ -107,22 +117,14 @@ void function_enter(
 
 void function_exit(
   goto_modelt &goto_model,
-  const irep_idt &id)
+  const irep_idt &id,
+  const std::set<irep_idt> &hooks)
 {
+  PRECONDITION(hooks.find(id) != hooks.end());
+
   for(auto &gf_entry : goto_model.goto_functions.function_map)
   {
-    // don't instrument our internal functions
-    if(gf_entry.first.starts_with(CPROVER_PREFIX))
-      continue;
-
-    // don't instrument the function to be called,
-    // or otherwise this will be recursive
-    if(gf_entry.first == id)
-      continue;
-
-    // a function without a body has no exit point to instrument, see
-    // function_enter
-    if(!gf_entry.second.body_available())
+    if(skip_instrumentation(gf_entry.first, gf_entry.second, hooks))
       continue;
 
     // patch in a call to `id' at the exit point
