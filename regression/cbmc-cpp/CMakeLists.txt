@@ -40,7 +40,7 @@ if(host_gcc_is_gnu)
     OUTPUT_VARIABLE HOST_GCC_VERSION
     OUTPUT_STRIP_TRAILING_WHITESPACE
     ERROR_QUIET)
-  foreach(libstdcxx_version 12 13 16)
+  foreach(libstdcxx_version 12 13 14 16)
     if(HOST_GCC_VERSION AND
        HOST_GCC_VERSION VERSION_LESS "${libstdcxx_version}")
       list(APPEND gcc_only -X libstdcxx${libstdcxx_version})
@@ -52,7 +52,8 @@ if(host_gcc_is_gnu)
     list(APPEND gcc_only -X broken-libstdcxx16)
   endif()
 else()
-  list(APPEND gcc_only -X libstdcxx -X libstdcxx12 -X libstdcxx13 -X libstdcxx16)
+  list(APPEND gcc_only
+    -X libstdcxx -X libstdcxx12 -X libstdcxx13 -X libstdcxx14 -X libstdcxx16)
 endif()
 
 # On GCC < 13, system header processing leaves more incomplete template

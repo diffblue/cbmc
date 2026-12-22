@@ -1,0 +1,15 @@
+CORE
+main.cpp
+--cpp26 -D PREVIOUS=202002L -D LATEST=202612L
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ p is null: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+--cpp26 selects C++26. GCC 14 and later and Clang 17 and later preprocess
+with -std=gnu++2c (__cplusplus is 202400L, as long as C++26 is a draft);
+older preprocessors know no C++26 and use C++23 instead (202100L with GCC 11
+to 13, 202302L), hence the lower bound of C++20's value.
+cpp26_gcc14.desc checks the C++26 value where the host gcc knows it.

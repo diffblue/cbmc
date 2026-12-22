@@ -28,9 +28,9 @@ This folder contains the CProver regression test-suite.
   `regression/cbmc-cpp`'s CMake and Makefile exclude them, and the
   `libstdcxxNN` tags, when cbmc does not preprocess with GNU gcc: with
   MSVC, or where `gcc` is clang (macOS).
-- `libstdcxx12`, `libstdcxx13`, `libstdcxx16`:
-  These tests need the libstdc++ headers of GCC 12, 13 or 16 (respectively)
-  or later.
+- `libstdcxx12`, `libstdcxx13`, `libstdcxx14`, `libstdcxx16`:
+  These tests need the libstdc++ headers of GCC 12, 13, 14 or 16
+  (respectively) or later.
   cbmc preprocesses with the host `gcc`, so `regression/cbmc-cpp`'s CMake and
   Makefile exclude the tags whose version the host `gcc -dumpversion` does not
   meet (`-X libstdcxx16`): with older headers the test would not exercise the

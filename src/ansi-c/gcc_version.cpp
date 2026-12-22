@@ -33,9 +33,11 @@ gcc_versiont::cpp_standard(const std::string &cplusplus)
   const long value = integer_constant(cplusplus);
   // A provisional mode reports a value between those of the previous standard
   // and of the next one (201500L for GCC 5's c++1z, 201709L for GCC 9's
-  // c++2a, 202100L for GCC 11's c++2b), which selects the next one. Modes
-  // newer than C++23 (202400L for c++26) select C++23.
-  if(value > 202002L)
+  // c++2a, 202100L for GCC 11's c++2b, 202400L for GCC 14's c++26), which
+  // selects the next one. Modes newer than C++26 select C++26.
+  if(value > 202302L)
+    return cpp_standardt::CPP26;
+  else if(value > 202002L)
     return cpp_standardt::CPP23;
   else if(value > 201703L)
     return cpp_standardt::CPP20;

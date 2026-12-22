@@ -17,6 +17,8 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/tempfile.h>
 #include <util/unicode.h>
 
+#include "gcc_version.h"
+
 #include <fstream>
 
 static void error_parse_line(
@@ -617,6 +619,26 @@ bool c_preprocess_gcc_clang(
 #endif
         argv.push_back("-std=gnu++2b");
       break;
+
+    // GCC 14 and Clang 17 know c++2c. Older preprocessors use C++23 instead,
+    // so that their headers provide at least what C++23 has.
+    case configt::cppt::cpp_standardt::CPP26:
+    {
+      gcc_versiont version;
+      version.get(argv.front());
+      const bool knows_cpp26 =
+        (version.flavor == gcc_versiont::flavort::GCC &&
+         version.is_at_least(14u)) ||
+        (version.flavor == gcc_versiont::flavort::CLANG &&
+         version.is_at_least(17u));
+#if defined(__OpenBSD__)
+      if(preprocessor == configt::ansi_ct::preprocessort::CLANG)
+        argv.push_back(knows_cpp26 ? "-std=c++2c" : "-std=c++2b");
+      else
+#endif
+        argv.push_back(knows_cpp26 ? "-std=gnu++2c" : "-std=gnu++2b");
+      break;
+    }
     }
   }
   else
