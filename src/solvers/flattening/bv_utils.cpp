@@ -991,12 +991,21 @@ bvt bv_utilst::unsigned_multiplier_no_overflow(
   const bvt &op0,
   const bvt &op1)
 {
-  bvt _op0=op0, _op1=op1;
+  PRECONDITION(op0.size() == op1.size());
 
-  PRECONDITION(_op0.size() == _op1.size());
-
-  if(is_constant(_op1))
-    _op0.swap(_op1);
+  // One partial product per bit of the first operand that is not constant
+  // false: that operand is the one with fewer such bits, e.g. a constant
+  // or a zero-extended value.
+  const auto not_false = [](const bvt &bv)
+  {
+    return std::count_if(
+      bv.begin(),
+      bv.end(),
+      [](const literalt &l) { return l != const_literal(false); });
+  };
+  const bool swap = not_false(op1) < not_false(op0);
+  const bvt &_op0 = swap ? op1 : op0;
+  const bvt &_op1 = swap ? op0 : op1;
 
   bvt product;
   product.resize(_op0.size());
