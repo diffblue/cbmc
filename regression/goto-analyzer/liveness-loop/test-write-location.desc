@@ -8,3 +8,7 @@ main.c
 ^main::1::x .* value-set-begin: 1, 2, 3, 4, 5 :value-set-end @ \[22\]
 ^main::1::x .* value-set-begin: 0, 1, 2, 3, 4, 5 :value-set-end @ \[16, 22\]
 --
+--
+x is computed from i rather than incremented, so that the loop condition
+bounds its values: the analysis does not relate an incremented x to i, and
+without widening its values would grow with every iteration.
