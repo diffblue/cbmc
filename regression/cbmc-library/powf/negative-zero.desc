@@ -1,0 +1,13 @@
+KNOWNBUG
+negative-zero.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The model treats -0 as a negative number: for a finite x whose sign bit is
+set and a y that is not an integer, it returns NaN and sets errno to EDOM,
+which C11 requires only for x < 0 (7.12.7.4). For -0, the result is +0 for
+y > 0 and +inf, with ERANGE, for y < 0, as for +0.
