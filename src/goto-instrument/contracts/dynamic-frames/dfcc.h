@@ -288,7 +288,7 @@ protected:
   /// it is reported as a failed invariant.
   ///
   /// \param stage name of the stage that has just finished, for the diagnostics
-  void check_numbering(const std::string &stage);
+  void check_numbering(const std::string &stage) const;
 };
 
 #endif

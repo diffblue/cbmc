@@ -498,7 +498,7 @@ void dfcct::wrap_discovered_function_pointer_contracts()
   }
 }
 
-void dfcct::check_numbering(const std::string &stage)
+void dfcct::check_numbering(const std::string &stage) const
 {
   try
   {
