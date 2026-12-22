@@ -18,6 +18,7 @@ Author: Daniel Kroening, dkr@amazon.com
 #include <util/pointer_expr.h>
 #include <util/pointer_offset_size.h>
 #include <util/pointer_predicates.h>
+#include <util/string_constant.h>
 
 #include <goto-programs/goto_model.h>
 
@@ -303,6 +304,390 @@ static void pointer_ok_assertions(
     "pointer-bounds",
     subject + " is within the bounds of its object" +
       (id == ID_w_ok ? " and writeable" : ""));
+}
+
+/// Looks through typecasts and address computations of the first element
+/// for a string constant.
+/// \return the string constant, or nullptr if \p expr is not one
+static const string_constantt *find_string_constant(const exprt &expr)
+{
+  const exprt *e = &expr;
+
+  while(e->id() == ID_typecast || e->id() == ID_address_of ||
+        e->id() == ID_index || e->id() == ID_element_address)
+  {
+    e = &e->operands().front();
+  }
+
+  if(e->id() == ID_string_constant)
+    return &to_string_constant(*e);
+  else
+    return nullptr;
+}
+
+/// Computes the number of bytes that a call of sprintf with format string
+/// \p format writes, not including the terminating zero.
+/// \param format: the format string, which must be a string constant
+/// \param arguments: the arguments of the call after the format string
+/// \return the number of bytes, or nothing if the format string uses a
+///   conversion other than %s and %%
+static std::optional<exprt>
+sprintf_output_size(const exprt &format, const exprt::operandst &arguments)
+{
+  const auto string_constant = find_string_constant(format);
+
+  if(string_constant == nullptr)
+    return {};
+
+  const std::string &text = id2string(string_constant->value());
+
+  exprt size = from_integer(0, size_type());
+  std::size_t next_argument = 0;
+
+  for(std::size_t i = 0; i < text.size(); i++)
+  {
+    if(text[i] != '%')
+    {
+      size = plus_exprt(size, from_integer(1, size_type()));
+    }
+    else if(i + 1 < text.size() && text[i + 1] == '%')
+    {
+      size = plus_exprt(size, from_integer(1, size_type()));
+      i++;
+    }
+    else if(
+      i + 1 < text.size() && text[i + 1] == 's' &&
+      next_argument < arguments.size() &&
+      arguments[next_argument].type().id() == ID_pointer)
+    {
+      const auto &argument = arguments[next_argument];
+      const auto argument_constant = find_string_constant(argument);
+      exprt length = cstrlen_exprt(argument, size_type());
+      if(argument_constant != nullptr)
+      {
+        const std::string &value = id2string(argument_constant->value());
+        length =
+          from_integer(std::min(value.find('\0'), value.size()), size_type());
+      }
+      size = plus_exprt(size, length);
+      next_argument++;
+      i++;
+    }
+    else
+      return {}; // unsupported conversion
+  }
+
+  return size;
+}
+
+/// Determines which of the arguments of a printf-style function are read as
+/// C strings, i.e., are given for a %s conversion.
+/// \param format: the format string, which must be a string constant
+/// \param arguments: the arguments after the format string
+/// \return the arguments that are read as C strings, or nothing if the
+///   format is not a string constant
+static std::optional<exprt::operandst>
+printf_string_arguments(const exprt &format, const exprt::operandst &arguments)
+{
+  const auto string_constant = find_string_constant(format);
+
+  if(string_constant == nullptr)
+    return {};
+
+  const std::string &text = id2string(string_constant->value());
+  exprt::operandst result;
+  std::size_t next_argument = 0;
+
+  for(std::size_t i = 0; i < text.size(); i++)
+  {
+    if(text[i] != '%')
+      continue;
+
+    i++;
+
+    // flags, field width, precision, and length modifiers
+    while(i < text.size() &&
+          std::string("-+ #0123456789.*hlLqjzt'").find(text[i]) !=
+            std::string::npos)
+    {
+      if(text[i] == '*')
+        next_argument++;
+      i++;
+    }
+
+    if(i >= text.size())
+      break;
+
+    const char conversion = text[i];
+
+    if(conversion == '%')
+      continue;
+
+    if(next_argument >= arguments.size())
+      break;
+
+    if(conversion == 's' && arguments[next_argument].type().id() == ID_pointer)
+      result.push_back(arguments[next_argument]);
+
+    next_argument++;
+  }
+
+  return result;
+}
+
+/// Adds the checks for calls of library functions that read or write memory
+/// regions given by their arguments: memcpy, memmove, strcpy, strncpy,
+/// strcat, sprintf, snprintf, fgets, fread, and fwrite, and the checks that
+/// the arguments for %s of printf, fprintf, dprintf, sprintf and snprintf,
+/// and the arguments of puts and fputs, are C strings.
+/// \param options: the options of the checks
+/// \param call: the function call instruction
+/// \param identifier: the name of the function called
+/// \param dest: the assertions are added here
+/// \return true iff \p identifier is a function that has been dealt with
+static bool library_call_checks(
+  const c_safety_checks_optionst &options,
+  const goto_programt::instructiont &call,
+  const irep_idt &identifier,
+  goto_programt &dest)
+{
+  const auto &arguments = call.call_arguments();
+  const auto &location = call.source_location();
+  const auto size_type = ::size_type();
+
+  auto is_pointer = [&arguments](std::size_t i)
+  { return arguments.size() > i && arguments[i].type().id() == ID_pointer; };
+
+  auto as_size = [&size_type](const exprt &e)
+  { return typecast_exprt::conditional_cast(e, size_type); };
+
+  auto cstring_source = [&](const exprt &source, const std::string &function)
+  {
+    auto source_location = location;
+    source_location.set_property_class(function);
+    source_location.set_comment(function + " source must be C string");
+    dest.add(
+      goto_programt::make_assertion(is_cstring_exprt(source), source_location));
+  };
+
+  auto one_plus = [&size_type](exprt e)
+  { return plus_exprt(std::move(e), from_integer(1, size_type)); };
+
+  auto string_argument = [&](const exprt &argument, const std::string &what)
+  {
+    // variadic arguments need not have type char *
+    const auto pointer =
+      typecast_exprt::conditional_cast(argument, pointer_type(char_type()));
+    // With details, report NULL and dangling pointers separately.
+    if(options.pointer_check_details)
+    {
+      pointer_ok_assertions(
+        options,
+        {},
+        pointer,
+        from_integer(1, size_type),
+        ID_r_ok,
+        location,
+        identifier,
+        what,
+        "",
+        dest);
+    }
+    auto source_location = location;
+    source_location.set_property_class(identifier);
+    source_location.set_comment(what + " must be C string");
+    dest.add(goto_programt::make_assertion(
+      is_cstring_exprt(pointer), source_location));
+  };
+
+  // printf-style functions read the arguments for %s as C strings
+  std::optional<std::size_t> format_index;
+
+  if(identifier == "printf")
+    format_index = 0;
+  else if(identifier == "fprintf" || identifier == "dprintf")
+    format_index = 1;
+  else if(identifier == "sprintf")
+    format_index = 1;
+  else if(identifier == "snprintf")
+    format_index = 2;
+
+  if(format_index.has_value() && is_pointer(*format_index))
+  {
+    const exprt::operandst variadic(
+      arguments.begin() + *format_index + 1, arguments.end());
+    const auto strings =
+      printf_string_arguments(arguments[*format_index], variadic);
+    if(strings.has_value())
+    {
+      for(const auto &string : *strings)
+        string_argument(string, id2string(identifier) + " argument");
+    }
+  }
+
+  if((identifier == "puts" || identifier == "fputs") && is_pointer(0))
+  {
+    string_argument(arguments[0], id2string(identifier) + " argument");
+    return true;
+  }
+
+  if(
+    (identifier == "memcpy" || identifier == "memmove") && is_pointer(0) &&
+    is_pointer(1) && arguments.size() == 3)
+  {
+    const auto size = as_size(arguments[2]);
+    const auto function = id2string(identifier);
+    pointer_ok_assertions(
+      options,
+      {},
+      arguments[0],
+      size,
+      ID_w_ok,
+      location,
+      identifier,
+      function + " destination",
+      function + " destination must be valid",
+      dest);
+    pointer_ok_assertions(
+      options,
+      {},
+      arguments[1],
+      size,
+      ID_r_ok,
+      location,
+      identifier,
+      function + " source",
+      function + " source must be valid",
+      dest);
+    return true;
+  }
+  else if(identifier == "strcpy" && is_pointer(0) && is_pointer(1))
+  {
+    cstring_source(arguments[1], "strcpy");
+    pointer_ok_assertions(
+      options,
+      {},
+      arguments[0],
+      one_plus(cstrlen_exprt(arguments[1], size_type)),
+      ID_w_ok,
+      location,
+      "strcpy",
+      "strcpy destination",
+      "strcpy destination must be large enough",
+      dest);
+    return true;
+  }
+  else if(identifier == "strcat" && is_pointer(0) && is_pointer(1))
+  {
+    cstring_source(arguments[0], "strcat");
+    cstring_source(arguments[1], "strcat");
+    auto end_of_destination =
+      plus_exprt(arguments[0], cstrlen_exprt(arguments[0], size_type));
+    pointer_ok_assertions(
+      options,
+      {},
+      end_of_destination,
+      one_plus(cstrlen_exprt(arguments[1], size_type)),
+      ID_w_ok,
+      location,
+      "strcat",
+      "strcat destination",
+      "strcat destination must be large enough",
+      dest);
+    return true;
+  }
+  else if(
+    identifier == "strncpy" && is_pointer(0) && is_pointer(1) &&
+    arguments.size() == 3)
+  {
+    pointer_ok_assertions(
+      options,
+      {},
+      arguments[0],
+      as_size(arguments[2]),
+      ID_w_ok,
+      location,
+      "strncpy",
+      "strncpy destination",
+      "strncpy destination must be valid",
+      dest);
+    return true;
+  }
+  else if(identifier == "sprintf" && is_pointer(0) && is_pointer(1))
+  {
+    const exprt::operandst variadic(arguments.begin() + 2, arguments.end());
+    const auto output_size = sprintf_output_size(arguments[1], variadic);
+    if(output_size.has_value())
+    {
+      pointer_ok_assertions(
+        options,
+        {},
+        arguments[0],
+        one_plus(*output_size),
+        ID_w_ok,
+        location,
+        "sprintf",
+        "sprintf destination",
+        "sprintf destination must be large enough",
+        dest);
+    }
+    return true;
+  }
+  else if(identifier == "snprintf" && is_pointer(0) && arguments.size() >= 3)
+  {
+    // the destination must be valid for n bytes, unless n is zero
+    const auto n = as_size(arguments[1]);
+    pointer_ok_assertions(
+      options,
+      {notequal_exprt(n, from_integer(0, size_type))},
+      arguments[0],
+      n,
+      ID_w_ok,
+      location,
+      "snprintf",
+      "snprintf destination",
+      "snprintf destination must be valid",
+      dest);
+    return true;
+  }
+  else if(identifier == "fgets" && is_pointer(0) && arguments.size() == 3)
+  {
+    const auto n = as_size(arguments[1]);
+    pointer_ok_assertions(
+      options,
+      {notequal_exprt(n, from_integer(0, size_type))},
+      arguments[0],
+      n,
+      ID_w_ok,
+      location,
+      "fgets",
+      "fgets destination",
+      "fgets destination must be valid",
+      dest);
+    return true;
+  }
+  else if(
+    (identifier == "fread" || identifier == "fwrite") && is_pointer(0) &&
+    arguments.size() == 4)
+  {
+    const auto size = mult_exprt(as_size(arguments[1]), as_size(arguments[2]));
+    const auto function = id2string(identifier);
+    const bool write = identifier == "fread"; // fread writes the buffer
+    pointer_ok_assertions(
+      options,
+      {},
+      arguments[0],
+      size,
+      write ? ID_w_ok : ID_r_ok,
+      location,
+      identifier,
+      function + " buffer",
+      function + " buffer must be valid",
+      dest);
+    return true;
+  }
+
+  return format_index.has_value();
 }
 
 void c_safety_checks_rec(
@@ -735,6 +1120,9 @@ void c_safety_checks(
             source_location.set_comment("strlen argument must be C string");
             dest.add(goto_programt::make_assertion(condition, source_location));
           }
+        }
+        else if(library_call_checks(options, *it, identifier, dest))
+        {
         }
         else if(identifier == "__builtin___memset_chk") // clang variant
         {

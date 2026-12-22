@@ -1,0 +1,23 @@
+CORE
+library_calls1.c
+
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.strcpy\.1\] line \d+ strcpy source must be C string: SUCCESS$
+^\[main\.strcpy\.2\] line \d+ strcpy destination must be large enough: SUCCESS$
+^\[main\.strcpy\.3\] line \d+ strcpy source must be C string: SUCCESS$
+^\[main\.strcpy\.4\] line \d+ strcpy destination must be large enough: REFUTED$
+^\[main\.strcpy\.5\] line \d+ strcpy source must be C string: SUCCESS$
+^\[main\.strcpy\.6\] line \d+ strcpy destination must be large enough: REFUTED$
+^\[main\.memcpy\.1\] line \d+ memcpy destination must be valid: REFUTED$
+^\[main\.memcpy\.2\] line \d+ memcpy source must be valid: SUCCESS$
+^\[main\.memcpy\.3\] line \d+ memcpy destination must be valid: SUCCESS$
+^\[main\.memcpy\.4\] line \d+ memcpy source must be valid: SUCCESS$
+^\[main\.sprintf\.1\] line \d+ sprintf argument must be C string: SUCCESS$
+^\[main\.sprintf\.2\] line \d+ sprintf destination must be large enough: REFUTED$
+^\[main\.sprintf\.3\] line \d+ sprintf argument must be C string: SUCCESS$
+^\[main\.sprintf\.4\] line \d+ sprintf destination must be large enough: SUCCESS$
+^\[main\.snprintf\.1\] line \d+ snprintf destination must be valid: REFUTED$
+^\[main\.snprintf\.2\] line \d+ snprintf destination must be valid: SUCCESS$
+^\[main\.fgets\.1\] line \d+ fgets destination must be valid: REFUTED$
+--
