@@ -116,7 +116,7 @@ public:
   // an incremental solver may remove any variables that aren't frozen
   virtual void set_frozen(literalt) { }
 
-  /// Undo \ref set_frozen: the solver may eliminate the variable of the
+  /// Undo set_frozen(): the solver may eliminate the variable of the
   /// given literal when it is next run. Use this for variables that
   /// will not be used in later clauses or assumptions, unless they are
   /// frozen again before the next call to the solver. Solvers that do
