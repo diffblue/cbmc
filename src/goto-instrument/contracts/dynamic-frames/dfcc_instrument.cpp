@@ -283,7 +283,6 @@ void dfcc_instrumentt::instrument_harness_function(
   body.insert_before(
     first_instr,
     goto_programt::make_decl(write_set, first_instr->source_location()));
-  body.update();
 
   body.insert_before(
     first_instr,
