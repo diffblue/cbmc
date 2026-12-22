@@ -1,0 +1,25 @@
+CORE gcc-only no-new-smt
+a64_shapes.c
+--arch arm64 --unwind 3
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.unwind\.0\] line 15 unwinding assertion loop 0: FAILURE$
+^\[main\.assertion\.1\] line 22 D: retry on the loaded data: FAILURE$
+^\[main\.unwind\.1\] line 27 unwinding assertion loop 1: FAILURE$
+^\[main\.assertion\.2\] line 39 J: second retry: FAILURE$
+^\[main\.unwind\.2\] line 43 unwinding assertion loop 2: FAILURE$
+^\[main\.assertion\.3\] line 54 K: asm goto exit: SUCCESS$
+^\*\* 5 of \d+ failed
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+approximating inline assembly
+^\[main\.unwind\.3\]
+--
+Retry loops that must remain loops: D retries on the loaded data rather than
+on a failed store, J's second branch re-runs the first exclusive pair, whose
+store succeeded, and K has an exit to an asm goto label. Each statement is one
+loop, whose unwinding assertion fails. The assertions marked "fails" in
+a64_shapes.c may be violated on hardware, where a store-exclusive may fail
+spuriously; the other holds. qemu-aarch64 agrees for code compiled by Clang
+(with x even in D, as the loop does not exit for odd x).

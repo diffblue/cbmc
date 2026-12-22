@@ -1,0 +1,18 @@
+CORE gcc-only no-new-smt
+arm_conditional.c
+--arch arm --unwind 3
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 24 conditional and unconditional write: SUCCESS$
+^\[main\.assertion\.2\] line 39 the conditional write not executed: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+approximating inline assembly
+unwinding assertion
+--
+The loops write flag unconditionally (mov) and conditionally (moveq). The
+temporaries of moveq are written only when it executes, but are used only by
+moveq itself, so the loops are replaced by their last attempt and there is no
+loop to unwind. The assertions hold under qemu-arm for A32 code compiled by
+GCC and Clang.

@@ -1,0 +1,21 @@
+CORE gcc-only
+a64_contract.c
+--arch arm64 --unwind 3
+^EXIT=10$
+^SIGNAL=0$
+^approximating inline assembly statement at .* line 11 function main: output operand %0, which has no earlyclobber modifier '&', is written before input operand %2 is read
+^\[main\.assertion\.1\] line 20 result without &: FAILURE$
+^\[main\.assertion\.2\] line 21 stored without &: FAILURE$
+^\[main\.assertion\.3\] line 34 result with &: SUCCESS$
+^\[main\.assertion\.4\] line 35 stored with &: SUCCESS$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+^\[main\.unwind\.
+approximating inline assembly statement at .* line 25
+--
+Replacing a retry loop by its last attempt must not hide the loop from the
+check of GCC's operand contract: in the first statement, Clang -O2 allocates
+%0 and %3 to the same register, so that an attempt after a spurious failure
+of the store-exclusive adds the result of the failed attempt. The second
+statement, with '&', is interpreted, and its loop is replaced.

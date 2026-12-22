@@ -1,0 +1,15 @@
+CORE gcc-only
+main.c
+--arch arm
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 28 two store-exclusives: FAILURE$
+approximating inline assembly statement at .* function two_stores: conditional load-exclusive, or conditional store-exclusive and another store-exclusive
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+The property holds on hardware, but the statement is approximated, as its
+lowering would not make the store-exclusive that executes atomic with the
+load-exclusive. A conditional store-exclusive that is the only one of its
+statement is modeled (see asm_arm_exclusive).

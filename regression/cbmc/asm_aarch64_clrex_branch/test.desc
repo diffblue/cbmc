@@ -1,0 +1,15 @@
+CORE gcc-only
+main.c
+--arch arm64
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 21 skipped clrex: FAILURE$
+^\[main\.assertion\.2\] line 22 status matches the store: SUCCESS$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+approximating inline assembly
+--
+On qemu-aarch64, the store-exclusive succeeds (status 0, m is 42). CBMC takes
+the exclusive monitor to be cleared only if it is cleared on all paths: after
+a label, a store-exclusive succeeds or fails nondeterministically.

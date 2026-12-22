@@ -1,0 +1,18 @@
+CORE
+main.i
+--winx64
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 15 unique name: SUCCESS$
+^\[main\.assertion\.2\] line 24 global cw unchanged: FAILURE$
+^\[main\.assertion\.3\] line 29 member written: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+dead object.*: FAILURE$
+--
+The operand of fnstcw was looked up preferring a unique local variable over
+a global one, even when the local variable is not in scope, so a dead object
+was written and the global cw was not. If several variables have the name,
+the block is now approximated. The scanner of remove_asm returns s.a as one
+identifier, whose lookup failed, so s was not changed; now s.a names s.

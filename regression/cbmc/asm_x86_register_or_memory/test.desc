@@ -1,0 +1,27 @@
+CORE gcc-only
+main.i
+--arch x86_64
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 39 register: FAILURE$
+^\[main\.assertion\.2\] line 41 memory: FAILURE$
+^\[main\.assertion\.3\] line 42 register or memory: SUCCESS$
+^\[main\.assertion\.4\] line 48 bit 0 of word: FAILURE$
+^\[main\.assertion\.5\] line 50 bit 0 of next: FAILURE$
+^\[main\.assertion\.6\] line 51 bit of word or next: SUCCESS$
+^\[main\.assertion\.7\] line 53 rvalue in register or memory: SUCCESS$
+^\[main\.assertion\.8\] line 58 immediate zero-extended: FAILURE$
+^\[main\.assertion\.9\] line 63 first alternative: FAILURE$
+approximating inline assembly statement at .* line 30 function immediate: operand %1, which may be an immediate, is read at a width other than its own
+approximating inline assembly statement at .* line 61 function main: constraint "\+r,m" with several alternatives
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+approximating inline assembly statement at .* line (17|25|36)
+--
+Both the register and the memory alternative of "rm" operands are modelled:
+the native code of GCC 13 on x86-64 violates assertions 1 and 4 at -O2 (in
+memory) and assertions 2 and 5 at -O0 (in a register). Where the semantics
+would differ for an immediate (assertion 8, violated by the native code), or
+the constraint has several alternatives (assertion 9, violated at -O2), the
+statement is approximated.

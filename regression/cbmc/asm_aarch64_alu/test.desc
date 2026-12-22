@@ -1,0 +1,17 @@
+CORE gcc-only
+main.c
+--arch arm64
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+approximating inline assembly
+--
+Covers the C and V flags of adds, subs, cmp, cmn, and negs, all condition
+codes (cset, csetm, b.cond, =@cc outputs), the conditional selects, shifts
+and rotates, mvn, movn, movk, movz, neg, cbz, cbnz, tbz, tbnz, and asm goto.
+The assertions compare each statement with a C reference; they all hold when
+main.c is compiled with clang -O1 --target=aarch64-linux-gnu -march=armv8.4-a
+(with __CPROVER_assert defined to check its condition) and run on
+qemu-aarch64 -cpu max.
