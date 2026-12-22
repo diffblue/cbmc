@@ -1,0 +1,18 @@
+CORE gcc-only
+main.i
+--arch x86_64
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 47 %n negates: SUCCESS$
+^\[main\.assertion\.2\] line 48 \$010 is octal: SUCCESS$
+^\[main\.assertion\.3\] line 49 0b and 0x: SUCCESS$
+^\[main\.assertion\.4\] line 50 010\(%1\) is octal: SUCCESS$
+^\[main\.assertion\.5\] line 51 %n in a displacement: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+approximating inline assembly
+--
+GCC prints %n of a constant as the negated constant, and GAS reads numbers
+with a leading 0 as octal, 0b as binary, and 0x as hexadecimal. The expected
+values were observed on x86-64 hardware.

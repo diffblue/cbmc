@@ -1,0 +1,22 @@
+CORE gcc-only no-new-smt
+main.i
+--arch x86_64
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 68 tied char input zero-extended: FAILURE$
+^\[main\.assertion\.2\] line 70 tied int input zero-extended: FAILURE$
+^\[main\.assertion\.3\] line 72 fixed int input zero-extended: FAILURE$
+^\[main\.assertion\.4\] line 74 fixed char input zero-extended: FAILURE$
+^\[main\.assertion\.5\] line 76 high byte of a char is 0: FAILURE$
+^\[main\.assertion\.6\] line 78 cwtl of a zero-extended char: FAILURE$
+^\[main\.assertion\.7\] line 80 output zero-extended: FAILURE$
+^\[main\.assertion\.8\] line 82 narrow access: SUCCESS$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+approximating inline assembly
+--
+The bits of a register above the width of the input operand it holds are
+unspecified. Where they may be read, they are nondeterministic, so that CBMC
+does not prove the properties that depend on them; where they are not read,
+the input is zero-extended, which keeps a constant input constant.

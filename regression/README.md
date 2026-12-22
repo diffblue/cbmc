@@ -56,6 +56,9 @@ This folder contains the CProver regression test-suite.
 - `gcc-only`:
   Tests that need `goto-cc` in gcc mode (excluded with MSVC or a non-GNU
   build compiler).
+- `x86-host`:
+  Tests that need `goto-cc`, which compiles for the architecture of the
+  host, to compile for x86 (excluded on hosts of other architectures).
 ### Solver
 
 - `broken-cprover-smt-backend`:

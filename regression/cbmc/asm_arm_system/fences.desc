@@ -1,0 +1,12 @@
+CORE gcc-only
+main.c
+--arch arm --show-goto-functions
+^EXIT=0$
+^SIGNAL=0$
+^ *FENCE WW RR RW WR$
+^ *FENCE$
+--
+^warning: ignoring
+--
+The CP15 forms of dmb and dsb are full fences, and that of isb is an empty
+fence.

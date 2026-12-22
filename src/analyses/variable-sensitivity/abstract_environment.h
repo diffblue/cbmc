@@ -201,6 +201,22 @@ public:
   /// Set the domain to top (i.e. everything)
   void make_top();
 
+  /// Gets whether \ref havoc was applied since the last call of
+  /// \ref clear_havocked (at the entry of a function), on any path. Variables
+  /// that are not in the map at the entry of the function may then have
+  /// changed as well.
+  bool has_been_havocked() const
+  {
+    return havocked;
+  }
+
+  /// Forget about past applications of \ref havoc, see
+  /// \ref has_been_havocked.
+  void clear_havocked()
+  {
+    havocked = false;
+  }
+
   /// Set the domain to top (i.e. no possible states / unreachable)
   void make_bottom();
 
@@ -249,6 +265,9 @@ public:
 
 protected:
   bool bottom;
+
+  /// See \ref has_been_havocked.
+  bool havocked = false;
 
   // We may need to break out more of these cases into these
   virtual abstract_object_pointert
