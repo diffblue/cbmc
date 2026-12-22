@@ -1,0 +1,10 @@
+KNOWNBUG
+default_ctor1.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^error
+^PARSING ERROR
+--
+Fails on develop: CONVERSION ERROR ("unexpected statement: default").

@@ -1,0 +1,11 @@
+KNOWNBUG
+partial_spec_nontype1.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^error
+^PARSING ERROR
+--
+Fails on develop: CONVERSION ERROR ("expected constant expression, but got
+'0l % 0l'").

@@ -1,0 +1,22 @@
+KNOWNBUG gnu-extensions
+cpp_builtin_shuffle.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ reversed: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+GCC's __builtin_shuffle (a vector-extension builtin, no N5008 clause):
+element i of __builtin_shuffle(v, mask) is v[mask[i] % N].  CBMC's C front
+end models it (the same program as C verifies), and C++ needs the same
+for __builtin_shuffle and __builtin_shufflevector.  gnu-extensions: the
+vector types use __attribute__((vector_size(16))).  g++ 13 accepts the
+program; clang has __builtin_shufflevector instead and rejects it.
+Fails on develop: CONVERSION ERROR, "symbol '__builtin_shuffle' is
+unknown".

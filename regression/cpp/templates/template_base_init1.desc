@@ -1,0 +1,10 @@
+KNOWNBUG
+template_base_init1.cpp
+-std=c++98
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+Fails on develop: CONVERSION ERROR ("instantiating 'Derived' with <char> at
+file template_base_init1.cpp line 27 function main").

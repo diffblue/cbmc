@@ -1,0 +1,20 @@
+KNOWNBUG gcc-only gcc16 libstdcxx16
+gcc16_bind_deducing_this_call.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ bind expression call: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+std::bind with libstdc++ 16, whose _Bind::operator() has an explicit object
+parameter (`this _Self &&__self') constrained by the default template
+argument `__enable_if_t<!is_volatile<_Self_nonref>::value, int> = 0'.
+Calling the bind expression deduces the templated explicit object
+parameter from the object expression, and the default argument must then
+hold.  gcc16/libstdcxx16: runs only where the host gcc is 16 or later.  To
+check elsewhere, preprocess with g++-16 -E and run cbmc on the .ii file.
+Fails on develop: PARSING ERROR in <type_traits> (in this run, the headers
+of libstdc++ 13).

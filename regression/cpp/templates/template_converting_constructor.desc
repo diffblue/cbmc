@@ -1,0 +1,10 @@
+KNOWNBUG
+template_converting_constructor.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^.*error:.*$
+--
+Fails on develop: CONVERSION ERROR ("invalid implicit conversion from 'enum
+io_errc' to 'const struct error_code &'").

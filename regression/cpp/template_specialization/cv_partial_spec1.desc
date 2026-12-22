@@ -1,0 +1,7 @@
+CORE
+cv_partial_spec1.cpp
+-std=c++98
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$

@@ -1,0 +1,10 @@
+KNOWNBUG
+template_arg_deduction_from_template_type.cpp
+-std=c++98
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+Fails on develop: CONVERSION ERROR ("not enough template arguments (expected
+3, but got 1)").

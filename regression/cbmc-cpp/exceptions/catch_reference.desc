@@ -1,0 +1,12 @@
+KNOWNBUG
+catch_reference.cpp
+--cpp98
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+Catch clause with const reference parameter should typecheck.
+Fails on develop: an invariant fails ("expr.id() == ID_symbol").

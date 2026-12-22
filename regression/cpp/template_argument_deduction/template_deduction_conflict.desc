@@ -1,0 +1,6 @@
+CORE
+template_deduction_conflict.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--

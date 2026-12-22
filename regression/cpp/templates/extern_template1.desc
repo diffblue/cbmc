@@ -1,0 +1,10 @@
+KNOWNBUG
+extern_template1.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+Fails on develop: CONVERSION ERROR ("instantiating 'S' with <signed int> at
+file extern_template1.cpp line 16").

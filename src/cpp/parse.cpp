@@ -200,10 +200,7 @@ public:
       parse_tree(_cpp_parser.parse_tree),
       message_handler(message_handler),
       max_errors(10),
-      cpp11(
-        config.cpp.cpp_standard == configt::cppt::cpp_standardt::CPP11 ||
-        config.cpp.cpp_standard == configt::cppt::cpp_standardt::CPP14 ||
-        config.cpp.cpp_standard == configt::cppt::cpp_standardt::CPP17)
+      cpp11(config.cpp.cpp_standard >= configt::cppt::cpp_standardt::CPP11)
   {
     root_scope.kind=new_scopet::kindt::NAMESPACE;
     current_scope=&root_scope;

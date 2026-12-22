@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp_compound_assignment_to_compound_assignment_through_reference.cpp
+--cpp98
+^\[main\.assertion\.1\] line \d+ both assignments: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [expr.assign]/1: a compound assignment is an lvalue referring to its
+left operand, so `(x += 2) += 3' with x a reference to b adds 5 to b.  The
+-prefix desc covers ++(++x), (x = 5) = 7 and a pointer operand, the
+-parameter desc the same through a reference parameter whose result is
+returned by reference.  g++ 13 and clang++ 18 accept this program, and it
+fails only its WRONG assertion.
+Fails on develop: assertion "both assignments" fails.  As in C, where an
+assignment yields a value, the outer compound assignment updates a
+temporary holding the result of the inner one, so b ends up 3.

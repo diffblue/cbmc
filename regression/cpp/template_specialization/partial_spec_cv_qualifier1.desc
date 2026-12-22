@@ -1,0 +1,10 @@
+KNOWNBUG
+partial_spec_cv_qualifier1.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Fails on develop: CONVERSION ERROR ("expected constant expression, but got
+'value == FALSE'").

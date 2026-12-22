@@ -1,0 +1,18 @@
+CORE
+cpp98_friend_private_base_conversion.cpp
+--cpp98
+^\[main\.assertion\.1\] line \d+ friend may convert to private base: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+FAILURE
+dropped the body
+--
+N5008 [class.access.base]/4-5: derived-to-private-base conversion is
+accessible in a FRIEND of the derived class.  The access is judged at the
+point of the conversion (helper::go, a friend of table), not in the scope
+of the constructor that binds the reference (node_gen).  This is the shape
+of libstdc++'s _Hashtable, whose befriended _Insert mixin converts to its
+private base _Hashtable_alloc in unordered_set::insert.  Header-free.

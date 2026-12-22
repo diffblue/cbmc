@@ -1,0 +1,18 @@
+CORE
+cpp_class_derived_from_itself.cpp
+--cpp98
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [class.derived.general]/2: "A class-or-decltype shall denote a
+(possibly cv-qualified) class type that is not an incompletely defined
+class"; X is incompletely defined in its own base-specifier-list, so the
+program is rejected.  The -class_template and -partial_specialization
+descs check the same for a class template instance.  g++ 13
+("invalid use of incomplete type", "recursive type undefined") and
+clang++ 18 ("circular inheritance") reject these programs.
+Develop rejects it with "non-virtual base class  inherited multiple times",
+a diagnostic for duplicate base classes rather than for this rule.

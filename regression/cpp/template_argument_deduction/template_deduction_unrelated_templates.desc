@@ -1,0 +1,11 @@
+KNOWNBUG
+template_deduction_unrelated_templates.cpp
+-std=c++98
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+Fails on develop: CONVERSION ERROR
+("'template.operator+<Type0>(cpp_name(name(identifier=move_iter),template_args(arguments=(ambiguous(type=cpp_name(name(identifier=I))))),::(),name(identifier=difference_type)),reference(cpp_name(#constant=1_1,name(identifier=move_iter),template_args(arguments=(ambiguous(type=cpp_name(name(identifier=I))))))))->(cpp_name(name(identifier=move_iter),template_args(arguments=(ambiguous(type=cpp_name(name(identifier=I)))))))'
+is not static member of class 'struct Str'").

@@ -1,0 +1,24 @@
+KNOWNBUG gcc-only gcc16 libstdcxx16
+gcc16_cpp20_map_subscript_lookup.cpp
+--cpp20 --unwind 5 --no-unwinding-assertions
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ size: SUCCESS$
+^\[main\.assertion\.2\] line \d+ value found again: SUCCESS$
+^\[main\.assertion\.3\] line \d+ count: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+std::map<int, int> with the headers of libstdc++ 16 under -std=c++20:
+after m[1] = 10, operator[] and count() find the element again.  With these
+headers the key comparison uses C++20 library code: <compare>'s
+comparison-category helpers, `__builtin_clzg', `<=>' on pointers
+(strong_ordering), rewritten comparison candidates from <=>, and the
+constrained conversion function template of __max_size_type.  No
+system-header body may be dropped.
+gcc16/libstdcxx16: runs only where the host gcc is 16 or later.
+Fails on develop: PARSING ERROR in <type_traits> (in this run, the headers
+of libstdc++ 13).

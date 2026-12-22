@@ -1,0 +1,66 @@
+KNOWNBUG
+sfinae_default_template_arg.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^.*error:.*$
+--
+Fails on develop: CONVERSION ERROR ("function call expects function or
+function pointer as argument, but got 'irep("(\"cpp_declaration\" \"\"
+(\"cpp_declarator\" \"type\" (\"function_type\" \"\" (\"nil\")
+\"parameters\" (\"\" \"\" (\"cpp_declaration\" \"\" (\"cpp_declarator\"
+\"type\" (\"nil\") \"#source_location\" (\"nil\") \"value\" (\"nil\")
+\"name\" (\"cpp_name\" \"\" (\"name\" \"#source_location\" (\"\" \"file\"
+(\"sfinae_default_template_arg.cpp\") \"line\" (\"32\")) \"identifier\"
+(\"t\")) \"#source_location\" (\"\" \"file\"
+(\"sfinae_default_template_arg.cpp\") \"line\" (\"32\"))) \"is_parameter\"
+(\"1\")) \"type\" (\"cpp_name\" \"\" (\"name\" \"#source_location\" (\"\"
+\"file\" (\"sfinae_default_template_arg.cpp\") \"line\" (\"32\"))
+\"identifier\" (\"T\")) \"#source_location\" (\"\" \"file\"
+(\"sfinae_default_template_arg.cpp\") \"line\" (\"32\"))))))
+\"#source_location\" (\"nil\") \"value\" (\"code\" \"type\" (\"empty\")
+\"#source_location\" (\"\" \"file\" (\"sfinae_default_template_arg.cpp\")
+\"line\" (\"33\") \"function\" (\"process\")) \"statement\" (\"block\"))
+\"name\" (\"cpp_name\" \"\" (\"name\" \"#source_location\" (\"\" \"file\"
+(\"sfinae_default_template_arg.cpp\") \"line\" (\"32\")) \"identifier\"
+(\"process\")) \"#source_location\" (\"\" \"file\"
+(\"sfinae_default_template_arg.cpp\") \"line\" (\"32\")))) \"type\"
+(\"void\" \"#source_location\" (\"\" \"file\"
+(\"sfinae_default_template_arg.cpp\") \"line\" (\"32\"))) \"is_template\"
+(\"1\") \"template_type\" (\"template\" \"#source_location\" (\"\" \"file\"
+(\"sfinae_default_template_arg.cpp\") \"line\" (\"31\"))
+\"template_parameters\" (\"\" \"\" (\"type\" \"type\"
+(\"template_parameter_symbol_type\" \"#source_location\" (\"\" \"file\"
+(\"sfinae_default_template_arg.cpp\") \"line\" (\"31\")) \"identifier\"
+(\"template::4::T\"))) \"\" (\"type\" \"type\"
+(\"template_parameter_symbol_type\" \"#source_location\" (\"\" \"file\"
+(\"sfinae_default_template_arg.cpp\") \"line\" (\"31\")) \"identifier\"
+(\"template::4::anon#1\")) \"#default_value\" (\"type\" \"type\"
+(\"cpp_name\" \"\" (\"name\" \"#source_location\" (\"\" \"file\"
+(\"sfinae_default_template_arg.cpp\") \"line\" (\"31\")) \"identifier\"
+(\"enable_if\")) \"\" (\"template_args\" \"arguments\" (\"\" \"\"
+(\"ambiguous\" \"type\" (\"cpp_name\" \"\" (\"name\" \"#source_location\"
+(\"\" \"file\" (\"sfinae_default_template_arg.cpp\") \"line\" (\"31\"))
+\"identifier\" (\"is_pointer\")) \"\" (\"template_args\" \"arguments\" (\"\"
+\"\" (\"ambiguous\" \"type\" (\"cpp_name\" \"\" (\"name\"
+\"#source_location\" (\"\" \"file\" (\"sfinae_default_template_arg.cpp\")
+\"line\" (\"31\")) \"identifier\" (\"T\")) \"#source_location\" (\"\"
+\"file\" (\"sfinae_default_template_arg.cpp\") \"line\" (\"31\")))
+\"#source_location\" (\"\" \"file\" (\"sfinae_default_template_arg.cpp\")
+\"line\" (\"31\"))) \"#source_location\" (\"\" \"file\"
+(\"sfinae_default_template_arg.cpp\") \"line\" (\"31\")))) \"\" (\"::\"
+\"#source_location\" (\"\" \"file\" (\"sfinae_default_template_arg.cpp\")
+\"line\" (\"31\"))) \"\" (\"name\" \"#source_location\" (\"\" \"file\"
+(\"sfinae_default_template_arg.cpp\") \"line\" (\"31\")) \"identifier\"
+(\"value\")) \"#source_location\" (\"\" \"file\"
+(\"sfinae_default_template_arg.cpp\") \"line\" (\"31\")))
+\"#source_location\" (\"\" \"file\" (\"sfinae_default_template_arg.cpp\")
+\"line\" (\"31\"))) \"#source_location\" (\"\" \"file\"
+(\"sfinae_default_template_arg.cpp\") \"line\" (\"31\")))) \"\" (\"::\"
+\"#source_location\" (\"\" \"file\" (\"sfinae_default_template_arg.cpp\")
+\"line\" (\"31\"))) \"\" (\"name\" \"#source_location\" (\"\" \"file\"
+(\"sfinae_default_template_arg.cpp\") \"line\" (\"31\")) \"identifier\"
+(\"type\")) \"#source_location\" (\"\" \"file\"
+(\"sfinae_default_template_arg.cpp\") \"line\" (\"31\")))))))
+\"storage_spec\" (\"cpp_storage_spec\") \"member_spec\" (\"\"))")'").

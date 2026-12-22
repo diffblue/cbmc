@@ -1,0 +1,14 @@
+KNOWNBUG
+valarray1.cpp
+--cpp11 --show-goto-functions
+^Generating GOTO Program$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+Type-checking succeeds but --validate-goto-model fails because
+many standard library functions are declared but not defined.
+Fails on develop: PARSING ERROR ("parse error before 'constexpr operator
+value_type ('").

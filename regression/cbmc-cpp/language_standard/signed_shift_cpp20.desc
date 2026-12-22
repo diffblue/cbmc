@@ -1,0 +1,12 @@
+CORE
+signed_shift.cpp
+--cpp20 --signed-overflow-check
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+arithmetic overflow on signed shl
+--
+C++20 (P1236R1): a signed left shift does not overflow. Develop has no
+--cpp20.

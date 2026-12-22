@@ -1,0 +1,10 @@
+CORE
+self_referential_struct_sizeof.cpp
+-std=c++98
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+Test that self-referential struct types do not cause infinite recursion
+in size_of_expr.

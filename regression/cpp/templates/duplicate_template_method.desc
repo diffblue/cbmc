@@ -1,0 +1,10 @@
+CORE
+duplicate_template_method.cpp
+-std=c++11
+^CONVERSION ERROR$
+^EXIT=(64|1)$
+^SIGNAL=0$
+--
+--
+Rejects an instantiation that declares the same member function twice
+(S<const int>::f(const int *)), as g++ and clang++ do.

@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp_using_declaration_conversion_function_from_private_base-overloads.cpp
+--cpp98
+^\[main\.assertion\.1\] line \d+ accessible conversion selected: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [namespace.udecl]/16, [class.access.general]/5: as in the desc
+without suffix, `using B::operator int;' makes operator int a public
+member of A; access is checked after overload resolution, so the private
+B::operator char is a candidate but does not make `int x = a' ill-formed
+when the exact match operator int is selected.  g++ 13 and clang++ 18
+accept this program, and it fails only its WRONG assertion.
+Fails on develop: CONVERSION ERROR, "failed to insert new method symbol:
+B::operatorname($constthis)" for the second conversion function of B.

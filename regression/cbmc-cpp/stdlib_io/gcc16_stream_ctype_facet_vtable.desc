@@ -1,0 +1,28 @@
+KNOWNBUG gcc16 libstdcxx16
+gcc16_stream_ctype_facet_vtable.cpp
+--cpp11 --object-bits 12
+^\[main\.assertion\.1\] line \d+ setw inserter converts: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+^\[(?!main\.assertion\.2\]).*: FAILURE$
+--
+Construction of a stream and its ctype facets with the headers of
+libstdc++ 16 (tagged libstdcxx16: runs only where the host gcc is 16 or
+later, regression/README.md); with gcc 16 the wchar_t facet is reached.
+This needs GCC's atomic builtins in C++ (__gnu_cxx::__atomic_add calls
+__atomic_fetch_add) and a model of the "C" locale ctype<char> facet that
+fills the _M_widen and _M_narrow caches with the identity and sets
+_M_widen_ok and _M_narrow_ok ([facet.ctype.char.virtuals]/1,
+[locale.ctype.virtuals]/11, 13), so ctype<char>::widen needs no virtual
+call on the modelled object.  Any failed property other than the WRONG
+assertion is forbidden.  To check elsewhere, preprocess with g++-16 -E and
+run cbmc on the .ii file.
+Fails on develop: PARSING ERROR in <type_traits> (`constexpr operator
+value_type ()', line 67) already with libstdc++ 13's headers; the develop
+behaviour with libstdc++ 16's headers was not checked.

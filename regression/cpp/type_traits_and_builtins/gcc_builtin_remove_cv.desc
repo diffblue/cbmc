@@ -1,0 +1,10 @@
+KNOWNBUG
+gcc_builtin_remove_cv.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+Fails on develop: CONVERSION ERROR ("instantiating 'remove_cv' with <const
+volatile signed int> at file gcc_builtin_remove_cv.cpp line 24").

@@ -1,0 +1,11 @@
+KNOWNBUG
+template_partial_ordering.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+^error:
+--
+Fails on develop: CONVERSION ERROR ("symbol 'type' not found in scope
+'fold<signed_int,tag-pack<signed_long_int>,void>::'").

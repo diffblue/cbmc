@@ -1,0 +1,12 @@
+KNOWNBUG
+trailing_return_type.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+Trailing return type with out-of-class template member definition.
+Currently fails: 'iterator' is unknown during template instantiation.
+Fails on develop: CONVERSION ERROR ("instantiating 'S' with <signed int> at
+file trailing_return_type.cpp line 16 function main").

@@ -1,0 +1,9 @@
+KNOWNBUG
+void_typedef_member1.cpp
+-std=c++98
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+Fails on develop: CONVERSION ERROR ("void-typed member not permitted").

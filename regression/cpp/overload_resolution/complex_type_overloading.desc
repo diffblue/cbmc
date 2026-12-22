@@ -1,0 +1,12 @@
+KNOWNBUG gcc-only
+complex_type_overloading.cpp
+-std=c++98
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+Test that _Complex float, _Complex double, and _Complex long double are
+treated as distinct types for C++ function overloading.
+Fails on develop: CONVERSION ERROR ("symbol 'my_abs(_Complex double)'
+already declared with different type:").

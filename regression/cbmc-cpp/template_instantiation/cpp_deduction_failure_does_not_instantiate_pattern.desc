@@ -1,0 +1,26 @@
+KNOWNBUG
+cpp_deduction_failure_does_not_instantiate_pattern.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ char inserter: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.deduct.call]/4-5, [temp.inst]/2: deducing os<wchar_t, T> from an
+os<char, tr<char>> fails at wchar_t vs char, although T = tr<char> could be
+deduced, so nothing requires os<wchar_t, tr<char>> to be complete and the
+ill-formed sb<wchar_t, tr<char>>::put is not instantiated.  A
+non-dependent built-in type argument of the pattern must equal the
+argument's.  In libc++ <sstream>, `ostringstream << "ab"' considers the
+deleted `operator<<(basic_ostream<wchar_t, _Traits> &, char16_t)', and an
+instantiation would reach basic_streambuf<wchar_t, char_traits<char>>::
+xsputn and xsgetn.  g++ 13 and clang++ 18 accept this program, and it fails
+only its WRONG assertion.
+Fails on develop: CONVERSION ERROR at `o << "ab"', "operator 'shl' not
+defined for types 'struct oss' and 'char [3l]'".

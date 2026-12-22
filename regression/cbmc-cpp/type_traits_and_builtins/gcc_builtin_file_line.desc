@@ -1,0 +1,23 @@
+KNOWNBUG gcc-only
+gcc_builtin_file_line.cpp
+--cpp98 --gcc
+^\[main\.assertion\.\d+\] line \d+ assertion __builtin_LINE\(\) == 6: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ assertion fn\[0\] == 'm': SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ assertion fn\[1\] == 'a': SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ assertion fn\[2\] == 'i': SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ assertion fn\[3\] == 'n': SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ assertion fn\[4\] == 0: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ assertion f != 0: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+dropped the body
+no body for callee
+--
+__builtin_LINE(), __builtin_FUNCTION() and __builtin_FILE() are constants of
+the call site, not calls of functions without a body.
+Fails on develop: an invariant fails ("we are assuming that a name exists in
+the namespace when this function is called - identifier __CPROVER_memory was
+not found").

@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp98_implicit_default_constructor_defined_only_when_odr_used.cpp
+--cpp98
+^\[main\.assertion\.1\] line \d+ no zone: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+dropped the body
+--
+N5008 [class.default.ctor]/4, [dcl.fct.def.default]/5, [temp.inst]/3:
+zone's implicit default constructor is defined only when it is odr-used,
+which it is not, so neither holder<int>::holder() nor
+deleter<impl>::operator() for the incomplete impl is instantiated.
+Reduced from libstdc++ 13 <chrono> (std::chrono::time_zone).  g++ 13 and
+clang++ 18 accept this program, and it fails only its WRONG assertion.
+Fails on develop: CONVERSION ERROR, "invalid application of 'sizeof' to an
+incomplete type 'struct impl'" in operator().

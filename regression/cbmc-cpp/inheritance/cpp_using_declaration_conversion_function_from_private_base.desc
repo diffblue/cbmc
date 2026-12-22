@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp_using_declaration_conversion_function_from_private_base.cpp
+--cpp98
+^\[main\.assertion\.1\] line \d+ using-declared conversion: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [namespace.udecl]/16: `using B::operator int;' in the public part of A
+makes the conversion function a public member of A, although B is a private
+base, so `int x = a' uses it.  The -overloads desc adds a private
+B::operator char ([class.access.general]/5).  g++ 13 and clang++ 18 accept
+this program, and it fails only its WRONG assertion.
+Fails on develop: CONVERSION ERROR at `int x = a', "invalid implicit
+conversion from 'struct A' to 'signed int'".

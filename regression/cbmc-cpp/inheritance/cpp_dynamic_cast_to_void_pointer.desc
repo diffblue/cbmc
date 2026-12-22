@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp_dynamic_cast_to_void_pointer.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ most derived: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [expr.dynamic.cast]/8: dynamic_cast<void *>(p) for a pointer to a
+polymorphic class is a pointer to the most derived object, here the
+operand minus the offset of the Y subobject in Z.
+Fails on develop: invariant violation in the C++ front end's
+convert_function ("symbol.value.get(ID_statement) == ID_block").

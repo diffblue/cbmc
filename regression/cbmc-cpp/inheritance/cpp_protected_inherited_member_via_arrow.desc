@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp_protected_inherited_member_via_arrow.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ assertion base<derived>::get\(w\) == 42: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+^warning: ignoring
+dropped the body
+--
+Resolving an overloaded operator-> enters the operand's class scope; the
+member access on its result must be access-checked at the point of use,
+not from within the class that defines operator->.
+Fails on develop: an invariant fails ("struct member must not be of code
+type").

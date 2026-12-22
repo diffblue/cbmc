@@ -1,0 +1,25 @@
+KNOWNBUG
+cpp_user_defined_conversions_through_different_constructors_indistinguishable-hidden_friend.cpp
+--cpp98
+^\[main\.assertion\.1\] line \d+ equal: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [over.match.best.general]/2.1, [over.ics.rank]/3.3, [temp.inst]/11:
+the same rule as the desc without suffix, here with a hidden friend
+operator==(count, count) that is not a candidate for `o == 0'
+([basic.lookup.argdep]/4.2), and whose constructor template count(P) must
+not be instantiated for P = ord.  The libstdc++ <filesystem> shape:
+_Sp_counted_ptr::_M_dispose and __shared_count(_Ptr) for a non-pointer
+_Ptr.  g++ 13 and clang++ 18 accept this program, and it fails only its
+WRONG assertion.
+Fails on develop: CONVERSION ERROR at `o == 0', "conversion from
+'struct s::ord' to 'signed int': implicit arithmetic conversion not
+permitted".

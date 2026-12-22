@@ -1,0 +1,10 @@
+KNOWNBUG
+friend_template1.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^error
+^PARSING ERROR
+--
+Fails on develop: CONVERSION ERROR ("friend template not supported").

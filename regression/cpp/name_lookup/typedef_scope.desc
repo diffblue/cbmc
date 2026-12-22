@@ -1,0 +1,8 @@
+KNOWNBUG
+typedef_scope.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+Fails on develop: CONVERSION ERROR ("scope 'duration' not found").

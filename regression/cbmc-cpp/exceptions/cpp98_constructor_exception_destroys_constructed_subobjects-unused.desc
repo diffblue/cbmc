@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp98_constructor_exception_destroys_constructed_subobjects-unused.cpp
+--cpp98
+^\[main\.assertion\.1\] line \d+ no zone: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+dropped the body
+--
+N5008 [class.base.init]/12, [temp.inst]/3: a constructor potentially
+invokes the destructors of its subobjects only if it is defined.  zone's
+implicit default constructor is not odr-used, so neither holder<impl>'s
+destructor nor deleter<impl>::operator() for the incomplete impl is
+instantiated.  The unwinding of a throwing constructor
+(cpp98_constructor_exception_destroys_constructed_subobjects.desc) must not
+change that.  g++ 13 and clang++ 18 accept this program, and it fails only
+its WRONG assertion.
+Fails on develop: CONVERSION ERROR in ~holder, "internal error: template
+parameter without instance".

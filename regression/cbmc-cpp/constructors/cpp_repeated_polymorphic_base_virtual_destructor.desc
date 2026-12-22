@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp_repeated_polymorphic_base_virtual_destructor.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ C's overrider in C's A: SUCCESS$
+^\[main\.assertion\.2\] line \d+ A's own in B's A: SUCCESS$
+^\[main\.assertion\.3\] line \d+ D and both A subobjects destroyed: SUCCESS$
+^\[main\.assertion\.4\] line \d+ again through the other path: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [expr.delete]/10, [class.dtor]/13: deleting a D through a pointer to
+either of its A subobjects calls D's destructor, which destroys both A
+subobjects; C::id is the final overrider in C's A only ([class.virtual]/2).
+g++ 13 and clang++ 18 accept this program, and it fails only its WRONG
+assertion.
+Fails on develop: PARSING ERROR, "parse error before 'int id ( )'" at C's
+`int id() const override' (line 20).

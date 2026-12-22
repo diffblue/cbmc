@@ -1,0 +1,10 @@
+KNOWNBUG
+auto_struct_deduction.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+Fails on develop: CONVERSION ERROR ("invalid implicit conversion from
+'struct S' to 'signed int'").

@@ -1,0 +1,11 @@
+KNOWNBUG
+using_alias1.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+Fails on develop: CONVERSION ERROR ("found no match for symbol 'T',
+candidates are:").

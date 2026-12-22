@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp_qualified_out_of_class_member_class_definition-nested_namespaces.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ nested namespaces: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+no body for callee
+--
+N5008 [dcl.meaning.general]/3.4, [temp.mem.class]/1, [temp.mem.func]/1: as
+in the desc without suffix, with the class template in nested namespaces
+a::b; the member class N and the member function f are defined outside the
+namespaces by qualified names, and S<short> is instantiated before the
+member class definition.  g++ 13 and clang++ 18 accept this program, and
+it fails only its WRONG assertion.
+Fails on develop: CONVERSION ERROR at `struct a::b::S<C>::N', "qualifiers
+not expected here".

@@ -1,0 +1,9 @@
+KNOWNBUG
+brace_init_derived_class.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^.*error:.*$
+--
+Fails on develop: PARSING ERROR ("parse error before '= derived { }'").

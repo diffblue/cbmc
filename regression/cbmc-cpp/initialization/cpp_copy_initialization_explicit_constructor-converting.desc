@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp_copy_initialization_explicit_constructor-converting.cpp
+--cpp98
+^\[main\.assertion\.1\] line \d+ converting constructor: SUCCESS$
+^\[main\.assertion\.2\] line \d+ class argument: SUCCESS$
+^\[main\.assertion\.3\] line \d+ direct and copy: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [over.match.copy]/1.1, [over.match.ctor]/1: copy-initialization
+considers only the converting constructors, E(long) for `E a = 1' and E(F)
+for `E b = f', while the direct-initialization `E c(1)' also considers the
+explicit E(int).  See also the desc without suffix.  g++ 13 and clang++ 18
+accept this program (-std=c++98), and it fails only its WRONG assertion.
+Fails on develop: the explicit E(int) is selected for `E a = 1', so the
+assertion "converting constructor" fails and the WRONG assertion holds.

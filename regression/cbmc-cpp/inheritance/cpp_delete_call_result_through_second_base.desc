@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp_delete_call_result_through_second_base.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ deleted through a call result: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [expr.delete]/6: the deallocation function is passed the address of
+the most derived object also when the operand of delete is a call
+(`delete make()') or has other side effects (`delete ps[i++]', evaluated
+once), so CBMC's "delete argument must have offset zero" check holds for a
+pointer to the second base Y of Z.
+Fails on develop: invariant violation in the C++ front end's
+convert_function ("symbol.value.get(ID_statement) == ID_block").

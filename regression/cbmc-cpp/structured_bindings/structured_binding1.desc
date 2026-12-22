@@ -1,0 +1,12 @@
+KNOWNBUG
+structured_binding1.cpp
+--cpp17
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^PARSING ERROR$
+dropped the body
+--
+Structured bindings.
+Fails on develop: PARSING ERROR ("parse error before '[ x , y'").

@@ -1,0 +1,9 @@
+KNOWNBUG
+template_constructor_overload.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^.*error:.*$
+--
+Fails on develop: an invariant fails ("first parameter should be `this'").

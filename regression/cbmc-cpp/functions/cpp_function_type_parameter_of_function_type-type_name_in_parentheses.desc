@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp_function_type_parameter_of_function_type-type_name_in_parentheses.cpp
+--cpp98
+^\[main\.assertion\.1\] line \d+ pointer to function parameter: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [dcl.ambig.res]/3, Example 3: a type-name nested in parentheses in a
+parameter-declaration-clause is a simple-type-specifier, so f's parameter
+`int(C)' is a pointer to function int(C), not an int named C, while in
+k's `int(x)' the name x is a parenthesized declarator-id.  See also the
+desc without suffix.  g++ 13 and clang++ 18 accept this program, and it
+fails only its WRONG assertion.
+Fails on develop: f's parameter is taken as int, a CONVERSION ERROR at
+f(g): "found no match for symbol 'f'".

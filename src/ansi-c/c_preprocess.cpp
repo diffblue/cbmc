@@ -597,6 +597,26 @@ bool c_preprocess_gcc_clang(
 #endif
         argv.push_back("-std=gnu++17");
       break;
+
+    // The provisional names c++2a and c++2b work with older compilers, too:
+    // GCC 8 and 9 do not know c++20, and Clang 13 to 16 do not know c++23.
+    case configt::cppt::cpp_standardt::CPP20:
+#if defined(__OpenBSD__)
+      if(preprocessor == configt::ansi_ct::preprocessort::CLANG)
+        argv.push_back("-std=c++2a");
+      else
+#endif
+        argv.push_back("-std=gnu++2a");
+      break;
+
+    case configt::cppt::cpp_standardt::CPP23:
+#if defined(__OpenBSD__)
+      if(preprocessor == configt::ansi_ct::preprocessort::CLANG)
+        argv.push_back("-std=c++2b");
+      else
+#endif
+        argv.push_back("-std=gnu++2b");
+      break;
     }
   }
   else

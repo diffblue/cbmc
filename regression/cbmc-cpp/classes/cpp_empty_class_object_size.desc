@@ -1,0 +1,33 @@
+KNOWNBUG gnu-extensions
+cpp_empty_class_object_size.cpp
+--cpp17 --arch x86_64
+^\[main\.assertion\.\d+\] line \d+ empty class has size 1: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ unnamed zero-width bit-field only: size 1: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ with aligned\(2\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ int : 0 only: size 1, align 1: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ char then int : 0: size 4: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ empty base optimisation: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ empty member takes a byte: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ only non-storage members: size 1: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ two empty members take a byte each: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ an empty base takes no space, an empty member does: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ over-aligned empty class: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ empty union: one byte, padded to its alignment: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ alignas\(16\) base capped by pack\(2\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ empty alignas\(16\) base aligns the derived class even under pack\(2\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ empty alignas\(16\) member: placement capped, 16 bytes long: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ array of empty objects: one byte each: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ distinct empty objects have distinct addresses: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+Invariant check failed
+dropped the body
+--
+The expected layouts are those of x86-64 (--arch x86_64): on AArch64 an
+unnamed zero-width bit-field raises the alignment of the class.
+Fails on develop: PARSING ERROR ("parse error before '__builtin_offsetof (
+M2 ,'").

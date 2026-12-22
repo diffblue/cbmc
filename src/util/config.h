@@ -24,7 +24,7 @@ class symbol_table_baset;
 
 #define OPT_CONFIG_C_CPP                                                       \
   "D:I:(include):(function)"                                                   \
-  "(c89)(c99)(c11)(c17)(c23)(cpp98)(cpp03)(cpp11)"                             \
+  "(c89)(c99)(c11)(c17)(c23)(cpp98)(cpp03)(cpp11)(cpp14)(cpp17)(cpp20)(cpp23)" \
   "(unsigned-char)"                                                            \
   "(round-to-even)(round-to-nearest)"                                          \
   "(round-to-plus-inf)(round-to-minus-inf)(round-to-zero)"                     \
@@ -54,7 +54,8 @@ class symbol_table_baset;
         ? "c23"                                                                \
         : "") +                                                                \
     ")\n"                                                                      \
-    " {y--cpp98}, {y--cpp03}, {y--cpp11} \t "                                  \
+    " {y--cpp98}, {y--cpp03}, {y--cpp11},\n {y--cpp14}, {y--cpp17},\n"         \
+    " {y--cpp20}, {y--cpp23} \t "                                              \
     "set C++ language standard (default: " +                                   \
     std::string(                                                               \
       configt::cppt::default_cpp_standard() ==                                 \
@@ -66,6 +67,18 @@ class symbol_table_baset;
       : configt::cppt::default_cpp_standard() ==                               \
           configt::cppt::cpp_standardt::CPP11                                  \
         ? "cpp11"                                                              \
+      : configt::cppt::default_cpp_standard() ==                               \
+          configt::cppt::cpp_standardt::CPP14                                  \
+        ? "cpp14"                                                              \
+      : configt::cppt::default_cpp_standard() ==                               \
+          configt::cppt::cpp_standardt::CPP17                                  \
+        ? "cpp17"                                                              \
+      : configt::cppt::default_cpp_standard() ==                               \
+          configt::cppt::cpp_standardt::CPP20                                  \
+        ? "cpp20"                                                              \
+      : configt::cppt::default_cpp_standard() ==                               \
+          configt::cppt::cpp_standardt::CPP23                                  \
+        ? "cpp23"                                                              \
         : "") +                                                                \
     ")\n"                                                                      \
     " {y--unsigned-char} \t make \"char\" unsigned by default\n"               \
@@ -371,13 +384,17 @@ public:
 
   struct cppt
   {
+    /// The C++ standards, in the order of their publication: code may compare
+    /// them, e.g. `cpp_standard >= cpp_standardt::CPP11`.
     enum class cpp_standardt
     {
       CPP98,
       CPP03,
       CPP11,
       CPP14,
-      CPP17
+      CPP17,
+      CPP20,
+      CPP23
     } cpp_standard;
     static cpp_standardt default_cpp_standard();
 
@@ -400,6 +417,14 @@ public:
     void set_cpp17()
     {
       cpp_standard = cpp_standardt::CPP17;
+    }
+    void set_cpp20()
+    {
+      cpp_standard = cpp_standardt::CPP20;
+    }
+    void set_cpp23()
+    {
+      cpp_standard = cpp_standardt::CPP23;
     }
 
     static const std::size_t default_object_bits = 8;

@@ -1,0 +1,13 @@
+KNOWNBUG
+cpp_deduction_guide_not_a_candidate.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ copy preserves first member: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ copy preserves second member: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+dropped the body
+--
+Fails on develop: CONVERSION ERROR ("class template 'tuple' is ambiguous").

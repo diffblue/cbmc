@@ -1,0 +1,10 @@
+KNOWNBUG
+template_param_scope1.cpp
+-std=c++98
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+Fails on develop: CONVERSION ERROR ("instantiating 'Traits' with <struct
+MyAlloc> at file template_param_scope1.cpp line 14 function main").

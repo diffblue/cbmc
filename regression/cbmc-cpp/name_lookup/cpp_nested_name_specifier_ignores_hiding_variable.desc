@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp_nested_name_specifier_ignores_hiding_variable.cpp
+--cpp98
+^\[main\.assertion\.1\] line \d+ class hidden by parameter: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [basic.lookup.qual.general]/1: lookup of N in N::b considers only
+namespaces, types and templates whose specializations are types, so it
+finds struct N although the parameter N hides it; the search continues
+past scopes that declare only variables or functions of that name.  The
+-enumeration desc covers a scoped enumeration, the shape of libc++'s
+__format_spec::__validate_*(__flags __flags) (`__flags::__second', in
+__chrono/parser_std_format_spec.h for <chrono>).  g++ 13 and clang++ 18
+accept this program (-std=c++98), and it fails only its WRONG assertion.
+Fails on develop: CONVERSION ERROR, "scope 'N' not found".

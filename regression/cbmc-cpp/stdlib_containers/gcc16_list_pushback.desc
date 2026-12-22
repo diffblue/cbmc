@@ -1,0 +1,11 @@
+KNOWNBUG gcc-only gcc16
+gcc16_list_pushback.cpp
+--cpp11 --unwind 2 --no-unwinding-assertions --no-built-in-assertions
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Fails on develop: PARSING ERROR ("parse error before 'constexpr operator
+value_type ('").

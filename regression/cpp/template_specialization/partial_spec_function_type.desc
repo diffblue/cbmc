@@ -1,0 +1,10 @@
+KNOWNBUG
+partial_spec_function_type.cpp
+-std=c++98
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Fails on develop: CONVERSION ERROR ("member operator got incomplete type on
+left hand side").

@@ -1,0 +1,10 @@
+KNOWNBUG
+variable_template1.cpp
+-std=c++17
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Fails on develop: CONVERSION ERROR ("expected function template
+specialization").

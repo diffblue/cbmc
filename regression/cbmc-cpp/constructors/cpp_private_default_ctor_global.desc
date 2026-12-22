@@ -1,0 +1,15 @@
+KNOWNBUG
+cpp_private_default_ctor_global.cpp
+--cpp98
+^.*default constructor of '.*X.*' is not accessible$
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^VERIFICATION
+dropped the body
+--
+Defining a namespace-scope object whose default constructor is private
+must be rejected at the point of declaration, per dcl.init and
+class.access.
+Fails on develop: the program is accepted.

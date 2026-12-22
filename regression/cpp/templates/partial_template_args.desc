@@ -1,0 +1,10 @@
+KNOWNBUG
+partial_template_args.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+Fails on develop: CONVERSION ERROR ("not enough template arguments (expected
+2, but got 1)").

@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp98_array_delete_after_malloc.cpp
+--cpp98
+^\[main\.assertion\.1\] line \d+ array deleted: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+delete\[\] of non-array object: FAILURE
+--
+N5008 [expr.delete]/2: delete[] of the pointer returned by new[] is valid
+also when a malloc (here CBMC's C library malloc) runs between the two.
+Seen in libc++'s ~basic_filebuf for std::ofstream, which deletes buffers
+after fopen.
+Fails on develop: "delete[] of non-array object: FAILURE".  The library's
+malloc (also calloc, alloca and the contracts library's fresh objects)
+clears __CPROVER_malloc_is_new_array but leaves __CPROVER_new_object, the
+object of the last new-expression.

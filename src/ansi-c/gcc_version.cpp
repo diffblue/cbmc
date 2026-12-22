@@ -13,7 +13,41 @@ Author: Daniel Kroening, 2018
 #include <util/string_utils.h>
 #include <util/tempfile.h>
 
+#include <cctype>
+#include <cstdlib>
 #include <fstream>
+
+/// \return the value of the integer constant \p constant, such as 201703L, or
+///   0 when it is none, e.g., as it names an undefined macro
+static long integer_constant(const std::string &constant)
+{
+  if(constant.empty() || !isdigit(static_cast<unsigned char>(constant[0])))
+    return 0;
+  return std::strtol(constant.c_str(), nullptr, 10);
+}
+
+configt::cppt::cpp_standardt
+gcc_versiont::cpp_standard(const std::string &cplusplus)
+{
+  using cpp_standardt = configt::cppt::cpp_standardt;
+  const long value = integer_constant(cplusplus);
+  // A provisional mode reports a value between those of the previous standard
+  // and of the next one (201500L for GCC 5's c++1z, 201709L for GCC 9's
+  // c++2a, 202100L for GCC 11's c++2b), which selects the next one. Modes
+  // newer than C++23 (202400L for c++26) select C++23.
+  if(value > 202002L)
+    return cpp_standardt::CPP23;
+  else if(value > 201703L)
+    return cpp_standardt::CPP20;
+  else if(value > 201402L)
+    return cpp_standardt::CPP17;
+  else if(value > 201103L)
+    return cpp_standardt::CPP14;
+  else if(value > 199711L)
+    return cpp_standardt::CPP11;
+  else
+    return cpp_standardt::CPP98;
+}
 
 void gcc_versiont::get(const std::string &executable)
 {
@@ -117,16 +151,7 @@ void gcc_versiont::get(const std::string &executable)
           auto split = split_string(line, ' ');
 
           if(split.size() == 2 && split[0] == "default_cxx_standard")
-          {
-            if(split[1] == "199711L")
-              default_cxx_standard = configt::cppt::cpp_standardt::CPP98;
-            else if(split[1] == "201103L")
-              default_cxx_standard = configt::cppt::cpp_standardt::CPP11;
-            else if(split[1] == "201402L")
-              default_cxx_standard = configt::cppt::cpp_standardt::CPP14;
-            else if(split[1] == "201703L")
-              default_cxx_standard = configt::cppt::cpp_standardt::CPP17;
-          }
+            default_cxx_standard = cpp_standard(split[1]);
         }
       }
     }

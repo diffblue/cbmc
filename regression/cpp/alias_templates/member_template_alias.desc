@@ -1,0 +1,8 @@
+KNOWNBUG
+member_template_alias.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+Fails on develop: an invariant fails ("!primary_templates.empty()").

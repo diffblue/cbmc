@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp_template_name_lookup_stops_at_first_declaring_scope.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ namespace member hides global: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [basic.lookup.general]/1, [basic.lookup.unqual]/2: unqualified
+lookup stops at the first scope in which a declaration of the name is
+found, also for template names, so f<int>(0) in n finds the function
+template n::f and the class template ::f is hidden.  The block-scope case
+is cpp_block_scope_using_declaration_hides_outer_template.  The
+-hidden_only_match desc checks the rejection when the hidden template is
+the only match.  g++ 13 and clang++ 18 accept this program, and it fails
+only its WRONG assertion.
+Fails on develop: CONVERSION ERROR in g, the class template is found:
+"invalid implicit conversion from 'struct f' to 'signed int'".

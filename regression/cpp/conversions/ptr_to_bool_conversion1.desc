@@ -1,0 +1,10 @@
+KNOWNBUG
+ptr_to_bool_conversion1.cpp
+-std=c++98
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+^Invariant check failed$
+--
+Fails on develop: an invariant fails ("Precondition").

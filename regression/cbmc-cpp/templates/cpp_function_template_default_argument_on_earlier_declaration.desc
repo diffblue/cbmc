@@ -1,0 +1,28 @@
+KNOWNBUG
+cpp_function_template_default_argument_on_earlier_declaration.cpp
+--cpp98
+^\[main\.assertion\.1\] line \d+ direct call: SUCCESS$
+^\[main\.assertion\.2\] line \d+ call from a template: SUCCESS$
+^\[main\.assertion\.3\] line \d+ namespace member: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+no body for callee
+--
+N5008 [dcl.fct.default]/1,4: the default argument on the first declaration
+of a function template applies to calls that follow its definition, which
+redeclares it without the default, also from inside the template g.  The
+same holds for a namespace member defined by a qualified name (`n::h',
+[dcl.meaning.general]/3.4), whose definition is merged with its
+declaration.  The -member desc covers a member function template defined
+outside its class.  libstdc++ 13's vformat_to calls
+__format::__do_vformat_to with three arguments (<format>).  g++ 13 and
+clang++ 18 accept this program (-std=c++98), and it fails only its WRONG
+assertion.
+Fails on develop: CONVERSION ERROR at the call f(1), "function call
+expects function or function pointer as argument".

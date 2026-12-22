@@ -1,0 +1,23 @@
+KNOWNBUG
+template_partial_spec_reference_qualifier.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ lvalue-reference specialization selected: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ rvalue-reference specialization selected: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+^.*lvalue-reference specialization selected.*FAILURE.*$
+^.*rvalue-reference specialization selected.*FAILURE.*$
+dropped the body
+--
+Class-template partial specializations keyed on the argument's reference
+qualifier (`S<T&>' vs `S<T&&>'), N5008 [temp.spec.partial.match],
+[temp.deduct.type]: deduction distinguishes an lvalue-reference pattern
+from an rvalue-reference pattern, so each argument selects its own
+specialization.  libstdc++'s `__common_ref_impl<_Xp&, _Yp&&>' family
+(C++20 common_reference) relies on this; selecting the wrong
+specialization there yields a class derived from itself.
+Fails on develop: CONVERSION ERROR, "symbol 'v' not found in scope
+'S<ref_signed_int>::'".

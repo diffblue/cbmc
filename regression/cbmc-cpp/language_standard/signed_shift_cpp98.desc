@@ -1,0 +1,13 @@
+CORE
+signed_shift.cpp
+--cpp98 --signed-overflow-check
+^\[into_sign_bit\.overflow\.1\] line \d+ arithmetic overflow on signed shl in x << 31: SUCCESS$
+^\[beyond_sign_bit\.overflow\.1\] line \d+ arithmetic overflow on signed shl in x << 31: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+C++98: shifting a 1 into the sign bit is not an overflow, beyond it is.

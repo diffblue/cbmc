@@ -1,0 +1,19 @@
+KNOWNBUG gcc-only gcc16 libstdcxx16
+gcc16_common_reference_with_same_type.cpp
+--cpp20
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+std::common_reference_with of a type with itself, and std::assignable_from
+that depends on it, with the headers of libstdc++ 16, where this takes
+another path through the common_reference machinery than with gcc 13's
+headers.  The static assertions require is_same on reference kinds and
+compound requirements of concepts to be evaluated correctly.
+gcc16/libstdcxx16: runs only where the host gcc is 16 or later.  To check
+elsewhere, preprocess with g++-16 -E and run cbmc on the .ii file.
+Fails on develop: PARSING ERROR in <type_traits> (in this run, the headers
+of libstdc++ 13).

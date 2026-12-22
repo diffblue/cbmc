@@ -1,0 +1,19 @@
+KNOWNBUG gcc-only gcc16
+gcc16_optional_transform.ii
+--cpp23
+^\[main\.assertion\.1\] line \d+ has value: SUCCESS$
+^\[main\.assertion\.2\] line \d+ transformed: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+std::optional<int>::transform with gcc 16's <optional>, from a preprocessed
+.ii file (g++ 16.2), so the test does not depend on the host's headers.  It
+needs g++ 16's builtin type traits such as __add_rvalue_reference (a
+reference type), requires-clause atoms evaluated under the declaration's
+parameter mapping, and empty argument-pack expansion in
+requires-expression requirements (the body of _M_apply).
+Fails on develop: PARSING ERROR, first in c++config.h (header line 592),
+then in <type_traits>.

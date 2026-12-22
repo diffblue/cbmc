@@ -1,0 +1,10 @@
+KNOWNBUG gcc-only
+using_in_statement1.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+Fails on develop: cbmc reaches an unimplemented case.

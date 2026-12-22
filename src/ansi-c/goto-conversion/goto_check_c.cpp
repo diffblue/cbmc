@@ -953,7 +953,13 @@ void goto_check_ct::integer_overflow_check(
   }
   else if(expr.id() == ID_shl)
   {
-    if(type.id() == ID_signedbv)
+    // Since C++20 ([expr.shift]/2, P1236R1), E1 << E2 is the value congruent
+    // to E1 * 2^E2 modulo 2^N for every E1: a signed left shift does not
+    // overflow.
+    if(
+      type.id() == ID_signedbv &&
+      (mode != ID_cpp ||
+       config.cpp.cpp_standard < configt::cppt::cpp_standardt::CPP20))
     {
       const auto &shl_expr = to_shl_expr(expr);
       const auto &op = shl_expr.op();
@@ -1002,7 +1008,9 @@ void goto_check_ct::integer_overflow_check(
       // that a '1' is shifted into the signed bit.
       // Assuming 32-bit integers, 1<<31 is implementation-defined
       // in ANSI C and C++98, but is explicitly undefined by C99,
-      // C11, C17, C23 and C++11.
+      // C11, C17, C23 and C++11. C++14 and C++17 ([expr.shift]/2, CWG1457)
+      // define it, as E1 * 2^E2 is representable in the corresponding
+      // unsigned type.
       bool allow_shift_into_sign_bit = true;
 
       if(mode == ID_C)
@@ -1018,13 +1026,8 @@ void goto_check_ct::integer_overflow_check(
       }
       else if(mode == ID_cpp)
       {
-        if(
-          config.cpp.cpp_standard == configt::cppt::cpp_standardt::CPP11 ||
-          config.cpp.cpp_standard == configt::cppt::cpp_standardt::CPP14 ||
-          config.cpp.cpp_standard == configt::cppt::cpp_standardt::CPP17)
-        {
+        if(config.cpp.cpp_standard == configt::cppt::cpp_standardt::CPP11)
           allow_shift_into_sign_bit = false;
-        }
       }
 
       const unsigned number_of_top_bits =

@@ -1,0 +1,7 @@
+CORE
+const_cast_ref.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$

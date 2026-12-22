@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp_member_function_named_like_earlier_used_class.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ member function: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [class.member.lookup]/3: outside a complete-class context the search
+for a name is from its point of use, so the constructor's parameter
+`const month_day_last &' names the class, not the member function
+month_day_last() declared after it.  Reduced from libc++ 18's
+chrono::year_month_day_last.  g++ 13 and clang++ 18 accept this program,
+and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR at the braced initialization
+`y{chrono::month_day_last{1}}' in main (line 32).

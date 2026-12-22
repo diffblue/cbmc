@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp_delete_through_both_paths_of_repeated_base.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ through B: SUCCESS$
+^\[main\.assertion\.2\] line \d+ through C: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [expr.delete]/10, /6, [class.dtor]/11: an E deleted through either
+its B or its C base pointer is destroyed as an E, and the deallocation
+function gets the address of the most derived object.  E's base D has two
+A subobjects ([class.mi]/3), so the destructor through C is dispatched
+through the virtual table of D's second A subobject.  E's implicit
+destructor alone is covered by
+cpp_implicit_destructor_of_class_derived_from_repeated_base.
+Fails on develop: CONVERSION ERROR at struct D (line 24), "non-virtual
+base class tag-A inherited multiple times".

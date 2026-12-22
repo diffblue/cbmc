@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp_list_init_ctor_derived_with_members.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ assertion c\.e == 100 && c\.a == 3 && c\.b == 4: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ assertion total\(\{5, 6\}\) == 111: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+^.*invalid implicit conversion.*$
+dropped the body
+--
+N5008 [dcl.init.list]/3, [over.match.list]: a class with a base and its own
+data members and a user-provided constructor is not an aggregate, so a
+braced-init-list for it, as a variable's initializer or as the argument
+for a const-reference parameter, selects a constructor; it is not lowered
+to an aggregate value that omits the base subobject.
+Fails on develop: CONVERSION ERROR at `comp c = {3, 4}', "found no match
+for symbol 'comp'" for the argument type `{ ... }'.

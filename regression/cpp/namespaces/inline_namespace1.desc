@@ -1,0 +1,10 @@
+KNOWNBUG
+inline_namespace1.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^error
+^PARSING ERROR
+--
+Fails on develop: CONVERSION ERROR ("symbol 'S' is unknown").

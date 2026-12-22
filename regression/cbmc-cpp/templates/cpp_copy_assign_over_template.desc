@@ -1,0 +1,13 @@
+KNOWNBUG
+cpp_copy_assign_over_template.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ same-type assignment uses the copy assignment: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+dropped the body
+--
+Fails on develop: CONVERSION ERROR ("found no match for symbol 'operator=',
+candidates are:").

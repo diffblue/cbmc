@@ -1,0 +1,19 @@
+KNOWNBUG
+gcc16_builtin_type_param_instantiate.cpp
+--cpp23
+^\[main\.assertion\.1\] line \d+ function template named, not called: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+A function template whose unnamed parameter type is the type-yielding
+builtin `__add_rvalue_reference(_Tp)', instantiated by naming it
+(`probe<int> && true') without a call: in the instantiation the parameter
+type is the builtin's result, not a name lookup of
+`__add_rvalue_reference'.  libstdc++ 16's _Optional_payload has a
+defaulted bool non-type template parameter `is_trivially_move_assignable_v
+<_Tp> && ...' whose _v helper has this shape (see gcc16_optional_transform).
+__add_rvalue_reference is a g++ 16 builtin; g++ 16.2 accepts the program.
+Fails on develop: PARSING ERROR at `bool b = probe<int> && true' (line 6).

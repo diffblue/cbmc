@@ -1,0 +1,24 @@
+KNOWNBUG
+conditional_temporaries_destroyed_if_created.cpp
+--cpp11
+^\[test\.assertion\.1\] line \d+ one branch: SUCCESS$
+^\[test\.assertion\.2\] line \d+ created only if evaluated: SUCCESS$
+^\[test\.assertion\.3\] line \d+ both branches: SUCCESS$
+^\[test\.assertion\.4\] line \d+ selected branch: SUCCESS$
+^\[test\.assertion\.5\] line \d+ logical operators: SUCCESS$
+^\[test\.assertion\.6\] line \d+ created only if evaluated, && and \|\|: SUCCESS$
+^\[main\.assertion\.1\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [class.temporary]/4, [expr.cond]/1, [expr.log.and]/1,
+[expr.log.or]/1: a temporary in a branch of ?: or in the right operand
+of && or || is created, and so destroyed, only when that operand is
+evaluated.
+Fails on develop: assertions 'one branch', 'both branches' and 'logical
+operators' fail; the destructors of a branch's temporaries also run on
+paths where the branch is not taken.

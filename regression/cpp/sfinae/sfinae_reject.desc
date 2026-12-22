@@ -1,0 +1,6 @@
+CORE
+sfinae_reject.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--

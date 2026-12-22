@@ -1,0 +1,15 @@
+CORE
+cpp_class_derived_from_itself-class_template.cpp
+--cpp98
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [class.derived.general]/2, as in the desc without suffix, for the
+class template instance S<int>, which is incomplete in its own
+base-specifier-list.  The error inside the instantiation makes the
+program ill-formed.  g++ 13 and clang++ 18 reject it.
+Develop rejects it with "non-virtual base class  inherited multiple times",
+a diagnostic for duplicate base classes rather than for this rule.

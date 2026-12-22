@@ -1,0 +1,32 @@
+KNOWNBUG itanium-abi
+cpp_class_layout_abi_padding.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ A: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ B: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ union padded to its alignment: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ C: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ L: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ bit-field shares its unit, d follows in the next byte: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ alignas: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nested padded struct: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ copy and by-value call: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ lambda capture of a padded struct: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nested union aggregate: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ aggregate init with bit-field: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ array of padded structs: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+Invariant check failed
+dropped the body
+--
+All classes and unions get ABI alignment padding, not only those with
+bit-fields or explicit alignment, and struct values built by the front end
+(copies, by-value arguments, lambda captures, aggregate initialization)
+carry the padding components.  itanium-abi: the expected sizes and offsets
+are those of g++ and clang++ on x86-64 (System V / Itanium C++ ABI).
+Fails on develop: PARSING ERROR, first at `alignas(8)' (line 40) and then at
+`__builtin_offsetof' and the lambda in main.

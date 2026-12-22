@@ -1,0 +1,10 @@
+KNOWNBUG
+pointer_partial_specialization.cpp
+-std=c++98
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+Fails on develop: CONVERSION ERROR ("symbol 'category' not found in scope
+'traits<ptr_char>::'").

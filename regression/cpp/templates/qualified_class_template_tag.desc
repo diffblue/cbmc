@@ -1,0 +1,10 @@
+KNOWNBUG
+qualified_class_template_tag.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^.*error:.*$
+--
+Fails on develop: CONVERSION ERROR ("simple name expected as class template
+tag").

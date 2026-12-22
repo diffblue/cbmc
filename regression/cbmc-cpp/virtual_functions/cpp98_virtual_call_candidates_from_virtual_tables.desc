@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp98_virtual_call_candidates_from_virtual_tables.cpp
+--cpp98 --show-goto-functions
+^EXIT=0$
+^SIGNAL=0$
+must be one of \[derived::do_f
+--
+must be one of .*unrelated::do_g
+^warning: ignoring
+--
+N5008 [class.virtual]/2, [expr.call]/2: the virtual call do_f() in
+numpunct::f invokes the final overrider in the dynamic type, numpunct or a
+class derived from it, never unrelated::do_g of the same signature.  The
+call goes through the virtual table entry `vptr->do_f', and the
+candidates of remove_function_pointers are the values of that entry in
+the program's virtual tables, not every address-taken function of a
+compatible type; the patterns check the candidate list that
+--show-goto-functions prints ("must be one of [...]").  With libstdc++'s
+locale facets a facet's virtual call otherwise has dozens of unrelated
+candidates (moneypunct's string accessors for numpunct::do_grouping).  The
+-verify desc checks the program's behaviour.  g++ 13 and clang++ 18 accept
+this program.
+Fails on develop: CONVERSION ERROR in derived::~derived(), "found no match
+for symbol '~numpunct'".

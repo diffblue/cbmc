@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp_class_template_spec_default_arg.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ direct use selects specialization: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ dependent use selects specialization: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^.*symbol 'operator\(\)' is unknown.*$
+^CONVERSION ERROR$
+^PARSING ERROR$
+dropped the body
+--
+N5008 [temp.arg.general]/9, [temp.spec.partial.match]: for
+`template <typename T, typename = void> struct caster;' with the explicit
+specialization `template <> struct caster<Big>', the specialization's
+argument list <Big> is completed with the primary's default to
+<Big, void> and matches the use `caster<Big>' (= caster<Big, void>),
+directly and in a dependent context, so its member operator() is found.
+This is the pattern of std::optional and of CBMC's own arith_tools
+`numeric_castt<mp_integer>'.
+Fails on develop: invariant violation in disambiguate_template_classes
+("number of arguments should match").

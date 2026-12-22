@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp_list_init_non_viable_init_list_ctor_decl.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ assertion s\.which == 2: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ assertion t\.which == 1: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+^.*invalid implicit conversion.*$
+dropped the body
+--
+The variable-declaration form must also select the const char*
+constructor over a non-viable initializer-list constructor, per
+over.match.list.
+Fails on develop: PARSING ERROR ("parse error before 'constexpr
+initializer_list ( const_iterator'").

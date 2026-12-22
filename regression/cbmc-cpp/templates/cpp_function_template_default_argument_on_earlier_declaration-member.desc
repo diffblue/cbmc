@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp_function_template_default_argument_on_earlier_declaration-member.cpp
+--cpp98
+^\[main\.assertion\.1\] line \d+ member function template: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+no body for callee
+--
+N5008 [dcl.fct.default]/4, [temp.mem]/1, [dcl.fct]/10 (default arguments are
+not part of the parameter-type-list): the default on the in-class
+declaration of the member function template S::m applies to calls of its
+out-of-class definition, whose parameter list matches the declaration's.
+g++ 13 and clang++ 18 accept this program (-std=c++98), and it fails only
+its WRONG assertion.
+Fails on develop: CONVERSION ERROR at s.m(1), "... is not static member of
+class 'struct S'".

@@ -1,0 +1,18 @@
+CORE
+cpp_inherited_comparison_operator.cpp
+--cpp98
+^\[main\.assertion\.\d+\] line \d+ assertion a == a: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ assertion !\(a == b\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ assertion a < b: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ assertion !\(b < a\): SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+^.*invalid implicit conversion.*$
+dropped the body
+--
+A member comparison operator inherited from a base class must be found
+when comparing derived-class objects (over.match.oper, class.member.lookup),
+not rejected as an invalid conversion to bool.

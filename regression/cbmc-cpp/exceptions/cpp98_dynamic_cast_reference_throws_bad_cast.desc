@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp98_dynamic_cast_reference_throws_bad_cast.cpp
+--cpp98
+^\[main\.assertion\.1\] line \d+ reference cast succeeds: SUCCESS$
+^\[main\.assertion\.2\] line \d+ bad_cast thrown: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [expr.dynamic.cast]/10: a failed cast to reference type throws an
+exception matching a std::bad_cast handler, so dynamic_cast<B &>(rc) on a
+C object throws instead of yielding a reference to the C object as a B.
+g++ 13 and clang++ 18 accept this program, and it fails only its WRONG
+assertion.
+Fails on develop: CONVERSION ERROR, "only constructors with body are
+allowed to have member initializers".

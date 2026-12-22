@@ -1,0 +1,13 @@
+KNOWNBUG gcc-only gcc16
+gcc16_deque_pushback.cpp
+--cpp98
+^\[main\.assertion\.\d+\] line \d+ assertion d\.size\(\) == 1: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^PARSING ERROR$
+^CONVERSION ERROR$
+dropped the body
+--
+Fails on develop: cbmc reaches an unimplemented case.

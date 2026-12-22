@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp_list_init_non_viable_init_list_ctor.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ assertion a\.which == 2: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ assertion b\.which == 1: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+^.*invalid implicit conversion.*$
+dropped the body
+--
+A non-viable initializer-list constructor must not be selected for a
+braced-init-list, per over.match.list: the const char* element does not
+convert to char, so the const char* constructor is selected; a list of
+char elements still selects the initializer-list constructor.
+Fails on develop: PARSING ERROR ("parse error before 'constexpr
+initializer_list ( const_iterator'").

@@ -1,0 +1,10 @@
+KNOWNBUG
+sizeof_struct_with_typedef.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+Fails on develop: PARSING ERROR ("parse error before 'constexpr operator
+value_type ('").

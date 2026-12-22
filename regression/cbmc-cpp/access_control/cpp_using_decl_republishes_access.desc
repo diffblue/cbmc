@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp_using_decl_republishes_access.cpp
+--cpp98
+^\[main\.assertion\.\d+\] line \d+ assertion call_mid\(l\) == 42: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ assertion call_leaf\(l\) == 42: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+^warning: ignoring
+dropped the body
+--
+A using-declaration republishes an inherited member with the access of
+the using-declaration ([namespace.udecl]/16), and that access propagates
+through further public derivation.
+Fails on develop: CONVERSION ERROR ("member 'base::get($constthis)' is not
+accessible (protected)").

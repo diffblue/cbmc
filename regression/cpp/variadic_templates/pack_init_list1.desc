@@ -1,0 +1,10 @@
+KNOWNBUG
+pack_init_list1.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^error
+^PARSING ERROR
+--
+Fails on develop: PARSING ERROR ("parse error before '... } ; return'").

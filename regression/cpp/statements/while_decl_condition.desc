@@ -1,0 +1,9 @@
+KNOWNBUG
+while_decl_condition.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+Fails on develop: an invariant fails ("as_const(*this).op().is_boolean()").

@@ -1,0 +1,33 @@
+KNOWNBUG gnu-extensions gcc-only
+cpp_packed_non_pod_member.cpp
+--cpp17 --arch x86_64
+^\[main\.assertion\.\d+\] line \d+ A1 non-POD \(base\) member not packed: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ A2 non-POD \(constructor\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ A3 non-POD \(private member\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ A4 POD member packed: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ A5 member-level packed attribute honoured: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ A6 a packed non-POD member type is packed \(GCC: "unpacked" non-POD field\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ A7 packed\+aligned\(8\) non-POD member type is packed too: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ A8 member aligned\(4\) on a non-POD member: natural 16 stays: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ X6 other members still packed, class alignment natural: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ Y1: packed cancelled by an unpacked non-POD member, alignment 4: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ Y2: alignment 8 from the base: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ Y4: alignment 16 from the base: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ Y5: non-POD bases only, stays packed: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ non-POD union member of a packed struct is not packed: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ a class defined under #pragma pack\(1\) is not a packed TYPE: as a non-POD member it keeps the typedef alignment: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+The expected values are those of x86-64 (--arch x86_64): the 32-bit CI
+build otherwise computes ILP32 layouts, and on AArch64 an unnamed
+zero-width bit-field raises the alignment of the class.  gcc-only: the
+cases Y1, Y2 and Y4, under #ifndef __clang__, hold for g++ only, as clang
+packs these members.
+Fails on develop: PARSING ERROR ("parse error before '__builtin_offsetof (
+A1 ,'").

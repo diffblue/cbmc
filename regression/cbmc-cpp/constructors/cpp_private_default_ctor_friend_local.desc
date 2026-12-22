@@ -1,0 +1,14 @@
+CORE
+cpp_private_default_ctor_friend_local.cpp
+--cpp98
+^\[main\.assertion\.\d+\] line \d+ assertion x\.v == 7: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+^.*' is not accessible$
+dropped the body
+--
+A friend of the type may default-initialize a local object whose default
+constructor is private (class.access): this must be accepted.

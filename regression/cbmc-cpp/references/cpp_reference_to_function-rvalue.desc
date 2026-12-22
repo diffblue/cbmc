@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp_reference_to_function-rvalue.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ rvalue reference: SUCCESS$
+^\[main\.assertion\.2\] line \d+ forwarding reference: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [dcl.init.ref]/5.3.1, [temp.deduct.call]/3: as in the desc without
+suffix, an rvalue reference to function `void (&&r)(int) = cb' binds to the
+function lvalue, and a forwarding reference deduces T = void (&)(int) from
+cb.  g++ 13 and clang++ 18 accept this program, and it fails only its WRONG
+assertion.
+Fails on develop: invariant violation in to_reference_type
+("can_cast_type<reference_typet>(type)") during type-checking.

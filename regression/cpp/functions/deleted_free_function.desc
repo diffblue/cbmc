@@ -1,0 +1,10 @@
+KNOWNBUG
+deleted_free_function.cpp
+-std=c++11
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+^error:
+--
+Fails on develop: CONVERSION ERROR ("unexpected statement: cpp_delete").

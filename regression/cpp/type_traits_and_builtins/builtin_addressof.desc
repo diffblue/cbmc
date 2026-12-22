@@ -1,0 +1,10 @@
+KNOWNBUG
+builtin_addressof.cpp
+-std=c++98
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Fails on develop: CONVERSION ERROR ("symbol '__builtin_addressof' is
+unknown").

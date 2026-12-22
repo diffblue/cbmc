@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp_bitfield_via_pointer.cpp
+--cpp20 --pointer-check --bounds-check
+^\[main\.assertion\.1\] line \d+ read bit-field through pointer: SUCCESS$
+^\[main\.assertion\.2\] line \d+ preceding non-bit-field member intact: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+outside object bounds.*: FAILURE
+^CONVERSION ERROR$
+--
+N5008 [class.bit]/1, [basic.align]/1: bit-fields after an ordinary
+member are placed in a later allocation unit inside the object, so
+reading one through a pointer is in bounds and the preceding member
+keeps its value.
+Fails on develop: --pointer-check reports "pointer outside object
+bounds in g->kind" in get_kind.
