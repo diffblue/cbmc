@@ -218,3 +218,31 @@ TEST_CASE("indices must be unique", "[core][util][dense_integer_map]")
   allowed_keys = {2, 3};
   map.setup_for_keys(allowed_keys.begin(), allowed_keys.end());
 }
+
+TEST_CASE(
+  "insert returns an iterator to the inserted entry",
+  "[core][util][dense_integer_map]")
+{
+  dense_integer_mapt<int, int> map;
+  std::vector<int> allowed_keys = {1, 2, 3, 4};
+  map.setup_for_keys(allowed_keys.begin(), allowed_keys.end());
+
+  // a fresh key with set entries after it
+  map.insert({3, 30});
+  auto fresh = map.insert({1, 10});
+  REQUIRE(fresh.second);
+  REQUIRE(fresh.first->first == 1);
+  REQUIRE(fresh.first->second == 10);
+
+  // a fresh key with only unset entries after it
+  auto last = map.insert({4, 40});
+  REQUIRE(last.second);
+  REQUIRE(last.first->first == 4);
+  REQUIRE(std::next(last.first) == map.end());
+
+  // a key that is already set
+  auto existing = map.insert({3, 0});
+  REQUIRE(!existing.second);
+  REQUIRE(existing.first->first == 3);
+  REQUIRE(existing.first->second == 30);
+}
