@@ -147,16 +147,16 @@ private:
       return {underlying_iterator, underlying_map};
     }
 
-    self_typet operator++()
+    self_typet &operator++()
+    {
+      underlying_iterator = advance(underlying_iterator);
+      return *this;
+    }
+    self_typet operator++(int)
     {
       self_typet i = *this;
       underlying_iterator = advance(underlying_iterator);
       return i;
-    }
-    self_typet operator++(int junk)
-    {
-      underlying_iterator = advance(underlying_iterator);
-      return *this;
     }
     reference operator*() const
     {

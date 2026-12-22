@@ -267,3 +267,23 @@ TEST_CASE(
     std::vector<std::pair<int, int>>{const_map.begin(), const_map.end()} ==
     std::vector<std::pair<int, int>>{{10, 11}});
 }
+
+TEST_CASE("increment operators", "[core][util][dense_integer_map]")
+{
+  dense_integer_mapt<int, int> map;
+  std::vector<int> allowed_keys = {1, 2, 3};
+  map.setup_for_keys(allowed_keys.begin(), allowed_keys.end());
+  map.insert({1, 10});
+  map.insert({3, 30});
+
+  auto it = map.begin();
+  // prefix increment returns the incremented iterator
+  REQUIRE((++it)->first == 3);
+  REQUIRE(it->first == 3);
+
+  auto it2 = map.begin();
+  // postfix increment returns the iterator before the increment
+  REQUIRE((it2++)->first == 1);
+  REQUIRE(it2->first == 3);
+  REQUIRE(++it2 == map.end());
+}
