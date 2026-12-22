@@ -21,6 +21,7 @@
 #include <goto-programs/validate_goto_model.h>
 
 #include <ansi-c/goto-conversion/goto_convert_functions.h>
+#include <testing-utils/invariant.h>
 #include <testing-utils/message.h>
 #include <testing-utils/use_catch.h>
 
@@ -304,6 +305,16 @@ SCENARIO(
       REQUIRE_NOTHROW(body.validate_numbering(vm));
     }
 
+    WHEN("a location number is increased, leaving a gap")
+    {
+      instructions.end_function->location_number += 10;
+
+      THEN("the numbering is still valid")
+      {
+        REQUIRE_NOTHROW(body.validate_numbering(vm));
+      }
+    }
+
     WHEN("an instruction has the location number of the previous instruction")
     {
       instructions.forward_goto->location_number =
@@ -439,6 +450,30 @@ SCENARIO(
     THEN("the numbering is valid")
     {
       REQUIRE_NOTHROW(goto_functions.validate_numbering(vm));
+    }
+
+    WHEN("one body is renumbered with update(body)")
+    {
+      goto_functions.update(first);
+
+      THEN("the numbering is valid")
+      {
+        REQUIRE_NOTHROW(goto_functions.validate_numbering(vm));
+      }
+    }
+
+    WHEN("the numbering of a body is not valid, in invariant mode")
+    {
+      second_instructions.outer_back_goto->loop_number = 0;
+      const cbmc_invariants_should_throwt invariants_throw;
+
+      THEN("an invariant fails and names the function")
+      {
+        REQUIRE_THROWS_MATCHES(
+          goto_functions.validate_numbering(validation_modet::INVARIANT),
+          invariant_failedt,
+          invariant_failure_containing("second_function"));
+      }
     }
 
     WHEN("the numbering of a body is not valid")
