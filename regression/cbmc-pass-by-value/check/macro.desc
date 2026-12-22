@@ -1,0 +1,10 @@
+CORE
+macro.cpp
+
+macro\.cpp:5:29: warning: parameter 'z' .*: ID\(const irep_idt &\) z$
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+A parameter whose type is spelled in a macro expansion is reported, with the
+text of the macro invocation (but not rewritten, see fix/macro.desc).

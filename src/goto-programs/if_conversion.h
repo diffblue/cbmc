@@ -55,7 +55,7 @@ std::size_t if_conversion(goto_modelt &goto_model, message_handlert &);
 std::size_t if_conversion(
   goto_programt &goto_program,
   symbol_table_baset &symbol_table,
-  const irep_idt &mode,
+  irep_idt mode,
   const namespacet &ns);
 
 #endif // CPROVER_GOTO_PROGRAMS_IF_CONVERSION_H

@@ -46,7 +46,7 @@ dfcc_contract_handlert::dfcc_contract_handlert(
 }
 
 const dfcc_contract_functionst &
-dfcc_contract_handlert::get_contract_functions(const irep_idt &contract_id)
+dfcc_contract_handlert::get_contract_functions(irep_idt contract_id)
 {
   auto iter = dfcc_contract_handlert::contract_cache.find(contract_id);
 
@@ -79,9 +79,9 @@ std::size_t dfcc_contract_handlert::get_max_assigns_clause_size() const
 
 void dfcc_contract_handlert::add_contract_instructions(
   const dfcc_contract_modet contract_mode,
-  const irep_idt &wrapper_id,
-  const irep_idt &wrapped_id,
-  const irep_idt &contract_id,
+  irep_idt wrapper_id,
+  irep_idt wrapped_id,
+  irep_idt contract_id,
   const symbolt &wrapper_write_set_symbol,
   goto_programt &dest,
   std::set<irep_idt> &function_pointer_contracts)
@@ -101,7 +101,7 @@ void dfcc_contract_handlert::add_contract_instructions(
 }
 
 const symbolt &dfcc_contract_handlert::get_pure_contract_symbol(
-  const irep_idt &contract_id,
+  irep_idt contract_id,
   const std::optional<irep_idt> function_id_opt)
 {
   auto pure_contract_id = "contract::" + id2string(contract_id);
@@ -111,7 +111,7 @@ const symbolt &dfcc_contract_handlert::get_pure_contract_symbol(
     if(function_id_opt.has_value())
     {
       auto function_id = function_id_opt.value();
-      const auto &function_symbol =
+      const symbolt function_symbol =
         dfcc_utilst::get_function_symbol(goto_model.symbol_table, function_id);
       check_signature_compat(
         function_id,
@@ -146,9 +146,9 @@ const symbolt &dfcc_contract_handlert::get_pure_contract_symbol(
 }
 
 void dfcc_contract_handlert::check_signature_compat(
-  const irep_idt &contract_id,
+  irep_idt contract_id,
   const code_typet &contract_type,
-  const irep_idt &pure_contract_id,
+  irep_idt pure_contract_id,
   const code_typet &pure_contract_type)
 {
   // can we turn a call to `contract` into a call to `pure_contract` ?

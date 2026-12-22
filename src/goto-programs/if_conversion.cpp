@@ -76,7 +76,7 @@ namespace
 /// global value is never observed.
 symbol_exprt fresh_guard_symbol(
   symbol_table_baset &symbol_table,
-  const irep_idt &mode,
+  irep_idt mode,
   const source_locationt &source_location,
   std::size_t &counter)
 {
@@ -106,7 +106,7 @@ symbol_exprt fresh_guard_symbol(
 std::size_t if_conversion(
   goto_programt &goto_program,
   symbol_table_baset &symbol_table,
-  const irep_idt &mode,
+  irep_idt mode,
   const namespacet &ns)
 {
   // Map each instruction to the set of instructions that jump to it, so that

@@ -807,10 +807,8 @@ TEST_CASE(
   "Simplify string built-ins over non-refined-string operands",
   "[core][util]")
 {
-  const auto application = [](
-                             const irep_idt &function,
-                             exprt::operandst arguments,
-                             const typet &codomain)
+  const auto application =
+    [](irep_idt function, exprt::operandst arguments, const typet &codomain)
   {
     mathematical_function_typet::domaint domain;
     for(const auto &argument : arguments)

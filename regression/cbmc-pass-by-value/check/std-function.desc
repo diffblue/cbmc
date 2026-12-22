@@ -1,0 +1,10 @@
+CORE
+std-function.cpp
+
+std-function\.cpp:5:44: warning: parameter 'k'
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+Named parameters of function types are reported (but not rewritten, see
+fix/std-function.desc).

@@ -1,0 +1,10 @@
+CORE
+unnamed.cpp
+--fix
+^void f\(irep_idt\);$
+^EXIT=0$
+^SIGNAL=0$
+--
+const irep_idt
+--
+An unnamed parameter is rewritten.

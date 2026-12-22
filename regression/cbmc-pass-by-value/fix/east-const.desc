@@ -1,0 +1,10 @@
+CORE
+east-const.cpp
+--fix
+^void f\(irep_idt e\);$
+^EXIT=0$
+^SIGNAL=0$
+--
+const
+--
+East const is removed as well.

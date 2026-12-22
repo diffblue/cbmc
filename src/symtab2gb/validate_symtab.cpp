@@ -74,7 +74,7 @@ bool is_leaf(const irept &irep)
 
 /// Named sub-trees holding contract clauses, which are expressions whether or
 /// not they have a type.
-bool is_clause(const irep_idt &name)
+bool is_clause(irep_idt name)
 {
   return has_prefix(id2string(name), "#spec_");
 }

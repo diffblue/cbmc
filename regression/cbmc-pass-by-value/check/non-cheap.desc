@@ -1,0 +1,9 @@
+CORE
+non-cheap.cpp
+
+^EXIT=0$
+^SIGNAL=0$
+--
+cheap to copy
+--
+Types that are not cheap to copy may be passed by const reference.

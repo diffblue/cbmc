@@ -144,7 +144,7 @@ describe_missing_loop(goto_functiont &function, const unsigned loop_number)
 
 void contracts_wranglert::mangle(
   const loop_contracts_clauset &loop_contracts,
-  const irep_idt &function_id)
+  irep_idt function_id)
 {
   messaget log(message_handler);
 

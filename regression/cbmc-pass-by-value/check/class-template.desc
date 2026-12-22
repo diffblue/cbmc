@@ -1,0 +1,12 @@
+CORE
+class-template.cpp
+
+class-template\.cpp:7:38: warning: parameter 'id'
+^EXIT=0$
+^SIGNAL=0$
+--
+parameter 'k'
+--
+In a class template, a parameter whose type is a template parameter is not
+reported, even if the class template is instantiated with a cheap type, but
+one whose type is a cheap type is.

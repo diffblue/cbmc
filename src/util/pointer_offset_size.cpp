@@ -22,10 +22,8 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "ssa_expr.h"
 #include "std_expr.h"
 
-std::optional<bytest> member_offset(
-  const struct_typet &type,
-  const irep_idt &member,
-  const namespacet &ns)
+std::optional<bytest>
+member_offset(const struct_typet &type, irep_idt member, const namespacet &ns)
 {
   bytest result{0};
   std::size_t bit_field_bits = 0;
@@ -67,7 +65,7 @@ std::optional<bytest> member_offset(
 
 std::optional<bitst> member_offset_bits(
   const struct_typet &type,
-  const irep_idt &member,
+  irep_idt member,
   const namespacet &ns)
 {
   bitst offset{0};
@@ -242,7 +240,7 @@ member_offset_expr(const member_exprt &member_expr, const namespacet &ns)
 
 std::optional<exprt> member_offset_expr(
   const struct_typet &type,
-  const irep_idt &member,
+  irep_idt member,
   const namespacet &ns)
 {
   PRECONDITION(size_type().get_width() != 0);

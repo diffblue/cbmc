@@ -1,0 +1,10 @@
+CORE
+simple.cpp
+--fix
+^void f\(irep_idt id\);$
+^EXIT=0$
+^SIGNAL=0$
+--
+const irep_idt
+--
+The parameter is passed by value.

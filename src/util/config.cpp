@@ -169,7 +169,7 @@ void configt::ansi_ct::set_argument_evaluation_order()
 
 /// Reports that the Visual Studio flavour, which --os windows selects
 /// unless --gcc is given, is not supported for architecture \p arch.
-[[noreturn]] static void unsupported_by_visual_studio(const irep_idt &arch)
+[[noreturn]] static void unsupported_by_visual_studio(irep_idt arch)
 {
   throw invalid_command_line_argument_exceptiont(
     "architecture " + id2string(arch) +
@@ -254,7 +254,7 @@ void configt::ansi_ct::set_arch_spec_x86_64()
   }
 }
 
-void configt::ansi_ct::set_arch_spec_power(const irep_idt &subarch)
+void configt::ansi_ct::set_arch_spec_power(irep_idt subarch)
 {
   arch_is_x86_family = false;
   set_argument_evaluation_order();
@@ -318,7 +318,7 @@ void configt::ansi_ct::set_arch_spec_power(const irep_idt &subarch)
   }
 }
 
-void configt::ansi_ct::set_arch_spec_arm(const irep_idt &subarch)
+void configt::ansi_ct::set_arch_spec_arm(irep_idt subarch)
 {
   arch_is_x86_family = false;
   set_argument_evaluation_order();
@@ -403,7 +403,7 @@ void configt::ansi_ct::set_arch_spec_alpha()
   }
 }
 
-void configt::ansi_ct::set_arch_spec_mips(const irep_idt &subarch)
+void configt::ansi_ct::set_arch_spec_mips(irep_idt subarch)
 {
   arch_is_x86_family = false;
   set_argument_evaluation_order();
@@ -545,7 +545,7 @@ void configt::ansi_ct::set_arch_spec_s390x()
   }
 }
 
-void configt::ansi_ct::set_arch_spec_sparc(const irep_idt &subarch)
+void configt::ansi_ct::set_arch_spec_sparc(irep_idt subarch)
 {
   arch_is_x86_family = false;
   set_argument_evaluation_order();
@@ -837,7 +837,7 @@ configt::cppt::cpp_standardt configt::cppt::default_cpp_standard()
   #endif
 }
 
-void configt::set_arch(const irep_idt &arch)
+void configt::set_arch(irep_idt arch)
 {
   ansi_c.arch=arch;
   ansi_c.arch_defines.clear();

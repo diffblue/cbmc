@@ -1,0 +1,10 @@
+CORE
+std-function.cpp
+--fix
+^void cb\(std::function<void\(const irep_idt &k\)> callback\);$
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+Named parameters of function types are not rewritten: they are not
+parameters of a function declaration.

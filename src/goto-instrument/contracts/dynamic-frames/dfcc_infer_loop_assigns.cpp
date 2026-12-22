@@ -310,7 +310,7 @@ public:
     }
   }
 
-  const write_summaryt &operator[](const irep_idt &id)
+  const write_summaryt &operator[](irep_idt id)
   {
     return summaries[id];
   }
@@ -355,25 +355,25 @@ private:
   write_summaryt current;
   bool variables_changed = false;
 
-  bool has_body(const irep_idt &id) const
+  bool has_body(irep_idt id) const
   {
     auto entry = goto_functions.function_map.find(id);
     return entry != goto_functions.function_map.end() &&
            entry->second.body_available();
   }
 
-  const goto_programt &body_of(const irep_idt &id) const
+  const goto_programt &body_of(irep_idt id) const
   {
     return goto_functions.function_map.at(id).body;
   }
 
-  bool is_global(const irep_idt &id) const
+  bool is_global(irep_idt id) const
   {
     const symbolt *symbol;
     return !ns.lookup(id, symbol) && symbol->is_static_lifetime;
   }
 
-  write_summaryt analyze(const irep_idt &id)
+  write_summaryt analyze(irep_idt id)
   {
     const goto_functiont &function = goto_functions.function_map.at(id);
     variables.clear();
@@ -692,7 +692,7 @@ private:
 
   /// The summary body of \p id. Returns false if it should keep its body.
   static bool make_body(
-    const irep_idt &id,
+    irep_idt id,
     const goto_functiont &function,
     const write_summaryt &summary,
     write_summariest &summaries,

@@ -1,0 +1,11 @@
+CORE
+explicit-specialization.cpp
+
+explicit-specialization\.cpp:14:39: warning: parameter 'explicit_spec'
+^EXIT=0$
+^SIGNAL=0$
+--
+parameter 't'
+--
+Member functions of explicit specialisations of class templates are written
+by the user and are reported, those of implicit instantiations are not.

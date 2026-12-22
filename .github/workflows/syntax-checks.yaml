@@ -62,3 +62,29 @@ jobs:
           rustup toolchain install stable --profile minimal --no-self-update -c clippy -c rustfmt
       - name: Run `cargo fmt` on top of Rust API project
         run: cd src/libcprover-rust; cargo fmt --all -- --check
+
+  # Pass cheap-to-copy types (irep_idt) by value (C++ Core Guidelines F.16)
+  check-pass-by-value:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - name: Fetch dependencies
+        env:
+          # This is needed in addition to -yq to prevent apt-get from asking for
+          # user input
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -yq \
+            cmake ninja-build g++ flex bison maven clang-18 llvm-18-dev \
+            libclang-18-dev libclang-cpp18-dev
+      - name: Configure
+        run: cmake -S . -Bbuild -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+      - name: Check for pass-by-const-reference of cheap-to-copy types
+        env:
+          LLVM_CONFIG: llvm-config-18
+        run: ./scripts/run_pass_by_value_check.sh build
+      - name: Run the pass-by-value checker self-tests
+        run: make -C regression/cbmc-pass-by-value test

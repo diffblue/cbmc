@@ -30,15 +30,13 @@ struct dfcc_utilst
   static const char *const write_set_to_check_base_name;
 
   /// Returns true iff the given symbol exists and satisfies requirements.
+  static bool function_symbol_exists(const goto_modelt &, irep_idt function_id);
   static bool
-  function_symbol_exists(const goto_modelt &, const irep_idt &function_id);
-  static bool function_symbol_with_body_exists(
-    const goto_modelt &,
-    const irep_idt &function_id);
+  function_symbol_with_body_exists(const goto_modelt &, irep_idt function_id);
 
   /// Returns the `symbolt` for `function_id`.
   static symbolt &
-  get_function_symbol(symbol_table_baset &, const irep_idt &function_id);
+  get_function_symbol(symbol_table_baset &, irep_idt function_id);
 
   /// Adds a new symbol named `function_id::base_name` of type `type`
   /// with given attributes in the symbol table, and returns a symbol expression
@@ -48,7 +46,7 @@ struct dfcc_utilst
   static symbol_exprt create_symbol(
     symbol_table_baset &,
     const typet &type,
-    const irep_idt &function_id,
+    irep_idt function_id,
     const std::string &base_name,
     const source_locationt &source_location);
 
@@ -69,8 +67,8 @@ struct dfcc_utilst
     const std::string &prefix,
     const std::string &base_name,
     const source_locationt &source_location,
-    const irep_idt &mode,
-    const irep_idt &module,
+    irep_idt mode,
+    irep_idt module,
     const exprt &initial_value,
     const bool no_nondet_initialization = true);
 
@@ -78,10 +76,9 @@ struct dfcc_utilst
 #if defined(__GNUC__) && __GNUC__ >= 14
   [[gnu::no_dangling]]
 #endif
-  static const symbolt &
-  create_new_parameter_symbol(
+  static const symbolt &create_new_parameter_symbol(
     symbol_table_baset &,
-    const irep_idt &function_id,
+    irep_idt function_id,
     const std::string &base_name,
     const typet &type);
 
@@ -94,17 +91,15 @@ struct dfcc_utilst
   /// follow the last declared parameter), for calls with surplus or missing
   /// arguments (e.g., calls written against a different declaration of the
   /// function), and for calls through function pointers of any type.
-  static void add_parameter(
-    goto_modelt &,
-    const symbolt &symbol,
-    const irep_idt &function_id);
+  static void
+  add_parameter(goto_modelt &, const symbolt &symbol, irep_idt function_id);
 
   /// \brief Adds a parameter with given `base_name` and `type` to the given
   /// `function_id`, before the existing parameters. Both the symbol and the
   /// goto_function are updated.
   static const symbolt &add_parameter(
     goto_modelt &,
-    const irep_idt &function_id,
+    irep_idt function_id,
     const std::string &base_name,
     const typet &type);
 
@@ -117,11 +112,10 @@ struct dfcc_utilst
 #if defined(__GNUC__) && __GNUC__ >= 14
   [[gnu::no_dangling]]
 #endif
-  static const symbolt &
-  clone_and_rename_function(
+  static const symbolt &clone_and_rename_function(
     goto_modelt &goto_model,
-    const irep_idt &function_id,
-    const irep_idt &new_function_id,
+    irep_idt function_id,
+    irep_idt new_function_id,
     std::optional<typet> new_return_type);
 
   /// Given a function to wrap `foo` and a new name `wrapped_foo`
@@ -154,8 +148,8 @@ struct dfcc_utilst
   /// checking logic, contract replacement logic, etc.
   static void wrap_function(
     goto_modelt &goto_model,
-    const irep_idt &function_id,
-    const irep_idt &wrapped_function_id);
+    irep_idt function_id,
+    irep_idt wrapped_function_id);
 
   /// \brief Returns the expression `expr == NULL`.
   static const exprt make_null_check_expr(const exprt &ptr);
@@ -167,14 +161,14 @@ struct dfcc_utilst
   /// inlining.
   static void inline_function(
     goto_modelt &goto_model,
-    const irep_idt &function_id,
+    irep_idt function_id,
     message_handlert &message_handler);
 
   /// \brief Inlines the given function, and returns function symbols that
   /// caused warnings.
   static void inline_function(
     goto_modelt &goto_model,
-    const irep_idt &function_id,
+    irep_idt function_id,
     std::set<irep_idt> &no_body,
     std::set<irep_idt> &recursive_call,
     std::set<irep_idt> &missing_function,
