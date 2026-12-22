@@ -223,6 +223,12 @@ protected:
   /// Do not inspect the bodies of replaced functions or contract expressions.
   void select_contract_replacements();
 
+  /// With `--always-use-function-contracts`, warn if `remove_unused_functions`
+  /// has removed the checked function. This happens when every call path from
+  /// the harness to it passes through a function replaced by its contract, and
+  /// then its contract is not checked.
+  void warn_if_checked_function_unreachable() const;
+
   /// Checks preconditions on arguments of \ref transform_goto_model.
   ///
   /// The preconditions are:

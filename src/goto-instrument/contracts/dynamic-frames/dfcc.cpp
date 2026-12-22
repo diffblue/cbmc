@@ -291,6 +291,27 @@ void dfcct::select_contract_replacements()
   }
 }
 
+void dfcct::warn_if_checked_function_unreachable() const
+{
+  if(
+    !options.get_bool_option(FLAG_ALWAYS_USE_FUNCTION_CONTRACTS) ||
+    !to_check.has_value() ||
+    goto_model.goto_functions.function_map.count(to_check->first) != 0)
+  {
+    return;
+  }
+
+  const irep_idt &function_id = to_check->first;
+  log.warning().source_location = ns.lookup(function_id).location;
+  log.warning() << "function '" << function_id
+                << "' is not reachable from harness '" << harness_id
+                << "' after contract replacement, so contract '"
+                << to_check->second << "' is not checked; use --"
+                << FLAG_KEEP_FUNCTION_BODY
+                << " to retain the body of a replaced function that calls it"
+                << messaget::eom;
+}
+
 void dfcct::check_transform_goto_model_preconditions()
 {
   // check that harness function exists
@@ -702,6 +723,7 @@ void dfcct::transform_goto_model()
   // a function.
   remove_unused_functions(goto_model, message_handler);
   goto_model.goto_functions.update();
+  warn_if_checked_function_unreachable();
 
   // generate assert(0); assume(0); function bodies for all functions missing an
   // implementation (other than ones containing __CPROVER in their name)

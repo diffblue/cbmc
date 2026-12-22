@@ -63,6 +63,12 @@ supported and take precedence over automatic selection of `function`'s own
 contract. Selecting the same function for replacement and for
 `--keep-function-body` is an error, as is naming a nonexistent exception.
 
+If the harness reaches the function selected by `--enforce-contract` only
+through replaced functions, or not at all, the checked function is removed
+as unused and its contract is not checked, although verification can still
+succeed. `goto-instrument` warns about this. Retain the body of a function
+on the call path with `--keep-function-body`.
+
 A function has a contract if its declaration has at least one
 `__CPROVER_requires`, `__CPROVER_ensures`, `__CPROVER_assigns` or
 `__CPROVER_frees` clause.
