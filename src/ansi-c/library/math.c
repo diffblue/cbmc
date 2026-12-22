@@ -3422,9 +3422,7 @@ double pow(double x, double y)
   const int y_odd =
     y_integral && __CPROVER_round_to_integrald(y / 2, 3) != y / 2;
   // see man pow (https://linux.die.net/man/3/pow)
-  if(
-    __CPROVER_isfinited(x) && __CPROVER_signd(x) && __CPROVER_isfinited(y) &&
-    !y_integral)
+  if(__CPROVER_isfinited(x) && x < 0 && __CPROVER_isfinited(y) && !y_integral)
   {
     errno = EDOM;
 #pragma CPROVER check push
@@ -3534,9 +3532,7 @@ float powf(float x, float y)
   const int y_odd =
     y_integral && __CPROVER_round_to_integralf(y / 2, 3) != y / 2;
   // see man pow (https://linux.die.net/man/3/pow)
-  if(
-    __CPROVER_isfinitef(x) && __CPROVER_signf(x) && __CPROVER_isfinitef(y) &&
-    !y_integral)
+  if(__CPROVER_isfinitef(x) && x < 0 && __CPROVER_isfinitef(y) && !y_integral)
   {
     errno = EDOM;
 #pragma CPROVER check push
@@ -3653,9 +3649,7 @@ long double powl(long double x, long double y)
   const int y_odd =
     y_integral && __CPROVER_round_to_integralld(y / 2, 3) != y / 2;
   // see man pow (https://linux.die.net/man/3/pow)
-  if(
-    __CPROVER_isfiniteld(x) && __CPROVER_signld(x) && __CPROVER_isfiniteld(y) &&
-    !y_integral)
+  if(__CPROVER_isfiniteld(x) && x < 0 && __CPROVER_isfiniteld(y) && !y_integral)
   {
     errno = EDOM;
 #pragma CPROVER check push
