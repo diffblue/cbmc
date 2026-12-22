@@ -1,0 +1,16 @@
+CORE dfcc-only
+enforced-uninstrumented.c
+--dfcc main --enforce-contract foo --apply-loop-contracts --verbosity 10 _ --no-standard-checks
+^EXIT=0$
+^SIGNAL=0$
+^The loop also havocs \{shadow\}
+^\[foo.loop_assigns.\d+\] .* Check assigns clause inclusion for loop foo\.0: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^\[.*\] .*: FAILURE$
+--
+The loop of foo, which is checked against its contract, calls
+__VERIFIER_monitor, which DFCC does not instrument, so that its write of the
+global shadow is not checked against any write set. The loop must havoc
+shadow, but shadow must not be part of the loop's frame, which must be included
+in foo's.

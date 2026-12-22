@@ -1,0 +1,17 @@
+CORE dfcc-only
+recursion-frame.c
+--dfcc main --apply-loop-contracts _ --no-standard-checks
+^EXIT=10$
+^SIGNAL=0$
+^\[l_loop\.assertion\.1\] .* acc unchanged: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+--
+^\[.*\.assigns\.\d+\] .*: FAILURE$
+^\[.*\.loop_assigns\.\d+\] .*: FAILURE$
+--
+The loop calls its own function, which writes acc of the caller's frame through
+out. The inferred set must contain i and acc of the loop's frame, but not the
+parameters and locals of the frame of the call. While the copy of l_loop that
+the inference works on and the inlined copy used the same identifiers for their
+locals, the inferred set was empty, and "Check that i is assignable" failed.

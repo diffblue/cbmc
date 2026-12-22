@@ -140,23 +140,51 @@ static void init_static_symbols(std::unordered_set<irep_idt> &static_symbols)
 
 bool dfcc_is_cprover_function_symbol(const irep_idt &id)
 {
-  std::unordered_set<irep_idt> function_symbols;
-  init_function_symbols(function_symbols);
+  static const std::unordered_set<irep_idt> function_symbols = []
+  {
+    std::unordered_set<irep_idt> symbols;
+    init_function_symbols(symbols);
+    return symbols;
+  }();
   std::string str = id2string(id);
   return function_symbols.find(id) != function_symbols.end() ||
          // nondet functions
          has_prefix(str, "__VERIFIER") || has_prefix(str, "nondet");
 }
 
+/// Returns true iff \p id is `<prefix>::<name>` or `<prefix>::<name>$<n>`, the
+/// identifiers that get_fresh_aux_symbol gives a symbol with base name
+/// \p name.
+static bool
+is_fresh_symbol_named(const std::string &id, const std::string &name)
+{
+  const std::string infix = "::" + name;
+  const std::size_t pos = id.rfind(infix);
+  if(pos == std::string::npos)
+    return false;
+  const std::size_t end = pos + infix.size();
+  return end == id.size() ||
+         (id[end] == '$' && end + 1 < id.size() &&
+          id.find_first_not_of("0123456789", end + 1) == std::string::npos);
+}
+
 bool dfcc_is_cprover_static_symbol(const irep_idt &id)
 {
-  std::unordered_set<irep_idt> static_symbols;
-  init_static_symbols(static_symbols);
+  static const std::unordered_set<irep_idt> static_symbols = []
+  {
+    std::unordered_set<irep_idt> symbols;
+    init_static_symbols(symbols);
+    return symbols;
+  }();
+  const std::string &str = id2string(id);
   return static_symbols.find(id) != static_symbols.end() ||
          // auto objects from pointer derefs
-         has_suffix(id2string(id), "$object") ||
+         has_suffix(str, "$object") ||
          // going_to variables converted from goto statements
-         has_prefix(id2string(id), CPROVER_PREFIX "going_to");
+         has_prefix(str, CPROVER_PREFIX "going_to") ||
+         // the flags of the wrappers of checked functions
+         is_fresh_symbol_named(str, DFCC_CONTRACT_CHECK_IN_PROGRESS) ||
+         is_fresh_symbol_named(str, DFCC_CONTRACT_CHECKED_ONCE);
 }
 
 bool dfcc_is_cprover_pointer_predicate(const irep_idt &id)

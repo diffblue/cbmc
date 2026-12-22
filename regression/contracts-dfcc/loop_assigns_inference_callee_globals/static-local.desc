@@ -1,0 +1,16 @@
+CORE
+static-local.c
+--dfcc main --apply-loop-contracts _ --no-standard-checks
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] .*: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+--
+^\[.*\.assigns\.\d+\] .*: FAILURE$
+^\[.*\.loop_assigns\.\d+\] .*: FAILURE$
+--
+count increments its static local n. The inferred assigns clause of the loop
+lacked n, and as DFCC adds the local statics of a function to the write set
+that the function receives, no check failed: verification succeeded although
+the assertion fails.

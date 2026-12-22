@@ -1,0 +1,14 @@
+CORE dfcc-only
+enforced-global.c
+--dfcc main --enforce-contract foo --apply-loop-contracts _ --no-standard-checks
+^EXIT=0$
+^SIGNAL=0$
+^\[foo.loop_assigns.\d+\] .* Check assigns clause inclusion for loop foo\.0: SUCCESS$
+^\[set_x.assigns.\d+\] .* Check that x is assignable: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^\[.*\] .*: FAILURE$
+--
+The loop of foo, which is checked against its contract, calls set_x, which
+writes the global x. The inferred assigns clause of the loop must contain x,
+and foo's assigns clause permits it.

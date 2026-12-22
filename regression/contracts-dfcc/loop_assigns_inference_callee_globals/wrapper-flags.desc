@@ -1,0 +1,17 @@
+CORE dfcc-only
+wrapper-flags.c
+--dfcc main --enforce-contract foo --apply-loop-contracts _ --no-standard-checks
+^EXIT=0$
+^SIGNAL=0$
+^\[driver.loop_assigns.\d+\] .* Check assigns clause inclusion for loop driver\.0: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+no definite size for lvalue assigns clause target
+^\[.*\] .*: FAILURE$
+--
+The loop of driver calls foo, which is checked against its contract. The
+wrapper of foo writes the static flags __contract_check_in_progress and
+__contract_checked_once, which DFCC creates. The inference must not make them
+targets of the loop: goto-instrument failed with "no definite size for lvalue
+assigns clause target __contract_check_in_progress", and havocking them would
+let the step case take the branches of the wrapper arbitrarily.

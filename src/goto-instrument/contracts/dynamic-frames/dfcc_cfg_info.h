@@ -41,6 +41,7 @@ public:
     std::size_t loop_id,
     std::size_t cbmc_loop_id,
     const std::set<exprt> &assigns,
+    const std::set<exprt> &havoc_only,
     exprt invariant,
     exprt::operandst decreases,
     const std::unordered_set<irep_idt> &local,
@@ -52,6 +53,7 @@ public:
     : loop_id(loop_id),
       cbmc_loop_id(cbmc_loop_id),
       assigns(assigns),
+      havoc_only(havoc_only),
       invariant(invariant),
       decreases(decreases),
       local(local),
@@ -114,6 +116,10 @@ public:
 
   /// Set of targets assigned by the loop, either user-provided or inferred.
   const std::set<exprt> assigns;
+
+  /// Inferred targets that the loop havocs but that are not part of its frame
+  /// (see dfcc_inferred_loop_assignst::havoc_only).
+  const std::set<exprt> havoc_only;
 
   /// Loop invariant expression.
   const exprt invariant;

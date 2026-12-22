@@ -15,9 +15,12 @@ Date: April 2023
 
 #include <util/arith_tools.h>
 #include <util/c_types.h>
+#include <util/cprover_prefix.h>
 #include <util/expr_util.h>
+#include <util/pointer_expr.h>
 
 #include <goto-instrument/contracts/utils.h>
+#include <goto-instrument/havoc_utils.h>
 
 #include "dfcc_cfg_info.h"
 #include "dfcc_contract_clauses_codegen.h"
@@ -25,6 +28,39 @@ Date: April 2023
 #include "dfcc_loop_tags.h"
 #include "dfcc_spec_functions.h"
 #include "dfcc_utils.h"
+
+/// Appends to \p dest instructions that havoc the objects that \p targets
+/// denote. A target is an lvalue or a call of `__CPROVER_object_whole`.
+static void havoc_targets(
+  const std::set<exprt> &targets,
+  const source_locationt &location,
+  const namespacet &ns,
+  goto_programt &dest)
+{
+  assignst lvalues;
+  for(const auto &target : targets)
+  {
+    if(can_cast_expr<side_effect_expr_function_callt>(target))
+    {
+      const auto &call = to_side_effect_expr_function_call(target);
+      INVARIANT(
+        call.function().id() == ID_symbol &&
+          to_symbol_expr(call.function()).identifier() == CPROVER_PREFIX
+            "object_whole" &&
+          call.arguments().size() == 1,
+        "an inferred target that is not an lvalue is a call of " CPROVER_PREFIX
+        "object_whole");
+      lvalues.insert(dereference_exprt{call.arguments().front()});
+    }
+    else
+      lvalues.insert(target);
+  }
+  goto_programt havoc;
+  havoc_utilst{lvalues, ns}.append_full_havoc_code(location, havoc);
+  // the location is that of the loop head, whose tags must not be copied
+  dfcc_remove_loop_tags(havoc);
+  dest.destructive_append(havoc);
+}
 
 dfcc_instrument_loopt::dfcc_instrument_loopt(
   goto_modelt &goto_model,
@@ -126,6 +162,8 @@ void dfcc_instrument_loopt::operator()(
     dfcc_ptr_havoc_modet::NONDET,
     havoc_instrs,
     nof_targets);
+  // The targets that the loop havocs but that are not part of its frame.
+  havoc_targets(loop.havoc_only, head_location, ns, havoc_instrs);
   spec_functions.to_spec_assigns_instructions(
     loop.addr_of_write_set_var,
     language_mode,

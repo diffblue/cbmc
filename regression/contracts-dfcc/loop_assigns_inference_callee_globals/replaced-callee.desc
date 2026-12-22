@@ -1,0 +1,15 @@
+KNOWNBUG dfcc-only
+replaced-callee.c
+--dfcc main --enforce-contract foo --replace-call-with-contract set_x --apply-loop-contracts _ --no-standard-checks
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^\[.*\] .*: FAILURE$
+--
+The loop of foo calls set_x, which is replaced by its contract. The inferred
+assigns clause of the loop should contain x, the target of set_x's assigns
+clause, but the replacement havocs through pointers that it reads from the
+write set, so x is no target of the inference, and "Check that the assigns
+clause of contract::set_x is included in the caller's assigns clause" fails.
+The replaced contract's assigns clause could feed the inference directly.

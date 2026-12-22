@@ -1,0 +1,12 @@
+KNOWNBUG dfcc-only
+nested-member-static.c
+--dfcc main --apply-loop-contracts _ --no-standard-checks
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] .*: FAILURE$
+^VERIFICATION FAILED$
+--
+--
+As static-local.desc, with a local static of count whose written member is a
+member of a member. The inference finds no target for s.in.f, so the loop does
+not havoc it, and verification succeeds although the assertion fails.

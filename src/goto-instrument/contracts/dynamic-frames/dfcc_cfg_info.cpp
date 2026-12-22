@@ -66,6 +66,13 @@ void dfcc_loop_infot::output(std::ostream &out) const
   }
   out << "}\n";
 
+  out << "havoc_only: {";
+  for(auto &expr : havoc_only)
+  {
+    out << format(expr) << ", ";
+  }
+  out << "}\n";
+
   out << "invariant: " << format(invariant) << "\n";
 
   out << "decreases: {";
@@ -296,6 +303,7 @@ struct contract_clausest
   }
   exprt invariant_expr;
   assignst assigns;
+  assignst havoc_only;
   exprt::operandst decreases_clauses;
 };
 
@@ -305,7 +313,7 @@ static struct contract_clausest default_loop_contract_clauses(
   const dfcc_loop_nesting_grapht &loop_nesting_graph,
   const std::size_t loop_id,
   const irep_idt &function_id,
-  const assignst &inferred_assigns,
+  const dfcc_inferred_loop_assignst &inferred_assigns,
   const bool check_side_effect,
   message_handlert &message_handler,
   const namespacet &ns)
@@ -360,7 +368,7 @@ static struct contract_clausest default_loop_contract_clauses(
                   << "." << loop.latch->loop_number << " at "
                   << loop.head->source_location() << ". The inferred set {";
       bool first = true;
-      for(const auto &expr : inferred_assigns)
+      for(const auto &expr : inferred_assigns.frame)
       {
         if(!first)
         {
@@ -372,7 +380,23 @@ static struct contract_clausest default_loop_contract_clauses(
       log.debug() << "} might be incomplete or imprecise, please provide an "
                      "assigns clause if the analysis fails."
                   << messaget::eom;
-      result.assigns = inferred_assigns;
+      result.assigns = inferred_assigns.frame;
+      result.havoc_only = inferred_assigns.havoc_only;
+      if(!result.havoc_only.empty())
+      {
+        log.debug() << "The loop also havocs {";
+        first = true;
+        for(const auto &expr : result.havoc_only)
+        {
+          if(!first)
+            log.debug() << ", ";
+          first = false;
+          log.debug() << format(expr);
+        }
+        log.debug() << "}, which functions that it calls write without "
+                       "these writes being checked against its assigns clause."
+                    << messaget::eom;
+      }
     }
 
     if(result.decreases_clauses.empty())
@@ -393,7 +417,7 @@ static dfcc_loop_infot gen_dfcc_loop_info(
   goto_functiont &goto_function,
   const std::map<std::size_t, dfcc_loop_infot> &loop_info_map,
   dirtyt &dirty,
-  const assignst &inferred_assigns,
+  const dfcc_inferred_loop_assignst &inferred_assigns,
   const bool check_side_effect,
   message_handlert &message_handler,
   dfcc_libraryt &library,
@@ -470,6 +494,7 @@ static dfcc_loop_infot gen_dfcc_loop_info(
     loop_id,
     cbmc_loop_number,
     contract_clauses.assigns,
+    contract_clauses.havoc_only,
     contract_clauses.invariant_expr,
     contract_clauses.decreases_clauses,
     loop_locals,
@@ -501,7 +526,7 @@ dfcc_cfg_infot::dfcc_cfg_infot(
   simplify_gotos(goto_program, ns);
 
   // From loop number to the inferred loop assigns.
-  std::map<std::size_t, assignst> inferred_loop_assigns_map;
+  std::map<std::size_t, dfcc_inferred_loop_assignst> inferred_loop_assigns_map;
 
   if(loop_contract_config.apply_loop_contracts)
   {

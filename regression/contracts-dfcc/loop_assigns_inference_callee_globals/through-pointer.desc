@@ -1,0 +1,17 @@
+CORE
+through-pointer.c
+--dfcc main --apply-loop-contracts _ --no-standard-checks
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] .*: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+--
+^\[.*\.assigns\.\d+\] .*: FAILURE$
+^\[.*\.loop_assigns\.\d+\] .*: FAILURE$
+--
+mid passes &x to set_ptr, which writes through it; l_loop does not mention
+x. The inferred assigns clause of the loop lacked x: "Check that *p is
+assignable" failed in set_ptr.
+The assertion fails only if the loop havocs x: the loop executes its body once
+before it havocs its assigns targets, so x == old alone would fail anyway.

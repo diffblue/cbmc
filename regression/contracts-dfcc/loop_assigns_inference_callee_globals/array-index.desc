@@ -1,0 +1,16 @@
+CORE dfcc-only
+array-index.c
+--dfcc main --apply-loop-contracts --verbosity 10 _ --no-standard-checks
+^EXIT=10$
+^SIGNAL=0$
+^No assigns clause provided for loop l_loop\.0 at .*\. The inferred set \{.*__CPROVER_object_whole, arguments\(address_of\(a\)\).*\}
+^\[main\.assertion\.1\] .*: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+--
+^\[.*\.assigns\.\d+\] .*: FAILURE$
+^\[.*\.loop_assigns\.\d+\] .*: FAILURE$
+--
+set writes a[k], a target that depends both on the global a and on the local
+k of the inlined callee. The inference keeps it for a and widens it to the
+whole of a, as it depends on a local of the loop.
