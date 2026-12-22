@@ -95,8 +95,11 @@ public:
 
   /// Recompute the numbers of \p body only, in the same order as update().
   /// Unlike goto_programt::update(), location numbers come from the counter
-  /// shared by all functions, so they stay unique in the program. The other
-  /// functions keep their numbers.
+  /// shared by all functions. They are unique in the program provided every
+  /// other body was last numbered through this object (by update() or this
+  /// function), e.g., after one call to update(): goto_programt::update(),
+  /// swap() and copy_from() do not advance the counter. The other functions
+  /// keep their numbers.
   void update(goto_programt &body)
   {
     body.compute_incoming_edges();
