@@ -93,6 +93,8 @@ states_before_enter_scope(const exprt &state, const exprt &object)
 /// \param object: address of the variable; may be wrapped in
 ///   element/field addresses
 /// \param pointer: the pointer that is tested
+/// \param address_taken: the variables whose address is taken
+/// \param ns: the namespace of the program
 /// \return A necessary condition for \p pointer to point to the variable:
 ///   the pointer is not live in any of the states before a declaration of
 ///   the variable.  This is \c true if \p state does not contain a
