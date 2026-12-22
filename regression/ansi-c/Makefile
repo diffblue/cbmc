@@ -25,7 +25,7 @@ test:
 	  ../test.pl -e -p -c $(exe) $(excluded_tests) -X clang-only ; \
 	fi
 ifneq ($(BUILD_ENV_),MSVC)
-	@../test.pl -e -p -c "$(exe) -xc++ -D_Bool=bool" -I test-c++-front-end -s c++-front-end $(excluded_tests)
+	@../test.pl -e -p -c "$(exe) -xc++ -D_Bool=bool --validate-goto-model" -I test-c++-front-end -s c++-front-end $(excluded_tests)
 endif
 
 tests.log: ../test.pl
@@ -40,7 +40,7 @@ tests.log: ../test.pl
 	  ../test.pl -e -p -c $(exe) $(excluded_tests) -X clang-only ; \
 	fi
 ifneq ($(BUILD_ENV_),MSVC)
-	@../test.pl -e -p -c "$(exe) -xc++ -D_Bool=bool" -I test-c++-front-end -s c++-front-end $(excluded_tests)
+	@../test.pl -e -p -c "$(exe) -xc++ -D_Bool=bool --validate-goto-model" -I test-c++-front-end -s c++-front-end $(excluded_tests)
 endif
 
 build_goto_binaries:
