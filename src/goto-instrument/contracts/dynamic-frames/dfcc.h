@@ -109,12 +109,15 @@ public:
 /// exists in the symbol table as symbol `contract::foo`.
 ///
 /// \param options CLI options (used to lookup options for language config when
-/// re-defining the model's entry point)
+/// re-defining the model's entry point, and to select contract replacements
+/// with `--always-use-function-contracts`,
+/// `--always-require-function-contracts` and `--keep-function-body`)
 /// \param goto_model GOTO model to transform
 /// \param harness_id proof harness name, must be the entry point of the model
 /// \param to_check function to check against its contract
 /// \param allow_recursive_calls Allow the checked function to be recursive
-/// \param to_replace set of functions to replace with their contract
+/// \param to_replace set of functions to replace with their contract; the
+/// selection requested by \p options adds to it
 /// \param loop_contract_config configuration for applying loop contracts
 /// \param to_exclude_from_nondet_static set of symbols to exclude when havocing
 /// static program symbols.
@@ -137,12 +140,14 @@ class dfcct
 public:
   /// Class constructor
   /// \param options CLI options (used to lookup options for language config
-  /// when re-defining the model's entry point)
+  /// when re-defining the model's entry point, and to select contract
+  /// replacements)
   /// \param goto_model GOTO model to transform
   /// \param harness_id Proof harness name, must be the entry point of the model
   /// \param to_check (function,contract) pair for contract checking
   /// \param allow_recursive_calls Allow the checked function to be recursive
-  /// \param to_replace functions-to-contract mapping for replacement
+  /// \param to_replace functions-to-contract mapping for replacement; the
+  /// selection requested by \p options adds to it
   /// \param loop_contract_config configuration for applying loop contracts
   /// \param message_handler used for debug/warning/error messages
   /// \param to_exclude_from_nondet_static set of symbols to exclude when
