@@ -76,7 +76,8 @@ code_function_callt function_to_call(
 
 void function_enter(
   goto_modelt &goto_model,
-  const irep_idt &id)
+  const irep_idt &id,
+  const std::set<irep_idt> &hooks)
 {
   for(auto &gf_entry : goto_model.goto_functions.function_map)
   {
@@ -84,9 +85,9 @@ void function_enter(
     if(gf_entry.first.starts_with(CPROVER_PREFIX))
       continue;
 
-    // don't instrument the function to be called,
+    // don't instrument the function to be called, or any other hook,
     // or otherwise this will be recursive
-    if(gf_entry.first == id)
+    if(gf_entry.first == id || hooks.find(gf_entry.first) != hooks.end())
       continue;
 
     // a function without a body has no entry point to instrument; it must
@@ -107,7 +108,8 @@ void function_enter(
 
 void function_exit(
   goto_modelt &goto_model,
-  const irep_idt &id)
+  const irep_idt &id,
+  const std::set<irep_idt> &hooks)
 {
   for(auto &gf_entry : goto_model.goto_functions.function_map)
   {
@@ -115,9 +117,9 @@ void function_exit(
     if(gf_entry.first.starts_with(CPROVER_PREFIX))
       continue;
 
-    // don't instrument the function to be called,
+    // don't instrument the function to be called, or any other hook,
     // or otherwise this will be recursive
-    if(gf_entry.first == id)
+    if(gf_entry.first == id || hooks.find(gf_entry.first) != hooks.end())
       continue;
 
     // a function without a body has no exit point to instrument, see

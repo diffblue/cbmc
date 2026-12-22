@@ -20,7 +20,8 @@ Author: Daniel Kroening, kroening@kroening.com
 
 void branch(
   goto_modelt &goto_model,
-  const irep_idt &id)
+  const irep_idt &id,
+  const std::set<irep_idt> &hooks)
 {
   for(auto &gf_entry : goto_model.goto_functions.function_map)
   {
@@ -28,9 +29,9 @@ void branch(
     if(gf_entry.first.starts_with(CPROVER_PREFIX))
       continue;
 
-    // don't instrument the function to be called,
+    // don't instrument the function to be called, or any other hook,
     // or otherwise this will be recursive
-    if(gf_entry.first == id)
+    if(gf_entry.first == id || hooks.find(gf_entry.first) != hooks.end())
       continue;
 
     // patch in a call to `id' at the branch points
