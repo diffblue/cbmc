@@ -73,7 +73,7 @@ Any version installed from the tap will need to be built from source locally.
   contain the formula that we had submitted for that version of CBMC in the
   `homebrew/core` repository.
 
-* If you want to edit a specific version formula, you can do that by issueing
+* If you want to edit a specific version formula, you can do that by issuing
 
   ```sh
   $ brew edit cbmc@5.54.0

@@ -2,7 +2,7 @@ This folder contains resources for the documentation.
 
 # XML Spec
 
-The folllowing files relate to the specification of the XML trace output when using the `--xml-ui` flag.
+The following files relate to the specification of the XML trace output when using the `--xml-ui` flag.
 
 ## xml_spec.xsd
 The`xml_spec.xsd` file is an XSD specification of the trace. You can validate an

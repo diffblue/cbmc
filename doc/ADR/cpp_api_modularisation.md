@@ -13,7 +13,7 @@
 CProver is a collection of tools fitting various program analysis needs. CProver
 has been the product of the evolution of the codebase of the model-checking
 tool for C (`CBMC`). Since then CProver has been adopted with various
-front-ends/back-ends and auxilliary tools.
+front-ends/back-ends and auxiliary tools.
 
 During this time, the repository has grown organically, using some guidelines
 for development that were based on tradition and intuition rather than some

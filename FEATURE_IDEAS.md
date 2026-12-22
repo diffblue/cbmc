@@ -35,7 +35,7 @@ https://github.com/diffblue/cbmc/issues/29
 **Task**: Improve the goto-diff utility to have both syntactic and
 semantic diff options for goto programs.
 
-**Background**: The current `goto-diff` program performs only syntatic
+**Background**: The current `goto-diff` program performs only syntactic
 diff of goto programs. Extensions to also consider semantic differences
 would be desirable. It would be nice to include:
 * deltacheck's change impact analysis
@@ -461,7 +461,7 @@ a number of thing we could do with:
 
 1. Insert checks in calling functions to make sure that the pointers really are unaliased.
 2. Add an instrumentation pass that adds assumptions that restricted pointers are not
-   aliased. This may imporve the quality of counter-examples (although at the cost of
+   aliased. This may improve the quality of counter-examples (although at the cost of
    potentially missing some bugs, although not if combined with the previous technique).
 
 ### C++ Exceptions

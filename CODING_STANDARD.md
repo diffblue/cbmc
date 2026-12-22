@@ -99,7 +99,7 @@ formatting rules is given below:
 - For functions or methods that provide an interface to a module, a comment
   block should immediately precede the declaration of the entity
   it documents. This implies that it will live in the header file.
-  The documentions should focus on the externally visible behavior, and
+  The documentation should focus on the externally visible behavior, and
   should discuss the implementation only to the extent necessary for
   understanding usage. The implementation should be explained using
   comments in the definition of the function or method.
