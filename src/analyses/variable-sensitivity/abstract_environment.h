@@ -239,8 +239,9 @@ public:
   /// intersected for, so that we can find symbols that have changed
   /// between different domains.
   ///
-  /// \return An std::vector containing the symbols that are present
-  /// in both environments.
+  /// \return An std::vector containing the symbols that both maps contain,
+  /// but with different write locations, and the symbols that only one of
+  /// the maps contains (a symbol that a map does not contain is top).
   static std::vector<abstract_environmentt::map_keyt> modified_symbols(
     const abstract_environmentt &first,
     const abstract_environmentt &second);
