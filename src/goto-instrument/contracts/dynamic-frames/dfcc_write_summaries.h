@@ -24,6 +24,7 @@ Author: Felipe R. Monteiro, felisous@amazon.com
 #include <utility>
 #include <vector>
 
+class dereference_exprt;
 class goto_functionst;
 class namespacet;
 
@@ -34,7 +35,11 @@ class namespacet;
 struct dfcc_originst
 {
   std::set<irep_idt> globals;
-  std::set<irep_idt> locals;
+  /// The locals, each with the type of the object at the position in it that
+  /// the pointers point to, or nil if the analysis does not know that
+  /// position. An access as another type may read or write the bytes of a
+  /// value as a value of another type, see `dfcc_write_summariest::fits`.
+  std::set<std::pair<irep_idt, typet>> locals;
   std::set<std::size_t> parameters;
   bool unknown = false;
 
@@ -70,6 +75,18 @@ struct dfcc_write_summaryt
 
 /// Computes `dfcc_write_summaryt`s, flow-insensitively, over the bodies in a
 /// `goto_functionst`.
+///
+/// The analysis only tracks the origins of values with pointers, so it must
+/// not miss where the bytes of a value without pointers are read as a
+/// pointer. Such bytes can only come from the locals of a function, as the
+/// analysis takes the pointers loaded from other objects to point anywhere.
+/// The contents of a local are unknown once a part of it is written in a way
+/// that may put bytes of a value without pointers where it has a pointer:
+/// through a member of a union with pointers (unless the value is a
+/// pointer), through a byte extract or a type cast, or through a pointer at
+/// a position whose type does not fit the access (see `fits`). Reading a
+/// value with pointers through a pointer at such a position gives unknown
+/// origins.
 class dfcc_write_summariest
 {
 public:
@@ -120,11 +137,44 @@ private:
   /// Records an assignment of \p content to \p lhs.
   void write(const exprt &lhs, const dfcc_originst &content);
 
+  /// Records an assignment of \p content to \p lhs, which is part of the
+  /// lvalue that an assignment writes a value of type \p written to.
+  /// \p reinterprets tells whether that may put the bytes of a value without
+  /// pointers where the object of \p lhs has a pointer.
+  void write(
+    const exprt &lhs,
+    const dfcc_originst &content,
+    const typet &written,
+    bool reinterprets);
+
+  /// Whether assigning a value of type \p written to \p lhs, a member, index,
+  /// byte extract or type cast of an object, may put the bytes of a value
+  /// without pointers where that object has a pointer.
+  bool may_reinterpret(const exprt &lhs, const typet &written);
+
+  /// Whether an access as \p type at a position whose type is \p view, as in
+  /// `dfcc_originst::locals`, accesses the object at that position, or its
+  /// first member or element, recursively. A nil \p view fits no type.
+  bool fits(const typet &type, const typet &view) const;
+
   /// The objects whose address is `&object`.
   dfcc_originst object_origins(const exprt &object);
 
   /// The objects the pointers in the value of \p expr may point into.
   dfcc_originst origins(const exprt &expr);
+
+  /// The objects the pointers in the value that \p load reads from memory may
+  /// point into.
+  dfcc_originst loaded_origins(const dereference_exprt &load);
+
+  /// The objects the result of \p arithmetic, a pointer plus or minus an
+  /// offset, may point into.
+  dfcc_originst moved_origins(const exprt &arithmetic);
+
+  /// The objects the pointers in the value of \p expr, a byte extract or
+  /// update, a union literal, or an update of a member of a union, may point
+  /// into.
+  dfcc_originst reinterpreted_origins(const exprt &expr);
 };
 
 /// While it lives, replaces the body of each function that DFCC does not

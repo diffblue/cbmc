@@ -8,15 +8,19 @@ Author: Felipe R. Monteiro, felisous@amazon.com
 
 #include "dfcc_write_summaries.h"
 
+#include <util/byte_operators.h>
 #include <util/c_types.h>
 #include <util/namespace.h>
 #include <util/pointer_expr.h>
 #include <util/std_code.h>
+#include <util/std_expr.h>
 #include <util/symbol.h>
 
 #include <goto-programs/goto_functions.h>
 
 #include "dfcc_is_cprover_symbol.h"
+
+#include <functional>
 
 /// \p type, or the type its tag names.
 static const typet &follow_tags(const typet &type, const namespacet &ns)
@@ -28,6 +32,41 @@ static const typet &follow_tags(const typet &type, const namespacet &ns)
   if(type.id() == ID_c_enum_tag)
     return ns.follow_tag(to_c_enum_tag_type(type));
   return type;
+}
+
+/// Whether \p type is a union, or a tag that names one.
+static bool is_union(const typet &type)
+{
+  return type.id() == ID_union || type.id() == ID_union_tag;
+}
+
+/// The type of the elements of \p type, if it is an array, recursively.
+static const typet &element_type(const typet &type)
+{
+  if(type.id() == ID_array || type.id() == ID_vector)
+    return element_type(to_type_with_subtype(type).subtype());
+  return type;
+}
+
+/// The origins of a pointer that may point anywhere.
+static dfcc_originst make_unknown()
+{
+  dfcc_originst result;
+  result.unknown = true;
+  return result;
+}
+
+/// \p origins, with the position in each local that they point to replaced
+/// by \p position of the local and that position.
+static dfcc_originst with_positions(
+  dfcc_originst origins,
+  const std::function<typet(const irep_idt &, const typet &)> &position)
+{
+  std::set<std::pair<irep_idt, typet>> locals;
+  for(const auto &local : origins.locals)
+    locals.emplace(local.first, position(local.first, local.second));
+  origins.locals = std::move(locals);
+  return origins;
 }
 
 /// The functions with a body in \p goto_functions that \p program calls
@@ -218,8 +257,7 @@ void dfcc_write_summariest::call(const goto_programt::instructiont &instruction)
 {
   const exprt &function = instruction.call_function();
   const exprt &lhs = instruction.call_lhs();
-  dfcc_originst unknown;
-  unknown.unknown = true;
+  const dfcc_originst unknown = make_unknown();
   if(function.id() != ID_symbol)
   {
     current.unknown = true;
@@ -257,7 +295,13 @@ void dfcc_write_summariest::call(const goto_programt::instructiont &instruction)
     for(const auto i : summary.result.parameters)
     {
       if(i < arguments.size())
-        result.merge(origins(arguments[i]));
+      {
+        // The callee may have moved the pointer, so where it points to in a
+        // local is not known.
+        result.merge(with_positions(
+          origins(arguments[i]),
+          [](const irep_idt &, const typet &) { return typet{ID_nil}; }));
+      }
       else
         result.unknown = true;
     }
@@ -273,37 +317,114 @@ void dfcc_write_summariest::write_through(
   current.parameters.insert(target.parameters.begin(), target.parameters.end());
   current.unknown |= target.unknown;
   for(const auto &local : target.locals)
-    variables_changed |= variables[local].merge(content);
+    variables_changed |= variables[local.first].merge(content);
 }
 
 void dfcc_write_summariest::write(
   const exprt &lhs,
   const dfcc_originst &content)
 {
+  write(lhs, content, lhs.type(), false);
+}
+
+void dfcc_write_summariest::write(
+  const exprt &lhs,
+  const dfcc_originst &content,
+  const typet &written,
+  bool reinterprets)
+{
+  dfcc_originst unknown_content = content;
+  unknown_content.unknown = true;
   if(lhs.id() == ID_symbol)
   {
     const irep_idt &id = to_symbol_expr(lhs).identifier();
     if(is_global(id))
       current.globals.insert(id);
     else
-      variables_changed |= variables[id].merge(content);
+    {
+      variables_changed |=
+        variables[id].merge(reinterprets ? unknown_content : content);
+    }
   }
   else if(
     lhs.id() == ID_member || lhs.id() == ID_index ||
     lhs.id() == ID_byte_extract_little_endian ||
     lhs.id() == ID_byte_extract_big_endian || lhs.id() == ID_typecast)
   {
-    write(lhs.operands().front(), content);
+    write(
+      lhs.operands().front(),
+      content,
+      written,
+      reinterprets || may_reinterpret(lhs, written));
   }
   else if(lhs.id() == ID_dereference)
-    write_through(origins(to_dereference_expr(lhs).pointer()), content);
+  {
+    const dfcc_originst target = origins(to_dereference_expr(lhs).pointer());
+    current.globals.insert(target.globals.begin(), target.globals.end());
+    current.parameters.insert(
+      target.parameters.begin(), target.parameters.end());
+    current.unknown |= target.unknown;
+    for(const auto &local : target.locals)
+    {
+      // At a position whose type does not fit, the write may put any bytes
+      // anywhere in the local.
+      const bool clobbers =
+        reinterprets || (!fits(lhs.type(), local.second) &&
+                         has_pointers(ns.lookup(local.first).type));
+      variables_changed |=
+        variables[local.first].merge(clobbers ? unknown_content : content);
+    }
+  }
   else if(lhs.id() == ID_if)
   {
-    write(to_if_expr(lhs).true_case(), content);
-    write(to_if_expr(lhs).false_case(), content);
+    write(to_if_expr(lhs).true_case(), content, written, reinterprets);
+    write(to_if_expr(lhs).false_case(), content, written, reinterprets);
   }
   else
     current.unknown = true;
+}
+
+bool dfcc_write_summariest::may_reinterpret(
+  const exprt &lhs,
+  const typet &written)
+{
+  const exprt &object = lhs.operands().front();
+  if(!has_pointers(object.type()))
+    return false;
+  if(lhs.id() == ID_member)
+  {
+    // The members of a union overlap. A pointer written to one of them puts
+    // the bytes of a pointer where the others have pointers, if anywhere.
+    return is_union(object.type()) && written.id() != ID_pointer;
+  }
+  if(lhs.id() == ID_index)
+    return false;
+  if(
+    lhs.id() == ID_byte_extract_little_endian ||
+    lhs.id() == ID_byte_extract_big_endian)
+  {
+    return to_byte_extract_expr(lhs).offset() != 0 ||
+           lhs.type() != object.type();
+  }
+  // A type cast.
+  return lhs.type() != object.type();
+}
+
+bool dfcc_write_summariest::fits(const typet &type, const typet &view) const
+{
+  if(view.is_nil())
+    return false;
+  const typet &followed = follow_tags(view, ns);
+  if(type == view || follow_tags(type, ns) == followed)
+    return true;
+  if(followed.id() == ID_struct)
+  {
+    const auto &components = to_struct_type(followed).components();
+    return !components.empty() && fits(type, components.front().type());
+  }
+  if(followed.id() == ID_array || followed.id() == ID_vector)
+    return fits(type, to_type_with_subtype(followed).subtype());
+  return false;
 }
 
 dfcc_originst dfcc_write_summariest::object_origins(const exprt &object)
@@ -315,14 +436,30 @@ dfcc_originst dfcc_write_summariest::object_origins(const exprt &object)
     if(is_global(id))
       result.globals.insert(id);
     else
-      result.locals.insert(id);
+      result.locals.emplace(id, object.type());
   }
   else if(
     object.id() == ID_member || object.id() == ID_index ||
     object.id() == ID_byte_extract_little_endian ||
     object.id() == ID_byte_extract_big_endian)
   {
-    return object_origins(object.operands().front());
+    // `&compound.member` or `&compound[index]`: the position of an object of
+    // the type of `object` if `&compound` is at a position that fits the type
+    // of `compound`. A member of a union overlaps the others, and only a byte
+    // extract of the whole object at offset 0 is the object.
+    const exprt &compound = object.operands().front();
+    const bool known =
+      object.id() == ID_index ||
+      (object.id() == ID_member && !is_union(compound.type())) ||
+      (object.id() != ID_member && to_byte_extract_expr(object).offset() == 0 &&
+       object.type() == compound.type());
+    return with_positions(
+      object_origins(compound),
+      [&](const irep_idt &, const typet &view)
+      {
+        return known && fits(compound.type(), view) ? object.type()
+                                                    : typet{ID_nil};
+      });
   }
   else if(object.id() == ID_dereference)
     return origins(to_dereference_expr(object).pointer());
@@ -350,24 +487,33 @@ dfcc_originst dfcc_write_summariest::origins(const exprt &expr)
       result = variables[id];
   }
   else if(expr.id() == ID_dereference)
-  {
-    // A value loaded from memory: from the analysis' locals, or unknown.
-    const dfcc_originst target = origins(to_dereference_expr(expr).pointer());
-    result.unknown =
-      target.unknown || !target.globals.empty() || !target.parameters.empty();
-    for(const auto &local : target.locals)
-      result.merge(variables[local]);
-  }
+    return loaded_origins(to_dereference_expr(expr));
   else if(expr.id() == ID_typecast)
   {
     const exprt &op = to_typecast_expr(expr).op();
     if(!has_pointers(expr.type()))
       return result;
-    // A pointer made from an integer may point anywhere.
+    // A pointer made from an integer may point anywhere. A cast between
+    // pointer types does not move the pointer.
     if(!has_pointers(op.type()))
       result.unknown = true;
     else
       result = origins(op);
+  }
+  else if(
+    (expr.id() == ID_plus || expr.id() == ID_minus) &&
+    expr.type().id() == ID_pointer)
+  {
+    return moved_origins(expr);
+  }
+  else if(
+    expr.id() == ID_byte_extract_little_endian ||
+    expr.id() == ID_byte_extract_big_endian ||
+    expr.id() == ID_byte_update_little_endian ||
+    expr.id() == ID_byte_update_big_endian || expr.id() == ID_union ||
+    (expr.id() == ID_with && is_union(expr.type())))
+  {
+    return reinterpreted_origins(expr);
   }
   else if(expr.id() == ID_constant || expr.id() == ID_nil)
   {
@@ -381,11 +527,101 @@ dfcc_originst dfcc_write_summariest::origins(const exprt &expr)
     result.unknown = true;
   else
   {
-    // Member and index of a value, pointer arithmetic, `with`, struct
-    // literals...: the pointers in the result come from the operands.
+    // Member and index of a value, `with`, struct literals...: the pointers
+    // in the result come from the operands.
     for(const auto &op : expr.operands())
       result.merge(origins(op));
   }
+  return result;
+}
+
+dfcc_originst
+dfcc_write_summariest::loaded_origins(const dereference_exprt &load)
+{
+  // A value loaded from memory: from the analysis' locals, or unknown.
+  const dfcc_originst target = origins(load.pointer());
+  dfcc_originst result;
+  result.unknown =
+    target.unknown || !target.globals.empty() || !target.parameters.empty();
+  for(const auto &local : target.locals)
+  {
+    // At a position whose type does not fit, the bytes read as a pointer
+    // may have been written as a value without pointers.
+    if(fits(load.type(), local.second))
+      result.merge(variables[local.first]);
+    else
+      result.unknown = true;
+  }
+  return result;
+}
+
+dfcc_originst dfcc_write_summariest::moved_origins(const exprt &arithmetic)
+{
+  // Pointer arithmetic moves by the size of the type the pointer points to.
+  // Where it points to stays known only within a local that is an array of
+  // that type, as CBMC only checks that a pointer stays within its object.
+  dfcc_originst result;
+  for(const auto &op : arithmetic.operands())
+  {
+    if(op.type().id() != ID_pointer)
+      continue;
+    const typet &pointee = to_pointer_type(op.type()).base_type();
+    result.merge(with_positions(
+      origins(op),
+      [&](const irep_idt &local, const typet &view)
+      {
+        return view == pointee && element_type(ns.lookup(local).type) == pointee
+                 ? view
+                 : typet{ID_nil};
+      }));
+  }
+  return result;
+}
+
+dfcc_originst dfcc_write_summariest::reinterpreted_origins(const exprt &expr)
+{
+  dfcc_originst result;
+  if(
+    expr.id() == ID_byte_extract_little_endian ||
+    expr.id() == ID_byte_extract_big_endian)
+  {
+    // Only an extract of the whole object at offset 0 keeps the bytes where
+    // they were; otherwise the bytes of a value without pointers may become
+    // a pointer.
+    const byte_extract_exprt &extract = to_byte_extract_expr(expr);
+    if(extract.op().type() == expr.type() && extract.offset() == 0)
+      return origins(extract.op());
+  }
+  else if(
+    expr.id() == ID_byte_update_little_endian ||
+    expr.id() == ID_byte_update_big_endian)
+  {
+    // As above, only an update of the whole object at offset 0.
+    const byte_update_exprt &update = to_byte_update_expr(expr);
+    if(update.value().type() == expr.type() && update.offset() == 0)
+      return origins(update.value());
+  }
+  else if(expr.id() == ID_union)
+  {
+    // The members of a union overlap: a member other than a pointer may hold
+    // a value without pointers where another member has a pointer.
+    const exprt &value = to_union_expr(expr).op();
+    if(value.type().id() == ID_pointer)
+      return origins(value);
+  }
+  else
+  {
+    // As above, for an update of a member of a union.
+    const with_exprt &with = to_with_expr(expr);
+    if(
+      with.operands().size() == 3 && with.new_value().type().id() == ID_pointer)
+    {
+      result = origins(with.old());
+      result.merge(origins(with.new_value()));
+      return result;
+    }
+  }
+  result.unknown = true;
   return result;
 }
 
