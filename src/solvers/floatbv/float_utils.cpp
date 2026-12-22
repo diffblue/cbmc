@@ -548,7 +548,7 @@ bvt float_utilst::mul(const bvt &src1, const bvt &src2)
 
   bvt added_exponent=bv_utils.add(exponent1, exponent2);
 
-  // adjust, we are thowing in an extra fraction bit
+  // adjust, we are throwing in an extra fraction bit
   // it has been extended above
   result.exponent=bv_utils.inc(added_exponent);
 
@@ -770,7 +770,7 @@ bvt float_utilst::div(const bvt &src1, const bvt &src2)
   // subtract exponents
   bvt added_exponent=bv_utils.sub(exponent1, exponent2);
 
-  // adjust, as we have thown in extra fraction bits
+  // adjust, as we have thrown in extra fraction bits
   result.exponent=bv_utils.add(
     added_exponent,
     bv_utils.build_constant(spec.f, added_exponent.size()));
@@ -1412,8 +1412,11 @@ void float_utilst::round_exponent(unbiased_floatt &result)
         !bv_utils.is_zero(result.fraction));
 
 #if 1
-    // Directed rounding modes round overflow to the maximum normal
-    // depending on the particular mode and the sign
+    // Round-to-nearest modes (round_to_even, round_to_away) overflow to
+    // infinity. Directed modes (round_to_zero, round_to_plus_inf,
+    // round_to_minus_inf) overflow to infinity only when the rounding
+    // direction matches the sign; otherwise the result is saturated to
+    // the largest finite representable value (set_to_max below).
     literalt overflow_to_inf = prop.lor(
       rounding_mode_bits.round_to_even,
       prop.lor(
