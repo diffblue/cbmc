@@ -56,7 +56,8 @@ validate_goto_modelt::validate_goto_modelt(
   if(validation_options.entry_point_exists)
     entry_point_exists();
 
-  check_called_functions();
+  if(validation_options.check_called_functions)
+    check_called_functions();
 }
 
 void validate_goto_modelt::entry_point_exists()

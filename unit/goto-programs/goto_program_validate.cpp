@@ -147,6 +147,7 @@ SCENARIO("Validation of a goto program", "[core][goto-programs][validate]")
 
       goto_model_validation_optionst validation_options{
         goto_model_validation_optionst ::set_optionst::all_false};
+      validation_options.check_called_functions = true;
 
       REQUIRE_THROWS_AS(
         validate_goto_model(
@@ -154,6 +155,28 @@ SCENARIO("Validation of a goto program", "[core][goto-programs][validate]")
           validation_modet::EXCEPTION,
           validation_options),
         incorrect_goto_program_exceptiont);
+    }
+  }
+
+  WHEN("a called function is not in the function map, but is not checked")
+  {
+    THEN("true!")
+    {
+      goto_convert(goto_model, null_message_handler);
+
+      // as in an object file that goto-cc writes before linking
+      auto &function_map = goto_model.goto_functions.function_map;
+      function_map.erase(function_map.find("g"));
+      function_map.erase(function_map.find("f"));
+
+      goto_model_validation_optionst validation_options{
+        goto_model_validation_optionst ::set_optionst::all_true};
+      validation_options.check_called_functions = false;
+
+      REQUIRE_NOTHROW(validate_goto_model(
+        goto_model.goto_functions,
+        validation_modet::EXCEPTION,
+        validation_options));
     }
   }
 
@@ -169,6 +192,7 @@ SCENARIO("Validation of a goto program", "[core][goto-programs][validate]")
 
       goto_model_validation_optionst validation_options{
         goto_model_validation_optionst ::set_optionst::all_false};
+      validation_options.check_called_functions = true;
 
       REQUIRE_THROWS_AS(
         validate_goto_model(
@@ -189,6 +213,7 @@ SCENARIO("Validation of a goto program", "[core][goto-programs][validate]")
 
       goto_model_validation_optionst validation_options{
         goto_model_validation_optionst ::set_optionst::all_false};
+      validation_options.check_called_functions = true;
 
       REQUIRE_NOTHROW(validate_goto_model(
         goto_model.goto_functions,

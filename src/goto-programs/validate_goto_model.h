@@ -19,12 +19,18 @@ public:
   // have an entry point)
   bool entry_point_exists = false;
   bool check_returns_removed = true;
+  /// Check that every function that is called or whose address is taken is
+  /// in the function map. A goto binary that goto-cc writes, an object file
+  /// or an executable, need not contain the functions that other object
+  /// files or the CPROVER library define.
+  bool check_called_functions = true;
 
 private:
   void set_all_flags(bool options_value)
   {
     entry_point_exists = options_value;
     check_returns_removed = options_value;
+    check_called_functions = options_value;
   }
 
 public:

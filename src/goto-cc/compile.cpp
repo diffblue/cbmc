@@ -26,6 +26,7 @@ Date: June 2006
 #include <goto-programs/initialize_function.h>
 #include <goto-programs/name_mangler.h>
 #include <goto-programs/read_goto_binary.h>
+#include <goto-programs/validate_goto_model.h>
 #include <goto-programs/write_goto_binary.h>
 
 #include <ansi-c/ansi_c_entry_point.h>
@@ -586,7 +587,11 @@ bool compilet::write_bin_object_file(
   if(validate_goto_model)
   {
     log.status() << "Validating goto model" << messaget::eom;
-    src_goto_model.validate();
+    // The goto binary need not contain the functions that other object files
+    // or the CPROVER library define.
+    goto_model_validation_optionst validation_options;
+    validation_options.check_called_functions = false;
+    src_goto_model.validate(validation_modet::INVARIANT, validation_options);
   }
 
   log.statistics() << "Writing binary format object '" << file_name << "'"
