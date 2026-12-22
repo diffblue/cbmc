@@ -383,19 +383,22 @@ static exprt char_pointer_of(const exprt &lhs)
   return to_typecast_expr(pointer).op();
 }
 
-/// The body of `main` in the program \p code, after
+/// The body of \p function in the program \p code, after
 /// `dfcc_write_summary_bodiest` has replaced the calls of the functions whose
 /// bodies it removes.
-static goto_programt main_with_summaries(const std::string &code)
+static goto_programt
+with_summaries(const std::string &code, const irep_idt &function = "main")
 {
   goto_modelt goto_model = get_goto_model_from_c(code);
   const namespacet ns{goto_model.symbol_table};
-  goto_programt program;
-  program.copy_from(goto_model.goto_functions.function_map.at("main").body);
+  goto_functiont copy;
+  copy.copy_from(goto_model.goto_functions.function_map.at(function));
   dfcc_write_summary_bodiest summary_bodies{
-    goto_model.goto_functions, program, ns};
-  summary_bodies.apply(program);
-  return program;
+    goto_model.goto_functions, copy.body, ns};
+  summary_bodies.apply(copy);
+  goto_programt result;
+  result.copy_from(copy.body);
+  return result;
 }
 
 /// The body that `dfcc_write_summary_bodiest` gives \p function in the
@@ -446,8 +449,9 @@ TEST_CASE(
   user.copy_from(function_map.at("user").body);
 
   {
-    goto_programt program;
-    program.copy_from(function_map.at("loop").body);
+    goto_functiont copy;
+    copy.copy_from(function_map.at("loop"));
+    goto_programt &program = copy.body;
     dfcc_write_summary_bodiest summary_bodies{
       goto_model.goto_functions, program, ns};
     // The functions that `program` may call, directly or through `user` or
@@ -470,7 +474,7 @@ TEST_CASE(
       goto_model.goto_functions, program, ns, null_message_handler);
     REQUIRE(calls(program, "__VERIFIER_record"));
     REQUIRE(calls(program, "__VERIFIER_leaf"));
-    summary_bodies.apply(program);
+    summary_bodies.apply(copy);
     REQUIRE_FALSE(calls(program, "__VERIFIER_record"));
     REQUIRE_FALSE(calls(program, "__VERIFIER_leaf"));
     // `__VERIFIER_record(p)` in `user` writes what `p` points to.
@@ -519,7 +523,7 @@ TEST_CASE(
 
   SECTION("Through the pointers in a struct passed by value")
   {
-    const goto_programt program = main_with_summaries(
+    const goto_programt program = with_summaries(
       "struct S { int *p; };\n"
       "void __VERIFIER_s(struct S s) { *s.p = 1; }\n"
       "void main() { struct S s; __VERIFIER_s(s); }\n");
@@ -538,9 +542,9 @@ TEST_CASE(
   SECTION("Through a pointer to void")
   {
     const goto_programt program =
-      main_with_summaries("void __VERIFIER_v(void *p) { " CPROVER_PREFIX
-                          "havoc_object(p); }\n"
-                          "void main() { int x; __VERIFIER_v(&x); }\n");
+      with_summaries("void __VERIFIER_v(void *p) { " CPROVER_PREFIX
+                     "havoc_object(p); }\n"
+                     "void main() { int x; __VERIFIER_v(&x); }\n");
     REQUIRE_FALSE(calls(program, "__VERIFIER_v"));
     REQUIRE(assigns(
       program,
@@ -556,7 +560,7 @@ TEST_CASE(
   {
     // The whole variable, as the alias analysis of the inference cannot name
     // what `&s.b` points to.
-    const goto_programt program = main_with_summaries(
+    const goto_programt program = with_summaries(
       types + write + "void main() { struct T s; __VERIFIER_w(&s.b); }\n");
     REQUIRE_FALSE(calls(program, "__VERIFIER_w"));
     REQUIRE(assigns(
@@ -571,7 +575,7 @@ TEST_CASE(
 
   SECTION("Through the address of a member of what a pointer points to")
   {
-    const goto_programt program = main_with_summaries(
+    const goto_programt program = with_summaries(
       types + write +
       "void main() { struct T s; struct T *q = &s; __VERIFIER_w(&q->b); }\n");
     REQUIRE_FALSE(calls(program, "__VERIFIER_w"));
@@ -588,7 +592,7 @@ TEST_CASE(
 {
   SECTION("A choice among an argument and a global")
   {
-    const goto_programt program = main_with_summaries(
+    const goto_programt program = with_summaries(
       "int g;\n"
       "int *__VERIFIER_r(int *p, int n) { return n ? p : &g; }\n"
       "void main() { int x; int *r = __VERIFIER_r(&x, 1); }\n");
@@ -627,7 +631,7 @@ TEST_CASE(
       "struct S { int *p; };\n"
       "int *__VERIFIER_m(struct S s) { return s.p; }\n"
       "void main() { struct S s; __VERIFIER_m(s); }\n";
-    REQUIRE(calls(main_with_summaries(code), "__VERIFIER_m"));
+    REQUIRE(calls(with_summaries(code), "__VERIFIER_m"));
     REQUIRE(body_for_inlining(code, "__VERIFIER_m")
               .equals(get_goto_model_from_c(code)
                         .goto_functions.function_map.at("__VERIFIER_m")
@@ -640,7 +644,7 @@ TEST_CASE(
       "struct S { int *p; };\n"
       "struct S __VERIFIER_t(int *p) { struct S s; s.p = p; return s; }\n"
       "void main() { int x; __VERIFIER_t(&x); }\n";
-    REQUIRE(calls(main_with_summaries(code), "__VERIFIER_t"));
+    REQUIRE(calls(with_summaries(code), "__VERIFIER_t"));
     REQUIRE(body_for_inlining(code, "__VERIFIER_t")
               .equals(get_goto_model_from_c(code)
                         .goto_functions.function_map.at("__VERIFIER_t")
@@ -1161,4 +1165,354 @@ TEST_CASE(
         REQUIRE(summary.unknown);
     }
   }
+}
+
+/// The members that \p summary records for the global \p global.
+static std::set<irep_idt>
+global_members(const dfcc_write_summaryt &summary, const irep_idt &global)
+{
+  const auto entry = summary.global_members.find(global);
+  return entry == summary.global_members.end() ? std::set<irep_idt>{}
+                                               : entry->second;
+}
+
+/// The members that \p summary records for the parameter \p i.
+static std::set<irep_idt>
+parameter_members(const dfcc_write_summaryt &summary, std::size_t i)
+{
+  const auto entry = summary.parameter_members.find(i);
+  return entry == summary.parameter_members.end() ? std::set<irep_idt>{}
+                                                  : entry->second;
+}
+
+TEST_CASE(
+  "Write summaries record the members that are written",
+  "[core][goto-instrument][dfcc_write_summaries]")
+{
+  const std::string types =
+    "struct inner { int x; int y; };\n"
+    "struct S { int a; int b; struct inner in; int arr[2]; };\n"
+    "struct F { int n; char data[]; };\n"
+    "struct Z { int n; char data[0]; };\n"
+    "struct S g;\n"
+    "struct F gf;\n";
+
+  SECTION("A member of a global")
+  {
+    // CBMC checks that the index of an array member of a variable is within
+    // the bounds of the member.
+    const auto summary = summary_of(
+      types +
+        "void f(int i) { g.a = 1; g.in.x = 2; g.arr[i] = 3; }\n"
+        "void main() {}\n",
+      "f");
+    REQUIRE(summary.globals.empty());
+    // A part of a member counts as the whole member.
+    REQUIRE(
+      global_members(summary, "g") == std::set<irep_idt>{"a", "in", "arr"});
+  }
+
+  SECTION("A member of what a parameter points to")
+  {
+    const auto summary = summary_of(
+      types +
+        "void f(struct S *p) { p->a = 1; p->arr[1] = 2; }\n"
+        "void main() {}\n",
+      "f");
+    REQUIRE(summary.parameters.empty());
+    REQUIRE(parameter_members(summary, 0) == std::set<irep_idt>{"a", "arr"});
+    REQUIRE_FALSE(summary.unknown);
+  }
+
+  SECTION("An element of an array member of what a parameter points to")
+  {
+    // CBMC only checks that the index of an array member of what a pointer
+    // points to is within the object, and a dynamically allocated object may
+    // have bytes beyond the member (as with `int data[1];` as last member).
+    const auto summary = summary_of(
+      types +
+        "void f(struct S *p, int i) { p->arr[i] = 2; }\n"
+        "void main() {}\n",
+      "f");
+    REQUIRE(summary.parameters == std::set<std::size_t>{0});
+    REQUIRE(summary.parameter_members.empty());
+    const auto out_of_bounds = summary_of(
+      types +
+        "void f(struct S *p) { p->arr[2] = 2; }\n"
+        "void main() {}\n",
+      "f");
+    REQUIRE(out_of_bounds.parameters == std::set<std::size_t>{0});
+    REQUIRE(out_of_bounds.parameter_members.empty());
+  }
+
+  SECTION("A flexible or zero-length array member")
+  {
+    // A write to such a member may be beyond its declared size, so it writes
+    // the whole object.
+    const auto summary = summary_of(
+      types +
+        "void f(struct F *p, struct Z *q, int i)\n"
+        "{ p->data[i] = 1; q->data[i] = 1; gf.data[i] = 1; }\n"
+        "void main() {}\n",
+      "f");
+    REQUIRE(summary.parameters == std::set<std::size_t>{0, 1});
+    REQUIRE(summary.parameter_members.empty());
+    REQUIRE(summary.globals == std::set<irep_idt>{"gf"});
+    REQUIRE(summary.global_members.empty());
+  }
+
+  SECTION("Members written by a callee through `&object`")
+  {
+    const auto summary = summary_of(
+      types +
+        "void h(struct inner *q) { q->x = 1; }\n"
+        "void f(struct S *p) { h(&p->in); h(&g.in); }\n"
+        "void main() {}\n",
+      "f");
+    REQUIRE(summary.parameters.empty());
+    REQUIRE(parameter_members(summary, 0) == std::set<irep_idt>{"in"});
+    REQUIRE(global_members(summary, "g") == std::set<irep_idt>{"in"});
+  }
+
+  SECTION("Members written by a callee through a parameter")
+  {
+    const auto summary = summary_of(
+      types +
+        "void h(struct S *q) { q->b = 1; }\n"
+        "void f(struct S *p) { h(p); }\n"
+        "void main() {}\n",
+      "f");
+    REQUIRE(summary.parameters.empty());
+    REQUIRE(parameter_members(summary, 0) == std::set<irep_idt>{"b"});
+  }
+
+  SECTION("Members of a global written by a callee")
+  {
+    const auto summary = summary_of(
+      types +
+        "void h(void) { g.a = 1; }\n"
+        "void f(void) { h(); }\n"
+        "void main() {}\n",
+      "f");
+    REQUIRE(summary.globals.empty());
+    REQUIRE(global_members(summary, "g") == std::set<irep_idt>{"a"});
+  }
+
+  SECTION("Members written by a callee through another pointer")
+  {
+    // `p + 1` does not point to what `p` points to, but into its object.
+    const auto summary = summary_of(
+      types +
+        "void h(struct S *q) { q->a = 1; }\n"
+        "void f(struct S *p) { h(p + 1); }\n"
+        "void main() {}\n",
+      "f");
+    REQUIRE(summary.parameters == std::set<std::size_t>{0});
+    REQUIRE(summary.parameter_members.empty());
+  }
+
+  SECTION("Members written by a callee through an argument of another type")
+  {
+    const auto summary = summary_of(
+      types +
+        "struct T { int x; int y; int z; };\n"
+        "void h();\n"
+        "void f(struct T *p) { h(p); }\n"
+        "void h(struct S *q) { q->b = 5; }\n"
+        "void main() {}\n",
+      "f");
+    REQUIRE(summary.parameters == std::set<std::size_t>{0});
+    REQUIRE(summary.parameter_members.empty());
+  }
+
+  SECTION("Members written by a callee without an argument for them")
+  {
+    const auto summary = summary_of(
+      types +
+        "void h();\n"
+        "void f(void) { h(); }\n"
+        "void h(struct S *q) { q->a = 1; }\n"
+        "void main() {}\n",
+      "f");
+    REQUIRE(summary.unknown);
+  }
+
+  SECTION("A parameter that the function changes")
+  {
+    const auto summary = summary_of(
+      types +
+        "void f(struct S *p) { p = p + 1; p->a = 1; }\n"
+        "void main() {}\n",
+      "f");
+    REQUIRE(summary.parameters == std::set<std::size_t>{0});
+    REQUIRE(summary.parameter_members.empty());
+  }
+
+  SECTION("A parameter that the function assigns the result of a call to")
+  {
+    const auto summary = summary_of(
+      types +
+        "struct S *id(struct S *q) { return q; }\n"
+        "void f(struct S *p) { p = id(p); p->a = 5; }\n"
+        "void main() {}\n",
+      "f");
+    REQUIRE(summary.parameters == std::set<std::size_t>{0});
+    REQUIRE(summary.parameter_members.empty());
+  }
+
+  SECTION("A parameter that array_equal writes")
+  {
+    const auto summary = summary_with_other(
+      types +
+        "void f(struct S *p, int *a, int *b) { p->a = 1; }\n"
+        "void main() {}\n",
+      ID_array_equal,
+      [](const namespacet &ns)
+      {
+        return exprt::operandst{
+          ns.lookup("f::a").symbol_expr(),
+          ns.lookup("f::b").symbol_expr(),
+          ns.lookup("f::p").symbol_expr()};
+      });
+    REQUIRE(summary.parameter_members.empty());
+  }
+
+  SECTION("A parameter whose address is taken")
+  {
+    const auto summary = summary_of(
+      types +
+        "void h(struct S **pp) { *pp = &g; }\n"
+        "void f(struct S *p) { h(&p); p->a = 1; }\n"
+        "void main() {}\n",
+      "f");
+    REQUIRE(summary.parameter_members.empty());
+    REQUIRE(summary.unknown);
+  }
+}
+
+TEST_CASE(
+  "Write summaries at calls write members of the objects named exactly",
+  "[core][goto-instrument][dfcc_write_summaries]")
+{
+  const std::string code =
+    "struct inner { int x; int y; };\n"
+    "struct S { int a; int b; struct inner in; };\n"
+    "struct S g;\n"
+    "void __VERIFIER_a(struct S *p) { p->a = 1; }\n"
+    "void __VERIFIER_x(struct inner *q) { q->x = 1; }\n"
+    "void __VERIFIER_g(void) { g.a = 1; }\n"
+    "void __VERIFIER_whole(struct S *p, struct S t)\n"
+    "{ p->a = 1; *p = t; g.a = 1; g = t; }\n"
+    "void loop(struct S *p, struct S *r, int i)\n"
+    "{\n"
+    "  struct S s;\n"
+    "  struct S arr[2];\n"
+    "  struct S *q = arr;\n"
+    "  r = r + i;\n"
+    "  __VERIFIER_a(&s);\n"
+    "  __VERIFIER_a(&arr[i]);\n"
+    "  __VERIFIER_a(q + 1);\n"
+    "  __VERIFIER_x(&s.in);\n"
+    "  __VERIFIER_a(p);\n"
+    "  __VERIFIER_x(&p->in);\n"
+    "  __VERIFIER_a(r);\n"
+    "  __VERIFIER_g();\n"
+    "  __VERIFIER_whole(&s, s);\n"
+    "}\n"
+    "void main() {}\n";
+  const goto_programt program = with_summaries(code, "loop");
+  const auto member_of = [](const exprt &lhs, const irep_idt &name)
+  {
+    return lhs.id() == ID_member &&
+           to_member_expr(lhs).get_component_name() == name;
+  };
+  const auto pointee_of = [](const exprt &expr, const irep_idt &pointer)
+  {
+    return expr.id() == ID_dereference &&
+           is_symbol(to_dereference_expr(expr).pointer(), pointer);
+  };
+
+  // `&s` and `&s.in`: the members of `s`.
+  REQUIRE(assigns(
+    program,
+    [&](const exprt &lhs)
+    {
+      return member_of(lhs, "a") &&
+             is_symbol(to_member_expr(lhs).compound(), "loop::1::s");
+    }));
+  REQUIRE(assigns(
+    program,
+    [&](const exprt &lhs)
+    {
+      return member_of(lhs, "in") &&
+             is_symbol(to_member_expr(lhs).compound(), "loop::1::s");
+    }));
+  // `&arr[i]`: the inference takes no members of an element as targets, so
+  // the element.
+  REQUIRE(assigns(
+    program,
+    [](const exprt &lhs)
+    {
+      return lhs.id() == ID_index &&
+             is_symbol(to_index_expr(lhs).array(), "loop::1::arr");
+    }));
+  // `q + 1` points into what `q` points to, at an offset that the inference
+  // does not track: the whole object.
+  REQUIRE(assigns(
+    program,
+    [](const exprt &lhs)
+    {
+      const exprt pointer = char_pointer_of(lhs);
+      return pointer.id() == ID_plus &&
+             is_symbol(to_plus_expr(pointer).op0(), "loop::1::q");
+    }));
+  // `p`, which `loop` does not change, and `&p->in`: members of `*p`.
+  REQUIRE(assigns(
+    program,
+    [&](const exprt &lhs)
+    {
+      return member_of(lhs, "a") &&
+             pointee_of(to_member_expr(lhs).compound(), "loop::p");
+    }));
+  REQUIRE(assigns(
+    program,
+    [&](const exprt &lhs)
+    {
+      return member_of(lhs, "in") &&
+             pointee_of(to_member_expr(lhs).compound(), "loop::p");
+    }));
+  // `r`, which `loop` changes: the whole object.
+  REQUIRE(assigns(
+    program,
+    [](const exprt &lhs)
+    { return is_symbol(char_pointer_of(lhs), "loop::r"); }));
+  REQUIRE_FALSE(assigns(
+    program,
+    [&](const exprt &lhs)
+    {
+      return lhs.id() == ID_member &&
+             pointee_of(to_member_expr(lhs).compound(), "loop::r");
+    }));
+  // A member of a global.
+  const auto writes_of = [&](const irep_idt &name, const irep_idt &compound)
+  {
+    return std::count_if(
+      program.instructions.begin(),
+      program.instructions.end(),
+      [&](const goto_programt::instructiont &instruction)
+      {
+        return instruction.is_assign() &&
+               member_of(instruction.assign_lhs(), name) &&
+               is_symbol(
+                 to_member_expr(instruction.assign_lhs()).compound(), compound);
+      });
+  };
+  REQUIRE(writes_of("a", "g") >= 1);
+  // A function that writes all of an object, and members of it, writes the
+  // whole object only: `__VERIFIER_whole` adds no writes to `g.a` and `s.a`
+  // to those of `__VERIFIER_g` and `__VERIFIER_a(&s)`.
+  REQUIRE(
+    assigns(program, [](const exprt &lhs) { return is_symbol(lhs, "g"); }));
+  REQUIRE(writes_of("a", "g") == 1);
+  REQUIRE(writes_of("a", "loop::1::s") == 1);
 }

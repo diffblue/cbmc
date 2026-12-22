@@ -473,7 +473,7 @@ void dfcc_infer_loop_assigns_for_function(
     goto_functions, goto_function_copy.body, ns, null_message_handler);
   // Replace the calls of the functions whose bodies `summary_bodies` removed
   // by the writes of their summaries.
-  summary_bodies.apply(goto_function_copy.body);
+  summary_bodies.apply(goto_function_copy);
   // Update the body to make sure all goto correctly jump to valid targets.
   goto_function_copy.body.update();
   // Build the loop graph after inlining.

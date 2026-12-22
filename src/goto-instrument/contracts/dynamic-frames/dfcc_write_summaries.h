@@ -26,6 +26,7 @@ Author: Felipe R. Monteiro, felisous@amazon.com
 
 class dereference_exprt;
 class goto_functionst;
+class goto_functiont;
 class namespacet;
 
 /// The objects a pointer-valued expression of a function may point into,
@@ -59,16 +60,26 @@ struct dfcc_write_summaryt
 {
   /// Globals it may write, whole.
   std::set<irep_idt> globals;
+  /// For each global, the members of it that it may write, such as `a` for
+  /// `g.a`, where it does not write all of it.
+  std::map<irep_idt, std::set<irep_idt>> global_members;
   /// Parameters through which it may write, into the whole object they point
   /// to on entry.
   std::set<std::size_t> parameters;
+  /// For each pointer parameter that the function does not assign to and
+  /// does not take the address of, the members it may write of the object
+  /// that the parameter points to, such as `a` for `p->a`, where it does not
+  /// write all of that object.
+  std::map<std::size_t, std::set<irep_idt>> parameter_members;
   /// It may write through a pointer whose target the analysis cannot name.
   bool unknown = false;
   dfcc_originst result;
 
   bool operator==(const dfcc_write_summaryt &other) const
   {
-    return globals == other.globals && parameters == other.parameters &&
+    return globals == other.globals && global_members == other.global_members &&
+           parameters == other.parameters &&
+           parameter_members == other.parameter_members &&
            unknown == other.unknown && result == other.result;
   }
 };
@@ -120,6 +131,10 @@ private:
 
   // State of the function being analyzed.
   std::map<irep_idt, dfcc_originst> variables;
+  /// The index of each pointer parameter that the function does not assign
+  /// to and does not take the address of: it points to the same object
+  /// throughout the function.
+  std::map<irep_idt, std::size_t> stable_parameters;
   dfcc_write_summaryt current;
   bool variables_changed = false;
 
@@ -131,11 +146,39 @@ private:
   void analyze(const goto_programt::instructiont &instruction);
   void call(const goto_programt::instructiont &instruction);
 
+  /// Records the writes of \p callee, whose summary is \p summary, at a call
+  /// with \p arguments.
+  void write_callee(
+    const irep_idt &callee,
+    const dfcc_write_summaryt &summary,
+    const exprt::operandst &arguments);
+
+  /// The objects the result of a call with \p arguments of a callee whose
+  /// summary is \p summary may point into.
+  dfcc_originst callee_result(
+    const dfcc_write_summaryt &summary,
+    const exprt::operandst &arguments);
+
   /// Records that \p content may be written into the objects of \p target.
   void write_through(const dfcc_originst &target, const dfcc_originst &content);
 
   /// Records an assignment of \p content to \p lhs.
   void write(const exprt &lhs, const dfcc_originst &content);
+
+  /// If \p lhs is a part of a member of a global, or of a member of what a
+  /// stable parameter points to, records a write of that member and returns
+  /// true. A member that is an array without a fixed size, such as a
+  /// flexible array member, does not count, nor, for a parameter, a write at
+  /// an index that is not a constant within the bounds of its array: these
+  /// may write beyond the member.
+  bool write_member(const exprt &lhs);
+
+  /// Records that a callee writes the \p members of what its parameter of
+  /// type \p parameter_type points to, at a call with \p argument for it.
+  void write_members(
+    const exprt &argument,
+    const typet &parameter_type,
+    const std::set<irep_idt> &members);
 
   /// Records an assignment of \p content to \p lhs, which is part of the
   /// lvalue that an assignment writes a value of type \p written to.
@@ -188,16 +231,24 @@ private:
 /// The body of a function whose summary names all objects it may write is
 /// removed, so that inlining leaves its calls in place, and `apply` replaces
 /// each of these calls by writes of nondeterministic values to:
-/// - each global the function or its callees may write;
+/// - each global the function or its callees may write, or the members of it
+///   that they write if they do not write all of it;
 /// - the whole object that each pointer argument points to that they may
-///   write through;
+///   write through, or the members of it that they write if they do not
+///   write all of it and the argument names that object exactly: it is the
+///   address of a variable, or of a member or element of one, or a parameter
+///   of the function that the inlined program is a copy of, which that
+///   program does not assign to and does not take the address of;
 /// - the lhs of the call, which may point to the objects the result may point
 ///   to.
 /// These writes name the objects through the arguments of the call. Writing
 /// them through the parameters of the function, after inlining has assigned
 /// the arguments to them, would leave the inference with what its alias
 /// analysis knows about the parameters, which does not include what the
-/// address of a member of a variable points to.
+/// address of a member of a variable points to, nor where in an object a
+/// pointer points to: it takes `&a[i]` to point to `a[0]`, and `p + 1` to
+/// point where `p` does. The whole object is right for any pointer into it,
+/// but a member of it is right only at the position the argument has.
 ///
 /// A function whose summary does not name all of the objects it may write
 /// keeps its body, but writes to the globals and objects of parameters that
@@ -231,16 +282,32 @@ public:
   dfcc_write_summary_bodiest &
   operator=(const dfcc_write_summary_bodiest &) = delete;
 
-  /// Replaces each call in \p program of a function whose body this removed
-  /// by the writes of its summary, see above.
-  /// \param [in,out] program: the program the functions have been inlined
-  ///   into
-  void apply(goto_programt &program);
+  /// Replaces each call in the body of \p function of a function whose body
+  /// this removed by the writes of its summary, see above.
+  /// \param [in,out] function: the function that the functions have been
+  ///   inlined into
+  void apply(goto_functiont &function);
 
 private:
   goto_functionst &goto_functions;
   const namespacet &ns;
   dfcc_write_summariest summaries;
+
+  /// Whether `apply` can replace the calls of \p id, whose body is
+  /// \p function: whether its summary names all objects it may write.
+  /// \param [out] writes: the writes of the summary, in terms of the
+  ///   parameters of \p function, of the objects that the summary names
+  bool can_apply(
+    const irep_idt &id,
+    const goto_functiont &function,
+    goto_programt &writes);
+
+  /// The writes of the summary of the callee of \p call, in the place of
+  /// \p call, where \p stable are the parameters of the function the call is
+  /// in that point to the same object throughout it.
+  goto_programt writes_at(
+    const goto_programt::instructiont &call,
+    const std::set<irep_idt> &stable);
   /// The functions whose bodies this removed.
   std::set<irep_idt> summarized;
   std::vector<std::pair<irep_idt, goto_programt>> saved;

@@ -1,0 +1,22 @@
+CORE dfcc-only
+flexible.c
+--dfcc main --apply-loop-contracts _ --no-standard-checks
+^EXIT=10$
+^SIGNAL=0$
+^\[main.assertion.1\] .* f->data\[1\] written: FAILURE$
+^\[main.assertion.2\] .* z->data\[1\] written: FAILURE$
+^\[main.assertion.3\] .* h->data\[2\] written: FAILURE$
+^VERIFICATION FAILED$
+--
+^\[loop\.assigns\.\d+\] .*: FAILURE$
+--
+The functions write an element of the last member of a struct, which is a
+flexible array member, a zero-length array, or an array of one element, while
+the objects that their parameters point to have bytes beyond that member. The
+member has size 0 or 1 in its type, while the elements written are beyond it.
+CBMC only checks that an index of an array member of what a pointer points to
+stays within the object, so the summaries write the whole object that the
+parameter points to unless the index is a constant within the bounds of the
+member. As the arguments are parameters of `loop` that it does not change, a
+write to the member `data` would otherwise be made at the calls. It havocs
+none of the elements written, and the assertions wrongly hold.

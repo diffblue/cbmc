@@ -8,11 +8,13 @@ Author: Felipe R. Monteiro, felisous@amazon.com
 
 #include "dfcc_write_summaries.h"
 
+#include <util/arith_tools.h>
 #include <util/byte_operators.h>
 #include <util/c_types.h>
 #include <util/expr_util.h>
 #include <util/namespace.h>
 #include <util/pointer_expr.h>
+#include <util/simplify_expr.h>
 #include <util/std_code.h>
 #include <util/std_expr.h>
 #include <util/symbol.h>
@@ -69,6 +71,70 @@ static dfcc_originst with_positions(
     locals.emplace(local.first, position(local.first, local.second));
   origins.locals = std::move(locals);
   return origins;
+}
+
+/// The object that the lvalue \p lhs is a part of, if it is a member, element,
+/// byte extract or type cast of an object, or null.
+static const exprt *part_of(const exprt &lhs)
+{
+  if(
+    lhs.id() == ID_member || lhs.id() == ID_index ||
+    lhs.id() == ID_byte_extract_little_endian ||
+    lhs.id() == ID_byte_extract_big_endian || lhs.id() == ID_typecast)
+  {
+    return &lhs.operands().front();
+  }
+  return nullptr;
+}
+
+/// Calls \p f with the identifier of each variable that the lvalue \p lhs may
+/// denote a part of.
+static void
+lvalue_roots(const exprt &lhs, const std::function<void(const irep_idt &)> &f)
+{
+  if(lhs.id() == ID_symbol)
+    f(to_symbol_expr(lhs).identifier());
+  else if(const exprt *object = part_of(lhs))
+    lvalue_roots(*object, f);
+  else if(lhs.id() == ID_if)
+  {
+    lvalue_roots(to_if_expr(lhs).true_case(), f);
+    lvalue_roots(to_if_expr(lhs).false_case(), f);
+  }
+}
+
+/// The variables that \p program assigns to, or takes the address of. Those
+/// it does not are the same throughout the program.
+static std::set<irep_idt>
+assigned_or_address_taken(const goto_programt &program)
+{
+  std::set<irep_idt> result;
+  const auto insert = [&result](const irep_idt &id) { result.insert(id); };
+  const auto address_taken = [&insert](const exprt &expr)
+  {
+    if(expr.id() == ID_address_of)
+      lvalue_roots(to_address_of_expr(expr).object(), insert);
+  };
+  for(const auto &instruction : program.instructions)
+  {
+    if(instruction.is_assign())
+      lvalue_roots(instruction.assign_lhs(), insert);
+    else if(instruction.is_function_call())
+      lvalue_roots(instruction.call_lhs(), insert);
+    else if(
+      instruction.is_other() &&
+      instruction.get_other().get_statement() == ID_array_equal &&
+      instruction.get_other().operands().size() == 3)
+    {
+      // The other OTHER instructions only write through pointers, or make a
+      // summary unknown.
+      lvalue_roots(instruction.get_other().op2(), insert);
+    }
+    instruction.code().visit_pre(address_taken);
+    if(instruction.has_condition())
+      instruction.condition().visit_pre(address_taken);
+  }
+  return result;
 }
 
 /// The functions with a body in \p goto_functions that \p program calls
@@ -195,10 +261,19 @@ dfcc_write_summaryt dfcc_write_summariest::analyze(const irep_idt &id)
   const goto_functiont &function = goto_functions.function_map.at(id);
   variables.clear();
   current = dfcc_write_summaryt();
+  stable_parameters.clear();
+  const std::set<irep_idt> unstable = assigned_or_address_taken(function.body);
   for(std::size_t i = 0; i < function.parameter_identifiers.size(); ++i)
   {
     const irep_idt &parameter = function.parameter_identifiers[i];
     variables[parameter].parameters.insert(i);
+    const symbolt *symbol;
+    if(
+      !unstable.count(parameter) && !ns.lookup(parameter, symbol) &&
+      symbol->type.id() == ID_pointer)
+    {
+      stable_parameters.emplace(parameter, i);
+    }
   }
   do
   {
@@ -280,35 +355,63 @@ void dfcc_write_summariest::call(const goto_programt::instructiont &instruction)
   }
   const dfcc_write_summaryt summary = summaries[callee];
   const auto &arguments = instruction.call_arguments();
+  write_callee(callee, summary, arguments);
+  if(lhs.is_not_nil())
+    write(lhs, callee_result(summary, arguments));
+}
+
+void dfcc_write_summariest::write_callee(
+  const irep_idt &callee,
+  const dfcc_write_summaryt &summary,
+  const exprt::operandst &arguments)
+{
   current.globals.insert(summary.globals.begin(), summary.globals.end());
+  for(const auto &entry : summary.global_members)
+  {
+    current.global_members[entry.first].insert(
+      entry.second.begin(), entry.second.end());
+  }
   current.unknown |= summary.unknown;
   for(const auto i : summary.parameters)
   {
     if(i < arguments.size())
-      write_through(origins(arguments[i]), unknown);
+      write_through(origins(arguments[i]), make_unknown());
     else
       current.unknown = true;
   }
-  if(lhs.is_not_nil())
+  const auto &parameters =
+    goto_functions.function_map.at(callee).parameter_identifiers;
+  for(const auto &entry : summary.parameter_members)
   {
-    dfcc_originst result;
-    result.globals = summary.result.globals;
-    result.unknown = summary.result.unknown || !summary.result.locals.empty();
-    for(const auto i : summary.result.parameters)
-    {
-      if(i < arguments.size())
-      {
-        // The callee may have moved the pointer, so where it points to in a
-        // local is not known.
-        result.merge(with_positions(
-          origins(arguments[i]),
-          [](const irep_idt &, const typet &) { return typet{ID_nil}; }));
-      }
-      else
-        result.unknown = true;
-    }
-    write(lhs, result);
+    const std::size_t i = entry.first;
+    if(i < arguments.size() && i < parameters.size())
+      write_members(arguments[i], ns.lookup(parameters[i]).type, entry.second);
+    else
+      current.unknown = true;
   }
+}
+
+dfcc_originst dfcc_write_summariest::callee_result(
+  const dfcc_write_summaryt &summary,
+  const exprt::operandst &arguments)
+{
+  dfcc_originst result;
+  result.globals = summary.result.globals;
+  result.unknown = summary.result.unknown || !summary.result.locals.empty();
+  for(const auto i : summary.result.parameters)
+  {
+    if(i < arguments.size())
+    {
+      // The callee may have moved the pointer, so where it points to in a
+      // local is not known.
+      result.merge(with_positions(
+        origins(arguments[i]),
+        [](const irep_idt &, const typet &) { return typet{ID_nil}; }));
+    }
+    else
+      result.unknown = true;
+  }
+  return result;
 }
 
 void dfcc_write_summariest::write_through(
@@ -326,7 +429,133 @@ void dfcc_write_summariest::write(
   const exprt &lhs,
   const dfcc_originst &content)
 {
+  if(write_member(lhs))
+    return;
   write(lhs, content, lhs.type(), false);
+}
+
+/// The parts of a write to a member, see `member_written`.
+struct member_writet
+{
+  /// The innermost object of the members and indices of the lvalue.
+  const exprt *root = nullptr;
+  /// The member of `root` that the lvalue is part of, if any.
+  const member_exprt *member = nullptr;
+  /// Whether each index on the way is a constant within the bounds of its
+  /// array.
+  bool bounded = true;
+};
+
+/// The member of an object that a write to \p lhs writes, see
+/// `member_writet`.
+static member_writet member_written(const exprt &lhs, const namespacet &ns)
+{
+  member_writet result;
+  result.root = &lhs;
+  while(result.root->id() == ID_member || result.root->id() == ID_index)
+  {
+    if(result.root->id() == ID_index)
+    {
+      const index_exprt &index = to_index_expr(*result.root);
+      const auto size =
+        index.array().type().id() == ID_array
+          ? numeric_cast<mp_integer>(to_array_type(index.array().type()).size())
+          : std::optional<mp_integer>{};
+      const auto value =
+        numeric_cast<mp_integer>(simplify_expr(index.index(), ns));
+      result.bounded &=
+        size.has_value() && value.has_value() && *value >= 0 && *value < *size;
+    }
+    result.member =
+      result.root->id() == ID_member ? &to_member_expr(*result.root) : nullptr;
+    result.root = &result.root->operands().front();
+  }
+  return result;
+}
+
+bool dfcc_write_summariest::write_member(const exprt &lhs)
+{
+  // Deeper members than the member of the object are not kept: the loop
+  // assigns inference only takes members of variables and of dereferenced
+  // pointers as targets, see `get_assigns_lhs`, and leaves out a member of a
+  // member.
+  const member_writet write = member_written(lhs, ns);
+  if(write.member == nullptr)
+    return false;
+  // A write into an array member without a fixed size, such as a flexible
+  // array member, may be beyond the member.
+  if(write.member->type().id() == ID_array)
+  {
+    const auto size =
+      numeric_cast<mp_integer>(to_array_type(write.member->type()).size());
+    if(
+      write.member->type().get_bool(ID_C_flexible_array_member) ||
+      !size.has_value() || *size == 0)
+    {
+      return false;
+    }
+  }
+  const irep_idt &name = write.member->get_component_name();
+  if(write.root->id() == ID_symbol)
+  {
+    const irep_idt &id = to_symbol_expr(*write.root).identifier();
+    if(!is_global(id))
+      return false;
+    current.global_members[id].insert(name);
+    return true;
+  }
+  // What a parameter points to may be a dynamically allocated object, which
+  // an index beyond the bounds of an array member writes beyond the member
+  // of: CBMC only checks that such an index stays within the object.
+  if(
+    write.root->id() == ID_dereference && write.bounded &&
+    to_dereference_expr(*write.root).pointer().id() == ID_symbol)
+  {
+    const auto entry = stable_parameters.find(
+      to_symbol_expr(to_dereference_expr(*write.root).pointer()).identifier());
+    if(entry == stable_parameters.end())
+      return false;
+    current.parameter_members[entry->second].insert(name);
+    return true;
+  }
+  return false;
+}
+
+void dfcc_write_summariest::write_members(
+  const exprt &argument,
+  const typet &parameter_type,
+  const std::set<irep_idt> &members)
+{
+  // The object the argument points to, if it is `&object` or a stable
+  // parameter, so that the members the callee writes can be named here.
+  std::optional<exprt> object;
+  if(argument.type() == parameter_type)
+  {
+    if(argument.id() == ID_address_of)
+      object = to_address_of_expr(argument).object();
+    else if(
+      argument.id() == ID_symbol &&
+      stable_parameters.count(to_symbol_expr(argument).identifier()))
+    {
+      object = dereference_exprt{argument};
+    }
+  }
+  if(!object.has_value())
+  {
+    write_through(origins(argument), make_unknown());
+    return;
+  }
+  const struct_union_typet &type =
+    to_struct_union_type(follow_tags(object->type(), ns));
+  for(const auto &name : members)
+  {
+    INVARIANT(
+      type.has_component(name),
+      "the argument points to an object of the type of the parameter");
+    write(
+      member_exprt{*object, name, type.get_component(name).type()},
+      make_unknown());
+  }
 }
 
 void dfcc_write_summariest::write(
@@ -348,16 +577,10 @@ void dfcc_write_summariest::write(
         variables[id].merge(reinterprets ? unknown_content : content);
     }
   }
-  else if(
-    lhs.id() == ID_member || lhs.id() == ID_index ||
-    lhs.id() == ID_byte_extract_little_endian ||
-    lhs.id() == ID_byte_extract_big_endian || lhs.id() == ID_typecast)
+  else if(const exprt *object = part_of(lhs))
   {
     write(
-      lhs.operands().front(),
-      content,
-      written,
-      reinterprets || may_reinterpret(lhs, written));
+      *object, content, written, reinterprets || may_reinterpret(lhs, written));
   }
   else if(lhs.id() == ID_dereference)
   {
@@ -644,12 +867,8 @@ static void havoc_object(
   if(stripped.id() == ID_address_of)
   {
     const exprt *root = &to_address_of_expr(stripped).object();
-    while(root->id() == ID_member || root->id() == ID_index ||
-          root->id() == ID_byte_extract_little_endian ||
-          root->id() == ID_byte_extract_big_endian || root->id() == ID_typecast)
-    {
-      root = &root->operands().front();
-    }
+    while(const exprt *object = part_of(*root))
+      root = object;
     if(root->id() == ID_symbol)
       object_pointer = address_of_exprt{*root};
     else if(root->id() == ID_dereference)
@@ -698,29 +917,140 @@ static bool havoc_pointees(
 /// itself in the body of the function, or the argument at a call.
 using parameter_valuest = std::function<exprt(std::size_t)>;
 
+/// The object that each parameter of a function points to, by its index, if
+/// it is named exactly, as by the argument `&s` at a call.
+using parameter_objectst = std::function<std::optional<exprt>(std::size_t)>;
+
+/// The member of \p compound, a struct or union, called \p name.
+static member_exprt
+member_of(const exprt &compound, const irep_idt &name, const namespacet &ns)
+{
+  const struct_union_typet &type =
+    to_struct_union_type(follow_tags(compound.type(), ns));
+  INVARIANT(
+    type.has_component(name), "summaries only name members of the type");
+  return member_exprt{compound, name, type.get_component(name).type()};
+}
+
+/// An lvalue that contains \p part and that the loop assigns inference takes
+/// as a target as it is: an index, or a member of a symbol or of what a
+/// pointer in \p stable points to. \p part is a member of an object whose
+/// members and indices lead to a symbol or to what such a pointer points to.
+static exprt
+target_containing(const exprt &part, const std::set<irep_idt> &stable)
+{
+  const exprt *target = &part;
+  while(target->id() == ID_member)
+  {
+    const exprt &compound = to_member_expr(*target).compound();
+    if(
+      compound.id() == ID_symbol ||
+      (compound.id() == ID_dereference &&
+       to_dereference_expr(compound).pointer().id() == ID_symbol &&
+       stable.count(
+         to_symbol_expr(to_dereference_expr(compound).pointer()).identifier())))
+    {
+      break;
+    }
+    target = &compound;
+  }
+  INVARIANT(
+    target->id() == ID_index || target->id() == ID_member,
+    "the object of a part is reached through members and indices");
+  return *target;
+}
+
 /// Appends to \p body a write of a nondeterministic value to each global
 /// and to each object of a parameter that \p summary says its function may
-/// write, where \p parameter gives the values of the parameters.
+/// write, where \p parameter gives the values of the parameters and
+/// \p object the objects that they point to, if named exactly. Where the
+/// function writes only members of an object, and that object is a global or
+/// is named exactly, the write is to those members, or to the innermost
+/// member or element containing them that the inference takes as a target
+/// (see `target_containing`, for which \p stable are the pointers that point
+/// to an object named exactly).
 /// \return false if it cannot name all of the objects of the parameters,
 ///   in which case \p body has the writes to those that it can name
 static bool add_writes(
   const dfcc_write_summaryt &summary,
   const parameter_valuest &parameter,
+  const parameter_objectst &object,
+  const std::set<irep_idt> &stable,
   dfcc_write_summariest &summaries,
   const namespacet &ns,
   const source_locationt &location,
   goto_programt &body)
 {
-  for(const auto &global : summary.globals)
+  const auto havoc = [&](const exprt &target)
   {
-    const symbol_exprt target = ns.lookup(global).symbol_expr();
     body.add(goto_programt::make_assignment(
       target, side_effect_expr_nondett(target.type(), location), location));
+  };
+  for(const auto &global : summary.globals)
+    havoc(ns.lookup(global).symbol_expr());
+  for(const auto &entry : summary.global_members)
+  {
+    if(summary.globals.count(entry.first))
+      continue;
+    const symbol_exprt global = ns.lookup(entry.first).symbol_expr();
+    for(const auto &name : entry.second)
+      havoc(member_of(global, name, ns));
   }
   bool complete = true;
   for(const auto i : summary.parameters)
     complete &= havoc_pointees(parameter(i), summaries, ns, location, body);
+  for(const auto &entry : summary.parameter_members)
+  {
+    if(summary.parameters.count(entry.first))
+      continue;
+    const std::optional<exprt> pointee = object(entry.first);
+    if(!pointee.has_value())
+    {
+      complete &=
+        havoc_pointees(parameter(entry.first), summaries, ns, location, body);
+      continue;
+    }
+    std::set<exprt> targets;
+    for(const auto &name : entry.second)
+      targets.insert(target_containing(member_of(*pointee, name, ns), stable));
+    for(const auto &target : targets)
+      havoc(target);
+  }
   return complete;
+}
+
+/// The object that \p argument, a pointer of the type \p parameter_type,
+/// points to, if it names it exactly: if it is the address of a variable, or
+/// of a member or element of one or of what a pointer in \p stable points
+/// to; or if it is a pointer in \p stable.
+static std::optional<exprt> object_named(
+  const exprt &argument,
+  const typet &parameter_type,
+  const std::set<irep_idt> &stable)
+{
+  if(argument.type() != parameter_type)
+    return {};
+  const auto is_stable = [&stable](const exprt &pointer)
+  {
+    return pointer.id() == ID_symbol &&
+           stable.count(to_symbol_expr(pointer).identifier());
+  };
+  if(is_stable(argument))
+    return dereference_exprt{argument};
+  if(argument.id() != ID_address_of)
+    return {};
+  const exprt &object = to_address_of_expr(argument).object();
+  const exprt *root = &object;
+  while(root->id() == ID_member || root->id() == ID_index)
+    root = &root->operands().front();
+  if(
+    root->id() == ID_symbol ||
+    (root->id() == ID_dereference &&
+     is_stable(to_dereference_expr(*root).pointer())))
+  {
+    return object;
+  }
+  return {};
 }
 
 /// A value of the result of a function with \p summary and \p return_type,
@@ -810,28 +1140,8 @@ dfcc_write_summary_bodiest::dfcc_write_summary_bodiest(
   for(const auto &id : roots)
   {
     goto_functiont &function = goto_functions.function_map.at(id);
-    const dfcc_write_summaryt &summary = summaries[id];
-    const symbolt &symbol = ns.lookup(id);
-    const parameter_valuest parameter = [&](std::size_t i) -> exprt
-    {
-      INVARIANT(
-        i < function.parameter_identifiers.size(),
-        "summaries only name parameters of the function");
-      return ns.lookup(function.parameter_identifiers[i]).symbol_expr();
-    };
     goto_programt body;
-    const bool complete =
-      add_writes(summary, parameter, summaries, ns, symbol.location, body);
-    if(
-      !summary.unknown && complete &&
-      result_value(
-        summary,
-        to_code_type(symbol.type).return_type(),
-        parameter,
-        summaries,
-        ns,
-        symbol.location)
-        .has_value())
+    if(can_apply(id, function, body))
     {
       // Inlining leaves the calls of a function without a body in place, and
       // `apply` replaces them.
@@ -853,52 +1163,108 @@ dfcc_write_summary_bodiest::dfcc_write_summary_bodiest(
   }
 }
 
-void dfcc_write_summary_bodiest::apply(goto_programt &program)
+bool dfcc_write_summary_bodiest::can_apply(
+  const irep_idt &id,
+  const goto_functiont &function,
+  goto_programt &writes)
 {
+  const dfcc_write_summaryt &summary = summaries[id];
+  const symbolt &symbol = ns.lookup(id);
+  const parameter_valuest parameter = [&](std::size_t i) -> exprt
+  {
+    INVARIANT(
+      i < function.parameter_identifiers.size(),
+      "summaries only name parameters of the function");
+    return ns.lookup(function.parameter_identifiers[i]).symbol_expr();
+  };
+  const parameter_objectst no_objects = [](std::size_t)
+  { return std::optional<exprt>{}; };
+  const bool complete = add_writes(
+    summary, parameter, no_objects, {}, summaries, ns, symbol.location, writes);
+  return !summary.unknown && complete &&
+         result_value(
+           summary,
+           to_code_type(symbol.type).return_type(),
+           parameter,
+           summaries,
+           ns,
+           symbol.location)
+           .has_value();
+}
+
+void dfcc_write_summary_bodiest::apply(goto_functiont &function)
+{
+  goto_programt &program = function.body;
+  // The parameters of `function` that `program` does not assign to and does
+  // not take the address of name the object they point to exactly.
+  std::set<irep_idt> stable{
+    function.parameter_identifiers.begin(),
+    function.parameter_identifiers.end()};
+  for(const auto &id : assigned_or_address_taken(program))
+    stable.erase(id);
   for(auto it = program.instructions.begin(); it != program.instructions.end();
       ++it)
   {
-    if(!it->is_function_call() || it->call_function().id() != ID_symbol)
-      continue;
-    const irep_idt &callee = to_symbol_expr(it->call_function()).identifier();
-    if(summarized.find(callee) == summarized.end())
-      continue;
-    const goto_functiont &function = goto_functions.function_map.at(callee);
-    const dfcc_write_summaryt &summary = summaries[callee];
-    const symbolt &symbol = ns.lookup(callee);
-    const source_locationt &location = symbol.location;
-    const exprt::operandst arguments = it->call_arguments();
-    const exprt lhs = it->call_lhs();
-    // The values that inlining gives the parameters.
-    const parameter_valuest parameter = [&](std::size_t i) -> exprt
+    if(
+      it->is_function_call() && it->call_function().id() == ID_symbol &&
+      summarized.count(to_symbol_expr(it->call_function()).identifier()))
     {
-      INVARIANT(
-        i < function.parameter_identifiers.size(),
-        "summaries only name parameters of the function");
-      const typet &type = ns.lookup(function.parameter_identifiers[i]).type;
-      if(i < arguments.size())
-        return typecast_exprt::conditional_cast(arguments[i], type);
-      return side_effect_expr_nondett(type, location);
-    };
-    goto_programt writes;
-    add_writes(summary, parameter, summaries, ns, location, writes);
-    if(lhs.is_not_nil())
-    {
-      const auto value = result_value(
-        summary,
-        to_code_type(symbol.type).return_type(),
-        parameter,
-        summaries,
-        ns,
-        location);
-      CHECK_RETURN(value.has_value());
-      writes.add(goto_programt::make_assignment(
-        lhs, typecast_exprt::conditional_cast(*value, lhs.type()), location));
+      goto_programt writes = writes_at(*it, stable);
+      // Keep the instruction, which may be the target of a jump.
+      it->turn_into_skip();
+      program.destructive_insert(std::next(it), writes);
     }
-    // Keep the instruction, which may be the target of a jump.
-    it->turn_into_skip();
-    program.destructive_insert(std::next(it), writes);
   }
+}
+
+goto_programt dfcc_write_summary_bodiest::writes_at(
+  const goto_programt::instructiont &call,
+  const std::set<irep_idt> &stable)
+{
+  const irep_idt &callee = to_symbol_expr(call.call_function()).identifier();
+  const auto &parameters =
+    goto_functions.function_map.at(callee).parameter_identifiers;
+  const dfcc_write_summaryt &summary = summaries[callee];
+  const symbolt &symbol = ns.lookup(callee);
+  const source_locationt &location = symbol.location;
+  const exprt::operandst &arguments = call.call_arguments();
+  const auto parameter_type = [&](std::size_t i) -> const typet &
+  {
+    INVARIANT(
+      i < parameters.size(), "summaries only name parameters of the function");
+    return ns.lookup(parameters[i]).type;
+  };
+  // The values that inlining gives the parameters.
+  const parameter_valuest parameter = [&](std::size_t i) -> exprt
+  {
+    if(i < arguments.size())
+      return typecast_exprt::conditional_cast(arguments[i], parameter_type(i));
+    return side_effect_expr_nondett(parameter_type(i), location);
+  };
+  const parameter_objectst object = [&](std::size_t i) -> std::optional<exprt>
+  {
+    if(i >= arguments.size())
+      return {};
+    return object_named(arguments[i], parameter_type(i), stable);
+  };
+  goto_programt writes;
+  add_writes(
+    summary, parameter, object, stable, summaries, ns, location, writes);
+  const exprt &lhs = call.call_lhs();
+  if(lhs.is_not_nil())
+  {
+    const auto value = result_value(
+      summary,
+      to_code_type(symbol.type).return_type(),
+      parameter,
+      summaries,
+      ns,
+      location);
+    CHECK_RETURN(value.has_value());
+    writes.add(goto_programt::make_assignment(
+      lhs, typecast_exprt::conditional_cast(*value, lhs.type()), location));
+  }
+  return writes;
 }
 
 dfcc_write_summary_bodiest::~dfcc_write_summary_bodiest()
