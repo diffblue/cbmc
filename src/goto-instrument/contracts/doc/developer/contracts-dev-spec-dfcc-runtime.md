@@ -79,10 +79,17 @@ typedef struct __CPROVER_contracts_obj_set_t
 The `void **elem` array can be used in two distinct modes, controlled by
 the field `indexed_by_object_id`:
 1. When `indexed_by_object_id` is true, the container works in _indexed mode_.
-   The `elems` array is allocated to a size `2^OBJECT_BITS`, and adding a
-   pointer `p` to the set stores it at `elems[__CPROVER_POINTER_OBJECT(p)]`.
+   `max_elems` is `2^OBJECT_BITS`, and adding a pointer `p` to the set stores it
+   at `elems[__CPROVER_POINTER_OBJECT(p)]`.
    This mode allows for efficient insertions and lookups but results in a sparse
-   array;
+   array. The `elems` array is allocated with a nondeterministic size of
+   `max_elems` or `max_elems + 1`: the SAT back end flattens every array of
+   constant size (see issue #2018), so a constant-size array of `2^OBJECT_BITS`
+   pointers that is indexed by object ids would turn each lookup into a
+   multiplexer over all elements, whereas an array of non-constant size is
+   handled by the array theory. An assumed equality would not do, as symex
+   propagates it and the size becomes constant again. Elements at index
+   `max_elems` are never accessed;
 2. When `indexed_by_object_id` is false, the container works in _append mode_.
    `elems` is allocated to a manually specified size, and adding pointer `p`
    stores it at `elems[watermark]` and increments `watermark` by one.

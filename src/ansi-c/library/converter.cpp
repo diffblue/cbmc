@@ -15,7 +15,27 @@ bool has_prefix(const std::string &s, const std::string &prefix)
   return std::string(s, 0, prefix.size())==prefix;
 }
 
-static void convert_line(const std::string &line, bool first)
+/// \return True iff \p line ends in a backslash, which splices the next line
+///   onto it.
+static bool ends_with_backslash(const std::string &line)
+{
+  const std::size_t end = line.find_last_not_of("\r\n");
+  return end != std::string::npos && line[end] == '\\';
+}
+
+/// \return True iff \p line holds nothing but a `//` comment that does not
+///   continue on the next line.
+static bool is_comment_only_line(const std::string &line)
+{
+  const std::size_t begin = line.find_first_not_of(" \t");
+  return begin != std::string::npos && line.compare(begin, 2, "//") == 0 &&
+         !ends_with_backslash(line);
+}
+
+/// Writes \p line as part of the string literal of the current library entry,
+/// or starts a new entry. \p spliced tells whether the previous line ended in
+/// a backslash, so that \p line continues it.
+static void convert_line(const std::string &line, bool first, bool spliced)
 {
   if(has_prefix(line, "/* FUNCTION: "))
   {
@@ -30,6 +50,14 @@ static void convert_line(const std::string &line, bool first)
     std::cout << "{ \"" << function << "\",\n";
     std::cout << "  \"#line 1 \\\"<builtin-library-" << function
               << ">\\\"\\n\"\n";
+  }
+  else if(!first && !spliced && is_comment_only_line(line))
+  {
+    // All lines of a library entry form a single string literal, which
+    // compilers limit in length (65536 bytes for clang with -Wpedantic, about
+    // 64 KiB for Visual Studio). Comments need not be part of it; an empty
+    // line keeps the line numbers of the code that follows.
+    std::cout << "  \"\\n\"\n";
   }
   else if(!first)
   {
@@ -57,6 +85,7 @@ int main(int argc, char *argv[])
 {
   std::string line;
   bool first = true;
+  bool spliced = false;
 
   std::cout << "{\n";
 
@@ -72,8 +101,9 @@ int main(int argc, char *argv[])
 
     while(getline(input_file, line))
     {
-      convert_line(line, first);
+      convert_line(line, first, spliced);
       first = false;
+      spliced = ends_with_backslash(line);
     }
   }
 
