@@ -182,6 +182,19 @@ static bool is_dot_i_file(const std::string &path)
   return has_suffix(path, ".i") || has_suffix(path, ".ii");
 }
 
+/// \return whether \p path names a C++ source file, which is preprocessed
+///   with the C++ standard (config.cpp.cpp_standard) instead of the C one
+static bool is_cpp_source_file(const std::string &path)
+{
+  return has_suffix(path, ".cpp") || has_suffix(path, ".CPP") ||
+#ifndef _WIN32
+         has_suffix(path, ".C") ||
+#endif
+         has_suffix(path, ".c++") || has_suffix(path, ".C++") ||
+         has_suffix(path, ".cp") || has_suffix(path, ".CP") ||
+         has_suffix(path, ".cc") || has_suffix(path, ".cxx");
+}
+
 /// ANSI-C preprocessing
 bool c_preprocess_codewarrior(
   const std::string &, std::ostream &, message_handlert &);
@@ -262,6 +275,19 @@ bool c_preprocess_visual_studio(
     // opposed to 8-bit with some code page.
     // It only works on Visual Studio 2015 or newer.
     command_file << "/source-charset:utf-8" << '\n';
+
+    // The C++ standard: cl's default is C++14, and it has no mode for C++98,
+    // C++03 or C++11. Without /std, the headers of the MSVC STL leave out
+    // what C++17 and later add (they test _HAS_CXX17 etc.).
+    if(is_cpp_source_file(file))
+    {
+      if(config.cpp.cpp_standard >= configt::cppt::cpp_standardt::CPP23)
+        command_file << "/std:c++latest" << '\n';
+      else if(config.cpp.cpp_standard >= configt::cppt::cpp_standardt::CPP20)
+        command_file << "/std:c++20" << '\n';
+      else if(config.cpp.cpp_standard >= configt::cppt::cpp_standardt::CPP17)
+        command_file << "/std:c++17" << '\n';
+    }
 
     command_file << "/D__CPROVER__" << "\n";
     command_file << "/D__WORDSIZE=" << config.ansi_c.pointer_width << "\n";
@@ -542,14 +568,7 @@ bool c_preprocess_gcc_clang(
     argv.push_back("-nostdinc");
 
   // Set the standard
-  if(
-    has_suffix(file, ".cpp") || has_suffix(file, ".CPP") ||
-#ifndef _WIN32
-    has_suffix(file, ".C") ||
-#endif
-    has_suffix(file, ".c++") || has_suffix(file, ".C++") ||
-    has_suffix(file, ".cp") || has_suffix(file, ".CP") ||
-    has_suffix(file, ".cc") || has_suffix(file, ".cxx"))
+  if(is_cpp_source_file(file))
   {
     switch(config.cpp.cpp_standard)
     {

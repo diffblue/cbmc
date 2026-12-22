@@ -10,6 +10,13 @@
 static_assert(
   __cplusplus > PREVIOUS && __cplusplus <= LATEST,
   "__cplusplus is that of the selected standard");
+#else
+// cl's _MSVC_LANG is the value of the standard that /std selects (201402L, its
+// default, without /std), and a higher, unspecified one for /std:c++latest,
+// with which cbmc preprocesses C++23
+static_assert(
+  _MSVC_LANG > PREVIOUS && (LATEST > 202002L || _MSVC_LANG <= LATEST),
+  "_MSVC_LANG is that of the selected standard");
 #endif
 
 int main()
