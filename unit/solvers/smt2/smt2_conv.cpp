@@ -335,15 +335,13 @@ TEST_CASE(
 
   SECTION("plus")
   {
-    smt2_dec << notequal_exprt{
-      plus_exprt{a, b}, from_integer(-1, range_type)};
+    smt2_dec << notequal_exprt{plus_exprt{a, b}, from_integer(-1, range_type)};
     REQUIRE(smt2_dec() == decision_proceduret::resultt::D_UNSATISFIABLE);
   }
 
   SECTION("minus")
   {
-    smt2_dec << notequal_exprt{
-      minus_exprt{a, b}, from_integer(-5, range_type)};
+    smt2_dec << notequal_exprt{minus_exprt{a, b}, from_integer(-5, range_type)};
     REQUIRE(smt2_dec() == decision_proceduret::resultt::D_UNSATISFIABLE);
   }
 
