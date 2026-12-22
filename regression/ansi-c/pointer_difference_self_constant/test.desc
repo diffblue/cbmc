@@ -1,0 +1,11 @@
+CORE
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+The type checker decides whether these are constant expressions by simplifying
+them. Without folding the difference of identical pointers, the declarations
+were rejected with "expected constant expression".
