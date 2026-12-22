@@ -218,6 +218,13 @@ protected:
   void wrap_discovered_function_pointer_contracts();
   void instrument_other_functions();
 
+  /// Throws an invalid_source_file_exceptiont if no call path leads from the
+  /// harness to the function checked against its contract, which is then
+  /// removed as unused: its contract would not be checked, and verification
+  /// would succeed regardless. Whether a call path that exists is taken by
+  /// some execution is a question for the solver, which this does not decide.
+  void check_checked_function_reachable() const;
+
   /// \brief Re-initialise the GOTO model.
   ///
   /// \details

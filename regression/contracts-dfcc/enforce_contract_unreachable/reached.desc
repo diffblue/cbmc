@@ -1,0 +1,13 @@
+CORE dfcc-only
+reached.c
+--dfcc main --enforce-contract foo _ --no-standard-checks
+^\[foo.postcondition.\d+\] .* Check ensures clause of contract contract::foo for function foo: FAILURE$
+^\*\* 1 of \d+ failed
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+no call path leads
+--
+As dead-caller.desc, but the harness calls foo through helper, so the contract
+of foo is checked and its violation reported.

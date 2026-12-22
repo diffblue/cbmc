@@ -9,6 +9,7 @@ Author: Remi Delmas, delmarsd@amazon.com
 #include "dfcc.h"
 
 #include <util/config.h>
+#include <util/exception_utils.h>
 #include <util/invariant.h>
 #include <util/prefix.h>
 #include <util/string_utils.h>
@@ -172,6 +173,22 @@ dfcct::dfcct(
       contract_handler)
 {
   transform_goto_model();
+}
+
+void dfcct::check_checked_function_reachable() const
+{
+  if(!to_check.has_value())
+    return;
+
+  const irep_idt &function_id = to_check->first;
+  if(goto_model.goto_functions.function_map.count(function_id) != 0)
+    return;
+
+  throw invalid_source_file_exceptiont{
+    "no call path leads from harness '" + id2string(harness_id) +
+      "' to function '" + id2string(function_id) + "', so contract '" +
+      id2string(to_check->second) + "' would not be checked",
+    ns.lookup(function_id).location};
 }
 
 void dfcct::check_transform_goto_model_preconditions()
@@ -582,6 +599,7 @@ void dfcct::transform_goto_model()
   // a function.
   remove_unused_functions(goto_model, message_handler);
   goto_model.goto_functions.update();
+  check_checked_function_reachable();
 
   // generate assert(0); assume(0); function bodies for all functions missing an
   // implementation (other than ones containing __CPROVER in their name)
