@@ -26,6 +26,7 @@ Date: April 2023
 #include <goto-programs/goto_program.h>
 
 #include <set>
+#include <unordered_set>
 
 class dfcc_spec_functionst;
 class dfcc_libraryt;
@@ -94,6 +95,7 @@ public:
   ///   __write_set_create(ws_loop);
   ///   __write_set_add(ws_loop, loop_assigns);
   ///   __write_set_add(ws_loop, local_statics);
+  ///   __write_set_add_decl(ws_loop, tracked_declared_outside);
   ///   GOTO HEAD;
   ///
   /// STEP: // Loop step block: havoc the loop state
@@ -179,6 +181,7 @@ protected:
   ///   ws_loop := __write_set_create();
   ///   __write_set_add(ws_loop, loop_assigns);
   ///   __write_set_add(ws_loop, local_statics);
+  ///   __write_set_add_decl(ws_loop, tracked_declared_outside);
   ///   GOTO HEAD;
   /// ```
   ///
@@ -192,6 +195,8 @@ protected:
   ///                       populating assigns into the loop write set.
   /// \param[in] invariant Loop invariants.
   /// \param[in] assigns Assigns targets of the loop.
+  /// \param[in] tracked_declared_outside Tracked loop locals that are declared
+  ///   before the loop (see dfcc_loop_infot::tracked_declared_outside).
   /// \param[in] loop_write_set Stack allocated loop write set variable.
   /// \param[in] addr_of_loop_write_set Loop write set pointer variable.
   /// \param[in] entered_loop temporary variable `entered_loop`.
@@ -209,6 +214,7 @@ protected:
     goto_programt &assigns_instrs,
     exprt &invariant,
     const exprt::operandst &assigns,
+    const std::unordered_set<irep_idt> &tracked_declared_outside,
     const symbol_exprt &loop_write_set,
     const symbol_exprt &addr_of_loop_write_set,
     const symbol_exprt &entered_loop,

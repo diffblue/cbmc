@@ -1,0 +1,16 @@
+CORE dfcc-only
+explicit.c
+--dfcc main --apply-loop-contracts
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^\[main\.assigns\.\d+\] line \d+ Check that t is assignable: FAILURE$
+^\[main\.loop_assigns\.\d+\] line \d+ Check assigns clause inclusion for loop main\.0: FAILURE$
+--
+Same as main.c, but with an assigns clause on the outer loop that does not
+list `t`, as a front-end such as Kani produces when `t` is declared in the
+body of the outer loop in the source program but at the start of the function
+in the GOTO program: `t` is a loop local of the outer loop, so it need not be
+listed, and the inner loop, whose inferred assigns clause contains `t`, may
+still assign it.

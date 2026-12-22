@@ -1,0 +1,16 @@
+CORE dfcc-only
+sibling.c
+--dfcc main --apply-loop-contracts
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assigns\.\d+\] line \d+ Check that t is assignable: FAILURE$
+^\*\* 2 of \d+ failed
+^VERIFICATION FAILED$
+--
+--
+Checks that the contract clauses of a sibling loop count as uses outside a
+loop. Every iteration of the first loop overwrites `t` before it reads it or
+exits, so `t` is dead at the head of the first loop, but the invariant of the
+second loop reads the value that the first loop assigned to it. So `t` is not
+a loop local of the first loop, and the assignment `t = j` fails the assigns
+clause check of the first loop, in its base and in its step case.

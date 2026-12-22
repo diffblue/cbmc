@@ -1,0 +1,15 @@
+CORE dfcc-only
+loop_dangling.c
+--dfcc main --apply-loop-contracts _ --pointer-check
+^EXIT=10$
+^SIGNAL=0$
+^\[__CPROVER_contracts_car_set_insert\.assertion\.\d+\] line \d+ ptr NULL or writable up to size: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+--
+^\[.*\] line \d+ dereference failure: .* in \*__havoc_target
+--
+Checks that an invalid loop assigns clause target (`*p` with a dangling `p`)
+is still reported although the havoc of the targets is not pointer-checked:
+the check that the target is writable when it is added to the write set of
+the loop fails, and it is the only failure.

@@ -45,6 +45,7 @@ public:
     exprt::operandst decreases,
     const std::unordered_set<irep_idt> &local,
     const std::unordered_set<irep_idt> &tracked,
+    const std::unordered_set<irep_idt> &tracked_declared_outside,
     std::set<std::size_t> inner_loops,
     std::set<std::size_t> outer_loops,
     symbol_exprt write_set_var,
@@ -56,6 +57,7 @@ public:
       decreases(decreases),
       local(local),
       tracked(tracked),
+      tracked_declared_outside(tracked_declared_outside),
       inner_loops(inner_loops),
       outer_loops(outer_loops),
       write_set_var(write_set_var),
@@ -121,14 +123,21 @@ public:
   /// Decreases clause expression.
   const exprt::operandst decreases;
 
-  /// Set of local identifiers locally DECL in loop instructions, excluding
-  /// identifiers declared in nested loops.
+  /// Loop locals (see gen_loop_locals_set), excluding the locals of nested
+  /// loops.
   const std::unordered_set<irep_idt> local;
 
   /// Subset of locals that must be tracked in the loop's write set.
   /// A local must be tracked if it is dirty or might be assigned by one of
   /// the inner loops of that loop.
   const std::unordered_set<irep_idt> tracked;
+
+  /// Subset of `tracked` that is declared before the loop (see
+  /// gen_loop_locals_set), i.e., the loop locals that an inner loop may
+  /// assign but that have no DECL in the loop. A tracked local declared in the
+  /// loop enters the loop's write set at its DECL, so the loop instrumentation
+  /// adds these when it creates the loop's write set instead.
+  const std::unordered_set<irep_idt> tracked_declared_outside;
 
   /// Integer identifiers of inner loops of that loop.
   const std::set<std::size_t> inner_loops;

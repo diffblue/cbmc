@@ -559,6 +559,61 @@ be added to the inferred set.
 At last, we widen `b[j]` to `__CPROVER_object_whole(b)` as its index `j` is
 non constant.
 
+### Loop locals
+
+A loop local is not havoced at the loop head and does not need to be listed in
+the loop assigns clause, whether the clause is inferred or written by the user.
+Variables declared inside the loop body, like `k` above, are loop locals. A
+variable declared before the loop is also a loop local if declaring it at the
+start of the loop body instead would not change what the program does: no
+iteration reads the value it had at the end of the previous one, and no code
+outside the loop reads it.
+
+CBMC checks this conservatively. The address of the variable must never be
+taken, the variable must not appear outside the loop, and every path through an
+iteration must assign the whole variable before reading it. Assigning some of
+its fields or elements is not enough. The contract clauses of a loop count as
+reads at the start and at the end of each of its iterations, where they are
+evaluated. So a variable that appears in the clauses of the loop itself, or of
+a loop that the loop does not contain, is not a loop local, but one that
+appears only in the clauses of loops nested in the loop can be. A variable
+that fails the check is havoced and must be listed in the assigns clause.
+
+For example, `t` below is a loop local, so the loop assigns clause need not
+list it, but `u` is not, since the loop reads the value it had in the previous
+iteration:
+
+```
+unsigned t, u;
+for(unsigned i = 0; i < SIZE; i++)
+  __CPROVER_assigns(i, u)
+  __CPROVER_loop_invariant(i <= SIZE)
+  {
+    t = i * 2;
+    u = u + t;
+  }
+```
+
+In the nested loops below, `t` is a loop local of the outer loop, which
+assigns it before the inner loop reads it, but not of the inner loop, whose
+invariant reads it. The assigns clause of the inner loop must list `t` (the
+inferred one does), and that of the outer loop need not:
+
+```
+unsigned t;
+for(unsigned i = 0; i < SIZE; i++)
+  __CPROVER_assigns(i)
+  __CPROVER_loop_invariant(i <= SIZE)
+  {
+    t = 0;
+    for(unsigned j = 0; j < SIZE; j++)
+      __CPROVER_loop_invariant(j <= SIZE && t == j)
+      {
+        t = t + 1;
+      }
+  }
+```
+
 ### Limitation
 
 The main limitation of the inference algorithm is that the local-may-alias

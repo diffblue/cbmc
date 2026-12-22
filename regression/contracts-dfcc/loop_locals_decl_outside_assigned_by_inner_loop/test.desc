@@ -1,0 +1,16 @@
+CORE dfcc-only
+main.c
+--dfcc main --apply-loop-contracts
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^\[main\.loop_assigns\.\d+\] line \d+ Check assigns clause inclusion for loop main\.0: FAILURE$
+--
+Checks that a variable declared before a loop that is a loop local of the
+outer loop (it is reset at the start of each outer iteration), but not of the
+inner loop (which reads and updates it), is in the write set of the outer
+loop: the inferred assigns clause of the inner loop contains `t`, and the
+assigns clause inclusion check of the inner loop must find it in the write
+set of the outer loop, although `t` is not in the outer assigns clause and
+has no DECL in the outer loop.

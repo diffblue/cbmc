@@ -215,6 +215,20 @@ void dfcc_spec_functionst::generate_havoc_instructions(
           havoc_program.add(goto_programt::make_incomplete_goto(
             dfcc_utilst::make_null_check_expr(target_expr), location));
 
+        // The havoc only gives the target an arbitrary value. It is not an
+        // access of the program, so it is not pointer-checked. Each target is
+        // checked to be writable (`ptr NULL or writable up to size`) when it
+        // is added to the write set, which, for a contract that replaces a
+        // call (see generate_havoc_function), is right before the havoc. For a
+        // loop, the havoc of the step case happens after the base case
+        // iteration, which may have ended the lifetime of the target: Kani,
+        // for example, ends the lifetime of the variables of a block of the
+        // loop body at the end of each iteration via `__CPROVER_dead_object`.
+        // A pointer check would then report a dereference of a dead object
+        // although the program does not access the target.
+        source_locationt havoc_location(location);
+        havoc_location.add_pragma("disable:pointer-check");
+
         if(
           ptr_havoc_mode == dfcc_ptr_havoc_modet::INVALID &&
           target_type.id() == ID_pointer)
@@ -235,7 +249,7 @@ void dfcc_spec_functionst::generate_havoc_instructions(
             dereference_exprt{typecast_exprt::conditional_cast(
               target_expr, pointer_type(target_type))},
             invalid_ptr_expr,
-            location));
+            havoc_location));
           havoc_program.add(
             goto_programt::make_dead(invalid_ptr_expr, location));
         }
@@ -249,7 +263,7 @@ void dfcc_spec_functionst::generate_havoc_instructions(
             dereference_exprt{typecast_exprt::conditional_cast(
               target_expr, pointer_type(target_type))},
             nondet,
-            location));
+            havoc_location));
         }
         auto label =
           havoc_program.add(goto_programt::make_dead(target_expr, location));

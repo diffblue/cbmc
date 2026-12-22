@@ -1,0 +1,13 @@
+CORE dfcc-only
+inner_assigns.c
+--dfcc main --apply-loop-contracts
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^\[main\.assigns\.\d+\] line \d+ Check that t is assignable: FAILURE$
+^\[main\.loop_assigns\.\d+\] line \d+ Check assigns clause inclusion for loop main\.0: FAILURE$
+--
+Same as main.c, but `t` occurs in the explicit assigns clause of the inner
+loop rather than in its invariant. It is still a loop local of the outer loop,
+whose assigns clause need not list it.

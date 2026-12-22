@@ -55,6 +55,13 @@ void dfcc_loop_infot::output(std::ostream &out) const
   }
   out << "}\n";
 
+  out << "tracked declared outside: {";
+  for(auto &id : tracked_declared_outside)
+  {
+    out << id << ", ";
+  }
+  out << "}\n";
+
   out << "write_set: " << format(write_set_var) << "\n";
 
   out << "addr_of_write_set: " << format(addr_of_write_set_var) << "\n";
@@ -426,6 +433,23 @@ static dfcc_loop_infot gen_dfcc_loop_info(
     dirty,
     loop_info_map);
 
+  // A tracked local declared in the loop enters the loop's write set at its
+  // DECL. A loop local declared before the loop (see `gen_loop_locals_set`)
+  // is never dirty, so it is tracked only when an inner loop may assign it.
+  // It has no DECL in the loop, so the loop instrumentation adds it to the
+  // loop's write set when it creates the write set instead, otherwise the
+  // assigns clause inclusion check of the inner loop would fail.
+  std::unordered_set<irep_idt> loop_tracked_declared_outside;
+  {
+    const auto declared_in_loop =
+      gen_loop_declared_set(loop_nesting_graph[loop_id]);
+    for(const auto &id : loop_tracked)
+    {
+      if(declared_in_loop.find(id) == declared_in_loop.end())
+        loop_tracked_declared_outside.insert(id);
+    }
+  }
+
   struct contract_clausest contract_clauses = default_loop_contract_clauses(
     loop_nesting_graph,
     loop_id,
@@ -474,6 +498,7 @@ static dfcc_loop_infot gen_dfcc_loop_info(
     contract_clauses.decreases_clauses,
     loop_locals,
     loop_tracked,
+    loop_tracked_declared_outside,
     inner_loops,
     outer_loops,
     write_set_var,

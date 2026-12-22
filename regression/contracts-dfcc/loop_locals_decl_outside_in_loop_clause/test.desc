@@ -1,0 +1,19 @@
+CORE dfcc-only
+main.c
+--dfcc main --apply-loop-contracts
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^\[main\.assigns\.\d+\] line \d+ Check that t is assignable: FAILURE$
+^\[main\.loop_assigns\.\d+\] line \d+ Check assigns clause inclusion for loop main\.0: FAILURE$
+--
+Checks that a variable declared before a loop that only the contract clauses
+of an inner loop mention can be a loop local of the outer loop. `t` is reset at
+the start of each outer iteration, so it is dead at the head of the outer
+loop, and the invariant of the inner loop, which reads it, is evaluated at the
+head and at the latch of the inner loop, which are in the outer loop. So the
+assigns clause of the outer loop need not list `t`. `t` is not a loop local of
+the inner loop, whose inferred assigns clause contains it, so the outer loop
+tracks it in its write set, and the assigns clause inclusion check of the inner
+loop succeeds.
