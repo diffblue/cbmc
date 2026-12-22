@@ -1,0 +1,12 @@
+CORE dfcc-only
+main.c
+--dfcc main --enforce-contract foo
+^file main.c line 1: no call path leads from harness 'main' to function 'foo', so contract 'foo' would not be checked$
+^EXIT=6$
+^SIGNAL=0$
+--
+^VERIFICATION SUCCESSFUL$
+--
+The harness never calls foo, which DFCC then removes as unused together with
+the code that checks its contract. goto-instrument used to produce a program
+that cbmc verified, although foo violates its contract.

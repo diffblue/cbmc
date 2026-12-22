@@ -26,6 +26,9 @@ Where:
 - `--dfcc harness` specifies the proof harness (i.e. the entry point of the analysis);
 - `--enforce-contract <function>[/<contract>]` is optional and specifies that `function` must be checked against `contract`.
   When `contract` is not specfied, the contract is assumed to be carried by the `function` itself.
+  It is an error if no call path leads from `harness` to `function`, as the contract would then not be
+  checked. A call path that exists may still be infeasible, in which case the contract is checked
+  vacuously.
 - `--replace-call-with-contract <function>[/<contract>]` is optional and specifies that all calls to `function` must be replaced with `contract`.
   When `contract` is not specfied, the contract is assumed to be carried by the `function` itself.
   It is an error if no applicable contract can be found (either because `contract` is specified but

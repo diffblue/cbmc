@@ -1,0 +1,10 @@
+CORE dfcc-only
+dead-caller.c
+--dfcc main --enforce-contract foo
+^file dead-caller.c line 1: no call path leads from harness 'main' to function 'foo', so contract 'foo' would not be checked$
+^EXIT=6$
+^SIGNAL=0$
+--
+^VERIFICATION SUCCESSFUL$
+--
+As test.desc, with a call of foo in a function that the harness does not call.
