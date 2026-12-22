@@ -7,6 +7,7 @@ var classgcc__versiont =
       [ "BCC", "classgcc__versiont.html#a8f879e4d2b286fd816513852d326d398a1fc5efe020980df2413a97ce9f2f586f", null ]
     ] ],
     [ "gcc_versiont", "classgcc__versiont.html#a1fece898aadc501a976e165f370c0029", null ],
+    [ "cpp_standard", "classgcc__versiont.html#a0a77744778b9d7ed4cee3f1e61daf8be", null ],
     [ "get", "classgcc__versiont.html#a49d997b97895026b551372244792b13c", null ],
     [ "is_at_least", "classgcc__versiont.html#a0a6e26e2476bd1fea6c83a3b60cb6687", null ],
     [ "default_c_standard", "classgcc__versiont.html#aafac16d3585e98d7fd237f8e615ae0da", null ],

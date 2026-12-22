@@ -134,6 +134,8 @@ $(function(){initNavTree('gcc__mode_8cpp.html','',''); });
 Functions</h2></td></tr>
 <tr class="memitem:a2d81b9ff02c6e80131c2184eaad379ae" id="r_a2d81b9ff02c6e80131c2184eaad379ae"><td class="memItemLeft" align="right" valign="top">static std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2d81b9ff02c6e80131c2184eaad379ae">compiler_name</a> (const <a class="el" href="classcmdlinet.html">cmdlinet</a> &amp;cmdline, const std::string &amp;base_name)</td></tr>
 <tr class="memitem:a2bb2f78833f79a447d79f84b302ae02f" id="r_a2bb2f78833f79a447d79f84b302ae02f"><td class="memItemLeft" align="right" valign="top">static std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2bb2f78833f79a447d79f84b302ae02f">linker_name</a> (const <a class="el" href="classcmdlinet.html">cmdlinet</a> &amp;cmdline, const std::string &amp;base_name)</td></tr>
+<tr class="memitem:af7038252724f228627382cb866e3317b" id="r_af7038252724f228627382cb866e3317b"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af7038252724f228627382cb866e3317b">set_language_standard</a> (const std::string &amp;std_string)</td></tr>
+<tr class="memdesc:af7038252724f228627382cb866e3317b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Select the C or the C++ standard that GCC's option <span class="tt">-<a class="el" href="namespacestd.html" title="STL namespace.">std</a>=</span> <code class="param">std_string</code> names, with the provisional names (e.g., c++1z for C++17) that GCC's manual lists; other values change nothing.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>GCC Mode. </p>
@@ -199,6 +201,35 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="gcc__mode_8cpp_source.html#l00076">76</a> of file <a class="el" href="gcc__mode_8cpp_source.html">gcc_mode.cpp</a>.</p>
+
+</div>
+</div>
+<a id="af7038252724f228627382cb866e3317b" name="af7038252724f228627382cb866e3317b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af7038252724f228627382cb866e3317b">&#9670;&#160;</a></span>set_language_standard()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void set_language_standard </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>std_string</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Select the C or the C++ standard that GCC's option <span class="tt">-<a class="el" href="namespacestd.html" title="STL namespace.">std</a>=</span> <code class="param">std_string</code> names, with the provisional names (e.g., c++1z for C++17) that GCC's manual lists; other values change nothing. </p>
+
+<p class="definition">Definition at line <a class="el" href="gcc__mode_8cpp_source.html#l00309">309</a> of file <a class="el" href="gcc__mode_8cpp_source.html">gcc_mode.cpp</a>.</p>
 
 </div>
 </div>

@@ -115,6 +115,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a0a6e26e2476bd1fea6c83a3b60cb6687" id="r_a0a6e26e2476bd1fea6c83a3b60cb6687"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0a6e26e2476bd1fea6c83a3b60cb6687">is_at_least</a> (unsigned <a class="el" href="#abcf34d26725ffefa1816123062dc4ac8">v_major</a>, unsigned <a class="el" href="#ab55f8ff8b99ccc4f78d4df863e7128f2">v_minor</a>=0, unsigned <a class="el" href="#ab10469c390a60ae6fde2d1f00bd62ec9">v_patchlevel</a>=0) const</td></tr>
 <tr class="memitem:a1fece898aadc501a976e165f370c0029" id="r_a1fece898aadc501a976e165f370c0029"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1fece898aadc501a976e165f370c0029">gcc_versiont</a> ()</td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
+Static Public Member Functions</h2></td></tr>
+<tr class="memitem:a0a77744778b9d7ed4cee3f1e61daf8be" id="r_a0a77744778b9d7ed4cee3f1e61daf8be"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="structconfigt_1_1cppt.html#a5638b695d4ab23a8235fa55525db4533">configt::cppt::cpp_standardt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0a77744778b9d7ed4cee3f1e61daf8be">cpp_standard</a> (const std::string &amp;cplusplus)</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:abcf34d26725ffefa1816123062dc4ac8" id="r_abcf34d26725ffefa1816123062dc4ac8"><td class="memItemLeft" align="right" valign="top">unsigned&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abcf34d26725ffefa1816123062dc4ac8">v_major</a></td></tr>
@@ -182,11 +186,39 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="gcc__version_8h_source.html#l00042">42</a> of file <a class="el" href="gcc__version_8h_source.html">gcc_version.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="gcc__version_8h_source.html#l00047">47</a> of file <a class="el" href="gcc__version_8h_source.html">gcc_version.h</a>.</p>
 
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a0a77744778b9d7ed4cee3f1e61daf8be" name="a0a77744778b9d7ed4cee3f1e61daf8be"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0a77744778b9d7ed4cee3f1e61daf8be">&#9670;&#160;</a></span>cpp_standard()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structconfigt_1_1cppt.html#a5638b695d4ab23a8235fa55525db4533">configt::cppt::cpp_standardt</a> gcc_versiont::cpp_standard </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>cplusplus</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<dl class="section return"><dt>Returns</dt><dd>the C++ standard whose value of <span class="tt">__cplusplus</span> is <code class="param">cplusplus</code>, such as 201703L; C++98 when <code class="param">cplusplus</code> is no integer constant </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="gcc__version_8cpp_source.html#l00030">30</a> of file <a class="el" href="gcc__version_8cpp_source.html">gcc_version.cpp</a>.</p>
+
+</div>
+</div>
 <a id="a49d997b97895026b551372244792b13c" name="a49d997b97895026b551372244792b13c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a49d997b97895026b551372244792b13c">&#9670;&#160;</a></span>get()</h2>
 
@@ -202,7 +234,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="gcc__version_8cpp_source.html#l00018">18</a> of file <a class="el" href="gcc__version_8cpp_source.html">gcc_version.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="gcc__version_8cpp_source.html#l00052">52</a> of file <a class="el" href="gcc__version_8cpp_source.html">gcc_version.cpp</a>.</p>
 
 </div>
 </div>
@@ -230,7 +262,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="gcc__version_8cpp_source.html#l00136">136</a> of file <a class="el" href="gcc__version_8cpp_source.html">gcc_version.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="gcc__version_8cpp_source.html#l00161">161</a> of file <a class="el" href="gcc__version_8cpp_source.html">gcc_version.cpp</a>.</p>
 
 </div>
 </div>

@@ -1,5 +1,6 @@
 var NAVTREEINDEX51 =
 {
+"classnew__scopet.html":[5,0,878],
 "classnew__scopet.html#a0329175bc6a2e97389b5e1a7350e5296":[5,0,878,10],
 "classnew__scopet.html#a227d79623265283a03b0fbebf35788d8":[5,0,878,13],
 "classnew__scopet.html#a261673b1558c878f029f0cdd05af05be":[5,0,878,15],
@@ -248,6 +249,5 @@ var NAVTREEINDEX51 =
 "classoverflow__instrumentert.html#a057bb67865af7b9bc24c801adeadfa15":[5,0,916,2],
 "classoverflow__instrumentert.html#a0f3f4842f101724fddf72c6ae4928177":[5,0,916,5],
 "classoverflow__instrumentert.html#a230a338fd7ba3ecb8260105adc583990":[5,0,916,0],
-"classoverflow__instrumentert.html#a2662d8ee073618ed5ef3350b392aa9c3":[5,0,916,10],
-"classoverflow__instrumentert.html#a42c694ef29269d1aa24c73c2ba72ee5e":[5,0,916,3]
+"classoverflow__instrumentert.html#a2662d8ee073618ed5ef3350b392aa9c3":[5,0,916,10]
 };
