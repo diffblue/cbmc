@@ -1,0 +1,14 @@
+CORE
+builtin-arguments.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The arguments of the __CPROVER_sqrt* built-ins are converted to the declared
+parameter types: the operand to the precision that the name says, and the
+rounding mode to int. Without the conversion, an integer operand caused an
+invariant failure, and rounding modes of different integer types produced
+ill-typed SMT with the SMT2 back-end without the floating-point theory.
