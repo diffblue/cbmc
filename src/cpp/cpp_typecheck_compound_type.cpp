@@ -17,6 +17,7 @@ Author: Daniel Kroening, kroening@cs.cmu.edu
 
 #include <util/arith_tools.h>
 #include <util/c_types.h>
+#include <util/pointer_expr.h>
 #include <util/std_types.h>
 #include <util/symbol_table_base.h>
 
@@ -643,13 +644,17 @@ void cpp_typecheckt::typecheck_compound_declarator(
           if(param_base_name.empty())
             param_base_name = "arg" + std::to_string(i++);
 
-          symbolt arg_symb{
-            id2string(func_symb.name) + "::" + id2string(param_base_name),
-            arg.type(),
-            symbol.mode};
+          // as cpp_typecheckt::convert_parameter does for other functions
+          parameter_symbolt arg_symb;
+          arg_symb.name =
+            id2string(func_symb.name) + "::" + id2string(param_base_name);
+          arg_symb.type = arg.type();
+          arg_symb.mode = symbol.mode;
+          arg_symb.module = module;
           arg_symb.base_name = param_base_name;
           arg_symb.pretty_name = param_base_name;
           arg_symb.location=func_symb.location;
+          arg_symb.is_lvalue = !is_reference(arg_symb.type);
 
           arg.set_identifier(arg_symb.name);
 

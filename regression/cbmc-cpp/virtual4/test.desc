@@ -1,4 +1,4 @@
-KNOWNBUG
+CORE
 main.cpp
 
 ^EXIT=0$
@@ -6,3 +6,8 @@ main.cpp
 ^VERIFICATION SUCCESSFUL$
 --
 ^warning: ignoring
+--
+A::f overrides B::f, so the C++ front end creates a function for B's virtual
+table that converts the `this' pointer and calls A::f. The parameters of this
+function must be parameters in the symbol table, as --validate-goto-model,
+which the suite passes to cbmc, checks.
