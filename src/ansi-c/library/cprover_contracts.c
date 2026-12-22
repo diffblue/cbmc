@@ -243,9 +243,10 @@ CAR_SET_CONTAINS_LOOP:
 /// \brief Initialises a \ref __CPROVER_contracts_obj_set_t object to use it
 /// in "indexed by object id" mode.
 ///
-/// The elements array is allocated to `2^OBJECT_BITS`, where object bits is
-/// calculated as the number of leading zeroes in the `__CPROVER_max_alloc_size`
-/// constant.
+/// `max_elems` is `2^OBJECT_BITS`, where OBJECT_BITS is the number of leading
+/// zeroes of the `__CPROVER_max_malloc_size` constant. The elements array has
+/// a non-constant size of `max_elems` or `max_elems + 1` (see the comment in
+/// the body).
 ///
 /// \param[inout] set Pointer to the object to initialise
 void __CPROVER_contracts_obj_set_create_indexed_by_object_id(
@@ -268,7 +269,14 @@ __CPROVER_HIDE:;
   int object_bits = __builtin_clzl(__CPROVER_max_malloc_size);
   __CPROVER_size_t nof_objects = 1UL << object_bits;
 #endif
-  // a non-constant size keeps elems out of SAT flattening (see #2018)
+  // The SAT back end flattens every array of constant size (see #2018), and a
+  // constant-size array of 2^object_bits pointers indexed by the object id of
+  // a pointer becomes a multiplexer over all of its elements. With a size that
+  // is not constant, the array is handled by the array theory instead. An
+  // assumed equality would be constant-propagated by symex
+  // (goto_statet::apply_condition), hence the range, whose upper bound keeps
+  // the allocation size from overflowing. Elements at index nof_objects and
+  // above are never accessed, as max_elems is nof_objects.
   __CPROVER_size_t n = __VERIFIER_nondet_size();
   __CPROVER_assume(nof_objects <= n && n <= nof_objects + 1);
   *set = (__CPROVER_contracts_obj_set_t){
