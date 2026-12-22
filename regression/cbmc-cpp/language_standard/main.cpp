@@ -6,17 +6,20 @@
 // 11's C++23).
 
 #ifndef _MSC_VER
-// cl reports 199711L for every standard
 static_assert(
   __cplusplus > PREVIOUS && __cplusplus <= LATEST,
   "__cplusplus is that of the selected standard");
 #else
 // cl's _MSVC_LANG is the value of the standard that /std selects (201402L, its
 // default, without /std), and a higher, unspecified one for /std:c++latest,
-// with which cbmc preprocesses C++23
+// with which cbmc preprocesses C++23; with /Zc:__cplusplus, __cplusplus has
+// the same value (otherwise 199711L for every standard)
 static_assert(
   _MSVC_LANG > PREVIOUS && (LATEST > 202002L || _MSVC_LANG <= LATEST),
   "_MSVC_LANG is that of the selected standard");
+static_assert(
+  __cplusplus == _MSVC_LANG,
+  "__cplusplus is that of the selected standard");
 #endif
 
 int main()

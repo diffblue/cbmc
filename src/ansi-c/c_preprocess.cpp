@@ -287,6 +287,12 @@ bool c_preprocess_visual_studio(
         command_file << "/std:c++20" << '\n';
       else if(config.cpp.cpp_standard >= configt::cppt::cpp_standardt::CPP17)
         command_file << "/std:c++17" << '\n';
+
+      // N5008 [cpp.predefined]/1: __cplusplus identifies the standard. cl
+      // reports 199711L for every standard unless given /Zc:__cplusplus,
+      // which is the right value for C++98 and C++03 only.
+      if(config.cpp.cpp_standard >= configt::cppt::cpp_standardt::CPP11)
+        command_file << "/Zc:__cplusplus" << '\n';
     }
 
     command_file << "/D__CPROVER__" << "\n";

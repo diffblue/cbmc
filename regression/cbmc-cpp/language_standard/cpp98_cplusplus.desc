@@ -1,0 +1,12 @@
+CORE
+cpp98_cplusplus.cpp
+--cpp98
+^\[main\.assertion\.1\] line \d+ __cplusplus is 199711L: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+--cpp98 preprocesses with the value of __cplusplus of C++98 and C++03, also
+with cl, which gets no /Zc:__cplusplus for these standards.
