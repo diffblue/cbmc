@@ -1212,13 +1212,18 @@ void dfcc_instrumentt::apply_loop_contracts(
       id2string(function_id) + "." + std::to_string(loop.cbmc_loop_id) + ":2");
   }
 
-  // If required, unwind all transformed loops to yield base and step cases
+  // If required, unwind all transformed loops to yield base and step cases.
+  // They are all in this function, so do not walk the other functions.
   if(loop_contract_config.unwind_transformed_loops)
   {
     unwindsett unwindset;
     unwindset.parse_unwindset(to_unwind, goto_model, log.get_message_handler());
     goto_unwindt goto_unwind;
-    goto_unwind(goto_model, unwindset, goto_unwindt::unwind_strategyt::ASSUME);
+    goto_unwind.unwind(
+      function_id,
+      goto_function.body,
+      unwindset,
+      goto_unwindt::unwind_strategyt::ASSUME);
   }
 
   remove_skip(goto_function.body);
