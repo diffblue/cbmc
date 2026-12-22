@@ -1,0 +1,8 @@
+CORE broken-z3-smt-backend no-new-smt
+by-normal-less-than-one.c
+--floatbv --no-built-in-assertions
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
