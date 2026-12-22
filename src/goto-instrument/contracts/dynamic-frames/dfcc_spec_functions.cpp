@@ -215,12 +215,17 @@ void dfcc_spec_functionst::generate_havoc_instructions(
           havoc_program.add(goto_programt::make_incomplete_goto(
             dfcc_utilst::make_null_check_expr(target_expr), location));
 
-        // The havoc only gives the target an arbitrary value: writing to it is
-        // not an access of the program, so it is not pointer-checked (e.g. the
-        // target may be a variable whose lifetime ended in the previous
-        // iteration of the loop, see `gen_loop_locals_set`, which a
-        // pointer-check would report as a dereference of a dead object). The
-        // validity of assigns clause targets is checked separately.
+        // The havoc only gives the target an arbitrary value. It is not an
+        // access of the program, so it is not pointer-checked. Each target is
+        // checked to be writable (`ptr NULL or writable up to size`) when it
+        // is added to the write set, which, for a contract that replaces a
+        // call (see generate_havoc_function), is right before the havoc. For a
+        // loop, the havoc of the step case happens after the base case
+        // iteration, which may have ended the lifetime of the target: Kani,
+        // for example, ends the lifetime of the variables of a block of the
+        // loop body at the end of each iteration via `__CPROVER_dead_object`.
+        // A pointer check would then report a dereference of a dead object
+        // although the program does not access the target.
         source_locationt havoc_location(location);
         havoc_location.add_pragma("disable:pointer-check");
 

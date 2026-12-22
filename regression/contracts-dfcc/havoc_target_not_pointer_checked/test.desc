@@ -1,0 +1,18 @@
+CORE dfcc-only
+main.c
+--dfcc main --apply-loop-contracts _ --pointer-check
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^\[.*\] line \d+ dereference failure: .* in \*__havoc_target
+--
+Checks that the havoc of a loop assigns clause target is not pointer-checked.
+The address of `t` is taken, so it is not a loop local and is listed in the
+assigns clause. Its lifetime ends at the end of each iteration and starts
+again at the start of the next one, as Kani models (with
+`__CPROVER_dead_object`) the lifetime of a variable that the source program
+declares in a block of the loop body. The havoc of the step case happens after
+the lifetime of `t` ended in the base case iteration, so a pointer check of
+the havoc assignment reported `dereference failure: dead object` although the
+program never accesses a dead object.

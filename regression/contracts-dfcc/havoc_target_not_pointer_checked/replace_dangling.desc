@@ -1,0 +1,15 @@
+CORE dfcc-only
+replace_dangling.c
+--dfcc main --replace-call-with-contract foo _ --pointer-check
+^EXIT=10$
+^SIGNAL=0$
+^\[__CPROVER_contracts_car_set_insert\.assertion\.\d+\] line \d+ ptr NULL or writable up to size: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+--
+^\[.*\] line \d+ dereference failure: .* in \*__havoc_target
+--
+Same as loop_dangling.c, for the havoc of the assigns clause targets of a
+contract that replaces a call, which uses the same code: the check that the
+target is writable when it is added to the write set of the contract fails,
+and it is the only failure.
