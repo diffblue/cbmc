@@ -57,6 +57,9 @@ private:
 /// them backwards along the implications until saturation.
 /// \param frames: the frames, with the candidate invariants
 /// \param address_taken: the variables whose address is taken
+/// \param solver_options: the options of the solver
+/// \param ns: the namespace of the program
+/// \param properties: all properties of the program
 /// \param property_index: the index of the property in \p properties that is
 ///   being checked
 /// \param search_after_drop: when an obligation is dropped because a path
@@ -68,8 +71,8 @@ private:
 inductiveness_resultt inductiveness_check(
   std::vector<framet> &frames,
   const std::unordered_set<symbol_exprt, irep_hash> &address_taken,
-  const solver_optionst &,
-  const namespacet &,
+  const solver_optionst &solver_options,
+  const namespacet &ns,
   std::vector<propertyt> &properties,
   std::size_t property_index,
   bool search_after_drop);
