@@ -570,11 +570,14 @@ iteration reads the value it had at the end of the previous one, and no code
 outside the loop reads it.
 
 CBMC checks this conservatively. The address of the variable must never be
-taken, the variable must not appear outside the loop or in any loop contract
-clause, and every path through an iteration must assign the whole variable
-before reading it. Assigning some of its fields or elements is not enough. A
-variable that fails the check is havoced and must be listed in the assigns
-clause.
+taken, the variable must not appear outside the loop, and every path through an
+iteration must assign the whole variable before reading it. Assigning some of
+its fields or elements is not enough. The contract clauses of a loop count as
+reads at the start and at the end of each of its iterations, where they are
+evaluated. So a variable that appears in the clauses of the loop itself, or of
+a loop that the loop does not contain, is not a loop local, but one that
+appears only in the clauses of loops nested in the loop can be. A variable
+that fails the check is havoced and must be listed in the assigns clause.
 
 For example, `t` below is a loop local, so the loop assigns clause need not
 list it, but `u` is not, since the loop reads the value it had in the previous
@@ -588,6 +591,26 @@ for(unsigned i = 0; i < SIZE; i++)
   {
     t = i * 2;
     u = u + t;
+  }
+```
+
+In the nested loops below, `t` is a loop local of the outer loop, which
+assigns it before the inner loop reads it, but not of the inner loop, whose
+invariant reads it. The assigns clause of the inner loop must list `t` (the
+inferred one does), and that of the outer loop need not:
+
+```
+unsigned t;
+for(unsigned i = 0; i < SIZE; i++)
+  __CPROVER_assigns(i)
+  __CPROVER_loop_invariant(i <= SIZE)
+  {
+    t = 0;
+    for(unsigned j = 0; j < SIZE; j++)
+      __CPROVER_loop_invariant(j <= SIZE && t == j)
+      {
+        t = t + 1;
+      }
   }
 ```
 

@@ -133,13 +133,79 @@ static void gen_kill(
   }
 }
 
+/// Identifiers by instruction.
+using instruction_idst = std::map<
+  goto_programt::const_targett,
+  std::unordered_set<irep_idt>,
+  goto_programt::target_less_than>;
+
+/// The identifiers that the contract clauses of the loops of \p body read,
+/// recorded both at the head and at the latch of each loop. DFCC evaluates
+/// the clauses of a loop (see dfcc_instrument_loopt) right before its head,
+/// on entry to snapshot the invariant, the history variables and the assigns
+/// clause targets, and in the step case to assume the invariant and to record
+/// the decreases clause, and right before its latch, to check the invariant
+/// and the decreases clause. The evaluation on entry is in the pre-head, which
+/// is not in the loop, but it precedes the head immediately and is in every
+/// other loop that contains the head. For the loop itself, both a read in the
+/// pre-head (a use outside the loop) and a read at the head (which makes the
+/// variable live there) prevent the variable from being a loop local.
+/// Only the clauses in the program are recorded, since the loop locals are an
+/// input of assigns clause inference. The targets of an inferred clause are the
+/// left-hand sides of the assignments in the loop, whose reads gen_kill counts,
+/// and their may-aliases, which only add to the write set of the loop.
+static instruction_idst gen_clause_reads(const goto_programt &body)
+{
+  instruction_idst result;
+  forall_goto_program_instructions(it, body)
+  {
+    if(!it->is_backwards_goto())
+      continue;
+    std::unordered_set<irep_idt> ids;
+    for(const exprt &clause :
+        {get_loop_assigns(it),
+         get_loop_invariants(it, false),
+         get_loop_decreases(it, false)})
+    {
+      const auto clause_ids = find_symbol_identifiers(clause);
+      ids.insert(clause_ids.begin(), clause_ids.end());
+    }
+    if(ids.empty())
+      continue;
+    result[it].insert(ids.begin(), ids.end());
+    result[it->get_target()].insert(ids.begin(), ids.end());
+  }
+  return result;
+}
+
+/// Adds to \p gen the identifiers of \p candidates that \p clause_reads
+/// records for \p target. DFCC evaluates these clauses before \p target, so
+/// they are read even if \p target overwrites them.
+static void add_clause_reads(
+  goto_programt::const_targett target,
+  const instruction_idst &clause_reads,
+  const std::unordered_set<irep_idt> &candidates,
+  std::unordered_set<irep_idt> &gen)
+{
+  const auto entry = clause_reads.find(target);
+  if(entry == clause_reads.end())
+    return;
+  for(const auto &id : entry->second)
+  {
+    if(candidates.find(id) != candidates.end())
+      gen.insert(id);
+  }
+}
+
 /// The identifiers of \p candidates that are live at \p target, i.e., that
 /// may be read on some path from \p target before being overwritten as a
-/// whole (see \ref gen_kill).
+/// whole (see \ref gen_kill), where the loop contract clauses in
+/// \p clause_reads count as reads (see \ref gen_clause_reads).
 static std::unordered_set<irep_idt> live_at(
   const goto_programt &body,
   goto_programt::const_targett target,
-  const std::unordered_set<irep_idt> &candidates)
+  const std::unordered_set<irep_idt> &candidates,
+  const instruction_idst &clause_reads)
 {
   std::map<
     goto_programt::const_targett,
@@ -167,6 +233,7 @@ static std::unordered_set<irep_idt> live_at(
       }
       std::unordered_set<irep_idt> gen, kill;
       gen_kill(**t_it, candidates, gen, kill);
+      add_clause_reads(*t_it, clause_reads, candidates, gen);
       for(const auto &id : kill)
         live_after.erase(id);
       live_after.insert(gen.begin(), gen.end());
@@ -190,10 +257,7 @@ static std::unordered_set<irep_idt> live_at(
 /// 2. A variable declared outside the loop is a loop local if
 ///    - its address is not taken (it is not dirty), so no pointer can reach
 ///      it,
-///    - no instruction outside the loop uses it, other than its DECL and DEAD,
-///    - it does not occur in the contract clauses of any loop of the
-///      function, which are evaluated at points where they are not modelled
-///      as instructions, and
+///    - nothing outside the loop uses it, other than its DECL and DEAD, and
 ///    - it is dead at the loop head: every path from the head overwrites the
 ///      whole variable before reading it.
 ///    Then the loop never reads a value that the variable had before an
@@ -201,6 +265,13 @@ static std::unordered_set<irep_idt> live_at(
 ///    value that the loop assigned to it, so the loop need not declare that it
 ///    assigns it. This is the case, for example, of temporaries that a
 ///    front-end declares at the start of a function.
+///
+/// The contract clauses of each loop count as reads at its head and at its
+/// latch, where DFCC evaluates them (see \ref gen_clause_reads). So a variable
+/// in the clauses of the loop itself is live at its head, and one in the
+/// clauses of a loop that contains the loop or is disjoint from it is used
+/// outside of the loop: neither is a loop local. A variable that only the
+/// clauses of loops nested in the loop mention can be one.
 ///
 /// A variable that is only read or written inside the loop is not a loop local
 /// if the loop can read the value it had before an iteration, e.g., `t` in
@@ -221,26 +292,17 @@ std::unordered_set<irep_idt> gen_loop_locals_set(
       declared_outside.insert(i_it->decl_symbol().get_identifier());
   }
 
+  const instruction_idst clause_reads = gen_clause_reads(goto_function.body);
+
   // The variables declared outside the loop that are used inside and outside
-  // of it, and those that occur in the contract clauses of a loop.
-  std::unordered_set<irep_idt> used_inside, used_outside, in_clauses;
+  // of it, by instructions or by the contract clauses of loops.
+  std::unordered_set<irep_idt> used_inside, used_outside;
   Forall_goto_program_instructions(i_it, goto_function.body)
   {
-    if(i_it->is_goto() && i_it->is_backwards_goto())
-    {
-      for(const exprt &clause :
-          {get_loop_assigns(i_it),
-           get_loop_invariants(i_it, false),
-           get_loop_decreases(i_it, false)})
-      {
-        const auto ids = find_symbol_identifiers(clause);
-        in_clauses.insert(ids.begin(), ids.end());
-      }
-    }
-    if(i_it->is_decl() || i_it->is_dead())
-      continue;
     std::unordered_set<irep_idt> ids;
-    gen_kill(*i_it, declared_outside, ids, ids);
+    if(!i_it->is_decl() && !i_it->is_dead())
+      gen_kill(*i_it, declared_outside, ids, ids);
+    add_clause_reads(i_it, clause_reads, declared_outside, ids);
     auto &used = loop.contains(i_it) ? used_inside : used_outside;
     used.insert(ids.begin(), ids.end());
   }
@@ -251,8 +313,7 @@ std::unordered_set<irep_idt> gen_loop_locals_set(
   {
     if(
       loop_locals.find(id) == loop_locals.end() &&
-      used_outside.find(id) == used_outside.end() &&
-      in_clauses.find(id) == in_clauses.end() && !dirty(id))
+      used_outside.find(id) == used_outside.end() && !dirty(id))
     {
       candidates.insert(id);
     }
@@ -260,8 +321,11 @@ std::unordered_set<irep_idt> gen_loop_locals_set(
   if(candidates.empty())
     return loop_locals;
 
-  for(const auto &id : live_at(goto_function.body, loop_node.head, candidates))
+  for(const auto &id :
+      live_at(goto_function.body, loop_node.head, candidates, clause_reads))
+  {
     candidates.erase(id);
+  }
 
   loop_locals.insert(candidates.begin(), candidates.end());
   return loop_locals;

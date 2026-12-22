@@ -1,0 +1,20 @@
+CORE dfcc-only
+read_at_head.c
+--dfcc main --apply-loop-contracts
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.loop_invariant_base\.\d+\] line \d+ Check invariant before entry for loop main\.0: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+--
+--
+Checks that the contract clauses of an inner loop count as reads in the
+liveness analysis of the outer loop. `t` is only read by the invariant of the
+inner loop, and the outer loop only resets it in its first iteration, so the
+invariant reads the value of the previous outer iteration: `t` is live at the
+head of the outer loop, is not a loop local of it, and is havoced there. The
+program violates the invariant of the inner loop before entry in the third
+outer iteration, where `t` is 1, and the havoc lets the step case of the outer
+loop find this. If `t` were a loop local of the outer loop, the step case would
+keep the value 0 that `t` has after the base case, and verification would
+succeed.

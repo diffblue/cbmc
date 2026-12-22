@@ -1,0 +1,15 @@
+CORE dfcc-only
+own_clause.c
+--dfcc main --apply-loop-contracts
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assigns\.\d+\] line \d+ Check that t is assignable: FAILURE$
+^\*\* 2 of \d+ failed
+^VERIFICATION FAILED$
+--
+--
+Checks that the contract clauses of a loop count as reads at its head. `t` is
+overwritten before any instruction of the loop reads it, but the invariant,
+evaluated at the head, reads the value of the previous iteration, so `t` is
+not a loop local, and the assignment `t = i` fails the assigns clause check, in
+the base and in the step case.

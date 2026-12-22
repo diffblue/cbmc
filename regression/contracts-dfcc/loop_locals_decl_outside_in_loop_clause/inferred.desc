@@ -1,0 +1,16 @@
+CORE dfcc-only
+inferred.c
+--dfcc main --apply-loop-contracts --verbosity 10
+^No assigns clause provided for loop main\.0 .* The inferred set \{main::1::1::1::1::j, main::1::t\} might
+^No assigns clause provided for loop main\.1 .* The inferred set \{main::1::1::i\} might
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^\[main\.assigns\.\d+\] line \d+ Check that t is assignable: FAILURE$
+^\[main\.loop_assigns\.\d+\] line \d+ Check assigns clause inclusion for loop main\.0: FAILURE$
+--
+Same as main.c, but with an inferred assigns clause on the outer loop (main.1).
+`t` is a loop local of the outer loop, so the inferred clause of the outer loop
+does not contain it, while that of the inner loop (main.0), whose invariant
+reads `t`, does.

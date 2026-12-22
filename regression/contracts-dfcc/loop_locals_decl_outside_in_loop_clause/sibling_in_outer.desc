@@ -1,0 +1,15 @@
+CORE dfcc-only
+sibling_in_outer.c
+--dfcc main --apply-loop-contracts
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^\[main\.assigns\.\d+\] line \d+ Check that t is assignable: FAILURE$
+^\[main\.loop_assigns\.\d+\] line \d+ Check assigns clause inclusion for loop main\.0: FAILURE$
+--
+Checks that a variable that the contract clauses of two sibling inner loops
+mention can be a loop local of the outer loop, whose assigns clause need not
+list it. `t` is not a loop local of the first inner loop (main.0), whose
+invariant reads it, so its inferred assigns clause contains `t`, and the
+outer loop tracks `t` in its write set.
