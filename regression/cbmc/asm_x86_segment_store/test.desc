@@ -1,0 +1,21 @@
+CORE gcc-only
+main.i
+--arch x86_64
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 13 segment store dropped: FAILURE$
+^\[main\.assertion\.2\] line 18 store to the environment: SUCCESS$
+^\[main\.assertion\.3\] line 23 store to memory: FAILURE$
+^\[main\.assertion\.4\] line 29 segment load: FAILURE$
+approximating inline assembly statement at .* line 11 function main: segment-relative store to a C object
+approximating inline assembly statement at .* line 21 function main: segment-relative store, which may change a C object
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+approximating inline assembly statement at .* line (17|26) function main
+--
+The segment base is not modeled: a segment-relative store to a C lvalue, or
+one in a statement that declares that it may change memory, is approximated
+(compiled with GCC 13 for x86-64 Linux, the first statement sets x to 5).
+Other segment-relative stores change no C object, and loads are
+nondeterministic.

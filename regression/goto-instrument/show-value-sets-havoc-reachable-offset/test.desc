@@ -1,0 +1,15 @@
+CORE
+main.c
+--show-value-sets
+activate-multi-line-match
+^EXIT=0$
+^SIGNAL=0$
+\npa = \{[^}]*<a\[0\], \*, signedbv\[32\]>
+\npx = \{[^}]*<x, 0, signedbv\[32\]>
+--
+^warning: ignoring
+\npx = \{[^}]*<x, \*, signedbv\[32\]>
+--
+The inline assembly may store in pa and px a pointer to any position within a
+(an array larger than the pointers' target type), so the offset becomes
+unknown. Only one int fits in x, so pointers to x keep offset 0.
