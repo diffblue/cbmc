@@ -1,10 +1,5 @@
 var NAVTREEINDEX130 =
 {
-"qbf__quantor_8h.html":[6,0,2,27,5,4],
-"qbf__quantor_8h_source.html":[6,0,2,27,5,4],
-"qbf__qube_8cpp.html":[6,0,2,27,5,5],
-"qbf__qube_8cpp_source.html":[6,0,2,27,5,5],
-"qbf__qube_8h.html":[6,0,2,27,5,6],
 "qbf__qube_8h_source.html":[6,0,2,27,5,6],
 "qbf__qube__core_8cpp.html":[6,0,2,27,5,7],
 "qbf__qube__core_8cpp_source.html":[6,0,2,27,5,7],
@@ -249,5 +244,10 @@ var NAVTREEINDEX130 =
 "remove__function__pointers_8h.html#a4b64614447da79ee7425440890d3cf5c":[6,0,2,16,79,3],
 "remove__function__pointers_8h.html#a68f13a4739e830c215df5003dcd48b5f":[6,0,2,16,79,2],
 "remove__function__pointers_8h.html#a7e87fa040b93acfd34ee382a89b4e4b6":[6,0,2,16,79,0],
-"remove__function__pointers_8h.html#adcbbb61dec4ade79261bdbd77f4ebb52":[6,0,2,16,79,4]
+"remove__function__pointers_8h.html#adcbbb61dec4ade79261bdbd77f4ebb52":[6,0,2,16,79,4],
+"remove__function__pointers_8h_source.html":[6,0,2,16,79],
+"remove__instanceof_8cpp.html":[6,0,1,0,1,107],
+"remove__instanceof_8cpp.html#a0748ad50b5f0739aad08a7bb3070c535":[6,0,1,0,1,107,6],
+"remove__instanceof_8cpp.html#a13b63b69ff3b414fe66c6074093595c1":[6,0,1,0,1,107,1],
+"remove__instanceof_8cpp.html#a382eec966dcd313c4692f1b186972f26":[6,0,1,0,1,107,2]
 };

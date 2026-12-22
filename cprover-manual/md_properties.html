@@ -141,7 +141,7 @@ Using goto-instrument</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">--nan-check</span>  </td><td class="markdownTableBodyNone">add floating-point NaN checks  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><span class="tt">--uninitialized-check</span>  </td><td class="markdownTableBodyNone">add checks for uninitialized locals (experimental)  </td></tr>
+<td class="markdownTableBodyNone"><span class="tt">--uninitialized-check</span>  </td><td class="markdownTableBodyNone">add checks for reads of uninitialized locals (UB)  </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">--error-label label</span>  </td><td class="markdownTableBodyNone">check that given label is unreachable  </td></tr>
 </table>
@@ -199,7 +199,19 @@ unsigned foo(unsigned x)
   x = x + 3;
 #pragma CPROVER check pop
   x = x + 2;
-</pre><h3 class="doxsection"><a class="anchor" id="flag-nan-check-limitations"></a>
+</pre><h3 class="doxsection"><a class="anchor" id="flag-uninitialized-check"></a>
+Flag –uninitialized-check</h3>
+<p>The <span class="tt">--uninitialized-check</span> flag adds assertions that detect reads of uninitialized local variables that constitute undefined behavior in C. This has been the case since C90; the wording below is from C11 §6.3.2.1p2. The standard states that behavior is undefined when reading an object of automatic storage duration that “could have been declared with the register storage class (never had its address taken)” and “is uninitialized (not declared with an initializer and no assignment to it has been performed prior to use).”</p>
+<p>The check works by inserting shadow boolean variables that track whether each local variable has been assigned a value. An assertion is added before each read to verify the variable has been initialized.</p>
+<p><b>What is checked:</b> - Scalar local variables (int, float, pointers, etc.) - Struct members (recursive per-member tracking) - Array elements (per-element for constant-size arrays up to 64 elements) - Symbolic array indices (conservative: all elements must be initialized) - Union variables (any member write initializes the whole union) - Heap allocations (via pointer init flags)</p>
+<p><b>What is not checked (by design, per C11 §6.3.2.1p2):</b> - Local variables whose address has been taken (“dirty” variables) — reading these yields an indeterminate value, which is not undefined behavior - Static-lifetime variables (zero-initialized by the C runtime)</p>
+<p><b>Note:</b> This check is not enabled by default. It may become a default check in a future version of CBMC. To enable it, pass <span class="tt">--uninitialized-check</span> on the command line. The check can also be controlled per-statement using CPROVER pragmas:</p>
+<div class="fragment"><div class="line"><span class="preprocessor">#pragma CPROVER check push</span></div>
+<div class="line"><span class="preprocessor">#pragma CPROVER check enable &quot;uninitialized-check&quot;</span></div>
+<div class="line"><span class="keywordtype">int</span> x;</div>
+<div class="line"><span class="keywordtype">int</span> y = x; <span class="comment">// will generate an assertion</span></div>
+<div class="line"><span class="preprocessor">#pragma CPROVER check pop</span></div>
+</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="flag-nan-check-limitations"></a>
 Flag –nan-check limitations</h3>
 <p>Please note that <span class="tt">--nan-check</span> flag is adding not-a-number checks only for generation of NaN value. Current implementation of <span class="tt">--nan-check</span> flag is not providing checks for propagation of NaN values. Generating assertions on type casting or structure/union member access is unsupported and such operation will not be examined.</p>
 <p>For example: </p><pre class="fragment">float f = 0.0/0.0; // will generate NaN - CBMC will add assertion
@@ -311,7 +323,7 @@ VERIFICATION FAILED
 <div class="line">}</div>
 </div><!-- fragment --><p>Note that no attempt to follow the <span class="tt">next</span> pointer is made. If an array of unknown (or 0) size is encountered, a diagnostic is emitted and the array is not further examined.</p>
 <p>Some care must be taken when choosing the regular expressions for globals and functions. Names starting with <span class="tt">__</span> are reserved for internal purposes; For example, replacing functions or setting global variables with the <span class="tt">__CPROVER</span> prefix might make analysis impossible. To avoid doing this by accident, negative lookahead can be used. For example, <span class="tt">(?!__).*</span> matches all names not starting with <span class="tt">__</span>.</p>
-<p>Last modified: 2026-12-22 09:18:32 -0800 </p>
+<p>Last modified: 2026-12-22 19:27:33 +0100 </p>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 <!-- start footer part -->

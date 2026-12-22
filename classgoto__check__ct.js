@@ -14,7 +14,7 @@ var classgoto__check__ct =
       [ "DISABLE", "classgoto__check__ct.html#a4a98afeb77e36684a7d5b2353980e129a2c8076edcbfd0e2b63d54ab5b60342e3", null ],
       [ "CHECKED", "classgoto__check__ct.html#a4a98afeb77e36684a7d5b2353980e129ad17ec9488c909338294111cdb7a947a3", null ]
     ] ],
-    [ "goto_check_ct", "classgoto__check__ct.html#acdb1949ddd21f25997f4ed0539035fb4", null ],
+    [ "goto_check_ct", "classgoto__check__ct.html#a755aff95f832df54e2382321f6a90e2a", null ],
     [ "add_active_named_check_pragmas", "classgoto__check__ct.html#ac26d1d516674e7e693f6bea0c93e48a3", null ],
     [ "add_all_checked_named_check_pragmas", "classgoto__check__ct.html#ab82c7ee9b4b5d275830acdc41322d1c3", null ],
     [ "add_guarded_property", "classgoto__check__ct.html#a8a56c4ab0c9148a405e387ce2f63570d", null ],
@@ -74,14 +74,17 @@ var classgoto__check__ct =
     [ "enable_signed_overflow_check", "classgoto__check__ct.html#a6a37859afca294ac77b2b029e4f010d0", null ],
     [ "enable_simplify", "classgoto__check__ct.html#a39fd923c3089d014d83ef2f82c4fbe7a", null ],
     [ "enable_undefined_shift_check", "classgoto__check__ct.html#aab09079ea82127798bdd40e3bd1aff38", null ],
+    [ "enable_uninitialized_check", "classgoto__check__ct.html#a3f6006fe773a0a12e44559b96b07f4b8", null ],
     [ "enable_unsigned_overflow_check", "classgoto__check__ct.html#adcb8214ad7e64cd79236bdfc6e620515", null ],
     [ "error_labels", "classgoto__check__ct.html#ae1421438a498acb2b11e0ae41f01027a", null ],
     [ "identity", "classgoto__check__ct.html#aba076d32c3c5106f62d88442b388dde0", null ],
+    [ "init_flags", "classgoto__check__ct.html#a6ac9101131ffedc0ac21a09fa70d8d8d", null ],
     [ "local_bitvector_analysis", "classgoto__check__ct.html#ae7f0946ab15e6ab27188274009ae1eff", null ],
     [ "log", "classgoto__check__ct.html#ad6da4591abe00ef8416c70409cb074ab", null ],
     [ "mode", "classgoto__check__ct.html#a42cbebed06bd2e9e91ce9077df3ab52d", null ],
     [ "name_to_flag", "classgoto__check__ct.html#a5bf8a8745c29dc22b45280641310be0f", null ],
     [ "new_code", "classgoto__check__ct.html#aca9b0f966f37d7f79a73d496b43c4dfa", null ],
     [ "ns", "classgoto__check__ct.html#a49ebd9f1b0f2192b9812a4ca24c8c01d", null ],
-    [ "retain_trivial", "classgoto__check__ct.html#a4405fb72f0d5fea40d17e726bde508ec", null ]
+    [ "retain_trivial", "classgoto__check__ct.html#a4405fb72f0d5fea40d17e726bde508ec", null ],
+    [ "symbol_table", "classgoto__check__ct.html#a4d7520e3083b075cff80d2e0f0a6d4e4", null ]
 ];

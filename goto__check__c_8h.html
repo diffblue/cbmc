@@ -147,7 +147,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8h_source.html#l00057">57</a> of file <a class="el" href="goto__check__c_8h_source.html">goto_check_c.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8h_source.html#l00058">58</a> of file <a class="el" href="goto__check__c_8h_source.html">goto_check_c.h</a>.</p>
 
 </div>
 </div>
@@ -169,6 +169,7 @@ Functions</h2></td></tr>
 <div class="line">  <span class="stringliteral">&quot;(pointer-overflow-check)(conversion-check)(undefined-shift-check)&quot;</span>          \</div>
 <div class="line">  <span class="stringliteral">&quot;(float-overflow-check)(nan-check)(no-built-in-assertions)&quot;</span>                  \</div>
 <div class="line">  <span class="stringliteral">&quot;(pointer-primitive-check)&quot;</span>                                                  \</div>
+<div class="line">  <span class="stringliteral">&quot;(uninitialized-check)&quot;</span>                                                      \</div>
 <div class="line">  <span class="stringliteral">&quot;(retain-trivial-checks)&quot;</span>                                                    \</div>
 <div class="line">  <span class="stringliteral">&quot;(error-label):&quot;</span>                                                             \</div>
 <div class="line">  <span class="stringliteral">&quot;(no-assertions)(no-assumptions)&quot;</span>                                            \</div>
@@ -210,7 +211,7 @@ Functions</h2></td></tr>
 <div class="line">    options.set_option(option, <span class="keyword">false</span>);                                         \</div>
 <div class="line">  (void)0</div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8h_source.html#l00101">101</a> of file <a class="el" href="goto__check__c_8h_source.html">goto_check_c.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8h_source.html#l00104">104</a> of file <a class="el" href="goto__check__c_8h_source.html">goto_check_c.h</a>.</p>
 
 </div>
 </div>
@@ -256,9 +257,12 @@ Functions</h2></td></tr>
 <div class="line">  PARSE_OPTION_OVERRIDE(cmdline, options, <span class="stringliteral">&quot;signed-overflow-check&quot;</span>); \</div>
 <div class="line">  PARSE_OPTION_OVERRIDE(cmdline, options, <span class="stringliteral">&quot;undefined-shift-check&quot;</span>); \</div>
 <div class="line">  PARSE_OPTION_OVERRIDE(cmdline, options, <span class="stringliteral">&quot;pointer-primitive-check&quot;</span>); \</div>
+<div class="line">  options.set_option(                                                \</div>
+<div class="line">    <span class="stringliteral">&quot;uninitialized-check&quot;</span>,                                           \</div>
+<div class="line">    cmdline.isset(<span class="stringliteral">&quot;uninitialized-check&quot;</span>));                           \</div>
 <div class="line">  (void)0</div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8h_source.html#l00109">109</a> of file <a class="el" href="goto__check__c_8h_source.html">goto_check_c.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8h_source.html#l00112">112</a> of file <a class="el" href="goto__check__c_8h_source.html">goto_check_c.h</a>.</p>
 
 </div>
 </div>
@@ -297,7 +301,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l02492">2492</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l03069">3069</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -330,7 +334,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l02503">2503</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l03080">3080</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>
@@ -358,7 +362,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l02519">2519</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__check__c_8cpp_source.html#l03096">3096</a> of file <a class="el" href="goto__check__c_8cpp_source.html">goto_check_c.cpp</a>.</p>
 
 </div>
 </div>

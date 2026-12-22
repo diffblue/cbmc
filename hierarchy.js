@@ -2096,7 +2096,6 @@ var hierarchy =
       [ "renamedt< underlyingt, level >", "classrenamedt.html", null ]
     ] ],
     [ "unified_difft", "classunified__difft.html", null ],
-    [ "uninitializedt", "classuninitializedt.html", null ],
     [ "union_aggregate_typet", "structunion__aggregate__typet.html", null ],
     [ "union_find&lt; T, hasht &gt;", "classunion__find.html", null ],
     [ "union_find_replacet", "classunion__find__replacet.html", null ],

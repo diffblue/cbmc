@@ -1352,7 +1352,6 @@ var annotated_dup =
     [ "unified_difft", "classunified__difft.html", "classunified__difft" ],
     [ "uninitialized_domaint", "classuninitialized__domaint.html", "classuninitialized__domaint" ],
     [ "uninitialized_typet", "classuninitialized__typet.html", "classuninitialized__typet" ],
-    [ "uninitializedt", "classuninitializedt.html", "classuninitializedt" ],
     [ "union_aggregate_typet", "structunion__aggregate__typet.html", "structunion__aggregate__typet" ],
     [ "union_exprt", "classunion__exprt.html", "classunion__exprt" ],
     [ "union_find", "classunion__find.html", "classunion__find" ],
