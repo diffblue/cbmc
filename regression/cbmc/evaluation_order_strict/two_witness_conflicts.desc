@@ -1,0 +1,15 @@
+CORE evaluation-order-strict
+two_witness_conflicts.c
+--evaluation-order-strict
+^\[read_x\.evaluation-order\.\d+\] line 10 read of \*px does not conflict with an evaluation unordered with it: FAILURE$
+^\[read_y\.evaluation-order\.\d+\] line 19 read of \*py does not conflict with an evaluation unordered with it: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+Accesses through pointers are tracked through one byte chosen
+nondeterministically for the whole program (with
+--evaluation-order-strict-symex, by object). Each property is checked for
+every choice, so the conflicts on two different objects are both reported.

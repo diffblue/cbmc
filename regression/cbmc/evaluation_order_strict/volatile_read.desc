@@ -1,0 +1,12 @@
+CORE evaluation-order-strict
+volatile_read.c
+--evaluation-order-strict
+^\[poll\.evaluation-order\.\d+\] line 4 write of device does not conflict with an evaluation unordered with it: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+Reading a volatile object may change it (C11 5.1.2.3p2), so it is checked as a
+write.

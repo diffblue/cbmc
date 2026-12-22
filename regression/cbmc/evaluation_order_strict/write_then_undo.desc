@@ -1,0 +1,14 @@
+CORE evaluation-order-strict
+write_then_undo.c
+--evaluation-order-strict
+^\[main\.evaluation-order\.\d+\] line 5 write of x does not conflict with an evaluation unordered with it: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+The comma expression writes x twice, restoring its value, while the other
+operand of + reads x. No value differs at the end of either evaluation, but a
+compiler may read x between the two writes; the footprint check counts every
+write, so it reports the conflict.

@@ -1,0 +1,15 @@
+CORE evaluation-order-strict
+null_pointer_no_partner.c
+--evaluation-order-strict --no-standard-checks
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+evaluation-order.*: FAILURE$
+--
+The read of *gp is a null dereference, which accesses no memory for this
+check: it is undefined in every order. g, which is unordered with it, also
+accesses no memory on this path (it does not write y), so there is no conflict
+to report. The dereference itself is the business of the pointer check, see
+null_pointer_no_partner_checks.desc.

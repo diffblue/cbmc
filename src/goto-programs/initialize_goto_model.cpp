@@ -197,6 +197,15 @@ goto_modelt initialize_goto_model(
       sources.push_back(file);
   }
 
+  if(!binaries.empty() && config.ansi_c.evaluation_order_strict)
+  {
+    msg.warning()
+      << "goto binaries are not converted again: the order of evaluation "
+         "is only checked in those that goto-cc compiled with "
+         "--evaluation-order-strict"
+      << messaget::eom;
+  }
+
   language_filest language_files;
   goto_modelt goto_model;
   initialize_from_source_files(

@@ -1,0 +1,16 @@
+CORE evaluation-order-strict
+exit_then_expression.c
+--evaluation-order-strict
+^\[exit\.evaluation-order\.\d+\] line \d+ execution does not end within an evaluation that is unordered with others: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+^\[check\.evaluation-order\.\d+\] .*: FAILURE$
+--
+On the path through check(1) + quit(), quit ends the execution, so in the
+other order check(1) would not run: this is reported. That expression does
+not remain open on the other paths: the assumption in check(d), a statement
+of its own, is not part of an expression with unordered evaluations and is
+not reported, and the assumptions in check(d) + check(2) hold, as d is 7.

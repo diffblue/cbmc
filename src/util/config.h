@@ -270,6 +270,13 @@ public:
     };
     argument_evaluation_ordert argument_evaluation_order;
 
+    // Lower each full expression of C code in one fixed order, and check that
+    // any two of its evaluations whose order the C standard leaves open do not
+    // conflict: neither writes memory that the other one reads or writes,
+    // and neither ends the execution (see goto_convert_evaluation_order.cpp
+    // and evaluation_order_strict.h).
+    bool evaluation_order_strict = false;
+
     // whether the architecture set via one of the set_arch_spec_* functions
     // is a member of the x86 family (i386, x86_64, x32); used to compute
     // argument_evaluation_order, including when the compiler flavour changes

@@ -1,0 +1,13 @@
+CORE evaluation-order-strict
+exit_in_call.c
+--evaluation-order-strict --pointer-check
+^\[exit\.evaluation-order\.\d+\] line \d+ execution does not end within an evaluation that is unordered with others: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+check and use only read memory, but check may end the execution: in the order
+that is executed, use never runs when p is NULL, whereas a compiler that calls
+use first dereferences NULL.

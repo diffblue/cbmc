@@ -1,0 +1,12 @@
+CORE evaluation-order-strict
+library_assumption.c
+--evaluation-order-strict
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The models of the built-in library use assumptions to constrain their
+nondeterministic results; these are not reported, unlike assumptions that
+always end the execution (see exit_in_call).

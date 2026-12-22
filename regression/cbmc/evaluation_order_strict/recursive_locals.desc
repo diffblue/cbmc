@@ -1,0 +1,14 @@
+CORE evaluation-order-strict
+recursive_locals.c
+--evaluation-order-strict
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^\[.*evaluation-order.*FAILURE$
+--
+The store to a is unordered with the call f(n - 1), which stores to the
+variable a of its own call. These are distinct objects, so there is no
+conflict. The accesses through p and q keep the evaluations from being
+excluded statically.

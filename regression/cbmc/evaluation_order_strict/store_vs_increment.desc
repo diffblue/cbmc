@@ -1,0 +1,12 @@
+CORE evaluation-order-strict
+store_vs_increment.c
+--evaluation-order-strict
+^\[main\.evaluation-order\.\d+\] line 5 write of i does not conflict with an evaluation unordered with it: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+The store of the assignment is sequenced after the value computation of i++
+only, not after its side effect (C11 6.5.16p3), so i = i++ is undefined.

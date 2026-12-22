@@ -1,0 +1,13 @@
+CORE evaluation-order-strict
+call_after_lhs_side_effect.c
+--evaluation-order-strict
+^\[g\.evaluation-order\.\d+\] line 9 write of g1 does not conflict with an evaluation unordered with it: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+The evaluations of the two sides of an assignment are unsequenced, so the call
+of f on the left and the call of g on the right may run in either order, and
+both write g1. Only the store is sequenced after both.

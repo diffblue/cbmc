@@ -1,0 +1,14 @@
+CORE evaluation-order-strict
+unresolved_pointer.c
+--evaluation-order-strict --no-standard-checks
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+evaluation-order.*: FAILURE$
+--
+gp is either null or &y. Through a null pointer, the read of *gp accesses no
+memory (the dereference is undefined in every order, and the pointer check
+reports it), and y is not x, so the read does not conflict with the store to
+x, although the address of x is taken.

@@ -1,0 +1,16 @@
+CORE evaluation-order-strict
+unknown_memory_unaddressed.c
+--evaluation-order-strict --no-standard-checks
+^\[main\.evaluation-order\.\d+\] line 17 write of \*p does not conflict with an evaluation unordered with it: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+line 1[45] .*: FAILURE$
+--
+A write through a pointer that cannot be attributed to an object is an access
+to unknown memory. Unknown memory may be any object whose address is taken,
+but not the local q or the global g, whose addresses are never taken, so the
+unordered reads of q and g do not conflict with it. The read of z, whose
+address is taken, does.

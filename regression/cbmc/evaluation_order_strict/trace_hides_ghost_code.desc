@@ -1,0 +1,14 @@
+CORE evaluation-order-strict
+trace_hides_ghost_code.c
+--evaluation-order-strict --no-standard-checks --trace
+^\[r\.evaluation-order\.\d+\] line 12 read of a\[.*i\] does not conflict with an evaluation unordered with it: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^  __CPROVER_evaluation_order_\w+=
+^warning: ignoring
+--
+The counterexample trace does not show the ghost code of the check, with
+either back end: its instructions are hidden, as code marked __CPROVER_HIDE
+is.

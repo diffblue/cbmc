@@ -1,0 +1,15 @@
+CORE evaluation-order-strict
+statement_expression.c
+--evaluation-order-strict
+^\[main\.evaluation-order\.\d+\] line 6 write of x does not conflict with an evaluation unordered with it: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+^\[main\.evaluation-order\.\d+\] line (1[2-9]|2[0-6]) .*: FAILURE$
+--
+A statement expression is one evaluation, like a comma expression. Its write
+of x conflicts with the read of x in the other operand. Jumps within the
+statement expression do not leave it, so the second expression is checked,
+and y is not accessed by the other operand.

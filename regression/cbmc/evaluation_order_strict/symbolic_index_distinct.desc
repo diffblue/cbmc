@@ -1,0 +1,11 @@
+CORE evaluation-order-strict
+symbolic_index_distinct.c
+--evaluation-order-strict
+^\[main\.assertion\.1\] line \d+ r == 0: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+With symbolic indices that differ on all paths, the calls do not conflict.

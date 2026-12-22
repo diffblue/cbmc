@@ -1,0 +1,12 @@
+CORE evaluation-order-strict
+independent_calls.c
+--evaluation-order-strict
+^\[main\.assertion\.1\] line \d+ r == 3: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The calls access disjoint objects, so the one order that is executed covers
+both orders.

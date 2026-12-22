@@ -1,0 +1,13 @@
+CORE evaluation-order-strict no-new-smt
+large_elements.c
+--evaluation-order-strict
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^\[.*evaluation-order.*FAILURE$
+--
+An access is to the bytes of the lvalue, whatever its size: writing all 32
+bytes of one element of a does not conflict with accesses to the other
+element.

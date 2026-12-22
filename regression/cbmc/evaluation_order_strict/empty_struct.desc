@@ -1,0 +1,12 @@
+CORE gcc-only evaluation-order-strict
+empty_struct.c
+--evaluation-order-strict
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+evaluation-order\.\d+\].*: FAILURE$
+--
+A struct without members (a GCC extension) has size zero, so writing the
+member e accesses no byte of h and does not conflict with the read of h.x.

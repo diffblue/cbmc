@@ -1,0 +1,13 @@
+CORE evaluation-order-strict
+null_pointer_no_partner.c
+--evaluation-order-strict
+^\[main\.pointer_dereference\.\d+\] line 15 dereference failure: pointer NULL in \*gp: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+evaluation-order.*: FAILURE$
+--
+With the default checks, the pointer check reports the null dereference that
+the evaluation-order check does not report (see null_pointer_no_partner.desc).

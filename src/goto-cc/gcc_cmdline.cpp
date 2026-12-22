@@ -44,6 +44,7 @@ const char *goto_cc_options_without_argument[]=
   "--winx64",
   "--string-abstraction",
   "--no-library",
+  "--evaluation-order-strict",
   "--16",
   "--32",
   "--64",

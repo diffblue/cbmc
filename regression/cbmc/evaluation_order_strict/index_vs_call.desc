@@ -1,0 +1,12 @@
+CORE evaluation-order-strict
+index_vs_call.c
+--evaluation-order-strict
+^\[f\.evaluation-order\.\d+\] line 4 write of i does not conflict with an evaluation unordered with it: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+Computing the address a[i] reads i, which the call writes; the evaluations of
+the two sides of the assignment are unsequenced.

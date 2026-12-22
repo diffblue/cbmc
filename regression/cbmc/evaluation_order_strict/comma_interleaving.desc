@@ -1,0 +1,14 @@
+CORE evaluation-order-strict
+comma_interleaving.c
+--evaluation-order-strict
+^\[writes_x\.evaluation-order\.\d+\] line 9 write of x does not conflict with an evaluation unordered with it: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+^\[other\..*FAILURE$
+--
+A call may run between the two assignments of a comma expression in the other
+operand. other accesses neither x nor y, so the first expression is not
+reported; writes_x writes x.

@@ -1,0 +1,11 @@
+CORE evaluation-order-strict
+sequenced_and.c
+--evaluation-order-strict
+^\[main\.assertion\.1\] line \d+ sum == 9: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+&& sequences its operands, so reading i after i++ is not a conflict.
