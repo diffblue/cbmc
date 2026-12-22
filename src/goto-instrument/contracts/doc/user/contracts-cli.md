@@ -73,6 +73,12 @@ A function has a contract if its declaration has at least one
 `__CPROVER_requires`, `__CPROVER_ensures`, `__CPROVER_assigns` or
 `__CPROVER_frees` clause.
 
+`goto-cc --export-file-local-symbols` renames a file-local (`static`)
+function `f` to `__CPROVER_file_local_<file>_f`, but its contract keeps the
+name of `f`. Selection does not find this contract and treats the function
+as having no contract. Map it explicitly instead, for example with
+`--replace-call-with-contract __CPROVER_file_local_main_c_f/f`.
+
 CBMC builtins, CPROVER C library models such as `malloc`, and other callees
 without a body need no contract and retain their existing treatment: CBMC
 uses the library model, or otherwise fails verification when the call is
