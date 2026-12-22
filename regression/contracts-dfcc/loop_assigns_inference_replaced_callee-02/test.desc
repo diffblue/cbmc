@@ -1,0 +1,21 @@
+CORE dfcc-only
+main.c
+--dfcc main --replace-call-with-contract g --apply-loop-contracts
+^\[f.loop_assigns.\d+\] line \d+ Check assigns clause inclusion for loop f.0: SUCCESS$
+^\[f.loop_invariant_step.\d+\] line \d+ Check invariant after step for loop f.0: SUCCESS$
+^\[g.precondition.\d+\] line \d+ Check requires clause of contract contract::g for function g: SUCCESS$
+^\[g.assigns.\d+\] line \d+ Check that the assigns clause of contract\:\:g is included in the caller\'s assigns clause: SUCCESS$
+^\[main.assertion.\d+\] line \d+ post: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+--
+This test checks a loop with a contract that calls, through h, a function
+replaced by its contract (g), in a function (f) that is neither the harness
+nor checked against a contract. DFCC instruments f after it replaces g, so the
+loop-assigns inference for f inlines h and the body that replaces g. The loop
+needs its explicit assigns clause: the clause that DFCC infers from the body
+that replaces g lacks *a, so the check that g's assigns clause is included in
+the loop's would fail. Once DFCC skips the inference for loops with an assigns
+clause, this test no longer reaches the inference.
