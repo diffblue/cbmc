@@ -1,0 +1,14 @@
+CORE dfcc-only
+precondition.c
+--dfcc main --enforce-contract foo --always-use-function-contracts
+^Wrapping 'callee' with contract 'callee' in REPLACE mode$
+^\[callee.precondition.\d+\].*Check requires clause of contract contract::callee for function callee: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+--
+foo calls callee with any x, which violates callee's precondition. Replacing
+callee with its contract asserts the precondition at the call, so the
+violation is reported. Executing callee's body would not report it.

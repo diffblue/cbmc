@@ -1,0 +1,14 @@
+CORE dfcc-only
+follow.c
+--dfcc main --enforce-contract foo --always-use-function-contracts
+^Keeping body of 'helper', which has no contract$
+^Wrapping 'callee' with contract 'callee' in REPLACE mode$
+^\[foo.postcondition.\d+\].*Check ensures clause.*: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+--
+helper has no contract, so its body is retained, and selection continues
+through it, also through its recursive call, to callee. callee is replaced
+with its contract, which is too weak to prove foo's postcondition.

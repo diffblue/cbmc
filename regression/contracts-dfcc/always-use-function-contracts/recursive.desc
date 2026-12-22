@@ -1,0 +1,13 @@
+CORE dfcc-only
+recursive.c
+--dfcc main --enforce-contract-rec sum --always-require-function-contracts
+^Wrapping 'sum' with contract 'sum' in CHECK mode$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^Wrapping 'sum'.*in REPLACE mode$
+--
+The checked function retains its body although it calls itself and has a
+contract. Its recursive call uses the contract through the checking wrapper
+of --enforce-contract-rec.

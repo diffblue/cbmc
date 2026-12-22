@@ -1,0 +1,15 @@
+CORE dfcc-only
+unreachable.c
+--dfcc main --enforce-contract foo --always-use-function-contracts
+^file unreachable.c line 4: function 'foo' is not reachable from harness 'main' after contract replacement, so contract 'foo' is not checked; use --keep-function-body to retain the body of a replaced function that calls it$
+^Wrapping 'api' with contract 'api' in REPLACE mode$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^\[foo\.
+--
+The harness calls foo only through api, which has a contract and is
+replaced with it. The wrapper that checks foo's contract is then removed as
+unused, so verification succeeds although foo violates its contract.
+goto-instrument must warn about this.

@@ -1,0 +1,22 @@
+KNOWNBUG dfcc-only
+file-local.c
+--export-file-local-symbols --dfcc main --enforce-contract foo --always-require-function-contracts
+^Wrapping '__CPROVER_file_local_\w+_callee' with contract '.*' in REPLACE mode$
+^\[foo.postcondition.\d+\].*Check ensures clause.*: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^Functions without a contract reached
+--
+goto-cc --export-file-local-symbols renames the static function callee to
+__CPROVER_file_local_file_local_c_callee, but keeps the name of its contract
+symbol, contract::callee. Selection looks for a contract named after the
+function, so it treats callee as a function without a contract:
+--always-use-function-contracts keeps its body and
+--always-require-function-contracts rejects it. An explicit mapping
+--replace-call-with-contract __CPROVER_file_local_file_local_c_callee/callee
+works around this. Looking up contract::<pretty name> instead is not a fix:
+linking two files that each have a static callee with a contract keeps only
+one contract::callee, so both functions would get the same contract. The fix
+belongs where the function is renamed.

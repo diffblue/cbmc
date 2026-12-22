@@ -1,0 +1,14 @@
+CORE dfcc-only
+mapped.c
+--dfcc main --enforce-contract foo --always-require-function-contracts --replace-call-with-contract callee/spec
+^Wrapping 'callee' with contract 'spec' in REPLACE mode$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^Functions without a contract
+^Keeping body of
+--
+callee has no contract of its own, but an explicit mapping replaces it with
+spec. Required contracts must accept the mapping instead of rejecting callee,
+and its body, which returns 8, must not be used.

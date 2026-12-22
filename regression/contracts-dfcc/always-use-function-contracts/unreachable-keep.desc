@@ -1,0 +1,13 @@
+CORE dfcc-only
+unreachable.c
+--dfcc main --enforce-contract foo --always-use-function-contracts --keep-function-body api
+^\[foo.postcondition.\d+\].*Check ensures clause.*: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+is not reachable from harness
+^Wrapping 'api'.*in REPLACE mode$
+--
+Retaining the body of api keeps foo reachable, so its contract is checked
+and the violation is found, without a warning.

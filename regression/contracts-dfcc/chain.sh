@@ -32,6 +32,17 @@ then
   args_inst="${args_inst# }"
 fi
 
+# When the next instrumentation argument is --export-file-local-symbols, pass
+# it to goto-cc instead, which then renames file-local (static) functions to
+# unique names that start with __CPROVER_file_local_.
+export_file_local_flag=""
+if [[ "$args_inst" == "--export-file-local-symbols"* ]]
+then
+  export_file_local_flag="--export-file-local-symbols"
+  args_inst="${args_inst#--export-file-local-symbols}"
+  args_inst="${args_inst# }"
+fi
+
 # An optional pre-processing pass with goto-instrument can be requested by
 # separating its arguments from the main instrumentation arguments using
 # " __ ", as in: --drop-unused-functions __ --dfcc main
@@ -59,13 +70,14 @@ else
 fi
 
 if [[ "${is_windows}" == "true" ]]; then
-  $goto_cc "${name}.c" "/Fe${name}${dfcc_suffix}.gb"
+  $goto_cc ${export_file_local_flag} "${name}.c" "/Fe${name}${dfcc_suffix}.gb"
 else
   signedness_flag=""
   if [[ "$check_char_signedness_stability" == "1" ]]; then
     signedness_flag="-fsigned-char"
   fi
-  $goto_cc ${signedness_flag} -o "${name}${dfcc_suffix}.gb" "${name}.c"
+  $goto_cc ${signedness_flag} ${export_file_local_flag} \
+    -o "${name}${dfcc_suffix}.gb" "${name}.c"
 fi
 
 if [[ -n "$args_pre" ]]; then
@@ -94,7 +106,8 @@ if ! echo "${args_cbmc}" | grep -q -- --function ; then
 fi
 if [[ "$check_char_signedness_stability" == "1" ]]
 then
-  $goto_cc -funsigned-char -o "${name}-uchar.gb" "${name}.c"
+  $goto_cc -funsigned-char ${export_file_local_flag} \
+    -o "${name}-uchar.gb" "${name}.c"
   $goto_instrument ${args_inst} "${name}-uchar.gb" "${name}-uchar-mod.gb"
   $goto_instrument --show-goto-functions "${name}${dfcc_suffix}-mod.gb" | \
     grep -v '^Reading' > "${name}-default.txt"
