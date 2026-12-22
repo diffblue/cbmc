@@ -1,0 +1,13 @@
+CORE dfcc-only
+declared.c
+--dfcc main --enforce-contract foo --always-require-function-contracts
+^Wrapping 'callee' with contract 'callee' in REPLACE mode$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+undefined function should be unreachable
+--
+callee has a contract but no body. It is replaced with its contract, so the
+assert(false) body that DFCC generates for functions without a body is not
+reached.

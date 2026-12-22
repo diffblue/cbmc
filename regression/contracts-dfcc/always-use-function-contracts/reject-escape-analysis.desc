@@ -1,0 +1,11 @@
+CORE dfcc-only
+main.c
+--dfcc main --enforce-contract foo --always-require-function-contracts --escape-analysis
+^Option: --always-require-function-contracts$
+^Reason: --escape-analysis can inline function bodies before contract replacement$
+^EXIT=1$
+^SIGNAL=0$
+--
+--
+Escape analysis partially inlines functions before contract replacement, so
+it is rejected like --inline.
