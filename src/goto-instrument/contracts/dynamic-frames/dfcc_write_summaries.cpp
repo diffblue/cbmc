@@ -408,6 +408,38 @@ static bool havoc_pointees(
   return false;
 }
 
+/// Appends to \p body a write of a nondeterministic value to each global
+/// and to each object of a parameter that \p summary, the summary of
+/// \p function, says the function may write.
+/// \return false if it cannot name all of the objects of the parameters,
+///   in which case \p body has the writes to those that it can name
+static bool add_writes(
+  const goto_functiont &function,
+  const dfcc_write_summaryt &summary,
+  dfcc_write_summariest &summaries,
+  const namespacet &ns,
+  const source_locationt &location,
+  goto_programt &body)
+{
+  for(const auto &global : summary.globals)
+  {
+    const symbol_exprt target = ns.lookup(global).symbol_expr();
+    body.add(goto_programt::make_assignment(
+      target, side_effect_expr_nondett(target.type(), location), location));
+  }
+  bool complete = true;
+  for(const auto i : summary.parameters)
+  {
+    INVARIANT(
+      i < function.parameter_identifiers.size(),
+      "summaries only name parameters of the function");
+    const symbol_exprt parameter =
+      ns.lookup(function.parameter_identifiers[i]).symbol_expr();
+    complete &= havoc_pointees(parameter, summaries, ns, location, body);
+  }
+  return complete;
+}
+
 /// The summary body of \p id. Returns false if it should keep its body.
 static bool make_body(
   const irep_idt &id,
@@ -421,22 +453,8 @@ static bool make_body(
     return false;
   const symbolt &symbol = ns.lookup(id);
   const source_locationt &location = symbol.location;
-  for(const auto &global : summary.globals)
-  {
-    const symbol_exprt target = ns.lookup(global).symbol_expr();
-    body.add(goto_programt::make_assignment(
-      target, side_effect_expr_nondett(target.type(), location), location));
-  }
-  for(const auto i : summary.parameters)
-  {
-    INVARIANT(
-      i < function.parameter_identifiers.size(),
-      "summaries only name parameters of the function");
-    const symbol_exprt parameter =
-      ns.lookup(function.parameter_identifiers[i]).symbol_expr();
-    if(!havoc_pointees(parameter, summaries, ns, location, body))
-      return false;
-  }
+  if(!add_writes(function, summary, summaries, ns, location, body))
+    return false;
   const typet &return_type = to_code_type(symbol.type).return_type();
   if(return_type.id() != ID_empty)
   {
@@ -523,12 +541,24 @@ dfcc_write_summary_bodiest::dfcc_write_summary_bodiest(
   for(const auto &id : roots)
   {
     goto_functiont &function = goto_functions.function_map.at(id);
+    const dfcc_write_summaryt &summary = summaries[id];
     goto_programt body;
-    if(make_body(id, function, summaries[id], summaries, ns, body))
+    if(!make_body(id, function, summary, summaries, ns, body))
     {
-      saved.emplace_back(id, std::move(function.body));
-      function.body = std::move(body);
+      // The function keeps its body, but the inference may not see all of
+      // its writes, so add those that the summary knows of.
+      body.clear();
+      add_writes(
+        function, summary, summaries, ns, ns.lookup(id).location, body);
+      if(body.empty())
+        continue;
+      goto_programt original;
+      original.copy_from(function.body);
+      body.destructive_append(original);
+      body.update();
     }
+    saved.emplace_back(id, std::move(function.body));
+    function.body = std::move(body);
   }
 }
 

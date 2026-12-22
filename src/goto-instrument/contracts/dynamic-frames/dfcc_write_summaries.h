@@ -140,7 +140,11 @@ private:
 /// - the whole object each pointer parameter it may write through points to;
 /// - its result, which may point to the objects its result may point to.
 /// A function that may write through a pointer the summary cannot name keeps
-/// its body. The bodies are restored on destruction.
+/// its body, but the writes to the globals and objects of parameters that
+/// the summary does name are added in front of it: the inference does not
+/// see all writes of an inlined body (for example those through a pointer
+/// loaded from memory, see #9393), and keeping the body must not write less
+/// than a summary would. The bodies are restored on destruction.
 class dfcc_write_summary_bodiest
 {
 public:

@@ -337,6 +337,33 @@ TEST_CASE(
 }
 
 TEST_CASE(
+  "Functions that keep their bodies write what their summary knows of",
+  "[core][goto-instrument][dfcc_write_summaries]")
+{
+  // The write through `pp` makes the summary unknown, the write through `p`
+  // is known.
+  const std::string code =
+    "void __VERIFIER_mixed(int *p, int **pp) { *p = 0; **pp = 1; }\n"
+    "void main() { int x; int *q = &x; __VERIFIER_mixed(&x, &q); }\n";
+  goto_programt original;
+  original.copy_from(get_goto_model_from_c(code)
+                       .goto_functions.function_map.at("__VERIFIER_mixed")
+                       .body);
+  const auto body = summary_body_of(code, "__VERIFIER_mixed");
+  REQUIRE(body.has_value());
+  // A write through `p`, followed by the original body.
+  REQUIRE(body->instructions.size() == original.instructions.size() + 1);
+  REQUIRE(body->instructions.front().is_assign());
+  const exprt &lhs = body->instructions.front().assign_lhs();
+  REQUIRE(lhs.id() == ID_dereference);
+  REQUIRE(is_symbol(to_dereference_expr(lhs).pointer(), "__VERIFIER_mixed::p"));
+  goto_programt rest;
+  rest.copy_from(*body);
+  rest.instructions.pop_front();
+  REQUIRE(rest.equals(original));
+}
+
+TEST_CASE(
   "Write summary bodies havoc the objects the function may write",
   "[core][goto-instrument][dfcc_write_summaries]")
 {
