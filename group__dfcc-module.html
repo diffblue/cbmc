@@ -180,12 +180,12 @@ Functions</h2></td></tr>
 <dl class="section pre"><dt>Precondition</dt><dd>This function requires that the contract associated to function <span class="tt">foo</span> exists in the symbol table as symbol <span class="tt">contract::foo</span>.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">options</td><td>CLI options (used to lookup options for language config when re-defining the model's entry point) </td></tr>
+    <tr><td class="paramname">options</td><td>CLI options (used to lookup options for language config when re-defining the model's entry point, and to select contract replacements with <span class="tt">--always-use-function-contracts</span>, <span class="tt">--always-require-function-contracts</span> and <span class="tt">--keep-function-body</span>) </td></tr>
     <tr><td class="paramname">goto_model</td><td>GOTO model to transform </td></tr>
     <tr><td class="paramname">harness_id</td><td>proof harness name, must be the entry point of the model </td></tr>
     <tr><td class="paramname">to_check</td><td>function to check against its contract </td></tr>
     <tr><td class="paramname">allow_recursive_calls</td><td>Allow the checked function to be recursive </td></tr>
-    <tr><td class="paramname">to_replace</td><td>set of functions to replace with their contract </td></tr>
+    <tr><td class="paramname">to_replace</td><td>set of functions to replace with their contract; the selection requested by <code class="param">options</code> adds to it </td></tr>
     <tr><td class="paramname">loop_contract_config</td><td>configuration for applying loop contracts </td></tr>
     <tr><td class="paramname">to_exclude_from_nondet_static</td><td>set of symbols to exclude when havocing static program symbols. </td></tr>
     <tr><td class="paramname">message_handler</td><td>used for debug/warning/error messages </td></tr>
@@ -193,7 +193,7 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="dfcc_8cpp_source.html#l00099">99</a> of file <a class="el" href="dfcc_8cpp_source.html">dfcc.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc_8cpp_source.html#l00101">101</a> of file <a class="el" href="dfcc_8cpp_source.html">dfcc.cpp</a>.</p>
 
 </div>
 </div>

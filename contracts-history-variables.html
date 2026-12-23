@@ -100,18 +100,18 @@ $(function(){initNavTree('contracts-history-variables.html','',''); });
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="md__2home_2runner_2work_2cbmc_2cbmc_2src_2goto-instrument_2contracts_2doc_2user_2contracts-history-variables"></a></p>
 <p>Back to <a class="el" href="contracts-user.html">Code Contracts User Documentation</a></p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md97"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md98"></a>
 In Function Contracts</h1>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md98"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md99"></a>
 Syntax</h2>
 <div class="fragment"><div class="line"><a class="code hl_function" href="cprover__builtin__headers_8h.html#a10645790184f1c29e831659a4fd568bb">__CPROVER_old</a>(*identifier*)</div>
 <div class="ttc" id="acprover__builtin__headers_8h_html_a10645790184f1c29e831659a4fd568bb"><div class="ttname"><a href="cprover__builtin__headers_8h.html#a10645790184f1c29e831659a4fd568bb">__CPROVER_old</a></div><div class="ttdeci">void __CPROVER_old(const void *)</div></div>
 </div><!-- fragment --><p>Refers to the value of a given object in the pre-state of a function within the <em>ensures</em> clause.</p>
 <p><b>Important.</b> This function may be used only within the context of <span class="tt">__CPROVER_ensures</span>.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md99"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md100"></a>
 Parameters</h2>
 <p><span class="tt"><a class="el" href="cprover__builtin__headers_8h.html#a10645790184f1c29e831659a4fd568bb">__CPROVER_old</a></span> takes a single argument, which is the identifier corresponding to a parameter of the function. For now, only scalars, pointers, and struct members are supported.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md100"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md101"></a>
 Semantics</h2>
 <p>To illustrate the behavior of <span class="tt"><a class="el" href="cprover__builtin__headers_8h.html#a10645790184f1c29e831659a4fd568bb">__CPROVER_old</a></span>, take a look at the example bellow. If the function returns a failure code, the value of <span class="tt">*out</span> should not have been modified.</p>
 <div class="fragment"><div class="line"><span class="keywordtype">int</span> sum(<span class="keyword">const</span> uint32_t a, <span class="keyword">const</span> uint32_t b, uint32_t* out)</div>
@@ -122,21 +122,21 @@ Semantics</h2>
 <div class="line">{</div>
 <div class="line">  <span class="comment">/* ... */</span></div>
 <div class="line">}</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md101"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md102"></a>
 In Loop Contracts</h1>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md102"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md103"></a>
 Syntax</h2>
 <div class="fragment"><div class="line"><a class="code hl_function" href="cprover__builtin__headers_8h.html#a18bd108f1896778e24fbb282fa99121a">__CPROVER_loop_entry</a>(*identifier*)</div>
 <div class="ttc" id="acprover__builtin__headers_8h_html_a18bd108f1896778e24fbb282fa99121a"><div class="ttname"><a href="cprover__builtin__headers_8h.html#a18bd108f1896778e24fbb282fa99121a">__CPROVER_loop_entry</a></div><div class="ttdeci">void __CPROVER_loop_entry(const void *)</div></div>
-</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md103"></a>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md104"></a>
 Parameters</h2>
 <p><span class="tt"><a class="el" href="cprover__builtin__headers_8h.html#a18bd108f1896778e24fbb282fa99121a">__CPROVER_loop_entry</a></span> takes a variable name that is in scope at the place of the loop contract.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md104"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md105"></a>
 Semantics</h2>
 <p><span class="tt"><a class="el" href="cprover__builtin__headers_8h.html#a18bd108f1896778e24fbb282fa99121a">__CPROVER_loop_entry</a></span> takes a snapshot of the variable value right before the <b>first iteration</b> of the loop. Caveat: to create a snapshot of an array, cast the array variable (which is a pointer per C's type system) to a pointer-to-array, and then dereference. </p><div class="fragment"><div class="line"><span class="keyword">typedef</span> <span class="keywordtype">int</span> array_type[2];</div>
 <div class="line">array_type var;</div>
 <div class="line">__CPROVER_loop_invariant(<a class="code hl_function" href="cprover__builtin__headers_8h.html#a18bd108f1896778e24fbb282fa99121a">__CPROVER_loop_entry</a>(*(array_type*)var)[0] &lt;= 42)</div>
-</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md105"></a>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md106"></a>
 Example</h2>
 <p>In this example the loop invariant asserts that <span class="tt">x &lt;= 200</span> is upheld before and after every iteration of the <span class="tt">while</span> loop: </p><div class="fragment"><div class="line"><span class="keywordtype">void</span> my_function()</div>
 <div class="line">{</div>
@@ -148,7 +148,7 @@ Example</h2>
 <div class="line">    x -= 64;</div>
 <div class="line">  }</div>
 <div class="line">}</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md106"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md107"></a>
 Additional Resources</h1>
 <ul>
 <li><a class="el" href="contracts-functions.html">Function Contracts</a><ul>

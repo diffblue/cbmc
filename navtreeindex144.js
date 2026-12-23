@@ -1,5 +1,7 @@
 var NAVTREEINDEX144 =
 {
+"structgdb__apit_1_1pointer__valuet.html#a31043c33bc6dc52f1929818e02ba79be":[5,0,547,1,5],
+"structgdb__apit_1_1pointer__valuet.html#a9b8e0295796fd3320b826d9d9b71d188":[5,0,547,1,1],
 "structgdb__apit_1_1pointer__valuet.html#aabd4146d8301cbb1782e2a1951583d46":[5,0,547,1,3],
 "structgdb__apit_1_1pointer__valuet.html#ad4eddd7d69994804dc2bf56ae3d4ceaa":[5,0,547,1,4],
 "structgdb__apit_1_1pointer__valuet.html#aee1cc90d856d43776b71cec7cce36dbb":[5,0,547,1,0],
@@ -247,7 +249,5 @@ var NAVTREEINDEX144 =
 "structjava__bytecode__language__optionst.html#a50c727ee8995d25b1618a8d0554e1bd4":[5,0,711,7],
 "structjava__bytecode__language__optionst.html#a5fe7c2b15a09425947abfb64d452d243":[5,0,711,12],
 "structjava__bytecode__language__optionst.html#a775163efddaa5612d85a82122ee16888":[5,0,711,9],
-"structjava__bytecode__language__optionst.html#a79cf08bfda727645f534288a8a4b2b62":[5,0,711,17],
-"structjava__bytecode__language__optionst.html#a8f2945787a3267d58ac3de7041ed041b":[5,0,711,19],
-"structjava__bytecode__language__optionst.html#a9047cc7d6da45ae46516b25ab8cb35bf":[5,0,711,4]
+"structjava__bytecode__language__optionst.html#a79cf08bfda727645f534288a8a4b2b62":[5,0,711,17]
 };

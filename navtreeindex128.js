@@ -1,5 +1,7 @@
 var NAVTREEINDEX128 =
 {
+"options_8cpp_source.html":[6,0,2,30,149],
+"options_8h.html":[6,0,2,30,150],
 "options_8h_source.html":[6,0,2,30,150],
 "osx__fat__reader_8cpp.html":[6,0,2,16,58],
 "osx__fat__reader_8cpp.html#a15e347e159fec244fc68d6622549b864":[6,0,2,16,58,7],
@@ -17,7 +19,7 @@ var NAVTREEINDEX128 =
 "osx__fat__reader_8h.html#ad0c1a6408782fa0fce93821b11574022":[6,0,2,16,59,4],
 "osx__fat__reader_8h_source.html":[6,0,2,16,59],
 "other-tools.html":[0,4,12],
-"other-tools.html#autotoc_md208":[0,4,12,0],
+"other-tools.html#autotoc_md209":[0,4,12,0],
 "output__file_8cpp.html":[6,0,2,30,151],
 "output__file_8cpp_source.html":[6,0,2,30,151],
 "output__file_8h.html":[6,0,2,30,152],
@@ -247,7 +249,5 @@ var NAVTREEINDEX128 =
 "pointer__offset__size_8cpp.html#a69b096beaff74289d81b0f93878080b1":[6,0,2,30,161,0],
 "pointer__offset__size_8cpp.html#a7282ccf5ea29c71a118152874a5be786":[6,0,2,30,161,4],
 "pointer__offset__size_8cpp.html#a770efda152b41a4b593de3c1ee31e497":[6,0,2,30,161,1],
-"pointer__offset__size_8cpp.html#aa9f7e803ab78a01445b13077e21d2b4f":[6,0,2,30,161,3],
-"pointer__offset__size_8cpp.html#ac6761f0105fdf4dbf6df843d3e43bc3e":[6,0,2,30,161,11],
-"pointer__offset__size_8cpp.html#ac91c9938f7a0cf1977ee235939e4a5bb":[6,0,2,30,161,5]
+"pointer__offset__size_8cpp.html#aa9f7e803ab78a01445b13077e21d2b4f":[6,0,2,30,161,3]
 };

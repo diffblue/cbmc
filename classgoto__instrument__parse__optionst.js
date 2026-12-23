@@ -9,6 +9,7 @@ var classgoto__instrument__parse__optionst =
     [ "get_goto_program", "classgoto__instrument__parse__optionst.html#a9678503a80fbb133d42af370c48f478c", null ],
     [ "help", "classgoto__instrument__parse__optionst.html#a31d2fa12cad08c7e791d509503123fa9", null ],
     [ "instrument_goto_program", "classgoto__instrument__parse__optionst.html#a43c9c8d025999c4578038501c6d011b5", null ],
+    [ "parse_contract_replacement_options", "classgoto__instrument__parse__optionst.html#a9aa0ddaf2b6378c2b00266e9ecfd6071", null ],
     [ "register_languages", "classgoto__instrument__parse__optionst.html#a0794bec370e42758b4225358ceb271d3", null ],
     [ "function_pointer_removal_done", "classgoto__instrument__parse__optionst.html#a591a4c80e9c1873b8caf4bb36cd0061e", null ],
     [ "goto_model", "classgoto__instrument__parse__optionst.html#a2faba2ccf0daabde929add988f549d88", null ],

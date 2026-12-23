@@ -1,5 +1,6 @@
 var NAVTREEINDEX71 =
 {
+"classvalue__set__fit.html#a1cc32712dfac7900796f5d51534d124a":[5,0,1363,53],
 "classvalue__set__fit.html#a2284926633aacc65430ea36224600c79":[5,0,1363,28],
 "classvalue__set__fit.html#a2b6882585ad137d4f3dc4edfb33c9c58":[5,0,1363,17],
 "classvalue__set__fit.html#a35865f96105ec53cb74f2c7571332851":[5,0,1363,52],
@@ -248,6 +249,5 @@ var NAVTREEINDEX71 =
 "classvariable__sensitivity__domaint.html#ae3aaa412feec37cc0438e19cd057ec62":[5,0,1374,2],
 "classvariable__sensitivity__domaint.html#aedbe5df1af9e464073aa052c81abb30b":[5,0,1374,6],
 "classvariable__sensitivity__domaint.html#af3a6162d575d55e8663bc36b57e1e7cf":[5,0,1374,4],
-"classvariable__sensitivity__object__factoryt.html":[5,0,1375],
-"classvariable__sensitivity__object__factoryt.html#a0e9025635567f868f7033550f93a6057":[5,0,1375,5]
+"classvariable__sensitivity__object__factoryt.html":[5,0,1375]
 };

@@ -1,5 +1,7 @@
 var NAVTREEINDEX114 =
 {
+"graphml_8cpp.html#a68963603fee566e7c0cbf3d49d345c34":[6,0,2,31,0,6],
+"graphml_8cpp.html#a9a63d3f548e1411d5db941065c0c177e":[6,0,2,31,0,0],
 "graphml_8cpp.html#aa9addcd4f6891dc6b115c404feb75685":[6,0,2,31,0,2],
 "graphml_8cpp.html#ab18197bd247fc6133ae5dcfee6c96866":[6,0,2,31,0,3],
 "graphml_8cpp_source.html":[6,0,2,31,0],
@@ -247,7 +249,5 @@ var NAVTREEINDEX114 =
 "instrument__spec__assigns_8h.html#ac8b2e427daf191181f39934e4a9c5a5d":[6,0,2,15,1,12,9],
 "instrument__spec__assigns_8h_source.html":[6,0,2,15,1,12],
 "instrumenter__pensieve_8h.html":[6,0,2,15,2,11],
-"instrumenter__pensieve_8h_source.html":[6,0,2,15,2,11],
-"instrumenter__strategies_8cpp.html":[6,0,2,15,2,12],
-"instrumenter__strategies_8cpp_source.html":[6,0,2,15,2,12]
+"instrumenter__pensieve_8h_source.html":[6,0,2,15,2,11]
 };

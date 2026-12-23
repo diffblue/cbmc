@@ -1,5 +1,6 @@
 var NAVTREEINDEX54 =
 {
+"classprophecy__r__or__w__ok__exprt.html#a97a1ef93900fb264a316b635a334c7db":[5,0,966,1],
 "classprophecy__r__or__w__ok__exprt.html#abbfb8204a306215bb51c86f9788da323":[5,0,966,4],
 "classprophecy__r__or__w__ok__exprt.html#af23c361660128a7269138e6ff0880d02":[5,0,966,8],
 "classprophecy__w__ok__exprt.html":[5,0,967],
@@ -248,6 +249,5 @@ var NAVTREEINDEX54 =
 "classrange__spect.html#ae003a01c2351d2126923036d23dcaf85":[5,0,985,0],
 "classrange__spect.html#aed707c2911ca99545e8edb3a39ce5dc4":[5,0,985,8],
 "classrange__spect.html#aeff8c9f1f910fdaa5845cf8db144cc8d":[5,0,985,6],
-"classrange__spect.html#affbd3091be998acdb737c8ba1715f8b0":[5,0,985,7],
-"classrational__typet.html":[5,0,987]
+"classrange__spect.html#affbd3091be998acdb737c8ba1715f8b0":[5,0,985,7]
 };

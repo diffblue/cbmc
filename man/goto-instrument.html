@@ -1156,6 +1156,23 @@ recursive calls</p>
 <p>instrument dynamic frame condition checks method using <em>fun</em>
 as entry point</p>
 </dd>
+<dt><strong>--always-use-function-contracts</strong></dt>
+<dd>
+<p>with <strong>--dfcc</strong>, replace each reachable callee that has
+a contract with that contract. Callees without contracts, the harness
+and the checked function retain their bodies.</p>
+</dd>
+<dt><strong>--always-require-function-contracts</strong></dt>
+<dd>
+<p>like <strong>--always-use-function-contracts</strong>, but reject
+reachable callees that have a body but no contract.</p>
+</dd>
+<dt><strong>--keep-function-body</strong> <em>fun</em></dt>
+<dd>
+<p>with <strong>--always-use-function-contracts</strong>, retain the
+body of <em>fun</em> (repeatable). Callees of <em>fun</em> are still
+selected.</p>
+</dd>
 </dl>
 </dd>
 </dl>

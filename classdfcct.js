@@ -3,13 +3,16 @@ var classdfcct =
     [ "dfcct", "classdfcct.html#a585b736139571da9310643e8c7379f6a", null ],
     [ "check_numbering", "classdfcct.html#ab5e68bbb5afae82047a347c4b8ccfbf8", null ],
     [ "check_transform_goto_model_preconditions", "classdfcct.html#a866e917d642e523a0efa4019dde9d61e", null ],
+    [ "get_functions_to_keep", "classdfcct.html#a209bec4ead78f8f116f394c111b3390a", null ],
     [ "instrument_harness_function", "classdfcct.html#a1e6ce41e4f34d847b5dddfc8f4bc000a", null ],
     [ "instrument_other_functions", "classdfcct.html#a2388b1d8922bcaea275f2d4e8a941ba4", null ],
     [ "lift_memory_predicates", "classdfcct.html#a691433169b44356d2b9cfa0f29851ec2", null ],
     [ "link_model_and_load_dfcc_library", "classdfcct.html#a4d0fe54b155de5cf38f4bb68f2fa7519", null ],
     [ "partition_function_symbols", "classdfcct.html#af0c627f2fe139353d0f46ed32c981d0c", null ],
     [ "reinitialize_model", "classdfcct.html#a459ee29c5f07446dade2198a23d0493e", null ],
+    [ "select_contract_replacements", "classdfcct.html#a256944219e2599435e005ce2f3b16161", null ],
     [ "transform_goto_model", "classdfcct.html#a9172448269d6c4b47d1ffbcc5cf176f2", null ],
+    [ "warn_if_checked_function_unreachable", "classdfcct.html#a6a4a375a4ed3101c379dc6aa857f0f89", null ],
     [ "wrap_checked_function", "classdfcct.html#a5ffdd30e536eb7ff9e0ec7d760068a19", null ],
     [ "wrap_discovered_function_pointer_contracts", "classdfcct.html#af1a81e2cd30f19d5852e5f84cf726894", null ],
     [ "wrap_replaced_functions", "classdfcct.html#aa9138d7ea308f92ef60dcfd0f2ad1eb8", null ],
@@ -33,5 +36,5 @@ var classdfcct =
     [ "swap_and_wrap", "classdfcct.html#a5b7ad9b33c59871b6124e4ff20867f8b", null ],
     [ "to_check", "classdfcct.html#a72298354086f88a82cb8be16b3d5c6f5", null ],
     [ "to_exclude_from_nondet_static", "classdfcct.html#a47e707c9ff690b90c4cc48c17e4a94ea", null ],
-    [ "to_replace", "classdfcct.html#adc52fa5f0c20e1ae57851937c1b065b7", null ]
+    [ "to_replace", "classdfcct.html#ab906291edee90a9f9264fa6e2d76495b", null ]
 ];
