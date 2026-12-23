@@ -977,6 +977,7 @@ literalt smt2_convt::convert(const exprt &expr)
   out << "\n";
 
   exprt prepared_expr = prepare_for_convert_expr(expr);
+  define_shared_subterms(prepared_expr);
 
   literalt l(no_boolean_variables, false);
   no_boolean_variables++;
@@ -1276,7 +1277,204 @@ void smt2_convt::convert_string_literal(const std::string &s)
   out << '"';
 }
 
+/// Whether \p expr binds variables in its operands.
+bool smt2_convt::is_binder(const exprt &expr)
+{
+  return expr.id() == ID_exists || expr.id() == ID_forall ||
+         expr.id() == ID_lambda || expr.id() == ID_let ||
+         expr.id() == ID_array_comprehension;
+}
+
+/// Whether \ref share_subterms may give \p expr a name. Its sort must be the
+/// one that \ref convert_type prints for its type, it must not be a binder,
+/// and it must have an operand that is printed as more than an identifier or
+/// a constant, so that the name is shorter than the term.
+bool smt2_convt::is_shareable(const exprt &expr)
+{
+  const typet &type = expr.type();
+  const bool printed_sort = type.id() == ID_bool ||
+                            type.id() == ID_unsignedbv ||
+                            type.id() == ID_signedbv || type.id() == ID_bv ||
+                            (type.id() == ID_array && use_array_theory(expr));
+  if(
+    !printed_sort || is_zero_width(type, ns) || is_binder(expr) ||
+    expr.id() == ID_array_of || expr.id() == ID_array ||
+    expr.id() == ID_string_constant)
+  {
+    return false;
+  }
+  for(const auto &op : expr.operands())
+  {
+    if(!op.operands().empty() && !is_printed_as_identifier(op))
+      return true;
+  }
+  return false;
+}
+
+/// Whether \ref convert_expr prints \p expr as an identifier that
+/// \ref find_symbols has defined, e.g., array.<k> for an array constructor,
+/// rather than by its operands.
+bool smt2_convt::is_printed_as_identifier(const exprt &expr) const
+{
+  const bool may_be_defined =
+    expr.id() == ID_array || expr.id() == ID_array_of ||
+    expr.id() == ID_string_constant ||
+    (expr.id() == ID_typecast && expr.type().id() == ID_bv &&
+     to_typecast_expr(expr).op().type().id() == ID_floatbv);
+  return may_be_defined &&
+         defined_expressions.find(expr) != defined_expressions.end();
+}
+
+/// Print `(define-fun share.<k> () sort term)` for \p expr, and record the
+/// name. A name that is already an identifier is skipped.
+void smt2_convt::define_shared_subterm(const exprt &expr)
+{
+  std::string identifier;
+  do
+  {
+    identifier =
+      convert_identifier("share." + std::to_string(next_shared_name++));
+  } while(smt2_identifiers.find(identifier) != smt2_identifiers.end());
+
+  out << "(define-fun " << identifier << " () ";
+  convert_type(expr.type());
+  out << ' ';
+  convert_expr(expr);
+  out << ")\n";
+  shared_names.emplace(expr, identifier);
+}
+
+/// If \ref share_subterms is set, give names to subterms of \p root, and
+/// print their definitions. Must be called at the top level, before the
+/// command that prints \p root.
+///
+/// A shareable subterm, including \p root itself, is given a name if the
+/// command, with the definitions it writes, would print it at least twice, or
+/// if an earlier command printed it. Nothing under a binder is visited, and
+/// terms that already have a name are printed by it.
+void smt2_convt::define_shared_subterms(const exprt &root)
+{
+  if(!share_subterms)
+    return;
+
+  struct nodet
+  {
+    const exprt *expr;
+    // the nodes among the operands, with repetitions
+    std::vector<std::size_t> operands;
+    // how often the command, with the definitions it writes, prints the node
+    std::size_t times = 0;
+    bool named = false;
+  };
+
+  // The subterms that are printed in full: compound, not under a binder, and
+  // without a name. Equal subterms are one entry, also when they are
+  // different nodes, in post-order.
+  std::vector<nodet> nodes;
+  std::unordered_map<exprt, std::size_t, irep_hash> index;
+  const auto printed_in_full = [this](const exprt &expr)
+  {
+    return !expr.operands().empty() && !is_binder(expr) &&
+           !is_printed_as_identifier(expr) &&
+           shared_names.find(expr) == shared_names.end();
+  };
+
+  if(!printed_in_full(root))
+    return;
+
+  // a node, and whether its operands have been visited
+  std::vector<std::pair<const exprt *, bool>> stack{{&root, false}};
+  while(!stack.empty())
+  {
+    const auto [expr, operands_done] = stack.back();
+    stack.pop_back();
+    if(operands_done)
+    {
+      nodet node{expr, {}};
+      for(const auto &op : expr->operands())
+      {
+        const auto found = index.find(op);
+        if(found != index.end())
+        {
+          // operands are done before their parent, as the expression is
+          // acyclic
+          INVARIANT(found->second != std::size_t(-1), "operand is done");
+          node.operands.push_back(found->second);
+        }
+      }
+      index[*expr] = nodes.size();
+      nodes.push_back(std::move(node));
+    }
+    else if(index.find(*expr) == index.end())
+    {
+      // Mark the subterm as visited, with a placeholder that is replaced
+      // once its operands are done.
+      index.emplace(*expr, std::size_t(-1));
+      stack.push_back({expr, true});
+      for(const auto &op : expr->operands())
+      {
+        if(printed_in_full(op) && index.find(op) == index.end())
+          stack.push_back({&op, false});
+      }
+    }
+  }
+
+  // From the root down, parents before their operands: decide which nodes
+  // get a name, and count how often each node is printed. The root is the
+  // last node.
+  nodes.back().times = 1;
+  for(std::size_t i = nodes.size(); i-- > 0;)
+  {
+    nodet &node = nodes[i];
+    const bool printed_before =
+      printed_subterms.find(*node.expr) != printed_subterms.end();
+    if(is_shareable(*node.expr))
+    {
+      node.named = node.times >= 2 || printed_before;
+      if(!printed_before)
+        printed_subterms.insert(*node.expr);
+    }
+    // a node with a name is printed once, in its definition
+    const std::size_t times = node.named ? 1 : node.times;
+    for(const std::size_t op : node.operands)
+      nodes[op].times += times;
+  }
+
+  // Inside out, so that a definition only uses names defined before it.
+  for(const nodet &node : nodes)
+  {
+    if(node.named && shared_names.find(*node.expr) == shared_names.end())
+      define_shared_subterm(*node.expr);
+  }
+}
+
 void smt2_convt::convert_expr(const exprt &expr)
+{
+  // A name is not used under a binder, where the term it stands for may
+  // mean something else.
+  if(
+    !shared_names.empty() && binder_depth == 0 &&
+    find_symbols_quantifier_depth == 0)
+  {
+    const auto found = shared_names.find(expr);
+    if(found != shared_names.end())
+    {
+      out << found->second;
+      return;
+    }
+  }
+
+  if(share_subterms && is_binder(expr))
+  {
+    ++binder_depth;
+    convert_expr_node(expr);
+    --binder_depth;
+  }
+  else
+    convert_expr_node(expr);
+}
+
+void smt2_convt::convert_expr_node(const exprt &expr)
 {
   // try hash table first
   auto converter_result = converters.find(expr.id());
@@ -5766,6 +5964,7 @@ void smt2_convt::set_to(const exprt &expr, bool value)
 
         find_symbols(id_entry.first->second.type);
         exprt prepared_rhs = prepare_for_convert_expr(equal_expr.rhs());
+        define_shared_subterms(prepared_rhs);
 
         std::string smt2_identifier=convert_identifier(identifier);
         smt2_identifiers.insert(smt2_identifier);
@@ -5859,6 +6058,12 @@ void smt2_convt::set_to(const exprt &expr, bool value)
   }
 
   exprt prepared_expr = prepare_for_convert_expr(expr);
+  if(
+    share_subterms &&
+    defined_expressions.find(expr) == defined_expressions.end())
+  {
+    define_shared_subterms(prepared_expr);
+  }
 
 #if 0
   out << "; CONV: "
@@ -6215,6 +6420,7 @@ void smt2_convt::find_symbols_uncached(const exprt &expr)
           out << "(assert (forall ((i ";
           convert_type(array_type.index_type());
           out << ")) (= (select " << id << " i) ";
+          ++binder_depth;
           if(array_type.element_type().id() == ID_bool && !use_array_of_bool)
           {
             out << "(ite ";
@@ -6225,6 +6431,7 @@ void smt2_convt::find_symbols_uncached(const exprt &expr)
           {
             convert_expr(array_of.what());
           }
+          --binder_depth;
           out << ")))\n";
         }
 
@@ -6250,6 +6457,7 @@ void smt2_convt::find_symbols_uncached(const exprt &expr)
 
         out << "; the following is a substitute for lambda i . x(i)\n";
         out << "; universally quantified initialization of the array\n";
+        ++binder_depth;
         out << "(assert (forall ((";
         convert_expr(array_comprehension.arg());
         out << " ";
@@ -6275,6 +6483,7 @@ void smt2_convt::find_symbols_uncached(const exprt &expr)
           convert_expr(array_comprehension.body());
         }
         out << "))))\n";
+        --binder_depth;
 
         defined_expressions[expr] = id;
       }
@@ -6296,6 +6505,8 @@ void smt2_convt::find_symbols_uncached(const exprt &expr)
       {
         for(std::size_t i = 0; i < expr.operands().size(); i++)
         {
+          if(find_symbols_quantifier_depth == 0)
+            define_shared_subterms(expr.operands()[i]);
           out << "(assert (= (select " << id << " ";
           convert_expr(from_integer(i, array_type.index_type()));
           out << ") "; // select
@@ -6418,7 +6629,10 @@ void smt2_convt::find_symbols_uncached(const exprt &expr)
       tmp2=letify(tmp2);
       CHECK_RETURN(!tmp2.is_nil());
 
+      // the parameters of the function are bound in its body
+      ++binder_depth;
       convert_expr(tmp2);
+      --binder_depth;
 
       out << ")\n"; // define-fun
     }
