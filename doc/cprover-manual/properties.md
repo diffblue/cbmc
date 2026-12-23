@@ -67,6 +67,22 @@ of the Eclipse plugin can step through these counterexamples in a way
 that is similar to debugging programs. The installation of this plugin
 is explained [here](http://www.cprover.org/eclipse-plugin/).
 
+## Controlling the plain-text property report
+
+By default, CBMC's plain-text report lists every property and its status.
+`--hide-passing-properties` lists only properties that did not pass, then
+summarizes the omitted passing properties by source and property class.
+
+`--hide-passing-library-properties` omits only passing properties from CBMC's
+built-in library. Its summary groups those properties by library entry and
+property class. Properties instantiated from built-in preconditions at user
+call sites have user-code locations and remain listed. The broader
+`--hide-passing-properties` option implies this option.
+
+These options change only the plain-text property rows. Every property is still
+checked and counted, and the failed-property count, verdict, exit code, JSON
+output and XML output are unchanged.
+
 ## Using goto-instrument
 
 The goto-instrument static analyzer operates on goto-binaries, which is
