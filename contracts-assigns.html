@@ -446,7 +446,7 @@ Contract Replacement</h2>
 <div class="ttc" id="acprover__builtin__headers_8h_html_ae5af07e274b573cd0f23ffb9d332bef2"><div class="ttname"><a href="cprover__builtin__headers_8h.html#ae5af07e274b573cd0f23ffb9d332bef2">__CPROVER_assume</a></div><div class="ttdeci">void __CPROVER_assume(__CPROVER_bool assumption)</div></div>
 </div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md71"></a>
 Loop Assigns Inference</h1>
-<p>When loop invariant clauses are specified but loop assigns are not, CBMC will infer loop assigns clauses and use them to apply loop contracts. The idea of the inference is to include all the left hand side of assignments in the loop.</p>
+<p>When loop invariant clauses are specified but loop assigns are not, CBMC will infer loop assigns clauses and use them to apply loop contracts. The idea of the inference is to include all the left hand side of assignments in the loop. An empty assigns clause <span class="tt">__CPROVER_assigns()</span> is not a missing one: it specifies that the loop assigns nothing, and no assigns targets are inferred for that loop.</p>
 <p>For example, in the loop in the following function, we assume that only the loop invariant <span class="tt">i &lt;= SIZE</span> is specified. Then CBMC will infer loop assigns targets <span class="tt">i</span>, <span class="tt">j</span> and <span class="tt">__CPROVER_object_whole(b)</span> for the loop.</p>
 <div class="fragment"><div class="line">int j;</div>
 <div class="line"> </div>

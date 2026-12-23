@@ -111,11 +111,12 @@ $(function(){initNavTree('dfcc__cfg__info_8cpp.html','',''); });
 <code>#include &quot;<a class="el" href="dfcc__loop__tags_8h_source.html">dfcc_loop_tags.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="dfcc__root__object_8h_source.html">dfcc_root_object.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="dfcc__utils_8h_source.html">dfcc_utils.h</a>&quot;</code><br />
+<code>#include &lt;optional&gt;</code><br />
 </div><div class="textblock"><div id="dynsection-0" onclick="return dynsection.toggleVisibility(this)" class="dynheader closed" style="cursor:pointer;"><span class="dynarrow"><span class="arrowhead closed"></span></span>Include dependency graph for dfcc_cfg_info.cpp:</div>
 <div id="dynsection-0-summary" class="dynsummary" style="display:block;">
 </div>
 <div id="dynsection-0-content" class="dyncontent" style="display:none;">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="dfcc__cfg__info_8cpp__incl.svg" width="2539" height="898"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="dfcc__cfg__info_8cpp__incl.svg" width="2695" height="898"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div>
 <p><a href="dfcc__cfg__info_8cpp_source.html">Go to the source code of this file.</a></p>
@@ -128,6 +129,8 @@ Classes</h2></td></tr>
 Functions</h2></td></tr>
 <tr class="memitem:a3e3943ae13b1de2bb10d2cc608a27061" id="r_a3e3943ae13b1de2bb10d2cc608a27061"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3e3943ae13b1de2bb10d2cc608a27061">has_contract</a> (const <a class="el" href="classgoto__programt.html#a4fbd003af91fdc813da302d90a00513d">goto_programt::const_targett</a> &amp;latch_target, const bool check_side_effect)</td></tr>
 <tr class="memdesc:a3e3943ae13b1de2bb10d2cc608a27061"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns true iff some contract clause expression is attached to the latch condition of this loop.  <br /></td></tr>
+<tr class="memitem:a997feea746b46e49300f7b671bb86d30" id="r_a997feea746b46e49300f7b671bb86d30"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a997feea746b46e49300f7b671bb86d30">uses_inferred_assigns</a> (const <a class="el" href="classgoto__programt.html#a4fbd003af91fdc813da302d90a00513d">goto_programt::const_targett</a> &amp;latch_target, const bool check_side_effect)</td></tr>
+<tr class="memdesc:a997feea746b46e49300f7b671bb86d30"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns true iff the contract of this loop takes its assigns targets from the loop assigns inference: the loop has an invariant or a decreases clause but no assigns clause.  <br /></td></tr>
 <tr class="memitem:acf6116847d8fba33128aff0fe60a98cc" id="r_acf6116847d8fba33128aff0fe60a98cc"><td class="memItemLeft" align="right" valign="top">static std::optional&lt; <a class="el" href="classgoto__programt.html#a482e1655ec4a9670ab70f49c0cfb4b09">goto_programt::targett</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acf6116847d8fba33128aff0fe60a98cc">check_has_contract_rec</a> (const <a class="el" href="dfcc__loop__nesting__graph_8h.html#ab94d6337ec6dcbe3fa7c61ae54045ca2">dfcc_loop_nesting_grapht</a> &amp;loop_nesting_graph, const std::size_t loop_idx, const bool must_have_contract, const bool check_side_effect)</td></tr>
 <tr class="memitem:a4a8a160871cea6d61d65a1f0a593ca20" id="r_a4a8a160871cea6d61d65a1f0a593ca20"><td class="memItemLeft" align="right" valign="top">static std::optional&lt; <a class="el" href="classgoto__programt.html#a482e1655ec4a9670ab70f49c0cfb4b09">goto_programt::targett</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4a8a160871cea6d61d65a1f0a593ca20">check_inner_loops_have_contracts</a> (const <a class="el" href="dfcc__loop__nesting__graph_8h.html#ab94d6337ec6dcbe3fa7c61ae54045ca2">dfcc_loop_nesting_grapht</a> &amp;loop_nesting_graph, const bool check_side_effect)</td></tr>
 <tr class="memdesc:a4a8a160871cea6d61d65a1f0a593ca20"><td class="mdescLeft">&#160;</td><td class="mdescRight">Traverses the loop nesting graph from top level loops and checks if all loops nested in loops that have contracts also have contracts.  <br /></td></tr>
@@ -136,9 +139,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a2600a90a8733ffcfba9b351c9cc905f1" id="r_a2600a90a8733ffcfba9b351c9cc905f1"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2600a90a8733ffcfba9b351c9cc905f1">is_assigned</a> (<a class="el" href="classdirtyt.html">dirtyt</a> &amp;dirty, const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;ident, <a class="el" href="havoc__utils_8h.html#a3cb48127eadbd7ae4878b91c91439bee">assignst</a> assigns)</td></tr>
 <tr class="memitem:af48c8f9a856d08023cae9f8f9e2a76c9" id="r_af48c8f9a856d08023cae9f8f9e2a76c9"><td class="memItemLeft" align="right" valign="top">static std::unordered_set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af48c8f9a856d08023cae9f8f9e2a76c9">gen_tracked_set</a> (const std::vector&lt; std::size_t &gt; &amp;inner_loops_ids, const std::unordered_set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt; &amp;locals, <a class="el" href="classdirtyt.html">dirtyt</a> &amp;dirty, const std::map&lt; std::size_t, <a class="el" href="classdfcc__loop__infot.html">dfcc_loop_infot</a> &gt; &amp;loop_info_map)</td></tr>
 <tr class="memdesc:af48c8f9a856d08023cae9f8f9e2a76c9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute subset of locals that must be tracked in the loop's write set.  <br /></td></tr>
-<tr class="memitem:a7382c039086a37ad48ab9e83d9264d52" id="r_a7382c039086a37ad48ab9e83d9264d52"><td class="memItemLeft" align="right" valign="top">static struct <a class="el" href="structcontract__clausest.html">contract_clausest</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7382c039086a37ad48ab9e83d9264d52">default_loop_contract_clauses</a> (const <a class="el" href="dfcc__loop__nesting__graph_8h.html#ab94d6337ec6dcbe3fa7c61ae54045ca2">dfcc_loop_nesting_grapht</a> &amp;loop_nesting_graph, const std::size_t loop_id, const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;function_id, const <a class="el" href="havoc__utils_8h.html#a3cb48127eadbd7ae4878b91c91439bee">assignst</a> &amp;inferred_assigns, const bool check_side_effect, <a class="el" href="classmessage__handlert.html">message_handlert</a> &amp;message_handler, const <a class="el" href="classnamespacet.html">namespacet</a> &amp;ns)</td></tr>
-<tr class="memdesc:a7382c039086a37ad48ab9e83d9264d52"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generate defaults for all contract clauses of the loop with ID <span class="tt">loop_id</span> if at least one type of clause is defined.  <br /></td></tr>
-<tr class="memitem:a9dde09222d4507f7d8624d193ce71136" id="r_a9dde09222d4507f7d8624d193ce71136"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classdfcc__loop__infot.html">dfcc_loop_infot</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9dde09222d4507f7d8624d193ce71136">gen_dfcc_loop_info</a> (const <a class="el" href="dfcc__loop__nesting__graph_8h.html#ab94d6337ec6dcbe3fa7c61ae54045ca2">dfcc_loop_nesting_grapht</a> &amp;loop_nesting_graph, const std::size_t loop_id, const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;function_id, <a class="el" href="classgoto__functiont.html">goto_functiont</a> &amp;goto_function, const std::map&lt; std::size_t, <a class="el" href="classdfcc__loop__infot.html">dfcc_loop_infot</a> &gt; &amp;loop_info_map, <a class="el" href="classdirtyt.html">dirtyt</a> &amp;dirty, const <a class="el" href="havoc__utils_8h.html#a3cb48127eadbd7ae4878b91c91439bee">assignst</a> &amp;inferred_assigns, const bool check_side_effect, <a class="el" href="classmessage__handlert.html">message_handlert</a> &amp;message_handler, <a class="el" href="classdfcc__libraryt.html">dfcc_libraryt</a> &amp;library, <a class="el" href="classsymbol__table__baset.html">symbol_table_baset</a> &amp;symbol_table)</td></tr>
+<tr class="memitem:a6e3bab12f70fd4e36c82283d2404e591" id="r_a6e3bab12f70fd4e36c82283d2404e591"><td class="memItemLeft" align="right" valign="top">static struct <a class="el" href="structcontract__clausest.html">contract_clausest</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6e3bab12f70fd4e36c82283d2404e591">default_loop_contract_clauses</a> (const <a class="el" href="dfcc__loop__nesting__graph_8h.html#ab94d6337ec6dcbe3fa7c61ae54045ca2">dfcc_loop_nesting_grapht</a> &amp;loop_nesting_graph, const std::size_t loop_id, const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;function_id, const std::optional&lt; <a class="el" href="havoc__utils_8h.html#a3cb48127eadbd7ae4878b91c91439bee">assignst</a> &gt; &amp;inferred_assigns, const bool check_side_effect, <a class="el" href="classmessage__handlert.html">message_handlert</a> &amp;message_handler, const <a class="el" href="classnamespacet.html">namespacet</a> &amp;ns)</td></tr>
+<tr class="memdesc:a6e3bab12f70fd4e36c82283d2404e591"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generate defaults for all contract clauses of the loop with ID <span class="tt">loop_id</span> if at least one type of clause is defined.  <br /></td></tr>
+<tr class="memitem:a6d39ca8b529e85f10112af38ace9f5d8" id="r_a6d39ca8b529e85f10112af38ace9f5d8"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classdfcc__loop__infot.html">dfcc_loop_infot</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6d39ca8b529e85f10112af38ace9f5d8">gen_dfcc_loop_info</a> (const <a class="el" href="dfcc__loop__nesting__graph_8h.html#ab94d6337ec6dcbe3fa7c61ae54045ca2">dfcc_loop_nesting_grapht</a> &amp;loop_nesting_graph, const std::size_t loop_id, const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;function_id, <a class="el" href="classgoto__functiont.html">goto_functiont</a> &amp;goto_function, const std::map&lt; std::size_t, <a class="el" href="classdfcc__loop__infot.html">dfcc_loop_infot</a> &gt; &amp;loop_info_map, <a class="el" href="classdirtyt.html">dirtyt</a> &amp;dirty, const std::optional&lt; <a class="el" href="havoc__utils_8h.html#a3cb48127eadbd7ae4878b91c91439bee">assignst</a> &gt; &amp;inferred_assigns, const bool check_side_effect, <a class="el" href="classmessage__handlert.html">message_handlert</a> &amp;message_handler, <a class="el" href="classdfcc__libraryt.html">dfcc_libraryt</a> &amp;library, <a class="el" href="classsymbol__table__baset.html">symbol_table_baset</a> &amp;symbol_table)</td></tr>
 <tr class="memitem:a543b07008907c0cea0f320c3862656aa" id="r_a543b07008907c0cea0f320c3862656aa"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a543b07008907c0cea0f320c3862656aa">must_check_lhs_from_local_and_tracked</a> (const <a class="el" href="classexprt.html">exprt</a> &amp;lhs, const std::unordered_set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt; &amp;local, const std::unordered_set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt; &amp;tracked)</td></tr>
 <tr class="memdesc:a543b07008907c0cea0f320c3862656aa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns true if the lhs to an assignment must be checked against its write set.  <br /></td></tr>
 </table>
@@ -180,7 +183,7 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00134">134</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00151">151</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
 
 </div>
 </div>
@@ -214,12 +217,12 @@ Functions</h2></td></tr>
 <p>Traverses the loop nesting graph from top level loops and checks if all loops nested in loops that have contracts also have contracts. </p>
 <p>Return the head of the first offending loop if it exists, nothing otherwise. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00160">160</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00177">177</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
 
 </div>
 </div>
-<a id="a7382c039086a37ad48ab9e83d9264d52" name="a7382c039086a37ad48ab9e83d9264d52"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7382c039086a37ad48ab9e83d9264d52">&#9670;&#160;</a></span>default_loop_contract_clauses()</h2>
+<a id="a6e3bab12f70fd4e36c82283d2404e591" name="a6e3bab12f70fd4e36c82283d2404e591"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6e3bab12f70fd4e36c82283d2404e591">&#9670;&#160;</a></span>default_loop_contract_clauses()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -245,7 +248,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="havoc__utils_8h.html#a3cb48127eadbd7ae4878b91c91439bee">assignst</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>inferred_assigns</em></span>, </td>
+          <td class="paramtype">const std::optional&lt; <a class="el" href="havoc__utils_8h.html#a3cb48127eadbd7ae4878b91c91439bee">assignst</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>inferred_assigns</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -271,13 +274,14 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Generate defaults for all contract clauses of the loop with ID <span class="tt">loop_id</span> if at least one type of clause is defined. </p>
+<p><code class="param">inferred_assigns</code> are the inferred assigns targets of the loop, if the inference ran. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00311">311</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00329">329</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
 
 </div>
 </div>
-<a id="a9dde09222d4507f7d8624d193ce71136" name="a9dde09222d4507f7d8624d193ce71136"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9dde09222d4507f7d8624d193ce71136">&#9670;&#160;</a></span>gen_dfcc_loop_info()</h2>
+<a id="a6d39ca8b529e85f10112af38ace9f5d8" name="a6d39ca8b529e85f10112af38ace9f5d8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6d39ca8b529e85f10112af38ace9f5d8">&#9670;&#160;</a></span>gen_dfcc_loop_info()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -318,7 +322,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="havoc__utils_8h.html#a3cb48127eadbd7ae4878b91c91439bee">assignst</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>inferred_assigns</em></span>, </td>
+          <td class="paramtype">const std::optional&lt; <a class="el" href="havoc__utils_8h.html#a3cb48127eadbd7ae4878b91c91439bee">assignst</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>inferred_assigns</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -348,7 +352,7 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00396">396</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00417">417</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
 
 </div>
 </div>
@@ -392,7 +396,7 @@ Functions</h2></td></tr>
 <p>Compute subset of locals that must be tracked in the loop's write set. </p>
 <p>A local must be tracked if it is dirty or if it may be assigned by one of the inner loops. To understand why, just consider what would happen in this situation: The loop-local must be declared in the assigns clause of the inner loop otherwise assigns clause checking for the inner loop would fail (from the point of view of the inner loop, that variable is non-local). Since write sets inclusion checks are performed between a loop and its immediately inner loops, if a loop-local variable that's dirty or that is assigned by an inner loop is not tracked in the loop's write set the inclusion check between the loop write set and inner loop would fail, because the inner loop contains a location that cannot be found in the outer loop's write set. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00272">272</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00289">289</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
 
 </div>
 </div>
@@ -425,7 +429,7 @@ Functions</h2></td></tr>
 
 <p>Returns true iff some contract clause expression is attached to the latch condition of this loop. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00031">31</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00033">33</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
 
 </div>
 </div>
@@ -461,7 +465,7 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00231">231</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00248">248</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
 
 </div>
 </div>
@@ -500,7 +504,7 @@ Functions</h2></td></tr>
 <p>Returns true if the lhs to an assignment must be checked against its write set. </p>
 <p>The set of locally declared identifiers and the subset of that that are tracked explicitly in the write set are used to make the decision. See comments inside the function for explanations. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00811">811</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00857">857</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
 
 </div>
 </div>
@@ -533,7 +537,41 @@ Functions</h2></td></tr>
 
 <p>Tags instructions of loops found in <code class="param">loop_nesting_graph</code> with the loop identifier of the innermost loop it belongs to, and the loop instruction type : head, body, exiting or latch. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00180">180</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00197">197</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a997feea746b46e49300f7b671bb86d30" name="a997feea746b46e49300f7b671bb86d30"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a997feea746b46e49300f7b671bb86d30">&#9670;&#160;</a></span>uses_inferred_assigns()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool uses_inferred_assigns </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classgoto__programt.html#a4fbd003af91fdc813da302d90a00513d">goto_programt::const_targett</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>latch_target</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const bool</td>          <td class="paramname"><span class="paramname"><em>check_side_effect</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns true iff the contract of this loop takes its assigns targets from the loop assigns inference: the loop has an invariant or a decreases clause but no assigns clause. </p>
+<p>An empty assigns clause <span class="tt">__CPROVER_assigns()</span> is not a missing one: it gives the loop an empty frame. Both default_loop_contract_clauses, which uses the inferred targets, and the <a class="el" href="classdfcc__cfg__infot.html" title="Computes natural loops, enforces normal form conditions, computes the nesting graph,...">dfcc_cfg_infot</a> constructor, which runs the inference only if some loop needs it, decide with this predicate. </p>
+
+<p class="definition">Definition at line <a class="el" href="dfcc__cfg__info_8cpp_source.html#l00049">49</a> of file <a class="el" href="dfcc__cfg__info_8cpp_source.html">dfcc_cfg_info.cpp</a>.</p>
 
 </div>
 </div>

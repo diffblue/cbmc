@@ -1,5 +1,6 @@
 var NAVTREEINDEX145 =
 {
+"structjava__bytecode__language__optionst.html#a79cf08bfda727645f534288a8a4b2b62":[5,0,711,17],
 "structjava__bytecode__language__optionst.html#a8f2945787a3267d58ac3de7041ed041b":[5,0,711,19],
 "structjava__bytecode__language__optionst.html#a9047cc7d6da45ae46516b25ab8cb35bf":[5,0,711,4],
 "structjava__bytecode__language__optionst.html#aa8af0889af01cac60ef391c177ae8c81":[5,0,711,6],
@@ -248,6 +249,5 @@ var NAVTREEINDEX145 =
 "structlocal__bitvector__analysist_1_1flagst.html#a74cebbd0c6d510bf75399bdee36569c6":[5,0,792,0,4],
 "structlocal__bitvector__analysist_1_1flagst.html#a76c6b4e03b6fb8daa13604fca8c00cfe":[5,0,792,0,0],
 "structlocal__bitvector__analysist_1_1flagst.html#a76c6b4e03b6fb8daa13604fca8c00cfea1f07d07b135733df023137caaafe72c9":[5,0,792,0,0,1],
-"structlocal__bitvector__analysist_1_1flagst.html#a76c6b4e03b6fb8daa13604fca8c00cfea5740e686246fa51fc53c582ea84f209b":[5,0,792,0,0,6],
-"structlocal__bitvector__analysist_1_1flagst.html#a76c6b4e03b6fb8daa13604fca8c00cfea7947da25defbd7658254dee386020851":[5,0,792,0,0,0]
+"structlocal__bitvector__analysist_1_1flagst.html#a76c6b4e03b6fb8daa13604fca8c00cfea5740e686246fa51fc53c582ea84f209b":[5,0,792,0,0,6]
 };

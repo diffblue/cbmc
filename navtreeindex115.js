@@ -1,5 +1,6 @@
 var NAVTREEINDEX115 =
 {
+"instrumenter__pensieve_8h_source.html":[6,0,2,15,2,11],
 "instrumenter__strategies_8cpp.html":[6,0,2,15,2,12],
 "instrumenter__strategies_8cpp_source.html":[6,0,2,15,2,12],
 "integer__interval_8h.html":[6,0,2,30,89],
@@ -248,6 +249,5 @@ var NAVTREEINDEX115 =
 "irep__ids_8cpp.html#ac0dc1891d23310a88b023bf30cce5287a0a6470821c940dbf9464d85f496e308c":[6,0,2,30,107,6,294],
 "irep__ids_8cpp.html#ac0dc1891d23310a88b023bf30cce5287a0a741950ae4d8243312b1b02aa35aff4":[6,0,2,30,107,6,49],
 "irep__ids_8cpp.html#ac0dc1891d23310a88b023bf30cce5287a0aa1f830de8d1eaeeebf256a9c9d3408":[6,0,2,30,107,6,899],
-"irep__ids_8cpp.html#ac0dc1891d23310a88b023bf30cce5287a0abaae151328e95cadd1c782cdf899ac":[6,0,2,30,107,6,6],
-"irep__ids_8cpp.html#ac0dc1891d23310a88b023bf30cce5287a0ad3d9281e5049580914745723e21cff":[6,0,2,30,107,6,330]
+"irep__ids_8cpp.html#ac0dc1891d23310a88b023bf30cce5287a0abaae151328e95cadd1c782cdf899ac":[6,0,2,30,107,6,6]
 };

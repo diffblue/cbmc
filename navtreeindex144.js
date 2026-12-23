@@ -1,5 +1,6 @@
 var NAVTREEINDEX144 =
 {
+"structgdb__apit_1_1pointer__valuet.html#a22d263c7ea54a329f10beac27185f92e":[5,0,547,1,2],
 "structgdb__apit_1_1pointer__valuet.html#a31043c33bc6dc52f1929818e02ba79be":[5,0,547,1,5],
 "structgdb__apit_1_1pointer__valuet.html#a9b8e0295796fd3320b826d9d9b71d188":[5,0,547,1,1],
 "structgdb__apit_1_1pointer__valuet.html#aabd4146d8301cbb1782e2a1951583d46":[5,0,547,1,3],
@@ -248,6 +249,5 @@ var NAVTREEINDEX144 =
 "structjava__bytecode__language__optionst.html#a49d32bc20a688382cca729df5892f284":[5,0,711,15],
 "structjava__bytecode__language__optionst.html#a50c727ee8995d25b1618a8d0554e1bd4":[5,0,711,7],
 "structjava__bytecode__language__optionst.html#a5fe7c2b15a09425947abfb64d452d243":[5,0,711,12],
-"structjava__bytecode__language__optionst.html#a775163efddaa5612d85a82122ee16888":[5,0,711,9],
-"structjava__bytecode__language__optionst.html#a79cf08bfda727645f534288a8a4b2b62":[5,0,711,17]
+"structjava__bytecode__language__optionst.html#a775163efddaa5612d85a82122ee16888":[5,0,711,9]
 };
