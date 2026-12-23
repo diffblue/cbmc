@@ -1,5 +1,14 @@
 var NAVTREEINDEX145 =
 {
+"structjava__bytecode__language__optionst.html#aa8af0889af01cac60ef391c177ae8c81":[5,0,711,6],
+"structjava__bytecode__language__optionst.html#ab146a65cb9dc67851fc43e88d1d82362":[5,0,711,18],
+"structjava__bytecode__language__optionst.html#ac685028861e4239f3aaffca122d3ac18":[5,0,711,11],
+"structjava__bytecode__language__optionst.html#ad75a452b5e47886bfb1f2ff61b240059":[5,0,711,1],
+"structjava__bytecode__language__optionst.html#ad90cc4ba8d781eb59c2887da5a0c3503":[5,0,711,8],
+"structjava__bytecode__language__optionst.html#ae25d81265eae15c19c67d9088f97e627":[5,0,711,13],
+"structjava__bytecode__language__optionst.html#ae90f7e4c99316b9dfb8e149c9d47caaf":[5,0,711,5],
+"structjava__bytecode__language__optionst.html#afa87a59b9d04da907ee24e0e1f8ab25d":[5,0,711,16],
+"structjava__bytecode__language__optionst.html#afc125427323ad5a306deef440460f74b":[5,0,711,0],
 "structjava__bytecode__parse__treet.html":[5,0,713],
 "structjava__bytecode__parse__treet.html#a1485234c649187d605b15e8eec97b3b7":[5,0,713,14],
 "structjava__bytecode__parse__treet.html#a20bf75a7518d3a9d1f5ad504a7ffc269":[5,0,713,11],
@@ -240,14 +249,5 @@ var NAVTREEINDEX145 =
 "structlocal__bitvector__analysist_1_1flagst.html#a76c6b4e03b6fb8daa13604fca8c00cfea5740e686246fa51fc53c582ea84f209b":[5,0,792,0,0,6],
 "structlocal__bitvector__analysist_1_1flagst.html#a76c6b4e03b6fb8daa13604fca8c00cfea7947da25defbd7658254dee386020851":[5,0,792,0,0,0],
 "structlocal__bitvector__analysist_1_1flagst.html#a76c6b4e03b6fb8daa13604fca8c00cfea96f94db971b915d53e19917acb6dfde1":[5,0,792,0,0,4],
-"structlocal__bitvector__analysist_1_1flagst.html#a76c6b4e03b6fb8daa13604fca8c00cfea988f6bb1dd186b12b2f605b6deefbd73":[5,0,792,0,0,2],
-"structlocal__bitvector__analysist_1_1flagst.html#a76c6b4e03b6fb8daa13604fca8c00cfeaa020f58e028e9e2103d72edd664ff6fd":[5,0,792,0,0,3],
-"structlocal__bitvector__analysist_1_1flagst.html#a76c6b4e03b6fb8daa13604fca8c00cfeac72adbb71fa25164986900c0b98fb3ab":[5,0,792,0,0,7],
-"structlocal__bitvector__analysist_1_1flagst.html#a76c6b4e03b6fb8daa13604fca8c00cfeacb3377ace3923f5ae8d5a0e9c492ee88":[5,0,792,0,0,5],
-"structlocal__bitvector__analysist_1_1flagst.html#a81179add0b9fcaf413ad5514978be8b1":[5,0,792,0,16],
-"structlocal__bitvector__analysist_1_1flagst.html#a8b23e487c2ff09a49761cc81167f6ab3":[5,0,792,0,11],
-"structlocal__bitvector__analysist_1_1flagst.html#aa4cc80b95c5c62bc2fbefb40fcf96a16":[5,0,792,0,9],
-"structlocal__bitvector__analysist_1_1flagst.html#aab36575094f79cfa6e862891a2ff16d4":[5,0,792,0,12],
-"structlocal__bitvector__analysist_1_1flagst.html#ab1a0f55ee40e3de1536df28a2116999c":[5,0,792,0,1],
-"structlocal__bitvector__analysist_1_1flagst.html#abebf1ccf4e34f10294d63549ffceaca7":[5,0,792,0,6]
+"structlocal__bitvector__analysist_1_1flagst.html#a76c6b4e03b6fb8daa13604fca8c00cfea988f6bb1dd186b12b2f605b6deefbd73":[5,0,792,0,0,2]
 };

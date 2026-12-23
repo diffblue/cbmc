@@ -100,19 +100,19 @@ $(function(){initNavTree('contracts-function-pointer-predicates.html','',''); })
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="md__2home_2runner_2work_2cbmc_2cbmc_2src_2goto-instrument_2contracts_2doc_2user_2contracts-function-pointer-predicates"></a></p>
 <p>Back to <a class="el" href="contracts-user.html">Code Contracts User Documentation</a></p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md87"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md88"></a>
 Syntax</h1>
 <p>The function contract language offers the following predicate to specify preconditions and postconditions about function pointers in <em>requires clauses</em> and <em>ensures clauses</em>.</p>
 <div class="fragment"><div class="line"><span class="keywordtype">bool</span> <a class="code hl_function" href="cprover__builtin__headers_8h.html#afb98fc4ff28173835ed64fa8192343d2">__CPROVER_obeys_contract</a>(<span class="keywordtype">void</span> (*f)(<span class="keywordtype">void</span>), <span class="keywordtype">void</span> (*c)(<span class="keywordtype">void</span>));</div>
 <div class="ttc" id="acprover__builtin__headers_8h_html_afb98fc4ff28173835ed64fa8192343d2"><div class="ttname"><a href="cprover__builtin__headers_8h.html#afb98fc4ff28173835ed64fa8192343d2">__CPROVER_obeys_contract</a></div><div class="ttdeci">__CPROVER_bool __CPROVER_obeys_contract(void(*)(void), void(*)(void))</div></div>
 </div><!-- fragment --><p>Informally, this predicate holds iff function pointer <span class="tt">f</span> is known to satisfy contract <span class="tt">c</span>.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md88"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md89"></a>
 Parameters</h2>
 <p>The predicate <span class="tt"><a class="el" href="cprover__builtin__headers_8h.html#afb98fc4ff28173835ed64fa8192343d2">__CPROVER_obeys_contract</a></span> takes two function pointers as arguments. The first function pointer must be an lvalue, the second parameter must be a pointer to a pure contract symbol.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md89"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md90"></a>
 Return Value</h2>
 <p>It returns a <span class="tt">bool</span> value, indicating whether the function pointer is known to satisfy contract <span class="tt">c</span>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md90"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md91"></a>
 Semantics</h1>
 <p>To illustrate the semantics of the predicate, let's consider the example below.</p>
 <p>The <span class="tt">arr_fun_contract</span> specifies the class of functions that take a non-<span class="tt">NULL</span> array <span class="tt">arr</span> of size <span class="tt">size</span> as input and initialise its first element to zero.</p>
@@ -156,7 +156,7 @@ Semantics</h1>
 <div class="line">}</div>
 <div class="ttc" id="acprover__builtin__headers_8h_html_ad4e9673ed79a6d8ff4af6cf12d95c29f"><div class="ttname"><a href="cprover__builtin__headers_8h.html#ad4e9673ed79a6d8ff4af6cf12d95c29f">__CPROVER_is_fresh</a></div><div class="ttdeci">__CPROVER_bool __CPROVER_is_fresh(const void *mem, __CPROVER_size_t size)</div></div>
 <div class="ttc" id="aexample_8cpp_html_ae66f6b31b5ad750f1fe042a706a4e3d4"><div class="ttname"><a href="example_8cpp.html#ae66f6b31b5ad750f1fe042a706a4e3d4">main</a></div><div class="ttdeci">int main()</div><div class="ttdef"><b>Definition</b> <a href="example_8cpp_source.html#l00018">example.cpp:18</a></div></div>
-</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md91"></a>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md92"></a>
 Enforcement</h2>
 <p>To check that <span class="tt">foo</span> satisfies its contract, we compile, instrument and analyse the program as follows:</p>
 <div class="fragment"><div class="line">goto-cc fptr.c</div>
@@ -183,7 +183,7 @@ Enforcement</h2>
 <div class="line"> </div>
 <div class="line">** 0 of 72 failed (1 iterations)</div>
 <div class="line">VERIFICATION SUCCESSFUL</div>
-</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md92"></a>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md93"></a>
 Replacement</h2>
 <p>Let's now consider an extended example with two new functions:</p><ul>
 <li>The function <span class="tt">get_arr_fun</span> returns a pointer to a function satisfying <span class="tt">arr_fun_contract</span>;</li>
@@ -278,7 +278,7 @@ Replacement</h2>
 <div class="line">** 0 of 80 failed (1 iterations)</div>
 <div class="line">VERIFICATION SUCCESSFUL</div>
 </div><!-- fragment --><p>Proving that <span class="tt">bar</span> satisfies its contract.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md93"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md94"></a>
 Additional Resources</h1>
 <ul>
 <li><a class="el" href="contracts-functions.html">Function Contracts</a><ul>

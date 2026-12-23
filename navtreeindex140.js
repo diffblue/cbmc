@@ -1,5 +1,14 @@
 var NAVTREEINDEX140 =
 {
+"string__instrumentation_8h_source.html":[6,0,2,1,1,22],
+"string__refinement_8cpp.html":[6,0,2,27,10,30],
+"string__refinement_8cpp.html#a01af496995e4473ade1505ec78db6fc1":[6,0,2,27,10,30,18],
+"string__refinement_8cpp.html#a0781922cc5aa65dddef7d7b466a89375":[6,0,2,27,10,30,28],
+"string__refinement_8cpp.html#a0e03ce13d9c646a358ddb197f2d5fe9c":[6,0,2,27,10,30,21],
+"string__refinement_8cpp.html#a0e73fabc25ec14162a8a5302766081d1":[6,0,2,27,10,30,27],
+"string__refinement_8cpp.html#a129aff44f6131c8a0e2ac21ee44eb5cd":[6,0,2,27,10,30,36],
+"string__refinement_8cpp.html#a1774a3ebadfeedab5f3bef7836b67119":[6,0,2,27,10,30,8],
+"string__refinement_8cpp.html#a328b5b84b55d64e104c2310951efc622":[6,0,2,27,10,30,34],
 "string__refinement_8cpp.html#a3721dd8d00b760e5f30fdff62604fa9f":[6,0,2,27,10,30,30],
 "string__refinement_8cpp.html#a3bc8b23573f6ea21b43715c62b7a7593":[6,0,2,27,10,30,16],
 "string__refinement_8cpp.html#a3bf58cc244529e0d571be73b493ceddc":[6,0,2,27,10,30,7],
@@ -240,14 +249,5 @@ var NAVTREEINDEX140 =
 "structabstract__object__statisticst.html#ae33014307e2687422fafbf52daf56a9f":[5,0,27,5],
 "structabstract__object__statisticst.html#ae40dc60ba4545c13c9142418fb5573ec":[5,0,27,3],
 "structabstract__objectt_1_1abstract__object__visitort.html":[5,0,28,1],
-"structabstract__objectt_1_1abstract__object__visitort.html#a4205d30d931cec63a5527ca7c7625c5e":[5,0,28,1,0],
-"structabstract__objectt_1_1combine__result.html":[5,0,28,0],
-"structabstract__objectt_1_1combine__result.html#a497fd14e8a70ee156d8364d715db87b7":[5,0,28,0,1],
-"structabstract__objectt_1_1combine__result.html#ae102a2c90d8a35057df5bb33ec7d3010":[5,0,28,0,0],
-"structacceleration__utilst_1_1polynomial__array__assignmentt.html":[5,0,34,0],
-"structacceleration__utilst_1_1polynomial__array__assignmentt.html#a045175cf80841296c7f1dd59adac9a67":[5,0,34,0,1],
-"structacceleration__utilst_1_1polynomial__array__assignmentt.html#ad142a41da6e8b9dfd4c00c09898ecdf0":[5,0,34,0,2],
-"structacceleration__utilst_1_1polynomial__array__assignmentt.html#ad8bcc3f36434c07cb6ebc14928afc04c":[5,0,34,0,0],
-"structai__history__baset_1_1compare__historyt.html":[5,0,45,0],
-"structai__history__baset_1_1compare__historyt.html#ac94d6d9e414fc981fd51b397cfb56376":[5,0,45,0,0]
+"structabstract__objectt_1_1abstract__object__visitort.html#a4205d30d931cec63a5527ca7c7625c5e":[5,0,28,1,0]
 };

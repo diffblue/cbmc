@@ -1,6 +1,6 @@
 var classdfcc__loop__infot =
 [
-    [ "dfcc_loop_infot", "classdfcc__loop__infot.html#a77e91aa579706d1e573f32d47853d9cd", null ],
+    [ "dfcc_loop_infot", "classdfcc__loop__infot.html#a1d6b3cddb274f95df60836c738288d84", null ],
     [ "find_head", "classdfcc__loop__infot.html#aa33706ca5140110a67ef728b64907b99", null ],
     [ "find_latch", "classdfcc__loop__infot.html#a6087f22d5994fb83a905b860253ff870", null ],
     [ "must_skip", "classdfcc__loop__infot.html#a883325bd8bdb8e801eddb69df8171b04", null ],
@@ -15,5 +15,6 @@ var classdfcc__loop__infot =
     [ "loop_id", "classdfcc__loop__infot.html#a79a6c6438212e353d75f1bd42ac47dbd", null ],
     [ "outer_loops", "classdfcc__loop__infot.html#a969764d25220e5aac4a7403a136893fc", null ],
     [ "tracked", "classdfcc__loop__infot.html#a708e8042689482778f323a086fe4a700", null ],
+    [ "tracked_declared_outside", "classdfcc__loop__infot.html#ae0e5b023f37252bf7e2b823d1b79461b", null ],
     [ "write_set_var", "classdfcc__loop__infot.html#ae15aef75618623021f681ab2f31c25cc", null ]
 ];

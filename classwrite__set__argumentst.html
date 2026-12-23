@@ -143,7 +143,7 @@ Private Attributes</h2></td></tr>
 <div class="textblock"><p>DFCC instruments one function at a time: it adds the write set as the first parameter of the function (see <a class="el" href="structdfcc__utilst.html#ab991d0556f4491f44d7f31245e4464f0" title="Adds the given symbol as parameter to the function symbol&#39;s code_type.">dfcc_utilst::add_parameter</a>), and as the first argument of the calls in its body of the functions it instruments. </p>
 <p>Inlining, which binds the arguments of a call to the parameters of the callee in order, then meets calls whose arguments do not match those parameters: in a body that is not instrumented yet (such as the copy of the function whose loops are inferred), a call of a function that is instrumented already lacks the write set argument, and in a body that is instrumented, a call of a function that is not instrumented yet has it. This class makes them match, in a program and in the bodies of the functions that inlining reaches from it: it adds a nil argument (meaning "do not assign" to the inliner) for a write set parameter without an argument, and removes a write set argument without a parameter. The bodies of the functions are restored on destruction. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00813">813</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l01083">1083</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
 </div><a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Member Enumeration Documentation</h2>
 <a id="a13daf0e1dd9f90e6a646a831c5312a51" name="a13daf0e1dd9f90e6a646a831c5312a51"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a13daf0e1dd9f90e6a646a831c5312a51">&#9670;&#160;</a></span>fixt</h2>
@@ -172,7 +172,7 @@ Private Attributes</h2></td></tr>
 <tr><td class="fieldname"><a id="a13daf0e1dd9f90e6a646a831c5312a51a64d3cfb2427eae0305eb7c955e9b8a4a" name="a13daf0e1dd9f90e6a646a831c5312a51a64d3cfb2427eae0305eb7c955e9b8a4a"></a>REMOVE_WRITE_SET&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00871">871</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l01141">1141</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
 
 </div>
 </div>
@@ -223,7 +223,7 @@ Private Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00820">820</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l01090">1090</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
 
 </div>
 </div>
@@ -250,7 +250,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00854">854</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l01124">1124</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
 
 </div>
 </div>
@@ -314,7 +314,7 @@ Private Attributes</h2></td></tr>
 
 <p>Adds the callees of the calls in <code class="param">program</code> that are not in <code class="param">seen</code> to <code class="param">seen</code> and <code class="param">work</code>. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00880">880</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l01150">1150</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
 
 </div>
 </div>
@@ -352,7 +352,7 @@ Private Attributes</h2></td></tr>
 
 <p>Makes the arguments of the calls in <code class="param">program</code> match the parameters of their callees. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00961">961</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l01231">1231</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
 
 </div>
 </div>
@@ -390,7 +390,7 @@ Private Attributes</h2></td></tr>
 
 <p>How the arguments of <code class="param">instruction</code>, if it is a call, must change to match the parameters of its callee. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00901">901</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l01171">1171</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
 
 </div>
 </div>
@@ -428,7 +428,7 @@ Private Attributes</h2></td></tr>
 
 <p>Whether the arguments of a call in <code class="param">program</code> do not match the parameters of its callee. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00946">946</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l01216">1216</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
 
 </div>
 </div>
@@ -478,7 +478,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00866">866</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l01136">1136</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
 
 </div>
 </div>
@@ -502,7 +502,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00867">867</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l01137">1137</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
 
 </div>
 </div>

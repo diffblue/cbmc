@@ -1,5 +1,6 @@
 var NAVTREEINDEX63 =
 {
+"classsmt__sort__const__downcast__visitort.html":[5,0,1175],
 "classsmt__sort__const__downcast__visitort.html#a529a7ff56e2d6a3b03f6c856cb4bb64c":[5,0,1175,2],
 "classsmt__sort__const__downcast__visitort.html#aab05c89416ab4a36b9f6292722adcf8c":[5,0,1175,0],
 "classsmt__sort__const__downcast__visitort.html#aba0efc2b21927521e1f87162d632152e":[5,0,1175,1],
@@ -248,6 +249,5 @@ var NAVTREEINDEX63 =
 "classstate__encodingt.html#a1d106cd58e8e509c727dc48b961b55e7":[5,0,1205,27],
 "classstate__encodingt.html#a1d106cd58e8e509c727dc48b961b55e7":[5,0,1205,28],
 "classstate__encodingt.html#a22e101bcc3eb3f361cc692cdb3be26a0":[5,0,1205,23],
-"classstate__encodingt.html#a22e101bcc3eb3f361cc692cdb3be26a0":[5,0,1205,24],
-"classstate__encodingt.html#a2de85e301fc9a164d472e7437ca17ef8":[5,0,1205,12]
+"classstate__encodingt.html#a22e101bcc3eb3f361cc692cdb3be26a0":[5,0,1205,24]
 };

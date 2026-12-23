@@ -105,7 +105,7 @@ $(function(){initNavTree('contracts-memory-predicates.html','',''); });
 <p>They can only be used in the context of a requires and ensures clauses, any attempt to call these predicates outside of a requires or ensures clause will result in a verification error.</p>
 <p>Pointer predicates can be used with conjunctions, implications or disjunctions to describe richer data structures where some parts are only conditionally allocated, but requires and ensures clauses must not attempt to establish more than one predicate at the same time for a same pointer.</p>
 <p>One can build their own pointer predicates using these built-in predicates, to describe (bounded) linked data structures such as buffers, lists, etc.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md114"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md115"></a>
 The __CPROVER_pointer_equals predicate</h1>
 <p>This predicate checks for pointer validity and equality.</p>
 <div class="fragment"><div class="line"><span class="keywordtype">bool</span> <a class="code hl_function" href="cprover__builtin__headers_8h.html#ac61fb50d2ca904c50381ed220caa1c72">__CPROVER_pointer_equals</a>(<span class="keywordtype">void</span> *p, <span class="keywordtype">void</span> *q);</div>
@@ -127,7 +127,7 @@ The __CPROVER_pointer_equals predicate</h1>
 <li>used in a <em>requires</em> clause it will check that both <span class="tt">p</span> and <span class="tt">q</span> are either NULL or valid, and that <span class="tt">p == q</span>.</li>
 <li>in an _ensures clause, the predicate will check that <span class="tt">q</span> is always either <span class="tt">NULL</span> or valid, and it will assign <span class="tt">p</span> with <span class="tt">q</span>. This results in a state where both pointers are either <span class="tt">NULL</span> or valid and are equal;</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md115"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md116"></a>
 The __CPROVER_is_fresh predicate</h1>
 <p>The predicate <span class="tt"><a class="el" href="cprover__builtin__headers_8h.html#ad4e9673ed79a6d8ff4af6cf12d95c29f">__CPROVER_is_fresh</a> </span> takes a pointer <span class="tt">p</span> and an allocation size <span class="tt">size</span> and checks pointer validity and separation with other fresh pointers.</p>
 <div class="fragment"><div class="line"><span class="keywordtype">bool</span> <a class="code hl_function" href="cprover__builtin__headers_8h.html#ad4e9673ed79a6d8ff4af6cf12d95c29f">__CPROVER_is_fresh</a>(<span class="keywordtype">void</span> *p, <span class="keywordtype">size_t</span> size);</div>
@@ -141,9 +141,9 @@ The __CPROVER_is_fresh predicate</h1>
 <li><span class="tt"><a class="el" href="cprover__builtin__headers_8h.html#ad4e9673ed79a6d8ff4af6cf12d95c29f">__CPROVER_is_fresh</a></span> in the <span class="tt">requires</span> clause checks pointer validity and separation against other <span class="tt"><a class="el" href="cprover__builtin__headers_8h.html#ad4e9673ed79a6d8ff4af6cf12d95c29f">__CPROVER_is_fresh</a></span> occurrences in the <span class="tt">requires</span> clause;</li>
 <li><span class="tt"><a class="el" href="cprover__builtin__headers_8h.html#ad4e9673ed79a6d8ff4af6cf12d95c29f">__CPROVER_is_fresh</a></span> in the <span class="tt">ensures</span> clause works like a nondeterministic <span class="tt">p = malloc(size)</span> (separation is assured by construction);</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md116"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md117"></a>
 The __CPROVER_pointer_in_range_dfcc predicate</h1>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md117"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md118"></a>
 Syntax</h2>
 <p>This predicate holds if pointers <span class="tt">lb</span>, <span class="tt">p</span> and <span class="tt">ub</span> are valid pointers, pointing within the same object and the condition <span class="tt">lb &lt;= p &amp;&amp; p &lt;= ub</span> holds.</p>
 <div class="fragment"><div class="line"><span class="keywordtype">bool</span> <a class="code hl_function" href="cprover__builtin__headers_8h.html#a33926c3f831d23353ac2baf02eeb063a">__CPROVER_pointer_in_range_dfcc</a>(<span class="keywordtype">void</span> *lb, <span class="keywordtype">void</span> *p, <span class="keywordtype">void</span> *ub);</div>
@@ -156,7 +156,7 @@ Syntax</h2>
 <li>In the <span class="tt">requires</span> clause, <span class="tt"><a class="el" href="cprover__builtin__headers_8h.html#a33926c3f831d23353ac2baf02eeb063a">__CPROVER_pointer_in_range_dfcc</a></span> checks that <span class="tt">lb</span> and <span class="tt">ub</span> are valid and point into the same object, that <span class="tt">p</span> is between <span class="tt">lb</span> and <span class="tt">ub</span>;</li>
 <li>In the <span class="tt">ensures</span> clause, <span class="tt"><a class="el" href="cprover__builtin__headers_8h.html#a33926c3f831d23353ac2baf02eeb063a">__CPROVER_pointer_in_range_dfcc</a></span> checks that <span class="tt">lb</span> and <span class="tt">ub</span> are valid and point into the same object, and nondeterministically assigns <span class="tt">p</span> to a nondet pointer between <span class="tt">lb</span> and <span class="tt">ub</span>;</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md118"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md119"></a>
 Using memory predicates in disjunctions</h1>
 <p>It is possible to use memory predicates in disjunctions to describe alternatives.</p>
 <p>For instance, to specify a conditionally allocated pointer, the implication <span class="tt">==&gt;</span> operator can be used.</p>
@@ -190,7 +190,7 @@ Using memory predicates in disjunctions</h1>
 <div class="line">{</div>
 <div class="line">   ...</div>
 <div class="line">}</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md119"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md120"></a>
 Writing your own memory predicates</h1>
 <p>One can write their own memory predicates based on the built-in predicates.</p>
 <p>One can specify (finite) nested structures:</p>
@@ -267,7 +267,7 @@ Writing your own memory predicates</h1>
 <li>nondeterministic allocators that build the data structures when used in assumption contexts;</li>
 <li>checker functions that can walk a pointer structure and check pointer validity and separation/aliasing/interval constraints in assertion contexts.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md120"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md121"></a>
 Limitations</h2>
 <p>The main limitation with user defined predicates are:</p><ul>
 <li>their evaluation must terminate;<ul>
@@ -277,7 +277,7 @@ Limitations</h2>
 </li>
 <li>mutually-recursive predicates are not supported for the moment.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md121"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md122"></a>
 Additional Resources</h1>
 <ul>
 <li><a class="el" href="contracts-functions.html">Function Contracts</a><ul>

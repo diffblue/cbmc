@@ -104,17 +104,20 @@ $(function(){initNavTree('dfcc__infer__loop__assigns_8cpp.html','',''); });
 <code>#include &lt;<a class="el" href="pointer__expr_8h_source.html">util/pointer_expr.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="std__code_8h_source.html">util/std_code.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="goto__inline_8h_source.html">goto-programs/goto_inline.h</a>&gt;</code><br />
+<code>#include &lt;<a class="el" href="dirty_8h_source.html">analyses/dirty.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="local__may__alias_8h_source.html">analyses/local_may_alias.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="utils_8h_source.html">goto-instrument/contracts/utils.h</a>&gt;</code><br />
 <code>#include &quot;<a class="el" href="dfcc__is__cprover__symbol_8h_source.html">dfcc_is_cprover_symbol.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="dfcc__loop__nesting__graph_8h_source.html">dfcc_loop_nesting_graph.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="dfcc__root__object_8h_source.html">dfcc_root_object.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="dfcc__utils_8h_source.html">dfcc_utils.h</a>&quot;</code><br />
+<code>#include &lt;map&gt;</code><br />
+<code>#include &lt;vector&gt;</code><br />
 </div><div class="textblock"><div id="dynsection-0" onclick="return dynsection.toggleVisibility(this)" class="dynheader closed" style="cursor:pointer;"><span class="dynarrow"><span class="arrowhead closed"></span></span>Include dependency graph for dfcc_infer_loop_assigns.cpp:</div>
 <div id="dynsection-0-summary" class="dynsummary" style="display:block;">
 </div>
 <div id="dynsection-0-content" class="dyncontent" style="display:none;">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="dfcc__infer__loop__assigns_8cpp__incl.svg" width="3032" height="856"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="dfcc__infer__loop__assigns_8cpp__incl.svg" width="3172" height="746"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div>
 <p><a href="dfcc__infer__loop__assigns_8cpp_source.html">Go to the source code of this file.</a></p>
@@ -124,18 +127,33 @@ Classes</h2></td></tr>
 <tr class="memitem:write_5Fset_5Fargumentst" id="r_write_5Fset_5Fargumentst"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classwrite__set__argumentst.html">write_set_argumentst</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">DFCC instruments one function at a time: it adds the write set as the first parameter of the function (see <a class="el" href="structdfcc__utilst.html#ab991d0556f4491f44d7f31245e4464f0" title="Adds the given symbol as parameter to the function symbol&#39;s code_type.">dfcc_utilst::add_parameter</a>), and as the first argument of the calls in its body of the functions it instruments.  <a href="classwrite__set__argumentst.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
+Typedefs</h2></td></tr>
+<tr class="memitem:a72ca1b581871dfb632e6105c2b3ec2a1" id="r_a72ca1b581871dfb632e6105c2b3ec2a1"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a72ca1b581871dfb632e6105c2b3ec2a1">instruction_idst</a></td></tr>
+<tr class="memdesc:a72ca1b581871dfb632e6105c2b3ec2a1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Identifiers by instruction.  <br /></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a7eed1e168b54fb8148b99ee552c620f1" id="r_a7eed1e168b54fb8148b99ee552c620f1"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classexprt.html">exprt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7eed1e168b54fb8148b99ee552c620f1">make_object_whole_call_expr</a> (const <a class="el" href="classexprt.html">exprt</a> &amp;expr, const <a class="el" href="classnamespacet.html">namespacet</a> &amp;ns)</td></tr>
 <tr class="memdesc:a7eed1e168b54fb8148b99ee552c620f1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Builds a call expression <span class="tt">object_whole(expr)</span>.  <br /></td></tr>
 <tr class="memitem:adf8a94a7b4960b7c35b3783b48c3d16d" id="r_adf8a94a7b4960b7c35b3783b48c3d16d"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adf8a94a7b4960b7c35b3783b48c3d16d">depends_on</a> (const <a class="el" href="classexprt.html">exprt</a> &amp;expr, std::unordered_set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt; identifiers)</td></tr>
 <tr class="memdesc:adf8a94a7b4960b7c35b3783b48c3d16d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns true iff <code class="param">expr</code> contains at least one identifier found in <code class="param">identifiers</code>.  <br /></td></tr>
+<tr class="memitem:a55bc4082228162f0e814d8576713bf53" id="r_a55bc4082228162f0e814d8576713bf53"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a55bc4082228162f0e814d8576713bf53">gen_kill</a> (const <a class="el" href="classgoto__programt_1_1instructiont.html">goto_programt::instructiont</a> &amp;instruction, const std::unordered_set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt; &amp;candidates, std::unordered_set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt; &amp;gen, std::unordered_set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt; &amp;<a class="el" href="signal_8c.html#a4539db972bcf3dd8c8b429af0dc3789d">kill</a>)</td></tr>
+<tr class="memdesc:a55bc4082228162f0e814d8576713bf53"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds to <code class="param">gen</code> the identifiers of <code class="param">candidates</code> that <code class="param">instruction</code> reads, and to <code class="param">kill</code> those whose whole value it overwrites (or whose lifetime it starts or ends).  <br /></td></tr>
+<tr class="memitem:a0ffefc4ffad3039870056aa99a541066" id="r_a0ffefc4ffad3039870056aa99a541066"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="#a72ca1b581871dfb632e6105c2b3ec2a1">instruction_idst</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0ffefc4ffad3039870056aa99a541066">gen_clause_reads</a> (const <a class="el" href="classgoto__programt.html">goto_programt</a> &amp;body)</td></tr>
+<tr class="memdesc:a0ffefc4ffad3039870056aa99a541066"><td class="mdescLeft">&#160;</td><td class="mdescRight">The identifiers that the contract clauses of the loops of <code class="param">body</code> read, recorded both at the head and at the latch of each loop.  <br /></td></tr>
+<tr class="memitem:a1b012623f7bb41dbac94ab7af234a97f" id="r_a1b012623f7bb41dbac94ab7af234a97f"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1b012623f7bb41dbac94ab7af234a97f">add_clause_reads</a> (<a class="el" href="classgoto__programt.html#a4fbd003af91fdc813da302d90a00513d">goto_programt::const_targett</a> target, const <a class="el" href="#a72ca1b581871dfb632e6105c2b3ec2a1">instruction_idst</a> &amp;clause_reads, const std::unordered_set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt; &amp;candidates, std::unordered_set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt; &amp;gen)</td></tr>
+<tr class="memdesc:a1b012623f7bb41dbac94ab7af234a97f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds to <code class="param">gen</code> the identifiers of <code class="param">candidates</code> that <code class="param">clause_reads</code> records for <code class="param">target</code>.  <br /></td></tr>
+<tr class="memitem:a9a8822d881da21b337c2766302905092" id="r_a9a8822d881da21b337c2766302905092"><td class="memItemLeft" align="right" valign="top">static std::unordered_set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9a8822d881da21b337c2766302905092">live_at</a> (const <a class="el" href="classgoto__programt.html">goto_programt</a> &amp;body, <a class="el" href="classgoto__programt.html#a4fbd003af91fdc813da302d90a00513d">goto_programt::const_targett</a> target, const std::unordered_set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt; &amp;candidates, const <a class="el" href="#a72ca1b581871dfb632e6105c2b3ec2a1">instruction_idst</a> &amp;clause_reads)</td></tr>
+<tr class="memdesc:a9a8822d881da21b337c2766302905092"><td class="mdescLeft">&#160;</td><td class="mdescRight">The identifiers of <code class="param">candidates</code> that are live at <code class="param">target</code>, i.e., that may be read on some path from <code class="param">target</code> before being overwritten as a whole (see <a class="el" href="#a55bc4082228162f0e814d8576713bf53">gen_kill</a>), where the loop contract clauses in <code class="param">clause_reads</code> count as reads (see <a class="el" href="#a0ffefc4ffad3039870056aa99a541066">gen_clause_reads</a>).  <br /></td></tr>
 <tr class="memitem:ac8b7da540a52b5a6b1fdc4aa84c8670e" id="r_ac8b7da540a52b5a6b1fdc4aa84c8670e"><td class="memItemLeft" align="right" valign="top">std::unordered_set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac8b7da540a52b5a6b1fdc4aa84c8670e">gen_loop_locals_set</a> (<a class="el" href="classgoto__functiont.html">goto_functiont</a> &amp;goto_function, const <a class="el" href="structdfcc__loop__nesting__graph__nodet.html">dfcc_loop_nesting_graph_nodet</a> &amp;loop_node)</td></tr>
-<tr class="memdesc:ac8b7da540a52b5a6b1fdc4aa84c8670e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Collect identifiers that are local to this loop.  <br /></td></tr>
+<tr class="memdesc:ac8b7da540a52b5a6b1fdc4aa84c8670e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Collect identifiers that are local to this loop, i.e., the variables that need neither be havoced at the loop head nor be in the loop's write set.  <br /></td></tr>
+<tr class="memitem:a7057367ca285acdd7a6d18f7601ab5b0" id="r_a7057367ca285acdd7a6d18f7601ab5b0"><td class="memItemLeft" align="right" valign="top">std::unordered_set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7057367ca285acdd7a6d18f7601ab5b0">gen_loop_declared_set</a> (const <a class="el" href="structdfcc__loop__nesting__graph__nodet.html">dfcc_loop_nesting_graph_nodet</a> &amp;loop)</td></tr>
+<tr class="memdesc:a7057367ca285acdd7a6d18f7601ab5b0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Collect the identifiers of the variables declared inside <span class="tt">loop</span>, i.e., those that have a DECL instruction in <span class="tt">loop</span>.  <br /></td></tr>
 <tr class="memitem:a4ade68aff44b7f125d4b4a39d4f73673" id="r_a4ade68aff44b7f125d4b4a39d4f73673"><td class="memItemLeft" align="right" valign="top">static std::unordered_set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4ade68aff44b7f125d4b4a39d4f73673">find_symbol_identifiers</a> (const <a class="el" href="classgoto__programt.html">goto_programt</a> &amp;src)</td></tr>
 <tr class="memdesc:a4ade68aff44b7f125d4b4a39d4f73673"><td class="mdescLeft">&#160;</td><td class="mdescRight">Find all identifiers in <span class="tt">src</span>.  <br /></td></tr>
-<tr class="memitem:a3e4e7e52a3c8aaf1d94e0334e736a26e" id="r_a3e4e7e52a3c8aaf1d94e0334e736a26e"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="havoc__utils_8h.html#a3cb48127eadbd7ae4878b91c91439bee">assignst</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3e4e7e52a3c8aaf1d94e0334e736a26e">dfcc_infer_loop_assigns_for_loop</a> (const <a class="el" href="classlocal__may__aliast.html">local_may_aliast</a> &amp;local_may_alias, <a class="el" href="classgoto__functiont.html">goto_functiont</a> &amp;goto_function, const <a class="el" href="structdfcc__loop__nesting__graph__nodet.html">dfcc_loop_nesting_graph_nodet</a> &amp;loop, const std::unordered_set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt; &amp;candidate_targets, <a class="el" href="classmessage__handlert.html">message_handlert</a> &amp;message_handler, const <a class="el" href="classnamespacet.html">namespacet</a> &amp;ns)</td></tr>
-<tr class="memdesc:a3e4e7e52a3c8aaf1d94e0334e736a26e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Infer loop assigns in the given <span class="tt">loop</span>.  <br /></td></tr>
+<tr class="memitem:ae3c69703b4927291cac164b3490ea4be" id="r_ae3c69703b4927291cac164b3490ea4be"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="havoc__utils_8h.html#a3cb48127eadbd7ae4878b91c91439bee">assignst</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae3c69703b4927291cac164b3490ea4be">dfcc_infer_loop_assigns_for_loop</a> (const <a class="el" href="classlocal__may__aliast.html">local_may_aliast</a> &amp;local_may_alias, const <a class="el" href="structdfcc__loop__nesting__graph__nodet.html">dfcc_loop_nesting_graph_nodet</a> &amp;loop, const std::unordered_set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt; &amp;original_loop_locals, const std::unordered_set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt; &amp;candidate_targets, <a class="el" href="classmessage__handlert.html">message_handlert</a> &amp;message_handler, const <a class="el" href="classnamespacet.html">namespacet</a> &amp;ns)</td></tr>
+<tr class="memdesc:ae3c69703b4927291cac164b3490ea4be"><td class="mdescLeft">&#160;</td><td class="mdescRight">Infer loop assigns in the given <span class="tt">loop</span>.  <br /></td></tr>
 <tr class="memitem:aa77cf6a75b5965cb4e7d73946e0610c6" id="r_aa77cf6a75b5965cb4e7d73946e0610c6"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa77cf6a75b5965cb4e7d73946e0610c6">remove_dead_object_assignment</a> (<a class="el" href="classgoto__functiont.html">goto_functiont</a> &amp;goto_function)</td></tr>
 <tr class="memdesc:aa77cf6a75b5965cb4e7d73946e0610c6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove assignments to <span class="tt">__CPROVER_dead_object</span> to avoid aliasing all targets that are assigned to <span class="tt">__CPROVER_dead_object</span>.  <br /></td></tr>
 <tr class="memitem:a72c9670a4ac2f225fa8416d32b1fde29" id="r_a72c9670a4ac2f225fa8416d32b1fde29"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a72c9670a4ac2f225fa8416d32b1fde29">has_write_set_parameter</a> (const <a class="el" href="classcode__typet.html">code_typet</a> &amp;code_type)</td></tr>
@@ -143,7 +161,76 @@ Functions</h2></td></tr>
 <tr class="memitem:a9200eaf2d41aff8298cde351831bea7e" id="r_a9200eaf2d41aff8298cde351831bea7e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9200eaf2d41aff8298cde351831bea7e">dfcc_infer_loop_assigns_for_function</a> (std::map&lt; std::size_t, <a class="el" href="havoc__utils_8h.html#a3cb48127eadbd7ae4878b91c91439bee">assignst</a> &gt; &amp;inferred_loop_assigns_map, <a class="el" href="classgoto__functionst.html">goto_functionst</a> &amp;goto_functions, const <a class="el" href="classgoto__functiont.html">goto_functiont</a> &amp;goto_function, const <a class="el" href="classtypet.html">typet</a> &amp;write_set_type, <a class="el" href="classmessage__handlert.html">message_handlert</a> &amp;message_handler, const <a class="el" href="classnamespacet.html">namespacet</a> &amp;ns)</td></tr>
 <tr class="memdesc:a9200eaf2d41aff8298cde351831bea7e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Infer assigns clause targets for loops in <span class="tt">goto_function</span> from their instructions and an alias analysis at the function level (with inlining), and store the result in <span class="tt">inferred_loop_assigns_map</span>, a map from loop numbers to the set of inferred assigns targets.  <br /></td></tr>
 </table>
+<a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
+<a id="a72ca1b581871dfb632e6105c2b3ec2a1" name="a72ca1b581871dfb632e6105c2b3ec2a1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a72ca1b581871dfb632e6105c2b3ec2a1">&#9670;&#160;</a></span>instruction_idst</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a72ca1b581871dfb632e6105c2b3ec2a1">instruction_idst</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line"> std::map&lt;</div>
+<div class="line">  <a class="code hl_typedef" href="classgoto__programt.html#a4fbd003af91fdc813da302d90a00513d">goto_programt::const_targett</a>,</div>
+<div class="line">  std::unordered_set&lt;irep_idt&gt;,</div>
+<div class="line">  <a class="code hl_typedef" href="classgoto__programt.html#aae1f5166a7e251a800df037937325733">goto_programt::target_less_than</a>&gt;</div>
+<div class="ttc" id="aclassgoto__programt_html_a4fbd003af91fdc813da302d90a00513d"><div class="ttname"><a href="classgoto__programt.html#a4fbd003af91fdc813da302d90a00513d">goto_programt::const_targett</a></div><div class="ttdeci">instructionst::const_iterator const_targett</div><div class="ttdef"><b>Definition</b> <a href="goto__program_8h_source.html#l00614">goto_program.h:614</a></div></div>
+<div class="ttc" id="aclassgoto__programt_html_aae1f5166a7e251a800df037937325733"><div class="ttname"><a href="classgoto__programt.html#aae1f5166a7e251a800df037937325733">goto_programt::target_less_than</a></div><div class="ttdeci">instructiont::target_less_than target_less_than</div><div class="ttdef"><b>Definition</b> <a href="goto__program_8h_source.html#l00618">goto_program.h:618</a></div></div>
+</div><!-- fragment -->
+<p>Identifiers by instruction. </p>
+
+<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00137">137</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
+
+</div>
+</div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a1b012623f7bb41dbac94ab7af234a97f" name="a1b012623f7bb41dbac94ab7af234a97f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1b012623f7bb41dbac94ab7af234a97f">&#9670;&#160;</a></span>add_clause_reads()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void add_clause_reads </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classgoto__programt.html#a4fbd003af91fdc813da302d90a00513d">goto_programt::const_targett</a></td>          <td class="paramname"><span class="paramname"><em>target</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="#a72ca1b581871dfb632e6105c2b3ec2a1">instruction_idst</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>clause_reads</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::unordered_set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>candidates</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::unordered_set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>gen</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Adds to <code class="param">gen</code> the identifiers of <code class="param">candidates</code> that <code class="param">clause_reads</code> records for <code class="param">target</code>. </p>
+<p>DFCC evaluates these clauses before <code class="param">target</code>, so they are read even if <code class="param">target</code> overwrites them. </p>
+
+<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00184">184</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
+
+</div>
+</div>
 <a id="adf8a94a7b4960b7c35b3783b48c3d16d" name="adf8a94a7b4960b7c35b3783b48c3d16d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#adf8a94a7b4960b7c35b3783b48c3d16d">&#9670;&#160;</a></span>depends_on()</h2>
 
@@ -173,7 +260,7 @@ Functions</h2></td></tr>
 
 <p>Returns true iff <code class="param">expr</code> contains at least one identifier found in <code class="param">identifiers</code>. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00042">42</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00046">46</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
 
 </div>
 </div>
@@ -219,12 +306,12 @@ Functions</h2></td></tr>
 <p>Infer assigns clause targets for loops in <span class="tt">goto_function</span> from their instructions and an alias analysis at the function level (with inlining), and store the result in <span class="tt">inferred_loop_assigns_map</span>, a map from loop numbers to the set of inferred assigns targets. </p>
 <p><code class="param">write_set_type</code> is the type of the write set that DFCC passes to the functions it instruments. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00985">985</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l01255">1255</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
 
 </div>
 </div>
-<a id="a3e4e7e52a3c8aaf1d94e0334e736a26e" name="a3e4e7e52a3c8aaf1d94e0334e736a26e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3e4e7e52a3c8aaf1d94e0334e736a26e">&#9670;&#160;</a></span>dfcc_infer_loop_assigns_for_loop()</h2>
+<a id="ae3c69703b4927291cac164b3490ea4be" name="ae3c69703b4927291cac164b3490ea4be"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae3c69703b4927291cac164b3490ea4be">&#9670;&#160;</a></span>dfcc_infer_loop_assigns_for_loop()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -240,12 +327,12 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="classgoto__functiont.html">goto_functiont</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>goto_function</em></span>, </td>
+          <td class="paramtype">const <a class="el" href="structdfcc__loop__nesting__graph__nodet.html">dfcc_loop_nesting_graph_nodet</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>loop</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="structdfcc__loop__nesting__graph__nodet.html">dfcc_loop_nesting_graph_nodet</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>loop</em></span>, </td>
+          <td class="paramtype">const std::unordered_set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>original_loop_locals</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -273,7 +360,7 @@ Functions</h2></td></tr>
 <p>Infer loop assigns in the given <span class="tt">loop</span>. </p>
 <p>Loop assigns should depend on some identifiers in <span class="tt">candidate_targets</span>. <span class="tt">function_assigns_map</span> contains the function contracts used to infer loop assigns of function_call instructions. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00135">135</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00402">402</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
 
 </div>
 </div>
@@ -302,7 +389,102 @@ Functions</h2></td></tr>
 
 <p>Find all identifiers in <span class="tt">src</span>. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00081">81</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00348">348</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a0ffefc4ffad3039870056aa99a541066" name="a0ffefc4ffad3039870056aa99a541066"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0ffefc4ffad3039870056aa99a541066">&#9670;&#160;</a></span>gen_clause_reads()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#a72ca1b581871dfb632e6105c2b3ec2a1">instruction_idst</a> gen_clause_reads </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classgoto__programt.html">goto_programt</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>body</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The identifiers that the contract clauses of the loops of <code class="param">body</code> read, recorded both at the head and at the latch of each loop. </p>
+<p>DFCC evaluates the clauses of a loop (see <a class="el" href="classdfcc__instrument__loopt.html" title="This class applies the loop contract transformation to a loop in a goto function.">dfcc_instrument_loopt</a>) right before its head, on entry to snapshot the invariant, the history variables and the assigns clause targets, and in the step case to assume the invariant and to record the decreases clause, and right before its latch, to check the invariant and the decreases clause. The evaluation on entry is in the pre-head, which is not in the loop, but it precedes the head immediately and is in every other loop that contains the head. For the loop itself, both a read in the pre-head (a use outside the loop) and a read at the head (which makes the variable live there) prevent the variable from being a loop local. Only the clauses in the program are recorded, since the loop locals are an input of assigns clause inference. The targets of an inferred clause are the left-hand sides of the assignments in the loop, whose reads gen_kill counts, and their may-aliases, which only add to the write set of the loop. </p>
+
+<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00157">157</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a55bc4082228162f0e814d8576713bf53" name="a55bc4082228162f0e814d8576713bf53"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a55bc4082228162f0e814d8576713bf53">&#9670;&#160;</a></span>gen_kill()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void gen_kill </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classgoto__programt_1_1instructiont.html">goto_programt::instructiont</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>instruction</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::unordered_set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>candidates</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::unordered_set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>gen</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::unordered_set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>kill</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Adds to <code class="param">gen</code> the identifiers of <code class="param">candidates</code> that <code class="param">instruction</code> reads, and to <code class="param">kill</code> those whose whole value it overwrites (or whose lifetime it starts or ends). </p>
+<p>A write to a part of a variable (e.g. <span class="tt">x.f = e</span>) does not overwrite its whole value, so it counts as a read of it, which is conservative for liveness. The candidates are not dirty, so no instruction reads or writes them through a pointer. </p>
+
+<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00063">63</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a7057367ca285acdd7a6d18f7601ab5b0" name="a7057367ca285acdd7a6d18f7601ab5b0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7057367ca285acdd7a6d18f7601ab5b0">&#9670;&#160;</a></span>gen_loop_declared_set()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::unordered_set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt; gen_loop_declared_set </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structdfcc__loop__nesting__graph__nodet.html">dfcc_loop_nesting_graph_nodet</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>loop</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Collect the identifiers of the variables declared inside <span class="tt">loop</span>, i.e., those that have a DECL instruction in <span class="tt">loop</span>. </p>
+
+<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00335">335</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
 
 </div>
 </div>
@@ -325,11 +507,21 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Collect identifiers that are local to this loop. </p>
-<p>Collect identifiers that are local to <span class="tt">loop</span>, i.e., those of variables declared inside <span class="tt">loop</span>.</p>
-<p>A variable is a loop local if and only if it is declared inside the loop (i.e., there is a DECL instruction for it in the loop body). Variables declared outside the loop are never considered loop locals, even when they are only read or written inside the loop, because their storage persists across iterations and they must be havoced to ensure soundness. </p>
+<p>Collect identifiers that are local to this loop, i.e., the variables that need neither be havoced at the loop head nor be in the loop's write set. </p>
+<p>Collect identifiers that are local to <span class="tt">loop</span>: those of the variables declared inside <span class="tt">loop</span>, and those of the variables declared outside of it whose address is not taken, that only <span class="tt">loop</span> uses, and that are dead at its head, where the contract clauses of each loop count as reads at its head and at its latch.</p>
+<ol type="1">
+<li>A variable declared inside the loop (i.e., there is a DECL instruction for it in the loop) is a loop local: it gets a fresh nondeterministic value at each iteration, and it does not exist outside of the loop.</li>
+<li>A variable declared outside the loop is a loop local if<ul>
+<li>its address is not taken (it is not dirty), so no pointer can reach it,</li>
+<li>nothing outside the loop uses it, other than its DECL and DEAD, and</li>
+<li>it is dead at the loop head: every path from the head overwrites the whole variable before reading it. Then the loop never reads a value that the variable had before an iteration, so it need not be havoced, and no code after the loop reads a value that the loop assigned to it, so the loop need not declare that it assigns it. This is the case, for example, of temporaries that a front-end declares at the start of a function.</li>
+</ul>
+</li>
+</ol>
+<p>The contract clauses of each loop count as reads at its head and at its latch, where DFCC evaluates them (see <a class="el" href="#a0ffefc4ffad3039870056aa99a541066">gen_clause_reads</a>). So a variable in the clauses of the loop itself is live at its head, and one in the clauses of a loop that contains the loop or is disjoint from it is used outside of the loop: neither is a loop local. A variable that only the clauses of loops nested in the loop mention can be one.</p>
+<p>A variable that is only read or written inside the loop is not a loop local if the loop can read the value it had before an iteration, e.g., <span class="tt">t</span> in <span class="tt">while(...) { if(i &gt; 0) assert(t == 0); t = i; }</span>: it must be havoced. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00059">59</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00279">279</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
 
 </div>
 </div>
@@ -359,7 +551,50 @@ Functions</h2></td></tr>
 <p>Whether the first parameter of <code class="param">code_type</code> is the write set that DFCC adds to the functions it instruments, see <a class="el" href="structdfcc__utilst.html#ab991d0556f4491f44d7f31245e4464f0" title="Adds the given symbol as parameter to the function symbol&#39;s code_type.">dfcc_utilst::add_parameter</a>. </p>
 <p>This compares the base name rather than the type because the contract wrappers that <a class="el" href="classdfcc__swap__and__wrapt.html">dfcc_swap_and_wrapt</a> builds declare that parameter with type CAR_SET_PTR, not WRITE_SET_PTR. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00792">792</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l01062">1062</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a9a8822d881da21b337c2766302905092" name="a9a8822d881da21b337c2766302905092"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9a8822d881da21b337c2766302905092">&#9670;&#160;</a></span>live_at()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::unordered_set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt; live_at </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classgoto__programt.html">goto_programt</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>body</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classgoto__programt.html#a4fbd003af91fdc813da302d90a00513d">goto_programt::const_targett</a></td>          <td class="paramname"><span class="paramname"><em>target</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::unordered_set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>candidates</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="#a72ca1b581871dfb632e6105c2b3ec2a1">instruction_idst</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>clause_reads</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The identifiers of <code class="param">candidates</code> that are live at <code class="param">target</code>, i.e., that may be read on some path from <code class="param">target</code> before being overwritten as a whole (see <a class="el" href="#a55bc4082228162f0e814d8576713bf53">gen_kill</a>), where the loop contract clauses in <code class="param">clause_reads</code> count as reads (see <a class="el" href="#a0ffefc4ffad3039870056aa99a541066">gen_clause_reads</a>). </p>
+
+<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00204">204</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
 
 </div>
 </div>
@@ -392,7 +627,7 @@ Functions</h2></td></tr>
 
 <p>Builds a call expression <span class="tt">object_whole(expr)</span>. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00027">27</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00031">31</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
 
 </div>
 </div>
@@ -421,7 +656,7 @@ Functions</h2></td></tr>
 
 <p>Remove assignments to <span class="tt">__CPROVER_dead_object</span> to avoid aliasing all targets that are assigned to <span class="tt">__CPROVER_dead_object</span>. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00769">769</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l01039">1039</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
 
 </div>
 </div>

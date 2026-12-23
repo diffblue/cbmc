@@ -104,7 +104,7 @@ $(function(){initNavTree('group__util.html','',''); });
 <div id="dynsection-0-content" class="dyncontent" style="display:none;">
 <div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="group__util.svg" width="174" height="39"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md165"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md166"></a>
 Folder util</h1>
 <dl class="section author"><dt>Author</dt><dd>Martin Brain, Owen Jones, Chris Smowton</dd></dl>
 <h1 class="doxsection"><a class="anchor" id="util_data_structures"></a>
@@ -225,10 +225,10 @@ CProver legacy output</h3>
 </ul>
 <h2 class="doxsection"><a class="anchor" id="Graph"></a>
 Graph</h2>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md166"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md167"></a>
 Graph</h3>
 <p>Implemented in <span class="tt"><a class="el" href="graph_8h.html" title="A Template Class for Graphs.">src/util/graph.h</a></span> as <span class="tt"><a class="el" href="classgrapht.html" title="A generic directed graph with a parametric node type.">grapht</a></span> class. The <span class="tt"><a class="el" href="classgrapht.html" title="A generic directed graph with a parametric node type.">grapht</a></span> class represents a directed graph. However, an undirected graph can be emulated by inserting for each edge (u, v) also (v, u). A multi-graph is not supported though, because parallel edges are not allowed between vertices.</p>
-<h4 class="doxsection"><a class="anchor" id="autotoc_md167"></a>
+<h4 class="doxsection"><a class="anchor" id="autotoc_md168"></a>
 Data representation</h4>
 <p>A graph is defined by a template class <span class="tt"><a class="el" href="classgrapht.html" title="A generic directed graph with a parametric node type.">grapht</a>&lt;N&gt;</span>, where <span class="tt">N</span> is the type of the nodes of the graph. The class <span class="tt"><a class="el" href="classgrapht.html" title="A generic directed graph with a parametric node type.">grapht</a></span> stores the nodes in a vector. A user of the graph is supposed to access the nodes via their indices in the vector. The node type <span class="tt">N</span> must meet these requirements:</p><ul>
 <li>It must be default constructible; the common way how to insert a node to the graph is to call method <span class="tt"><a class="el" href="string__dependencies_8cpp.html#ac885d102716bcf31ac590f4d34c6eae8" title="When a sub-expression of expr is a builtin_function, add a &quot;string_builtin_function&quot; node to the grap...">add_node</a></span> which pushes a new default-constructed instance of <span class="tt">N</span> to the end of the vector and returns its index. Then <span class="tt">operator[]</span> can be used to obtain a reference to the pushed instance and set its content as desired.</li>
@@ -239,7 +239,7 @@ Data representation</h4>
 <li>It must define a method <span class="tt">pretty</span> converting the node to a "pretty" string.</li>
 </ul>
 <p>One can use a predefined template class <span class="tt"><a class="el" href="classgraph__nodet.html" title="This class represents a node in a directed graph.">graph_nodet</a>&lt;E&gt;</span> as the template parameter <span class="tt">N</span> of the graph. The template parameter <span class="tt">E</span> allows to define the type <span class="tt"><a class="el" href="classgraph__nodet.html">edget</a></span>.</p>
-<h4 class="doxsection"><a class="anchor" id="autotoc_md168"></a>
+<h4 class="doxsection"><a class="anchor" id="autotoc_md169"></a>
 Graph algorithms</h4>
 <p>The graph implementation comes with several graph algorithms. We describe each of them in following paragraphs.</p>
 <p>TODO! </p>

@@ -487,11 +487,37 @@ Loop Assigns Inference</h1>
 </ol>
 <p>At last, we widen <span class="tt">b[j]</span> to <span class="tt">__CPROVER_object_whole(b)</span> as its index <span class="tt">j</span> is non constant.</p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md72"></a>
+Loop locals</h2>
+<p>A loop local is not havoced at the loop head and does not need to be listed in the loop assigns clause, whether the clause is inferred or written by the user. Variables declared inside the loop body, like <span class="tt">k</span> above, are loop locals. A variable declared before the loop is also a loop local if declaring it at the start of the loop body instead would not change what the program does: no iteration reads the value it had at the end of the previous one, and no code outside the loop reads it.</p>
+<p>CBMC checks this conservatively. The address of the variable must never be taken, the variable must not appear outside the loop, and every path through an iteration must assign the whole variable before reading it. Assigning some of its fields or elements is not enough. The contract clauses of a loop count as reads at the start and at the end of each of its iterations, where they are evaluated. So a variable that appears in the clauses of the loop itself, or of a loop that the loop does not contain, is not a loop local, but one that appears only in the clauses of loops nested in the loop can be. A variable that fails the check is havoced and must be listed in the assigns clause.</p>
+<p>For example, <span class="tt">t</span> below is a loop local, so the loop assigns clause need not list it, but <span class="tt">u</span> is not, since the loop reads the value it had in the previous iteration:</p>
+<div class="fragment"><div class="line">unsigned t, u;</div>
+<div class="line">for(unsigned i = 0; i &lt; SIZE; i++)</div>
+<div class="line">  __CPROVER_assigns(i, u)</div>
+<div class="line">  __CPROVER_loop_invariant(i &lt;= SIZE)</div>
+<div class="line">  {</div>
+<div class="line">    t = i * 2;</div>
+<div class="line">    u = u + t;</div>
+<div class="line">  }</div>
+</div><!-- fragment --><p>In the nested loops below, <span class="tt">t</span> is a loop local of the outer loop, which assigns it before the inner loop reads it, but not of the inner loop, whose invariant reads it. The assigns clause of the inner loop must list <span class="tt">t</span> (the inferred one does), and that of the outer loop need not:</p>
+<div class="fragment"><div class="line">unsigned t;</div>
+<div class="line">for(unsigned i = 0; i &lt; SIZE; i++)</div>
+<div class="line">  __CPROVER_assigns(i)</div>
+<div class="line">  __CPROVER_loop_invariant(i &lt;= SIZE)</div>
+<div class="line">  {</div>
+<div class="line">    t = 0;</div>
+<div class="line">    for(unsigned j = 0; j &lt; SIZE; j++)</div>
+<div class="line">      __CPROVER_loop_invariant(j &lt;= SIZE &amp;&amp; t == j)</div>
+<div class="line">      {</div>
+<div class="line">        t = t + 1;</div>
+<div class="line">      }</div>
+<div class="line">  }</div>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md73"></a>
 Limitation</h2>
 <p>The main limitation of the inference algorithm is that the local-may-alias analysis we use is field insensitive, hence it is inaccurate in the cases with struct fields.</p>
 <p>As an example, for assignment <span class="tt">ptr = box.ptr</span>, we cannot determine that <span class="tt">ptr</span> aliases <span class="tt">box.ptr</span>. And hence if we later write to <span class="tt">*ptr</span>, we will fail to infer the assigns target <span class="tt"><a class="el" href="cprover__builtin__headers_8h.html#a4fa7fcb05ec9018275a358ae39f80392">__CPROVER_object_whole</a>(box.ptr)</span>.</p>
 <p>However, the failed inference does not result in unsoundness. That is, CBMC will report assignability-checks failure when the inferred assigns clauses are not accurate.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md73"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md74"></a>
 Additional Resources</h1>
 <ul>
 <li><a class="el" href="contracts-functions.html">Function Contracts</a><ul>

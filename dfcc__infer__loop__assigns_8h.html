@@ -120,7 +120,9 @@ $(function(){initNavTree('dfcc__infer__loop__assigns_8h.html','',''); });
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:ab713f4b7df89146259e715c028492b65" id="r_ab713f4b7df89146259e715c028492b65"><td class="memItemLeft" align="right" valign="top">std::unordered_set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab713f4b7df89146259e715c028492b65">gen_loop_locals_set</a> (<a class="el" href="classgoto__functiont.html">goto_functiont</a> &amp;goto_function, const <a class="el" href="structdfcc__loop__nesting__graph__nodet.html">dfcc_loop_nesting_graph_nodet</a> &amp;loop)</td></tr>
-<tr class="memdesc:ab713f4b7df89146259e715c028492b65"><td class="mdescLeft">&#160;</td><td class="mdescRight">Collect identifiers that are local to <span class="tt">loop</span>, i.e., those of variables declared inside <span class="tt">loop</span>.  <br /></td></tr>
+<tr class="memdesc:ab713f4b7df89146259e715c028492b65"><td class="mdescLeft">&#160;</td><td class="mdescRight">Collect identifiers that are local to <span class="tt">loop</span>: those of the variables declared inside <span class="tt">loop</span>, and those of the variables declared outside of it whose address is not taken, that only <span class="tt">loop</span> uses, and that are dead at its head, where the contract clauses of each loop count as reads at its head and at its latch.  <br /></td></tr>
+<tr class="memitem:a7057367ca285acdd7a6d18f7601ab5b0" id="r_a7057367ca285acdd7a6d18f7601ab5b0"><td class="memItemLeft" align="right" valign="top">std::unordered_set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7057367ca285acdd7a6d18f7601ab5b0">gen_loop_declared_set</a> (const <a class="el" href="structdfcc__loop__nesting__graph__nodet.html">dfcc_loop_nesting_graph_nodet</a> &amp;loop)</td></tr>
+<tr class="memdesc:a7057367ca285acdd7a6d18f7601ab5b0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Collect the identifiers of the variables declared inside <span class="tt">loop</span>, i.e., those that have a DECL instruction in <span class="tt">loop</span>.  <br /></td></tr>
 <tr class="memitem:a9200eaf2d41aff8298cde351831bea7e" id="r_a9200eaf2d41aff8298cde351831bea7e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9200eaf2d41aff8298cde351831bea7e">dfcc_infer_loop_assigns_for_function</a> (std::map&lt; std::size_t, <a class="el" href="havoc__utils_8h.html#a3cb48127eadbd7ae4878b91c91439bee">assignst</a> &gt; &amp;inferred_loop_assigns_map, <a class="el" href="classgoto__functionst.html">goto_functionst</a> &amp;goto_functions, const <a class="el" href="classgoto__functiont.html">goto_functiont</a> &amp;goto_function, const <a class="el" href="classtypet.html">typet</a> &amp;write_set_type, <a class="el" href="classmessage__handlert.html">message_handlert</a> &amp;message_handler, const <a class="el" href="classnamespacet.html">namespacet</a> &amp;ns)</td></tr>
 <tr class="memdesc:a9200eaf2d41aff8298cde351831bea7e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Infer assigns clause targets for loops in <span class="tt">goto_function</span> from their instructions and an alias analysis at the function level (with inlining), and store the result in <span class="tt">inferred_loop_assigns_map</span>, a map from loop numbers to the set of inferred assigns targets.  <br /></td></tr>
 </table>
@@ -171,7 +173,28 @@ Functions</h2></td></tr>
 <p>Infer assigns clause targets for loops in <span class="tt">goto_function</span> from their instructions and an alias analysis at the function level (with inlining), and store the result in <span class="tt">inferred_loop_assigns_map</span>, a map from loop numbers to the set of inferred assigns targets. </p>
 <p><code class="param">write_set_type</code> is the type of the write set that DFCC passes to the functions it instruments. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00985">985</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l01255">1255</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a7057367ca285acdd7a6d18f7601ab5b0" name="a7057367ca285acdd7a6d18f7601ab5b0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7057367ca285acdd7a6d18f7601ab5b0">&#9670;&#160;</a></span>gen_loop_declared_set()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::unordered_set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt; gen_loop_declared_set </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structdfcc__loop__nesting__graph__nodet.html">dfcc_loop_nesting_graph_nodet</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>loop</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Collect the identifiers of the variables declared inside <span class="tt">loop</span>, i.e., those that have a DECL instruction in <span class="tt">loop</span>. </p>
+
+<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00335">335</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
 
 </div>
 </div>
@@ -194,11 +217,21 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Collect identifiers that are local to <span class="tt">loop</span>, i.e., those of variables declared inside <span class="tt">loop</span>. </p>
-<p>Collect identifiers that are local to <span class="tt">loop</span>, i.e., those of variables declared inside <span class="tt">loop</span>.</p>
-<p>A variable is a loop local if and only if it is declared inside the loop (i.e., there is a DECL instruction for it in the loop body). Variables declared outside the loop are never considered loop locals, even when they are only read or written inside the loop, because their storage persists across iterations and they must be havoced to ensure soundness. </p>
+<p>Collect identifiers that are local to <span class="tt">loop</span>: those of the variables declared inside <span class="tt">loop</span>, and those of the variables declared outside of it whose address is not taken, that only <span class="tt">loop</span> uses, and that are dead at its head, where the contract clauses of each loop count as reads at its head and at its latch. </p>
+<p>Collect identifiers that are local to <span class="tt">loop</span>: those of the variables declared inside <span class="tt">loop</span>, and those of the variables declared outside of it whose address is not taken, that only <span class="tt">loop</span> uses, and that are dead at its head, where the contract clauses of each loop count as reads at its head and at its latch.</p>
+<ol type="1">
+<li>A variable declared inside the loop (i.e., there is a DECL instruction for it in the loop) is a loop local: it gets a fresh nondeterministic value at each iteration, and it does not exist outside of the loop.</li>
+<li>A variable declared outside the loop is a loop local if<ul>
+<li>its address is not taken (it is not dirty), so no pointer can reach it,</li>
+<li>nothing outside the loop uses it, other than its DECL and DEAD, and</li>
+<li>it is dead at the loop head: every path from the head overwrites the whole variable before reading it. Then the loop never reads a value that the variable had before an iteration, so it need not be havoced, and no code after the loop reads a value that the loop assigned to it, so the loop need not declare that it assigns it. This is the case, for example, of temporaries that a front-end declares at the start of a function.</li>
+</ul>
+</li>
+</ol>
+<p>The contract clauses of each loop count as reads at its head and at its latch, where DFCC evaluates them (see <a class="el" href="dfcc__infer__loop__assigns_8cpp.html#a0ffefc4ffad3039870056aa99a541066">gen_clause_reads</a>). So a variable in the clauses of the loop itself is live at its head, and one in the clauses of a loop that contains the loop or is disjoint from it is used outside of the loop: neither is a loop local. A variable that only the clauses of loops nested in the loop mention can be one.</p>
+<p>A variable that is only read or written inside the loop is not a loop local if the loop can read the value it had before an iteration, e.g., <span class="tt">t</span> in <span class="tt">while(...) { if(i &gt; 0) assert(t == 0); t = i; }</span>: it must be havoced. </p>
 
-<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00059">59</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html#l00279">279</a> of file <a class="el" href="dfcc__infer__loop__assigns_8cpp_source.html">dfcc_infer_loop_assigns.cpp</a>.</p>
 
 </div>
 </div>
