@@ -375,14 +375,18 @@ static void set_language_standard(const std::string &std_string)
     config.cpp.set_cpp20();
   }
 
-  // C++26 (GCC 14 and later) is parsed as C++23, the newest standard here,
-  // as with a native default of C++26 (see gcc_versiont::cpp_standard)
   if(
     std_string == "c++23" || std_string == "c++2b" || std_string == "gnu++23" ||
-    std_string == "gnu++2b" || std_string == "c++26" || std_string == "c++2c" ||
-    std_string == "gnu++26" || std_string == "gnu++2c")
+    std_string == "gnu++2b")
   {
     config.cpp.set_cpp23();
+  }
+
+  if(
+    std_string == "c++26" || std_string == "c++2c" || std_string == "gnu++26" ||
+    std_string == "gnu++2c")
+  {
+    config.cpp.set_cpp26();
   }
 }
 

@@ -36,6 +36,9 @@ endif
 ifneq ($(shell test -n "$(host_gcc_major)" && test $(host_gcc_major) -ge 13 && echo yes),yes)
   excluded_libstdcxx += -X libstdcxx13
 endif
+ifneq ($(shell test -n "$(host_gcc_major)" && test $(host_gcc_major) -ge 14 && echo yes),yes)
+  excluded_libstdcxx += -X libstdcxx14
+endif
 ifneq ($(shell test -n "$(host_gcc_major)" && test $(host_gcc_major) -ge 16 && echo yes),yes)
   excluded_libstdcxx += -X libstdcxx16
 else

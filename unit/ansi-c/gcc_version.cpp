@@ -32,8 +32,9 @@ TEST_CASE(
   CHECK(gcc_versiont::cpp_standard("201709L") == cpp_standardt::CPP20);
   CHECK(gcc_versiont::cpp_standard("202100L") == cpp_standardt::CPP23);
 
-  // modes newer than C++23 (c++26 with GCC 14 and later)
-  CHECK(gcc_versiont::cpp_standard("202400L") == cpp_standardt::CPP23);
+  // c++26 with GCC 14 and later, and modes newer than C++26
+  CHECK(gcc_versiont::cpp_standard("202400L") == cpp_standardt::CPP26);
+  CHECK(gcc_versiont::cpp_standard("202900L") == cpp_standardt::CPP26);
 
   // without the suffix L
   CHECK(gcc_versiont::cpp_standard("201703") == cpp_standardt::CPP17);

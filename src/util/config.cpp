@@ -1406,6 +1406,9 @@ bool configt::set(const cmdlinet &cmdline)
   if(cmdline.isset("cpp23"))
     cpp.set_cpp23();
 
+  if(cmdline.isset("cpp26"))
+    cpp.set_cpp26();
+
   // set the upper bound for argc
   if(os == "windows")
   {
