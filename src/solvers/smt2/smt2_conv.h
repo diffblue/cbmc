@@ -211,6 +211,11 @@ protected:
   std::string type2id(const typet &) const;
   std::string floatbv_suffix(const exprt &) const;
   std::set<irep_idt> bvfp_set; // already converted
+  /// For each floating-point operation whose NaN result has a
+  /// nondeterministic sign (see float_bvt::has_nondet_NaN_sign), the
+  /// declared Boolean constant that is this sign; convert_floatbv passes it
+  /// to the function that models the operation.
+  std::map<exprt, irep_idt> NaN_sign_constants;
 
   // conversion for ID_evaluate, ID_update_state,
   // ID_object_address, ID_field_address, ID_element_address
