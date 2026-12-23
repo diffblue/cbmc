@@ -21,6 +21,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "designator.h"
 
 #include <map>
+#include <unordered_set>
 
 class ansi_c_declarationt;
 class bitvector_typet;
@@ -191,6 +192,7 @@ protected:
   // expressions
   virtual void typecheck_expr_builtin_va_arg(exprt &expr);
   virtual void typecheck_expr_builtin_offsetof(exprt &expr);
+  virtual void typecheck_expr_builtin_has_attribute(exprt &expr);
   virtual void typecheck_expr_cw_va_arg_typeof(exprt &expr);
   virtual void typecheck_expr_main(exprt &expr);
   virtual void typecheck_expr_operands(exprt &expr);
@@ -273,6 +275,15 @@ protected:
   virtual void typecheck_custom_type(typet &type);
   virtual void typecheck_bitint_type(typet &);
   virtual void adjust_function_parameter(typet &type) const;
+
+  /// Whether GCC accepts the nonstring attribute on an object or member of
+  /// type \p type, warn if it does not.
+  /// \param type: the type of the declared object or member
+  /// \param source_location: the location of the declaration
+  /// \return true if the attribute applies to \p type
+  bool check_nonstring_attribute(
+    const typet &type,
+    const source_locationt &source_location);
   virtual bool is_complete_type(const typet &type) const;
 
   typet enum_constant_type(
@@ -322,6 +333,11 @@ protected:
 
   typedef std::unordered_map<irep_idt, irep_idt> asm_label_mapt;
   asm_label_mapt asm_label_map;
+
+  /// Objects declared with __attribute__((nonstring)) in this translation
+  /// unit, which only __builtin_has_attribute queries. Members carry the
+  /// attribute as #nonstring instead.
+  std::unordered_set<irep_idt> nonstring_objects;
 
   void apply_asm_label(const irep_idt &asm_label, symbolt &symbol);
 };

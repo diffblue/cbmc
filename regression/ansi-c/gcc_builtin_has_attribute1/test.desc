@@ -1,0 +1,11 @@
+CORE gcc-only
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+__builtin_has_attribute for nonstring, aligned, packed, weak and noreturn,
+of objects, members, functions and types. GCC 15 accepts the same program.

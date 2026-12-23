@@ -178,6 +178,7 @@ int yyansi_cerror(const std::string &error);
 %token TOK_GCC_ATTRIBUTE_DESTRUCTOR "destructor"
 %token TOK_GCC_ATTRIBUTE_FALLTHROUGH "fallthrough"
 %token TOK_GCC_ATTRIBUTE_USED "used"
+%token TOK_GCC_ATTRIBUTE_NONSTRING "nonstring"
 %token TOK_GCC_LABEL   "__label__"
 %token TOK_MSC_ASM     "__asm"
 %token TOK_MSC_BASED   "__based"
@@ -449,24 +450,38 @@ gcc_builtin_expressions:
           subtypes[1].swap(parser_stack($5));
         }
         | TOK_GCC_BUILTIN_HAS_ATTRIBUTE '('
-           assignment_expression ',' identifier_or_typedef_name ')'
+           assignment_expression ',' gcc_has_attribute_attribute ')'
         {
-          // __builtin_has_attribute(expr, attr): the second operand is a
-          // bare attribute name (e.g. nonstring).  CBMC does not track all
-          // GCC attributes, so we discard the name and yield a constant in
-          // the typecheck phase (see c_typecheck_expr).
           $$=$1;
           parser_stack($$).id(ID_gcc_builtin_has_attribute);
           mto($$, $3);
+          parser_stack($$).add(ID_gcc_attribute).swap(parser_stack($5));
         }
         | TOK_GCC_BUILTIN_HAS_ATTRIBUTE '('
-           assignment_expression ',' identifier_or_typedef_name '(' argument_expression_list ')' ')'
+           type_name ',' gcc_has_attribute_attribute ')'
         {
-          // attribute-with-arguments form, e.g. counted_by(n); arguments
-          // are discarded along with the name.
           $$=$1;
           parser_stack($$).id(ID_gcc_builtin_has_attribute);
-          mto($$, $3);
+          parser_stack($$).add(ID_type_arg).swap(parser_stack($3));
+          parser_stack($$).add(ID_gcc_attribute).swap(parser_stack($5));
+        }
+        ;
+
+gcc_has_attribute_attribute:
+          identifier_or_typedef_name
+        {
+          // an attribute name, possibly followed by arguments, as in
+          // __attribute__((...)); the arguments are not evaluated
+          init($$, ID_gcc_attribute);
+          parser_stack($$).set(
+            ID_identifier, parser_stack($1).get(ID_C_base_name));
+        }
+        | identifier_or_typedef_name '(' argument_expression_list ')'
+        {
+          init($$, ID_gcc_attribute);
+          parser_stack($$).set(
+            ID_identifier, parser_stack($1).get(ID_C_base_name));
+          parser_stack($$).add(ID_arguments).swap(parser_stack($3));
         }
         ;
 
@@ -1726,6 +1741,8 @@ gcc_type_attribute:
         { $$=$1; set($$, ID_destructor); }
         | TOK_GCC_ATTRIBUTE_USED
         { $$=$1; set($$, ID_used); }
+        | TOK_GCC_ATTRIBUTE_NONSTRING
+        { $$=$1; set($$, ID_nonstring); }
         ;
 
 gcc_attribute:
