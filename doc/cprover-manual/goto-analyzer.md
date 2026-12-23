@@ -186,6 +186,16 @@ writing only `--vsd` supports the necessary differential reasoning.
 If you are using `--vsd` this is recommended as it is more accurate
 with little extra cost.
 
+`--local`
+: Analyses every function that has a body on its own, starting from an
+unrestricted state at its entry, whether or not the entry function
+calls it.  A function call is not followed: the domain approximates
+its effect as for a call of a function without a body.  The results
+hold for every calling context and are cheaper to compute, but are
+less precise than those of `--recursive-interprocedural`.  The
+History and Storage can be configured as for
+`--recursive-interprocedural`.
+
 
 ## Domain
 

@@ -520,6 +520,9 @@ public:
   {
   }
 
+  // the single-function operator() of ai_baset
+  using ai_baset::operator();
+
   // Handle every function independently
   void operator()(const goto_functionst &goto_functions, const namespacet &ns)
     override;
@@ -553,6 +556,9 @@ public:
     : ai_baset(std::move(hf), std::move(df), std::move(st), mh)
   {
   }
+
+  // the single-function operator() of ai_baset
+  using ai_baset::operator();
 
   // Whole program analysis by starting at the entry function and recursing
   void operator()(const goto_functionst &goto_functions, const namespacet &ns)

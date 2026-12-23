@@ -561,8 +561,9 @@ void ai_localt::operator()(const abstract_goto_modelt &goto_model)
   operator()(goto_model.get_goto_functions(), ns);
 }
 
-void ai_recursive_interproceduralt::
-operator()(const goto_functionst &goto_functions, const namespacet &ns)
+void ai_recursive_interproceduralt::operator()(
+  const goto_functionst &goto_functions,
+  const namespacet &ns)
 {
   initialize(goto_functions);
   trace_ptrt p = entry_state(goto_functions);
