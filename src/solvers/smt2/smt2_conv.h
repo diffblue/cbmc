@@ -18,6 +18,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <map>
 #include <set>
 #include <sstream>
+#include <unordered_map>
 
 #if !HASH_CODE
 #  include <util/irep_hash_container.h>
@@ -175,10 +176,27 @@ protected:
 
   // auxiliary methods
   exprt prepare_for_convert_expr(const exprt &expr);
+  bool needs_lowering(const exprt &expr);
   exprt lower_byte_operators(const exprt &expr);
   void find_symbols(const exprt &expr);
+  void find_symbols_uncached(const exprt &expr);
   void find_symbols(const typet &type);
   void find_symbols_rec(const typet &type, std::set<irep_idt> &recstack);
+
+  /// The shared nodes that \ref needs_lowering has found to contain neither a
+  /// byte operator nor a prophecy expression, keyed by node address. Each
+  /// entry holds a copy of the expression, which keeps the node alive, so
+  /// that its address is not reused for another expression.
+  std::unordered_map<const void *, exprt> nodes_without_lowering;
+
+  /// The shared compound nodes that \ref find_symbols has scanned outside of
+  /// any quantifier, keyed by node address. Each entry holds a copy of the
+  /// expression, which keeps the node alive, so that its address is not
+  /// reused for another expression.
+  std::unordered_map<const void *, exprt> find_symbols_done;
+
+  /// The number of quantifiers that \ref find_symbols is inside of.
+  std::size_t find_symbols_quantifier_depth = 0;
 
   // letification
   letifyt letify;

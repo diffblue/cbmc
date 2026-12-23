@@ -50,6 +50,8 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <cstdint>
 #include <map>
+#include <unordered_set>
+#include <vector>
 
 // Mark different kinds of error conditions
 
@@ -5920,15 +5922,89 @@ exprt smt2_convt::lower_byte_operators(const exprt &expr)
   return lowered_expr;
 }
 
+/// Whether more than one irep refers to the node of \p expr. Only such a node
+/// can be met again, through another of these ireps: a node that a single
+/// irep refers to is reached through that irep alone.
+static bool is_shared_node(const exprt &expr)
+{
+#ifdef SHARING
+  return expr.read().ref_count > 1;
+#else
+  return false;
+#endif
+}
+
+/// Return whether \p expr contains an expression that
+/// \ref prepare_for_convert_expr rewrites: a byte operator or a prophecy
+/// expression. A shared node is visited once, and the shared nodes of an
+/// expression that contains neither are remembered, so that later calls do
+/// not visit them again.
+/// \param expr: expression to search
+/// \return true if \p expr contains a byte operator or a prophecy expression
+bool smt2_convt::needs_lowering(const exprt &expr)
+{
+  std::vector<const exprt *> stack{&expr};
+  std::unordered_set<const void *> seen;
+  std::vector<const exprt *> shared_nodes;
+
+  while(!stack.empty())
+  {
+    const exprt &node = *stack.back();
+    stack.pop_back();
+
+    if(is_shared_node(node))
+    {
+      if(
+        !seen.insert(&node.read()).second ||
+        nodes_without_lowering.find(&node.read()) !=
+          nodes_without_lowering.end())
+      {
+        continue;
+      }
+      shared_nodes.push_back(&node);
+    }
+
+    if(
+      node.id() == ID_byte_extract_little_endian ||
+      node.id() == ID_byte_extract_big_endian ||
+      node.id() == ID_byte_update_little_endian ||
+      node.id() == ID_byte_update_big_endian ||
+      can_cast_expr<prophecy_r_or_w_ok_exprt>(node) ||
+      can_cast_expr<prophecy_pointer_in_range_exprt>(node))
+    {
+      return true;
+    }
+
+    for(const auto &op : node.operands())
+      stack.push_back(&op);
+  }
+
+  for(const exprt *node : shared_nodes)
+    nodes_without_lowering.emplace(&node->read(), *node);
+
+  return false;
+}
+
 /// Perform steps necessary before an expression is passed to \ref convert_expr
 /// 1. Replace byte operators (byte_extract, _update) with equivalent
 ///    expressions
 /// 2. Call find_symbols to create auxiliary symbols, e.g. for array
 ///    expressions.
+///
+/// An expression that contains neither a byte operator nor a prophecy
+/// expression is returned unchanged, and the rewrites are not attempted.
 /// \param expr: expression to prepare
 /// \return equivalent expression suitable for convert_expr.
 exprt smt2_convt::prepare_for_convert_expr(const exprt &expr)
 {
+  // The rewrites below walk the expression as a tree, which visits a shared
+  // node once for each path to it. Skip them when there is nothing to rewrite.
+  if(!needs_lowering(expr))
+  {
+    find_symbols(expr);
+    return expr;
+  }
+
   // First, replace byte operators, because they may introduce new array
   // expressions that must be seen by find_symbols:
   exprt lowered_expr = lower_byte_operators(expr);
@@ -5974,8 +6050,36 @@ exprt smt2_convt::prepare_for_convert_expr(const exprt &expr)
 /// Determinism: The traversal of expression trees is deterministic, and solely
 /// depends on syntactic expression structure, not expression hash codes.
 ///
+/// A shared compound node is scanned once: when it is met again outside of
+/// any quantifier, in this call or a later one, it is skipped.
+///
 /// \param expr: expression to scan for symbols
 void smt2_convt::find_symbols(const exprt &expr)
+{
+  // Scanning a node a second time declares nothing new, so the scan of an
+  // expression that shares nodes is linear in its number of distinct nodes,
+  // not in its size as a tree. Under a quantifier, the scan depends on which
+  // symbols are bound, so nodes there are always scanned. A node is recorded
+  // once its scan has completed, so a scan that throws records nothing.
+  if(
+    find_symbols_quantifier_depth != 0 || expr.operands().empty() ||
+    !is_shared_node(expr))
+  {
+    find_symbols_uncached(expr);
+    return;
+  }
+
+  if(find_symbols_done.find(&expr.read()) != find_symbols_done.end())
+    return;
+
+  find_symbols_uncached(expr);
+  find_symbols_done.emplace(&expr.read(), expr);
+}
+
+/// Scan \p expr for symbols as described for \ref find_symbols, without
+/// checking whether \p expr itself has been scanned before.
+/// \param expr: expression to scan for symbols
+void smt2_convt::find_symbols_uncached(const exprt &expr)
 {
   if(is_zero_width(expr.type(), ns))
     return;
@@ -6000,7 +6104,9 @@ void smt2_convt::find_symbols(const exprt &expr)
          id_entry.second ? std::nullopt
                          : std::optional{id_entry.first->second}});
     }
+    ++find_symbols_quantifier_depth;
     find_symbols(q_expr.where());
+    --find_symbols_quantifier_depth;
     for(const auto &[id, shadowed_val] : shadowed_syms)
     {
       auto previous_entry = identifier_map.find(id);

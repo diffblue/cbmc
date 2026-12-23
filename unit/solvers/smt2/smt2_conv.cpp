@@ -6,7 +6,10 @@
 #include <util/arith_tools.h>
 #include <util/bitvector_expr.h>
 #include <util/bitvector_types.h>
+#include <util/byte_operators.h>
 #include <util/c_types.h>
+#include <util/cmdline.h>
+#include <util/config.h>
 #include <util/exception_utils.h>
 #include <util/ieee_float.h>
 #include <util/invariant.h>
@@ -1189,4 +1192,130 @@ TEST_CASE(
   CHECK(
     result.find("(|struct.0.S::y| (|update-struct.0.S::x| s ") !=
     std::string::npos);
+}
+
+/// Count the occurrences of \p needle in \p haystack.
+static std::size_t
+count_occurrences(const std::string &haystack, const std::string &needle)
+{
+  std::size_t count = 0;
+  for(auto pos = haystack.find(needle); pos != std::string::npos;
+      pos = haystack.find(needle, pos + needle.size()))
+  {
+    ++count;
+  }
+  return count;
+}
+
+/// Subclass exposing the protected
+/// \ref smt2_convt::prepare_for_convert_expr method so that it can be tested
+/// without printing.
+class prepare_smt2_convt : public smt2_convt
+{
+public:
+  using smt2_convt::prepare_for_convert_expr;
+  using smt2_convt::smt2_convt;
+};
+
+TEST_CASE(
+  "smt2_convt prepares an expression that shares nodes in linear time",
+  "[core][solvers][smt2]")
+{
+  // e_{k+1} = e_k + e_k has k + 2 distinct nodes, but 2^(k+2) - 1 nodes as a
+  // tree. Preparing it must visit each node once.
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
+  std::ostringstream out;
+  prepare_smt2_convt conv{
+    ns, "test", "", "QF_BV", smt2_convt::solvert::GENERIC, out};
+
+  const unsignedbv_typet u8{8};
+  exprt e = symbol_exprt{"x", u8};
+  for(int k = 0; k < 64; ++k)
+    e = plus_exprt{e, e};
+  const equal_exprt equal{e, symbol_exprt{"y", u8}};
+
+  const exprt prepared = conv.prepare_for_convert_expr(equal);
+  REQUIRE(prepared == equal);
+  // and once more, with the nodes known from the first call
+  REQUIRE(conv.prepare_for_convert_expr(not_exprt{equal}) == not_exprt{equal});
+  REQUIRE(count_occurrences(out.str(), "(declare-fun x ") == 1);
+  REQUIRE(count_occurrences(out.str(), "(declare-fun y ") == 1);
+}
+
+TEST_CASE(
+  "smt2_convt declares the symbols of a node shared under and outside a "
+  "quantifier",
+  "[core][solvers][smt2]")
+{
+  // find_symbols skips a node that it has scanned before. Under a quantifier,
+  // what it declares depends on which symbols are bound, so a node scanned
+  // there must still be scanned when it is met outside of the quantifier.
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
+  std::ostringstream out;
+  smt2_convt conv{ns, "test", "", "QF_BV", smt2_convt::solvert::GENERIC, out};
+
+  const unsignedbv_typet u8{8};
+  const symbol_exprt x{"x", u8};
+  const symbol_exprt y{"y", u8};
+  const equal_exprt shared{plus_exprt{x, y}, from_integer(0, u8)};
+
+  SECTION("first under the quantifier, then outside")
+  {
+    conv.set_to(forall_exprt{x, shared}, true);
+    REQUIRE(count_occurrences(out.str(), "(declare-fun x ") == 0);
+    conv.set_to(shared, true);
+  }
+
+  SECTION("first outside, then under the quantifier")
+  {
+    conv.set_to(shared, true);
+    conv.set_to(forall_exprt{x, shared}, true);
+  }
+
+  REQUIRE(count_occurrences(out.str(), "(declare-fun x ") == 1);
+  REQUIRE(count_occurrences(out.str(), "(declare-fun y ") == 1);
+}
+
+TEST_CASE(
+  "smt2_convt lowers byte operators in nodes shared across commands",
+  "[core][solvers][smt2]")
+{
+  // prepare_for_convert_expr remembers the shared nodes that need no
+  // lowering. A node that contains a byte operator must be lowered in every
+  // command that uses it, including when it shares nodes that need none.
+  cmdlinet cmdline;
+  config.set(cmdline);
+  const cbmc_invariants_should_throwt invariants_throw;
+
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
+  std::ostringstream out;
+  prepare_smt2_convt conv{
+    ns, "test", "", "QF_BV", smt2_convt::solvert::GENERIC, out};
+
+  const unsignedbv_typet u8{8};
+  const unsignedbv_typet u16{16};
+  const symbol_exprt x{"x", u16};
+  const symbol_exprt y{"y", u8};
+  const plus_exprt sum{y, y};
+  const byte_extract_exprt low_byte{
+    ID_byte_extract_little_endian,
+    x,
+    from_integer(0, c_index_type()),
+    config.ansi_c.char_width,
+    u8};
+  const equal_exprt with_byte_operator{sum, low_byte};
+
+  // needs no lowering, and shares sum with the expressions below
+  const equal_exprt without{sum, from_integer(1, u8)};
+  REQUIRE(conv.prepare_for_convert_expr(without) == without);
+  // shares sum, and contains a byte operator
+  REQUIRE(
+    !has_byte_operator(conv.prepare_for_convert_expr(with_byte_operator)));
+  // shares a node that contains a byte operator
+  REQUIRE(!has_byte_operator(
+    conv.prepare_for_convert_expr(not_exprt{with_byte_operator})));
+  REQUIRE_NOTHROW(conv.set_to(not_exprt{with_byte_operator}, true));
 }
