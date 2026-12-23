@@ -1,5 +1,7 @@
 var NAVTREEINDEX149 =
 {
+"structstring__container__statisticst.html#a31c628f1ab86db426d631e3b156b794e":[5,0,1233,3],
+"structstring__container__statisticst.html#a604dd24cd8c64a319b0d07474d025181":[5,0,1233,0],
 "structstring__container__statisticst.html#aa2de4a376997374b75fc6e3d872ba4d9":[5,0,1233,4],
 "structstring__container__statisticst.html#aad941daa8f025d2945f3336845099a66":[5,0,1233,1],
 "structstring__container__statisticst.html#ac6bba644f191d8866a11b9b02f657e38":[5,0,1233,2],
@@ -247,7 +249,5 @@ var NAVTREEINDEX149 =
 "symbol_8h.html#a30f56ab1bc627a7097395e5586c1a3f7":[6,0,2,30,247,4],
 "symbol_8h_source.html":[6,0,2,30,247],
 "symbol__table_8cpp.html":[6,0,2,30,248],
-"symbol__table_8cpp_source.html":[6,0,2,30,248],
-"symbol__table_8h.html":[6,0,2,30,249],
-"symbol__table_8h_source.html":[6,0,2,30,249]
+"symbol__table_8cpp_source.html":[6,0,2,30,248]
 };
