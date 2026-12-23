@@ -1,0 +1,62 @@
+CORE broken-cprover-smt-backend no-new-smt thorough-paths
+rules.c
+--arch sparc64 -DNONDET --z3
+^\[main\.assertion\.\d+\] line \d+ qn_plus_qp is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ qn_plus_qp is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ qn_plus_qp is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ qp_plus_qn is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ qp_plus_qn is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ qp_plus_qn is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ qn_plus_sp is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ qn_plus_sp is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ qn_plus_sp is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ sp_plus_qn is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ sp_plus_qn is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ sp_plus_qn is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ sn_minus_qp is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ sn_minus_qp is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ sn_minus_qp is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ qp_times_sn is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ qp_times_sn is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ qp_times_sn is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ qn_div_sp is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ qn_div_sp is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ qn_div_sp is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fma_qn_qp_1 is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fma_qn_qp_1 is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ fma_qn_qp_1 is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fma_qp_qn_1 is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fma_qp_qn_1 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fma_qp_qn_1 is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ fma_qn_1_qp is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fma_qn_1_qp is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ fma_qn_1_qp is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fma_1_qn_qp is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fma_1_qn_qp is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ fma_1_qn_qp is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fma_sn_1_qp is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fma_sn_1_qp is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fma_sn_1_qp is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ fma_qn_1_sp is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fma_qn_1_sp is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ fma_qn_1_sp is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fma_qn_sp_1 is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fma_qn_sp_1 is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ fma_qn_sp_1 is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fma_0_inf_qn is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fma_0_inf_qn is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fma_0_inf_qn is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ fma_0_inf_qp is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fma_0_inf_qp is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ fma_0_inf_qp is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fma_inf_0_sn is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fma_inf_0_sn is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fma_inf_0_sn is positive: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+As rules-sparc64-nondet.desc, with the bit-vector encoding of float_bvt
+(SMT2 without the floating-point theory).

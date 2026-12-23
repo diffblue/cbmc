@@ -15,6 +15,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <list>
 #include <optional>
+#include <vector>
 
 class cmdlinet;
 class symbol_table_baset;
@@ -229,25 +230,95 @@ public:
     // The sign of a NaN result of an arithmetic operation or conversion,
     // which IEEE 754-2019 (6.3) leaves unspecified. The bit operations
     // negate, abs and copysign are not affected: they set the sign bit of a
-    // NaN as of any other value. The set_arch_spec_* functions set the first
-    // two members as on the architecture.
+    // NaN as of any other value. The set_arch_spec_* functions set the
+    // members below as on the architecture, following the per-target
+    // settings of QEMU's softfloat (float_status, see
+    // include/fpu/softfloat-types.h in QEMU).
 
     /// Whether a NaN result of an operation with a NaN operand takes the sign
-    /// of that operand, as IEEE 754-2019 (6.2.3) recommends. When several
-    /// operands are NaNs, the first one in the order of the operands of the
-    /// expression is taken; the order in which compiled code passes the
-    /// operands may differ. If false, and when no operand is a NaN (an
-    /// invalid operation, such as 0/0), the result has the sign of the
-    /// default NaN.
+    /// of that operand, as IEEE 754-2019 (6.2.3) recommends; when several
+    /// operands are NaNs, \ref NaN_2_operand_rule, \ref NaN_3_operand_rule
+    /// and \ref NaN_inf_zero_rule choose the operand. If false (QEMU's
+    /// default_nan_mode), and when no operand is a NaN (an invalid operation,
+    /// such as 0/0), the result has the sign of the default NaN.
     bool NaN_operand_sign_propagates = true;
 
     /// Whether the default NaN is negative.
     bool default_NaN_is_negative = false;
 
+    /// Which NaN operand of an operation with two operands a and b (in the
+    /// order of the operands of the expression) a NaN result takes the sign
+    /// of, mirroring QEMU's Float2NaNPropRule. With the S_ variants, a
+    /// signalling NaN operand (one whose most significant fraction bit is
+    /// clear, as IEEE 754-2008 specifies) takes precedence over a quiet one.
+    enum class NaN_2_operand_rulet
+    {
+      AB,   ///< a, then b (float_2nan_prop_ab)
+      BA,   ///< b, then a (float_2nan_prop_ba)
+      S_AB, ///< a signalling NaN, then a, then b (float_2nan_prop_s_ab)
+      S_BA  ///< a signalling NaN, then b, then a (float_2nan_prop_s_ba)
+    };
+    NaN_2_operand_rulet NaN_2_operand_rule = NaN_2_operand_rulet::AB;
+
+    /// The same as \ref NaN_2_operand_rulet for the operands a, b and c of a
+    /// fused multiply-add a * b + c, mirroring QEMU's Float3NaNPropRule: for
+    /// example, S_CAB prefers a signalling NaN, and then c, a and b in this
+    /// order (float_3nan_prop_s_cab).
+    enum class NaN_3_operand_rulet
+    {
+      ABC,
+      ACB,
+      BAC,
+      BCA,
+      CAB,
+      CBA,
+      S_ABC,
+      S_ACB,
+      S_BAC,
+      S_BCA,
+      S_CAB,
+      S_CBA
+    };
+    NaN_3_operand_rulet NaN_3_operand_rule = NaN_3_operand_rulet::ABC;
+
+    /// The NaN result of a fused multiply-add 0 * inf + c or inf * 0 + c
+    /// with a NaN c, mirroring QEMU's FloatInfZeroNaNRule.
+    enum class NaN_inf_zero_rulet
+    {
+      /// c, as \ref NaN_3_operand_rule chooses (float_infzeronan_dnan_never)
+      INPUT_NAN,
+      /// the default NaN (float_infzeronan_dnan_always)
+      DEFAULT_NAN,
+      /// the default NaN if c is quiet, and c if it is signalling
+      /// (float_infzeronan_dnan_if_qnan)
+      DEFAULT_NAN_IF_QUIET
+    };
+    NaN_inf_zero_rulet NaN_inf_zero_rule = NaN_inf_zero_rulet::INPUT_NAN;
+
+    /// The order in which the NaN operands of an operation are considered
+    /// for the sign of a NaN result, see \ref NaN_operand_precedence.
+    struct NaN_operand_precedencet
+    {
+      /// whether a signalling NaN operand takes precedence over quiet ones
+      bool signalling_first;
+      /// the indices of the operands, the one that takes precedence first
+      std::vector<std::size_t> order;
+    };
+
+    /// \param number_of_operands: the number of floating-point operands of
+    ///   the operation: 1, 2, or 3 for a fused multiply-add
+    /// \return the order in which a NaN result takes the sign of a NaN
+    ///   operand, as \ref NaN_2_operand_rule or \ref NaN_3_operand_rule
+    ///   specify; the solver encodings and constant folding (ieee_floatt)
+    ///   implement it
+    NaN_operand_precedencet
+    NaN_operand_precedence(std::size_t number_of_operands) const;
+
     /// Whether the sign of every NaN result of an arithmetic operation or
     /// conversion is nondeterministic (--nan-with-nondet-sign), which holds
-    /// for any IEEE 754 platform. This takes precedence over
-    /// \ref NaN_operand_sign_propagates and \ref default_NaN_is_negative.
+    /// for any IEEE 754 platform, and also covers compilers that swap the
+    /// operands of commutative operations. This takes precedence over the
+    /// members above.
     bool NaN_sign_is_nondet = false;
 
     void set_16();

@@ -18,25 +18,48 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <cstdint>
 #include <limits>
 
+/// \return whether \p value is a signalling NaN: a NaN whose most significant
+///   fraction bit is clear, as IEEE 754-2008 (6.2.1) recommends
+static bool is_signalling_NaN(const ieee_float_valuet &value)
+{
+  return value.is_NaN() && value.get_fraction() < power(2, value.spec.f - 1);
+}
+
 /// The sign of the NaN that an arithmetic operation or conversion returns,
-/// as configured in configt::ansi_ct: the sign of the first NaN in
-/// \p operands if NaN_operand_sign_propagates holds and there is one, and
-/// the sign of the default NaN otherwise. The solver encodings
+/// as configured in configt::ansi_ct: if NaN_operand_sign_propagates holds
+/// and an operand is a NaN, the sign of the NaN operand that
+/// configt::ansi_ct::NaN_operand_precedence chooses, and the sign of the
+/// default NaN otherwise. The solver encodings
 /// (float_utilst::NaN_result_sign, float_bvt::NaN_result_sign) implement the
 /// same rule. With NaN_sign_is_nondet, the sign is not determined; the
 /// result of this function then is only a placeholder, and simplify_exprt
 /// does not fold operations whose result is a NaN.
-/// \param operands: the operands of the operation, in order
+/// \param operands: the operands of the operation, in order (none for an
+///   invalid operation without NaN operands)
 /// \return true iff the NaN result is negative
 static bool
 NaN_result_sign(std::initializer_list<const ieee_float_valuet *> operands)
 {
-  if(config.ansi_c.NaN_operand_sign_propagates)
+  if(config.ansi_c.NaN_operand_sign_propagates && operands.size() != 0)
   {
-    for(const auto *operand : operands)
+    const auto precedence =
+      config.ansi_c.NaN_operand_precedence(operands.size());
+    const auto operand = [&operands](std::size_t index)
+    { return *(operands.begin() + index); };
+
+    if(precedence.signalling_first)
     {
-      if(operand->is_NaN())
-        return operand->get_sign();
+      for(const std::size_t index : precedence.order)
+      {
+        if(is_signalling_NaN(*operand(index)))
+          return operand(index)->get_sign();
+      }
+    }
+
+    for(const std::size_t index : precedence.order)
+    {
+      if(operand(index)->is_NaN())
+        return operand(index)->get_sign();
     }
   }
 
@@ -1289,9 +1312,12 @@ void ieee_floatt::change_spec(const ieee_float_spect &dest_spec)
 {
   if(NaN_flag)
   {
-    // The payload is not carried over, the result is the default NaN.
+    // The payload is not carried over, the result is the default NaN, with
+    // the sign that NaN_result_sign chooses.
+    const bool sign = NaN_result_sign({this});
     spec = dest_spec;
-    make_NaN_result(*this, {this});
+    make_NaN();
+    set_sign(sign);
     return;
   }
 

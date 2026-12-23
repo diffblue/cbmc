@@ -20,18 +20,31 @@
 // The operands are nondeterministic, so that the solver encodings rather
 // than constant folding compute the results.
 float nondet_float(void);
-double nondet_double(void);
+unsigned int nondet_unsigned_int(void);
+unsigned long long nondet_unsigned_long_long(void);
 #endif
 
 int main(void)
 {
 #ifdef NONDET
-  float n = nondet_float();
-  __CPROVER_assume(__CPROVER_isnanf(n) && __CPROVER_signf(n));
-  float p = nondet_float();
-  __CPROVER_assume(__CPROVER_isnanf(p) && !__CPROVER_signf(p));
-  double nd = nondet_double();
-  __CPROVER_assume(__CPROVER_isnand(nd) && __CPROVER_signd(nd));
+  // a negative and a positive quiet NaN, and a negative quiet NaN of type
+  // double, with any payload
+  union
+  {
+    unsigned int i;
+    float f;
+  } un = {nondet_unsigned_int()}, up = {nondet_unsigned_int()};
+  __CPROVER_assume((un.i & 0xFFC00000u) == 0xFFC00000u);
+  __CPROVER_assume((up.i & 0xFFC00000u) == 0x7FC00000u);
+  union
+  {
+    unsigned long long i;
+    double d;
+  } und = {nondet_unsigned_long_long()};
+  __CPROVER_assume((und.i & 0xFFF8000000000000ull) == 0xFFF8000000000000ull);
+  float n = un.f;
+  float p = up.f;
+  double nd = und.d;
   float zero = nondet_float();
   __CPROVER_assume(zero == 0.0f && !__CPROVER_signf(zero));
   float inf = nondet_float();
@@ -68,7 +81,7 @@ int main(void)
   CHECK("fma_n", fmaf(one, one, n));
   CHECK("rint_n", rintf(n));
 
-  // two NaN operands: the first one is taken
+  // two quiet NaN operands: the first one is taken on these architectures
   CHECK("n_plus_p", n + p);
   CHECK("p_plus_n", p + n);
 

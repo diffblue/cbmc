@@ -15,7 +15,6 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <solvers/flattening/bv_utils.h>
 
 #include <initializer_list>
-#include <utility>
 
 /// Width of the signed bit-vector in which floating-point division
 /// (float_utilst::div and float_bvt::div) subtracts the exponents of its
@@ -83,18 +82,6 @@ public:
   };
 
   rounding_mode_bitst rounding_mode_bits;
-
-  /// The sign of the NaN that an operation returns, as configured in
-  /// configt::ansi_ct: a fresh variable if NaN_sign_is_nondet holds;
-  /// otherwise, the sign of the first operand that is a NaN if
-  /// NaN_operand_sign_propagates holds and there is one, and the sign of the
-  /// default NaN if not. Constant folding (ieee_floatt) implements the same
-  /// rule.
-  /// \param operands: for each operand of the operation, in order, whether it
-  ///   is a NaN and its sign
-  /// \return the sign of a NaN result
-  literalt NaN_result_sign(
-    std::initializer_list<std::pair<literalt, literalt>> operands);
 
   explicit float_utilst(propt &_prop):
     prop(_prop),
@@ -232,6 +219,39 @@ protected:
   struct unbiased_floatt:public unpacked_floatt
   {
   };
+
+  /// The properties of an operand that the sign of a NaN result depends on,
+  /// see \ref NaN_result_sign
+  struct NaN_operandt
+  {
+    literalt is_NaN;
+    /// whether the operand is a signalling NaN, i.e., a NaN whose most
+    /// significant fraction bit is clear
+    literalt is_signalling_NaN;
+    literalt sign;
+  };
+
+  /// \param src: a floating-point number in the format \ref spec
+  /// \param unpacked_src: unpack(src)
+  /// \return the properties of \p src that the sign of a NaN result depends
+  ///   on
+  NaN_operandt NaN_operand(const bvt &src, const unbiased_floatt &unpacked_src);
+
+  /// The sign of the NaN that an operation returns, as configured in
+  /// configt::ansi_ct: a fresh variable if NaN_sign_is_nondet holds;
+  /// otherwise, if NaN_operand_sign_propagates holds and an operand is a
+  /// NaN, the sign of the NaN operand that
+  /// configt::ansi_ct::NaN_operand_precedence chooses, and the sign of the
+  /// default NaN if not. Constant folding (ieee_floatt) implements the same
+  /// rule.
+  /// \param operands: the operands of the operation, in order
+  /// \param is_default_NaN: a condition under which the result is the
+  ///   default NaN although an operand is a NaN (inf * 0 + NaN, see
+  ///   configt::ansi_ct::NaN_inf_zero_rule)
+  /// \return the sign of a NaN result
+  literalt NaN_result_sign(
+    std::initializer_list<NaN_operandt> operands,
+    literalt is_default_NaN = const_literal(false));
 
   unbiased_floatt unpack(const bvt &);
   biased_floatt bias(const unbiased_floatt &);
