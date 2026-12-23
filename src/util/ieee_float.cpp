@@ -10,12 +10,50 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "arith_tools.h"
 #include "bitvector_types.h"
+#include "config.h"
 #include "floatbv_expr.h"
 #include "invariant.h"
 #include "std_expr.h"
 
 #include <cstdint>
 #include <limits>
+
+/// The sign of the NaN that an arithmetic operation or conversion returns,
+/// as configured in configt::ansi_ct: the sign of the first NaN in
+/// \p operands if NaN_operand_sign_propagates holds and there is one, and
+/// the sign of the default NaN otherwise. The solver encodings
+/// (float_utilst::NaN_result_sign, float_bvt::NaN_result_sign) implement the
+/// same rule. With NaN_sign_is_nondet, the sign is not determined; the
+/// result of this function then is only a placeholder, and simplify_exprt
+/// does not fold operations whose result is a NaN.
+/// \param operands: the operands of the operation, in order
+/// \return true iff the NaN result is negative
+static bool
+NaN_result_sign(std::initializer_list<const ieee_float_valuet *> operands)
+{
+  if(config.ansi_c.NaN_operand_sign_propagates)
+  {
+    for(const auto *operand : operands)
+    {
+      if(operand->is_NaN())
+        return operand->get_sign();
+    }
+  }
+
+  return config.ansi_c.default_NaN_is_negative;
+}
+
+/// Makes \p result the NaN that an arithmetic operation or conversion with
+/// operands \p operands returns: the default NaN with the sign that
+/// NaN_result_sign chooses. \p result may be one of the operands.
+static void make_NaN_result(
+  ieee_float_valuet &result,
+  std::initializer_list<const ieee_float_valuet *> operands)
+{
+  const bool sign = NaN_result_sign(operands);
+  result.make_NaN();
+  result.set_sign(sign);
+}
 
 mp_integer ieee_float_spect::bias() const
 {
@@ -1036,14 +1074,14 @@ ieee_floatt &ieee_floatt::operator/=(const ieee_floatt &other)
   // than propagating a payload
   if(NaN_flag || other.NaN_flag)
   {
-    make_NaN();
+    make_NaN_result(*this, {this, &other});
     return *this;
   }
 
   // 0/0 = NaN
   if(is_zero() && other.is_zero())
   {
-    make_NaN();
+    make_NaN_result(*this, {});
     return *this;
   }
 
@@ -1061,7 +1099,7 @@ ieee_floatt &ieee_floatt::operator/=(const ieee_floatt &other)
   {
     if(infinity_flag)
     {
-      make_NaN();
+      make_NaN_result(*this, {});
       return *this;
     }
 
@@ -1107,7 +1145,7 @@ ieee_floatt &ieee_floatt::operator*=(const ieee_floatt &other)
   // payload
   if(NaN_flag || other.NaN_flag)
   {
-    make_NaN();
+    make_NaN_result(*this, {this, &other});
     return *this;
   }
 
@@ -1116,7 +1154,7 @@ ieee_floatt &ieee_floatt::operator*=(const ieee_floatt &other)
     if(is_zero() || other.is_zero())
     {
       // special case Inf * 0 is NaN
-      make_NaN();
+      make_NaN_result(*this, {});
       return *this;
     }
 
@@ -1147,7 +1185,7 @@ ieee_floatt &ieee_floatt::operator+=(const ieee_floatt &other)
   // payload
   if(NaN_flag || other.NaN_flag)
   {
-    make_NaN();
+    make_NaN_result(*this, {this, &other});
     return *this;
   }
 
@@ -1155,7 +1193,7 @@ ieee_floatt &ieee_floatt::operator+=(const ieee_floatt &other)
   {
     if(sign_flag==other.sign_flag)
       return *this;
-    make_NaN();
+    make_NaN_result(*this, {});
     return *this;
   }
   else if(infinity_flag)
@@ -1234,6 +1272,14 @@ ieee_floatt &ieee_floatt::operator+=(const ieee_floatt &other)
 
 ieee_floatt &ieee_floatt::operator-=(const ieee_floatt &other)
 {
+  // Handle NaN operands here, as negating a NaN subtrahend would change the
+  // sign that the result takes from it.
+  if(NaN_flag || other.NaN_flag)
+  {
+    make_NaN_result(*this, {this, &other});
+    return *this;
+  }
+
   ieee_floatt _other=other;
   _other.sign_flag=!_other.sign_flag;
   return (*this)+=_other;
@@ -1245,7 +1291,7 @@ void ieee_floatt::change_spec(const ieee_float_spect &dest_spec)
   {
     // The payload is not carried over, the result is the default NaN.
     spec = dest_spec;
-    make_NaN();
+    make_NaN_result(*this, {this});
     return;
   }
 
@@ -1343,9 +1389,10 @@ void ieee_float_valuet::from_float(const float f)
 
 void ieee_float_valuet::make_NaN()
 {
-  // The default NaN: positive, quiet (the most significant fraction bit
-  // is set), with no further payload. This is what float_utilst::pack and
-  // float_bvt::pack produce for NaN results.
+  // A positive, quiet NaN (the most significant fraction bit is set), with
+  // no further payload. float_utilst::pack and float_bvt::pack produce this
+  // payload for NaN results, with the sign that the configuration
+  // (configt::ansi_ct) chooses, see NaN_result_sign.
   NaN_flag = true;
   sign_flag = false;
   exponent = 0;
@@ -1393,7 +1440,16 @@ bool ieee_float_valuet::is_float() const
 
 ieee_floatt ieee_floatt::round_to_integral() const
 {
-  if(NaN_flag || infinity_flag || is_zero())
+  if(NaN_flag)
+  {
+    // As in the solver encodings, the payload is kept, but the sign is that
+    // of any other NaN result.
+    ieee_floatt result = *this;
+    result.sign_flag = NaN_result_sign({this});
+    return result;
+  }
+
+  if(infinity_flag || is_zero())
     return *this;
 
   // |*this| = fraction * 2^exponent, with an odd fraction

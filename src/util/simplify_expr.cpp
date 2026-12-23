@@ -1331,6 +1331,11 @@ simplify_exprt::simplify_typecast(const typecast_exprt &expr)
       {
         // float to double or double to float
         f.change_spec(ieee_float_spect(to_floatbv_type(expr_type)));
+
+        // with --nan-with-nondet-sign, no constant represents a NaN result
+        if(f.is_NaN() && config.ansi_c.NaN_sign_is_nondet)
+          return unchanged(expr);
+
         return f.to_expr();
       }
       else if(expr_type_id==ID_fixedbv)

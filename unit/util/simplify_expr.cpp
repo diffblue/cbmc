@@ -941,3 +941,34 @@ TEST_CASE("Simplify the difference of a pointer and itself", "[core][util]")
   const minus_exprt p_minus_q = difference(p, q);
   REQUIRE(simplify_expr(p_minus_q, empty_namespace) == p_minus_q);
 }
+
+TEST_CASE(
+  "Simplify a floating-point sum whose result is a NaN of nondet sign",
+  "[core][util]")
+{
+  cmdlinet cmdline;
+  config.set(cmdline);
+  const bool NaN_sign_was_nondet = config.ansi_c.NaN_sign_is_nondet;
+
+  ieee_float_valuet inf{ieee_float_spect::double_precision()};
+  inf.make_plus_infinity();
+  ieee_float_valuet minus_inf = inf;
+  minus_inf.negate();
+  const plus_exprt sum{inf.to_expr(), minus_inf.to_expr()};
+
+  SECTION("The sum is folded to a NaN if its sign is deterministic")
+  {
+    config.ansi_c.NaN_sign_is_nondet = false;
+    const exprt result = simplify_expr(sum, empty_namespace);
+    REQUIRE(result.is_constant());
+    REQUIRE(ieee_float_valuet{to_constant_expr(result)}.is_NaN());
+  }
+
+  SECTION("Both operands are kept if the sign is nondeterministic")
+  {
+    config.ansi_c.NaN_sign_is_nondet = true;
+    REQUIRE(simplify_expr(sum, empty_namespace) == sum);
+  }
+
+  config.ansi_c.NaN_sign_is_nondet = NaN_sign_was_nondet;
+}
