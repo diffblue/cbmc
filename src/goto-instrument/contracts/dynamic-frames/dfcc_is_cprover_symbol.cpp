@@ -156,7 +156,9 @@ bool dfcc_is_cprover_static_symbol(const irep_idt &id)
          // auto objects from pointer derefs
          has_suffix(id2string(id), "$object") ||
          // going_to variables converted from goto statements
-         has_prefix(id2string(id), CPROVER_PREFIX "going_to");
+         has_prefix(id2string(id), CPROVER_PREFIX "going_to") ||
+         // static chains of GCC nested functions (see lower_nested_functions)
+         has_prefix(id2string(id), CPROVER_PREFIX "static_chain");
 }
 
 bool dfcc_is_cprover_pointer_predicate(const irep_idt &id)

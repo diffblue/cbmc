@@ -1,0 +1,13 @@
+CORE
+loop_break.c
+
+^EXIT=6$
+^SIGNAL=0$
+break not allowed here
+^CONVERSION ERROR$
+--
+^VERIFICATION
+^Invariant check failed
+--
+A nested function defined inside a loop or switch must not inherit the
+enclosing function's break/continue/case state.

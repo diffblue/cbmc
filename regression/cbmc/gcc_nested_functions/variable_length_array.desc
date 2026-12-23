@@ -1,0 +1,12 @@
+CORE
+variable_length_array.c
+
+^EXIT=6$
+^SIGNAL=0$
+nested function 'get' uses a type that depends on 'a' of an enclosing function \(such as a variable-length array type\), which is not supported
+^CONVERSION ERROR$
+--
+^VERIFICATION
+--
+The static chain does not cover variables of enclosing functions that types
+depend on, so nested functions that use them are rejected.

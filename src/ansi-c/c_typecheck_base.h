@@ -21,6 +21,9 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "designator.h"
 
 #include <map>
+#include <unordered_set>
+#include <utility>
+#include <vector>
 
 class ansi_c_declarationt;
 class bitvector_typet;
@@ -179,6 +182,8 @@ protected:
   virtual void typecheck_spec_frees_target(exprt &target);
   virtual void throw_on_side_effects(const exprt &expr);
 
+  // Per-function state: when changing this, also update
+  // function_body_statet, which saves and restores it.
   bool break_is_allowed;
   bool continue_is_allowed;
   bool case_is_allowed;
@@ -187,6 +192,45 @@ protected:
 
   // to check that all labels used are also defined
   std::map<irep_idt, source_locationt> labels_defined, labels_used;
+
+  /// Saves the per-function state of a c_typecheck_baset (from
+  /// `break_is_allowed` to `labels_used`) and resets it for type checking a
+  /// new function body; restores the saved state on destruction. This is
+  /// needed for GCC nested function definitions, which are type-checked while
+  /// the body of the enclosing function has only been partly checked: a nested
+  /// function must neither inherit the enclosing function's state (e.g., a
+  /// `break` in a nested function defined in a loop is not allowed) nor
+  /// clobber it (e.g., the enclosing function's return type). Also maintains
+  /// `function_body_stack`.
+  class function_body_statet
+  {
+  public:
+    function_body_statet(c_typecheck_baset &, const irep_idt &function);
+    ~function_body_statet();
+    function_body_statet(const function_body_statet &) = delete;
+    function_body_statet &operator=(const function_body_statet &) = delete;
+
+  private:
+    c_typecheck_baset &typecheck;
+    bool break_is_allowed;
+    bool continue_is_allowed;
+    bool case_is_allowed;
+    typet switch_op_type;
+    typet return_type;
+    std::map<irep_idt, source_locationt> labels_defined, labels_used;
+  };
+
+  /// The functions whose bodies are currently being type checked, innermost
+  /// last. There is more than one while type checking a GCC nested function.
+  std::vector<irep_idt> function_body_stack;
+
+  /// The GCC nested functions defined (at any depth) in the outermost function
+  /// whose body is currently being type checked, in the order of their
+  /// definitions, each with the function it is defined in.
+  std::vector<std::pair<irep_idt, irep_idt>> nested_function_definitions;
+
+  /// All GCC nested functions declared so far.
+  std::unordered_set<irep_idt> nested_function_names;
 
   // expressions
   virtual void typecheck_expr_builtin_va_arg(exprt &expr);

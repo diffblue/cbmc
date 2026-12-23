@@ -1,0 +1,13 @@
+CORE
+switch_case.c
+
+^EXIT=6$
+^SIGNAL=0$
+did not expect 'case' here
+^CONVERSION ERROR$
+--
+^VERIFICATION
+^Invariant check failed
+--
+A nested function defined inside a loop or switch must not inherit the
+enclosing function's break/continue/case state.

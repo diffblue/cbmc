@@ -1,0 +1,11 @@
+CORE
+func.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The parser must make the enclosing function the current function again after
+a nested function definition, rather than clearing the current function.

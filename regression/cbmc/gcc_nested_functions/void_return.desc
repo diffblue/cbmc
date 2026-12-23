@@ -1,0 +1,13 @@
+CORE
+void_return.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+A nested function with a void return type inside an int-returning function
+must not clobber the enclosing function's return type (see
+c_typecheck_baset::function_body_statet).

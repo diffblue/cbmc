@@ -1,0 +1,14 @@
+CORE
+labels.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+The label `back` is defined before the nested function and used after it,
+while `forward` is used before the nested function and defined after it. This
+requires saving and restoring labels_defined and labels_used around type
+checking the nested function body.

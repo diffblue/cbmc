@@ -1,0 +1,12 @@
+CORE
+nested_and_recursive.c
+--unwind 6 --no-unwinding-assertions
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+^PARSING ERROR$
+--
+Nested-in-nested and recursive nested functions.

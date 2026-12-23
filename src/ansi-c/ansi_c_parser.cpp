@@ -108,11 +108,19 @@ void ansi_c_parsert::add_declarator(
 
     bool force_root_scope=false;
 
-    // Functions always go into global scope, unless
-    // declared as a parameter or are typedefs.
-    if(new_declarator.type().id()==ID_code &&
-       !is_parameter &&
-       !is_typedef)
+    const bool is_function =
+      new_declarator.type().id() == ID_code && !is_parameter && !is_typedef;
+
+    // A block-scope function declaration with storage class 'auto' is a
+    // forward declaration of a GCC nested function. Nested function
+    // definitions are marked by the grammar rule before getting here.
+    if(is_function && c_storage_spec.is_auto && !current_scope().prefix.empty())
+      ansi_c_declaration.set_is_nested_function(true);
+
+    // Functions always go into global scope, unless declared as a
+    // parameter, are typedefs, or are GCC nested functions, which are
+    // local to the enclosing block.
+    if(is_function && !ansi_c_declaration.get_is_nested_function())
       force_root_scope=true;
 
     // variables marked as 'extern' always go into global scope

@@ -1,0 +1,12 @@
+CORE
+function_pointer_argument.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Pointers to nested functions that use local variables of the enclosing function
+(directly, or via another nested function), and to one that does not, called by
+another function.

@@ -2383,6 +2383,7 @@ statement:
           declaration_statement
         | statement_attribute
         | stmt_not_decl_or_attr
+        | gcc_nested_function_definition
         ;
 
 stmt_not_decl_or_attr:
@@ -2405,6 +2406,54 @@ declaration_statement:
           init($$);
           statement($$, ID_decl);
           mto($$, $1);
+        }
+        ;
+
+gcc_nested_function_definition:
+          declaration_specifier declarator
+          post_declarator_attributes_opt
+          {
+            // GCC nested function definition. Parse the head like a
+            // top-level function_head; the shared helper keeps the
+            // function in the enclosing block scope and remembers the
+            // enclosing function. Storage classes other than 'auto' are
+            // rejected by the type checker.
+            nested_function_definition_head($$, $1, merge($3, $2));
+          }
+          function_body
+        {
+          nested_function_definition_body($$, $4, $5);
+        }
+        | type_specifier declarator
+          post_declarator_attributes_opt
+          {
+            nested_function_definition_head($$, $1, merge($3, $2));
+          }
+          function_body
+        {
+          nested_function_definition_body($$, $4, $5);
+        }
+        | type_qualifier_list identifier_declarator
+          {
+            // A qualifier-only head like
+            //   const foo(int x) { ... }
+            // declares a nested function whose return type defaults to
+            // `int` with the given qualifiers. GCC accepts this only
+            // with -std=gnu89 or -fpermissive (from GCC 14 on,
+            // -Wimplicit-int is an error by default from -std=gnu99
+            // on); we accept it like the corresponding top-level
+            // function_head. The other implicit-int forms of
+            // function_head (a bare `identifier_declarator`, or a
+            // `declaration_qualifier_list identifier_declarator`) are
+            // deliberately not mirrored here: a nested function with a
+            // bare identifier head is not accepted by GCC, and GCC
+            // rejects storage classes other than `auto` on nested
+            // functions.
+            nested_function_definition_head($$, $1, $2);
+          }
+          function_body
+        {
+          nested_function_definition_body($$, $3, $4);
         }
         ;
 
@@ -3390,9 +3439,11 @@ paren_identifier_declarator:
           identifier
         {
           // We remember the last declarator for the benefit
-          // of function argument scoping.
+          // of function argument scoping. Use the base name: the
+          // identifier may already resolve to a prefixed name, e.g., for
+          // a GCC nested function that has an 'auto' forward declaration.
           PARSER.current_scope().last_declarator=
-            parser_stack($1).get(ID_identifier);
+            parser_stack($1).get(ID_C_base_name);
         }
         | '(' paren_identifier_declarator ')'
         { $$=$2; }

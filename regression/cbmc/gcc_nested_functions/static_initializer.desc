@@ -1,0 +1,9 @@
+CORE
+static_initializer.c
+
+^EXIT=6$
+^SIGNAL=0$
+initializer element is not constant
+^CONVERSION ERROR$
+--
+^VERIFICATION

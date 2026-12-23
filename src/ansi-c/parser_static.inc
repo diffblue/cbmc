@@ -335,9 +335,9 @@ static void create_function_scope(const YYSTYPE d)
   // record which function we are in
   PARSER.set_function(function_name);
 
-  std::string prefix=PARSER.current_scope().prefix+
-                     id2string(function_name)+"::";
-  PARSER.new_scope(prefix);
+  // new_scope prepends the prefix of the current scope, which is
+  // non-empty for a GCC nested function
+  PARSER.new_scope(id2string(function_name) + "::");
 
   // We look at the last type in case of a merged declarator type.
   typet *declarator_type = &declarator.type();
@@ -483,4 +483,87 @@ static void new_auto_type_declaration(
   // add the initializer
   to_ansi_c_declaration(parser_stack(result))
     .add_initializer(parser_stack(initializer));
+}
+
+/*******************************************************************\
+
+Function: nested_function_definition_head
+
+  Inputs: result - YYSTYPE for the resulting declaration;
+          type - YYSTYPE holding the (return) type specifier;
+          declarator - YYSTYPE holding the function declarator (with any
+            post-declarator attributes already merged in).
+
+ Outputs:
+
+ Purpose: Shared mid-rule action for the alternatives of
+          gcc_nested_function_definition. Builds the ansi_c_declaration
+          for the nested function head and opens the nested function's
+          scope, like function_head does for a top-level function. The
+          declaration is marked as a nested function, which makes
+          add_declarator put the function into the enclosing block
+          scope rather than into the root scope. The enclosing function
+          is remembered so that nested_function_definition_body can
+          restore it.
+
+\*******************************************************************/
+
+static void nested_function_definition_head(
+  YYSTYPE &result,
+  YYSTYPE type,
+  YYSTYPE declarator)
+{
+  init(result, ID_declaration);
+  parser_stack(result).type().swap(parser_stack(type));
+  to_ansi_c_declaration(parser_stack(result)).set_is_nested_function(true);
+  PARSER.add_declarator(parser_stack(result), parser_stack(declarator));
+  PARSER.enclosing_function_names.push_back(
+    PARSER.source_location().get_function());
+  create_function_scope(result);
+}
+
+/*******************************************************************\
+
+Function: nested_function_definition_body
+
+  Inputs: result - YYSTYPE for the resulting declaration statement;
+          declaration - YYSTYPE holding the ansi_c_declaration produced
+            by nested_function_definition_head;
+          body - YYSTYPE holding the parsed function body.
+
+ Outputs:
+
+ Purpose: Shared post-body action for the alternatives of
+          gcc_nested_function_definition. Attaches the body as the
+          declaration's initialiser, closes the nested function's scope,
+          makes the enclosing function the current function again (so
+          that, e.g., `__func__` in the remainder of the enclosing body
+          expands to the enclosing function's name), and wraps the
+          result as a declaration statement so it fits inside a block.
+
+\*******************************************************************/
+
+static void nested_function_definition_body(
+  YYSTYPE &result,
+  YYSTYPE declaration,
+  YYSTYPE body)
+{
+  ansi_c_declarationt &ansi_c_declaration =
+    to_ansi_c_declaration(parser_stack(declaration));
+  DATA_INVARIANT(
+    ansi_c_declaration.declarators().size() == 1, "exactly one declarator");
+  ansi_c_declaration.add_initializer(parser_stack(body));
+  PARSER.pop_scope();
+
+  PRECONDITION(!PARSER.enclosing_function_names.empty());
+  if(PARSER.enclosing_function_names.back().empty())
+    PARSER.clear_function();
+  else
+    PARSER.set_function(PARSER.enclosing_function_names.back());
+  PARSER.enclosing_function_names.pop_back();
+
+  // Wrap as a declaration statement so it fits in a block.
+  init(result);
+  statement(result, ID_decl);
+  mto(result, declaration);
 }

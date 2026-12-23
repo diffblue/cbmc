@@ -1,0 +1,11 @@
+CORE
+main.c
+lib.c
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+outer(1, zero) is call(get of activation 1) + get() of activation 1, i.e.,
+1 + 1 = 2.

@@ -135,6 +135,19 @@ public:
     set(ID_is_global, is_global);
   }
 
+  /// True for a GCC nested function, i.e., a function definition in block
+  /// scope or a block-scope function declaration with storage class `auto`
+  /// (a forward declaration of a nested function).
+  bool get_is_nested_function() const
+  {
+    return get_bool(ID_is_nested_function);
+  }
+
+  void set_is_nested_function(bool is_nested_function)
+  {
+    set(ID_is_nested_function, is_nested_function);
+  }
+
   bool get_is_register() const
   {
     return get_bool(ID_is_register);

@@ -1,0 +1,11 @@
+CORE
+nested_static_chains.c
+--unwind 3 --unwinding-assertions
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+outer(1) is outer(0) + read_outer() + inner(0) = 1 + 1 + (1 + 1) = 4, as with
+GCC.
