@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp17_constexpr_cpp_name_in_type.cpp
+--cpp17
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^.*invalid implicit conversion from '<<type:cpp_name>>' to 'signed int'.*$
+^CONVERSION ERROR$
+dropped the body
+--
+A constexpr static member function whose body casts to a member typedef
+(`static_cast<int_type>(-1)` in synth::char_traits<char>::eof) is called
+through a template parameter from sbuf<char>::get_eof(); int_type is looked
+up in the callee's class scope.  This is the shape of libstdc++ 13's
+char_traits<char>::eof(), used by every translation unit that includes
+<sstream>.  The first negative pattern rejects the unresolved name reaching
+the caller.
+Fails on develop: CONVERSION ERROR, "scope 'Tr' not found" while
+instantiating sbuf<char, char_traits>.

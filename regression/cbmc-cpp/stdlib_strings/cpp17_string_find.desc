@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp17_string_find.cpp
+--cpp17 --object-bits 12 --unwind 10 --no-unwinding-assertions
+^\[main\.assertion\.1\] line \d+ find locates the character: SUCCESS$
+^\[main\.assertion\.2\] line \d+ absent character yields npos: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+std::string::find locates a present character and returns npos for an
+absent one.  libstdc++'s basic_string::find calls traits_type::find, which
+uses __builtin_memchr; verifying it needs a memchr model (C23 7.26.5.2) that
+returns a pointer into the searched object, so that the pointer checks in
+basic_string::find pass.
+Fails on develop: PARSING ERROR in <type_traits>.

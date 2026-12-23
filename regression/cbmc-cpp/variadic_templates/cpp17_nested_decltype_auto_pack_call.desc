@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp17_nested_decltype_auto_pack_call.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ nested add\(1,2\)==3: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nested add3\(4,5,6\)==15: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [dcl.spec.auto.general]/4, 15 + [temp.variadic]/5-6.  A function template
+with a DEDUCED return type (`decltype(auto)`) whose body calls ANOTHER
+deduced-return function template, passing a MULTI-element non-type parameter
+pack as the arguments (`decltype(auto) apply_impl(seq<V...>){ return
+invoke(V...); }`), the core shape of libstdc++ std::apply's `__apply_impl` ->
+`std::__invoke`.  The callee's own function parameter pack is expanded with
+its own length, not with the enclosing instantiation's pack, and both
+return types are deduced as int.  Non-vacuous: the returned value is a
+concrete function of the deduced pack.
+Fails on develop: PARSING ERROR at `apply_impl3(seq<4, 5, 6>{})`.

@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp17_optional_string.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ has value: SUCCESS$
+^\[main\.assertion\.2\] line \d+ value: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+std::optional<std::string> constructed from a string literal over
+libstdc++'s <optional>: its _Optional_payload/_Optional_base constructor
+chain, base-class default member initializers in implicitly defined
+constructors, and the destructibility probe `decltype(declval<T&>().~T())`
+in nested instantiations, where a trivial implicit destructor is a no-op and
+~_Tp names the class's destructor ([class.dtor]/2,8,16).  Related:
+cpp17_optional_basic (optional<int>), cpp17_dtor_sfinae_base_spec.
+Fails on develop: PARSING ERROR in <type_traits>.

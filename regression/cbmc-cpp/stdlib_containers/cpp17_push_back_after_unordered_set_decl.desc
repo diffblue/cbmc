@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp17_push_back_after_unordered_set_decl.cpp
+--cpp17 --object-bits 12
+^\[main\.assertion\.\d+\] line \d+ vector element usable: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+no body for callee
+dropped the body
+--
+N5008 [temp.inst]/2, [temp.deduct.general]/1: a bare std::unordered_set<K>*
+declaration (no object) must not affect the later instantiation of
+std::vector<K>::push_back.  Matching std::hash against
+hash<vector<bool, _Alloc>> must not take _Alloc from the enclosing
+unordered_set instantiation.  A smaller variant of
+cpp17_hash_node_vector_alloc.  g++/clang++ accept and verify at runtime.
+Fails on develop: PARSING ERROR in <initializer_list> and <type_traits>.

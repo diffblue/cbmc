@@ -1,0 +1,16 @@
+KNOWNBUG
+cpp17_probe_fold_expression.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ fold expression: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+A probe of C++17 support: a binary right fold.  The last assertion is
+WRONG and must fail, so a pass is not vacuous.
+Fails on develop: PARSING ERROR at the fold expression (line 6).

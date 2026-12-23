@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp17_const_to_converting_ctor.cpp
+--cpp17
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+^.*invalid implicit conversion from 'const struct exprt' to 'struct resultt'.*$
+dropped the body
+--
+Copy-initialization of a class from `const T&`, and from a `T` prvalue,
+through a converting constructor `Wrapper(T)` that takes its parameter by
+value ([class.copy.ctor]/1, [dcl.init.general]/16.6.2).  The parameter is
+copy-initialized by T's copy constructor, so the const source is fine; a
+`const T*` to `T*` conversion, which [conv.qual] forbids, is not involved.
+This is the resultt<exprt> pattern of CBMC's simplify_expr_*.cpp; the
+negative pattern rejects "invalid implicit conversion from 'const struct
+exprt' to 'struct resultt'".
+Fails on develop: PARSING ERROR at `return exprt{};` in
+get_const_expr_value.

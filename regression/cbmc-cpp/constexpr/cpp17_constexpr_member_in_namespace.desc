@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp17_constexpr_member_in_namespace.cpp
+--cpp17
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+^\[main\.assertion\.1\] line \d+ namespaced constexpr operator bool resolved: SUCCESS$
+--
+^CONVERSION ERROR$
+^expected constant expression, but got 'operator\(bool\)\(\(const struct integral_constant \*\)&.*'$
+dropped the body
+--
+N5008 [expr.const], [temp.arg.nontype]: a constexpr conversion operator
+of a class template in a namespace (n::integral_constant<true>::operator
+bool) is usable in a constant expression, so a value-initialized
+temporary of that class converts to bool at compile time and can be a
+non-type template argument.  cpp17_constexpr_member_in_template is the
+same pattern for a class template at global scope.
+Fails on develop: PARSING ERROR ("parse error before 'constexpr operator
+value_type ('").

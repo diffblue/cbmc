@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp17_typeid_basic.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ same type equal: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ same type via references equal: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ different types unequal: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ int and char unequal: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ expression form uses static type: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ cv/ref ignored: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ unique per type: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+typeid / RTTI: type_info is unique per type and compares equal iff same type.
+Fails on develop: CONVERSION ERROR ("only constructors with body are allowed
+to have member initializers").

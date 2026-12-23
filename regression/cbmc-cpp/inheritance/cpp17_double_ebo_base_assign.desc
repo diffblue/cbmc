@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp17_double_ebo_base_assign.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ first base copied: SUCCESS$
+^\[main\.assertion\.2\] line \d+ second base copied: SUCCESS$
+^\[main\.assertion\.3\] line \d+ copy ctor base copied: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [class.copy.assign]/12, [class.copy.ctor]/14: the implicitly-defined
+copy assignment and copy constructor identify each base subobject by
+type, also with two bases from the same class template (libstdc++'s
+_Hashtable_base : _Hashtable_ebo_helper<1, H1>, _Hashtable_ebo_helper<0,
+H2> shape).  g++/clang++ accept the program.
+Fails on develop: CONVERSION ERROR, "symbol 'ebo_helper' does not uniquely
+resolve".

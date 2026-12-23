@@ -1,0 +1,14 @@
+CORE
+cpp17_static_constexpr_auto.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ static constexpr auto: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ auto nttp struct: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [dcl.spec.auto], [temp.param]: a static constexpr data member declared
+with auto (C++11) and a C++17 auto non-type template parameter whose value
+initializes such a member.

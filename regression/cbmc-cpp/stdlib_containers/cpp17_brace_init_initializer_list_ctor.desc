@@ -1,0 +1,32 @@
+KNOWNBUG
+cpp17_brace_init_initializer_list_ctor.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ one element: SUCCESS$
+^\[main\.assertion\.2\] line \d+ three elements: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+^.*found no match for symbol 'vector'.*$
+^.*is initialized with constant.*$
+dropped the body
+--
+N5008 [over.match.list]/1.1: when T has a non-explicit initializer-list
+constructor, here vector(initializer_list<X>, const allocator&) whose
+second parameter has a default argument, a brace-init-list is passed to
+it as a single initializer_list<X> argument rather than one argument per
+element, so `std::vector<X>{x1, x2}' is well-formed although vector has
+no (X, X) constructor.  Instantiating std::vector<X> also converts
+libstdc++'s constexpr static member functions _S_use_relocate and
+_S_nothrow_relocate, which must remain functions with a body.  The
+forbidden patterns are how these two fail: "found no match for symbol
+'vector'" (the list expanded into one argument per element) and
+"function '...' is initialized with constant" (such a member function
+given a constant value).
+g++ 13 and clang++ 18 accept this program (-std=c++17 -pedantic-errors),
+and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR ("parse error before 'constexpr operator
+value_type ('").

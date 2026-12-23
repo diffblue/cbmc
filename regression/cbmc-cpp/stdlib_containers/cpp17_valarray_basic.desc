@@ -1,0 +1,16 @@
+KNOWNBUG
+cpp17_valarray_basic.cpp
+--cpp17 --unwind 5 --no-unwinding-assertions
+^\[main\.assertion\.\d+\] line \d+ assertion v\.sum\(\) == 6: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+std::valarray<int> from libstdc++'s <valarray>: element assignment through
+operator[] and sum() in C++17 mode.
+Fails on develop: PARSING ERROR in <ext/type_traits.h>
+("parse error before '... ) ) ;'") and <type_traits>
+("parse error before 'constexpr operator value_type ('").

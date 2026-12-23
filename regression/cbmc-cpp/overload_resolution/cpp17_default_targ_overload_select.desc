@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp17_default_targ_overload_select.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ three-arg forwarding ctor: SUCCESS$
+^\[main\.assertion\.2\] line \d+ one-arg forwarding ctor: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.arg.explicit]/6, [temp.deduct.general]/2, [over.match.best]:
+a call `valid_args<Us...>()' with only explicit template arguments to an
+overloaded member function template, used as a default template argument
+of the forwarding constructor, removes the candidates whose parameter
+lists the explicit arguments do not fit (a deduction failure, not a hard
+"too many template arguments" error).  The constructor's fold over a
+single-element pack uses the plain parameter name ([temp.variadic]/9.2).
+This is libstdc++ <tuple>'s `bool _Valid = __valid_args<_UElements...>()'
+forwarding-constructor shape.  Header-free; g++/clang++ runtime-verified.
+Fails on develop: PARSING ERROR at the fold `(u + ...)' (line 63).

@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp17_ctor_template_cross_pack_constraint.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ arity 1: SUCCESS$
+^\[main\.assertion\.2\] line \d+ arity 3: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.inst]/2, [temp.deduct.general]/5: deduced template parameter
+values are available to subsequent default template arguments.  A
+constructor template is constrained by a SFINAE default argument whose
+constexpr callee (a member of another class template) uses the
+constructor's own deduced parameter pack; the constraint must expand over
+the deduced element types, not an empty list.  The shape of std::tuple's
+constrained constructors under std::make_tuple.  g++ and clang++ accept it.
+Fails on develop: CONVERSION ERROR, "ellipsis only allowed as last
+parameter".

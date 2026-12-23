@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp17_friend_nontemplate_beats_member_template.cpp
+--cpp17
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^.*operator 'shl' not defined.*$
+^CONVERSION ERROR$
+dropped the body
+--
+[over.match.oper]/3, [over.match.best.general]/2.4: for an overloaded
+operator<< with both a member function-template specialization and a
+non-template friend function viable, with conversion sequences of the same
+rank, the non-template wins.
+
+This is the shape of CBMC's own messaget/mstreamt/eomt in
+src/util/message.h: the friend `operator<<(mstreamt &, eomt)' must win over
+the member template `operator<<(const T &)', whose body
+`static_cast<std::ostream &>(*this) << x' would be ill-formed for
+`x: eomt'.
+Fails on develop: CONVERSION ERROR in main ("... is not static member of
+class 'struct messaget::mstreamt'" for the member template call).

@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp17_dynamic_cross_cast.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ cross-cast to the sibling subobject: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dereferenced function pointer must be.*: FAILURE$
+--
+N5008 [expr.dynamic.cast]/9.2: dynamic_cast<iface_b *>(p) with p pointing
+to the iface_a subobject of an impl object yields a pointer to its iface_b
+subobject, so q->b() returns 2 and the call through the result passes the
+function-pointer check.  g++ 13 and clang++ 18 accept this program, and it
+fails only its WRONG assertion.
+Fails on develop: PARSING ERROR at the `override' specifiers (line 32).

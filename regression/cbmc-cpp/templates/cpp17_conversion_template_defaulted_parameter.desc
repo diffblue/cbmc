@@ -1,0 +1,20 @@
+KNOWNBUG gnu-extensions
+cpp17_conversion_template_defaulted_parameter.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ defaulted type parameter \(enable_if_t\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ defaulted non-type parameter: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not fully type-check
+dropped the body
+--
+Conversion function templates with defaulted (SFINAE) template parameters:
+the target type deduces U ([temp.deduct.conv]/1) and the remaining parameters
+come from their default template arguments ([temp.deduct.general]/5), both
+for a defaulted type parameter and a defaulted non-type parameter.  Wrap is
+declared __attribute__((packed)), hence the gnu-extensions tag.
+Fails on develop: PARSING ERROR in <type_traits>.

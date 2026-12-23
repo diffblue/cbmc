@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp17_make_integer_seq_spec_fold.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ 0\+1\+2 via __make_integer_seq: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+The clang builtin __make_integer_seq materialises
+integer_sequence<unsigned long, 0, 1, 2>, which is matched by a
+partial specialization deducing the pack _Ip..., and a binary fold
+over _Ip in a STATIC member initializer must evaluate to 3
+(N5008 [temp.deduct.type], [expr.prim.fold]/3).  Reduced from a libc++
+ranges program.  Clang-only builtin: g++ does not accept this file.
+Fails on develop: PARSING ERROR at the fold in the static member
+initializer (line 15).

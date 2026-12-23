@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp17_return_braced_aggregate_nonpod.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ member preserved: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [stmt.return]/2, [dcl.init.list]/3.4, [dcl.init.aggr]: `return {r}'
+aggregate-initializes the result object when the return type is an
+aggregate, also one with a non-POD member; a single element of the same
+class ([dcl.init.list]/3.2) takes the copy/move path instead.  The shape
+of restrict_function_pointers.cpp's from_options.
+Fails on develop: CONVERSION ERROR, "invalid implicit conversion from
+'{ ... }' to 'struct holder'" in make (line 26).

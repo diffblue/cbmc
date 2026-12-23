@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp17_for_range_qualified_auto.cpp
+--cpp17
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+^.*member operator requires.*<<type:auto>>.*$
+dropped the body
+--
+Range-based for with a qualified `auto` declaration (`for(const auto &c : r)`)
+over a class-typed range, followed by a loop with bare `auto`: the loop
+variable's type is deduced from *__begin ([stmt.ranged]/1,
+[dcl.type.auto.deduct]), so member access on it is well-formed.  The
+negative pattern rejects a loop variable left with type '<<type:auto>>'.
+Fails on develop: PARSING ERROR at the first loop ("parse error before
+'const auto & c'").

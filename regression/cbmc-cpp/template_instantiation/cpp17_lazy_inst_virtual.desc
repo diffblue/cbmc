@@ -1,0 +1,15 @@
+CORE
+cpp17_lazy_inst_virtual.cpp
+--cpp17
+^\[main\.assertion\.1\].*virtual dispatch returns argument: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.inst]/11: a virtual member of a class template may be instantiated
+eagerly and must work through dynamic dispatch.  This is the permitted-eager
+carve-out: deferring the other unused members must keep reachable virtual
+members instantiated.

@@ -1,0 +1,23 @@
+KNOWNBUG libstdcxx
+cpp17_libstdcxx_explicit_specializations_without_header_body.cpp
+--cpp17 --object-bits 12 --unwind 5
+^\[main\.assertion\.1\] .* extract a string: SUCCESS$
+^\[main\.assertion\.2\] .* copy a stream buffer: SUCCESS$
+^\[main\.assertion\.3\] .* WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+no-body
+--
+libstdc++ declares explicit specializations for char of operator>> for
+basic_string and of __copy_streambufs_eof, and defines them only in
+libstdc++.so.  A specialization declared without a definition must not hide
+the primary template's definition in the headers ([string.io]/1), or the
+results are nondeterministic.
+Fails on develop: PARSING ERROR in <type_traits>.
+libstdcxx: the program checks libstdc++'s explicit specializations; with
+the MSVC STL (VS 2022) it fails other properties (its stream buffers).

@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp17_virtual_base_ctor_member_write.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ braced init with virtual base: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+A constructor of a class with a virtual base writes its own member
+through `this' (braced initialization `derived x{7}'); the object is
+constructed, its members' byte offsets are computable and the pointer
+checks pass.  The shape of std::ofstream construction (iostreams virtual
+inheritance).  g++/clang++ accept the program.
+Fails on develop: CONVERSION ERROR, "assignment error: 'x.@most_derived'
+not an lvalue" (line 27).

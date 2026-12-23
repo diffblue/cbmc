@@ -1,0 +1,21 @@
+KNOWNBUG libstdcxx
+cpp17_uncaught_exception_outside_unwinding.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ none before the throw: SUCCESS$
+^\[main\.assertion\.2\] line \d+ none in the handler: SUCCESS$
+^\[main\.assertion\.3\] line \d+ count after: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [except.throw]/6, [uncaught.exceptions]/1: an exception is uncaught
+only from the initialization of the exception object until a handler is
+activated, so std::uncaught_exception() is false before the throw and in
+the handler, and std::uncaught_exceptions() is 0 afterwards.  Both
+functions are defined in the compiled library, so a verifier needs a model
+of them; without one their results are nondeterministic.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits>.

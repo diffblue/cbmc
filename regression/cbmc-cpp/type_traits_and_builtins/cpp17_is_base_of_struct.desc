@@ -1,0 +1,13 @@
+KNOWNBUG
+cpp17_is_base_of_struct.cpp
+--cpp17
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+^.*Invariant check failed.*$
+dropped the body
+--
+Fails on develop: PARSING ERROR ("parse error before 'constexpr operator
+value_type ('").

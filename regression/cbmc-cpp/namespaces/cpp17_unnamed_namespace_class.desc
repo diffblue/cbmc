@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp17_unnamed_namespace_class.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ unnamed-namespace class usable: SUCCESS$
+^\[main\.assertion\.2\] line \d+ second block shares the namespace: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [namespace.unnamed]/1: a class declared in an unnamed namespace is
+usable in the enclosing scope (implicit using-directive), and all unnamed
+namespace blocks in the same scope share one unique namespace.  Found
+dog-fooding src/goto-programs/validate_goto_model.cpp.
+Fails on develop: CONVERSION ERROR, "unique namespace not supported yet"
+(line 11).

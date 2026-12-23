@@ -1,0 +1,19 @@
+KNOWNBUG cbmc-sources
+cpp17_goto_symex_state_header.cpp
+--cpp17 -I ../../../src --object-bits 12 --unwind 1 --no-unwinding-assertions --property main.assertion.1
+^\[main\.assertion\.1\] line \d+ goto_symex_state header converts: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+Dog-food: CBMC's own headers included by goto_symex_state.h, with
+goto_symex_statet reduced to a final class with a defaulted copy
+constructor, convert and the harness assertion verifies.  The defaulted
+copy constructor must copy the bases and members ([class.copy.ctor],
+[dcl.fct.def.default]).  --property restricts BMC to the harness
+assertion: the TU's other properties fire only on sound havoc of
+functions defined outside the TU (get_nil_irep etc. have no body here).
+The cbmc-sources tag: what this test checks changes whenever CBMC's
+headers, or the headers they include, change.
+Fails on develop: PARSING ERROR in GCC 13's <type_traits>.

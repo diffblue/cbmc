@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp17_pack_cast_tuple_element_segv.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ functional cast to dependent tuple_element type: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+A functional cast with a two-element argument pack to a dependent
+tuple_element-style member type, `typename get_typet<I, ...>::type(ts...)`,
+reduced from cpp17_abstract_environment_tu.  A typename-qualified
+name is never a constructor declarator-id ([temp.res.general]/4), so the
+statement is an explicit type conversion; it runs d_leaft's constructor
+template, whose mem-initializer names a member of d_leaft
+([class.base.init]/2).  g++/clang++ accept and run clean.
+Fails on develop: CONVERSION ERROR, "ellipsis only allowed as last
+parameter".

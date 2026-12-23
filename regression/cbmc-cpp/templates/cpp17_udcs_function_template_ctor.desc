@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp17_udcs_function_template_ctor.cpp
+--cpp17
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^.*invalid implicit conversion.*to 'struct myopt'.*$
+^CONVERSION ERROR$
+dropped the body
+--
+[over.match.copy]/1, [over.ics.user], [temp.deduct]: a user-defined
+conversion sequence may select a function-template converting constructor
+once its template arguments are deduced; `return x;' copy-initializes a
+myopt<int> from an int this way, without "invalid implicit conversion ... to
+'struct myopt'".
+
+This mirrors std::optional<T>'s optional(_Up&&) converting constructor,
+which CBMC's own source relies on when returning a T into a
+std::optional<T>.
+Fails on develop: PARSING ERROR in <type_traits>.

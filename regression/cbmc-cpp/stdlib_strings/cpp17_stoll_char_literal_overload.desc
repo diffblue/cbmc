@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp17_stoll_char_literal_overload.cpp
+--cpp17 --object-bits 12 --unwind 8 --no-unwinding-assertions
+^\[main\.assertion\.1\] line \d+ stoll on a string literal: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [over.match.best], [over.ics.user]: std::stoll with a string literal
+needs the user-defined conversion const char * -> std::string and selects
+the narrow-string overload; the wstring overload is not viable and must be
+discarded without a diagnostic.  Found dog-fooding callers in
+src/util/string2int.cpp.  cpp17_wide_string_overload_fallback is the
+header-free form.  g++/clang++ accept and verify at runtime.
+Fails on develop: PARSING ERROR in <type_traits>.

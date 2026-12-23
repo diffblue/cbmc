@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp17_integer_pack_cast_arg.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ cast pack \{0,1\}: 0\+1==1: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ real seq \{0,1,2\}: 0\+1\+2==3: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+The GCC `__integer_pack` builtin with a CAST argument, as libstdc++ writes
+std::make_integer_sequence (`integer_sequence<T, __integer_pack(T(N))...>`).
+With the `T(N)` cast the pack-expansion argument is subject to the vexing
+parse (a function type with parameter `T N`); as an expression its count is
+N and its element type T.  The test uses both a hand-written cast alias and
+the real std::make_index_sequence.  GCC-only builtin (Clang uses
+__make_integer_seq).  Non-vacuous: each assertion is a concrete function of
+the generated pack.
+Fails on develop: PARSING ERROR in <type_traits>.

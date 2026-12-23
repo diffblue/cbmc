@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp17_constant_evaluation_reference_returning_call.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ default template argument: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not be evaluated
+--
+The constant evaluator left the implicit dereference of a reference-
+returning call unfolded (`*4'), and did not take is_constant_evaluated()
+as true; all three static assertions were unchecked.
+Fails on develop: PARSING ERROR ("parse error before ' } . at'").

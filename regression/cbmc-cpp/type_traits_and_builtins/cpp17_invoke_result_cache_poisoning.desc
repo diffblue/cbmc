@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp17_invoke_result_cache_poisoning.cpp
+--cpp17 --function adjust_float_expressions --unwind 2 --no-unwinding-assertions
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+found no match for symbol 'transform'
+^CONVERSION ERROR$
+dropped the body
+--
+A header-free replica of libstdc++ 13's __invoke_result/_S_test machinery,
+instantiated twice: first through __umap_hashtable's default template
+argument (__cache_default -> __is_nothrow_invocable<hash, int>, at a global
+variable's type), then through std::function's _Callable constraint during
+the constructor deduction for a member call's argument.  The second use must
+resolve as it does without the first; the reduction could remove nothing
+more, so every piece, including the unordered_map machinery, matters.
+Reduced from CBMC's own adjust_float_expressions.cpp
+(instructiont::transform); the file has no main, so it is checked through
+--function adjust_float_expressions.  g++/clang accept.
+Fails on develop: PARSING ERROR at the range-based for loop.

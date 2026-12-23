@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp17_optional_basic.cpp
+--cpp17 --show-goto-functions
+^EXIT=0$
+^SIGNAL=0$
+^.*std::(__1::)?optional<signed_int>::optional\(this,rref_signed_int\).*$
+--
+^CONVERSION ERROR$
+^PARSING ERROR$
+dropped the body
+--
+C++17 std::optional copy-initialization from a value
+(`std::optional<int> o = 42;`).  The front end must select
+`std::optional`'s converting constructor `optional(_Up&&)` and construct the
+contained value.  The check is at the goto-program level rather than by
+full BMC: a correctly elaborated `std::optional<int>` pulls in the whole
+`_Optional_base`/`_Optional_payload` instantiation graph, which exceeds
+symbolic-execution memory limits.  The pattern requires the converting
+constructor call with the `int&&` value, so an elided main does not pass.
+Fails on develop: PARSING ERROR in <type_traits>.

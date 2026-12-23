@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp17_address_of_constexpr_static_data_member-read_through.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ addresses of constant members: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [basic.def.odr]/5, [basic.start.static]/2: a constexpr (or const)
+static data member whose address is taken is an object with static
+storage duration initialized with its value; reading through the pointer
+yields the value.  g++ 13 and clang++ 18 accept the program.
+Fails on develop: CONVERSION ERROR, "address_of error: '5' not an lvalue"
+(line 12).

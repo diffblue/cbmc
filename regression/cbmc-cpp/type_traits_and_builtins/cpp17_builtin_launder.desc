@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp17_builtin_launder.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ launder yields the same pointer: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [ptr.launder]: std::launder(p) returns a pointer to the object at the
+address p represents; GCC and Clang implement it as the builtin
+`__builtin_launder', which returns its argument (value-wise).  libc++'s
+`std::__launder' (<new> line 337) is exactly `return __builtin_launder(__p)'
+and is used for the map node value type; libstdc++'s std::launder uses the
+same builtin.  Header-free.
+Fails on develop: CONVERSION ERROR, "symbol '__builtin_launder' is unknown".

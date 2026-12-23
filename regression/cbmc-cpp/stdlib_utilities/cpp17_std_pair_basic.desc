@@ -1,0 +1,15 @@
+KNOWNBUG
+cpp17_std_pair_basic.cpp
+--cpp17 --no-unwinding-assertions
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+Instantiates libstdc++'s std::pair<int, int>, whose constructor templates
+have signatures that use the constructor template's own parameters (for
+example `pair(const pair<_U1, _U2> &)'); the instantiation must complete
+without dropping main's body (the declaration `std::pair<int, int> p;').
+Fails on develop: PARSING ERROR in <type_traits>.

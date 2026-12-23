@@ -1,0 +1,13 @@
+KNOWNBUG
+cpp17_headers1.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ assertion A::B::C::x == 42: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^PARSING ERROR$
+dropped the body
+--
+All 29 C++17 standard library headers type-check and verify successfully.
+Fails on develop: PARSING ERROR ("parse error before '... ) ) ;'").

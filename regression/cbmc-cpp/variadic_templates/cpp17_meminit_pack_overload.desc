@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp17_meminit_pack_overload.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ by-index overload selected: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.deduct.general]/8: while matching an overloaded candidate, an
+invalid type or expression formed by the substituted template arguments is a
+deduction failure that removes the candidate, not a hard error.  `get<I1>`
+in the pack-expanded mem-initializer skips the by-type `get<T>` overload and
+selects the by-index one, mirroring std::get's overload set.  g++/clang++
+accept and verify at runtime.
+Fails on develop: CONVERSION ERROR, "initialization of POD requires one
+argument, but got 2" at `prt p(t, idx<0>())`.

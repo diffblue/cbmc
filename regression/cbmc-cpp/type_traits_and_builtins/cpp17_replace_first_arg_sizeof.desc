@@ -1,0 +1,13 @@
+KNOWNBUG
+cpp17_replace_first_arg_sizeof.cpp
+--cpp17
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+^\[main\.assertion\.1\] line \d+ rebind through TT param yields B: SUCCESS$
+^\[main\.assertion\.2\] line \d+ rebind not stale at A: SUCCESS$
+--
+dropped the body
+--
+Fails on develop: an invariant fails ("declaration.declarators().size() ==
+1").

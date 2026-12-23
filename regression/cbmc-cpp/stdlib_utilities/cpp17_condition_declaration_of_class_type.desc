@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp17_condition_declaration_of_class_type.cpp
+--cpp17 --unwind 4
+^\[main\.assertion\.1\] .* condition declarations of class type: SUCCESS$
+^\[main\.assertion\.2\] .* WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+g++ 13 (-fsanitize=address,undefined) and clang++ 18 accept this program,
+and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR ("parse error before 'constexpr operator
+value_type ('").

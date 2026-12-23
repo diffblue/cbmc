@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp17_pack_expansion_pattern_in_builtin_trait.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ rvalue pattern: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+static assertion failed
+--
+N5008 [temp.variadic]/9: the pattern of a pack expansion in a type-trait
+argument list may be any type naming the pack: `__is_constructible(X,
+Y &&...)' expands to one argument Y_k && per element (libc++'s
+is_constructible_v<_Tp, _Args&&...>).  g++ 13 and clang++ 18 accept this
+program, and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR at `__is_constructible(X, Y &&...)'.

@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp17_static_downcast_call_result.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ reference downcast of operator\* result: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [expr.static.cast]/2: an lvalue of type "cv1 B" may be cast to
+"reference to cv2 D" when B is a base of D and cv2 is at least cv1; the
+lvalue here is the result of a call returning base& ([expr.call]/14).
+The shape of goto_rw.h's static_cast<const range_domaint &>(*ranges) over
+a unique_ptr.
+Fails on develop: CONVERSION ERROR, "type mismatch on static_cast" from
+'struct base' to 'const struct derived &' in read_x.

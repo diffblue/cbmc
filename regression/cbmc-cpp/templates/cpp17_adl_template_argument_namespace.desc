@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp17_adl_template_argument_namespace.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ ADL via template argument: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+symbol 'transform' is unknown
+dropped the body
+--
+N5008 [basic.lookup.argdep]/3.2, 4: the associated namespaces of a class
+template specialization include the namespaces of its template arguments,
+so `transform(w)` finds inner::transform through wrapper<inner::elem>.  The
+shape of unqualified transform calls over string iterators in
+src/goto-cc/goto_cc_main.cpp and ms_link_cmdline.cpp.  g++/clang++ accept
+and verify at runtime.
+Fails on develop: CONVERSION ERROR, "symbol 'transform' is unknown".

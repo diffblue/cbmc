@@ -1,0 +1,13 @@
+KNOWNBUG
+cpp17_structured_binding_array.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ sb array a: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ sb array c: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+C++17 structured bindings with array (crashes during type-checking)
+Fails on develop: PARSING ERROR ("parse error before '[ a , b'").

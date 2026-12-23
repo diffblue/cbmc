@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp17_fold_over_function_parameter_pack_in_trailing_return.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ function template: SUCCESS$
+^\[main\.assertion\.2\] line \d+ lvalue parameters: SUCCESS$
+^\[main\.assertion\.3\] line \d+ forwarding references: SUCCESS$
+^\[main\.assertion\.4\] line \d+ member function template: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [expr.prim.fold], [temp.variadic]/9, 14, [dcl.type.decltype]: a
+trailing-return-type `-> decltype((a + ...))' over a function parameter
+pack of two or more elements has the type of the expanded fold, also when
+other function templates with packs are declared, for lvalue parameters,
+forwarding references and a member function template.  Each element names
+a parameter, an lvalue ([expr.prim.id.unqual]/12), so `g(a)' with
+`int g(int &)' is well-formed.  g++ 13 and clang++ 18 accept this
+program, and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR at the fold expression (line 16).

@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp17_incomplete_template_arg_decl.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ trivial: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.inst]/2: a declaration that is not a definition does not require
+the class template specialization renamedt<ssa_exprt> to be instantiated, so
+a merely forward-declared ssa_exprt as template argument (and base class) is
+valid; per [temp.inst]/3.1 the constructor's mem-initializers belong to its
+definition.  Distilled from goto-symex/renamed.h and renaming_level.h.
+g++ and clang++ accept.  cpp17_template_arg_completed_later covers an
+argument type that is completed later.
+Fails on develop: CONVERSION ERROR, "base type is incomplete".

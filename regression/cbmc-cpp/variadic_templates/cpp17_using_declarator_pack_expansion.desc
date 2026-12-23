@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp17_using_declarator_pack_expansion.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ int: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ double: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ lit: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [namespace.udecl]/1 + [temp.variadic]/6.2: `using B<I, T>::fun...;`
+in a class template body brings the member from EVERY expanded base into
+the derived class's overload set (libstdc++'s std::variant _Build_FUNs).
+With only the first base's fun, the call with a double would select
+B<0, int>::fun and the "double" assertion would fail.
+Fails on develop: PARSING ERROR at the using-declaration
+`using B<I, Ti>::fun...;'.

@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp17_function_optional_lambda.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ transform through optional-returning lambda: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+dropped the body
+--
+A capturing lambda converts to std::function<std::optional<T>(T)> and
+is invoked through a member (the instructiont::transform shape from
+CBMC's own sources).  The libstdc++ constraint chain
+_Requires<_Callable<F>> evaluates __invoke_result<F&, _ArgTypes...> with
+the enclosing partial specialization's pack, which must be bound during
+member-template deduction ([temp.mem]); the parentheses of the
+function-type template argument must not break the class name.
+Fails on develop: PARSING ERROR in GCC 13's <type_traits>.

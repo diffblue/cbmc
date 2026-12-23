@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp17_fold_over_later_pack_in_constexpr_member.cpp
+--cpp17
+^\[main\.assertion\.[0-9]*\] .* direct: SUCCESS$
+^\[main\.assertion\.[0-9]*\] .* nested: SUCCESS$
+^\[main\.assertion\.[0-9]*\] .* WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Only folds over the first pack or the function parameter pack were
+expanded.  g++ 13 and clang++ 18 accept this program, and it fails only
+its WRONG assertion.
+Fails on develop: PARSING ERROR ("parse error before '... + fs )'").

@@ -1,0 +1,23 @@
+KNOWNBUG libstdcxx13
+cpp17_visit_libstdcxx.cpp
+--cpp17
+^\[main\.assertion\.1\] .* visit: SUCCESS$
+^\[main\.assertion\.2\] .* WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [variant.visit]: std::visit(F, variant<int, char>) invokes F with the
+active alternative.  libstdc++ 13's std::visit (<variant> line 1851) needs
+__gen_vtable_impl's partial specialization for _Multi_array<_Result_type
+(*)(_Visitor, _Variants...)>, a compound type in a template argument.  g++ 13
+and clang++ 18 accept this program, and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR in <initializer_list> and <type_traits>.
+libstdcxx13: GCC 11's <variant> visits through _S_apply_single_alt and a
+static __visit_invoke and instantiates declval<decltype()>, which leaves a
+dropped body.

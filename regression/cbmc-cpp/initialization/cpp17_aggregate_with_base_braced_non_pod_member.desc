@@ -1,0 +1,25 @@
+KNOWNBUG
+cpp17_aggregate_with_base_braced_non_pod_member.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ member through the base path: SUCCESS$
+^\[main\.assertion\.2\] line \d+ nested list, constructor: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+double delete: FAILURE$
+dynamic object.*: FAILURE$
+--
+N5008 [dcl.init.aggr]/4-5, [dcl.init.list]/3.7: in `B b{{}, {owner(7), 3,
+{4, 5}}, {1, 2}}' with `struct B : E { A a; C c; }' the member a, an
+aggregate with a non-POD member, is aggregate-initialized member-wise from
+its list, and c is list-initialized by C(int, int).  The negative patterns
+reject a double delete and other dynamic-object failures.  g++ 13 (with
+-fsanitize=address) and clang++ 18 accept this program, and it fails only
+its WRONG assertion.
+Fails on develop: CONVERSION ERROR, "invalid implicit conversion from
+'signed int' to 'signed int *'" at `new int(v)' (line 8).

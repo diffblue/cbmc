@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp17_nested_out_of_line_ctor.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ nested out-of-line ctor ran: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.mem.class], [class.nest]: the out-of-line definition of a
+nested class's constructor inside a class template
+(Outer<T>::sentry::sentry) defines the constructor of the instantiated
+member class.  The shape of libc++ basic_ostream's sentry.
+g++/clang++/valgrind run clean.
+Fails on develop: with --validate-goto-model, as the suite runs cbmc, an
+invariant violation in util/namespace.h:48 ("identifier o was not found")
+after "Generating GOTO Program", EXIT=134; without that option, "no body
+for callee Outer<signed_int>::sentry::sentry" and assertion 'nested
+out-of-line ctor ran' fails.

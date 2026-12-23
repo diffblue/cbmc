@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp17_optional_from_make_pair_prvalue.cpp
+--cpp17 --show-goto-functions
+^EXIT=0$
+^SIGNAL=0$
+optional<std::(__1::)?tag-pair<signed_int,signed_int>>::optional\(this,r?ref
+--
+^CONVERSION ERROR$
+^PARSING ERROR$
+^.*invalid implicit conversion.*to 'struct optional'.*$
+^.*address_of error.*not an lvalue.*$
+--
+Converting a function-template call's prvalue result (std::make_pair with a
+materialized-temporary argument) into a std::optional via its converting
+constructor.  A materialized temporary is a glvalue whose address may be
+taken ([conv.rval], [class.temporary]), so the call must not be reported as
+taking the address of a non-lvalue ("address_of error: ... not an lvalue")
+or end in "invalid implicit conversion ... to 'struct optional'".  Checked
+at the goto-program level (full std::optional<std::pair> BMC exceeds symex
+memory limits).
+Fails on develop: PARSING ERROR in <type_traits>.

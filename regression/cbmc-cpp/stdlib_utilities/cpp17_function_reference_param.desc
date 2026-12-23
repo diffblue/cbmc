@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp17_function_reference_param.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ assertion !g: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ assertion static_cast<bool>\(g\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ assertion g\(41\) == 42: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+^warning: ignoring
+dropped the body
+--
+std::function with a reference-typed parameter must select the
+function-type partial specialization, so its operator bool / operator()
+are available.  Assigning the lambda also needs the converting
+constructor's `_Callable' constraint, evaluated through std::__and_, and the
+ranking of its rvalue and const-reference candidates.
+Fails on develop: PARSING ERROR in <type_traits>.

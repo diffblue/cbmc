@@ -1,0 +1,29 @@
+KNOWNBUG
+cpp17_ctad_copy_initialization_explicit_constructor.cpp
+--cpp17
+^file .* line 16 function main: found no match for symbol 'E'
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^file .* line 15 function main:
+^warning: ignoring
+^VERIFICATION
+could not fully type-check
+requires an explicit constructor
+--
+N5008 [over.match.class.deduct]/5, [over.match.copy]/1.1: the notional
+constructor formed from an explicit constructor keeps its explicit-specifier,
+and in copy-initialization only converting constructors are candidates, so
+`E e = 1;' (line 16) has no viable deduction guide and the program is
+ill-formed.  In the direct-initialization `E d(1);' (line 15) the guide is a
+candidate and deduces E<int>.  CBMC must report the failed deduction at
+line 16 and no error at line 15, so that a front end that rejects every
+deduction from this constructor does not pass; it must not deduce E<int>
+for `E e = 1;' or silently drop main's body ("could not fully type-check").
+The -converting desc: the guide from a converting constructor with default
+arguments is chosen ([over.match.viable]/2.3).  g++ 13 and clang++ 18
+reject this program, at line 16 only.
+Fails on develop: CONVERSION ERROR at the valid line 15, "found no match for
+symbol 'E', candidates are:"; develop does not deduce E<int> from the
+explicit constructor in direct-initialization either.

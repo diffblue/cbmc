@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp17_string_move_assign_alloc_cast.cpp
+--cpp17 --object-bits 12 --unwind 10 --no-unwinding-assertions
+^\[main\.assertion\.1\] line \d+ assigned prefix: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+Move-assigning a std::string from a temporary reaches libstdc++'s
+allocator-propagation helpers, which dereference
+(__new_allocator<char> *)&s.  An offset-0 dereference whose type is a struct
+prefix of the object's type denotes the base subobject; as a struct value
+typecast the bit-blaster would ignore it and lose the constraint.  The
+allocator is stateless, so "^warning: ignoring" is forbidden as the
+soundness gate.  g++/clang++ accept and verify at runtime.
+Fails on develop: PARSING ERROR in <type_traits>.

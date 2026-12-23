@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp17_brace_init_pair_overload.cpp
+--cpp17
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+^.*invalid implicit conversion from .* to 'struct pair'.*$
+^.*invalid implicit conversion from .* to 'struct initializer_list'.*$
+^.*invalid implicit conversion from .* to 'struct _Node_handle.*$
+^.*does not uniquely resolve.*$
+dropped the body
+--
+Brace-init-list overload resolution in the shape of libstdc++'s
+unordered_map::insert overload set: `m.insert({k, idx})' with overloads
+taking `const pair_t&', `pair_t&&' and `initializer_list<pair_t>'.  The
+initializer_list overload is not viable because k does not convert to
+pair_t ([over.ics.list]/5); the list initializes a pair_t through its
+two-parameter constructor ([over.match.list]/1.2), and the rvalue-reference
+overload is preferred over the const lvalue reference one for the prvalue
+source ([over.ics.rank]/3.2.3), so the call is not ambiguous.
+Fails on develop: PARSING ERROR in <initializer_list> ("parse error before
+'constexpr initializer_list ( const_iterator'").

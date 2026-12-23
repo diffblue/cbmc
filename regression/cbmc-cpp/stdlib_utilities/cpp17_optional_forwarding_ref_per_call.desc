@@ -1,0 +1,26 @@
+KNOWNBUG
+cpp17_optional_forwarding_ref_per_call.cpp
+--cpp17 --show-goto-functions
+^EXIT=0$
+^SIGNAL=0$
+optional<tag-S>::optional\(this,rref_struct_tag\(identifier=tag-S\)\)
+optional<tag-S>::optional\(this,ref_struct_tag\(identifier=tag-S\)\)
+--
+^CONVERSION ERROR$
+^PARSING ERROR$
+^.*invalid implicit conversion.*to 'struct optional'.*$
+^.*invalid implicit conversion.*to 'struct S &'.*$
+--
+N5008 [temp.deduct.call]/3: a forwarding-reference converting
+constructor (std::optional<S>'s optional(_Up&&)) is deduced for each call
+from the value category of its argument.  After an lvalue construction,
+which calls optional(S&), a prvalue construction must call optional(S&&),
+whatever the order of the two.  Covers [over.match.viable] (optional(S&)
+cannot bind the prvalue, so it is not a viable candidate; that is not an
+error) and [over.best.ics]/[over.match.best] (ICS quality is ranked
+before the non-template tie-breaker; a copy constructor reachable only
+via a second user-defined conversion must not win).  Verified at the
+goto-program level: it must contain both constructors, optional(S&) and
+optional(S&&).
+Fails on develop: PARSING ERROR ("parse error before 'constexpr operator
+value_type ('").

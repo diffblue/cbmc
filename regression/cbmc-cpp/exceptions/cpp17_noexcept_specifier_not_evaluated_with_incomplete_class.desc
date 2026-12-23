@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp17_noexcept_specifier_not_evaluated_with_incomplete_class.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ addresses: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+static assertion failed
+could not be evaluated
+--
+N5008 [except.spec]/12, [temp.inst]/3: the noexcept-specifier of a member
+of a class template specialization is instantiated only when needed
+([except.spec]/12.1, e.g. the function is selected in an expression), not
+with the class, so it is not evaluated while the class is incomplete.
+The shape of libc++'s __tuple_leaf swap, `noexcept(
+__is_nothrow_swappable_v<__tuple_leaf>)', used by std::forward_as_tuple.
+Fails on develop: PARSING ERROR at the variable template using
+__is_nothrow_constructible (line 11).

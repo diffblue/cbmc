@@ -1,0 +1,25 @@
+KNOWNBUG
+cpp17_operator_overload_root_adl.cpp
+--cpp17 --no-pointer-check --no-bounds-check
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+^.*implicit arithmetic conversion not permitted.*$
+^.*invalid explicit cast.*$
+dropped the body
+--
+Operator-overload resolution with a BigInt-like class, as in CBMC's
+mp_arith sources that include <wctype.h>:
+  * a free operator< at global scope on a global class is used inside an
+    unrelated member operator< (member functions are ignored for the
+    non-member candidates, [over.match.oper]/3.2; ADL looks in the global
+    namespace, [basic.lookup.argdep]/3.2, 4);
+  * a % b uses the free operator% when the class has only a member
+    operator%= ([over.match.oper]/3.1);
+  * 1UL << enum_const uses the built-in shift, not the free
+    operator<<(const BigInt &, const BigInt &), because no operand has
+    class type ([over.match.oper]/3.2).
+Fails on develop: CONVERSION ERROR, "bad assignment operator 'assign_mod'"
+at `BigInt(lhs) %= rhs' in operator% (line 62).

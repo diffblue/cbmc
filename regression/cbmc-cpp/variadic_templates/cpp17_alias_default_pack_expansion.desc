@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp17_alias_default_pack_expansion.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ SFINAE'd candidate dropped: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+A constrained constructor pair in the shape of libstdc++'s _Requires on
+std::optional's constructors: __and_fn's trailing return type expands
+`__enable_if_t<_Bn::value>...`, an alias template with a defaulted second
+parameter ([temp.alias]).  For _Requires<> the pack is empty and the
+expansion has length zero ([temp.variadic]/16), so the first constructor is
+viable; for _Requires<_Up> substitution fails and the second constructor is
+removed.  Spelling the expansion `typename enable_if<_Bn::value, void>::type...`
+is equivalent.  Reduced from cpp17_optional_requires_ctor_pair.
+g++/clang++/valgrind run clean.
+Fails on develop: PARSING ERROR at the base-specifier
+`decltype(__and_fn<_Bn...>(0))`.

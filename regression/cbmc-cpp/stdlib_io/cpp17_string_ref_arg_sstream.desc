@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp17_string_ref_arg_sstream.cpp
+--cpp17 --object-bits 9
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+found no match for symbol 'take'
+invalid implicit conversion from 'char \[6l\]' to 'struct basic_string'
+dropped the body
+--
+The implicit conversion `char[N]` -> `const std::string&` in argument
+position, when `<sstream>` (or any header that fully elaborates
+`std::basic_string`) is in the translation unit.  The reference binding
+needs basic_string's converting constructor template
+basic_string(const _CharT *, const _Alloc & = _Alloc()), which has a SFINAE
+guard.  Reduced from calls to invariant_violated_string in
+src/util/invariant.h.
+Fails on develop: PARSING ERROR in <type_traits>.

@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp17_member_template_completed_instance.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ members usable: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+template scope 'rebind' is ambiguous
+dropped the body
+--
+N5008 [temp.names]/3, [temp.inst]/11: `__alloc_traits<>::rebind<int>' names
+a member class template of a completed class template instance (39 lines,
+header-free, reduced from cpp17_hash_node_vector_alloc; the alias chain
+mirrors libstdc++'s __uset_hashtable and the hash<vector> partial
+specialization, each needed for the instantiation order).  The name is
+looked up in the instance's scope only, so allocator's member template
+rebind does not make it ambiguous.  g++/clang++ accept and verify at
+runtime.
+Fails on develop: invariant violation in disambiguate_template_classes
+("!primary_templates.empty()").

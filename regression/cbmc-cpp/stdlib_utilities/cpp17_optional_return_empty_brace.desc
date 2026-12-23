@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp17_optional_return_empty_brace.cpp
+--cpp17 --object-bits 12
+^\[main\.assertion\.1\] line \d+ engaged value: SUCCESS$
+^\[main\.assertion\.2\] line \d+ return \{\} is disengaged: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+FAILURE
+dropped the body
+--
+N5008 [stmt.return]/2 + [dcl.init.list]/3.5: `return {};` for a class
+return type value-initializes the result object, so for std::optional the
+empty braced-init-list does not go through the converting constructor
+optional(_Up&&) (whose _Requires SFINAE default template argument has
+nothing to deduce from) and the returned optional is empty.  Reduced from
+CBMC's own src/goto-programs/goto_trace.cpp.
+Fails on develop: PARSING ERROR in <type_traits>.

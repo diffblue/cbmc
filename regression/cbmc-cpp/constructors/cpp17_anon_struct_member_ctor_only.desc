@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp17_anon_struct_member_ctor_only.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ anonymous-struct member of ctor-only type: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Reduced from cpp17_goto_symex_state_header: a class template with an
+anonymous-struct member (a GNU/MSVC extension) of the element type, which
+has only an int constructor, named through a member alias.  No
+zero-argument constructor of the element type is needed: a defaulted
+default constructor is not defined until odr-used ([dcl.fct.def.default]/5).
+g++/clang++/valgrind clean.
+Fails on develop: CONVERSION ERROR, "anonymous struct/union member is not
+POD" at the anonymous struct (line 11).

@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp17_lazy_inst_unused_dtor.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ static member used, no object created: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+must never appear
+dropped the body
+--
+N5008 [temp.inst]/11: a non-virtual destructor of a class template shall not
+be implicitly instantiated unless odr-used.  No S<int> object is created here
+(only the static member sval() is used), so ~S() is never odr-used and under
+lazy instantiation its assertion "must never appear" does not enter the goto
+program; the forbidden pattern must be absent.  A destructor is invoked
+implicitly only for constructed objects ([class.dtor]/14), and this
+static-only use constructs none.
+Fails on develop: invariant violation in a namespace lookup ("identifier
+S<signed_int>::sval() was not found"), EXIT=134.

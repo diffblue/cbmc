@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp17_umap_emplace_mixed_categories.cpp
+--cpp17 --object-bits 12 --unwind 2 --no-unwinding-assertions
+^\[main\.assertion\.1\] line \d+ emplace with mixed value categories: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Two instantiations of unordered_map::emplace for the same map type with
+different argument value categories: rvalues first, then const lvalues
+obtained through a const_iterator.  [over.match.funcs.general],
+[temp.deduct.call]: each call deduces its own _Args pack, so both
+specializations must resolve.  The second call has a duplicate key, so size()
+stays 1; the key comparison reads a node built by _Scoped_node's variadic
+constructor ([temp.variadic]/9, see cpp17_scoped_node_pack_ctor).  Distilled
+from goto-programs/restrict_function_pointers.cpp.  Related:
+cpp17_vector_emplace_nondefault_pair, cpp17_hashtable_alias_default_arg.
+--unwind 2 suffices (with the assertion negated the property fails) and
+stays within CI's memory limit; --unwind 4 needs about 3.5 GB.
+Fails on develop: PARSING ERROR in <initializer_list> and <type_traits>.

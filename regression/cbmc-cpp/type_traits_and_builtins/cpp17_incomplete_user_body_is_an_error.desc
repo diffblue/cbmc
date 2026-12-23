@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp17_incomplete_user_body_is_an_error.cpp
+--cpp17
+^EXIT=6$
+^SIGNAL=0$
+could not fully type-check 'main'
+^CONVERSION ERROR$
+--
+^warning: ignoring
+^VERIFICATION SUCCESSFUL$
+--
+An ill-formed user function (the only conversion function's constraint is
+false for unsigned long; g++ rejects the program) is an error: CONVERSION
+ERROR with "could not fully type-check 'main'" and exit 6, not a warning
+followed by VERIFICATION SUCCESSFUL.
+Fails on develop: PARSING ERROR in <type_traits> (exit 6, but neither the
+CONVERSION ERROR nor the message about main).

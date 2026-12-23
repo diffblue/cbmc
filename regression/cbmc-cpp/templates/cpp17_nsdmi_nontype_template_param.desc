@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp17_nsdmi_nontype_template_param.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ B=true -> 1: SUCCESS$
+^\[main\.assertion\.2\] line \d+ B=false -> 2: SUCCESS$
+^\[main\.assertion\.3\] line \d+ var-tmpl default false -> 9: SUCCESS$
+^\[main\.assertion\.4\] line \d+ var-tmpl default true -> 7: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG: must fail: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [class.mem]/[temp.inst]: a default member initializer (NSDMI) that
+references the enclosing class template's non-type parameter must be
+substituted when the template is instantiated.  Covers both an explicit
+non-type argument and one defaulted from a variable template.  assertion.5
+provides non-vacuity.
+Fails on develop: PARSING ERROR at the declaration of tagged ("parse error
+before 'struct tagged { int'").

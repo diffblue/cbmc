@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp17_hashtable_alias_default_arg.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ emplace with mixed value categories: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+A header-free reduction of libstdc++'s unordered_map: the member's class
+type is named through an alias template whose default argument computes a
+bool non-type argument (__cache_default<...>::value).  The specialization
+named through the alias must be instantiated ([class.mem.general]/19,
+[temp.inst]/2), so the enclosing class is non-POD, gets its implicit default
+constructor, and emplace() increments the element count.
+Fails on develop: invariant violation (!primary_templates.empty()) while
+disambiguating template classes.

@@ -1,0 +1,16 @@
+KNOWNBUG
+cpp17_fold_class_body.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ all true: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ not all true: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ any true: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ none true: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Fold expressions in class template static constexpr member initializers.
+Fails on develop: PARSING ERROR ("parse error before 'static constexpr bool
+value'").

@@ -1,0 +1,19 @@
+CORE
+cpp17_lazy_inst_extern_unused.cpp
+--cpp17
+^\[main\.assertion\.1\].*value preserved: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.inst]/11 + [temp.explicit]: an extern template (explicit
+instantiation declaration) must not force instantiation of an unused,
+ill-formed-when-instantiated non-virtual member.  The used S<int>::good()
+is the subject of an explicit instantiation definition after main, as
+[temp.explicit] requires (without it the program is ill-formed, no
+diagnostic required, and g++ fails to link it); that definition does not
+instantiate bad() either.  g++ 13 and clang++ 18 accept and run this
+program (-std=c++17 -pedantic-errors).

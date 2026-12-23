@@ -1,0 +1,12 @@
+KNOWNBUG
+cpp17_conversion_operator_to_container.cpp
+--cpp17 --object-bits 12
+^\[main\.assertion\.1\] line \d+ range converts to vector parameter: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Found dog-fooding CBMC's own sources (goto-cc over src/util).
+Fails on develop: PARSING ERROR ("parse error before '... ) ) ;'").

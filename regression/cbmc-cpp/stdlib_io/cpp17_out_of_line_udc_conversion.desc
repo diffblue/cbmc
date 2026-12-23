@@ -1,0 +1,25 @@
+KNOWNBUG
+cpp17_out_of_line_udc_conversion.cpp
+--cpp17 --object-bits 12
+^\[main\.assertion\.1\] line \d+ front-end accepted the out-of-line body: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG: must fail: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+^found no match for symbol 'remove'$
+--
+N5008 [over.match.best] + [over.ics.user] + [temp.deduct] +
+[class.conv.ctor]: a user-defined conversion via a converting constructor is
+viable based only on the source and destination types, not on the scope of the
+call site.  `std::filesystem::remove(name)` (name : std::string) inside an
+out-of-line, qualified member definition must select remove(const path &)
+through path's converting constructor, as the same call does in a free
+function at namespace scope.  Reduced from src/util/tempfile.cpp
+(`temporary_filet::~temporary_filet`) keeping the real headers.
+cleanup() is intentionally not called (this is a front-end property);
+assertion.2 provides non-vacuity.
+Fails on develop: PARSING ERROR in <type_traits> ("parse error before
+'constexpr operator value_type ('").

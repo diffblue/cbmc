@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp17_static_assert_constexpr_param_forwarding.cpp
+--cpp17
+^\[main\.assertion\.1\] .* run-time call: SUCCESS$
+^\[main\.assertion\.2\] .* WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+static assertion failed
+--
+N5008 [dcl.pre]/13, [expr.const]: the static_assert condition f(1) == 2
+is a constant expression; f forwards its parameter to the constexpr
+function p2.  The -false variant checks that the condition is evaluated.
+g++ 13 (-fsanitize=address,undefined) and clang++ 18 accept this program,
+and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR at the static_assert without a message
+(line 16).

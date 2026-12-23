@@ -1,0 +1,19 @@
+KNOWNBUG libstdcxx
+cpp17_probe_std_variant.cpp
+--cpp17 --object-bits 12
+^\[main\.assertion\.1\] line \d+ variant alternative: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [variant]: std::variant holding a double.  The last assertion is
+WRONG and must fail, so a pass is not vacuous.  With libstdc++ 11's
+<variant>, initializing variant<int, double> from a double also needs
+__tuple_count to select the right partial specialization, one whose nested
+pack is empty.
+Fails on develop: PARSING ERROR in <initializer_list> and <type_traits>.

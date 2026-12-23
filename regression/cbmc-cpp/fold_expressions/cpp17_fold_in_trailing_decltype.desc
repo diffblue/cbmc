@@ -1,0 +1,16 @@
+KNOWNBUG
+cpp17_fold_in_trailing_decltype.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ single-element fold in trailing decltype: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [expr.prim.fold], [basic.scope.param]/1.1: a fold-expression in a
+function's trailing-return-type decltype, instantiated with a single-element
+pack; that instantiation keeps the plain parameter name
+([temp.variadic]/9.2).  cpp17_fold_in_trailing_decltype_variadic covers
+packs of two or more elements.
+Fails on develop: PARSING ERROR at the fold expression (line 9).

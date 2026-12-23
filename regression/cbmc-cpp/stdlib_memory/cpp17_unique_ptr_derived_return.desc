@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp17_unique_ptr_derived_return.cpp
+--cpp17 --object-bits 12
+^\[main\.assertion\.1\] line \d+ factory returns derived through base unique_ptr: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Dog-food kernel from src/util/timestamper.cpp: returning
+unique_ptr<const Derived>(...) from a function declared to return
+unique_ptr<const Base> must use unique_ptr's converting move constructor
+([stmt.return]/2, [dcl.init.general]/16.6.3, [unique.ptr.single.ctor]/19).
+cpp17_converting_return_move_ctor is a header-free test of the same return
+conversion; this one also needs libstdc++'s unique_ptr internals
+(__uniq_ptr_data, a tuple holding the pointer).
+Fails on develop: PARSING ERROR in <type_traits>.

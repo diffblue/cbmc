@@ -1,0 +1,14 @@
+KNOWNBUG
+cpp17_memory_basic.cpp
+--cpp17 --unwind 5 --no-unwinding-assertions
+^\[main\.assertion\.\d+\] line \d+ assertion \*p == 42: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+std::unique_ptr<int> construction from `new int(42)' and dereference with
+libstdc++ headers; the -libcxx desc checks the same with libc++.
+Fails on develop: PARSING ERROR in <type_traits>.

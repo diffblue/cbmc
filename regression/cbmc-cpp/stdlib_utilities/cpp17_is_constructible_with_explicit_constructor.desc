@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp17_is_constructible_with_explicit_constructor.cpp
+--cpp17
+^\[main\.assertion\.1\] .* is_constructible: SUCCESS$
+^\[main\.assertion\.2\] .* restored by the emplaced object's destructor: SUCCESS$
+^\[main\.assertion\.3\] .* WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [meta.unary.prop]/9: is_constructible<T, U> tests direct-initialization,
+for which an explicit constructor is a candidate, so it holds for
+`explicit saver(scopes &)' while is_convertible does not, and
+std::optional<saver>::emplace(sc), constrained on it, must be viable.  The
+shape is that of a scope-saving RAII class held in a std::optional in CBMC's
+own C++ front end.
+g++ 13 (-fsanitize=address,undefined) and clang++ 18 accept this program,
+and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR in <type_traits>.

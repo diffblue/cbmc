@@ -1,0 +1,25 @@
+KNOWNBUG libstdcxx
+cpp17_libstdcxx_header_drops-filesystem.cpp
+--cpp20 --object-bits 12
+^\[main\.assertion\.1\] line \d+ path: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body of system-header function
+could not fully type-check
+--
+libstdc++ 13 <filesystem>: the bodies of _Sp_counted_ptr::_M_dispose and
+the __shared_count(_Ptr) constructor must not be instantiated with a
+non-pointer _Ptr, so overload resolution for `partial_ordering != 0' must
+not rank operator==(__shared_count, __shared_count) best (user-defined
+conversions through different constructors are indistinguishable).  The
+libstdc++ 16 headers need
+cpp11_partial_specialization_const_T_matching_const_array, and GCC 11's
+path(const Source &) needs CTAD with a defaulted template parameter.  g++
+13 accepts this program, and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits> (the fold
+expression in invoke_result's static_assert).

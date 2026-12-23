@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp17_member_alias_template_default_arg_enclosing_pack.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ count: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ to_type2: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ to_type: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ to_type 0: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.mem]/1 + [temp.arg]: a member alias template's default
+template argument evaluated against the enclosing class template
+instance's pack (`enable_if_t<(N < sizeof...(Types))>`, std::variant's
+__to_type).  The enclosing instance's parameters are bound when the alias is
+resolved.
+Fails on develop: PARSING ERROR at `__is_same(V::to_type2<1>, double)`.

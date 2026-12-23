@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp17_overload_template_default_nontype.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ zip overloads resolve: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Two member function templates zip, one taking ranget<OtherIt> and one taking
+containert & (both with a leading defaulted non-type parameter), called with
+a ranget argument: [over.match.best]/[temp.func.order] partial ordering
+prefers the ranget overload.  Reduced from CBMC's own src/util/range.h
+(found running goto-cc over src/util).
+Fails on develop: invariant violation in expr_initializer ("struct member
+must not be of code type"), EXIT=134.

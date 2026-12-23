@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp17_fold_in_trailing_decltype_variadic.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ two-element fold in trailing decltype: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [expr.prim.fold] in a trailing-return-type decltype with a pack
+instantiated at two elements: `auto sum(_Args... __x) -> decltype((__x +
+... + 0))'.  cpp17_fold_in_trailing_decltype covers the one-element case.
+This is the shape of the trailing decltype of the ranges __bind_back
+call operator (`std::forward<_Args>(__args)...').  Accepted by g++/clang
+-std=c++17.
+Fails on develop: PARSING ERROR at the fold expression (line 3).

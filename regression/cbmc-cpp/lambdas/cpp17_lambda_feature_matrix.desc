@@ -1,0 +1,33 @@
+KNOWNBUG
+cpp17_lambda_feature_matrix.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ init-captures by value, reference, move: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ init-capture of an element by reference, of a temporary: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ mutable state persists in the closure: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ two lambdas on one line have distinct closures: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ this, \*this and a second this-lambda: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ lambda in a default member initializer: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ forwarding generic lambda: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ auto\.\.\. with a binary right fold, 3/0/1 arguments: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ left/right associativity of binary folds: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ unary fold, sizeof\.\.\.: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ leading parameter before the pack, explicit return type: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ sizeof of a reference is the referenced type's: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ reference return, nested lambda, function pointer: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+Invariant check failed
+dropped the body
+--
+Lambda feature matrix: init-captures ([expr.prim.lambda.capture]/6), one
+closure type per lambda-expression ([expr.prim.lambda.closure]/1),
+`auto...' packs with binary folds of either associativity
+([expr.prim.fold]/3), sizeof of a reference ([expr.sizeof]/2), mutable
+closures, [this] and [*this], generic and nested lambdas, and conversion
+to a function pointer.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits> (included
+via <utility>).

@@ -1,0 +1,14 @@
+CORE
+cpp17_constexpr_array_element_addr.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ digit table: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [dcl.constexpr]/6, [expr.sub], [expr.unary.op]/3: a constexpr array
+variable is a statically initialized object; its elements are lvalues
+whose address can be taken, and they keep their initial values.  This is
+the shape of libc++ <charconv>'s __itoa::__append2.

@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp17_reference_from_temporary_traits.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ int binds const int& via temporary: SUCCESS$
+^\[main\.assertion\.2\] line \d+ no lvalue-ref binding from temporary: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+P2255R2 __reference_converts_from_temporary (N5008 [meta.unary.prop],
+[dcl.init.ref]/5.2-5.3): binding `const int&` to an int prvalue
+materializes a temporary (true); a non-const lvalue reference cannot
+bind a temporary (false).  libstdc++ 13's dangling-reference SFINAE
+(__is_invocable_impl / _Callable chains) uses this builtin.
+Fails on develop: PARSING ERROR at the first statement of main
+(`constexpr bool b = __reference_converts_from_temporary(...)').

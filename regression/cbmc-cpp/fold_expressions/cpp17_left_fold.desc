@@ -1,0 +1,12 @@
+KNOWNBUG
+cpp17_left_fold.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ left fold all true: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+C++17 left fold expression (... op expr)
+Fails on develop: PARSING ERROR ("parse error before '... && args )'").

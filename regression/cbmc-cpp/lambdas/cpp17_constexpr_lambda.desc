@@ -1,0 +1,11 @@
+KNOWNBUG
+cpp17_constexpr_lambda.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ constexpr lambda: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Fails on develop: PARSING ERROR ("parse error before 'f = [ ]'").

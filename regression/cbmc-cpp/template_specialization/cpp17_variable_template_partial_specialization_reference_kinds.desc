@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp17_variable_template_partial_specialization_reference_kinds.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ lvalue vs rvalue reference: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+static assertion failed
+--
+N5008 [temp.spec.partial.match]/2: the partial specialization same_v<T, T>
+of a variable template must not match same_v<int &&, int &>; lvalue and
+rvalue references to the same type are different types.  The MSVC STL's
+std::is_same is built on such a variable template.
+Fails on develop: PARSING ERROR at the template-ids same_v<int &&, int &>
+and same_v<int &, int &&>.

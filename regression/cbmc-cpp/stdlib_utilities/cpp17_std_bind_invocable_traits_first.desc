@@ -1,0 +1,26 @@
+KNOWNBUG libstdcxx
+cpp17_std_bind_invocable_traits_first.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ __invoke_result over _Bind, evaluated first: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ is_invocable over _Bind: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ is_invocable_r over _Bind: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ invoke_result_t over _Bind: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ call after the traits: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not fully type-check
+dropped the body
+--
+std::is_invocable / invoke_result over a _Bind object evaluated before any
+direct call of it.  The result_of partial specialization must not pick up a
+stale same-named _ArgTypes pack ([temp.deduct.general]/5: only the template
+being deduced binds its own parameters), and the specialization of
+result_of must be the partial specialization (with ::type), not the
+primary template (no ::type), also when the traits come first; otherwise
+the traits are false even though a direct call works.  Hence the
+trait-first layout.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits>.

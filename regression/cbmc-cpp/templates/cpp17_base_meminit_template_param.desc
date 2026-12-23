@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp17_base_meminit_template_param.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ base mem-init via template parameter: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [class.base.init]/3: a mem-initializer-id may name the base class by
+the template parameter it is declared with (`renamedt(underlyingt v) :
+underlyingt(v)`), and per [class.base.init]/7 the explicit mem-initializer
+of the POD base initializes the base subobject, so r.x == 5.  The shape of
+goto-symex/renamed.h.  g++/clang++ accept and verify at runtime.
+Fails on develop: CONVERSION ERROR, "invalid initializer 'underlyingt'".

@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp17_std_function_lambda_call.cpp
+--cpp17 --object-bits 12
+^\[apply\.assertion\.1\] line \d+ handler ran through std::function: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [func.wrap.func]: invoking a std::function bound to a lambda runs
+the lambda, so the by-reference parameter is updated.  The call goes
+through libstdc++'s _M_manager / _Any_data dispatch; the shape of
+with_solver_hardness(dp, [](solver_hardnesst &h) {...}) in
+src/goto-symex/solver_hardness.h.  cpp17_function_handler_dispatch is a
+header-free reduction.
+Fails on develop: PARSING ERROR in GCC 13's <type_traits>.

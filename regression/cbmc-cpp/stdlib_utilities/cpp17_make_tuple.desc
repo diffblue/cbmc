@@ -1,0 +1,16 @@
+KNOWNBUG
+cpp17_make_tuple.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ get<0>: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+C++17 std::make_tuple(1, 2.0) and std::get<0>.  std::get is a run-time call
+here: the chain std::get -> __get_helper -> _Tuple_impl::_M_head ->
+_Head_base::_M_head must be instantiated and return the correct value.
+cpp17_tuple_basic covers make_tuple with three elements.
+Fails on develop: PARSING ERROR in <type_traits>.

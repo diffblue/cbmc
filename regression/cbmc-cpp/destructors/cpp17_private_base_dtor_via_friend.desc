@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp17_private_base_dtor_via_friend.cpp
+--cpp17
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+^\[main\.assertion\.1\] line \d+ pair-with-private-base-destructor elaborates: SUCCESS$
+--
+^CONVERSION ERROR$
+^.*' is not accessible$
+dropped the body
+--
+A class template whose base class has a private destructor and declares
+the derived template a friend (template <...> friend struct pair;), as
+libstdc++'s std::pair and std::__pair_base: pair's implicitly defined
+default constructor and destructor may use the base's private members
+([class.friend]/2).  Both classes are in a namespace, as in libstdc++.
+Fails on develop: CONVERSION ERROR, "friend template not supported" (line
+20).

@@ -1,0 +1,16 @@
+KNOWNBUG
+cpp17_constexpr_comma_left_operand_discarded.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ array bound: SUCCESS$
+^\[main\.assertion\.2\] line \d+ template argument: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+The value of a constexpr variable initialized by a comma expression kept
+the comma, so its elements were not constants.
+Fails on develop: PARSING ERROR ("parse error before '{ 1 , 2'").

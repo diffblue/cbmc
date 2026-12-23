@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp17_ctad_constructor_rvalue_reference_to_template_id-arguments.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ call result: SUCCESS$
+^\[main\.assertion\.2\] line \d+ xvalue: SUCCESS$
+^\[main\.assertion\.3\] line \d+ functional cast by value: SUCCESS$
+^\[main\.assertion\.4\] line \d+ braced: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [over.match.class.deduct]/1.1, [temp.deduct.call]/3: the guide from
+a constructor taking W<T> && deduces T from a call result, an xvalue, a
+functional cast by value and a braced prvalue; see
+cpp17_ctad_constructor_rvalue_reference_to_template_id.  g++ 13 and
+clang++ 18 accept this program, and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR at `return W<long>{7};' (line 37).

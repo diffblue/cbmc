@@ -1,0 +1,15 @@
+KNOWNBUG
+cpp17_ctad_multi_arg.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ same type CTAD: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ mixed type CTAD: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Test that CTAD works with multi-argument constructors where
+arguments share the same type or have different types.
+Fails on develop: CONVERSION ERROR ("found no match for symbol 'Pair',
+candidates are:").

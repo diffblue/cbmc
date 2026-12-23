@@ -1,0 +1,15 @@
+KNOWNBUG
+cpp17_structured_binding_ref.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ a reads first: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ b reads second: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ ref write through a: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ ref write through b: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+C++17 structured bindings with auto& reference qualifier
+Fails on develop: PARSING ERROR ("parse error before '& [ a ,'").

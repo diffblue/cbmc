@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp17_constexpr_member_in_template.cpp
+--cpp17
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+^\[main\.assertion\.1\] line \d+ constexpr get\(\) resolved in class scope: SUCCESS$
+--
+^CONVERSION ERROR$
+^symbol 'value' is unknown$
+dropped the body
+--
+constexpr method body must resolve unqualified class-scope members
+in the class's own scope, not at the call site, when the call result
+is used as a non-type template argument.
+Fails on develop: CONVERSION ERROR ("found no match for symbol 'value_type',
+candidates are:").
