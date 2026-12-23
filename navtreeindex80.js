@@ -1,5 +1,7 @@
 var NAVTREEINDEX80 =
 {
+"equation__symbol__mapping_8h.html":[6,0,2,27,10,3],
+"equation__symbol__mapping_8h_source.html":[6,0,2,27,10,3],
 "err_8c.html":[6,0,2,1,2,5],
 "err_8c.html#a0c97a5bcb4891c0a301133f6b3c5b285":[6,0,2,1,2,5,0],
 "err_8c.html#a174ac0f9c9df3af3e5480cbc69b53da8":[6,0,2,1,2,5,1],
@@ -247,7 +249,5 @@ var NAVTREEINDEX80 =
 "fence_8h.html#a6e29164148aa03fb5f5e859108340bcf":[6,0,2,15,2,8,0],
 "fence_8h.html#a92b1dbb3be0ed21ace2a54ab45694d23":[6,0,2,15,2,8,1],
 "fence_8h_source.html":[6,0,2,15,2,8],
-"fenv_8c.html":[6,0,2,1,2,8],
-"fenv_8c.html#a5729c4728ebe75d4975bb7250a2d8f4a":[6,0,2,1,2,8,2],
-"fenv_8c.html#a94175070111cb2d4b3ba0c2a2742a016":[6,0,2,1,2,8,3]
+"fenv_8c.html":[6,0,2,1,2,8]
 };

@@ -116,6 +116,8 @@ Public Member Functions</h2></td></tr>
 Public Attributes</h2></td></tr>
 <tr class="memitem:ae0be206b21f3a448dad167d7ba5f8065" id="r_ae0be206b21f3a448dad167d7ba5f8065"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae0be206b21f3a448dad167d7ba5f8065">entry_point_exists</a> = false</td></tr>
 <tr class="memitem:ad44b76406073a44355c6e649bc65c052" id="r_ad44b76406073a44355c6e649bc65c052"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad44b76406073a44355c6e649bc65c052">check_returns_removed</a> = true</td></tr>
+<tr class="memitem:a790e6884dbc25c7eabbdd30992b4b5d5" id="r_a790e6884dbc25c7eabbdd30992b4b5d5"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a790e6884dbc25c7eabbdd30992b4b5d5">check_called_functions</a> = true</td></tr>
+<tr class="memdesc:a790e6884dbc25c7eabbdd30992b4b5d5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check that every function that is called or whose address is taken is in the function map.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
@@ -149,7 +151,7 @@ Private Member Functions</h2></td></tr>
 <tr><td class="fieldname"><a id="a28bfda657adb272d6a1d48221bbddd16a31af7b27b7dc0e52c2dad62f53360143" name="a28bfda657adb272d6a1d48221bbddd16a31af7b27b7dc0e52c2dad62f53360143"></a>all_false&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="validate__goto__model_8h_source.html#l00033">33</a> of file <a class="el" href="validate__goto__model_8h_source.html">validate_goto_model.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="validate__goto__model_8h_source.html#l00039">39</a> of file <a class="el" href="validate__goto__model_8h_source.html">validate_goto_model.h</a>.</p>
 
 </div>
 </div>
@@ -202,7 +204,7 @@ Private Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="validate__goto__model_8h_source.html#l00039">39</a> of file <a class="el" href="validate__goto__model_8h_source.html">validate_goto_model.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="validate__goto__model_8h_source.html#l00045">45</a> of file <a class="el" href="validate__goto__model_8h_source.html">validate_goto_model.h</a>.</p>
 
 </div>
 </div>
@@ -230,11 +232,30 @@ Private Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="validate__goto__model_8h_source.html#l00024">24</a> of file <a class="el" href="validate__goto__model_8h_source.html">validate_goto_model.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="validate__goto__model_8h_source.html#l00029">29</a> of file <a class="el" href="validate__goto__model_8h_source.html">validate_goto_model.h</a>.</p>
 
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a790e6884dbc25c7eabbdd30992b4b5d5" name="a790e6884dbc25c7eabbdd30992b4b5d5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a790e6884dbc25c7eabbdd30992b4b5d5">&#9670;&#160;</a></span>check_called_functions</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool goto_model_validation_optionst::check_called_functions = true</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Check that every function that is called or whose address is taken is in the function map. </p>
+<p>A goto binary that goto-cc writes, an object file or an executable, need not contain the functions that other object files or the CPROVER library define. </p>
+
+<p class="definition">Definition at line <a class="el" href="validate__goto__model_8h_source.html#l00026">26</a> of file <a class="el" href="validate__goto__model_8h_source.html">validate_goto_model.h</a>.</p>
+
+</div>
+</div>
 <a id="ad44b76406073a44355c6e649bc65c052" name="ad44b76406073a44355c6e649bc65c052"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad44b76406073a44355c6e649bc65c052">&#9670;&#160;</a></span>check_returns_removed</h2>
 

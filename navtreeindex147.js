@@ -1,5 +1,7 @@
 var NAVTREEINDEX147 =
 {
+"structpropertyt_1_1trace__updatet.html#a9192941f826b6e34699226f4640cb330":[5,0,963,0,0],
+"structpropertyt_1_1trace__updatet.html#a990840f29e54140a16b76ba482429dd6":[5,0,963,0,1],
 "structranget.html":[5,0,986],
 "structranget.html#a011a6e3f85940407c62d07b0d666a09a":[5,0,986,2],
 "structranget.html#a0b30bf77881ab0d782c49e71b964dc10":[5,0,986,15],
@@ -247,7 +249,5 @@ var NAVTREEINDEX147 =
 "structsmt__bit__vector__theoryt_1_1sign__extendt.html":[5,0,1133,31],
 "structsmt__bit__vector__theoryt_1_1sign__extendt.html#a023488d7fa544171439f032f5942ba5e":[5,0,1133,31,4],
 "structsmt__bit__vector__theoryt_1_1sign__extendt.html#a367c079cf1849333042354c4de528d99":[5,0,1133,31,3],
-"structsmt__bit__vector__theoryt_1_1sign__extendt.html#a58942e5d8bc5a349e8bac49a55eab2aa":[5,0,1133,31,2],
-"structsmt__bit__vector__theoryt_1_1sign__extendt.html#acb66a7dac2f5f9baf11b9e35fa99ba90":[5,0,1133,31,0],
-"structsmt__bit__vector__theoryt_1_1sign__extendt.html#afefb188b591895f95a6376c8673f9671":[5,0,1133,31,1]
+"structsmt__bit__vector__theoryt_1_1sign__extendt.html#a58942e5d8bc5a349e8bac49a55eab2aa":[5,0,1133,31,2]
 };

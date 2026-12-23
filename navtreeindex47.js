@@ -1,5 +1,7 @@
 var NAVTREEINDEX47 =
 {
+"classlazy__goto__functions__mapt.html#a5dbde89f94962d0df6a161484812d763":[5,0,767,27],
+"classlazy__goto__functions__mapt.html#a604fc65737b761db0f2e0d6efd48d7fc":[5,0,767,23],
 "classlazy__goto__functions__mapt.html#a6f5d2f5a4547d4e7a6892be4f4009df5":[5,0,767,14],
 "classlazy__goto__functions__mapt.html#a72c2a432a0162e0de841eddb4a752100":[5,0,767,4],
 "classlazy__goto__functions__mapt.html#a776623d2fdec9d8e2bbc1da491b70baf":[5,0,767,1],
@@ -247,7 +249,5 @@ var NAVTREEINDEX47 =
 "classliveness__contextt.html#a8010820ecb022650ca47085cbe5273c9":[5,0,791,13],
 "classliveness__contextt.html#a9bf377a6e522b7af24663967cc2197ba":[5,0,791,8],
 "classliveness__contextt.html#a9eca500db8b69d4ac9b91d731f62df02":[5,0,791,6],
-"classliveness__contextt.html#ab0599d6f0d43d5095ccac417d780d956":[5,0,791,0],
-"classliveness__contextt.html#aeccc4997e265eb8aca182f237e3ab671":[5,0,791,4],
-"classliveness__contextt.html#afdc6b877aec5045cddeb6b6718baa929":[5,0,791,10]
+"classliveness__contextt.html#ab0599d6f0d43d5095ccac417d780d956":[5,0,791,0]
 };

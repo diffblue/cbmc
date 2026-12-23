@@ -1,5 +1,7 @@
 var NAVTREEINDEX81 =
 {
+"fenv_8c.html#a5729c4728ebe75d4975bb7250a2d8f4a":[6,0,2,1,2,8,2],
+"fenv_8c.html#a94175070111cb2d4b3ba0c2a2742a016":[6,0,2,1,2,8,3],
 "fenv_8c.html#aeecf59ba4dd156c6a9954bd0c1a9f6eb":[6,0,2,1,2,8,1],
 "fenv_8c.html#af43d2de25e6d5e3b65b1d1f32c01b3c8":[6,0,2,1,2,8,0],
 "fenv_8c_source.html":[6,0,2,1,2,8],
@@ -247,7 +249,5 @@ var NAVTREEINDEX81 =
 "fresh__symbol_8cpp.html#a33050acb4cf57923ca754c6265eb8714":[6,0,2,30,75,1],
 "fresh__symbol_8cpp.html#a4b4b77b029e799764cdd07acfd6f0989":[6,0,2,30,75,0],
 "fresh__symbol_8cpp_source.html":[6,0,2,30,75],
-"fresh__symbol_8h.html":[6,0,2,30,76],
-"fresh__symbol_8h.html#a33050acb4cf57923ca754c6265eb8714":[6,0,2,30,76,1],
-"fresh__symbol_8h.html#a4b4b77b029e799764cdd07acfd6f0989":[6,0,2,30,76,0]
+"fresh__symbol_8h.html":[6,0,2,30,76]
 };
