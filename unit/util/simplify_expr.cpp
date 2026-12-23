@@ -1173,3 +1173,91 @@ TEST_CASE("Simplify equalities by algebraic laws", "[core][util]")
        common_addend_result == equal_exprt{b, c}));
   }
 }
+
+TEST_CASE("Simplify equalities with common addends", "[core][util]")
+{
+  // pointer types need a width
+  const cmdlinet cmdline;
+  config.set(cmdline);
+
+  symbol_tablet symbol_table;
+  const c_enum_typet enum_type{signedbv_typet{32}};
+  symbol_table.add(type_symbolt{"tag-E", enum_type, ID_C});
+  const namespacet ns{symbol_table};
+
+  // Adding a is injective for these types, modulo 2^n for the bit-vector and
+  // fixed-point types, so x + a == y + a is x == y.
+  fixedbv_typet fixed;
+  fixed.set_width(8);
+  fixed.set_integer_bits(4);
+  for(const typet &type :
+      {typet{unsignedbv_typet{32}},
+       typet{signedbv_typet{8}},
+       typet{fixed},
+       typet{integer_typet{}},
+       typet{natural_typet{}},
+       typet{rational_typet{}},
+       typet{real_typet{}}})
+  {
+    SECTION("common addends cancel for " + type.id_string())
+    {
+      const symbol_exprt a{"a", type};
+      const symbol_exprt x{"x", type};
+      const symbol_exprt y{"y", type};
+      REQUIRE(
+        simplify_expr(equal_exprt{plus_exprt{x, a}, plus_exprt{y, a}}, ns) ==
+        equal_exprt{x, y});
+      REQUIRE(
+        simplify_expr(equal_exprt{plus_exprt{x, a}, a}, ns) ==
+        equal_exprt{x, from_integer(0, type)});
+    }
+  }
+
+  SECTION("common offsets of pointers cancel")
+  {
+    const pointer_typet int_pointer = pointer_type(signed_int_type());
+    const symbol_exprt p{"p", int_pointer};
+    const symbol_exprt q{"q", int_pointer};
+    const symbol_exprt i{"i", c_index_type()};
+    REQUIRE(
+      simplify_expr(equal_exprt{plus_exprt{p, i}, plus_exprt{q, i}}, ns) ==
+      equal_exprt{p, q});
+  }
+
+  // The simplifier does not recognise or remove the zeros of these types, or
+  // from_integer cannot build them, so eliminate_common_addends must not
+  // replace common addends with zeros. It used to, and simplify_expr then
+  // recursed until the stack overflowed or aborted in from_integer.
+  struct named_typet
+  {
+    std::string name;
+    typet type;
+  };
+  for(const named_typet &named_type :
+      {named_typet{"bv", bv_typet{8}},
+       named_typet{"c_bool", c_bool_typet{8}},
+       named_typet{"c_bit_field", c_bit_field_typet{signedbv_typet{32}, 4}},
+       named_typet{"c_enum", enum_type},
+       named_typet{"c_enum_tag", c_enum_tag_typet{"tag-E"}},
+       named_typet{"range [1, 10]", integer_range_typet{1, 10}},
+       named_typet{"range [-5, 5]", integer_range_typet{-5, 5}}})
+  {
+    SECTION("common addends stay for " + named_type.name)
+    {
+      const symbol_exprt a{"a", named_type.type};
+      const symbol_exprt x{"x", named_type.type};
+      const symbol_exprt y{"y", named_type.type};
+      // CHECK rather than REQUIRE, to run each of them without the fix
+      const equal_exprt common_addend{plus_exprt{x, a}, plus_exprt{y, a}};
+      const exprt common_addend_result = simplify_expr(common_addend, ns);
+      CHECK(
+        (common_addend_result == common_addend ||
+         common_addend_result == equal_exprt{x, y}));
+      const equal_exprt commuted{plus_exprt{a, x}, plus_exprt{x, a}};
+      const exprt commuted_result = simplify_expr(commuted, ns);
+      CHECK((commuted_result == commuted || commuted_result == true_exprt{}));
+      const equal_exprt only_addend{plus_exprt{x, a}, a};
+      CHECK(simplify_expr(only_addend, ns) == only_addend);
+    }
+  }
+}

@@ -1779,6 +1779,32 @@ simplify_exprt::resultt<> simplify_exprt::simplify_inequality_both_constant(
   }
 }
 
+/// \return True if \ref eliminate_common_addends may cancel an addend of type
+///   \p type that occurs on both sides of an equality, as in `x + a == y + a`
+///   to `x == y`, by replacing it with zero. This requires two properties.
+///   - Soundness: adding the addend is injective. It is in the integers,
+///     naturals, rationals and reals, and in signed and unsigned bit-vectors
+///     and fixed-point numbers, whose addition wraps around modulo 2^n.
+///     Floating-point addition rounds, so it is not injective.
+///   - Termination: `== 0` recognises the zero that \ref from_integer builds
+///     for the type, and simplify_plus removes it from sums. Otherwise, the
+///     zeros remain addends and get cancelled again, without end.
+///
+///   Other types fail the second property, or from_integer has no zero for
+///   them: complex numbers, vectors, bv, c_bool, c_bit_field, c_enum,
+///   c_enum_tag and integer ranges. Pointers are not listed either: if both
+///   sides have the same pointer addend, simplify_object yields the same
+///   object for them, and simplify_inequality_no_constant compares their
+///   offsets instead, before it gets here. The integer offsets in sums of
+///   pointers are cancelled as integers.
+static bool is_cancellable_addend_type(const typet &type)
+{
+  const irep_idt &id = type.id();
+  return id == ID_unsignedbv || id == ID_signedbv || id == ID_fixedbv ||
+         id == ID_integer || id == ID_natural || id == ID_rational ||
+         id == ID_real;
+}
+
 static bool eliminate_common_addends(exprt &op0, exprt &op1)
 {
   // we can't eliminate zeros
@@ -1812,11 +1838,7 @@ static bool eliminate_common_addends(exprt &op0, exprt &op1)
   }
   else if(op0==op1)
   {
-    // from_integer has no zero for complex numbers and vectors. For vectors
-    // of floating-point numbers, cancelling a common addend would also be
-    // unsound, as their addition rounds.
-    if(
-      op0 != 0 && op0.type().id() != ID_complex && op0.type().id() != ID_vector)
+    if(op0 != 0 && is_cancellable_addend_type(op0.type()))
     {
       // elimination!
       op0=from_integer(0, op0.type());
