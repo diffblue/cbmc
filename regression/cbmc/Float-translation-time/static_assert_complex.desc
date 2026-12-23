@@ -1,0 +1,13 @@
+CORE gcc-only
+static_assert_complex.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+The simplifier folds arithmetic on complex numbers whose rounding mode is
+bound, so that the condition is a constant expression, as with GCC and
+Clang.

@@ -1,0 +1,13 @@
+CORE gcc-only
+static_initializer_complex.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^Invariant check failed
+--
+The C front-end binds the rounding modes of the floating-point operations
+of static initializers, also of arithmetic on complex numbers, which
+remove_complex and the simplifier have to handle.

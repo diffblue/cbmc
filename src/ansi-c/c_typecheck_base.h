@@ -212,6 +212,9 @@ protected:
   virtual void typecheck_expr_rel(binary_relation_exprt &expr);
   virtual void typecheck_expr_rel_vector(binary_exprt &expr);
   virtual void adjust_float_rel(binary_relation_exprt &);
+  /// Binds the rounding mode of the floating-point operations and
+  /// conversions in \p expr, which is evaluated during translation, as
+  /// in constant expressions: to nearest (ISO 9899:1999 F.7.2).
   static void add_rounding_mode(exprt &);
   virtual void typecheck_expr_index(exprt &expr);
   virtual void typecheck_expr_typecast(exprt &expr);

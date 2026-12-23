@@ -100,14 +100,6 @@ static bool sum_expr(
     dest = f.to_expr();
     return false;
   }
-  else if(type_id==ID_floatbv)
-  {
-    auto rm = ieee_floatt::rounding_modet::ROUND_TO_EVEN;
-    ieee_floatt f(dest, rm);
-    f += ieee_floatt(expr, rm);
-    dest=f.to_expr();
-    return false;
-  }
 
   return true;
 }
@@ -147,14 +139,6 @@ static bool mul_expr(
   {
     fixedbvt f(to_constant_expr(dest));
     f*=fixedbvt(to_constant_expr(expr));
-    dest=f.to_expr();
-    return false;
-  }
-  else if(type_id==ID_floatbv)
-  {
-    auto rm = ieee_floatt::rounding_modet::ROUND_TO_EVEN;
-    ieee_floatt f(to_constant_expr(dest), rm);
-    f *= ieee_floatt(to_constant_expr(expr), rm);
     dest=f.to_expr();
     return false;
   }
@@ -462,28 +446,16 @@ simplify_exprt::resultt<> simplify_exprt::simplify_plus(const plus_exprt &expr)
 
   exprt::operandst new_operands = expr.operands();
 
-  // floating-point addition is _NOT_ associative; thus,
-  // there is special case for float
-
+  // A floating-point sum rounds, but a plus_exprt carries no rounding
+  // mode, which adjust_float_expressions adds by making it a
+  // floatbv_plus; simplify_floatbv_op folds that one. Floating-point
+  // addition is not associative either, and x + (-x) and x + 0 need not
+  // be 0 or x (with infinities, NaNs and signed zeros).
   if(expr.type().id() == ID_floatbv)
   {
-    // we only merge neighboring constants!
-    Forall_expr(it, new_operands)
-    {
-      const exprt::operandst::iterator next = std::next(it);
-
-      if(next != new_operands.end())
-      {
-        if(it->type()==next->type() &&
-           it->is_constant() &&
-           next->is_constant())
-        {
-          sum_expr(to_constant_expr(*it), to_constant_expr(*next));
-          new_operands.erase(next);
-          no_change = false;
-        }
-      }
-    }
+    if(new_operands.size() == 1)
+      return new_operands.front();
+    return unchanged(expr);
   }
   else
   {
@@ -1346,6 +1318,21 @@ simplify_exprt::simplify_unary_plus(const unary_plus_exprt &expr)
 simplify_exprt::resultt<>
 simplify_exprt::simplify_unary_minus(const unary_minus_exprt &expr)
 {
+  // negation is exact: negate the parts of a complex constant, as
+  // remove_complex lowers the negation
+  if(
+    expr.type().id() == ID_complex && expr.op().id() == ID_complex &&
+    expr.op().type() == expr.type())
+  {
+    const complex_exprt &value = to_complex_expr(expr.op());
+    exprt real = simplify_unary_minus(unary_minus_exprt{value.real()}).expr;
+    exprt imag = simplify_unary_minus(unary_minus_exprt{value.imag()}).expr;
+    if(!real.is_constant() || !imag.is_constant())
+      return unchanged(expr);
+    return complex_exprt{
+      std::move(real), std::move(imag), to_complex_type(expr.type())};
+  }
+
   if(!is_number(expr.type()))
     return unchanged(expr);
 

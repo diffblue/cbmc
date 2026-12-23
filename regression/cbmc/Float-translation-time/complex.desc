@@ -1,0 +1,13 @@
+CORE gcc-only
+complex.c
+--round-to-minus-inf
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^Invariant check failed
+--
+Translation-time evaluation folds arithmetic on complex numbers with
+round-to-nearest, as GCC and Clang do; at execution time, the parts round
+with the rounding mode of the program.
