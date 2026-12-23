@@ -1,0 +1,21 @@
+CORE broken-cprover-smt-backend no-new-smt
+one-bit.c
+--arch hppa -DNONDET
+^\[main\.assertion\.\d+\] line \d+ 0_div_0: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ float_0_div_0: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ n_plus_n: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ float_n_plus_n: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ float_n: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ tiny_NAN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ the end is reachable: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+With the NaN encoding of HPPA, the NaNs of a format with a single fraction
+bit are signalling; the default NaN and quieting keep this bit set, and a
+conversion of such a NaN to float sets the second fraction bit, as for a
+quiet NaN whose remaining fraction is zero (see hppa.desc).
+The operands are nondeterministic (the propositional encoding).

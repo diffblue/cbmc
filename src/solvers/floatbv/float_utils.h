@@ -232,7 +232,8 @@ protected:
     ieee_float_spect spec;
     literalt is_NaN;
     /// whether the operand is a signalling NaN, i.e., a NaN whose most
-    /// significant fraction bit is clear
+    /// significant fraction bit is clear (or set, see
+    /// configt::ansi_ct::signalling_NaN_bit_is_one)
     literalt is_signalling_NaN;
   };
 

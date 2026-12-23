@@ -323,14 +323,33 @@ static std::optional<exprt> division_by_one(const exprt &x)
   exprt NaN_result;
   if(config.ansi_c.NaN_operand_propagates)
   {
-    // quieted: the most significant fraction bit is set
     const bv_typet bv_type{spec.width()};
-    NaN_result = typecast_exprt{
-      bitor_exprt{
-        typecast_exprt{x, bv_type},
-        constant_exprt{
-          integer2bvrep(power(2, spec.f - 1), spec.width()), bv_type}},
-      type};
+    const typecast_exprt bits{x, bv_type};
+    auto bv_constant = [&spec, &bv_type](const mp_integer &value)
+    { return constant_exprt{integer2bvrep(value, spec.width()), bv_type}; };
+    const mp_integer msb = power(2, spec.f - 1);
+    exprt quieted;
+    if(!config.ansi_c.signalling_NaN_bit_is_one)
+    {
+      // the most significant fraction bit is set
+      quieted = bitor_exprt{bits, bv_constant(msb)};
+    }
+    else if(spec.f >= 2)
+    {
+      // if it is set, it is cleared, and the second one is set
+      quieted = if_exprt{
+        extractbit_exprt{bits, spec.f - 1},
+        bitor_exprt{
+          bitand_exprt{bits, bv_constant(power(2, spec.width()) - 1 - msb)},
+          bv_constant(power(2, spec.f - 2))},
+        bits};
+    }
+    else
+    {
+      // the only NaN of the format is the quieted one
+      quieted = bits;
+    }
+    NaN_result = typecast_exprt{quieted, type};
   }
   else
     NaN_result = ieee_float_valuet::default_NaN(spec).to_expr();

@@ -640,13 +640,22 @@ double __builtin_nan(const char *str)
   // the 'str' argument is not yet used
 __CPROVER_hide:;
   (void)*str;
-#pragma CPROVER check push
-#pragma CPROVER check disable "float-div-by-zero"
-#pragma CPROVER check disable "nan"
-  // GCC and glibc return a positive NaN; the sign of 0.0/0.0 depends on the
-  // architecture, see configt::ansi_ct::default_NaN_is_negative
-  return __CPROVER_fabs(0.0 / 0.0);
-#pragma CPROVER check pop
+  // GCC returns the quiet NaN without payload, which is positive also on
+  // architectures whose default NaN is negative or has payload bits set. A
+  // NaN is quiet if the most significant fraction bit is set (IEEE 754-2008)
+  // or, on HPPA, SH-4 and legacy MIPS, if it is clear, and GCC then sets all
+  // other fraction bits (mips_double_format in gcc/real.cc).
+  union
+  {
+    unsigned long long i;
+    double d;
+  } u;
+#ifdef __CPROVER_SIGNALLING_NAN_BIT_IS_ONE
+  u.i = 0x7FF7FFFFFFFFFFFFull;
+#else
+  u.i = 0x7FF8000000000000ull;
+#endif
+  return u.d;
 }
 
 /* FUNCTION: __builtin_nanf */
@@ -656,13 +665,18 @@ float __builtin_nanf(const char *str)
   // the 'str' argument is not yet used
 __CPROVER_hide:;
   (void)*str;
-#pragma CPROVER check push
-#pragma CPROVER check disable "float-div-by-zero"
-#pragma CPROVER check disable "nan"
-  // GCC and glibc return a positive NaN; the sign of 0.0/0.0 depends on the
-  // architecture, see configt::ansi_ct::default_NaN_is_negative
-  return __CPROVER_fabsf(0.0f / 0.0f);
-#pragma CPROVER check pop
+  // as __builtin_nan
+  union
+  {
+    unsigned int i;
+    float f;
+  } u;
+#ifdef __CPROVER_SIGNALLING_NAN_BIT_IS_ONE
+  u.i = 0x7FBFFFFFu;
+#else
+  u.i = 0x7FC00000u;
+#endif
+  return u.f;
 }
 
 
@@ -685,13 +699,19 @@ double nan(const char *str) {
   // the 'str' argument is not yet used
  __CPROVER_hide:;
   (void)*str;
-#pragma CPROVER check push
-#pragma CPROVER check disable "float-div-by-zero"
-#pragma CPROVER check disable "nan"
-  // GCC and glibc return a positive NaN; the sign of 0.0/0.0 depends on the
-  // architecture, see configt::ansi_ct::default_NaN_is_negative
-  return __CPROVER_fabs(0.0 / 0.0);
-#pragma CPROVER check pop
+  // glibc returns NAN, the quiet NaN without payload that GCC's
+  // __builtin_nanf returns, converted to double at compile time
+  union
+  {
+    unsigned long long i;
+    double d;
+  } u;
+#ifdef __CPROVER_SIGNALLING_NAN_BIT_IS_ONE
+  u.i = 0x7FF7FFFFFFFFFFFFull;
+#else
+  u.i = 0x7FF8000000000000ull;
+#endif
+  return u.d;
 }
 
 /* FUNCTION: nanf */
@@ -700,28 +720,32 @@ float nanf(const char *str) {
   // the 'str' argument is not yet used
  __CPROVER_hide:;
   (void)*str;
-#pragma CPROVER check push
-#pragma CPROVER check disable "float-div-by-zero"
-#pragma CPROVER check disable "nan"
-  // GCC and glibc return a positive NaN; the sign of 0.0/0.0 depends on the
-  // architecture, see configt::ansi_ct::default_NaN_is_negative
-  return __CPROVER_fabsf(0.0f / 0.0f);
-#pragma CPROVER check pop
+  // as nan
+  union
+  {
+    unsigned int i;
+    float f;
+  } u;
+#ifdef __CPROVER_SIGNALLING_NAN_BIT_IS_ONE
+  u.i = 0x7FBFFFFFu;
+#else
+  u.i = 0x7FC00000u;
+#endif
+  return u.f;
 }
 
 /* FUNCTION: nanl */
 
-long double nanl(const char *str) {
-  // the 'str' argument is not yet used
- __CPROVER_hide:;
-  (void)*str;
-#pragma CPROVER check push
-#pragma CPROVER check disable "float-div-by-zero"
-#pragma CPROVER check disable "nan"
-  // GCC and glibc return a positive NaN; the sign of 0.0/0.0 depends on the
-  // architecture, see configt::ansi_ct::default_NaN_is_negative
-  return __CPROVER_fabsl(0.0l / 0.0l);
-#pragma CPROVER check pop
+double nan(const char *str);
+
+long double nanl(const char *str)
+{
+__CPROVER_hide:;
+  // as nan, converted to long double, which keeps the payload (or, on
+  // architectures that do not propagate NaN operands, yields their default
+  // NaN, which is GCC's quiet NaN there); fabsl clears a sign that
+  // --nan-with-nondet-sign makes nondeterministic
+  return __CPROVER_fabsl((long double)nan(str));
 }
 
 /* FUNCTION: nextUpf */

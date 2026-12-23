@@ -1,0 +1,16 @@
+CORE
+bits.c
+--arch x86_64 -DEXPECTED_DOUBLE=0x7FF8000000000000ull -DEXPECTED_FLOAT=0x7FC00000u
+^\[main.assertion.1\] .* nan: SUCCESS$
+^\[main.assertion.2\] .* nanf: SUCCESS$
+^\[main.assertion.3\] .* NAN: SUCCESS$
+^\[main.assertion.4\] .* __builtin_nan: SUCCESS$
+^\[main.assertion.5\] .* nanl: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+nan and NAN return the quiet NaN without payload that GCC and glibc return,
+which is positive, unlike the default NaN of x86 (0xFFC00000).

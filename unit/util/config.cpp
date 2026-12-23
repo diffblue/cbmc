@@ -17,6 +17,7 @@ Author: Kiro
 #include <testing-utils/use_catch.h>
 
 #include <algorithm>
+#include <cstdint>
 #include <string>
 #include <utility>
 #include <vector>
@@ -179,7 +180,7 @@ TEST_CASE("Sign of NaN results by architecture", "[core][util]")
     {
       set_config({"--arch", arch, "--os", "linux"});
       REQUIRE(config.ansi_c.NaN_operand_propagates);
-      REQUIRE(config.ansi_c.default_NaN_is_negative);
+      REQUIRE(config.ansi_c.default_NaN_pattern == 0b11000000);
       REQUIRE_FALSE(config.ansi_c.NaN_sign_is_nondet);
     }
   }
@@ -188,22 +189,23 @@ TEST_CASE("Sign of NaN results by architecture", "[core][util]")
   {
     set_config({"--arch", "arm64", "--os", "linux"});
     REQUIRE(config.ansi_c.NaN_operand_propagates);
-    REQUIRE_FALSE(config.ansi_c.default_NaN_is_negative);
+    REQUIRE(config.ansi_c.default_NaN_pattern == 0b01000000);
   }
 
   SECTION("riscv64: the canonical NaN, which is positive")
   {
     set_config({"--arch", "riscv64", "--os", "linux"});
     REQUIRE_FALSE(config.ansi_c.NaN_operand_propagates);
-    REQUIRE_FALSE(config.ansi_c.default_NaN_is_negative);
+    REQUIRE(config.ansi_c.default_NaN_pattern == 0b01000000);
   }
 
   SECTION("changing the architecture resets the settings")
   {
-    config.set_arch("x86_64");
+    config.set_arch("hppa");
     config.set_arch("none");
     REQUIRE(config.ansi_c.NaN_operand_propagates);
-    REQUIRE_FALSE(config.ansi_c.default_NaN_is_negative);
+    REQUIRE(config.ansi_c.default_NaN_pattern == 0b01000000);
+    REQUIRE_FALSE(config.ansi_c.signalling_NaN_bit_is_one);
     config.set_arch("riscv64");
     config.set_arch("arm64");
     REQUIRE(config.ansi_c.NaN_operand_propagates);
@@ -213,8 +215,8 @@ TEST_CASE("Sign of NaN results by architecture", "[core][util]")
   {
     set_config({"--arch", "x86_64", "--os", "linux", "--nan-with-nondet-sign"});
     REQUIRE(config.ansi_c.NaN_sign_is_nondet);
-    // the architecture's settings are kept, but do not apply
-    REQUIRE(config.ansi_c.default_NaN_is_negative);
+    // the architecture's settings are kept, but do not apply to the sign
+    REQUIRE(config.ansi_c.default_NaN_pattern == 0b11000000);
     // also when the architecture changes, e.g., as read from a goto binary
     config.set_arch("arm64");
     REQUIRE(config.ansi_c.NaN_sign_is_nondet);
@@ -284,7 +286,6 @@ TEST_CASE(
     set_config({"--arch", arch, "--os", "linux"});
     INFO(arch);
     REQUIRE_FALSE(config.ansi_c.NaN_operand_propagates);
-    REQUIRE_FALSE(config.ansi_c.default_NaN_is_negative);
   }
 
   SECTION("the order of precedence of the operands")
@@ -326,6 +327,41 @@ TEST_CASE(
       INFO(rule.second);
       REQUIRE(equal(precedence(3), s, order));
     }
+  }
+
+  config.set(cmdlinet{});
+}
+
+TEST_CASE("Encoding of NaNs by architecture", "[core][util]")
+{
+  struct expectedt
+  {
+    const char *arch;
+    std::uint8_t default_NaN_pattern;
+    bool signalling_NaN_bit_is_one;
+  };
+
+  // QEMU's default_nan_pattern and float_snan_bit_is_one, see the
+  // set_arch_spec_* functions
+  const std::vector<expectedt> expected{
+    {"i386", 0b11000000, false},       {"x86_64", 0b11000000, false},
+    {"x32", 0b11000000, false},        {"arm64", 0b01000000, false},
+    {"armhf", 0b01000000, false},      {"ppc64le", 0b01000000, false},
+    {"s390", 0b01000000, false},       {"s390x", 0b01000000, false},
+    {"sparc64", 0b01111111, false},    {"alpha", 0b01000000, false},
+    {"hppa", 0b00100000, true},        {"loongarch64", 0b01000000, false},
+    {"riscv64", 0b01000000, false},    {"mips", 0b00111111, true},
+    {"mips64el", 0b00111111, true},    {"sh4", 0b00111111, true},
+    {"emscripten", 0b01000000, false}, {"ia64", 0b01000000, false},
+    {"v850", 0b01000000, false},       {"none", 0b01000000, false}};
+
+  for(const auto &e : expected)
+  {
+    set_config({"--arch", e.arch, "--os", "linux"});
+    INFO(e.arch);
+    REQUIRE(config.ansi_c.default_NaN_pattern == e.default_NaN_pattern);
+    REQUIRE(
+      config.ansi_c.signalling_NaN_bit_is_one == e.signalling_NaN_bit_is_one);
   }
 
   config.set(cmdlinet{});

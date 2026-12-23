@@ -6,11 +6,13 @@ Author: Daniel Kroening, dkr@amazon.com
 
 \*******************************************************************/
 
+#include <util/arith_tools.h>
 #include <util/config.h>
 #include <util/ieee_float.h>
 
 #include <testing-utils/use_catch.h>
 
+#include <cstdint>
 #include <limits>
 #include <vector>
 
@@ -264,7 +266,7 @@ TEST_CASE("ieee_float_valuet NaN encodings", "[core][util][ieee_float]")
   {
     const auto saved = config.ansi_c;
     config.ansi_c.NaN_operand_propagates = true;
-    config.ansi_c.default_NaN_is_negative = false;
+    config.ansi_c.default_NaN_pattern = 0b01000000;
 
     ieee_floatt zero{sp, ieee_floatt::rounding_modet::ROUND_TO_EVEN};
     zero.make_zero();
@@ -361,7 +363,7 @@ TEST_CASE("Sign and payload of NaN results", "[core][util][ieee_float]")
   SECTION("x86: a NaN operand propagates, the default NaN is negative")
   {
     config.ansi_c.NaN_operand_propagates = true;
-    config.ansi_c.default_NaN_is_negative = true;
+    config.ansi_c.default_NaN_pattern = 0b11000000;
     REQUIRE(
       results() ==
       std::vector<mp_integer>{n, n, n, n, n, n, n, p, neg, neg, neg});
@@ -370,7 +372,7 @@ TEST_CASE("Sign and payload of NaN results", "[core][util][ieee_float]")
   SECTION("Arm: a NaN operand propagates, the default NaN is positive")
   {
     config.ansi_c.NaN_operand_propagates = true;
-    config.ansi_c.default_NaN_is_negative = false;
+    config.ansi_c.default_NaN_pattern = 0b01000000;
     REQUIRE(
       results() ==
       std::vector<mp_integer>{n, n, n, n, n, n, n, p, pos, pos, pos});
@@ -379,7 +381,7 @@ TEST_CASE("Sign and payload of NaN results", "[core][util][ieee_float]")
   SECTION("RISC-V: every NaN result is the default NaN")
   {
     config.ansi_c.NaN_operand_propagates = false;
-    config.ansi_c.default_NaN_is_negative = false;
+    config.ansi_c.default_NaN_pattern = 0b01000000;
     REQUIRE(
       results() == std::vector<mp_integer>{
                      pos, pos, pos, pos, pos, pos, pos, pos, pos, pos, pos});
@@ -408,7 +410,7 @@ TEST_CASE("Payload of propagated NaN operands", "[core][util][ieee_float]")
 
   const auto saved = config.ansi_c;
   config.ansi_c.NaN_operand_propagates = true;
-  config.ansi_c.default_NaN_is_negative = false;
+  config.ansi_c.default_NaN_pattern = 0b01000000;
   config.ansi_c.NaN_2_operand_rule = configt::ansi_ct::NaN_2_operand_rulet::AB;
 
   SECTION("a signalling NaN is quieted, the payload is kept")
@@ -437,6 +439,106 @@ TEST_CASE("Payload of propagated NaN operands", "[core][util][ieee_float]")
     config.ansi_c.NaN_operand_propagates = false;
     REQUIRE(converted(value(sp, 0xFFC00001), dp) == 0x7FF8000000000000);
     REQUIRE(value(sp, 0xFF800001).round_to_integral().pack() == 0x7FC00000);
+  }
+
+  config.ansi_c = saved;
+}
+
+TEST_CASE("NaN encodings by architecture", "[core][util][ieee_float]")
+{
+  const auto hp = ieee_float_spect::half_precision();
+  const auto sp = ieee_float_spect::single_precision();
+  const auto dp = ieee_float_spect::double_precision();
+  const auto qp = ieee_float_spect::quadruple_precision();
+  const auto rm = ieee_floatt::rounding_modet::ROUND_TO_EVEN;
+
+  auto value = [&rm](const ieee_float_spect &spec, const mp_integer &bits)
+  {
+    ieee_floatt v{spec, rm};
+    v.unpack(bits);
+    return v;
+  };
+
+  const auto saved = config.ansi_c;
+  config.ansi_c.NaN_sign_is_nondet = false;
+
+  SECTION("the default NaN follows QEMU's default_nan_pattern")
+  {
+    struct expectedt
+    {
+      std::uint8_t pattern;
+      mp_integer half, single, double_, quad_high;
+    };
+    const std::vector<expectedt> expected{
+      // x86
+      {0b11000000, 0xFE00, 0xFFC00000, 0xFFF8000000000000, 0xFFFF8000},
+      // Arm, RISC-V and most others
+      {0b01000000, 0x7E00, 0x7FC00000, 0x7FF8000000000000, 0x7FFF8000},
+      // SPARC
+      {0b01111111, 0x7FFF, 0x7FFFFFFF, 0x7FFFFFFFFFFFFFFF, 0x7FFFFFFF},
+      // legacy MIPS and SH-4
+      {0b00111111, 0x7DFF, 0x7FBFFFFF, 0x7FF7FFFFFFFFFFFF, 0x7FFF7FFF},
+      // HPPA
+      {0b00100000, 0x7D00, 0x7FA00000, 0x7FF4000000000000, 0x7FFF4000}};
+    for(const auto &e : expected)
+    {
+      config.ansi_c.default_NaN_pattern = e.pattern;
+      INFO(static_cast<unsigned>(e.pattern));
+      REQUIRE(ieee_float_valuet::default_NaN(hp).pack() == e.half);
+      REQUIRE(ieee_float_valuet::default_NaN(sp).pack() == e.single);
+      REQUIRE(ieee_float_valuet::default_NaN(dp).pack() == e.double_);
+      REQUIRE(
+        ieee_float_valuet::default_NaN(qp).pack() / power(2, 96) ==
+        e.quad_high);
+      ieee_floatt zero{sp, rm};
+      zero.make_zero();
+      zero /= zero;
+      REQUIRE(zero.pack() == e.single);
+      // with two and with one fraction bit, the default NaN is a NaN
+      REQUIRE(ieee_float_valuet::default_NaN({2, 5}).is_NaN());
+      REQUIRE(ieee_float_valuet::default_NaN({1, 5}).is_NaN());
+    }
+    config.ansi_c.default_NaN_pattern = 0b00100000;
+    REQUIRE(ieee_float_valuet::default_NaN({2, 5}).pack() == 0b01111101);
+    REQUIRE(ieee_float_valuet::default_NaN({1, 5}).pack() == 0b0111111);
+  }
+
+  SECTION("HPPA: a NaN is signalling if the most significant bit is set")
+  {
+    config.ansi_c.NaN_operand_propagates = true;
+    config.ansi_c.default_NaN_pattern = 0b00100000;
+    config.ansi_c.signalling_NaN_bit_is_one = true;
+    config.ansi_c.NaN_2_operand_rule =
+      configt::ansi_ct::NaN_2_operand_rulet::S_AB;
+    const ieee_floatt one = value(sp, 0x3F800000);
+
+    auto sum = [](ieee_floatt a, const ieee_floatt &b)
+    {
+      a += b;
+      return a.pack();
+    };
+    auto converted = [](ieee_floatt v, const ieee_float_spect &spec)
+    {
+      v.change_spec(spec);
+      return v.pack();
+    };
+
+    // quieting clears the most significant bit and sets the second one
+    REQUIRE(sum(value(sp, 0xFFC00001), one) == 0xFFA00001);
+    REQUIRE(sum(value(sp, 0x7FC00000), one) == 0x7FA00000);
+    REQUIRE(sum(value(sp, 0x7FE00000), one) == 0x7FA00000);
+    // a quiet NaN is propagated unchanged
+    REQUIRE(sum(value(sp, 0x7F800003), one) == 0x7F800003);
+    // a signalling NaN takes precedence
+    REQUIRE(sum(value(sp, 0x7F800003), value(sp, 0x7FC00002)) == 0x7FA00002);
+    REQUIRE(
+      converted(value(sp, 0xFFC00001), dp) == mp_integer{0xFFF4000020000000});
+    REQUIRE(converted(value(dp, 0xFFFFFFFFE0000000), sp) == 0xFFBFFFFF);
+    // narrowing a quiet NaN whose most significant fraction bits are zero
+    // sets the second bit (PA-RISC 2.0 Architecture, 8-23)
+    REQUIRE(converted(value(dp, 0x7FF0000000000001), sp) == 0x7FA00000);
+    // inf + -inf is the default NaN
+    REQUIRE(sum(value(sp, 0x7F800000), value(sp, 0xFF800000)) == 0x7FA00000);
   }
 
   config.ansi_c = saved;

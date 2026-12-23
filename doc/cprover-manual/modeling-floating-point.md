@@ -111,27 +111,38 @@ vendor manuals and the per-target settings of QEMU (see the
 
 | Architecture | Two NaN operands | `fma(a, b, c)` | `fma(0, inf, c)` | Default NaN |
 |---|---|---|---|---|
-| x86 (SSE) | first | a, b, c | c | negative |
-| Arm | signalling first, then first | signalling first, then c, a, b | default NaN if c is quiet | positive |
-| POWER | first | a, c, b | c | positive |
-| s390x | signalling first, then first | signalling first, then a, b, c | default NaN | positive |
-| SPARC | signalling first, then second | signalling first, then c, b, a | c | positive |
-| LoongArch | signalling first, then first | signalling first, then c, a, b | c | positive |
-| HPPA | signalling first, then first | a, b, c | c | positive |
-| Alpha | second | c, b, a | c | positive |
-| RISC-V, MIPS, SH-4 | default NaN | default NaN | default NaN | positive |
+| x86 (SSE) | first | a, b, c | c | `0xFFC00000` |
+| Arm | signalling first, then first | signalling first, then c, a, b | default NaN if c is quiet | `0x7FC00000` |
+| POWER | first | a, c, b | c | `0x7FC00000` |
+| s390x | signalling first, then first | signalling first, then a, b, c | default NaN | `0x7FC00000` |
+| SPARC | signalling first, then second | signalling first, then c, b, a | c | `0x7FFFFFFF` |
+| LoongArch | signalling first, then first | signalling first, then c, a, b | c | `0x7FC00000` |
+| HPPA | signalling first, then first | a, b, c | c | `0x7FA00000` |
+| Alpha | second | c, b, a | c | `0x7FC00000` |
+| RISC-V | default NaN | default NaN | default NaN | `0x7FC00000` |
+| MIPS, SH-4 | default NaN | default NaN | default NaN | `0x7FBFFFFF` |
 | WebAssembly (`--arch emscripten`) | nondeterministic | nondeterministic | nondeterministic | nondeterministic |
-| others, and `--arch none` | first | a, b, c | c | positive |
+| others, and `--arch none` | first | a, b, c | c | `0x7FC00000` |
+
+The default NaN is given in single precision; in other formats, its
+sign and most significant fraction bits are the same, and the least
+significant fraction bit shown is replicated into the remaining ones
+(as QEMU's `default_nan_pattern` specifies), so that, e.g., the default
+NaN of SPARC in double precision is `0x7FFFFFFFFFFFFFFF`.
 
 A NaN is signalling if the most significant bit of its fraction is
-clear, as IEEE 754-2008 recommends; the opposite encoding of legacy MIPS
-and of HPPA is not modelled. For MIPS, CPROVER models the legacy NaN
-encoding of the MIPS ABIs it supports, with which every NaN result is
-the default NaN, and not the IEEE 754-2008 encoding of MIPS R6
-(`-mnan=2008`). The x87 FPU, which GCC uses for `long double` on x86,
-and for all floating-point types on i386 unless `-mfpmath=sse` is
-given, returns the NaN operand with the larger significand; CPROVER
-applies the SSE rule instead.
+clear, as IEEE 754-2008 recommends, except on HPPA, SH-4 and MIPS with
+its legacy NaN encoding, where it is signalling if this bit is set. For
+MIPS, CPROVER models the legacy NaN encoding of the MIPS ABIs it
+supports, and not the IEEE 754-2008 encoding of MIPS R6 (`-mnan=2008`).
+As QEMU does, CPROVER returns the default NaN for every NaN result
+there, although the MIPS architecture manual says that a quiet NaN
+operand is propagated "when possible", as the FPU emulator of Linux
+does; properties of the payload of NaN results that CPROVER proves for
+MIPS may therefore not hold on all MIPS systems. The x87 FPU, which GCC
+uses for `long double` on x86, and for all floating-point types on i386
+unless `-mfpmath=sse` is given, returns the NaN operand with the larger
+significand; CPROVER applies the SSE rule instead.
 
 The architecture does not fully determine the sign in compiled code:
 compilers may swap the operands of commutative operations (such as the
@@ -147,10 +158,18 @@ specification makes this sign nondeterministic, this is the default.
 
 A NaN result that propagates a NaN operand keeps its sign and payload,
 and quiets it if it is signalling by setting the most significant
-fraction bit. A conversion keeps the most significant bits of the
-payload: converting to a wider format appends zeros to the fraction, and
-converting to a narrower one drops its least significant bits. The
-default NaN is a quiet NaN with no further payload bits set. With
+fraction bit (on HPPA, by clearing it and setting the second one, as
+QEMU does; the PA-RISC architecture leaves it to the implementation
+whether to set the second bit if other fraction bits are set). A
+conversion keeps the most significant bits of the payload: converting
+to a wider format appends zeros to the fraction, and converting to a
+narrower one drops its least significant bits (on HPPA, the second
+fraction bit is then set if no bit remains set). Compilers that
+evaluate operations on constants at compile time give the result their
+own quiet NaN (with GCC, the one that `nan("")` returns) rather than
+the default NaN of the architecture, which differs on SPARC, HPPA and
+x86 (for example, for the initializer of
+`static float f = 0.0f / 0.0f;`, GCC gives `0x7FC00000` on SPARC). With
 `--nan-with-nondet-sign`, the payload still follows the rules above, as
 IEEE 754 recommends propagating it; when a compiler swaps the operands
 of an operation with two NaN operands, the payload of the result

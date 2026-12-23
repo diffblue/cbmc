@@ -19,10 +19,14 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <limits>
 
 /// \return whether \p value is a signalling NaN: a NaN whose most significant
-///   fraction bit is clear, as IEEE 754-2008 (6.2.1) recommends
+///   fraction bit is clear, as IEEE 754-2008 (6.2.1) recommends, or set if
+///   configt::ansi_ct::signalling_NaN_bit_is_one holds
 static bool is_signalling_NaN(const ieee_float_valuet &value)
 {
-  return value.is_NaN() && value.get_fraction() < power(2, value.spec.f - 1);
+  if(!value.is_NaN())
+    return false;
+  const bool msb = value.get_fraction() >= power(2, value.spec.f - 1);
+  return msb == config.ansi_c.signalling_NaN_bit_is_one;
 }
 
 /// \return the NaN that an operation or conversion returns in format \p spec
@@ -30,9 +34,16 @@ static bool is_signalling_NaN(const ieee_float_valuet &value)
 ///   (parts_return_nan and parts_silence_nan in fpu/softfloat-parts.c.inc
 ///   and fpu/softfloat-specialize.c.inc): the sign and the payload are kept,
 ///   a signalling NaN is quieted by setting the most significant fraction
-///   bit, and the fraction is aligned at its most significant bit, so that a
-///   conversion to a wider format appends zeros and one to a narrower format
-///   drops the least significant bits (IEEE 754-2019, 6.2.3)
+///   bit (or, if configt::ansi_ct::signalling_NaN_bit_is_one holds, by
+///   clearing it and setting the next bit), and the fraction is aligned at
+///   its most significant bit, so that a conversion to a wider format
+///   appends zeros and one to a narrower format drops the least significant
+///   bits (IEEE 754-2019, 6.2.3). If no fraction bit remains set, which is
+///   only possible if signalling_NaN_bit_is_one holds (after narrowing a
+///   quiet NaN, or quieting the NaN of a format with a single fraction bit),
+///   the second most significant bit (or the only one) is set, as on PA-RISC
+///   (PA-RISC 2.0 Architecture, 8-23), so that the result is a NaN rather
+///   than an infinity.
 static ieee_float_valuet
 propagated_NaN(const ieee_float_valuet &operand, const ieee_float_spect &spec)
 {
@@ -41,12 +52,29 @@ propagated_NaN(const ieee_float_valuet &operand, const ieee_float_spect &spec)
   mp_integer fraction = operand.get_fraction();
 
   if(is_signalling_NaN(operand))
-    fraction += power(2, operand_f - 1);
+  {
+    const mp_integer msb = power(2, operand_f - 1);
+    if(!config.ansi_c.signalling_NaN_bit_is_one)
+      fraction += msb;
+    else
+    {
+      fraction -= msb;
+      if(operand_f >= 2)
+      {
+        const mp_integer second = power(2, operand_f - 2);
+        if((fraction / second) % 2 == 0)
+          fraction += second;
+      }
+    }
+  }
 
   if(spec.f >= operand_f)
     fraction *= power(2, spec.f - operand_f);
   else
     fraction /= power(2, operand_f - spec.f);
+
+  if(fraction == 0)
+    fraction = power(2, spec.f >= 2 ? spec.f - 2 : 0);
 
   ieee_float_valuet result{spec};
   result.unpack(
@@ -110,8 +138,27 @@ static void make_NaN_result(
 
 ieee_float_valuet ieee_float_valuet::default_NaN(const ieee_float_spect &_spec)
 {
-  ieee_float_valuet result = NaN(_spec);
-  result.set_sign(config.ansi_c.default_NaN_is_negative);
+  // QEMU's parts64_default_nan (fpu/softfloat-specialize.c.inc): bits 6 to 0
+  // of the pattern are the most significant fraction bits, and bit 0 is
+  // replicated into the remaining ones.
+  const unsigned pattern = config.ansi_c.default_NaN_pattern;
+  mp_integer fraction = 0;
+  for(std::size_t i = 0; i < _spec.f; ++i)
+  {
+    const unsigned bit = i < 7 ? 6 - i : 0;
+    fraction = fraction * 2 + ((pattern >> bit) & 1u);
+  }
+
+  // A format with fewer fraction bits than the pattern may leave all of
+  // them clear, as one with a single fraction bit and the pattern of HPPA;
+  // set the least significant one then, as propagated_NaN does.
+  if(fraction == 0)
+    fraction = 1;
+
+  ieee_float_valuet result{_spec};
+  result.unpack(
+    ((pattern & 0x80u) != 0 ? power(2, _spec.width() - 1) : mp_integer{0}) +
+    _spec.max_exponent() * power(2, _spec.f) + fraction);
   return result;
 }
 

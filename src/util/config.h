@@ -13,6 +13,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "irep.h"
 #include "mp_arith.h"
 
+#include <cstdint>
 #include <list>
 #include <optional>
 #include <vector>
@@ -245,14 +246,26 @@ public:
     /// such as 0/0), the result is the default NaN.
     bool NaN_operand_propagates = true;
 
-    /// Whether the default NaN is negative.
-    bool default_NaN_is_negative = false;
+    /// The encoding of the default NaN, as QEMU's default_nan_pattern
+    /// (set_float_default_nan_pattern): bit 7 is the sign, bits 6 to 0 are
+    /// the most significant bits of the fraction, and bit 0 is replicated
+    /// into the remaining fraction bits. For example, 0b01000000 gives
+    /// 0x7FC00000 in single precision, and 0b01111111 gives 0x7FFFFFFF.
+    std::uint8_t default_NaN_pattern = 0b01000000;
+
+    /// Whether a NaN is signalling if the most significant bit of its
+    /// fraction is set, and quiet if it is clear (QEMU's
+    /// float_snan_bit_is_one; HPPA, SH-4 and the legacy NaN encoding of
+    /// MIPS), rather than the other way round, as IEEE 754-2008 (6.2.1)
+    /// recommends. Quieting a signalling NaN then clears this bit and sets
+    /// the next one (QEMU's parts_silence_nan_frac).
+    bool signalling_NaN_bit_is_one = false;
 
     /// Which NaN operand of an operation with two operands a and b (in the
     /// order of the operands of the expression) a NaN result propagates,
     /// mirroring QEMU's Float2NaNPropRule. With the S_ variants, a
-    /// signalling NaN operand (one whose most significant fraction bit is
-    /// clear, as IEEE 754-2008 specifies) takes precedence over a quiet one.
+    /// signalling NaN operand (see \ref signalling_NaN_bit_is_one) takes
+    /// precedence over a quiet one.
     enum class NaN_2_operand_rulet
     {
       AB,   ///< a, then b (float_2nan_prop_ab)

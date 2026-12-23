@@ -42,11 +42,13 @@ float_bvt::NaN_operandt
 float_bvt::NaN_operand(const exprt &src, const ieee_float_spect &spec)
 {
   const exprt NaN = isnan(src, spec);
+  const extractbit_exprt msb{src, spec.f - 1};
   return {
     src,
     spec,
     NaN,
-    and_exprt{NaN, not_exprt{extractbit_exprt{src, spec.f - 1}}}};
+    config.ansi_c.signalling_NaN_bit_is_one ? and_exprt{NaN, msb}
+                                            : and_exprt{NaN, not_exprt{msb}}};
 }
 
 exprt float_bvt::propagated_NaN(
@@ -55,15 +57,38 @@ exprt float_bvt::propagated_NaN(
 {
   const std::size_t operand_f = operand.spec.f;
 
-  // quieted: the most significant fraction bit is set (for a NaN operand,
-  // which is the only one this result is used for)
-  exprt fraction =
-    operand_f == 1
-      ? exprt{from_integer(1, unsignedbv_typet{1})}
-      : exprt{concatenation_exprt{
-          true_exprt{},
-          extractbits_exprt{operand.value, 0, unsignedbv_typet{operand_f - 1}},
-          unsignedbv_typet{operand_f}}};
+  // Quieted, for a NaN operand, which is the only one this result is used
+  // for: the most significant fraction bit is set, or, if
+  // signalling_NaN_bit_is_one holds, it is clear, and the second one is set
+  // if the first one was.
+  exprt fraction;
+  if(operand_f == 1)
+  {
+    fraction = from_integer(
+      config.ansi_c.signalling_NaN_bit_is_one ? 0 : 1, unsignedbv_typet{1});
+  }
+  else if(!config.ansi_c.signalling_NaN_bit_is_one)
+  {
+    fraction = concatenation_exprt{
+      true_exprt{},
+      extractbits_exprt{operand.value, 0, unsignedbv_typet{operand_f - 1}},
+      unsignedbv_typet{operand_f}};
+  }
+  else
+  {
+    exprt::operandst parts{
+      false_exprt{},
+      or_exprt{
+        extractbit_exprt{operand.value, operand_f - 1},
+        extractbit_exprt{operand.value, operand_f - 2}}};
+    if(operand_f > 2)
+    {
+      parts.push_back(
+        extractbits_exprt{operand.value, 0, unsignedbv_typet{operand_f - 2}});
+    }
+    fraction =
+      concatenation_exprt{std::move(parts), unsignedbv_typet{operand_f}};
+  }
 
   // aligned at the most significant bit
   if(spec.f > operand_f)
@@ -77,6 +102,21 @@ exprt float_bvt::propagated_NaN(
   {
     fraction =
       extractbits_exprt{fraction, operand_f - spec.f, unsignedbv_typet{spec.f}};
+  }
+
+  // a NaN rather than an infinity, which only the conversion of a quiet NaN
+  // to a narrower format, or a format with a single fraction bit, may
+  // require if signalling_NaN_bit_is_one holds (see propagated_NaN in
+  // util/ieee_float.cpp)
+  if(
+    config.ansi_c.signalling_NaN_bit_is_one &&
+    (spec.f < operand_f || operand_f < 2))
+  {
+    const unsignedbv_typet fraction_type{spec.f};
+    fraction = if_exprt{
+      equal_exprt{fraction, from_integer(0, fraction_type)},
+      from_integer(power(2, spec.f >= 2 ? spec.f - 2 : 0), fraction_type),
+      fraction};
   }
 
   return typecast_exprt{

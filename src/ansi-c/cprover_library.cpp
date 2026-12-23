@@ -52,6 +52,10 @@ static std::string get_cprover_library_text(
     library_text << "#define " CPROVER_PREFIX
                     "DFCC_SIMPLE_INVALID_POINTER_MODEL\n";
 
+  // the encoding of quiet NaNs, for the models of nan and __builtin_nan
+  if(config.ansi_c.signalling_NaN_bit_is_one)
+    library_text << "#define " CPROVER_PREFIX "SIGNALLING_NAN_BIT_IS_ONE\n";
+
   // cprover_library.inc may not have been generated when running Doxygen, thus
   // make Doxygen skip this part
   /// \cond

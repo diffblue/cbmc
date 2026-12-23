@@ -37,7 +37,13 @@ float_utilst::NaN_operandt
 float_utilst::NaN_operand(const bvt &src, literalt src_is_NaN)
 {
   PRECONDITION(src.size() == spec.width());
-  return {src, spec, src_is_NaN, prop.land(src_is_NaN, !src[spec.f - 1])};
+  const literalt msb = src[spec.f - 1];
+  return {
+    src,
+    spec,
+    src_is_NaN,
+    prop.land(
+      src_is_NaN, config.ansi_c.signalling_NaN_bit_is_one ? msb : !msb)};
 }
 
 bvt float_utilst::propagated_NaN(const NaN_operandt &operand)
@@ -45,9 +51,19 @@ bvt float_utilst::propagated_NaN(const NaN_operandt &operand)
   const std::size_t operand_f = operand.spec.f;
   bvt fraction(operand.value.begin(), operand.value.begin() + operand_f);
 
-  // quieted: the most significant fraction bit is set (for a NaN operand,
-  // which is the only one this result is used for)
-  fraction.back() = const_literal(true);
+  // Quieted, for a NaN operand, which is the only one this result is used
+  // for: the most significant fraction bit is set, or, if
+  // signalling_NaN_bit_is_one holds, it is clear, and the second one is set
+  // if the first one was.
+  if(!config.ansi_c.signalling_NaN_bit_is_one)
+    fraction.back() = const_literal(true);
+  else
+  {
+    if(operand_f >= 2)
+      fraction[operand_f - 2] =
+        prop.lor(fraction[operand_f - 2], fraction.back());
+    fraction.back() = const_literal(false);
+  }
 
   // aligned at the most significant bit
   if(spec.f >= operand_f)
@@ -55,6 +71,18 @@ bvt float_utilst::propagated_NaN(const NaN_operandt &operand)
       bv_utils.concatenate(bv_utils.zeros(spec.f - operand_f), fraction);
   else
     fraction.erase(fraction.begin(), fraction.begin() + (operand_f - spec.f));
+
+  // a NaN rather than an infinity, which only the conversion of a quiet NaN
+  // to a narrower format, or a format with a single fraction bit, may
+  // require if signalling_NaN_bit_is_one holds (see propagated_NaN in
+  // util/ieee_float.cpp)
+  if(
+    config.ansi_c.signalling_NaN_bit_is_one &&
+    (spec.f < operand_f || operand_f < 2))
+  {
+    const std::size_t bit = spec.f >= 2 ? spec.f - 2 : 0;
+    fraction[bit] = prop.lor(fraction[bit], bv_utils.is_zero(fraction));
+  }
 
   bvt result = fraction;
   result.resize(spec.width(), const_literal(true));
