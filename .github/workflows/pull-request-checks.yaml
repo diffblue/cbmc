@@ -1273,18 +1273,14 @@ jobs:
           echo "org.opencontainers.image.source=$SOURCE"
           test "$SOURCE" = "https://github.com/diffblue/cbmc"
       - name: Smoke test goto-cc
-        if: github.event_name == 'pull_request'
         run: docker run -v ${PWD}/.github/workflows/smoke_test_assets:/mnt/smoke -t cbmc goto-cc -o /mnt/smoke/test.goto /mnt/smoke/test.c
       - name: Smoke test cbmc
-        if: github.event_name == 'pull_request'
         run: docker run -v ${PWD}/.github/workflows/smoke_test_assets:/mnt/smoke -t cbmc cbmc /mnt/smoke/test.goto
       - name: Smoke test jbmc
-        if: github.event_name == 'pull_request'
         run: |
           javac .github/workflows/smoke_test_assets/Test.java
           docker run -v ${PWD}/.github/workflows/smoke_test_assets:/mnt/smoke -t cbmc jbmc --classpath /mnt/smoke Test
       - name: Smoke test goto-analyzer
-        if: github.event_name == 'pull_request'
         run: docker run -v ${PWD}/.github/workflows/smoke_test_assets:/mnt/smoke -t cbmc goto-analyzer /mnt/smoke/test.goto --unreachable-functions
 
   # This job takes approximately 22 to 41 minutes
