@@ -188,6 +188,12 @@ void configt::ansi_ct::set_arch_spec_i386()
   char_is_unsigned=false;
   NULL_is_zero=true;
 
+  // x86 (SSE and x87) propagates the sign of a NaN operand, and its default
+  // NaN, the QNaN floating-point indefinite, is negative (Intel SDM, Vol. 1,
+  // 4.8.3.5 and 4.8.3.7; QEMU, target/i386/tcg/fpu_helper.c).
+  NaN_operand_sign_propagates = true;
+  default_NaN_is_negative = true;
+
   switch(mode)
   {
   case flavourt::GCC:
@@ -223,6 +229,10 @@ void configt::ansi_ct::set_arch_spec_x86_64()
   long_double_width=16*8;
   char_is_unsigned=false;
   NULL_is_zero=true;
+
+  // as on i386
+  NaN_operand_sign_propagates = true;
+  default_NaN_is_negative = true;
 
   switch(mode)
   {
@@ -272,6 +282,10 @@ void configt::ansi_ct::set_arch_spec_power(const irep_idt &subarch)
   long_double_width=16*8;
   char_is_unsigned=true;
   NULL_is_zero=true;
+
+  // propagates; the default NaN is positive (QEMU, target/ppc/cpu_init.c)
+  NaN_operand_sign_propagates = true;
+  default_NaN_is_negative = false;
 
   switch(mode)
   {
@@ -342,6 +356,13 @@ void configt::ansi_ct::set_arch_spec_arm(const irep_idt &subarch)
   wchar_t_is_unsigned = true;
   NULL_is_zero=true;
 
+  // Propagates unless FPCR.DN (AArch64) or FPSCR.DN (AArch32) is set, which
+  // Linux leaves clear; the default NaN is positive (Arm ARM, FPDefaultNaN
+  // and FPProcessNaNs; QEMU, target/arm/tcg/vfp_helper.c). AArch32 Advanced
+  // SIMD instructions, however, always produce the default NaN.
+  NaN_operand_sign_propagates = true;
+  default_NaN_is_negative = false;
+
   switch(mode)
   {
   case flavourt::GCC:
@@ -381,6 +402,10 @@ void configt::ansi_ct::set_arch_spec_alpha()
   long_double_width=16*8;
   char_is_unsigned=false;
   NULL_is_zero=true;
+
+  // propagates; the default NaN is positive (QEMU, target/alpha/cpu.c)
+  NaN_operand_sign_propagates = true;
+  default_NaN_is_negative = false;
 
   switch(mode)
   {
@@ -432,6 +457,12 @@ void configt::ansi_ct::set_arch_spec_mips(const irep_idt &subarch)
   char_is_unsigned=false;
   NULL_is_zero=true;
 
+  // With the legacy NaN encoding, which these ABIs use (unlike MIPS R6 or
+  // -mnan=2008), every NaN result is the default NaN, which is positive
+  // (QEMU, target/mips/fpu_helper.h).
+  NaN_operand_sign_propagates = false;
+  default_NaN_is_negative = false;
+
   switch(mode)
   {
   case flavourt::GCC:
@@ -466,6 +497,11 @@ void configt::ansi_ct::set_arch_spec_riscv64()
   char_is_unsigned = true;
   NULL_is_zero = true;
 
+  // Every NaN result is the canonical NaN, which is positive (RISC-V
+  // unprivileged ISA, F extension, "NaN Generation and Propagation").
+  NaN_operand_sign_propagates = false;
+  default_NaN_is_negative = false;
+
   switch(mode)
   {
   case flavourt::GCC:
@@ -494,6 +530,10 @@ void configt::ansi_ct::set_arch_spec_s390()
   long_double_width=16*8;
   char_is_unsigned=true;
   NULL_is_zero=true;
+
+  // propagates; the default NaN is positive (QEMU, target/s390x/cpu.c)
+  NaN_operand_sign_propagates = true;
+  default_NaN_is_negative = false;
 
   switch(mode)
   {
@@ -524,6 +564,10 @@ void configt::ansi_ct::set_arch_spec_s390x()
   endianness=endiannesst::IS_BIG_ENDIAN;
   char_is_unsigned=true;
   NULL_is_zero=true;
+
+  // as on s390
+  NaN_operand_sign_propagates = true;
+  default_NaN_is_negative = false;
 
   switch(mode)
   {
@@ -565,6 +609,10 @@ void configt::ansi_ct::set_arch_spec_sparc(const irep_idt &subarch)
   char_is_unsigned=false;
   NULL_is_zero=true;
 
+  // propagates; the default NaN is positive (QEMU, target/sparc/cpu.c)
+  NaN_operand_sign_propagates = true;
+  default_NaN_is_negative = false;
+
   switch(mode)
   {
   case flavourt::GCC:
@@ -597,6 +645,10 @@ void configt::ansi_ct::set_arch_spec_ia64()
   endianness=endiannesst::IS_LITTLE_ENDIAN;
   char_is_unsigned=false;
   NULL_is_zero=true;
+
+  // not verified: the IEEE 754-2019 (6.2.3) recommendation
+  NaN_operand_sign_propagates = true;
+  default_NaN_is_negative = false;
 
   switch(mode)
   {
@@ -633,6 +685,10 @@ void configt::ansi_ct::set_arch_spec_x32()
   endianness=endiannesst::IS_LITTLE_ENDIAN;
   char_is_unsigned=false;
   NULL_is_zero=true;
+
+  // as on i386
+  NaN_operand_sign_propagates = true;
+  default_NaN_is_negative = true;
 
   switch(mode)
   {
@@ -682,6 +738,10 @@ void configt::ansi_ct::set_arch_spec_v850()
   char_is_unsigned=false;
   NULL_is_zero=true;
 
+  // not verified: the IEEE 754-2019 (6.2.3) recommendation
+  NaN_operand_sign_propagates = true;
+  default_NaN_is_negative = false;
+
   // No preprocessor definitions due to lack of information
 }
 
@@ -695,6 +755,11 @@ void configt::ansi_ct::set_arch_spec_hppa()
   endianness=endiannesst::IS_BIG_ENDIAN;
   char_is_unsigned=false;
   NULL_is_zero=true;
+
+  // propagates; the default NaN is positive (QEMU,
+  // target/hppa/fpu_helper.c)
+  NaN_operand_sign_propagates = true;
+  default_NaN_is_negative = false;
 
   switch(mode)
   {
@@ -726,6 +791,11 @@ void configt::ansi_ct::set_arch_spec_sh4()
   endianness=endiannesst::IS_LITTLE_ENDIAN;
   char_is_unsigned=false;
   NULL_is_zero=true;
+
+  // Every NaN result is the default NaN, which is positive (QEMU,
+  // target/sh4/cpu.c).
+  NaN_operand_sign_propagates = false;
+  default_NaN_is_negative = false;
 
   switch(mode)
   {
@@ -759,6 +829,11 @@ void configt::ansi_ct::set_arch_spec_loongarch64()
   char_is_unsigned = false;
   NULL_is_zero = true;
 
+  // propagates; the default NaN is positive (QEMU,
+  // target/loongarch/tcg/fpu_helper.c)
+  NaN_operand_sign_propagates = true;
+  default_NaN_is_negative = false;
+
   switch(mode)
   {
   case flavourt::GCC:
@@ -789,6 +864,13 @@ void configt::ansi_ct::set_arch_spec_emscripten()
   long_double_width = 16 * 8;
   char_is_unsigned = false;
   NULL_is_zero = true;
+
+  // WebAssembly makes the sign of a NaN result nondeterministic (WebAssembly
+  // specification, Numerics, "NaN Propagation"), which
+  // --nan-with-nondet-sign models; we use the IEEE 754-2019 (6.2.3)
+  // recommendation.
+  NaN_operand_sign_propagates = true;
+  default_NaN_is_negative = false;
 
   switch(mode)
   {
@@ -850,6 +932,9 @@ void configt::set_arch(const irep_idt &arch)
     ansi_c.NULL_is_zero=false;
     ansi_c.arch_is_x86_family = false;
     ansi_c.set_argument_evaluation_order();
+    // the IEEE 754-2019 (6.2.3) recommendation
+    ansi_c.NaN_operand_sign_propagates = true;
+    ansi_c.default_NaN_is_negative = false;
 
     if(sizeof(long int)==8)
       ansi_c.set_64();
@@ -1029,6 +1114,8 @@ bool configt::set(const cmdlinet &cmdline)
   // - All floating-point exception status flags are cleared.
   // - The rounding direction mode is rounding to nearest.
   ansi_c.rounding_mode=ieee_floatt::ROUND_TO_EVEN;
+
+  ansi_c.NaN_sign_is_nondet = cmdline.isset("nan-with-nondet-sign");
 
   if(cmdline.isset("function"))
     main=cmdline.get_value("function");
