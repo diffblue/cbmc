@@ -48,6 +48,20 @@ simplify_exprt::simplify_isnan(const unary_exprt &expr)
 }
 
 simplify_exprt::resultt<>
+simplify_exprt::simplify_isfinite(const unary_exprt &expr)
+{
+  PRECONDITION(expr.op().type().id() == ID_floatbv);
+
+  if(expr.op().is_constant())
+  {
+    ieee_float_valuet value(to_constant_expr(expr.op()));
+    return make_boolean_expr(!value.is_NaN() && !value.is_infinity());
+  }
+
+  return unchanged(expr);
+}
+
+simplify_exprt::resultt<>
 simplify_exprt::simplify_isnormal(const unary_exprt &expr)
 {
   PRECONDITION(expr.op().type().id() == ID_floatbv);

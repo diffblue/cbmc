@@ -1,0 +1,11 @@
+CORE gcc-only
+constant.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+GCC evaluates __builtin_isfinite in constant expressions. The simplifier did
+not evaluate isfinite of a constant.

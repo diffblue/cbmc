@@ -210,6 +210,8 @@ public:
   [[nodiscard]] resultt<> simplify_bswap(const bswap_exprt &);
   [[nodiscard]] resultt<> simplify_isinf(const unary_exprt &);
   [[nodiscard]] resultt<> simplify_isnan(const unary_exprt &);
+  /// Evaluate isfinite of a floating-point constant.
+  [[nodiscard]] resultt<> simplify_isfinite(const unary_exprt &);
   [[nodiscard]] resultt<> simplify_isnormal(const unary_exprt &);
   [[nodiscard]] resultt<> simplify_abs(const abs_exprt &);
   [[nodiscard]] resultt<> simplify_sign(const sign_exprt &);
