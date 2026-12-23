@@ -516,6 +516,11 @@ use Z3
 \fB\-\-fpa\fR
 use theory of floating\-point arithmetic
 .TP
+\fB\-\-no\-widen\-quantified\-variables\fR
+do not rebind a quantified variable that is used as an array index at a
+wider width as a variable of the index width (done for cvc5 only, to give
+cvc5 usable e\-matching triggers)
+.TP
 \fB\-\-external\-smt2\-solver\fR \fIcmd\fR
 Use \fIcmd\fR to invoke the SMT2 solver. Combine with one of the solver choices
 for solver-specific constraints.

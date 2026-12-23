@@ -103,6 +103,7 @@ void parse_solver_options(const cmdlinet &cmdline, optionst &options);
   "(smt1)" /* rejected, will eventually disappear */                           \
   "(smt2)"                                                                     \
   "(fpa)"                                                                      \
+  "(no-widen-quantified-variables)"                                            \
   "(cvc5)(bitwuzla)(boolector)(yices)(z3)"                                     \
   "(mathsat)"                                                                  \
   "(cprover-smt2)"                                                             \
@@ -137,6 +138,8 @@ void parse_solver_options(const cmdlinet &cmdline, optionst &options);
   " {y--yices} \t use Yices\n"                                                 \
   " {y--z3} \t use Z3\n"                                                       \
   " {y--fpa} \t use theory of floating-point arithmetic\n"                     \
+  " {y--no-widen-quantified-variables} \t do not rebind quantified variables " \
+  "used as array indices at the index width (cvc5)\n"                          \
   " {y--external-smt2-solver} {ucmd} \t command to invoke SMT2 solver "        \
   "(combine with one of the solver choices for solver-specific constraints)\n" \
   " {y--refine} \t use refinement procedure (experimental)\n"                  \
