@@ -1141,5 +1141,35 @@ TEST_CASE("Simplify equalities by algebraic laws", "[core][util]")
     REQUIRE(is_undecided(
       mult_exprt{a, plus_exprt{b, c}},
       plus_exprt{mult_exprt{a, b}, mult_exprt{a, c}}));
+    // These have common addends, which made eliminate_common_addends abort.
+    REQUIRE(is_undecided(
+      plus_exprt{plus_exprt{a, b}, c}, plus_exprt{a, plus_exprt{b, c}}));
+    // Floating-point addition rounds, so b + a == c + a does not imply
+    // b == c.
+    const equal_exprt common_addend{plus_exprt{b, a}, plus_exprt{c, a}};
+    REQUIRE(simplify_expr(common_addend, ns) == common_addend);
+  }
+
+  SECTION("vectors of integers")
+  {
+    const vector_typet vector_type{
+      unsignedbv_typet{32},
+      unsignedbv_typet{32},
+      from_integer(4, unsignedbv_typet{32})};
+    const symbol_exprt a{"a", vector_type};
+    const symbol_exprt b{"b", vector_type};
+    const symbol_exprt c{"c", vector_type};
+    // Both equalities hold element-wise, modulo 2^32, but the simplifier
+    // applies neither commutativity nor cancellation to vectors. It used to
+    // abort in eliminate_common_addends, as from_integer cannot build a zero
+    // vector.
+    const equal_exprt commuted{plus_exprt{a, b}, plus_exprt{b, a}};
+    const exprt commuted_result = simplify_expr(commuted, ns);
+    REQUIRE((commuted_result == commuted || commuted_result == true_exprt{}));
+    const equal_exprt common_addend{plus_exprt{b, a}, plus_exprt{c, a}};
+    const exprt common_addend_result = simplify_expr(common_addend, ns);
+    REQUIRE(
+      (common_addend_result == common_addend ||
+       common_addend_result == equal_exprt{b, c}));
   }
 }

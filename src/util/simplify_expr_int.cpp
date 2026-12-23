@@ -1812,7 +1812,11 @@ static bool eliminate_common_addends(exprt &op0, exprt &op1)
   }
   else if(op0==op1)
   {
-    if(op0 != 0 && op0.type().id() != ID_complex)
+    // from_integer has no zero for complex numbers and vectors. For vectors
+    // of floating-point numbers, cancelling a common addend would also be
+    // unsound, as their addition rounds.
+    if(
+      op0 != 0 && op0.type().id() != ID_complex && op0.type().id() != ID_vector)
     {
       // elimination!
       op0=from_integer(0, op0.type());
