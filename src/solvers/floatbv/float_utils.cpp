@@ -195,6 +195,11 @@ bvt float_utilst::to_integer(
 
 bvt float_utilst::build_constant(const ieee_float_valuet &src)
 {
+  // pack(bias(...)) would replace the payload of a NaN with that of the
+  // default NaN
+  if(src.is_NaN())
+    return bv_utils.build_constant(src.pack(), spec.width());
+
   unbiased_floatt result;
 
   result.sign=const_literal(src.get_sign());

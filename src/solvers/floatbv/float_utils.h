@@ -104,7 +104,9 @@ public:
 
   ieee_float_spect spec;
 
-  bvt build_constant(const ieee_float_valuet &);
+  /// \param src: a value in the format \ref spec
+  /// \return the encoding of \p src; a NaN keeps its sign and payload
+  bvt build_constant(const ieee_float_valuet &src);
 
   static inline literalt sign_bit(const bvt &src)
   {

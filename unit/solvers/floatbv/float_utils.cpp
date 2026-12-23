@@ -429,6 +429,35 @@ SCENARIO("float_utils_fma", "[core][solvers][floatbv][float_utils]")
   }
 }
 
+TEST_CASE("float_utils build_constant", "[core][solvers][floatbv][float_utils]")
+{
+  satcheckt satcheck{null_message_handler};
+  float_utilst float_utils{satcheck};
+  float_utils.spec = ieee_float_spect::single_precision();
+
+  // NaNs of either sign, quiet and signalling, with payloads, and numbers
+  const std::vector<mp_integer> encodings{
+    0xFFC00001,
+    0x7FC00002,
+    0x7F800003,
+    0xFFFFFFFF,
+    0x7F800000,
+    0xFF800000,
+    0x00000001,
+    0x80000000,
+    0x3F800000,
+    0xC0490FDB};
+  for(const auto &bits : encodings)
+  {
+    ieee_float_valuet value{float_utils.spec};
+    value.unpack(bits);
+    const bvt bv = float_utils.build_constant(value);
+    REQUIRE(satcheck.prop_solve() == propt::resultt::P_SATISFIABLE);
+    INFO(integer2binary(bits, 32));
+    REQUIRE(float_utils.get(bv).pack() == bits);
+  }
+}
+
 TEST_CASE("float_utils NaN sign", "[core][solvers][floatbv][float_utils]")
 {
   const auto sp = ieee_float_spect::single_precision();
@@ -644,10 +673,8 @@ TEST_CASE(
             satcheckt satcheck{null_message_handler};
             float_utilst float_utils{satcheck, sp.to_type()};
             float_utils.rounding_mode_bits.set(ieee_floatt::ROUND_TO_EVEN);
-            // float_utilst::build_constant does not keep NaN payloads
-            bv_utilst bv_utils{satcheck};
-            const bvt a_bv = bv_utils.build_constant(a.pack(), sp.width());
-            const bvt b_bv = bv_utils.build_constant(b.pack(), sp.width());
+            const bvt a_bv = float_utils.build_constant(a);
+            const bvt b_bv = float_utils.build_constant(b);
             const bvt result_bv = op == 0   ? float_utils.add(a_bv, b_bv)
                                   : op == 1 ? float_utils.sub(a_bv, b_bv)
                                   : op == 2 ? float_utils.mul(a_bv, b_bv)
@@ -709,12 +736,10 @@ TEST_CASE(
       satcheckt satcheck{null_message_handler};
       float_utilst float_utils{satcheck, sp.to_type()};
       float_utils.rounding_mode_bits.set(ieee_floatt::ROUND_TO_EVEN);
-      // float_utilst::build_constant does not keep NaN payloads
-      bv_utilst bv_utils{satcheck};
       const bvt result_bv = float_utils.fma(
-        bv_utils.build_constant(a.pack(), sp.width()),
-        bv_utils.build_constant(b.pack(), sp.width()),
-        bv_utils.build_constant(c.pack(), sp.width()));
+        float_utils.build_constant(a),
+        float_utils.build_constant(b),
+        float_utils.build_constant(c));
       REQUIRE(satcheck.prop_solve() == propt::resultt::P_SATISFIABLE);
       const auto encoded = sign_of(float_utils.get(result_bv));
 
