@@ -1,0 +1,47 @@
+KNOWNBUG gcc-only
+cpp14_builtin_is_invocable_trait.cpp
+--cpp14
+^\[main\.assertion\.\d+\] line \d+ functor: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ functor lvalue, int -> double: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ functor needs an argument: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ functor too many args: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ no operator\(\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fn ptr: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fn type: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fn ptr arity: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ memfn obj: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ memfn ptr: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ memfn cref: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ memfn missing arg: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ data member: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ data member ref: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ data member extra arg: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ int is not callable: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nothrow form: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nothrow form, no operator\(\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ rank 0: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ rank 1: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ rank 3: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ rank unbounded: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+^PARSING ERROR$
+dropped the body
+--
+GCC's builtin traits __is_invocable, __is_nothrow_invocable and
+__array_rank, which libstdc++ 16 uses for std::is_invocable,
+std::is_nothrow_invocable and std::rank. N5008 [meta.rel]/2,
+[func.require]/1: INVOKE with declval'd operands must be well-formed, as
+a call or as a pointer to member applied to the first argument.  The
+last assertion is WRONG and must fail.  The gcc-only tag: the builtins
+are GCC's; g++ 15 accepts the program with -std=c++14 -pedantic-errors,
+g++ 14 has none of the three, and clang++ 18 does not have
+__is_invocable and __is_nothrow_invocable.
+Fails on develop: PARSING ERROR at the first __array_rank use, "parse
+error before ') == 0 ,'".

@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp14_local_alias_decltype_auto_pack.cpp
+--cpp14
+^\[main\.assertion\.\d+\] line \d+ local alias seq<0,1>: 0\+1==1: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ dependent local alias seq<1,2,3>: 1\+2\+3==6: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [dcl.spec.auto.general]/4 + [temp.variadic]/5.  A decltype(auto) function
+whose body declares a LOCAL type alias and uses it to construct the argument of
+a nested deduced-return call (`using Ind = seq<0,1>; return inner(Ind{});`) --
+the shape of std::apply's `using _Indices = ...; return __apply_impl(...,
+_Indices{});`.  The return type is deduced from the return statement, which
+can only be typed inside the body, where the alias is declared.  Covers a
+non-dependent and a dependent local alias.  Non-vacuous: each result is a
+concrete function of the pack carried by the local alias.
+The last assertion is WRONG and must fail.
+Fails on develop: PARSING ERROR at the decltype(auto) functions, first at
+`decltype(auto) inner(seq<I...>)'.

@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp14_lambda_pointer_parameter.cpp
+--cpp14
+^\[main\.assertion\.\d+\] line \d+ W \*, \(\*win\)\.soc, W &: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ int \*, const W \*const: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ int \*\*, auto \*: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ reference to array, array of pointers, function pointer: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ with a capture: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [dcl.fct]/3: a lambda parameter's declarator (pointer, array, function,
+reference to array) is part of its type, and array and function parameters
+are adjusted to pointers.
+The last assertion is WRONG and must fail.
+Fails on develop: PARSING ERROR at the lambda-expressions ("parse error
+before 'f = [ ]'").

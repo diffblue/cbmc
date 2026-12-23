@@ -1,0 +1,28 @@
+KNOWNBUG
+cpp14_constexpr_local_array_in_constant_expression.cpp
+--cpp14
+^\[main\.assertion\.1\] line \d+ the constant at run time: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+static assertion failed
+could not be evaluated
+dropped the body
+--
+N5008 [expr.const]/9: a constexpr variable is usable in constant expressions
+after its initializing declaration, whatever its storage duration;
+[dcl.constexpr]/6: its initializer is a constant expression (manifestly
+constant-evaluated), and constexpr declares the object const.  The test
+needs the constant evaluation of a constexpr LOCAL array whose initializer
+calls a constexpr function (`classify(3)'), of that array passed by
+reference, and of a modification of an element of a local array whose
+lifetime began within the evaluation (`++seen[t]', [expr.const]/10.16 as
+relaxed in C++14).  This is libc++'s __get_comp_type / __compute_comp_type
+behind common_comparison_category_t and std::compare_three_way.
+Fails on develop: PARSING ERROR at the range-for `for(auto t : types)'
+(line 20).

@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp14_constexpr_string_literal_pointer.cpp
+--cpp14
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ folded value at run time: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+--
+static_assert condition could not be evaluated
+static assertion failed
+^warning: ignoring
+dropped the body
+--
+N5008 [expr.const], [expr.add]/4, [expr.post.incr], [expr.pre.incr]:
+pointer arithmetic over a string literal in a constexpr function: len("abc")
+is 3 and `++p; return *p' yields the second character.  Non-vacuous: the
+last assertion is deliberately wrong and must FAIL.
+Fails on develop: CONVERSION ERROR at the first static_assert, "expected
+constant expression, but got 'len(ptr_const_char)("abc") == 3'".

@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp14_alias_template_parameter_not_hidden_by_later_namespace_name.cpp
+--cpp14
+^\[main\.assertion\.1\] line \d+ call: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+The instantiation scope of a template uses the namespace enclosing the
+template (sub_scope_for_instantiation), and lookup searched that using
+scope before the template parameter scope, so `B' in enable_if_t's body
+found the later namespace-scope `using B = binder<...>' instead of the
+parameter.
+Fails on develop: PARSING ERROR ("parse error before ') operator ( )'").

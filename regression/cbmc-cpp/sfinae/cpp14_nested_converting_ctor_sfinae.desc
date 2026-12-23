@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp14_nested_converting_ctor_sfinae.cpp
+--cpp14
+^\[main\.assertion\.1\] line \d+ nested converting ctor was selected: SUCCESS$
+^\[main\.assertion\.2\] line \d+ wrapped value is correct: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG: must fail: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [over.ics.user]: a user-defined conversion sequence contains at most one
+user-defined conversion, but evaluating whether a converting *template*
+constructor is viable (via an is_constructible-style constraint) is a separate,
+nested query about a possibly-different target type.  Converting
+`x -> opt<Wrap>` evaluates `is_constructible<Wrap, U>`, which needs the nested
+`x -> Wrap` conversion through Wrap's converting constructor template.  This is
+the shape of `std::optional<std::reference_wrapper<const T>>(x)`.  assertion.3
+provides non-vacuity.
+Fails on develop: CONVERSION ERROR, "invalid implicit conversion from
+'signed int' to 'struct opt'".

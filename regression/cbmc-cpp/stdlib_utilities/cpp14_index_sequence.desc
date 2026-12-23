@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp14_index_sequence.cpp
+--cpp14
+^\[main\.assertion\.1\] line \d+ indices expanded in order: SUCCESS$
+^\[main\.assertion\.2\] line \d+ repeated and reordered indices: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.variadic], [dcl.spec.auto]: apply_impl expands the pack Is of
+index_sequence<Is...>, an alias of integer_sequence<unsigned long, Is...>,
+into the subscripts t.data[Is]..., in order, and its return type is
+deduced from f's.  g++ 13 and clang++ 18 accept this program (-std=c++14
+-pedantic-errors), and it fails only its WRONG assertion.
+Fails on develop: an invariant fails while type-checking,
+"!primary_templates.empty()" in disambiguate_template_classes
+(cpp/cpp_typecheck_resolve.cpp), EXIT=134.

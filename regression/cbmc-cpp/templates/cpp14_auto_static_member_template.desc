@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp14_auto_static_member_template.cpp
+--cpp14
+^\[main\.assertion\.1\] line \d+ val: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [dcl.spec.auto.general]/13: the return type of an auto-returning
+static member of a class template is deduced from its definition and must
+be available at the call site in the function template instance
+wrap<int>.  Reduced from libc++'s __unwrap_range_impl::__unwrap.
+The last assertion is WRONG and must fail.
+Fails on develop: invariant violation in namespacet::lookup, "identifier
+impl<signed_int>::get(signed_int) was not found".

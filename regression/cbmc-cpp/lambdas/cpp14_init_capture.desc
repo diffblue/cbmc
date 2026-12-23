@@ -1,0 +1,15 @@
+KNOWNBUG
+cpp14_init_capture.cpp
+--cpp14
+^\[main\.assertion\.\d+\] line \d+ init capture: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+dropped the body
+--
+C++14 init capture in lambda
+The last assertion is WRONG and must fail.
+Fails on develop: PARSING ERROR ("parse error before 'f = [ y'").

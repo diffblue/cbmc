@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp14_constexpr_decltype_auto_get_chain.cpp
+--cpp14 --object-bits 11
+^\[main\.assertion\.1\] line \d+ constexpr decltype\(auto\) get chain: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [dcl.spec.auto] + [temp.point]/1 + [temp.inst]/5: a constexpr function
+template with a deduced (decltype(auto)) return type forwarding to a constexpr
+function template with a derived-to-base pack parameter (the std::get ->
+__get_helper -> _Tuple_impl::_M_head shape).
+
+Both calls are run-time calls.  get's return type is deduced from
+`helper<_I>(t)', whose declared return type is _H& (decltype(auto) keeps
+the reference), and that call binds _H and _T... through a derived-to-base
+conversion ([temp.deduct.call]/4.3), so get<0>(t) refers to the stored
+int.  Assertion 2 (a wrong value) FAILs, proving non-vacuity.
+Fails on develop: PARSING ERROR ("parse error before ') get ( Tup'").

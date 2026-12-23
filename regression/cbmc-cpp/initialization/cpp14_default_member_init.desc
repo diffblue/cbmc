@@ -1,0 +1,29 @@
+KNOWNBUG
+cpp14_default_member_init.cpp
+--cpp14
+^\[main\.assertion\.\d+\] line \d+ A::x default: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ A::y default: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ B::x default: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ B::z default: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ A::x overridden: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ A::y overridden: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ C::x default with ctor: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ C::y default with ctor: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ D::x explicit: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ D::y default: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+dropped the body
+--
+Default member initializers (NSDMI) apply in default construction and in
+constructors that do not initialize the member ([class.base.init]), and in
+aggregate initialization of the members without an initializer
+([dcl.init.aggr]).  The test covers C++14 aggregates with default member
+initializers (N3653): `A a2{5, 6};' is aggregate initialization of a class
+with default member initializers, which C++11 rejects.
+The last assertion is WRONG and must fail.
+Fails on develop: the assertion "A::x default" fails.

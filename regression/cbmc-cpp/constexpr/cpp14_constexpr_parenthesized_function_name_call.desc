@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp14_constexpr_parenthesized_function_name_call.cpp
+--cpp14
+^\[main\.assertion\.1\] line \d+ at least 16: SUCCESS$
+^\[main\.assertion\.2\] line \d+ the type's: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+dropped the body
+--
+The parser builds `(f)(a, b)' with a comma expression for the argument
+list; rewriting a constant-initializer's commas to their right operand
+must not see it before it becomes the call's arguments.
+Fails on develop: PARSING ERROR ("parse error before '; } } struct'").

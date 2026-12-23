@@ -1,0 +1,39 @@
+KNOWNBUG
+cpp14_user_defined_literal_call_forms.cpp
+--cpp14
+^\[main\.assertion\.1\] line \d+ cooked integer: SUCCESS$
+^\[main\.assertion\.2\] line \d+ cooked floating: SUCCESS$
+^\[main\.assertion\.3\] line \d+ raw integer: SUCCESS$
+^\[main\.assertion\.4\] line \d+ raw floating: SUCCESS$
+^\[main\.assertion\.5\] line \d+ template integer: SUCCESS$
+^\[main\.assertion\.6\] line \d+ template floating: SUCCESS$
+^\[main\.assertion\.7\] line \d+ digit separator in the spelling: SUCCESS$
+^\[main\.assertion\.8\] line \d+ template characters: SUCCESS$
+^\[main\.assertion\.9\] line \d+ suffix beginning with u: SUCCESS$
+^\[main\.assertion\.10\] line \d+ through a using-directive: SUCCESS$
+^\[main\.assertion\.11\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [lex.ext]/3-4: a user-defined integer (floating-point) literal nX is
+`operator ""X(n ULL)' (`(f L)') if a literal operator with that parameter
+type is found, else `operator ""X("n")' for a raw literal operator, else
+`operator ""X<'c1', ..., 'ck'>()' for a numeric literal operator template
+([over.literal]/5).  Literal operator template specializations need
+distinct symbols although no function parameters tell them apart, and
+`64us' is `64' with ud-suffix `us' ([lex.ext]/1: a
+user-defined-integer-literal has no integer-suffix).  Reduced from
+libstdc++'s `12h' and `64us' (chrono_literals; see
+cpp11_libstdcxx_header_drops-chrono.desc and
+cpp20_libstdcxx_header_drops-stop_token.desc).  g++ 13 and clang++ 18
+accept this program (they warn about the reserved suffix `us'), and it
+fails only its WRONG assertion.
+Fails on develop: PARSING ERROR at the first literal operator,
+operator""_c(unsigned long long), on line 7:
+"parse error before ' _c ( unsigned'"; develop parses no literal operator
+(see cpp14_udl).
