@@ -900,6 +900,53 @@ TEST_CASE("Simplify sign", "[core][util]")
       empty_namespace) == false_exprt{});
 }
 
+TEST_CASE(
+  "Simplify complex arithmetic by the type of the components",
+  "[core][util]")
+{
+  // (a + b) + c == a + (b + c) and (a * b) * c == a * (b * c)
+  const auto plus_associativity = [](const typet &type)
+  {
+    const symbol_exprt a{"a", type};
+    const symbol_exprt b{"b", type};
+    const symbol_exprt c{"c", type};
+    return simplify_expr(
+      equal_exprt{
+        plus_exprt{plus_exprt{a, b}, c}, plus_exprt{a, plus_exprt{b, c}}},
+      empty_namespace);
+  };
+  const auto mult_associativity = [](const typet &type)
+  {
+    const symbol_exprt a{"a", type};
+    const symbol_exprt b{"b", type};
+    const symbol_exprt c{"c", type};
+    return simplify_expr(
+      equal_exprt{
+        mult_exprt{mult_exprt{a, b}, c}, mult_exprt{a, mult_exprt{b, c}}},
+      empty_namespace);
+  };
+
+  // Integer components form a ring, so addition and multiplication are
+  // associative.
+  const complex_typet complex_int{signedbv_typet{32}};
+  REQUIRE(plus_associativity(complex_int) == true_exprt{});
+  REQUIRE(mult_associativity(complex_int) == true_exprt{});
+
+  // Fixed-point addition is associative, multiplication is not.
+  fixedbv_typet fixed;
+  fixed.set_width(8);
+  fixed.set_integer_bits(4);
+  const complex_typet complex_fixed{fixed};
+  REQUIRE(plus_associativity(complex_fixed) == true_exprt{});
+  REQUIRE(mult_associativity(complex_fixed).id() == ID_equal);
+
+  // Floating-point addition and multiplication are not associative.
+  const complex_typet complex_float{
+    ieee_float_spect::single_precision().to_type()};
+  REQUIRE(plus_associativity(complex_float).id() == ID_equal);
+  REQUIRE(mult_associativity(complex_float).id() == ID_equal);
+}
+
 TEST_CASE("Simplify the difference of a pointer and itself", "[core][util]")
 {
   // this test requires a proper architecture to be set up so that pointers have
