@@ -2,6 +2,10 @@ name: Codecov coverage report
 on:
   pull_request:
     branches: [ develop ]
+  # Pull requests restore ccache entries saved on develop. Without push
+  # runs, this keeps those entries fresh (unused entries expire after 7 days).
+  schedule:
+    - cron: '0 3 * * *'
 env:
   cvc5-version: "1.3.4"
   linux-vcpus: 4

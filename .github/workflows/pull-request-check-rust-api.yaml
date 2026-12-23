@@ -2,6 +2,10 @@ name: Build and Test the Rust API
 on:
   pull_request:
     branches: [ develop ]
+  # Pull requests restore ccache entries saved on develop. Without push
+  # runs, this keeps those entries fresh (unused entries expire after 7 days).
+  schedule:
+    - cron: '0 3 * * *'
 env:
   default_build_dir: "build/"
   default_solver: "minisat2"
