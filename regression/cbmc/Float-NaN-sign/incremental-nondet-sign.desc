@@ -1,0 +1,15 @@
+KNOWNBUG no-new-smt
+conversion.c
+--arch x86_64 --nan-with-nondet-sign --incremental-smt2-solver 'z3 --smt2 -in'
+^\[main\.assertion\.1\] line \d+ convert_n is a NaN: SUCCESS$
+^\[main\.assertion\.2\] line \d+ convert_n is negative: FAILURE$
+^\[main\.assertion\.3\] line \d+ convert_n is positive: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+As incremental-arm64.desc, with --nan-with-nondet-sign: the incremental
+back end declares the nondet_symbol_exprt that float_bvt uses as the sign.
+KNOWNBUG until #9467 and #9488 are merged.

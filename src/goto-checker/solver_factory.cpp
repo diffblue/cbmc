@@ -12,6 +12,7 @@ Author: Daniel Kroening, Peter Schrammel
 #include "solver_factory.h"
 
 #include <util/cmdline.h>
+#include <util/config.h>
 #include <util/exception_utils.h>
 #include <util/exit_codes.h>
 #include <util/message.h>
@@ -509,6 +510,24 @@ solver_factoryt::get_incremental_smt2(std::string solver_command)
       ns, std::move(solver_process), message_handler));
 }
 
+/// Warns that --nan-with-nondet-sign has no effect when the SMT-LIB
+/// floating-point theory is used: this theory has a single NaN, which has no
+/// sign (see https://github.com/diffblue/cbmc/issues/9209).
+/// \param use_FPA_theory: whether the SMT2 conversion uses the theory
+/// \param message_handler: the handler for the warning
+static void warn_if_NaN_sign_is_not_modelled(
+  bool use_FPA_theory,
+  message_handlert &message_handler)
+{
+  if(use_FPA_theory && config.ansi_c.NaN_sign_is_nondet)
+  {
+    messaget log(message_handler);
+    log.warning() << "--nan-with-nondet-sign has no effect with the SMT-LIB "
+                     "floating-point theory, in which NaN has no sign"
+                  << messaget::eom;
+  }
+}
+
 std::unique_ptr<solver_factoryt::solvert>
 solver_factoryt::get_smt2(smt2_dect::solvert solver)
 {
@@ -542,6 +561,8 @@ solver_factoryt::get_smt2(smt2_dect::solvert solver)
     if(options.get_bool_option("fpa"))
       smt2_dec->use_FPA_theory = true;
 
+    warn_if_NaN_sign_is_not_modelled(smt2_dec->use_FPA_theory, message_handler);
+
     return std::make_unique<solvert>(std::move(smt2_dec));
   }
   else if(filename == "-")
@@ -556,6 +577,9 @@ solver_factoryt::get_smt2(smt2_dect::solvert solver)
 
     if(options.get_bool_option("fpa"))
       smt2_conv->use_FPA_theory = true;
+
+    warn_if_NaN_sign_is_not_modelled(
+      smt2_conv->use_FPA_theory, message_handler);
 
     return std::make_unique<solvert>(std::move(smt2_conv));
   }
@@ -573,6 +597,9 @@ solver_factoryt::get_smt2(smt2_dect::solvert solver)
 
     if(options.get_bool_option("fpa"))
       smt2_conv->use_FPA_theory = true;
+
+    warn_if_NaN_sign_is_not_modelled(
+      smt2_conv->use_FPA_theory, message_handler);
 
     return std::make_unique<solvert>(std::move(smt2_conv), std::move(out));
   }

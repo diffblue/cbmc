@@ -1258,6 +1258,16 @@ void smt2_convt::convert_floatbv(const exprt &expr)
     convert_expr(op);
   }
 
+  const auto NaN_sign = NaN_sign_constants.find(expr);
+  if(NaN_sign != NaN_sign_constants.end())
+    out << ' ' << NaN_sign->second;
+  else
+  {
+    INVARIANT(
+      !float_bvt::has_nondet_NaN_sign(expr),
+      "find_symbols declares the sign of a NaN result");
+  }
+
   out << ')';
 }
 
@@ -6280,6 +6290,12 @@ void smt2_convt::find_symbols(const exprt &expr)
              to_multi_ary_expr(expr).op0().type().id() == ID_floatbv)))
   // clang-format on
   {
+    // With --nan-with-nondet-sign, the function that models the operation
+    // takes the sign of a NaN result as a further argument, which is a
+    // constant declared for each operation, see convert_floatbv.
+    const bool nondet_NaN_sign = float_bvt::has_nondet_NaN_sign(expr);
+    const std::string NaN_sign_parameter = "NaN_sign";
+
     irep_idt function =
       convert_identifier("float_bv." + expr.id_string() + floatbv_suffix(expr));
 
@@ -6299,6 +6315,9 @@ void smt2_convt::find_symbols(const exprt &expr)
         out << ')';
       }
 
+      if(nondet_NaN_sign)
+        out << " (" << NaN_sign_parameter << " Bool)";
+
       out << ") ";
       convert_type(expr.type()); // return type
       out << ' ';
@@ -6308,13 +6327,47 @@ void smt2_convt::find_symbols(const exprt &expr)
         tmp1.operands()[i]=
           smt2_symbolt("op"+std::to_string(i), tmp1.operands()[i].type());
 
-      exprt tmp2=float_bv(tmp1);
+      exprt tmp2 =
+        nondet_NaN_sign
+          ? float_bvt{smt2_symbolt{NaN_sign_parameter, bool_typet{}}}(tmp1)
+          : float_bv(tmp1);
       tmp2=letify(tmp2);
       CHECK_RETURN(!tmp2.is_nil());
 
       convert_expr(tmp2);
 
       out << ")\n"; // define-fun
+    }
+
+    if(
+      nondet_NaN_sign &&
+      NaN_sign_constants.find(expr) == NaN_sign_constants.end())
+    {
+      // The constant is declared at the top level, and therefore cannot
+      // stand for the sign of a NaN result that depends on a variable that a
+      // quantifier binds: one constant for all values of that variable would
+      // exclude behaviours.
+      const bool depends_on_bound_variable = has_subexpr(
+        expr,
+        [this](const exprt &e)
+        {
+          if(e.id() != ID_symbol)
+            return false;
+          const auto entry =
+            identifier_map.find(to_symbol_expr(e).identifier());
+          return entry != identifier_map.end() && entry->second.is_bound;
+        });
+      if(depends_on_bound_variable)
+      {
+        throw unsupported_operation_exceptiont(
+          "a nondeterministic sign of a NaN result that depends on a "
+          "quantified variable is not supported");
+      }
+
+      const irep_idt id =
+        "float_bv.NaN_sign." + std::to_string(NaN_sign_constants.size());
+      out << "(declare-fun " << id << " () Bool)\n";
+      NaN_sign_constants[expr] = id;
     }
   }
   else if(

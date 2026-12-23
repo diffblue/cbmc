@@ -1,0 +1,19 @@
+KNOWNBUG no-new-smt
+conversion.c
+--arch arm64 --incremental-smt2-solver 'z3 --smt2 -in'
+^\[main\.assertion\.1\] line \d+ convert_n is a NaN: SUCCESS$
+^\[main\.assertion\.2\] line \d+ convert_n is negative: SUCCESS$
+^\[main\.assertion\.3\] line \d+ convert_n is positive: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+As arm64-nondet.desc, for the conversion from float to double, with the
+incremental SMT2 back end, which lowers floating-point operations with
+float_bvt. KNOWNBUG until #9467 and #9488 add support for the extractbit and
+concatenation expressions that float_bvt produces; with them, this test
+passes. (Arithmetic operations and conversions that round, such as double to
+float, then still exhaust memory in the incremental back end, also without
+the changes for the sign of NaN results.)

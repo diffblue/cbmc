@@ -10,13 +10,15 @@ Author: Daniel Kroening
 #include <testing-utils/use_catch.h>
 
 // for debug output in case of failure
-#include <iostream>
-#include <limits>
-#include <random>
+#include <util/config.h>
 
 #include <solvers/floatbv/float_approximation.h>
 #include <solvers/floatbv/float_utils.h>
 #include <solvers/sat/satcheck.h>
+
+#include <iostream>
+#include <limits>
+#include <random>
 
 typedef std::uniform_int_distribution<unsigned> distt;
 
@@ -418,4 +420,104 @@ SCENARIO("float_utils_fma", "[core][solvers][floatbv][float_utils]")
       check_fma(-5.0f, 0x1.555556p-2f, 0x1.d55556p+0f, 0x1.555554p-3f);
     }
   }
+}
+
+TEST_CASE("float_utils NaN sign", "[core][solvers][floatbv][float_utils]")
+{
+  const auto sp = ieee_float_spect::single_precision();
+  auto value = [&sp](const mp_integer &bits)
+  {
+    ieee_float_valuet v{sp};
+    v.unpack(bits);
+    return v;
+  };
+  const auto negative_NaN = value(0xFFC00001);
+  const auto one = value(0x3F800000);
+  const auto zero = value(0);
+
+  // whether the NaN results of n + 1, 1 - n, n * 1, n / 1, (double)n,
+  // round_to_integral(n), fma(1, 1, n) and 0 / 0 can be negative, and
+  // whether they can be positive
+  auto possible_signs = [&](bool negative)
+  {
+    satcheckt satcheck(null_message_handler);
+    float_utilst float_utils(satcheck);
+    float_utils.spec = sp;
+    const bvt rm =
+      bv_utilst(satcheck).build_constant(ieee_floatt::ROUND_TO_EVEN, 32);
+    float_utils.set_rounding_mode(rm);
+    const bvt n = float_utils.build_constant(negative_NaN);
+    const bvt o = float_utils.build_constant(one);
+    const bvt z = float_utils.build_constant(zero);
+
+    // the results are NaNs with the chosen sign
+    bvt results;
+    auto add_result = [&](const bvt &r)
+    {
+      const literalt sign = float_utilst::sign_bit(r);
+      results.push_back(
+        satcheck.land(float_utils.is_NaN(r), negative ? sign : !sign));
+      // it is an assumption of several calls of prop_solve
+      satcheck.set_frozen(results.back());
+    };
+    add_result(float_utils.add(n, o));
+    add_result(float_utils.sub(o, n));
+    add_result(float_utils.mul(n, o));
+    add_result(float_utils.div(n, o));
+    add_result(float_utils.round_to_integral(n));
+    add_result(float_utils.fma(o, o, n));
+    add_result(float_utils.div(z, z));
+    // this changes float_utils.spec
+    add_result(float_utils.conversion(n, ieee_float_spect::double_precision()));
+
+    std::vector<bool> possible;
+    for(const literalt &r : results)
+    {
+      possible.push_back(
+        satcheck.prop_solve({r}) == satcheckt::resultt::P_SATISFIABLE);
+    }
+    return possible;
+  };
+
+  const auto saved = config.ansi_c;
+  const std::vector<bool> T(8, true), F(8, false);
+  const std::vector<bool> operand_only{
+    true, true, true, true, true, true, false, true};
+
+  SECTION("propagating, negative default NaN (x86)")
+  {
+    config.ansi_c.NaN_operand_sign_propagates = true;
+    config.ansi_c.default_NaN_is_negative = true;
+    REQUIRE(possible_signs(true) == T);
+    REQUIRE(possible_signs(false) == F);
+  }
+
+  SECTION("propagating, positive default NaN (Arm)")
+  {
+    config.ansi_c.NaN_operand_sign_propagates = true;
+    config.ansi_c.default_NaN_is_negative = false;
+    REQUIRE(possible_signs(true) == operand_only);
+    std::vector<bool> default_only(8, false);
+    default_only[6] = true;
+    REQUIRE(possible_signs(false) == default_only);
+  }
+
+  SECTION("not propagating, positive default NaN (RISC-V)")
+  {
+    config.ansi_c.NaN_operand_sign_propagates = false;
+    config.ansi_c.default_NaN_is_negative = false;
+    REQUIRE(possible_signs(true) == F);
+    REQUIRE(possible_signs(false) == T);
+  }
+
+  SECTION("--nan-with-nondet-sign")
+  {
+    config.ansi_c.NaN_operand_sign_propagates = true;
+    config.ansi_c.default_NaN_is_negative = false;
+    config.ansi_c.NaN_sign_is_nondet = true;
+    REQUIRE(possible_signs(true) == T);
+    REQUIRE(possible_signs(false) == T);
+  }
+
+  config.ansi_c = saved;
 }

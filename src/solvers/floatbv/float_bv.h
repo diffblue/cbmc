@@ -13,9 +13,31 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/ieee_float.h>
 #include <util/std_expr.h>
 
+#include <initializer_list>
+#include <optional>
+#include <utility>
+
 class float_bvt
 {
 public:
+  float_bvt() = default;
+
+  /// \param nondet_NaN_sign: a Boolean expression to use as the sign of NaN
+  ///   results when that sign is nondeterministic
+  ///   (configt::ansi_ct::NaN_sign_is_nondet), rather than a fresh
+  ///   nondet_symbol_exprt for each operation. Each conversion uses it for
+  ///   one operation only, see \ref has_nondet_NaN_sign.
+  explicit float_bvt(exprt nondet_NaN_sign)
+    : nondet_NaN_sign(std::move(nondet_NaN_sign))
+  {
+  }
+
+  /// \return true iff converting \p expr (without converting its operands)
+  ///   introduces a nondeterministic sign of a NaN result, i.e., iff
+  ///   configt::ansi_ct::NaN_sign_is_nondet holds and \p expr is an
+  ///   arithmetic operation or a conversion between floating-point types
+  static bool has_nondet_NaN_sign(const exprt &expr);
+
   exprt operator()(const exprt &src) const
   {
     return convert(src);
@@ -115,6 +137,20 @@ public:
   relation(const exprt &, relt rel, const exprt &, const ieee_float_spect &);
 
 private:
+  std::optional<exprt> nondet_NaN_sign;
+
+  /// The sign of the NaN that an operation returns, as configured in
+  /// configt::ansi_ct: \ref nondet_NaN_sign or a fresh nondet_symbol_exprt if
+  /// NaN_sign_is_nondet holds; otherwise, the sign of the first operand that
+  /// is a NaN if NaN_operand_sign_propagates holds and there is one, and the
+  /// sign of the default NaN if not. This mirrors
+  /// float_utilst::NaN_result_sign.
+  /// \param operands: for each operand of the operation, in order, whether it
+  ///   is a NaN and its sign
+  /// \return the sign of a NaN result
+  exprt NaN_result_sign(
+    std::initializer_list<std::pair<exprt, exprt>> operands) const;
+
   // helpers
   static ieee_float_spect get_spec(const exprt &);
   // still biased
