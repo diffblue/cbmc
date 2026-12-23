@@ -1,11 +1,9 @@
 name: Build and Test the Rust API
 on:
+  push:
+    branches: [ develop ]
   pull_request:
     branches: [ develop ]
-  # Pull requests restore ccache entries saved on develop. Without push
-  # runs, this keeps those entries fresh (unused entries expire after 7 days).
-  schedule:
-    - cron: '0 3 * * *'
 env:
   default_build_dir: "build/"
   default_solver: "minisat2"
@@ -65,6 +63,7 @@ jobs:
       # We won't be running any of the regular regression tests, as these are covered
       # by the other jobs already present in `pull-request-checks.yaml`.
       - name: Run Rust API tests
+        if: github.event_name == 'pull_request'
         run: |
           VERSION=$(cat src/config.inc | python3 -c "import sys,re;line = [line for line in sys.stdin if re.search(r'CBMC_VERSION = (\d+\.\d+\.\d+)', line)];sys.stdout.write(re.search(r'CBMC_VERSION = (\d+\.\d+\.\d+)', line[0]).group(1))")
           cd src/libcprover-rust;\

@@ -1,11 +1,9 @@
 name: Build and Test on *BSD
 on:
+  push:
+    branches: [ develop ]
   pull_request:
     branches: [ develop ]
-  # Pull requests restore ccache entries saved on develop. Without push
-  # runs, this keeps those entries fresh (unused entries expire after 7 days).
-  schedule:
-    - cron: '0 3 * * *'
 
 jobs:
   # This job takes approximately 6 to 26 minutes
@@ -58,6 +56,10 @@ jobs:
             # gmake -C jbmc/unit "CXX=ccache clang++"
             echo "Print ccache stats"
             ccache -s
+            if [ "${{ github.event_name }}" != "pull_request" ] ; then
+              echo "Skipping the tests"
+              exit 0
+            fi
             echo "Checking completeness of help output"
             scripts/check_help.sh clang++
             echo "Run unit tests"
@@ -126,6 +128,10 @@ jobs:
             # gmake -C jbmc/unit "CXX=ccache clang++"
             echo "Print ccache stats"
             ccache -s
+            if [ "${{ github.event_name }}" != "pull_request" ] ; then
+              echo "Skipping the tests"
+              exit 0
+            fi
             echo "Checking completeness of help output"
             scripts/check_help.sh clang++
             echo "Run unit tests"
@@ -195,6 +201,10 @@ jobs:
             # gmake -C jbmc/unit "CXX=ccache g++"
             echo "Print ccache stats"
             ccache -s
+            if [ "${{ github.event_name }}" != "pull_request" ] ; then
+              echo "Skipping the tests"
+              exit 0
+            fi
             echo "Checking completeness of help output"
             scripts/check_help.sh g++
             echo "Run unit tests"
