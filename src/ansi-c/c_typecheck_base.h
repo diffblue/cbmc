@@ -21,6 +21,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "designator.h"
 
 #include <map>
+#include <set>
 
 class ansi_c_declarationt;
 class bitvector_typet;
@@ -75,11 +76,19 @@ public:
   /// apply the usual arithmetic conversions.
   virtual void typecheck_spec_decreases(codet &code);
 
+  /// The file-local (static) objects and functions that GCC's attribute
+  /// `used` marks, which must be kept although nothing may refer to them.
+  const std::set<irep_idt> &get_used_file_local_symbols() const
+  {
+    return used_file_local_symbols;
+  }
+
 protected:
   symbol_table_baset &symbol_table;
   const irep_idt module;
   const irep_idt mode;
   symbolt current_symbol;
+  std::set<irep_idt> used_file_local_symbols;
 
   typedef std::unordered_map<irep_idt, typet> id_type_mapt;
   id_type_mapt parameter_map;

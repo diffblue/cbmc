@@ -22,6 +22,16 @@ bool ansi_c_typecheck(
   const std::string &module,
   message_handlert &message_handler);
 
+/// Type check \p parse_tree into \p symbol_table, as the above, and also
+/// return the names of the file-local symbols that GCC's attribute `used`
+/// marks in \p used_file_local_symbols.
+bool ansi_c_typecheck(
+  ansi_c_parse_treet &parse_tree,
+  symbol_table_baset &symbol_table,
+  const std::string &module,
+  message_handlert &message_handler,
+  std::set<irep_idt> &used_file_local_symbols);
+
 bool ansi_c_typecheck(
   exprt &expr,
   message_handlert &message_handler,
