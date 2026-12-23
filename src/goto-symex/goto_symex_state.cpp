@@ -19,6 +19,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/expr_iterator.h>
 #include <util/expr_util.h>
 #include <util/invariant.h>
+#include <util/simplify_expr.h>
 #include <util/std_expr.h>
 
 #include <analyses/dirty.h>
@@ -696,6 +697,28 @@ static bool requires_renaming(const typet &type, const namespacet &ns)
   return false;
 }
 
+/// Replace the size of \p array_type by a constant if it simplifies to one.
+/// Renaming may substitute constant-propagated values for the symbols in an
+/// array size. With `--no-simplify` those values are not simplified, so the
+/// renamed size may be an expression such as `(size_t)(signed long)(size_t)4`,
+/// which has a constant value but is not a constant_exprt. Users of the type,
+/// such as \ref pointer_offset_bits, the solvers and field sensitivity, take
+/// the size of an array to be fixed only if it is a constant_exprt. Therefore
+/// simplify the size even when simplification is disabled, but keep the
+/// renamed size unless simplification yields a constant.
+/// \param [in,out] array_type: array type with renamed size
+/// \param ns: namespace
+static void
+simplify_constant_array_size(array_typet &array_type, const namespacet &ns)
+{
+  if(array_type.size().is_constant())
+    return;
+
+  exprt simplified_size = simplify_expr(array_type.size(), ns);
+  if(simplified_size.is_constant())
+    array_type.size() = std::move(simplified_size);
+}
+
 template <levelt level>
 void goto_symex_statet::rename(
   typet &type,
@@ -738,6 +761,7 @@ void goto_symex_statet::rename(
     auto &array_type = to_array_type(type);
     rename<level>(array_type.element_type(), irep_idt(), ns);
     array_type.size() = rename<level>(std::move(array_type.size()), ns).get();
+    simplify_constant_array_size(array_type, ns);
   }
   else if(
     type.id() == ID_struct || type.id() == ID_union ||
@@ -760,6 +784,7 @@ void goto_symex_statet::rename(
         auto &array_type = to_array_type(component.type());
         array_type.size() =
           rename<level>(std::move(array_type.size()), ns).get();
+        simplify_constant_array_size(array_type, ns);
       }
       else if(component.type().id() != ID_pointer)
         rename<level>(component.type(), irep_idt(), ns);

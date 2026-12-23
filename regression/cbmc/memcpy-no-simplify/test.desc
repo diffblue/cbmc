@@ -1,0 +1,28 @@
+CORE no-new-smt
+main.c
+--no-simplify
+^\[main\.assertion\.1\] line \d+ float: SUCCESS$
+^\[main\.assertion\.2\] line \d+ double: SUCCESS$
+^\[main\.assertion\.3\] line \d+ float copied in halves: SUCCESS$
+^\[main\.assertion\.4\] line \d+ union: SUCCESS$
+^\[main\.assertion\.5\] line \d+ array of floats: SUCCESS$
+^\[main\.assertion\.6\] line \d+ int: SUCCESS$
+^\[main\.assertion\.7\] line \d+ variable-length array: SUCCESS$
+^\[main\.assertion\.8\] line \d+ float, expected to fail: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+Invariant check failed
+--
+With --no-simplify, constant propagation substituted unsimplified values such
+as (size_t)(signed long)(size_t)4 for the size of the variable-length buffer
+in the model of memcpy, and of the variable-length array. The renamed array
+types then had a size that is constant, but not a constant expression. The
+byte-update lowering failed the invariant "constant size-of should imply fixed
+bit width", and an assignment of such an array failed the invariant
+"value_sett::assign types should match". The incremental SMT back end is
+excluded (no-new-smt) because, with --no-simplify, it declares some of the
+field-sensitive array elements twice.

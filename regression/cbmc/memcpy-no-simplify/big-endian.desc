@@ -1,0 +1,20 @@
+CORE no-new-smt
+main.c
+--no-simplify --big-endian
+^\[main\.assertion\.1\] line \d+ float: SUCCESS$
+^\[main\.assertion\.2\] line \d+ double: SUCCESS$
+^\[main\.assertion\.3\] line \d+ float copied in halves: SUCCESS$
+^\[main\.assertion\.4\] line \d+ union: SUCCESS$
+^\[main\.assertion\.5\] line \d+ array of floats: SUCCESS$
+^\[main\.assertion\.6\] line \d+ int: SUCCESS$
+^\[main\.assertion\.7\] line \d+ variable-length array: SUCCESS$
+^\[main\.assertion\.8\] line \d+ float, expected to fail: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+Invariant check failed
+--
+As test.desc, with big-endian byte order.

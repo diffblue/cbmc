@@ -10,6 +10,7 @@ Author: Diffblue Ltd.
 #include <util/c_types.h>
 #include <util/magic.h>
 #include <util/namespace.h>
+#include <util/pointer_offset_size.h>
 #include <util/symbol_table.h>
 
 #include <analyses/dirty.h>
@@ -179,6 +180,115 @@ SCENARIO(
         {
           REQUIRE(state.symex_target == nullptr);
         }
+      }
+    }
+  }
+}
+
+SCENARIO(
+  "Goto symex state renaming of array sizes without simplification",
+  "[core][goto-symex][goto-symex-state][rename]")
+{
+  // Initialize goto state, with simplification disabled as by --no-simplify
+  std::list<goto_programt::instructiont> target;
+  symex_targett::sourcet source{"fun", target.begin()};
+  guard_managert manager;
+  std::size_t fresh_name_count = 1;
+  auto fresh_name = [&fresh_name_count](const irep_idt &)
+  { return fresh_name_count++; };
+  goto_symex_statet state{
+    source,
+    DEFAULT_MAX_FIELD_SENSITIVITY_ARRAY_SIZE,
+    false,
+    irep_idt{},
+    manager,
+    fresh_name};
+
+  // Initialize dirty field of state
+  incremental_dirtyt dirty;
+  goto_functiont function;
+  dirty.populate_dirty_for_function("fun", function);
+  state.dirty = &dirty;
+
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
+  const unsignedbv_typet size_type{64};
+  const unsignedbv_typet char_type{8};
+  const symbol_exprt n{"n", size_type};
+  add_to_symbol_table(symbol_table, n);
+  const ssa_exprt ssa_n{n};
+
+  GIVEN("A size `n` assigned a constant expression that is not a constant")
+  {
+    // Without simplification, constant propagation records values such as
+    // `(size_t)(signed long)(size_t)4` for the size of a variable-length
+    // array, as for the buffer in the model of memcpy.
+    const typecast_exprt rhs{
+      typecast_exprt{from_integer(4, size_type), signedbv_typet{64}},
+      size_type};
+    REQUIRE_FALSE(rhs.is_constant());
+    const auto l2_n = state.assignment(ssa_n, rhs, ns, false, true, false);
+    REQUIRE(l2_n.get().identifier() == "n!0#1");
+
+    WHEN("The type `char[n]` is renamed to L2")
+    {
+      typet type = array_typet{char_type, n};
+      state.rename(type, irep_idt{}, ns);
+
+      THEN("The size is the constant 4")
+      {
+        const exprt &size = to_array_type(type).size();
+        REQUIRE(size.is_constant());
+        REQUIRE(numeric_cast_v<mp_integer>(to_constant_expr(size)) == 4);
+        const auto bits = pointer_offset_bits(type, ns);
+        REQUIRE(bits.has_value());
+        REQUIRE(*bits == bitst{32});
+      }
+    }
+
+    WHEN("The type `struct { char member[n]; }` is renamed to L2")
+    {
+      typet type = struct_typet{{{"member", array_typet{char_type, n}}}};
+      state.rename(type, irep_idt{}, ns);
+
+      THEN("The size of the member is the constant 4")
+      {
+        const exprt &size =
+          to_array_type(to_struct_type(type).components().front().type())
+            .size();
+        REQUIRE(size.is_constant());
+        REQUIRE(numeric_cast_v<mp_integer>(to_constant_expr(size)) == 4);
+      }
+    }
+
+    WHEN("The type of `a` with type `char[n]` is renamed to L2")
+    {
+      const symbol_exprt a{"a", array_typet{char_type, n}};
+      add_to_symbol_table(symbol_table, a);
+      const exprt l2_a = state.rename(a, ns).get();
+
+      THEN("The size is the constant 4")
+      {
+        const exprt &size = to_array_type(l2_a.type()).size();
+        REQUIRE(size.is_constant());
+        REQUIRE(numeric_cast_v<mp_integer>(to_constant_expr(size)) == 4);
+      }
+    }
+  }
+
+  GIVEN("A size `n` that is not constant-propagated")
+  {
+    WHEN("The type `char[n + 0]` is renamed to L2")
+    {
+      typet type =
+        array_typet{char_type, plus_exprt{n, from_integer(0, size_type)}};
+      state.rename(type, irep_idt{}, ns);
+
+      THEN("The size is renamed, but not simplified")
+      {
+        const exprt &size = to_array_type(type).size();
+        REQUIRE(size.id() == ID_plus);
+        REQUIRE(to_ssa_expr(to_plus_expr(size).op0()).identifier() == "n!0#0");
       }
     }
   }
