@@ -1,0 +1,13 @@
+CORE evaluation-order-strict
+call_argument.c
+--evaluation-order-strict
+^\[main\.evaluation-order\.\d+\] line 11 write of x does not conflict with an evaluation unordered with it: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+line 9 .*evaluation unordered with it: FAILURE
+--
+The side effect of x++ in an argument is sequenced before the body of the call
+(line 9), but not before the read of x in the other operand of + (line 11).

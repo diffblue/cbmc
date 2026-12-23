@@ -178,6 +178,29 @@ rounding towards zero
 \fB\-\-no\-library\fR
 disable built\-in abstract C library
 .TP
+\fB\-\-evaluation\-order\-strict\fR
+The C standard leaves the order of evaluation of most operands, and of the
+arguments of a function call, unspecified. With this option, each C expression
+is executed in one order that the standard permits, and assertions (of property
+class \fBevaluation\-order\fR) check that no two evaluations whose order the
+standard leaves open conflict: neither writes memory that the other one reads
+or writes, and neither ends the execution while the other one is pending. If
+these assertions hold, all permitted orders behave like the one executed. The
+check is deliberately stricter than the standard: it also reports conflicts
+whose behaviour is defined, such as between the two calls in
+\fBf() + g()\fR when \fBf\fR writes a variable that \fBg\fR reads. The
+option applies when C source files are converted to goto programs: pass it to
+\fBgoto\-cc\fR(1) when compiling to goto binaries, which \fBcbmc\fR then
+checks without the option.
+.TP
+\fB\-\-evaluation\-order\-strict\-symex\fR
+As \fB\-\-evaluation\-order\-strict\fR, but the memory accesses of the
+evaluations are tracked in symbolic execution. By default, they are tracked by
+ghost code that records the accesses to one nondeterministically chosen byte.
+Both report the same conflicts; which one is faster depends on the program.
+On goto binaries compiled with \fB\-\-evaluation\-order\-strict\fR, this
+option selects how they are checked.
+.TP
 \fB\-\-max\-nondet\-tree\-depth\fR N
 limit size of nondet (e.g. input) object tree;
 at level N pointers are set to null

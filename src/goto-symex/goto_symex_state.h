@@ -24,6 +24,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "goto_state.h"
 #include "renaming_level.h"
 #include "shadow_memory_state.h"
+#include "symex_evaluation_order_state.h"
 
 #include <functional>
 
@@ -181,6 +182,12 @@ public:
   std::unordered_map<ssa_exprt, a_s_r_entryt, irep_hash> read_in_atomic_section;
   std::unordered_map<ssa_exprt, a_s_w_entryt, irep_hash>
     written_in_atomic_section;
+
+  /// The full expressions with unordered evaluations that are being
+  /// evaluated, and the accesses of their evaluations so far
+  /// (--evaluation-order-strict-symex). As for the atomic sections above,
+  /// accesses are recorded with their guards.
+  symex_evaluation_order_statet evaluation_order;
 
   struct threadt
   {

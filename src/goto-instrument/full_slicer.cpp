@@ -13,7 +13,9 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "full_slicer_class.h"
 
 #include <util/config.h>
+#include <util/cprover_prefix.h>
 #include <util/find_symbols.h>
+#include <util/prefix.h>
 
 #include <goto-programs/remove_skip.h>
 
@@ -238,6 +240,17 @@ static bool implicit(goto_programt::const_targett target)
   const irep_idt &statement = target->code().get_statement();
   if(statement==ID_array_copy)
     return true;
+
+  // the markers of --evaluation-order-strict set the evaluation that symex
+  // attributes accesses to
+  if(
+    target->is_function_call() && target->call_function().id() == ID_symbol &&
+    has_prefix(
+      id2string(to_symbol_expr(target->call_function()).identifier()),
+      CPROVER_PREFIX "evaluation_order_"))
+  {
+    return true;
+  }
 
   if(!target->is_assign())
     return false;

@@ -1,0 +1,12 @@
+CORE evaluation-order-strict
+distinct_elements.c
+--evaluation-order-strict
+^\[main\.assertion\.1\] line \d+ r == 0: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Accesses are tracked byte by byte, so writing a[0] does not conflict with
+reading a[1].

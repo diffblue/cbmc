@@ -263,6 +263,150 @@ float f = 0.0/0.0; // will generate NaN - CBMC will add assertion
 float g = NAN+0.0; // propagation of NaN value - no assertion generated
 ```
 
+### Evaluation order
+
+The C standard leaves the order in which the operands of most operators, and
+the arguments of a function call, are evaluated unspecified, and the order
+may differ between two evaluations of the same expression. CBMC evaluates
+each expression in one fixed order. Programs whose behaviour depends on the
+evaluation order may thus behave differently when compiled, as in this
+example:
+
+```C
+int b = 0;
+int f(void) { b = 1; return 0; }
+int main() { return 10 / b + f(); }
+```
+
+CBMC calls `f` first and hence does not report the division by zero that
+occurs when a compiler evaluates `10 / b` first.
+
+The option `--evaluation-order-strict` (of `cbmc` and `goto-cc`) still
+executes each expression in one order, and checks that any two of its
+evaluations whose order the standard leaves open do not conflict. Two
+evaluations conflict when one of them writes memory that the other one reads
+or writes, counting all accesses (also those of the functions they call, and
+writes that are later undone), or when one of them ends the execution
+(`exit`, `abort`, or an assumption that does not hold) while the other one is
+unordered with it; an evaluation that only reads variables that are not
+volatile does not count for this, as ending the execution before it changes
+nothing. When no conflict is reported on a path, every order that
+the standard permits executes the same steps with the same values on that
+path, within the limitations listed below, so the one order covers all of
+them, including all undefined behaviour of the kind of `i++ + i` and
+`i = i++`. In the example above, the read of `b` conflicts with the write of
+`b` in `f`.
+
+The check is deliberately stricter than the standard, as the name of the
+option says: it reports every conflict between evaluations whose order is
+open, not only those whose behaviour is undefined. It thus also reports
+
+- conflicts between function calls, whose order is unspecified but whose
+  behaviour is defined, as in `f() + g()` where `f` writes a global variable
+  that `g` reads, and
+- conflicts that do not change the result, as in `f() + f()` where `f` sets
+  a global variable to 1.
+
+A reported conflict means that the order of evaluation may matter, not that
+it does. Within the limitations listed below, a program that passes the check
+does not depend on the order.
+
+Accesses are tracked byte by byte:
+writing `a[0]` does not conflict with reading `a[1]`, but writing one byte of
+an `int` conflicts with reading the `int`. Accesses to bit-fields count as
+accesses to the whole object. Deallocating an object counts as a write to it,
+and reading a volatile object counts as a write. Operands whose evaluation is
+sequenced by `&&`, `||`, `?:`, and the comma operator, and statement
+expressions, are one evaluation each. Integer addresses, such as
+`(int *)0x1000`, are compared like the bytes of one object at the integer as
+offset, as in CBMC's memory model, so accesses through two different integer
+addresses do not conflict unless their bytes overlap. An access through a
+pointer that does not point to an object (an invalid pointer, for instance one
+returned by a function without a body) may be to any variable whose address
+the program takes: it conflicts with every access to such a variable, and every
+access through a pointer, of an evaluation unordered with it, unless both are
+reads. Whether such a dereference is valid is checked by `--pointer-check`,
+not by this option. Violations, and expressions that the check does not
+support, are reported as properties of class `evaluation-order`.
+
+Evaluations that a static analysis shows to conflict with no evaluation
+unordered with them are executed without checks. The analysis takes the
+functions they call into account, and counts an access through a pointer as
+an access to any memory. So expressions whose evaluations access disjoint
+variables directly cost the same as without the option. The message
+`Evaluation-order strict check: the static footprints of k of n
+evaluation(s) ...` reports how many evaluations this applies to.
+
+The accesses of the remaining evaluations are tracked in one of two ways:
+
+- By default, through a *witness byte*: one byte of memory is chosen
+  nondeterministically before the program starts, and ghost code records
+  which evaluations have read and written it. As any byte may be chosen, a
+  conflict on any byte fails the check for some choice, as for CBMC's checks
+  of dead and deallocated objects. The cost grows with the number of accesses
+  within these evaluations, including the accesses of the functions they
+  call.
+- With `--evaluation-order-strict-symex` (an option of `cbmc`, given instead
+  of `--evaluation-order-strict`), symbolic execution records which bytes of
+  which objects each evaluation accesses, and compares each access with those
+  of the evaluations unordered with it. Accesses to different objects, and
+  accesses to one object at offsets that symbolic execution knows, are
+  decided at that point. Only accesses to one object at offsets that depend
+  on inputs (such as `a[i]` and `a[j]`), and accesses through pointers with
+  several possible targets, yield conditions for the solver.
+
+Both report the same conflicts. Which one is faster depends on the program:
+symbolic execution decides accesses to different objects, and at offsets that
+it knows, by itself, while the witness byte is faster when many accesses are
+at offsets that depend on inputs, as in a recursive sort of an array.
+
+For both, an access at the null address (as
+in `*p` or `p[0]` with `p` null) accesses no memory: the dereference is
+undefined in any order, and `--pointer-check` reports it. A member or element
+at a nonzero offset from a null pointer (`p->x`, `p[1]`) is at an integer
+address, as described above, except for bit-fields, which count as accesses
+to the whole object and thus access no memory through a null pointer.
+
+The option takes effect when converting C source code to a goto program: when
+using `goto-cc` to compile goto binaries, pass it to `goto-cc`; `cbmc` then
+checks the binaries without the option, or with
+`--evaluation-order-strict-symex` to track the accesses in symbolic execution.
+The option applies to C code only; see the limitations for the functions in
+C++ files that the C++ front end converts as C.
+
+The check is a prototype with these limitations:
+
+- The state of the CPROVER library (variables with the `__CPROVER_` prefix)
+  is not tracked. Conflicts through it are not reported: an evaluation that
+  sets the rounding mode with `fesetround` and one that does floating-point
+  arithmetic, and two allocations whose addresses are compared.
+- Assumptions within the models of the built-in library are only checked
+  when they always fail (as in `exit` and `abort`). This is sound only if
+  the other assumptions of the models can be satisfied from every state.
+- Input and output (such as `printf`) are not tracked.
+- Two reads of volatile objects within one operand that has no other side
+  effects, as in `v + v` with `v` volatile, are one evaluation and are not
+  checked against each other.
+- In C++ files, `main` and the functions with `extern "C"` linkage are
+  converted as C, and their expressions are checked with the rules of C. So a
+  conflict may be reported where C++ fixes the order, as for the clauses of a
+  braced initializer list.
+- Paths that are cut by loop unwinding are only covered with
+  `--unwinding-assertions`. Loops with an empty body (as in `for(;;);`),
+  which symbolic execution turns into assumptions, are only covered with
+  `--no-self-loops-to-assumptions`.
+- Expressions with more than 64 evaluations, and expressions with a statement
+  expression that may jump out of them (by `return`, `goto`, `break` or
+  `continue`) fail a property instead of being checked.
+- Programs with several threads are not supported: the ghost state of the
+  witness byte and the log of symbolic execution are not kept per thread.
+- With `--cover`, which turns assertions into assumptions, a conflict does not
+  cut the path: the checks choose a byte (the witness byte, and in symbolic
+  execution a witness offset for accesses at offsets that depend on inputs)
+  nondeterministically, and the solver may choose one outside the conflict.
+  CBMC's check for dereferences of dead objects, which chooses the dead object
+  in the same way, behaves alike.
+
 ### Generating function bodies
 
 Sometimes implementations for called functions are not available in the goto

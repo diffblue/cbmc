@@ -1,0 +1,19 @@
+CORE evaluation-order-strict
+integer_addresses.c
+--evaluation-order-strict --no-standard-checks
+^\[main\.evaluation-order\.\d+\] line 8 write of \*p does not conflict with an evaluation unordered with it: FAILURE$
+^\[main\.evaluation-order\.\d+\] line 10 write of \*p does not conflict with an evaluation unordered with it: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+line (6|12) .*: FAILURE$
+--
+CBMC's pointer encoding makes a (small) integer the address of the byte at
+that offset in object 0, and a dereference accesses __CPROVER_memory at that
+offset. Accesses through integer addresses are therefore compared by their
+byte ranges at these offsets: 0x1000 and 0x2000 do not conflict, the same
+address does, and so do the int at 0x1000 and the char at 0x1003 (the store
+to *p is in the executed order after the read of the char), but not the char
+at 0x1004.

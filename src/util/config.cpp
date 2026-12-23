@@ -1360,6 +1360,10 @@ bool configt::set(const cmdlinet &cmdline)
   if(cmdline.isset("malloc-fail-assert"))
     ansi_c.malloc_failure_mode = ansi_c.malloc_failure_mode_assert_then_assume;
 
+  ansi_c.evaluation_order_strict =
+    cmdline.isset("evaluation-order-strict") ||
+    cmdline.isset("evaluation-order-strict-symex");
+
   if(cmdline.isset("malloc-may-fail"))
   {
     ansi_c.malloc_may_fail = true;

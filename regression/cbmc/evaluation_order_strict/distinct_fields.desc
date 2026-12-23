@@ -1,0 +1,11 @@
+CORE evaluation-order-strict
+distinct_fields.c
+--evaluation-order-strict
+^\[main\.assertion\.1\] line \d+ r == 0: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Writing s.x through a pointer does not conflict with reading s.y.

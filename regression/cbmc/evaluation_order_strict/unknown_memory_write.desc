@@ -1,0 +1,17 @@
+CORE evaluation-order-strict
+unknown_memory_write.c
+--evaluation-order-strict --no-standard-checks
+^\[main\.evaluation-order\.\d+\] line 13 write of \*p does not conflict with an evaluation unordered with it: FAILURE$
+^\[main\.evaluation-order\.\d+\] line 15 write of y does not conflict with an evaluation unordered with it: FAILURE$
+^\[main\.evaluation-order\.\d+\] line 15 write of \*p does not conflict with an evaluation unordered with it: SUCCESS$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+A write through a pointer that a function without a body returned cannot be
+attributed to an object, so it is an access to unknown memory, which may be
+any object whose address is taken. It conflicts with the read of x, which
+comes earlier and is unordered with it, and with the write of y, which comes
+later and is unordered with it.

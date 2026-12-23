@@ -1,0 +1,12 @@
+CORE evaluation-order-strict
+sequenced_or_value.c
+--evaluation-order-strict
+^\[main\.assertion\.1\] line \d+ x: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The value of an operand of || is read after the earlier operands and their
+side effects, so the read of z does not conflict with the write in set.

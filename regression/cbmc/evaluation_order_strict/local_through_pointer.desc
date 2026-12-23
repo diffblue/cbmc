@@ -1,0 +1,12 @@
+CORE evaluation-order-strict
+local_through_pointer.c
+--evaluation-order-strict
+^\[set\.evaluation-order\.\d+\] line 3 write of \*p does not conflict with an evaluation unordered with it: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+A write through a pointer to a local variable of the caller conflicts with the
+read of that variable in the caller.

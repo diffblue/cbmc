@@ -1,0 +1,14 @@
+CORE evaluation-order-strict
+deep_nesting_inner.c
+--evaluation-order-strict
+^\[f\.evaluation-order\.\d+\] line 7 write of \*p does not conflict with an evaluation unordered with it: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+line 9 .*: FAILURE$
+^warning: ignoring
+--
+The recursion nests the expressions 8 deep. The innermost one writes and reads
+x in unordered evaluations, which is reported; the enclosing expressions do not
+conflict.

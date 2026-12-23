@@ -1,0 +1,12 @@
+CORE evaluation-order-strict
+symbolic_index.c
+--evaluation-order-strict
+^\[get\.evaluation-order\.\d+\] line 9 read of a\[.*\] does not conflict with an evaluation unordered with it: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+With symbolic indices, the calls conflict on the paths on which they access
+the same element (see symbolic_index_distinct for the other paths).

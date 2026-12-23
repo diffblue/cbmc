@@ -17,6 +17,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "complexity_limiter.h"
 #include "shadow_memory.h"
 #include "symex_config.h"
+#include "symex_evaluation_order.h"
 #include "symex_target_equation.h"
 
 class address_of_exprt;
@@ -77,7 +78,15 @@ public:
           std::placeholders::_2,
           std::placeholders::_3),
         ns,
-        mh)
+        mh),
+      symex_evaluation_order(
+        std::bind(
+          &goto_symext::symex_assign,
+          this,
+          std::placeholders::_1,
+          std::placeholders::_2,
+          std::placeholders::_3),
+        ns)
   {
   }
 
@@ -835,6 +844,9 @@ protected:
 
   /// Shadow memory instrumentation API
   shadow_memoryt shadow_memory;
+
+  /// The footprint log of --evaluation-order-strict-symex
+  symex_evaluation_ordert symex_evaluation_order;
 
 public:
   unsigned get_total_vccs() const

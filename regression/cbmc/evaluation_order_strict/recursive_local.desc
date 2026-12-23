@@ -1,0 +1,13 @@
+CORE evaluation-order-strict
+recursive_local.c
+--evaluation-order-strict
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+evaluation-order\.\d+\].*: FAILURE$
+^warning: ignoring
+--
+Each recursive call of f has its own x. The write of x in the inner call is
+checked at the nesting level of the inner call's own expression only, not at
+the level of the caller, whose x is a different object.

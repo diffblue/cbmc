@@ -102,6 +102,12 @@ files.
 .TP
 \fB\-\-print\-rejected\-preprocessed\-source\fR \fIfile\fR
 Copy failing (preprocessed) source to \fIfile\fR.
+.TP
+\fB\-\-evaluation\-order\-strict\fR
+Mark the evaluations of each C expression whose order the C standard leaves
+open, so that \fBcbmc\fR(1) checks that they do not conflict when it analyses
+the resulting goto binary. This takes effect when converting C source files.
+The check is stricter than the C standard; see \fBcbmc\fR(1).
 .SH BACKWARD COMPATIBILITY
 .B goto\-cc
 will warn and ignore the use of \fB\-\-object\-bits\fR, which previous versions

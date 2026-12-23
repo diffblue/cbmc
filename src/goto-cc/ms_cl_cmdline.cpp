@@ -33,6 +33,7 @@ const char *non_ms_cl_options[]=
   "--i386-macos",
   "--string-abstraction",
   "--no-library",
+  "--evaluation-order-strict",
   "--16",
   "--32",
   "--64",

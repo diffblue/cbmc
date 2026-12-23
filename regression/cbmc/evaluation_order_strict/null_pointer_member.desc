@@ -1,0 +1,14 @@
+CORE evaluation-order-strict
+null_pointer_member.c
+--evaluation-order-strict --no-standard-checks
+^\[write_member\.evaluation-order\.\d+\] line 11 write of p->x does not conflict with an evaluation unordered with it: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+Only an access at the null address itself accesses no memory for the check
+(see null_pointer_twice.desc). A member at a nonzero offset of a null pointer
+is at an integer address, and the two unordered writes of it conflict, with
+the witness byte and with the footprints in symex.

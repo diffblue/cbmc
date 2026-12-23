@@ -1,0 +1,15 @@
+CORE
+main.c
+--evaluation-order-strict _
+^\[f\.evaluation-order\.\d+\] line 5 write of b does not conflict with an evaluation unordered with it: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+are not converted again
+--
+The evaluation order is fixed when goto-cc converts the program, hence
+--evaluation-order-strict is passed to goto-cc; cbmc checks the resulting
+binary without the option. The read of b in 10 / b conflicts with the write
+of b in f, whose order relative to it is unspecified.

@@ -1,0 +1,14 @@
+CORE evaluation-order-strict
+large_access.c
+--evaluation-order-strict
+^\[get_last_of_first\.evaluation-order\.\d+\] line 24 read of p\.first\.data\[.*31\] does not conflict with an evaluation unordered with it: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^\[get_second\.evaluation-order\.\d+\] .*: FAILURE$
+^warning: ignoring
+--
+An access to a large object is tracked byte by byte: writing the first 32
+bytes of p does not conflict with reading byte 32, but conflicts with
+reading byte 31.

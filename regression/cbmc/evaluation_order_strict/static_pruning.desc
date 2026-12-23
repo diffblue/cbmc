@@ -1,0 +1,17 @@
+CORE evaluation-order-strict
+static_pruning.c
+--evaluation-order-strict
+^Evaluation-order strict check: the static footprints of 1 of 5 evaluation\(s\) conflict with no evaluation unordered with them; 0 of 2 expression\(s\) need no check$
+^\[read_g\.evaluation-order\.\d+\] line 10 read of g does not conflict with an evaluation unordered with it: FAILURE$
+^\[write_p\.evaluation-order\.\d+\] line 19 write of \*p does not conflict with an evaluation unordered with it: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+^\[write_h\..*FAILURE$
+--
+Evaluations whose static footprints conflict with no evaluation unordered
+with them are not checked. Only write_h is such an evaluation: a write
+through a pointer counts as a write of any memory, so the write through p
+in write_p may access g, which read_g reads.

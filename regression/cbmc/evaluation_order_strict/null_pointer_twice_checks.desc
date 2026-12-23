@@ -1,0 +1,13 @@
+CORE evaluation-order-strict
+null_pointer_twice.c
+--evaluation-order-strict
+^\[f\.pointer_dereference\.\d+\] line 5 dereference failure: pointer NULL in \*p: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+evaluation-order\.\d+\].*: FAILURE$
+^warning: ignoring
+--
+With the default checks, the pointer check reports the dereference of the null
+pointer; the evaluation-order check does not report it as a conflict.

@@ -1,0 +1,16 @@
+CORE evaluation-order-strict
+null_pointer_twice.c
+--evaluation-order-strict --no-standard-checks
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+evaluation-order\.\d+\].*: FAILURE$
+^warning: ignoring
+--
+Two unordered writes through the same null pointer do not conflict: an access
+at the null address accesses no memory for the check, with the witness byte
+and with the footprints in symex (see null_pointer_member.desc for a member at
+a nonzero offset).
+null_pointer_twice_checks.desc shows that --pointer-check reports the
+dereference.

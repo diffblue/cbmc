@@ -1,0 +1,13 @@
+CORE
+main.c
+--evaluation-order-strict
+^goto binaries are not converted again: the order of evaluation is only checked in those that goto-cc compiled with --evaluation-order-strict$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^\[.*evaluation-order
+--
+Passing --evaluation-order-strict to cbmc does not affect goto binaries, which
+goto-cc has already converted without the markers of the check; cbmc warns
+about this.

@@ -1,0 +1,11 @@
+CORE evaluation-order-strict
+assign_call_result.c
+--evaluation-order-strict
+^\[main\.assertion\.1\] line \d+ x == 2: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The store to x is sequenced after the body of f, so there is no unordered pair.

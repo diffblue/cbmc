@@ -1,0 +1,15 @@
+CORE evaluation-order-strict
+deep_nesting_outer.c
+--evaluation-order-strict
+^\[f\.evaluation-order\.\d+\] line 11 read of \*p does not conflict with an evaluation unordered with it: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+line 13 .*: FAILURE$
+^warning: ignoring
+--
+The read of x in f(0) executes six levels deeper than the expression of main,
+where it belongs to the evaluation of f(6), which is unordered with the write
+of x in g. The expressions of f in between do not conflict, as each call
+writes its own element of cells.

@@ -1,0 +1,13 @@
+CORE evaluation-order-strict
+two_calls_local.c
+--evaluation-order-strict
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+evaluation-order\.\d+\].*: FAILURE$
+^warning: ignoring
+--
+The two calls of f are unordered, and each evaluates an expression of its own
+that writes its local variable. The calls access different instances of the
+variable, so they do not conflict at the level of main's expression.

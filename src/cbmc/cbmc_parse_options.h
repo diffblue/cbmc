@@ -46,6 +46,7 @@ class optionst;
   "(no-if-conversion)" \
   "(document-subgoals)(test-preprocessor)" \
   "(show-array-constraints)"  \
+  "(evaluation-order-strict)(evaluation-order-strict-symex)" \
   OPT_CONFIG_C_CPP \
   OPT_CONFIG_PLATFORM \
   OPT_CONFIG_BACKEND \

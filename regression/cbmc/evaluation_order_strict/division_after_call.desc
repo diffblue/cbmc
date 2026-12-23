@@ -1,0 +1,12 @@
+CORE evaluation-order-strict
+division_after_call.c
+--evaluation-order-strict
+^\[k\.evaluation-order\.\d+\] line 4 write of b does not conflict with an evaluation unordered with it: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+a / b reads b, which k writes: the division by zero depends on the order, which
+the footprint check reports independently of the order that is executed.

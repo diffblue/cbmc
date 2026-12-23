@@ -31,6 +31,7 @@ SRC = auto_objects.cpp \
       symex_decl.cpp \
       symex_dereference.cpp \
       symex_dereference_state.cpp \
+      symex_evaluation_order.cpp \
       symex_function_call.cpp \
       symex_goto.cpp \
       symex_main.cpp \

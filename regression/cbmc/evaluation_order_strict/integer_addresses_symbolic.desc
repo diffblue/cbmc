@@ -1,0 +1,16 @@
+CORE evaluation-order-strict
+integer_addresses_symbolic.c
+--evaluation-order-strict --no-standard-checks
+^\[main\.evaluation-order\.\d+\] line 10 write of \*p does not conflict with an evaluation unordered with it: FAILURE$
+^\[main\.evaluation-order\.\d+\] line 14 write of \*s does not conflict with an evaluation unordered with it: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+The value set of p only knows that it is an integer address, but the integer
+is the address of x, which CBMC's pointer encoding preserves: for the values
+of p that are not small integers the access is to unknown memory, so it
+conflicts with the read of x. q is an unknown integer, which may be 0x1000, so
+the write of *s may conflict with the write of *q.

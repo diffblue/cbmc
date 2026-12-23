@@ -1,0 +1,14 @@
+CORE evaluation-order-strict
+assumption_in_call.c
+--evaluation-order-strict
+^\[bounded\.evaluation-order\.\d+\] line 5 execution does not end within an evaluation that is unordered with others: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+An assumption that does not hold ends the execution, which may hide the
+behaviour of an unordered evaluation that has not run yet. The check does not
+distinguish assumptions that only constrain local nondeterministic choices, so
+this is reported although read_input behaves the same in every order.

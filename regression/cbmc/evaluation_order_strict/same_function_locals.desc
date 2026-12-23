@@ -1,0 +1,12 @@
+CORE evaluation-order-strict
+same_function_locals.c
+--evaluation-order-strict
+^\[main\.assertion\.1\] line \d+ r == 6: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Each call has its own instances of the parameters and local variables of f, so
+two calls of f do not conflict.

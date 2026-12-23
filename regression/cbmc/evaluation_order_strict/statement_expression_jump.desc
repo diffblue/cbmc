@@ -1,0 +1,13 @@
+CORE evaluation-order-strict
+statement_expression_jump.c
+--evaluation-order-strict
+^\[f\.evaluation-order\.\d+\] line \d+ expression with unordered evaluations has no statement expression that may jump out of it, as --evaluation-order-strict requires: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+A statement expression that may jump out of the full expression would leave
+its evaluations unfinished, which the check does not support: it fails a
+property instead.

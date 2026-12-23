@@ -10,6 +10,7 @@ Date: June 2003
 
 #include "goto_convert_functions.h"
 
+#include <util/cprover_prefix.h>
 #include <util/std_code.h>
 #include <util/symbol_table_builder.h>
 
@@ -50,6 +51,17 @@ void goto_convert_functionst::goto_convert(goto_functionst &functions)
   for(const auto &id : symbol_list)
   {
     convert_function(id, functions.function_map[id]);
+  }
+
+  // The markers of --evaluation-order-strict are declared while the function
+  // bodies are converted. Like all functions, they get an entry.
+  for(const char *marker :
+      {CPROVER_PREFIX "evaluation_order_begin",
+       CPROVER_PREFIX "evaluation_order_node",
+       CPROVER_PREFIX "evaluation_order_end"})
+  {
+    if(symbol_table.has_symbol(marker))
+      convert_function(marker, functions.function_map[marker]);
   }
 
   functions.compute_location_numbers();

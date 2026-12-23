@@ -1,0 +1,12 @@
+CORE evaluation-order-strict
+free_in_call.c
+--evaluation-order-strict --pointer-check
+^\[free\.evaluation-order\.\d+\] line \d+ write of \*ptr does not conflict with an evaluation unordered with it: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+Deallocating an object counts as a write to it, which conflicts with the read
+of *p in use.

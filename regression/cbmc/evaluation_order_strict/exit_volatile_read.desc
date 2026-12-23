@@ -1,0 +1,12 @@
+CORE evaluation-order-strict
+exit_volatile_read.c
+--evaluation-order-strict
+^\[exit\.evaluation-order\.\d+\] line \d+ execution does not end within an evaluation that is unordered with others: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+Reading a volatile object is a side effect, so the execution must not end
+while that read is pending.

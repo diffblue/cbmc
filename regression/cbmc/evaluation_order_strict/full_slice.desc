@@ -1,0 +1,13 @@
+CORE evaluation-order-strict
+slicers.c
+--evaluation-order-strict --full-slice
+^\[get\.evaluation-order\.\d+\] line 11 read of x does not conflict with an evaluation unordered with it: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+^\[set\.evaluation-order\.\d+\] .*: FAILURE$
+--
+The full slicer keeps the markers of the evaluations, which decide which
+evaluation an access belongs to.

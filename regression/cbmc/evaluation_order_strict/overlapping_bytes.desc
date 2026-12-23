@@ -1,0 +1,14 @@
+CORE evaluation-order-strict
+overlapping_bytes.c
+--evaluation-order-strict
+^\[get_word\.evaluation-order\.\d+\] line 16 read of word does not conflict with an evaluation unordered with it: FAILURE$
+^\[get_i\.evaluation-order\.\d+\] line 25 read of u.* does not conflict with an evaluation unordered with it: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+A write of one byte conflicts with a read of a wider object that contains it,
+whether the byte is reached through a cast or through a union member. The
+conflict is reported at the second of the two accesses.
