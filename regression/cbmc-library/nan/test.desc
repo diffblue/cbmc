@@ -1,8 +1,13 @@
-KNOWNBUG
+CORE
 main.c
---pointer-check --bounds-check
+--arch x86_64
+^\[main.assertion.1\] .* nan returns a NaN: SUCCESS$
+^\[main.assertion.2\] .* nan returns a positive NaN: SUCCESS$
 ^EXIT=0$
 ^SIGNAL=0$
 ^VERIFICATION SUCCESSFUL$
 --
 ^warning: ignoring
+--
+GCC and glibc return a positive NaN, also on x86, where 0.0 / 0.0 is a
+negative NaN.

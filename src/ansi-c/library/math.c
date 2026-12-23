@@ -643,7 +643,9 @@ __CPROVER_hide:;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
 #pragma CPROVER check disable "nan"
-  return 0.0/0.0;
+  // GCC and glibc return a positive NaN; the sign of 0.0/0.0 depends on the
+  // architecture, see configt::ansi_ct::default_NaN_is_negative
+  return __CPROVER_fabs(0.0 / 0.0);
 #pragma CPROVER check pop
 }
 
@@ -657,7 +659,9 @@ __CPROVER_hide:;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
 #pragma CPROVER check disable "nan"
-  return 0.0f/0.0f;
+  // GCC and glibc return a positive NaN; the sign of 0.0/0.0 depends on the
+  // architecture, see configt::ansi_ct::default_NaN_is_negative
+  return __CPROVER_fabsf(0.0f / 0.0f);
 #pragma CPROVER check pop
 }
 
@@ -684,7 +688,9 @@ double nan(const char *str) {
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
 #pragma CPROVER check disable "nan"
-  return 0.0/0.0;
+  // GCC and glibc return a positive NaN; the sign of 0.0/0.0 depends on the
+  // architecture, see configt::ansi_ct::default_NaN_is_negative
+  return __CPROVER_fabs(0.0 / 0.0);
 #pragma CPROVER check pop
 }
 
@@ -697,7 +703,9 @@ float nanf(const char *str) {
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
 #pragma CPROVER check disable "nan"
-  return 0.0f/0.0f;
+  // GCC and glibc return a positive NaN; the sign of 0.0/0.0 depends on the
+  // architecture, see configt::ansi_ct::default_NaN_is_negative
+  return __CPROVER_fabsf(0.0f / 0.0f);
 #pragma CPROVER check pop
 }
 
@@ -710,7 +718,9 @@ long double nanl(const char *str) {
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
 #pragma CPROVER check disable "nan"
-  return 0.0/0.0;
+  // GCC and glibc return a positive NaN; the sign of 0.0/0.0 depends on the
+  // architecture, see configt::ansi_ct::default_NaN_is_negative
+  return __CPROVER_fabsl(0.0l / 0.0l);
 #pragma CPROVER check pop
 }
 
