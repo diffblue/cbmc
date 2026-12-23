@@ -1,0 +1,9 @@
+CORE gcc-only
+aligned_not_power_of_two_member.c
+
+^EXIT=1$
+^SIGNAL=0$
+^aligned_not_power_of_two_member\.c:7:\d+: error: alignment is not a positive power of 2$
+^CONVERSION ERROR$
+--
+^warning:
