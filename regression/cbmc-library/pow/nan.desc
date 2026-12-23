@@ -1,0 +1,63 @@
+CORE
+nan.c
+--arch arm64
+^\[main\.assertion\.\d+\] line \d+ pow_qn_3 is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pow_qn_3 is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ pow_qn_3 is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pow_qn_2 is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pow_qn_2 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pow_qn_2 is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ pow_qn_m3 is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pow_qn_m3 is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ pow_qn_m3 is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pow_qn_half is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pow_qn_half is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pow_qn_half is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ pow_qn_inf is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pow_qn_inf is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pow_qn_inf is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ pow_qn_minf is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pow_qn_minf is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pow_qn_minf is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ pow_2_qn is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pow_2_qn is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pow_2_qn is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ pow_0_qn is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pow_0_qn is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pow_0_qn is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ pow_inf_qn is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pow_inf_qn is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pow_inf_qn is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ pow_minf_qn is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pow_minf_qn is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pow_minf_qn is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ pow_m2_qn is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pow_m2_qn is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pow_m2_qn is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ powf_qn_3 is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ powf_qn_3 is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ powf_qn_3 is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ powf_qn_2 is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ powf_qn_2 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ powf_qn_2 is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ powf_2_qn is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ powf_2_qn is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ powf_2_qn is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ powl_qn_3 is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ powl_qn_3 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ powl_qn_3 is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ powl_2_qn is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ powl_2_qn is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ powl_2_qn is positive: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+glibc computes x + y if y is a NaN or infinite, and otherwise x * x,
+negated if x is negative and y an odd integer (for pow and powf, not for
+the binary128 powl), rather than returning a default NaN; pow(0, NaN) and
+pow(+-inf, NaN) are NaNs.
+The expected results are those of glibc 2.43 on an AArch64 host
+(nan.c compiled with -DNATIVE).

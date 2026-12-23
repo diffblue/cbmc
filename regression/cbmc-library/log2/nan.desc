@@ -1,0 +1,27 @@
+CORE
+nan.c
+--arch arm64
+^\[main\.assertion\.\d+\] line \d+ log2_qn is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ log2_qn is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ log2_qn is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ log2_sn is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ log2_sn is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ log2_sn is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ log2_sn is quiet: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ log2f_sn is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ log2f_sn is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ log2f_sn is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ log2f_sn is quiet: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ log2l_qn is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ log2l_qn is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ log2l_qn is positive: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+glibc returns a quieted NaN with the sign that the architecture gives a
+NaN result, rather than the argument itself.
+The expected results are those of glibc 2.43 on an AArch64 host
+(nan.c compiled with -DNATIVE).

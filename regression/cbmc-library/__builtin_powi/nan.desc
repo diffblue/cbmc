@@ -1,0 +1,40 @@
+CORE
+nan.c
+--arch arm64
+^\[main\.assertion\.\d+\] line \d+ powi_qn_1 is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ powi_qn_1 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ powi_qn_1 is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ powi_sn_1 is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ powi_sn_1 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ powi_sn_1 is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ powi_sn_1 is quiet: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ powi_qn_2 is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ powi_qn_2 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ powi_qn_2 is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ powi_sn_2 is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ powi_sn_2 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ powi_sn_2 is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ powi_sn_2 is quiet: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ powi_qn_m1 is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ powi_qn_m1 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ powi_qn_m1 is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ powif_qn_3 is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ powif_qn_3 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ powif_qn_3 is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ powif_sn_1 is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ powif_sn_1 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ powif_sn_1 is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ powif_sn_1 is quiet: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ powil_qn_2 is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ powil_qn_2 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ powil_qn_2 is positive: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+libgcc's __powidf2 returns x itself for y == 1, and otherwise a product,
+a quieted NaN with the sign of x (on AArch64).
+The expected results are those of glibc 2.43 on an AArch64 host
+(nan.c compiled with -DNATIVE).
