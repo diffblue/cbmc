@@ -12,6 +12,7 @@ Author: Daniel Kroening, dkr@amazon.com
 #include "simplify_state_expr.h"
 
 #include <util/arith_tools.h>
+#include <util/byte_operators.h>
 #include <util/c_types.h>
 #include <util/config.h>
 #include <util/expr_util.h>
