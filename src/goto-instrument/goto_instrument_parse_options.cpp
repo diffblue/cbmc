@@ -98,6 +98,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "stack_depth.h"
 #include "thread_instrumentation.h"
 #include "undefined_functions.h"
+#include "uninitialized.h"
 #include "unwind.h"
 #include "value_set_fi_fp_removal.h"
 
@@ -125,6 +126,29 @@ int goto_instrument_parse_optionst::doit()
 
   messaget::eval_verbosity(
     cmdline.get_value("verbosity"), messaget::M_STATUS, ui_message_handler);
+
+  if(cmdline.isset("show-dependence-graph"))
+  {
+    log.error() << "--show-dependence-graph has moved to goto-analyzer, use "
+                << "goto-analyzer --show --dependence-graph" << messaget::eom;
+    return CPROVER_EXIT_USAGE_ERROR;
+  }
+
+  if(cmdline.isset("show-intervals"))
+  {
+    log.error() << "--show-intervals has moved to goto-analyzer, use "
+                << "goto-analyzer --show --intervals" << messaget::eom;
+    return CPROVER_EXIT_USAGE_ERROR;
+  }
+
+  if(cmdline.isset("constant-propagator"))
+  {
+    log.error() << "--constant-propagator has moved to goto-analyzer, use "
+                << "goto-analyzer in.gb --simplify out.gb --constants (the "
+                << "domain that goto-instrument used) or --vsd --vsd-values "
+                << "constants" << messaget::eom;
+    return CPROVER_EXIT_USAGE_ERROR;
+  }
 
   {
     register_languages();
@@ -498,14 +522,6 @@ int goto_instrument_parse_optionst::doit()
       return CPROVER_EXIT_SUCCESS;
     }
 
-    if(cmdline.isset("show-intervals"))
-    {
-      log.status() << "--show-intervals is deprecated, "
-                   << "use goto-analyzer --show --intervals"
-                   << messaget::eom;
-      return CPROVER_EXIT_USAGE_ERROR;
-    }
-
     if(cmdline.isset("show-call-sequences"))
     {
       do_indirect_call_and_rtti_removal();
@@ -570,14 +586,6 @@ int goto_instrument_parse_optionst::doit()
       rd_analysis.output(goto_model, std::cout);
 
       return CPROVER_EXIT_SUCCESS;
-    }
-
-    if(cmdline.isset("show-dependence-graph"))
-    {
-      log.status() << "--show-dependence-graph is deprecated, "
-                   << "use goto-analyzer --show --dependence-graph"
-                   << messaget::eom;
-      return CPROVER_EXIT_USAGE_ERROR;
     }
 
     if(cmdline.isset("count-eloc"))
@@ -1406,17 +1414,6 @@ void goto_instrument_parse_optionst::instrument_goto_program()
 
     goto_model.goto_functions.update();
     goto_model.goto_functions.compute_loop_numbers();
-  }
-
-  if(cmdline.isset("constant-propagator"))
-  {
-    log.status() << "--constant-propagator is deprecated, "
-                 << "'goto-analyzer --simplify out.gb "
-                 << "--vsd --vsd-value constants'"
-                 << " is the recommended replacement but "
-                 << "'goto-analyzer --simplify out.gb --constants'"
-                 << " should provide backwards compatability"
-                 << messaget::eom;
   }
 
   if(cmdline.isset("generate-function-body"))

@@ -1,6 +1,6 @@
 CORE
 main.c
---show --dependence-graph
+--show --dependence-graph --no-standard-checks
 ^EXIT=0$
 ^SIGNAL=0$
 ^Data dependencies: \d+$
@@ -13,3 +13,5 @@ object when the pointer is dereferenced and written to.
 
 There should therefore be no data dependence between the pointer itself
 and the write to the pointed-to object.
+The default pointer checks would add assertions that read the pointer, so
+--no-standard-checks keeps the program as goto-instrument analysed it.

@@ -175,6 +175,8 @@ class optionst;
   GOTO_ANALYSER_OPTIONS_OUTPUT \
   GOTO_ANALYSER_OPTIONS_SPECIFIC_ANALYSES \
   GOTO_ANALYZER_OPTIONS_LEGACY \
+  // empty last line
+
 // clang-format on
 
 class goto_analyzer_parse_optionst: public parse_options_baset

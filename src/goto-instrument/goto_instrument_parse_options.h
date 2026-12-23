@@ -39,7 +39,6 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "nondet_volatile.h"
 #include "reachability_slicer.h"
 #include "replace_calls.h"
-#include "uninitialized.h"
 
 #include "contracts/contracts.h"
 #include "contracts/dynamic-frames/dfcc.h"
@@ -136,6 +135,7 @@ Author: Daniel Kroening, kroening@kroening.com
   OPT_NONDET_VOLATILE \
   "(ensure-one-backedge-per-target)" \
   OPT_CONFIG_LIBRARY \
+  GOTO_INSTRUMENT_MIGRATED_OPTIONS \
   // empty last line
 
 // clang-format on
