@@ -215,8 +215,22 @@ TEST_CASE("Sign of NaN results by architecture", "[core][util]")
     REQUIRE(config.ansi_c.NaN_sign_is_nondet);
     // the architecture's settings are kept, but do not apply
     REQUIRE(config.ansi_c.default_NaN_is_negative);
+    // also when the architecture changes, e.g., as read from a goto binary
+    config.set_arch("arm64");
+    REQUIRE(config.ansi_c.NaN_sign_is_nondet);
     set_config({"--arch", "x86_64", "--os", "linux"});
     REQUIRE_FALSE(config.ansi_c.NaN_sign_is_nondet);
+  }
+
+  SECTION("WebAssembly: the sign is nondeterministic")
+  {
+    set_config({"--arch", "emscripten", "--os", "linux"});
+    REQUIRE(config.ansi_c.NaN_sign_is_nondet);
+    REQUIRE_FALSE(config.ansi_c.NaN_sign_is_nondet_requested);
+    config.set_arch("x86_64");
+    REQUIRE_FALSE(config.ansi_c.NaN_sign_is_nondet);
+    config.set_arch("emscripten");
+    REQUIRE(config.ansi_c.NaN_sign_is_nondet);
   }
 
   config.set(cmdlinet{});

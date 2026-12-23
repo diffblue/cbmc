@@ -118,6 +118,7 @@ vendor manuals and the per-target settings of QEMU (see the
 | HPPA | signalling first, then first | a, b, c | c | positive |
 | Alpha | second | c, b, a | c | positive |
 | RISC-V, MIPS, SH-4 | default NaN | default NaN | default NaN | positive |
+| WebAssembly (`--arch emscripten`) | nondeterministic | nondeterministic | nondeterministic | nondeterministic |
 | others, and `--arch none` | first | a, b, c | c | positive |
 
 A NaN is signalling if the most significant bit of its fraction is
@@ -139,7 +140,8 @@ the initializer of `static double d = 0.0 / 0.0;`, also on x86), or
 move negations across other operations. The option
 `--nan-with-nondet-sign` makes the sign of every NaN result of an
 arithmetic operation or conversion nondeterministic, which covers all
-of these cases.
+of these cases. For WebAssembly, whose specification makes this sign
+nondeterministic, this is the default.
 
 Rounding to an integral value (as `rint` does) keeps the payload of a
 NaN operand. Otherwise, the payload of a NaN result is that of the
@@ -151,7 +153,8 @@ by default with some SMT solvers (such as cvc5 and Bitwuzla), has a
 single NaN without a sign or payload. With this theory, only the NaN
 results that CPROVER computes from constants before calling the solver
 follow the rules above; the solver treats the sign of all other NaNs as
-positive, and `--nan-with-nondet-sign` has no effect on them.
+positive, and `--nan-with-nondet-sign` (or WebAssembly) has no effect on
+them, which CPROVER warns about.
 
 ### Math Library
 

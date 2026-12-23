@@ -947,9 +947,11 @@ void configt::ansi_ct::set_arch_spec_emscripten()
   NULL_is_zero = true;
 
   // WebAssembly makes the sign of a NaN result nondeterministic (WebAssembly
-  // specification, Numerics, "NaN Propagation"), which
-  // --nan-with-nondet-sign models; we use the IEEE 754-2019 (6.2.3)
-  // recommendation.
+  // specification, Numerics, "NaN Propagation"; only its deterministic
+  // profile always returns the positive canonical NaN), as
+  // --nan-with-nondet-sign does for other architectures. The other members
+  // are not used then.
+  NaN_sign_is_nondet = true;
   NaN_operand_sign_propagates = true;
   default_NaN_is_negative = false;
   NaN_2_operand_rule = NaN_2_operand_rulet::AB;
@@ -1060,6 +1062,8 @@ void configt::set_arch(const irep_idt &arch)
 {
   ansi_c.arch=arch;
   ansi_c.arch_defines.clear();
+  // the architecture may set it as well
+  ansi_c.NaN_sign_is_nondet = ansi_c.NaN_sign_is_nondet_requested;
 
   if(arch=="none")
   {
@@ -1256,7 +1260,8 @@ bool configt::set(const cmdlinet &cmdline)
   // - The rounding direction mode is rounding to nearest.
   ansi_c.rounding_mode=ieee_floatt::ROUND_TO_EVEN;
 
-  ansi_c.NaN_sign_is_nondet = cmdline.isset("nan-with-nondet-sign");
+  // set_arch sets ansi_c.NaN_sign_is_nondet from this
+  ansi_c.NaN_sign_is_nondet_requested = cmdline.isset("nan-with-nondet-sign");
 
   if(cmdline.isset("function"))
     main=cmdline.get_value("function");

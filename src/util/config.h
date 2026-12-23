@@ -315,11 +315,16 @@ public:
     NaN_operand_precedence(std::size_t number_of_operands) const;
 
     /// Whether the sign of every NaN result of an arithmetic operation or
-    /// conversion is nondeterministic (--nan-with-nondet-sign), which holds
-    /// for any IEEE 754 platform, and also covers compilers that swap the
-    /// operands of commutative operations. This takes precedence over the
-    /// members above.
+    /// conversion is nondeterministic, which holds for any IEEE 754
+    /// platform, and also covers compilers that swap the operands of
+    /// commutative operations. This takes precedence over the members above.
+    /// configt::set_arch sets it if --nan-with-nondet-sign is given (see
+    /// \ref NaN_sign_is_nondet_requested), or if the architecture
+    /// (WebAssembly) makes the sign nondeterministic.
     bool NaN_sign_is_nondet = false;
+
+    /// Whether --nan-with-nondet-sign is given.
+    bool NaN_sign_is_nondet_requested = false;
 
     void set_16();
     void set_32();

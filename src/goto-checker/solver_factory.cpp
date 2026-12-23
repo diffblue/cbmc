@@ -510,7 +510,8 @@ solver_factoryt::get_incremental_smt2(std::string solver_command)
       ns, std::move(solver_process), message_handler));
 }
 
-/// Warns that --nan-with-nondet-sign has no effect when the SMT-LIB
+/// Warns that a nondeterministic sign of NaN results (--nan-with-nondet-sign,
+/// or that of the architecture) is not modelled when the SMT-LIB
 /// floating-point theory is used: this theory has a single NaN, which has no
 /// sign (see https://github.com/diffblue/cbmc/issues/9209).
 /// \param use_FPA_theory: whether the SMT2 conversion uses the theory
@@ -519,11 +520,22 @@ static void warn_if_NaN_sign_is_not_modelled(
   bool use_FPA_theory,
   message_handlert &message_handler)
 {
-  if(use_FPA_theory && config.ansi_c.NaN_sign_is_nondet)
+  if(!use_FPA_theory || !config.ansi_c.NaN_sign_is_nondet)
+    return;
+
+  messaget log(message_handler);
+  if(config.ansi_c.NaN_sign_is_nondet_requested)
   {
-    messaget log(message_handler);
     log.warning() << "--nan-with-nondet-sign has no effect with the SMT-LIB "
                      "floating-point theory, in which NaN has no sign"
+                  << messaget::eom;
+  }
+  else
+  {
+    log.warning() << "the sign of NaN results, which is nondeterministic on "
+                  << config.ansi_c.arch
+                  << ", is not modelled with the SMT-LIB floating-point "
+                     "theory, in which NaN has no sign"
                   << messaget::eom;
   }
 }
