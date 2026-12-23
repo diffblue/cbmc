@@ -260,10 +260,10 @@ TEST_CASE("ieee_float_valuet NaN encodings", "[core][util][ieee_float]")
       mp_integer{0x7FF8000000000000});
   }
 
-  SECTION("arithmetic yields the payload of the default NaN")
+  SECTION("arithmetic yields the default NaN or propagates the payload")
   {
     const auto saved = config.ansi_c;
-    config.ansi_c.NaN_operand_sign_propagates = true;
+    config.ansi_c.NaN_operand_propagates = true;
     config.ansi_c.default_NaN_is_negative = false;
 
     ieee_floatt zero{sp, ieee_floatt::rounding_modet::ROUND_TO_EVEN};
@@ -275,6 +275,11 @@ TEST_CASE("ieee_float_valuet NaN encodings", "[core][util][ieee_float]")
     ieee_floatt one{sp, ieee_floatt::rounding_modet::ROUND_TO_EVEN};
     one.from_integer(1);
     ieee_floatt sum{sp, ieee_floatt::rounding_modet::ROUND_TO_EVEN};
+    sum.unpack(0x7FC00001);
+    sum += one;
+    REQUIRE(sum.pack() == 0x7FC00001);
+
+    config.ansi_c.NaN_operand_propagates = false;
     sum.unpack(0x7FC00001);
     sum += one;
     REQUIRE(sum.pack() == 0x7FC00000);
@@ -291,7 +296,7 @@ TEST_CASE("ieee_float_valuet NaN encodings", "[core][util][ieee_float]")
   }
 }
 
-TEST_CASE("Sign of NaN results", "[core][util][ieee_float]")
+TEST_CASE("Sign and payload of NaN results", "[core][util][ieee_float]")
 {
   const auto sp = ieee_float_spect::single_precision();
   const auto rm = ieee_floatt::rounding_modet::ROUND_TO_EVEN;
@@ -349,35 +354,89 @@ TEST_CASE("Sign of NaN results", "[core][util][ieee_float]")
   };
 
   const auto saved = config.ansi_c;
-  // the default NaN with either sign; round_to_integral keeps the payload
+  // the default NaN with either sign, and the NaN operands
   const mp_integer pos = 0x7FC00000, neg = 0xFFC00000;
-  const mp_integer pos1 = 0x7FC00001, neg1 = 0xFFC00001;
+  const mp_integer n = 0xFFC00001, p = 0x7FC00002;
 
-  SECTION("x86: the sign of a NaN operand propagates, the default is negative")
+  SECTION("x86: a NaN operand propagates, the default NaN is negative")
   {
-    config.ansi_c.NaN_operand_sign_propagates = true;
+    config.ansi_c.NaN_operand_propagates = true;
     config.ansi_c.default_NaN_is_negative = true;
     REQUIRE(
-      results() == std::vector<mp_integer>{
-                     neg, neg, neg, neg, neg, neg1, neg, pos, neg, neg, neg});
+      results() ==
+      std::vector<mp_integer>{n, n, n, n, n, n, n, p, neg, neg, neg});
   }
 
-  SECTION("Arm: the sign of a NaN operand propagates, the default is positive")
+  SECTION("Arm: a NaN operand propagates, the default NaN is positive")
   {
-    config.ansi_c.NaN_operand_sign_propagates = true;
+    config.ansi_c.NaN_operand_propagates = true;
+    config.ansi_c.default_NaN_is_negative = false;
+    REQUIRE(
+      results() ==
+      std::vector<mp_integer>{n, n, n, n, n, n, n, p, pos, pos, pos});
+  }
+
+  SECTION("RISC-V: every NaN result is the default NaN")
+  {
+    config.ansi_c.NaN_operand_propagates = false;
     config.ansi_c.default_NaN_is_negative = false;
     REQUIRE(
       results() == std::vector<mp_integer>{
-                     neg, neg, neg, neg, neg, neg1, neg, pos, pos, pos, pos});
+                     pos, pos, pos, pos, pos, pos, pos, pos, pos, pos, pos});
   }
 
-  SECTION("RISC-V: every NaN result is positive")
+  config.ansi_c = saved;
+}
+
+TEST_CASE("Payload of propagated NaN operands", "[core][util][ieee_float]")
+{
+  const auto sp = ieee_float_spect::single_precision();
+  const auto dp = ieee_float_spect::double_precision();
+  const auto rm = ieee_floatt::rounding_modet::ROUND_TO_EVEN;
+
+  auto value = [&rm](const ieee_float_spect &spec, const mp_integer &bits)
   {
-    config.ansi_c.NaN_operand_sign_propagates = false;
-    config.ansi_c.default_NaN_is_negative = false;
-    REQUIRE(
-      results() == std::vector<mp_integer>{
-                     pos, pos, pos, pos, pos, pos1, pos, pos, pos, pos, pos});
+    ieee_floatt v{spec, rm};
+    v.unpack(bits);
+    return v;
+  };
+  auto converted = [](ieee_floatt v, const ieee_float_spect &spec)
+  {
+    v.change_spec(spec);
+    return v.pack();
+  };
+
+  const auto saved = config.ansi_c;
+  config.ansi_c.NaN_operand_propagates = true;
+  config.ansi_c.default_NaN_is_negative = false;
+  config.ansi_c.NaN_2_operand_rule = configt::ansi_ct::NaN_2_operand_rulet::AB;
+
+  SECTION("a signalling NaN is quieted, the payload is kept")
+  {
+    ieee_floatt r = value(sp, 0x7F800003);
+    r += value(sp, 0x3F800000);
+    REQUIRE(r.pack() == 0x7FC00003);
+    REQUIRE(value(sp, 0xFF800001).round_to_integral().pack() == 0xFFC00001);
+  }
+
+  SECTION("widening appends zeros to the fraction")
+  {
+    REQUIRE(converted(value(sp, 0xFFC00001), dp) == 0xFFF8000020000000);
+    REQUIRE(converted(value(sp, 0x7F800003), dp) == 0x7FF8000060000000);
+  }
+
+  SECTION("narrowing keeps the most significant bits of the fraction")
+  {
+    REQUIRE(converted(value(dp, 0x7FF8000000000001), sp) == 0x7FC00000);
+    REQUIRE(converted(value(dp, 0x7FF0000000000001), sp) == 0x7FC00000);
+    REQUIRE(converted(value(dp, 0xFFFFFFFFE0000000), sp) == 0xFFFFFFFF);
+  }
+
+  SECTION("without propagation, the result is the default NaN")
+  {
+    config.ansi_c.NaN_operand_propagates = false;
+    REQUIRE(converted(value(sp, 0xFFC00001), dp) == 0x7FF8000000000000);
+    REQUIRE(value(sp, 0xFF800001).round_to_integral().pack() == 0x7FC00000);
   }
 
   config.ansi_c = saved;

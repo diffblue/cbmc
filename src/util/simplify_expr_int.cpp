@@ -1994,8 +1994,9 @@ simplify_exprt::resultt<> simplify_exprt::simplify_inequality_rhs_is_constant(
     ieee_floatt const_val_converted_back=const_val_converted;
     const_val_converted_back.change_spec(
       ieee_float_spect(to_floatbv_type(expr.op0().type())));
-    // A NaN is not represented exactly: the conversions do not keep its
-    // payload, and need not keep its sign.
+    // A NaN is not represented exactly: the conversions quiet it, may drop
+    // the least significant bits of its payload, and need not keep its
+    // sign.
     if(!const_val.is_NaN() && const_val_converted_back == const_val)
     {
       auto result = expr;

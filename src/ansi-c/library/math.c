@@ -748,8 +748,8 @@ union mixf
 float nextUpf(float f)
 {
 __CPROVER_hide:;
-  // as glibc's nextupf returns, x + x for a NaN x: a quieted NaN, with the
-  // sign that the architecture gives a NaN result
+  // as glibc's nextupf returns, x + x for a NaN x: the NaN result that the
+  // architecture gives for the NaN operand x
   if (__CPROVER_isnanf(f))
     return f + f;
   else if (f == 0.0f)
@@ -799,8 +799,8 @@ union mixd
 double nextUp(double d)
 {
 __CPROVER_hide:;
-  // as glibc's nextup returns, x + x for a NaN x: a quieted NaN, with the
-  // sign that the architecture gives a NaN result
+  // as glibc's nextup returns, x + x for a NaN x: the NaN result that the
+  // architecture gives for the NaN operand x
   if (__CPROVER_isnand(d))
     return d + d;
   else if (d == 0.0)
@@ -849,8 +849,8 @@ union mixl
 long double nextUpl(long double d)
 {
 __CPROVER_hide:;
-  // as glibc's nextupl returns, x + x for a NaN x: a quieted NaN, with the
-  // sign that the architecture gives a NaN result
+  // as glibc's nextupl returns, x + x for a NaN x: the NaN result that the
+  // architecture gives for the NaN operand x
   if(__CPROVER_isnanld(d))
     return d + d;
   else if (d == 0.0)
@@ -916,8 +916,8 @@ __CPROVER_hide:;
 #pragma CPROVER check pop
   else if(__CPROVER_isnanf(f))
   {
-    // a quieted NaN, with the sign that the architecture gives a NaN
-    // result, as the square root instructions return
+    // the NaN result that the architecture gives for the NaN operand f, as
+    // the square root instructions return
     return f + f;
   }
   else if(__CPROVER_isinff(f) || f == 0.0f) // +Inf, or +-0
@@ -999,8 +999,8 @@ __CPROVER_hide:;
 #pragma CPROVER check pop
   else if(__CPROVER_isnand(f))
   {
-    // a quieted NaN, with the sign that the architecture gives a NaN
-    // result, as the square root instructions return
+    // the NaN result that the architecture gives for the NaN operand f, as
+    // the square root instructions return
     return f + f;
   }
   else if(__CPROVER_isinfd(f) || f == 0.0) // +Inf, or +-0
@@ -1082,8 +1082,8 @@ __CPROVER_hide:;
 #pragma CPROVER check pop
   else if(__CPROVER_isnanld(f))
   {
-    // a quieted NaN, with the sign that the architecture gives a NaN
-    // result, as the square root instructions return
+    // the NaN result that the architecture gives for the NaN operand f, as
+    // the square root instructions return
     return f + f;
   }
   else if(__CPROVER_isinfld(f) || f == 0.0l) // +Inf, or +-0
@@ -2264,8 +2264,8 @@ int32_t __VERIFIER_nondet_int32_t(void);
 
 double exp(double x)
 {
-  // a quieted NaN, with the sign that the architecture gives a NaN result,
-  // as glibc returns, e.g., x + x
+  // the NaN result that the architecture gives for the NaN operand x, as
+  // glibc returns, e.g., x + x
   if(__CPROVER_isnand(x))
     return x + x;
   else if(__CPROVER_isinfd(x) && !__CPROVER_signd(x))
@@ -2345,8 +2345,8 @@ int32_t __VERIFIER_nondet_int32_t(void);
 
 float expf(float x)
 {
-  // a quieted NaN, with the sign that the architecture gives a NaN result,
-  // as glibc returns, e.g., x + x
+  // the NaN result that the architecture gives for the NaN operand x, as
+  // glibc returns, e.g., x + x
   if(__CPROVER_isnanf(x))
     return x + x;
   else if(__CPROVER_isinff(x) && !__CPROVER_signf(x))
@@ -2424,8 +2424,8 @@ int32_t __VERIFIER_nondet_int32_t(void);
 
 long double expl(long double x)
 {
-  // a quieted NaN, with the sign that the architecture gives a NaN result,
-  // as glibc returns, e.g., x + x
+  // the NaN result that the architecture gives for the NaN operand x, as
+  // glibc returns, e.g., x + x
   if(__CPROVER_isnanld(x))
     return x + x;
   else if(__CPROVER_isinfld(x) && !__CPROVER_signld(x))
@@ -2506,8 +2506,8 @@ int32_t __VERIFIER_nondet_int32_t(void);
 
 double log(double x)
 {
-  // a quieted NaN, with the sign that the architecture gives a NaN result,
-  // as glibc returns, e.g., x + x
+  // the NaN result that the architecture gives for the NaN operand x, as
+  // glibc returns, e.g., x + x
   if(__CPROVER_isnand(x))
     return x + x;
   else if(__CPROVER_isinfd(x) && !__CPROVER_signd(x))
@@ -2579,8 +2579,8 @@ int32_t __VERIFIER_nondet_int32_t(void);
 
 float logf(float x)
 {
-  // a quieted NaN, with the sign that the architecture gives a NaN result,
-  // as glibc returns, e.g., x + x
+  // the NaN result that the architecture gives for the NaN operand x, as
+  // glibc returns, e.g., x + x
   if(__CPROVER_isnanf(x))
     return x + x;
   else if(__CPROVER_isinff(x) && !__CPROVER_signf(x))
@@ -2653,8 +2653,8 @@ int32_t __VERIFIER_nondet_int32_t(void);
 
 long double logl(long double x)
 {
-  // a quieted NaN, with the sign that the architecture gives a NaN result,
-  // as glibc returns, e.g., x + x
+  // the NaN result that the architecture gives for the NaN operand x, as
+  // glibc returns, e.g., x + x
   if(__CPROVER_isnanld(x))
     return x + x;
   else if(__CPROVER_isinfld(x) && !__CPROVER_signld(x))
@@ -2732,8 +2732,8 @@ int32_t __VERIFIER_nondet_int32_t(void);
 
 double log2(double x)
 {
-  // a quieted NaN, with the sign that the architecture gives a NaN result,
-  // as glibc returns, e.g., x + x
+  // the NaN result that the architecture gives for the NaN operand x, as
+  // glibc returns, e.g., x + x
   if(__CPROVER_isnand(x))
     return x + x;
   else if(__CPROVER_isinfd(x) && !__CPROVER_signd(x))
@@ -2804,8 +2804,8 @@ int32_t __VERIFIER_nondet_int32_t(void);
 
 float log2f(float x)
 {
-  // a quieted NaN, with the sign that the architecture gives a NaN result,
-  // as glibc returns, e.g., x + x
+  // the NaN result that the architecture gives for the NaN operand x, as
+  // glibc returns, e.g., x + x
   if(__CPROVER_isnanf(x))
     return x + x;
   else if(__CPROVER_isinff(x) && !__CPROVER_signf(x))
@@ -2877,8 +2877,8 @@ int32_t __VERIFIER_nondet_int32_t(void);
 
 long double log2l(long double x)
 {
-  // a quieted NaN, with the sign that the architecture gives a NaN result,
-  // as glibc returns, e.g., x + x
+  // the NaN result that the architecture gives for the NaN operand x, as
+  // glibc returns, e.g., x + x
   if(__CPROVER_isnanld(x))
     return x + x;
   else if(__CPROVER_isinfld(x) && !__CPROVER_signld(x))
@@ -2956,8 +2956,8 @@ int32_t __VERIFIER_nondet_int32_t(void);
 
 double log10(double x)
 {
-  // a quieted NaN, with the sign that the architecture gives a NaN result,
-  // as glibc returns, e.g., x + x
+  // the NaN result that the architecture gives for the NaN operand x, as
+  // glibc returns, e.g., x + x
   if(__CPROVER_isnand(x))
     return x + x;
   else if(__CPROVER_isinfd(x) && !__CPROVER_signd(x))
@@ -3031,8 +3031,8 @@ int32_t __VERIFIER_nondet_int32_t(void);
 
 float log10f(float x)
 {
-  // a quieted NaN, with the sign that the architecture gives a NaN result,
-  // as glibc returns, e.g., x + x
+  // the NaN result that the architecture gives for the NaN operand x, as
+  // glibc returns, e.g., x + x
   if(__CPROVER_isnanf(x))
     return x + x;
   else if(__CPROVER_isinff(x) && !__CPROVER_signf(x))
@@ -3106,8 +3106,8 @@ int32_t __VERIFIER_nondet_int32_t(void);
 
 long double log10l(long double x)
 {
-  // a quieted NaN, with the sign that the architecture gives a NaN result,
-  // as glibc returns, e.g., x + x
+  // the NaN result that the architecture gives for the NaN operand x, as
+  // glibc returns, e.g., x + x
   if(__CPROVER_isnanld(x))
     return x + x;
   else if(__CPROVER_isinfld(x) && !__CPROVER_signld(x))
@@ -3791,8 +3791,8 @@ double __builtin_powi(double x, int y)
   else if(isnan(x))
   {
     // as libgcc (__powidf2 and its variants) computes it: x itself for
-    // y == 1, and otherwise a product, which is a quieted NaN with the sign
-    // that the architecture gives a NaN result
+    // y == 1, and otherwise a product, which is the NaN result that the
+    // architecture gives for the NaN operand x
     return y == 1 ? x : x + x;
   }
 
@@ -3914,8 +3914,8 @@ float __builtin_powif(float x, int y)
   else if(isnanf(x))
   {
     // as libgcc (__powidf2 and its variants) computes it: x itself for
-    // y == 1, and otherwise a product, which is a quieted NaN with the sign
-    // that the architecture gives a NaN result
+    // y == 1, and otherwise a product, which is the NaN result that the
+    // architecture gives for the NaN operand x
     return y == 1 ? x : x + x;
   }
 
@@ -4032,8 +4032,8 @@ long double __builtin_powil(long double x, int y)
   else if(isnan(x))
   {
     // as libgcc (__powidf2 and its variants) computes it: x itself for
-    // y == 1, and otherwise a product, which is a quieted NaN with the sign
-    // that the architecture gives a NaN result
+    // y == 1, and otherwise a product, which is the NaN result that the
+    // architecture gives for the NaN operand x
     return y == 1 ? x : x + x;
   }
 

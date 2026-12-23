@@ -522,7 +522,7 @@ TEST_CASE("float_utils NaN sign", "[core][solvers][floatbv][float_utils]")
 
   SECTION("propagating, negative default NaN (x86)")
   {
-    config.ansi_c.NaN_operand_sign_propagates = true;
+    config.ansi_c.NaN_operand_propagates = true;
     config.ansi_c.default_NaN_is_negative = true;
     REQUIRE(possible_signs(true) == T);
     REQUIRE(possible_signs(false) == F);
@@ -530,7 +530,7 @@ TEST_CASE("float_utils NaN sign", "[core][solvers][floatbv][float_utils]")
 
   SECTION("propagating, positive default NaN (Arm)")
   {
-    config.ansi_c.NaN_operand_sign_propagates = true;
+    config.ansi_c.NaN_operand_propagates = true;
     config.ansi_c.default_NaN_is_negative = false;
     REQUIRE(possible_signs(true) == operand_only);
     std::vector<bool> default_only(8, false);
@@ -540,7 +540,7 @@ TEST_CASE("float_utils NaN sign", "[core][solvers][floatbv][float_utils]")
 
   SECTION("not propagating, positive default NaN (RISC-V)")
   {
-    config.ansi_c.NaN_operand_sign_propagates = false;
+    config.ansi_c.NaN_operand_propagates = false;
     config.ansi_c.default_NaN_is_negative = false;
     REQUIRE(possible_signs(true) == F);
     REQUIRE(possible_signs(false) == T);
@@ -548,7 +548,7 @@ TEST_CASE("float_utils NaN sign", "[core][solvers][floatbv][float_utils]")
 
   SECTION("--nan-with-nondet-sign")
   {
-    config.ansi_c.NaN_operand_sign_propagates = true;
+    config.ansi_c.NaN_operand_propagates = true;
     config.ansi_c.default_NaN_is_negative = false;
     config.ansi_c.NaN_sign_is_nondet = true;
     REQUIRE(possible_signs(true) == T);
@@ -558,11 +558,31 @@ TEST_CASE("float_utils NaN sign", "[core][solvers][floatbv][float_utils]")
   config.ansi_c = saved;
 }
 
-/// The sign of the NaN that QEMU's softfloat (pick_nan and pick_nan_muladd
-/// in fpu/softfloat-parts.c.inc) returns for \p operands under \p rule, a
-/// rule named as in QEMU (for example "s_ab" or "cab"), or nothing if no
-/// operand is a NaN.
-static std::optional<bool> reference_NaN_sign(
+/// \return \p operand, a NaN, quieted as QEMU's softfloat does
+///   (parts_silence_nan_frac in fpu/softfloat-specialize.c.inc) and
+///   converted to the format \p spec (keeping the most significant bits of
+///   the fraction)
+static mp_integer reference_quieted(
+  const ieee_float_valuet &operand,
+  const ieee_float_spect &spec)
+{
+  mp_integer fraction = operand.get_fraction();
+  const mp_integer msb = power(2, operand.spec.f - 1);
+  if(fraction < msb)
+    fraction += msb;
+  if(spec.f >= operand.spec.f)
+    fraction *= power(2, spec.f - operand.spec.f);
+  else
+    fraction /= power(2, operand.spec.f - spec.f);
+  return (operand.get_sign() ? power(2, spec.width() - 1) : mp_integer{0}) +
+         spec.max_exponent() * power(2, spec.f) + fraction;
+}
+
+/// The NaN that QEMU's softfloat (pick_nan and pick_nan_muladd in
+/// fpu/softfloat-parts.c.inc) returns for \p operands under \p rule, a rule
+/// named as in QEMU (for example "s_ab" or "cab"), or nothing if no operand
+/// is a NaN.
+static std::optional<mp_integer> reference_NaN(
   const std::string &rule,
   const std::vector<ieee_float_valuet> &operands)
 {
@@ -577,20 +597,42 @@ static std::optional<bool> reference_NaN_sign(
     {
       const auto &operand = operands[static_cast<std::size_t>(c - 'a')];
       if(is_signalling(operand))
-        return operand.get_sign();
+        return reference_quieted(operand, operand.spec);
     }
   }
   for(const char c : order)
   {
     const auto &operand = operands[static_cast<std::size_t>(c - 'a')];
     if(operand.is_NaN())
-      return operand.get_sign();
+      return reference_quieted(operand, operand.spec);
   }
   return {};
 }
 
+/// \return the encoding of \p v if it is a NaN, and nothing otherwise
+static std::optional<mp_integer> NaN_bits(const ieee_float_valuet &v)
+{
+  if(v.is_NaN())
+    return v.pack();
+  return {};
+}
+
+/// \return the value of the expression \p expr of float_bvt, the bit-vector
+///   encoding of the SMT back-ends, for constant operands
+static ieee_float_valuet evaluate(const exprt &expr)
+{
+  satcheckt satcheck{null_message_handler};
+  boolbvt boolbv{empty_namespace, satcheck, null_message_handler};
+  const symbol_exprt result{"result", expr.type()};
+  boolbv.set_to_true(equal_exprt{result, expr});
+  REQUIRE(boolbv() == decision_proceduret::resultt::D_SATISFIABLE);
+  const exprt value = boolbv.get(result);
+  REQUIRE(value.is_constant());
+  return ieee_float_valuet{to_constant_expr(value)};
+}
+
 TEST_CASE(
-  "Sign of NaN results with several NaN operands",
+  "NaN results with several NaN operands",
   "[core][solvers][floatbv][float_utils]")
 {
   using rule2t = configt::ansi_ct::NaN_2_operand_rulet;
@@ -607,39 +649,18 @@ TEST_CASE(
     return v;
   };
   // negative and positive quiet NaNs, negative and positive signalling
-  // NaNs, and numbers
+  // NaNs, with different payloads, and numbers
   const ieee_float_valuet qn = value(0xFFC00001), qp = value(0x7FC00002),
                           sn = value(0xFF800003), spos = value(0x7F800004),
                           one = value(0x3F800000), zero = value(0),
                           inf = value(0x7F800000);
   const std::vector<ieee_float_valuet> values{qn, qp, sn, spos, one, zero, inf};
+  const mp_integer default_NaN = 0xFFC00000;
 
   const auto saved = config.ansi_c;
-  config.ansi_c.NaN_operand_sign_propagates = true;
+  config.ansi_c.NaN_operand_propagates = true;
   config.ansi_c.default_NaN_is_negative = true;
   config.ansi_c.NaN_sign_is_nondet = false;
-
-  // the sign of a NaN result, or nothing for a number
-  auto sign_of = [](const ieee_float_valuet &v) -> std::optional<bool>
-  {
-    if(v.is_NaN())
-      return v.get_sign();
-    return {};
-  };
-
-  // the value of an expression of float_bvt, the bit-vector encoding of
-  // the SMT back-ends, for constant operands
-  auto evaluate = [](const exprt &expr)
-  {
-    satcheckt satcheck{null_message_handler};
-    boolbvt boolbv{empty_namespace, satcheck, null_message_handler};
-    const symbol_exprt result{"result", expr.type()};
-    boolbv.set_to_true(equal_exprt{result, expr});
-    REQUIRE(boolbv() == decision_proceduret::resultt::D_SATISFIABLE);
-    const exprt value = boolbv.get(result);
-    REQUIRE(value.is_constant());
-    return ieee_float_valuet{to_constant_expr(value)};
-  };
 
   SECTION("two operands: constant folding and the propositional encoding")
   {
@@ -693,11 +714,11 @@ TEST_CASE(
             INFO(
               "rule " << rule.second << ": " << integer2binary(a.pack(), 32)
                       << " op" << op << ' ' << integer2binary(b.pack(), 32));
-            REQUIRE(sign_of(encoded) == sign_of(folded));
-            REQUIRE(sign_of(rewritten) == sign_of(folded));
-            const auto reference = reference_NaN_sign(rule.second, {a, b});
+            REQUIRE(NaN_bits(encoded) == NaN_bits(folded));
+            REQUIRE(NaN_bits(rewritten) == NaN_bits(folded));
+            const auto reference = reference_NaN(rule.second, {a, b});
             if(reference.has_value())
-              REQUIRE(sign_of(folded) == reference);
+              REQUIRE(NaN_bits(folded) == reference);
           }
         }
       }
@@ -725,13 +746,13 @@ TEST_CASE(
       {inf_zerot::DEFAULT_NAN, "default NaN"},
       {inf_zerot::DEFAULT_NAN_IF_QUIET, "default NaN if quiet"}};
 
-    // the sign of fma(a, b, c) in the propositional and the bit-vector
-    // encoding, which must agree (constant folding does not fold fused
-    // multiply-adds)
-    auto fma_sign = [&](
-                      const ieee_float_valuet &a,
-                      const ieee_float_valuet &b,
-                      const ieee_float_valuet &c)
+    // the NaN result of fma(a, b, c) in the propositional and the
+    // bit-vector encoding, which must agree (constant folding does not fold
+    // fused multiply-adds)
+    auto fma_NaN = [&](
+                     const ieee_float_valuet &a,
+                     const ieee_float_valuet &b,
+                     const ieee_float_valuet &c)
     {
       satcheckt satcheck{null_message_handler};
       float_utilst float_utils{satcheck, sp.to_type()};
@@ -741,9 +762,9 @@ TEST_CASE(
         float_utils.build_constant(b),
         float_utils.build_constant(c));
       REQUIRE(satcheck.prop_solve() == propt::resultt::P_SATISFIABLE);
-      const auto encoded = sign_of(float_utils.get(result_bv));
+      const auto encoded = NaN_bits(float_utils.get(result_bv));
 
-      const auto rewritten = sign_of(evaluate(
+      const auto rewritten = NaN_bits(evaluate(
         float_bvt{}.fma(a.to_expr(), b.to_expr(), c.to_expr(), rm_expr, sp)));
       REQUIRE(encoded == rewritten);
       return encoded;
@@ -761,7 +782,7 @@ TEST_CASE(
           {
             for(const auto &c : fma_values)
             {
-              const auto reference = reference_NaN_sign(rule.second, {a, b, c});
+              const auto reference = reference_NaN(rule.second, {a, b, c});
               if(!reference.has_value())
                 continue;
               INFO(
@@ -769,7 +790,7 @@ TEST_CASE(
                         << integer2binary(a.pack(), 32) << ' '
                         << integer2binary(b.pack(), 32) << ' '
                         << integer2binary(c.pack(), 32));
-              REQUIRE(fma_sign(a, b, c) == reference);
+              REQUIRE(fma_NaN(a, b, c) == reference);
             }
           }
         }
@@ -779,16 +800,109 @@ TEST_CASE(
       for(const auto &c : {qn, qp, sn, spos})
       {
         const bool is_signalling = c.get_fraction() < power(2, sp.f - 1);
-        const bool default_NaN =
+        const bool is_default_NaN =
           inf_zero_rule.first == inf_zerot::DEFAULT_NAN ||
           (inf_zero_rule.first == inf_zerot::DEFAULT_NAN_IF_QUIET &&
            !is_signalling);
-        const std::optional<bool> expected =
-          default_NaN ? config.ansi_c.default_NaN_is_negative : c.get_sign();
+        const std::optional<mp_integer> expected =
+          is_default_NaN ? default_NaN : reference_quieted(c, sp);
         INFO(inf_zero_rule.second << ": " << integer2binary(c.pack(), 32));
-        REQUIRE(fma_sign(zero, inf, c) == expected);
-        REQUIRE(fma_sign(inf, zero, c) == expected);
+        REQUIRE(fma_NaN(zero, inf, c) == expected);
+        REQUIRE(fma_NaN(inf, zero, c) == expected);
       }
+    }
+  }
+
+  config.ansi_c = saved;
+}
+
+TEST_CASE(
+  "NaN results of conversions and rounding to an integral value",
+  "[core][solvers][floatbv][float_utils]")
+{
+  const auto sp = ieee_float_spect::single_precision();
+  const auto dp = ieee_float_spect::double_precision();
+  const auto hp = ieee_float_spect::half_precision();
+  const exprt rm_expr =
+    from_integer(ieee_floatt::ROUND_TO_EVEN, signedbv_typet{32});
+  auto value = [](const ieee_float_spect &spec, const mp_integer &bits)
+  {
+    ieee_float_valuet v{spec};
+    v.unpack(bits);
+    return v;
+  };
+  // quiet and signalling NaNs with payloads in the most and least
+  // significant bits
+  const std::vector<ieee_float_valuet> values{
+    value(sp, 0xFFC00001),
+    value(sp, 0x7F800003),
+    value(sp, 0x7FFFFFFF),
+    value(dp, 0x7FF8000000000001),
+    value(dp, 0x7FF0000000000001),
+    value(dp, 0xFFFFFFFFE0000000),
+    value(hp, 0x7C01)};
+
+  const auto saved = config.ansi_c;
+  config.ansi_c.NaN_sign_is_nondet = false;
+  config.ansi_c.default_NaN_is_negative = false;
+
+  for(const bool propagates : {true, false})
+  {
+    config.ansi_c.NaN_operand_propagates = propagates;
+    for(const auto &v : values)
+    {
+      for(const auto &dest : {sp, dp, hp})
+      {
+        ieee_floatt folded{v, ieee_floatt::ROUND_TO_EVEN};
+        folded.change_spec(dest);
+
+        satcheckt satcheck{null_message_handler};
+        float_utilst float_utils{satcheck, v.spec.to_type()};
+        float_utils.rounding_mode_bits.set(ieee_floatt::ROUND_TO_EVEN);
+        const bvt result_bv =
+          float_utils.conversion(float_utils.build_constant(v), dest);
+        REQUIRE(satcheck.prop_solve() == propt::resultt::P_SATISFIABLE);
+        const ieee_float_valuet encoded = float_utils.get(result_bv);
+
+        const ieee_float_valuet rewritten =
+          evaluate(float_bvt{}.conversion(v.to_expr(), rm_expr, v.spec, dest));
+
+        const mp_integer expected = propagates
+                                      ? reference_quieted(v, dest)
+                                      : ieee_float_valuet::NaN(dest).pack();
+        INFO(
+          (propagates ? "propagating: " : "not propagating: ")
+          << integer2binary(v.pack(), v.spec.width()) << " to " << dest.width()
+          << " bits");
+        REQUIRE(folded.pack() == expected);
+        REQUIRE(encoded.pack() == expected);
+        REQUIRE(rewritten.pack() == expected);
+      }
+
+      ieee_floatt folded{v, ieee_floatt::ROUND_TO_EVEN};
+      folded = folded.round_to_integral();
+
+      satcheckt satcheck{null_message_handler};
+      float_utilst float_utils{satcheck, v.spec.to_type()};
+      float_utils.rounding_mode_bits.set(ieee_floatt::ROUND_TO_EVEN);
+      const bvt result_bv =
+        float_utils.round_to_integral(float_utils.build_constant(v));
+      REQUIRE(satcheck.prop_solve() == propt::resultt::P_SATISFIABLE);
+      const ieee_float_valuet encoded = float_utils.get(result_bv);
+
+      const ieee_float_valuet rewritten =
+        evaluate(float_bvt{}.round_to_integral(v.to_expr(), rm_expr, v.spec));
+
+      const mp_integer expected = propagates
+                                    ? reference_quieted(v, v.spec)
+                                    : ieee_float_valuet::NaN(v.spec).pack();
+      INFO(
+        (propagates ? "propagating: " : "not propagating: ")
+        << "round_to_integral(" << integer2binary(v.pack(), v.spec.width())
+        << ')');
+      REQUIRE(folded.pack() == expected);
+      REQUIRE(encoded.pack() == expected);
+      REQUIRE(rewritten.pack() == expected);
     }
   }
 

@@ -178,7 +178,7 @@ TEST_CASE("Sign of NaN results by architecture", "[core][util]")
     for(const char *arch : {"i386", "x86_64", "x32"})
     {
       set_config({"--arch", arch, "--os", "linux"});
-      REQUIRE(config.ansi_c.NaN_operand_sign_propagates);
+      REQUIRE(config.ansi_c.NaN_operand_propagates);
       REQUIRE(config.ansi_c.default_NaN_is_negative);
       REQUIRE_FALSE(config.ansi_c.NaN_sign_is_nondet);
     }
@@ -187,14 +187,14 @@ TEST_CASE("Sign of NaN results by architecture", "[core][util]")
   SECTION("arm64: propagates, the default NaN is positive")
   {
     set_config({"--arch", "arm64", "--os", "linux"});
-    REQUIRE(config.ansi_c.NaN_operand_sign_propagates);
+    REQUIRE(config.ansi_c.NaN_operand_propagates);
     REQUIRE_FALSE(config.ansi_c.default_NaN_is_negative);
   }
 
   SECTION("riscv64: the canonical NaN, which is positive")
   {
     set_config({"--arch", "riscv64", "--os", "linux"});
-    REQUIRE_FALSE(config.ansi_c.NaN_operand_sign_propagates);
+    REQUIRE_FALSE(config.ansi_c.NaN_operand_propagates);
     REQUIRE_FALSE(config.ansi_c.default_NaN_is_negative);
   }
 
@@ -202,11 +202,11 @@ TEST_CASE("Sign of NaN results by architecture", "[core][util]")
   {
     config.set_arch("x86_64");
     config.set_arch("none");
-    REQUIRE(config.ansi_c.NaN_operand_sign_propagates);
+    REQUIRE(config.ansi_c.NaN_operand_propagates);
     REQUIRE_FALSE(config.ansi_c.default_NaN_is_negative);
     config.set_arch("riscv64");
     config.set_arch("arm64");
-    REQUIRE(config.ansi_c.NaN_operand_sign_propagates);
+    REQUIRE(config.ansi_c.NaN_operand_propagates);
   }
 
   SECTION("--nan-with-nondet-sign")
@@ -272,7 +272,7 @@ TEST_CASE(
   {
     set_config({"--arch", e.arch, "--os", "linux"});
     INFO(e.arch);
-    REQUIRE(config.ansi_c.NaN_operand_sign_propagates);
+    REQUIRE(config.ansi_c.NaN_operand_propagates);
     REQUIRE(config.ansi_c.NaN_2_operand_rule == e.rule2);
     REQUIRE(config.ansi_c.NaN_3_operand_rule == e.rule3);
     REQUIRE(config.ansi_c.NaN_inf_zero_rule == e.inf_zero);
@@ -283,7 +283,7 @@ TEST_CASE(
   {
     set_config({"--arch", arch, "--os", "linux"});
     INFO(arch);
-    REQUIRE_FALSE(config.ansi_c.NaN_operand_sign_propagates);
+    REQUIRE_FALSE(config.ansi_c.NaN_operand_propagates);
     REQUIRE_FALSE(config.ansi_c.default_NaN_is_negative);
   }
 

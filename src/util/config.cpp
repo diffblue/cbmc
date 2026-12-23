@@ -198,7 +198,7 @@ void configt::ansi_ct::set_arch_spec_i386()
   // there notes to be incorrect. The x87 FPU, which GCC uses for long
   // double, and for float and double on i386 unless -mfpmath=sse is given,
   // returns the NaN with the larger significand, which is not modelled.
-  NaN_operand_sign_propagates = true;
+  NaN_operand_propagates = true;
   default_NaN_is_negative = true;
   NaN_2_operand_rule = NaN_2_operand_rulet::AB;
   NaN_3_operand_rule = NaN_3_operand_rulet::ABC;
@@ -241,7 +241,7 @@ void configt::ansi_ct::set_arch_spec_x86_64()
   NULL_is_zero=true;
 
   // as on i386
-  NaN_operand_sign_propagates = true;
+  NaN_operand_propagates = true;
   default_NaN_is_negative = true;
   NaN_2_operand_rule = NaN_2_operand_rulet::AB;
   NaN_3_operand_rule = NaN_3_operand_rulet::ABC;
@@ -300,7 +300,7 @@ void configt::ansi_ct::set_arch_spec_power(const irep_idt &subarch)
   // fused multiply-add the first NaN of a, c and b; 0 * inf + c returns c;
   // the default NaN is positive (QEMU, ppc_cpu_reset_hold in
   // target/ppc/cpu_init.c).
-  NaN_operand_sign_propagates = true;
+  NaN_operand_propagates = true;
   default_NaN_is_negative = false;
   NaN_2_operand_rule = NaN_2_operand_rulet::AB;
   NaN_3_operand_rule = NaN_3_operand_rulet::ACB;
@@ -383,7 +383,7 @@ void configt::ansi_ct::set_arch_spec_arm(const irep_idt &subarch)
   // FPProcessNaNs, FPProcessNaNs3 and FPMulAdd; QEMU,
   // arm_set_default_fp_behaviours in target/arm/tcg/vfp_helper.c). AArch32
   // Advanced SIMD instructions, however, always produce the default NaN.
-  NaN_operand_sign_propagates = true;
+  NaN_operand_propagates = true;
   default_NaN_is_negative = false;
   NaN_2_operand_rule = NaN_2_operand_rulet::S_AB;
   NaN_3_operand_rule = NaN_3_operand_rulet::S_CAB;
@@ -434,7 +434,7 @@ void configt::ansi_ct::set_arch_spec_alpha()
   // 4.7.10.4; QEMU, target/alpha/cpu.c). Alpha has no fused multiply-add
   // instruction; the rule for it is that of computing (a * b) + c with the
   // rule above, which C library implementations do for NaN operands.
-  NaN_operand_sign_propagates = true;
+  NaN_operand_propagates = true;
   default_NaN_is_negative = false;
   NaN_2_operand_rule = NaN_2_operand_rulet::BA;
   NaN_3_operand_rule = NaN_3_operand_rulet::CBA;
@@ -496,7 +496,7 @@ void configt::ansi_ct::set_arch_spec_mips(const irep_idt &subarch)
   // target/mips/fpu_helper.h). The operand rules are QEMU's for this mode,
   // which does not use them. The legacy encoding, in which a set most
   // significant fraction bit makes a NaN signalling, is not modelled.
-  NaN_operand_sign_propagates = false;
+  NaN_operand_propagates = false;
   default_NaN_is_negative = false;
   NaN_2_operand_rule = NaN_2_operand_rulet::S_AB;
   NaN_3_operand_rule = NaN_3_operand_rulet::S_ABC;
@@ -539,7 +539,7 @@ void configt::ansi_ct::set_arch_spec_riscv64()
   // Every NaN result is the canonical NaN, which is positive (RISC-V
   // unprivileged ISA, F extension, "NaN Generation and Propagation"; QEMU,
   // target/riscv/cpu.c); the operand rules are not used.
-  NaN_operand_sign_propagates = false;
+  NaN_operand_propagates = false;
   default_NaN_is_negative = false;
   NaN_2_operand_rule = NaN_2_operand_rulet::AB;
   NaN_3_operand_rule = NaN_3_operand_rulet::ABC;
@@ -577,7 +577,7 @@ void configt::ansi_ct::set_arch_spec_s390()
   // Propagates, a signalling NaN operand first, then a, b (and c for a
   // fused multiply-add); 0 * inf + c returns the default NaN, which is
   // positive (QEMU, s390_cpu_reset_hold in target/s390x/cpu.c).
-  NaN_operand_sign_propagates = true;
+  NaN_operand_propagates = true;
   default_NaN_is_negative = false;
   NaN_2_operand_rule = NaN_2_operand_rulet::S_AB;
   NaN_3_operand_rule = NaN_3_operand_rulet::S_ABC;
@@ -614,7 +614,7 @@ void configt::ansi_ct::set_arch_spec_s390x()
   NULL_is_zero=true;
 
   // as on s390
-  NaN_operand_sign_propagates = true;
+  NaN_operand_propagates = true;
   default_NaN_is_negative = false;
   NaN_2_operand_rule = NaN_2_operand_rulet::S_AB;
   NaN_3_operand_rule = NaN_3_operand_rulet::S_ABC;
@@ -663,7 +663,7 @@ void configt::ansi_ct::set_arch_spec_sparc(const irep_idt &subarch)
   // Propagates, a signalling NaN operand first, then b and a, and for a
   // fused multiply-add c, b and a; 0 * inf + c returns c; the default NaN is
   // positive (QEMU, sparc_cpu_realizefn in target/sparc/cpu.c).
-  NaN_operand_sign_propagates = true;
+  NaN_operand_propagates = true;
   default_NaN_is_negative = false;
   NaN_2_operand_rule = NaN_2_operand_rulet::S_BA;
   NaN_3_operand_rule = NaN_3_operand_rulet::S_CBA;
@@ -704,7 +704,7 @@ void configt::ansi_ct::set_arch_spec_ia64()
 
   // Not verified (QEMU has no such target): the IEEE 754-2019 (6.2.3)
   // recommendation, in the order of the operands.
-  NaN_operand_sign_propagates = true;
+  NaN_operand_propagates = true;
   default_NaN_is_negative = false;
   NaN_2_operand_rule = NaN_2_operand_rulet::AB;
   NaN_3_operand_rule = NaN_3_operand_rulet::ABC;
@@ -747,7 +747,7 @@ void configt::ansi_ct::set_arch_spec_x32()
   NULL_is_zero=true;
 
   // as on i386
-  NaN_operand_sign_propagates = true;
+  NaN_operand_propagates = true;
   default_NaN_is_negative = true;
   NaN_2_operand_rule = NaN_2_operand_rulet::AB;
   NaN_3_operand_rule = NaN_3_operand_rulet::ABC;
@@ -803,7 +803,7 @@ void configt::ansi_ct::set_arch_spec_v850()
 
   // Not verified (QEMU has no such target): the IEEE 754-2019 (6.2.3)
   // recommendation, in the order of the operands.
-  NaN_operand_sign_propagates = true;
+  NaN_operand_propagates = true;
   default_NaN_is_negative = false;
   NaN_2_operand_rule = NaN_2_operand_rulet::AB;
   NaN_3_operand_rule = NaN_3_operand_rulet::ABC;
@@ -828,7 +828,7 @@ void configt::ansi_ct::set_arch_spec_hppa()
   // returns c; the default NaN is positive (QEMU, HELPER(loaded_fr0) in
   // target/hppa/fpu_helper.c). HPPA's NaN encoding, in which a set most
   // significant fraction bit makes a NaN signalling, is not modelled.
-  NaN_operand_sign_propagates = true;
+  NaN_operand_propagates = true;
   default_NaN_is_negative = false;
   NaN_2_operand_rule = NaN_2_operand_rulet::S_AB;
   NaN_3_operand_rule = NaN_3_operand_rulet::ABC;
@@ -868,7 +868,7 @@ void configt::ansi_ct::set_arch_spec_sh4()
   // Every NaN result is the default NaN, which is positive (QEMU,
   // superh_cpu_reset_hold in target/sh4/cpu.c); the operand rules are not
   // used.
-  NaN_operand_sign_propagates = false;
+  NaN_operand_propagates = false;
   default_NaN_is_negative = false;
   NaN_2_operand_rule = NaN_2_operand_rulet::AB;
   NaN_3_operand_rule = NaN_3_operand_rulet::ABC;
@@ -909,7 +909,7 @@ void configt::ansi_ct::set_arch_spec_loongarch64()
   // Propagates, a signalling NaN operand first, then a and b, and for a
   // fused multiply-add c, a and b; 0 * inf + c returns c; the default NaN is
   // positive (QEMU, restore_fp_status in target/loongarch/tcg/fpu_helper.c).
-  NaN_operand_sign_propagates = true;
+  NaN_operand_propagates = true;
   default_NaN_is_negative = false;
   NaN_2_operand_rule = NaN_2_operand_rulet::S_AB;
   NaN_3_operand_rule = NaN_3_operand_rulet::S_CAB;
@@ -952,7 +952,7 @@ void configt::ansi_ct::set_arch_spec_emscripten()
   // --nan-with-nondet-sign does for other architectures. The other members
   // are not used then.
   NaN_sign_is_nondet = true;
-  NaN_operand_sign_propagates = true;
+  NaN_operand_propagates = true;
   default_NaN_is_negative = false;
   NaN_2_operand_rule = NaN_2_operand_rulet::AB;
   NaN_3_operand_rule = NaN_3_operand_rulet::ABC;
@@ -1075,7 +1075,7 @@ void configt::set_arch(const irep_idt &arch)
     ansi_c.set_argument_evaluation_order();
     // the IEEE 754-2019 (6.2.3) recommendation, in the order of the
     // operands
-    ansi_c.NaN_operand_sign_propagates = true;
+    ansi_c.NaN_operand_propagates = true;
     ansi_c.default_NaN_is_negative = false;
     ansi_c.NaN_2_operand_rule = ansi_ct::NaN_2_operand_rulet::AB;
     ansi_c.NaN_3_operand_rule = ansi_ct::NaN_3_operand_rulet::ABC;

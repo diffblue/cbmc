@@ -89,20 +89,22 @@ The rounding mode is stored in the (thread local) variable
 `__CPROVER_rounding_mode`, but users are strongly advised not to use
 this directly.
 
-### Sign of NaN Results
+### Sign and Payload of NaN Results
 
 IEEE 754 does not specify the sign of a NaN that an arithmetic operation
-or a conversion returns; only negation, `fabs` and `copysign` set the
-sign bit of a NaN, as of any other value. Platforms differ: on x86, a
-NaN result takes the sign of a NaN operand, and invalid operations such
-as `0.0 / 0.0`, `inf - inf` or `sqrt(-1.0)` return a negative NaN. On
-Arm, a NaN result takes the sign of a NaN operand as well, but invalid
-operations return a positive NaN. On RISC-V, every NaN result is
-positive. By default, CPROVER follows the architecture selected with
-`--arch` (the one CPROVER runs on, unless specified otherwise).
+or a conversion returns, and only recommends that the result propagates
+the payload (the fraction bits) of a NaN operand; only negation, `fabs`
+and `copysign` set the sign bit of a NaN, as of any other value, and
+keep its payload. Platforms differ: on x86, a NaN result is a NaN
+operand, quieted if it is signalling, and invalid operations such as
+`0.0 / 0.0`, `inf - inf` or `sqrt(-1.0)` return a negative NaN. On Arm,
+a NaN result propagates a NaN operand as well, but invalid operations
+return a positive NaN. On RISC-V, every NaN result is the positive
+canonical NaN. By default, CPROVER follows the architecture selected
+with `--arch` (the one CPROVER runs on, unless specified otherwise).
 
 When several operands are NaNs, the architecture's rule chooses the
-one whose sign the result takes. CPROVER models these rules after the
+one that the result propagates. CPROVER models these rules after the
 vendor manuals and the per-target settings of QEMU (see the
 `set_arch_spec_*` functions in `src/util/config.cpp` for the sources);
 `fma(a, b, c)` computes `a * b + c`:
@@ -140,21 +142,29 @@ the initializer of `static double d = 0.0 / 0.0;`, also on x86), or
 move negations across other operations. The option
 `--nan-with-nondet-sign` makes the sign of every NaN result of an
 arithmetic operation or conversion nondeterministic, which covers all
-of these cases. For WebAssembly, whose specification makes this sign
-nondeterministic, this is the default.
+of these cases as far as the sign is concerned. For WebAssembly, whose
+specification makes this sign nondeterministic, this is the default.
 
-Rounding to an integral value (as `rint` does) keeps the payload of a
-NaN operand. Otherwise, the payload of a NaN result is that of the
-default NaN, a quiet NaN with no further payload bits set, whereas
-hardware usually propagates the payload of a NaN operand.
+A NaN result that propagates a NaN operand keeps its sign and payload,
+and quiets it if it is signalling by setting the most significant
+fraction bit. A conversion keeps the most significant bits of the
+payload: converting to a wider format appends zeros to the fraction, and
+converting to a narrower one drops its least significant bits. The
+default NaN is a quiet NaN with no further payload bits set. With
+`--nan-with-nondet-sign`, the payload still follows the rules above, as
+IEEE 754 recommends propagating it; when a compiler swaps the operands
+of an operation with two NaN operands, the payload of the result
+changes as well, which the option does not cover.
 
 The SMT-LIB floating-point theory, which CPROVER uses with `--fpa` and
 by default with some SMT solvers (such as cvc5 and Bitwuzla), has a
 single NaN without a sign or payload. With this theory, only the NaN
 results that CPROVER computes from constants before calling the solver
 follow the rules above; the solver treats the sign of all other NaNs as
-positive, and `--nan-with-nondet-sign` (or WebAssembly) has no effect on
-them, which CPROVER warns about.
+positive (#9209), and `--nan-with-nondet-sign` (or WebAssembly) has no
+effect on them, which CPROVER warns about. The payloads of these NaNs
+are not modelled either: their bit patterns, as read through a union or
+`memcpy`, may be those of any NaN (#9208).
 
 ### Math Library
 

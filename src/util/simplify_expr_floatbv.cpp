@@ -9,6 +9,8 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "simplify_expr_class.h"
 
 #include "arith_tools.h"
+#include "bitvector_expr.h"
+#include "bitvector_types.h"
 #include "c_types.h"
 #include "config.h"
 #include "expr_util.h"
@@ -19,6 +21,8 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "simplify_expr.h"
 #include "simplify_utils.h"
 #include "std_expr.h"
+
+#include <optional>
 
 simplify_exprt::resultt<>
 simplify_exprt::simplify_isinf(const unary_exprt &expr)
@@ -303,6 +307,37 @@ simplify_exprt::simplify_floatbv_typecast(const floatbv_typecast_exprt &expr)
   return unchanged(expr);
 }
 
+/// \return an expression for \p x / 1, which is \p x unless \p x is a NaN: the
+///   division then returns the NaN result that constant folding and the
+///   solver encodings choose for a single NaN operand (see NaN_result in
+///   ieee_float.cpp), \p x quieted or the default NaN; nothing if this NaN
+///   result is nondeterministic. Unlike the division, the result is cheap
+///   to encode.
+static std::optional<exprt> division_by_one(const exprt &x)
+{
+  if(config.ansi_c.NaN_sign_is_nondet)
+    return {};
+
+  const floatbv_typet &type = to_floatbv_type(x.type());
+  const ieee_float_spect spec{type};
+  exprt NaN_result;
+  if(config.ansi_c.NaN_operand_propagates)
+  {
+    // quieted: the most significant fraction bit is set
+    const bv_typet bv_type{spec.width()};
+    NaN_result = typecast_exprt{
+      bitor_exprt{
+        typecast_exprt{x, bv_type},
+        constant_exprt{
+          integer2bvrep(power(2, spec.f - 1), spec.width()), bv_type}},
+      type};
+  }
+  else
+    NaN_result = ieee_float_valuet::default_NaN(spec).to_expr();
+
+  return if_exprt{isnan_exprt{x}, std::move(NaN_result), x};
+}
+
 simplify_exprt::resultt<>
 simplify_exprt::simplify_floatbv_op(const ieee_float_op_exprt &expr)
 {
@@ -362,15 +397,14 @@ simplify_exprt::simplify_floatbv_op(const ieee_float_op_exprt &expr)
     }
   }
 
-  // division by one? Exact for all rounding modes. If op0 is a NaN, the
-  // result has its sign only if the sign of a NaN operand propagates.
+  // division by one? Exact for all rounding modes.
   if(
     expr.id() == ID_floatbv_div && op1.is_constant() &&
-    ieee_float_valuet{to_constant_expr(op1)} == 1 &&
-    config.ansi_c.NaN_operand_sign_propagates &&
-    !config.ansi_c.NaN_sign_is_nondet)
+    ieee_float_valuet{to_constant_expr(op1)} == 1)
   {
-    return op0;
+    auto result = division_by_one(op0);
+    if(result.has_value())
+      return std::move(*result);
   }
 
   return unchanged(expr);

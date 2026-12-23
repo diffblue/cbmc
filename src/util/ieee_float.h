@@ -199,6 +199,12 @@ public:
     return c;
   }
 
+  /// \return the NaN in format \p _spec that arithmetic operations and
+  ///   conversions return on the configured architecture
+  ///   (configt::ansi_ct) when they do not propagate a NaN operand, e.g.,
+  ///   for 0/0. This can differ from \ref NaN.
+  static ieee_float_valuet default_NaN(const ieee_float_spect &_spec);
+
   static ieee_float_valuet plus_infinity(const ieee_float_spect &_spec)
   {
     ieee_float_valuet c(_spec);

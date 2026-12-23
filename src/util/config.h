@@ -227,28 +227,30 @@ public:
 
     ieee_floatt::rounding_modet rounding_mode;
 
-    // The sign of a NaN result of an arithmetic operation or conversion,
-    // which IEEE 754-2019 (6.3) leaves unspecified. The bit operations
-    // negate, abs and copysign are not affected: they set the sign bit of a
-    // NaN as of any other value. The set_arch_spec_* functions set the
-    // members below as on the architecture, following the per-target
-    // settings of QEMU's softfloat (float_status, see
-    // include/fpu/softfloat-types.h in QEMU).
+    // The sign and the payload of a NaN result of an arithmetic operation or
+    // conversion, which IEEE 754-2019 (6.2.3, 6.3) leaves unspecified. The
+    // bit operations negate, abs and copysign are not affected: they set the
+    // sign bit of a NaN as of any other value, and keep the payload. The
+    // set_arch_spec_* functions set the members below as on the
+    // architecture, following the per-target settings of QEMU's softfloat
+    // (float_status, see include/fpu/softfloat-types.h in QEMU).
 
-    /// Whether a NaN result of an operation with a NaN operand takes the sign
-    /// of that operand, as IEEE 754-2019 (6.2.3) recommends; when several
-    /// operands are NaNs, \ref NaN_2_operand_rule, \ref NaN_3_operand_rule
-    /// and \ref NaN_inf_zero_rule choose the operand. If false (QEMU's
+    /// Whether a NaN result of an operation with a NaN operand is that
+    /// operand, quieted if it is signalling, with its sign and payload, as
+    /// IEEE 754-2019 (6.2.3) recommends; a conversion keeps the most
+    /// significant bits of the payload. When several operands are NaNs,
+    /// \ref NaN_2_operand_rule, \ref NaN_3_operand_rule and
+    /// \ref NaN_inf_zero_rule choose the operand. If false (QEMU's
     /// default_nan_mode), and when no operand is a NaN (an invalid operation,
-    /// such as 0/0), the result has the sign of the default NaN.
-    bool NaN_operand_sign_propagates = true;
+    /// such as 0/0), the result is the default NaN.
+    bool NaN_operand_propagates = true;
 
     /// Whether the default NaN is negative.
     bool default_NaN_is_negative = false;
 
     /// Which NaN operand of an operation with two operands a and b (in the
-    /// order of the operands of the expression) a NaN result takes the sign
-    /// of, mirroring QEMU's Float2NaNPropRule. With the S_ variants, a
+    /// order of the operands of the expression) a NaN result propagates,
+    /// mirroring QEMU's Float2NaNPropRule. With the S_ variants, a
     /// signalling NaN operand (one whose most significant fraction bit is
     /// clear, as IEEE 754-2008 specifies) takes precedence over a quiet one.
     enum class NaN_2_operand_rulet
@@ -296,7 +298,7 @@ public:
     NaN_inf_zero_rulet NaN_inf_zero_rule = NaN_inf_zero_rulet::INPUT_NAN;
 
     /// The order in which the NaN operands of an operation are considered
-    /// for the sign of a NaN result, see \ref NaN_operand_precedence.
+    /// for a NaN result, see \ref NaN_operand_precedence.
     struct NaN_operand_precedencet
     {
       /// whether a signalling NaN operand takes precedence over quiet ones
@@ -307,17 +309,17 @@ public:
 
     /// \param number_of_operands: the number of floating-point operands of
     ///   the operation: 1, 2, or 3 for a fused multiply-add
-    /// \return the order in which a NaN result takes the sign of a NaN
-    ///   operand, as \ref NaN_2_operand_rule or \ref NaN_3_operand_rule
-    ///   specify; the solver encodings and constant folding (ieee_floatt)
-    ///   implement it
+    /// \return the order in which a NaN result propagates a NaN operand, as
+    ///   \ref NaN_2_operand_rule or \ref NaN_3_operand_rule specify; the
+    ///   solver encodings and constant folding (ieee_floatt) implement it
     NaN_operand_precedencet
     NaN_operand_precedence(std::size_t number_of_operands) const;
 
     /// Whether the sign of every NaN result of an arithmetic operation or
     /// conversion is nondeterministic, which holds for any IEEE 754
     /// platform, and also covers compilers that swap the operands of
-    /// commutative operations. This takes precedence over the members above.
+    /// commutative operations. This takes precedence over the members above
+    /// for the sign, but not for the payload.
     /// configt::set_arch sets it if --nan-with-nondet-sign is given (see
     /// \ref NaN_sign_is_nondet_requested), or if the architecture
     /// (WebAssembly) makes the sign nondeterministic.
