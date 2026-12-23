@@ -294,3 +294,52 @@ __gcc_v4hi __builtin_ia32_vec_init_v4hi(short e0, short e1, short e2, short e3)
 {
   return (__gcc_v4hi){e0, e1, e2, e3};
 }
+
+/* FUNCTION: __CPROVER_builtin_object_size */
+
+__CPROVER_size_t __VERIFIER_nondet___CPROVER_size_t(void);
+
+// An answer that GCC or Clang may give to __builtin_object_size(p, type) or
+// __builtin_dynamic_object_size(p, type) for p == (char *)base + offset,
+// where the C front end has no exact answer (see
+// src/ansi-c/c_typecheck_compile_time_builtins.cpp).  It is constrained only
+// by bounds that all measured compilers respect: for type 0 "don't know" or
+// at least the remaining bytes, for types 2 and 3 at most the remaining
+// bytes, and for type 1, where subobject_end (relative to base) is not
+// (size_t)-1, "don't know" or at least the remaining bytes of the subobject.
+// Pointers that are not within an object get any answer.
+__CPROVER_size_t __CPROVER_builtin_object_size(
+  const void *base,
+  __CPROVER_size_t offset,
+  __CPROVER_size_t subobject_end,
+  int type)
+{
+__CPROVER_HIDE:;
+  __CPROVER_size_t answer = __VERIFIER_nondet___CPROVER_size_t();
+#pragma CPROVER check push
+#pragma CPROVER check disable "pointer-primitive"
+#pragma CPROVER check disable "unsigned-overflow"
+#pragma CPROVER check disable "conversion"
+  if(base != 0 && !__CPROVER_is_invalid_pointer(base))
+  {
+    __CPROVER_size_t size = __CPROVER_OBJECT_SIZE(base);
+    __CPROVER_size_t position = __CPROVER_POINTER_OFFSET(base) + offset;
+    if(position <= size)
+    {
+      __CPROVER_size_t remaining = size - position;
+      if(type == 0)
+        __CPROVER_assume(answer == (__CPROVER_size_t)-1 || answer >= remaining);
+      else if(type == 2 || type == 3)
+        __CPROVER_assume(answer <= remaining);
+      else if(
+        type == 1 && subobject_end != (__CPROVER_size_t)-1 &&
+        offset <= subobject_end)
+      {
+        __CPROVER_assume(
+          answer == (__CPROVER_size_t)-1 || answer >= subobject_end - offset);
+      }
+    }
+  }
+#pragma CPROVER check pop
+  return answer;
+}
