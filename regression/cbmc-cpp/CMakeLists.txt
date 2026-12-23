@@ -55,15 +55,7 @@ else()
   list(APPEND gcc_only -X libstdcxx -X libstdcxx12 -X libstdcxx13 -X libstdcxx16)
 endif()
 
-# On GCC < 13, system header processing leaves more incomplete template
-# symbols that cause --validate-goto-model to crash. Run validation
-# only on GCC 13+ where headers are well-supported.
-if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND
-   CMAKE_CXX_COMPILER_VERSION VERSION_LESS "13")
-  set(cbmc_cmd "$<TARGET_FILE:cbmc>")
-else()
-  set(cbmc_cmd "$<TARGET_FILE:cbmc> --validate-goto-model --validate-ssa-equation")
-endif()
+set(cbmc_cmd "$<TARGET_FILE:cbmc> --validate-goto-model --validate-ssa-equation")
 
 # A per-test timeout (-t) so that a single hanging test fails with
 # [TIMEOUT] and its name instead of exhausting the whole suite's TIMEOUT
@@ -80,15 +72,13 @@ add_test_pl_profile("cbmc-cpp" "${cbmc_cmd}" -T THOROUGH ${cbmc_cpp_flags})
 add_test_pl_profile("cbmc-cpp" "${cbmc_cmd}" -F FUTURE ${cbmc_cpp_flags})
 add_test_pl_profile("cbmc-cpp" "${cbmc_cmd}" -K KNOWNBUG ${cbmc_cpp_flags})
 
-# libc++ tests run without --validate-goto-model because system header
-# processing may leave missing symbols in the goto model.
-# Only enable if clang and libc++ headers are available.
+# The tests of libc++ (tagged `libcxx') need clang and the libc++ headers.
 find_program(CLANG_FOUND clang)
 find_path(LIBCXX_FOUND "vector" PATHS /usr/include/c++/v1 /usr/lib/llvm-18/include/c++/v1 NO_DEFAULT_PATH)
 if(CLANG_FOUND AND LIBCXX_FOUND)
   add_test_pl_profile(
       "cbmc-cpp-libcxx"
-      "$<TARGET_FILE:cbmc>"
+      "${cbmc_cmd}"
       -C CORE
       -I libcxx
       ${gcc_only}

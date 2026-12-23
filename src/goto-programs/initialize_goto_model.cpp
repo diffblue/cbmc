@@ -229,6 +229,9 @@ goto_modelt initialize_goto_model(
   {
     goto_model_validation_optionst goto_model_validation_options{
       goto_model_validation_optionst ::set_optionst::all_false};
+    // goto_convert creates a function-map entry, possibly without body, for
+    // every function the program calls or takes the address of
+    goto_model_validation_options.check_called_functions = true;
 
     goto_model.validate(
       validation_modet::INVARIANT, goto_model_validation_options);

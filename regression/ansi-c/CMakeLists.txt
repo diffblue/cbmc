@@ -9,7 +9,7 @@ elseif("${CMAKE_SYSTEM_NAME}" STREQUAL "Darwin")
 
     add_test_pl_profile(
         "ansi-c-c++-front-end"
-        "$<TARGET_FILE:goto-cc> -xc++ -D_Bool=bool"
+        "$<TARGET_FILE:goto-cc> -xc++ -D_Bool=bool --validate-goto-model"
         "-C;-I;test-c++-front-end;-s;c++-front-end"
         "CORE"
     )
@@ -45,7 +45,7 @@ else()
 
     add_test_pl_profile(
         "ansi-c-c++-front-end"
-        "$<TARGET_FILE:goto-cc> -xc++ -D_Bool=bool"
+        "$<TARGET_FILE:goto-cc> -xc++ -D_Bool=bool --validate-goto-model"
         "-C;-I;test-c++-front-end;-s;c++-front-end"
         "CORE"
     )

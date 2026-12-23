@@ -1,0 +1,13 @@
+CORE
+main.c
+--validate-goto-model
+^EXIT=0$
+^SIGNAL=0$
+--
+^Invariant check failed
+^warning: ignoring
+--
+goto-cc validates the goto binary it writes, which need not contain the
+functions that other object files or the CPROVER library define, here f and
+g: the check that every function that is called, or whose address is taken,
+is in the function map does not apply to it.

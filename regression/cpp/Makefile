@@ -18,9 +18,9 @@ else
 endif
 
 test:
-	@../test.pl -e -p -c $(exe) $(excluded_tests)
+	@../test.pl -e -p -c "$(exe) --validate-goto-model" $(excluded_tests)
 tests.log: ../test.pl
-	@../test.pl -e -p -c $(exe) $(excluded_tests)
+	@../test.pl -e -p -c "$(exe) --validate-goto-model" $(excluded_tests)
 
 clean:
 	find . -name '*.out' -execdir $(RM) '{}' \;

@@ -6,5 +6,5 @@ else()
 endif()
 
 add_test_pl_tests(
-    "$<TARGET_FILE:goto-cc>" ${gcc_only}
+    "$<TARGET_FILE:goto-cc> --validate-goto-model" ${gcc_only}
 )
