@@ -1,7 +1,5 @@
 name: Build and Test the Rust API
 on:
-  push:
-    branches: [ develop ]
   pull_request:
     branches: [ develop ]
 env:

@@ -1,7 +1,5 @@
 name: Build and Test on *BSD
 on:
-  push:
-    branches: [ develop ]
   pull_request:
     branches: [ develop ]
 
