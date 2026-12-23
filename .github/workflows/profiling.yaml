@@ -28,6 +28,12 @@ on:
   push:
     branches: [ develop ]
 
+# Cancel the runs of a pull request that a newer push to it supersedes.
+# Runs on the default branch are never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   # ── PR job: differential profiling (base vs PR) ──────────────────────
   profile-pr:
