@@ -9,6 +9,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "simplify_utils.h"
 
 #include "arith_tools.h"
+#include "bitvector_types.h"
 #include "c_types.h"
 #include "config.h"
 #include "endianness_map.h"
@@ -190,6 +191,22 @@ bool sort_and_join(exprt &expr)
 bool join_operands(exprt &expr)
 {
   return sort_and_join(expr, false);
+}
+
+bool is_bit_reinterpretation(const typet &from, const typet &to)
+{
+  if(from == to)
+    return true;
+
+  const auto is_integer_or_bv = [](const typet &type)
+  {
+    return type.id() == ID_unsignedbv || type.id() == ID_signedbv ||
+           type.id() == ID_bv;
+  };
+
+  return is_integer_or_bv(from) && is_integer_or_bv(to) &&
+         to_bitvector_type(from).get_width() ==
+           to_bitvector_type(to).get_width();
 }
 
 std::optional<exprt> bits2expr(
