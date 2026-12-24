@@ -243,7 +243,8 @@ public:
     /// \ref NaN_2_operand_rule, \ref NaN_3_operand_rule and
     /// \ref NaN_inf_zero_rule choose the operand. If false (QEMU's
     /// default_nan_mode), and when no operand is a NaN (an invalid operation,
-    /// such as 0/0), the result is the default NaN.
+    /// such as 0/0), the result is the default NaN, with the sign of a
+    /// product if \ref invalid_product_NaN_has_product_sign holds.
     bool NaN_operand_propagates = true;
 
     /// The encoding of the default NaN, as QEMU's default_nan_pattern
@@ -260,6 +261,14 @@ public:
     /// recommends. Quieting a signalling NaN then clears this bit and sets
     /// the next one (QEMU's parts_silence_nan_frac).
     bool signalling_NaN_bit_is_one = false;
+
+    /// Whether the NaN result of an invalid multiplication or division
+    /// without NaN operands (0 * inf, 0 / 0, inf / inf), the default NaN, has
+    /// the sign that a product or quotient of numbers with the signs of the
+    /// operands has, their exclusive or, rather than the sign of the default
+    /// NaN. No architecture does this, but GCC does when it evaluates
+    /// constant expressions.
+    bool invalid_product_NaN_has_product_sign = false;
 
     /// Which NaN operand of an operation with two operands a and b (in the
     /// order of the operands of the expression) a NaN result propagates,

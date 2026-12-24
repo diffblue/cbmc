@@ -231,6 +231,34 @@ exprt float_bvt::NaN_result(
   return result;
 }
 
+exprt float_bvt::product_NaN(
+  const NaN_operandt &op1,
+  const NaN_operandt &op2,
+  const exprt &product_sign,
+  const ieee_float_spect &spec) const
+{
+  exprt result = NaN_result({op1, op2}, spec);
+
+  if(
+    !config.ansi_c.invalid_product_NaN_has_product_sign ||
+    config.ansi_c.NaN_result_is_nondet())
+  {
+    return result;
+  }
+
+  // without NaN operands, the result is the default NaN
+  exprt with_product_sign = typecast_exprt{
+    concatenation_exprt{
+      product_sign,
+      extractbits_exprt{result, 0, unsignedbv_typet{spec.width() - 1}},
+      bv_typet{spec.width()}},
+    spec.to_type()};
+  return if_exprt{
+    or_exprt{op1.is_NaN, op2.is_NaN},
+    std::move(result),
+    std::move(with_product_sign)};
+}
+
 exprt float_bvt::convert(const exprt &expr) const
 {
   if(expr.id()==ID_abs)
@@ -1132,7 +1160,8 @@ exprt float_bvt::mul(
 
   return if_exprt{
     result.NaN,
-    NaN_result({NaN_operand(src1, spec), NaN_operand(src2, spec)}, spec),
+    product_NaN(
+      NaN_operand(src1, spec), NaN_operand(src2, spec), result.sign, spec),
     rounder(result, rm, spec)};
 }
 
@@ -1247,7 +1276,8 @@ exprt float_bvt::div(
 
   return if_exprt{
     result.NaN,
-    NaN_result({NaN_operand(src1, spec), NaN_operand(src2, spec)}, spec),
+    product_NaN(
+      NaN_operand(src1, spec), NaN_operand(src2, spec), result.sign, spec),
     rounder(result, rm, spec)};
 }
 

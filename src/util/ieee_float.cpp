@@ -163,6 +163,23 @@ ieee_float_valuet ieee_float_valuet::default_NaN(const ieee_float_spect &_spec)
   return result;
 }
 
+/// Makes \p result the NaN that the invalid multiplication or division of
+/// \p result by \p other (0 * inf, 0 / 0, inf / inf) returns: the default
+/// NaN, with its sign or, if
+/// configt::ansi_ct::invalid_product_NaN_has_product_sign holds, with the
+/// sign that a product or quotient of numbers with the signs of the
+/// operands has. The solver encodings (float_utilst::product_NaN,
+/// float_bvt::product_NaN) implement the same rule.
+static void make_invalid_product_NaN(
+  ieee_float_valuet &result,
+  const ieee_float_valuet &other)
+{
+  const bool product_sign = result.get_sign() != other.get_sign();
+  make_NaN_result(result, {});
+  if(config.ansi_c.invalid_product_NaN_has_product_sign)
+    result.set_sign(product_sign);
+}
+
 mp_integer ieee_float_spect::bias() const
 {
   return power(2, e-1)-1;
@@ -1188,7 +1205,7 @@ ieee_floatt &ieee_floatt::operator/=(const ieee_floatt &other)
   // 0/0 = NaN
   if(is_zero() && other.is_zero())
   {
-    make_NaN_result(*this, {});
+    make_invalid_product_NaN(*this, other);
     return *this;
   }
 
@@ -1206,7 +1223,7 @@ ieee_floatt &ieee_floatt::operator/=(const ieee_floatt &other)
   {
     if(infinity_flag)
     {
-      make_NaN_result(*this, {});
+      make_invalid_product_NaN(*this, other);
       return *this;
     }
 
@@ -1259,7 +1276,7 @@ ieee_floatt &ieee_floatt::operator*=(const ieee_floatt &other)
     if(is_zero() || other.is_zero())
     {
       // special case Inf * 0 is NaN
-      make_NaN_result(*this, {});
+      make_invalid_product_NaN(*this, other);
       return *this;
     }
 

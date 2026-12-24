@@ -387,6 +387,46 @@ TEST_CASE("Sign and payload of NaN results", "[core][util][ieee_float]")
                      pos, pos, pos, pos, pos, pos, pos, pos, pos, pos, pos});
   }
 
+  SECTION("invalid products and quotients with the sign of a product")
+  {
+    config.ansi_c.NaN_operand_propagates = true;
+    config.ansi_c.default_NaN_pattern = 0b01000000;
+    config.ansi_c.invalid_product_NaN_has_product_sign = true;
+    // with positive zeros and infinities, as on Arm
+    REQUIRE(
+      results() ==
+      std::vector<mp_integer>{n, n, n, n, n, n, n, p, pos, pos, pos});
+
+    const ieee_floatt minus_zero = value(0x80000000);
+    const ieee_floatt minus_inf = value(0xFF800000);
+    auto product = [](ieee_floatt a, const ieee_floatt &b)
+    {
+      a *= b;
+      return a.pack();
+    };
+    auto quotient = [](ieee_floatt a, const ieee_floatt &b)
+    {
+      a /= b;
+      return a.pack();
+    };
+    auto sum = [](ieee_floatt a, const ieee_floatt &b)
+    {
+      a += b;
+      return a.pack();
+    };
+    REQUIRE(product(minus_zero, inf) == neg);
+    REQUIRE(product(zero, minus_inf) == neg);
+    REQUIRE(product(minus_inf, minus_zero) == pos);
+    REQUIRE(quotient(minus_zero, zero) == neg);
+    REQUIRE(quotient(zero, minus_zero) == neg);
+    REQUIRE(quotient(minus_zero, minus_zero) == pos);
+    REQUIRE(quotient(minus_inf, inf) == neg);
+    // NaN operands propagate with their signs and payloads
+    REQUIRE(product(negative_NaN, value(0xC0000000)) == n);
+    // sums are not affected
+    REQUIRE(sum(minus_inf, inf) == pos);
+  }
+
   config.ansi_c = saved;
 }
 

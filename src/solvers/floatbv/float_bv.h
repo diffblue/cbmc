@@ -194,6 +194,26 @@ private:
     const ieee_float_spect &spec,
     const exprt &is_default_NaN = false_exprt{}) const;
 
+  /// The NaN that a multiplication or division with the operands \p op1
+  /// and \p op2 returns in the format \p spec: the one that \ref NaN_result
+  /// chooses, but with the sign \p product_sign if no operand is a NaN
+  /// (0 * inf, 0 / 0, inf / inf) and
+  /// configt::ansi_ct::invalid_product_NaN_has_product_sign holds (and the
+  /// NaN result is not nondeterministic, see
+  /// configt::ansi_ct::NaN_result_is_nondet). This mirrors
+  /// float_utilst::product_NaN.
+  /// \param op1: the first operand
+  /// \param op2: the second operand
+  /// \param product_sign: the sign of the product or quotient of numbers
+  ///   with the signs of the operands
+  /// \param spec: the format of the result
+  /// \return the NaN result
+  exprt product_NaN(
+    const NaN_operandt &op1,
+    const NaN_operandt &op2,
+    const exprt &product_sign,
+    const ieee_float_spect &spec) const;
+
   // helpers
   static ieee_float_spect get_spec(const exprt &);
   // still biased

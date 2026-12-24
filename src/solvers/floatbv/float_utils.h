@@ -272,6 +272,23 @@ protected:
   ///   an arithmetic NaN otherwise
   bvt nondet_NaN_result(std::initializer_list<NaN_operandt> operands);
 
+  /// The NaN that a multiplication or division with the operands \p op1
+  /// and \p op2 returns: the one that \ref NaN_result chooses, but with the
+  /// sign \p product_sign if no operand is a NaN (0 * inf, 0 / 0,
+  /// inf / inf) and configt::ansi_ct::invalid_product_NaN_has_product_sign
+  /// holds (and the NaN result is not nondeterministic, see
+  /// configt::ansi_ct::NaN_result_is_nondet). Constant folding (ieee_floatt)
+  /// implements the same rule.
+  /// \param op1: the first operand
+  /// \param op2: the second operand
+  /// \param product_sign: the sign of the product or quotient of numbers
+  ///   with the signs of the operands
+  /// \return the NaN result
+  bvt product_NaN(
+    const NaN_operandt &op1,
+    const NaN_operandt &op2,
+    literalt product_sign);
+
   unbiased_floatt unpack(const bvt &);
   biased_floatt bias(const unbiased_floatt &);
 

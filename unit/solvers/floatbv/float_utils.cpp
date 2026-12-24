@@ -690,10 +690,13 @@ TEST_CASE(
   const ieee_float_valuet qn = value(0xFFC00001), qp = value(0x7FC00002),
                           sn = value(0xFF800003), spos = value(0x7F800004),
                           one = value(0x3F800000), zero = value(0),
-                          inf = value(0x7F800000);
+                          inf = value(0x7F800000),
+                          minus_zero = value(0x80000000),
+                          minus_inf = value(0xFF800000);
   // with the IEEE 754-2008 encoding, qn and qp are quiet and sn and spos
   // signalling; with HPPA's, the other way round
-  const std::vector<ieee_float_valuet> values{qn, qp, sn, spos, one, zero, inf};
+  const std::vector<ieee_float_valuet> values{
+    qn, qp, sn, spos, one, zero, inf, minus_zero, minus_inf};
 
   const auto saved = config.ansi_c;
   config.ansi_c.NaN_operand_propagates = true;
@@ -706,65 +709,85 @@ TEST_CASE(
       {rule2t::BA, "ba"},
       {rule2t::S_AB, "s_ab"},
       {rule2t::S_BA, "s_ba"}};
+    // each convention and rule, without and with the sign of a product for
+    // the NaN of an invalid multiplication or division
     for(const auto &convention : NaN_conventions)
       for(const auto &rule : rules)
-      {
-        config.ansi_c.signalling_NaN_bit_is_one =
-          convention.signalling_NaN_bit_is_one;
-        config.ansi_c.default_NaN_pattern = convention.default_NaN_pattern;
-        config.ansi_c.NaN_2_operand_rule = rule.first;
-        for(const auto &a : values)
+        for(const bool product_sign : {false, true})
         {
-          for(const auto &b : values)
+          config.ansi_c.signalling_NaN_bit_is_one =
+            convention.signalling_NaN_bit_is_one;
+          config.ansi_c.default_NaN_pattern = convention.default_NaN_pattern;
+          config.ansi_c.NaN_2_operand_rule = rule.first;
+          config.ansi_c.invalid_product_NaN_has_product_sign = product_sign;
+          for(const auto &a : values)
           {
-            for(int op = 0; op < 4; ++op)
+            for(const auto &b : values)
             {
-              // constant folding
-              ieee_floatt folded{a, ieee_floatt::ROUND_TO_EVEN};
-              const ieee_floatt other{b, ieee_floatt::ROUND_TO_EVEN};
-              if(op == 0)
-                folded += other;
-              else if(op == 1)
-                folded -= other;
-              else if(op == 2)
-                folded *= other;
-              else
-                folded /= other;
+              for(int op = 0; op < 4; ++op)
+              {
+                // constant folding
+                ieee_floatt folded{a, ieee_floatt::ROUND_TO_EVEN};
+                const ieee_floatt other{b, ieee_floatt::ROUND_TO_EVEN};
+                if(op == 0)
+                  folded += other;
+                else if(op == 1)
+                  folded -= other;
+                else if(op == 2)
+                  folded *= other;
+                else
+                  folded /= other;
 
-              // the propositional encoding
-              satcheckt satcheck{null_message_handler};
-              float_utilst float_utils{satcheck, sp.to_type()};
-              float_utils.rounding_mode_bits.set(ieee_floatt::ROUND_TO_EVEN);
-              const bvt a_bv = float_utils.build_constant(a);
-              const bvt b_bv = float_utils.build_constant(b);
-              const bvt result_bv = op == 0   ? float_utils.add(a_bv, b_bv)
-                                    : op == 1 ? float_utils.sub(a_bv, b_bv)
-                                    : op == 2 ? float_utils.mul(a_bv, b_bv)
-                                              : float_utils.div(a_bv, b_bv);
-              REQUIRE(satcheck.prop_solve() == propt::resultt::P_SATISFIABLE);
-              const ieee_float_valuet encoded = float_utils.get(result_bv);
+                // the propositional encoding
+                satcheckt satcheck{null_message_handler};
+                float_utilst float_utils{satcheck, sp.to_type()};
+                float_utils.rounding_mode_bits.set(ieee_floatt::ROUND_TO_EVEN);
+                const bvt a_bv = float_utils.build_constant(a);
+                const bvt b_bv = float_utils.build_constant(b);
+                const bvt result_bv = op == 0   ? float_utils.add(a_bv, b_bv)
+                                      : op == 1 ? float_utils.sub(a_bv, b_bv)
+                                      : op == 2 ? float_utils.mul(a_bv, b_bv)
+                                                : float_utils.div(a_bv, b_bv);
+                REQUIRE(satcheck.prop_solve() == propt::resultt::P_SATISFIABLE);
+                const ieee_float_valuet encoded = float_utils.get(result_bv);
 
-              // the bit-vector encoding
-              const float_bvt float_bv;
-              const ieee_float_valuet rewritten = evaluate(
-                op <= 1 ? float_bv.add_sub(
-                            op == 1, a.to_expr(), b.to_expr(), rm_expr, sp)
-                : op == 2
-                  ? float_bv.mul(a.to_expr(), b.to_expr(), rm_expr, sp)
-                  : float_bv.div(a.to_expr(), b.to_expr(), rm_expr, sp));
+                // the bit-vector encoding
+                const float_bvt float_bv;
+                const ieee_float_valuet rewritten = evaluate(
+                  op <= 1 ? float_bv.add_sub(
+                              op == 1, a.to_expr(), b.to_expr(), rm_expr, sp)
+                  : op == 2
+                    ? float_bv.mul(a.to_expr(), b.to_expr(), rm_expr, sp)
+                    : float_bv.div(a.to_expr(), b.to_expr(), rm_expr, sp));
 
-              INFO(
-                "rule " << rule.second << ": " << integer2binary(a.pack(), 32)
-                        << " op" << op << ' ' << integer2binary(b.pack(), 32));
-              REQUIRE(NaN_bits(encoded) == NaN_bits(folded));
-              REQUIRE(NaN_bits(rewritten) == NaN_bits(folded));
-              const auto reference = reference_NaN(rule.second, {a, b});
-              if(reference.has_value())
-                REQUIRE(NaN_bits(folded) == reference);
+                INFO(
+                  "rule " << rule.second
+                          << (product_sign ? " (product sign)" : "") << ": "
+                          << integer2binary(a.pack(), 32) << " op" << op << ' '
+                          << integer2binary(b.pack(), 32));
+                REQUIRE(NaN_bits(encoded) == NaN_bits(folded));
+                REQUIRE(NaN_bits(rewritten) == NaN_bits(folded));
+                const auto reference = reference_NaN(rule.second, {a, b});
+                if(reference.has_value())
+                  REQUIRE(NaN_bits(folded) == reference);
+                else if(folded.is_NaN())
+                {
+                  // an invalid operation: the default NaN, with the sign of a
+                  // product if that is configured
+                  const mp_integer sign_bit = power(2, 31);
+                  const bool product = op >= 2;
+                  const mp_integer expected =
+                    product && product_sign
+                      ? convention.default_NaN % sign_bit +
+                          (a.get_sign() != b.get_sign() ? sign_bit
+                                                        : mp_integer{0})
+                      : convention.default_NaN;
+                  REQUIRE(folded.pack() == expected);
+                }
+              }
             }
           }
         }
-      }
   }
 
   SECTION("fused multiply-add")

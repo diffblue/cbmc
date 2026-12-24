@@ -162,6 +162,26 @@ bvt float_utilst::nondet_NaN_result(
   return result;
 }
 
+bvt float_utilst::product_NaN(
+  const NaN_operandt &op1,
+  const NaN_operandt &op2,
+  literalt product_sign)
+{
+  bvt result = NaN_result({op1, op2});
+
+  if(
+    !config.ansi_c.invalid_product_NaN_has_product_sign ||
+    config.ansi_c.NaN_result_is_nondet())
+  {
+    return result;
+  }
+
+  // without NaN operands, the result is the default NaN
+  result.back() =
+    prop.lselect(prop.lor(op1.is_NaN, op2.is_NaN), result.back(), product_sign);
+  return result;
+}
+
 bvt float_utilst::from_signed_integer(const bvt &src)
 {
   unbiased_floatt result;
@@ -721,8 +741,10 @@ bvt float_utilst::mul(const bvt &src1, const bvt &src2)
 
   return bv_utils.select(
     result.NaN,
-    NaN_result(
-      {NaN_operand(src1, unpacked1.NaN), NaN_operand(src2, unpacked2.NaN)}),
+    product_NaN(
+      NaN_operand(src1, unpacked1.NaN),
+      NaN_operand(src2, unpacked2.NaN),
+      result.sign),
     round_and_pack(result));
 }
 
@@ -983,8 +1005,10 @@ bvt float_utilst::div(const bvt &src1, const bvt &src2)
 
   return bv_utils.select(
     result.NaN,
-    NaN_result(
-      {NaN_operand(src1, unpacked1.NaN), NaN_operand(src2, unpacked2.NaN)}),
+    product_NaN(
+      NaN_operand(src1, unpacked1.NaN),
+      NaN_operand(src2, unpacked2.NaN),
+      result.sign),
     round_and_pack(result));
 }
 
