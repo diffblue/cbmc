@@ -18,6 +18,7 @@ var classcpp__declarator__convertert =
     [ "final_identifier", "classcpp__declarator__convertert.html#aa899b1d907bd5d9eb69a05d684cc087c", null ],
     [ "final_type", "classcpp__declarator__convertert.html#a4520f98ad67316dfe263384b280cd132", null ],
     [ "is_code", "classcpp__declarator__convertert.html#a58e9f5ac40e461d53c88c5c44e964390", null ],
+    [ "is_constexpr", "classcpp__declarator__convertert.html#a4c7e9374f4b6cba238e2fc959a34db0b", null ],
     [ "is_friend", "classcpp__declarator__convertert.html#a47609582ee1e01ff7b296d2047457791", null ],
     [ "is_template", "classcpp__declarator__convertert.html#af99e85af4629e551c7e3755b1d13c381", null ],
     [ "is_template_parameter", "classcpp__declarator__convertert.html#af5d0e4383ee00baf5cc686e1ca050a0c", null ],

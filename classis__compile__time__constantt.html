@@ -127,8 +127,9 @@ Protected Attributes</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Architecturally similar to <a class="el" href="classcan__forward__propagatet.html">can_forward_propagatet</a>, but specialized for what is a constexpr, i.e., an expression that can be fully evaluated at compile time. </p>
+<p>make_constant uses it after simplification. It is not the answer of <span class="tt"><a class="el" href="gcc__builtin__headers__generic_8h.html#a6f37be974180cf1981baa1a370942a66">__builtin_constant_p</a></span>, which builtin_constant_pt and constant_expressiont (<a class="el" href="c__typecheck__compile__time__builtins_8cpp.html" title="ANSI-C Language Type Checking: __builtin_constant_p (GCC manual, &quot;OtherBuilt-in Functions Provided by...">c_typecheck_compile_time_builtins.cpp</a>) decide: those do not accept addresses of objects, and constant_expressiont evaluates the operators of C11 6.6 itself and rejects undefined evaluations. </p>
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04783">4783</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04797">4797</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a651a2db85be68bea43d22f894eea7fe3" name="a651a2db85be68bea43d22f894eea7fe3"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a651a2db85be68bea43d22f894eea7fe3">&#9670;&#160;</a></span>is_compile_time_constantt()</h2>
@@ -153,7 +154,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04786">4786</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04800">4800</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -183,7 +184,7 @@ Protected Attributes</h2></td></tr>
 
 <p>This function determines what expressions are to be propagated as "constants". </p>
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04801">4801</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04815">4815</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -212,7 +213,7 @@ Protected Attributes</h2></td></tr>
 
 <p>this function determines which reference-typed expressions are constant </p>
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04838">4838</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04852">4852</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -241,7 +242,7 @@ Protected Attributes</h2></td></tr>
 
 <p>returns true iff the expression can be considered constant </p>
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04791">4791</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04805">4805</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -266,7 +267,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04797">4797</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04811">4811</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>

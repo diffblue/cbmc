@@ -12,10 +12,10 @@
 <g id="Node000001" class="node">
 <title>Node1</title>
 <g id="a_Node000001"><a xlink:title="ANSI&#45;C Language Type Checking.">
-<polygon fill="#999999" stroke="#666666" points="1824,-210.75 1665.5,-210.75 1665.5,-164.5 1824,-164.5 1824,-210.75"/>
-<text xml:space="preserve" text-anchor="start" x="1673.5" y="-197.25" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
-<text xml:space="preserve" text-anchor="start" x="1673.5" y="-184.5" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/ansi&#45;c/c_typecheck</text>
-<text xml:space="preserve" text-anchor="middle" x="1744.75" y="-171.75" font-family="Helvetica,sans-Serif" font-size="10.00">_base.h</text>
+<polygon fill="#999999" stroke="#666666" points="1823,-210.75 1664.5,-210.75 1664.5,-164.5 1823,-164.5 1823,-210.75"/>
+<text xml:space="preserve" text-anchor="start" x="1672.5" y="-197.25" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
+<text xml:space="preserve" text-anchor="start" x="1672.5" y="-184.5" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/ansi&#45;c/c_typecheck</text>
+<text xml:space="preserve" text-anchor="middle" x="1743.75" y="-171.75" font-family="Helvetica,sans-Serif" font-size="10.00">_base.h</text>
 </a>
 </g>
 </g>
@@ -34,8 +34,8 @@
 <g id="edge1_Node000001_Node000002" class="edge">
 <title>Node1&#45;&gt;Node2</title>
 <g id="a_edge1_Node000001_Node000002"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1653.55,-181.26C1397.57,-166.2 676.35,-123.77 449.77,-110.44"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1653.32,-184.75 1663.51,-181.85 1653.73,-177.76 1653.32,-184.75"/>
+<path fill="none" stroke="#63b8ff" d="M1652.62,-181.26C1396.82,-166.2 676.13,-123.77 449.72,-110.44"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1652.38,-184.75 1662.57,-181.85 1652.79,-177.76 1652.38,-184.75"/>
 </a>
 </g>
 </g>
@@ -43,10 +43,10 @@
 <g id="Node000007" class="node">
 <title>Node7</title>
 <g id="a_Node000007"><a xlink:href="c__typecheck__base_8cpp.html" target="_top" xlink:title="ANSI&#45;C Conversion / Type Checking.">
-<polygon fill="white" stroke="#666666" points="1200,-128.5 1041.5,-128.5 1041.5,-82.25 1200,-82.25 1200,-128.5"/>
-<text xml:space="preserve" text-anchor="start" x="1049.5" y="-115" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
-<text xml:space="preserve" text-anchor="start" x="1049.5" y="-102.25" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/ansi&#45;c/c_typecheck</text>
-<text xml:space="preserve" text-anchor="middle" x="1120.75" y="-89.5" font-family="Helvetica,sans-Serif" font-size="10.00">_base.cpp</text>
+<polygon fill="white" stroke="#666666" points="1112,-128.5 953.5,-128.5 953.5,-82.25 1112,-82.25 1112,-128.5"/>
+<text xml:space="preserve" text-anchor="start" x="961.5" y="-115" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
+<text xml:space="preserve" text-anchor="start" x="961.5" y="-102.25" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/ansi&#45;c/c_typecheck</text>
+<text xml:space="preserve" text-anchor="middle" x="1032.75" y="-89.5" font-family="Helvetica,sans-Serif" font-size="10.00">_base.cpp</text>
 </a>
 </g>
 </g>
@@ -54,8 +54,8 @@
 <g id="edge6_Node000001_Node000007" class="edge">
 <title>Node1&#45;&gt;Node7</title>
 <g id="a_edge6_Node000001_Node000007"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1654.04,-180.53C1547.19,-172.49 1364.62,-156.03 1209.75,-128.5 1206.61,-127.94 1203.43,-127.34 1200.21,-126.69"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1653.67,-184.02 1663.9,-181.27 1654.19,-177.03 1653.67,-184.02"/>
+<path fill="none" stroke="#63b8ff" d="M1652.75,-182.42C1531.08,-175.81 1308.97,-160.33 1121.75,-128.5 1118.61,-127.97 1115.42,-127.38 1112.2,-126.76"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1652.53,-185.91 1662.7,-182.95 1652.9,-178.92 1652.53,-185.91"/>
 </a>
 </g>
 </g>
@@ -63,10 +63,10 @@
 <g id="Node000008" class="node">
 <title>Node8</title>
 <g id="a_Node000008"><a xlink:href="c__typecheck__code_8cpp.html" target="_top" xlink:title="C Language Type Checking.">
-<polygon fill="white" stroke="#666666" points="1377,-128.5 1218.5,-128.5 1218.5,-82.25 1377,-82.25 1377,-128.5"/>
-<text xml:space="preserve" text-anchor="start" x="1226.5" y="-115" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
-<text xml:space="preserve" text-anchor="start" x="1226.5" y="-102.25" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/ansi&#45;c/c_typecheck</text>
-<text xml:space="preserve" text-anchor="middle" x="1297.75" y="-89.5" font-family="Helvetica,sans-Serif" font-size="10.00">_code.cpp</text>
+<polygon fill="white" stroke="#666666" points="1289,-128.5 1130.5,-128.5 1130.5,-82.25 1289,-82.25 1289,-128.5"/>
+<text xml:space="preserve" text-anchor="start" x="1138.5" y="-115" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
+<text xml:space="preserve" text-anchor="start" x="1138.5" y="-102.25" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/ansi&#45;c/c_typecheck</text>
+<text xml:space="preserve" text-anchor="middle" x="1209.75" y="-89.5" font-family="Helvetica,sans-Serif" font-size="10.00">_code.cpp</text>
 </a>
 </g>
 </g>
@@ -74,19 +74,19 @@
 <g id="edge7_Node000001_Node000008" class="edge">
 <title>Node1&#45;&gt;Node8</title>
 <g id="a_edge7_Node000001_Node000008"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1653.76,-173.97C1581.18,-163.37 1477.06,-147.02 1386.75,-128.5 1383.63,-127.86 1380.46,-127.19 1377.25,-126.48"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1653.24,-177.43 1663.64,-175.41 1654.24,-170.51 1653.24,-177.43"/>
+<path fill="none" stroke="#63b8ff" d="M1652.85,-177.81C1562.57,-168.34 1420.44,-151.5 1298.75,-128.5 1295.62,-127.91 1292.44,-127.27 1289.23,-126.61"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1652.33,-181.28 1662.63,-178.83 1653.05,-174.32 1652.33,-181.28"/>
 </a>
 </g>
 </g>
 <!-- Node9 -->
 <g id="Node000009" class="node">
 <title>Node9</title>
-<g id="a_Node000009"><a xlink:href="c__typecheck__expr_8cpp.html" target="_top" xlink:title="ANSI&#45;C Language Type Checking.">
-<polygon fill="white" stroke="#666666" points="1554,-128.5 1395.5,-128.5 1395.5,-82.25 1554,-82.25 1554,-128.5"/>
-<text xml:space="preserve" text-anchor="start" x="1403.5" y="-115" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
-<text xml:space="preserve" text-anchor="start" x="1403.5" y="-102.25" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/ansi&#45;c/c_typecheck</text>
-<text xml:space="preserve" text-anchor="middle" x="1474.75" y="-89.5" font-family="Helvetica,sans-Serif" font-size="10.00">_expr.cpp</text>
+<g id="a_Node000009"><a xlink:href="c__typecheck__compile__time__builtins_8cpp.html" target="_top" xlink:title="ANSI&#45;C Language Type Checking: __builtin_constant_p (GCC manual, &quot;OtherBuilt&#45;in Functions Provided by...">
+<polygon fill="white" stroke="#666666" points="1466,-128.5 1307.5,-128.5 1307.5,-82.25 1466,-82.25 1466,-128.5"/>
+<text xml:space="preserve" text-anchor="start" x="1315.5" y="-115" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
+<text xml:space="preserve" text-anchor="start" x="1315.5" y="-102.25" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/ansi&#45;c/c_typecheck</text>
+<text xml:space="preserve" text-anchor="middle" x="1386.75" y="-89.5" font-family="Helvetica,sans-Serif" font-size="10.00">_compile_time_builtins.cpp</text>
 </a>
 </g>
 </g>
@@ -94,19 +94,19 @@
 <g id="edge8_Node000001_Node000009" class="edge">
 <title>Node1&#45;&gt;Node9</title>
 <g id="a_edge8_Node000001_Node000009"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1657.79,-160.78C1623.27,-150.52 1583.92,-138.82 1550.58,-128.91"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1656.79,-164.13 1667.37,-163.63 1658.78,-157.42 1656.79,-164.13"/>
+<path fill="none" stroke="#63b8ff" d="M1652.96,-167.64C1600.99,-156.6 1534.61,-142.2 1475.75,-128.5 1472.65,-127.78 1469.49,-127.03 1466.3,-126.28"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1652.17,-171.05 1662.68,-169.7 1653.62,-164.21 1652.17,-171.05"/>
 </a>
 </g>
 </g>
 <!-- Node10 -->
 <g id="Node000010" class="node">
 <title>Node10</title>
-<g id="a_Node000010"><a xlink:href="c__typecheck__gcc__polymorphic__builtins_8cpp.html" target="_top" xlink:title="ANSI&#45;C Language Type Checking.">
-<polygon fill="white" stroke="#666666" points="1737.38,-128.5 1572.12,-128.5 1572.12,-82.25 1737.38,-82.25 1737.38,-128.5"/>
-<text xml:space="preserve" text-anchor="start" x="1580.12" y="-115" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
-<text xml:space="preserve" text-anchor="start" x="1580.12" y="-102.25" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/ansi&#45;c/c_typecheck</text>
-<text xml:space="preserve" text-anchor="middle" x="1654.75" y="-89.5" font-family="Helvetica,sans-Serif" font-size="10.00">_gcc_polymorphic_builtins.cpp</text>
+<g id="a_Node000010"><a xlink:href="c__typecheck__expr_8cpp.html" target="_top" xlink:title="ANSI&#45;C Language Type Checking.">
+<polygon fill="white" stroke="#666666" points="1643,-128.5 1484.5,-128.5 1484.5,-82.25 1643,-82.25 1643,-128.5"/>
+<text xml:space="preserve" text-anchor="start" x="1492.5" y="-115" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
+<text xml:space="preserve" text-anchor="start" x="1492.5" y="-102.25" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/ansi&#45;c/c_typecheck</text>
+<text xml:space="preserve" text-anchor="middle" x="1563.75" y="-89.5" font-family="Helvetica,sans-Serif" font-size="10.00">_expr.cpp</text>
 </a>
 </g>
 </g>
@@ -114,19 +114,19 @@
 <g id="edge9_Node000001_Node000010" class="edge">
 <title>Node1&#45;&gt;Node10</title>
 <g id="a_edge9_Node000001_Node000010"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1711.25,-156.75C1700.9,-147.53 1689.69,-137.53 1680,-128.89"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1708.76,-159.22 1718.55,-163.26 1713.42,-154 1708.76,-159.22"/>
+<path fill="none" stroke="#63b8ff" d="M1682.77,-159.44C1660.5,-149.51 1635.57,-138.39 1614.3,-128.91"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1681.19,-162.57 1691.75,-163.44 1684.04,-156.17 1681.19,-162.57"/>
 </a>
 </g>
 </g>
 <!-- Node11 -->
 <g id="Node000011" class="node">
 <title>Node11</title>
-<g id="a_Node000011"><a xlink:href="c__typecheck__initializer_8cpp.html" target="_top" xlink:title="ANSI&#45;C Conversion / Type Checking.">
-<polygon fill="white" stroke="#666666" points="1914,-128.5 1755.5,-128.5 1755.5,-82.25 1914,-82.25 1914,-128.5"/>
-<text xml:space="preserve" text-anchor="start" x="1763.5" y="-115" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
-<text xml:space="preserve" text-anchor="start" x="1763.5" y="-102.25" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/ansi&#45;c/c_typecheck</text>
-<text xml:space="preserve" text-anchor="middle" x="1834.75" y="-89.5" font-family="Helvetica,sans-Serif" font-size="10.00">_initializer.cpp</text>
+<g id="a_Node000011"><a xlink:href="c__typecheck__gcc__polymorphic__builtins_8cpp.html" target="_top" xlink:title="ANSI&#45;C Language Type Checking.">
+<polygon fill="white" stroke="#666666" points="1826.38,-128.5 1661.12,-128.5 1661.12,-82.25 1826.38,-82.25 1826.38,-128.5"/>
+<text xml:space="preserve" text-anchor="start" x="1669.12" y="-115" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
+<text xml:space="preserve" text-anchor="start" x="1669.12" y="-102.25" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/ansi&#45;c/c_typecheck</text>
+<text xml:space="preserve" text-anchor="middle" x="1743.75" y="-89.5" font-family="Helvetica,sans-Serif" font-size="10.00">_gcc_polymorphic_builtins.cpp</text>
 </a>
 </g>
 </g>
@@ -134,19 +134,19 @@
 <g id="edge10_Node000001_Node000011" class="edge">
 <title>Node1&#45;&gt;Node11</title>
 <g id="a_edge10_Node000001_Node000011"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1778.25,-156.75C1788.6,-147.53 1799.81,-137.53 1809.5,-128.89"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1776.08,-154 1770.95,-163.26 1780.74,-159.22 1776.08,-154"/>
+<path fill="none" stroke="#63b8ff" d="M1743.75,-152.84C1743.75,-144.75 1743.75,-136.32 1743.75,-128.89"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1740.25,-152.76 1743.75,-162.76 1747.25,-152.76 1740.25,-152.76"/>
 </a>
 </g>
 </g>
 <!-- Node12 -->
 <g id="Node000012" class="node">
 <title>Node12</title>
-<g id="a_Node000012"><a xlink:href="c__typecheck__shadow__memory__builtin_8cpp.html" target="_top" xlink:title=" ">
-<polygon fill="white" stroke="#666666" points="2093.5,-128.5 1932,-128.5 1932,-82.25 2093.5,-82.25 2093.5,-128.5"/>
-<text xml:space="preserve" text-anchor="start" x="1940" y="-115" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
-<text xml:space="preserve" text-anchor="start" x="1940" y="-102.25" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/ansi&#45;c/c_typecheck</text>
-<text xml:space="preserve" text-anchor="middle" x="2012.75" y="-89.5" font-family="Helvetica,sans-Serif" font-size="10.00">_shadow_memory_builtin.cpp</text>
+<g id="a_Node000012"><a xlink:href="c__typecheck__initializer_8cpp.html" target="_top" xlink:title="ANSI&#45;C Conversion / Type Checking.">
+<polygon fill="white" stroke="#666666" points="2003,-128.5 1844.5,-128.5 1844.5,-82.25 2003,-82.25 2003,-128.5"/>
+<text xml:space="preserve" text-anchor="start" x="1852.5" y="-115" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
+<text xml:space="preserve" text-anchor="start" x="1852.5" y="-102.25" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/ansi&#45;c/c_typecheck</text>
+<text xml:space="preserve" text-anchor="middle" x="1923.75" y="-89.5" font-family="Helvetica,sans-Serif" font-size="10.00">_initializer.cpp</text>
 </a>
 </g>
 </g>
@@ -154,19 +154,19 @@
 <g id="edge11_Node000001_Node000012" class="edge">
 <title>Node1&#45;&gt;Node12</title>
 <g id="a_edge11_Node000001_Node000012"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1831.06,-160.78C1865.33,-150.52 1904.39,-138.82 1937.49,-128.91"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1830.14,-157.4 1821.57,-163.62 1832.15,-164.11 1830.14,-157.4"/>
+<path fill="none" stroke="#63b8ff" d="M1804.73,-159.44C1827,-149.51 1851.93,-138.39 1873.2,-128.91"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1803.46,-156.17 1795.75,-163.44 1806.31,-162.57 1803.46,-156.17"/>
 </a>
 </g>
 </g>
 <!-- Node13 -->
 <g id="Node000013" class="node">
 <title>Node13</title>
-<g id="a_Node000013"><a xlink:href="c__typecheck__type_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
-<polygon fill="white" stroke="#666666" points="2270,-128.5 2111.5,-128.5 2111.5,-82.25 2270,-82.25 2270,-128.5"/>
-<text xml:space="preserve" text-anchor="start" x="2119.5" y="-115" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
-<text xml:space="preserve" text-anchor="start" x="2119.5" y="-102.25" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/ansi&#45;c/c_typecheck</text>
-<text xml:space="preserve" text-anchor="middle" x="2190.75" y="-89.5" font-family="Helvetica,sans-Serif" font-size="10.00">_type.cpp</text>
+<g id="a_Node000013"><a xlink:href="c__typecheck__shadow__memory__builtin_8cpp.html" target="_top" xlink:title=" ">
+<polygon fill="white" stroke="#666666" points="2182.5,-128.5 2021,-128.5 2021,-82.25 2182.5,-82.25 2182.5,-128.5"/>
+<text xml:space="preserve" text-anchor="start" x="2029" y="-115" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
+<text xml:space="preserve" text-anchor="start" x="2029" y="-102.25" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/ansi&#45;c/c_typecheck</text>
+<text xml:space="preserve" text-anchor="middle" x="2101.75" y="-89.5" font-family="Helvetica,sans-Serif" font-size="10.00">_shadow_memory_builtin.cpp</text>
 </a>
 </g>
 </g>
@@ -174,19 +174,19 @@
 <g id="edge12_Node000001_Node000013" class="edge">
 <title>Node1&#45;&gt;Node13</title>
 <g id="a_edge12_Node000001_Node000013"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1835.75,-174.04C1908.34,-163.48 2012.46,-147.14 2102.75,-128.5 2105.53,-127.93 2108.35,-127.32 2111.19,-126.7"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1835.27,-170.57 1825.88,-175.47 1836.28,-177.5 1835.27,-170.57"/>
+<path fill="none" stroke="#63b8ff" d="M1834.52,-167.59C1886.49,-156.52 1952.87,-142.12 2011.75,-128.5 2014.73,-127.81 2017.76,-127.1 2020.82,-126.38"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1833.86,-164.15 1824.81,-169.65 1835.32,-171 1833.86,-164.15"/>
 </a>
 </g>
 </g>
 <!-- Node14 -->
 <g id="Node000014" class="node">
 <title>Node14</title>
-<g id="a_Node000014"><a xlink:href="c__typecheck__typecast_8cpp.html" target="_top" xlink:title=" ">
-<polygon fill="white" stroke="#666666" points="2447,-128.5 2288.5,-128.5 2288.5,-82.25 2447,-82.25 2447,-128.5"/>
-<text xml:space="preserve" text-anchor="start" x="2296.5" y="-115" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
-<text xml:space="preserve" text-anchor="start" x="2296.5" y="-102.25" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/ansi&#45;c/c_typecheck</text>
-<text xml:space="preserve" text-anchor="middle" x="2367.75" y="-89.5" font-family="Helvetica,sans-Serif" font-size="10.00">_typecast.cpp</text>
+<g id="a_Node000014"><a xlink:href="c__typecheck__type_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
+<polygon fill="white" stroke="#666666" points="2359,-128.5 2200.5,-128.5 2200.5,-82.25 2359,-82.25 2359,-128.5"/>
+<text xml:space="preserve" text-anchor="start" x="2208.5" y="-115" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
+<text xml:space="preserve" text-anchor="start" x="2208.5" y="-102.25" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/ansi&#45;c/c_typecheck</text>
+<text xml:space="preserve" text-anchor="middle" x="2279.75" y="-89.5" font-family="Helvetica,sans-Serif" font-size="10.00">_type.cpp</text>
 </a>
 </g>
 </g>
@@ -194,18 +194,19 @@
 <g id="edge13_Node000001_Node000014" class="edge">
 <title>Node1&#45;&gt;Node14</title>
 <g id="a_edge13_Node000001_Node000014"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1835.75,-180.49C1942.46,-172.42 2124.39,-155.96 2278.75,-128.5 2281.89,-127.94 2285.07,-127.34 2288.29,-126.69"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1835.61,-176.99 1825.9,-181.22 1836.13,-183.97 1835.61,-176.99"/>
+<path fill="none" stroke="#63b8ff" d="M1834.46,-178.01C1925.31,-168.64 2068.9,-151.83 2191.75,-128.5 2194.54,-127.97 2197.36,-127.41 2200.22,-126.82"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1834.2,-174.52 1824.6,-179.02 1834.91,-181.48 1834.2,-174.52"/>
 </a>
 </g>
 </g>
 <!-- Node15 -->
 <g id="Node000015" class="node">
 <title>Node15</title>
-<g id="a_Node000015"><a xlink:href="cpp__typecheck_8h.html" target="_top" xlink:title="C++ Language Type Checking.">
-<polygon fill="white" stroke="#666666" points="3207.5,-122.12 3040,-122.12 3040,-88.62 3207.5,-88.62 3207.5,-122.12"/>
-<text xml:space="preserve" text-anchor="start" x="3048" y="-108.62" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
-<text xml:space="preserve" text-anchor="middle" x="3123.75" y="-95.88" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_typecheck.h</text>
+<g id="a_Node000015"><a xlink:href="c__typecheck__typecast_8cpp.html" target="_top" xlink:title=" ">
+<polygon fill="white" stroke="#666666" points="2536,-128.5 2377.5,-128.5 2377.5,-82.25 2536,-82.25 2536,-128.5"/>
+<text xml:space="preserve" text-anchor="start" x="2385.5" y="-115" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
+<text xml:space="preserve" text-anchor="start" x="2385.5" y="-102.25" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/ansi&#45;c/c_typecheck</text>
+<text xml:space="preserve" text-anchor="middle" x="2456.75" y="-89.5" font-family="Helvetica,sans-Serif" font-size="10.00">_typecast.cpp</text>
 </a>
 </g>
 </g>
@@ -213,8 +214,27 @@
 <g id="edge14_Node000001_Node000015" class="edge">
 <title>Node1&#45;&gt;Node15</title>
 <g id="a_edge14_Node000001_Node000015"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1835.67,-181.33C2088.26,-166.63 2795.92,-125.45 3039.85,-111.26"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="1835.64,-177.83 1825.86,-181.9 1836.04,-184.82 1835.64,-177.83"/>
+<path fill="none" stroke="#63b8ff" d="M1834.53,-182.47C1956.49,-175.9 2179.67,-160.45 2367.75,-128.5 2370.89,-127.97 2374.08,-127.38 2377.3,-126.76"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1834.36,-178.97 1824.56,-182.99 1834.73,-185.96 1834.36,-178.97"/>
+</a>
+</g>
+</g>
+<!-- Node16 -->
+<g id="Node000016" class="node">
+<title>Node16</title>
+<g id="a_Node000016"><a xlink:href="cpp__typecheck_8h.html" target="_top" xlink:title="C++ Language Type Checking.">
+<polygon fill="white" stroke="#666666" points="3207.5,-122.12 3040,-122.12 3040,-88.62 3207.5,-88.62 3207.5,-122.12"/>
+<text xml:space="preserve" text-anchor="start" x="3048" y="-108.62" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
+<text xml:space="preserve" text-anchor="middle" x="3123.75" y="-95.88" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_typecheck.h</text>
+</a>
+</g>
+</g>
+<!-- Node1&#45;&gt;Node16 -->
+<g id="edge15_Node000001_Node000016" class="edge">
+<title>Node1&#45;&gt;Node16</title>
+<g id="a_edge15_Node000001_Node000016"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M1834.73,-181.33C2087.5,-166.63 2795.68,-125.45 3039.79,-111.26"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="1834.7,-177.83 1824.92,-181.91 1835.1,-184.82 1834.7,-177.83"/>
 </a>
 </g>
 </g>
@@ -298,29 +318,29 @@
 </a>
 </g>
 </g>
-<!-- Node16 -->
-<g id="Node000016" class="node">
-<title>Node16</title>
-<g id="a_Node000016"><a xlink:href="cpp__constructor_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
+<!-- Node17 -->
+<g id="Node000017" class="node">
+<title>Node17</title>
+<g id="a_Node000017"><a xlink:href="cpp__constructor_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
 <polygon fill="white" stroke="#666666" points="848,-39.88 665.5,-39.88 665.5,-6.38 848,-6.38 848,-39.88"/>
 <text xml:space="preserve" text-anchor="start" x="673.5" y="-26.38" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
 <text xml:space="preserve" text-anchor="middle" x="756.75" y="-13.62" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_constructor.cpp</text>
 </a>
 </g>
 </g>
-<!-- Node15&#45;&gt;Node16 -->
-<g id="edge15_Node000015_Node000016" class="edge">
-<title>Node15&#45;&gt;Node16</title>
-<g id="a_edge15_Node000015_Node000016"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M3028.23,-100.89C2898.58,-96.24 2659.68,-87.92 2455.75,-82.25 2100.46,-72.37 1209.61,-88.84 856.75,-46.25 845.19,-44.85 833,-42.72 821.25,-40.33"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="3028.03,-104.39 3038.15,-101.25 3028.28,-97.39 3028.03,-104.39"/>
+<!-- Node16&#45;&gt;Node17 -->
+<g id="edge16_Node000016_Node000017" class="edge">
+<title>Node16&#45;&gt;Node17</title>
+<g id="a_edge16_Node000016_Node000017"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M3028.69,-100.25C2913.99,-95.39 2715.28,-87.33 2544.75,-82.25 2169.72,-71.09 1229.27,-90.99 856.75,-46.25 845.19,-44.86 832.99,-42.73 821.25,-40.34"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="3028.21,-103.73 3038.35,-100.66 3028.51,-96.74 3028.21,-103.73"/>
 </a>
 </g>
 </g>
-<!-- Node17 -->
-<g id="Node000017" class="node">
-<title>Node17</title>
-<g id="a_Node000017"><a xlink:href="cpp__declarator__converter_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
+<!-- Node18 -->
+<g id="Node000018" class="node">
+<title>Node18</title>
+<g id="a_Node000018"><a xlink:href="cpp__declarator__converter_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
 <polygon fill="white" stroke="#666666" points="1023.62,-46.25 865.88,-46.25 865.88,0 1023.62,0 1023.62,-46.25"/>
 <text xml:space="preserve" text-anchor="start" x="873.88" y="-32.75" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
 <text xml:space="preserve" text-anchor="start" x="873.88" y="-20" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_declarator</text>
@@ -328,38 +348,38 @@
 </a>
 </g>
 </g>
-<!-- Node15&#45;&gt;Node17 -->
-<g id="edge16_Node000015_Node000017" class="edge">
-<title>Node15&#45;&gt;Node17</title>
-<g id="a_edge16_Node000015_Node000017"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M3028.22,-100.98C2898.58,-96.42 2659.68,-88.21 2455.75,-82.25 2139.56,-73.01 1346.16,-89.08 1032.75,-46.25 1029.78,-45.84 1026.77,-45.38 1023.74,-44.86"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="3028.03,-104.47 3038.15,-101.33 3028.28,-97.48 3028.03,-104.47"/>
-</a>
-</g>
-</g>
-<!-- Node18 -->
-<g id="Node000018" class="node">
-<title>Node18</title>
-<g id="a_Node000018"><a xlink:href="cpp__destructor_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
-<polygon fill="white" stroke="#666666" points="1219.38,-39.88 1042.12,-39.88 1042.12,-6.38 1219.38,-6.38 1219.38,-39.88"/>
-<text xml:space="preserve" text-anchor="start" x="1050.12" y="-26.38" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
-<text xml:space="preserve" text-anchor="middle" x="1130.75" y="-13.62" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_destructor.cpp</text>
-</a>
-</g>
-</g>
-<!-- Node15&#45;&gt;Node18 -->
-<g id="edge17_Node000015_Node000018" class="edge">
-<title>Node15&#45;&gt;Node18</title>
-<g id="a_edge17_Node000015_Node000018"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M3028.22,-101.1C2898.57,-96.68 2659.66,-88.62 2455.75,-82.25 2183.1,-73.73 1499.38,-80.45 1228.75,-46.25 1217.5,-44.83 1205.65,-42.7 1194.22,-40.32"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="3028.03,-104.59 3038.14,-101.44 3028.27,-97.6 3028.03,-104.59"/>
+<!-- Node16&#45;&gt;Node18 -->
+<g id="edge17_Node000016_Node000018" class="edge">
+<title>Node16&#45;&gt;Node18</title>
+<g id="a_edge17_Node000016_Node000018"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M3028.69,-100.32C2913.99,-95.53 2715.28,-87.54 2544.75,-82.25 2208.82,-71.83 1365.78,-91.51 1032.75,-46.25 1029.78,-45.85 1026.77,-45.38 1023.74,-44.87"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="3028.21,-103.81 3038.35,-100.73 3028.51,-96.81 3028.21,-103.81"/>
 </a>
 </g>
 </g>
 <!-- Node19 -->
 <g id="Node000019" class="node">
 <title>Node19</title>
-<g id="a_Node000019"><a xlink:href="cpp__instantiate__template_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
+<g id="a_Node000019"><a xlink:href="cpp__destructor_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
+<polygon fill="white" stroke="#666666" points="1219.38,-39.88 1042.12,-39.88 1042.12,-6.38 1219.38,-6.38 1219.38,-39.88"/>
+<text xml:space="preserve" text-anchor="start" x="1050.12" y="-26.38" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
+<text xml:space="preserve" text-anchor="middle" x="1130.75" y="-13.62" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_destructor.cpp</text>
+</a>
+</g>
+</g>
+<!-- Node16&#45;&gt;Node19 -->
+<g id="edge18_Node000016_Node000019" class="edge">
+<title>Node16&#45;&gt;Node19</title>
+<g id="a_edge18_Node000016_Node000019"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M3028.69,-100.43C2913.98,-95.73 2715.27,-87.84 2544.75,-82.25 2252.35,-72.66 1519.03,-82.64 1228.75,-46.25 1217.5,-44.84 1205.65,-42.72 1194.22,-40.34"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="3028.21,-103.91 3038.35,-100.82 3028.5,-96.92 3028.21,-103.91"/>
+</a>
+</g>
+</g>
+<!-- Node20 -->
+<g id="Node000020" class="node">
+<title>Node20</title>
+<g id="a_Node000020"><a xlink:href="cpp__instantiate__template_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
 <polygon fill="white" stroke="#666666" points="1398.12,-46.25 1237.38,-46.25 1237.38,0 1398.12,0 1398.12,-46.25"/>
 <text xml:space="preserve" text-anchor="start" x="1245.38" y="-32.75" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
 <text xml:space="preserve" text-anchor="start" x="1245.38" y="-20" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_instantiate</text>
@@ -367,76 +387,76 @@
 </a>
 </g>
 </g>
-<!-- Node15&#45;&gt;Node19 -->
-<g id="edge18_Node000015_Node000019" class="edge">
-<title>Node15&#45;&gt;Node19</title>
-<g id="a_edge18_Node000015_Node000019"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M3028.35,-101.21C2669.01,-89.29 1416.87,-47.66 1406.75,-46.25 1404.07,-45.88 1401.35,-45.45 1398.62,-44.99"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="3028.12,-104.71 3038.23,-101.54 3028.35,-97.71 3028.12,-104.71"/>
-</a>
-</g>
-</g>
-<!-- Node20 -->
-<g id="Node000020" class="node">
-<title>Node20</title>
-<g id="a_Node000020"><a xlink:href="cpp__is__pod_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
-<polygon fill="white" stroke="#666666" points="1575.75,-39.88 1415.75,-39.88 1415.75,-6.38 1575.75,-6.38 1575.75,-39.88"/>
-<text xml:space="preserve" text-anchor="start" x="1423.75" y="-26.38" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
-<text xml:space="preserve" text-anchor="middle" x="1495.75" y="-13.62" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_is_pod.cpp</text>
-</a>
-</g>
-</g>
-<!-- Node15&#45;&gt;Node20 -->
-<g id="edge19_Node000015_Node000020" class="edge">
-<title>Node15&#45;&gt;Node20</title>
-<g id="a_edge19_Node000015_Node000020"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M3028.29,-101.31C2703.33,-90.81 1656.25,-56.38 1584.75,-46.25 1574.5,-44.8 1563.72,-42.66 1553.34,-40.27"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="3027.92,-104.8 3038.03,-101.63 3028.15,-97.81 3027.92,-104.8"/>
+<!-- Node16&#45;&gt;Node20 -->
+<g id="edge19_Node000016_Node000020" class="edge">
+<title>Node16&#45;&gt;Node20</title>
+<g id="a_edge19_Node000016_Node000020"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M3028.68,-100.55C2913.97,-95.98 2715.26,-88.2 2544.75,-82.25 2291.89,-73.42 1657.37,-80.97 1406.75,-46.25 1404.07,-45.88 1401.35,-45.46 1398.61,-45"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="3028.21,-104.03 3038.34,-100.94 3028.49,-97.04 3028.21,-104.03"/>
 </a>
 </g>
 </g>
 <!-- Node21 -->
 <g id="Node000021" class="node">
 <title>Node21</title>
-<g id="a_Node000021"><a xlink:href="cpp__language_8cpp.html" target="_top" xlink:title="C++ Language Module.">
-<polygon fill="white" stroke="#666666" points="1767.5,-39.88 1594,-39.88 1594,-6.38 1767.5,-6.38 1767.5,-39.88"/>
-<text xml:space="preserve" text-anchor="start" x="1602" y="-26.38" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
-<text xml:space="preserve" text-anchor="middle" x="1680.75" y="-13.62" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_language.cpp</text>
+<g id="a_Node000021"><a xlink:href="cpp__is__pod_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
+<polygon fill="white" stroke="#666666" points="1575.75,-39.88 1415.75,-39.88 1415.75,-6.38 1575.75,-6.38 1575.75,-39.88"/>
+<text xml:space="preserve" text-anchor="start" x="1423.75" y="-26.38" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
+<text xml:space="preserve" text-anchor="middle" x="1495.75" y="-13.62" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_is_pod.cpp</text>
 </a>
 </g>
 </g>
-<!-- Node15&#45;&gt;Node21 -->
-<g id="edge20_Node000015_Node000021" class="edge">
-<title>Node15&#45;&gt;Node21</title>
-<g id="a_edge20_Node000015_Node000021"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M3028.62,-101.28C2742.12,-91.82 1899.64,-62.92 1776.75,-46.25 1765.99,-44.79 1754.66,-42.69 1743.7,-40.37"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="3028.18,-104.77 3038.29,-101.6 3028.41,-97.77 3028.18,-104.77"/>
+<!-- Node16&#45;&gt;Node21 -->
+<g id="edge20_Node000016_Node000021" class="edge">
+<title>Node16&#45;&gt;Node21</title>
+<g id="a_edge20_Node000016_Node000021"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M3028.68,-100.72C2913.96,-96.32 2715.24,-88.7 2544.75,-82.25 2118.09,-66.1 2007.51,-106.07 1584.75,-46.25 1574.5,-44.8 1563.72,-42.66 1553.34,-40.27"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="3028.21,-104.21 3038.34,-101.09 3028.48,-97.21 3028.21,-104.21"/>
 </a>
 </g>
 </g>
 <!-- Node22 -->
 <g id="Node000022" class="node">
 <title>Node22</title>
-<g id="a_Node000022"><a xlink:href="cpp__typecheck_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
-<polygon fill="white" stroke="#666666" points="1964.12,-39.88 1785.38,-39.88 1785.38,-6.38 1964.12,-6.38 1964.12,-39.88"/>
-<text xml:space="preserve" text-anchor="start" x="1793.38" y="-26.38" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
-<text xml:space="preserve" text-anchor="middle" x="1874.75" y="-13.62" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_typecheck.cpp</text>
+<g id="a_Node000022"><a xlink:href="cpp__language_8cpp.html" target="_top" xlink:title="C++ Language Module.">
+<polygon fill="white" stroke="#666666" points="1767.5,-39.88 1594,-39.88 1594,-6.38 1767.5,-6.38 1767.5,-39.88"/>
+<text xml:space="preserve" text-anchor="start" x="1602" y="-26.38" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
+<text xml:space="preserve" text-anchor="middle" x="1680.75" y="-13.62" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_language.cpp</text>
 </a>
 </g>
 </g>
-<!-- Node15&#45;&gt;Node22 -->
-<g id="edge21_Node000015_Node000022" class="edge">
-<title>Node15&#45;&gt;Node22</title>
-<g id="a_edge21_Node000015_Node000022"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M3028.39,-101.64C2790.71,-94.48 2176.56,-73.84 1973.75,-46.25 1962.76,-44.75 1951.18,-42.66 1939.97,-40.34"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="3028.15,-105.13 3038.25,-101.93 3028.36,-98.14 3028.15,-105.13"/>
+<!-- Node16&#45;&gt;Node22 -->
+<g id="edge21_Node000016_Node000022" class="edge">
+<title>Node16&#45;&gt;Node22</title>
+<g id="a_edge21_Node000016_Node000022"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M3028.81,-100.76C2732.15,-89.39 1838.58,-54.64 1776.75,-46.25 1765.99,-44.79 1754.66,-42.69 1743.7,-40.37"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="3028.32,-104.24 3038.44,-101.13 3028.59,-97.25 3028.32,-104.24"/>
 </a>
 </g>
 </g>
 <!-- Node23 -->
 <g id="Node000023" class="node">
 <title>Node23</title>
-<g id="a_Node000023"><a xlink:href="cpp__typecheck__bases_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
+<g id="a_Node000023"><a xlink:href="cpp__typecheck_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
+<polygon fill="white" stroke="#666666" points="1964.12,-39.88 1785.38,-39.88 1785.38,-6.38 1964.12,-6.38 1964.12,-39.88"/>
+<text xml:space="preserve" text-anchor="start" x="1793.38" y="-26.38" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
+<text xml:space="preserve" text-anchor="middle" x="1874.75" y="-13.62" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_typecheck.cpp</text>
+</a>
+</g>
+</g>
+<!-- Node16&#45;&gt;Node23 -->
+<g id="edge22_Node000016_Node000023" class="edge">
+<title>Node16&#45;&gt;Node23</title>
+<g id="a_edge22_Node000016_Node000023"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M3028.61,-100.49C2771.77,-89.88 2076.77,-60.26 1973.75,-46.25 1962.76,-44.75 1951.18,-42.66 1939.97,-40.34"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="3028.12,-103.98 3038.25,-100.89 3028.41,-96.98 3028.12,-103.98"/>
+</a>
+</g>
+</g>
+<!-- Node24 -->
+<g id="Node000024" class="node">
+<title>Node24</title>
+<g id="a_Node000024"><a xlink:href="cpp__typecheck__bases_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
 <polygon fill="white" stroke="#666666" points="2141,-46.25 1982.5,-46.25 1982.5,0 2141,0 2141,-46.25"/>
 <text xml:space="preserve" text-anchor="start" x="1990.5" y="-32.75" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
 <text xml:space="preserve" text-anchor="start" x="1990.5" y="-20" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_typecheck</text>
@@ -444,19 +464,19 @@
 </a>
 </g>
 </g>
-<!-- Node15&#45;&gt;Node23 -->
-<g id="edge22_Node000015_Node000023" class="edge">
-<title>Node15&#45;&gt;Node23</title>
-<g id="a_edge22_Node000015_Node000023"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M3028.1,-104.47C2852.99,-103.37 2469.58,-94.98 2150.75,-46.25 2147.6,-45.77 2144.4,-45.23 2141.18,-44.64"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="3028.05,-107.97 3038.07,-104.53 3028.09,-100.97 3028.05,-107.97"/>
+<!-- Node16&#45;&gt;Node24 -->
+<g id="edge23_Node000016_Node000024" class="edge">
+<title>Node16&#45;&gt;Node24</title>
+<g id="a_edge23_Node000016_Node000024"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M3028.29,-100.91C2817.54,-92.9 2317.99,-71.81 2150.75,-46.25 2147.6,-45.77 2144.4,-45.23 2141.18,-44.64"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="3027.98,-104.4 3038.11,-101.28 3028.25,-97.41 3027.98,-104.4"/>
 </a>
 </g>
 </g>
-<!-- Node24 -->
-<g id="Node000024" class="node">
-<title>Node24</title>
-<g id="a_Node000024"><a xlink:href="cpp__typecheck__code_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
+<!-- Node25 -->
+<g id="Node000025" class="node">
+<title>Node25</title>
+<g id="a_Node000025"><a xlink:href="cpp__typecheck__code_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
 <polygon fill="white" stroke="#666666" points="2318,-46.25 2159.5,-46.25 2159.5,0 2318,0 2318,-46.25"/>
 <text xml:space="preserve" text-anchor="start" x="2167.5" y="-32.75" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
 <text xml:space="preserve" text-anchor="start" x="2167.5" y="-20" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_typecheck</text>
@@ -464,19 +484,19 @@
 </a>
 </g>
 </g>
-<!-- Node15&#45;&gt;Node24 -->
-<g id="edge23_Node000015_Node000024" class="edge">
-<title>Node15&#45;&gt;Node24</title>
-<g id="a_edge23_Node000015_Node000024"><a xlink:title=" ">
+<!-- Node16&#45;&gt;Node25 -->
+<g id="edge24_Node000016_Node000025" class="edge">
+<title>Node16&#45;&gt;Node25</title>
+<g id="a_edge24_Node000016_Node000025"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M3028.13,-102.66C2878.05,-98.78 2578.46,-86.27 2327.75,-46.25 2324.61,-45.75 2321.41,-45.19 2318.19,-44.59"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="3027.95,-106.15 3038.03,-102.9 3028.13,-99.15 3027.95,-106.15"/>
 </a>
 </g>
 </g>
-<!-- Node25 -->
-<g id="Node000025" class="node">
-<title>Node25</title>
-<g id="a_Node000025"><a xlink:href="cpp__typecheck__compound__type_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
+<!-- Node26 -->
+<g id="Node000026" class="node">
+<title>Node26</title>
+<g id="a_Node000026"><a xlink:href="cpp__typecheck__compound__type_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
 <polygon fill="white" stroke="#666666" points="2495,-46.25 2336.5,-46.25 2336.5,0 2495,0 2495,-46.25"/>
 <text xml:space="preserve" text-anchor="start" x="2344.5" y="-32.75" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
 <text xml:space="preserve" text-anchor="start" x="2344.5" y="-20" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_typecheck</text>
@@ -484,19 +504,19 @@
 </a>
 </g>
 </g>
-<!-- Node15&#45;&gt;Node25 -->
-<g id="edge24_Node000015_Node000025" class="edge">
-<title>Node15&#45;&gt;Node25</title>
-<g id="a_edge24_Node000015_Node000025"><a xlink:title=" ">
+<!-- Node16&#45;&gt;Node26 -->
+<g id="edge25_Node000016_Node000026" class="edge">
+<title>Node16&#45;&gt;Node26</title>
+<g id="a_edge25_Node000016_Node000026"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M3028.48,-99.87C2906.43,-93.09 2688.68,-77.57 2504.75,-46.25 2501.61,-45.72 2498.42,-45.13 2495.2,-44.5"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="3027.94,-103.35 3038.12,-100.4 3028.32,-96.36 3027.94,-103.35"/>
 </a>
 </g>
 </g>
-<!-- Node26 -->
-<g id="Node000026" class="node">
-<title>Node26</title>
-<g id="a_Node000026"><a xlink:href="cpp__typecheck__constructor_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
+<!-- Node27 -->
+<g id="Node000027" class="node">
+<title>Node27</title>
+<g id="a_Node000027"><a xlink:href="cpp__typecheck__constructor_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
 <polygon fill="white" stroke="#666666" points="2672,-46.25 2513.5,-46.25 2513.5,0 2672,0 2672,-46.25"/>
 <text xml:space="preserve" text-anchor="start" x="2521.5" y="-32.75" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
 <text xml:space="preserve" text-anchor="start" x="2521.5" y="-20" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_typecheck</text>
@@ -504,19 +524,19 @@
 </a>
 </g>
 </g>
-<!-- Node15&#45;&gt;Node26 -->
-<g id="edge25_Node000015_Node000026" class="edge">
-<title>Node15&#45;&gt;Node26</title>
-<g id="a_edge25_Node000015_Node000026"><a xlink:title=" ">
+<!-- Node16&#45;&gt;Node27 -->
+<g id="edge26_Node000016_Node000027" class="edge">
+<title>Node16&#45;&gt;Node27</title>
+<g id="a_edge26_Node000016_Node000027"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M3028.54,-95C2938.69,-85.41 2800.44,-68.73 2681.75,-46.25 2678.62,-45.66 2675.44,-45.02 2672.23,-44.35"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="3027.98,-98.46 3038.29,-96.03 3028.72,-91.5 3027.98,-98.46"/>
 </a>
 </g>
 </g>
-<!-- Node27 -->
-<g id="Node000027" class="node">
-<title>Node27</title>
-<g id="a_Node000027"><a xlink:href="cpp__typecheck__conversions_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
+<!-- Node28 -->
+<g id="Node000028" class="node">
+<title>Node28</title>
+<g id="a_Node000028"><a xlink:href="cpp__typecheck__conversions_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
 <polygon fill="white" stroke="#666666" points="2849,-46.25 2690.5,-46.25 2690.5,0 2849,0 2849,-46.25"/>
 <text xml:space="preserve" text-anchor="start" x="2698.5" y="-32.75" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
 <text xml:space="preserve" text-anchor="start" x="2698.5" y="-20" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_typecheck</text>
@@ -524,19 +544,19 @@
 </a>
 </g>
 </g>
-<!-- Node15&#45;&gt;Node27 -->
-<g id="edge26_Node000015_Node000027" class="edge">
-<title>Node15&#45;&gt;Node27</title>
-<g id="a_edge26_Node000015_Node000027"><a xlink:title=" ">
+<!-- Node16&#45;&gt;Node28 -->
+<g id="edge27_Node000016_Node000028" class="edge">
+<title>Node16&#45;&gt;Node28</title>
+<g id="a_edge27_Node000016_Node000028"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M3035.96,-85.76C2984.29,-74.64 2917.71,-60.04 2858.75,-46.25 2855.65,-45.52 2852.49,-44.78 2849.3,-44.02"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="3035.09,-89.15 3045.61,-87.83 3036.56,-82.31 3035.09,-89.15"/>
 </a>
 </g>
 </g>
-<!-- Node28 -->
-<g id="Node000028" class="node">
-<title>Node28</title>
-<g id="a_Node000028"><a xlink:href="cpp__typecheck__declaration_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
+<!-- Node29 -->
+<g id="Node000029" class="node">
+<title>Node29</title>
+<g id="a_Node000029"><a xlink:href="cpp__typecheck__declaration_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
 <polygon fill="white" stroke="#666666" points="3026,-46.25 2867.5,-46.25 2867.5,0 3026,0 3026,-46.25"/>
 <text xml:space="preserve" text-anchor="start" x="2875.5" y="-32.75" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
 <text xml:space="preserve" text-anchor="start" x="2875.5" y="-20" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_typecheck</text>
@@ -544,19 +564,19 @@
 </a>
 </g>
 </g>
-<!-- Node15&#45;&gt;Node28 -->
-<g id="edge27_Node000015_Node000028" class="edge">
-<title>Node15&#45;&gt;Node28</title>
-<g id="a_edge27_Node000015_Node000028"><a xlink:title=" ">
+<!-- Node16&#45;&gt;Node29 -->
+<g id="edge28_Node000016_Node000029" class="edge">
+<title>Node16&#45;&gt;Node29</title>
+<g id="a_edge28_Node000016_Node000029"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M3077.66,-83.48C3052.78,-72.2 3022.04,-58.26 2996.6,-46.73"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="3076,-86.57 3086.55,-87.51 3078.89,-80.19 3076,-86.57"/>
 </a>
 </g>
 </g>
-<!-- Node29 -->
-<g id="Node000029" class="node">
-<title>Node29</title>
-<g id="a_Node000029"><a xlink:href="cpp__typecheck__destructor_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
+<!-- Node30 -->
+<g id="Node000030" class="node">
+<title>Node30</title>
+<g id="a_Node000030"><a xlink:href="cpp__typecheck__destructor_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
 <polygon fill="white" stroke="#666666" points="3203,-46.25 3044.5,-46.25 3044.5,0 3203,0 3203,-46.25"/>
 <text xml:space="preserve" text-anchor="start" x="3052.5" y="-32.75" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
 <text xml:space="preserve" text-anchor="start" x="3052.5" y="-20" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_typecheck</text>
@@ -564,19 +584,19 @@
 </a>
 </g>
 </g>
-<!-- Node15&#45;&gt;Node29 -->
-<g id="edge28_Node000015_Node000029" class="edge">
-<title>Node15&#45;&gt;Node29</title>
-<g id="a_edge28_Node000015_Node000029"><a xlink:title=" ">
+<!-- Node16&#45;&gt;Node30 -->
+<g id="edge29_Node000016_Node000030" class="edge">
+<title>Node16&#45;&gt;Node30</title>
+<g id="a_edge29_Node000016_Node000030"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M3123.75,-76.89C3123.75,-67.05 3123.75,-56.1 3123.75,-46.73"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="3120.25,-76.62 3123.75,-86.62 3127.25,-76.62 3120.25,-76.62"/>
 </a>
 </g>
 </g>
-<!-- Node30 -->
-<g id="Node000030" class="node">
-<title>Node30</title>
-<g id="a_Node000030"><a xlink:href="cpp__typecheck__enum__type_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
+<!-- Node31 -->
+<g id="Node000031" class="node">
+<title>Node31</title>
+<g id="a_Node000031"><a xlink:href="cpp__typecheck__enum__type_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
 <polygon fill="white" stroke="#666666" points="3380,-46.25 3221.5,-46.25 3221.5,0 3380,0 3380,-46.25"/>
 <text xml:space="preserve" text-anchor="start" x="3229.5" y="-32.75" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
 <text xml:space="preserve" text-anchor="start" x="3229.5" y="-20" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_typecheck</text>
@@ -584,19 +604,19 @@
 </a>
 </g>
 </g>
-<!-- Node15&#45;&gt;Node30 -->
-<g id="edge29_Node000015_Node000030" class="edge">
-<title>Node15&#45;&gt;Node30</title>
-<g id="a_edge29_Node000015_Node000030"><a xlink:title=" ">
+<!-- Node16&#45;&gt;Node31 -->
+<g id="edge30_Node000016_Node000031" class="edge">
+<title>Node16&#45;&gt;Node31</title>
+<g id="a_edge30_Node000016_Node000031"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M3169.84,-83.48C3194.72,-72.2 3225.46,-58.26 3250.9,-46.73"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="3168.61,-80.19 3160.95,-87.51 3171.5,-86.57 3168.61,-80.19"/>
 </a>
 </g>
 </g>
-<!-- Node31 -->
-<g id="Node000031" class="node">
-<title>Node31</title>
-<g id="a_Node000031"><a xlink:href="cpp__typecheck__expr_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
+<!-- Node32 -->
+<g id="Node000032" class="node">
+<title>Node32</title>
+<g id="a_Node000032"><a xlink:href="cpp__typecheck__expr_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
 <polygon fill="white" stroke="#666666" points="3557,-46.25 3398.5,-46.25 3398.5,0 3557,0 3557,-46.25"/>
 <text xml:space="preserve" text-anchor="start" x="3406.5" y="-32.75" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
 <text xml:space="preserve" text-anchor="start" x="3406.5" y="-20" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_typecheck</text>
@@ -604,19 +624,19 @@
 </a>
 </g>
 </g>
-<!-- Node15&#45;&gt;Node31 -->
-<g id="edge30_Node000015_Node000031" class="edge">
-<title>Node15&#45;&gt;Node31</title>
-<g id="a_edge30_Node000015_Node000031"><a xlink:title=" ">
+<!-- Node16&#45;&gt;Node32 -->
+<g id="edge31_Node000016_Node000032" class="edge">
+<title>Node16&#45;&gt;Node32</title>
+<g id="a_edge31_Node000016_Node000032"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M3211.54,-85.76C3263.21,-74.64 3329.79,-60.04 3388.75,-46.25 3391.85,-45.52 3395.01,-44.78 3398.2,-44.02"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="3210.94,-82.31 3201.89,-87.83 3212.41,-89.15 3210.94,-82.31"/>
 </a>
 </g>
 </g>
-<!-- Node32 -->
-<g id="Node000032" class="node">
-<title>Node32</title>
-<g id="a_Node000032"><a xlink:href="cpp__typecheck__fargs_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
+<!-- Node33 -->
+<g id="Node000033" class="node">
+<title>Node33</title>
+<g id="a_Node000033"><a xlink:href="cpp__typecheck__fargs_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
 <polygon fill="white" stroke="#666666" points="3734,-46.25 3575.5,-46.25 3575.5,0 3734,0 3734,-46.25"/>
 <text xml:space="preserve" text-anchor="start" x="3583.5" y="-32.75" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
 <text xml:space="preserve" text-anchor="start" x="3583.5" y="-20" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_typecheck</text>
@@ -624,19 +644,19 @@
 </a>
 </g>
 </g>
-<!-- Node15&#45;&gt;Node32 -->
-<g id="edge31_Node000015_Node000032" class="edge">
-<title>Node15&#45;&gt;Node32</title>
-<g id="a_edge31_Node000015_Node000032"><a xlink:title=" ">
+<!-- Node16&#45;&gt;Node33 -->
+<g id="edge32_Node000016_Node000033" class="edge">
+<title>Node16&#45;&gt;Node33</title>
+<g id="a_edge32_Node000016_Node000033"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M3218.96,-95C3308.81,-85.41 3447.06,-68.73 3565.75,-46.25 3568.88,-45.66 3572.06,-45.02 3575.27,-44.35"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="3218.78,-91.5 3209.21,-96.03 3219.52,-98.46 3218.78,-91.5"/>
 </a>
 </g>
 </g>
-<!-- Node33 -->
-<g id="Node000033" class="node">
-<title>Node33</title>
-<g id="a_Node000033"><a xlink:href="cpp__typecheck__function_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
+<!-- Node34 -->
+<g id="Node000034" class="node">
+<title>Node34</title>
+<g id="a_Node000034"><a xlink:href="cpp__typecheck__function_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
 <polygon fill="white" stroke="#666666" points="3911,-46.25 3752.5,-46.25 3752.5,0 3911,0 3911,-46.25"/>
 <text xml:space="preserve" text-anchor="start" x="3760.5" y="-32.75" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
 <text xml:space="preserve" text-anchor="start" x="3760.5" y="-20" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_typecheck</text>
@@ -644,19 +664,19 @@
 </a>
 </g>
 </g>
-<!-- Node15&#45;&gt;Node33 -->
-<g id="edge32_Node000015_Node000033" class="edge">
-<title>Node15&#45;&gt;Node33</title>
-<g id="a_edge32_Node000015_Node000033"><a xlink:title=" ">
+<!-- Node16&#45;&gt;Node34 -->
+<g id="edge33_Node000016_Node000034" class="edge">
+<title>Node16&#45;&gt;Node34</title>
+<g id="a_edge33_Node000016_Node000034"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M3219.02,-99.87C3341.07,-93.09 3558.82,-77.57 3742.75,-46.25 3745.89,-45.72 3749.08,-45.13 3752.3,-44.5"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="3219.18,-96.36 3209.38,-100.4 3219.56,-103.35 3219.18,-96.36"/>
 </a>
 </g>
 </g>
-<!-- Node34 -->
-<g id="Node000034" class="node">
-<title>Node34</title>
-<g id="a_Node000034"><a xlink:href="cpp__typecheck__initializer_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
+<!-- Node35 -->
+<g id="Node000035" class="node">
+<title>Node35</title>
+<g id="a_Node000035"><a xlink:href="cpp__typecheck__initializer_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
 <polygon fill="white" stroke="#666666" points="4088,-46.25 3929.5,-46.25 3929.5,0 4088,0 4088,-46.25"/>
 <text xml:space="preserve" text-anchor="start" x="3937.5" y="-32.75" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
 <text xml:space="preserve" text-anchor="start" x="3937.5" y="-20" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_typecheck</text>
@@ -664,19 +684,19 @@
 </a>
 </g>
 </g>
-<!-- Node15&#45;&gt;Node34 -->
-<g id="edge33_Node000015_Node000034" class="edge">
-<title>Node15&#45;&gt;Node34</title>
-<g id="a_edge33_Node000015_Node000034"><a xlink:title=" ">
+<!-- Node16&#45;&gt;Node35 -->
+<g id="edge34_Node000016_Node000035" class="edge">
+<title>Node16&#45;&gt;Node35</title>
+<g id="a_edge34_Node000016_Node000035"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M3219.37,-102.66C3369.45,-98.78 3669.04,-86.27 3919.75,-46.25 3922.89,-45.75 3926.09,-45.19 3929.31,-44.59"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="3219.37,-99.15 3209.47,-102.9 3219.55,-106.15 3219.37,-99.15"/>
 </a>
 </g>
 </g>
-<!-- Node35 -->
-<g id="Node000035" class="node">
-<title>Node35</title>
-<g id="a_Node000035"><a xlink:href="cpp__typecheck__linkage__spec_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
+<!-- Node36 -->
+<g id="Node000036" class="node">
+<title>Node36</title>
+<g id="a_Node000036"><a xlink:href="cpp__typecheck__linkage__spec_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
 <polygon fill="white" stroke="#666666" points="4265,-46.25 4106.5,-46.25 4106.5,0 4265,0 4265,-46.25"/>
 <text xml:space="preserve" text-anchor="start" x="4114.5" y="-32.75" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
 <text xml:space="preserve" text-anchor="start" x="4114.5" y="-20" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_typecheck</text>
@@ -684,19 +704,19 @@
 </a>
 </g>
 </g>
-<!-- Node15&#45;&gt;Node35 -->
-<g id="edge34_Node000015_Node000035" class="edge">
-<title>Node15&#45;&gt;Node35</title>
-<g id="a_edge34_Node000015_Node000035"><a xlink:title=" ">
+<!-- Node16&#45;&gt;Node36 -->
+<g id="edge35_Node000016_Node000036" class="edge">
+<title>Node16&#45;&gt;Node36</title>
+<g id="a_edge35_Node000016_Node000036"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M3219.4,-104.47C3394.51,-103.37 3777.92,-94.98 4096.75,-46.25 4099.9,-45.77 4103.1,-45.23 4106.32,-44.64"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="3219.41,-100.97 3209.43,-104.53 3219.45,-107.97 3219.41,-100.97"/>
 </a>
 </g>
 </g>
-<!-- Node36 -->
-<g id="Node000036" class="node">
-<title>Node36</title>
-<g id="a_Node000036"><a xlink:href="cpp__typecheck__method__bodies_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
+<!-- Node37 -->
+<g id="Node000037" class="node">
+<title>Node37</title>
+<g id="a_Node000037"><a xlink:href="cpp__typecheck__method__bodies_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
 <polygon fill="white" stroke="#666666" points="4442,-46.25 4283.5,-46.25 4283.5,0 4442,0 4442,-46.25"/>
 <text xml:space="preserve" text-anchor="start" x="4291.5" y="-32.75" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
 <text xml:space="preserve" text-anchor="start" x="4291.5" y="-20" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_typecheck</text>
@@ -704,19 +724,19 @@
 </a>
 </g>
 </g>
-<!-- Node15&#45;&gt;Node36 -->
-<g id="edge35_Node000015_Node000036" class="edge">
-<title>Node15&#45;&gt;Node36</title>
-<g id="a_edge35_Node000015_Node000036"><a xlink:title=" ">
+<!-- Node16&#45;&gt;Node37 -->
+<g id="edge36_Node000016_Node000037" class="edge">
+<title>Node16&#45;&gt;Node37</title>
+<g id="a_edge36_Node000016_Node000037"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M3219.15,-101.93C3456.92,-95.44 4071.28,-76.25 4273.75,-46.25 4276.9,-45.78 4280.1,-45.25 4283.33,-44.68"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="3219.19,-98.42 3209.29,-102.19 3219.38,-105.42 3219.19,-98.42"/>
 </a>
 </g>
 </g>
-<!-- Node37 -->
-<g id="Node000037" class="node">
-<title>Node37</title>
-<g id="a_Node000037"><a xlink:href="cpp__typecheck__namespace_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
+<!-- Node38 -->
+<g id="Node000038" class="node">
+<title>Node38</title>
+<g id="a_Node000038"><a xlink:href="cpp__typecheck__namespace_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
 <polygon fill="white" stroke="#666666" points="4619,-46.25 4460.5,-46.25 4460.5,0 4619,0 4619,-46.25"/>
 <text xml:space="preserve" text-anchor="start" x="4468.5" y="-32.75" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
 <text xml:space="preserve" text-anchor="start" x="4468.5" y="-20" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_typecheck</text>
@@ -724,19 +744,19 @@
 </a>
 </g>
 </g>
-<!-- Node15&#45;&gt;Node37 -->
-<g id="edge36_Node000015_Node000037" class="edge">
-<title>Node15&#45;&gt;Node37</title>
-<g id="a_edge36_Node000015_Node000037"><a xlink:title=" ">
+<!-- Node16&#45;&gt;Node38 -->
+<g id="edge37_Node000016_Node000038" class="edge">
+<title>Node16&#45;&gt;Node38</title>
+<g id="a_edge37_Node000016_Node000038"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M3219.18,-102.67C3482.04,-97.59 4212.8,-80.68 4450.75,-46.25 4453.9,-45.79 4457.1,-45.27 4460.33,-44.7"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="3219.22,-99.17 3209.29,-102.86 3219.35,-106.17 3219.22,-99.17"/>
 </a>
 </g>
 </g>
-<!-- Node38 -->
-<g id="Node000038" class="node">
-<title>Node38</title>
-<g id="a_Node000038"><a xlink:href="cpp__typecheck__resolve_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
+<!-- Node39 -->
+<g id="Node000039" class="node">
+<title>Node39</title>
+<g id="a_Node000039"><a xlink:href="cpp__typecheck__resolve_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
 <polygon fill="white" stroke="#666666" points="4796,-46.25 4637.5,-46.25 4637.5,0 4796,0 4796,-46.25"/>
 <text xml:space="preserve" text-anchor="start" x="4645.5" y="-32.75" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
 <text xml:space="preserve" text-anchor="start" x="4645.5" y="-20" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_typecheck</text>
@@ -744,19 +764,19 @@
 </a>
 </g>
 </g>
-<!-- Node15&#45;&gt;Node38 -->
-<g id="edge37_Node000015_Node000038" class="edge">
-<title>Node15&#45;&gt;Node38</title>
-<g id="a_edge37_Node000015_Node000038"><a xlink:title=" ">
+<!-- Node16&#45;&gt;Node39 -->
+<g id="edge38_Node000016_Node000039" class="edge">
+<title>Node16&#45;&gt;Node39</title>
+<g id="a_edge38_Node000016_Node000039"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M3218.79,-103.25C3504.69,-99.46 4353.94,-85.15 4627.75,-46.25 4630.9,-45.8 4634.11,-45.29 4637.33,-44.72"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="3219.1,-99.75 3209.15,-103.38 3219.19,-106.74 3219.1,-99.75"/>
 </a>
 </g>
 </g>
-<!-- Node39 -->
-<g id="Node000039" class="node">
-<title>Node39</title>
-<g id="a_Node000039"><a xlink:href="cpp__typecheck__static__assert_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
+<!-- Node40 -->
+<g id="Node000040" class="node">
+<title>Node40</title>
+<g id="a_Node000040"><a xlink:href="cpp__typecheck__static__assert_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
 <polygon fill="white" stroke="#666666" points="4973,-46.25 4814.5,-46.25 4814.5,0 4973,0 4973,-46.25"/>
 <text xml:space="preserve" text-anchor="start" x="4822.5" y="-32.75" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
 <text xml:space="preserve" text-anchor="start" x="4822.5" y="-20" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_typecheck</text>
@@ -764,19 +784,19 @@
 </a>
 </g>
 </g>
-<!-- Node15&#45;&gt;Node39 -->
-<g id="edge38_Node000015_Node000039" class="edge">
-<title>Node15&#45;&gt;Node39</title>
-<g id="a_edge38_Node000015_Node000039"><a xlink:title=" ">
+<!-- Node16&#45;&gt;Node40 -->
+<g id="edge39_Node000016_Node000040" class="edge">
+<title>Node16&#45;&gt;Node40</title>
+<g id="a_edge39_Node000016_Node000040"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M3218.94,-103.7C3527.05,-101.1 4495.07,-89.61 4804.75,-46.25 4807.9,-45.81 4811.11,-45.3 4814.33,-44.74"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="3219.31,-100.2 3209.34,-103.78 3219.36,-107.2 3219.31,-100.2"/>
 </a>
 </g>
 </g>
-<!-- Node40 -->
-<g id="Node000040" class="node">
-<title>Node40</title>
-<g id="a_Node000040"><a xlink:href="cpp__typecheck__template_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
+<!-- Node41 -->
+<g id="Node000041" class="node">
+<title>Node41</title>
+<g id="a_Node000041"><a xlink:href="cpp__typecheck__template_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
 <polygon fill="white" stroke="#666666" points="5150,-46.25 4991.5,-46.25 4991.5,0 5150,0 5150,-46.25"/>
 <text xml:space="preserve" text-anchor="start" x="4999.5" y="-32.75" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
 <text xml:space="preserve" text-anchor="start" x="4999.5" y="-20" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_typecheck</text>
@@ -784,19 +804,19 @@
 </a>
 </g>
 </g>
-<!-- Node15&#45;&gt;Node40 -->
-<g id="edge39_Node000015_Node000040" class="edge">
-<title>Node15&#45;&gt;Node40</title>
-<g id="a_edge39_Node000015_Node000040"><a xlink:title=" ">
+<!-- Node16&#45;&gt;Node41 -->
+<g id="edge40_Node000016_Node000041" class="edge">
+<title>Node16&#45;&gt;Node41</title>
+<g id="a_edge40_Node000016_Node000041"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M3219.23,-104.06C3548.62,-102.58 4636.1,-94.07 4981.75,-46.25 4984.9,-45.81 4988.11,-45.31 4991.34,-44.75"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="3219.34,-100.56 3209.35,-104.11 3219.37,-107.56 3219.34,-100.56"/>
 </a>
 </g>
 </g>
-<!-- Node41 -->
-<g id="Node000041" class="node">
-<title>Node41</title>
-<g id="a_Node000041"><a xlink:href="cpp__typecheck__type_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
+<!-- Node42 -->
+<g id="Node000042" class="node">
+<title>Node42</title>
+<g id="a_Node000042"><a xlink:href="cpp__typecheck__type_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
 <polygon fill="white" stroke="#666666" points="5327,-46.25 5168.5,-46.25 5168.5,0 5327,0 5327,-46.25"/>
 <text xml:space="preserve" text-anchor="start" x="5176.5" y="-32.75" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
 <text xml:space="preserve" text-anchor="start" x="5176.5" y="-20" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_typecheck</text>
@@ -804,19 +824,19 @@
 </a>
 </g>
 </g>
-<!-- Node15&#45;&gt;Node41 -->
-<g id="edge40_Node000015_Node000041" class="edge">
-<title>Node15&#45;&gt;Node41</title>
-<g id="a_edge40_Node000015_Node000041"><a xlink:title=" ">
+<!-- Node16&#45;&gt;Node42 -->
+<g id="edge41_Node000016_Node000042" class="edge">
+<title>Node16&#45;&gt;Node42</title>
+<g id="a_edge41_Node000016_Node000042"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M3219.05,-104.37C3568.19,-103.93 4776.82,-98.56 5158.75,-46.25 5161.9,-45.82 5165.11,-45.32 5168.34,-44.76"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="3219.25,-100.87 3209.25,-104.38 3219.26,-107.87 3219.25,-100.87"/>
 </a>
 </g>
 </g>
-<!-- Node42 -->
-<g id="Node000042" class="node">
-<title>Node42</title>
-<g id="a_Node000042"><a xlink:href="cpp__typecheck__using_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
+<!-- Node43 -->
+<g id="Node000043" class="node">
+<title>Node43</title>
+<g id="a_Node000043"><a xlink:href="cpp__typecheck__using_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
 <polygon fill="white" stroke="#666666" points="5504,-46.25 5345.5,-46.25 5345.5,0 5504,0 5504,-46.25"/>
 <text xml:space="preserve" text-anchor="start" x="5353.5" y="-32.75" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
 <text xml:space="preserve" text-anchor="start" x="5353.5" y="-20" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_typecheck</text>
@@ -824,19 +844,19 @@
 </a>
 </g>
 </g>
-<!-- Node15&#45;&gt;Node42 -->
-<g id="edge41_Node000015_Node000042" class="edge">
-<title>Node15&#45;&gt;Node42</title>
-<g id="a_edge41_Node000015_Node000042"><a xlink:title=" ">
+<!-- Node16&#45;&gt;Node43 -->
+<g id="edge42_Node000016_Node000043" class="edge">
+<title>Node16&#45;&gt;Node43</title>
+<g id="a_edge42_Node000016_Node000043"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M3219.18,-104.63C3587.62,-105.16 4917.53,-103.04 5335.75,-46.25 5338.91,-45.82 5342.11,-45.32 5345.34,-44.77"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="3219.3,-101.13 3209.3,-104.61 3219.29,-108.13 3219.3,-101.13"/>
 </a>
 </g>
 </g>
-<!-- Node43 -->
-<g id="Node000043" class="node">
-<title>Node43</title>
-<g id="a_Node000043"><a xlink:href="cpp__typecheck__virtual__table_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
+<!-- Node44 -->
+<g id="Node000044" class="node">
+<title>Node44</title>
+<g id="a_Node000044"><a xlink:href="cpp__typecheck__virtual__table_8cpp.html" target="_top" xlink:title="C++ Language Type Checking.">
 <polygon fill="white" stroke="#666666" points="5681,-46.25 5522.5,-46.25 5522.5,0 5681,0 5681,-46.25"/>
 <text xml:space="preserve" text-anchor="start" x="5530.5" y="-32.75" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
 <text xml:space="preserve" text-anchor="start" x="5530.5" y="-20" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/cpp/cpp_typecheck</text>
@@ -844,10 +864,10 @@
 </a>
 </g>
 </g>
-<!-- Node15&#45;&gt;Node43 -->
-<g id="edge42_Node000015_Node000043" class="edge">
-<title>Node15&#45;&gt;Node43</title>
-<g id="a_edge42_Node000015_Node000043"><a xlink:title=" ">
+<!-- Node16&#45;&gt;Node44 -->
+<g id="edge43_Node000016_Node000044" class="edge">
+<title>Node16&#45;&gt;Node44</title>
+<g id="a_edge43_Node000016_Node000044"><a xlink:title=" ">
 <path fill="none" stroke="#63b8ff" d="M3219.3,-104.84C3606.28,-106.31 5058.13,-107.53 5512.75,-46.25 5515.91,-45.82 5519.11,-45.33 5522.34,-44.78"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="3219.41,-101.34 3209.4,-104.81 3219.39,-108.34 3219.41,-101.34"/>
 </a>

@@ -35,7 +35,7 @@ var classcpp__typecheckt =
     [ "convert_anonymous_union", "classcpp__typecheckt.html#ab23d9435ad11adfd34bce07845b0a13d", null ],
     [ "convert_class_template_specialization", "classcpp__typecheckt.html#af30829f910e36d3586528e4cba039b1b", null ],
     [ "convert_function", "classcpp__typecheckt.html#a4effaa28a3658ebc484bd94547d8ffe6", null ],
-    [ "convert_initializer", "classcpp__typecheckt.html#a74b2859e66dbe18f79ee81ef289131f3", null ],
+    [ "convert_initializer", "classcpp__typecheckt.html#a0d1b7a2962e8ad849b0defb0c871dc94", null ],
     [ "convert_non_template_declaration", "classcpp__typecheckt.html#a5d1c233972c6af98fb14d6e376f74286", null ],
     [ "convert_parameter", "classcpp__typecheckt.html#ac04b3c896a309c0d83e91718ef17007a", null ],
     [ "convert_parameters", "classcpp__typecheckt.html#ad421371af9e029bd377685775c8d7587", null ],

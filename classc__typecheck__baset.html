@@ -181,6 +181,20 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ae3799dedcee82ca3d64174f1d43d3cf2 inherit pub_methods_classnamespace__baset" id="r_ae3799dedcee82ca3d64174f1d43d3cf2"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="classstruct__union__typet.html">struct_union_typet</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classnamespace__baset.html#ae3799dedcee82ca3d64174f1d43d3cf2">follow_tag</a> (const <a class="el" href="classstruct__or__union__tag__typet.html">struct_or_union_tag_typet</a> &amp;) const</td></tr>
 <tr class="memdesc:ae3799dedcee82ca3d64174f1d43d3cf2 inherit pub_methods_classnamespace__baset"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resolve a <span class="tt"><a class="el" href="classstruct__tag__typet.html" title="A struct tag type, i.e., struct_typet with an identifier.">struct_tag_typet</a></span> or <span class="tt"><a class="el" href="classunion__tag__typet.html" title="A union tag type, i.e., union_typet with an identifier.">union_tag_typet</a></span> to the complete version.  <br /></td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
+Static Public Member Functions</h2></td></tr>
+<tr class="memitem:a6ea297bd7d8b527ad156aa9792e724f3" id="r_a6ea297bd7d8b527ad156aa9792e724f3"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6ea297bd7d8b527ad156aa9792e724f3">add_rounding_mode</a> (<a class="el" href="classexprt.html">exprt</a> &amp;)</td></tr>
+<tr class="memdesc:a6ea297bd7d8b527ad156aa9792e724f3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bind the floating-point operations in <code class="param">expr</code> to the rounding mode of compile time (round to even), so that the simplifier can fold them.  <br /></td></tr>
+<tr class="memitem:aea91c2aba12fac24acea4537fddd182a" id="r_aea91c2aba12fac24acea4537fddd182a"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aea91c2aba12fac24acea4537fddd182a">has_run_time_value</a> (const <a class="el" href="classexprt.html">exprt</a> &amp;expr)</td></tr>
+<tr class="memdesc:aea91c2aba12fac24acea4537fddd182a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether <code class="param">expr</code> contains an answer of __builtin_constant_p that may differ at run time, or the size of a variable-length array that such an answer makes (ID_C_front_end_value).  <br /></td></tr>
+<tr class="memitem:a86181bd979fa072170c360a3f67a4198" id="r_a86181bd979fa072170c360a3f67a4198"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a86181bd979fa072170c360a3f67a4198">is_potentially_constant_type</a> (const <a class="el" href="classtypet.html">typet</a> &amp;type)</td></tr>
+<tr class="memdesc:a86181bd979fa072170c360a3f67a4198"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether a C++ variable of type <code class="param">type</code> is potentially-constant, so that a constant initializer makes it usable in constant expressions: <code class="param">type</code> is const-qualified, not volatile, and integral or an enumeration (N5008 [expr.const]/3; constexpr variables of other types are as well, but the C++ front end represents constexpr as const).  <br /></td></tr>
+<tr class="inherit_header pub_static_methods_classmessaget"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_static_methods_classmessaget')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Static Public Member Functions inherited from <a class="el" href="classmessaget.html">messaget</a></td></tr>
+<tr class="memitem:a105158879c967656ccfae5c0408ac67e inherit pub_static_methods_classmessaget" id="r_a105158879c967656ccfae5c0408ac67e"><td class="memItemLeft" align="right" valign="top">static unsigned&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmessaget.html#a105158879c967656ccfae5c0408ac67e">eval_verbosity</a> (const std::string &amp;user_input, const <a class="el" href="classmessaget.html#aafd48890242d69e048f60af604a72bd3">message_levelt</a> default_verbosity, <a class="el" href="classmessage__handlert.html">message_handlert</a> &amp;dest)</td></tr>
+<tr class="memdesc:a105158879c967656ccfae5c0408ac67e inherit pub_static_methods_classmessaget"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parse a (user-)provided string as a verbosity level and set it as the verbosity of dest.  <br /></td></tr>
+<tr class="memitem:af233932976512af8c3534bb755861a32 inherit pub_static_methods_classmessaget" id="r_af233932976512af8c3534bb755861a32"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classmessaget_1_1commandt.html">commandt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmessaget.html#af233932976512af8c3534bb755861a32">command</a> (unsigned c)</td></tr>
+<tr class="memdesc:af233932976512af8c3534bb755861a32 inherit pub_static_methods_classmessaget"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create an ECMA-48 SGR (Select Graphic Rendition) command.  <br /></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-types" class="groupheader"><a id="pro-types" name="pro-types"></a>
 Protected Types</h2></td></tr>
 <tr class="memitem:a9fa3e8aaf7e8818e99123473d1c74a1b" id="r_a9fa3e8aaf7e8818e99123473d1c74a1b"><td class="memItemLeft" align="right" valign="top">typedef std::unordered_map&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a>, <a class="el" href="classtypet.html">typet</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9fa3e8aaf7e8818e99123473d1c74a1b">id_type_mapt</a></td></tr>
@@ -274,6 +288,10 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:ac5dfd7395bf5c29867cceeaa24e09822" id="r_ac5dfd7395bf5c29867cceeaa24e09822"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac5dfd7395bf5c29867cceeaa24e09822">typecheck_function_call_arguments</a> (<a class="el" href="classside__effect__expr__function__callt.html">side_effect_expr_function_callt</a> &amp;expr)</td></tr>
 <tr class="memdesc:ac5dfd7395bf5c29867cceeaa24e09822"><td class="mdescLeft">&#160;</td><td class="mdescRight">Typecheck the parameters in a function call expression, and where necessary, make implicit casts around parameters explicit.  <br /></td></tr>
 <tr class="memitem:a7f76beebc17bd76c3a2b3d9b73381e9d" id="r_a7f76beebc17bd76c3a2b3d9b73381e9d"><td class="memItemLeft" align="right" valign="top">virtual <a class="el" href="classexprt.html">exprt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7f76beebc17bd76c3a2b3d9b73381e9d">do_special_functions</a> (<a class="el" href="classside__effect__expr__function__callt.html">side_effect_expr_function_callt</a> &amp;expr)</td></tr>
+<tr class="memitem:a5fc06591ff5289ef03e0236bd1531dd3" id="r_a5fc06591ff5289ef03e0236bd1531dd3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classexprt.html">exprt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5fc06591ff5289ef03e0236bd1531dd3">builtin_constant_p_answer</a> (const <a class="el" href="classexprt.html">exprt</a> &amp;argument, const <a class="el" href="classtypet.html">typet</a> &amp;type, const <a class="el" href="classsource__locationt.html">source_locationt</a> &amp;source_location) const</td></tr>
+<tr class="memdesc:a5fc06591ff5289ef03e0236bd1531dd3"><td class="mdescLeft">&#160;</td><td class="mdescRight">The result of <span class="tt">__builtin_constant_p(argument)</span>: an integer constant of type <code class="param">type</code>, the answer of the front end of the compiler that the configuration selects (see <a class="el" href="c__typecheck__compile__time__builtins_8cpp.html" title="ANSI-C Language Type Checking: __builtin_constant_p (GCC manual, &quot;OtherBuilt-in Functions Provided by...">c_typecheck_compile_time_builtins.cpp</a>).  <br /></td></tr>
+<tr class="memitem:a2daff01dc1167b259b3c8e5691201cff" id="r_a2daff01dc1167b259b3c8e5691201cff"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2daff01dc1167b259b3c8e5691201cff">is_constant_expression</a> (const <a class="el" href="classexprt.html">exprt</a> &amp;expr) const</td></tr>
+<tr class="memdesc:a2daff01dc1167b259b3c8e5691201cff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether <code class="param">expr</code> is a constant expression of C (C11 6.6) or C++ (N5008 [expr.const]) whose evaluation is defined, for which all compilers answer __builtin_constant_p with 1.  <br /></td></tr>
 <tr class="memitem:a81ff0dce0891d79d864b538ca8ce8d3f" id="r_a81ff0dce0891d79d864b538ca8ce8d3f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classexprt.html">exprt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a81ff0dce0891d79d864b538ca8ce8d3f">typecheck_builtin_overflow</a> (<a class="el" href="classside__effect__expr__function__callt.html">side_effect_expr_function_callt</a> &amp;expr, const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;arith_op)</td></tr>
 <tr class="memitem:a5d90a13fc93f2969400d0408c6155c1c" id="r_a5d90a13fc93f2969400d0408c6155c1c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classexprt.html">exprt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5d90a13fc93f2969400d0408c6155c1c">typecheck_saturating_arithmetic</a> (const <a class="el" href="classside__effect__expr__function__callt.html">side_effect_expr_function_callt</a> &amp;expr)</td></tr>
 <tr class="memitem:ab17ef72d40ebbee963d16f321a760e5b" id="r_ab17ef72d40ebbee963d16f321a760e5b"><td class="memItemLeft" align="right" valign="top">virtual std::optional&lt; <a class="el" href="classsymbol__exprt.html">symbol_exprt</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab17ef72d40ebbee963d16f321a760e5b">typecheck_gcc_polymorphic_builtin</a> (const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;identifier, const <a class="el" href="classexprt.html#a10c073e5cdd14b181d56cf53def8b378">exprt::operandst</a> &amp;arguments, const <a class="el" href="classsource__locationt.html">source_locationt</a> &amp;source_location)</td></tr>
@@ -319,7 +337,12 @@ Protected Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-static-methods" class="groupheader"><a id="pro-static-methods" name="pro-static-methods"></a>
 Static Protected Member Functions</h2></td></tr>
-<tr class="memitem:a6ea297bd7d8b527ad156aa9792e724f3" id="r_a6ea297bd7d8b527ad156aa9792e724f3"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6ea297bd7d8b527ad156aa9792e724f3">add_rounding_mode</a> (<a class="el" href="classexprt.html">exprt</a> &amp;)</td></tr>
+<tr class="memitem:ab834eeb36a3b5c40780aeafd5b215756" id="r_ab834eeb36a3b5c40780aeafd5b215756"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab834eeb36a3b5c40780aeafd5b215756">strip_run_time_values</a> (<a class="el" href="classexprt.html">exprt</a> &amp;expr)</td></tr>
+<tr class="memdesc:ab834eeb36a3b5c40780aeafd5b215756"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replace the run-time choices of __builtin_constant_p in <code class="param">expr</code> by the front end's answers, and the sizes of variable-length arrays that such choices make by their sizes in the front end (ID_C_front_end_value), which a constant expression needs.  <br /></td></tr>
+<tr class="memitem:a5f7412ed1d42bb1a5f8d2058c5e23863" id="r_a5f7412ed1d42bb1a5f8d2058c5e23863"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5f7412ed1d42bb1a5f8d2058c5e23863">strip_certain_run_time_values</a> (<a class="el" href="classexprt.html">exprt</a> &amp;expr)</td></tr>
+<tr class="memdesc:a5f7412ed1d42bb1a5f8d2058c5e23863"><td class="mdescLeft">&#160;</td><td class="mdescRight">As strip_run_time_values, for a constant expression that is kept for run time, as the initializer of an object of static storage duration: the run-time choices whose front-end answer is uncertain (ID_C_uncertain_front_end_answer) remain.  <br /></td></tr>
+<tr class="memitem:ae4374bfea9b33130aa0b6ff46ed4af40" id="r_ae4374bfea9b33130aa0b6ff46ed4af40"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae4374bfea9b33130aa0b6ff46ed4af40">has_deferred_answer</a> (const <a class="el" href="classexprt.html">exprt</a> &amp;expr)</td></tr>
+<tr class="memdesc:ae4374bfea9b33130aa0b6ff46ed4af40"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether <code class="param">expr</code> contains an answer of __builtin_constant_p that GCC leaves to its optimiser: one that is 0 in GCC's front end, but may be 1 at run time, or the size of a variable-length array that such an answer makes (ID_C_front_end_value).  <br /></td></tr>
 <tr class="memitem:a0bfd71fad97aaa0052f5ce5dc1028de6" id="r_a0bfd71fad97aaa0052f5ce5dc1028de6"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0bfd71fad97aaa0052f5ce5dc1028de6">is_numeric_type</a> (const <a class="el" href="classtypet.html">typet</a> &amp;src)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
@@ -332,6 +355,8 @@ Protected Attributes</h2></td></tr>
 <tr class="memitem:a1fffcf17db9ed179927bd64a1a752e11" id="r_a1fffcf17db9ed179927bd64a1a752e11"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1fffcf17db9ed179927bd64a1a752e11">break_is_allowed</a></td></tr>
 <tr class="memitem:a0348583dd54b206968318d2dbd40cccd" id="r_a0348583dd54b206968318d2dbd40cccd"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0348583dd54b206968318d2dbd40cccd">continue_is_allowed</a></td></tr>
 <tr class="memitem:a5e3af62ddc87794af7bb911cc666e3e2" id="r_a5e3af62ddc87794af7bb911cc666e3e2"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5e3af62ddc87794af7bb911cc666e3e2">case_is_allowed</a></td></tr>
+<tr class="memitem:a3bbd840d9792ee96850dc427db050f9f" id="r_a3bbd840d9792ee96850dc427db050f9f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3bbd840d9792ee96850dc427db050f9f">array_bounds_at_run_time</a> = false</td></tr>
+<tr class="memdesc:a3bbd840d9792ee96850dc427db050f9f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the array bounds that are being type checked are evaluated at run time: in a function body, but not in the members of a struct or union, in the type of a compound literal, or in a type operand that is not evaluated (<span class="tt">_Alignof</span>, <span class="tt">__builtin_types_compatible_p</span>, <span class="tt">_Generic</span>).  <br /></td></tr>
 <tr class="memitem:a3e095569ca0609beebddc6910b74c0cb" id="r_a3e095569ca0609beebddc6910b74c0cb"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classtypet.html">typet</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3e095569ca0609beebddc6910b74c0cb">switch_op_type</a></td></tr>
 <tr class="memitem:a7ed5a4cec398652e0469d58fc7df602b" id="r_a7ed5a4cec398652e0469d58fc7df602b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classtypet.html">typet</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7ed5a4cec398652e0469d58fc7df602b">return_type</a></td></tr>
 <tr class="memitem:af43643e78d1d8b4ec231f3d7d5d7d327" id="r_af43643e78d1d8b4ec231f3d7d5d7d327"><td class="memItemLeft" align="right" valign="top">std::map&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a>, <a class="el" href="classsource__locationt.html">source_locationt</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af43643e78d1d8b4ec231f3d7d5d7d327">labels_defined</a></td></tr>
@@ -359,11 +384,6 @@ Additional Inherited Members</h2></td></tr>
 , <a class="el" href="classmessaget.html#aafd48890242d69e048f60af604a72bd3a0d70025bdac15942d1940b047768fb51">M_DEBUG</a> =10
 <br />
  }</td></tr>
-<tr class="inherit_header pub_static_methods_classmessaget"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_static_methods_classmessaget')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Static Public Member Functions inherited from <a class="el" href="classmessaget.html">messaget</a></td></tr>
-<tr class="memitem:a105158879c967656ccfae5c0408ac67e inherit pub_static_methods_classmessaget" id="r_a105158879c967656ccfae5c0408ac67e"><td class="memItemLeft" align="right" valign="top">static unsigned&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmessaget.html#a105158879c967656ccfae5c0408ac67e">eval_verbosity</a> (const std::string &amp;user_input, const <a class="el" href="classmessaget.html#aafd48890242d69e048f60af604a72bd3">message_levelt</a> default_verbosity, <a class="el" href="classmessage__handlert.html">message_handlert</a> &amp;dest)</td></tr>
-<tr class="memdesc:a105158879c967656ccfae5c0408ac67e inherit pub_static_methods_classmessaget"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parse a (user-)provided string as a verbosity level and set it as the verbosity of dest.  <br /></td></tr>
-<tr class="memitem:af233932976512af8c3534bb755861a32 inherit pub_static_methods_classmessaget" id="r_af233932976512af8c3534bb755861a32"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classmessaget_1_1commandt.html">commandt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmessaget.html#af233932976512af8c3534bb755861a32">command</a> (unsigned c)</td></tr>
-<tr class="memdesc:af233932976512af8c3534bb755861a32 inherit pub_static_methods_classmessaget"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create an ECMA-48 SGR (Select Graphic Rendition) command.  <br /></td></tr>
 <tr class="inherit_header pub_static_attribs_classmessaget"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_static_attribs_classmessaget')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Static Public Attributes inherited from <a class="el" href="classmessaget.html">messaget</a></td></tr>
 <tr class="memitem:af53bf1a50370a1e7ad55df9dd0e6fdd0 inherit pub_static_attribs_classmessaget" id="r_af53bf1a50370a1e7ad55df9dd0e6fdd0"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classmessaget_1_1eomt.html">eomt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmessaget.html#af53bf1a50370a1e7ad55df9dd0e6fdd0">eom</a></td></tr>
 <tr class="memitem:a3ab4781c71ad6641fddc140376a667ab inherit pub_static_attribs_classmessaget" id="r_a3ab4781c71ad6641fddc140376a667ab"><td class="memItemLeft" align="right" valign="top">static const <a class="el" href="classmessaget_1_1commandt.html">commandt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmessaget.html#a3ab4781c71ad6641fddc140376a667ab">reset</a></td></tr>
@@ -429,7 +449,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00323">323</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00373">373</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
 
 </div>
 </div>
@@ -453,7 +473,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00084">84</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00098">98</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
 
 </div>
 </div>
@@ -588,7 +608,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Create symbols for parameter of the code-typed symbol <code class="param">symbol</code>. </p>
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8cpp_source.html#l01001">1001</a> of file <a class="el" href="c__typecheck__base_8cpp_source.html">c_typecheck_base.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8cpp_source.html#l01030">1030</a> of file <a class="el" href="c__typecheck__base_8cpp_source.html">c_typecheck_base.cpp</a>.</p>
 
 </div>
 </div>
@@ -610,10 +630,12 @@ Additional Inherited Members</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel protected">protected</span></span>  </td>
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Bind the floating-point operations in <code class="param">expr</code> to the rounding mode of compile time (round to even), so that the simplifier can fold them. </p>
 
 <p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l00062">62</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
@@ -642,7 +664,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l01402">1402</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l01438">1438</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -669,7 +691,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__type_8cpp_source.html#l01716">1716</a> of file <a class="el" href="c__typecheck__type_8cpp_source.html">c_typecheck_type.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__type_8cpp_source.html#l01755">1755</a> of file <a class="el" href="c__typecheck__type_8cpp_source.html">c_typecheck_type.cpp</a>.</p>
 
 </div>
 </div>
@@ -700,7 +722,46 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8cpp_source.html#l00657">657</a> of file <a class="el" href="c__typecheck__base_8cpp_source.html">c_typecheck_base.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8cpp_source.html#l00660">660</a> of file <a class="el" href="c__typecheck__base_8cpp_source.html">c_typecheck_base.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a5fc06591ff5289ef03e0236bd1531dd3" name="a5fc06591ff5289ef03e0236bd1531dd3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5fc06591ff5289ef03e0236bd1531dd3">&#9670;&#160;</a></span>builtin_constant_p_answer()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classexprt.html">exprt</a> c_typecheck_baset::builtin_constant_p_answer </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classexprt.html">exprt</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>argument</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classtypet.html">typet</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>type</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classsource__locationt.html">source_locationt</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>source_location</em></span>&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The result of <span class="tt">__builtin_constant_p(argument)</span>: an integer constant of type <code class="param">type</code>, the answer of the front end of the compiler that the configuration selects (see <a class="el" href="c__typecheck__compile__time__builtins_8cpp.html" title="ANSI-C Language Type Checking: __builtin_constant_p (GCC manual, &quot;OtherBuilt-in Functions Provided by...">c_typecheck_compile_time_builtins.cpp</a>). </p>
+<p>Where compilers may give either answer at run time, it carries the comment ID_C_run_time_value with a nondeterministic choice, which goto conversion substitutes, and ID_C_uncertain_front_end_answer where the front end's answer is uncertain. </p>
+
+<p class="definition">Definition at line <a class="el" href="c__typecheck__compile__time__builtins_8cpp_source.html#l01296">1296</a> of file <a class="el" href="c__typecheck__compile__time__builtins_8cpp_source.html">c_typecheck_compile_time_builtins.cpp</a>.</p>
 
 </div>
 </div>
@@ -729,7 +790,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="classcpp__typecheckt.html#aa497e48d8df81cff721c01b6b6e03615">cpp_typecheckt</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l02140">2140</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l02176">2176</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -762,7 +823,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Checks that no history expr or return_value exists in expr. </p>
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8cpp_source.html#l00727">727</a> of file <a class="el" href="c__typecheck__base_8cpp_source.html">c_typecheck_base.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8cpp_source.html#l00730">730</a> of file <a class="el" href="c__typecheck__base_8cpp_source.html">c_typecheck_base.cpp</a>.</p>
 
 </div>
 </div>
@@ -795,7 +856,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Checks that no occurence of the <span class="tt"><a class="el" href="cprover__prefix_8h.html#a5f537726f4fcb4d977cbd151c99a39df">CPROVER_PREFIX</a> was_freed</span> predicate is found in expr. </p>
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8cpp_source.html#l00754">754</a> of file <a class="el" href="c__typecheck__base_8cpp_source.html">c_typecheck_base.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8cpp_source.html#l00757">757</a> of file <a class="el" href="c__typecheck__base_8cpp_source.html">c_typecheck_base.cpp</a>.</p>
 
 </div>
 </div>
@@ -826,7 +887,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__initializer_8cpp_source.html#l00251">251</a> of file <a class="el" href="c__typecheck__initializer_8cpp_source.html">c_typecheck_initializer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__initializer_8cpp_source.html#l00258">258</a> of file <a class="el" href="c__typecheck__initializer_8cpp_source.html">c_typecheck_initializer.cpp</a>.</p>
 
 </div>
 </div>
@@ -862,7 +923,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04920">4920</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04938">4938</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -908,7 +969,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__initializer_8cpp_source.html#l00346">346</a> of file <a class="el" href="c__typecheck__initializer_8cpp_source.html">c_typecheck_initializer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__initializer_8cpp_source.html#l00353">353</a> of file <a class="el" href="c__typecheck__initializer_8cpp_source.html">c_typecheck_initializer.cpp</a>.</p>
 
 </div>
 </div>
@@ -1007,7 +1068,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__initializer_8cpp_source.html#l00910">910</a> of file <a class="el" href="c__typecheck__initializer_8cpp_source.html">c_typecheck_initializer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__initializer_8cpp_source.html#l00917">917</a> of file <a class="el" href="c__typecheck__initializer_8cpp_source.html">c_typecheck_initializer.cpp</a>.</p>
 
 </div>
 </div>
@@ -1072,7 +1133,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l02640">2640</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l02676">2676</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -1103,7 +1164,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__type_8cpp_source.html#l01172">1172</a> of file <a class="el" href="c__typecheck__type_8cpp_source.html">c_typecheck_type.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__type_8cpp_source.html#l01208">1208</a> of file <a class="el" href="c__typecheck__type_8cpp_source.html">c_typecheck_type.cpp</a>.</p>
 
 </div>
 </div>
@@ -1139,7 +1200,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__type_8cpp_source.html#l01204">1204</a> of file <a class="el" href="c__typecheck__type_8cpp_source.html">c_typecheck_type.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__type_8cpp_source.html#l01240">1240</a> of file <a class="el" href="c__typecheck__type_8cpp_source.html">c_typecheck_type.cpp</a>.</p>
 
 </div>
 </div>
@@ -1201,7 +1262,65 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04157">4157</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04167">4167</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ae4374bfea9b33130aa0b6ff46ed4af40" name="ae4374bfea9b33130aa0b6ff46ed4af40"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae4374bfea9b33130aa0b6ff46ed4af40">&#9670;&#160;</a></span>has_deferred_answer()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool c_typecheck_baset::has_deferred_answer </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classexprt.html">exprt</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>expr</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Whether <code class="param">expr</code> contains an answer of __builtin_constant_p that GCC leaves to its optimiser: one that is 0 in GCC's front end, but may be 1 at run time, or the size of a variable-length array that such an answer makes (ID_C_front_end_value). </p>
+
+<p class="definition">Definition at line <a class="el" href="c__typecheck__compile__time__builtins_8cpp_source.html#l01385">1385</a> of file <a class="el" href="c__typecheck__compile__time__builtins_8cpp_source.html">c_typecheck_compile_time_builtins.cpp</a>.</p>
+
+</div>
+</div>
+<a id="aea91c2aba12fac24acea4537fddd182a" name="aea91c2aba12fac24acea4537fddd182a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aea91c2aba12fac24acea4537fddd182a">&#9670;&#160;</a></span>has_run_time_value()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool c_typecheck_baset::has_run_time_value </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classexprt.html">exprt</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>expr</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Whether <code class="param">expr</code> contains an answer of __builtin_constant_p that may differ at run time, or the size of a variable-length array that such an answer makes (ID_C_front_end_value). </p>
+
+<p class="definition">Definition at line <a class="el" href="c__typecheck__compile__time__builtins_8cpp_source.html#l01371">1371</a> of file <a class="el" href="c__typecheck__compile__time__builtins_8cpp_source.html">c_typecheck_compile_time_builtins.cpp</a>.</p>
 
 </div>
 </div>
@@ -1319,7 +1438,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00129">129</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00143">143</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
 
 </div>
 </div>
@@ -1346,7 +1465,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__initializer_8cpp_source.html#l00707">707</a> of file <a class="el" href="c__typecheck__initializer_8cpp_source.html">c_typecheck_initializer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__initializer_8cpp_source.html#l00714">714</a> of file <a class="el" href="c__typecheck__initializer_8cpp_source.html">c_typecheck_initializer.cpp</a>.</p>
 
 </div>
 </div>
@@ -1408,6 +1527,35 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
+<a id="a2daff01dc1167b259b3c8e5691201cff" name="a2daff01dc1167b259b3c8e5691201cff"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2daff01dc1167b259b3c8e5691201cff">&#9670;&#160;</a></span>is_constant_expression()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool c_typecheck_baset::is_constant_expression </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classexprt.html">exprt</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>expr</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Whether <code class="param">expr</code> is a constant expression of C (C11 6.6) or C++ (N5008 [expr.const]) whose evaluation is defined, for which all compilers answer __builtin_constant_p with 1. </p>
+
+<p class="definition">Definition at line <a class="el" href="c__typecheck__compile__time__builtins_8cpp_source.html#l01400">1400</a> of file <a class="el" href="c__typecheck__compile__time__builtins_8cpp_source.html">c_typecheck_compile_time_builtins.cpp</a>.</p>
+
+</div>
+</div>
 <a id="a0bfd71fad97aaa0052f5ce5dc1028de6" name="a0bfd71fad97aaa0052f5ce5dc1028de6"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0bfd71fad97aaa0052f5ce5dc1028de6">&#9670;&#160;</a></span>is_numeric_type()</h2>
 
@@ -1431,7 +1579,36 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00308">308</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00358">358</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
+
+</div>
+</div>
+<a id="a86181bd979fa072170c360a3f67a4198" name="a86181bd979fa072170c360a3f67a4198"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a86181bd979fa072170c360a3f67a4198">&#9670;&#160;</a></span>is_potentially_constant_type()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool c_typecheck_baset::is_potentially_constant_type </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classtypet.html">typet</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>type</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Whether a C++ variable of type <code class="param">type</code> is potentially-constant, so that a constant initializer makes it usable in constant expressions: <code class="param">type</code> is const-qualified, not volatile, and integral or an enumeration (N5008 [expr.const]/3; constexpr variables of other types are as well, but the C++ front end represents constexpr as const). </p>
+
+<p class="definition">Definition at line <a class="el" href="c__typecheck__compile__time__builtins_8cpp_source.html#l01405">1405</a> of file <a class="el" href="c__typecheck__compile__time__builtins_8cpp_source.html">c_typecheck_compile_time_builtins.cpp</a>.</p>
 
 </div>
 </div>
@@ -1458,7 +1635,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04873">4873</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04887">4887</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -1485,7 +1662,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04904">4904</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04922">4922</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -1516,7 +1693,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__initializer_8cpp_source.html#l00757">757</a> of file <a class="el" href="c__typecheck__initializer_8cpp_source.html">c_typecheck_initializer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__initializer_8cpp_source.html#l00764">764</a> of file <a class="el" href="c__typecheck__initializer_8cpp_source.html">c_typecheck_initializer.cpp</a>.</p>
 
 </div>
 </div>
@@ -1543,7 +1720,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l01339">1339</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l01375">1375</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -1570,7 +1747,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00291">291</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00341">341</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
 
 </div>
 </div>
@@ -1629,6 +1806,64 @@ Additional Inherited Members</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="c__typecheck__code_8cpp_source.html#l00024">24</a> of file <a class="el" href="c__typecheck__code_8cpp_source.html">c_typecheck_code.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a5f7412ed1d42bb1a5f8d2058c5e23863" name="a5f7412ed1d42bb1a5f8d2058c5e23863"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5f7412ed1d42bb1a5f8d2058c5e23863">&#9670;&#160;</a></span>strip_certain_run_time_values()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void c_typecheck_baset::strip_certain_run_time_values </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classexprt.html">exprt</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>expr</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>As strip_run_time_values, for a constant expression that is kept for run time, as the initializer of an object of static storage duration: the run-time choices whose front-end answer is uncertain (ID_C_uncertain_front_end_answer) remain. </p>
+
+<p class="definition">Definition at line <a class="el" href="c__typecheck__compile__time__builtins_8cpp_source.html#l01366">1366</a> of file <a class="el" href="c__typecheck__compile__time__builtins_8cpp_source.html">c_typecheck_compile_time_builtins.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ab834eeb36a3b5c40780aeafd5b215756" name="ab834eeb36a3b5c40780aeafd5b215756"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab834eeb36a3b5c40780aeafd5b215756">&#9670;&#160;</a></span>strip_run_time_values()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void c_typecheck_baset::strip_run_time_values </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classexprt.html">exprt</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>expr</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Replace the run-time choices of __builtin_constant_p in <code class="param">expr</code> by the front end's answers, and the sizes of variable-length arrays that such choices make by their sizes in the front end (ID_C_front_end_value), which a constant expression needs. </p>
+
+<p class="definition">Definition at line <a class="el" href="c__typecheck__compile__time__builtins_8cpp_source.html#l01361">1361</a> of file <a class="el" href="c__typecheck__compile__time__builtins_8cpp_source.html">c_typecheck_compile_time_builtins.cpp</a>.</p>
 
 </div>
 </div>
@@ -1769,7 +2004,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04386">4386</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04396">4396</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -1964,7 +2199,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l03929">3929</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l03939">3939</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -1991,7 +2226,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__type_8cpp_source.html#l01552">1552</a> of file <a class="el" href="c__typecheck__type_8cpp_source.html">c_typecheck_type.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__type_8cpp_source.html#l01591">1591</a> of file <a class="el" href="c__typecheck__type_8cpp_source.html">c_typecheck_type.cpp</a>.</p>
 
 </div>
 </div>
@@ -2018,7 +2253,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__type_8cpp_source.html#l01494">1494</a> of file <a class="el" href="c__typecheck__type_8cpp_source.html">c_typecheck_type.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__type_8cpp_source.html#l01533">1533</a> of file <a class="el" href="c__typecheck__type_8cpp_source.html">c_typecheck_type.cpp</a>.</p>
 
 </div>
 </div>
@@ -2045,7 +2280,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__type_8cpp_source.html#l01262">1262</a> of file <a class="el" href="c__typecheck__type_8cpp_source.html">c_typecheck_type.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__type_8cpp_source.html#l01298">1298</a> of file <a class="el" href="c__typecheck__type_8cpp_source.html">c_typecheck_type.cpp</a>.</p>
 
 </div>
 </div>
@@ -2130,7 +2365,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="classcpp__typecheckt.html#a37c1a58fa1c7b081a837cc2546f565a1">cpp_typecheckt</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__type_8cpp_source.html#l00929">929</a> of file <a class="el" href="c__typecheck__type_8cpp_source.html">c_typecheck_type.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__type_8cpp_source.html#l00959">959</a> of file <a class="el" href="c__typecheck__type_8cpp_source.html">c_typecheck_type.cpp</a>.</p>
 
 </div>
 </div>
@@ -2159,7 +2394,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="classcpp__typecheckt.html#a84007a0d669246eb9adf841f7627420c">cpp_typecheckt</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__type_8cpp_source.html#l00796">796</a> of file <a class="el" href="c__typecheck__type_8cpp_source.html">c_typecheck_type.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__type_8cpp_source.html#l00826">826</a> of file <a class="el" href="c__typecheck__type_8cpp_source.html">c_typecheck_type.cpp</a>.</p>
 
 </div>
 </div>
@@ -2195,7 +2430,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__code_8cpp_source.html#l00932">932</a> of file <a class="el" href="c__typecheck__code_8cpp_source.html">c_typecheck_code.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__code_8cpp_source.html#l00936">936</a> of file <a class="el" href="c__typecheck__code_8cpp_source.html">c_typecheck_code.cpp</a>.</p>
 
 </div>
 </div>
@@ -2305,7 +2540,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8cpp_source.html#l00775">775</a> of file <a class="el" href="c__typecheck__base_8cpp_source.html">c_typecheck_base.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8cpp_source.html#l00778">778</a> of file <a class="el" href="c__typecheck__base_8cpp_source.html">c_typecheck_base.cpp</a>.</p>
 
 </div>
 </div>
@@ -2390,7 +2625,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="classcpp__typecheckt.html#af531d9461a0a21e6c5fac1f2d2e50806">cpp_typecheckt</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l01811">1811</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l01847">1847</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -2417,7 +2652,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l01128">1128</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l01154">1154</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -2446,7 +2681,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="classcpp__typecheckt.html#a93237ef96c17bd87a950cf8507e67408">cpp_typecheckt</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04186">4186</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04196">4196</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -2473,7 +2708,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04539">4539</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04549">4549</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -2500,7 +2735,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l00627">627</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l00634">634</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -2527,7 +2762,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l00556">556</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l00563">563</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -2556,7 +2791,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="classcpp__typecheckt.html#abeb0841e276eade6ced10e4a6826f234">cpp_typecheckt</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l00547">547</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l00554">554</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -2583,7 +2818,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04110">4110</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04120">4120</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -2610,7 +2845,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l00610">610</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l00617">617</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -2639,7 +2874,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="classcpp__typecheckt.html#a5c7830a85489e72ed57f011d8e820635">cpp_typecheckt</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l01871">1871</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l01907">1907</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -2668,7 +2903,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="classcpp__typecheckt.html#afda5954301283121731e2b028ca37f5b">cpp_typecheckt</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l01916">1916</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l01952">1952</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -2697,7 +2932,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="classcpp__typecheckt.html#ad6634c59ee85222e2b1284313b25d2d3">cpp_typecheckt</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l01344">1344</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l01380">1380</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -2755,7 +2990,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="classcpp__typecheckt.html#afdab7aa53f890ae9e78cbf362316ae80">cpp_typecheckt</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l01579">1579</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l01615">1615</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -2782,7 +3017,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l00786">786</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l00798">798</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -2809,7 +3044,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04445">4445</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04455">4455</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -2838,7 +3073,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="classcpp__typecheckt.html#ae537a95fbbc42066e9745e8ef4fdbadf">cpp_typecheckt</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l01545">1545</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l01581">1581</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -2867,7 +3102,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="classcpp__typecheckt.html#a8ccb633435762fc17a8e634e476f2b94">cpp_typecheckt</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l01414">1414</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l01450">1450</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -2894,7 +3129,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l01514">1514</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l01550">1550</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -2921,7 +3156,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04315">4315</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04325">4325</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -2950,7 +3185,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="classcpp__typecheckt.html#abdb25c7f09e7c00cee3ab58e3c77b901">cpp_typecheckt</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l01927">1927</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l01963">1963</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -2979,7 +3214,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="classcpp__typecheckt.html#a486e0eb6ee65f467016e1c2308ada9c0">cpp_typecheckt</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l00996">996</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l01011">1011</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -3006,7 +3241,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l00861">861</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l00873">873</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -3035,7 +3270,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="classcpp__typecheckt.html#a89700cb37471326fb68a378603befa05">cpp_typecheckt</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l01659">1659</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l01695">1695</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -3064,7 +3299,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="classcpp__typecheckt.html#a17679080de05005d80385c796440f337">cpp_typecheckt</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l01150">1150</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l01180">1180</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -3091,7 +3326,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04115">4115</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04125">4125</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -3118,7 +3353,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04145">4145</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04155">4155</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -3230,7 +3465,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="classcpp__typecheckt.html#ae2e259ff56a596b42df7241126347395">cpp_typecheckt</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04032">4032</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04042">4042</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -3486,7 +3721,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Checks an obeys_contract predicate occurrence. </p>
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l02074">2074</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l02110">2110</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -3602,7 +3837,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l03992">3992</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04002">4002</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -3688,7 +3923,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="classcpp__typecheckt.html#a21f0252f72882edff9b011afc0abc82c">cpp_typecheckt</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04553">4553</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l04563">4563</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -3717,7 +3952,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="classcpp__typecheckt.html#a6e04fdbbd6ebaf7f5f75acd5c2b42764">cpp_typecheckt</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l02149">2149</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l02185">2185</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -3744,7 +3979,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l01783">1783</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l01819">1819</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -3771,7 +4006,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l00963">963</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l00978">978</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -3798,7 +4033,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__code_8cpp_source.html#l00985">985</a> of file <a class="el" href="c__typecheck__code_8cpp_source.html">c_typecheck_code.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__code_8cpp_source.html#l00989">989</a> of file <a class="el" href="c__typecheck__code_8cpp_source.html">c_typecheck_code.cpp</a>.</p>
 
 </div>
 </div>
@@ -3825,7 +4060,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__code_8cpp_source.html#l01001">1001</a> of file <a class="el" href="c__typecheck__code_8cpp_source.html">c_typecheck_code.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__code_8cpp_source.html#l01005">1005</a> of file <a class="el" href="c__typecheck__code_8cpp_source.html">c_typecheck_code.cpp</a>.</p>
 
 </div>
 </div>
@@ -3881,7 +4116,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Typecheck the components of the decreases clause attached to <code class="param">code</code> and apply the usual arithmetic conversions. </p>
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__code_8cpp_source.html#l01111">1111</a> of file <a class="el" href="c__typecheck__code_8cpp_source.html">c_typecheck_code.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__code_8cpp_source.html#l01124">1124</a> of file <a class="el" href="c__typecheck__code_8cpp_source.html">c_typecheck_code.cpp</a>.</p>
 
 </div>
 </div>
@@ -3908,7 +4143,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__code_8cpp_source.html#l00993">993</a> of file <a class="el" href="c__typecheck__code_8cpp_source.html">c_typecheck_code.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__code_8cpp_source.html#l00997">997</a> of file <a class="el" href="c__typecheck__code_8cpp_source.html">c_typecheck_code.cpp</a>.</p>
 
 </div>
 </div>
@@ -3935,7 +4170,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__code_8cpp_source.html#l01049">1049</a> of file <a class="el" href="c__typecheck__code_8cpp_source.html">c_typecheck_code.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__code_8cpp_source.html#l01056">1056</a> of file <a class="el" href="c__typecheck__code_8cpp_source.html">c_typecheck_code.cpp</a>.</p>
 
 </div>
 </div>
@@ -3964,7 +4199,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Typecheck the loop invariants attached to <code class="param">code</code> and convert each of them to Boolean; reject __CPROVER_old. </p>
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__code_8cpp_source.html#l01094">1094</a> of file <a class="el" href="c__typecheck__code_8cpp_source.html">c_typecheck_code.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__code_8cpp_source.html#l01104">1104</a> of file <a class="el" href="c__typecheck__code_8cpp_source.html">c_typecheck_code.cpp</a>.</p>
 
 </div>
 </div>
@@ -4130,7 +4365,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l02019">2019</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__expr_8cpp_source.html#l02055">2055</a> of file <a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -4157,7 +4392,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__type_8cpp_source.html#l01661">1661</a> of file <a class="el" href="c__typecheck__type_8cpp_source.html">c_typecheck_type.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__type_8cpp_source.html#l01700">1700</a> of file <a class="el" href="c__typecheck__type_8cpp_source.html">c_typecheck_type.cpp</a>.</p>
 
 </div>
 </div>
@@ -4184,7 +4419,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__type_8cpp_source.html#l01625">1625</a> of file <a class="el" href="c__typecheck__type_8cpp_source.html">c_typecheck_type.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__type_8cpp_source.html#l01664">1664</a> of file <a class="el" href="c__typecheck__type_8cpp_source.html">c_typecheck_type.cpp</a>.</p>
 
 </div>
 </div>
@@ -4211,7 +4446,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__type_8cpp_source.html#l00710">710</a> of file <a class="el" href="c__typecheck__type_8cpp_source.html">c_typecheck_type.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__type_8cpp_source.html#l00740">740</a> of file <a class="el" href="c__typecheck__type_8cpp_source.html">c_typecheck_type.cpp</a>.</p>
 
 </div>
 </div>
@@ -4245,6 +4480,33 @@ Additional Inherited Members</h2></td></tr>
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a3bbd840d9792ee96850dc427db050f9f" name="a3bbd840d9792ee96850dc427db050f9f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3bbd840d9792ee96850dc427db050f9f">&#9670;&#160;</a></span>array_bounds_at_run_time</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool c_typecheck_baset::array_bounds_at_run_time = false</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Whether the array bounds that are being type checked are evaluated at run time: in a function body, but not in the members of a struct or union, in the type of a compound literal, or in a type operand that is not evaluated (<span class="tt">_Alignof</span>, <span class="tt">__builtin_types_compatible_p</span>, <span class="tt">_Generic</span>). </p>
+<p>There an answer of __builtin_constant_p that GCC leaves to its optimiser makes a variable-length array (typecheck_array_type). </p>
+
+<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00205">205</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
+
+</div>
+</div>
 <a id="a7fba03a1754bed04b449650136d25ee7" name="a7fba03a1754bed04b449650136d25ee7"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7fba03a1754bed04b449650136d25ee7">&#9670;&#160;</a></span>asm_label_map</h2>
 
@@ -4265,7 +4527,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00324">324</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00374">374</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
 
 </div>
 </div>
@@ -4289,7 +4551,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00182">182</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00196">196</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
 
 </div>
 </div>
@@ -4313,7 +4575,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00184">184</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00198">198</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
 
 </div>
 </div>
@@ -4337,7 +4599,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00287">287</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00337">337</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
 
 </div>
 </div>
@@ -4361,7 +4623,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00183">183</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00197">197</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
 
 </div>
 </div>
@@ -4385,7 +4647,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00082">82</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00096">96</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
 
 </div>
 </div>
@@ -4409,7 +4671,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00189">189</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00210">210</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
 
 </div>
 </div>
@@ -4433,7 +4695,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00189">189</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00210">210</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
 
 </div>
 </div>
@@ -4457,7 +4719,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00081">81</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00095">95</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
 
 </div>
 </div>
@@ -4481,7 +4743,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00080">80</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00094">94</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
 
 </div>
 </div>
@@ -4505,7 +4767,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00085">85</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00099">99</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
 
 </div>
 </div>
@@ -4529,7 +4791,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00186">186</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00207">207</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
 
 </div>
 </div>
@@ -4553,7 +4815,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00185">185</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00206">206</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
 
 </div>
 </div>
@@ -4577,7 +4839,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00079">79</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="c__typecheck__base_8h_source.html#l00093">93</a> of file <a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a>.</p>
 
 </div>
 </div>
@@ -4585,6 +4847,7 @@ Additional Inherited Members</h2></td></tr>
 <li>/home/runner/work/cbmc/cbmc/src/ansi-c/<a class="el" href="c__typecheck__base_8h_source.html">c_typecheck_base.h</a></li>
 <li>/home/runner/work/cbmc/cbmc/src/ansi-c/<a class="el" href="c__typecheck__base_8cpp_source.html">c_typecheck_base.cpp</a></li>
 <li>/home/runner/work/cbmc/cbmc/src/ansi-c/<a class="el" href="c__typecheck__code_8cpp_source.html">c_typecheck_code.cpp</a></li>
+<li>/home/runner/work/cbmc/cbmc/src/ansi-c/<a class="el" href="c__typecheck__compile__time__builtins_8cpp_source.html">c_typecheck_compile_time_builtins.cpp</a></li>
 <li>/home/runner/work/cbmc/cbmc/src/ansi-c/<a class="el" href="c__typecheck__expr_8cpp_source.html">c_typecheck_expr.cpp</a></li>
 <li>/home/runner/work/cbmc/cbmc/src/ansi-c/<a class="el" href="c__typecheck__gcc__polymorphic__builtins_8cpp_source.html">c_typecheck_gcc_polymorphic_builtins.cpp</a></li>
 <li>/home/runner/work/cbmc/cbmc/src/ansi-c/<a class="el" href="c__typecheck__initializer_8cpp_source.html">c_typecheck_initializer.cpp</a></li>

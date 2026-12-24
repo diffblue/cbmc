@@ -130,6 +130,13 @@ Important Notes</h3>
 <div class="line">  sed -e &#39;s/^\&zwj;(\s*CC[ \t]*=\&zwj;)\&zwj;(.*$\&zwj;)/\1goto-cc/g&#39; -i $i</div>
 <div class="line">done</div>
 </div><!-- fragment --><p>goto-cc honours the <span class="tt">-fms-extensions</span> flag: when given, it accepts an anonymous member that is a <em>tagged</em> struct or union (a Microsoft/GCC extension used, for instance, throughout the Linux kernel), injecting that member’s fields into the enclosing struct and accounting for its size. Without the flag such a member is ignored, matching the default gcc and Clang behaviour.</p>
+<p>goto-cc models <span class="tt">__builtin_constant_p(e)</span> as follows. GCC and Clang answer it differently, and their answers change with the version and the optimisation level: with optimisation, they answer 1 for the parameter of an inlined function whose callers pass a constant. CBMC therefore answers</p>
+<ul>
+<li>1 where every compiler does: for a constant expression whose evaluation is defined, such as <span class="tt">__builtin_constant_p(3 * 4)</span>;</li>
+<li>0 where every compiler does: for an argument with a side effect, such as <span class="tt">x++</span>, other than a call of a function or a statement expression;</li>
+<li>either 0 or 1 elsewhere, chosen anew at each evaluation.</li>
+</ul>
+<p>In the third case CBMC explores both branches of code such as <span class="tt">__builtin_constant_p(n) ? table[n] : slow(n)</span>, also where <span class="tt">n</span> is unknown, as a compiler may know <span class="tt">n</span> after inlining. This can show failures, such as an out-of-bounds read of <span class="tt">table</span>, that a compiled program does not have, as there the branch that reads <span class="tt">table[n]</span> is taken for a constant <span class="tt">n</span> only. Constant expressions, such as array sizes, case labels and static assertions, and contracts use the answer of the front end of the emulated compiler: GCC without optimisation, or Clang. So do the initializers of static objects, unless the argument contains a call or reads a const-qualified object, where the compilers’ front ends may answer otherwise. In GCC mode, a local array whose size depends on an answer that GCC leaves to its optimiser is a variable-length array, as with <span class="tt">gcc -O2</span>.</p>
 <p>Here are additional examples on how to use goto-cc:</p>
 <ul>
 <li>man_goto-cc-linux “Linux Kernel”</li>
@@ -176,7 +183,7 @@ Architectural Settings</h2>
 <div class="line">  printf(<span class="stringliteral">&quot;Bytes of i: %d, %d, %d, %d\n&quot;</span>, p[0], p[1], p[2], p[3]);</div>
 <div class="line">  assert(0);</div>
 <div class="line">}</div>
-</div><!-- fragment --><p>Last modified: 2026-12-23 00:28:24 -0800 </p>
+</div><!-- fragment --><p>Last modified: 2026-12-24 10:36:16 +0100 </p>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 <!-- start footer part -->
