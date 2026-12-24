@@ -1,0 +1,29 @@
+CORE broken-cprover-smt-backend no-new-smt
+main.i
+--arch x86_64 --os linux --nan-with-nondet-sign
+^\[main\.assertion\.1\] line \d+ the static objects are NaNs: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static 0/0 is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static 0/-0 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static inf-inf is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static -inf times 0 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static 1-NaN is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static local 0/-0 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 0/0 is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ 0/0 is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ 0/-0 is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ 0/-0 is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ 1-NaN is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ 1-NaN is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ array size 0/-0 is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ array size 0/-0 is positive: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+--nan-with-nondet-sign makes the sign of NaN results at execution time
+nondeterministic, but not that of the static initializers, which the
+compiler computes deterministically (and which, as constants, cannot have
+a nondeterministic sign). An array size that depends on floating-point
+arithmetic is not an integer constant expression, so that the array has
+variable length; with this option, its size is not folded.

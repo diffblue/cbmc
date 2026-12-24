@@ -1,0 +1,36 @@
+CORE broken-cprover-smt-backend no-new-smt
+main.i
+--arch x86_64 --os linux
+^\[main\.assertion\.1\] line \d+ the static objects are NaNs: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static 0/0 is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static 0/-0 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static inf-inf is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static -inf times 0 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static -inf/inf is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static 1-NaN is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static NaN times -2 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static \(float\)NaN is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static local 0/-0 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 0/0 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 0/0 is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ 0/-0 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 0/-0 is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ inf-inf is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ -inf times 0 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 1-NaN is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 1-NaN is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ \(float\)NaN is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ array size 0/-0 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ array size 0/-0 is positive: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+GCC (--os linux) evaluates the static initializers during translation:
+invalid operations give a positive NaN for inf - inf, and the sign of the
+product for 0 * inf, 0 / 0 and inf / inf, while NaN operands propagate
+with their signs. At execution time, x86-64 gives the negative default
+NaN for invalid operations. The expected values of the static objects
+are those of GCC 15.2 (gcc/real.cc and gcc/fold-const.cc do not depend
+on the target).

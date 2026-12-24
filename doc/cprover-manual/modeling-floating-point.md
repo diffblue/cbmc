@@ -144,28 +144,6 @@ uses for `long double` on x86, and for all floating-point types on i386
 unless `-mfpmath=sse` is given, returns the NaN operand with the larger
 significand; CPROVER applies the SSE rule instead.
 
-The architecture does not fully determine the sign in compiled code:
-compilers may swap the operands of commutative operations (such as the
-multiplicands of `fma`), which changes the NaN that the rules above
-choose. Compilers may also evaluate operations on constants at compile
-time, which yields a positive NaN with GCC and Clang (for example, for
-the initializer of `static double d = 0.0 / 0.0;`, also on x86), or
-move negations across other operations. The option
-`--nan-with-nondet-sign` makes the sign of every NaN result of an
-arithmetic operation or conversion nondeterministic, which covers all
-of these cases as far as the sign is concerned. For WebAssembly, whose
-specification makes this sign nondeterministic, this is the default.
-WebAssembly makes the payload nondeterministic as well: a NaN result is
-the canonical NaN (only the most significant fraction bit set) if all
-NaN operands are canonical, and otherwise any NaN whose most significant
-fraction bit is set; CPROVER models this for `--arch emscripten`.
-CPROVER chooses the nondeterministic sign and payload once per
-expression rather than once per evaluation: two evaluations of the same
-operation on the same operand values (for example, of `x + y` twice,
-with no assignment to `x` or `y` in between) yield the same NaN,
-although WebAssembly allows them to differ. The same applies to the
-sign with `--nan-with-nondet-sign`.
-
 A NaN result that propagates a NaN operand keeps its sign and payload,
 and quiets it if it is signalling by setting the most significant
 fraction bit (on HPPA, by clearing it and setting the second one, as
@@ -174,16 +152,85 @@ whether to set the second bit if other fraction bits are set). A
 conversion keeps the most significant bits of the payload: converting
 to a wider format appends zeros to the fraction, and converting to a
 narrower one drops its least significant bits (on HPPA, the second
-fraction bit is then set if no bit remains set). Compilers that
-evaluate operations on constants at compile time give the result their
-own quiet NaN (with GCC, the one that `nan("")` returns) rather than
-the default NaN of the architecture, which differs on SPARC, HPPA and
-x86 (for example, for the initializer of
-`static float f = 0.0f / 0.0f;`, GCC gives `0x7FC00000` on SPARC). With
-`--nan-with-nondet-sign`, the payload still follows the rules above, as
-IEEE 754 recommends propagating it; when a compiler swaps the operands
-of an operation with two NaN operands, the payload of the result
-changes as well, which the option does not cover.
+fraction bit is then set if no bit remains set).
+
+The rules above apply to evaluations at execution time. C evaluates
+constant expressions (such as enumeration values, case labels and the
+conditions of `_Static_assert`), and the initializers of objects with
+static or thread storage duration (ISO 9899:2011 F.8.5), during
+translation. The compiler computes these with its own arithmetic,
+independently of the hardware, and CPROVER does so with the rule of the
+compiler of its configuration (GCC on Linux, Clang on macOS and
+FreeBSD, Visual Studio on Windows, or as `--os`, and for goto-cc, its
+`--native-compiler` option, select):
+
+| Compiler | NaN operands | `inf - inf` | `0 * inf`, `0 / 0`, `inf / inf` |
+|---|---|---|---|
+| GCC | first | positive | the sign of the product |
+| Clang | first | positive | positive |
+| Visual Studio | first | negative | negative |
+| others | first | positive | positive |
+
+For example, `static double d = 0.0 / 0.0;` is a positive NaN also on
+x86, and `static double e = 0.0 / -0.0;` is negative with GCC and
+positive with Clang. A NaN operand is propagated with its payload, as
+above, and conversions keep the sign of a NaN. Invalid operations give
+the quiet NaN of the compiler with the sign of the table, `0x7FC00000`
+in single precision (with GCC, the NaN that `nan("")` returns), rather
+than the default NaN of the architecture, which differs on x86, SPARC,
+HPPA, MIPS and SH-4 (for example, GCC gives
+`static float f = 0.0f / 0.0f;` the bits `0x7FC00000` on SPARC). On
+HPPA, SH-4 and MIPS, GCC uses the NaN encoding of the architecture
+(`mips_single_format` and the like in `gcc/real.cc`): its quiet NaN is
+`0x7FBFFFFF`, a conversion of this NaN to a wider format sets all new
+fraction bits, and quieting a signalling NaN clears the most
+significant fraction bit and sets the second one only if no other
+fraction bit is set. Clang computes with the IEEE 754-2008 encoding on
+all architectures (LLVM's `APFloat`), also on MIPS. GCC folds invalid
+operations in initializers only, and rejects other constant expressions
+with them, which CPROVER accepts. Visual Studio rejects constant
+divisions by zero; that its invalid operations give a negative NaN is
+noted in the `NAN` macro of the UCRT's `corecrt_math.h`. The rule of
+Visual Studio for NaN operands, and the rules of the other compilers
+(armcc and CodeWarrior), for which CPROVER follows the recommendation
+of IEEE 754-2019, are not verified. Neither `--nan-with-nondet-sign`
+nor the nondeterminism of WebAssembly applies to these evaluations, as
+the compiler gives them a deterministic result. An array size that
+depends on floating-point arithmetic is not an integer constant
+expression, so that the array has variable length, and C evaluates its
+size at execution time; CPROVER applies the rule of the architecture to
+it. CPROVER also
+evaluates `__builtin_nan` (and thereby glibc's `NAN` macro) at execution
+time, also in static initializers, which thus follow the rule of the
+architecture where they compute with `NAN`.
+
+The architecture does not fully determine NaN results at execution time
+either: compilers may swap the operands of commutative operations (such
+as the multiplicands of `fma`), which changes the NaN that the rules
+above choose, evaluate operations on constants during compilation also
+in code that runs at execution time (without optimisation, GCC does so
+for operations with NaN operands, and Clang also for invalid operations
+on constants), or move negations across other operations (Clang
+compiles `-x * y` for AArch64 to an instruction that negates the
+product). The option `--nan-with-nondet-sign` makes the sign of every
+NaN result of an arithmetic operation or conversion at execution time
+nondeterministic, which covers all of these cases as far as the sign is
+concerned. For WebAssembly, whose specification makes this sign
+nondeterministic, this is the default. WebAssembly makes the payload
+nondeterministic as well: a NaN result is the canonical NaN (only the
+most significant fraction bit set) if all NaN operands are canonical,
+and otherwise any NaN whose most significant fraction bit is set;
+CPROVER models this for `--arch emscripten`. CPROVER chooses the
+nondeterministic sign and payload once per expression rather than once
+per evaluation: two evaluations of the same operation on the same
+operand values (for example, of `x + y` twice, with no assignment to
+`x` or `y` in between) yield the same NaN, although WebAssembly allows
+them to differ. The same applies to the sign with
+`--nan-with-nondet-sign`. With `--nan-with-nondet-sign`, the payload
+still follows the rules above, as IEEE 754 recommends propagating it;
+when a compiler swaps the operands of an operation with two NaN
+operands, the payload of the result changes as well, which the option
+does not cover.
 
 The SMT-LIB floating-point theory, which CPROVER uses with `--fpa` and
 by default with some SMT solvers (such as cvc5 and Bitwuzla), has a

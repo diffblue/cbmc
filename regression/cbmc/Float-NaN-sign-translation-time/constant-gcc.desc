@@ -1,0 +1,17 @@
+CORE
+constant.i
+--arch arm64 --os linux
+^\[main\.assertion\.\d+\] line \d+ enumerator 0/-0 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ enumerator -inf times 0 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ enumerator 1-NaN is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ case label 0/-0 is negative: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+GCC rejects these constant expressions, as it folds invalid operations in
+initializers only. CBMC accepts them, and evaluates them as GCC evaluates
+initializers, so that all evaluations during translation agree: 0.0 / -0.0
+and -inf * 0 are negative, unlike at execution time on AArch64.

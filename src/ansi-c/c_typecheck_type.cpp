@@ -626,6 +626,13 @@ void c_typecheck_baset::typecheck_array_type(array_typet &type)
     // if-expression that the simplifier below can fold (e.g. a kernel array
     // sized `(N + 0) ? : DEFAULT`).
     lower_gcc_conditional_expressions(tmp_size);
+    // A size whose value depends on floating-point arithmetic is not an
+    // integer constant expression, so that the array is a variable length
+    // array, whose size C evaluates at execution time (as GCC does without
+    // optimisation). Hence NaN results follow the rule of the architecture
+    // here, not that of the compiler (see simplify_during_translation), and
+    // with --nan-with-nondet-sign, a size that depends on their sign is not
+    // folded.
     add_rounding_mode(tmp_size);
     simplify(tmp_size, *this);
 
@@ -1318,8 +1325,7 @@ void c_typecheck_baset::typecheck_c_enum_type(typet &type)
       // in this constant context there are no side effects, so lower it to
       // an if-expression that the simplifier below can fold.
       lower_gcc_conditional_expressions(tmp_v);
-      add_rounding_mode(tmp_v);
-      simplify(tmp_v, *this);
+      simplify_during_translation(tmp_v);
       if(tmp_v == true)
         value=1;
       else if(tmp_v == false)

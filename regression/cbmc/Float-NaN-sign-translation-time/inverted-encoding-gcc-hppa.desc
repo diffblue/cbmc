@@ -1,0 +1,35 @@
+CORE broken-cprover-smt-backend no-new-smt
+inverted-encoding.i
+--arch hppa --os linux
+^\[main\.assertion\.\d+\] line \d+ static 0/0 is 7ff7ffffffffffff: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static 0/0 is 7ff8000000000000: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static 0/-0 is fff7ffffffffffff: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static 0/-0 is fff8000000000000: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static 0/-0 is 7ff8000000000000: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static inf-inf is 7ff7ffffffffffff: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static inf-inf is 7ff8000000000000: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static float 0/0 is 7fbfffff: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static float 0/0 is 7fc00000: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static widened 0/0 is 7ff7ffffffffffff: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static widened 0/0 is 7ff8000000000000: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static narrowed 0/0 is 7fbfffff: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static narrowed 0/0 is 7fc00000: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static 1\+NaN is fff7ffffffffffff: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static 1\+NaN is fff8000000000000: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ 0/0 is 7ff7ffffffffffff: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ 0/0 is 7ff4000000000000: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 0/0 is 7fffffffffffffff: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+GCC evaluates the static initializers with the NaNs of mips_single_format
+and mips_double_format (gcc/real.cc), which gcc/config/pa/pa-modes.def
+selects: the canonical quiet NaN 0x7FBFFFFF (0x7FF7FFFFFFFFFFFF), with all
+fraction bits but the most significant one set, also when it is
+converted to another format, whereas HPPA returns its default NaN
+0x7FF4000000000000 at execution time. The expected results follow from
+the source of GCC; no GCC for HPPA was run.
+As with main.i, the SMT back ends are excluded: the floating-point theory
+of --cprover-smt2 does not model the bits of a NaN (#9208).

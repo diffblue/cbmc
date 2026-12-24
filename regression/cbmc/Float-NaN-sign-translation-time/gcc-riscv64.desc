@@ -1,0 +1,22 @@
+CORE broken-cprover-smt-backend no-new-smt
+main.i
+--arch riscv64 --os linux
+^\[main\.assertion\.1\] line \d+ the static objects are NaNs: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static 0/0 is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static 0/-0 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static 1-NaN is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static NaN times -2 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static \(float\)NaN is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 0/-0 is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ 1-NaN is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ 1-NaN is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ \(float\)NaN is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ array size 0/-0 is negative: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+RISC-V returns the positive canonical NaN for every NaN result at
+execution time, whereas GCC propagates a NaN operand with its sign when
+it evaluates a static initializer, also when it compiles for RISC-V.

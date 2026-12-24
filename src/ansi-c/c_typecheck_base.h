@@ -216,6 +216,12 @@ protected:
   /// conversions in \p expr, which is evaluated during translation, as
   /// in constant expressions: to nearest (ISO 9899:1999 F.7.2).
   static void add_rounding_mode(exprt &);
+  /// Simplifies \p expr, which is evaluated during translation: binds the
+  /// rounding mode of its floating-point operations and conversions with
+  /// \ref add_rounding_mode, and folds them with the rule for the sign of
+  /// NaN results of the C compiler (translation_time_NaN_rulet) rather than
+  /// that of the architecture.
+  void simplify_during_translation(exprt &);
   virtual void typecheck_expr_index(exprt &expr);
   virtual void typecheck_expr_typecast(exprt &expr);
   virtual void typecheck_expr_symbol(exprt &expr);

@@ -376,3 +376,124 @@ TEST_CASE("Encoding of NaNs by architecture", "[core][util]")
 
   config.set(cmdlinet{});
 }
+
+TEST_CASE("NaN results of evaluations during translation", "[core][util]")
+{
+  using rule2t = configt::ansi_ct::NaN_2_operand_rulet;
+
+  // the rule of the compiler, which does not depend on the architecture
+  // except for the encoding of NaNs with GCC
+  auto check_compiler_rule = [](
+                               std::uint8_t default_NaN_pattern,
+                               bool signalling_NaN_bit_is_one,
+                               bool product_sign)
+  {
+    const translation_time_NaN_rulet NaN_rule;
+    REQUIRE(config.ansi_c.NaN_operand_propagates);
+    REQUIRE(config.ansi_c.NaN_2_operand_rule == rule2t::AB);
+    REQUIRE_FALSE(config.ansi_c.NaN_sign_is_nondet);
+    REQUIRE_FALSE(config.ansi_c.NaN_payload_is_nondet);
+    REQUIRE(config.ansi_c.default_NaN_pattern == default_NaN_pattern);
+    REQUIRE(
+      config.ansi_c.signalling_NaN_bit_is_one == signalling_NaN_bit_is_one);
+    REQUIRE_FALSE(config.ansi_c.quieting_sets_second_NaN_bit);
+    REQUIRE(config.ansi_c.default_NaN_widens_to_default_NaN);
+    REQUIRE(config.ansi_c.invalid_product_NaN_has_product_sign == product_sign);
+  };
+
+  SECTION("GCC: the sign of the product for invalid products")
+  {
+    for(const char *arch : {"x86_64", "arm64", "riscv64", "sparc64"})
+    {
+      set_config({"--arch", arch, "--os", "linux"});
+      INFO(arch);
+      const bool propagates = config.ansi_c.NaN_operand_propagates;
+      const auto pattern = config.ansi_c.default_NaN_pattern;
+      const rule2t rule2 = config.ansi_c.NaN_2_operand_rule;
+      check_compiler_rule(0b01000000, false, true);
+      // the architecture's rule is restored
+      REQUIRE(config.ansi_c.NaN_operand_propagates == propagates);
+      REQUIRE(config.ansi_c.default_NaN_pattern == pattern);
+      REQUIRE(config.ansi_c.NaN_2_operand_rule == rule2);
+      REQUIRE(config.ansi_c.quieting_sets_second_NaN_bit);
+      REQUIRE_FALSE(config.ansi_c.default_NaN_widens_to_default_NaN);
+      REQUIRE_FALSE(config.ansi_c.invalid_product_NaN_has_product_sign);
+    }
+  }
+
+  SECTION("GCC: the encoding of HPPA, SH-4 and legacy MIPS")
+  {
+    // mips_single_format and the like in gcc/real.cc
+    for(const char *arch : {"hppa", "sh4", "mips", "mips64el"})
+    {
+      set_config({"--arch", arch, "--os", "linux"});
+      INFO(arch);
+      const auto pattern = config.ansi_c.default_NaN_pattern;
+      check_compiler_rule(0b00111111, true, true);
+      REQUIRE(config.ansi_c.default_NaN_pattern == pattern);
+      REQUIRE(config.ansi_c.signalling_NaN_bit_is_one);
+    }
+  }
+
+  SECTION("Clang: a positive NaN for invalid operations")
+  {
+    set_config({"--arch", "x86_64", "--os", "macos"});
+    check_compiler_rule(0b01000000, false, false);
+    REQUIRE(config.ansi_c.default_NaN_pattern == 0b11000000);
+  }
+
+  SECTION("Clang: the encoding of IEEE 754-2008 also for legacy MIPS")
+  {
+    set_config({"--arch", "mips", "--os", "freebsd"});
+    check_compiler_rule(0b01000000, false, false);
+    REQUIRE(config.ansi_c.default_NaN_pattern == 0b00111111);
+    REQUIRE(config.ansi_c.signalling_NaN_bit_is_one);
+  }
+
+  SECTION("Visual Studio: a negative NaN for invalid operations")
+  {
+    set_config({"--arch", "x86_64", "--os", "windows"});
+    check_compiler_rule(0b11000000, false, false);
+  }
+
+  SECTION("--nan-with-nondet-sign and WebAssembly do not apply")
+  {
+    set_config({"--arch", "x86_64", "--os", "linux", "--nan-with-nondet-sign"});
+    check_compiler_rule(0b01000000, false, true);
+    REQUIRE(config.ansi_c.NaN_sign_is_nondet);
+    set_config({"--arch", "emscripten", "--os", "linux"});
+    check_compiler_rule(0b01000000, false, true);
+    REQUIRE(config.ansi_c.NaN_sign_is_nondet);
+    REQUIRE(config.ansi_c.NaN_payload_is_nondet);
+  }
+
+  SECTION("nested")
+  {
+    set_config({"--arch", "riscv64", "--os", "linux"});
+    {
+      const translation_time_NaN_rulet outer;
+      check_compiler_rule(0b01000000, false, true);
+      // the inner one restores the rule of the outer one
+      REQUIRE(config.ansi_c.NaN_operand_propagates);
+      REQUIRE(config.ansi_c.invalid_product_NaN_has_product_sign);
+      REQUIRE(config.ansi_c.default_NaN_widens_to_default_NaN);
+    }
+    REQUIRE_FALSE(config.ansi_c.NaN_operand_propagates);
+    REQUIRE_FALSE(config.ansi_c.invalid_product_NaN_has_product_sign);
+    REQUIRE_FALSE(config.ansi_c.default_NaN_widens_to_default_NaN);
+  }
+
+  SECTION("changing the architecture resets the rules of the compiler")
+  {
+    set_config({"--arch", "x86_64", "--os", "linux"});
+    config.ansi_c.invalid_product_NaN_has_product_sign = true;
+    config.ansi_c.quieting_sets_second_NaN_bit = false;
+    config.ansi_c.default_NaN_widens_to_default_NaN = true;
+    config.set_arch("arm64");
+    REQUIRE_FALSE(config.ansi_c.invalid_product_NaN_has_product_sign);
+    REQUIRE(config.ansi_c.quieting_sets_second_NaN_bit);
+    REQUIRE_FALSE(config.ansi_c.default_NaN_widens_to_default_NaN);
+  }
+
+  config.set(cmdlinet{});
+}

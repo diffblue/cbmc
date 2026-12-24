@@ -1096,6 +1096,119 @@ configt::ansi_ct::NaN_operand_precedence(std::size_t number_of_operands) const
   UNREACHABLE;
 }
 
+void configt::ansi_ct::set_translation_time_NaN_rule()
+{
+  // Compilers evaluate constant expressions with software arithmetic that
+  // does not depend on the hardware. For two operands, GCC and Clang return
+  // the first NaN operand, quieted, with its sign and payload, and keep the
+  // sign and the most significant bits of the payload in conversions. They
+  // differ for invalid operations, and in the encoding of NaNs on HPPA,
+  // SH-4 and legacy MIPS (signalling_NaN_bit_is_one).
+  NaN_sign_is_nondet = false;
+  NaN_payload_is_nondet = false;
+  NaN_operand_propagates = true;
+  NaN_2_operand_rule = NaN_2_operand_rulet::AB;
+  // not used: ieee_floatt does not fold fused multiply-adds
+  NaN_3_operand_rule = NaN_3_operand_rulet::ABC;
+  NaN_inf_zero_rule = NaN_inf_zero_rulet::INPUT_NAN;
+  invalid_product_NaN_has_product_sign = false;
+  // GCC's NaNs (gcc/real.cc), whose encoding follows the target, so that
+  // signalling_NaN_bit_is_one remains that of the architecture: invalid
+  // operations give the canonical quiet NaN (get_canonical_qnan), which is
+  // 0x7FC00000 in single precision (ieee_single_format), or 0x7FBFFFFF
+  // with the encoding of HPPA, SH-4 and legacy MIPS (mips_single_format,
+  // whose canonical_nan_lsbs_set gives canonical NaNs all fraction bits but
+  // the most significant one in every format), and encode_ieee_single and
+  // the like quiet a NaN by changing its most significant fraction bit only
+  // (and setting the second one if no other bit is set).
+  default_NaN_pattern = signalling_NaN_bit_is_one ? 0b00111111 : 0b01000000;
+  quieting_sets_second_NaN_bit = false;
+  default_NaN_widens_to_default_NaN = true;
+
+  switch(mode)
+  {
+  case flavourt::GCC:
+    // gcc/fold-const.cc, const_binop: "If either operand is a NaN, just
+    // return it". gcc/real.cc: inf - inf is the positive canonical NaN
+    // (do_add), 0 * inf, 0 / 0 and inf / inf are the canonical NaN with the
+    // sign a->sign ^ b->sign (do_multiply, do_divide), and real_convert keeps
+    // the sign. GCC folds invalid operations in initializers only, where it
+    // ignores -ftrapping-math (START_FOLD_INIT); elsewhere, they are not
+    // constant expressions for GCC.
+    invalid_product_NaN_has_product_sign = true;
+    break;
+
+  case flavourt::CLANG:
+    // clang/lib/AST/ExprConstant.cpp (handleFloatFloatBinOp) uses APFloat.
+    // llvm/lib/Support/APFloat.cpp: addOrSubtractSpecials, multiplySpecials
+    // and divideSpecials return the first NaN operand, and makeNaN() the
+    // positive NaN for invalid operations; convert keeps the sign. APFloat
+    // uses the encoding of IEEE 754-2008 for all targets (makeQuiet sets the
+    // most significant fraction bit), also for legacy MIPS, whose encoding
+    // Clang only applies to __builtin_nan and __builtin_nans
+    // (TryEvaluateBuiltinNaN, see builtin_NaN in
+    // ansi-c/c_typecheck_expr.cpp). Clang 21.1 for mips-linux-gnu gives
+    // 0x7FF8000000000000 for 0.0 / 0.0, and 0x7FFC000000000000 for
+    // __builtin_nan("") + 1.0.
+    signalling_NaN_bit_is_one = false;
+    default_NaN_pattern = 0b01000000;
+    break;
+
+  case flavourt::VISUAL_STUDIO:
+    // MSVC rejects constant division by zero (error C2124). The UCRT's
+    // corecrt_math.h (Windows SDK 10.0.22621.0) defines NAN as
+    // -(float)(INFINITY * 0.0F), noting that INFINITY * 0.0F creates a
+    // negative NaN, as x86 does at execution time. Not verified: that a NaN
+    // operand propagates as with x86 SSE.
+    default_NaN_pattern |= 0b10000000;
+    break;
+
+  case flavourt::ARM:
+  case flavourt::CODEWARRIOR:
+  case flavourt::ANSI:
+  case flavourt::NONE:
+    // Not verified: the recommendation of IEEE 754-2019 (6.2.3) to return
+    // a NaN operand, and a positive default NaN, as with Clang, and the
+    // encoding of NaNs of GCC.
+    break;
+  }
+}
+
+translation_time_NaN_rulet::translation_time_NaN_rulet()
+  : NaN_operand_propagates(config.ansi_c.NaN_operand_propagates),
+    default_NaN_pattern(config.ansi_c.default_NaN_pattern),
+    signalling_NaN_bit_is_one(config.ansi_c.signalling_NaN_bit_is_one),
+    quieting_sets_second_NaN_bit(config.ansi_c.quieting_sets_second_NaN_bit),
+    default_NaN_widens_to_default_NaN(
+      config.ansi_c.default_NaN_widens_to_default_NaN),
+    invalid_product_NaN_has_product_sign(
+      config.ansi_c.invalid_product_NaN_has_product_sign),
+    NaN_2_operand_rule(config.ansi_c.NaN_2_operand_rule),
+    NaN_3_operand_rule(config.ansi_c.NaN_3_operand_rule),
+    NaN_inf_zero_rule(config.ansi_c.NaN_inf_zero_rule),
+    NaN_sign_is_nondet(config.ansi_c.NaN_sign_is_nondet),
+    NaN_payload_is_nondet(config.ansi_c.NaN_payload_is_nondet)
+{
+  config.ansi_c.set_translation_time_NaN_rule();
+}
+
+translation_time_NaN_rulet::~translation_time_NaN_rulet()
+{
+  config.ansi_c.NaN_operand_propagates = NaN_operand_propagates;
+  config.ansi_c.default_NaN_pattern = default_NaN_pattern;
+  config.ansi_c.signalling_NaN_bit_is_one = signalling_NaN_bit_is_one;
+  config.ansi_c.quieting_sets_second_NaN_bit = quieting_sets_second_NaN_bit;
+  config.ansi_c.default_NaN_widens_to_default_NaN =
+    default_NaN_widens_to_default_NaN;
+  config.ansi_c.invalid_product_NaN_has_product_sign =
+    invalid_product_NaN_has_product_sign;
+  config.ansi_c.NaN_2_operand_rule = NaN_2_operand_rule;
+  config.ansi_c.NaN_3_operand_rule = NaN_3_operand_rule;
+  config.ansi_c.NaN_inf_zero_rule = NaN_inf_zero_rule;
+  config.ansi_c.NaN_sign_is_nondet = NaN_sign_is_nondet;
+  config.ansi_c.NaN_payload_is_nondet = NaN_payload_is_nondet;
+}
+
 void configt::set_arch(const irep_idt &arch)
 {
   ansi_c.arch=arch;
@@ -1103,6 +1216,11 @@ void configt::set_arch(const irep_idt &arch)
   // the architecture may set these as well
   ansi_c.NaN_sign_is_nondet = ansi_c.NaN_sign_is_nondet_requested;
   ansi_c.NaN_payload_is_nondet = false;
+  // the rules of all architectures, which GCC's evaluations during
+  // translation differ from (see set_translation_time_NaN_rule)
+  ansi_c.invalid_product_NaN_has_product_sign = false;
+  ansi_c.quieting_sets_second_NaN_bit = true;
+  ansi_c.default_NaN_widens_to_default_NaN = false;
 
   if(arch=="none")
   {

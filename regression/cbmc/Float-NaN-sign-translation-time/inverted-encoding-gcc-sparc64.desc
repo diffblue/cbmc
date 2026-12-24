@@ -1,0 +1,32 @@
+CORE broken-cprover-smt-backend no-new-smt
+inverted-encoding.i
+--arch sparc64 --os linux
+^\[main\.assertion\.\d+\] line \d+ static 0/0 is 7ff7ffffffffffff: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static 0/0 is 7ff8000000000000: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static 0/-0 is fff7ffffffffffff: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static 0/-0 is fff8000000000000: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static 0/-0 is 7ff8000000000000: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static inf-inf is 7ff7ffffffffffff: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static inf-inf is 7ff8000000000000: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static float 0/0 is 7fbfffff: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static float 0/0 is 7fc00000: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static widened 0/0 is 7ff7ffffffffffff: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static widened 0/0 is 7ff8000000000000: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static narrowed 0/0 is 7fbfffff: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static narrowed 0/0 is 7fc00000: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static 1\+NaN is fff7ffffffffffff: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static 1\+NaN is fff8000000000000: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 0/0 is 7ff7ffffffffffff: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ 0/0 is 7ff4000000000000: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ 0/0 is 7fffffffffffffff: SUCCESS$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+With the encoding of IEEE 754-2008, GCC gives invalid operations during
+translation the NaN 0x7FC00000 (0x7FF8000000000000) with the sign of the
+product for 0/-0, as on AArch64 (native GCC 15.2), whereas SPARC returns
+its default NaN 0x7FFFFFFFFFFFFFFF at execution time.
+As with main.i, the SMT back ends are excluded: the floating-point theory
+of --cprover-smt2 does not model the bits of a NaN (#9208).

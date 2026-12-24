@@ -69,6 +69,14 @@ void c_typecheck_baset::add_rounding_mode(exprt &expr)
     expr, from_integer(ieee_floatt::ROUND_TO_EVEN, signed_int_type()));
 }
 
+void c_typecheck_baset::simplify_during_translation(exprt &expr)
+{
+  add_rounding_mode(expr);
+  // The compiler, not the architecture, computes the NaN results.
+  const translation_time_NaN_rulet NaN_rule;
+  simplify(expr, *this);
+}
+
 bool c_typecheck_baset::gcc_types_compatible_p(
   const typet &type1,
   const typet &type2)
@@ -3763,8 +3771,7 @@ exprt c_typecheck_baset::do_special_functions(
 
     // try to produce constant, evaluating at translation time
     exprt tmp1=expr.arguments().front();
-    add_rounding_mode(tmp1);
-    simplify(tmp1, *this);
+    simplify_during_translation(tmp1);
 
     bool is_constant=false;
 
@@ -4858,8 +4865,7 @@ void c_typecheck_baset::make_constant(exprt &expr)
   // SMP_CACHE_BYTES)` cache-line alignment).
   lower_gcc_conditional_expressions(expr);
 
-  add_rounding_mode(expr);
-  simplify(expr, *this);
+  simplify_during_translation(expr);
   expr.add_source_location() = location;
 
   if(!is_compile_time_constantt(*this)(expr))

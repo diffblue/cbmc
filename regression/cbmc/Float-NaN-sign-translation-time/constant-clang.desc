@@ -1,0 +1,17 @@
+CORE
+constant.i
+--arch x86_64 --os macos
+^\[main\.assertion\.\d+\] line \d+ enumerator 0/-0 is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ enumerator -inf times 0 is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ enumerator 1-NaN is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ case label 0/-0 is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ __builtin_constant_p of 0/-0 is 1: SUCCESS$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Clang accepts these constant expressions and gives invalid operations the
+positive NaN, unlike x86-64 at execution time; the expected results are
+those of constant.i compiled by Clang 21.1 on AArch64, with printf in
+place of __CPROVER_assert (APFloat does not depend on the target).

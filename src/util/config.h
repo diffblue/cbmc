@@ -91,8 +91,8 @@ class symbol_table_baset;
     " {y--round-to-minus-inf} \t rounding towards minus infinity\n"            \
     " {y--round-to-zero} \t rounding towards zero\n"                           \
     " {y--nan-with-nondet-sign} \t make the sign of NaN results of "           \
-    "arithmetic operations and conversions nondeterministic (default: "        \
-    "as on the architecture)\n"                                                \
+    "arithmetic operations and conversions at execution time "                 \
+    "nondeterministic (default: as on the architecture)\n"                     \
     " {y--no-library} \t disable built-in abstract C library\n"
 
 #define OPT_CONFIG_LIBRARY                                                     \
@@ -269,20 +269,21 @@ public:
     /// (parts_silence_nan_frac), rather than only if no other fraction bit
     /// is set, so that the result is a NaN rather than an infinity, as GCC
     /// does when it evaluates constant expressions (encode_ieee_single and
-    /// the like in gcc/real.cc). Without signalling_NaN_bit_is_one,
-    /// quieting sets the most significant fraction bit, and this member does
-    /// not apply.
+    /// the like in gcc/real.cc, see \ref set_translation_time_NaN_rule).
+    /// Without signalling_NaN_bit_is_one, quieting sets the most significant
+    /// fraction bit, and this member does not apply.
     bool quieting_sets_second_NaN_bit = true;
 
     /// Whether the conversion of a NaN whose fraction, once quieted, is that
     /// of the default NaN (see \ref default_NaN_pattern) to a format with
     /// more fraction bits gives the fraction of the default NaN of that
     /// format, rather than appending zeros. GCC does this when it evaluates
-    /// constant expressions: it marks its default NaN as canonical
-    /// (get_canonical_qnan in gcc/real.cc), keeps the mark in conversions
-    /// (real_convert), and encodes canonical NaNs with all fraction bits but
-    /// the most significant one set in the formats of HPPA, SH-4 and legacy
-    /// MIPS (canonical_nan_lsbs_set of mips_single_format and the like). The
+    /// constant expressions (see \ref set_translation_time_NaN_rule): it
+    /// marks its default NaN as canonical (get_canonical_qnan in
+    /// gcc/real.cc), keeps the mark in conversions (real_convert), and
+    /// encodes canonical NaNs with all fraction bits but the most significant
+    /// one set in the formats of HPPA, SH-4 and legacy MIPS
+    /// (canonical_nan_lsbs_set of mips_single_format and the like). The
     /// encoding does not show the mark, so that a NaN that GCC does not mark,
     /// but which has the same bits, such as __builtin_nanf("0x3fffff") there,
     /// converts to the default NaN as well. This makes no difference for
@@ -294,7 +295,7 @@ public:
     /// the sign that a product or quotient of numbers with the signs of the
     /// operands has, their exclusive or, rather than the sign of the default
     /// NaN. No architecture does this, but GCC does when it evaluates
-    /// constant expressions.
+    /// constant expressions (see \ref set_translation_time_NaN_rule).
     bool invalid_product_NaN_has_product_sign = false;
 
     /// Which NaN operand of an operation with two operands a and b (in the
@@ -397,6 +398,19 @@ public:
     {
       return NaN_sign_is_nondet || NaN_payload_is_nondet;
     }
+
+    /// Sets the members above that describe NaN results to the rule of the
+    /// C compiler of \ref mode for the expressions that it evaluates during
+    /// translation: constant expressions, and the initializers of objects
+    /// with static or thread storage duration, which ISO 9899:2011 F.8.5
+    /// says are initialized as if at translation time. Compilers evaluate
+    /// these with their own arithmetic, which does not depend on the
+    /// hardware, except that GCC follows the encoding of NaNs of the target
+    /// (\ref signalling_NaN_bit_is_one), and which neither
+    /// --nan-with-nondet-sign nor WebAssembly makes nondeterministic. The
+    /// members that \ref translation_time_NaN_rulet saves are the ones that
+    /// this method sets.
+    void set_translation_time_NaN_rule();
 
     void set_16();
     void set_32();
@@ -659,5 +673,38 @@ private:
 };
 
 extern configt config;
+
+/// For its lifetime, makes the members of config.ansi_c that describe the
+/// NaN results of arithmetic operations and conversions describe the rule of
+/// the C compiler for evaluations during translation
+/// (configt::ansi_ct::set_translation_time_NaN_rule) rather than the rule
+/// of the architecture at execution time. The C front-end creates one while
+/// it simplifies constant expressions and static initializers, so that
+/// constant folding (ieee_floatt) gives their NaN results the signs and
+/// payloads that the compiler gives them.
+class translation_time_NaN_rulet
+{
+public:
+  translation_time_NaN_rulet();
+  ~translation_time_NaN_rulet();
+
+  translation_time_NaN_rulet(const translation_time_NaN_rulet &) = delete;
+  translation_time_NaN_rulet &
+  operator=(const translation_time_NaN_rulet &) = delete;
+
+private:
+  // the members of config.ansi_c that the constructor changes, as they were
+  const bool NaN_operand_propagates;
+  const std::uint8_t default_NaN_pattern;
+  const bool signalling_NaN_bit_is_one;
+  const bool quieting_sets_second_NaN_bit;
+  const bool default_NaN_widens_to_default_NaN;
+  const bool invalid_product_NaN_has_product_sign;
+  const configt::ansi_ct::NaN_2_operand_rulet NaN_2_operand_rule;
+  const configt::ansi_ct::NaN_3_operand_rulet NaN_3_operand_rule;
+  const configt::ansi_ct::NaN_inf_zero_rulet NaN_inf_zero_rule;
+  const bool NaN_sign_is_nondet;
+  const bool NaN_payload_is_nondet;
+};
 
 #endif // CPROVER_UTIL_CONFIG_H

@@ -1,0 +1,30 @@
+CORE broken-cprover-smt-backend no-new-smt
+main.i
+--arch x86_64 --os macos
+^\[main\.assertion\.1\] line \d+ the static objects are NaNs: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static 0/0 is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static 0/-0 is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static inf-inf is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static -inf times 0 is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static -inf/inf is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static 1-NaN is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static NaN times -2 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static \(float\)NaN is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static local 0/-0 is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ 0/0 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 0/-0 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ inf-inf is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ -inf times 0 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 1-NaN is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ array size 0/-0 is negative: SUCCESS$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Clang (--os macos) evaluates static initializers with LLVM's APFloat:
+invalid operations give the positive NaN, and NaN operands propagate with
+their signs. At execution time, x86-64 gives the negative default NaN for
+invalid operations. The expected values of the static objects are those
+that Clang 21.1 emits for the targets x86_64-linux-gnu, aarch64-linux-gnu,
+riscv64-linux-gnu and x86_64-pc-windows-msvc.

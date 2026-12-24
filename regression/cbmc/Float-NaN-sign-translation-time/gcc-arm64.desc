@@ -1,0 +1,38 @@
+CORE broken-cprover-smt-backend no-new-smt
+main.i
+--arch arm64 --os linux
+^\[main\.assertion\.1\] line \d+ the static objects are NaNs: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static 0/0 is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static 0/-0 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static inf-inf is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static -inf times 0 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static -inf/inf is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static 1-NaN is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static NaN times -2 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static \(float\)NaN is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static local 0/-0 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 0/0 is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ 0/0 is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 0/-0 is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ 0/-0 is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ inf-inf is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ -inf times 0 is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ 1-NaN is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 1-NaN is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ \(float\)NaN is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ array size 0/-0 is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ array size 0/-0 is positive: SUCCESS$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+The static objects have the values that GCC gives them, as for x86-64
+(gcc-x86_64.desc). At execution time, AArch64 gives the positive default
+NaN for invalid operations, so that 0.0 / -0.0 is negative in a static
+initializer but positive at execution time, also in the size of an
+array, which C evaluates at execution time. Both match native runs of
+main.i's operations compiled by GCC 15.2 on AArch64 at -O0. (At -O2, GCC
+computes zero / -zero as -(zero / zero) and -inf * zero as
+-(inf * zero), which negates their NaN results; --nan-with-nondet-sign
+covers this.)

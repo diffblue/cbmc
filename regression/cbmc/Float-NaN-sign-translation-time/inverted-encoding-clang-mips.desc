@@ -1,0 +1,33 @@
+CORE broken-cprover-smt-backend no-new-smt
+inverted-encoding.i
+--arch mips --os freebsd
+^\[main\.assertion\.\d+\] line \d+ static 0/0 is 7ff7ffffffffffff: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static 0/0 is 7ff8000000000000: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static 0/-0 is fff7ffffffffffff: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static 0/-0 is fff8000000000000: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static 0/-0 is 7ff8000000000000: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static inf-inf is 7ff7ffffffffffff: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static inf-inf is 7ff8000000000000: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static float 0/0 is 7fbfffff: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static float 0/0 is 7fc00000: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static widened 0/0 is 7ff7ffffffffffff: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static widened 0/0 is 7ff8000000000000: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static narrowed 0/0 is 7fbfffff: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static narrowed 0/0 is 7fc00000: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static 1\+NaN is fff7ffffffffffff: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static 1\+NaN is fff8000000000000: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 0/0 is 7ff7ffffffffffff: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 0/0 is 7ff4000000000000: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ 0/0 is 7fffffffffffffff: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Clang (--os freebsd) evaluates the static initializers with APFloat,
+which uses the encoding of IEEE 754-2008 also for legacy MIPS: its quiet
+NaN is 0x7FC00000, which is signalling on MIPS. The expected results are
+the static data that Clang 21.1 emits for mips-linux-gnu, except for the
+result at execution time, which is the default NaN of MIPS.
+As with main.i, the SMT back ends are excluded: the floating-point theory
+of --cprover-smt2 does not model the bits of a NaN (#9208).

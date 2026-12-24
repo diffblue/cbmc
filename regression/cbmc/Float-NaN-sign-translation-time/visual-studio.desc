@@ -1,0 +1,27 @@
+CORE broken-cprover-smt-backend no-new-smt
+main.i
+--arch x86_64 --os windows
+^\[main\.assertion\.1\] line \d+ the static objects are NaNs: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static 0/0 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static 0/-0 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static inf-inf is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static -inf times 0 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static -inf/inf is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static 1-NaN is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static NaN times -2 is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ static \(float\)NaN is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ 0/0 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 1-NaN is negative: SUCCESS$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+For Visual Studio (--os windows), invalid operations during translation
+give a negative NaN, which the UCRT's definition of NAN as
+-(float)(INFINITY * 0.0F) relies on; so -(0.0 / 0.0), the NaN operand of
+the later initializers, is positive. Visual Studio rejects constant
+divisions by zero, which CBMC accepts. Its rule for NaN operands is not
+documented; the first NaN operand propagates, as on x86. This rule is
+also that of x86-64 at execution time, so that the results do not
+differ from those without the compiler's rule.
