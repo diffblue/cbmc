@@ -1,0 +1,12 @@
+CORE gcc-only
+initializer_chain.c
+
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+In the Clang profile, the front end's answer for c39 evaluates a chain of 40
+initializers, each of which names the previous object twice; this takes time
+linear in the length of the chain as each initializer is evaluated once.

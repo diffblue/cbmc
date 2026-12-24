@@ -1,0 +1,31 @@
+CORE gcc-only
+main.i
+--os linux
+^\[main\.assertion\.1\] line \d+ __builtin_choose_expr: SUCCESS$
+^\[main\.assertion\.2\] line \d+ static initializer: SUCCESS$
+^\[main\.assertion\.3\] line \d+ file-scope initializer: SUCCESS$
+^\[main\.assertion\.4\] line \d+ block-scope static initializer: SUCCESS$
+^\[main\.assertion\.5\] line \d+ aggregate initializer: SUCCESS$
+^\[main\.assertion\.6\] line \d+ outside constant expressions: SUCCESS$
+^\[main\.assertion\.7\] line \d+ quantifier: SUCCESS$
+^\[main\.assertion\.8\] line \d+ may be 1: FAILURE$
+^\[main\.assertion\.9\] line \d+ offsetof at run time: SUCCESS$
+^\[main\.assertion\.10\] line \d+ offsetof at run time may be 2: FAILURE$
+^\[main\.assertion\.11\] line \d+ local array size: SUCCESS$
+^\[main\.assertion\.12\] line \d+ local array size may be 2: FAILURE$
+^\[main\.assertion\.13\] line \d+ WRONG \(must FAIL\): FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+Array sizes, enumerators, bit-field widths, static assertions, case labels,
+__builtin_choose_expr and the initializers of objects of static storage
+duration need a constant: there __builtin_constant_p gives the front end's
+answer, as does the body of a quantifier.  Elsewhere it gives either answer,
+also in an offsetof designator and, in the GCC flavour, in the size of a
+local array (see array_size.desc).  main.i needs no preprocessing, so that
+--os selects the flavour on every host: this is the GCC flavour, clang.desc
+the Clang flavour.

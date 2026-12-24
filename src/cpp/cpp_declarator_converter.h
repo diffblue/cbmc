@@ -58,6 +58,8 @@ protected:
   cpp_scopet *scope;
   irep_idt final_identifier;
   bool is_code;
+  /// Whether the declaration is constexpr.
+  bool is_constexpr = false;
 
   void get_final_identifier();
   irep_idt get_pretty_name();

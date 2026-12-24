@@ -621,6 +621,9 @@ void c_typecheck_baset::typecheck_array_type(array_typet &type)
     // We simplify it, for the benefit of array initialisation.
 
     exprt tmp_size=size;
+    // In a constant expression, __builtin_constant_p gives the front end's
+    // answer.
+    strip_run_time_values(tmp_size);
     // GCC's `a ? : b` is kept as a side effect for once-only evaluation; in
     // this constant context there are no side effects, so lower it to an
     // if-expression that the simplifier below can fold (e.g. a kernel array
@@ -629,7 +632,26 @@ void c_typecheck_baset::typecheck_array_type(array_typet &type)
     add_rounding_mode(tmp_size);
     simplify(tmp_size, *this);
 
-    if(tmp_size.is_constant())
+    // GCC's front end answers __builtin_constant_p of an argument that it
+    // cannot fold only without optimisation (0), and otherwise leaves the
+    // answer to the optimiser, which may answer 1 after inlining: then the
+    // size of the array is not an integer constant expression, and
+    // `int a[__builtin_constant_p(x) + 1]` in an inline function has 2
+    // elements in f(3) with -O2 (gcc 15).  Such a size makes a
+    // variable-length array where one is allowed: in the GCC flavour, at run
+    // time (array_bounds_at_run_time), and not for an object of static
+    // storage duration or with linkage.  Elsewhere the size is the front
+    // end's, as with Clang, which folds __builtin_constant_p in an array
+    // size.  The front end's size remains in ID_C_front_end_value for the
+    // constant expressions that use the size (`sizeof`) and for an
+    // initialized object (typecheck_declaration).
+    const bool size_varies =
+      array_bounds_at_run_time &&
+      config.ansi_c.mode == configt::ansi_ct::flavourt::GCC &&
+      !current_symbol.is_static_lifetime && !current_symbol.is_extern &&
+      tmp_size.is_constant() && has_deferred_answer(size);
+
+    if(!size_varies && tmp_size.is_constant())
     {
       mp_integer s;
       if(to_integer(to_constant_expr(tmp_size), s))
@@ -648,12 +670,13 @@ void c_typecheck_baset::typecheck_array_type(array_typet &type)
 
       size=tmp_size;
     }
-    else if(tmp_size.id()==ID_infinity)
+    else if(!size_varies && tmp_size.id() == ID_infinity)
     {
       size=tmp_size;
     }
-    else if(tmp_size.id()==ID_symbol &&
-            tmp_size.type().get_bool(ID_C_constant))
+    else if(
+      !size_varies && tmp_size.id() == ID_symbol &&
+      tmp_size.type().get_bool(ID_C_constant))
     {
       // We allow a constant variable as array size, assuming
       // it won't change.
@@ -703,6 +726,13 @@ void c_typecheck_baset::typecheck_array_type(array_typet &type)
 
       // fix type
       size=symbol_expr;
+      if(size_varies)
+      {
+        exprt front_end_size =
+          typecast_exprt::conditional_cast(tmp_size, size_type());
+        simplify(front_end_size, *this);
+        size.add(ID_C_front_end_value) = std::move(front_end_size);
+      }
     }
   }
 }
@@ -934,6 +964,10 @@ void c_typecheck_baset::typecheck_compound_body(
   struct_union_typet::componentst old_components;
   old_components.swap(components);
 
+  // the sizes of the members are not evaluated at run time
+  const bool previous_array_bounds_at_run_time = array_bounds_at_run_time;
+  array_bounds_at_run_time = false;
+
   // We get these as declarations!
   for(auto &decl : old_components)
   {
@@ -1043,6 +1077,8 @@ void c_typecheck_baset::typecheck_compound_body(
       }
     }
   }
+
+  array_bounds_at_run_time = previous_array_bounds_at_run_time;
 
   unsigned anon_member_counter=0;
 
@@ -1314,6 +1350,9 @@ void c_typecheck_baset::typecheck_c_enum_type(typet &type)
     {
       exprt tmp_v=v;
       typecheck_expr(tmp_v);
+      // the front end's answers of __builtin_constant_p in this constant
+      // expression
+      strip_run_time_values(tmp_v);
       // GCC's `a ? : b` is kept as a side effect for once-only evaluation;
       // in this constant context there are no side effects, so lower it to
       // an if-expression that the simplifier below can fold.

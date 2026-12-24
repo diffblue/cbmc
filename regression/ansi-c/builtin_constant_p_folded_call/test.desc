@@ -1,0 +1,13 @@
+KNOWNBUG gcc-only
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+In constant expressions CBMC answers 0 for __builtin_constant_p of a call of
+a built-in function or a statement expression, which GCC and Clang fold.
+Outside constant expressions CBMC gives either answer for these, see
+regression/cbmc/builtin_constant_p_answers.

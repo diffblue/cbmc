@@ -1412,6 +1412,9 @@ exprt cpp_typecheck_resolvet::resolve(
       // __FUNCTION__ and __PRETTY_FUNCTION__ are GCC-specific
       string_constantt s(source_location.get_function());
       s.add_source_location()=source_location;
+      // not a string literal, but a const-qualified array, which
+      // __builtin_constant_p distinguishes
+      s.set(ID_C_identifier, base_name);
       return std::move(s);
     }
   }

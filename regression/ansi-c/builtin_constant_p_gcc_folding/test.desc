@@ -1,0 +1,12 @@
+KNOWNBUG gcc-only
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+In GCC mode the front-end answer of __builtin_constant_p is whether CBMC's
+simplifier folds the argument to a constant, which differs from GCC's folding
+for the cases in this file.  The Clang mode answers as Clang does.

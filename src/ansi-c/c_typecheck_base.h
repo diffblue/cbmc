@@ -75,6 +75,20 @@ public:
   /// apply the usual arithmetic conversions.
   virtual void typecheck_spec_decreases(codet &code);
 
+  /// Bind the floating-point operations in \p expr to the rounding mode of
+  /// compile time (round to even), so that the simplifier can fold them.
+  static void add_rounding_mode(exprt &);
+  /// Whether \p expr contains an answer of __builtin_constant_p that may
+  /// differ at run time, or the size of a variable-length array that such an
+  /// answer makes (ID_C_front_end_value).
+  static bool has_run_time_value(const exprt &expr);
+  /// Whether a C++ variable of type \p type is potentially-constant, so that
+  /// a constant initializer makes it usable in constant expressions: \p type
+  /// is const-qualified, not volatile, and integral or an enumeration (N5008
+  /// [expr.const]/3; constexpr variables of other types are as well, but
+  /// the C++ front end represents constexpr as const).
+  static bool is_potentially_constant_type(const typet &type);
+
 protected:
   symbol_table_baset &symbol_table;
   const irep_idt module;
@@ -182,6 +196,13 @@ protected:
   bool break_is_allowed;
   bool continue_is_allowed;
   bool case_is_allowed;
+  /// Whether the array bounds that are being type checked are evaluated at
+  /// run time: in a function body, but not in the members of a struct or
+  /// union, in the type of a compound literal, or in a type operand that is
+  /// not evaluated (`_Alignof`, `__builtin_types_compatible_p`, `_Generic`).
+  /// There an answer of __builtin_constant_p that GCC leaves to its optimiser
+  /// makes a variable-length array (typecheck_array_type).
+  bool array_bounds_at_run_time = false;
   typet switch_op_type;
   typet return_type;
 
@@ -212,7 +233,6 @@ protected:
   virtual void typecheck_expr_rel(binary_relation_exprt &expr);
   virtual void typecheck_expr_rel_vector(binary_exprt &expr);
   virtual void adjust_float_rel(binary_relation_exprt &);
-  static void add_rounding_mode(exprt &);
   virtual void typecheck_expr_index(exprt &expr);
   virtual void typecheck_expr_typecast(exprt &expr);
   virtual void typecheck_expr_symbol(exprt &expr);
@@ -229,6 +249,36 @@ protected:
   virtual void typecheck_function_call_arguments(
     side_effect_expr_function_callt &expr);
   virtual exprt do_special_functions(side_effect_expr_function_callt &expr);
+  /// The result of `__builtin_constant_p(argument)`: an integer constant of
+  /// type \p type, the answer of the front end of the compiler that the
+  /// configuration selects (see c_typecheck_compile_time_builtins.cpp).
+  /// Where compilers may give either answer at run time, it carries the
+  /// comment ID_C_run_time_value with a nondeterministic choice, which goto
+  /// conversion substitutes, and ID_C_uncertain_front_end_answer where the
+  /// front end's answer is uncertain.
+  exprt builtin_constant_p_answer(
+    const exprt &argument,
+    const typet &type,
+    const source_locationt &source_location) const;
+  /// Replace the run-time choices of __builtin_constant_p in \p expr by the
+  /// front end's answers, and the sizes of variable-length arrays that such
+  /// choices make by their sizes in the front end (ID_C_front_end_value),
+  /// which a constant expression needs.
+  static void strip_run_time_values(exprt &expr);
+  /// As strip_run_time_values, for a constant expression that is kept for run
+  /// time, as the initializer of an object of static storage duration: the
+  /// run-time choices whose front-end answer is uncertain
+  /// (ID_C_uncertain_front_end_answer) remain.
+  static void strip_certain_run_time_values(exprt &expr);
+  /// Whether \p expr contains an answer of __builtin_constant_p that GCC
+  /// leaves to its optimiser: one that is 0 in GCC's front end, but may be 1
+  /// at run time, or the size of a variable-length array that such an answer
+  /// makes (ID_C_front_end_value).
+  static bool has_deferred_answer(const exprt &expr);
+  /// Whether \p expr is a constant expression of C (C11 6.6) or C++ (N5008
+  /// [expr.const]) whose evaluation is defined, for which all compilers
+  /// answer __builtin_constant_p with 1.
+  bool is_constant_expression(const exprt &expr) const;
   exprt typecheck_builtin_overflow(
     side_effect_expr_function_callt &expr,
     const irep_idt &arith_op);

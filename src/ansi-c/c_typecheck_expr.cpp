@@ -247,8 +247,12 @@ void c_typecheck_baset::typecheck_expr_main(exprt &expr)
     auto &subtypes =
       (static_cast<type_with_subtypest &>(expr.add(ID_type_arg))).subtypes();
     PRECONDITION(subtypes.size() == 2);
+    // the types are not evaluated
+    const bool previous_array_bounds_at_run_time = array_bounds_at_run_time;
+    array_bounds_at_run_time = false;
     typecheck_type(subtypes[0]);
     typecheck_type(subtypes[1]);
+    array_bounds_at_run_time = previous_array_bounds_at_run_time;
     source_locationt source_location=expr.source_location();
 
     // ignores top-level qualifiers
@@ -458,7 +462,9 @@ void c_typecheck_baset::typecheck_expr_main(exprt &expr)
     irept::subt &generic_associations=
       expr.add(ID_generic_associations).get_sub();
 
-    // first typecheck all types
+    // first typecheck all types, which are not evaluated
+    const bool previous_array_bounds_at_run_time = array_bounds_at_run_time;
+    array_bounds_at_run_time = false;
     for(auto &irep : generic_associations)
     {
       if(irep.get(ID_type_arg) != ID_default)
@@ -467,6 +473,7 @@ void c_typecheck_baset::typecheck_expr_main(exprt &expr)
         typecheck_type(type);
       }
     }
+    array_bounds_at_run_time = previous_array_bounds_at_run_time;
 
     // first try non-default match
     exprt default_match=nil_exprt();
@@ -776,8 +783,13 @@ void c_typecheck_baset::typecheck_expr_builtin_offsetof(exprt &expr)
   }
 
   // We make an effort to produce a constant,
-  // but this may depend on variables
-  simplify(result, *this);
+  // but this may depend on variables.  An index may depend on an answer of
+  // __builtin_constant_p that differs at run time (GCC and Clang with
+  // optimisation answer 1 in an inline function), which simplification
+  // would replace by the front end's answer; a constant expression replaces
+  // it (make_constant).
+  if(!has_run_time_value(result))
+    simplify(result, *this);
   result.add_source_location()=expr.source_location();
 
   expr.swap(result);
@@ -938,6 +950,9 @@ void c_typecheck_baset::typecheck_expr_symbol(exprt &expr)
     string_constantt s(source_location.get_function());
     s.add_source_location()=source_location;
     s.set(ID_C_lvalue, true);
+    // not a string literal, but a const-qualified array (C11 6.4.2.2), which
+    // __builtin_constant_p distinguishes
+    s.set(ID_C_identifier, identifier);
     expr.swap(s);
   }
   else
@@ -1121,6 +1136,17 @@ void c_typecheck_baset::typecheck_expr_sizeof(exprt &expr)
     exprt comma_expr =
       binary_exprt{std::move(side_effect_expr), ID_comma, expr, expr.type()}
         .with_source_location(location);
+    // A variable-length array that an answer of __builtin_constant_p makes
+    // has the front end's size in a constant expression
+    // (strip_run_time_values).
+    if(has_run_time_value(expr))
+    {
+      exprt front_end_size = expr;
+      strip_run_time_values(front_end_size);
+      simplify(front_end_size, *this);
+      if(front_end_size.is_constant())
+        comma_expr.add(ID_C_front_end_value) = std::move(front_end_size);
+    }
     expr.swap(comma_expr);
   }
 }
@@ -1134,7 +1160,11 @@ void c_typecheck_baset::typecheck_expr_alignof(exprt &expr)
   else
   {
     typet &op_type=static_cast<typet &>(expr.add(ID_type_arg));
+    // the type is not evaluated
+    const bool previous_array_bounds_at_run_time = array_bounds_at_run_time;
+    array_bounds_at_run_time = false;
     typecheck_type(op_type);
+    array_bounds_at_run_time = previous_array_bounds_at_run_time;
     argument_type=op_type;
   }
 
@@ -1151,7 +1181,13 @@ void c_typecheck_baset::typecheck_expr_typecast(exprt &expr)
 {
   exprt &op = to_unary_expr(expr).op();
 
+  // the type of a compound literal, which is initialized, cannot be a
+  // variable-length array (C11 6.5.2.5p1)
+  const bool previous_array_bounds_at_run_time = array_bounds_at_run_time;
+  if(op.id() == ID_initializer_list)
+    array_bounds_at_run_time = false;
   typecheck_type(expr.type());
+  array_bounds_at_run_time = previous_array_bounds_at_run_time;
 
   // The type may contain side-effects.
   if(!clean_code.empty())
@@ -3783,35 +3819,9 @@ exprt c_typecheck_baset::do_special_functions(
       throw 0;
     }
 
-    // do not typecheck the argument - it is never evaluated, and thus side
-    // effects must not show up either
-
-    // try to produce constant
-    exprt tmp1=expr.arguments().front();
-    simplify(tmp1, *this);
-
-    bool is_constant=false;
-
-    // Need to do some special treatment for string literals,
-    // which are (void *)&("lit"[0])
-    if(
-      tmp1.id() == ID_typecast &&
-      to_typecast_expr(tmp1).op().id() == ID_address_of &&
-      to_address_of_expr(to_typecast_expr(tmp1).op()).object().id() ==
-        ID_index &&
-      to_index_expr(to_address_of_expr(to_typecast_expr(tmp1).op()).object())
-          .array()
-          .id() == ID_string_constant)
-    {
-      is_constant=true;
-    }
-    else
-      is_constant=tmp1.is_constant();
-
-    exprt tmp2=from_integer(is_constant, expr.type());
-    tmp2.add_source_location()=source_location;
-
-    return tmp2;
+    // the argument is not evaluated: its side effects do not take place
+    return builtin_constant_p_answer(
+      expr.arguments().front(), expr.type(), source_location);
   }
   else if(identifier=="__builtin_classify_type")
   {
@@ -4779,7 +4789,11 @@ void c_typecheck_baset::typecheck_side_effect_assignment(
 
 /// Architecturally similar to \ref can_forward_propagatet, but specialized for
 /// what is a constexpr, i.e., an expression that can be fully evaluated at
-/// compile time.
+/// compile time.  make_constant uses it after simplification.  It is not the
+/// answer of `__builtin_constant_p`, which builtin_constant_pt and
+/// constant_expressiont (c_typecheck_compile_time_builtins.cpp) decide: those
+/// do not accept addresses of objects, and constant_expressiont evaluates the
+/// operators of C11 6.6 itself and rejects undefined evaluations.
 class is_compile_time_constantt
 {
 public:
@@ -4873,6 +4887,10 @@ protected:
 void c_typecheck_baset::make_constant(exprt &expr)
 {
   source_locationt location = expr.find_source_location();
+
+  // __builtin_constant_p gives the front end's answer in a constant
+  // expression
+  strip_run_time_values(expr);
 
   // GCC's `a ? : b` (omitted middle operand) is kept as a side-effect
   // expression for goto-conversion (a is evaluated once).  In a constant

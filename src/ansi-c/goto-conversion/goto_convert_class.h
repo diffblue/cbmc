@@ -112,6 +112,11 @@ protected:
   // into the program logic
   //
 
+  /// Remove the side effects from \p expr into the statements of the result.
+  /// This also replaces an answer of `__builtin_constant_p` that carries
+  /// `ID_C_run_time_value` by that expression, a nondeterministic choice
+  /// (see c_typecheck_compile_time_builtins.cpp); the body of a quantifier,
+  /// which is not cleaned, keeps the front end's answer.
   [[nodiscard]] clean_expr_resultt
   clean_expr(exprt &expr, const irep_idt &mode, bool result_is_used = true);
 

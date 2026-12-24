@@ -102,7 +102,9 @@ protected:
   void convert(cpp_declaratort &);
   void convert(cpp_static_assertt &);
 
-  void convert_initializer(symbolt &symbol);
+  /// Type check the initializer of \p symbol, which is declared constexpr if
+  /// \p is_constexpr is set.
+  void convert_initializer(symbolt &symbol, bool is_constexpr = false);
   void convert_function(symbolt &symbol);
 
   void convert_pmop(exprt &expr);

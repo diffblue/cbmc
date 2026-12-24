@@ -1,0 +1,32 @@
+CORE gcc-only
+array_size.i
+--os macos
+^\[main\.assertion\.\d+\] line \d+ array: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ array may be 2: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ type name: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ type name may be 2: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ type definition: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ type definition may be 2: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pointer: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pointer may be 2: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ typeof: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ typeof may be 2: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ two dimensions: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ two dimensions may be 4: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ initialized: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static storage: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ compound literal: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static assertion: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ alignment: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+In the Clang flavour, the front end's answer of __builtin_constant_p in an array
+size is also the size at run time, as clang 14 to 18 and 20 give it at -O0 to
+-O3 and -Os: no array becomes a variable-length array.

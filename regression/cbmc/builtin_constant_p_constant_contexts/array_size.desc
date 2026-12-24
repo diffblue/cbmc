@@ -1,0 +1,38 @@
+CORE gcc-only
+array_size.i
+--os linux
+^\[main\.assertion\.\d+\] line \d+ array: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ array may be 2: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ type name: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ type name may be 2: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ type definition: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ type definition may be 2: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ pointer: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pointer may be 2: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ typeof: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ typeof may be 2: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ two dimensions: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ two dimensions may be 4: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ initialized: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static storage: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ compound literal: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static assertion: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ alignment: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ WRONG \(must FAIL\): FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+In the GCC flavour, an array size that depends on an answer of
+__builtin_constant_p that GCC leaves to its optimiser makes a variable-length
+array where the size is evaluated at run time: in the declaration of an object,
+a type definition, a type name and typeof.  A size whose answer GCC's front end
+folds (1 << 31), an initialized object, an object of static storage duration, a
+compound literal and a constant expression (a static assertion) use the front
+end's answer, as gcc -O0 and Clang do (gcc -O2 rejects these), and so does
+_Alignof, which does not evaluate its operand.
+array_size.i needs no preprocessing, so that --os selects the flavour on every
+host: array_size-clang.desc is the Clang flavour.

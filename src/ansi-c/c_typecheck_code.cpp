@@ -886,6 +886,10 @@ void c_typecheck_baset::typecheck_spec_condition(exprt &condition)
 {
   // compute type
   typecheck_expr(condition);
+  // no compiler translates a contract, so __builtin_constant_p gives the
+  // front end's answer, and the same in each copy that the instrumentation
+  // makes
+  strip_run_time_values(condition);
 
   // make it boolean if needed
   implicit_typecast_bool(condition);
@@ -1002,6 +1006,9 @@ void c_typecheck_baset::typecheck_spec_assigns_target(exprt &target)
 {
   // compute type
   typecheck_expr(target);
+  // the front end's answers of __builtin_constant_p, see
+  // typecheck_spec_condition
+  strip_run_time_values(target);
 
   if(target.get_bool(ID_C_lvalue))
   {
@@ -1050,6 +1057,9 @@ void c_typecheck_baset::typecheck_spec_frees_target(exprt &target)
 {
   // compute type
   typecheck_expr(target);
+  // the front end's answers of __builtin_constant_p, see
+  // typecheck_spec_condition
+  strip_run_time_values(target);
   const auto &type = target.type();
 
   if(can_cast_type<pointer_typet>(type))
@@ -1100,6 +1110,9 @@ void c_typecheck_baset::typecheck_spec_loop_invariant(codet &code)
     {
       typecheck_expr(invariant);
       implicit_typecast_bool(invariant);
+      // the front end's answers of __builtin_constant_p, see
+      // typecheck_spec_condition
+      strip_run_time_values(invariant);
       disallow_subexpr_by_id(
         invariant,
         ID_old,
@@ -1117,6 +1130,9 @@ void c_typecheck_baset::typecheck_spec_decreases(codet &code)
     {
       typecheck_expr(decreases_clause_component);
       implicit_typecast_arithmetic(decreases_clause_component);
+      // the front end's answers of __builtin_constant_p, see
+      // typecheck_spec_condition
+      strip_run_time_values(decreases_clause_component);
     }
   }
 }

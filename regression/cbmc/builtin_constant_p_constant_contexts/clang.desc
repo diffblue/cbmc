@@ -1,0 +1,25 @@
+CORE gcc-only
+main.i
+--os macos
+^\[main\.assertion\.1\] line \d+ __builtin_choose_expr: SUCCESS$
+^\[main\.assertion\.2\] line \d+ static initializer: SUCCESS$
+^\[main\.assertion\.3\] line \d+ file-scope initializer: SUCCESS$
+^\[main\.assertion\.4\] line \d+ block-scope static initializer: SUCCESS$
+^\[main\.assertion\.5\] line \d+ aggregate initializer: SUCCESS$
+^\[main\.assertion\.6\] line \d+ outside constant expressions: SUCCESS$
+^\[main\.assertion\.7\] line \d+ quantifier: SUCCESS$
+^\[main\.assertion\.8\] line \d+ may be 1: FAILURE$
+^\[main\.assertion\.9\] line \d+ offsetof at run time: SUCCESS$
+^\[main\.assertion\.10\] line \d+ offsetof at run time may be 2: FAILURE$
+^\[main\.assertion\.11\] line \d+ local array size: SUCCESS$
+^\[main\.assertion\.12\] line \d+ local array size may be 2: SUCCESS$
+^\[main\.assertion\.13\] line \d+ WRONG \(must FAIL\): FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+As test.desc, in the Clang flavour, which gives the front end's answer in the
+size of a local array too, as clang 14 to 18 and 20 do at -O0 to -O3 and -Os.

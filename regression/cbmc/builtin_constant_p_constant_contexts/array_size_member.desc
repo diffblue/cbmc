@@ -1,0 +1,14 @@
+KNOWNBUG gcc-only
+array_size_member.c
+
+^\[main\.assertion\.1\] line \d+ member: SUCCESS$
+^\[main\.assertion\.2\] line \d+ member may be 2: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+CBMC does not support variable-length arrays as members of structures (an
+invariant fails for `struct { int a[n]; }`), so that the size of a member uses
+the front end's answer of __builtin_constant_p, which gcc -O2 does not.

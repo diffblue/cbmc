@@ -1,0 +1,18 @@
+CORE gcc-only
+static_initializer.c
+
+^\[main\.assertion\.1\] line \d+ s0: SUCCESS$
+^\[main\.assertion\.2\] line \d+ s1 may be 1: FAILURE$
+^\[main\.assertion\.3\] line \d+ t1 may be 1: FAILURE$
+^\[main\.assertion\.4\] line \d+ t2 may be 1: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+An initializer of an object of static storage duration takes the front end's
+answer of __builtin_constant_p where CBMC's model of the front end is certain
+(s0), and keeps either answer for a call of a built-in function, a statement
+expression and the value of a const-qualified object, which the compilers'
+front ends answer differently from the model.

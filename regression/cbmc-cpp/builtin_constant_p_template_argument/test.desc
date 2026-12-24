@@ -1,0 +1,14 @@
+KNOWNBUG gcc-only
+main.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ k: SUCCESS$
+^\[main\.assertion\.2\] line \d+ g: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+The C++ front end fails an invariant ("Unreachable" in cpp_typecheck_expr.cpp)
+for __builtin_constant_p in a template argument, also before
+__builtin_constant_p distinguished run time from constant expressions.

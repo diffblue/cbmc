@@ -57,6 +57,7 @@ symbolt &cpp_declarator_convertert::convert(
 
   cpp_storage_spect final_storage_spec = storage_spec;
   final_storage_spec |= cpp_storage_spect(final_type);
+  is_constexpr = final_storage_spec.is_constexpr();
 
   cpp_template_args_non_tct template_args;
 
@@ -370,7 +371,7 @@ void cpp_declarator_convertert::handle_initializer(
     symbol.value.swap(value);
 
     if(!is_code)
-      cpp_typecheck.convert_initializer(symbol);
+      cpp_typecheck.convert_initializer(symbol, is_constexpr);
   }
   else
   {
@@ -557,7 +558,7 @@ symbolt &cpp_declarator_convertert::convert_new_symbol(
       cpp_typecheck.add_method_body(new_symbol);
 
     if(!is_code)
-      cpp_typecheck.convert_initializer(*new_symbol);
+      cpp_typecheck.convert_initializer(*new_symbol, is_constexpr);
   }
 
   enforce_rules(*new_symbol);

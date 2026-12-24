@@ -416,6 +416,10 @@ void cpp_typecheckt::typecheck_decl(codet &code)
 
   bool is_typedef=declaration.is_typedef();
 
+  // type checking makes constexpr const
+  if(cpp_storage_spect(type).is_constexpr())
+    declaration.storage_spec().set_constexpr();
+
   if(declaration.declarators().empty() || !has_auto(type))
     typecheck_type(type);
 
