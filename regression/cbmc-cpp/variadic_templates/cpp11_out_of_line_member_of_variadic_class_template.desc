@@ -1,0 +1,28 @@
+KNOWNBUG
+cpp11_out_of_line_member_of_variadic_class_template.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ a second target: SUCCESS$
+^\[main\.assertion\.2\] line \d+ constructed from a function pointer: SUCCESS$
+^\[main\.assertion\.3\] line \d+ copied: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.mem]/1, [temp.variadic]/1: an out-of-line member definition
+repeats the class template's template-head, so it defines an ordinary
+member when its template-parameter-list has exactly the class template's
+parameters; a parameter pack is ONE parameter, however many arguments the
+specialization has.  So for function<int, int, int> (three arguments)
+`template <class R, class... A> function<R, A...>::function(const
+function &)' (two parameters) is the copy constructor, not a member
+template; without its body the copy reads nondet.  The partial
+specialization shape (libc++'s `function<R(A...)>') is covered by
+cpp11_out_of_line_constructor_template_definition_matched_by_signature.
+Fails on develop: CONVERSION ERROR at `function<int, int, int> s = sub;` in
+main, "too many template arguments (expected 2, but got 3)".

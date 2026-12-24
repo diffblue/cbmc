@@ -1,0 +1,135 @@
+KNOWNBUG
+cpp11_decltype_return_sfinae.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ not sorted: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Function template with decltype return type, default type
+parameter, and SFINAE non-type default parameter.
+Fails on develop: CONVERSION ERROR ("function call expects function or
+function pointer as argument, but got 'irep("(\"cpp_declaration\" \"\"
+(\"cpp_declarator\" \"type\" (\"function_type\" \"\" (\"nil\")
+\"parameters\" (\"\" \"\" (\"cpp_declaration\" \"\" (\"cpp_declarator\"
+\"type\" (\"nil\") \"#source_location\" (\"nil\") \"value\" (\"nil\")
+\"name\" (\"cpp_name\" \"\" (\"name\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"47\")) \"identifier\"
+(\"i\")) \"#source_location\" (\"\" \"file\"
+(\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"47\"))) \"is_parameter\"
+(\"1\")) \"type\" (\"cpp_name\" \"\" (\"name\" \"#source_location\" (\"\"
+\"file\" (\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"47\"))
+\"identifier\" (\"Iter\")) \"#source_location\" (\"\" \"file\"
+(\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"47\"))))))
+\"#source_location\" (\"nil\") \"value\" (\"code\" \"\" (\"code\" \"\"
+(\"side_effect\" \"\" (\"cpp_name\" \"\" (\"name\" \"#source_location\"
+(\"\" \"file\" (\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"49\")
+\"function\" (\"unwrap\")) \"identifier\" (\"Impl\")) \"\" (\"::\"
+\"#source_location\" (\"\" \"file\" (\"cpp11_decltype_return_sfinae.cpp\")
+\"line\" (\"49\") \"function\" (\"unwrap\"))) \"\" (\"name\"
+\"#source_location\" (\"\" \"file\" (\"cpp11_decltype_return_sfinae.cpp\")
+\"line\" (\"49\") \"function\" (\"unwrap\")) \"identifier\" (\"unwrap\"))
+\"#source_location\" (\"\" \"file\" (\"cpp11_decltype_return_sfinae.cpp\")
+\"line\" (\"49\") \"function\" (\"unwrap\"))) \"\" (\"arguments\" \"\"
+(\"cpp_name\" \"\" (\"name\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"49\") \"function\"
+(\"unwrap\")) \"identifier\" (\"i\")) \"#source_location\" (\"\" \"file\"
+(\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"49\") \"function\"
+(\"unwrap\"))) \"type\" (\"\")) \"type\" (\"\") \"#source_location\" (\"\"
+\"file\" (\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"49\")
+\"function\" (\"unwrap\")) \"statement\" (\"function_call\")) \"type\"
+(\"empty\") \"#source_location\" (\"\" \"file\"
+(\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"49\") \"function\"
+(\"unwrap\")) \"statement\" (\"return\")) \"type\" (\"empty\")
+\"#source_location\" (\"\" \"file\" (\"cpp11_decltype_return_sfinae.cpp\")
+\"line\" (\"48\") \"function\" (\"unwrap\")) \"statement\" (\"block\"))
+\"name\" (\"cpp_name\" \"\" (\"name\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"47\")) \"identifier\"
+(\"unwrap\")) \"#source_location\" (\"\" \"file\"
+(\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"47\")))) \"type\"
+(\"decltype\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"47\")) \"expr_arg\"
+(\"side_effect\" \"\" (\"cpp_name\" \"\" (\"name\" \"#source_location\"
+(\"\" \"file\" (\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"47\"))
+\"identifier\" (\"Impl\")) \"\" (\"::\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"47\"))) \"\" (\"name\"
+\"#source_location\" (\"\" \"file\" (\"cpp11_decltype_return_sfinae.cpp\")
+\"line\" (\"47\")) \"identifier\" (\"unwrap\")) \"#source_location\" (\"\"
+\"file\" (\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"47\"))) \"\"
+(\"arguments\" \"\" (\"side_effect\" \"\" (\"cpp_name\" \"\" (\"name\"
+\"#source_location\" (\"\" \"file\" (\"cpp11_decltype_return_sfinae.cpp\")
+\"line\" (\"47\")) \"identifier\" (\"std\")) \"\" (\"::\"
+\"#source_location\" (\"\" \"file\" (\"cpp11_decltype_return_sfinae.cpp\")
+\"line\" (\"47\"))) \"\" (\"name\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"47\")) \"identifier\"
+(\"declval\")) \"\" (\"template_args\" \"arguments\" (\"\" \"\"
+(\"ambiguous\" \"type\" (\"cpp_name\" \"\" (\"name\" \"#source_location\"
+(\"\" \"file\" (\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"47\"))
+\"identifier\" (\"Iter\")) \"#source_location\" (\"\" \"file\"
+(\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"47\")))
+\"#source_location\" (\"\" \"file\" (\"cpp11_decltype_return_sfinae.cpp\")
+\"line\" (\"47\"))) \"#source_location\" (\"\" \"file\"
+(\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"47\"))))
+\"#source_location\" (\"\" \"file\" (\"cpp11_decltype_return_sfinae.cpp\")
+\"line\" (\"47\"))) \"\" (\"arguments\" \"type\" (\"\")) \"type\" (\"\")
+\"#source_location\" (\"\" \"file\" (\"cpp11_decltype_return_sfinae.cpp\")
+\"line\" (\"47\")) \"statement\" (\"function_call\")) \"type\" (\"\"))
+\"type\" (\"\") \"#source_location\" (\"\" \"file\"
+(\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"47\")) \"statement\"
+(\"function_call\"))) \"is_template\" (\"1\") \"template_type\"
+(\"template\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"43\"))
+\"template_parameters\" (\"\" \"\" (\"type\" \"type\"
+(\"template_parameter_symbol_type\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"44\")) \"identifier\"
+(\"ns::template::6::Iter\"))) \"\" (\"type\" \"type\"
+(\"template_parameter_symbol_type\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"45\")) \"identifier\"
+(\"ns::template::6::Impl\")) \"#default_value\" (\"type\" \"type\"
+(\"cpp_name\" \"\" (\"name\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"45\")) \"identifier\"
+(\"unwrap_impl\")) \"\" (\"template_args\" \"arguments\" (\"\" \"\"
+(\"ambiguous\" \"type\" (\"cpp_name\" \"\" (\"name\" \"#source_location\"
+(\"\" \"file\" (\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"45\"))
+\"identifier\" (\"Iter\")) \"#source_location\" (\"\" \"file\"
+(\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"45\")))
+\"#source_location\" (\"\" \"file\" (\"cpp11_decltype_return_sfinae.cpp\")
+\"line\" (\"45\"))) \"#source_location\" (\"\" \"file\"
+(\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"45\"))))
+\"#source_location\" (\"\" \"file\" (\"cpp11_decltype_return_sfinae.cpp\")
+\"line\" (\"45\"))))) \"\" (\"symbol\" \"type\" (\"cpp_name\" \"\" (\"name\"
+\"#source_location\" (\"\" \"file\" (\"cpp11_decltype_return_sfinae.cpp\")
+\"line\" (\"46\")) \"identifier\" (\"enable_if_t\")) \"\" (\"template_args\"
+\"arguments\" (\"\" \"\" (\"ambiguous\" \"type\" (\"cpp_name\" \"\"
+(\"name\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"46\")) \"identifier\"
+(\"is_copy_constructible\")) \"\" (\"template_args\" \"arguments\" (\"\"
+\"\" (\"ambiguous\" \"type\" (\"cpp_name\" \"\" (\"name\"
+\"#source_location\" (\"\" \"file\" (\"cpp11_decltype_return_sfinae.cpp\")
+\"line\" (\"46\")) \"identifier\" (\"Iter\")) \"#source_location\" (\"\"
+\"file\" (\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"46\")))
+\"#source_location\" (\"\" \"file\" (\"cpp11_decltype_return_sfinae.cpp\")
+\"line\" (\"46\"))) \"#source_location\" (\"\" \"file\"
+(\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"46\")))) \"\" (\"::\"
+\"#source_location\" (\"\" \"file\" (\"cpp11_decltype_return_sfinae.cpp\")
+\"line\" (\"46\"))) \"\" (\"name\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"46\")) \"identifier\"
+(\"value\")) \"#source_location\" (\"\" \"file\"
+(\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"46\")))
+\"#source_location\" (\"\" \"file\" (\"cpp11_decltype_return_sfinae.cpp\")
+\"line\" (\"46\"))) \"\" (\"type\" \"type\" (\"int\" \"#source_location\"
+(\"\" \"file\" (\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"46\")))
+\"#source_location\" (\"\" \"file\" (\"cpp11_decltype_return_sfinae.cpp\")
+\"line\" (\"46\"))) \"#source_location\" (\"\" \"file\"
+(\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"46\"))))
+\"#source_location\" (\"\" \"file\" (\"cpp11_decltype_return_sfinae.cpp\")
+\"line\" (\"46\"))) \"identifier\" (\"ns::template::6::anon#1\")
+\"#default_value\" (\"constant\" \"type\" (\"signedbv\" \"width\" (\"32\")
+\"#c_type\" (\"signed_int\")) \"#source_location\" (\"\" \"file\"
+(\"cpp11_decltype_return_sfinae.cpp\") \"line\" (\"46\")
+\"working_directory\"
+(\"/home/ubuntu/cbmc-cppstd-t/regression/cbmc-cpp/sfinae\")) \"value\"
+(\"0\") \"#base\" (\"10\"))))) \"storage_spec\" (\"cpp_storage_spec\")
+\"member_spec\" (\"\"))")'").

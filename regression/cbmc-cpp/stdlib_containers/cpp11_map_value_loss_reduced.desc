@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp11_map_value_loss_reduced.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ stored value survives: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+warning: ignoring typecast
+dropped the body
+--
+A reduction of a std::map program that stores m[1] = 42 and checks
+m[1] == 42 to three shapes of libstdc++'s map machinery: `alignas(int) char'
+node storage, which needs the alignas member layout (see
+cpp11_alignas_member_layout) so that the store through the pair view is
+in bounds; an empty-base copy assignment, whose struct-to-base typecast
+must not reach the encoder (the forbidden "warning: ignoring typecast");
+and a punned dereference through a void pointer.
+Fails on develop: PARSING ERROR at `alignas(int) char storage;' ("parse
+error before 'alignas ( int )'").

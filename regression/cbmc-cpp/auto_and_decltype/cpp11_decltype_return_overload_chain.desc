@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp11_decltype_return_overload_chain.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ 5 \+ 2 == 7: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG: must fail: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+^found no match for symbol 'make_range'$
+dropped the body
+--
+N5008 [temp.deduct], [basic.scope.param]: resolving a function template
+whose trailing return type contains a decltype naming a parameter
+(`-> ranget<decltype(c.begin())>') must not depend on earlier resolutions
+of the same template; here the container and iterator overloads of
+make_range are chained in one expression.  Reduced from CBMC's
+src/util/structured_data.cpp.  assertion.2 provides non-vacuity.
+Fails on develop: CONVERSION ERROR, "symbol 'c' is unknown" in the
+trailing return type (line 48).

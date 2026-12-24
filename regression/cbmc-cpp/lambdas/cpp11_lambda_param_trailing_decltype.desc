@@ -1,0 +1,16 @@
+KNOWNBUG
+cpp11_lambda_param_trailing_decltype.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ lambda trailing decltype: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [basic.scope.param]/1.2: a function's parameters are in scope in its
+trailing return type, so a lambda's `-> decltype(__s)' may name its own
+parameter, and the closure's operator() has the resolved return type.
+Reduced from libc++'s <string>.
+Fails on develop: PARSING ERROR at the lambda-expression ("parse error
+before 'f = [ ]'").

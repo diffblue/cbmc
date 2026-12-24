@@ -1,0 +1,30 @@
+KNOWNBUG
+cpp11_map_of_move_only_mapped_type.cpp
+--cpp11 --object-bits 12 --unwind 3 --no-unwinding-assertions
+^\[main\.assertion\.1\] line \d+ move-only mapped type: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+std::map with a move-only mapped type ([container.reqmts], [associative.
+reqmts]: emplace needs only EmplaceConstructible; [temp.inst]/3-4: unused
+members of pair<const int, move_only> and of the map are not
+instantiated).  After `m.emplace(1, move_only(5))', `m.at(1).v' is 5 with
+libstdc++ 13.  Three pair members must not be instantiated: the
+constrained default constructor (stl_pair.h:543, see
+cpp11_pair_default_constructor_not_instantiated_for_vector), the explicit
+`pair(const T1 &, const T2 &)' (stl_pair.h:568, which needs the deleted
+copy constructor) and operator< (stl_pair.h:835, move_only has no
+operator<), the last reached through _Rb_tree's hidden friend operator<
+which nothing uses (see cpp11_hidden_friend_instantiated_only_when_used).
+This is goto_functiont in CBMC's goto-programs sources.  Not reduced: the
+header-free pieces pass, and a reduction needs strict linking (std::map's
+out-of-line _Rb_tree_insert_and_rebalance supplied by the program).
+Fails on develop: PARSING ERROR in libstdc++'s <bits/move.h> ("parse error
+before '} template < typename'").

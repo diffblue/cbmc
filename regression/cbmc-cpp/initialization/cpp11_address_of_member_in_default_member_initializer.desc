@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp11_address_of_member_in_default_member_initializer.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ points to the object's member: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [expr.unary.op]/4: the address of a member forms a pointer to member
+only for a qualified-id `&C::m'; [expr.prim.id.general]/2: in a default
+member initializer an unqualified member name `x' is transformed into
+`(*this).x', so `&x' has type `int *'.  Typing the NSDMI `int *p = &x;' as
+a pointer to member gives "invalid implicit conversion from 'signed int
+(struct s:: *)' to 'signed int *'".  g++ 13 and clang++ 18 accept the
+program.
+Fails on develop: assertion 'points to the object's member' fails, as do
+the pointer checks on *v.p.

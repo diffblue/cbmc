@@ -1,0 +1,14 @@
+KNOWNBUG
+cpp11_condition_variable_header.cpp
+--cpp11
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+The <condition_variable> header of libstdc++ must type-check, and the
+program, which includes it, must verify.
+Fails on develop: PARSING ERROR ("parse error before 'constexpr operator
+value_type ('").

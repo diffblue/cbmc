@@ -1,0 +1,28 @@
+KNOWNBUG
+cpp11_type_identity_cv_in_parameter_types.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ cv inside a parameter pointee distinguishes function pointer types: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ cv inside a pointee: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ cv-qualified pmf distinct: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ decltype\(&S::f\) const vs non-const: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ equal cv-qualified pmf types are the same: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ typedef of a const pmf: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ is_same<T, T> partial specialization sees the parameter cv: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not fully type-check
+dropped the body
+--
+N5008 [basic.type.qualifier], [dcl.fct]/10: cv-qualifiers nested inside a
+function type's parameter types (`void(*)(const int*)` vs `void(*)(int*)`)
+and the cv-qualifier-seq of a member function type (`int (S::*)(int) const`
+vs `int (S::*)(int)`) make the types distinct, for std::is_same, `<T, T>'
+partial-specialization deduction and the __is_same builtin alike.  The
+typedef spelling `typedef int (S::*T)(int) const;' keeps the
+cv-qualifier-seq.  Related: cpp11_alias_pointer_to_member_function_cv.
+Fails on develop: PARSING ERROR in <type_traits> (first at
+integral_constant's `constexpr operator value_type()').

@@ -1,0 +1,13 @@
+KNOWNBUG
+cpp11_lambda.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ assertion f\(5\) == 15: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+Lambda expressions with captures in C++11.
+Fails on develop: PARSING ERROR ("parse error before 'f = [ x'").

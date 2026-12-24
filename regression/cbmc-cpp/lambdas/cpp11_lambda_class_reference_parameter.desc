@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp11_lambda_class_reference_parameter.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ lambda with class-reference parameter runs: SUCCESS$
+^\[main\.assertion\.2\] line \d+ lambda with by-value class parameter reads member: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+^(ERROR|error): member operator requires
+dropped the body
+--
+N5008 [expr.prim.lambda.general]/6: a lambda parameter written with a concrete
+class name is not a generic (auto) parameter, so `[](E &x) { x.v = 7; }' and
+`[&seen](E x) { seen = x.w; }' access members of E.  The shape comes from
+CBMC's own util/expr.cpp (exprt::visit calls visit_pre with such a lambda).
+assertion.3 FAILURE proves non-vacuity.
+Fails on develop: PARSING ERROR at the lambda-expressions ("parse error
+before 'by_ref = [ ]'").

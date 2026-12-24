@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_partial_specialization_recursion_keeping_an_argument.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ six at run time: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+could not be evaluated
+static assertion failed
+--
+A guard against runaway template recursion must not count an enclosing
+instance of the same template as growth when an argument is unchanged (Len
+above), even though one argument contains the other's spelling; cutting
+the recursion after three levels leaves F<L<...5 types...>, 0>::value
+unknown.
+Fails on develop: CONVERSION ERROR, "too many template arguments (expected
+1, but got 5)".

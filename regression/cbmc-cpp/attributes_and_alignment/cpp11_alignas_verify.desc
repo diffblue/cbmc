@@ -1,0 +1,12 @@
+CORE
+cpp11_alignas_verify.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ int alignment: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ double alignment: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+C++11 alignof

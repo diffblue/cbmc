@@ -1,0 +1,13 @@
+KNOWNBUG
+cpp11_sizeof_variadic.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ sizeof\.\.\.: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+C++11 sizeof... for variadic templates
+Fails on develop: CONVERSION ERROR ("too many template arguments (expected
+1, but got 3)").

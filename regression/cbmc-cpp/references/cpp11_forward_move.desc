@@ -1,0 +1,14 @@
+KNOWNBUG
+cpp11_forward_move.cpp
+--cpp11
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Named rvalue references are lvalues. std::forward and std::move must
+correctly disambiguate overloads and deduce template arguments when
+called with named rvalue reference variables.
+Fails on develop: an invariant fails
+("can_cast_type<reference_typet>(type)").

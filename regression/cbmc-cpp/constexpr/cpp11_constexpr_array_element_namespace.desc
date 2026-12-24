@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp11_constexpr_array_element_namespace.cpp
+--cpp11
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ run-time reads: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+--
+static_assert condition could not be evaluated
+static assertion failed
+^warning: ignoring
+dropped the body
+--
+N5008 [dcl.constexpr]/6 (constexpr declares the object const) and
+[expr.const] (an element of a constexpr array, a member of a constexpr class
+object built by a constexpr constructor, are constant expressions), also at
+namespace scope.  The negative pattern forbids the "could not be evaluated"
+warning, which means a static_assert went unchecked.  Non-vacuous: the last
+assertion is deliberately wrong and must FAIL.
+Fails on develop: PARSING ERROR, "parse error before 'constexpr P ( int'"
+(the constexpr constructor of P).

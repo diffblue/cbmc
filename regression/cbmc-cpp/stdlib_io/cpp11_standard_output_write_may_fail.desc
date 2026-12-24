@@ -1,0 +1,16 @@
+KNOWNBUG libstdcxx
+cpp11_standard_output_write_may_fail.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ a write to stdout always succeeds: FAILURE$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 2 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+A write to std::cout can fail, so assertion 1 must fail.  The model of the
+standard stream buffers must not accept every character: overflow may
+return eof() and xsputn may write any initial part of the characters.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits>.

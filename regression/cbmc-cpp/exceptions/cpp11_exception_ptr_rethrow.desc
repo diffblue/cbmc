@@ -1,0 +1,22 @@
+KNOWNBUG libstdcxx
+cpp11_exception_ptr_rethrow.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ rethrown: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+no body for callee
+--
+N5008 [propagation]/9, /11: current_exception() in a handler refers to the
+exception object being handled, and rethrow_exception(p) throws it again.
+std::current_exception, std::rethrow_exception and exception_ptr's
+_M_addref/_M_release are defined in libstdc++'s compiled library, not in
+its headers; the negative pattern "no body for callee" catches calls left
+without a body.  The libc++ run of the same source is
+cpp11_exception_ptr_rethrow-libcxx.desc.
+Fails on develop: PARSING ERROR in libstdc++'s <bits/move.h> (line 86),
+included through <exception>.

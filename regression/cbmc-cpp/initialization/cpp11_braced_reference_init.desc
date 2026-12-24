@@ -1,0 +1,15 @@
+KNOWNBUG
+cpp11_braced_reference_init.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ braced reference binding: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [dcl.init.list]/3.9: a single-element braced-init-list initializing
+a reference (`int &r{x};') binds the reference to that element.  This is
+the shape of a declaration in src/statement-list/statement_list_typecheck.cpp.
+Fails on develop: CONVERSION ERROR, "bad reference initializer".

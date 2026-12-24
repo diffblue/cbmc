@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_pack_mismatch_not_empty.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ swapped a: SUCCESS$
+^\[main\.assertion\.2\] line \d+ swapped b: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+^void-typed symbol not permitted$
+dropped the body
+--
+N5008 [temp.deduct.type]/8: a form mismatch (P=tuple<_Elements...>& vs
+A=int*) fails the ENTIRE deduction and removes the candidate; the pack is
+not deduced as empty.  Distilled from libstdc++'s constrained tuple-swap
+overload probed by _Node_handle::swap's `using std::swap;` two-step; an
+empty pack there would instantiate swap<void>, whose `void __tmp` aborts the
+enclosing conversion (the map emplace chain).  g++/clang++ runtime-verified.
+Fails on develop: invariant violation "Unimplemented" in the parser's
+rStatement at the block-scope `using stdx::swap;` (EXIT=134).

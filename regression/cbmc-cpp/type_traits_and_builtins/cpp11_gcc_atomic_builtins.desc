@@ -1,0 +1,27 @@
+KNOWNBUG gnu-extensions
+cpp11_gcc_atomic_builtins.cpp
+--cpp11
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ fetch_add: SUCCESS$
+^\[main\.assertion\.2\] line \d+ add_fetch: SUCCESS$
+^\[main\.assertion\.3\] line \d+ load_n: SUCCESS$
+^\[main\.assertion\.4\] line \d+ store_n: SUCCESS$
+^\[main\.assertion\.5\] line \d+ fetch_sub on long: SUCCESS$
+^\[main\.assertion\.6\] line \d+ compare_exchange_n: SUCCESS$
+^\[main\.assertion\.7\] line \d+ __sync_fetch_and_add: SUCCESS$
+^\[main\.assertion\.8\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+function call expects function
+not an lvalue
+dropped the body
+--
+GCC __atomic_*/__sync_* builtins in C++ (GNU extension; GCC reference
+"__atomic Builtins"), as used by libstdc++'s __gnu_cxx::__atomic_add.
+Non-vacuous: the last assertion is deliberately wrong and must FAIL.
+Fails on develop: invariant violation (EXIT=134), "identifier
+__sync_fetch_and_add was not found".

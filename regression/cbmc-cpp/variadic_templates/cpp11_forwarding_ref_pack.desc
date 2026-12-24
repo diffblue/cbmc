@@ -1,0 +1,25 @@
+KNOWNBUG
+cpp11_forwarding_ref_pack.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ fwd-ref pack forwards lvalue value: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fwd-ref pack forwards rvalue value: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fwd-ref pack preserves lvalue category: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fwd-ref pack preserves rvalue category: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^.*dereference failure.*: FAILURE$
+^CONVERSION ERROR$
+dropped the body
+--
+C++ [temp.deduct.call]/3 forwarding-reference deduction applies element-wise
+to a forwarding-reference parameter pack (Args&&... args): each element is
+deduced as "lvalue reference to A" for an lvalue argument and as "A" for an
+rvalue argument.  The test checks the forwarded values and that perfect
+forwarding through the pack preserves the value category (g(int&) vs
+g(int&&)).  This is a prerequisite for std::__invoke /
+std::reference_wrapper::operator() (and hence std::ref'd predicates) to
+forward correctly.  Related: cpp11_decltype_pack_in_class_template.
+Fails on develop: PARSING ERROR at the braced-init-list pack expansion
+`int arr[] = {a...};' in first_of.

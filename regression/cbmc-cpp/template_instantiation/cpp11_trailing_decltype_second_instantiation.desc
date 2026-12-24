@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp11_trailing_decltype_second_instantiation.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ first instantiation: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ second instantiation, other parameter type: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ each with its own iterator type: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+found no match
+dropped the body
+--
+N5008 [basic.scope.param]/1.1, [temp.inst]: each specialization's trailing
+decltype is evaluated against its own parameter types; the shared synthetic
+parameter symbol is retyped per deduction.
+Fails on develop: an invariant fails ("struct member must not be of code
+type").

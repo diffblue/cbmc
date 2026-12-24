@@ -1,0 +1,30 @@
+KNOWNBUG
+cpp11_chrono_mixed_duration_add.cpp
+--cpp17
+^\[main\.assertion\.1\] line \d+ 90 seconds: SUCCESS$
+^\[main\.assertion\.2\] line \d+ commuted: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [time.duration.nonmember]: operator+ on durations of different periods
+(minutes + seconds) converts both operands to their common_type.  This needs:
+1. [temp.deduct.general]/5, [basic.scope.temp]/2: deducing the duration
+   converting constructor binds and conflict-checks only the deduced
+   template's own parameters, not same-named parameters of unrelated
+   enclosing templates (operator+'s _Period2 vs the constructor's own
+   _Period2); [temp.deduct.general]/8: a substitution failure has no
+   lasting effect on the declaration.
+2. [temp.inst]/4, /8, [expr.const]: the constexpr _S_gcd called in the
+   default template arguments of duration's __divide member alias is
+   instantiated on demand.
+3. [stmt.do], [dcl.init]: constant evaluation executes do-while loops,
+   declaration initializers and expression-statement assignments; otherwise
+   _S_gcd evaluates to garbage and __is_harmonic is false, which deletes the
+   converting constructor.
+cpp11_fn_template_param_shadow is the minimal header-free test of item 1.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits>.

@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp11_probe_constexpr.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ constexpr function at run time: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+A basic C++11 probe ([dcl.constexpr]): a recursive constexpr function,
+constant-evaluated in a static_assert and called at run time.  The last
+assertion is WRONG and must fail, so a pass is not vacuous.
+Fails on develop: CONVERSION ERROR, "expected constant expression, but got
+'f(signed_int)(5) == 120'" in the static_assert (line 8).

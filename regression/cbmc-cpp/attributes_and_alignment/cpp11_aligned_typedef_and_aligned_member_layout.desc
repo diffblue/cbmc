@@ -1,0 +1,28 @@
+KNOWNBUG gnu-extensions
+cpp11_aligned_typedef_and_aligned_member_layout.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ alignof packed, aligned\(16\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ F1: array of aligned instances then a byte: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ F2: byte then typedef'd aligned instance \(first use of the instance\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ F3: byte then array of aligned instances: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ F4: all: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ aligned typedef of a scalar: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ attribute on an alias of a class type is ignored: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ values: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not fully type-check
+no body for callee
+dropped the body
+--
+GCC alignment semantics in C++: packed + aligned(n) is exactly n (alignof);
+a struct containing an aligned class-template instance (directly, as an
+array, via typedef/alias -- also when the member is the instance's first
+use) is padded to its alignment; aligned(n) in a typedef/alias of a scalar
+applies, on an alias of a class type it is ignored (as g++ does).
+Fails on develop: CONVERSION ERROR ("non-class template is expected to have
+a declarator").

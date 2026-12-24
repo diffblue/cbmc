@@ -1,0 +1,25 @@
+KNOWNBUG
+cpp11_const_overloaded_member_templates.cpp
+--cpp11
+^\[main\.assertion\.1\] .* non-const object: SUCCESS$
+^\[main\.assertion\.2\] .* const object: SUCCESS$
+^\[main\.assertion\.3\] .* from a const member function: SUCCESS$
+^\[main\.assertion\.4\] .* from a non-const one: SUCCESS$
+^\[main\.assertion\.5\] .* class, implicit object: SUCCESS$
+^\[main\.assertion\.6\] .* class, this->: SUCCESS$
+^\[main\.assertion\.7\] .* WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+dropped the body
+^CONVERSION ERROR$
+--
+N5008 [basic.scope.scope]/4, [over.call.func]/3: const and non-const member
+templates are distinct; the implied object of a const member function is
+const, and each out-of-class definition belongs to the declaration with the
+same cv-qualifier.  The shape of libc++'s __hash_table::__count_unique.
+Fails on develop: CONVERSION ERROR, "function template symbol 'find' declared
+previously" for the const overload in struct plain.

@@ -1,0 +1,19 @@
+KNOWNBUG libstdcxx
+cpp11_system_error_generic_category.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ the generic category: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+no body for callee
+--
+libstdc++ defines generic_category() and system_category() in its compiled
+library, so cbmc needs models of them; without a body their "no body"
+checks fail.  std::print also needs them, as it throws system_error when
+writing fails.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits>.

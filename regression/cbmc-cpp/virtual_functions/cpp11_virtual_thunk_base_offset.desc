@@ -1,0 +1,26 @@
+KNOWNBUG
+cpp11_virtual_thunk_base_offset.cpp
+--cpp11 --64
+^\[main\.assertion\.\d+\] line \d+ Q subobject after padding: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ T::m sees T's members through the thunk: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ U: q after Q's vptr at 16: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ U: t after q: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ U: u after t: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ sizeof U: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ U::m sees U's members through the thunk: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ U::m through T\* \(shared vptr\): SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+could not fully type-check
+dropped the body
+--
+Itanium C++ ABI 2.5.3 non-virtual thunks: the `this' adjustment is the base
+subobject's offset in the laid-out class, including base-alignment padding
+(16 here, not the unpadded 12), so the thunk body depends on the final
+layout.  With the unpadded offset T::m reads t and q from the wrong
+addresses.  The expected sizes and offsets are those of the LP64 x86_64 data
+model (`--64'); the test is not meaningful in a 32-bit configuration.
+Fails on develop: PARSING ERROR at `int m() override` in struct T.

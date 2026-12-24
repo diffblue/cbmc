@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_base_nsdmi_implicit_ctor.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ base bool NSDMI applied: SUCCESS$
+^\[main\.assertion\.2\] line \d+ nested int NSDMI applied: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [class.base.init]/9.1, [class.default.ctor]/3: the implicitly defined
+default constructor of a derived class default-initializes its bases, and
+a base member with a default member initializer is initialized from it,
+also when the base is a POD-like class without a user-provided
+constructor.  Reduced from std::optional<std::string>.
+Header-free; g++/clang++ runtime-verified.
+Fails on develop: assertions 'base bool NSDMI applied' and 'nested int
+NSDMI applied' fail.

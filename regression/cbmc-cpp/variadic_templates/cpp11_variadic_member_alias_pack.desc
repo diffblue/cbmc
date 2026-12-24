@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp11_variadic_member_alias_pack.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ three elements: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ one element: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+Pack expansion of a nested-pack pattern in a template argument list
+([temp.variadic]): Container<typename Trait<E>::member...> expands once per
+pack element rather than collapsing to a single element (the shape of
+std::make_tuple's return type).  The empty explicit pack make_box<>() is
+covered by cpp11_variadic_empty_explicit_pack.
+Fails on develop: CONVERSION ERROR at `make_box<int, double, char>()' in
+main, "too many template arguments (expected 1, but got 3)".

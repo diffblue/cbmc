@@ -1,0 +1,25 @@
+KNOWNBUG
+cpp11_partial_spec_base_pack_from_function_type_pattern.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ member function through base with pack \(function-type pattern\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ member function through base with pack \(plain primary\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static through base \(plain primary\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static through base \(function-type pattern\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ reference return and parameters: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ typedef through base \(function-type pattern\): SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not fully type-check
+dropped the body
+--
+N5008 [temp.variadic]/9: a base-specifier impl<F, A...> of a partial
+specialization RO<F(A...)> must expand A... to every element deduced from
+the function-type pattern; substituting the base template-id per argument
+collapsed the pack to its first element (impl<F, A0>, so libstdc++'s
+result_of<F(A...)> : __invoke_result<F, A...> had no ::type).
+Fails on develop: CONVERSION ERROR ("found no match for symbol 'FP',
+candidates are:").

@@ -1,0 +1,16 @@
+KNOWNBUG
+cpp11_braced_arg_ref_param_second.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ braced arg binds later ref param: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+[over.match.list], [over.ics.list]/7, [dcl.init.ref]/5: a braced argument
+`take({2, a})' converts to itemt through itemt(int, const valt &), whose
+reference parameter is not the first one; the reference binds to `a'.
+Distilled from sharing_mapt::get_delta_view (src/util/sharing_map.h), as
+used by abstract_environment.cpp.
+Fails on develop: CONVERSION ERROR, "bad reference initializer".

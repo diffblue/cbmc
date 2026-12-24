@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp11_self_pointer_move_return.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ self-pointer rebased to destination: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [class.copy.elision], [stmt.return]/2: returning a local by value must
+behave as if the move constructor ran, also for a move constructor that
+branches on the source's self-pointer state (the SSO shape; std::string
+returned by value).  A bitwise relocation through a return-value temporary
+would leave the pointer targeting the dead temporary; compilers construct
+the result directly in caller storage (guaranteed copy elision), with the
+[expr.prim.id.unqual]/12, 15 implicit move at the return site.
+Header-free, 14 essential lines; g++/clang++ runtime-verified.
+Fails on develop: CONVERSION ERROR, "member operator requires struct/union
+type on left hand side but got 'struct S &&'" in the move constructor.

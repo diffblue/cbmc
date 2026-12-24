@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp11_variadic_pack_in_method_body_call.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ body pack-expansion call expanded to full arity: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+^.*wrong number of function arguments.*$
+dropped the body
+--
+N5008 [temp.variadic]/9: a pack-expansion use of a function parameter pack in a
+function body (here `fp(a...)`, with `a` the parameter pack of `go(A... a)` and
+`A` the enclosing class template parameter pack) must expand to one argument per
+deduced element.  This is the libstdc++
+function<_Res(_ArgTypes...)>::operator() body shape
+`_M_invoker(_M_functor, std::forward<_ArgTypes>(__args)...)`.  The enclosing
+class is the partial specialization Func<R(A...)>.  Non-vacuous (assertion 2
+must FAIL).
+Fails on develop: CONVERSION ERROR at `f.fp = add;` in main, "member operator
+got incomplete type on left hand side" (Func<int(int, int)> is incomplete).

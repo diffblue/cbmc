@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_scalar_member_default_brace_init.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ braced default member initializer of scalar: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+^Reason:
+dropped the body
+--
+N5008 [dcl.init.list]/3.9: list-initializing a scalar from a single-element
+braced-init-list initializes it from that element, so `int x{42};` as a default
+member initializer sets the member to 42.  If the braced-init-list is left
+unconverted, the raw initializer_list reaches GOTO conversion and aborts the
+bit-vector flattener (the `^Reason:' negative pattern).
+Fails on develop: assertion 'braced default member initializer of scalar'
+fails.

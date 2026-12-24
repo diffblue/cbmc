@@ -1,0 +1,22 @@
+CORE gnu-extensions
+cpp11_sizeof_alias_of_class_template_instance.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ sizeof of an alias to a class template instance: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ sizeof of a typedef to a class template instance: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ alignof/sizeof of an instance named for the first time: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ attributed alias of a plain struct: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not fully type-check
+no body for callee
+dropped the body
+--
+N5008 [expr.sizeof]/1, [expr.alignof]/1 + [temp.inst]/2: sizeof/alignof
+require a complete type, which implicitly instantiates the class template
+specialization, also when the instance is named only through an alias or
+a typedef.  The gnu-extensions tag: one alias carries
+__attribute__((aligned(16))).

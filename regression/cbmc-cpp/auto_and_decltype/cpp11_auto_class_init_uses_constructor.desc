@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_auto_class_init_uses_constructor.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ owns the result: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ exactly one live object: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ copy constructed: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ move constructed: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ every resource released exactly once: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+convert_initializer (cpp_typecheck_initializer.cpp): a class-typed `auto'
+variable is initialized through cpp_constructor like an explicitly typed
+one.  Found by dog-fooding gcc 16's libstdc++ (std::list, std::set).
+Fails on develop: CONVERSION ERROR ("invalid implicit conversion from
+'signed int' to 'signed int *'").

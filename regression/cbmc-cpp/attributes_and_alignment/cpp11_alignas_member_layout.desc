@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp11_alignas_member_layout.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ alignas padding included in sizeof: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ store through aligned storage survives: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [dcl.align], [expr.sizeof]/2: alignas(int) on a char member raises
+the alignment of the class, so sizeof includes the padding (4, not 1),
+and a store of an int through the storage stays in bounds.  This is the
+libstdc++ __aligned_membuf pattern used for std::map and
+std::unordered_set node storage.
+Fails on develop: PARSING ERROR before `alignas ( int )' (line 14).

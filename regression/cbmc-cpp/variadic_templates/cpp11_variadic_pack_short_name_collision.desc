@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_variadic_pack_short_name_collision.cpp
+--cpp11
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\].*nested pack short-name collision doesn't strip params: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+^symbol '_Args' is unknown$
+dropped the body
+--
+N5008 [basic.scope.temp], [temp.variadic]/8: a pack parameter's short name
+in a template refers to THAT template's pack, even when another template
+on the instantiation stack has a pack with the same name.  Here outer<>()
+has an empty pack `_Types' and calls inner(1, 2), whose own pack `_Types'
+has one element, so inner's function parameter pack `_Args' has one
+element and is usable in inner's body.  The reproducer mirrors MSVC STL's
+_Construct_in_place called from vector::_Emplace_back_with_unused_capacity.
+Fails on develop: CONVERSION ERROR, "ellipsis only allowed as last
+parameter".

@@ -1,0 +1,18 @@
+KNOWNBUG libstdcxx
+cpp11_noexcept_specifier_with_expression.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ noexcept\(false expression\): SUCCESS$
+^\[handler\.assertion\.1\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [except.spec]/2: in noexcept(constant-expression) the value of the
+expression, evaluated with the template arguments of the instantiation, is
+the exception specification.  potentially_throwing<int> is not noexcept, and
+the throw in non_throwing<int> calls std::terminate and so the handler.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits> and
+<bits/move.h>.

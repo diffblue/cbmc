@@ -1,0 +1,18 @@
+KNOWNBUG gnu-extensions
+cpp11_asm_empty_operand_lists.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ statements after the asm forms are reached: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not fully type-check
+dropped the body
+--
+User-reported: extended asm with empty input/clobber lists written as
+`::` (`asm("" : "=r"(t) :: );`) -- the lexer delivers `::` as one
+TOK_SCOPE token, which rGCCAsmStatement rejected.  Covers `::`, `:::`
+and trailing `::` before `)`.
+Fails on develop: PARSING ERROR ("parse error before ') ; return t'").

@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp11_empty_pack_new_initializer.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ default-constructed through empty pack: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.variadic]/6.5, 16 + [expr.new]/1: the new-initializer pack
+expansion `_Tp(static_cast<_Args&&>(__args)...)` over an EMPTY pack during
+function template instantiation collapses to `_Tp()`.  The target is a class
+with a user-provided default constructor so the assertion observes the
+constructor call itself; a scalar target (`::new(p) int()`) additionally
+needs placement-new VALUE-initialization, which is a separate gap
+(cpp11_placement_new_value_init).  Runtime-verified g++ 13 / clang++ 18
+(placement-new definition supplied in the harness).
+Fails on develop: CONVERSION ERROR, "ellipsis only allowed as last
+parameter".

@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_pointer_to_const_pointer_declarator.cpp
+--cpp11
+^\[main\.assertion\.1\] .* pointer to const pointer is modifiable: SUCCESS$
+^\[main\.assertion\.2\] .* argv-style pointer: SUCCESS$
+^\[main\.assertion\.3\] .* pointee of the const pointer is modifiable: SUCCESS$
+^\[main\.assertion\.4\] .* WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [dcl.ptr]/1: `int *const *q' declares q as a modifiable pointer to a
+const pointer to int.  g++ 13 (-fsanitize=address,undefined) and clang++
+18 accept this program, and it fails only its WRONG assertion.  The
+rejects-invalid half (`*q = 0' is ill-formed) is
+cpp11_pointer_to_const_pointer_declarator-reject.desc.
+Fails on develop: CONVERSION ERROR, "'q' is constant".

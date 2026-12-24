@@ -1,0 +1,30 @@
+KNOWNBUG
+cpp11_direct_list_init_explicit_ctor.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ T x\{\.\.\.\}: nested braces to pair: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ T x\{\.\.\.\}: typed element: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ rvalue-reference initializer_list parameter: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ T\{\.\.\.\}: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ new T\{\.\.\.\}: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ direct-list-init: initializer-list constructor first: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ parameter of type initializer_list &&: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ parameter of type const initializer_list &: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ T\{\.\.\.\} with an initializer_list && constructor: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ new vector\{\.\.\.\}: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ new T\{\.\.\.\} prefers the initializer-list constructor: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+found no match
+dropped the body
+--
+N5008 [dcl.init.list]/1 + [over.match.list]/1: explicit initializer-list
+constructors are candidates in direct-list-initialization (`T x{...}',
+`T{...}', `new T{...}'); the parser marks the direct forms
+(ID_C_direct_list_init) so the type checker can tell them from
+copy-list-initialization (a function argument), where the explicit
+constructor must not be chosen.
+Fails on develop: PARSING ERROR ("parse error before 'constexpr
+initializer_list ( const_iterator'").

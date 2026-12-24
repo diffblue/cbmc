@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp11_pack_deduced_from_declval_arguments_in_partial_specialization-pattern_pack.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ specialization selected: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [temp.spec.partial.match]/2, [temp.variadic]/5: matching
+probe<count_of<int, int>, int, int, int> against the partial
+specialization `probe<decltype(declval<f>().call(declval<Args>()...)),
+Args...>' deduces Args = {int, int, int} from the trailing arguments; the
+non-deduced first argument is then `decltype(f().call(int, int, int))' =
+count_of<int, int>, so the specialization matches.  The pack in the
+decltype must expand to all three elements.  A narrower reproducer for
+cpp11_pack_deduced_from_declval_arguments_in_partial_specialization.desc.
+g++ 13 and clang++ 18 accept the program.
+Fails on develop: CONVERSION ERROR, "unexpected expression: " (with an
+empty expression).

@@ -1,0 +1,44 @@
+KNOWNBUG
+cpp11_default_tmpl_arg_fn.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ default template arg: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+C++11 default template argument for function template
+Fails on develop: CONVERSION ERROR ("function call expects function or
+function pointer as argument, but got 'irep("(\"cpp_declaration\" \"\"
+(\"cpp_declarator\" \"type\" (\"function_type\" \"\" (\"nil\")
+\"parameters\" (\"\")) \"#source_location\" (\"nil\") \"value\" (\"code\"
+\"\" (\"code\" \"\" (\"side_effect\" \"\" (\"cpp_name\" \"\" (\"name\"
+\"#source_location\" (\"\" \"file\" (\"cpp11_default_tmpl_arg_fn.cpp\")
+\"line\" (\"5\") \"function\" (\"zero\")) \"identifier\" (\"T\"))
+\"#source_location\" (\"\" \"file\" (\"cpp11_default_tmpl_arg_fn.cpp\")
+\"line\" (\"5\") \"function\" (\"zero\"))) \"\" (\"arguments\" \"type\"
+(\"\")) \"type\" (\"\") \"#source_location\" (\"\" \"file\"
+(\"cpp11_default_tmpl_arg_fn.cpp\") \"line\" (\"5\") \"function\"
+(\"zero\")) \"statement\" (\"function_call\")) \"type\" (\"empty\")
+\"#source_location\" (\"\" \"file\" (\"cpp11_default_tmpl_arg_fn.cpp\")
+\"line\" (\"5\") \"function\" (\"zero\")) \"statement\" (\"return\"))
+\"type\" (\"empty\") \"#source_location\" (\"\" \"file\"
+(\"cpp11_default_tmpl_arg_fn.cpp\") \"line\" (\"4\") \"function\"
+(\"zero\")) \"statement\" (\"block\")) \"name\" (\"cpp_name\" \"\" (\"name\"
+\"#source_location\" (\"\" \"file\" (\"cpp11_default_tmpl_arg_fn.cpp\")
+\"line\" (\"3\")) \"identifier\" (\"zero\")) \"#source_location\" (\"\"
+\"file\" (\"cpp11_default_tmpl_arg_fn.cpp\") \"line\" (\"3\")))) \"type\"
+(\"cpp_name\" \"\" (\"name\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_default_tmpl_arg_fn.cpp\") \"line\" (\"3\")) \"identifier\"
+(\"T\")) \"#source_location\" (\"\" \"file\"
+(\"cpp11_default_tmpl_arg_fn.cpp\") \"line\" (\"3\"))) \"is_template\"
+(\"1\") \"template_type\" (\"template\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_default_tmpl_arg_fn.cpp\") \"line\" (\"2\"))
+\"template_parameters\" (\"\" \"\" (\"type\" \"type\"
+(\"template_parameter_symbol_type\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_default_tmpl_arg_fn.cpp\") \"line\" (\"2\")) \"identifier\"
+(\"template::0::T\")) \"#default_value\" (\"type\" \"type\" (\"int\"
+\"#source_location\" (\"\" \"file\" (\"cpp11_default_tmpl_arg_fn.cpp\")
+\"line\" (\"2\"))))))) \"storage_spec\" (\"cpp_storage_spec\")
+\"member_spec\" (\"\"))")'").

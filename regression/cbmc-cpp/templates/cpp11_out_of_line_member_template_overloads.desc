@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp11_out_of_line_member_template_overloads.cpp
+--cpp11 --unwind 8 --no-unwinding-assertions
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ forward iterator overload: SUCCESS$
+^\[main\.assertion\.2\] line \d+ bool template overload: SUCCESS$
+^\[main\.assertion\.3\] line \d+ non-template overload: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+is unknown
+--
+N5008 [dcl.fct]/3, [temp.over.link]: out-of-line member template definitions
+are matched to their in-class declarations by signature (template parameters
+compared positionally), and the body uses the definition's parameter names.
+Fails on develop: CONVERSION ERROR ("instantiating 'str' with <char> at file
+cpp11_out_of_line_member_template_overloads.cpp line 77 function main").

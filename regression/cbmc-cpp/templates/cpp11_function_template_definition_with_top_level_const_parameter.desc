@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp11_function_template_definition_with_top_level_const_parameter.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ definition used: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+no body for callee
+--
+The definition spells a parameter `const Se last' where the declaration
+has `Se last'; the signatures were compared with the const, so the
+definition became a second template and the call used the bodyless
+declaration.
+Which of the two templates the call uses depends on the order in which the
+front end considers them, which differs between configurations: on x86-64
+the call uses the bodyless declaration, with --32 or on AArch64 it uses the
+definition, so that the test passes there.
+Fails on develop: the assertion "definition used" fails.

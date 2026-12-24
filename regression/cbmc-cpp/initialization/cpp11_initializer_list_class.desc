@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp11_initializer_list_class.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ initializer_list size: SUCCESS$
+^\[main\.assertion\.2\] line \d+ initializer_list first element: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG size \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [dcl.init.list]/5: `std::initializer_list<int> il = {1,2,3}` synthesises a
+backing `const int[3]` array and makes `il` refer to it.  Matching the braced
+list against initializer_list's own constructors instead gives "found no
+match".  assertion.3 provides non-vacuity.
+Fails on develop: PARSING ERROR in libstdc++'s <initializer_list>.

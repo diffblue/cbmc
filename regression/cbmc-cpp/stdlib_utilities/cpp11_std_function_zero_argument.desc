@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp11_std_function_zero_argument.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ zero-arg function from functor: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ zero-arg function from function pointer: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ zero-arg function from lambda: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ one-arg function from lambda: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not fully type-check
+no body for callee
+dropped the body
+--
+std::function<int()> (empty _ArgTypes pack) from a functor, a function
+pointer and a lambda; a one-argument lambda for contrast.  The body of the
+zero-argument call operator expands the empty function parameter pack, so
+the pack's name must stay declared although it has no elements.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits>.

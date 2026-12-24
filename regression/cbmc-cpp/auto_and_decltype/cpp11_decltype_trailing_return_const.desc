@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp11_decltype_trailing_return_const.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ assertion ms\.v == 99: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ assertion r == 0: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+Trailing-return decltype referencing a parameter must be deduced per
+instantiation following the argument's cv-qualification. A const and a
+non-const instantiation of the same template must not share the deduced
+return type. Regression: the const instance reused the non-const one's
+parameter type and rejected the const member overload.
+Fails on develop: an invariant fails ("struct member must not be of code
+type").

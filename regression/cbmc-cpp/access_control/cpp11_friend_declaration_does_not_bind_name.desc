@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp11_friend_declaration_does_not_bind_name.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ hidden friend not found by ordinary lookup: SUCCESS$
+^\[main\.assertion\.2\] line \d+ found by argument-dependent lookup: SUCCESS$
+^\[main\.assertion\.3\] line \d+ declared at namespace scope: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+A non-template friend function defined in a class was entered into the
+enclosing namespace and found by ordinary lookup, so h(0) chose the exact
+match h(int) over ::h(long).
+Fails on develop: PARSING ERROR ("parse error before '} ) == 3'").

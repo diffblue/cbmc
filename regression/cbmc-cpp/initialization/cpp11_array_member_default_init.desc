@@ -1,0 +1,15 @@
+KNOWNBUG
+cpp11_array_member_default_init.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ array member in default member initializer: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [class.mem.general]/14, [dcl.init.aggr]: the default member
+initializer `vec v_{{7, 8}};' aggregate-initializes the array inside the
+member, so h.v_.data_[0] is 7. Reduced from CBMC's own src/util.
+Fails on develop: assertion 'array member in default member initializer'
+fails.

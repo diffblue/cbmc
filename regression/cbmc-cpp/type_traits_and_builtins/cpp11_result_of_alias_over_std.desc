@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp11_result_of_alias_over_std.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ RA: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not fully type-check
+dropped the body
+--
+std::result_of<Fn&(int&, int&)>::type reached through a class template
+member typedef with Fn a template parameter (the _Bind::_Res_type shape).
+Fails on develop: PARSING ERROR ("parse error before 'constexpr operator
+value_type ('").

@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_is_constructible_template_move_ctor.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ is_constructible via template move converting ctor: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [meta.unary.prop]: is_constructible<T, Args...> is true iff
+`T t(declval<Args>()...)` is well-formed.  For T = pair<const int,int> with a
+template move converting ctor `pair(pair<U1,U2>&&)` and Args = pair<int,int>&&,
+the trait is TRUE: the rvalue argument binds to the rvalue-reference
+constructor parameter.  Reduced from preprocessed <utility>/<type_traits>.
+Non-vacuous (assertion 2 must FAIL).
+Fails on develop: PARSING ERROR at `__is_constructible(pair<const int, int>,
+pair<int, int> &&)'.

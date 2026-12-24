@@ -1,0 +1,26 @@
+KNOWNBUG
+cpp11_member_class_template_in_static_member_initializer.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ members of the member instance: SUCCESS$
+^\[main\.assertion\.2\] line \d+ short: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+static assertion failed
+is unknown$
+dropped the body
+--
+N5008 [temp.inst]/3, [temp.mem]: a member class template of a class template
+specialization is instantiated in the context of that specialization, with
+the enclosing class's template parameters bound to its arguments, also
+from a static data member's in-class initializer
+(`__builtin_offsetof(first_padding_byte<>, byte)').  This is libc++'s
+__libcpp_datasizeof<_Tp> when __datasizeof is unavailable; with libc++ it
+sizes every std::string copy (`__constexpr_memmove').
+Fails on develop: PARSING ERROR in datasizeof ("parse error before 'static
+const size_t value'", after the member class template).

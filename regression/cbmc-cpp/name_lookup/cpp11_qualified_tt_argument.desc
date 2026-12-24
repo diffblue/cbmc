@@ -1,0 +1,16 @@
+KNOWNBUG
+cpp11_qualified_tt_argument.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ qualified template-name as TT-argument: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.arg.template]/1: the template-argument for a template
+template-parameter is a template-name, which may be a QUALIFIED id
+(`user<outer::box>`).  Accepted by g++ and clang++ -std=c++11
+-fsyntax-only.  Header-free.
+Fails on develop: invariant violation in typecheck_template_parameters
+("declaration.declarators().size() == 1"), EXIT=134.

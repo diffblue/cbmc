@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp11_array_new_value_and_list_initialization.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ parentheses: SUCCESS$
+^\[main\.assertion\.2\] line \d+ empty braces: SUCCESS$
+^\[main\.assertion\.3\] line \d+ aggregate elements: SUCCESS$
+^\[main\.assertion\.4\] line \d+ list: SUCCESS$
+^\[main\.assertion\.5\] line \d+ class: SUCCESS$
+^\[main\.assertion\.6\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [expr.new]/24, [dcl.init.general]/9.2-9.3, [dcl.init.aggr]/4-5:
+`new int[3]()' and `new int[2]{}' value-initialize (zero) each element,
+and `new int[4]{1, 2}' initializes the first two from the list and
+value-initializes the others.  g++ 13 and clang++ 18 accept this program,
+and it fails only its WRONG assertion.
+Fails on develop: invariant violation during type-checking (op0
+precondition operands().size() >= 1).

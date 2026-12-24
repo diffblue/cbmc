@@ -1,0 +1,26 @@
+KNOWNBUG gcc-only
+cpp11_defaulted_copy_ctor_nontrivial_members.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ copy of pair<const string, int> \(pair's defaulted copy constructor\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ defaulted copy constructor with a std::function member: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ defaulted move constructor with a std::function member: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ copy of pair<int, std::function>: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not fully type-check
+no body for callee
+dropped the body
+--
+N5008 [dcl.fct.def.default]/5 + [class.copy.ctor]/14: an explicitly
+defaulted copy/move constructor is defined as the memberwise copy/move of
+bases and members regardless of the members' types, also when a member is
+not trivially copyable: a copy of std::pair<const std::string, int> keeps
+the string, and a copy of a pair holding a std::function keeps the
+function.
+gcc-only: with libc++ the program needs a model of std::function's
+call (no body for operator()), and on the macOS CI job it timed out.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits>.

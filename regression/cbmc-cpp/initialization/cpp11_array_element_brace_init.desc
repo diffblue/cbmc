@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp11_array_element_brace_init.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ elements initialized from their brace-clauses; missing one value-inited: SUCCESS$
+^\[main\.assertion\.2\] line \d+ a constructor ran exactly once per element: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+[dcl.init.aggr]/2, [dcl.init.list]/3: per-element brace-initialization of a
+class array whose element type has a user-provided constructor; each element
+is constructed from its brace-clause, missing elements value-initialized.
+Non-vacuous.  cpp11_array_element_brace_init_aggregate covers aggregate
+element types.
+Fails on develop: CONVERSION ERROR, "bad array initializer".

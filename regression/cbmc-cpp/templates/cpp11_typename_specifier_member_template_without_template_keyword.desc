@@ -1,0 +1,28 @@
+KNOWNBUG
+cpp11_typename_specifier_member_template_without_template_keyword.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ rebound pointer: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.names]/3.4: a `<' after a name is the start of a
+template-argument-list if the name is "a terminal name ... in a type-only
+context other than a nested-name-specifier"; [temp.res.general]/4.1: the
+terminal name of a typename-specifier is in a type-only context.  So in
+`typename traits<A>::rebind<int>', `rebind' names a member template
+without the `template' keyword (P1787, applied to C++20; GCC accepts it
+in every language mode, as here with --cpp11).  g++ 13 accepts it, and
+the program fails only its WRONG assertion.  clang++ 18 rejects it ("use
+'template' keyword to treat 'rebind' as a dependent template name"):
+Clang has not implemented this part of P1787.  Reduced from
+cpp11_map_of_move_only_mapped_type (libstdc++'s `::template rebind_alloc<',
+with the `template' keyword removed by the reduction).
+Fails on develop: invariant violation (condition "!primary_templates.empty()"),
+EXIT=134.

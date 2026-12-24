@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp11_nontype_pack_call_args_explicit.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ body: add\(1,2\)==3: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ decltype-return: add\(10,20\)==30: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ body: add3\(1,2,3\)==6: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.variadic]/5-6: a NON-type parameter pack expanded as CALL
+ARGUMENTS (`add(I...)`) expands to one argument per element, in a
+function-template body and inside a `decltype` return type, with the pack
+given explicitly (`body<1, 2>()`).  The explicitly-argumented core of
+std::apply's `__invoke(f, get<I>(t)...)`.  Non-vacuous: each assertion
+checks a concrete sum of the pack values.
+Fails on develop: CONVERSION ERROR at `body<1, 2>()` in main, "too many
+template arguments (expected 1, but got 2)".

@@ -1,0 +1,28 @@
+KNOWNBUG
+cpp11_construction_vtables_virtual_base.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ complete: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ seven calls: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ M's constructor sees M::g through V\*: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ N's constructor sees N::g: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ E's constructor sees E::g: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ destruction: E, N, M: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+Construction vtables (Itanium C++ ABI 2.6.2) for the direct bases with
+virtual bases of a complete object: `virtual_table::X@B@D' holds B's
+overriders with D's virtual-base offsets, installed in B's subobject
+pointers (including the shared virtual base's) around B's base-object
+constructor and destructor, so a virtual call from B's constructor -- also
+through a V* -- reaches B's overrider (N5008 [class.cdtor]/4).  Only the
+complete object installs them (it alone knows the offsets); a base-object
+constructor of a class that is itself a base leaves the tables its caller
+installed -- the documented approximation for deeper levels (the ABI passes
+a VTT).
+Fails on develop: PARSING ERROR ("parse error before 'int g ( )'").

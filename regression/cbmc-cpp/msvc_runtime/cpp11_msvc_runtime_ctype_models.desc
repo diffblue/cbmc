@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp11_msvc_runtime_ctype_models.cpp
+--winx64 --cpp11
+^\[main\.assertion\.1\] line \d+ classification of the C locale: SUCCESS$
+^\[main\.assertion\.2\] line \d+ one byte, one character: SUCCESS$
+^\[main\.assertion\.3\] line \d+ the null character: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+no body for callee
+--
+N5008 [facet.ctype.char.statics]/1, [c.mb.wcs]/4: the ctype facets of the
+MSVC STL get their classification table and byte conversion from the
+runtime's _Getctype and _Mbrtowc, so cbmc needs models of both: the "C"
+locale's table, and one byte per character.  Every program that
+constructs the standard streams with the MSVC STL calls them.
+Fails on develop: "no body for callee _Getctype()", and the assertion
+'classification of the C locale' fails.

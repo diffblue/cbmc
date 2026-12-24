@@ -1,0 +1,12 @@
+KNOWNBUG
+cpp11_string_udl.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ string udl length: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+C++11 user-defined string literal
+Fails on develop: PARSING ERROR ("parse error before ' _len ( const'").

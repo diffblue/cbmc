@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_operator_free_over_member_template.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ free non-template operator<< chosen; member template not instantiated: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+[over.match.oper]/3, [over.match.best.general]/2.4, [temp.inst]/5, 10: a
+non-member non-template operator<< that perfectly matches is preferred over a
+member operator<< template, and forming that member-template candidate must not
+instantiate its (here ill-formed) body.  Reduced from the message.h dog-food
+"operator 'shl' not defined" noise.  Non-vacuous.
+Fails on develop: CONVERSION ERROR
+("'mstream::template.operator<<<Type0>(reference(cpp_name(#constant=1_1,name(identifier=T))))->(ref_cpp_name(name(identifier=mstream)))'
+is not static member of class 'struct mstream'").

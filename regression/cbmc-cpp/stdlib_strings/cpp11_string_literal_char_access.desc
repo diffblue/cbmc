@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp11_string_literal_char_access.cpp
+--cpp11 --unwind 6 --no-unwinding-assertions
+^\[main\.assertion\.2\] line \d+ s\[0\] == 'a': SUCCESS$
+^\[main\.assertion\.3\] line \d+ s\[1\] == 'b': SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ size\(\) == 2: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+Character access on a std::string constructed from a literal.  libstdc++
+provides std::__cxx11::basic_string<char> as an explicit instantiation
+declaration (extern template); its inline character-copy helpers
+_S_copy_chars/_S_copy must still be implicitly instantiated when odr-used,
+N5008 [temp.inst]/4 and Note 4.  Otherwise the copy is a no-op: size() is
+correct but the characters are nondeterministic.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits>.

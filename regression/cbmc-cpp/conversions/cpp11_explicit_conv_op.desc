@@ -1,0 +1,13 @@
+KNOWNBUG
+cpp11_explicit_conv_op.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ explicit bool conversion: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ should not reach: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+C++11 explicit conversion operator
+Fails on develop: CONVERSION ERROR ("only constructors can be explicit").

@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_anonymous_union_member_init.cpp
+--cpp11 --object-bits 11 --no-unwinding-assertions
+^\[main\.assertion\.1\] line \d+ anon-union member init-list takes effect: SUCCESS$
+^\[main\.assertion\.2\] line \d+ engaged flag initialised: SUCCESS$
+^\[main\.assertion\.3\] line \d+ starts disengaged: SUCCESS$
+^\[main\.assertion\.4\] line \d+ engaged after assignment: SUCCESS$
+^\[main\.assertion\.5\] line \d+ payload holds assigned value: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+[class.union.anon]: members of an anonymous union are members of the enclosing
+class and may be named directly in a constructor's member-initializer list,
+and such an initializer must survive the reordering of the member
+initializers.  This is the storage shape of std::optional (union payload +
+engaged flag).
+Fails on develop: CONVERSION ERROR, "invalid initializer 'value'".

@@ -1,0 +1,24 @@
+KNOWNBUG gcc-only
+cpp11_libstdcxx_throw_helpers_do_not_return.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ returned or thrown: SUCCESS$
+^\[main\.assertion\.2\] line \d+ length_error thrown: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+libstdc++ declares its exception helpers std::__throw_X noreturn and
+defines them in its compiled library, where each throws an X.  A call of
+such a body-less helper must not be taken to return; otherwise allocate()
+with n > 4 falls off its end ([stmt.return]/4) with an arbitrary pointer.
+libstdc++ 16's __new_allocator::allocate has this shape, which
+cpp11_ostream_integer_formatting reaches with GCC 16 headers.  The
+gcc-only tag: the source uses __attribute__((__noreturn__)), and the test
+is skipped on MSVC builds.
+Fails on develop: invariant violation "expr.id() == ID_symbol" in
+to_symbol_expr during type-checking (EXIT=134).

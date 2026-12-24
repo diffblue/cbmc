@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp11_set_insert.cpp
+--cpp11 --unwind 5 --no-unwinding-assertions
+^\[main\.assertion\.\d+\] line \d+ assertion s\.size\(\) == 2: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ assertion s\.count\(42\) == 1: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+std::set::insert, size and count.  libstdc++ defines the red-black-tree
+insertion (std::_Rb_tree_insert_and_rebalance) in its compiled library, not
+in the headers, so verification needs a model of it; the binary-search-tree
+link and header (root/leftmost/rightmost) maintenance suffice for the
+ordered-container find/count/size semantics.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits>.

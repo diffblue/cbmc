@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_partial_specialization_reference_pack_two_elements.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ #2: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [temp.deduct.type]/9, Example 4: S<int, const int &, const int &>
+matches `S<T1, const Z &...>' with Z = {int, int}: a trailing pack whose
+pattern is not a bare `Z...' is compared with each remaining argument, each
+comparison deducing the next element.  The patterns variant covers `Z *...',
+`L<Z>...', a pattern naming another parameter, and mismatches.  g++ 13 and
+clang++ 18 accept this program, and it fails only its WRONG assertion.
+Fails on develop: CONVERSION ERROR at `S<int, const int &, const int &>::v`
+in main, "too many template arguments (expected 2, but got 3)".

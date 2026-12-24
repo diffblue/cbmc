@@ -1,0 +1,16 @@
+CORE
+cpp11_expl_spec_member_decl_class_lookup.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ converts: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [basic.scope.class]/1, [dcl.fct]/1: in the explicit specialization
+declaration `template <> void messages<char>::do_close(catalog) const;',
+names after the declarator-id are looked up in the member's class, so
+`catalog' is the typedef inherited from messages_base and the declaration
+declares a function.  Reduced from the preprocessed libstdc++ <regex> and
+tightened by hand to strict C++11.

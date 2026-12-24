@@ -1,0 +1,18 @@
+KNOWNBUG gnu-extensions
+cpp11_packed_anon_struct_member.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ packed anon bitfield: SUCCESS$
+^\[main\.assertion\.2\] line \d+ named packed nested: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+A GNU __attribute__((__packed__)) on a member class definition must not
+change name binding: an attributed anonymous struct member is injected
+into the enclosing class like other anonymous members ([class.union.anon]/1
+model), as in libc++ <string>'s __long rep, and an attributed named nested
+struct is declared under its name.  The gnu-extensions tag: the program
+uses __attribute__ and a GNU anonymous struct.
+Fails on develop: CONVERSION ERROR, "symbol 'inner' is unknown" (line 51).

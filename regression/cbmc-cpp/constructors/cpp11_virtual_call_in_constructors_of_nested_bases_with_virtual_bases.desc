@@ -1,0 +1,26 @@
+KNOWNBUG
+cpp11_virtual_call_in_constructors_of_nested_bases_with_virtual_bases.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ A under construction: SUCCESS$
+^\[main\.assertion\.2\] line \d+ A under construction, second base: SUCCESS$
+^\[main\.assertion\.3\] line \d+ B under construction: SUCCESS$
+^\[main\.assertion\.4\] line \d+ M under construction: SUCCESS$
+^\[main\.assertion\.5\] line \d+ after construction: SUCCESS$
+^\[main\.assertion\.6\] line \d+ M complete: SUCCESS$
+^\[main\.assertion\.7\] line \d+ B complete: SUCCESS$
+^\[main\.assertion\.8\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [class.cdtor]/4: virtual calls in the constructors of A, B and M,
+constructed as base subobjects of D, reach the final overrider in the
+constructor's class, and the constructors read members of the two virtual
+bases V and W at their offsets in the complete object.  B is M's second
+base, after Pad, a dynamic base without virtual bases.  M and B are also
+constructed as complete objects.  The Itanium C++ ABI passes a VTT with
+construction vtables for this.
+Fails on develop: PARSING ERROR before `int wid ( )' in D (line 89).

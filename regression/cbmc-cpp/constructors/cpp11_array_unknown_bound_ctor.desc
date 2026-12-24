@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp11_array_unknown_bound_ctor.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ array bound deduced from initializer count: SUCCESS$
+^\[main\.assertion\.2\] line \d+ each element initialized: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+[dcl.array]/7, [dcl.init.aggr]/10: bound of an unknown-bound array `T a[]{...}`
+is deduced from the initializer count, including when T has a user-provided
+constructor.  Reduced from CBMC's src/util/simplify_utils.cpp.  Non-vacuous.
+Fails on develop: CONVERSION ERROR, "bad array initializer" at
+`S a[]{S(10), S(20), S(30)}'.

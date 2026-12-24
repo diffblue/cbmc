@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp11_string_default_arg_sstream.cpp
+--cpp17 --object-bits 9
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+invalid implicit conversion from 'char \[1l\]' to 'struct basic_string'
+dropped the body
+--
+Implicit conversion of `char[N]' to std::string for a constructor default
+argument, with <sstream> (or any header that fully elaborates
+std::basic_string) in the translation unit.  The libstdc++ constructor
+  basic_string(const _CharT*, const _Alloc& = _Alloc())
+is a member template with a SFINAE guard, and the conversion must not fail
+with "invalid implicit conversion from 'char [1l]' to 'struct
+basic_string'".  Distilled from compiling CBMC's own source with goto-cc.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits>.

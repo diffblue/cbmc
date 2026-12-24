@@ -1,0 +1,26 @@
+KNOWNBUG
+cpp11_defaulted_move_ctor_member.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ move-constructed member holds moved value: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+is not accessible
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [class.copy.ctor]/14: a defaulted move constructor direct-initializes
+each base and non-static data member from the corresponding subobject of the
+argument cast to an xvalue (static_cast<M&&>(other.m)); overload resolution on
+that xvalue selects the member's move constructor.  A member whose copy
+constructor is deleted but whose move constructor is usable must therefore be
+moved, not copied; the negative pattern "is not accessible" catches the
+deleted copy constructor being selected.  assertion.1 checks the moved value
+is preserved (it holds only if the move constructor body runs);
+assertion.2 is a deliberately-wrong assertion that must FAIL.
+Fails on develop: CONVERSION ERROR, "member operator requires struct/union
+type on left hand side but got 'struct M &&'" in M's move constructor
+(line 23).

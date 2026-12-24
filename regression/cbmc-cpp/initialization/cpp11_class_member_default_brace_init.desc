@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp11_class_member_default_brace_init.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ braced default member initializer initializes class member: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+found no match for symbol
+dropped the body
+--
+N5008 [class.base.init]/9-10, [dcl.init.list]: a braced default member
+initializer of a class-typed non-static data member (`pair stored{-1, 7}`)
+initializes the member via its constructor; the member must not also be
+default-constructed, since pair has no default constructor.
+Fails on develop: CONVERSION ERROR, "found no match for symbol 'pair'" with
+no argument types.

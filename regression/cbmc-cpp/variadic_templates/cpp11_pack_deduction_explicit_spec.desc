@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp11_pack_deduction_explicit_spec.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ pack deduced from explicit specialization: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.deduct.type]: pack deduction against a full-specialization
+instance (`template<> struct tuple<int&&>`) uses the primary-template-relative
+argument list, not the specialization's own list, which is empty.
+Distilled from std::pair's piecewise constructor probed with
+tuple<int&&> inside _Rb_tree emplace.  g++/clang++ runtime-verified.
+Note: sizeof...(A1) in the ctor also checks the deduced arity (1).
+Fails on develop: PARSING ERROR at `T p(pc_t{}, t1);` in make.

@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp11_variadic_partial_spec_trailing_pack_select.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ trailing-pack partial spec selected, First=char: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG must FAIL \(primary not selected\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.spec.partial.match], [temp.deduct.type]: the partial
+specialization `Picker<First, Rest...>' matches `Picker<char, int, long>',
+with First = char and the two-element trailing pack Rest = <int, long>, and
+is selected over the primary template.  Non-vacuous (assertion 2 holds only
+if the primary is selected, so it must FAIL).
+Fails on develop: CONVERSION ERROR at `Picker<char, int, long>' in main,
+"too many template arguments (expected 1, but got 3)".

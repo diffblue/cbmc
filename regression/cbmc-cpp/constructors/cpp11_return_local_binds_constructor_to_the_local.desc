@@ -1,0 +1,25 @@
+KNOWNBUG
+cpp11_return_local_binds_constructor_to_the_local.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ moved value: SUCCESS$
+^\[main\.assertion\.2\] line \d+ move: SUCCESS$
+^\[main\.assertion\.3\] line \d+ copied value: SUCCESS$
+^\[main\.assertion\.4\] line \d+ copy without move constructor: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [class.copy.elision]/3, [dcl.init.ref]/5.3.1: `return d;' for a
+local d treats d as an rvalue (an xvalue denoting d) to select the
+constructor, whose reference parameter binds to d itself; no temporary
+copy of d is created or destroyed.  Without a move constructor the copy
+constructor is selected.  g++ 13 and clang++ 18 accept this program, and
+it fails only its WRONG assertion.
+Fails on develop: CONVERSION ERROR, "member operator requires struct/union
+type on left hand side but got 'struct D &&'" in D's move constructor
+(line 16).

@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp11_virtual_call_during_construction.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ four calls: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ construction: B sees B::f, D sees D::f: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ destruction: D sees D::f, B sees B::f: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ with a virtual base: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [class.cdtor]/4: a virtual call from a constructor or destructor
+dispatches to the overrider of the class whose constructor/destructor runs,
+so ~B sees B::f: destructors install their virtual pointers before the
+body.  A class with virtual bases installs nothing in its base-object
+destructor, and its bases' pointers hold the complete object's construction
+vtables (Itanium C++ ABI 2.6.2) while it is constructed or destroyed.
+Fails on develop: PARSING ERROR at `int f() override` in struct D.

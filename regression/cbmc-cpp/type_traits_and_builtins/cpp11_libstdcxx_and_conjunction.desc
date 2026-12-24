@@ -1,0 +1,23 @@
+KNOWNBUG libstdcxx
+cpp11_libstdcxx_and_conjunction.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ t f: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ f t: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ t t: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ t t f: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ empty conjunction: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ or f t: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ or f f: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+replace_type_pack_ref (template_map.cpp) substitutes a pack used as a
+nested-name-specifier (`_Bn::value') per element; the header-free shape is
+cpp11_variadic_pack_element_under_cast.
+Fails on develop: PARSING ERROR ("parse error before 'constexpr operator
+value_type ('").

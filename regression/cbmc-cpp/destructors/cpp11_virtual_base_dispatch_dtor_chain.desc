@@ -1,0 +1,34 @@
+KNOWNBUG
+cpp11_virtual_base_dispatch_dtor_chain.cpp
+--cpp11 --64
+^\[main\.assertion\.\d+\] line \d+ V constructed once: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ both bases updated the single V: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ V member through B1\*: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ V member and override through B2&: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ dispatch through V\*: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ B2\* -> V\* reaches the same V subobject: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ V subobject follows the non-virtual part: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ sizeof D: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ downcast B2\* -> D\*: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ complete B1: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ sizeof B1: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ derived dtors: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ V destroyed once per complete object: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+Virtual functions and a virtual destructor across a virtual base shared by
+two bases: dispatch through V*, B1* and B2& reaches the most derived
+overrider (thunks adjust `this' by the virtual base's offset in the
+complete object), a virtual-base member is read through the vtable's
+virtual-base offset (Itanium C++ ABI 2.5.2), V is constructed and
+destroyed exactly once per complete object (N5008 [class.base.init]/13,
+[class.dtor]/13: by the most derived class, via the hidden `@most_derived'
+constructor/destructor parameter), and both bases' constructors update the
+single V.
+Fails on develop: PARSING ERROR ("parse error before 'int f ( )'").

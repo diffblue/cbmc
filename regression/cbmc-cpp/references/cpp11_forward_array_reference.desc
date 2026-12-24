@@ -1,0 +1,27 @@
+KNOWNBUG
+cpp11_forward_array_reference.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ direct static_cast to a reference-to-array type: SUCCESS$
+^\[main\.assertion\.2\] line \d+ forward of an array lvalue keeps the array reference type: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+type mismatch
+dropped the body
+--
+N5008 [expr.static.cast]/3 + [dcl.ref]/7: with T deduced as `const char
+(&)[4]' from a string literal argument, `static_cast<T &&>(t)' in
+std::forward is a cast to `const char (&)[4]' whose operand is the array
+lvalue -- an identity conversion, which does not cast away constness.
+[basic.type.qualifier]/3: cv-qualifiers applied to an array type attach to
+the element type, so `remove_reference<const char (&)[4]>::type' and the
+written `const char[4]' are the same type even when the const is spelled
+on the array.  This is the shape of std::forward of a string literal into
+emplace, optional or pair.
+Fails on develop: PARSING ERROR in holder's constructor template ("parse
+error before '} } ; int'").

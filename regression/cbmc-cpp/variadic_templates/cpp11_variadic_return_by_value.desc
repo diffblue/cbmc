@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp11_variadic_return_by_value.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ three elements: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ one element: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+no body for callee
+A variadic function template returning a variadic class template by value:
+the pack in the returned type is expanded per element rather than collapsing.
+Fails on develop: CONVERSION ERROR ("too many template arguments (expected
+1, but got 3)").

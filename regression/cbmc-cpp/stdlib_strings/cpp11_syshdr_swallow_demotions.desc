@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_syshdr_swallow_demotions.cpp
+--cpp11 --object-bits 12 --unwind 5 --no-unwinding-assertions
+^\[main\.assertion\.1\] line \d+ to_string size: SUCCESS$
+^\[main\.assertion\.2\] line \d+ to_string digits: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+inconsistent return
+dropped the body
+--
+std::to_string over libstdc++ <string> must convert without any body being
+type-checked halfway and then dropped ("inconsistent return ... body is
+dropped"); the negative patterns forbid any such drop.  Deferred members
+that are never odr-used ([temp.inst]/11) must not reach goto conversion as
+un-type-checked parse trees, and naming the type of a constructor or
+destructor component (no return type, [class.ctor], [class.dtor]) must not
+abort the conversion of a body halfway (the
+_Sp_counted_ptr_inplace::_M_get_deleter shape).
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits>.

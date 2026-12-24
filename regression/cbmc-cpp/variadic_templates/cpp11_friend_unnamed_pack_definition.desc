@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_friend_unnamed_pack_definition.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ friend-declared template definition is called: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.over.link]/6 + [dcl.fct]/3: an in-class friend declaration
+of a function template with an UNNAMED parameter pack (`make(Args
+&&...)`, libstdc++'s shared_ptr befriending make_shared) declares the
+same template as the namespace-scope definition naming the pack.  The two
+signatures must be recognised as equivalent so the call resolves to the
+definition's body; otherwise the pair ties and the bodiless friend can be
+chosen (with std::regex, the _Compiler constructor becomes a havoc stub).
+Fails on develop: CONVERSION ERROR, "ellipsis only allowed as last
+parameter".

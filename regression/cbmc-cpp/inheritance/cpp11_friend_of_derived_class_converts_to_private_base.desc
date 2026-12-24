@@ -1,0 +1,11 @@
+KNOWNBUG
+cpp11_friend_of_derived_class_converts_to_private_base.cpp
+--cpp11
+^EXIT=6$
+^SIGNAL=0$
+^CONVERSION ERROR$
+--
+^warning: ignoring
+--
+Guards the friend extension of [class.access.base]/4.3.
+Fails on develop: the program is accepted.

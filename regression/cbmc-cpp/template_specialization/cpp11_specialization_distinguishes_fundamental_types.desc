@@ -1,0 +1,32 @@
+KNOWNBUG
+cpp11_specialization_distinguishes_fundamental_types.cpp
+--cpp11 --arch x86_64
+^\[main\.assertion\.1\] line \d+ char and signed char: SUCCESS$
+^\[main\.assertion\.2\] line \d+ int and wchar_t: SUCCESS$
+^\[main\.assertion\.3\] line \d+ long and long long: SUCCESS$
+^\[main\.assertion\.4\] line \d+ unsigned short and char16_t: SUCCESS$
+^\[main\.assertion\.5\] line \d+ member of the primary: SUCCESS$
+^\[main\.assertion\.6\] line \d+ __is_same: SUCCESS$
+^\[main\.assertion\.7\] line \d+ promotion: SUCCESS$
+^\[main\.assertion\.8\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [basic.fundamental]/1, /8-9, [temp.type]/1: wchar_t and int, char
+and signed char, long and long long, char16_t and unsigned short are
+distinct types with the same representation, so explicit specializations
+and __is_same must tell them apart.  In libstdc++'s <format> this decides
+whether int gets the integer formatter (`!__is_one_of<_Tp, char, wchar_t,
+char16_t, char32_t>').  [conv.prom]/6 promotes wchar_t and char32_t to int
+and unsigned int although the representation does not change (libc++'s
+__get_property passes `(__code_point << 11) | 0x7ffu' to
+ranges::upper_bound over uint32_t).  char8_t is not covered.  g++ 13 and
+clang++ 18 accept this program, and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR at `__is_same(int, wchar_t)'.
+The expected types are those of x86-64 (--arch x86_64), where wchar_t is
+signed; on AArch64 it is unsigned.

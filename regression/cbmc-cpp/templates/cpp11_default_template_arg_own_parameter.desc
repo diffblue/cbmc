@@ -1,0 +1,27 @@
+KNOWNBUG
+cpp11_default_template_arg_own_parameter.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ defaults bind the named template's own _CharT: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ again from a wchar_t context: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.param]/16-17 + [temp.names]/7.4: a default template
+argument given on a forward declaration (`template <class _CharT, class
+_InIter = It<_CharT>> struct num_get;`, libstdc++'s <bits/localefwd.h>)
+is substituted with THIS template's preceding parameters bound to the
+preceding arguments.  The raw default was applied through the full
+template map, whose short-name bridge bound `_CharT` to a same-named
+parameter of an ENCLOSING instantiation (numpunct<char>::probe naming
+num_get<wchar_t>): the hybrid num_get<wchar_t, It<char>> resulted --
+~130 bogus facet instantiations per <regex> TU, and which existed
+depended on candidate order.  The kernel places the enclosing template
+before the definition so its parameter scope sorts first.
+Fails on develop: an invariant fails ("we are assuming that a name exists in
+the namespace when this function is called - identifier
+numpunct<char>::probe() was not found").

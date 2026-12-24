@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp11_revertible_builtin_remove_cv_alias.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ alias type: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+^PARSING ERROR$
+dropped the body
+--
+Alias templates named __remove_cv / __remove_reference (libstdc++ <= 12) are
+ordinary identifiers: the builtin reading needs a following '('.  Reference
+compilers: g++ 11, clang 18 (-Wkeyword-compat).  Sibling
+cpp11_revertible_builtin_remove_cv covers the builtin reading.
+Fails on develop: an invariant fails ("!primary_templates.empty()").

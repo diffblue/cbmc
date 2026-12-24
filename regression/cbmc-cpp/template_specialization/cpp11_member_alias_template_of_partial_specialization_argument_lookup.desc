@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp11_member_alias_template_of_partial_specialization_argument_lookup.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ local typedef: SUCCESS$
+^\[main\.assertion\.2\] line \d+ member typedef: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [basic.lookup.unqual]/4: the template argument vt of
+`at<al<int>>::rebind_alloc<vt>' is looked up from its point of use, not
+from the template scope of the partial specialization at<al<T>> that
+deducing T selects ("symbol 'vt' is unknown" otherwise).  libstdc++'s
+path::generic_string uses `allocator_traits<_Allocator>::template
+rebind_alloc<value_type>'.  g++ 13 and clang++ 18 accept this program, and
+it fails only its WRONG assertion.
+Fails on develop: CONVERSION ERROR, "symbol 'rebind_alloc' not found in
+scope 'at<tag-al<signed_int>>::'".

@@ -1,0 +1,30 @@
+KNOWNBUG
+cpp11_value_init_default_member_initializer.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ default-initialization: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ braced: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ S\(\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ S\{\}: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ R\(\): initializer and zero: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ P\(\): user-provided constructor: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ D\(\): base's initializer: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ temporaries: SUCCESS$
+^\[main\.assertion\.9\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [expr.type.conv]/1.4, [dcl.init.general]/9.1: `S()' for a class with
+default member initializers but no user-provided constructor
+value-initializes: the object is zero-initialized and then the implicit
+default constructor, which is non-trivial ([class.default.ctor]/3), applies
+the initializers, so `S c = S();' has c.v == 3.  Treating S as a POD and
+only zero-initializing it gives c.v == 0.  Non-vacuous: the last assertion
+states a wrong value and must FAIL.
+Fails on develop: PARSING ERROR, starting at `constexpr P()' ("parse error
+before 'constexpr P ( )'") and `S d = S{};'.

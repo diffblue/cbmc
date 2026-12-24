@@ -62,6 +62,9 @@ This folder contains the CProver regression test-suite.
 - `gcc-only`:
   Tests that need `goto-cc` in gcc mode (excluded with MSVC or a non-GNU
   build compiler).
+- `msvc-stl`:
+  Tests of the MSVC STL, which need cl's preprocessing; run only with MSVC.
+
 ### Solver
 
 - `broken-cprover-smt-backend`:

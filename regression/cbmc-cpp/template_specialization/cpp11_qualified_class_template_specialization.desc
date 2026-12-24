@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_qualified_class_template_specialization.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ qualified explicit specialization selected: SUCCESS$
+^\[main\.assertion\.2\] line \d+ primary template used for non-specialized arg: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.expl.spec]/3: an explicit class template specialization may be
+named with a qualified-id from an enclosing namespace (template <> struct
+ns::G<char>), and G<char> must then use it rather than the primary template.
+Specializing std::hash for a user type outside namespace std has this shape.
+assertion.3 FAILURE proves non-vacuity.
+Fails on develop: CONVERSION ERROR, "qualifiers not expected here" at the
+qualified specialization.

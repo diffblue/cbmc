@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp11_out_of_line_defaulted_member_of_class_template-libstdcxx.cpp
+--cpp11 --object-bits 12 --unwind 10 --no-unwinding-assertions
+^\[main\.assertion\.1\] line \d+ ofstream constructed: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+streambuf line 812: C\+\+ front-end dropped the body
+--
+The libstdc++ iostreams case of
+cpp11_out_of_line_defaulted_member_of_class_template: basic_streambuf's copy
+constructor (declared at streambuf line 812) is defaulted outside the
+class.  g++ 13 accepts the program.  --unwind 10: with --unwind 5 every
+path of the stream set-up is cut short and the WRONG assertion passes
+vacuously.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits>.

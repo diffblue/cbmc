@@ -1,0 +1,11 @@
+CORE
+cpp11_nullptr_verify.cpp
+--cpp11
+^\[f\.assertion\.\d+\] line \d+ is null: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+C++11 nullptr with verification

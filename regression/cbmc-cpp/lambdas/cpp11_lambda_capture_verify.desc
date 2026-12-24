@@ -1,0 +1,13 @@
+KNOWNBUG
+cpp11_lambda_capture_verify.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ captured by value: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ captured by ref: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+C++11 lambda capture by value and reference
+Fails on develop: PARSING ERROR ("parse error before 'f = [ x'").

@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_range_for_auto_pointer_declarator.cpp
+--cpp11 --unwind 4
+^\[main\.assertion\.1\] .* auto \* from a const-reference-returning iterator: SUCCESS$
+^\[main\.assertion\.2\] .* auto \* over an array of pointers: SUCCESS$
+^\[main\.assertion\.3\] .* WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [stmt.ranged]/1, [dcl.type.auto.deduct]/2: in `for(auto *n : r)' the
+placeholder is deduced with the declarator's pointer peeled, so auto is node
+and n is a node *, both over a custom range and over an array of pointers.
+g++ 13 (-fsanitize=address,undefined) and clang++ 18 accept this program,
+and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR, starting with "parse error before
+'arr } ; }'" at `return it{arr};'.

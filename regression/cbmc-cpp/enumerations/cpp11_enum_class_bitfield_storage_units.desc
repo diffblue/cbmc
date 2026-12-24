@@ -1,0 +1,25 @@
+KNOWNBUG gnu-extensions
+cpp11_enum_class_bitfield_storage_units.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ A values: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ G values: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not fully type-check
+no body for callee
+dropped the body
+--
+N5008 [class.bit]/1, [dcl.enum]/5: scoped enums with a fixed underlying
+type (uint8_t) as bit-fields among uint8_t / bool bit-fields, with
+straddling.  By the System V ABI storage-unit rule a bit-field that does
+not fit in the rest of its type-sized unit starts at the next unit, so
+'A' is 3 bytes, not 2; packed structs pack densely.  Values are written
+and read back.  The gnu-extensions tag: one struct is
+__attribute__((packed)).
+Fails on develop: CONVERSION ERROR, "use of enum 'ReshapeStrategy' without
+previous declaration" at the opaque declaration
+`enum class ReshapeStrategy : uint8_t;' (line 5).

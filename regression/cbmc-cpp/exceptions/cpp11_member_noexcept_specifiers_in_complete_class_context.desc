@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp11_member_noexcept_specifiers_in_complete_class_context.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ later data member, throwing: SUCCESS$
+^\[main\.assertion\.2\] line \d+ later data member, non-throwing: SUCCESS$
+^\[main\.assertion\.3\] line \d+ static member: SUCCESS$
+^\[main\.assertion\.4\] line \d+ const member: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [class.mem.general]/9.4, [except.spec]/2: the noexcept-specifier of
+a member function is a complete-class context, so it can name later data
+members, static members and, through `this' ([expr.prim.this]/4), later
+member functions; the specifiers here follow from Throwing::f, Quiet::f,
+S::s2 and S::l.  The class template case is
+cpp11_member_noexcept_specifier_in_class_template.
+Fails on develop: assertion "later data member, non-throwing" fails.

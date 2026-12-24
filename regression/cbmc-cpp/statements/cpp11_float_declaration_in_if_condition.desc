@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp11_float_declaration_in_if_condition.cpp
+--cpp11 --unwind 5
+^\[main\.assertion\.1\] line \d+ conditions that are declarations of class, pointer, float and int type: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+unexpected expression
+dropped the body
+--
+N5008 [stmt.pre]/6 + [conv.bool]: a condition that is a
+declaration `if(T a = x)' / `while(T a = x)' tests the declared object
+contextually converted to bool, once; for a floating-point object that
+conversion is an `ieee_float_notequal'.  This is libstdc++'s
+three-argument std::hypot (`if (_Tp __a = ...)').  Covers class (explicit
+operator bool), pointer, float and int conditions in if and while.
+Fails on develop: PARSING ERROR ("parse error before '== 12 , '").

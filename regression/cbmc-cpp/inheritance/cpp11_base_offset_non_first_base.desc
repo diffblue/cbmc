@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp11_base_offset_non_first_base.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ value written via non-first base C reads back: SUCCESS$
+^\[main\.assertion\.2\] line \d+ first base A unaffected: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+Derived-to-base conversion to the non-first base C of `D : A, C', where C's
+only data member comes from C's own base B and C's only own member is its
+destructor: `static_cast<C &>(d)' must designate the C subobject inside d
+(N5008 [intro.object], [class.derived]).  assertion.3 must FAIL.
+Fails on develop: assertion.1 ("value written via non-first base C reads
+back") and assertion.2 ("first base A unaffected") fail.

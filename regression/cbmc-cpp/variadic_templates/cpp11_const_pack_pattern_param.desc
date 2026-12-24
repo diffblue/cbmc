@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_const_pack_pattern_param.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ const pack pattern preserved: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.variadic]/9: pack expansion substitutes each element INTO the
+pattern, cv-qualifiers included: for Tup<int, double, char> the parameters
+of `const Es &... e' are `const int &, const double &, const char &', which
+bind the rvalue arguments ([dcl.init.ref]/5).  libstdc++'s make_tuple of
+arity >= 3 relies on this through tuple's converting constructor
+`tuple(const _Elements&... __elements)'.  Header-free; g++/clang++
+runtime-verified.
+Fails on develop: CONVERSION ERROR, "too many template arguments (expected
+1, but got 3)" in main.

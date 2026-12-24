@@ -1,0 +1,35 @@
+KNOWNBUG
+cpp11_pair_default_constructor_not_instantiated_for_vector.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ no default construction needed: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.inst]/3: the implicit instantiation of a class template
+specialization instantiates the DECLARATIONS, not the definitions, of its
+member classes; [temp.inst]/4: a member function (template)
+specialization's definition is instantiated only when it is used, and
+[over.match.viable]/3 + [temp.deduct.general]/8: pair's constrained
+default constructor template is not viable for pair<symbolish> (no
+default constructor), so it is never used.  Instantiating
+vector<pair<symbolish>> completes the nested member class `storage', whose
+data member has type pair<symbolish>, without instantiating the body of
+pair's default constructor template: __is_constructible(T)
+(is_default_constructible) is false for a class without a default
+constructor (cpp11_is_constructible_class_without_default_constructor), so
+the constrained constructor is removed ([temp.deduct.general]/8).
+libstdc++: vector::_Temporary_value::_Storage and pair's
+`template <class _U1 = _T1, ..., enable_if<__and_<
+__is_implicitly_default_constructible<_U1>, ...>>> pair()'
+(stl_pair.h:543);
+cpp11_pair_default_constructor_not_instantiated_for_vector-libstdcxx.desc
+is the libstdc++ program.  Header-free.
+Fails on develop: CONVERSION ERROR in main, "function call expects
+function or function pointer as argument".

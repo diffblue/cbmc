@@ -1,0 +1,25 @@
+KNOWNBUG
+cpp11_static_member_of_recursive_partial_specialization.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ three levels: SUCCESS$
+^\[main\.assertion\.2\] line \d+ two levels: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [temp.spec.partial.match]/1, [class.static.data]/4, [temp.inst]/16:
+F<W<W<W<int>>>> matches the partial specialization F<W<T>>, whose constant
+member is F<T>::value + 1, so its value is 3; instantiating it needs a
+third nested instantiation of F with a type argument.  The variants
+cpp11_static_member_of_recursive_partial_specialization-enumerator.desc (an
+enumerator), -base_class.desc (the value inherited from a base class) and
+-deep.desc (twelve levels) cover other shapes.  The base-class form is
+libc++'s __find_max_align, the default argument of std::aligned_storage,
+which std::function's __value_func::__buf_ depends on.  g++ 13 and clang++
+18 accept these programs, and they fail only their WRONG assertion.
+Fails on develop: assertions 'three levels' and 'two levels' fail.

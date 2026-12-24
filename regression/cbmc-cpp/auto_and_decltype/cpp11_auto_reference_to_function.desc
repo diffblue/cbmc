@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_auto_reference_to_function.cpp
+--cpp11
+^\[main\.assertion\.1\] .* call through auto &: SUCCESS$
+^\[main\.assertion\.2\] .* same function: SUCCESS$
+^\[main\.assertion\.3\] .* WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [dcl.type.auto.deduct]/3, [temp.deduct.call]/2: `auto &f = twice'
+deduces auto as the function type int(int) (no function-to-pointer
+conversion for a reference), while `auto p = twice' deduces a pointer.
+g++ 13 (-fsanitize=address,undefined) and clang++ 18 accept this program,
+and it fails only its WRONG assertion.
+Fails on develop: CONVERSION ERROR, "invalid implicit conversion from
+'auto (*)(signed int) -> signed int' to 'signed int &'" at `auto &f = twice'.

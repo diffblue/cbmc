@@ -1,0 +1,26 @@
+KNOWNBUG
+cpp11_member_class_members_instantiated_when_used.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ unused members not instantiated: SUCCESS$
+^\[main\.assertion\.2\] line \d+ used member instantiated: SUCCESS$
+^\[main\.assertion\.3\] line \d+ and its callee: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.inst]/3.1, /4: implicitly instantiating vec<block> instantiates
+the declarations, not the definitions, of the members of its member class
+`temporary'; a definition is instantiated when used.  temporary::get and
+release must not be converted for vec<block> while block is still
+incomplete.  The shape of libstdc++'s vector<_Tp>::_Temporary_value for the
+incomplete __pool_resource::_BigBlock
+(cpp17_libstdcxx_header_drops-memory_resource).  g++ 13 and clang++ 18
+accept this program, and it fails only its WRONG assertion.
+Fails on develop: CONVERSION ERROR in get, "implicit arithmetic conversion
+not permitted".

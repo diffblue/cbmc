@@ -1,0 +1,13 @@
+KNOWNBUG
+cpp11_range_for.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ assertion sum == 6: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+Range-based for loops in C++11.
+Fails on develop: PARSING ERROR ("parse error before 'x : arr )'").

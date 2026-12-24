@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_nontype_pack_sizeof_expr_forwarded.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ 0 forwarded elements: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 1 forwarded element: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 2 forwarded elements: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 3 forwarded elements: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.variadic]/5-6: a pack expansion whose pattern is a `sizeof`
+unary-expression (`sizeof(Us)...`), forwarded from an enclosing function
+template, expands to the correct element count: `box<sizeof(Us)...>::n`
+(n = sizeof...(Vs)) matches the number of forwarded arguments for 0, 1, 2
+and 3 elements.  Non-vacuous: a pack collapsed to a single element would
+give a count of 1.
+Fails on develop: CONVERSION ERROR at `chk()` in main, "function call expects
+function or function pointer as argument", given a raw declaration.

@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp11_new_delete.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ new ran constructor: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ argument passed to constructor: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ delete ran destructor: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+Verifies [expr.new] and [expr.delete]: non-array new runs the
+constructor and returns a valid pointer; delete runs the destructor
+exactly once.  Array new with a braced-init-list initializes each
+element; array delete runs at least one destructor.
+Fails on develop: the assertion "delete ran destructor" fails.

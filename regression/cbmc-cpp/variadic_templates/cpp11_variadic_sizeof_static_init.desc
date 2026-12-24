@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp11_variadic_sizeof_static_init.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ sizeof\.\.\.\(T\) in static init is 3: SUCCESS$
+^\[main\.assertion\.2\] line \d+ sizeof\.\.\.\(T\) in static init is 0 \(empty\): SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+[temp.variadic]/10 `sizeof...(T)` in a static data member initializer is the
+pack size, for a multi-element pack and an empty pack.  The pack must not be
+bound to its first argument (which would collapse sizeof...(T) and pack
+expansions to a single element), and sizeof...(T) must not be read as
+sizeof(T).
+Fails on develop: CONVERSION ERROR at `counter<int, char, long>::n` in main,
+"too many template arguments (expected 1, but got 3)".

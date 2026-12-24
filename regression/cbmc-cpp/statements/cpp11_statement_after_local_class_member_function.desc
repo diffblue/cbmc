@@ -1,0 +1,15 @@
+KNOWNBUG
+cpp11_statement_after_local_class_member_function.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ after local class: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Property names come from the source locations the parser records.  g++ 13
+and clang++ 18 accept this program, and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR ("parse error before '} . f ('").

@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp11_member_default_argument_complete_class.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ default argument constructs the class being defined: SUCCESS$
+^\[main\.assertion\.2\] line \d+ default argument names a later static member: SUCCESS$
+^\[main\.assertion\.3\] line \d+ default arguments naming the class template's parameter: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+is unknown$
+dropped the body
+--
+N5008 [class.mem.general]/9.2: a default argument in a class's
+member-specification is a complete-class context, so `= path()' may construct
+the class being defined and `= _S_default' may name a static member declared
+further down; default arguments in a class template may use its parameter.
+This is libstdc++'s std::filesystem::path (`replace_extension(const path & =
+path())').
+Fails on develop: CONVERSION ERROR, "symbol '_S_default' is unknown".

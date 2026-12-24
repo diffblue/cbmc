@@ -1,0 +1,26 @@
+KNOWNBUG gnu-extensions
+cpp11_derived_class_bit_field_layout.cpp
+--cpp11 --64
+^\[main\.assertion\.\d+\] line \d+ derived with bit-field then plain member: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ sizeof D: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ empty base too: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ padded base, derived bit-field, anonymous struct member: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ packed derived: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not fully type-check
+no body for callee
+Invariant check failed
+dropped the body
+--
+Bit-fields in a class with base classes: the class must be padded (crash
+otherwise); base padding components do not count as the derived class being
+padded; padding names are made unique.
+The expected sizes and offsets are those of the LP64 x86_64 data model
+(`--64'); the test is not meaningful in a 32-bit configuration.
+Fails on develop: an invariant fails ("padding ensures offset at byte
+boundaries").

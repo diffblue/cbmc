@@ -1,0 +1,15 @@
+KNOWNBUG
+cpp11_variadic_ctor_pack_multi.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ third element forwarded: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+Fails on develop: CONVERSION ERROR ("too many template arguments (expected
+2, but got 4)").

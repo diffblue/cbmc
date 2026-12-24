@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp11_ref_qualifier_ranking_ambiguous_call.cpp
+--cpp11
+^EXIT=6$
+^SIGNAL=0$
+^CONVERSION ERROR$
+does not uniquely resolve
+--
+^warning: ignoring
+--
+N5008 [over.match.best.general]/2, [over.ics.rank]/3.2.3, /3.2.6: for
+`S().f(x)', f() && binds the rvalue object better and f(int &) binds x
+better (less cv-qualified); one candidate is better than another only if
+it is not worse for any argument, so the call is ambiguous and the program
+is ill-formed.  g++ 13 ("call of overloaded 'f(int&)' is ambiguous") and
+clang++ 18 reject this program.
+Fails on develop: PARSING ERROR at the end of struct S ("parse error
+before '} } ; int'").

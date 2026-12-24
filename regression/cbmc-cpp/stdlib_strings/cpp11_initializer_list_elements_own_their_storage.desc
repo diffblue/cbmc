@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp11_initializer_list_elements_own_their_storage.cpp
+--cpp11 --object-bits 12 --unwind 4 --no-unwinding-assertions
+^\[main.assertion.1\] line \d+ own buffer: SUCCESS$
+^\[main.assertion.2\] line \d+ through the pointer: SUCCESS$
+^\[main.assertion.3\] line \d+ string: SUCCESS$
+^\[main.assertion.4\] line \d+ map from a list bound to a reference: SUCCESS$
+^\[main.assertion.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+The backing array's elements are constructed in place; copying the
+constructor temporaries kept their pointers into the temporaries.
+Fails on develop: PARSING ERROR ("parse error before 'constexpr
+initializer_list ( const_iterator'").

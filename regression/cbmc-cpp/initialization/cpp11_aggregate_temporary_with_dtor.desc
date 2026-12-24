@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp11_aggregate_temporary_with_dtor.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ member set: SUCCESS$
+^\[main\.assertion\.2\] line \d+ value via member: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [dcl.init.aggr]/1, [expr.type.conv]/1.4: a user-declared destructor
+does not stop a class from being an aggregate, so the braced temporary
+itert{&g} is aggregate-initialized.  Routing it to constructor overload
+resolution fails with "found no match for symbol 'itert'".  g++ and
+clang++ accept the program.
+Fails on develop: PARSING ERROR, "parse error before '= itert { &'".

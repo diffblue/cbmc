@@ -1,0 +1,22 @@
+KNOWNBUG libstdcxx
+cpp11_pair_from_function_pointer_rvalue.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ constructible from an rvalue function pointer: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ pair\(1, one\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ copy of the pair: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+^found no match
+dropped the body
+--
+user_defined_conversion_sequence (cpp_typecheck_conversions.cpp).  Exposed
+once std::__and_ evaluated correctly (cpp11_libstdcxx_and_conjunction).
+libstdcxx: with libc++ std::function<int()>'s members, defined outside the
+partial specialization, have no body
+(cpp11_partial_specialization_member_defined_outside_parameter_pack).
+Fails on develop: PARSING ERROR ("parse error before 'constexpr operator
+value_type ('").

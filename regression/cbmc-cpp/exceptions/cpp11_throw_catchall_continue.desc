@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp11_throw_catchall_continue.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ catch\(\.\.\.\) ran and control continued: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+[except.handle]/5,15 catch(...) matches any exception and control continues
+after the handler, via the goto-level C++ exception lowering
+(remove_cpp_exceptions).  Non-vacuous.
+Fails on develop: the assertion "WRONG must FAIL" holds.

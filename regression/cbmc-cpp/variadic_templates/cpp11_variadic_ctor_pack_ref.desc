@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_variadic_ctor_pack_ref.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ head0 == a: SUCCESS$
+^\[main\.assertion\.2\] line \d+ head1 == b: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+By-reference variadic constructor parameter-pack expansion for an empty
+recursion-base pack, mirroring the libstdc plus plus _Tuple_impl recursive
+constructor that takes head and tail by const reference.  The empty trailing
+pack expands the by-reference parameter pack to no parameters and collapses the
+empty-pack base initializer, so construction succeeds.
+Fails on develop: CONVERSION ERROR ("too many template arguments (expected
+2, but got 3)").

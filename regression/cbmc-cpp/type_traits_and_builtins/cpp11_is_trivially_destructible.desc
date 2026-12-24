@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp11_is_trivially_destructible.cpp
+--cpp11
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+^\[main\.assertion\.2\].* Plain has trivial dtor: SUCCESS$
+^\[main\.assertion\.3\].* UserDtor: user-provided dtor: SUCCESS$
+^\[main\.assertion\.4\].* DefDtor: =default is trivial: SUCCESS$
+^\[main\.assertion\.6\].* UserDtor not trivial: SUCCESS$
+^\[main\.assertion\.7\].* member with user dtor -> not trivial: SUCCESS$
+^\[main\.assertion\.8\].* virtual dtor -> not trivial: SUCCESS$
+^\[main\.assertion\.9\].* base with user dtor -> not trivial: SUCCESS$
+^\[main\.assertion\.10\].* Poly: trivial implicit dtor: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ int has trivial dtor: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ Plain trivially destructible: SUCCESS$
+--
+^CONVERSION ERROR$
+^PARSING ERROR$
+dropped the body
+--
+Fails on develop: an invariant fails ("symbol.value.get(ID_statement) ==
+ID_block").

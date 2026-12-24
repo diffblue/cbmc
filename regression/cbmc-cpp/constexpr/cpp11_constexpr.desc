@@ -1,0 +1,13 @@
+CORE
+cpp11_constexpr.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ assertion N == 25: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ assertion M == 9: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+C++11 constexpr functions and variables.

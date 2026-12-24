@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp11_msvc_char_traits_intrinsics.ii
+--winx64 --cpp17
+^\[main\.assertion\.1\] line \d+ intrinsics: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+is unknown
+no body for callee
+--
+In Visual Studio mode the MSVC STL's char_traits call the intrinsics
+__builtin_strlen, __builtin_memcmp, __builtin_char_memchr, __builtin_wcslen
+and __builtin_wmemcmp (behind basic_string_view::find), and its <cmath>
+calls __builtin_copysign.  The test calls __builtin_char_memchr,
+__builtin_wcslen, __builtin_wmemcmp and __builtin_copysign directly.
+Fails on develop: CONVERSION ERROR in <builtin-architecture-strings>,
+"invalid implicit conversion from 'unsigned short int [4ll]' to 'const
+unsigned short int []'".

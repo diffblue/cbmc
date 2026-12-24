@@ -1,0 +1,26 @@
+KNOWNBUG
+cpp11_explicit_specialization_of_member_template_qualified.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ L0 specialization: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ L1 specialization: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ L2 specialization: SUCCESS$
+^\[part2\.assertion\.\d+\] line \d+ member NTTP specializations in a namespace: SUCCESS$
+^\[part2\.assertion\.\d+\] line \d+ member type-parameter specializations, one declared outside the namespace: SUCCESS$
+^\[part2\.assertion\.\d+\] line \d+ free function specialization untouched: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not fully type-check
+no body for callee
+dropped the body
+--
+N5008 [temp.expl.spec]/3: an explicit specialization of a class's member
+function template declared at namespace scope with a qualified name
+(`template <> renamedt<..., L1> goto_symex_statet::set_indices<L1>(...)'
+in CBMC's own sources).  Type and non-type parameters, in and outside a
+namespace; a free function specialization for contrast.
+Fails on develop: CONVERSION ERROR, "bad template-function-specialization
+name" at the first qualified specialization.

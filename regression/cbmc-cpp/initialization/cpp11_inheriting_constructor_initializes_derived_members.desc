@@ -1,0 +1,27 @@
+KNOWNBUG
+cpp11_inheriting_constructor_initializes_derived_members.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ default member initializer: SUCCESS$
+^\[main\.assertion\.2\] line \d+ member default constructor: SUCCESS$
+^\[main\.assertion\.3\] line \d+ virtual table of the derived class: SUCCESS$
+^\[main\.assertion\.4\] line \d+ default argument of the base: SUCCESS$
+^\[main\.assertion\.5\] line \d+ hidden by a constructor of the class: SUCCESS$
+^\[main\.assertion\.6\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [class.inhctor.init]/1: `D a(5)' with `using B::B;' initializes the
+B subobject by B(int) and the rest of D as a defaulted default constructor
+of D would: k from its default member initializer, mm by M(), and D's
+virtual table pointer.  Default arguments of the base constructor apply,
+and an inherited constructor with the parameter-type-list of one of D's
+own constructors is hidden ([namespace.udecl]/11), so `D h("x", 9L)'
+calls D's.  g++ 13 and clang++ 18 accept this program, and it fails only
+its WRONG assertion.
+Fails on develop: PARSING ERROR, "parse error before 'int f ( )'" at
+`int f() override`.

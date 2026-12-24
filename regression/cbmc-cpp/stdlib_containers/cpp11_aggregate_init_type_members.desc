@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp11_aggregate_init_type_members.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ custom first: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ custom second: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ custom third: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ std first: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ std second: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ std third: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+dropped the body
+--
+Fails on develop: PARSING ERROR ("parse error before 'constexpr
+initializer_list ( const_iterator'").

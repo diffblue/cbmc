@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp11_dynamic_cast_of_call_result.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ cross cast, one call: SUCCESS$
+^\[main\.assertion\.2\] line \d+ downcast, one call: SUCCESS$
+^\[main\.assertion\.3\] line \d+ to void \*, one call: SUCCESS$
+^\[main\.assertion\.4\] line \d+ reference cross cast, one call: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [expr.dynamic.cast]/6-10: the run-time check of a dynamic_cast applies
+to any operand, also to a call with side effects, which is evaluated exactly
+once.  A cross cast must yield the address of the NE subobject, and the
+reference form throws std::bad_cast on failure, so it needs the declaration
+from <typeinfo>.  libc++'s rethrow_if_nested casts `std::addressof(e)' this
+way.
+Fails on develop: CONVERSION ERROR, "only constructors with body are allowed
+to have member initializers".

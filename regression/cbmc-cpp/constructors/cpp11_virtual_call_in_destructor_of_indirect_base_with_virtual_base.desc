@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_virtual_call_in_destructor_of_indirect_base_with_virtual_base.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ A under destruction: SUCCESS$
+^\[main\.assertion\.2\] line \d+ M under destruction: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [class.cdtor]/4: a virtual function called from a destructor on the
+object under destruction is the final overrider in the destructor's class.
+When a D is destroyed, A (which has a virtual base) is destroyed as a base
+subobject of M, so during A's destructor ask(*this) calls A::id
+(log_a == 142, not 242), and during M's destructor M::id.  The constructor
+counterpart is
+cpp11_virtual_call_in_constructor_of_indirect_base_with_virtual_base.
+Fails on develop: PARSING ERROR before `int id ( )' in D (line 45).

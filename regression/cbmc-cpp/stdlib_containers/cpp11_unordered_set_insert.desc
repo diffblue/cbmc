@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_unordered_set_insert.cpp
+--cpp11 --object-bits 12
+^\[main\.assertion\.1\] line \d+ inserted element is found: SUCCESS$
+^\[main\.assertion\.2\] line \d+ absent element is not found: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+std::unordered_set<int>::insert, then count() of the inserted and of an
+absent element (found with goto-cc on CBMC's src/util/find_symbols.cpp).
+The insert path needs: deferred members of the _Insert CRTP mixin
+instantiated when used ([temp.inst]/4); conversion to a private base in a
+friend of the derived class ([class.access.base]/4-5); the scope of a name
+declared in an if condition ([basic.scope.block]/1); and models of
+_Prime_rehash_policy::_M_next_bkt and _M_need_rehash, which libstdc++
+defines in its compiled library.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits> ("parse error
+before '} namespace std __attribute__'").

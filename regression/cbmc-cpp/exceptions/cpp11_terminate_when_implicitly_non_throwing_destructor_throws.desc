@@ -1,0 +1,17 @@
+KNOWNBUG libstdcxx
+cpp11_terminate_when_implicitly_non_throwing_destructor_throws.cpp
+--cpp11
+^\[handler\.assertion\.1\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [except.spec]/7: a destructor without a noexcept-specifier is
+non-throwing unless a subobject's destructor is potentially-throwing, so
+the exception leaving ~T calls std::terminate and the handler of
+std::set_terminate instead of reaching the handler in main.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits> and
+<bits/move.h>.

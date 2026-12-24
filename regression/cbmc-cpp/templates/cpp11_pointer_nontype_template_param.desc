@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp11_pointer_nontype_template_param.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ pointer NTTP dereferences g: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.param]/11.1, [temp.arg.nontype]/2: a pointer non-type template
+parameter's argument is the address of a static-storage object.  Verifies the
+parameter keeps its pointer type and the address argument's object identity is
+preserved.  assertion.2 FAILURE proves non-vacuity.
+Fails on develop: CONVERSION ERROR ("invalid implicit conversion from
+'struct S *' to 'struct S'").

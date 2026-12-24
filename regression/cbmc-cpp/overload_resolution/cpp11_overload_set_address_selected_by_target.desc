@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp11_overload_set_address_selected_by_target.cpp
+--cpp11
+^\[main\.assertion\.1\] .* reference overloads: SUCCESS$
+^\[main\.assertion\.2\] .* value overloads: SUCCESS$
+^\[main\.assertion\.3\] .* WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [over.over]/1: the name of an overload set, possibly preceded by &,
+that initializes a pointer to function or is the operand of static_cast
+selects the function whose type matches the target.  Reduced from CBMC's own
+statement_list_parser.cpp (a cast of the overloaded to_symbol_expr passed to
+std::transform).
+g++ 13 (-fsanitize=address,undefined) and clang++ 18 accept this program,
+and it fails only its WRONG assertion.
+Fails on develop: CONVERSION ERROR, "symbol 'pick' does not uniquely
+resolve" at `const ex &(*g)(const ex &) = pick;'.

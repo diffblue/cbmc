@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp11_tt_param_rebind_instance.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ resolved: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.deduct.type]/8 (P has the form TT<T>): a template template
+parameter is deduced to the template the argument was instantiated from,
+not to the argument instance, so in R<allocator<int>, char> the body's
+_Alloc<_Up> is allocator<char>.  This is the libc++/libstdc++
+allocator_traits rebind chain (std::set's __tree::__pair1_ member type).
+g++/clang++ accept and the assertion holds natively.
+Fails on develop: invariant violation in typecheck_template_parameters
+(declaration.declarators().size() == 1), EXIT=134.

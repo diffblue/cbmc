@@ -1,0 +1,28 @@
+KNOWNBUG
+cpp11_deduct_conv.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ template conversion-op deduces T = int: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ template conversion-op deduces T = long: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+^\*\* 0 of \d+ failed
+--
+^CONVERSION ERROR$
+^warning: ignoring
+dropped the body
+--
+[temp.deduct.conv]/1: deducing template arguments for a
+conversion-function template by matching the template's return
+type (P) against the destination conversion-type-id (A).
+
+The class `any_t` has a `template <class T> operator T() const`
+template conversion operator.  Per [temp.deduct.conv]/1, T is
+deduced from the destination type at the point of conversion:
+
+  int  as_int  = a;  // deduces T = int
+  long as_long = a;  // deduces T = long
+
+Both `__CPROVER_assert(as_*  == 42, ...)` checks must succeed.
+Fails on develop: CONVERSION ERROR ("invalid implicit conversion from
+'struct any_t' to 'signed int'").

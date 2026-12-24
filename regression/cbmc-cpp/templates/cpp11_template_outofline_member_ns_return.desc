@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_template_outofline_member_ns_return.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ out-of-line template member return type resolved; body correct: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+[temp.inst]/4, [basic.lookup.unqual]: a class template's (out-of-line) member is
+instantiated in the context of the instantiated class, so a namespace-scope
+typedef in the member's return type resolves correctly regardless of where the
+instantiation is triggered.  Reduced from CBMC's own src/util/interval_union.cpp
+(std::__detail::_NFA<regex_traits>, instantiated through std::regex).
+Non-vacuous.
+Fails on develop: CONVERSION ERROR at the opaque enum declaration
+`enum byte : char;', "use of enum 'byte' without previous declaration".

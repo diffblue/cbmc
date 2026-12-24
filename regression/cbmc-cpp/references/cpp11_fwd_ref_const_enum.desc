@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp11_fwd_ref_const_enum.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ forwarding-ref accepts a const enum lvalue: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG: must fail: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+^found no match for symbol 'pass'$
+dropped the body
+--
+N5008 [temp.deduct.call]/3 + [dcl.enum]/[basic.type.qualifier]: a forwarding
+reference `T&&` deduces T as "lvalue reference to A" from an lvalue argument of
+type A, for any A including an enumeration; a const enum argument gives a
+`const E&` parameter, which a const enum lvalue binds.  Reduced from
+src/util/validate_expressions.cpp `call_on_expr<...>(ns, vm)`, which forwards
+a `const validation_modet` (enum class).  assertion.2 provides non-vacuity.
+Fails on develop: invariant violation in to_reference_type
+("can_cast_type<reference_typet>(type)"), EXIT=134.

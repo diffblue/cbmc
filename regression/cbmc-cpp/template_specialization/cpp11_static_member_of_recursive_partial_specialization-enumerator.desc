@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp11_static_member_of_recursive_partial_specialization-enumerator.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ three levels: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+As cpp11_static_member_of_recursive_partial_specialization.desc, with the
+value an enumerator ([dcl.enum]/2).  g++ 13 and clang++ 18 accept this
+program, and it fails only its WRONG assertion.
+Fails on develop: assertion 'three levels' fails.

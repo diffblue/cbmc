@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp11_braced_argument_overloads_on_vector_element_type.cpp
+--cpp11 --unwind 3
+^\[main\.assertion\.1\] .* E element: only vector<E> is viable: SUCCESS$
+^\[main\.assertion\.2\] .* WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+g++ 13 (-fsanitize=address,undefined) and clang++ 18 accept this program,
+and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR ("parse error before 'constexpr operator
+value_type ('").

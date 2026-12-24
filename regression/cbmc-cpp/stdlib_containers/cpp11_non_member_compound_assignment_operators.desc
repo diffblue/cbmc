@@ -1,0 +1,31 @@
+KNOWNBUG
+cpp11_non_member_compound_assignment_operators.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ \+=: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ -=: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ \*=: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ /=: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ %=: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ \|=: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ &=: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ \^=: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ <<=: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ >>=: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ friend operator\|= over a const_iterator dereference: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ member operator\|= still used: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ non-member operator\|= with a different right operand type: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not fully type-check
+dropped the body
+--
+N5008 [over.match.oper]/3: compound assignment on a class-type operand
+considered only the member candidate T1::operator@=; a non-member
+operator@= (including a friend declared in-class and defined out of line,
+CBMC's guard_exprt) was "found no match".  All ten compound operators as free
+functions, plus the member-wins and different-right-operand cases.
+Fails on develop: PARSING ERROR ("parse error before '... ) ) ;'").

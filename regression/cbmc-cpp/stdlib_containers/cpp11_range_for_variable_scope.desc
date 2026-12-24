@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_range_for_variable_scope.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ first loop: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ second loop with the same variable name: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ third loop \(class range\) with the same name: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ redeclared after the loops: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ initializer-list ranges with the same name: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+no match for symbol
+--
+The range-for variable is scoped to its loop ([stmt.ranged]/1), so a
+second loop reusing the name declares a new variable with its own type,
+and the name can be redeclared after the loops.
+Fails on develop: PARSING ERROR in libstdc++'s <bits/move.h> ("parse error
+before '} template < typename'").

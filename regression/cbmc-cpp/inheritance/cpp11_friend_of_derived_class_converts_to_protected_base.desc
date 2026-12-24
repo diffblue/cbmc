@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp11_friend_of_derived_class_converts_to_protected_base.cpp
+--cpp11
+^\[main\.assertion\.1\] .* friend of derived class: SUCCESS$
+^\[main\.assertion\.2\] .* WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [class.access.base]/4.3: B, a protected base of N, is accessible in f,
+a friend of P derived from N, so N * converts to B *.  g++ 13 accepts this
+program, and it fails only its WRONG assertion.  clang++ 18 and 20 reject it
+("cannot cast 'N' to its protected base class 'B'"), contrary to /4.3;
+there is no clang harness check for this test.
+Fails on develop: assertion 'friend of derived class' fails.

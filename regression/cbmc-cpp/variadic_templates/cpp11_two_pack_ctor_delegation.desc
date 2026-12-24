@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp11_two_pack_ctor_delegation.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ two-pack delegation: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.variadic]/5-6: a member constructor template with TWO parameter
+packs (a non-type index pack and a trailing type pack), called from ANOTHER
+constructor template's mem-initializer delegation.  The function parameter
+pack is sized by its own template pack's deduced arity, not by all packs
+together.  Header-free reduction related to cpp11_tuple_leaf_no_body.
+g++/clang++/valgrind run clean.
+Fails on develop: PARSING ERROR at the braced pack expansion
+`int arr[] = {(v_ = u)...};`.

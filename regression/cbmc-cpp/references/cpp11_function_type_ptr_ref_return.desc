@@ -1,0 +1,26 @@
+KNOWNBUG
+cpp11_function_type_ptr_ref_return.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ int\*\(\) is a function type: SUCCESS$
+^\[main\.assertion\.2\] line \d+ int&\(\) is a function type: SUCCESS$
+^\[main\.assertion\.3\] line \d+ int&&\(\) is a function type: SUCCESS$
+^\[main\.assertion\.4\] line \d+ int\*\(char\) is a function type: SUCCESS$
+^\[main\.assertion\.5\] line \d+ int\(\*\)\(\) is a pointer, not a function: SUCCESS$
+^\[main\.assertion\.6\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [dcl.decl.general]/6, [dcl.ambig.res]: an empty () after a
+ptr/ref-qualified declarator is a function parameter-list, so int*(), int&(),
+int&&() are function types; a non-empty parenthesised declarator (int(*)())
+stays a grouping.  This is the shape of function-type partial
+specializations such as std::function<R&()> (util/expr_iterator.h's
+`std::function<exprt &()>' member, used by rename_symbol.cpp).
+assertion.6 FAILURE proves non-vacuity.
+Fails on develop: assertions 1 to 4 fail, so int*(), int&(), int&&() and
+int*(char) are not treated as function types.

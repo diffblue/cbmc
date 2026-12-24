@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp11_deleted_defaulted_default_ctor_unused.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ unused deleted defaulted ctor is not an error: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [dcl.fct.def.default]/5: `goto_symex_statet() = default;` with a
+base whose member lacks a default constructor is DELETED, not an error
+(g++ silently accepts; clang++ warns -Wdefaulted-function-deleted).
+Sibling of cpp11_deleted_implicit_default_ctor_unused; the `= default`
+is the difference between the two.  Reduced from CBMC's own goto-symex
+state classes.
+Fails on develop: CONVERSION ERROR, "found no match for symbol
+'symbol_exprt'" with an empty argument list.

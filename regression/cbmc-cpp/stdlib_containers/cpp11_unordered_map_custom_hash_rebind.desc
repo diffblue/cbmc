@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_unordered_map_custom_hash_rebind.cpp
+--cpp17
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [class.member.lookup]/4 + [temp.names]/3: a nested-template member
+(`rebind<_Up>`) declared in a derived class (std::allocator) hides a
+same-named member inherited from a base class (std::__new_allocator), so
+std::__alloc_rebind<allocator<T>, _Hash_node> is not ambiguous.  The
+program also needs bodies for the defaulted destructor and constructor
+that a class derived from libstdc++'s _Hashtable_base<...> inherits.
+Reduced from goto-cc on CBMC's own src/util/string_container.h:
+  typedef std::unordered_map<string_ptrt, unsigned, string_ptr_hash>
+      hash_tablet;
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits> ("parse error
+before '} ) > {'" in __call_is_nothrow).

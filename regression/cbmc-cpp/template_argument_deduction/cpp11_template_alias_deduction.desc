@@ -1,0 +1,58 @@
+KNOWNBUG
+cpp11_template_alias_deduction.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ template alias deduction: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Template alias expanded during function template argument deduction
+Fails on develop: CONVERSION ERROR ("function call expects function or
+function pointer as argument, but got 'irep("(\"cpp_declaration\" \"\"
+(\"cpp_declarator\" \"type\" (\"function_type\" \"\" (\"nil\")
+\"parameters\" (\"\" \"\" (\"cpp_declaration\" \"\" (\"cpp_declarator\"
+\"type\" (\"nil\") \"#source_location\" (\"nil\") \"value\" (\"nil\")
+\"name\" (\"cpp_name\" \"\" (\"name\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_template_alias_deduction.cpp\") \"line\" (\"6\")) \"identifier\"
+(\"p\")) \"#source_location\" (\"\" \"file\"
+(\"cpp11_template_alias_deduction.cpp\") \"line\" (\"6\"))) \"is_parameter\"
+(\"1\")) \"type\" (\"cpp_name\" \"\" (\"name\" \"#source_location\" (\"\"
+\"file\" (\"cpp11_template_alias_deduction.cpp\") \"line\" (\"6\"))
+\"identifier\" (\"Ptr\")) \"\" (\"template_args\" \"arguments\" (\"\" \"\"
+(\"ambiguous\" \"type\" (\"cpp_name\" \"\" (\"name\" \"#source_location\"
+(\"\" \"file\" (\"cpp11_template_alias_deduction.cpp\") \"line\" (\"6\"))
+\"identifier\" (\"T\")) \"#source_location\" (\"\" \"file\"
+(\"cpp11_template_alias_deduction.cpp\") \"line\" (\"6\")))
+\"#source_location\" (\"\" \"file\" (\"cpp11_template_alias_deduction.cpp\")
+\"line\" (\"6\"))) \"#source_location\" (\"\" \"file\"
+(\"cpp11_template_alias_deduction.cpp\") \"line\" (\"6\"))))
+\"#source_location\" (\"\" \"file\" (\"cpp11_template_alias_deduction.cpp\")
+\"line\" (\"6\")))))) \"#source_location\" (\"nil\") \"value\" (\"code\"
+\"\" (\"code\" \"\" (\"dereference\" \"\" (\"cpp_name\" \"\" (\"name\"
+\"#source_location\" (\"\" \"file\" (\"cpp11_template_alias_deduction.cpp\")
+\"line\" (\"8\") \"function\" (\"deref\")) \"identifier\" (\"p\"))
+\"#source_location\" (\"\" \"file\" (\"cpp11_template_alias_deduction.cpp\")
+\"line\" (\"8\") \"function\" (\"deref\"))) \"#source_location\" (\"\"
+\"file\" (\"cpp11_template_alias_deduction.cpp\") \"line\" (\"8\")
+\"function\" (\"deref\"))) \"type\" (\"empty\") \"#source_location\" (\"\"
+\"file\" (\"cpp11_template_alias_deduction.cpp\") \"line\" (\"8\")
+\"function\" (\"deref\")) \"statement\" (\"return\")) \"type\" (\"empty\")
+\"#source_location\" (\"\" \"file\" (\"cpp11_template_alias_deduction.cpp\")
+\"line\" (\"7\") \"function\" (\"deref\")) \"statement\" (\"block\"))
+\"name\" (\"cpp_name\" \"\" (\"name\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_template_alias_deduction.cpp\") \"line\" (\"6\")) \"identifier\"
+(\"deref\")) \"#source_location\" (\"\" \"file\"
+(\"cpp11_template_alias_deduction.cpp\") \"line\" (\"6\")))) \"type\"
+(\"cpp_name\" \"\" (\"name\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_template_alias_deduction.cpp\") \"line\" (\"6\")) \"identifier\"
+(\"T\")) \"#source_location\" (\"\" \"file\"
+(\"cpp11_template_alias_deduction.cpp\") \"line\" (\"6\"))) \"is_template\"
+(\"1\") \"template_type\" (\"template\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_template_alias_deduction.cpp\") \"line\" (\"5\"))
+\"template_parameters\" (\"\" \"\" (\"type\" \"type\"
+(\"template_parameter_symbol_type\" \"#source_location\" (\"\" \"file\"
+(\"cpp11_template_alias_deduction.cpp\") \"line\" (\"5\")) \"identifier\"
+(\"template::1::T\"))))) \"storage_spec\" (\"cpp_storage_spec\")
+\"member_spec\" (\"\"))")'").

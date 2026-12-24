@@ -1,0 +1,25 @@
+KNOWNBUG
+cpp11_variadic_pack_expansion.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ empty pack value stored: SUCCESS$
+^\[main\.assertion\.2\] line \d+ empty pack sum_of base case: SUCCESS$
+^\[main\.assertion\.3\] line \d+ non-empty pack value stored: SUCCESS$
+^\[main\.assertion\.4\] line \d+ non-empty pack sum_of: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG must FAIL: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.variadic]/8,16: a variadic constructor with a pack expansion in a
+function-call-expression initializer, with an empty pack and with a
+two-or-more-element pack.  The member initializer `sum(sum_of(rest...))`
+expands the inner call-argument pack at its own level (an empty pack gives
+the zero-argument call `sum_of()`), and a member function template's own
+value parameter pack is expanded in its body, so the recursive sum_of
+resolves.  The base-mem-init empty-pack pattern is covered by
+cpp11_variadic_ctor_pack.
+Fails on develop: CONVERSION ERROR at `X<int> a(v);` in main, "not enough
+template arguments (expected 2, but got 1)".

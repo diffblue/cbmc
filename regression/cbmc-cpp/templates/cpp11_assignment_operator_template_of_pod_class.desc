@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp11_assignment_operator_template_of_pod_class.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ assignment from a lambda: SUCCESS$
+^\[main\.assertion\.2\] line \d+ implicit copy assignment: SUCCESS$
+^\[main\.assertion\.3\] line \d+ assignment operator template: SUCCESS$
+^\[main\.assertion\.4\] line \d+ implicit move assignment: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [over.match.oper]/3, [over.assign], [class.copy.assign]/1: an
+assignment to a class, POD or not, is resolved among the class's assignment
+operators, templates included.  A template is never a copy assignment
+operator, so the implicit copy and move assignments remain and win for an
+argument of the class type itself.  fn has only an assignment operator
+template, as libc++'s std::function has besides its copy and move
+assignment.
+Fails on develop: PARSING ERROR at the lambda in `g = [] { return 1; }'.

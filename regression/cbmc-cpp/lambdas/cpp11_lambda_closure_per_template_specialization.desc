@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp11_lambda_closure_per_template_specialization.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ function template: SUCCESS$
+^\[main\.assertion\.2\] line \d+ member of a class template: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [expr.prim.lambda.closure]/1, [temp.spec.general]/1: the lambda in
+size_of<C> has a distinct closure type, with its own call operator, in
+size_of<char> and size_of<long long>; the same holds for the lambda in a
+member function of a class template.  A closure looked up by the parser's
+lambda number alone, which the specializations share, makes both calls
+return sizeof(char).  In libstdc++'s <format> the wchar_t
+_Formatting_scanner then uses the char scanner's visitor closure.  g++ 13
+and clang++ 18 accept this program, and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR at the first lambda-expression ("parse
+error before 'l = [ ]'").

@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp11_empty_list_not_viable_through_base_default_constructor.cpp
+--cpp11
+^\[main\.assertion\.1\] .* implicit assignment selected: SUCCESS$
+^\[main\.assertion\.2\] .* WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+g++ 13 (-fsanitize=address,undefined) and clang++ 18 accept this program,
+and it fails only its WRONG assertion.
+Fails on develop: CONVERSION ERROR ("found no match for symbol 'operator=',
+candidates are:").

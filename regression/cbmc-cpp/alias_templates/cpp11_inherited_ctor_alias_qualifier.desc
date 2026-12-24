@@ -1,0 +1,16 @@
+KNOWNBUG
+cpp11_inherited_ctor_alias_qualifier.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ alias-qualified inherited ctor: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [namespace.udecl]/1, [class.qual]/1: `using pf<...>::pf;`, where pf
+is an alias template for the base pf_impl, names the base's constructors,
+so bb inherits them (the libc++ __perfect_forward shape).  The assertion
+holds with g++ and clang++.
+Fails on develop: CONVERSION ERROR, "ellipsis only allowed as last
+parameter".

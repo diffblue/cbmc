@@ -1,0 +1,14 @@
+KNOWNBUG
+cpp11_vector_front_body.cpp
+--cpp11 --unwind 10 --no-unwinding-assertions
+^\[main\.assertion\.\d+\] line \d+ assertion v\.front\(\) == 1: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+dropped the body
+--
+Tests that vector::front() works correctly through the iterator
+dereference chain (begin() -> operator*() -> reference).
+Fails on develop: PARSING ERROR ("parse error before 'constexpr operator
+value_type ('").

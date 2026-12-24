@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_return_braced_init_list.cpp
+--cpp17
+^\[main\.assertion\.\d+\] line \d+ assertion a\.count == 1: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ assertion a\.first == 42: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ assertion b\.count == 3: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ assertion b\.first == 7: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+Returning a braced-init-list from a function whose return type has a
+viable initializer-list constructor must list-initialize the returned
+object with the whole list as a single std::initializer_list argument.
+Regression: a single-element return was unwrapped and the element was
+converted directly to the class type, rejecting valid code and crashing.
+Fails on develop: PARSING ERROR ("parse error before 'constexpr
+initializer_list ( const_iterator'").

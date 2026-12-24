@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp11_nontype_pack_call_args_deduced.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ deduced add\(1,2\)==3: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ deduced add3\(4,5,6\)==15: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.deduct.type] + [temp.variadic]/5-6: a NON-type parameter pack
+DEDUCED from a class-template-id argument (`I` from matching `seq<I...>`
+against `seq<1,2>`) and expanded as call arguments in the body
+(`add(I...)`).  The deduced pack keeps its element values and full arity.
+This is the index_sequence-style deduction core of std::apply.  Non-vacuous:
+the assertions check concrete sums of the deduced values.
+Fails on develop: CONVERSION ERROR at `seq<1, 2>{}` in main, a conversion
+from the template declaration of `seq` to 'signed int' ("implicit arithmetic
+conversion not permitted").

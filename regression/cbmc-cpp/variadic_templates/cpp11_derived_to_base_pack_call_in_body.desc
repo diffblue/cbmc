@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp11_derived_to_base_pack_call_in_body.cpp
+--cpp11 --object-bits 11
+^\[main\.assertion\.1\] line \d+ derived-to-base pack-parameter call in a function body: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.deduct.call]/4.3: a function parameter that is a class template-id
+(`Base<_Head, _Tail...>&`) is deduced from the base class of a derived-class
+argument (`Derived<int>` -> `Base<int>`, so `_Head = int`, `_Tail` empty).
+The parameter `__b` references the empty pack `_Tail` only nested in a
+template-argument list, so per N5008 [temp.variadic]/16 the empty expansion
+collapses that list (`Base<_Head>`) and the parameter is kept.  The call is
+in a function body other than main's.  Assertion 2 (a wrong value) FAILs,
+proving non-vacuity.
+Fails on develop: CONVERSION ERROR, "base type is incomplete" for the base
+`Base<_Elements...>` of `Derived<int>`.

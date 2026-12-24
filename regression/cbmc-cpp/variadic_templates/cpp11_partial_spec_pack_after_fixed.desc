@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp11_partial_spec_pack_after_fixed.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ deduced pack arity through partial-spec base: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.spec.partial.match], [temp.variadic]/5: a class template partial
+specialization whose parameter pack follows fixed (non-deduced) template
+arguments, selected for a template-id named as a dependent base class of
+another template, deduces the pack to all trailing arguments rather than
+collapsing it to one element, so sizeof...(A) is correct.  This is the
+shape of libstdc++'s __result_of_impl<false,false,_Functor,_ArgTypes...>
+behind multi-argument std::function.  Non-vacuous (assertion 2 must FAIL).
+Fails on develop: CONVERSION ERROR at `IR<L2 &, bool, bool>::n` in main, "too
+many template arguments (expected 2, but got 3)".

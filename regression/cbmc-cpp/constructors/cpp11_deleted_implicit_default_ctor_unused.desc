@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp11_deleted_implicit_default_ctor_unused.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ unused deleted implicit ctors are not an error: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [class.default.ctor]/2: a defaulted default constructor whose
+member or base has no default constructor is defined as DELETED;
+/4 + [dcl.fct.def.delete]/2: that is an error only when the deleted
+definition is odr-USED.  Nothing here odr-uses them.  g++ 13 and
+clang++ 18 accept silently.  Reduced from CBMC's own
+src/goto-symex/goto_state.h (goto_statet's guard_exprt member).  The
+explicitly defaulted variant is cpp11_deleted_defaulted_default_ctor_unused.
+Fails on develop: CONVERSION ERROR, no match for symbol 'symbol_exprt' for
+a constructor call without arguments.

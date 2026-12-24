@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp11_braced_init_constructor.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ braced converting-ctor \(one arg\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ paren converting-ctor \(one arg\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ braced multi-arg ctor: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+A class with a user-provided constructor is not an aggregate, so a
+braced-init-list invokes a constructor rather than member-wise aggregate
+initialization.  A converting constructor taking a reference to another type
+(e.g. Wrap(int&)) must not be treated as a copy/move constructor.
+Fails on develop: CONVERSION ERROR ("found no match for symbol 'Wrap',
+candidates are:").

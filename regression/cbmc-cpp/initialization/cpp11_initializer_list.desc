@@ -1,0 +1,12 @@
+KNOWNBUG
+cpp11_initializer_list.cpp
+--cpp11
+\[main\.assertion\.1\] line \d+ initializer_list sum: SUCCESS
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Fails on develop: PARSING ERROR ("parse error before 'constexpr
+initializer_list ( const_iterator'").

@@ -1,0 +1,15 @@
+KNOWNBUG
+cpp11_pure_parameter_pack_in_body.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ function parameter pack has two elements: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+Fails on develop: the assertion "function parameter pack has two elements"
+fails.

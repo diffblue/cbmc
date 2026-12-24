@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp11_nsdmi_braced_null_ctor.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ NSDMI picks the nullptr_t ctor: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [over.match.list]/1, [class.mem.general]/14: the braced default member
+initializer `shared_ptrt nothing{0}' selects a constructor from the list's
+elements.  shared_ptrt(std::nullptr_t) wins: 0 is a null pointer constant,
+while binding shared_ptrt&& to 0 needs a user-defined conversion
+([over.ics.rank]/2.1).  g++ and clang++ pick the nullptr_t constructor.
+Distilled from std::shared_ptr use in
+src/analyses/variable-sensitivity/abstract_value_object.h.
+Fails on develop: CONVERSION ERROR, "found no match for symbol
+'shared_ptrt'" with no argument types.

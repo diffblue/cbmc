@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp11_ofstream_from_string.cpp
+--cpp11 --object-bits 12 --unwind 10 --no-unwinding-assertions
+^\[main\.assertion\.1\] line \d+ ofstream from string converts: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+C++11 [ofstream.cons]: std::ofstream{std::string} construction over
+libstdc++ <fstream> ([expr.type.conv]/1.4 direct-list-initialization).  The
+assertion only checks that the construction converts and control flow
+proceeds; file output is not modelled.  --unwind 10
+--no-unwinding-assertions bounds the harness over the locale/facet
+machinery: with --unwind 5 every path of the stream set-up is cut short and
+a WRONG assertion added to the program passes vacuously.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits>.

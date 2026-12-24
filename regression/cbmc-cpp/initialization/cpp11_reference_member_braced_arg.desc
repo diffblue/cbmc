@@ -1,0 +1,30 @@
+KNOWNBUG
+cpp11_reference_member_braced_arg.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ braced-init arg reads reference member once: SUCCESS$
+^\[main\.assertion\.2\] line \d+ by-value braced-init arg reads reference member: SUCCESS$
+^\[main\.assertion\.3\] line \d+ reference member observes referand mutation: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG: must fail: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [dcl.ref]/1 + [expr.unary.op]/1: a reference denotes the object it binds
+to, and the built-in unary * applied to a reference operand yields that object.
+A reference data member `this->ref` used in a braced-init-list call argument
+such as `combine({ref, base})`, which constructs a temporary of the parameter's
+class type, must be dereferenced exactly once.  Re-type-checking the argument
+sub-tree while constructing the temporary turns `*this->ref` into the
+ill-formed `*(*this->ref)` ("operand of unary * '*this->ref' is not a
+pointer").  With the STL this shows as spurious "instantiating
+std::__enable_if_t with <FALSE, ...>" messages, e.g. for
+src/util/irep_serialization.cpp's
+  ireps_container.ireps_on_write.insert({h, ...size()})
+where ireps_container is a reference data member.  assertion.4 provides
+non-vacuity.
+Fails on develop: CONVERSION ERROR, "reference must be explicitly
+initialized" for the reference member `ref'.

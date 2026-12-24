@@ -1,0 +1,10 @@
+KNOWNBUG
+cpp11_brace_init_nonaggregate.cpp
+--cpp11
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Fails on develop: CONVERSION ERROR ("invalid initializer 'Base'").

@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp11_member_via_iterator_shadows_container.cpp
+--cpp11 --object-bits 12
+^\[main\.assertion\.1\] line \d+ clear through iterator: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [basic.lookup.qual.general]/2: a call of `clear' through a
+std::list iterator's operator-> looks up clear in the element type, so it
+calls the element's clear(enum), here with an enum-name-qualified
+argument, not std::list's own clear().  Reduced from CBMC's
+src/goto-programs/elide_cpp_returned_temporaries.cpp.
+Fails on develop: PARSING ERROR in libstdc++'s <bits/move.h> ("parse error
+before '} template < typename'").

@@ -1,0 +1,16 @@
+CORE
+cpp11_brace_elision_in_return_and_argument-too_many.cpp
+--cpp11
+^EXIT=6$
+^SIGNAL=0$
+^CONVERSION ERROR$
+--
+^warning: ignoring
+^VERIFICATION
+--
+N5008 [dcl.init.aggr]/14: the fourth clause appertains to no element of IA,
+so the program is ill-formed.  g++ 13 and clang++ 18 reject it.
+Develop rejects the program for another reason: it rejects the well-formed
+cpp11_brace_elision_in_return_and_argument (KNOWNBUG) with the same message.
+Once that test passes, this one checks the rejection that the standard
+requires.

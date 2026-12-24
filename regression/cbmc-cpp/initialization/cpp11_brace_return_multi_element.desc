@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp11_brace_return_multi_element.cpp
+--cpp11
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\].*multi-element braced return picks correct ctor: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+^invalid implicit conversion from$
+dropped the body
+--
+N5008 [stmt.return]/2: `return { a, b };` in a function whose return type
+is a class type list-initializes a temporary of that type from the
+braced-init-list, with [over.match.list] overload resolution among the
+class's constructors.  The class here has several overloaded constructors,
+including SFINAE-guarded variadic ones, as in the multi-element braced
+return of _Try_emplace in MSVC's <map>.
+Fails on develop: CONVERSION ERROR, "invalid implicit conversion from
+'{ ... }' to 'struct my_pair'".

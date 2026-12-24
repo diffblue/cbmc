@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp11_trailing_return_fwd_pack.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ trailing-return decltype resolves: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.variadic]/9, [dcl.fct]/1: a variadic function template whose
+trailing-return decltype contains a forwarding-reference pack expansion
+(static_cast<Args&&>(a)..., the declaration of variadic std::__invoke)
+expands the pack in the return type for a two-or-more-element pack, so
+decltype(invk(...)) resolves to the call's result type.  Multi-argument
+std::function needs this.  Header-free and non-vacuous (assertion 2 must
+FAIL).
+Fails on develop: CONVERSION ERROR, "ellipsis only allowed as last
+parameter".

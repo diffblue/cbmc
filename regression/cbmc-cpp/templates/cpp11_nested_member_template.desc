@@ -1,0 +1,13 @@
+KNOWNBUG
+cpp11_nested_member_template.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ nested member template: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+C++11 nested member template — type-checking fails for Outer<int>::Inner<double>
+Fails on develop: CONVERSION ERROR ("internal error: template parameter
+without instance:").

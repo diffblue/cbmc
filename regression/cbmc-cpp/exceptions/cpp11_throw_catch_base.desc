@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp11_throw_catch_base.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ base handler catches derived, value bound: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [except.handle]/3: a handler `catch(Base &)` matches a thrown object of
+a class publicly derived from Base, and the handler parameter is bound to the
+base subobject of the exception object, so `throw Derived(9)` enters the
+handler with b.code == 9.  assertion.2 is a deliberately wrong assertion that
+must FAIL.
+Fails on develop: invariant violation during type-checking
+(to_symbol_expr precondition expr.id() == ID_symbol).

@@ -1,0 +1,26 @@
+KNOWNBUG
+cpp11_braced_functional_cast_temporary_bound_to_reference.cpp
+--cpp11
+^\[Tracker\.assertion\.\d+\] line \d+ the copy source is the live object: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ A: braced list to const T&: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ B: T\{\} temporary to const T&: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ C: T\(\) temporary to const T&: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ D: T\{\} temporary to T&&: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ E: nested braces: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ F: parens ctor, T\{\} argument: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ G: braces ctor, T\{\} argument: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ H: braces ctor, T\(\) argument: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not fully type-check
+no body for callee
+dropped the body
+--
+A braced functional cast T{args} bound to a reference parameter was copied
+bitwise into a second temporary (the first one already dead), so
+self-referential members (std::function, std::string SSO) dangled.
+Fails on develop: PARSING ERROR ("parse error before '5 , 6 }'").

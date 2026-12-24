@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp11_function_pointer_parameter_pack_expansion_reference.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ A: direct construction from a function pointer, pack in the ctor parameter: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ B: copy-initialisation: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ C: implicit conversion at a call: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not fully type-check
+no body for callee
+dropped the body
+--
+A member function parameter that is a POINTER TO FUNCTION whose parameter
+list expands the class's pack (`fn(R (*g)(A...))' of fn<R(A...)>) kept a
+raw frontend_pointer for a reference pack element (A = hard&), so the
+constructor took `void (*)(<<type:frontend_pointer>>)' and no argument
+matched (goto-symex's with_solver_hardness(std::function<void(T &)>).
+Fails on develop: CONVERSION ERROR ("member operator got incomplete type on
+left hand side").

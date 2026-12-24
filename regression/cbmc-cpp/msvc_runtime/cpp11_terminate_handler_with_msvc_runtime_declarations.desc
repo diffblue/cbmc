@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_terminate_handler_with_msvc_runtime_declarations.ii
+--winx64
+^\[handler\.assertion\.1\] line \d+ terminate called from the unwinding: SUCCESS$
+^\[handler\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+no body for callee
+--
+N5008 [except.terminate]/1.4: a destructor that exits via an exception
+during stack unwinding calls the terminate handler.  With the MSVC
+runtime, terminate and set_terminate are extern "C" (`set_terminate', not
+`std::set_terminate(...)'), so the runtime's terminate, set_terminate and
+_get_terminate need models.  This is
+cpp11_terminate_when_destructor_throws_during_unwinding with the MSVC
+runtime declarations.
+Fails on develop: "no body for callee set_terminate(terminate_handler)".

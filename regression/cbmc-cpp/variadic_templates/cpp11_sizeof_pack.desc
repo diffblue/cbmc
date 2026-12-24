@@ -1,0 +1,13 @@
+KNOWNBUG
+cpp11_sizeof_pack.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ sizeof\.\.\. pack: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+C++11 sizeof...(pack)
+Fails on develop: CONVERSION ERROR ("ellipsis only allowed as last
+parameter").

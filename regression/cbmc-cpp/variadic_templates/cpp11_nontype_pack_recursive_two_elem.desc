@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp11_nontype_pack_recursive_two_elem.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ 0 elements: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 1 element: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 2 elements \(regression point\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 2 elements, equal: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 3 elements: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 4 elements: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.spec.partial.match] + [temp.variadic]: a recursive class template
+over a NON-type parameter pack, selected via its `<H, T...>` partial
+specialization, folds at 0/1/2/3/4 elements.  At two elements the nested
+`sum_t<3>` has an empty deduced trailing pack and must still match the
+partial specialization; at three and four elements the deduced trailing pack
+holds non-type values ([temp.deduct.type]/9).  Non-vacuous: each arity
+checks a concrete sum.
+Fails on develop: CONVERSION ERROR at `sum_t<>::v` in main, "not enough
+template arguments (expected 1, but got 0)".

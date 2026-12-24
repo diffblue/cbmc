@@ -1,0 +1,25 @@
+KNOWNBUG
+cpp11_constructor_templates_differing_only_in_enable_if.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ first constructor template: SUCCESS$
+^\[main\.assertion\.2\] line \d+ second constructor template: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [temp.mem]/1, [over.match.funcs.general]/8: a constructor template
+is a template; its specializations are overload candidates, and
+[temp.deduct.general]/8 removes those whose (default) template arguments
+fail to substitute.  The two default constructor templates of S differ
+only in their enable_if condition, so they are distinct templates
+([temp.over.link]/6-7): S<int> uses the first and S<char> the second.
+libstdc++ pair has exactly these two default constructors (implicit and
+explicit, constrained on __is_implicitly_default_constructible).
+Fails on develop: CONVERSION ERROR, "function template symbol 'S' declared
+previously".

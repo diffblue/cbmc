@@ -1,0 +1,12 @@
+KNOWNBUG
+cpp11_range_for_init_list.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ range-for init list: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+C++11 range-for over braced initializer list
+Fails on develop: PARSING ERROR ("parse error before 'x : { 1'").

@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp11_using_declaration_conversion_function_member_typedef.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ inherited conversion: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [basic.lookup.unqual]/5, [namespace.udecl]/1: a name in the
+conversion-type-id of `using B::operator I;' is looked up in B and then by
+unqualified lookup from the using-declaration, which finds the member
+typedef A::I, so A inherits B's conversion to int.  libstdc++'s
+atomic<int> (and the other integral explicit specializations) declare
+`using __base_type::operator __integral_type;'.  g++ 13 and clang++ 18
+accept this program (-std=c++98), and it fails only its WRONG assertion.
+Fails on develop: CONVERSION ERROR, "invalid implicit conversion from
+'struct A' to 'signed int'" (line 23).

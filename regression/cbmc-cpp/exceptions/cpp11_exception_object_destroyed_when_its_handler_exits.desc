@@ -1,0 +1,26 @@
+KNOWNBUG
+cpp11_exception_object_destroyed_when_its_handler_exits.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ left by return: SUCCESS$
+^\[main\.assertion\.2\] line \d+ E destroyed when F leaves its handler: SUCCESS$
+^\[main\.assertion\.3\] line \d+ F destroyed after its handler: SUCCESS$
+^\[main\.assertion\.4\] line \d+ catch\(\.\.\.\): SUCCESS$
+^\[main\.assertion\.5\] line \d+ reference to the exception object: SUCCESS$
+^\[main\.assertion\.6\] line \d+ rethrown and destroyed once: SUCCESS$
+^\[main\.assertion\.7\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [except.throw]/4, [except.handle]/15: the exception object is
+destroyed when the last active handler for it exits other than by
+rethrowing (at the end of its block, by a return, or by another exception
+leaving it), and a handler of reference type refers to it.  In C++11
+`throw E()' copies the temporary into the exception object, and that
+temporary is destroyed too.  The --cpp17 run of the same source is
+cpp11_exception_object_destroyed_when_its_handler_exits-cpp17.desc.
+Fails on develop: invariant violation "expr.id() == ID_symbol" in
+to_symbol_expr during type-checking (EXIT=134).

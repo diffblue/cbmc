@@ -1,0 +1,17 @@
+KNOWNBUG libstdcxx
+cpp11_probe_exceptions.cpp
+--cpp11 --object-bits 12 --unwind 8 --no-unwinding-assertions
+^\[main\.assertion\.1\] line \d+ caught by a base class handler: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [except.throw], [except.handle]: an exception caught by a handler of
+its base class.  The last assertion is WRONG and must fail, so a pass is not
+vacuous.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits>.

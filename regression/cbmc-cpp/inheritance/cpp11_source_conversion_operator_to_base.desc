@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp11_source_conversion_operator_to_base.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ operator D\(\) then D->B slicing works: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [over.match.copy]/1: a source conversion function yielding a class derived
+from the target type is a candidate when converting to that class type, so
+`B b = s;` calls S::operator D() and then initializes B from the D prvalue
+(slicing).  g++ and clang++ accept it.  Non-vacuous: assertion 2 must FAIL.
+Fails on develop: CONVERSION ERROR, "found no match for symbol 'B'" with
+argument type struct S.

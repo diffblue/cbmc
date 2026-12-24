@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp11_string_fill_ctor.cpp
+--cpp11 --unwind 6 --no-unwinding-assertions
+^\[main\.assertion\.1\] line \d+ size\(\) == 3: SUCCESS$
+^\[main\.assertion\.2\] line \d+ s\[0\] == 'x': SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+std::string fill construction std::string(n, c): s(3, 'x') dispatches to
+the out-of-line member basic_string<char>::_M_construct(size_type, _CharT)
+of the explicitly instantiated basic_string<char>.  That member must get the
+body of the out-of-line definition with the matching signature, with its
+parameter names, not the body of the input-iterator _M_construct (which
+refers to `__beg'); with the wrong body the conversion fails and the
+constructor is a no-op.  N5008 [basic.scope.scope]/4, [dcl.fct]/3.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits>.

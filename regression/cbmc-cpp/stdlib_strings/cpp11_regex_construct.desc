@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp11_regex_construct.cpp
+--cpp11 --object-bits 12 --unwind 5 --no-unwinding-assertions
+^\[main\.assertion\.1\] line \d+ regex constructed: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+Full symbolic execution of std::regex construction over libstdc++'s
+<regex> (about 40 s, 0.7 GB).  The _Compiler constructor body must be
+converted, or the test passes vacuously; this needs the in-class friend
+declaration of make_shared and its namespace definition, which spell the
+unnamed parameter pack differently, to be matched as one function.
+_AnyMatcher's block-scope static `__nul' must not be initialized at
+program start (cpp11_block_scope_static_dynamic_initialization).  The
+-conversion desc checks the conversion only.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits>.

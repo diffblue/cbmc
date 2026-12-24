@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp11_inheriting_constructors_keep_implicit_default_constructor.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ base without constructors: SUCCESS$
+^\[main\.assertion\.2\] line \d+ base with constructors: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [class.default.ctor]/1, [namespace.udecl]/2: a using-declarator that
+inherits the base's constructors declares none of the derived class's own,
+so the derived class still has an implicit default constructor (and
+copy/move constructors), whether or not the base declares constructors.
+Such a class is not an aggregate ([dcl.init.aggr]/1.1).  libc++'s
+__bind_back_t has this shape.  g++ 13 and clang++ 18 accept this program,
+and it fails only its WRONG assertion.
+Fails on develop: CONVERSION ERROR, "unexpected statement: default" at
+`base2() = default;'.

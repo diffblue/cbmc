@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp11_alias_template_in_recursive_class_template.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ four levels: SUCCESS$
+^\[main\.assertion\.2\] line \d+ five levels: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not fully type-check
+--
+N5008 [temp.alias]/2, [temp.inst]/16: each level of a recursive class
+template that names the alias template ull_constant<...> with the same
+spelled arguments is a different specialization, and none of them is an
+alias cycle.  Reduced from libstdc++ 13 <chrono>'s __check_overflow, which
+uses the __parse_int::_Number_help shape of <bits/parse_numbers.h>.
+Fails on develop: PARSING ERROR in main, reported before `return 0;'
+(line 43).

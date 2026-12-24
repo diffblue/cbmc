@@ -1,0 +1,14 @@
+KNOWNBUG
+cpp11_union_template.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ union template value: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ member union template value: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Union templates (standalone and as class members)
+Fails on develop: CONVERSION ERROR ("non-class template is expected to have
+a declarator").

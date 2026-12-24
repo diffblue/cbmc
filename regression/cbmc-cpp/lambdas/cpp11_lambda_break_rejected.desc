@@ -1,0 +1,16 @@
+KNOWNBUG
+cpp11_lambda_break_rejected.cpp
+--cpp11
+break not allowed here
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^VERIFICATION SUCCESSFUL$
+dropped the body
+--
+Rejects-invalid test: break inside a lambda inside a loop must be
+diagnosed ([stmt.break]/1); accepting it would mis-bind the break to
+the enclosing loop.  g++ and clang++ both reject.
+Fails on develop: the program is rejected with another diagnostic ("parse
+error before 'l = [ ]'").

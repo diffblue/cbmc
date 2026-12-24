@@ -1,0 +1,22 @@
+KNOWNBUG gnu-extensions
+cpp11_leading_packed_attribute_layout.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ attribute before name: packed honoured: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ attribute after body: packed honoured: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ bitfields \+ packed before name: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+unexpected expression
+dropped the body
+--
+GCC's packed attribute between the class-key and the name
+(`struct __attribute__((packed)) P { ... }`) packs the struct like the
+attribute after the body does: P, Q and the bit-field struct H are each 3
+bytes.  This is how the bit-field struct in cpp11_enum_class_bitfield_packing
+is declared.  The gnu-extensions tag: __attribute__((packed)) is a GCC
+extension.
+Fails on develop: CONVERSION ERROR, "symbol 'P' is unknown".

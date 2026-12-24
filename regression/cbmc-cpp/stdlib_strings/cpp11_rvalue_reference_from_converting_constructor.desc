@@ -1,0 +1,29 @@
+KNOWNBUG
+cpp11_rvalue_reference_from_converting_constructor.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ W&& from int prvalue: converting constructor: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ W&& from a string literal \(an lvalue of unrelated type\): SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ W&& from a const char\* lvalue: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ an lvalue W binds the const W& overload, not W&&: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ W&& from literal with a second parameter: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ std::string&& from a string literal: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ reference-related lvalue: Base&& not viable, const Base& taken: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ reference-related prvalue binds Base&&: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ constructor with std::string&& parameter from a literal: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+no match for symbol
+no body for callee
+Invariant check failed
+dropped the body
+--
+rvalue references to class type from expressions of unrelated type
+([dcl.init.ref]/5.4.1): the temporary is created via the converting
+constructor, as for const lvalue references, and [over.ics.rank]/3.2.3
+prefers the && overload for it.  Base&& bound to a Derived prvalue needs the
+derived-to-base pointer adjustment.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits>.

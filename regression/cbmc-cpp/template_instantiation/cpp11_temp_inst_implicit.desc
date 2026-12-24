@@ -1,0 +1,17 @@
+CORE
+cpp11_temp_inst_implicit.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ incomplete use kept p = 0: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ member access after instantiation: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static member after instantiation: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+Verifies [temp.inst]/2: a class template specialization is implicitly
+instantiated on demand when a complete class type is required.
+Exercises: pointer-only use (incomplete-type OK) and subsequent member
+access / static-member access (triggers full instantiation).

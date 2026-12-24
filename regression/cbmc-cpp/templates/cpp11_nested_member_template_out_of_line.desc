@@ -1,0 +1,25 @@
+KNOWNBUG
+cpp11_nested_member_template_out_of_line.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ nested class template member defined out of class: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ second instantiation: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not fully type-check
+dropped the body
+--
+N5008 [temp.mem]/1, [temp.dep.type]/1,5, [temp.names]/3: out-of-class
+definition of a member of a member class template of a class template, with
+a two-level template header (reported by a user)
+  template <typename T, uint8_t N, bool W> template <bool E>
+  void Outer<T, N, W>::reference<E>::on_write() { ... }
+`reference<' after the dependent qualifier `Outer<T, N, W>::' starts a
+template argument list without the `template' keyword, because reference is
+a member of the current instantiation.  The definition belongs to the
+member's in-class declaration.
+Fails on develop: invariant violation (EXIT=134), "identifier
+Outer<signed_int,3,1>::reference<0>::on_write(this) was not found".

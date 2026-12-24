@@ -1,0 +1,13 @@
+KNOWNBUG
+cpp11_template_constructor.cpp
+--cpp11
+^\[main\.assertion\.\d+\] line \d+ default init first: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ default init second: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+dropped the body
+--
+Fails on develop: the assertion "default init first" fails.

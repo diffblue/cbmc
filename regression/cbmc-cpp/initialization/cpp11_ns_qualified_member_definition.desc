@@ -1,0 +1,15 @@
+CORE
+cpp11_ns_qualified_member_definition.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ converts: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [class.mfct]/2, [namespace.qual]: an out-of-line member definition may
+carry a redundant namespace qualifier even inside that namespace, as in
+libstdc++ <streambuf>'s defaulted basic_streambuf copy constructor
+(`std::basic_streambuf<_Traits>::basic_streambuf(...) = default;' inside
+namespace std).  Reduced from the preprocessed libstdc++ <regex>.

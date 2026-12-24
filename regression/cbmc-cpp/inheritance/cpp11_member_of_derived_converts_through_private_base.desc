@@ -1,0 +1,11 @@
+KNOWNBUG
+cpp11_member_of_derived_converts_through_private_base.cpp
+--cpp11
+^EXIT=6$
+^SIGNAL=0$
+^CONVERSION ERROR$
+--
+^warning: ignoring
+--
+Guards the protected-only extension of [class.access.base]/4.3.
+Fails on develop: the program is accepted.

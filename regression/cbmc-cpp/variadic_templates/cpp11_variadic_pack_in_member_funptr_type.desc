@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp11_variadic_pack_in_member_funptr_type.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ member function-pointer pack expanded to full arity: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG must FAIL: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+^.*found no match.*$
+dropped the body
+--
+N5008 [temp.variadic]/9: pack expansion of a class template parameter pack in
+the type of a data member (the parameter list of a member function-pointer type
+R(*)(A...)) must expand to one parameter per element when Func<R(A...)> is
+instantiated, including in the function-pointer pointee.  This is the
+libstdc++ function<_Res(_ArgTypes...)>::_M_invoker shape.  Non-vacuous
+(assertion 2 must FAIL).
+Fails on develop: CONVERSION ERROR at `f.fp = add;` in main, "member operator
+got incomplete type on left hand side" (Func<int(int, int)> is incomplete).

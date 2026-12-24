@@ -1,0 +1,29 @@
+KNOWNBUG
+cpp11_constexpr_nested_pack_in_multiarg.cpp
+--cpp11 --object-bits 11 --no-unwinding-assertions --LP64
+^\[main\.assertion\.1\] line \d+ nested pack expansion in multi-arg template-id folds \(true\): SUCCESS$
+^\[main\.assertion\.2\] line \d+ nested pack expansion in multi-arg template-id folds \(false\): SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+[temp.variadic]/9 + [temp.deduct] + [expr.const]: a constexpr member function
+template body forms an outer template-id with multiple arguments, one of
+which is a template-id containing a pack expansion (`And<bc<true>, And<ge<Ts,
+Us>...>>::value'), and the call must fold.  This is the std::tuple constructor
+SFINAE shape (`__and_<__constructible<U...>, __not_<__convertible<U...>>>').
+Folding goes through the recursive variadic `And' (`And<B1, Bn...> :
+bc<B1::value && And<Bn...>::value>'), whose recursive step must use its own
+pack `Bn' during a nested instantiation; cpp11_constexpr_recursive_variadic_and
+is the minimal header-free version.  Assertions 1-2 prove the nested
+expansion folds to the correct value (true and false); assertion 3 (a wrong
+value) must FAIL, proving non-vacuity.
+The expected values need sizeof(long) > sizeof(int), hence --LP64; the test
+is not meaningful in a 32-bit configuration.
+Fails on develop: invariant violation (Unreachable) in typecheck_expr_main
+(EXIT=134).

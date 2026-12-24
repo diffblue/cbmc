@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp11_constexpr_function_reads_const_integral_variable.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ integral: SUCCESS$
+^\[main\.assertion\.2\] line \d+ enumeration: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+static_assert condition could not be evaluated
+--
+N5008 [expr.const]/8-9: a non-volatile const variable of integral or
+enumeration type initialized with a constant is usable in constant
+expressions, also when a constexpr function reads it, so calls of such
+functions are valid template arguments and static_assert conditions.
+Fails on develop: CONVERSION ERROR, "expected constant expression, but got
+'twice_limit()() == 6'" in the namespace-scope static_assert.
