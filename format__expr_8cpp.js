@@ -5,6 +5,7 @@ var format__expr_8cpp =
     [ "add_format_hook", "format__expr_8cpp.html#aa807dadc3378c755d768715f2811a2b7", null ],
     [ "bracket_subexpression", "format__expr_8cpp.html#a1c5639fbdd43a5a0a6eddf163effa1e9", null ],
     [ "fallback_format_rec", "format__expr_8cpp.html#aae239dec601bfd85c03fff8dea3edb81", null ],
+    [ "format_bit_pattern", "format__expr_8cpp.html#ad33df69874e8eb3cd42aa1e77b84fced", null ],
     [ "format_rec", "format__expr_8cpp.html#a4683924c413da93b39c44d6c9b9d1bc2", null ],
     [ "format_rec", "format__expr_8cpp.html#ad88e48617a6f78040518970fcc394c65", null ],
     [ "format_rec", "format__expr_8cpp.html#ad5bf6795da7b08c1dd38a24b87523693", null ],

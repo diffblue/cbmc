@@ -140,6 +140,8 @@ Functions</h2></td></tr>
 <tr class="memdesc:ac836dd4c9d3a1e3a0a265330632bda0c"><td class="mdescLeft">&#160;</td><td class="mdescRight">This formats a unary expression, adding parentheses very aggressively.  <br /></td></tr>
 <tr class="memitem:ac900a63d1b205d6c420519bb1a9b8c65" id="r_ac900a63d1b205d6c420519bb1a9b8c65"><td class="memItemLeft" align="right" valign="top">static std::ostream &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac900a63d1b205d6c420519bb1a9b8c65">format_rec</a> (std::ostream &amp;os, const <a class="el" href="classternary__exprt.html">ternary_exprt</a> &amp;src)</td></tr>
 <tr class="memdesc:ac900a63d1b205d6c420519bb1a9b8c65"><td class="mdescLeft">&#160;</td><td class="mdescRight">This formats a ternary expression.  <br /></td></tr>
+<tr class="memitem:ad33df69874e8eb3cd42aa1e77b84fced" id="r_ad33df69874e8eb3cd42aa1e77b84fced"><td class="memItemLeft" align="right" valign="top">static std::ostream &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad33df69874e8eb3cd42aa1e77b84fced">format_bit_pattern</a> (std::ostream &amp;os, const <a class="el" href="classconstant__exprt.html">constant_exprt</a> &amp;src)</td></tr>
+<tr class="memdesc:ad33df69874e8eb3cd42aa1e77b84fced"><td class="mdescLeft">&#160;</td><td class="mdescRight">This formats the bits of a constant of bit-vector type: the 0/1 bit pattern, starting with the bit that has the highest index, in vector notation [...] to avoid confusion with decimal numbers.  <br /></td></tr>
 <tr class="memitem:ad88e48617a6f78040518970fcc394c65" id="r_ad88e48617a6f78040518970fcc394c65"><td class="memItemLeft" align="right" valign="top">static std::ostream &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad88e48617a6f78040518970fcc394c65">format_rec</a> (std::ostream &amp;os, const <a class="el" href="classconstant__exprt.html">constant_exprt</a> &amp;src)</td></tr>
 <tr class="memdesc:ad88e48617a6f78040518970fcc394c65"><td class="mdescLeft">&#160;</td><td class="mdescRight">This formats a constant.  <br /></td></tr>
 <tr class="memitem:aae239dec601bfd85c03fff8dea3edb81" id="r_aae239dec601bfd85c03fff8dea3edb81"><td class="memItemLeft" align="right" valign="top">std::ostream &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aae239dec601bfd85c03fff8dea3edb81">fallback_format_rec</a> (std::ostream &amp;os, const <a class="el" href="classexprt.html">exprt</a> &amp;expr)</td></tr>
@@ -179,7 +181,7 @@ Variables</h2></td></tr>
 <p>Adds a formatter for expressions with the given ID at runtime. </p>
 <p>The formatter is given as a function that receives the output stream and the expression as arguments. </p>
 
-<p class="definition">Definition at line <a class="el" href="format__expr_8cpp_source.html#l00642">642</a> of file <a class="el" href="format__expr_8cpp_source.html">format_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="format__expr_8cpp_source.html#l00655">655</a> of file <a class="el" href="format__expr_8cpp_source.html">format_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -235,7 +237,40 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="format__expr_8cpp_source.html#l00240">240</a> of file <a class="el" href="format__expr_8cpp_source.html">format_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="format__expr_8cpp_source.html#l00253">253</a> of file <a class="el" href="format__expr_8cpp_source.html">format_expr.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ad33df69874e8eb3cd42aa1e77b84fced" name="ad33df69874e8eb3cd42aa1e77b84fced"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad33df69874e8eb3cd42aa1e77b84fced">&#9670;&#160;</a></span>format_bit_pattern()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::ostream &amp; format_bit_pattern </td>
+          <td>(</td>
+          <td class="paramtype">std::ostream &amp;</td>          <td class="paramname"><span class="paramname"><em>os</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classconstant__exprt.html">constant_exprt</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>src</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>This formats the bits of a constant of bit-vector type: the 0/1 bit pattern, starting with the bit that has the highest index, in vector notation [...] to avoid confusion with decimal numbers. </p>
+
+<p class="definition">Definition at line <a class="el" href="format__expr_8cpp_source.html#l00174">174</a> of file <a class="el" href="format__expr_8cpp_source.html">format_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -301,7 +336,7 @@ Variables</h2></td></tr>
 
 <p>This formats a constant. </p>
 
-<p class="definition">Definition at line <a class="el" href="format__expr_8cpp_source.html#l00171">171</a> of file <a class="el" href="format__expr_8cpp_source.html">format_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="format__expr_8cpp_source.html#l00188">188</a> of file <a class="el" href="format__expr_8cpp_source.html">format_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -325,7 +360,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <p>Formats an expression in a generic syntax that is inspired by C/C++/Java, and is meant for debugging </p>
 
-<p class="definition">Definition at line <a class="el" href="format__expr_8cpp_source.html#l00647">647</a> of file <a class="el" href="format__expr_8cpp_source.html">format_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="format__expr_8cpp_source.html#l00660">660</a> of file <a class="el" href="format__expr_8cpp_source.html">format_expr.cpp</a>.</p>
 
 </div>
 </div>
@@ -441,7 +476,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="format__expr_8cpp_source.html#l00640">640</a> of file <a class="el" href="format__expr_8cpp_source.html">format_expr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="format__expr_8cpp_source.html#l00653">653</a> of file <a class="el" href="format__expr_8cpp_source.html">format_expr.cpp</a>.</p>
 
 </div>
 </div>

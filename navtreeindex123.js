@@ -1,5 +1,6 @@
 var NAVTREEINDEX123 =
 {
+"json__goto__functions_8h.html":[6,0,2,20,3],
 "json__goto__functions_8h.html#a59a6ddfe9389b4fce2427ad53d16d874":[6,0,2,20,3,0],
 "json__goto__functions_8h_source.html":[6,0,2,20,3],
 "json__goto__trace_8cpp.html":[6,0,2,16,46],
@@ -248,6 +249,5 @@ var NAVTREEINDEX123 =
 "literal_8h.html#add767209e3e29d2c379a44ab9268fa6c":[6,0,2,27,4,5,7],
 "literal_8h.html#afe9a214e6401c7ef6920677a5a066fdf":[6,0,2,27,4,5,8],
 "literal_8h_source.html":[6,0,2,27,4,5],
-"literal__expr_8h.html":[6,0,2,27,4,6],
-"literal__expr_8h.html#a7eb68e78fa45c4a673d46bec0344273c":[6,0,2,27,4,6,2]
+"literal__expr_8h.html":[6,0,2,27,4,6]
 };
