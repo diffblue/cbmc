@@ -1,0 +1,14 @@
+CORE
+string_abstraction.c
+--string-abstraction
+^EXIT=10$
+^SIGNAL=0$
+^\[strncat\.assertion\.1\] line \d+ strncat buffer overflow: FAILURE$
+^\[main\.assertion\.1\] line \d+ assertion strlen\(A\) == 8: SUCCESS$
+^\[main\.assertion\.2\] line \d+ assertion strlen\(A\) == 11: SUCCESS$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+The new length is the length of the destination string plus the number of
+characters appended.

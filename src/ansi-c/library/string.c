@@ -95,7 +95,7 @@ __CPROVER_HIDE:;
   additional = (n < __CPROVER_zero_string_length(src))
                  ? n
                  : __CPROVER_zero_string_length(src);
-  new_size = __CPROVER_is_zero_string(dst) + additional;
+  new_size = __CPROVER_zero_string_length(dst) + additional;
   __CPROVER_assert(
     __CPROVER_buffer_size(dst) > new_size, "strncat buffer overflow");
   __CPROVER_size_t dest_len = __CPROVER_zero_string_length(dst);
@@ -318,7 +318,7 @@ __CPROVER_HIDE:;
   additional = (n < __CPROVER_zero_string_length(src))
                  ? n
                  : __CPROVER_zero_string_length(src);
-  new_size = __CPROVER_is_zero_string(dst) + additional;
+  new_size = __CPROVER_zero_string_length(dst) + additional;
   __CPROVER_assert(
     __CPROVER_buffer_size(dst) > new_size, "strncat buffer overflow");
   __CPROVER_size_t dest_len = __CPROVER_zero_string_length(dst);
