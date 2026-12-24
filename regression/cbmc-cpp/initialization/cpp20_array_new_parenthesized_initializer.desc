@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp20_array_new_parenthesized_initializer.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ parenthesized: SUCCESS$
+^\[main\.assertion\.2\] line \d+ class: SUCCESS$
+^\[main\.assertion\.3\] line \d+ aggregate: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [expr.new]/24, [dcl.init.general]/16.5 (P0960, C++20): `new
+int[3](1, 2)' initializes the elements from the parenthesized
+expression-list as from a braced list (narrowing conversions aside): 1,
+2, 0; the same holds for arrays of a class type and of an aggregate.  The
+braced form `new T[n]{...}' is valid since C++11.  g++ 13 and clang++ 18
+accept this program, and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR, reported at the closing brace of main
+(line 29).

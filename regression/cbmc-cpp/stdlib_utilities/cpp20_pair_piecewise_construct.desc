@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp20_pair_piecewise_construct.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ first from tuple: SUCCESS$
+^\[main\.assertion\.2\] line \d+ second value-initialized: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [pairs.pair], [temp.variadic]/9: piecewise construction of
+std::pair<const int, int>.  The _Index_tuple-tagged target constructor's
+mem-initializers expand a type pack and a non-type index pack in lockstep,
+and two empty packs for the value-initialized second member.  std::map's
+operator[] uses this constructor (cpp20_map_basic).
+Fails on develop: PARSING ERROR in <type_traits>.

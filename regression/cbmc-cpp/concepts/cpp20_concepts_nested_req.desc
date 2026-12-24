@@ -1,0 +1,11 @@
+KNOWNBUG
+cpp20_concepts_nested_req.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ double is not SmallType: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+dropped the body
+--
+Fails on develop: PARSING ERROR ("parse error before '( T ) <='").

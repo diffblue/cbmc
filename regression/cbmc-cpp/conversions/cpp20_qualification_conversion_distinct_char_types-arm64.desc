@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp20_qualification_conversion_distinct_char_types.cpp
+--cpp20 --arch arm64
+^\[main\.assertion\.1\] line \d+ char: SUCCESS$
+^\[main\.assertion\.2\] line \d+ signed char: SUCCESS$
+^\[main\.assertion\.3\] line \d+ unsigned char: SUCCESS$
+^\[main\.assertion\.4\] line \d+ char8_t: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+As cpp20_qualification_conversion_distinct_char_types, for aarch64, where
+char is unsigned: char, signed char, unsigned char and char8_t are still
+distinct types ([conv.qual]/3, [basic.fundamental]), so u8"a" calls
+f(const char8_t *) and a char array calls f(const char *).  The char8_t
+overload is also checked by cpp20_char8_t_distinct_type.
+Fails on develop: CONVERSION ERROR, "symbol 'char8_t' is unknown" at
+f(const char8_t *) (line 19).

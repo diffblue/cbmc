@@ -1,0 +1,13 @@
+CORE
+cpp20_parenthesized_aggregate_init_one_element.cpp
+--cpp17
+^EXIT=(1|6)$
+^SIGNAL=0$
+^CONVERSION ERROR$
+--
+^warning: ignoring
+--
+N5008 [dcl.init.general]/16.6.2.2 is a C++20 rule; in C++17 `point a(4)'
+needs a constructor, so the program is ill-formed (g++ 13 -std=c++17
+rejects it) and cbmc reports a CONVERSION ERROR.  This is the
+rejects-invalid companion of cpp20_parenthesized_aggregate_init_one_element.

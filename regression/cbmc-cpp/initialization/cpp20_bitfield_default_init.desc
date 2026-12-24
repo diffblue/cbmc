@@ -1,0 +1,14 @@
+KNOWNBUG
+cpp20_bitfield_default_init.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ x default: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ y default: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ z default: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+dropped the body
+--
+Fails on develop: CONVERSION ERROR ("assignment error: '1' not an lvalue").

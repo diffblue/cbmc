@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp20_ctad_aggregate_trailing_valueinit.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ aggr padding value-init: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [dcl.init.aggr]/5 via [dcl.init.general]/16.6.2.2: in C++20
+parenthesized aggregate initialization after CTAD, `take_view(__n)' with a
+two-member take_view<int> initializes __base_ from __n and value-initializes
+__count_ to 0, as the initializer list has fewer entries than the aggregate
+has elements.  Runtime-verified with g++ and clang++.
+
+Fails on develop: CONVERSION ERROR in main, "function call expects function
+or function pointer as argument" for the call of taker.

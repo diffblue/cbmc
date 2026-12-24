@@ -1,0 +1,17 @@
+CORE itanium-abi
+cpp20_probe_likely_no_unique_address.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ attributes: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+A basic check of C++20 [[likely]] (N5008 [dcl.attr.likelihood]) and
+[[no_unique_address]] ([dcl.attr.nouniqueaddr]) with the Itanium C++ ABI
+layout, hence the itanium-abi tag.  The last assertion is WRONG and must
+fail, so a pass is not vacuous.

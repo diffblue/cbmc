@@ -1,0 +1,14 @@
+KNOWNBUG
+cpp20_concept_simple_req.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ A is incrementable: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ B is not incrementable: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Simple requirements in requires-expressions are not evaluated.
+The parser skips them and returns true.
+Fails on develop: PARSING ERROR ("parse error before ') { ++ t'").

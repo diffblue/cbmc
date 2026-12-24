@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp20_constrained_pack_partial_specialization_two_elements.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ one element: SUCCESS$
+^\[main\.assertion\.2\] line \d+ two elements: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [temp.spec.partial.match]/2: P<int, char, char> matches the
+constrained partial specialization `P<A, Args...>' with Args = {char, char};
+the single-argument specialization `P<A, Arg>' does not match two
+arguments.  The same shape as libstdc++'s views::__adaptor::_Partial.  g++
+13 and clang++ 18 accept this program, and it fails only its WRONG
+assertion.
+Fails on develop: PARSING ERROR at the end of the last constrained partial
+specialization (line 21).

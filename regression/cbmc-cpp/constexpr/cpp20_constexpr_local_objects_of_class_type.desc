@@ -1,0 +1,23 @@
+KNOWNBUG libstdcxx
+cpp20_constexpr_local_objects_of_class_type.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ template arguments: SUCCESS$
+^\[main\.assertion\.2\] line \d+ run time: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+could not be evaluated
+expected constant expression
+--
+N5008 [expr.const]/10.16 (C++14 relaxed constexpr): constant evaluation of
+calls of a constructor and of member functions on a local object of class
+type (`S s("abcd"); s.cut_twice();'), including compound assignments and
+increments of a member (`n -= k', `++n'), and of std::string_view member
+calls; the results are used as template arguments.  libstdc++ 16's <format>
+needs this for __literal_encoding_is_unicode<wchar_t>().
+Fails on develop: PARSING ERROR in <type_traits>.

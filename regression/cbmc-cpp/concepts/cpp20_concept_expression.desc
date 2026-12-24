@@ -1,0 +1,14 @@
+KNOWNBUG
+cpp20_concept_expression.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ int is integral: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ double is not integral: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ concept as bool: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+C++20 concept used as boolean expression and in if constexpr
+Fails on develop: PARSING ERROR ("parse error before ') || __is_same ('").

@@ -1,0 +1,19 @@
+CORE itanium-abi
+cpp20_no_unique_address_layout.cpp
+--cpp20
+^\[main\.assertion\.1\] .* no_unique_address: SUCCESS$
+^\[main\.assertion\.2\] .* WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [dcl.attr.nouniqueaddr]/2, [intro.object]/8: an empty member with
+[[no_unique_address]] takes no storage in the Itanium C++ ABI layout, so
+sizeof(S) == sizeof(int) rather than 8.
+The itanium-abi tag: Visual Studio ignores [[no_unique_address]] (it has
+[[msvc::no_unique_address]]), which [intro.object]/8 permits, and so does
+cbmc's Visual Studio mode.

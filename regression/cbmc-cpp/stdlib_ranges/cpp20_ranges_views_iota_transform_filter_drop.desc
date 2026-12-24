@@ -1,0 +1,25 @@
+KNOWNBUG
+cpp20_ranges_views_iota_transform_filter_drop.cpp
+--cpp20 --unwind 6
+^\[main\.assertion\.1\] .* iota: SUCCESS$
+^\[main\.assertion\.2\] .* transform: SUCCESS$
+^\[main\.assertion\.3\] .* filter: SUCCESS$
+^\[main\.assertion\.4\] .* drop: SUCCESS$
+^\[main\.assertion\.5\] .* WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [range.iota], [range.transform], [range.filter], [range.drop] with
+libstdc++: the four views compose with a range-based for loop.
+g++ 13 (-fsanitize=address,undefined) and clang++ 18 accept this program,
+and it fails only its WRONG assertion.
+With libstdc++ 16, the views::transform and views::filter range adaptor
+closures are called through std::__invoke and __invoke_impl, whose bodies
+need every element of a pack expansion in __invoke's body (see
+cpp20_range_adaptor_closure_invoked_through_invoke_impl).
+Fails on develop: PARSING ERROR in <type_traits> (a fold expression).

@@ -1,0 +1,11 @@
+KNOWNBUG
+cpp20_using_enum_import.cpp
+--cpp20
+^\[test\.assertion\.\d+\] line \d+ using enum import: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Fails on develop: PARSING ERROR ("parse error before 'enum Color ; int'").

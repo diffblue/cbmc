@@ -1,0 +1,15 @@
+KNOWNBUG
+cpp20_concepts_basic.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ double_val: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ triple_val: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ Traits<int\*>: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+dropped the body
+--
+Basic requires clauses on functions and partial specializations.
+CBMC skips requires clauses (treats as always satisfied).
+Fails on develop: PARSING ERROR ("parse error before 'sizeof ( T )'").

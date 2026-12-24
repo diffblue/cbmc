@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp20_map_piecewise_value_loss.cpp
+--cpp20 --object-bits 12 --unwind 2 --no-unwinding-assertions
+^\[main\.assertion\.1\] line \d+ .*: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Header-free reduction of the piecewise pair construction in cpp20_map_basic
+(delegating constructor + _Index_tuple pack-expansion mem-initializer): the
+value constructed through this chain must reach the node, and the reference
+returned by operator[] must point at offset 4 of the pair, not 12.
+forward_as_tuple uses C++20 parenthesized aggregate initialization (P0960),
+and a class with a non-default-constructible base has a deleted implicit
+default constructor ([class.default.ctor]/2).
+Fails on develop: CONVERSION ERROR ("ellipsis only allowed as last
+parameter").

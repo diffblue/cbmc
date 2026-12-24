@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp20_vector_erase_if.cpp
+--cpp20 --unwind 6 --no-unwinding-assertions
+^\[main\.assertion\.1\] line \d+ size is 2 after erase_if removes one element: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^.*invariant violation.*$
+^.*found no match for symbol.*$
+^CONVERSION ERROR$
+dropped the body
+--
+End-to-end: std::erase_if over a populated std::vector (real libstdc++)
+removes the single element equal to 2 from {1,2,3}, leaving size() == 2.
+std::erase_if passes its predicate as std::ref(__pred) to std::__remove_if, so
+the predicate is invoked through reference_wrapper::operator(), a variadic
+member template of a class template whose dependent return type is
+invoke_result_t<T&, _Args...>.  This needs a deduced function parameter pack
+to expand in the dependent return type ([temp.deduct.call]/1,
+[temp.variadic]/9), and a member template's signature to bind the enclosing
+class's template arguments (T in invoke_result<T&, _Args...>), both during
+deduction and during instantiation.  --unwind keeps the test fast.
+Fails on develop: PARSING ERROR in <type_traits>.

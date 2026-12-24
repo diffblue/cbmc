@@ -1,0 +1,11 @@
+KNOWNBUG
+cpp20_coroutine_header.cpp
+--cpp20
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Fails on develop: PARSING ERROR ("parse error before 'constexpr operator
+value_type ('").

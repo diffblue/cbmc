@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp20_single_compound_requirement_with_type_constraint.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ not satisfied for int: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+N5008 [expr.prim.req.compound]/1, [temp.constr.atomic]: `{ t.begin() }
+-> pointer_like;' requires `t.begin()' to be a valid expression whose type
+satisfies pointer_like; for T = int the substitution fails, so
+has_begin<int> is false.  The body of the requires-expression is this
+single compound requirement with a type-constraint, the shape of
+libstdc++'s __member_begin concept behind ranges::begin.  g++ 13 and
+clang++ 18 accept the program.
+Fails on develop: PARSING ERROR at the first static_assert (line 14).

@@ -1,0 +1,11 @@
+KNOWNBUG
+cpp20_concepts_compound_req.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ WrongReturn fails HasIntSize: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+dropped the body
+--
+Fails on develop: PARSING ERROR ("parse error before ') { { c'").

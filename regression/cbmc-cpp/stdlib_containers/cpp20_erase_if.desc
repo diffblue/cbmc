@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp20_erase_if.cpp
+--cpp20 --object-bits 12
+^\[main\.assertion\.\d+\] line \d+ erase_if: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+^.*is unknown.*$
+dropped the body
+--
+C++20 std::erase_if on std::vector<int>: removing the even values from
+{1, 2, 3, 4, 5} leaves three elements. Symex runs the real libstdc++
+std::vector and std::erase_if code, which relies on the member typedef rule of
+[temp.inst]/2 and [dcl.typedef] (see cpp20_vector_empty). The negative
+patterns guard against a vacuous pass caused by a dropped function body.
+Fails on develop: PARSING ERROR in <type_traits>.

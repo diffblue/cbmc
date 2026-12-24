@@ -1,0 +1,15 @@
+KNOWNBUG
+cpp20_concepts_subsumption.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ SignedIntegral subsumes Integral: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+dropped the body
+--
+N5008 [temp.constr.order], [temp.func.order]/6: a function template
+whose constraints subsume another's is more constrained, so
+classify(42) selects the SignedIntegral overload.
+Fails on develop: PARSING ERROR at the concept definition, "parse error
+before '&& __is_signed ( T'".

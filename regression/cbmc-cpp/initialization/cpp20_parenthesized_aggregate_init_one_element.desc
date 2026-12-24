@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp20_parenthesized_aggregate_init_one_element.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ first element: SUCCESS$
+^\[main\.assertion\.2\] line \d+ class template specialization: SUCCESS$
+^\[main\.assertion\.3\] line \d+ copy constructor still preferred: SUCCESS$
+^\[main\.assertion\.4\] line \d+ element of class type: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [dcl.init.general]/16.6.2.2 (C++20, P0960): `point a(4)' initializes
+the aggregate's first element from 4 and value-initializes the others; the
+copy constructor is still preferred for `point c(a)'.  Before C++20 the
+program is ill-formed (the -cpp17 variant).  g++ 13 and clang++ 18 accept
+this program, and it fails only its WRONG assertion.
+Fails on develop: CONVERSION ERROR, "invalid implicit conversion from
+'signed int' to 'struct point'" at `point a(4)' (line 21).

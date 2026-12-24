@@ -1,0 +1,13 @@
+KNOWNBUG
+cpp20_concept_nested_req.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ A has all: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ B missing reference: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Fails on develop: CONVERSION ERROR ("reference must be explicitly
+initialized").

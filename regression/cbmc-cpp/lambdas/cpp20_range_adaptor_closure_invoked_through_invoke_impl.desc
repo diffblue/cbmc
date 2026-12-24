@@ -1,0 +1,25 @@
+KNOWNBUG
+cpp20_range_adaptor_closure_invoked_through_invoke_impl.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ converted: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [range.adaptor.object]/1, [func.require]/1: `a | views::transform(f)'
+calls the range adaptor closure object, which libstdc++ 16 does through
+std::__invoke and __invoke_impl<_Partial<_Transform, ...>>, instantiated
+from _Binder::_S_call in _Partial::operator(); the call of the _Partial
+closure object selects its operator() template.  Inside __invoke, the
+pattern of `typename decltype(_S_test<_Callable, _Args...>(0))::type' names
+only __invoke's own two-element pack and expands to two elements
+([temp.variadic]/8-9).  Only the conversion matters: transform_loop is
+never called.  A smaller reduction of the pack expansion is
+cpp20_call_result_through_pack_in_static_member_template.
+
+Fails on develop: PARSING ERROR in the reduced <ranges> machinery (first
+"parse error before '; namespace __detail {'", line 65).

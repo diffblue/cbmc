@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp20_concepts_overload.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ integral add: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ floating add: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Overload resolution between two function templates with the same signature
+whose requires-clauses (std::integral and std::floating_point from
+<concepts>) leave exactly one viable candidate per argument type (N5008
+[over.match.viable]/3).  Each requires-clause is followed directly by the
+return type `T', as in cpp20_requires_unparenthesized.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits> (the fold
+expression in invoke_result's static_assert).

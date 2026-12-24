@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp20_constraint_substitution_failure.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ unsatisfied constraint, not an error: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.constr.atomic]/3: substituting common_reference_t<int, int>
+into the concept's argument fails (the primary common_reference has no
+::type, as in libc++ when no common reference exists), so
+common_reference_with<int, int> is not satisfied, which is not an error,
+and the unconstrained use() overload is called (g++ and clang++ return 42).
+Fails on develop: PARSING ERROR, reported at the closing brace of main
+(line 50).

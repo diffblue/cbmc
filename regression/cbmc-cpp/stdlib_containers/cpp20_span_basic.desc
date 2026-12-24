@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp20_span_basic.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ span size: SUCCESS$
+^\[main\.assertion\.2\] line \d+ span element: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^.*is unknown.*$
+^CONVERSION ERROR$
+^.*does not uniquely resolve.*$
+dropped the body
+--
+Non-vacuous verification of a populated std::span<int>: both size() and
+element access are checked.  Constructing the span elaborates its iterator,
+whose C++20 iterator_concept alias is only instantiated when used
+([iterator.concepts.general], [temp.inst]/2).  span(pointer, size_type)'s body
+sets _M_ptr = std::to_address(__first); under N5008 [temp.func.order] partial
+ordering __to_address(_Tp*) is more specialized than
+__to_address(const _Ptr&), so to_address returns the supplied pointer.  With
+the MSVC STL (VS 2022 14.44 and VS 2026 14.51) the iterator constructor is
+viable only because a constexpr static data member of class type is const.
+Fails on develop: PARSING ERROR in <type_traits>.

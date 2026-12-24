@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp20_istringstream_string_allocator_delegation.cpp
+--cpp20 --object-bits 12 --unwind 10 --no-unwinding-assertions
+^\[main\.assertion\.1\] line \d+ virtual base constructed: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [class.base.init]/6-7: the target of istringstream's delegating
+constructor is called for the complete object and constructs the virtual base
+basic_ios; called as for a base subobject it would construct no virtual base.
+With the MSVC STL the constructor is a constructor template, not a delegating
+one; there the base basic_istream must be constructed as a base subobject, not
+as a complete object.
+Fails on develop: PARSING ERROR in <type_traits>.

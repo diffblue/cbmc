@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp20_ctad_braced_base_element.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ decltype through auto-return CTAD: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [over.match.class.deduct]/1, [dcl.init.aggr]/2.2: aggregate class
+template argument deduction from a single parenthesized argument that is a
+braced temporary of the base element's type: `closure(takeish{n})' deduces
+closure<takeish> and initializes the base element from the temporary.  The
+deduction is in an auto-returning member function whose return type is
+needed through decltype.  clang++ compiles and runs this program; g++
+rejects the base-element deduction shape.
+Fails on develop: PARSING ERROR, reported at the closing brace of main
+(line 34).

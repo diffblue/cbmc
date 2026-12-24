@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp20_vector_iterator_namespace_typedef.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ namespace-scope vector<int>::iterator typedef elaborated: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+^.*is unknown.*$
+dropped the body
+--
+N5008 [temp.inst]/2, [basic.lookup.qual], [temp.point]: the namespace-scope
+typedef std::vector<int>::iterator iter_t; implicitly instantiates
+vector<int>, which at C++20 elaborates its reverse_iterator member typedef and
+the iterator-concept chain (iterator_traits -> __cpp17_iterator -> copyable /
+movable / swappable -> the std::ranges::swap CPO) for __normal_iterator.  The
+typedef must resolve as it does inside a function body.
+Fails on develop: PARSING ERROR in <type_traits>.

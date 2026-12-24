@@ -1,0 +1,13 @@
+KNOWNBUG
+cpp20_concept_constrained_param.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ add works: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ identity works: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ wrapper works: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+dropped the body
+--
+Fails on develop: PARSING ERROR ("parse error before ') ; } template'").

@@ -1,0 +1,30 @@
+KNOWNBUG
+cpp20_rewritten_comparison_candidates.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ rewritten < from <=>: SUCCESS$
+^\[main\.assertion\.2\] line \d+ other rewritten comparisons: SUCCESS$
+^\[main\.assertion\.3\] line \d+ noexcept of rewritten \(not noexcept here\): SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+static assertion failed
+dropped the body
+--
+N5008 [over.match.oper]/3.4: for `x @ y' with @ relational the candidate
+set includes the rewritten `(x <=> y) @ 0' and reversed `0 @ (y <=> x)';
+for `!=' the rewritten `!(x == y)'; the operator<=> / operator== may be a
+friend or namespace-scope function.  std::three_way_comparable_with, whose
+requires-expression tests `__t < __u', therefore holds for a class with a
+friend <=>.  [expr.unary.noexcept]/2: the operand is potentially-throwing if
+any call in it, at any depth, is -- `noexcept(p < q)' rewritten to
+`(p <=> q) < 0' must see the potentially-throwing <=> under the category's
+noexcept operator<.  Non-vacuous: the last assertion is deliberately wrong
+and must FAIL.
+
+Fails on develop: PARSING ERROR in <type_traits>, reached from <compare>
+(first at integral_constant's 'constexpr operator value_type (').

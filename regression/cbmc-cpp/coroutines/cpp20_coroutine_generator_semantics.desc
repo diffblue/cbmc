@@ -1,0 +1,25 @@
+KNOWNBUG
+cpp20_coroutine_generator_semantics.cpp
+--cpp20 --unwind 4
+^\[main\.assertion\.1\] .* coroutine: SUCCESS$
+^\[main\.assertion\.2\] .* WRONG \(must FAIL\): FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [dcl.fct.def.coroutine], [expr.yield], [coroutine.handle]: count() is
+a coroutine; its first resume() runs to `co_yield 1' and its second to
+`co_yield 2', each storing the value in the promise through yield_value.
+g++ 13 (-fsanitize=address,undefined) and clang++ 18 accept this program,
+and it fails only its WRONG assertion.  It needs the coroutine semantics of
+[dcl.fct.def.coroutine]/5-11 (the replacement body with the promise object,
+the initial and final await expressions, the coroutine state),
+[expr.await]/3-5, [expr.yield]/1 (co_yield e as co_await
+promise.yield_value(e)), [stmt.return.coroutine] and the coroutine_handle
+operations ([coroutine.handle.resumption]).
+
+Fails on develop: PARSING ERROR in <type_traits>, included by <coroutine>
+(first at integral_constant's 'constexpr operator value_type (').

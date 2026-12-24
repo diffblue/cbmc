@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp20_concept_iterator_chain.cpp
+--cpp20
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+dropped the body
+--
+C++20 iterator concepts evaluated over a user-defined class iterator: the
+concept chain random_access_iterator -> bidirectional -> forward -> input ->
+input_or_output_iterator, which descends through semiregular -> copyable ->
+movable -> swappable -> assignable_from and totally_ordered /
+sized_sentinel_for.  This needs the requirement parameters of conjoined
+requires-expressions to be bound ([expr.prim.req.general]/4),
+common_reference over differing reference types, and is_base_of over the
+indirect bases of the iterator tag hierarchy.  int * must also be a
+contiguous_iterator, and a non-incrementable type must not be an iterator.
+Fails on develop: PARSING ERROR in libstdc++'s <type_traits> (the fold
+expression in invoke_result's static_assert).

@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp20_parenthesized_aggregate_element_copy_initialized.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ element copy-initialized: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+A scalar element of a parenthesized aggregate initialization was
+initialized with an explicit cast of its initializer, which applied the
+explicit conversion function of a class operand.
+Fails on develop: PARSING ERROR ("parse error before ') &&
+__is_constructible ('").

@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp20_spec_match_two_phase.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ primary selected \(soft mismatch\): SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.res.general]/1, [temp.dep.candidate]/1: two-phase lookup in a
+partial specialization's pattern.  Ordinary lookup of the dependent call
+to_address(...) finds only declarations before the definition (ADL adds
+instantiation-point candidates, [basic.lookup.argdep]/4, but int has no
+associated namespaces), so the specialization does not match and the primary
+is selected.  Runtime-verified with g++ and clang++ (-std=c++20): the
+assertion holds (value is false).
+Fails on develop: CONVERSION ERROR, "symbol '__p' is unknown" (in
+to_address's trailing return type).

@@ -1,0 +1,28 @@
+KNOWNBUG
+cpp20_concept_disjunction_first_operand_substitution_failure.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ first operand: SUCCESS$
+^\[main\.assertion\.2\] line \d+ second operand: SUCCESS$
+^\[main\.assertion\.3\] line \d+ neither: SUCCESS$
+^\[main\.assertion\.4\] line \d+ failed first operand: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [temp.constr.op]/3: a disjunction is satisfied if either operand is;
+[temp.constr.atomic]/3: an atomic constraint whose substitution fails is not
+satisfied (not an error), so a failing first operand of `||' leaves the
+second operand to decide ([temp.constr.normal]/1).  This is libstdc++ 16's
+views::__adaptor::__adaptor_has_simple_extra_args, which is
+`_Adaptor::_S_has_simple_extra_args || _Adaptor::template
+_S_has_simple_extra_args<_Args...>'; for views::_Take the member is a
+variable template, so the first operand fails, and `arr | views::take(3)'
+depends on the second one.  g++ 13 and clang++ 18 accept this program, and
+it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR at the first use of has_simple in main
+(line 23).

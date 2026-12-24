@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp20_probe_template_lambda.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ lambda with a template parameter list: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+A basic check of a lambda with a template parameter list (N5008
+[expr.prim.lambda.general]).  The last assertion is WRONG and must fail, so
+a pass is not vacuous.
+Fails on develop: PARSING ERROR, reported at the closing brace of main
+(line 9).

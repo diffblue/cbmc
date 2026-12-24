@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp20_builtin_decay_array_and_function-function_type.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ function type: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^PARSING ERROR$
+--
+N5008 [meta.trans.other]: __decay(int(long)), GCC's __decay builtin applied
+to a function type written without a reference, is int (*)(long); the
+operand is a type-id that may be a function type.  See
+cpp20_builtin_decay_array_and_function.  g++ 16 and clang++ 18 accept this
+program, and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR ("parse error before ') ) , int'", line 7).

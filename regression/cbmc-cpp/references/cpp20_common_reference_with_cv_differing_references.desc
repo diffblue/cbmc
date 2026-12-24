@@ -1,0 +1,18 @@
+KNOWNBUG
+cpp20_common_reference_with_cv_differing_references.cpp
+--cpp20
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+common_reference_with<W &, const W &> holds: common_reference_t of two lvalue
+references differing in cv is const W & (N5008 [concept.commonref],
+[meta.trans.other]/3.5).  libstdc++'s COND-RES / __common_ref rest on the
+conditional operator over two lvalues differing in cv yielding an lvalue of
+the cv-combined type ([expr.cond]/4.1).  Reduced from the GCC 16 failure of
+cpp20_concept_conjunction_requires_params.
+Fails on develop: PARSING ERROR in <type_traits>.

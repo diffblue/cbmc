@@ -1,0 +1,25 @@
+KNOWNBUG
+cpp20_views_take_bind_back_forward_not_found-reduced.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ the closure converts: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+Header-free reduction of cpp20_views_take_bind_back_forward_not_found (libc++
+18's views::take(3), whose operator() body must be kept).  The trailing
+return type decltype(__bind_back_t<...>(forward_as_tuple(__args...))) must
+resolve.  N5008 [temp.inst]/4, [basic.def.odr]/3, 8: that decltype selects
+the inherited constructor template of __perfect_forward_impl, whose
+specialization is not odr-used there, so its body (ill-formed for the
+declared tuple<> forward_as_tuple(int) of the reduction) is not instantiated.
+clang++ 18 accepts the program (it uses clang's __make_integer_seq and
+__type_pack_element builtins, which g++ does not have).
+Fails on develop: invariant violation in typecheck_template_parameters
+(declaration.declarators().size() == 1, EXIT=134).

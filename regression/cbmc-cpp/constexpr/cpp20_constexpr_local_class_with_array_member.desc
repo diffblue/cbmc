@@ -1,0 +1,16 @@
+KNOWNBUG
+cpp20_constexpr_local_class_with_array_member.cpp
+--cpp20 --unwind 1 --no-unwinding-assertions
+^\[main.assertion.1\] line \d+ digit: SUCCESS$
+^\[main.assertion.2\] line \d+ other: SUCCESS$
+^\[main.assertion.3\] line \d+ assigned element: SUCCESS$
+^\[main.assertion.4\] line \d+ value-initialized element: SUCCESS$
+^\[main.assertion.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+The two tables are constant-initialized ([basic.start.static]/2) by the
+constexpr evaluator; --unwind 1 would cut the loops if they ran at run time.
+Fails on develop: the assertion "WRONG (must FAIL)" holds.

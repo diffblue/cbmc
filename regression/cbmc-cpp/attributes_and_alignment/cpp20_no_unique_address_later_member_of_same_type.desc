@@ -1,0 +1,26 @@
+KNOWNBUG
+cpp20_no_unique_address_later_member_of_same_type.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ distinct addresses: SUCCESS$
+^\[main\.assertion\.2\] line \d+ e at offset 0: SUCCESS$
+^\[main\.assertion\.3\] line \d+ x at offset 1: SUCCESS$
+^\[main\.assertion\.4\] line \d+ size: SUCCESS$
+^\[main\.assertion\.5\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [intro.object]/10: an empty [[no_unique_address]] member and a later
+member of the same type have distinct addresses.  The expected layout is
+that of g++ 13 and clang++ 18, which allocate in declaration order
+(Itanium C++ ABI 2.4 II.2: "Place D at this offset unless doing so would
+result in two components of the same type having the same offset"): e is
+at offset 0, x moves to offset 1, and sizeof(L) is 8.  Only the distinct
+addresses are required by N5008; which of the two objects gets which
+offset is implementation-defined.
+
+Fails on develop: assertions 'distinct addresses', 'x at offset 1' and
+'size' fail.

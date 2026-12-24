@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp20_requires_empty_pack_expansion.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ constrained callee kept, body converted: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [temp.variadic]/16 + [expr.prim.req.general]/5: in the requirement
+`::new((void*)0) _Tp(my_declval<_Args>()...)' with _Args deduced empty, the
+expansion is empty and the new-expression value-initializes, so the
+constraint is satisfied and _M_apply's call of my_construct_at is valid.
+Reduced from gcc 16's <optional> (_M_apply via std::construct_at).  g++ 13
+and clang++ 18 accept it (the placement-new declaration substitutes for
+<new>).
+
+Fails on develop: PARSING ERROR at the requires-expression of
+my_construct_at (first "parse error before '; } constexpr _Tp'", line 12).

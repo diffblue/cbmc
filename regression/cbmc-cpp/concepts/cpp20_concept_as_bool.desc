@@ -1,0 +1,12 @@
+KNOWNBUG
+cpp20_concept_as_bool.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ int satisfies is_int: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ double does not satisfy is_int: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Fails on develop: PARSING ERROR ("parse error before ') ; template <'").

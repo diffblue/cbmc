@@ -1,0 +1,21 @@
+KNOWNBUG
+cpp20_compound_requirement_return_type.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ absent operator- => false: SUCCESS$
+^\[main\.assertion\.2\] line \d+ present operator- => true: SUCCESS$
+^\[main\.assertion\.3\] line \d+ int => true: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [expr.prim.req.compound]/1: a compound requirement `{ E } -> C;' is
+satisfied when E is a valid expression and C<decltype((E))> is satisfied;
+the concept's body, a trait's `static const bool value', is contextually
+converted to bool ([temp.constr.atomic]/3).  The requirement is false for a
+type without operator- and true for a class with a member operator- and for
+int.  libc++'s incrementable_traits detects difference_type with this shape
+(__has_integral_minus).  g++ and clang++ accept and run this program.
+Fails on develop: PARSING ERROR at
+`bool a = has_integral_minus<no_minus>;' (line 44).

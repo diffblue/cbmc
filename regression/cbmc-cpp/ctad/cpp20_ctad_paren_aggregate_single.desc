@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp20_ctad_paren_aggregate_single.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ ctad in template: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [over.match.class.deduct] + [dcl.init.general]/16.6.2.2: CTAD on an
+aggregate class template with a single parenthesized argument
+(`std::take_view(__n)' inside a function template) deduces take_view<int>;
+with no viable constructor, the argument initializes the single member
+(C++20 parenthesized aggregate initialization).  Reduced from the libc++
+ranges views::take pipe.  Runtime-verified with g++ and clang++.
+
+Fails on develop: CONVERSION ERROR in main, "function call expects function
+or function pointer as argument" for the call of taker.

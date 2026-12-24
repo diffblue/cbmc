@@ -1,0 +1,12 @@
+KNOWNBUG
+cpp20_fold_over_class_pack_in_member.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ mem-init in multi-pack partial spec: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+Runtime-verified with g++ and clang++.
+Fails on develop: PARSING ERROR ("parse error before '... + get <'").

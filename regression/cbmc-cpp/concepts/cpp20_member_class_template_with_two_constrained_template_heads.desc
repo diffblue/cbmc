@@ -1,0 +1,22 @@
+KNOWNBUG
+cpp20_member_class_template_with_two_constrained_template_heads.cpp
+--cpp20
+^\[main\.assertion\.1\] .* both template-heads constrained: SUCCESS$
+^\[main\.assertion\.2\] .* inner requires-expression: SUCCESS$
+^\[main\.assertion\.3\] .* WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+N5008 [temp.mem]/1, [temp.constr.decl]/3: a member class template of a
+constrained class template, defined outside the class, has two
+template-heads, each with a requires-clause; its associated constraints are
+their conjunction.  g++ 13 accepts this program, and it fails only its
+WRONG assertion.  clang++ rejects it (see the comment in
+cpp20_member_class_template_with_two_constrained_template_heads.cpp), so
+there is no clang check for this test.
+Fails on develop: PARSING ERROR at the end of the second out-of-class member
+definition (line 48).

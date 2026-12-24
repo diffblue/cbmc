@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp20_probe_modules.cpp
+--cpp20 cpp20_probe_modules-m.cpp
+^\[main\.assertion\.1\] line \d+ f from the imported module: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+A basic check of C++20 modules (N5008 [module]): cpp20_probe_modules-m.cpp
+is the interface unit of module m, which exports f, and
+cpp20_probe_modules.cpp imports it with `import m;'.  Supporting modules
+needs the translation units in dependency order, with the exported
+declarations of each imported module (or header unit) visible in its
+importers ([module.import]/2-3, [module.reach]), unlike cbmc's model of
+independently preprocessed translation units.  With GCC 16 (g++ -std=c++20
+-fmodules cpp20_probe_modules-m.cpp cpp20_probe_modules.cpp) only the WRONG
+assertion fails.
+Fails on develop: PARSING ERROR in cpp20_probe_modules-m.cpp (line 6).

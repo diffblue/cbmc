@@ -1,0 +1,17 @@
+KNOWNBUG
+cpp20_concepts_named.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ increment: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ negate: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+dropped the body
+--
+Named concept declarations (template<class T> concept X = ...), used as a
+type-constraint and in a requires-clause that is directly followed by the
+declaration's return type (`requires SignedIntegral<T> T negate(T x)'), as
+in cpp20_requires_unparenthesized.
+Fails on develop: PARSING ERROR, reported at the closing brace of main
+(line 27).

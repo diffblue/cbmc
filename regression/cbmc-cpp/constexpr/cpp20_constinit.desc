@@ -1,0 +1,12 @@
+KNOWNBUG
+cpp20_constinit.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ constinit: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+C++20 constinit variables.
+Fails on develop: PARSING ERROR ("parse error before 'int x = 42'").

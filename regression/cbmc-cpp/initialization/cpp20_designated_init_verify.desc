@@ -1,0 +1,15 @@
+KNOWNBUG
+cpp20_designated_init_verify.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ designated a: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ designated c: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ skip b: a: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ skip b: c: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+C++20 designated initializers
+Fails on develop: PARSING ERROR ("parse error before '. a = 1'").

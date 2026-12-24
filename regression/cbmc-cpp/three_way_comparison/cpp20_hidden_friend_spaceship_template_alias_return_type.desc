@@ -1,0 +1,24 @@
+KNOWNBUG
+cpp20_hidden_friend_spaceship_template_alias_return_type.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ a < b: SUCCESS$
+^\[main\.assertion\.2\] line \d+ !\(b < a\): SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+no comparison operator
+--
+N5008 [over.match.oper]/3.4, [class.friend]/5: for a < b the rewritten
+candidates include a hidden friend operator<=> template of the class
+template, whose return type is an alias template over T, the enclosing class
+template's parameter (the shape of libstdc++ 16's __normal_iterator).  T
+stays bound when the friend is found, so there is no "no comparison operator
+for an operand of class type".  With libstdc++ 16, std::string::iterator is a
+random_access_iterator only through this shape, and <format>'s
+_Seq_sink::_M_reserve and _M_span depend on it.  Reduced from that (g++ 16 as
+the validity check).
+Fails on develop: PARSING ERROR in <type_traits>.

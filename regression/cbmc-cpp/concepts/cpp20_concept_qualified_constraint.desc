@@ -1,0 +1,23 @@
+KNOWNBUG
+cpp20_concept_qualified_constraint.cpp
+--cpp20
+^\[main\.assertion\.\d+\] line \d+ member elaborated: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+^.*expected expression, but got type.*$
+^.*member designator index.*out of bounds.*$
+dropped the body
+--
+C++20 qualified concept name as a template type-constraint
+([temp.param]/1, [temp.names]).  A constrained parameter
+`template <ns::Concept T>' (the libstdc++ iter_reference_t shape, where the
+concept lives in a nested namespace) is a type-constraint, not a non-type
+parameter of a qualified type.  The enclosing class is first instantiated
+in a declaration context (the signature of make()) and then
+brace-constructed in main; the class must keep its member.
+
+Fails on develop: invariant violation, "Condition:
+!primary_templates.empty()" (EXIT=134).

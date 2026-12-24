@@ -1,0 +1,29 @@
+KNOWNBUG
+cpp20_builtin_decay_array_and_function.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ cv-qualified: SUCCESS$
+^\[main\.assertion\.2\] line \d+ top-level const: SUCCESS$
+^\[main\.assertion\.3\] line \d+ array: SUCCESS$
+^\[main\.assertion\.4\] line \d+ reference to array: SUCCESS$
+^\[main\.assertion\.5\] line \d+ unknown bound: SUCCESS$
+^\[main\.assertion\.6\] line \d+ function: SUCCESS$
+^\[main\.assertion\.7\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [meta.trans.other] decay: libstdc++ 16 implements std::decay with
+GCC's __decay(T) builtin, which, unlike __remove_cvref, decays an array or
+function type to a pointer (std::__decay_t<int[5]> is int *).  Its operand is
+a type-id that may be a function type written without a reference
+(cpp20_builtin_decay_array_and_function-function_type);
+cpp20_builtin_decay_array_and_function-dependent uses it through an alias
+template and a member typedef.  Found while reducing the libstdc++ 16 ranges
+code (iterator_t of an array inside ranges::__access::__member_begin).
+g++ 16 and clang++ 18 accept this program, and it fails only its WRONG
+assertion (g++ 13 has no __decay).
+Fails on develop: PARSING ERROR in the test's own source (line 10).

@@ -1,0 +1,16 @@
+KNOWNBUG
+cpp20_ranges_pipe_reduced_clang.cpp
+--cpp20 --show-goto-functions
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+Reduction of cpp20_ranges_basic_libcxx (libc++ 18 arr | std::views::take(3)):
+the hidden-friend range | closure operator must be selected (see
+cpp20_constrained_hidden_friend_per_specialization), not the closure | closure
+overload.  Only type-checking matters (the reduced loop does not terminate),
+so the goto program is shown, not verified.  The program uses clang's
+__make_integer_seq builtin; clang++ 18 accepts it, g++ does not.
+Fails on develop: PARSING ERROR in the test's own source (from line 35).

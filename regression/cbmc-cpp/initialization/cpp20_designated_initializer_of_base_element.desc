@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp20_designated_initializer_of_base_element.cpp
+--cpp20
+^\[main\.assertion\.1\] line \d+ designated base element: SUCCESS$
+^\[main\.assertion\.2\] line \d+ two designators: SUCCESS$
+^\[main\.assertion\.3\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [dcl.init.aggr]/3.1, 5: in `D d{{.a = 2}, 4}' the base element A is
+initialized from a designated-initializer-list: a from 2, b from its
+default member initializer, c value-initialized.  The designators select
+the members by name, not by position.  g++ 13 and clang++ 18 accept this
+program, and it fails only its WRONG assertion.
+Fails on develop: PARSING ERROR at `D e{{.a = 1, .c = 3}, 5};' (line 20).
