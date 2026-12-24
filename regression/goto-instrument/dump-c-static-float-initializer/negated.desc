@@ -1,0 +1,16 @@
+CORE
+negated.c
+--dump-c
+^static double q=-0\.25;$
+^static float f=-1\.5f;$
+^static double d=0\.75;$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+=FLOAT
+--
+The operations whose operands are not constants, but fold to constants,
+are folded as well: before, --dump-c printed
+`static double q=FLOAT/(-1.0, 4.0, 0);', as -1.0 is the negation of 1.0.
