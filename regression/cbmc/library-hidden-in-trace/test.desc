@@ -1,0 +1,14 @@
+CORE no-new-smt broken-cprover-smt-backend
+main.c
+--trace
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+^  r=2\.0 
+--
+^  lower=
+^  upper=
+^warning: ignoring
+--
+The model of sqrt is hidden from traces with the label __CPROVER_HIDE;
+it was labelled __CPROVER_hide, which has no effect.

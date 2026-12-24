@@ -617,7 +617,7 @@ float __VERIFIER_nondet_float(void);
 
 float cosf(float x)
 {
-__CPROVER_hide:;
+__CPROVER_HIDE:;
   // gross over-approximation
   float ret=__VERIFIER_nondet_float();
 
@@ -638,7 +638,7 @@ __CPROVER_hide:;
 double __builtin_nan(const char *str)
 {
   // the 'str' argument is not yet used
-__CPROVER_hide:;
+__CPROVER_HIDE:;
   (void)*str;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
@@ -652,7 +652,7 @@ __CPROVER_hide:;
 float __builtin_nanf(const char *str)
 {
   // the 'str' argument is not yet used
-__CPROVER_hide:;
+__CPROVER_HIDE:;
   (void)*str;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
@@ -679,7 +679,7 @@ __CPROVER_hide:;
 
 double nan(const char *str) {
   // the 'str' argument is not yet used
- __CPROVER_hide:;
+__CPROVER_HIDE:;
   (void)*str;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
@@ -692,7 +692,7 @@ double nan(const char *str) {
 
 float nanf(const char *str) {
   // the 'str' argument is not yet used
- __CPROVER_hide:;
+__CPROVER_HIDE:;
   (void)*str;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
@@ -705,7 +705,7 @@ float nanf(const char *str) {
 
 long double nanl(const char *str) {
   // the 'str' argument is not yet used
- __CPROVER_hide:;
+__CPROVER_HIDE:;
   (void)*str;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
@@ -737,7 +737,7 @@ union mixf
 
 float nextUpf(float f)
 {
-__CPROVER_hide:;
+__CPROVER_HIDE:;
   if (__CPROVER_isnanf(f))
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
@@ -790,7 +790,7 @@ union mixd
 
 double nextUp(double d)
 {
-__CPROVER_hide:;
+__CPROVER_HIDE:;
   if (__CPROVER_isnand(d))
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
@@ -842,7 +842,7 @@ union mixl
 
 long double nextUpl(long double d)
 {
-__CPROVER_hide:;
+__CPROVER_HIDE:;
   if(__CPROVER_isnanld(d))
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-div-by-zero"
@@ -902,7 +902,7 @@ extern int __CPROVER_rounding_mode;
 
 float sqrtf(float f)
 {
-__CPROVER_hide:;
+__CPROVER_HIDE:;
 
   if(f < 0.0f)
 #pragma CPROVER check push
@@ -982,7 +982,7 @@ extern int __CPROVER_rounding_mode;
 
 double sqrt(double f)
 {
-__CPROVER_hide:;
+__CPROVER_HIDE:;
 
   if(f < 0.0)
 #pragma CPROVER check push
@@ -1062,7 +1062,7 @@ extern int __CPROVER_rounding_mode;
 
 long double sqrtl(long double f)
 {
-__CPROVER_hide:;
+__CPROVER_HIDE:;
 
   if(f < 0.0l)
 #pragma CPROVER check push
