@@ -31,6 +31,7 @@ ExcludedTests = list(map(lambda s: os.path.join(test_base_dir, s[0], s[1]), [
     ['enum_is_in_range', 'enum_test3-simplified.desc'],
     ['enum_is_in_range', 'format.desc'],
     ['integer-assignments1', 'integer-typecheck.desc'],
+    ['json-ui', 'no_entry_show_goto_functions.desc'],
     ['Linking_file_local_renames', 'gaps.desc'],
     ['Linking_file_local_renames', 'names.desc'],
     ['Linking_file_local_renames', 'skip.desc'],

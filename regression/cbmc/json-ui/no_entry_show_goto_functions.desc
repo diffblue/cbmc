@@ -1,0 +1,11 @@
+CORE
+no_entry.c
+--show-goto-functions
+^EXIT=0$
+^SIGNAL=0$
+^I_am_not_main /\* I_am_not_main \*/$
+--
+no entry point
+^warning: ignoring
+--
+Showing the program does not require an entry point.

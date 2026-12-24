@@ -60,6 +60,7 @@ SRC += analyses/ai/ai.cpp \
        get_goto_model_from_c_test.cpp \
        goto-cc/armcc_cmdline.cpp \
        goto-cc/ms_cl_cmdline.cpp \
+       goto-checker/entry_point/validate_entry_point.cpp \
        goto-checker/properties/property_status.cpp \
        goto-checker/report_util/is_property_less_than.cpp \
        goto-instrument/cover_instrument.cpp \
