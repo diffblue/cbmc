@@ -253,10 +253,12 @@ static bool is_constant_value(const exprt &expr)
 }
 
 /// Replace the floating-point operations and conversions in \p expr whose
-/// rounding modes add_rounding_mode has bound and whose operands are
+/// rounding modes add_rounding_mode has bound and which simplify to
 /// constants by their values.  They are evaluated during translation;
 /// folded, the initializer stays C (goto-instrument --dump-c prints it), as
-/// it was before the rounding modes were bound.
+/// it was before the rounding modes were bound. Their operands need not be
+/// constants: C has no negative literals, so that the operand of
+/// `-1.0 / 3.0` is a negation, and `(double)(1 + 2)` converts a sum.
 /// \param [in,out] expr: the initializer
 /// \param ns: namespace for simplification
 static void fold_float_operations(exprt &expr, const namespacet &ns)
@@ -267,10 +269,7 @@ static void fold_float_operations(exprt &expr, const namespacet &ns)
   for(auto &op : expr.operands())
     fold_float_operations(op, ns);
 
-  if(
-    is_bound_float_operation(expr) &&
-    std::all_of(
-      expr.operands().begin(), expr.operands().end(), is_constant_value))
+  if(is_bound_float_operation(expr))
   {
     exprt value = simplify_expr(expr, ns);
     if(is_constant_value(value))
