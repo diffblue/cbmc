@@ -155,6 +155,16 @@ move negations across other operations. The option
 arithmetic operation or conversion nondeterministic, which covers all
 of these cases as far as the sign is concerned. For WebAssembly, whose
 specification makes this sign nondeterministic, this is the default.
+WebAssembly makes the payload nondeterministic as well: a NaN result is
+the canonical NaN (only the most significant fraction bit set) if all
+NaN operands are canonical, and otherwise any NaN whose most significant
+fraction bit is set; CPROVER models this for `--arch emscripten`.
+CPROVER chooses the nondeterministic sign and payload once per
+expression rather than once per evaluation: two evaluations of the same
+operation on the same operand values (for example, of `x + y` twice,
+with no assignment to `x` or `y` in between) yield the same NaN,
+although WebAssembly allows them to differ. The same applies to the
+sign with `--nan-with-nondet-sign`.
 
 A NaN result that propagates a NaN operand keeps its sign and payload,
 and quiets it if it is signalling by setting the most significant

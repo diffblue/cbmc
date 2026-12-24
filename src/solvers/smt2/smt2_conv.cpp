@@ -1258,14 +1258,14 @@ void smt2_convt::convert_floatbv(const exprt &expr)
     convert_expr(op);
   }
 
-  const auto NaN_sign = NaN_sign_constants.find(expr);
-  if(NaN_sign != NaN_sign_constants.end())
-    out << ' ' << NaN_sign->second;
+  const auto nondet_NaN = nondet_NaN_constants.find(expr);
+  if(nondet_NaN != nondet_NaN_constants.end())
+    out << ' ' << nondet_NaN->second;
   else
   {
     INVARIANT(
-      !float_bvt::has_nondet_NaN_sign(expr),
-      "find_symbols declares the sign of a NaN result");
+      !float_bvt::has_nondet_NaN(expr),
+      "find_symbols declares the nondeterministic NaN result");
   }
 
   out << ')';
@@ -6290,11 +6290,14 @@ void smt2_convt::find_symbols(const exprt &expr)
              to_multi_ary_expr(expr).op0().type().id() == ID_floatbv)))
   // clang-format on
   {
-    // With --nan-with-nondet-sign, the function that models the operation
-    // takes the sign of a NaN result as a further argument, which is a
-    // constant declared for each operation, see convert_floatbv.
-    const bool nondet_NaN_sign = float_bvt::has_nondet_NaN_sign(expr);
-    const std::string NaN_sign_parameter = "NaN_sign";
+    // With --nan-with-nondet-sign or WebAssembly, the function that models
+    // the operation takes the bits of a nondeterministic NaN result as a
+    // further argument, which is a constant declared for each operation, see
+    // convert_floatbv.
+    std::optional<bv_typet> nondet_NaN_type;
+    if(float_bvt::has_nondet_NaN(expr))
+      nondet_NaN_type = bv_typet{to_bitvector_type(expr.type()).get_width()};
+    const std::string nondet_NaN_parameter = "nondet_NaN";
 
     irep_idt function =
       convert_identifier("float_bv." + expr.id_string() + floatbv_suffix(expr));
@@ -6315,8 +6318,12 @@ void smt2_convt::find_symbols(const exprt &expr)
         out << ')';
       }
 
-      if(nondet_NaN_sign)
-        out << " (" << NaN_sign_parameter << " Bool)";
+      if(nondet_NaN_type.has_value())
+      {
+        out << " (" << nondet_NaN_parameter << ' ';
+        convert_type(*nondet_NaN_type);
+        out << ')';
+      }
 
       out << ") ";
       convert_type(expr.type()); // return type
@@ -6327,10 +6334,10 @@ void smt2_convt::find_symbols(const exprt &expr)
         tmp1.operands()[i]=
           smt2_symbolt("op"+std::to_string(i), tmp1.operands()[i].type());
 
-      exprt tmp2 =
-        nondet_NaN_sign
-          ? float_bvt{smt2_symbolt{NaN_sign_parameter, bool_typet{}}}(tmp1)
-          : float_bv(tmp1);
+      exprt tmp2 = nondet_NaN_type.has_value()
+                     ? float_bvt{smt2_symbolt{
+                         nondet_NaN_parameter, *nondet_NaN_type}}(tmp1)
+                     : float_bv(tmp1);
       tmp2=letify(tmp2);
       CHECK_RETURN(!tmp2.is_nil());
 
@@ -6340,13 +6347,13 @@ void smt2_convt::find_symbols(const exprt &expr)
     }
 
     if(
-      nondet_NaN_sign &&
-      NaN_sign_constants.find(expr) == NaN_sign_constants.end())
+      nondet_NaN_type.has_value() &&
+      nondet_NaN_constants.find(expr) == nondet_NaN_constants.end())
     {
       // The constant is declared at the top level, and therefore cannot
-      // stand for the sign of a NaN result that depends on a variable that a
-      // quantifier binds: one constant for all values of that variable would
-      // exclude behaviours.
+      // stand for a NaN result that depends on a variable that a quantifier
+      // binds: one constant for all values of that variable would exclude
+      // behaviours.
       const bool depends_on_bound_variable = has_subexpr(
         expr,
         [this](const exprt &e)
@@ -6360,14 +6367,16 @@ void smt2_convt::find_symbols(const exprt &expr)
       if(depends_on_bound_variable)
       {
         throw unsupported_operation_exceptiont(
-          "a nondeterministic sign of a NaN result that depends on a "
-          "quantified variable is not supported");
+          "a nondeterministic NaN result that depends on a quantified "
+          "variable is not supported");
       }
 
       const irep_idt id =
-        "float_bv.NaN_sign." + std::to_string(NaN_sign_constants.size());
-      out << "(declare-fun " << id << " () Bool)\n";
-      NaN_sign_constants[expr] = id;
+        "float_bv.nondet_NaN." + std::to_string(nondet_NaN_constants.size());
+      out << "(declare-fun " << id << " () ";
+      convert_type(*nondet_NaN_type);
+      out << ")\n";
+      nondet_NaN_constants[expr] = id;
     }
   }
   else if(

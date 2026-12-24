@@ -94,6 +94,9 @@ bvt float_utilst::NaN_result(
   std::initializer_list<NaN_operandt> operands,
   literalt is_default_NaN)
 {
+  if(config.ansi_c.NaN_payload_is_nondet)
+    return nondet_NaN_result(operands);
+
   const bvt default_NaN = bv_utils.build_constant(
     ieee_float_valuet::default_NaN(spec).pack(), spec.width());
   bvt result = default_NaN;
@@ -132,6 +135,30 @@ bvt float_utilst::NaN_result(
   if(config.ansi_c.NaN_sign_is_nondet)
     result.back() = prop.new_variable();
 
+  return result;
+}
+
+bvt float_utilst::nondet_NaN_result(
+  std::initializer_list<NaN_operandt> operands)
+{
+  // whether the payloads of all NaN operands are canonical
+  bvt canonical_or_not_NaN;
+  for(const auto &operand : operands)
+  {
+    const bvt fraction(
+      operand.value.begin(), operand.value.begin() + operand.spec.f);
+    const bvt others(fraction.begin(), fraction.end() - 1);
+    const literalt is_canonical = prop.land(fraction.back(), !prop.lor(others));
+    canonical_or_not_NaN.push_back(prop.lor(!operand.is_NaN, is_canonical));
+  }
+  const literalt all_canonical = prop.land(canonical_or_not_NaN);
+
+  // the canonical NaN, or an arithmetic NaN: the most significant fraction
+  // bit is set, and the others are nondeterministic
+  bvt result(spec.width(), const_literal(true));
+  for(std::size_t i = 0; i + 1 < spec.f; ++i)
+    result[i] = prop.land(!all_canonical, prop.new_variable());
+  result.back() = prop.new_variable();
   return result;
 }
 

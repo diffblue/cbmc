@@ -89,8 +89,9 @@ propagated_NaN(const ieee_float_valuet &operand, const ieee_float_spect &spec)
 /// configt::ansi_ct::NaN_operand_precedence chooses, quieted and converted
 /// to \p spec (see propagated_NaN), and the default NaN otherwise. The
 /// solver encodings (float_utilst::NaN_result, float_bvt::NaN_result)
-/// implement the same rule. With NaN_sign_is_nondet, the sign is not
-/// determined; the result of this function then is only a placeholder, and
+/// implement the same rule. With NaN_sign_is_nondet or NaN_payload_is_nondet
+/// (configt::ansi_ct::NaN_result_is_nondet), the result is not determined;
+/// this function then returns one of the possible results, and
 /// simplify_exprt does not fold operations whose result is a NaN.
 /// \param operands: the operands of the operation, in order (none for an
 ///   invalid operation without NaN operands)

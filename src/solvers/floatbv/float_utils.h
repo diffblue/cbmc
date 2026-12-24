@@ -253,7 +253,8 @@ protected:
   /// operand is a NaN, the NaN operand that
   /// configt::ansi_ct::NaN_operand_precedence chooses, quieted and in the
   /// format \ref spec (\ref propagated_NaN), and the default NaN if not;
-  /// with NaN_sign_is_nondet, its sign is a fresh variable. Constant
+  /// with NaN_sign_is_nondet, its sign is a fresh variable, and with
+  /// NaN_payload_is_nondet, the result is \ref nondet_NaN_result. Constant
   /// folding (ieee_floatt) implements the same rule.
   /// \param operands: the operands of the operation, in order
   /// \param is_default_NaN: a condition under which the result is the
@@ -263,6 +264,13 @@ protected:
   bvt NaN_result(
     std::initializer_list<NaN_operandt> operands,
     literalt is_default_NaN = const_literal(false));
+
+  /// \param operands: the operands of the operation
+  /// \return a NaN result in the format \ref spec with a nondeterministic
+  ///   sign and payload, as configt::ansi_ct::NaN_payload_is_nondet
+  ///   describes: the canonical NaN if all NaN operands are canonical, and
+  ///   an arithmetic NaN otherwise
+  bvt nondet_NaN_result(std::initializer_list<NaN_operandt> operands);
 
   unbiased_floatt unpack(const bvt &);
   biased_floatt bias(const unbiased_floatt &);

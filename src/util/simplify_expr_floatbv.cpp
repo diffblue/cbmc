@@ -158,8 +158,8 @@ simplify_exprt::resultt<> simplify_exprt::simplify_floatbv_round_to_integral(
 
     const ieee_floatt result = op_value.round_to_integral();
 
-    // with --nan-with-nondet-sign, no constant represents a NaN result
-    if(result.is_NaN() && config.ansi_c.NaN_sign_is_nondet)
+    // no constant represents a nondeterministic NaN result
+    if(result.is_NaN() && config.ansi_c.NaN_result_is_nondet())
       return unchanged(expr);
 
     return result.to_expr();
@@ -230,8 +230,8 @@ simplify_exprt::simplify_floatbv_typecast(const floatbv_typecast_exprt &expr)
           result.change_spec(
             ieee_float_spect(to_floatbv_type(dest_type)));
 
-          // with --nan-with-nondet-sign, no constant represents a NaN result
-          if(result.is_NaN() && config.ansi_c.NaN_sign_is_nondet)
+          // no constant represents a nondeterministic NaN result
+          if(result.is_NaN() && config.ansi_c.NaN_result_is_nondet())
             return unchanged(expr);
 
           return result.to_expr();
@@ -315,7 +315,7 @@ simplify_exprt::simplify_floatbv_typecast(const floatbv_typecast_exprt &expr)
 ///   to encode.
 static std::optional<exprt> division_by_one(const exprt &x)
 {
-  if(config.ansi_c.NaN_sign_is_nondet)
+  if(config.ansi_c.NaN_result_is_nondet())
     return {};
 
   const floatbv_typet &type = to_floatbv_type(x.type());
@@ -408,8 +408,8 @@ simplify_exprt::simplify_floatbv_op(const ieee_float_op_exprt &expr)
       else
         UNREACHABLE;
 
-      // with --nan-with-nondet-sign, no constant represents a NaN result
-      if(result.is_NaN() && config.ansi_c.NaN_sign_is_nondet)
+      // no constant represents a nondeterministic NaN result
+      if(result.is_NaN() && config.ansi_c.NaN_result_is_nondet())
         return unchanged(expr);
 
       return result.to_expr();

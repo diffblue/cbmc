@@ -981,12 +981,14 @@ void configt::ansi_ct::set_arch_spec_emscripten()
   char_is_unsigned = false;
   NULL_is_zero = true;
 
-  // WebAssembly makes the sign of a NaN result nondeterministic (WebAssembly
-  // specification, Numerics, "NaN Propagation"; only its deterministic
-  // profile always returns the positive canonical NaN), as
-  // --nan-with-nondet-sign does for other architectures. The other members
-  // are not used then.
+  // WebAssembly makes the sign of a NaN result nondeterministic, as
+  // --nan-with-nondet-sign does for other architectures, and its payload:
+  // the canonical NaN if all NaN operands are canonical, and any arithmetic
+  // NaN otherwise (WebAssembly specification, Numerics, "NaN Propagation";
+  // only its deterministic profile always returns the positive canonical
+  // NaN). The other members are not used then.
   NaN_sign_is_nondet = true;
+  NaN_payload_is_nondet = true;
   NaN_operand_propagates = true;
   default_NaN_pattern = 0b01000000;
   signalling_NaN_bit_is_one = false;
@@ -1098,8 +1100,9 @@ void configt::set_arch(const irep_idt &arch)
 {
   ansi_c.arch=arch;
   ansi_c.arch_defines.clear();
-  // the architecture may set it as well
+  // the architecture may set these as well
   ansi_c.NaN_sign_is_nondet = ansi_c.NaN_sign_is_nondet_requested;
+  ansi_c.NaN_payload_is_nondet = false;
 
   if(arch=="none")
   {

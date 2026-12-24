@@ -224,15 +224,25 @@ TEST_CASE("Sign of NaN results by architecture", "[core][util]")
     REQUIRE_FALSE(config.ansi_c.NaN_sign_is_nondet);
   }
 
-  SECTION("WebAssembly: the sign is nondeterministic")
+  SECTION("WebAssembly: the sign and the payload are nondeterministic")
   {
     set_config({"--arch", "emscripten", "--os", "linux"});
     REQUIRE(config.ansi_c.NaN_sign_is_nondet);
+    REQUIRE(config.ansi_c.NaN_payload_is_nondet);
     REQUIRE_FALSE(config.ansi_c.NaN_sign_is_nondet_requested);
     config.set_arch("x86_64");
     REQUIRE_FALSE(config.ansi_c.NaN_sign_is_nondet);
+    REQUIRE_FALSE(config.ansi_c.NaN_payload_is_nondet);
     config.set_arch("emscripten");
     REQUIRE(config.ansi_c.NaN_sign_is_nondet);
+    REQUIRE(config.ansi_c.NaN_payload_is_nondet);
+  }
+
+  SECTION("--nan-with-nondet-sign does not make the payload nondeterministic")
+  {
+    set_config({"--arch", "x86_64", "--os", "linux", "--nan-with-nondet-sign"});
+    REQUIRE(config.ansi_c.NaN_result_is_nondet());
+    REQUIRE_FALSE(config.ansi_c.NaN_payload_is_nondet);
   }
 
   config.set(cmdlinet{});

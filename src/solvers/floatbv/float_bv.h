@@ -22,21 +22,22 @@ class float_bvt
 public:
   float_bvt() = default;
 
-  /// \param nondet_NaN_sign: a Boolean expression to use as the sign of NaN
-  ///   results when that sign is nondeterministic
-  ///   (configt::ansi_ct::NaN_sign_is_nondet), rather than a fresh
+  /// \param nondet_NaN: a bit-vector expression of the width of the result
+  ///   whose sign bit (and, with configt::ansi_ct::NaN_payload_is_nondet,
+  ///   fraction bits other than the most significant one) to use for NaN
+  ///   results when these are nondeterministic
+  ///   (configt::ansi_ct::NaN_result_is_nondet), rather than a fresh
   ///   nondet_symbol_exprt for each operation. Each conversion uses it for
-  ///   one operation only, see \ref has_nondet_NaN_sign.
-  explicit float_bvt(exprt nondet_NaN_sign)
-    : nondet_NaN_sign(std::move(nondet_NaN_sign))
+  ///   one operation only, see \ref has_nondet_NaN.
+  explicit float_bvt(exprt nondet_NaN) : nondet_NaN(std::move(nondet_NaN))
   {
   }
 
   /// \return true iff converting \p expr (without converting its operands)
-  ///   introduces a nondeterministic sign of a NaN result, i.e., iff
-  ///   configt::ansi_ct::NaN_sign_is_nondet holds and \p expr is an
+  ///   introduces a nondeterministic NaN result, i.e., iff
+  ///   configt::ansi_ct::NaN_result_is_nondet holds and \p expr is an
   ///   arithmetic operation or a conversion between floating-point types
-  static bool has_nondet_NaN_sign(const exprt &expr);
+  static bool has_nondet_NaN(const exprt &expr);
 
   exprt operator()(const exprt &src) const
   {
@@ -138,7 +139,12 @@ public:
   relation(const exprt &, relt rel, const exprt &, const ieee_float_spect &);
 
 private:
-  std::optional<exprt> nondet_NaN_sign;
+  std::optional<exprt> nondet_NaN;
+
+  /// \param spec: the format of a NaN result
+  /// \return \ref nondet_NaN, or a fresh nondet_symbol_exprt of the width
+  ///   of \p spec, whose bits make up a nondeterministic NaN result
+  exprt nondet_NaN_bits(const ieee_float_spect &spec) const;
 
   /// An operand of an operation, with the properties that a NaN result
   /// depends on, see \ref NaN_result
@@ -173,8 +179,9 @@ private:
   /// in configt::ansi_ct: if NaN_operand_propagates holds and an operand is a
   /// NaN, the NaN operand that configt::ansi_ct::NaN_operand_precedence
   /// chooses, quieted and in the format \p spec (\ref propagated_NaN), and
-  /// the default NaN if not; with NaN_sign_is_nondet, its sign is
-  /// \ref nondet_NaN_sign or a fresh nondet_symbol_exprt. This mirrors
+  /// the default NaN if not; with NaN_sign_is_nondet, its sign is that of
+  /// \ref nondet_NaN_bits, and with NaN_payload_is_nondet, so is the
+  /// payload of an arithmetic NaN result. This mirrors
   /// float_utilst::NaN_result.
   /// \param operands: the operands of the operation, in order
   /// \param spec: the format of the result

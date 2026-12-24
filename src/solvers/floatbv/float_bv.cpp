@@ -21,9 +21,9 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <string>
 #include <vector>
 
-bool float_bvt::has_nondet_NaN_sign(const exprt &expr)
+bool float_bvt::has_nondet_NaN(const exprt &expr)
 {
-  if(!config.ansi_c.NaN_sign_is_nondet)
+  if(!config.ansi_c.NaN_result_is_nondet())
     return false;
 
   if(expr.id() == ID_floatbv_typecast)
@@ -128,11 +128,61 @@ exprt float_bvt::propagated_NaN(
     spec.to_type()};
 }
 
+exprt float_bvt::nondet_NaN_bits(const ieee_float_spect &spec) const
+{
+  if(nondet_NaN.has_value())
+  {
+    PRECONDITION(
+      to_bitvector_type(nondet_NaN->type()).get_width() == spec.width());
+    return *nondet_NaN;
+  }
+
+  static std::size_t nondet_NaN_counter = 0;
+  return nondet_symbol_exprt{
+    "float_bv::nondet_NaN" + std::to_string(nondet_NaN_counter++),
+    bv_typet{spec.width()}};
+}
+
 exprt float_bvt::NaN_result(
   std::initializer_list<NaN_operandt> operands,
   const ieee_float_spect &spec,
   const exprt &is_default_NaN) const
 {
+  if(config.ansi_c.NaN_payload_is_nondet)
+  {
+    // the canonical NaN if all NaN operands are canonical, and an arithmetic
+    // NaN otherwise (see configt::ansi_ct::NaN_payload_is_nondet)
+    exprt::operandst canonical_or_not_NaN;
+    for(const auto &operand : operands)
+    {
+      const ieee_float_valuet canonical = ieee_float_valuet::NaN(operand.spec);
+      const unsignedbv_typet fraction_type{operand.spec.f};
+      canonical_or_not_NaN.push_back(or_exprt{
+        not_exprt{operand.is_NaN},
+        equal_exprt{
+          extractbits_exprt{operand.value, 0, fraction_type},
+          from_integer(canonical.get_fraction(), fraction_type)}});
+    }
+    const exprt all_canonical = conjunction(canonical_or_not_NaN);
+
+    const exprt nondet = nondet_NaN_bits(spec);
+    const unsignedbv_typet payload_type{spec.f - 1};
+    exprt::operandst parts{
+      extractbit_exprt{nondet, spec.width() - 1},
+      from_integer(-1, unsignedbv_typet{spec.e}),
+      true_exprt{}};
+    if(spec.f > 1)
+    {
+      parts.push_back(if_exprt{
+        all_canonical,
+        from_integer(0, payload_type),
+        extractbits_exprt{nondet, 0, payload_type}});
+    }
+    return typecast_exprt{
+      concatenation_exprt{std::move(parts), bv_typet{spec.width()}},
+      spec.to_type()};
+  }
+
   const exprt default_NaN = ieee_float_valuet::default_NaN(spec).to_expr();
   exprt result = default_NaN;
 
@@ -170,20 +220,9 @@ exprt float_bvt::NaN_result(
 
   if(config.ansi_c.NaN_sign_is_nondet)
   {
-    exprt sign;
-    if(nondet_NaN_sign.has_value())
-      sign = *nondet_NaN_sign;
-    else
-    {
-      static std::size_t nondet_NaN_sign_counter = 0;
-      sign = nondet_symbol_exprt{
-        "float_bv::nondet_NaN_sign" + std::to_string(nondet_NaN_sign_counter++),
-        bool_typet{}};
-    }
-
     result = typecast_exprt{
       concatenation_exprt{
-        std::move(sign),
+        extractbit_exprt{nondet_NaN_bits(spec), spec.width() - 1},
         extractbits_exprt{result, 0, unsignedbv_typet{spec.width() - 1}},
         bv_typet{spec.width()}},
       spec.to_type()};

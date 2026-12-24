@@ -199,9 +199,13 @@ void bv_refinementt::check_SAT(approximationt &a)
     else
       UNREACHABLE;
 
-    // With --nan-with-nondet-sign, a NaN result may have either sign.
+    // With --nan-with-nondet-sign, a NaN result may have either sign. On
+    // WebAssembly, its payload is nondeterministic as well; constant folding
+    // then gives one of the possible results.
     const bool NaN_sign_is_free =
       result.is_NaN() && config.ansi_c.NaN_sign_is_nondet;
+    const bool NaN_payload_is_free =
+      result.is_NaN() && config.ansi_c.NaN_payload_is_nondet;
     ieee_floatt negated_result = result;
     negated_result.negate();
 
@@ -230,7 +234,9 @@ void bv_refinementt::check_SAT(approximationt &a)
                 << messaget::eom;
 #endif
 
-    if(a.over_state<config_.max_node_refinement)
+    // With a nondeterministic payload, the constraint below would exclude
+    // the other possible results: use the full encoding instead.
+    if(a.over_state < config_.max_node_refinement && !NaN_payload_is_free)
     {
       bvt r;
       float_utilst float_utils(prop);

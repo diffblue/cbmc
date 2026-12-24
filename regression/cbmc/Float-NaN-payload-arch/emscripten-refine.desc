@@ -1,0 +1,47 @@
+CORE broken-cprover-smt-backend no-new-smt
+wasm.c
+--arch emscripten -DNONDET --refine-arithmetic
+^\[main\.assertion\.\d+\] line \d+ cp_plus_1 canonical: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ cp_plus_1 negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ cp_plus_1 positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ cn_times_cp canonical: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ cn_times_cp negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ cn_times_cp positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ 0_div_0 canonical: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 0_div_0 negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ 0_div_0 positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ double_cn canonical: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ qn_plus_1 arithmetic: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ qn_plus_1 canonical: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ qn_plus_1 propagated: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ qn_plus_1 canonical or propagated: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ sp_div_1 arithmetic: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ sp_div_1 canonical: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ sp_div_1 propagated: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ sp_div_1 canonical or propagated: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ cp_minus_qn arithmetic: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ cp_minus_qn canonical: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ cp_minus_qn propagated: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ cp_minus_qn canonical or propagated: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ rint_sp arithmetic: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ rint_sp canonical: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ rint_sp propagated: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ rint_sp canonical or propagated: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ double_qn arithmetic: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ double_qn canonical: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ double_qn propagated: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ double_qn canonical or propagated: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ minus_qn exact: SUCCESS$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+WebAssembly gives a NaN result a nondeterministic sign, and a
+nondeterministic payload with the most significant fraction bit set (an
+arithmetic NaN) unless all NaN operands are canonical (WebAssembly
+specification, Numerics, "NaN Propagation").
+The arithmetic refinement must not constrain such a NaN result to the one
+that constant folding computes; it otherwise proved, e.g., that qn + 1
+propagates the payload of qn.

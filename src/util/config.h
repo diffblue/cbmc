@@ -341,6 +341,27 @@ public:
     /// Whether --nan-with-nondet-sign is given.
     bool NaN_sign_is_nondet_requested = false;
 
+    /// Whether the payload of a NaN result of an arithmetic operation or
+    /// conversion is nondeterministic, as WebAssembly specifies (Numerics,
+    /// "NaN Propagation"): if the payloads of all NaN operands are canonical
+    /// (only the most significant fraction bit is set), which includes the
+    /// case that there are no NaN operands, the result has the canonical
+    /// payload; otherwise, its most significant fraction bit is set, and the
+    /// other fraction bits are nondeterministic (an "arithmetic NaN"). The
+    /// sign is nondeterministic then as well, and the members above that
+    /// choose a NaN result do not apply. configt::set_arch sets it for
+    /// WebAssembly.
+    bool NaN_payload_is_nondet = false;
+
+    /// \return whether a NaN result of an arithmetic operation or
+    ///   conversion is not determined by its operands
+    ///   (\ref NaN_sign_is_nondet or \ref NaN_payload_is_nondet), so that no
+    ///   constant represents it
+    bool NaN_result_is_nondet() const
+    {
+      return NaN_sign_is_nondet || NaN_payload_is_nondet;
+    }
+
     void set_16();
     void set_32();
     void set_64();

@@ -105,8 +105,8 @@ static bool sum_expr(
     auto rm = ieee_floatt::rounding_modet::ROUND_TO_EVEN;
     ieee_floatt f(dest, rm);
     f += ieee_floatt(expr, rm);
-    // with --nan-with-nondet-sign, no constant represents a NaN result
-    if(f.is_NaN() && config.ansi_c.NaN_sign_is_nondet)
+    // no constant represents a nondeterministic NaN result
+    if(f.is_NaN() && config.ansi_c.NaN_result_is_nondet())
       return true;
     dest=f.to_expr();
     return false;
@@ -158,8 +158,8 @@ static bool mul_expr(
     auto rm = ieee_floatt::rounding_modet::ROUND_TO_EVEN;
     ieee_floatt f(to_constant_expr(dest), rm);
     f *= ieee_floatt(to_constant_expr(expr), rm);
-    // with --nan-with-nondet-sign, no constant represents a NaN result
-    if(f.is_NaN() && config.ansi_c.NaN_sign_is_nondet)
+    // no constant represents a nondeterministic NaN result
+    if(f.is_NaN() && config.ansi_c.NaN_result_is_nondet())
       return true;
     dest=f.to_expr();
     return false;

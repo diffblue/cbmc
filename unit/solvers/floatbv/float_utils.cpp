@@ -961,3 +961,79 @@ TEST_CASE(
 
   config.ansi_c = saved;
 }
+
+TEST_CASE(
+  "Nondeterministic NaN results of WebAssembly",
+  "[core][solvers][floatbv][float_utils]")
+{
+  const auto sp = ieee_float_spect::single_precision();
+  const exprt rm_expr =
+    from_integer(ieee_floatt::ROUND_TO_EVEN, signedbv_typet{32});
+  auto value = [&sp](const mp_integer &bits)
+  {
+    ieee_float_valuet v{sp};
+    v.unpack(bits);
+    return v;
+  };
+  const ieee_float_valuet canonical = value(0xFFC00000),
+                          with_payload = value(0xFFC00001),
+                          signalling = value(0x7F800003),
+                          one = value(0x3F800000);
+
+  const auto saved = config.ansi_c;
+  config.ansi_c.NaN_sign_is_nondet = true;
+  config.ansi_c.NaN_payload_is_nondet = true;
+
+  // whether a NaN result of a + b can be \p bits, in the propositional and
+  // the bit-vector encoding, which must agree
+  auto possible = [&](
+                    const ieee_float_valuet &a,
+                    const ieee_float_valuet &b,
+                    const mp_integer &bits)
+  {
+    satcheckt satcheck{null_message_handler};
+    float_utilst float_utils{satcheck, sp.to_type()};
+    float_utils.rounding_mode_bits.set(ieee_floatt::ROUND_TO_EVEN);
+    const bvt result_bv = float_utils.add(
+      float_utils.build_constant(a), float_utils.build_constant(b));
+    const literalt is_bits = bv_utilst{satcheck}.equal(
+      result_bv, bv_utilst{satcheck}.build_constant(bits, sp.width()));
+    const bool encoded =
+      satcheck.prop_solve({is_bits}) == propt::resultt::P_SATISFIABLE;
+
+    satcheckt satcheck2{null_message_handler};
+    boolbvt boolbv{empty_namespace, satcheck2, null_message_handler};
+    // equal_exprt compares the encodings
+    boolbv.set_to_true(equal_exprt{
+      float_bvt{}.add_sub(false, a.to_expr(), b.to_expr(), rm_expr, sp),
+      value(bits).to_expr()});
+    const bool rewritten =
+      boolbv() == decision_proceduret::resultt::D_SATISFIABLE;
+
+    INFO(
+      integer2binary(a.pack(), 32) << " + " << integer2binary(b.pack(), 32)
+                                   << " = " << integer2binary(bits, 32));
+    REQUIRE(encoded == rewritten);
+    return encoded;
+  };
+
+  // canonical NaN operands give the canonical NaN, with either sign
+  REQUIRE(possible(canonical, one, 0x7FC00000));
+  REQUIRE(possible(canonical, one, 0xFFC00000));
+  REQUIRE_FALSE(possible(canonical, one, 0xFFC00001));
+  REQUIRE(possible(one, canonical, 0x7FC00000));
+  REQUIRE_FALSE(possible(canonical, canonical, 0x7FC00004));
+
+  // otherwise, any arithmetic NaN, but no other NaN
+  for(const auto &operand : {with_payload, signalling})
+  {
+    REQUIRE(possible(operand, one, 0x7FC00000));
+    REQUIRE(possible(operand, one, 0xFFC00001));
+    REQUIRE(possible(operand, canonical, 0x7FFFFFFF));
+    REQUIRE(possible(canonical, operand, 0x7FC12345));
+    REQUIRE_FALSE(possible(operand, one, 0x7F800003));
+    REQUIRE_FALSE(possible(operand, one, 0x7F800000));
+  }
+
+  config.ansi_c = saved;
+}
