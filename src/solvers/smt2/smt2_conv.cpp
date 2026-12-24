@@ -2768,23 +2768,23 @@ void smt2_convt::convert_expr(const exprt &expr)
   }
   else if(expr.id() == ID_popcount)
   {
-    convert_expr(simplify_expr(to_popcount_expr(expr).lower(), ns));
+    convert_expr(to_popcount_expr(expr).lower());
   }
   else if(expr.id() == ID_count_leading_zeros)
   {
-    convert_expr(simplify_expr(to_count_leading_zeros_expr(expr).lower(), ns));
+    convert_expr(to_count_leading_zeros_expr(expr).lower());
   }
   else if(expr.id() == ID_count_trailing_zeros)
   {
-    convert_expr(simplify_expr(to_count_trailing_zeros_expr(expr).lower(), ns));
+    convert_expr(to_count_trailing_zeros_expr(expr).lower());
   }
   else if(expr.id() == ID_find_first_set)
   {
-    convert_expr(simplify_expr(to_find_first_set_expr(expr).lower(), ns));
+    convert_expr(to_find_first_set_expr(expr).lower());
   }
   else if(expr.id() == ID_bitreverse)
   {
-    convert_expr(simplify_expr(to_bitreverse_expr(expr).lower(), ns));
+    convert_expr(to_bitreverse_expr(expr).lower());
   }
   else if(expr.id() == ID_zero_extend)
   {
