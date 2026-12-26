@@ -174,7 +174,15 @@ void symex_assignt::assign_from_struct(
       : to_struct_type(lhs.type()).components();
   PRECONDITION(rhs.operands().size() == components.size());
 
-  for(const auto &comp_rhs : make_range(components).zip(rhs.operands()))
+  // The operands read the values from before the assignment, also where
+  // they read fields of lhs, which the loop assigns one after another:
+  // rename them to L2 first. Renaming them again leaves them unchanged.
+  exprt::operandst l2_operands;
+  l2_operands.reserve(rhs.operands().size());
+  for(const auto &op : rhs.operands())
+    l2_operands.push_back(state.rename(op, ns).get());
+
+  for(const auto &comp_rhs : make_range(components).zip(l2_operands))
   {
     const auto &comp = comp_rhs.first;
     const exprt lhs_field = state.field_sensitivity.apply(
