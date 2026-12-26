@@ -6,6 +6,7 @@
 #include <util/c_types.h>
 #include <util/config.h>
 #include <util/constructor_of.h>
+#include <util/mathematical_expr.h>
 #include <util/pointer_predicates.h>
 #include <util/std_expr.h>
 
@@ -1761,5 +1762,75 @@ TEST_CASE(
           smt_bit_vector_constant_termt{42, 64},
           smt_bit_vector_constant_termt{1, 64})));
     CHECK(test.convert(assignment) == expected);
+  }
+}
+
+TEST_CASE(
+  "expr to smt conversion for forall quantifier",
+  "[core][smt2_incremental]")
+{
+  auto test = expr_to_smt_conversion_test_environmentt::make(test_archt::i386);
+  const signedbv_typet int_type{32};
+  const symbol_exprt bound{"x", int_type};
+  const exprt predicate = equal_exprt{bound, from_integer(0, int_type)};
+  const forall_exprt forall{bound, predicate};
+  const smt_termt expected = smt_forall_termt{
+    {smt_identifier_termt{"x", smt_bit_vector_sortt{32}}},
+    test.convert(predicate)};
+  CHECK(test.convert(forall) == expected);
+}
+
+TEST_CASE(
+  "expr to smt conversion for exists quantifier",
+  "[core][smt2_incremental]")
+{
+  auto test = expr_to_smt_conversion_test_environmentt::make(test_archt::i386);
+  const signedbv_typet int_type{32};
+  const symbol_exprt bound{"x", int_type};
+  const exprt predicate = equal_exprt{bound, from_integer(0, int_type)};
+  const exists_exprt exists{bound, predicate};
+  const smt_termt expected = smt_exists_termt{
+    {smt_identifier_termt{"x", smt_bit_vector_sortt{32}}},
+    test.convert(predicate)};
+  CHECK(test.convert(exists) == expected);
+}
+
+TEST_CASE(
+  "expr to smt conversion for quantifiers with several or nested binders",
+  "[core][smt2_incremental]")
+{
+  auto test = expr_to_smt_conversion_test_environmentt::make(test_archt::i386);
+  const signedbv_typet int_type{32};
+  const symbol_exprt x{"x", int_type};
+  const symbol_exprt y{"y", int_type};
+  const symbol_exprt b{"b", bool_typet{}};
+  const smt_identifier_termt x_term{"x", smt_bit_vector_sortt{32}};
+  const smt_identifier_termt y_term{"y", smt_bit_vector_sortt{32}};
+  const smt_identifier_termt b_term{"b", smt_bool_sortt{}};
+
+  SECTION("Two bound variables")
+  {
+    const forall_exprt forall{
+      binding_exprt::variablest{x, y}, equal_exprt{x, y}};
+    CHECK(
+      test.convert(forall) ==
+      smt_forall_termt{
+        {x_term, y_term}, smt_core_theoryt::equal(x_term, y_term)});
+  }
+
+  SECTION("Boolean bound variable")
+  {
+    const exists_exprt exists{b, b};
+    CHECK(test.convert(exists) == smt_exists_termt{{b_term}, b_term});
+  }
+
+  SECTION("Nested quantifiers")
+  {
+    const forall_exprt forall{x, exists_exprt{y, equal_exprt{x, y}}};
+    CHECK(
+      test.convert(forall) ==
+      smt_forall_termt{
+        {x_term},
+        smt_exists_termt{{y_term}, smt_core_theoryt::equal(x_term, y_term)}});
   }
 }

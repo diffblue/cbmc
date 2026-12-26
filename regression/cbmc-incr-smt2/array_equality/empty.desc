@@ -1,0 +1,11 @@
+CORE
+empty.c
+--no-bounds-check
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Arrays without any elements are equal. Comparing them must not construct a
+conjunct per element of the outermost dimension, which would exhaust memory.

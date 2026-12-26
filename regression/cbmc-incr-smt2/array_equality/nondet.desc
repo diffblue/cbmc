@@ -1,0 +1,10 @@
+CORE
+nondet.c
+--no-bounds-check
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Arrays with nondeterministic, but equal, elements are equal.
