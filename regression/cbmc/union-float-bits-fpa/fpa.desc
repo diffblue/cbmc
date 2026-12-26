@@ -1,4 +1,4 @@
-CORE smt-backend no-new-smt broken-cprover-smt-backend
+CORE smt-backend no-new-smt
 main.c
 --little-endian --z3 --fpa
 ^EXIT=0$
@@ -7,5 +7,4 @@ main.c
 --
 ^warning: ignoring
 --
-As test.desc, using the FPA theory with datatypes for structs. The
-cprover-smt2 encoding does not use datatypes, see test.desc.
+As test.desc, using the FPA theory with datatypes for structs.
