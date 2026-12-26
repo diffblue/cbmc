@@ -426,8 +426,14 @@ mp_integer bvrep2integer(const irep_idt &src, std::size_t width, bool is_signed)
 {
   if(is_signed)
   {
-    PRECONDITION(width >= 1);
     const auto tmp = string2integer(id2string(src), 16);
+    // (a bit-vector of width 0, such as the type of a zero-width bit-field,
+    // has the single value 0)
+    if(width == 0)
+    {
+      PRECONDITION(tmp == 0);
+      return tmp;
+    }
     const auto p = power(2, width - 1);
     if(tmp >= p)
     {

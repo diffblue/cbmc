@@ -1,0 +1,14 @@
+CORE
+main.c
+
+^\[main\.assertion\.1\] line 20 assertion .*: SUCCESS$
+^\[main\.assertion\.2\] line 21 assertion global\.a == 2: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+Invariant check failed
+--
+Zero-width bit-fields separate the bit-fields around them; the members
+keep their values through initialisation and copies.
