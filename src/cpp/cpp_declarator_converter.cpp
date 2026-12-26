@@ -400,38 +400,32 @@ void cpp_declarator_convertert::get_final_identifier()
 {
   std::string identifier=id2string(base_name);
 
-  // main is always "C" linkage, as a matter of principle
-  if(is_code && base_name == ID_main && scope->prefix.empty())
+  // The name of a function is decorated with its parameter types unless it
+  // is named as in C: a function with C language linkage (N5008 [dcl.link]/1
+  // Note 1: the language linkage determines how the name is represented),
+  // also when it is redeclared without a linkage-specification ([dcl.link]/6:
+  // the redeclaration inherits the language linkage), and main
+  // ([basic.start.main]/3: the linkage of main is implementation-defined;
+  // its type has C++ language linkage, [basic.start.main]/2, and no
+  // implementation decorates its name).  The language linkage is a matter of
+  // names only: every symbol of the translation unit is C++ code (see
+  // convert_new_symbol).
+  const bool is_main = base_name == ID_main && scope->prefix.empty();
+  if(is_code && !is_main && (linkage_spec == ID_auto || linkage_spec == ID_cpp))
   {
-    linkage_spec=ID_C;
-  }
+    // Is there already an `extern "C"' function with the same name
+    // and the same signature?
+    symbol_table_baset::symbolst::const_iterator c_it =
+      cpp_typecheck.symbol_table.symbols.find(identifier);
 
-  if(is_code)
-  {
-    if(linkage_spec==ID_C)
+    if(
+      c_it == cpp_typecheck.symbol_table.symbols.end() ||
+      c_it->second.type.id() != ID_code ||
+      cpp_typecheck.function_identifier(final_type) !=
+        cpp_typecheck.function_identifier(c_it->second.type))
     {
-      // fine as is
-    }
-    else if(linkage_spec==ID_auto ||
-            linkage_spec==ID_cpp)
-    {
-      // Is there already an `extern "C"' function with the same name
-      // and the same signature?
-      symbol_table_baset::symbolst::const_iterator c_it =
-        cpp_typecheck.symbol_table.symbols.find(identifier);
-
-      if(c_it!=cpp_typecheck.symbol_table.symbols.end() &&
-         c_it->second.type.id()==ID_code &&
-         cpp_typecheck.function_identifier(final_type)==
-         cpp_typecheck.function_identifier(c_it->second.type))
-      {
-        // leave as is, no decoration
-      }
-      else
-      {
-        // add C++ decoration
-        identifier+=id2string(cpp_typecheck.function_identifier(final_type));
-      }
+      // add C++ decoration
+      identifier += id2string(cpp_typecheck.function_identifier(final_type));
     }
   }
 
@@ -445,10 +439,14 @@ symbolt &cpp_declarator_convertert::convert_new_symbol(
 {
   irep_idt pretty_name=get_pretty_name();
 
-  symbolt symbol{
-    final_identifier,
-    final_type,
-    linkage_spec == ID_auto ? ID_cpp : linkage_spec};
+  // N5008 [dcl.link]/1: a language linkage determines how a name is
+  // represented (get_final_identifier) and which declarations denote the
+  // same entity ([dcl.link]/6-7); it does not make the entity C code.
+  // Every symbol of a C++ translation unit has mode ID_cpp, main and the
+  // functions and variables with C language linkage included, so that
+  // whatever is keyed on a symbol's mode (the checks of goto_check_c, the
+  // language that prints its expressions) follows C++'s rules.
+  symbolt symbol{final_identifier, final_type, ID_cpp};
   symbol.base_name=base_name;
   symbol.value=declarator.value();
   symbol.location=declarator.name().source_location();

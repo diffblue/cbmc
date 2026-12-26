@@ -1,0 +1,18 @@
+CORE
+c_unit.c
+cpp_unit.cpp --cpp98 --signed-overflow-check
+^\[main\.assertion\.1\] line \d+ C\+\+ definition: SUCCESS$
+^\[main\.assertion\.2\] line \d+ C\+\+ definition called from C: SUCCESS$
+^\[main\.assertion\.3\] line \d+ C definition: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\[c_shift\.overflow\.\d+\] line \d+ arithmetic overflow on signed shl in x << 31: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+^\[cpp_shift\.overflow\.\d+\] .*: FAILURE$
+--
+As test.desc with the languages swapped: goto-cc compiles c_unit.c, and
+cbmc links the goto binary with the C++ source cpp_unit.cpp.
