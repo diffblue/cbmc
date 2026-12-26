@@ -1713,7 +1713,9 @@ void bv_utilst::cond_implies_equal(
   }
   else
   {
-    prop.limplies(cond, equal(a, b));
+    // A back end without clauses must be able to take a constraint directly.
+    PRECONDITION(prop.has_set_to());
+    prop.l_set_to_true(prop.limplies(cond, equal(a, b)));
   }
 
   return;
