@@ -1,0 +1,13 @@
+CORE
+main.c
+
+^\[main.assertion.1\] line 11 c\[1\]\[1\]\[0\] not written: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+The write to d[0] at byte offset n * 30 + 10 into c used to be resolved as
+c[0][1][n * 30], an index past that row, so it was lost and the false
+assertion was reported as holding.
