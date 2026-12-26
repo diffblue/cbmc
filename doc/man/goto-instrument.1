@@ -406,7 +406,10 @@ with static lifetime matching regex \fIr\fR
 .TQ
 \fB\-\-branch\fR \fIf\fR
 instruments a call to \fIf\fR at the beginning,
-the exit, or a branch point, respectively
+the exit, or a branch point, respectively; functions
+without a body, which include the C library functions
+unless \fB\-\-add\-library\fR is given, are not instrumented,
+and neither are the functions given to any of these options
 .TP
 \fB\-\-splice\-call\fR \fIcaller\fR,\fIcallee\fR
 prepends a call to \fIcallee\fR in the body of \fIcaller\fR

@@ -1,0 +1,17 @@
+CORE
+exit-return.c
+--function-exit h
+^\[main\.assertion\.1\] line \d+ f is left once: SUCCESS$
+^\[main\.assertion\.2\] line \d+ f is left once again: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+--function-exit h must call h once each time a function is left. f leaves
+through one of two return statements. Goto conversion follows each return
+statement by a GOTO to END_FUNCTION, so a single call of h before END_FUNCTION
+covers every exit. h was also called before each SET_RETURN_VALUE
+instruction, that is, twice when f returned through a return statement (n
+was 2 after the first call of f and 4 after the second).

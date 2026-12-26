@@ -76,7 +76,8 @@ code_function_callt function_to_call(
 
 void function_enter(
   goto_modelt &goto_model,
-  const irep_idt &id)
+  const irep_idt &id,
+  const std::set<irep_idt> &hooks)
 {
   for(auto &gf_entry : goto_model.goto_functions.function_map)
   {
@@ -84,9 +85,15 @@ void function_enter(
     if(gf_entry.first.starts_with(CPROVER_PREFIX))
       continue;
 
-    // don't instrument the function to be called,
+    // don't instrument the function to be called, or any other hook,
     // or otherwise this will be recursive
-    if(gf_entry.first == id)
+    if(gf_entry.first == id || hooks.find(gf_entry.first) != hooks.end())
+      continue;
+
+    // a function without a body has no entry point to instrument; it must
+    // remain without a body so that cbmc can add a library model for it or
+    // report calls of it
+    if(!gf_entry.second.body_available())
       continue;
 
     // patch in a call to `id' at the entry point
@@ -101,7 +108,8 @@ void function_enter(
 
 void function_exit(
   goto_modelt &goto_model,
-  const irep_idt &id)
+  const irep_idt &id,
+  const std::set<irep_idt> &hooks)
 {
   for(auto &gf_entry : goto_model.goto_functions.function_map)
   {
@@ -109,55 +117,30 @@ void function_exit(
     if(gf_entry.first.starts_with(CPROVER_PREFIX))
       continue;
 
-    // don't instrument the function to be called,
+    // don't instrument the function to be called, or any other hook,
     // or otherwise this will be recursive
-    if(gf_entry.first == id)
+    if(gf_entry.first == id || hooks.find(gf_entry.first) != hooks.end())
       continue;
 
-    // patch in a call to `id' at the exit points
+    // a function without a body has no exit point to instrument, see
+    // function_enter
+    if(!gf_entry.second.body_available())
+      continue;
+
+    // patch in a call to `id' at the exit point
     goto_programt &body = gf_entry.second.body;
 
     // make sure we have END_OF_FUNCTION
-    if(body.instructions.empty() ||
-       !body.instructions.back().is_end_function())
-    {
+    if(!body.instructions.back().is_end_function())
       body.add(goto_programt::make_end_function());
-    }
 
-    Forall_goto_program_instructions(i_it, body)
-    {
-      if(i_it->is_set_return_value())
-      {
-        goto_programt::instructiont call = goto_programt::make_function_call(
-          function_to_call(goto_model.symbol_table, id, gf_entry.first));
-        body.insert_before_swap(i_it, call);
-
-        // move on
-        i_it++;
-      }
-    }
-
-    // exiting without return
-    goto_programt::targett last=body.instructions.end();
-    last--;
-    DATA_INVARIANT(last->is_end_function(), "must be end of function");
-
-    // is there already a return?
-    bool has_set_return_value = false;
-
-    if(last!=body.instructions.begin())
-    {
-      goto_programt::targett before_last=last;
-      --before_last;
-      if(before_last->is_set_return_value())
-        has_set_return_value = true;
-    }
-
-    if(!has_set_return_value)
-    {
-      goto_programt::instructiont call = goto_programt::make_function_call(
-        function_to_call(goto_model.symbol_table, id, gf_entry.first));
-      body.insert_before_swap(last, call);
-    }
+    // Each path that leaves the function reaches END_FUNCTION: a
+    // SET_RETURN_VALUE instruction only sets the return value, and goto
+    // conversion follows it by a jump to END_FUNCTION. A single call before
+    // END_FUNCTION is thus made exactly once whenever the function is left.
+    // insert_before_swap makes the jumps to END_FUNCTION reach the call.
+    goto_programt::instructiont call = goto_programt::make_function_call(
+      function_to_call(goto_model.symbol_table, id, gf_entry.first));
+    body.insert_before_swap(body.get_end_function(), call);
   }
 }

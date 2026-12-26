@@ -1,0 +1,24 @@
+CORE
+enter.c
+--function-enter h
+^\[main\.assertion\.1\] line \d+ main is entered: SUCCESS$
+^\[f\.assertion\.1\] line \d+ f is entered: SUCCESS$
+^\[main\.assertion\.2\] line \d+ returning does not call h: SUCCESS$
+^\[main\.no-body\.k\] line \d+ no body for callee k: FAILURE$
+^\[main\.no-body\.g\] line \d+ no body for callee g: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^Invariant check failed
+^warning: ignoring
+--
+goto-instrument --function-enter h inserts a call of h at the start of every
+function that has a body. g and k are declared but have no body: they are left
+alone, so that their calls remain calls of functions without a body, which
+cbmc reports. Inserting the call into them gave each of them a body consisting
+of that call only, without END_FUNCTION and without an identifier for the
+parameter of g. Both the goto-instrument run that prints the program and cbmc
+then stopped with an invariant failure in local_bitvector_analysist (via
+goto_check_c): "successor outside function" for k, or "identifier  was not
+found" (looked up by is_tracked) for g, whichever function came first.

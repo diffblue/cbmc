@@ -1,0 +1,16 @@
+CORE
+library.c
+--add-library --function-enter h
+^\s+CALL h\(.*"malloc"
+^\[main\.assertion\.1\] line \d+ malloc is not entered: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^Invariant check failed
+no body for callee
+^warning: ignoring
+--
+Control for library.desc: goto-instrument --add-library adds the C library
+models of malloc and free before --function-enter h instruments the program,
+so their bodies call h like those of the program's functions.

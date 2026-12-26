@@ -1,0 +1,18 @@
+CORE
+library.c
+--function-enter h
+^\[main\.assertion\.1\] line \d+ malloc is not entered: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^Invariant check failed
+no body for callee
+^warning: ignoring
+--
+malloc and free have no body when goto-instrument runs, so --function-enter h
+leaves them alone and cbmc adds their C library models afterwards (without a
+call of h). Inserting the call into them gave each of them a body that made
+cbmc stop with an invariant failure, and that body would also have kept cbmc
+from adding the library model. library-add.desc is the control with
+--add-library.

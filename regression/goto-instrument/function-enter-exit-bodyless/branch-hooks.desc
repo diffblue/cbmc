@@ -1,0 +1,21 @@
+CORE
+branch-hooks.c
+--function-enter enter --function-exit leave --branch b _ --unwind 3 --unwinding-assertions
+^\[main\.assertion\.1\] line \d+ f returns 1: SUCCESS$
+^\[main\.assertion\.2\] line \d+ main and f entered: SUCCESS$
+^\[main\.assertion\.3\] line \d+ f left: SUCCESS$
+^\[main\.assertion\.4\] line \d+ one jump in f not taken: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+recursion unwinding assertion
+^Invariant check failed
+^warning: ignoring
+--
+None of the three hooks is instrumented, so that the only conditional jump
+that --branch instruments is the one in f. --function-enter and
+--function-exit used to instrument b and each other's hook, and --branch the
+conditional jumps in enter and leave: enter then called b, which called enter
+when it was entered, without bound. --unwind 3 bounds the recursion should it
+come back, and its unwinding assertion then fails.

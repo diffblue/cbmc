@@ -1,0 +1,18 @@
+CORE
+enter-exit-hooks.c
+--function-enter enter --function-exit leave _ --unwind 3 --unwinding-assertions
+^\[main\.assertion\.1\] line \d+ main and f entered, f left: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+recursion unwinding assertion
+^Invariant check failed
+^warning: ignoring
+--
+Neither hook is instrumented. Each of --function-enter and --function-exit
+used to leave only its own hook alone, and instrumented the other option's
+hook: leave called enter when it was entered, and enter called leave when it
+was left, so that the first call of either recursed without bound. --unwind 3
+bounds the recursion should it come back, and the recursion unwinding
+assertion of enter then fails.
