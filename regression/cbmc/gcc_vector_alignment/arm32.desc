@@ -1,0 +1,11 @@
+CORE
+arm32.i
+--arch armhf --os linux
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+On 32-bit Arm, GCC and Clang align vectors to their size, but to at most 8
+bytes.
