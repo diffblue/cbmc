@@ -1,0 +1,25 @@
+CORE dfcc-only
+offsets.c
+--dfcc main --apply-loop-contracts _ --no-standard-checks
+^EXIT=10$
+^SIGNAL=0$
+^\[main.assertion.1\] .* arr\[2\].a written: FAILURE$
+^\[main.assertion.2\] .* v\[1\].a written: FAILURE$
+^\[main.assertion.3\] .* v\[0\].a not written: SUCCESS$
+^\[main.assertion.4\] .* w\[1\].a written: FAILURE$
+^VERIFICATION FAILED$
+--
+^\[main\.assigns\.\d+\] .*: FAILURE$
+^\[main\.loop_assigns\.\d+\] .*: FAILURE$
+--
+`nondet_fill` only writes the member `a` of what its parameter points to, but
+the arguments point to an element of an array other than the first, or to an
+object after the one that a pointer points to. The alias analysis of the loop
+assigns inference does not track where in an object a pointer points to: it
+takes `&arr[i]` to point to `arr[0]`, and `q + 1` to point where `q` does. A
+member target taken from it would be `arr[0].a` or `q->a`, which are not the
+members written. The writes of the summary are therefore made through the
+arguments themselves: the element `arr[i]`, which the inference widens to the
+whole array as `i` changes in the loop, the element `v[1]`, and the whole
+object that `q + 1` points into. With member targets taken from the alias
+analysis, the first, second and last assertions wrongly hold.

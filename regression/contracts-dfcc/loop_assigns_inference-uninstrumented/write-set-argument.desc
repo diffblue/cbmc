@@ -1,0 +1,21 @@
+CORE dfcc-only
+write-set-argument.c
+--dfcc main --apply-loop-contracts _ --no-standard-checks
+^EXIT=10$
+^SIGNAL=0$
+^\[main.assertion.1\] .* x written through the first parameter: FAILURE$
+^VERIFICATION FAILED$
+--
+--
+When DFCC infers the assigns clause of the loop in `loop`, it has instrumented
+`value` already, so `value` takes the write set as its first parameter, but the
+call in `__VERIFIER_value`, which DFCC does not instrument, has no argument for
+it. The write summary of `__VERIFIER_value` maps the parameters of `value` onto
+the arguments of that call, so it must be computed after the write set
+arguments have been matched to the parameters. Otherwise it maps the write
+through `a`, the second parameter of the instrumented `value`, onto `q`, and the
+loop havocs y instead of x, so that the assertion wrongly holds.
+
+The call of the instrumented `value` from `__VERIFIER_value` gets no write set,
+so the assignment in `value` fails its assigns check; this test does not look
+at that.

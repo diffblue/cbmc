@@ -1,0 +1,15 @@
+CORE dfcc-only
+enforced.c
+--dfcc main --enforce-contract foo --apply-loop-contracts _ --no-standard-checks
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^\[foo\.loop_assigns\.\d+\] .*: FAILURE$
+--
+The assigns clause of `foo` allows the loop to write `s->a` only. The inferred
+assigns clause of the loop must be included in it, and `nondet_fill` writes
+`s->a` only. As `s` is a parameter of `foo` that `foo` does not change, the
+write of the summary of `nondet_fill` at the call is to `(*s).a`. A write to
+the whole object that `s` points to makes the inclusion check of the loop
+fail.
