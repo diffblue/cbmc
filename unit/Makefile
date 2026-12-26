@@ -88,6 +88,7 @@ SRC += analyses/ai/ai.cpp \
        goto-symex/complexity_limiter.cpp \
        goto-symex/expr_skeleton.cpp \
        goto-symex/goto_symex_state.cpp \
+       goto-symex/merge_goto.cpp \
        goto-symex/ssa_equation.cpp \
        goto-symex/is_constant.cpp \
        goto-symex/shadow_memory_util.cpp \
