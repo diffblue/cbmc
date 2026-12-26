@@ -145,27 +145,16 @@ public:
   {
   }
 
+  /// Whether \p target is an assertion of a selected property, or an
+  /// instruction at which symbolic execution adds the assertion of a selected
+  /// property
   virtual bool
-  operator()(const irep_idt &, goto_programt::const_targett target) const
-  {
-    if(!target->is_assert())
-      return false;
-
-    const std::string &p_id =
-      id2string(target->source_location().get_property_id());
-
-    for(std::list<std::string>::const_iterator
-        it=property_ids.begin();
-        it!=property_ids.end();
-        ++it)
-      if(p_id==*it)
-        return true;
-
-    return false;
-  }
+  operator()(const irep_idt &, goto_programt::const_targett target) const;
 
 protected:
   const std::list<std::string> &property_ids;
+
+  bool is_selected(const irep_idt &property_id) const;
 };
 
 #endif // CPROVER_GOTO_INSTRUMENT_FULL_SLICER_CLASS_H

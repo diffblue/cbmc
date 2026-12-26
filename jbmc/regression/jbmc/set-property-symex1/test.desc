@@ -1,0 +1,18 @@
+CORE symex-driven-lazy-loading-expected-failure
+Loop
+--function Loop.f --unwind 5 --property 'java::Loop.f:()V.unwind.0' -cp target/classes
+^\[java::Loop\.f:\(\)V\.unwind\.0\] line 8 unwinding assertion loop 0: FAILURE$
+^\*\* 1 of 1 failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^\[java::Loop\.f:\(\)V\.assertion\.1\]
+^warning: ignoring
+--
+--property selects the unwinding assertion that symbolic execution adds,
+although the goto program does not contain it.  The loop runs ten times, so
+the assertion fails with --unwind 5; the other properties are not selected,
+so they are not checked.  no_body.desc and recursion.desc do the same for the
+other assertions that symbolic execution adds.  With
+--symex-driven-lazy-loading jbmc does not apply --property.

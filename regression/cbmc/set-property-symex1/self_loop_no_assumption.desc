@@ -1,0 +1,13 @@
+CORE
+self_loop.c
+--unwind 5 --no-self-loops-to-assumptions --property main.unwind.0
+^\[main\.unwind\.0\] line 7 unwinding assertion loop 0: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^\[main\.assertion\.1\]
+^warning: ignoring
+--
+With --no-self-loops-to-assumptions symbolic execution unwinds the loop and
+adds its unwinding assertion, which can be selected.

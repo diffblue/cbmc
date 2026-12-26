@@ -1,0 +1,14 @@
+CORE
+show.c
+--show-properties --no-unwinding-assertions
+^Property main\.assertion\.1:$
+^EXIT=0$
+^SIGNAL=0$
+--
+^Property f\.recursion:$
+^Property main\.unwind\.0:$
+^Property main\.no-body\.g:$
+^warning: ignoring
+--
+Without unwinding assertions symbolic execution adds none of these
+assertions, so they are not listed.

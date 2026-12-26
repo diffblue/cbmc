@@ -129,7 +129,9 @@ protected:
   int get_goto_program(
     std::unique_ptr<abstract_goto_modelt> &goto_model,
     const optionst &);
-  bool show_loaded_functions(const abstract_goto_modelt &goto_model);
+  bool show_loaded_functions(
+    const abstract_goto_modelt &goto_model,
+    const optionst &options);
   bool show_loaded_symbols(const abstract_goto_modelt &goto_model);
 
   /// See java_bytecode_languaget::method_context.

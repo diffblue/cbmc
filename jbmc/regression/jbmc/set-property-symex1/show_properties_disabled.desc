@@ -1,0 +1,14 @@
+CORE
+Show
+--function Show.h --show-properties --no-unwinding-assertions -cp target/classes
+^Property java::Show\.h:\(\)V\.assertion\.1:$
+^EXIT=0$
+^SIGNAL=0$
+--
+^Property .*\.recursion:$
+^Property .*\.unwind\.[0-9]+:$
+^Property .*\.no-body\.
+^warning: ignoring
+--
+Without unwinding assertions symbolic execution adds none of these
+assertions, so they are not listed.

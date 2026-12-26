@@ -51,6 +51,8 @@ ExcludedTests = list(map(lambda s: os.path.join(test_base_dir, s[0], s[1]), [
     ['show-loops1', 'test.desc'],
     # this one wants show-properties instead producing a trace
     ['show_properties1', 'test.desc'],
+    ['set-property-symex1', 'show_properties.desc'],
+    ['set-property-symex1', 'show_properties_disabled.desc'],
     # program-only instead of trace
     ['vla1', 'program-only.desc'],
     ['Array_operations4', 'program-only.desc'],

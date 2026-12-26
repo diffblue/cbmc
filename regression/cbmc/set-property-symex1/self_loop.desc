@@ -1,0 +1,14 @@
+CORE
+self_loop.c
+--unwind 5 --property main.unwind.0
+^Reason: property main\.unwind\.0 unknown$
+^EXIT=1$
+^SIGNAL=0$
+--
+^VERIFICATION
+^warning: ignoring
+--
+Symbolic execution replaces the loop by an assumption and adds no unwinding
+assertion for it (see self_loop_no_assumption.desc), so the name is rejected:
+reporting the property as successful would hide that the loop may not
+terminate.

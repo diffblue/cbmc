@@ -9,8 +9,6 @@ Author: Daniel Kroening, kroening@kroening.com
 /// \file
 /// Symbolic Execution of ANSI-C
 
-#include "goto_symex.h"
-
 #include <util/arith_tools.h>
 #include <util/byte_operators.h>
 #include <util/c_types.h>
@@ -20,7 +18,10 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/range.h>
 #include <util/std_code.h>
 
+#include <goto-programs/set_properties.h>
+
 #include "expr_skeleton.h"
+#include "goto_symex.h"
 #include "path_storage.h"
 #include "symex_assign.h"
 
@@ -261,8 +262,8 @@ void goto_symext::symex_function_call_post_clean(
     {
       vcc(
         false_exprt(),
-        id2string(identifier) + ".recursion",
-        "recursion unwinding assertion",
+        recursion_property_id(identifier),
+        recursion_assertion_description(),
         state);
     }
     if(!symex_config.partial_loops)
@@ -294,14 +295,10 @@ void goto_symext::symex_function_call_post_clean(
     // create a fatal assertion
     if(symex_config.unwinding_assertions)
     {
-      const auto &symbol = ns.lookup(identifier);
-      const std::string property_id =
-        id2string(state.source.pc->source_location().get_function()) +
-        ".no-body." + id2string(identifier);
       vcc(
         false_exprt(),
-        property_id,
-        "no body for callee " + id2string(symbol.display_name()),
+        no_body_property_id(*state.source.pc, identifier),
+        no_body_assertion_description(ns.lookup(identifier)),
         state);
     }
 

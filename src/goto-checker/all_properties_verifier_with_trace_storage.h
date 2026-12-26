@@ -35,7 +35,7 @@ public:
       incremental_goto_checker(options, ui_message_handler, goto_model),
       traces(incremental_goto_checker.get_namespace())
   {
-    properties = initialize_properties(goto_model);
+    properties = initialize_properties(goto_model, options);
   }
 
   resultt operator()() override

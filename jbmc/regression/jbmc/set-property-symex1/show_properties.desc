@@ -1,0 +1,20 @@
+CORE symex-driven-lazy-loading-expected-failure
+Show
+--function Show.h --show-properties -cp target/classes
+^Property java::Show\.f:\(I\)I\.recursion:$
+^  recursion unwinding assertion$
+^Property java::Show\.h:\(\)V\.unwind\.0:$
+^  file Show\.java line 15 function java::Show\.h:\(\)V
+^  unwinding assertion loop 0$
+^Property java::Show\.h:\(\)V\.no-body\.java::Show\.g:\(\)V:$
+^  no body for callee Show\.g\(\)$
+^Property java::Show\.h:\(\)V\.assertion\.1:$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+--show-properties lists the assertions that symbolic execution may add (and
+that --property accepts), after those of the goto program of the same
+function.  With --symex-driven-lazy-loading jbmc lists only the properties of
+the goto program, of the functions that symbolic execution loaded.

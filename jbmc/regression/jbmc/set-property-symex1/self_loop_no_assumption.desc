@@ -1,0 +1,14 @@
+CORE symex-driven-lazy-loading-expected-failure
+SelfLoop
+--function SelfLoop.f --unwind 5 --no-self-loops-to-assumptions --property 'java::SelfLoop.f:(Z)V.unwind.0' -cp target/classes
+^\[java::SelfLoop\.f:\(Z\)V\.unwind\.0\] line 9 unwinding assertion loop 0: FAILURE$
+^\*\* 1 of 1 failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^\[java::SelfLoop\.f:\(Z\)V\.assertion\.1\]
+^warning: ignoring
+--
+With --no-self-loops-to-assumptions symbolic execution unwinds the loop and
+adds its unwinding assertion, which can be selected.

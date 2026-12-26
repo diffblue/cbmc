@@ -1,0 +1,15 @@
+CORE symex-driven-lazy-loading-expected-failure
+Recursion
+--function Recursion.g --unwind 3 --property 'java::Recursion.f:(I)I.recursion' -cp target/classes
+^\[java::Recursion\.f:\(I\)I\.recursion\] line 9 recursion unwinding assertion: FAILURE$
+^\*\* 1 of 1 failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^\[java::Recursion\.g:\(\)V\.assertion\.1\]
+^warning: ignoring
+--
+--property selects the recursion unwinding assertion that symbolic execution
+adds: f calls itself five times, so the assertion fails with --unwind 3; the
+assertion in g is not selected.
