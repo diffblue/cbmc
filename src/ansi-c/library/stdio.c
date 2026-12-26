@@ -41,6 +41,7 @@ int puts(const char *s)
   __CPROVER_HIDE:;
   __CPROVER_bool error=__VERIFIER_nondet___CPROVER_bool();
   int ret=__VERIFIER_nondet_int();
+  (void)*s;
   __CPROVER_printf("%s\n", s);
   if(error) ret=-1; else __CPROVER_assume(ret>=0);
   return ret;
@@ -1496,6 +1497,57 @@ int __stdio_common_vsscanf(
 
 #endif
 
+/* FUNCTION: __CPROVER_printf_read_arguments */
+
+#ifndef __CPROVER_STDARG_H_INCLUDED
+#  include <stdarg.h>
+#  define __CPROVER_STDARG_H_INCLUDED
+#endif
+
+/// Read the arguments that the conversions of the format \p fmt consume, as
+/// the printf family of functions does (C23 7.23.6.1).  The first character
+/// of the argument of each %s conversion is read, which checks that the
+/// argument is a valid pointer (not null, not freed, within its object).
+/// Only the format is traversed, not the strings themselves, so that the
+/// number of iterations does not depend on the arguments.
+void __CPROVER_printf_read_arguments(const char *fmt, va_list ap)
+{
+__CPROVER_HIDE:;
+  for(const char *p = fmt; *p != 0; ++p)
+  {
+    if(*p != '%')
+      continue;
+    ++p;
+    // flags, field width, precision and length modifiers
+    while(*p != 0)
+    {
+      if(*p == '*')
+        (void)va_arg(ap, int);
+      else if(
+        *p != '-' && *p != '+' && *p != ' ' && *p != '#' && *p != '.' &&
+        *p != 'h' && *p != 'l' && *p != 'j' && *p != 'z' && *p != 't' &&
+        *p != 'L' && (*p < '0' || *p > '9'))
+      {
+        break;
+      }
+      ++p;
+    }
+    if(*p == 0)
+      break;
+    if(*p == 's' && p[-1] != 'l')
+    {
+      const char *s = va_arg(ap, const char *);
+      (void)*s;
+    }
+    else if(*p != '%')
+    {
+      // any other conversion consumes one argument, which is at least as
+      // large as an int after the default argument promotions
+      (void)va_arg(ap, int);
+    }
+  }
+}
+
 /* FUNCTION: printf */
 
 #ifndef __CPROVER_STDIO_H_INCLUDED
@@ -1509,12 +1561,16 @@ int __stdio_common_vsscanf(
 #endif
 
 int __VERIFIER_nondet_int(void);
+void __CPROVER_printf_read_arguments(const char *fmt, va_list ap);
 
 int printf(const char *format, ...)
 {
 __CPROVER_HIDE:;
   int result = __VERIFIER_nondet_int();
   va_list list;
+  va_start(list, format);
+  __CPROVER_printf_read_arguments(format, list);
+  va_end(list);
   va_start(list, format);
   __CPROVER_printf(format, list);
   va_end(list);
@@ -1534,6 +1590,7 @@ __CPROVER_HIDE:;
 #endif
 
 int __VERIFIER_nondet_int(void);
+void __CPROVER_printf_read_arguments(const char *fmt, va_list ap);
 
 int __printf_chk(int flag, const char *format, ...)
 {
@@ -1541,6 +1598,9 @@ __CPROVER_HIDE:;
   (void)flag;
   int result = __VERIFIER_nondet_int();
   va_list list;
+  va_start(list, format);
+  __CPROVER_printf_read_arguments(format, list);
+  va_end(list);
   va_start(list, format);
   __CPROVER_printf(format, list);
   va_end(list);
@@ -1605,6 +1665,7 @@ __CPROVER_HIDE:;
 #endif
 
 int __VERIFIER_nondet_int(void);
+void __CPROVER_printf_read_arguments(const char *fmt, va_list ap);
 
 int vfprintf(FILE *stream, const char *restrict format, va_list arg)
 {
@@ -1622,7 +1683,7 @@ int vfprintf(FILE *stream, const char *restrict format, va_list arg)
   }
 
   (void)*format;
-  (void)arg;
+  __CPROVER_printf_read_arguments(format, arg);
 
 #ifdef __CPROVER_CUSTOM_BITVECTOR_ANALYSIS
   __CPROVER_assert(__CPROVER_get_must(stream, "open"),
