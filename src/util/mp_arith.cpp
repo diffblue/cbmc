@@ -16,9 +16,6 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "arith_tools.h"
 #include "invariant.h"
 
-typedef BigInt::ullong_t ullong_t; // NOLINT(readability/identifiers)
-typedef BigInt::llong_t llong_t; // NOLINT(readability/identifiers)
-
 mp_integer operator>>(const mp_integer &a, const mp_integer &b)
 {
   mp_integer power=::power(2, b);
@@ -247,122 +244,128 @@ mp_integer bitwise_xor(const mp_integer &a, const mp_integer &b)
   return bitwise(a, b, [](bool a, bool b) { return a != b; });
 }
 
-/// arithmetic left shift bitwise operations only make sense on native objects,
-/// hence the largest object size should be the largest available c++ integer
-/// size (currently long long)
+/// \return \p a modulo 2^\p width, in [0, 2^\p width)
+static mp_integer to_unsigned(const mp_integer &a, std::size_t width)
+{
+  const mp_integer modulus = power(2, width);
+  mp_integer result = a % modulus;
+  if(result.is_negative())
+    result += modulus;
+  return result;
+}
+
+/// \return the two's complement value of the \p width-bit pattern
+///   \p a modulo 2^\p width, in [-2^(\p width - 1), 2^(\p width - 1))
+static mp_integer to_signed(const mp_integer &a, std::size_t width)
+{
+  const mp_integer u = to_unsigned(a, width);
+  if(width != 0 && u >= power(2, width - 1))
+    return u - power(2, width);
+  return u;
+}
+
+/// Left shift of the \p true_size-bit pattern of \p a by \p b bits.
+/// \return the shifted pattern as an unsigned number, in
+///   [0, 2^\p true_size); 0 if \p b is at least \p true_size
 mp_integer arith_left_shift(
   const mp_integer &a,
   const mp_integer &b,
   std::size_t true_size)
 {
-  PRECONDITION(a.is_long() && b.is_ulong());
-  PRECONDITION(b <= true_size || a == 0);
+  PRECONDITION(!b.is_negative());
 
-  ullong_t shift=b.to_ulong();
+  if(b >= true_size)
+    return 0;
 
-  llong_t result=a.to_long()<<shift;
-  llong_t mask =
-    true_size < (sizeof(llong_t) * CHAR_BIT) ? (1LL << true_size) - 1 : -1;
-  return result&mask;
+  return to_unsigned(a * power(2, b), true_size);
 }
 
-/// arithmetic right shift (loads sign on MSB) bitwise operations only make
-/// sense on native objects, hence the largest object size should be the largest
-/// available c++ integer size (currently long long)
+/// Arithmetic right shift of the \p true_size-bit pattern of \p a by \p b
+/// bits: the vacated bits are copies of bit \p true_size - 1.
+/// \return the shifted pattern as a two's complement number, in
+///   [-2^(\p true_size - 1), 2^(\p true_size - 1)); 0 or -1 if \p b is at
+///   least \p true_size
 mp_integer arith_right_shift(
   const mp_integer &a,
   const mp_integer &b,
   std::size_t true_size)
 {
-  PRECONDITION(a.is_long() && b.is_ulong());
-  llong_t number=a.to_long();
-  ullong_t shift=b.to_ulong();
-  PRECONDITION(shift <= true_size);
+  PRECONDITION(!b.is_negative());
+  PRECONDITION(true_size != 0);
 
-  const llong_t sign = (1LL << (true_size - 1)) & number;
-  const llong_t pad = (sign == 0) ? 0 : ~((1LL << (true_size - shift)) - 1);
-  llong_t result=(number >> shift)|pad;
-  return result;
+  const mp_integer value = to_signed(a, true_size);
+
+  if(b >= true_size)
+    return value.is_negative() ? -1 : 0;
+
+  // operator>> rounds toward minus infinity
+  return value >> b;
 }
 
-/// logic left shift bitwise operations only make sense on native objects, hence
-/// the largest object size should be the largest available c++ integer size
-/// (currently long long)
+/// Left shift of the \p true_size-bit pattern of \p a by \p b bits.
+/// \return the shifted pattern as a two's complement number, in
+///   [-2^(\p true_size - 1), 2^(\p true_size - 1)); 0 if \p b is at least
+///   \p true_size
 mp_integer logic_left_shift(
   const mp_integer &a,
   const mp_integer &b,
   std::size_t true_size)
 {
-  PRECONDITION(a.is_long() && b.is_ulong());
-  PRECONDITION(b <= true_size || a == 0);
+  PRECONDITION(!b.is_negative());
 
-  ullong_t shift=b.to_ulong();
-  llong_t result=a.to_long()<<shift;
-  if(true_size < (sizeof(llong_t) * CHAR_BIT))
-  {
-    const llong_t sign = (1LL << (true_size - 1)) & result;
-    const llong_t mask = (1LL << true_size) - 1;
-    // Sign-fill out-of-range bits:
-    if(sign==0)
-      result&=mask;
-    else
-      result|=~mask;
-  }
-  return result;
+  if(b >= true_size)
+    return 0;
+
+  return to_signed(a * power(2, b), true_size);
 }
 
-/// logic right shift (loads 0 on MSB) bitwise operations only make sense on
-/// native objects, hence the largest object size should be the largest
-/// available c++ integer size (currently long long)
+/// Logical right shift of the \p true_size-bit pattern of \p a by \p b
+/// bits: the vacated bits are zero.
+/// \return the shifted pattern as an unsigned number, in
+///   [0, 2^\p true_size); 0 if \p b is at least \p true_size
 mp_integer logic_right_shift(
   const mp_integer &a,
   const mp_integer &b,
   std::size_t true_size)
 {
-  PRECONDITION(a.is_long() && b.is_ulong());
-  PRECONDITION(b <= true_size);
+  PRECONDITION(!b.is_negative());
 
-  ullong_t shift = b.to_ulong();
-  ullong_t result=((ullong_t)a.to_long()) >> shift;
-  return result;
+  if(b >= true_size)
+    return 0;
+
+  return to_unsigned(a, true_size) / power(2, b);
 }
 
-/// rotates right (MSB=LSB) bitwise operations only make sense on native
-/// objects, hence the largest object size should be the largest available c++
-/// integer size (currently long long)
+/// Rotation to the right of the \p true_size-bit pattern of \p a by \p b
+/// bits: bit i of the result is bit (i + \p b) mod \p true_size of \p a.
+/// \return the rotated pattern as an unsigned number, in [0, 2^\p true_size)
 mp_integer rotate_right(
   const mp_integer &a,
   const mp_integer &b,
   std::size_t true_size)
 {
-  PRECONDITION(a.is_ulong() && b.is_ulong());
-  PRECONDITION(b <= true_size);
+  PRECONDITION(!b.is_negative());
+  PRECONDITION(true_size != 0);
 
-  ullong_t number=a.to_ulong();
-  ullong_t shift=b.to_ulong();
+  const mp_integer value = to_unsigned(a, true_size);
+  const mp_integer shift = b % true_size;
+  const mp_integer split = power(2, shift);
 
-  ullong_t revShift=true_size-shift;
-  const ullong_t filter = 1ULL << (true_size - 1);
-  ullong_t result=(number >> shift)|((number<<revShift)&filter);
-  return result;
+  // the low `shift` bits move to the top
+  return value / split + (value % split) * power(2, true_size - shift);
 }
 
-/// rotate left (LSB=MSB) bitwise operations only make sense on native objects,
-/// hence the largest object size should be the largest available c++ integer
-/// size (currently long long)
+/// Rotation to the left of the \p true_size-bit pattern of \p a by \p b
+/// bits: bit (i + \p b) mod \p true_size of the result is bit i of \p a.
+/// \return the rotated pattern as an unsigned number, in [0, 2^\p true_size)
 mp_integer rotate_left(
   const mp_integer &a,
   const mp_integer &b,
   std::size_t true_size)
 {
-  PRECONDITION(a.is_ulong() && b.is_ulong());
-  PRECONDITION(b <= true_size);
+  PRECONDITION(!b.is_negative());
+  PRECONDITION(true_size != 0);
 
-  ullong_t number=a.to_ulong();
-  ullong_t shift=b.to_ulong();
-
-  ullong_t revShift=true_size-shift;
-  const ullong_t filter = 1ULL << (true_size - 1);
-  ullong_t result=((number<<shift)&filter)|((number&filter) >> revShift);
-  return result;
+  const mp_integer shift = b % true_size;
+  return rotate_right(a, true_size - shift, true_size);
 }
