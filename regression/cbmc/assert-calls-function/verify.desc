@@ -1,0 +1,11 @@
+CORE
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 21 assertion f\(x\) == x: SUCCESS$
+^\[main\.assertion\.2\] line 22 assertion f\(x\) == x: SUCCESS$
+^\[main\.assertion\.3\] line 23 assertion f\(x\) == x: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
