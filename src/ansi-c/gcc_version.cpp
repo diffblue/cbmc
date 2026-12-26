@@ -16,6 +16,8 @@ Author: Daniel Kroening, 2018
 #include <cctype>
 #include <cstdlib>
 #include <fstream>
+#include <map>
+#include <utility>
 
 /// \return the value of the integer constant \p constant, such as 201703L, or
 ///   0 when it is none, e.g., as it names an undefined macro
@@ -53,6 +55,24 @@ gcc_versiont::cpp_standard(const std::string &cplusplus)
 
 void gcc_versiont::get(const std::string &executable)
 {
+  // Asking the compiler means running it once for the C macros and, for GCC
+  // and Clang, again for the C++ macros. cbmc and goto-cc ask at start-up,
+  // and the C++ front end asks again for each parser and each type checker
+  // it constructs. Which compiler the search path finds does not change
+  // while CBMC runs, so remember the answer for each executable and search
+  // path.
+  // Not thread-safe; no front end asks from more than one thread.
+  static std::map<std::pair<std::string, std::string>, gcc_versiont> known;
+  const char *search_path = std::getenv("PATH");
+  std::pair<std::string, std::string> key{
+    executable, search_path == nullptr ? "" : search_path};
+  const auto known_it = known.find(key);
+  if(known_it != known.end())
+  {
+    *this = known_it->second;
+    return;
+  }
+
   temporary_filet tmp_file_in("goto-gcc.", ".in");
   temporary_filet tmp_file_out("goto-gcc.", ".out");
   temporary_filet tmp_file_err("goto-gcc.", ".err");
@@ -79,8 +99,9 @@ void gcc_versiont::get(const std::string &executable)
     tmp_file_out(),
     tmp_file_err());
 
-  v_major = v_minor = v_patchlevel = 0;
-  flavor = flavort::UNKNOWN;
+  // Start from the defaults, so that the answer stored below does not depend
+  // on what this object held before.
+  *this = gcc_versiont{};
 
   if(result >= 0)
   {
@@ -158,6 +179,8 @@ void gcc_versiont::get(const std::string &executable)
       }
     }
   }
+
+  known.emplace(std::move(key), *this);
 }
 
 bool gcc_versiont::is_at_least(
