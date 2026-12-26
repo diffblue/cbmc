@@ -38,10 +38,11 @@ var searchData=
   ['hexadecimal_5finteger_5fupper_35',['HEXADECIMAL_INTEGER_UPPER',['../classformat__specifiert.html#a98a0fd49290697d17466c32f1b6f031e',1,'format_specifiert']]],
   ['hidden_36',['hidden',['../classgoto__trace__stept.html#aaa1fcce5dbe91f9ed21d4c083802b0ca',1,'goto_trace_stept::hidden'],['../structdefault__trace__stept.html#a98e940e6e405b4b151afdef395d80473',1,'default_trace_stept::hidden'],['../class_s_s_a__stept.html#a876cb6f35e9e0739a225dbeb09fb6b9d',1,'SSA_stept::hidden']]],
   ['hidden_5ffunction_37',['hidden_function',['../classframet.html#a86cb6ae296e8e15f29c3e7eba48283d8',1,'framet']]],
-  ['high_38',['high',['../classmini__bdd__nodet.html#aa8b13f2804f5fc4970a26a2a8f504222',1,'mini_bdd_nodet::high'],['../structmini__bdd__mgrt_1_1reverse__keyt.html#a5c3c5c31f83769bacf9361c144d4f65a',1,'mini_bdd_mgrt::reverse_keyt::high']]],
-  ['history_39',['history',['../classdfcc__wrapper__programt.html#a3ebd40a42c50b6673e180b99b8318640',1,'dfcc_wrapper_programt']]],
-  ['history_5fconstruction_40',['history_construction',['../structreplace__history__parametert.html#a3ff21290cc4f121d1382f18d2184fb4f',1,'replace_history_parametert']]],
-  ['history_5ffactory_41',['history_factory',['../classai__baset.html#af05763ce1227c4221ca97fe6f2b48438',1,'ai_baset']]],
-  ['hits_42',['hits',['../structgoto__program__coverage__recordt_1_1coverage__linet.html#a70b558a382e36060dc266d06cc55d9c9',1,'goto_program_coverage_recordt::coverage_linet']]],
-  ['holes_43',['holes',['../structjava__bytecode__convert__methodt_1_1local__variable__with__holest.html#ac0628029ab69bb27eb0aa26a60f6fc7b',1,'java_bytecode_convert_methodt::local_variable_with_holest::holes'],['../classjava__bytecode__convert__methodt_1_1variablet.html#a20fd5cda783aae9174acd430483a312e',1,'java_bytecode_convert_methodt::variablet::holes']]]
+  ['hidden_5ffunction_5fcall_38',['hidden_function_call',['../classframet.html#a326160a836676f24460df6aa03942e93',1,'framet']]],
+  ['high_39',['high',['../classmini__bdd__nodet.html#aa8b13f2804f5fc4970a26a2a8f504222',1,'mini_bdd_nodet::high'],['../structmini__bdd__mgrt_1_1reverse__keyt.html#a5c3c5c31f83769bacf9361c144d4f65a',1,'mini_bdd_mgrt::reverse_keyt::high']]],
+  ['history_40',['history',['../classdfcc__wrapper__programt.html#a3ebd40a42c50b6673e180b99b8318640',1,'dfcc_wrapper_programt']]],
+  ['history_5fconstruction_41',['history_construction',['../structreplace__history__parametert.html#a3ff21290cc4f121d1382f18d2184fb4f',1,'replace_history_parametert']]],
+  ['history_5ffactory_42',['history_factory',['../classai__baset.html#af05763ce1227c4221ca97fe6f2b48438',1,'ai_baset']]],
+  ['hits_43',['hits',['../structgoto__program__coverage__recordt_1_1coverage__linet.html#a70b558a382e36060dc266d06cc55d9c9',1,'goto_program_coverage_recordt::coverage_linet']]],
+  ['holes_44',['holes',['../structjava__bytecode__convert__methodt_1_1local__variable__with__holest.html#ac0628029ab69bb27eb0aa26a60f6fc7b',1,'java_bytecode_convert_methodt::local_variable_with_holest::holes'],['../classjava__bytecode__convert__methodt_1_1variablet.html#a20fd5cda783aae9174acd430483a312e',1,'java_bytecode_convert_methodt::variablet::holes']]]
 ];

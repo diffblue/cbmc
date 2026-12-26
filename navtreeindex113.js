@@ -1,5 +1,6 @@
 var NAVTREEINDEX113 =
 {
+"goto__convert__side__effect_8cpp_source.html":[6,0,2,1,1,16],
 "goto__diff_8h.html":[6,0,2,12,2],
 "goto__diff_8h_source.html":[6,0,2,12,2],
 "goto__diff__base_8cpp.html":[6,0,2,12,3],
@@ -248,6 +249,5 @@ var NAVTREEINDEX113 =
 "goto__trace_8cpp_source.html":[6,0,2,16,29],
 "goto__trace_8h.html":[6,0,2,16,30],
 "goto__trace_8h.html#a0f39cd3dd4c5fff70ed822c70e3e9d81":[6,0,2,16,30,5],
-"goto__trace_8h.html#a497611a6d8aacf994941a4b76f649f82":[6,0,2,16,30,4],
-"goto__trace_8h.html#a784be5885c95e26d71d29a43c37e8aa2":[6,0,2,16,30,6]
+"goto__trace_8h.html#a497611a6d8aacf994941a4b76f649f82":[6,0,2,16,30,4]
 };

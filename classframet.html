@@ -150,6 +150,9 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a36004e899a58add148064ba09df3e205" id="r_a36004e899a58add148064ba09df3e205"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classexprt.html">exprt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a36004e899a58add148064ba09df3e205">call_lhs</a> = <a class="el" href="classnil__exprt.html">nil_exprt</a>()</td></tr>
 <tr class="memitem:a22792e5fcab1ee072a8609a4c94b67c5" id="r_a22792e5fcab1ee072a8609a4c94b67c5"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="classsymbol__exprt.html">symbol_exprt</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a22792e5fcab1ee072a8609a4c94b67c5">return_value_symbol</a></td></tr>
 <tr class="memitem:a86cb6ae296e8e15f29c3e7eba48283d8" id="r_a86cb6ae296e8e15f29c3e7eba48283d8"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a86cb6ae296e8e15f29c3e7eba48283d8">hidden_function</a> = false</td></tr>
+<tr class="memdesc:a86cb6ae296e8e15f29c3e7eba48283d8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether declarations and assignments executed in this function's body are hidden in traces.  <br /></td></tr>
+<tr class="memitem:a326160a836676f24460df6aa03942e93" id="r_a326160a836676f24460df6aa03942e93"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a326160a836676f24460df6aa03942e93">hidden_function_call</a> = false</td></tr>
+<tr class="memdesc:a326160a836676f24460df6aa03942e93"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the function-call and matching function-return events for this frame are hidden in traces: for a called function, true iff both the caller and the callee are hidden; for the entry point, equal to hidden_function.  <br /></td></tr>
 <tr class="memitem:aabcf1a6853ff6399f474808c8a896e68" id="r_aabcf1a6853ff6399f474808c8a896e68"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structsymex__level1t.html">symex_level1t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aabcf1a6853ff6399f474808c8a896e68">old_level1</a></td></tr>
 <tr class="memitem:ad74a2292b10c330a23684dd42df9ce22" id="r_ad74a2292b10c330a23684dd42df9ce22"><td class="memItemLeft" align="right" valign="top">std::set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad74a2292b10c330a23684dd42df9ce22">local_objects</a></td></tr>
 <tr class="memitem:a0cc2285f647dad3fb57df87f98bf4a29" id="r_a0cc2285f647dad3fb57df87f98bf4a29"><td class="memItemLeft" align="right" valign="top">std::map&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a>, <a class="el" href="classgoto__programt.html#a482e1655ec4a9670ab70f49c0cfb4b09">goto_programt::targett</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0cc2285f647dad3fb57df87f98bf4a29">catch_map</a></td></tr>
@@ -244,7 +247,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="frame_8h_source.html#l00079">79</a> of file <a class="el" href="frame_8h_source.html">frame.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="frame_8h_source.html#l00089">89</a> of file <a class="el" href="frame_8h_source.html">frame.h</a>.</p>
 
 </div>
 </div>
@@ -346,7 +349,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="frame_8h_source.html#l00075">75</a> of file <a class="el" href="frame_8h_source.html">frame.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="frame_8h_source.html#l00085">85</a> of file <a class="el" href="frame_8h_source.html">frame.h</a>.</p>
 
 </div>
 </div>
@@ -426,7 +429,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="frame_8h_source.html#l00047">47</a> of file <a class="el" href="frame_8h_source.html">frame.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="frame_8h_source.html#l00057">57</a> of file <a class="el" href="frame_8h_source.html">frame.h</a>.</p>
 
 </div>
 </div>
@@ -506,7 +509,29 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="frame_8h_source.html#l00040">40</a> of file <a class="el" href="frame_8h_source.html">frame.h</a>.</p>
+<p>Whether declarations and assignments executed in this function's body are hidden in traces. </p>
+<p>Set from <a class="el" href="classgoto__functiont.html#a43317f2a95526fe514abaa192758c0a2">goto_functiont::is_hidden()</a> (e.g. because of a __CPROVER_HIDE label or a call to make_hidden()). </p>
+
+<p class="definition">Definition at line <a class="el" href="frame_8h_source.html#l00043">43</a> of file <a class="el" href="frame_8h_source.html">frame.h</a>.</p>
+
+</div>
+</div>
+<a id="a326160a836676f24460df6aa03942e93" name="a326160a836676f24460df6aa03942e93"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a326160a836676f24460df6aa03942e93">&#9670;&#160;</a></span>hidden_function_call</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool framet::hidden_function_call = false</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Whether the function-call and matching function-return events for this frame are hidden in traces: for a called function, true iff both the caller and the callee are hidden; for the entry point, equal to hidden_function. </p>
+<p>Kept separate from hidden_function so that a hidden function's body stays hidden while its call/return boundary is visible from a visible caller. </p>
+
+<p class="definition">Definition at line <a class="el" href="frame_8h_source.html#l00050">50</a> of file <a class="el" href="frame_8h_source.html">frame.h</a>.</p>
 
 </div>
 </div>
@@ -570,7 +595,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="frame_8h_source.html#l00044">44</a> of file <a class="el" href="frame_8h_source.html">frame.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="frame_8h_source.html#l00054">54</a> of file <a class="el" href="frame_8h_source.html">frame.h</a>.</p>
 
 </div>
 </div>
@@ -586,7 +611,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="frame_8h_source.html#l00077">77</a> of file <a class="el" href="frame_8h_source.html">frame.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="frame_8h_source.html#l00087">87</a> of file <a class="el" href="frame_8h_source.html">frame.h</a>.</p>
 
 </div>
 </div>
@@ -602,7 +627,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="frame_8h_source.html#l00074">74</a> of file <a class="el" href="frame_8h_source.html">frame.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="frame_8h_source.html#l00084">84</a> of file <a class="el" href="frame_8h_source.html">frame.h</a>.</p>
 
 </div>
 </div>
@@ -650,7 +675,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="frame_8h_source.html#l00042">42</a> of file <a class="el" href="frame_8h_source.html">frame.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="frame_8h_source.html#l00052">52</a> of file <a class="el" href="frame_8h_source.html">frame.h</a>.</p>
 
 </div>
 </div>

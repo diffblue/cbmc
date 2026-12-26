@@ -21,6 +21,7 @@ var classframet =
     [ "goto_state_map", "classframet.html#ac4cfe7809b9310a7ab582a94fb9c4d0c", null ],
     [ "guard_at_function_start", "classframet.html#a163af8f8cf6730e8b6a6ad0002e92eb4", null ],
     [ "hidden_function", "classframet.html#a86cb6ae296e8e15f29c3e7eba48283d8", null ],
+    [ "hidden_function_call", "classframet.html#a326160a836676f24460df6aa03942e93", null ],
     [ "implications", "classframet.html#af7da31fcfcd5cb197f8273bfbd95d5bf", null ],
     [ "invariants", "classframet.html#af062526ee2def6b6acaa4e99a45c215e", null ],
     [ "invariants_set", "classframet.html#a0472faabc9d3dd792dfe28235f3e27fd", null ],

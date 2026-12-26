@@ -242,8 +242,8 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:ac4fd8cef373cc10a42d011bed1a1c47f" id="r_ac4fd8cef373cc10a42d011bed1a1c47f"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac4fd8cef373cc10a42d011bed1a1c47f">symex_function_call_post_clean</a> (const <a class="el" href="#ac46ec57c74296b5034ee93a1d96190c9">get_goto_functiont</a> &amp;<a class="el" href="#a2ea8c5e3c13c108ade1d799523a89f9e">get_goto_function</a>, <a class="el" href="#a1d189209ec943c28c807fdbd902c48a2">statet</a> &amp;state, const <a class="el" href="classexprt.html">exprt</a> &amp;cleaned_lhs, const <a class="el" href="classsymbol__exprt.html">symbol_exprt</a> &amp;function, const <a class="el" href="classexprt.html#a10c073e5cdd14b181d56cf53def8b378">exprt::operandst</a> &amp;cleaned_arguments)</td></tr>
 <tr class="memdesc:ac4fd8cef373cc10a42d011bed1a1c47f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Symbolic execution of a function call by inlining.  <br /></td></tr>
 <tr class="memitem:a5a477bff538b4375cd8f6b6486256da2" id="r_a5a477bff538b4375cd8f6b6486256da2"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5a477bff538b4375cd8f6b6486256da2">get_unwind_recursion</a> (const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;identifier, unsigned thread_nr, unsigned unwind)</td></tr>
-<tr class="memitem:a90d470833e11a0e3a7dd8fc7968f7176" id="r_a90d470833e11a0e3a7dd8fc7968f7176"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a90d470833e11a0e3a7dd8fc7968f7176">parameter_assignments</a> (const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;function_identifier, const <a class="el" href="classgoto__functionst.html#aeefe9d65619ecf977dab612de2366762">goto_functionst::goto_functiont</a> &amp;goto_function, <a class="el" href="#a1d189209ec943c28c807fdbd902c48a2">statet</a> &amp;state, const <a class="el" href="classexprt.html#a10c073e5cdd14b181d56cf53def8b378">exprt::operandst</a> &amp;arguments)</td></tr>
-<tr class="memdesc:a90d470833e11a0e3a7dd8fc7968f7176"><td class="mdescLeft">&#160;</td><td class="mdescRight">Iterates over <code class="param">arguments</code> and assigns them to the parameters, which are symbols whose name and type are deduced from the type of <code class="param">goto_function</code>.  <br /></td></tr>
+<tr class="memitem:ab8c8c0f59b33f72b4b5ca88f7261d415" id="r_ab8c8c0f59b33f72b4b5ca88f7261d415"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab8c8c0f59b33f72b4b5ca88f7261d415">parameter_assignments</a> (const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;function_identifier, const <a class="el" href="classgoto__functionst.html#aeefe9d65619ecf977dab612de2366762">goto_functionst::goto_functiont</a> &amp;goto_function, <a class="el" href="#a1d189209ec943c28c807fdbd902c48a2">statet</a> &amp;state, const <a class="el" href="classexprt.html#a10c073e5cdd14b181d56cf53def8b378">exprt::operandst</a> &amp;arguments, bool hidden)</td></tr>
+<tr class="memdesc:ab8c8c0f59b33f72b4b5ca88f7261d415"><td class="mdescLeft">&#160;</td><td class="mdescRight">Iterates over <code class="param">arguments</code> and assigns them to the parameters, which are symbols whose name and type are deduced from the type of <code class="param">goto_function</code>.  <br /></td></tr>
 <tr class="memitem:ab7ea7571b4c1f75d5382c4b1aff7fa50" id="r_ab7ea7571b4c1f75d5382c4b1aff7fa50"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab7ea7571b4c1f75d5382c4b1aff7fa50">symex_throw</a> (<a class="el" href="#a1d189209ec943c28c807fdbd902c48a2">statet</a> &amp;state)</td></tr>
 <tr class="memdesc:ab7ea7571b4c1f75d5382c4b1aff7fa50"><td class="mdescLeft">&#160;</td><td class="mdescRight">Symbolically execute a THROW instruction.  <br /></td></tr>
 <tr class="memitem:a429c875a7a6e7d5ef34e7052bf228231" id="r_a429c875a7a6e7d5ef34e7052bf228231"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a429c875a7a6e7d5ef34e7052bf228231">symex_catch</a> (<a class="el" href="#a1d189209ec943c28c807fdbd902c48a2">statet</a> &amp;state)</td></tr>
@@ -371,7 +371,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__symex_8h_source.html#l00750">750</a> of file <a class="el" href="goto__symex_8h_source.html">goto_symex.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__symex_8h_source.html#l00753">753</a> of file <a class="el" href="goto__symex_8h_source.html">goto_symex.h</a>.</p>
 
 </div>
 </div>
@@ -1562,7 +1562,7 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="symex__main_8cpp_source.html#l00602">602</a> of file <a class="el" href="symex__main_8cpp_source.html">symex_main.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symex__main_8cpp_source.html#l00605">605</a> of file <a class="el" href="symex__main_8cpp_source.html">symex_main.cpp</a>.</p>
 
 </div>
 </div>
@@ -1598,7 +1598,7 @@ Friends</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A delegate to retrieve function bodies from the given <a class="el" href="classgoto__functionst.html" title="A collection of goto functions.">goto_functionst</a> </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="symex__main_8cpp_source.html#l00493">493</a> of file <a class="el" href="symex__main_8cpp_source.html">symex_main.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symex__main_8cpp_source.html#l00496">496</a> of file <a class="el" href="symex__main_8cpp_source.html">symex_main.cpp</a>.</p>
 
 </div>
 </div>
@@ -1683,7 +1683,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__symex_8h_source.html#l00849">849</a> of file <a class="el" href="goto__symex_8h_source.html">goto_symex.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__symex_8h_source.html#l00852">852</a> of file <a class="el" href="goto__symex_8h_source.html">goto_symex.h</a>.</p>
 
 </div>
 </div>
@@ -1710,7 +1710,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__symex_8h_source.html#l00840">840</a> of file <a class="el" href="goto__symex_8h_source.html">goto_symex.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__symex_8h_source.html#l00843">843</a> of file <a class="el" href="goto__symex_8h_source.html">goto_symex.h</a>.</p>
 
 </div>
 </div>
@@ -1897,7 +1897,7 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="symex__main_8cpp_source.html#l00476">476</a> of file <a class="el" href="symex__main_8cpp_source.html">symex_main.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symex__main_8cpp_source.html#l00479">479</a> of file <a class="el" href="symex__main_8cpp_source.html">symex_main.cpp</a>.</p>
 
 </div>
 </div>
@@ -1926,7 +1926,7 @@ Friends</h2></td></tr>
 
 <p>Kills any variables in <a class="el" href="#ae4fc21352daf6b6b86b9026a5872f2ea">instruction_local_symbols</a> (these are currently always let-bound variables defined in the course of executing the current instruction), then clears <a class="el" href="#ae4fc21352daf6b6b86b9026a5872f2ea">instruction_local_symbols</a>. </p>
 
-<p class="definition">Definition at line <a class="el" href="symex__main_8cpp_source.html#l00745">745</a> of file <a class="el" href="symex__main_8cpp_source.html">symex_main.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symex__main_8cpp_source.html#l00748">748</a> of file <a class="el" href="symex__main_8cpp_source.html">symex_main.cpp</a>.</p>
 
 </div>
 </div>
@@ -2040,7 +2040,7 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="symex__function__call_8cpp_source.html#l00468">468</a> of file <a class="el" href="symex__function__call_8cpp_source.html">symex_function_call.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symex__function__call_8cpp_source.html#l00471">471</a> of file <a class="el" href="symex__function__call_8cpp_source.html">symex_function_call.cpp</a>.</p>
 
 </div>
 </div>
@@ -2189,8 +2189,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="a90d470833e11a0e3a7dd8fc7968f7176" name="a90d470833e11a0e3a7dd8fc7968f7176"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a90d470833e11a0e3a7dd8fc7968f7176">&#9670;&#160;</a></span>parameter_assignments()</h2>
+<a id="ab8c8c0f59b33f72b4b5ca88f7261d415" name="ab8c8c0f59b33f72b4b5ca88f7261d415"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab8c8c0f59b33f72b4b5ca88f7261d415">&#9670;&#160;</a></span>parameter_assignments()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2216,7 +2216,12 @@ Friends</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="classexprt.html#a10c073e5cdd14b181d56cf53def8b378">exprt::operandst</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>arguments</em></span>&#160;)</td>
+          <td class="paramtype">const <a class="el" href="classexprt.html#a10c073e5cdd14b181d56cf53def8b378">exprt::operandst</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>arguments</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>hidden</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -2233,6 +2238,7 @@ Friends</h2></td></tr>
     <tr><td class="paramdir"></td><td class="paramname">goto_function</td><td>function whose parameters we want to assign </td></tr>
     <tr><td class="paramdir">[out]</td><td class="paramname">state</td><td>state of the goto program </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">arguments</td><td>arguments that are passed to the function </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">hidden</td><td>whether the assignments are hidden in traces, which is the case if and only if the function-call event of the call is hidden </td></tr>
   </table>
   </dd>
 </dl>
@@ -2304,7 +2310,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symex__main_8cpp_source.html#l00502">502</a> of file <a class="el" href="symex__main_8cpp_source.html">symex_main.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symex__main_8cpp_source.html#l00505">505</a> of file <a class="el" href="symex__main_8cpp_source.html">symex_main.cpp</a>.</p>
 
 </div>
 </div>
@@ -2334,7 +2340,7 @@ Friends</h2></td></tr>
 <p>Prints the route of symex as it walks through the code. </p>
 <p>Used for debugging. </p>
 
-<p class="definition">Definition at line <a class="el" href="symex__main_8cpp_source.html#l00510">510</a> of file <a class="el" href="symex__main_8cpp_source.html">symex_main.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symex__main_8cpp_source.html#l00513">513</a> of file <a class="el" href="symex__main_8cpp_source.html">symex_main.cpp</a>.</p>
 
 </div>
 </div>
@@ -3066,7 +3072,7 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="symex__function__call_8cpp_source.html#l00437">437</a> of file <a class="el" href="symex__function__call_8cpp_source.html">symex_function_call.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symex__function__call_8cpp_source.html#l00438">438</a> of file <a class="el" href="symex__function__call_8cpp_source.html">symex_function_call.cpp</a>.</p>
 
 </div>
 </div>
@@ -3108,7 +3114,7 @@ Friends</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A symbol table holding the symbols added during symbolic execution. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="symex__main_8cpp_source.html#l00465">465</a> of file <a class="el" href="symex__main_8cpp_source.html">symex_main.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symex__main_8cpp_source.html#l00468">468</a> of file <a class="el" href="symex__main_8cpp_source.html">symex_main.cpp</a>.</p>
 
 </div>
 </div>
@@ -3154,7 +3160,7 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="symex__function__call_8cpp_source.html#l00173">173</a> of file <a class="el" href="symex__function__call_8cpp_source.html">symex_function_call.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symex__function__call_8cpp_source.html#l00170">170</a> of file <a class="el" href="symex__function__call_8cpp_source.html">symex_function_call.cpp</a>.</p>
 
 </div>
 </div>
@@ -3216,7 +3222,7 @@ Friends</h2></td></tr>
 </li>
 </ul>
 
-<p class="definition">Definition at line <a class="el" href="symex__function__call_8cpp_source.html#l00236">236</a> of file <a class="el" href="symex__function__call_8cpp_source.html">symex_function_call.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symex__function__call_8cpp_source.html#l00233">233</a> of file <a class="el" href="symex__function__call_8cpp_source.html">symex_function_call.cpp</a>.</p>
 
 </div>
 </div>
@@ -3274,7 +3280,7 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="symex__function__call_8cpp_source.html#l00193">193</a> of file <a class="el" href="symex__function__call_8cpp_source.html">symex_function_call.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symex__function__call_8cpp_source.html#l00190">190</a> of file <a class="el" href="symex__function__call_8cpp_source.html">symex_function_call.cpp</a>.</p>
 
 </div>
 </div>
@@ -3582,7 +3588,7 @@ Friends</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="classsymex__bmct.html#aac5fa8074fa8bed8a13efd7885138fe7">symex_bmct</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="symex__main_8cpp_source.html#l00592">592</a> of file <a class="el" href="symex__main_8cpp_source.html">symex_main.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symex__main_8cpp_source.html#l00595">595</a> of file <a class="el" href="symex__main_8cpp_source.html">symex_main.cpp</a>.</p>
 
 </div>
 </div>
@@ -3926,7 +3932,7 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="symex__main_8cpp_source.html#l00781">781</a> of file <a class="el" href="symex__main_8cpp_source.html">symex_main.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symex__main_8cpp_source.html#l00784">784</a> of file <a class="el" href="symex__main_8cpp_source.html">symex_main.cpp</a>.</p>
 
 </div>
 </div>
@@ -3953,7 +3959,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__symex_8h_source.html#l00858">858</a> of file <a class="el" href="goto__symex_8h_source.html">goto_symex.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__symex_8h_source.html#l00861">861</a> of file <a class="el" href="goto__symex_8h_source.html">goto_symex.h</a>.</p>
 
 </div>
 </div>
@@ -4055,7 +4061,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__symex_8h_source.html#l00831">831</a> of file <a class="el" href="goto__symex_8h_source.html">goto_symex.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__symex_8h_source.html#l00834">834</a> of file <a class="el" href="goto__symex_8h_source.html">goto_symex.h</a>.</p>
 
 </div>
 </div>
@@ -4079,7 +4085,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__symex_8h_source.html#l00831">831</a> of file <a class="el" href="goto__symex_8h_source.html">goto_symex.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__symex_8h_source.html#l00834">834</a> of file <a class="el" href="goto__symex_8h_source.html">goto_symex.h</a>.</p>
 
 </div>
 </div>
@@ -4129,7 +4135,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="goto__symex_8h_source.html#l00834">834</a> of file <a class="el" href="goto__symex_8h_source.html">goto_symex.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__symex_8h_source.html#l00837">837</a> of file <a class="el" href="goto__symex_8h_source.html">goto_symex.h</a>.</p>
 
 </div>
 </div>
@@ -4327,7 +4333,7 @@ Friends</h2></td></tr>
 <p>This member is always initialized to <span class="tt">0</span> upon construction of this object. It therefore differs from <a class="el" href="classgoto__symex__statet.html#a2603c3d7a77fe706b8fbd3c9ee671377">goto_symex_statet::total_vccs</a>, which persists across the creation of several <a class="el" href="classgoto__symext.html" title="The main class for the forward symbolic simulator.">goto_symext</a> objects. When CBMC is run in path-exploration mode, the meaning of this member is "the number of VCCs
 generated between the last branch point and the current instruction," while <a class="el" href="classgoto__symex__statet.html#a2603c3d7a77fe706b8fbd3c9ee671377">goto_symex_statet::total_vccs</a> records the total number of VCCs generated along the entire path from the beginning of the program. </p>
 
-<p class="definition">Definition at line <a class="el" href="goto__symex_8h_source.html#l00820">820</a> of file <a class="el" href="goto__symex_8h_source.html">goto_symex.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__symex_8h_source.html#l00823">823</a> of file <a class="el" href="goto__symex_8h_source.html">goto_symex.h</a>.</p>
 
 </div>
 </div>
@@ -4354,7 +4360,7 @@ generated between the last branch point and the current instruction," while <a c
 <p>Symbolic execution paths to be resumed later. </p>
 <dl class="section remark"><dt>Remarks</dt><dd>Partially-executed symbolic execution <a class="el" href="structpath__storaget_1_1patht.html">paths</a> whose execution can be resumed later </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="goto__symex_8h_source.html#l00808">808</a> of file <a class="el" href="goto__symex_8h_source.html">goto_symex.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__symex_8h_source.html#l00811">811</a> of file <a class="el" href="goto__symex_8h_source.html">goto_symex.h</a>.</p>
 
 </div>
 </div>
@@ -4380,7 +4386,7 @@ generated between the last branch point and the current instruction," while <a c
 
 <p>Shadow memory instrumentation API. </p>
 
-<p class="definition">Definition at line <a class="el" href="goto__symex_8h_source.html#l00837">837</a> of file <a class="el" href="goto__symex_8h_source.html">goto_symex.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="goto__symex_8h_source.html#l00840">840</a> of file <a class="el" href="goto__symex_8h_source.html">goto_symex.h</a>.</p>
 
 </div>
 </div>

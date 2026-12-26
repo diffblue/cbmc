@@ -1,5 +1,6 @@
 var NAVTREEINDEX74 =
 {
+"contracts-history-variables.html#autotoc_md105":[1,0,9,1,2],
 "contracts-history-variables.html#autotoc_md106":[1,0,9,1,3],
 "contracts-history-variables.html#autotoc_md107":[1,0,9,2],
 "contracts-history-variables.html#autotoc_md98":[1,0,9,0],
@@ -248,6 +249,5 @@ var NAVTREEINDEX74 =
 "convert__java__nondet_8cpp_source.html":[6,0,1,0,1,12],
 "convert__java__nondet_8h.html":[6,0,1,0,1,13],
 "convert__java__nondet_8h.html#a0dd72c8a29a1180f3909c00a80cf6914":[6,0,1,0,1,13,2],
-"convert__java__nondet_8h.html#a27d6ac56977e8db6caf8d54a211d96fd":[6,0,1,0,1,13,1],
-"convert__java__nondet_8h.html#ad528f40bc8bdba40e17b1a12fcb4a774":[6,0,1,0,1,13,0]
+"convert__java__nondet_8h.html#a27d6ac56977e8db6caf8d54a211d96fd":[6,0,1,0,1,13,1]
 };

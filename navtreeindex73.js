@@ -1,5 +1,6 @@
 var NAVTREEINDEX73 =
 {
+"code-walkthrough.html#language-uit-section":[0,4,11,2,0],
 "code-walkthrough.html#languages-c-section":[0,4,11,2,1],
 "code-walkthrough.html#languages-cpp-section":[0,4,11,2,2],
 "code-walkthrough.html#languages-java-section":[0,4,11,2,3],
@@ -248,6 +249,5 @@ var NAVTREEINDEX73 =
 "contracts-history-variables.html#autotoc_md101":[1,0,9,0,2],
 "contracts-history-variables.html#autotoc_md102":[1,0,9,1],
 "contracts-history-variables.html#autotoc_md103":[1,0,9,1,0],
-"contracts-history-variables.html#autotoc_md104":[1,0,9,1,1],
-"contracts-history-variables.html#autotoc_md105":[1,0,9,1,2]
+"contracts-history-variables.html#autotoc_md104":[1,0,9,1,1]
 };
