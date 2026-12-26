@@ -1,0 +1,15 @@
+CORE
+cpp98_error_location_in_preprocessed_input.ii
+
+^file cpp98_error_location_in_preprocessed_input\.ii line 8 function main: symbol 'undefined_name' is unknown$
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+builtin-architecture-strings
+--
+A diagnostic for a preprocessed file (.ii) without line markers names the file
+and its line. The C++ front end parses the built-in declarations and the input
+as one stream, and the built-in declarations' own line markers named
+<builtin-architecture-strings> as the file of the input's lines.
