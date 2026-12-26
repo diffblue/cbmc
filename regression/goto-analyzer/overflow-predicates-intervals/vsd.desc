@@ -1,0 +1,13 @@
+CORE
+main.c
+--vsd --no-standard-checks --signed-overflow-check --unsigned-overflow-check --verify
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.overflow\.1\] line 12 arithmetic overflow on signed \+ in x \+ y: SUCCESS$
+^\[main\.assertion\.5\] line 35 negative distance: SUCCESS$
+--
+^warning: ignoring
+^Invariant check failed
+--
+With the default variable-sensitivity domain, big is not an interval but a top
+value; the interval of the distance alone decides the overflow predicate.

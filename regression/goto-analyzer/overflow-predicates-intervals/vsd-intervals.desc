@@ -1,0 +1,24 @@
+CORE
+main.c
+--vsd --vsd-values intervals --no-standard-checks --signed-overflow-check --unsigned-overflow-check --verify
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.overflow\.1\] line 12 arithmetic overflow on signed \+ in x \+ y: SUCCESS$
+^\[main\.overflow\.2\] line 13 arithmetic overflow on signed - in x - y: SUCCESS$
+^\[main\.overflow\.3\] line 14 arithmetic overflow on signed \* in x \* y: SUCCESS$
+^\[main\.overflow\.4\] line 20 arithmetic overflow on unsigned \+ in u \+ v: SUCCESS$
+^\[main\.overflow\.5\] line 21 arithmetic overflow on unsigned - in u - v: SUCCESS$
+^\[main\.overflow\.6\] line 22 arithmetic overflow on unsigned \* in u \* v: SUCCESS$
+^\[main\.assertion\.1\] line 24 shl: SUCCESS$
+^\[main\.assertion\.2\] line 25 unary minus: SUCCESS$
+^\[main\.overflow\.7\] line 28 arithmetic overflow on signed - in .*: SUCCESS$
+^\[main\.assertion\.3\] line 29 always overflows: FAILURE \(if reachable\)$
+^\[main\.assertion\.4\] line 30 may overflow: UNKNOWN$
+^\[main\.assertion\.5\] line 35 negative distance: SUCCESS$
+--
+^warning: ignoring
+^Invariant check failed
+--
+The interval values of the variable-sensitivity domain evaluate the overflow
+predicates over the intervals of their operands. This used to fail an
+invariant for __CPROVER_overflow_unary_minus.

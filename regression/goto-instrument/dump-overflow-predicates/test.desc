@@ -1,0 +1,27 @@
+CORE
+main.c
+--signed-overflow-check --dump-c
+^\s*assert\(!__CPROVER_overflow_plus\(x, y\)\);$
+^\s*assert\(!__CPROVER_overflow_minus\(-big, y \+ 1\)\);$
+^\s*assert\(!__CPROVER_overflow_mult\(x, y\)\);$
+^\s*assert\(!__CPROVER_overflow_shl\(x, 3\)\);$
+^\s*assert\(!__CPROVER_overflow_unary_minus\(x\)\);$
+^\s*assert\(__builtin_add_overflow_p\(c, d, \(signed char\)0\)\);$
+^\[main\.assertion\.1\] line \d+ assertion !__CPROVER_overflow_plus\(x, y\): SUCCESS$
+^\[main\.assertion\.2\] line \d+ assertion !__CPROVER_overflow_plus\(big, y\): FAILURE$
+^\[main\.assertion\.5\] line \d+ assertion !__CPROVER_overflow_minus\(-big, y \+ 1\): FAILURE$
+^\[main\.assertion\.6\] line \d+ assertion !__CPROVER_overflow_mult\(x, y\): SUCCESS$
+^\[main\.assertion\.7\] line \d+ assertion !__CPROVER_overflow_shl\(x, 3\): SUCCESS$
+^\[main\.assertion\.8\] line \d+ assertion !__CPROVER_overflow_unary_minus\(x\): SUCCESS$
+^\[main\.assertion\.9\] line \d+ assertion __builtin_add_overflow_p\(c, d, \(signed char\)0\): SUCCESS$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+overflow\("
+--
+dump-c prints overflow predicates as calls of the built-ins that goto-cc type
+checks to the same predicates. The verification results of the re-compiled
+program show that their semantics is preserved, including that of an
+addition in signed char.

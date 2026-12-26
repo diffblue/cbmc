@@ -1,0 +1,14 @@
+CORE
+main.c
+--vsd --vsd-values intervals --no-standard-checks --signed-overflow-check --verify
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.overflow\.\d+\] line 8 arithmetic overflow on signed shl in x << 29: SUCCESS$
+^\[main\.overflow\.\d+\] line 11 arithmetic overflow on signed shl in x << 30: UNKNOWN$
+^\[main\.overflow\.\d+\] line 16 arithmetic overflow on signed shl in y << 30: FAILURE \(if reachable\)$
+^\[main\.overflow\.\d+\] line 21 arithmetic overflow on signed shl in n << 30: SUCCESS$
+--
+^warning: ignoring
+--
+The variable-sensitivity domain evaluates the signed left-shift overflow check
+over the intervals of the operands.
