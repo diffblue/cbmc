@@ -1,0 +1,12 @@
+CORE no-new-smt broken-cprover-smt-backend
+quantifier.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Calls of an uninterpreted function in the body of a quantifier are function
+applications. Goto conversion does not process quantifier bodies, so the C type
+checker has to give the function a mathematical function type.

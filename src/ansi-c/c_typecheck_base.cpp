@@ -143,7 +143,8 @@ void c_typecheck_baset::typecheck_symbol(symbolt &symbol)
     {
       if(
         (!old_it->second.is_static_lifetime || !symbol.is_static_lifetime) &&
-        symbol.type.id() != ID_code)
+        (symbol.type.id() != ID_code &&
+         symbol.type.id() != ID_mathematical_function))
       {
         error().source_location = symbol.location;
         error() << "redeclaration of '" << symbol.display_name()
@@ -347,8 +348,12 @@ void c_typecheck_baset::typecheck_redefinition_non_type(
   }
 
   // do initializer, this may change the type
-  if(new_symbol.type.id() != ID_code && !new_symbol.is_macro)
+  if(
+    new_symbol.type.id() != ID_code &&
+    new_symbol.type.id() != ID_mathematical_function && !new_symbol.is_macro)
+  {
     do_initializer(new_symbol);
+  }
 
   const typet &final_new = new_symbol.type;
 
@@ -898,6 +903,29 @@ void c_typecheck_baset::typecheck_declaration(
 
       irep_idt identifier=symbol.name;
       declarator.set_name(identifier);
+
+      if(
+        symbol.type.id() == ID_code &&
+        identifier.starts_with(CPROVER_PREFIX "uninterpreted_"))
+      {
+        // Uninterpreted functions are mathematical functions, so that calls
+        // of them are function applications wherever they appear, including
+        // in quantifiers and contracts, which goto conversion does not see.
+        if(symbol.value.is_not_nil())
+        {
+          throw invalid_source_file_exceptiont{
+            "uninterpreted function '" + id2string(identifier) +
+              "' must not have a body",
+            symbol.location};
+        }
+
+        const code_typet &function_call_type = to_code_type(symbol.type);
+        mathematical_function_typet::domaint domain;
+        for(const auto &parameter : function_call_type.parameters())
+          domain.push_back(parameter.type());
+        symbol.type =
+          mathematical_function_typet{domain, function_call_type.return_type()};
+      }
 
       typecheck_symbol(symbol);
 
