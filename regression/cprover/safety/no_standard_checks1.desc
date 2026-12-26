@@ -1,0 +1,14 @@
+CORE
+no_standard_checks1.c
+
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.array_bounds\.1\] line 6 array bounds in a\[.*i\]: REFUTED$
+^\[main\.pointer\.1\] line 7 pointer p safe: REFUTED$
+^\[main\.division-by-zero\.1\] line 8 division by zero in x / y: REFUTED$
+^\[main\.overflow\.2\] line 9 arithmetic overflow on signed \+ in x \+ y: REFUTED$
+^\[main\.undefined-shift\.1\] line 10 shift distance is negative in x << y: REFUTED$
+^\[main\.assertion\.1\] line 11 property 1: REFUTED$
+--
+--
+The standard checks are enabled by default.

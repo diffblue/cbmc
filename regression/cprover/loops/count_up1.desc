@@ -1,6 +1,6 @@
 CORE
 count_up1.c
-
+--no-signed-overflow-check
 ^EXIT=0$
 ^SIGNAL=0$
 ^\[main\.assertion\.1\] line \d+ property 1: SUCCESS$
