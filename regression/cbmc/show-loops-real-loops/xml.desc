@@ -1,0 +1,14 @@
+CORE
+main.c
+--show-loops --xml-ui
+activate-multi-line-match
+^EXIT=0$
+^SIGNAL=0$
+<loop-id>main\.0</loop-id>\n  <pseudo-loop/>
+<loop-id>main\.1</loop-id>\n  <real-loop-id>main\.L-0</real-loop-id>
+<loop-id>main\.2</loop-id>\n  <real-loop-id>main\.L-1</real-loop-id>
+<loop-id>main\.3</loop-id>\n  <pseudo-loop/>
+<loop-id>main\.4</loop-id>\n  <real-loop-id>main\.L-2</real-loop-id>
+--
+^warning: ignoring
+--

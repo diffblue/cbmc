@@ -1,0 +1,12 @@
+CORE
+main.c
+--unwind 10 --unwindset main.L-2:2 --unwinding-assertions _ --no-standard-checks
+^\[main\.unwind\.\d+\] line 19 unwinding assertion loop 4: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+does not match any loop
+--
+goto-instrument resolves main.L-2, the third loop of main that is not a
+pseudo-loop, to loop main.4.
