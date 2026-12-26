@@ -1,0 +1,10 @@
+// A wide character literal with more than one character is
+// conditionally-supported and has an implementation-defined value (C++11
+// [lex.ccon]/2) up to C++20, and is ill-formed from C++23 on (P2362R3).
+// Preprocessed input, so that --os and --winx64 work on any host.
+int main()
+{
+  __CPROVER_assert(L'ab' == L'b', "L'ab' is the last character");
+  __CPROVER_assert(L'ab' == L'a', "L'ab' is the first character");
+  return 0;
+}

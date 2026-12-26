@@ -1,0 +1,12 @@
+CORE
+multi_character_wide.ii
+--cpp23 --winx64
+multi-character literal cannot have an encoding prefix$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+^VERIFICATION
+--
+The literal is ill-formed in C++23 (P2362R3); Visual Studio (measured: 19.51)
+rejects it with /std:c++latest and /std:c++23preview.

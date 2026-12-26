@@ -1,0 +1,12 @@
+CORE
+multi_character_wide.ii
+--cpp23 --os linux
+multi-character literal cannot have an encoding prefix$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+^VERIFICATION
+--
+The literal is ill-formed in C++23 (P2362R3); g++ (measured: 13 to 16) rejects
+it with -std=c++23, while g++ 11 and 12 only warn.

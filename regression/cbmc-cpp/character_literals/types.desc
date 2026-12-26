@@ -1,0 +1,9 @@
+CORE
+types.cpp
+--cpp11
+^EXIT=0$
+^SIGNAL=0$
+^\*\* 0 of \d+ failed
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
