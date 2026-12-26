@@ -1,0 +1,20 @@
+CORE
+library.c
+--uninitialized-check-all --no-standard-checks
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.uninitialized\.\d+\] line \d+ reading uninitialized local 'set': SUCCESS$
+^\[main\.uninitialized\.\d+\] line \d+ reading uninitialized local 'copied': SUCCESS$
+^\[main\.uninitialized\.\d+\] line \d+ reading uninitialized local 'member_set': SUCCESS$
+^\[main\.uninitialized\.\d+\] line \d+ reading uninitialized local 'external': SUCCESS$
+^\[main\.uninitialized\.\d+\] line \d+ reading uninitialized local 'through_pointer': SUCCESS$
+^\[main\.uninitialized\.\d+\] line \d+ reading uninitialized local 'read_only': FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+Writes by the library models of memset and memcpy, by a function without a
+body (through a pointer to non-const) and through a pointer that a function
+call's result is assigned to initialize a local whose address is taken.
+Passing &x to memset is not a read of x.

@@ -18,6 +18,7 @@ Author: Kiro
 #include <util/c_types.h>
 #include <util/cprover_prefix.h>
 #include <util/pointer_expr.h>
+#include <util/prefix.h>
 #include <util/std_expr.h>
 #include <util/string_constant.h>
 #include <util/symbol.h>
@@ -88,6 +89,22 @@ static void insert_set_field_ptr(
     {pointer, field_name_arg(), char_one()}};
   call.add_source_location() = loc;
   body.insert_after(target, goto_programt::make_function_call(call, loc));
+}
+
+/// Insert `__CPROVER_set_field((unsigned char *)ptr, FIELD_NAME, 1)` after
+/// \p target, for a write of unknown extent through \p pointer. Marking one
+/// byte suffices: get_field of an object yields the maximum over its bytes,
+/// so the object then counts as initialized.
+static void insert_set_field_bytes(
+  goto_programt &body,
+  goto_programt::targett target,
+  const exprt &pointer)
+{
+  insert_set_field_ptr(
+    body,
+    target,
+    typecast_exprt::conditional_cast(
+      pointer, pointer_type(unsigned_char_type())));
 }
 
 /// Insert `tmp = get_field(&expr); assert(tmp == 1);` before \p target.
@@ -194,6 +211,16 @@ void add_uninitialized_checks_precise(
   {
     if(!gf.body_available())
       continue;
+
+    // CBMC generates the entry point and the initialization function and
+    // initializes every object that they declare. The objects that the
+    // entry point creates for the pointer parameters of a --function entry
+    // have their address taken, but are auxiliary symbols, which shadow
+    // memory does not track.
+    if(fname == goto_functionst::entry_point() || fname == INITIALIZE_FUNCTION)
+    {
+      continue;
+    }
 
     auto &body = gf.body;
     const auto &fsym = ns.lookup(fname);
@@ -326,40 +353,93 @@ void add_uninitialized_checks_precise(
       }
       else if(it->is_function_call())
       {
-        for(const auto &arg : it->call_arguments())
+        // Check reads in the arguments (skip address_of subtrees: passing
+        // &x, also as (void *)&x, is not a read of x).
+        std::set<irep_idt> checked;
+        std::function<void(const exprt &)> check_reads = [&](const exprt &e)
         {
-          // Skip address-of arguments (passing &x is not a read of x)
-          if(arg.id() == ID_address_of)
-            continue;
-          std::set<irep_idt> checked;
-          arg.visit_pre(
-            [&](const exprt &e)
+          if(e.id() == ID_address_of)
+            return;
+          if(e.id() == ID_symbol)
+          {
+            const auto &id = to_symbol_expr(e).get_identifier();
+            if(locals.count(id) && !checked.count(id))
             {
-              if(e.id() == ID_symbol)
-              {
-                const auto &id = to_symbol_expr(e).get_identifier();
-                if(locals.count(id) && !checked.count(id))
-                {
-                  checked.insert(id);
-                  const auto &entry = ns.lookup(id);
-                  insert_check(
-                    body,
-                    it,
-                    to_symbol_expr(e),
-                    "reading uninitialized local '" +
-                      id2string(entry.base_name) + "'",
-                    goto_model.symbol_table,
-                    fsym.mode);
-                }
-              }
-            });
-        }
+              checked.insert(id);
+              const auto &entry = ns.lookup(id);
+              insert_check(
+                body,
+                it,
+                to_symbol_expr(e),
+                "reading uninitialized local '" + id2string(entry.base_name) +
+                  "'",
+                goto_model.symbol_table,
+                fsym.mode);
+            }
+          }
+          for(const auto &op : e.operands())
+            check_reads(op);
+        };
+        for(const auto &arg : it->call_arguments())
+          check_reads(arg);
 
         if(it->call_lhs().is_not_nil() && it->call_lhs().id() == ID_symbol)
         {
           const auto &id = to_symbol_expr(it->call_lhs()).get_identifier();
           if(locals.count(id))
             insert_set_field(body, it, it->call_lhs());
+        }
+        else if(it->call_lhs().id() == ID_dereference)
+        {
+          insert_set_field_ptr(
+            body, it, to_dereference_expr(it->call_lhs()).pointer());
+        }
+
+        // A function without a body may write through the pointers that it
+        // is passed (as an undefined library function such as regexec
+        // would): count what they point to as initialized, unless the
+        // pointer is to const.
+        if(it->call_function().id() == ID_symbol)
+        {
+          const irep_idt &callee =
+            to_symbol_expr(it->call_function()).get_identifier();
+          const auto callee_it =
+            goto_model.goto_functions.function_map.find(callee);
+          if(
+            !has_prefix(id2string(callee), CPROVER_PREFIX) &&
+            (callee_it == goto_model.goto_functions.function_map.end() ||
+             !callee_it->second.body_available()))
+          {
+            const auto &parameters =
+              to_code_type(it->call_function().type()).parameters();
+            for(std::size_t i = 0; i < it->call_arguments().size(); ++i)
+            {
+              const exprt &arg = it->call_arguments()[i];
+              // the declared parameter type says whether the pointer is to
+              // const; arguments are not converted to it
+              const typet &type =
+                i < parameters.size() ? parameters[i].type() : arg.type();
+              if(
+                type.id() == ID_pointer &&
+                !to_pointer_type(type).base_type().get_bool(ID_C_constant))
+              {
+                insert_set_field_bytes(body, it, arg);
+              }
+            }
+          }
+        }
+      }
+      else if(it->is_other())
+      {
+        // The library models write memory with these statements (memset,
+        // memcpy, fread, __CPROVER_havoc_slice, ...), each through the
+        // pointer that is its first operand.
+        const auto &statement = it->get_other().get_statement();
+        if(
+          statement == ID_array_set || statement == ID_array_copy ||
+          statement == ID_array_replace || statement == ID_havoc_object)
+        {
+          insert_set_field_bytes(body, it, it->get_other().op0());
         }
       }
     }
