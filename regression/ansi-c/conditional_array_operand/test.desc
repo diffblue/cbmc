@@ -1,0 +1,12 @@
+CORE gcc-only
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+`c ? 0 : array` was rejected ("operator ?: not defined for types 'signed int'
+and 'char [256l]'"), and `c ? (void *)0 : array` had type `void *`, as the
+array was not converted to a pointer before the operand types were compared.
