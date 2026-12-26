@@ -1,0 +1,13 @@
+CORE
+main.c
+--intervals --verify
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 10 holds: SUCCESS$
+^\[main\.assertion\.2\] line 11 fails for x = y = 9: UNKNOWN$
+^\[main\.assertion\.3\] line 12 fails for x = y: UNKNOWN$
+--
+^warning: ignoring
+--
+A conjunction with conjuncts that intervals cannot represent used to be
+reported as always true.
