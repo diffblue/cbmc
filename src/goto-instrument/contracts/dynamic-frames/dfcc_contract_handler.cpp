@@ -77,6 +77,14 @@ std::size_t dfcc_contract_handlert::get_max_assigns_clause_size() const
   return max_size;
 }
 
+std::size_t dfcc_contract_handlert::get_max_frees_clause_size() const
+{
+  std::size_t max_size = 0;
+  for(const auto &entry : contract_cache)
+    max_size = std::max(max_size, entry.second.get_nof_frees_targets());
+  return max_size;
+}
+
 void dfcc_contract_handlert::add_contract_instructions(
   const dfcc_contract_modet contract_mode,
   const irep_idt &wrapper_id,

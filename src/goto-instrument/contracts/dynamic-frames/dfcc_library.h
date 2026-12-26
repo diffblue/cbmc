@@ -233,10 +233,15 @@ public:
   /// True iff the given id is one of the library symbols.
   bool is_dfcc_library_symbol(const irep_idt &id) const;
 
-  /// Specializes the library by unwinding loops in library functions
-  /// to the given assigns clause size.
-  /// \param contract_assigns_size_hint size of the assigns clause being checked
-  void specialize(const std::size_t contract_assigns_size_hint);
+  /// Specializes the library by unwinding the loops of library functions that
+  /// loop over the targets of an assigns or frees clause.
+  /// \param max_assigns_clause_size: the number of targets of the largest
+  ///   assigns clause
+  /// \param max_frees_clause_size: the number of targets of the largest frees
+  ///   clause
+  void specialize(
+    const std::size_t max_assigns_clause_size,
+    const std::size_t max_frees_clause_size);
 
   /// Adds an ASSERT(false) body to all front-end functions
   /// __CPROVER_object_whole

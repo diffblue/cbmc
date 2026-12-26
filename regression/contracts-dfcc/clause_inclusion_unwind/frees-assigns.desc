@@ -1,0 +1,13 @@
+CORE dfcc-only
+frees-assigns.c
+--dfcc main --enforce-contract foo --replace-call-with-contract h _ --unwind 2 --unwinding-assertions
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^\[.*unwind.*\] .*: FAILURE$
+--
+The nondeterministic deallocation of the targets of h's frees clause makes the
+targets of the assigns clauses of the write sets that it updates non-writable
+when they lie in a deallocated object: these two loops run over h's 3 assigns
+targets, as far as DFCC unwinds them, rather than as --unwind says.
