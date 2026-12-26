@@ -1,0 +1,14 @@
+CORE
+main.c
+definitions.c
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+no body for callee
+--
+Links main.gb before definitions.gb. With GCC and Clang, the definitions have
+section attributes, which the declarations in section.h (seen by main.c and by
+definitions.c before the definitions) do not have; they declare the same
+function or object.

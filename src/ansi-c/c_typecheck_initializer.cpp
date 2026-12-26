@@ -241,7 +241,13 @@ void c_typecheck_baset::do_initializer(symbolt &symbol)
     // annotations like typedefs or const-ness when the type is otherwise the
     // same.
     if(!symbol.is_macro && symbol.type != symbol.value.type())
+    {
+      // keep the section that a declaration placed the object in
+      const irep_idt section = symbol.type.get(ID_C_section);
       symbol.type = symbol.value.type();
+      if(!section.empty())
+        symbol.type.set(ID_C_section, section);
+    }
   }
 
   if(symbol.is_macro)
