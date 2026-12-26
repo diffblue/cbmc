@@ -1,0 +1,9 @@
+CORE
+null.c
+--pointer-check --bounds-check --unwind 12
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+dereference failure: pointer NULL in \*found: FAILURE
+--
+^warning: ignoring
