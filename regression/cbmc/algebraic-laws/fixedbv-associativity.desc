@@ -1,0 +1,13 @@
+CORE no-new-smt
+fixedbv-associativity.c
+
+^\[main\.assertion\.1\] line \d+ associativity: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+--
+Fixed-point multiplication truncates each product, so the simplifier must not
+treat it as associative. It used to join (a * b) * c and a * (b * c) into the
+same a * b * c and report success.
+The incremental SMT2 back end does not support fixed-point multiplication.

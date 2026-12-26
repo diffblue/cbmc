@@ -1,0 +1,18 @@
+CORE no-new-smt thorough-z3-smt-backend
+float.c
+
+^\[main\.assertion\.1\] line \d+ commutativity of \+: SUCCESS$
+^\[main\.assertion\.2\] line \d+ commutativity of \*: SUCCESS$
+^\[main\.assertion\.3\] line \d+ associativity of \+: FAILURE$
+^\[main\.assertion\.4\] line \d+ associativity of \*: FAILURE$
+^\[main\.assertion\.5\] line \d+ distributivity: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+--
+Floating-point addition and multiplication round each result, so they are
+commutative, but neither associative nor distributive. The simplifier must not
+use the latter two laws for them.
+The incremental SMT2 back end ran out of memory on this test, and Z3 took
+about 800 seconds.

@@ -55,8 +55,11 @@ bool sort_operands(exprt::operandst &operands)
 //  { ID_plus,   ID_pointer  },
 // are deliberately missing, as FP-addition and multiplication
 // aren't associative. Addition to pointers isn't really
-// associative.
+// associative. Complex numbers are handled in
+// is_associative_and_commutative_for_type according to the
+// type of their components.
 
+// clang-format off
 struct saj_tablet
 {
   const irep_idt id;
@@ -66,20 +69,19 @@ struct saj_tablet
   { ID_plus,  {ID_integer    ,
                ID_natural    ,
                ID_real       ,
-               ID_complex    ,
                ID_rational   ,
                ID_unsignedbv ,
                ID_signedbv   ,
                ID_fixedbv    ,
                irep_idt()  }},
+  // Not ID_fixedbv: fixed-point multiplication truncates each product, so it
+  // is not associative.
   { ID_mult,  {ID_integer    ,
                ID_natural    ,
                ID_real       ,
-               ID_complex    ,
                ID_rational   ,
                ID_unsignedbv ,
                ID_signedbv   ,
-               ID_fixedbv    ,
                irep_idt()  }},
   { ID_and,   {ID_bool       ,
                irep_idt()  }},
@@ -104,20 +106,40 @@ struct saj_tablet
                irep_idt()  }},
   { irep_idt(), { irep_idt() }}
 };
+// clang-format on
 
 static bool is_associative_and_commutative_for_type(
   const struct saj_tablet &saj_entry,
-  const irep_idt &type_id)
+  const typet &type)
 {
+  // Complex numbers are added component-wise, so their addition is
+  // associative and commutative if that of their components is. Their
+  // product (a + bi) * (c + di) = (ac - bd) + (ad + bc)i is associative and
+  // commutative if the components form a commutative ring. Of the types
+  // listed for ID_mult, all but ID_natural, which lacks subtraction, do.
+  if(type.id() == ID_complex)
+  {
+    const typet &subtype = to_complex_type(type).subtype();
+    if(saj_entry.id == ID_plus)
+      return is_associative_and_commutative_for_type(saj_entry, subtype);
+    else if(saj_entry.id == ID_mult)
+    {
+      return subtype.id() != ID_natural &&
+             is_associative_and_commutative_for_type(saj_entry, subtype);
+    }
+    else
+      return false;
+  }
+
   for(unsigned i=0; !saj_entry.type_ids[i].empty(); i++)
-    if(type_id==saj_entry.type_ids[i])
+    if(type.id() == saj_entry.type_ids[i])
       return true;
 
   return false;
 }
 
 static const struct saj_tablet &
-get_sort_and_join_table_entry(const irep_idt &id, const irep_idt &type_id)
+get_sort_and_join_table_entry(const irep_idt &id, const typet &type)
 {
   unsigned i=0;
 
@@ -125,7 +147,7 @@ get_sort_and_join_table_entry(const irep_idt &id, const irep_idt &type_id)
   {
     if(
       id == saj_table[i].id &&
-      is_associative_and_commutative_for_type(saj_table[i], type_id))
+      is_associative_and_commutative_for_type(saj_table[i], type))
       return saj_table[i];
   }
 
@@ -140,7 +162,7 @@ static bool sort_and_join(exprt &expr, bool do_sort)
     return true;
 
   const struct saj_tablet &saj_entry =
-    get_sort_and_join_table_entry(expr.id(), as_const(expr).type().id());
+    get_sort_and_join_table_entry(expr.id(), as_const(expr).type());
   if(saj_entry.id.empty())
     return true;
 
@@ -148,7 +170,7 @@ static bool sort_and_join(exprt &expr, bool do_sort)
 
   for(const auto &op : as_const(expr).operands())
   {
-    if(!is_associative_and_commutative_for_type(saj_entry, op.type().id()))
+    if(!is_associative_and_commutative_for_type(saj_entry, op.type()))
       return true;
   }
 

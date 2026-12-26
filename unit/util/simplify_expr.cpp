@@ -900,6 +900,53 @@ TEST_CASE("Simplify sign", "[core][util]")
       empty_namespace) == false_exprt{});
 }
 
+TEST_CASE(
+  "Simplify complex arithmetic by the type of the components",
+  "[core][util]")
+{
+  // (a + b) + c == a + (b + c) and (a * b) * c == a * (b * c)
+  const auto plus_associativity = [](const typet &type)
+  {
+    const symbol_exprt a{"a", type};
+    const symbol_exprt b{"b", type};
+    const symbol_exprt c{"c", type};
+    return simplify_expr(
+      equal_exprt{
+        plus_exprt{plus_exprt{a, b}, c}, plus_exprt{a, plus_exprt{b, c}}},
+      empty_namespace);
+  };
+  const auto mult_associativity = [](const typet &type)
+  {
+    const symbol_exprt a{"a", type};
+    const symbol_exprt b{"b", type};
+    const symbol_exprt c{"c", type};
+    return simplify_expr(
+      equal_exprt{
+        mult_exprt{mult_exprt{a, b}, c}, mult_exprt{a, mult_exprt{b, c}}},
+      empty_namespace);
+  };
+
+  // Integer components form a ring, so addition and multiplication are
+  // associative.
+  const complex_typet complex_int{signedbv_typet{32}};
+  REQUIRE(plus_associativity(complex_int) == true_exprt{});
+  REQUIRE(mult_associativity(complex_int) == true_exprt{});
+
+  // Fixed-point addition is associative, multiplication is not.
+  fixedbv_typet fixed;
+  fixed.set_width(8);
+  fixed.set_integer_bits(4);
+  const complex_typet complex_fixed{fixed};
+  REQUIRE(plus_associativity(complex_fixed) == true_exprt{});
+  REQUIRE(mult_associativity(complex_fixed).id() == ID_equal);
+
+  // Floating-point addition and multiplication are not associative.
+  const complex_typet complex_float{
+    ieee_float_spect::single_precision().to_type()};
+  REQUIRE(plus_associativity(complex_float).id() == ID_equal);
+  REQUIRE(mult_associativity(complex_float).id() == ID_equal);
+}
+
 TEST_CASE("Simplify the difference of a pointer and itself", "[core][util]")
 {
   // this test requires a proper architecture to be set up so that pointers have
@@ -940,4 +987,189 @@ TEST_CASE("Simplify the difference of a pointer and itself", "[core][util]")
   // distinct operands: unchanged
   const minus_exprt p_minus_q = difference(p, q);
   REQUIRE(simplify_expr(p_minus_q, empty_namespace) == p_minus_q);
+}
+
+TEST_CASE("Simplify equalities by algebraic laws", "[core][util]")
+{
+  const symbol_tablet symbol_table;
+  const namespacet ns{symbol_table};
+
+  // lhs == rhs simplifies to true, and lhs != rhs to false
+  const auto is_true = [&ns](const exprt &lhs, const exprt &rhs)
+  {
+    return simplify_expr(equal_exprt{lhs, rhs}, ns) == true_exprt{} &&
+           simplify_expr(notequal_exprt{lhs, rhs}, ns) == false_exprt{};
+  };
+  // neither lhs == rhs nor lhs != rhs simplifies to a constant
+  const auto is_undecided = [&ns](const exprt &lhs, const exprt &rhs)
+  {
+    return !simplify_expr(equal_exprt{lhs, rhs}, ns).is_constant() &&
+           !simplify_expr(notequal_exprt{lhs, rhs}, ns).is_constant();
+  };
+
+  // Multiplication is associative and commutative, and distributes over
+  // addition, for these types, modulo 2^n for the bit-vector types. The
+  // simplifier already decides equalities of sums whose operands are
+  // reordered, by cancelling common terms. The cases here are not decided
+  // without equal_by_algebraic_laws.
+  for(const typet &type :
+      {typet{unsignedbv_typet{32}},
+       typet{signedbv_typet{8}},
+       typet{integer_typet{}},
+       typet{natural_typet{}},
+       typet{rational_typet{}}})
+  {
+    const symbol_exprt a{"a", type};
+    const symbol_exprt b{"b", type};
+    const symbol_exprt c{"c", type};
+    const symbol_exprt d{"d", type};
+
+    SECTION("commutativity of * for " + type.id_string())
+    {
+      REQUIRE(is_true(mult_exprt{a, b}, mult_exprt{b, a}));
+      REQUIRE(is_true(
+        mult_exprt{mult_exprt{a, b}, c}, mult_exprt{c, mult_exprt{b, a}}));
+      REQUIRE(is_true(
+        plus_exprt{mult_exprt{a, b}, c}, plus_exprt{c, mult_exprt{b, a}}));
+    }
+
+    SECTION("associativity of * for " + type.id_string())
+    {
+      REQUIRE(is_true(
+        mult_exprt{mult_exprt{a, b}, c}, mult_exprt{mult_exprt{a, c}, b}));
+    }
+
+    SECTION("distributivity for " + type.id_string())
+    {
+      const mult_exprt product{a, plus_exprt{b, c}};
+      REQUIRE(is_true(product, plus_exprt{mult_exprt{a, b}, mult_exprt{a, c}}));
+      REQUIRE(is_true(product, plus_exprt{mult_exprt{c, a}, mult_exprt{b, a}}));
+      REQUIRE(is_true(plus_exprt{mult_exprt{a, b}, mult_exprt{a, c}}, product));
+    }
+
+    SECTION(
+      "distributivity of a product of three factors for " + type.id_string())
+    {
+      const multi_ary_exprt product{ID_mult, {a, b, plus_exprt{c, d}}, type};
+      const multi_ary_exprt abc{ID_mult, {a, b, c}, type};
+      const multi_ary_exprt dba{ID_mult, {d, b, a}, type};
+      REQUIRE(is_true(product, plus_exprt{dba, abc}));
+    }
+
+    SECTION("different expressions stay undecided for " + type.id_string())
+    {
+      REQUIRE(is_undecided(mult_exprt{a, b}, mult_exprt{a, c}));
+      REQUIRE(is_undecided(
+        mult_exprt{a, plus_exprt{b, c}},
+        plus_exprt{mult_exprt{a, b}, mult_exprt{b, c}}));
+    }
+  }
+
+  SECTION("bit-wise operators")
+  {
+    const unsignedbv_typet u8{8};
+    const symbol_exprt a{"a", u8};
+    const symbol_exprt b{"b", u8};
+    const symbol_exprt c{"c", u8};
+    REQUIRE(is_true(
+      bitand_exprt{bitand_exprt{a, b}, c},
+      bitand_exprt{c, bitand_exprt{b, a}}));
+    REQUIRE(is_true(
+      bitor_exprt{bitor_exprt{a, b}, c}, bitor_exprt{c, bitor_exprt{b, a}}));
+    REQUIRE(is_true(
+      bitxor_exprt{bitxor_exprt{a, b}, c},
+      bitxor_exprt{c, bitxor_exprt{b, a}}));
+    REQUIRE(is_undecided(
+      bitand_exprt{bitand_exprt{a, b}, c}, bitand_exprt{c, bitor_exprt{b, a}}));
+  }
+
+  SECTION("fixed-point multiplication is commutative only")
+  {
+    fixedbv_typet fixed;
+    fixed.set_width(8);
+    fixed.set_integer_bits(4);
+    const symbol_exprt a{"a", fixed};
+    const symbol_exprt b{"b", fixed};
+    const symbol_exprt c{"c", fixed};
+    REQUIRE(is_true(mult_exprt{a, b}, mult_exprt{b, a}));
+    REQUIRE(is_true(
+      mult_exprt{mult_exprt{a, b}, c}, mult_exprt{c, mult_exprt{b, a}}));
+    REQUIRE(is_true(
+      plus_exprt{mult_exprt{a, b}, c}, plus_exprt{c, mult_exprt{b, a}}));
+    REQUIRE(is_undecided(
+      mult_exprt{mult_exprt{a, b}, c}, mult_exprt{a, mult_exprt{b, c}}));
+    REQUIRE(is_undecided(
+      mult_exprt{mult_exprt{a, b}, c}, mult_exprt{mult_exprt{a, c}, b}));
+    REQUIRE(is_undecided(
+      mult_exprt{a, plus_exprt{b, c}},
+      plus_exprt{mult_exprt{a, b}, mult_exprt{a, c}}));
+  }
+
+  SECTION("floating-point + and * are commutative only")
+  {
+    const floatbv_typet float_type =
+      ieee_float_spect::single_precision().to_type();
+    const symbol_exprt a{"a", float_type};
+    const symbol_exprt b{"b", float_type};
+    const symbol_exprt c{"c", float_type};
+    REQUIRE(is_true(plus_exprt{a, b}, plus_exprt{b, a}));
+    REQUIRE(is_true(mult_exprt{a, b}, mult_exprt{b, a}));
+    REQUIRE(is_true(
+      plus_exprt{plus_exprt{a, b}, c}, plus_exprt{c, plus_exprt{b, a}}));
+    REQUIRE(is_undecided(
+      plus_exprt{plus_exprt{a, b}, c}, plus_exprt{a, plus_exprt{b, c}}));
+    REQUIRE(is_undecided(
+      plus_exprt{plus_exprt{a, b}, c}, plus_exprt{plus_exprt{a, c}, b}));
+    REQUIRE(is_undecided(
+      mult_exprt{mult_exprt{a, b}, c}, mult_exprt{a, mult_exprt{b, c}}));
+    REQUIRE(is_undecided(
+      mult_exprt{a, plus_exprt{b, c}},
+      plus_exprt{mult_exprt{a, b}, mult_exprt{a, c}}));
+  }
+
+  SECTION("vectors of floating-point numbers")
+  {
+    const vector_typet vector_type{
+      unsignedbv_typet{32},
+      ieee_float_spect::single_precision().to_type(),
+      from_integer(4, unsignedbv_typet{32})};
+    const symbol_exprt a{"a", vector_type};
+    const symbol_exprt b{"b", vector_type};
+    const symbol_exprt c{"c", vector_type};
+    REQUIRE(is_undecided(
+      mult_exprt{mult_exprt{a, b}, c}, mult_exprt{a, mult_exprt{b, c}}));
+    REQUIRE(is_undecided(
+      mult_exprt{a, plus_exprt{b, c}},
+      plus_exprt{mult_exprt{a, b}, mult_exprt{a, c}}));
+    // These have common addends, which made eliminate_common_addends abort.
+    REQUIRE(is_undecided(
+      plus_exprt{plus_exprt{a, b}, c}, plus_exprt{a, plus_exprt{b, c}}));
+    // Floating-point addition rounds, so b + a == c + a does not imply
+    // b == c.
+    const equal_exprt common_addend{plus_exprt{b, a}, plus_exprt{c, a}};
+    REQUIRE(simplify_expr(common_addend, ns) == common_addend);
+  }
+
+  SECTION("vectors of integers")
+  {
+    const vector_typet vector_type{
+      unsignedbv_typet{32},
+      unsignedbv_typet{32},
+      from_integer(4, unsignedbv_typet{32})};
+    const symbol_exprt a{"a", vector_type};
+    const symbol_exprt b{"b", vector_type};
+    const symbol_exprt c{"c", vector_type};
+    // Both equalities hold element-wise, modulo 2^32, but the simplifier
+    // applies neither commutativity nor cancellation to vectors. It used to
+    // abort in eliminate_common_addends, as from_integer cannot build a zero
+    // vector.
+    const equal_exprt commuted{plus_exprt{a, b}, plus_exprt{b, a}};
+    const exprt commuted_result = simplify_expr(commuted, ns);
+    REQUIRE((commuted_result == commuted || commuted_result == true_exprt{}));
+    const equal_exprt common_addend{plus_exprt{b, a}, plus_exprt{c, a}};
+    const exprt common_addend_result = simplify_expr(common_addend, ns);
+    REQUIRE(
+      (common_addend_result == common_addend ||
+       common_addend_result == equal_exprt{b, c}));
+  }
 }
