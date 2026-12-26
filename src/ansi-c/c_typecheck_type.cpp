@@ -1663,6 +1663,14 @@ void c_typecheck_baset::typecheck_c_bit_field_type(c_bit_field_typet &type)
 
 void c_typecheck_baset::typecheck_typeof_type(typet &type)
 {
+  // the type of a declaration with GCC's __auto_type is inferred
+  // (typecheck_inferred_type); the keyword is not a type elsewhere
+  if(type.get_bool(ID_C_auto_type))
+  {
+    throw errort().with_location(type.source_location())
+      << "'__auto_type' not allowed here";
+  }
+
   // save location
   source_locationt source_location=type.source_location();
 

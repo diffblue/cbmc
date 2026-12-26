@@ -1,0 +1,14 @@
+CORE gcc-only
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+redeclaration of
+--
+Nested __auto_type declarations in GCC statement expressions: the initializer
+of each is type checked only once, so that the objects declared in the
+statement expressions are not redeclared.

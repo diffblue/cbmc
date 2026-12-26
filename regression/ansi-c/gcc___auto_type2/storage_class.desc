@@ -1,0 +1,14 @@
+CORE gcc-only
+storage_class.c
+
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+^PARSING ERROR$
+--
+__auto_type is a type specifier: storage-class specifiers, qualifiers and
+attributes may come before or after it. These declarations were syntax errors
+(only qualifiers before __auto_type were accepted); GCC 13 and 14 and Clang 18
+and 20 accept them.
