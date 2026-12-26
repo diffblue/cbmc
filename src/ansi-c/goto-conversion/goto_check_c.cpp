@@ -42,6 +42,8 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <algorithm>
 
+class flag_overridet;
+
 class goto_check_ct
 {
 public:
@@ -353,6 +355,16 @@ protected:
   /// \returns a pair (name, status) if the match succeeds
   /// and the name is known, nothing otherwise.
   named_check_statust match_named_check(const irep_idt &named_check) const;
+
+  /// Sets or disables, via \p resetter, the flags of the named checks that
+  /// the pragmas of \p source_location enable, disable, or mark as checked.
+  void apply_named_check_pragmas(
+    const source_locationt &source_location,
+    flag_overridet &resetter) const;
+
+  /// The innermost \ref flag_overridet of the instruction or expression that
+  /// is currently being checked, if any.
+  const flag_overridet *flag_override_scope = nullptr;
 };
 
 /// Allows to:
@@ -362,6 +374,9 @@ protected:
 ///
 /// A flag's initial value (before any `set_flag` or `disable_flag`) is restored
 /// when the entire object goes out of scope.
+///
+/// Objects may be nested: `set_flag` is also a no-op for flags that an
+/// enclosing object disabled via `disable_flag`.
 class flag_overridet
 {
 public:
@@ -369,6 +384,19 @@ public:
     : source_location(source_location)
   {
   }
+
+  /// Creates an object nested within the one \p scope points to (if any), and
+  /// makes \p scope point to the new object until it goes out of scope.
+  flag_overridet(
+    const source_locationt &source_location,
+    const flag_overridet *&scope)
+    : source_location(source_location), outer(scope), scope(&scope)
+  {
+    scope = this;
+  }
+
+  flag_overridet(const flag_overridet &) = delete;
+  flag_overridet &operator=(const flag_overridet &) = delete;
 
   /// \brief Store the current value of \p flag and
   /// then set its value to \p new_value.
@@ -378,7 +406,7 @@ public:
   void set_flag(bool &flag, bool new_value, const irep_idt &flag_name)
   {
     // make this a no-op if the flag is disabled
-    if(disabled_flags.find(&flag) != disabled_flags.end())
+    if(is_disabled(flag))
       return;
 
     // detect double sets
@@ -423,12 +451,29 @@ public:
   {
     for(const auto &flag_pair : flags_to_reset)
       *flag_pair.first = flag_pair.second;
+
+    if(scope != nullptr)
+      *scope = outer;
   }
 
 private:
+  /// \return true if this object or an enclosing one disabled \p flag
+  bool is_disabled(bool &flag) const
+  {
+    for(const flag_overridet *o = this; o != nullptr; o = o->outer)
+    {
+      if(o->disabled_flags.find(&flag) != o->disabled_flags.end())
+        return true;
+    }
+
+    return false;
+  }
+
   const source_locationt &source_location;
   std::map<bool *, bool> flags_to_reset;
   std::set<bool *> disabled_flags;
+  const flag_overridet *const outer = nullptr;
+  const flag_overridet **const scope = nullptr;
 };
 
 static exprt implication(exprt lhs, exprt rhs)
@@ -2012,6 +2057,15 @@ void goto_check_ct::check_rec(
   const guardt &guard,
   bool is_assigned)
 {
+  // Check pragmas may apply to sub-expressions only, as in
+  //   int c = a +
+  //   #pragma CPROVER check disable "signed-overflow"
+  //     (a + b);
+  // Nesting the resetter within the one of the instruction makes checks that
+  // the instruction marks as already performed remain disabled.
+  flag_overridet resetter{expr.source_location(), flag_override_scope};
+  apply_named_check_pragmas(expr.source_location(), resetter);
+
   if(expr.id() == ID_exists || expr.id() == ID_forall)
   {
     // the scoped variables may be used in the assertion
@@ -2437,32 +2491,8 @@ void goto_check_ct::goto_check(
     current_target = it;
     goto_programt::instructiont &i = *it;
 
-    flag_overridet resetter(i.source_location());
-    const auto &pragmas = i.source_location().get_pragmas();
-    for(const auto &d : pragmas)
-    {
-      // match named-check related pragmas
-      auto matched = match_named_check(d.first);
-      if(matched.has_value())
-      {
-        auto named_check = matched.value();
-        auto name = named_check.first;
-        auto status = named_check.second;
-        bool *flag = name_to_flag.find(name)->second;
-        switch(status)
-        {
-        case check_statust::ENABLE:
-          resetter.set_flag(*flag, true, name);
-          break;
-        case check_statust::DISABLE:
-          resetter.set_flag(*flag, false, name);
-          break;
-        case check_statust::CHECKED:
-          resetter.disable_flag(*flag, name);
-          break;
-        }
-      }
-    }
+    flag_overridet resetter{i.source_location(), flag_override_scope};
+    apply_named_check_pragmas(i.source_location(), resetter);
 
     // add checked pragmas for all active checks
     add_active_named_check_pragmas(i.source_location_nonconst());
@@ -3123,6 +3153,36 @@ void goto_check_ct::add_all_checked_named_check_pragmas(
 {
   for(const auto &entry : name_to_flag)
     source_location.add_pragma("checked:" + id2string(entry.first));
+}
+
+void goto_check_ct::apply_named_check_pragmas(
+  const source_locationt &source_location,
+  flag_overridet &resetter) const
+{
+  for(const auto &d : source_location.get_pragmas())
+  {
+    // match named-check related pragmas
+    auto matched = match_named_check(d.first);
+    if(matched.has_value())
+    {
+      auto named_check = matched.value();
+      auto name = named_check.first;
+      auto status = named_check.second;
+      bool *flag = name_to_flag.find(name)->second;
+      switch(status)
+      {
+      case check_statust::ENABLE:
+        resetter.set_flag(*flag, true, name);
+        break;
+      case check_statust::DISABLE:
+        resetter.set_flag(*flag, false, name);
+        break;
+      case check_statust::CHECKED:
+        resetter.disable_flag(*flag, name);
+        break;
+      }
+    }
+  }
 }
 
 goto_check_ct::named_check_statust
