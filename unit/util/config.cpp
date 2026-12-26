@@ -169,3 +169,54 @@ TEST_CASE(
 
   config.set(cmdlinet{});
 }
+
+TEST_CASE("Sign of NaN results by architecture", "[core][util]")
+{
+  SECTION("x86: propagates, the default NaN is negative")
+  {
+    for(const char *arch : {"i386", "x86_64", "x32"})
+    {
+      set_config({"--arch", arch, "--os", "linux"});
+      REQUIRE(config.ansi_c.NaN_operand_sign_propagates);
+      REQUIRE(config.ansi_c.default_NaN_is_negative);
+      REQUIRE_FALSE(config.ansi_c.NaN_sign_is_nondet);
+    }
+  }
+
+  SECTION("arm64: propagates, the default NaN is positive")
+  {
+    set_config({"--arch", "arm64", "--os", "linux"});
+    REQUIRE(config.ansi_c.NaN_operand_sign_propagates);
+    REQUIRE_FALSE(config.ansi_c.default_NaN_is_negative);
+  }
+
+  SECTION("riscv64: the canonical NaN, which is positive")
+  {
+    set_config({"--arch", "riscv64", "--os", "linux"});
+    REQUIRE_FALSE(config.ansi_c.NaN_operand_sign_propagates);
+    REQUIRE_FALSE(config.ansi_c.default_NaN_is_negative);
+  }
+
+  SECTION("changing the architecture resets the settings")
+  {
+    config.set_arch("x86_64");
+    config.set_arch("none");
+    REQUIRE(config.ansi_c.NaN_operand_sign_propagates);
+    REQUIRE_FALSE(config.ansi_c.default_NaN_is_negative);
+    config.set_arch("riscv64");
+    config.set_arch("arm64");
+    REQUIRE(config.ansi_c.NaN_operand_sign_propagates);
+  }
+
+  SECTION("--nan-with-nondet-sign")
+  {
+    set_config({"--arch", "x86_64", "--os", "linux", "--nan-with-nondet-sign"});
+    REQUIRE(config.ansi_c.NaN_sign_is_nondet);
+    // the architecture's settings are kept, but do not apply
+    REQUIRE(config.ansi_c.default_NaN_is_negative);
+    set_config({"--arch", "x86_64", "--os", "linux"});
+    REQUIRE_FALSE(config.ansi_c.NaN_sign_is_nondet);
+  }
+
+  config.set(cmdlinet{});
+}

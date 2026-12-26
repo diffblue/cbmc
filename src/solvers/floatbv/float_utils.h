@@ -14,6 +14,9 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <solvers/flattening/bv_utils.h>
 
+#include <initializer_list>
+#include <utility>
+
 /// Width of the signed bit-vector in which floating-point division
 /// (float_utilst::div and float_bvt::div) subtracts the exponents of its
 /// operands and then adds spec.f. The result lies in
@@ -80,6 +83,18 @@ public:
   };
 
   rounding_mode_bitst rounding_mode_bits;
+
+  /// The sign of the NaN that an operation returns, as configured in
+  /// configt::ansi_ct: a fresh variable if NaN_sign_is_nondet holds;
+  /// otherwise, the sign of the first operand that is a NaN if
+  /// NaN_operand_sign_propagates holds and there is one, and the sign of the
+  /// default NaN if not. Constant folding (ieee_floatt) implements the same
+  /// rule.
+  /// \param operands: for each operand of the operation, in order, whether it
+  ///   is a NaN and its sign
+  /// \return the sign of a NaN result
+  literalt NaN_result_sign(
+    std::initializer_list<std::pair<literalt, literalt>> operands);
 
   explicit float_utilst(propt &_prop):
     prop(_prop),

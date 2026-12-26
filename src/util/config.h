@@ -29,6 +29,7 @@ class symbol_table_baset;
   "(unsigned-char)"                                                            \
   "(round-to-even)(round-to-nearest)"                                          \
   "(round-to-plus-inf)(round-to-minus-inf)(round-to-zero)"                     \
+  "(nan-with-nondet-sign)"                                                     \
   "(no-library)"
 
 #define HELP_CONFIG_C_CPP                                                      \
@@ -91,6 +92,9 @@ class symbol_table_baset;
     " {y--round-to-plus-inf} \t rounding towards plus infinity\n"              \
     " {y--round-to-minus-inf} \t rounding towards minus infinity\n"            \
     " {y--round-to-zero} \t rounding towards zero\n"                           \
+    " {y--nan-with-nondet-sign} \t make the sign of NaN results of "           \
+    "arithmetic operations and conversions nondeterministic (default: "        \
+    "as on the architecture)\n"                                                \
     " {y--no-library} \t disable built-in abstract C library\n"
 
 #define OPT_CONFIG_LIBRARY                                                     \
@@ -225,6 +229,30 @@ public:
     }
 
     ieee_floatt::rounding_modet rounding_mode;
+
+    // The sign of a NaN result of an arithmetic operation or conversion,
+    // which IEEE 754-2019 (6.3) leaves unspecified. The bit operations
+    // negate, abs and copysign are not affected: they set the sign bit of a
+    // NaN as of any other value. The set_arch_spec_* functions set the first
+    // two members as on the architecture.
+
+    /// Whether a NaN result of an operation with a NaN operand takes the sign
+    /// of that operand, as IEEE 754-2019 (6.2.3) recommends. When several
+    /// operands are NaNs, the first one in the order of the operands of the
+    /// expression is taken; the order in which compiled code passes the
+    /// operands may differ. If false, and when no operand is a NaN (an
+    /// invalid operation, such as 0/0), the result has the sign of the
+    /// default NaN.
+    bool NaN_operand_sign_propagates = true;
+
+    /// Whether the default NaN is negative.
+    bool default_NaN_is_negative = false;
+
+    /// Whether the sign of every NaN result of an arithmetic operation or
+    /// conversion is nondeterministic (--nan-with-nondet-sign), which holds
+    /// for any IEEE 754 platform. This takes precedence over
+    /// \ref NaN_operand_sign_propagates and \ref default_NaN_is_negative.
+    bool NaN_sign_is_nondet = false;
 
     void set_16();
     void set_32();

@@ -89,6 +89,41 @@ The rounding mode is stored in the (thread local) variable
 `__CPROVER_rounding_mode`, but users are strongly advised not to use
 this directly.
 
+### Sign of NaN Results
+
+IEEE 754 does not specify the sign of a NaN that an arithmetic operation
+or a conversion returns; only negation, `fabs` and `copysign` set the
+sign bit of a NaN, as of any other value. Platforms differ: on x86, a
+NaN result takes the sign of a NaN operand, and invalid operations such
+as `0.0 / 0.0`, `inf - inf` or `sqrt(-1.0)` return a negative NaN. On
+Arm, a NaN result takes the sign of a NaN operand as well, but invalid
+operations return a positive NaN. On RISC-V, every NaN result is
+positive. By default, CPROVER follows the architecture selected with
+`--arch` (the one CPROVER runs on, unless specified otherwise).
+
+The architecture does not fully determine the sign in compiled code:
+when two operands are NaNs, CPROVER takes the sign of the first one in
+the order of the operands, whereas platforms apply their own rules, and
+compilers may swap the operands of commutative operations. Compilers may
+also evaluate operations on constants at compile time, which yields a
+positive NaN with GCC and Clang (for example, for the initializer of
+`static double d = 0.0 / 0.0;`, also on x86), or move negations across
+other operations. The option `--nan-with-nondet-sign` makes the
+sign of every NaN result of an arithmetic operation or conversion
+nondeterministic, which covers all of these cases.
+
+Rounding to an integral value (as `rint` does) keeps the payload of a
+NaN operand. Otherwise, the payload of a NaN result is that of the
+default NaN, a quiet NaN with no further payload bits set, whereas
+hardware usually propagates the payload of a NaN operand.
+
+The SMT-LIB floating-point theory, which CPROVER uses with `--fpa` and
+by default with some SMT solvers (such as cvc5 and Bitwuzla), has a
+single NaN without a sign or payload. With this theory, only the NaN
+results that CPROVER computes from constants before calling the solver
+follow the rules above; the solver treats the sign of all other NaNs as
+positive, and `--nan-with-nondet-sign` has no effect on them.
+
 ### Math Library
 
 CPROVER implements some of `math.h`, including `fabs`, `fpclassify`, and

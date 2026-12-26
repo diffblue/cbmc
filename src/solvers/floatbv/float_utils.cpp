@@ -8,9 +8,11 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "float_utils.h"
 
-#include <algorithm>
-
 #include <util/arith_tools.h>
+#include <util/config.h>
+
+#include <algorithm>
+#include <iterator>
 
 void float_utilst::set_rounding_mode(const bvt &src)
 {
@@ -30,6 +32,24 @@ void float_utilst::set_rounding_mode(const bvt &src)
   rounding_mode_bits.round_to_minus_inf=bv_utils.equal(src, round_to_minus_inf);
   rounding_mode_bits.round_to_zero=bv_utils.equal(src, round_to_zero);
   rounding_mode_bits.round_to_away = bv_utils.equal(src, round_to_away);
+}
+
+literalt float_utilst::NaN_result_sign(
+  std::initializer_list<std::pair<literalt, literalt>> operands)
+{
+  if(config.ansi_c.NaN_sign_is_nondet)
+    return prop.new_variable();
+
+  literalt result = const_literal(config.ansi_c.default_NaN_is_negative);
+
+  if(config.ansi_c.NaN_operand_sign_propagates)
+  {
+    // the first NaN operand takes precedence
+    for(auto it = std::rbegin(operands); it != std::rend(operands); ++it)
+      result = prop.lselect(it->first, it->second, result);
+  }
+
+  return result;
 }
 
 bvt float_utilst::from_signed_integer(const bvt &src)
@@ -260,7 +280,13 @@ bvt float_utilst::round_to_integral(const bvt &src)
     masked[i] = prop.land(src[i], !low_mask[i]);
   const bvt result = bv_utils.select(inc, bv_utils.add(masked, unit), masked);
 
-  return bv_utils.select(prop.lor(is_special, exp_ge_f), src, result);
+  // A NaN keeps its payload, but has the sign of any other NaN result.
+  bvt unchanged = src;
+  const literalt is_NaN_src = is_NaN(src);
+  unchanged.back() =
+    prop.lselect(is_NaN_src, NaN_result_sign({{is_NaN_src, sign}}), sign);
+
+  return bv_utils.select(prop.lor(is_special, exp_ge_f), unchanged, result);
 }
 
 bvt float_utilst::conversion(
@@ -316,9 +342,12 @@ bvt float_utilst::conversion(
     }
 
     // the flags get copied
-    result.sign=unpacked_src.sign;
     result.NaN=unpacked_src.NaN;
     result.infinity=unpacked_src.infinity;
+    result.sign = prop.lselect(
+      result.NaN,
+      NaN_result_sign({{unpacked_src.NaN, unpacked_src.sign}}),
+      unpacked_src.sign);
 
     // no rounding needed!
     spec=dest_spec;
@@ -329,6 +358,8 @@ bvt float_utilst::conversion(
   {
     // we actually need to round
     unbiased_floatt result=unpack(src);
+    result.sign = prop.lselect(
+      result.NaN, NaN_result_sign({{result.NaN, result.sign}}), result.sign);
     spec=dest_spec;
     return round_and_pack(result);
   }
@@ -365,6 +396,10 @@ bvt float_utilst::add_sub(
 {
   unbiased_floatt unpacked1=unpack(src1);
   unbiased_floatt unpacked2=unpack(src2);
+
+  // The sign of a NaN result: a NaN subtrahend is not negated.
+  const literalt NaN_sign = NaN_result_sign(
+    {{unpacked1.NaN, unpacked1.sign}, {unpacked2.NaN, unpacked2.sign}});
 
   // subtract?
   if(subtract)
@@ -481,7 +516,9 @@ bvt float_utilst::add_sub(
     add_sub_sign);
   #endif
 
-  #if 0
+  result.sign = prop.lselect(result.NaN, NaN_sign, result.sign);
+
+#if 0
   result.sign=const_literal(false);
   result.fraction.resize(spec.f+1, const_literal(true));
   result.exponent.resize(spec.e, const_literal(false));
@@ -494,7 +531,7 @@ bvt float_utilst::add_sub(
     result.fraction[i]=new_fraction2[i];
 
   return pack(bias(result));
-  #endif
+#endif
 
   return round_and_pack(result);
 }
@@ -571,6 +608,12 @@ bvt float_utilst::mul(const bvt &src1, const bvt &src2)
 
     result.NaN=prop.lor(NaN_cond);
   }
+
+  result.sign = prop.lselect(
+    result.NaN,
+    NaN_result_sign(
+      {{unpacked1.NaN, unpacked1.sign}, {unpacked2.NaN, unpacked2.sign}}),
+    result.sign);
 
   return round_and_pack(result);
 }
@@ -698,6 +741,14 @@ bvt float_utilst::fma(
     infinity_sign,
     prop.lselect(result.zero, zero_sign, add_sub_sign));
 
+  result.sign = prop.lselect(
+    result.NaN,
+    NaN_result_sign(
+      {{unpacked_lhs.NaN, unpacked_lhs.sign},
+       {unpacked_rhs.NaN, unpacked_rhs.sign},
+       {unpacked_add.NaN, unpacked_add.sign}}),
+    result.sign);
+
   return round_and_pack(result);
 }
 
@@ -803,6 +854,12 @@ bvt float_utilst::div(const bvt &src1, const bvt &src2)
 
   result.fraction=bv_utils.select(force_zero,
     bv_utils.zeros(result.fraction.size()), result.fraction);
+
+  result.sign = prop.lselect(
+    result.NaN,
+    NaN_result_sign(
+      {{unpacked1.NaN, unpacked1.sign}, {unpacked2.NaN, unpacked2.sign}}),
+    result.sign);
 
   return round_and_pack(result);
 }
@@ -1532,10 +1589,9 @@ bvt float_utilst::pack(const biased_floatt &src)
   bvt result;
   result.resize(spec.width());
 
-  // do sign
-  // we make this 'false' for NaN
-  result[result.size()-1]=
-    prop.lselect(src.NaN, const_literal(false), src.sign);
+  // do sign; the operations set the sign of a NaN result, see
+  // NaN_result_sign
+  result[result.size() - 1] = src.sign;
 
   literalt infinity_or_NaN=
     prop.lor(src.NaN, src.infinity);
@@ -1544,7 +1600,9 @@ bvt float_utilst::pack(const biased_floatt &src)
   for(std::size_t i=0; i<spec.f; i++)
     result[i]=prop.land(src.fraction[i], !infinity_or_NaN);
 
-  result[0]=prop.lor(result[0], src.NaN);
+  // a NaN result is the default NaN, which is quiet: set the most
+  // significant fraction bit
+  result[spec.f - 1] = prop.lor(result[spec.f - 1], src.NaN);
 
   // do exponent
   for(std::size_t i=0; i<spec.e; i++)
