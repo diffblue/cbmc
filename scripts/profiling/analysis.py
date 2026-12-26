@@ -5,7 +5,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from .utils import REPO_ROOT, info, ok, warn
+from .utils import REPO_ROOT, info, ok, run_perf_script, warn
 
 
 def _shorten_symbol(sym):
@@ -99,15 +99,15 @@ def resolve_call_sites(perf_data_files, cbmc_bin):
         r'\s+([0-9a-f]+)\s+(.+?)\+0x([0-9a-f]+)\s+\(.*cbmc\)')
 
     for perf_data in perf_data_files:
-        try:
-            script = subprocess.run(
-                ["perf", "script", "-i", str(perf_data)],
-                capture_output=True, text=True, timeout=60)
-        except subprocess.TimeoutExpired:
+        # Only frames in the CBMC binary itself are matched below, so dropping
+        # inlined frames (see run_perf_script) costs nothing here.
+        stacks, problem = run_perf_script(perf_data, 60)
+        if problem:
+            warn(f"{perf_data}: {problem}; no source locations from it")
             continue
 
         prev_frame = None
-        for line in script.stdout.splitlines():
+        for line in stacks.splitlines():
             m = frame_re.match(line)
             if m:
                 sym = m.group(2)
@@ -169,6 +169,19 @@ def resolve_call_sites(perf_data_files, cbmc_bin):
     return result
 
 
+def timed_out_runs(result):
+    """The number of runs of a benchmark that the timeout stopped."""
+    return result.get("timed_out_runs", int(bool(result.get("timed_out"))))
+
+
+def timeout_status(result):
+    """How many runs of the benchmark timed out, for display."""
+    runs = result.get("runs", 1)
+    if result.get("timed_out") or runs == 1:
+        return "(timed out)"
+    return f"({timed_out_runs(result)} of {runs} runs timed out)"
+
+
 def interpret_results(results, all_folded, source_sites=None):
     """Produce actionable hotspot analysis with call chains and source locations."""
     lines = []
@@ -187,8 +200,19 @@ def interpret_results(results, all_folded, source_sites=None):
             per_bench.setdefault(key, {})[r["name"]] = \
                 per_bench.get(key, {}).get(r["name"], 0) + f["samples"]
 
+    timed_out = [f"{r['name']} {timeout_status(r)}"
+                 for r in results if timed_out_runs(r)]
+    if timed_out:
+        out("WARNING: benchmark runs were stopped by the timeout, so the data "
+            "below is incomplete: " + ", ".join(timed_out) + ". Increase "
+            "--timeout or use smaller benchmarks.")
+        out("")
+
     if not total_samples:
-        return ["Insufficient samples collected — try longer-running benchmarks."]
+        if not timed_out:
+            out("Insufficient samples collected — try longer-running "
+                "benchmarks.")
+        return lines
 
     def pct(n):
         return 100.0 * n / total_samples
@@ -346,6 +370,8 @@ def print_summary(results, output_dir, all_folded, debug_binary=None):
                 f"{t.get('program_steps', 0):>10}")
         if has_stddev and "elapsed_stddev" in r:
             line += f" ±{r['elapsed_stddev']:.2f}s"
+        if timed_out_runs(r):
+            line += f"  {timeout_status(r)}"
         out(line)
 
     out("\n--- Aggregated Top Functions (by samples) ---\n")
@@ -443,6 +469,14 @@ def print_diff_summary(results_a, results_b, ref_a, ref_b, output_dir):
         ra, rb = by_name_a[name], by_name_b[name]
         ta = ra["timings"].get("Symex", 0) + ra["timings"].get("Convert SSA", 0)
         tb = rb["timings"].get("Symex", 0) + rb["timings"].get("Convert SSA", 0)
+        # The timings of a benchmark that did not finish cover only part of
+        # its run and cannot be compared.
+        if ra.get("timed_out") or rb.get("timed_out"):
+            side = " and ".join(
+                ref for ref, r in ((ref_a, ra), (ref_b, rb))
+                if r.get("timed_out"))
+            out(f"{name:<20} (timed out with {side}, not compared)")
+            continue
         if ta > 0.01:
             change = (tb - ta) / ta * 100
             marker = "⚡" if change < -5 else ("⚠️" if change > 5 else "")
@@ -451,14 +485,20 @@ def print_diff_summary(results_a, results_b, ref_a, ref_b, output_dir):
             out(f"{name:<20} {ta:>11.3f}s {tb:>11.3f}s {'(too fast)':>10}")
 
     out(f"\n--- Function Sample Comparison (top changes) ---\n")
+    incomplete = {r["name"] for r in results_a + results_b
+                  if r.get("timed_out")}
     agg_a, agg_b = {}, {}
     total_a = total_b = 0
     for r in results_a:
+        if r["name"] in incomplete:
+            continue
         for f in r["functions"]:
             if f["module"] == "cbmc":
                 agg_a[f["symbol"]] = agg_a.get(f["symbol"], 0) + f["samples"]
                 total_a += f["samples"]
     for r in results_b:
+        if r["name"] in incomplete:
+            continue
         for f in r["functions"]:
             if f["module"] == "cbmc":
                 agg_b[f["symbol"]] = agg_b.get(f["symbol"], 0) + f["samples"]
