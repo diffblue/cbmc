@@ -41,6 +41,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <langapi/mode.h>
 
 #include <algorithm>
+#include <optional>
 
 class goto_check_ct
 {
@@ -2611,7 +2612,33 @@ void goto_check_ct::goto_check(
       const exprt &assign_rhs = i.assign_rhs();
 
       check(assign_lhs, true);
-      check(assign_rhs, false);
+
+      // If-conversion (--paths) turns `if(c) lhs = e;` into
+      // `lhs = c ? e : lhs`, whose false case keeps the value of lhs: it is
+      // not a read of lhs, and lhs is written only if c holds.
+      std::optional<exprt> written_if;
+      if(
+        assign_rhs.id() == ID_if && assign_rhs.get_bool(ID_C_if_conversion) &&
+        to_if_expr(assign_rhs).false_case() == assign_lhs)
+      {
+        const if_exprt &if_expr = to_if_expr(assign_rhs);
+        check(if_expr.cond(), false);
+        const guardt then_guard = [&if_expr](exprt expr)
+        { return implication(if_expr.cond(), std::move(expr)); };
+        check_rec(if_expr.true_case(), then_guard, false);
+        written_if = if_expr.cond();
+      }
+      else
+        check(assign_rhs, false);
+
+      // the value of an initialization flag after this assignment writes the
+      // part that the flag tracks
+      const auto written = [&written_if](const exprt &flag) -> exprt
+      {
+        if(written_if.has_value())
+          return or_exprt{*written_if, flag};
+        return true_exprt{};
+      };
 
       // Track initialization: if LHS (or its root symbol for member/index
       // writes) is a tracked symbol, set init=true.
@@ -2669,7 +2696,7 @@ void goto_check_ct::goto_check(
             for(const auto &flag : flags_within(prefix))
             {
               new_code.add(goto_programt::make_assignment(
-                flag, true_exprt{}, i.source_location()));
+                flag, written(flag), i.source_location()));
             }
           }
           else
@@ -2685,7 +2712,9 @@ void goto_check_ct::goto_check(
                 init_flags.end())
             {
               new_code.add(goto_programt::make_assignment(
-                init_it->second, true_exprt{}, i.source_location()));
+                init_it->second,
+                written(init_it->second),
+                i.source_location()));
             }
             // Whole-variable assignment: set all sub-flags
             if(suffix.empty())
@@ -2693,7 +2722,7 @@ void goto_check_ct::goto_check(
               for(const auto &flag : flags_within(id2string(root_id)))
               {
                 new_code.add(goto_programt::make_assignment(
-                  flag, true_exprt{}, i.source_location()));
+                  flag, written(flag), i.source_location()));
               }
             }
           }

@@ -70,6 +70,19 @@ is_region_instruction(const goto_programt::instructiont &instruction)
 
 namespace
 {
+/// The right-hand side `condition ? rhs : lhs` of the assignment that replaces
+/// `lhs = rhs` in a region that only \p condition enters. The false case
+/// keeps the value of \p lhs without the program reading it: ID_C_if_conversion
+/// says so to goto_check_c, whose --uninitialized-check would otherwise check
+/// that read and count \p lhs as written on every path.
+if_exprt
+if_converted(const exprt &condition, const exprt &rhs, const exprt &lhs)
+{
+  if_exprt result{condition, rhs, lhs};
+  result.set(ID_C_if_conversion, true);
+  return result;
+}
+
 /// Create a fresh static boolean to hold a snapshot of a branch condition.
 /// A static lifetime avoids the need for DECL/DEAD bookkeeping; the variable
 /// is always assigned immediately before it is read, so its (uninitialised)
@@ -395,17 +408,15 @@ std::size_t if_conversion(
       {
         if(!p->is_assign())
           continue;
-        const exprt lhs = p->assign_lhs();
-        const exprt rhs = p->assign_rhs();
-        p->assign_rhs_nonconst() = if_exprt{then_condition, rhs, lhs};
+        p->assign_rhs_nonconst() =
+          if_converted(then_condition, p->assign_rhs(), p->assign_lhs());
       }
       for(const auto &p : region2)
       {
         if(!p->is_assign())
           continue;
-        const exprt lhs = p->assign_lhs();
-        const exprt rhs = p->assign_rhs();
-        p->assign_rhs_nonconst() = if_exprt{else_condition, rhs, lhs};
+        p->assign_rhs_nonconst() =
+          if_converted(else_condition, p->assign_rhs(), p->assign_lhs());
       }
     }
 

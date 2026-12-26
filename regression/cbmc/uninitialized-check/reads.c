@@ -55,6 +55,21 @@ int write_with_symbolic_index(void)
   return r;
 }
 
+// A branch that only assigns, which --paths if-converts into
+// x = c ? 1 : x and set = c ? 1 : set.
+void if_converted_branch(void)
+{
+  int x;
+  int set = 0;
+  if(nondet_int())
+  {
+    x = 1;
+    set = 1;
+  }
+  use(set ? x : 0);
+  use(set ? 0 : x);
+}
+
 int main(void)
 {
   return 0;
