@@ -141,6 +141,21 @@ void arrayst::collect_indices(const exprt &expr)
   }
 }
 
+/// \return The 'where' operand of \p let_expr with the values substituted for
+///   the bound variables.
+static exprt let_where_with_values(const let_exprt &let_expr)
+{
+  exprt where = let_expr.where();
+  replace_symbolt replace_symbol;
+  for(const auto &binding :
+      make_range(let_expr.variables()).zip(let_expr.values()))
+  {
+    replace_symbol.insert(binding.first, binding.second);
+  }
+  replace_symbol(where);
+  return where;
+}
+
 void arrayst::collect_arrays(const exprt &a)
 {
   const array_typet &array_type = to_array_type(a.type());
@@ -250,8 +265,13 @@ void arrayst::collect_arrays(const exprt &a)
   }
   else if(auto let_expr = expr_try_dynamic_cast<let_exprt>(a))
   {
-    arrays.make_union(a, let_expr->where());
-    collect_arrays(let_expr->where());
+    // The 'where' operand refers to the bound variables, which have no
+    // meaning outside the let expression: relate the let expression to
+    // 'where' with the values substituted for the variables, as
+    // add_array_constraints does.
+    const exprt where = let_where_with_values(*let_expr);
+    arrays.make_union(a, where);
+    collect_arrays(where);
   }
   else
   {
@@ -549,14 +569,7 @@ void arrayst::add_array_constraints(
     // we got x=let(a=e, A)
     // add x[i]=A[a/e][i]
 
-    exprt where = let_expr->where();
-    replace_symbolt replace_symbol;
-    for(const auto &binding :
-        make_range(let_expr->variables()).zip(let_expr->values()))
-    {
-      replace_symbol.insert(binding.first, binding.second);
-    }
-    replace_symbol(where);
+    const exprt where = let_where_with_values(*let_expr);
 
     for(const auto &index : index_set)
     {
