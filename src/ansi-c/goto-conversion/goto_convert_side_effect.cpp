@@ -21,6 +21,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/symbol.h>
 
 #include <ansi-c/c_expr.h>
+#include <ansi-c/c_typecast.h>
 
 #include "destructor.h"
 
@@ -115,17 +116,27 @@ goto_convertt::clean_expr_resultt goto_convertt::remove_assignment(
     exprt rhs = binary_exprt{binary_expr.op0(), new_id, binary_expr.op1()};
     rhs.add_source_location() = expr.source_location();
 
+    // The operands may have been converted to a common type (the usual
+    // arithmetic conversions), the result is converted back. A bit-precise
+    // integer type needs to keep its padding bits out of the value.
+    const auto convert_to_lhs_type = [&new_lhs](const exprt &value)
+    {
+      if(needs_bitint_conversion(value.type(), new_lhs.type()))
+        return bitint_typecast(value, new_lhs.type());
+      else
+        return typecast_exprt::conditional_cast(value, new_lhs.type());
+    };
+
     if(
       result_is_used && !address_taken &&
       assignment_lhs_needs_temporary(binary_expr.op0()))
     {
       side_effects.add_temporary(
         make_temp_symbol(rhs, "assign", side_effects.side_effects, mode));
-      replacement_expr_opt =
-        typecast_exprt::conditional_cast(rhs, new_lhs.type());
+      replacement_expr_opt = convert_to_lhs_type(rhs);
     }
 
-    rhs = typecast_exprt::conditional_cast(rhs, new_lhs.type());
+    rhs = convert_to_lhs_type(rhs);
     rhs.add_source_location() = expr.source_location();
     code_assignt assignment(new_lhs, rhs);
     assignment.add_source_location() = expr.source_location();
@@ -651,10 +662,14 @@ goto_convertt::clean_expr_resultt goto_convertt::remove_overflow(
     // the is-there-an-overflow result may be used
     if(result_is_used)
     {
+      // bit-precise integers overflow at the width of their value
+      const typet arith_type = is_bitint_type(result.type())
+                                 ? typet{bitint_value_type(result.type())}
+                                 : result.type();
       binary_overflow_exprt overflow_check{
-        typecast_exprt::conditional_cast(lhs, result.type()),
+        bitint_typecast(lhs, arith_type),
         statement,
-        typecast_exprt::conditional_cast(rhs, result.type())};
+        bitint_typecast(rhs, arith_type)};
       overflow_check.add_source_location() = expr.source_location();
       expr.swap(overflow_check);
     }
@@ -663,16 +678,20 @@ goto_convertt::clean_expr_resultt goto_convertt::remove_overflow(
   }
   else
   {
-    const typet &arith_type = to_pointer_type(result.type()).base_type();
+    const typet &result_type = to_pointer_type(result.type()).base_type();
+    // bit-precise integers overflow at the width of their value
+    const typet arith_type = is_bitint_type(result_type)
+                               ? typet{bitint_value_type(result_type)}
+                               : result_type;
     irep_idt arithmetic_operation = statement == ID_overflow_plus    ? ID_plus
                                     : statement == ID_overflow_minus ? ID_minus
                                     : statement == ID_overflow_mult  ? ID_mult
                                                                      : ID_nil;
     CHECK_RETURN(arithmetic_operation != ID_nil);
     exprt overflow_with_result = overflow_result_exprt{
-      typecast_exprt::conditional_cast(lhs, arith_type),
+      bitint_typecast(lhs, arith_type),
       arithmetic_operation,
-      typecast_exprt::conditional_cast(rhs, arith_type)};
+      bitint_typecast(rhs, arith_type)};
     overflow_with_result.add_source_location() = expr.source_location();
 
     if(result_is_used)
@@ -689,8 +708,8 @@ goto_convertt::clean_expr_resultt goto_convertt::remove_overflow(
     CHECK_RETURN(result_comps.size() == 2);
     code_assignt result_assignment{
       dereference_exprt{result},
-      typecast_exprt::conditional_cast(
-        member_exprt{overflow_with_result, result_comps[0]}, arith_type),
+      bitint_typecast(
+        member_exprt{overflow_with_result, result_comps[0]}, result_type),
       expr.source_location()};
     convert_assign(result_assignment, side_effects.side_effects, mode);
 

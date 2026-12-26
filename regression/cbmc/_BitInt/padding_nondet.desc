@@ -1,0 +1,23 @@
+CORE
+padding_nondet.c
+
+^\[main\.assertion\.\d+\] line \d+ m == n: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ n == m: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ same type, other padding: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ cast: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ uninitialized: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ signed: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ signed, same type: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ array elements: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ padding bits may be set: FAILURE$
+^\*\* 1 of \d+ failed
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+The padding bits of nondeterministic and uninitialized objects of type
+_BitInt(N) are nondeterministic (the last assertion), and == and != compare
+the values, also with an operand of the same type or of a standard integer
+type of the same width.

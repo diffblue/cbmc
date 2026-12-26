@@ -1,0 +1,11 @@
+CORE
+_BitInt10.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+__builtin_add_overflow and __builtin_add_overflow_p with a result of type
+_BitInt(4) overflow at 4 bits, not at the size of the object (8 bits).
