@@ -1,0 +1,15 @@
+CORE
+main.c
+--bounds-check --pointer-check --unwind 10 -DFORTIFIED
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+\[main.assertion.1\].*: SUCCESS
+\[main.assertion.2\].*: FAILURE
+\[main.assertion.3\].*: FAILURE
+\[main.assertion.4\].*: FAILURE
+\[main.assertion.5\].*: SUCCESS
+\[main.assertion.6\].*: SUCCESS
+\*\* 3 of \d+ failed
+--
+^warning: ignoring
