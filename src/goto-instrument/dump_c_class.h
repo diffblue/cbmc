@@ -261,6 +261,9 @@ protected:
 
   void cleanup_expr(exprt &expr);
   void cleanup_type(typet &type);
+  /// The tag type that names the struct or union type \p type, which does not
+  /// have a tag in the goto program, in the dumped program.
+  typet untagged_compound_tag(const typet &type) const;
   void cleanup_decl(
     code_frontend_declt &decl,
     std::list<irep_idt> &local_static,

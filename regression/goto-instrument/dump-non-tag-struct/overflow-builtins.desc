@@ -1,0 +1,23 @@
+CORE
+overflow-builtins.c
+--dump-c
+^EXIT=0$
+^SIGNAL=0$
+^\s*tmp_overflow_result\.overflow_45_43=__builtin_add_overflow\(a, b, &tmp_overflow_result\.value\);$
+^\s*__builtin_mul_overflow\(u, v, &w\);$
+^\s*tmp_overflow_result\$0\.overflow_45_45=__builtin_sub_overflow\(a, b, &tmp_overflow_result\$0\.value\);$
+^\s*__builtin_add_overflow\(x, y, p\);$
+^VERIFICATION SUCCESSFUL$
+--
+^Invariant check failed
+^warning: ignoring
+irep
+__CPROVER_bool
+--
+The C front end converts GCC's overflow built-ins with a result pointer to
+assignments of overflow_result_exprt, which yields a struct that does not have
+a tag. Dump-C must print these assignments as calls of the built-ins and
+declare the struct with valid component names and component types that have a
+size, as the pointer checks of CBMC require. Type-specific variants such as
+__builtin_uadd_overflow are printed as the generic built-in. The test compiles
+the output of dump-c and verifies it.
