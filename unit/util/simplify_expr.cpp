@@ -941,3 +941,169 @@ TEST_CASE("Simplify the difference of a pointer and itself", "[core][util]")
   const minus_exprt p_minus_q = difference(p, q);
   REQUIRE(simplify_expr(p_minus_q, empty_namespace) == p_minus_q);
 }
+
+TEST_CASE("Simplify (x * c) % n where n divides c", "[core][util]")
+{
+  const symbol_tablet symbol_table;
+  const namespacet ns{symbol_table};
+
+  SECTION("Integer type: always simplifies")
+  {
+    const integer_typet int_type;
+    const symbol_exprt x{"x", int_type};
+    const auto n = from_integer(7, int_type);
+    REQUIRE(
+      simplify_expr(mod_exprt{mult_exprt{x, n}, n}, ns) ==
+      from_integer(0, int_type));
+  }
+
+  SECTION("Natural type: always simplifies")
+  {
+    const natural_typet nat_type;
+    const symbol_exprt x{"x", nat_type};
+    const auto n = from_integer(7, nat_type);
+    REQUIRE(
+      simplify_expr(mod_exprt{mult_exprt{x, n}, n}, ns) ==
+      from_integer(0, nat_type));
+  }
+
+  SECTION("Constant on the left: (n * x) % n simplifies")
+  {
+    const integer_typet int_type;
+    const symbol_exprt x{"x", int_type};
+    const auto n = from_integer(7, int_type);
+    REQUIRE(
+      simplify_expr(mod_exprt{mult_exprt{n, x}, n}, ns) ==
+      from_integer(0, int_type));
+  }
+
+  SECTION("Unsigned bitvector with power-of-two modulus: simplifies")
+  {
+    const unsignedbv_typet u32{32};
+    const symbol_exprt x{"x", u32};
+    const auto n = from_integer(8, u32);
+    REQUIRE(
+      simplify_expr(mod_exprt{mult_exprt{x, n}, n}, ns) ==
+      from_integer(0, u32));
+  }
+
+  SECTION("Unsigned bitvector with non-power-of-two modulus: no simplification")
+  {
+    const unsignedbv_typet u32{32};
+    const symbol_exprt x{"x", u32};
+    const auto n = from_integer(7, u32);
+    const mod_exprt mod{mult_exprt{x, n}, n};
+    REQUIRE(simplify_expr(mod, ns) == mod);
+  }
+
+  SECTION("Signed bitvector with power-of-two modulus: simplifies")
+  {
+    const signedbv_typet s32{32};
+    const symbol_exprt x{"x", s32};
+    const auto n = from_integer(8, s32);
+    REQUIRE(
+      simplify_expr(mod_exprt{mult_exprt{x, n}, n}, ns) ==
+      from_integer(0, s32));
+  }
+
+  SECTION("Signed bitvector with non-power-of-two modulus: no simplification")
+  {
+    const signedbv_typet s32{32};
+    const symbol_exprt x{"x", s32};
+    const auto n = from_integer(7, s32);
+    const mod_exprt mod{mult_exprt{x, n}, n};
+    REQUIRE(simplify_expr(mod, ns) == mod);
+  }
+
+  SECTION("Signed bitvector with negative power-of-two modulus: simplifies")
+  {
+    // |n| divides 2^width, so the wrapped product is a multiple of n and the
+    // remainder is zero under any modulo convention; no positivity of the
+    // modulus is required.
+    const signedbv_typet s32{32};
+    const symbol_exprt x{"x", s32};
+    const auto n = from_integer(-8, s32);
+    REQUIRE(
+      simplify_expr(mod_exprt{mult_exprt{x, n}, n}, ns) ==
+      from_integer(0, s32));
+  }
+
+  SECTION("Signed bitvector, modulus is the least value: simplifies")
+  {
+    const signedbv_typet s8{8};
+    const symbol_exprt x{"x", s8};
+    const auto n = from_integer(-128, s8);
+    REQUIRE(
+      simplify_expr(mod_exprt{mult_exprt{x, n}, n}, ns) == from_integer(0, s8));
+  }
+
+  SECTION("Signed bitvector, modulus is minus one: simplifies")
+  {
+    // -1 divides every value, including the least one
+    const signedbv_typet s8{8};
+    const symbol_exprt x{"x", s8};
+    REQUIRE(
+      simplify_expr(
+        mod_exprt{mult_exprt{x, from_integer(3, s8)}, from_integer(-1, s8)},
+        ns) == from_integer(0, s8));
+  }
+
+  SECTION("Modulus is zero: no simplification")
+  {
+    const unsignedbv_typet u32{32};
+    const symbol_exprt x{"x", u32};
+    const mod_exprt mod{
+      mult_exprt{x, from_integer(8, u32)}, from_integer(0, u32)};
+    REQUIRE(simplify_expr(mod, ns) == mod);
+  }
+
+  SECTION("Factor is a multiple of the modulus: simplifies")
+  {
+    const unsignedbv_typet u32{32};
+    const symbol_exprt x{"x", u32};
+    REQUIRE(
+      simplify_expr(
+        mod_exprt{mult_exprt{x, from_integer(12, u32)}, from_integer(4, u32)},
+        ns) == from_integer(0, u32));
+  }
+
+  SECTION("Product of several operands: simplifies")
+  {
+    // The simplifier joins (x * y) * 7 into a single three-operand product.
+    const integer_typet int_type;
+    const symbol_exprt x{"x", int_type};
+    const symbol_exprt y{"y", int_type};
+    const auto n = from_integer(7, int_type);
+    REQUIRE(
+      simplify_expr(mod_exprt{mult_exprt{mult_exprt{x, y}, n}, n}, ns) ==
+      from_integer(0, int_type));
+  }
+
+  SECTION("Factor is not a multiple of the modulus: no simplification")
+  {
+    const unsignedbv_typet u32{32};
+    const symbol_exprt x{"x", u32};
+    // 8 divides 2^32, so only the factor check prevents the rewrite
+    const mod_exprt mod{
+      mult_exprt{x, from_integer(3, u32)}, from_integer(8, u32)};
+    REQUIRE(simplify_expr(mod, ns) == mod);
+  }
+
+  SECTION("Integer, factor is not a multiple of the modulus: no simplification")
+  {
+    const integer_typet int_type;
+    const symbol_exprt x{"x", int_type};
+    const mod_exprt mod{
+      mult_exprt{x, from_integer(7, int_type)}, from_integer(5, int_type)};
+    REQUIRE(simplify_expr(mod, ns) == mod);
+  }
+
+  SECTION("Dividend is not a multiplication: no simplification")
+  {
+    const unsignedbv_typet u32{32};
+    const symbol_exprt x{"x", u32};
+    const auto n = from_integer(8, u32);
+    const mod_exprt mod{plus_exprt{x, n}, n};
+    REQUIRE(simplify_expr(mod, ns) == mod);
+  }
+}

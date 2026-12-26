@@ -366,6 +366,30 @@ simplify_exprt::resultt<> simplify_exprt::simplify_div(const div_exprt &expr)
   return unchanged(expr);
 }
 
+/// Is \p expr a multiplication, with any number of operands, that has a
+/// constant operand of the same type as \p expr which is a multiple of
+/// \p modulus?
+static bool
+has_constant_factor_multiple_of(const exprt &expr, const mp_integer &modulus)
+{
+  PRECONDITION(modulus != 0);
+
+  if(expr.id() != ID_mult)
+    return false;
+
+  for(const auto &op : expr.operands())
+  {
+    if(op.type() != expr.type())
+      continue;
+
+    const auto factor = numeric_cast<mp_integer>(op);
+    if(factor.has_value() && *factor % modulus == 0)
+      return true;
+  }
+
+  return false;
+}
+
 simplify_exprt::resultt<> simplify_exprt::simplify_mod(const mod_exprt &expr)
 {
   if(!is_number(expr.type()))
@@ -396,6 +420,32 @@ simplify_exprt::resultt<> simplify_exprt::simplify_mod(const mod_exprt &expr)
       {
         mp_integer result = *int_value0 % *int_value1;
         return from_integer(result, expr.type());
+      }
+
+      // (... * c * ...) % n == 0 if n divides the constant factor c. A zero
+      // remainder means "n divides the dividend" under any modulo convention
+      // (truncated, floored, Euclidean), so the signs of the operands do not
+      // matter. Bitvector multiplication wraps modulo 2^width, which
+      // preserves divisibility by n iff n divides 2^width;
+      // power(2, width) % n == 0 tests exactly that, for either sign of n.
+      if(int_value1.has_value())
+      {
+        const auto &type_id = expr.type().id();
+        bool can_simplify = (type_id == ID_integer || type_id == ID_natural);
+
+        if(
+          !can_simplify && (type_id == ID_unsignedbv || type_id == ID_signedbv))
+        {
+          const auto width = to_bitvector_type(expr.type()).get_width();
+          can_simplify = (power(2, width) % *int_value1 == 0);
+        }
+
+        if(
+          can_simplify &&
+          has_constant_factor_multiple_of(expr.op0(), *int_value1))
+        {
+          return from_integer(0, expr.type());
+        }
       }
     }
   }
