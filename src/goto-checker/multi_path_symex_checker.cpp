@@ -62,8 +62,13 @@ operator()(propertiest &properties)
 
     update_properties(properties, result.updated_properties);
 
-    // Have we got anything to check? Otherwise we return DONE.
-    if(!has_properties_to_check(properties))
+    // Have we got anything to check? Otherwise we return DONE, unless the
+    // formula is written out (--dimacs, --outfile): it then still needs the
+    // goal, which is 'false' as no property is left to check, for otherwise
+    // an external solver would find the formula satisfiable.
+    const bool writes_formula = options.get_bool_option("dimacs") ||
+                                !options.get_option("outfile").empty();
+    if(!has_properties_to_check(properties) && !writes_formula)
       return result;
 
     solver_runtime += prepare_property_decider(properties);

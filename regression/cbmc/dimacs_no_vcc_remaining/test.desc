@@ -1,0 +1,16 @@
+CORE paths-lifo-expected-failure no-new-smt broken-z3-smt-backend broken-cprover-smt-backend
+main.c
+--dimacs --verbosity 8
+^Generated 1 VCC\(s\), 0 remaining after simplification$
+^0$
+^EXIT=0$
+^SIGNAL=0$
+--
+^p cnf [0-9]+ 0$
+^warning: ignoring
+--
+Symbolic execution decides the only property, so no VCC remains. The DIMACS
+output must nevertheless be unsatisfiable, as no property can fail: it must
+contain the empty clause ("0" on a line of its own). An empty CNF would be
+satisfiable, and an external SAT solver would then report a counterexample
+that does not exist (issue #9548).

@@ -1,0 +1,14 @@
+CORE paths-lifo-expected-failure broken-smt-backend no-new-smt
+main.c
+--smt2 --outfile - --verbosity 8
+^Generated 1 VCC\(s\), 0 remaining after simplification$
+^\(assert false\)$
+^\(check-sat\)$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+As test.desc, for the SMT-LIB 2 formula that --outfile writes: it must assert
+false and check satisfiability, so that an external SMT solver reports unsat
+(issue #9548).
