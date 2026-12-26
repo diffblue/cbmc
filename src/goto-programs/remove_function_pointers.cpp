@@ -407,8 +407,17 @@ void remove_function_pointer(
   goto_programt new_code_calls;
   goto_programt new_code_gotos;
 
-  for(const auto &fun : functions)
+  for(const auto &candidate : functions)
   {
+    // The candidates come from a pointer analysis or, for worst-case removal,
+    // from the symbol table, and need not have a source location. The call
+    // and the comparison below use the function at this call site, as a
+    // function designator written here would. Linking a library that defines
+    // one of the candidates (casting_replace_symbolt) requires symbol
+    // expressions with source locations.
+    const symbol_exprt fun =
+      symbol_exprt{candidate}.with_source_location(target->source_location());
+
     // call function
     auto new_call =
       code_function_callt(target->call_lhs(), fun, target->call_arguments());
