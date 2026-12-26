@@ -3208,7 +3208,9 @@ simplify_exprt::resultt<> simplify_exprt::simplify_node(const exprt &node)
   {
     r = simplify_bitwise(to_multi_ary_expr(expr));
   }
-  else if(expr.id()==ID_ashr || expr.id()==ID_lshr || expr.id()==ID_shl)
+  else if(
+    expr.id() == ID_ashr || expr.id() == ID_lshr || expr.id() == ID_shl ||
+    expr.id() == ID_rol || expr.id() == ID_ror)
   {
     r = simplify_shifts(to_shift_expr(expr));
   }
