@@ -166,6 +166,20 @@ minisat2-download:
 	@(cd ../minisat-2.2.1; patch -p1 < ../scripts/minisat-2.2.1-patch)
 	@rm minisat2_2.2.1.orig.tar.gz
 
+# MergeSat has no release after 4.0-rc4; this is the head of its docker-solvers
+# branch, 6 commits after v4.0-rc4. Keep the revision in sync with
+# solvers/CMakeLists.txt.
+mergesat_revision = c391f60a0969578eecfd707cebca7a134b439778
+mergesat-download:
+	@echo "Downloading MergeSat $(mergesat_revision)"
+	@$(DOWNLOADER) https://github.com/conp-solutions/mergesat/archive/$(mergesat_revision).tar.gz
+	@echo "e7fb75d574552d5ab0894585477e9cef25dba0dd81aeba1506756c0a931d9e2c $(mergesat_revision).tar.gz" | \
+		sha256sum -c -
+	@$(TAR) xfz $(mergesat_revision).tar.gz
+	@rm -Rf ../mergesat
+	@mv mergesat-$(mergesat_revision) ../mergesat
+	@$(RM) $(mergesat_revision).tar.gz
+
 cudd-download:
 	@echo "Downloading Cudd 3.0.0"
 	@$(DOWNLOADER) https://sourceforge.net/projects/cudd-mirror/files/cudd-3.0.0.tar.gz/download cudd-3.0.0.tar.gz

@@ -320,7 +320,7 @@ EXCLUDED_TESTS += gdb_api.cpp
 else
 CPROVER_LIBS += ../src/memory-analyzer/gdb_api$(OBJEXT)
 endif
-ifeq ($(MINISAT2),)
+ifeq ($(MINISAT2)$(MERGESAT),)
 EXCLUDED_TESTS += satcheck_minisat2.cpp
 endif
 ifeq ($(CADICAL),)
