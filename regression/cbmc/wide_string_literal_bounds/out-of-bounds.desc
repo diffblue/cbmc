@@ -1,0 +1,13 @@
+CORE
+main.c
+-DOUT_OF_BOUNDS
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.pointer_dereference\.\d+\] line 25 dereference failure: pointer outside object bounds in p\[(\(signed (long )*int\))?4\]: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+Reading beyond the terminating zero of a wide string literal is out of bounds;
+the other accesses are within bounds.
