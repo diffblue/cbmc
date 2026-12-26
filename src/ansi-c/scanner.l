@@ -29,6 +29,7 @@ static int isatty(int) { return 0; }
 #endif
 
 #include <util/string_constant.h>
+#include <util/unescape_string.h>
 #include <util/unicode.h>
 
 #include "preprocessor_line.h"
@@ -37,7 +38,6 @@ static int isatty(int) { return 0; }
 #include "literals/convert_integer_literal.h"
 #include "literals/convert_character_literal.h"
 #include "literals/convert_string_literal.h"
-#include "literals/unescape_string.h"
 
 #define PARSER (*ansi_c_parser)
 #define YYSTYPE unsigned

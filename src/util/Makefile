@@ -45,6 +45,7 @@ SRC = \
       json.cpp \
       json_irep.cpp \
       json_stream.cpp \
+      line_marker.cpp \
       lispexpr.cpp \
       lispirep.cpp \
       lower_byte_operators.cpp \
@@ -66,6 +67,7 @@ SRC = \
       pointer_offset_sum.cpp \
       pointer_predicates.cpp \
       prefix_filter.cpp \
+      preprocessor_diagnostics.cpp \
       rational.cpp \
       rational_tools.cpp \
       ref_expr_set.cpp \
@@ -108,6 +110,7 @@ SRC = \
       type.cpp \
       typecheck.cpp \
       ui_message.cpp \
+      unescape_string.cpp \
       unicode.cpp \
       union_find.cpp \
       union_find_replace.cpp \
