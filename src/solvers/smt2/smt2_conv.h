@@ -18,6 +18,8 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <map>
 #include <set>
 #include <sstream>
+#include <unordered_map>
+#include <unordered_set>
 
 #if !HASH_CODE
 #  include <util/irep_hash_container.h>
@@ -70,6 +72,14 @@ public:
   bool use_datatypes = false;
   bool use_lambda_for_array = false;
   bool emit_set_logic = true;
+
+  /// Print a subterm that is met a second time, in the same command or in an
+  /// earlier one, once as `(define-fun share.<k> () sort term)`, and by its
+  /// name from then on. Only terms of Boolean, bit-vector and array-theory
+  /// sort are named, and nothing is named or printed by its name under a
+  /// binder (let, forall, exists, lambda, array comprehension). Off by
+  /// default.
+  bool share_subterms = false;
 
   exprt handle(const exprt &expr) override;
   void set_to(const exprt &expr, bool value) override;
@@ -166,7 +176,22 @@ protected:
   void convert_update_bits(const update_bits_exprt &);
 
   void convert_expr(const exprt &);
+  void convert_expr_node(const exprt &);
   void convert_type(const typet &);
+
+  /// The names that \ref share_subterms gives to subterms.
+  std::unordered_map<exprt, irep_idt, irep_hash> shared_names;
+  /// The subterms of shareable sort that commands have printed so far.
+  std::unordered_set<exprt, irep_hash> printed_subterms;
+  /// The number of the next name that \ref share_subterms gives.
+  std::size_t next_shared_name = 0;
+  /// The number of binders that the term being printed is under.
+  std::size_t binder_depth = 0;
+  void define_shared_subterms(const exprt &);
+  void define_shared_subterm(const exprt &);
+  bool is_shareable(const exprt &);
+  bool is_printed_as_identifier(const exprt &) const;
+  static bool is_binder(const exprt &);
   void convert_literal(const literalt);
   void convert_string_literal(const std::string &);
 
@@ -175,10 +200,27 @@ protected:
 
   // auxiliary methods
   exprt prepare_for_convert_expr(const exprt &expr);
+  bool needs_lowering(const exprt &expr);
   exprt lower_byte_operators(const exprt &expr);
   void find_symbols(const exprt &expr);
+  void find_symbols_uncached(const exprt &expr);
   void find_symbols(const typet &type);
   void find_symbols_rec(const typet &type, std::set<irep_idt> &recstack);
+
+  /// The shared nodes that \ref needs_lowering has found to contain neither a
+  /// byte operator nor a prophecy expression, keyed by node address. Each
+  /// entry holds a copy of the expression, which keeps the node alive, so
+  /// that its address is not reused for another expression.
+  std::unordered_map<const void *, exprt> nodes_without_lowering;
+
+  /// The shared compound nodes that \ref find_symbols has scanned outside of
+  /// any quantifier, keyed by node address. Each entry holds a copy of the
+  /// expression, which keeps the node alive, so that its address is not
+  /// reused for another expression.
+  std::unordered_map<const void *, exprt> find_symbols_done;
+
+  /// The number of quantifiers that \ref find_symbols is inside of.
+  std::size_t find_symbols_quantifier_depth = 0;
 
   // letification
   letifyt letify;

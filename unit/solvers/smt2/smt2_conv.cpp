@@ -6,7 +6,10 @@
 #include <util/arith_tools.h>
 #include <util/bitvector_expr.h>
 #include <util/bitvector_types.h>
+#include <util/byte_operators.h>
 #include <util/c_types.h>
+#include <util/cmdline.h>
+#include <util/config.h>
 #include <util/exception_utils.h>
 #include <util/ieee_float.h>
 #include <util/invariant.h>
@@ -21,6 +24,8 @@
 #include <solvers/smt2/smt2_dec.h>
 #include <testing-utils/use_catch.h>
 
+#include <functional>
+#include <map>
 #include <regex>
 
 TEST_CASE(
@@ -1189,4 +1194,367 @@ TEST_CASE(
   CHECK(
     result.find("(|struct.0.S::y| (|update-struct.0.S::x| s ") !=
     std::string::npos);
+}
+
+/// Count the occurrences of \p needle in \p haystack.
+static std::size_t
+count_occurrences(const std::string &haystack, const std::string &needle)
+{
+  std::size_t count = 0;
+  for(auto pos = haystack.find(needle); pos != std::string::npos;
+      pos = haystack.find(needle, pos + needle.size()))
+  {
+    ++count;
+  }
+  return count;
+}
+
+/// Subclass exposing the protected
+/// \ref smt2_convt::prepare_for_convert_expr method so that it can be tested
+/// without printing.
+class prepare_smt2_convt : public smt2_convt
+{
+public:
+  using smt2_convt::prepare_for_convert_expr;
+  using smt2_convt::smt2_convt;
+};
+
+TEST_CASE(
+  "smt2_convt prepares an expression that shares nodes in linear time",
+  "[core][solvers][smt2]")
+{
+  // e_{k+1} = e_k + e_k has k + 2 distinct nodes, but 2^(k+2) - 1 nodes as a
+  // tree. Preparing it must visit each node once.
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
+  std::ostringstream out;
+  prepare_smt2_convt conv{
+    ns, "test", "", "QF_BV", smt2_convt::solvert::GENERIC, out};
+
+  const unsignedbv_typet u8{8};
+  exprt e = symbol_exprt{"x", u8};
+  for(int k = 0; k < 64; ++k)
+    e = plus_exprt{e, e};
+  const equal_exprt equal{e, symbol_exprt{"y", u8}};
+
+  const exprt prepared = conv.prepare_for_convert_expr(equal);
+  REQUIRE(prepared == equal);
+  // and once more, with the nodes known from the first call
+  REQUIRE(conv.prepare_for_convert_expr(not_exprt{equal}) == not_exprt{equal});
+  REQUIRE(count_occurrences(out.str(), "(declare-fun x ") == 1);
+  REQUIRE(count_occurrences(out.str(), "(declare-fun y ") == 1);
+}
+
+TEST_CASE(
+  "smt2_convt declares the symbols of a node shared under and outside a "
+  "quantifier",
+  "[core][solvers][smt2]")
+{
+  // find_symbols skips a node that it has scanned before. Under a quantifier,
+  // what it declares depends on which symbols are bound, so a node scanned
+  // there must still be scanned when it is met outside of the quantifier.
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
+  std::ostringstream out;
+  smt2_convt conv{ns, "test", "", "QF_BV", smt2_convt::solvert::GENERIC, out};
+
+  const unsignedbv_typet u8{8};
+  const symbol_exprt x{"x", u8};
+  const symbol_exprt y{"y", u8};
+  const equal_exprt shared{plus_exprt{x, y}, from_integer(0, u8)};
+
+  SECTION("first under the quantifier, then outside")
+  {
+    conv.set_to(forall_exprt{x, shared}, true);
+    REQUIRE(count_occurrences(out.str(), "(declare-fun x ") == 0);
+    conv.set_to(shared, true);
+  }
+
+  SECTION("first outside, then under the quantifier")
+  {
+    conv.set_to(shared, true);
+    conv.set_to(forall_exprt{x, shared}, true);
+  }
+
+  REQUIRE(count_occurrences(out.str(), "(declare-fun x ") == 1);
+  REQUIRE(count_occurrences(out.str(), "(declare-fun y ") == 1);
+}
+
+TEST_CASE(
+  "smt2_convt lowers byte operators in nodes shared across commands",
+  "[core][solvers][smt2]")
+{
+  // prepare_for_convert_expr remembers the shared nodes that need no
+  // lowering. A node that contains a byte operator must be lowered in every
+  // command that uses it, including when it shares nodes that need none.
+  cmdlinet cmdline;
+  config.set(cmdline);
+  const cbmc_invariants_should_throwt invariants_throw;
+
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
+  std::ostringstream out;
+  prepare_smt2_convt conv{
+    ns, "test", "", "QF_BV", smt2_convt::solvert::GENERIC, out};
+
+  const unsignedbv_typet u8{8};
+  const unsignedbv_typet u16{16};
+  const symbol_exprt x{"x", u16};
+  const symbol_exprt y{"y", u8};
+  const plus_exprt sum{y, y};
+  const byte_extract_exprt low_byte{
+    ID_byte_extract_little_endian,
+    x,
+    from_integer(0, c_index_type()),
+    config.ansi_c.char_width,
+    u8};
+  const equal_exprt with_byte_operator{sum, low_byte};
+
+  // needs no lowering, and shares sum with the expressions below
+  const equal_exprt without{sum, from_integer(1, u8)};
+  REQUIRE(conv.prepare_for_convert_expr(without) == without);
+  // shares sum, and contains a byte operator
+  REQUIRE(
+    !has_byte_operator(conv.prepare_for_convert_expr(with_byte_operator)));
+  // shares a node that contains a byte operator
+  REQUIRE(!has_byte_operator(
+    conv.prepare_for_convert_expr(not_exprt{with_byte_operator})));
+  REQUIRE_NOTHROW(conv.set_to(not_exprt{with_byte_operator}, true));
+}
+
+/// Write each `share.<k>` in \p text back as the term it stands for, and drop
+/// the definitions of these names. Each definition is a line of its own.
+static std::string expand_shared_names(const std::string &text)
+{
+  std::map<std::string, std::string> terms;
+
+  const auto expand = [&terms](const std::string &line)
+  {
+    std::string result;
+    for(std::size_t i = 0; i < line.size();)
+    {
+      const bool at_token_start =
+        i == 0 || line[i - 1] == ' ' || line[i - 1] == '(';
+      if(at_token_start && line.compare(i, 6, "share.") == 0)
+      {
+        std::size_t end = i + 6;
+        while(end < line.size() && isdigit(line[end]))
+          ++end;
+        const auto found = terms.find(line.substr(i, end - i));
+        if(
+          found != terms.end() &&
+          (end == line.size() || line[end] == ' ' || line[end] == ')'))
+        {
+          result += found->second;
+          i = end;
+          continue;
+        }
+      }
+      result += line[i++];
+    }
+    return result;
+  };
+
+  std::istringstream in{text};
+  std::string result;
+  for(std::string line; std::getline(in, line);)
+  {
+    const std::string prefix = "(define-fun share.";
+    if(line.compare(0, prefix.size(), prefix) == 0)
+    {
+      const auto name_end = line.find(' ', 12);
+      const std::string name = line.substr(12, name_end - 12);
+      // skip "() ", then the sort
+      std::size_t pos = name_end + 4;
+      if(line[pos] == '(')
+      {
+        int depth = 0;
+        do
+        {
+          depth += line[pos] == '(' ? 1 : line[pos] == ')' ? -1 : 0;
+          ++pos;
+        } while(depth != 0);
+      }
+      else
+        pos = line.find(' ', pos);
+      const std::string body = line.substr(pos + 1, line.size() - pos - 2);
+      terms[name] = expand(body);
+    }
+    else
+      result += expand(line) + '\n';
+  }
+  return result;
+}
+
+/// The SMT-LIB text that \p commands give, with share_subterms set or not.
+static std::string smt2_text(
+  bool share_subterms,
+  const std::function<void(smt2_convt &)> &commands)
+{
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
+  std::ostringstream out;
+  smt2_convt conv{ns, "test", "", "QF_BV", smt2_convt::solvert::GENERIC, out};
+  conv.share_subterms = share_subterms;
+  commands(conv);
+  return out.str();
+}
+
+TEST_CASE(
+  "smt2_convt::share_subterms names a subterm met a second time",
+  "[core][solvers][smt2]")
+{
+  const unsignedbv_typet u8{8};
+
+  SECTION("an expression that shares nodes is printed in linear size")
+  {
+    // e_{k+1} = e_k + e_k has 2^(k+2) - 1 nodes as a tree
+    exprt e = symbol_exprt{"x", u8};
+    for(int k = 0; k < 64; ++k)
+      e = plus_exprt{e, e};
+    const std::string text = smt2_text(
+      true,
+      [&e, &u8](smt2_convt &conv)
+      { conv.set_to(equal_exprt{e, symbol_exprt{"y", u8}}, true); });
+    REQUIRE(text.size() < 20000);
+    REQUIRE(count_occurrences(text, "(define-fun share.") == 62);
+  }
+
+  SECTION("the names stand for the terms that are printed without them")
+  {
+    exprt e = symbol_exprt{"x", u8};
+    for(int k = 0; k < 8; ++k)
+      e = plus_exprt{e, mult_exprt{e, symbol_exprt{"z", u8}}};
+    const auto commands = [&e, &u8](smt2_convt &conv)
+    {
+      conv.set_to(equal_exprt{symbol_exprt{"y", u8}, e}, true);
+      conv.set_to(equal_exprt{e, from_integer(1, u8)}, false);
+      conv.set_to(
+        equal_exprt{to_plus_expr(e).op0(), symbol_exprt{"w", u8}}, true);
+    };
+    const std::string with = smt2_text(true, commands);
+    const std::string without = smt2_text(false, commands);
+    REQUIRE(count_occurrences(without, "share.") == 0);
+    REQUIRE(count_occurrences(with, "(define-fun share.") > 0);
+    REQUIRE(with.size() < without.size());
+    REQUIRE(expand_shared_names(with) == without);
+  }
+
+  SECTION("a term printed by an earlier command is named when met again")
+  {
+    const symbol_exprt x{"x", u8}, y{"y", u8}, z{"z", u8};
+    const plus_exprt term{plus_exprt{x, y}, z};
+    const std::string text = smt2_text(
+      true,
+      [&](smt2_convt &conv)
+      {
+        conv.set_to(equal_exprt{term, from_integer(1, u8)}, true);
+        conv.set_to(equal_exprt{term, from_integer(2, u8)}, true);
+      });
+    // printed by the first command, and once more in the definition
+    REQUIRE(count_occurrences(text, "(bvadd (bvadd x y) z)") == 2);
+    REQUIRE(
+      count_occurrences(text, "(define-fun share.0 () (_ BitVec 8) ") == 1);
+    REQUIRE(count_occurrences(text, "(= share.0 (_ bv2 8))") == 1);
+  }
+}
+
+TEST_CASE(
+  "smt2_convt::share_subterms does not count the elements of an array that "
+  "is printed by its name",
+  "[core][solvers][smt2]")
+{
+  // find_symbols defines an array constructor as array.<k> and prints its
+  // elements once. A later command prints array.<k>, not the elements, so
+  // these are not printed again and get no names. Neither does the select
+  // from array.<k>, which is not longer than a name.
+  cmdlinet cmdline;
+  config.set(cmdline);
+  const unsignedbv_typet u8{8};
+  const symbol_exprt x{"x", u8}, y{"y", u8}, z{"z", u8};
+  const array_exprt array{
+    {mult_exprt{plus_exprt{x, y}, z}, mult_exprt{plus_exprt{y, z}, x}},
+    array_typet{u8, from_integer(2, c_index_type())}};
+  const auto first = [&](smt2_convt &conv)
+  {
+    conv.set_to(
+      equal_exprt{index_exprt{array, from_integer(0, c_index_type())}, x},
+      true);
+  };
+  const std::string once = smt2_text(true, first);
+  const std::string twice = smt2_text(
+    true,
+    [&](smt2_convt &conv)
+    {
+      first(conv);
+      conv.set_to(
+        equal_exprt{index_exprt{array, from_integer(0, c_index_type())}, y},
+        true);
+    });
+
+  REQUIRE(count_occurrences(once, "array.0") > 0);
+  REQUIRE(count_occurrences(once, "(define-fun share.") == 0);
+  REQUIRE(count_occurrences(twice, "(define-fun share.") == 0);
+}
+
+TEST_CASE(
+  "smt2_convt::share_subterms names nothing under a binder",
+  "[core][solvers][smt2]")
+{
+  const unsignedbv_typet u8{8};
+  const symbol_exprt x{"x", u8}, y{"y", u8}, z{"z", u8};
+  // the same term, with x free and with x bound
+  const plus_exprt term{plus_exprt{x, y}, z};
+  const equal_exprt twice{mult_exprt{term, term}, from_integer(0, u8)};
+
+  const std::string text = smt2_text(
+    true,
+    [&](smt2_convt &conv)
+    {
+      conv.set_to(twice, true);
+      conv.set_to(forall_exprt{x, twice}, true);
+      conv.set_to(exists_exprt{x, not_exprt{twice}}, true);
+      conv.set_to(not_exprt{twice}, true);
+    });
+
+  // (x + y) + z, for the first command; the product and the equality that
+  // the first command printed, for the last. None for the commands with a
+  // binder.
+  REQUIRE(count_occurrences(text, "(define-fun share.") == 3);
+  REQUIRE(count_occurrences(text, "(define-fun share.0 ") == 1);
+  std::istringstream in{text};
+  for(std::string line; std::getline(in, line);)
+  {
+    if(
+      line.find("(forall") != std::string::npos ||
+      line.find("(exists") != std::string::npos)
+    {
+      REQUIRE(line.find("share.") == std::string::npos);
+    }
+  }
+  // in the first command, and in the definition for the last
+  REQUIRE(count_occurrences(text, "(bvmul share.0 share.0)") == 2);
+  REQUIRE(count_occurrences(text, "(assert (not share.2))") == 1);
+  REQUIRE(text.find("(define-fun share.1 ") > text.find("(exists"));
+  REQUIRE(
+    count_occurrences(
+      text, "(bvmul (bvadd (bvadd x y) z) (bvadd (bvadd x y) z))") == 2);
+}
+
+TEST_CASE(
+  "smt2_convt::share_subterms skips names that are identifiers",
+  "[core][solvers][smt2]")
+{
+  const unsignedbv_typet u8{8};
+  const symbol_exprt taken{"share.0", u8};
+  const plus_exprt term{plus_exprt{taken, taken}, taken};
+
+  const std::string text = smt2_text(
+    true,
+    [&](smt2_convt &conv)
+    { conv.set_to(equal_exprt{mult_exprt{term, term}, taken}, true); });
+
+  REQUIRE(count_occurrences(text, "(declare-fun share.0 ") == 1);
+  REQUIRE(count_occurrences(text, "(define-fun share.0 ") == 0);
+  REQUIRE(count_occurrences(text, "(define-fun share.1 ") == 1);
 }
