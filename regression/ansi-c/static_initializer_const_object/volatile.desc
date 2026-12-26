@@ -1,0 +1,12 @@
+CORE
+volatile.c
+
+^EXIT=(1|64)$
+^SIGNAL=0$
+^CONVERSION ERROR$
+expected constant expression, but got 'a'$
+--
+^warning: ignoring
+--
+The value of a volatile object is not used in a constant expression, even if
+the object is const-qualified (GCC and Clang reject this, too).

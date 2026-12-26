@@ -1,0 +1,12 @@
+CORE
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+Const-qualified objects with constant initializers may be used in the
+initializer of an object with static storage duration (a GCC and Clang
+extension, as permitted by C11 6.6p10).

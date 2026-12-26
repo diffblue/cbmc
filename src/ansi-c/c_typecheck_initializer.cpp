@@ -236,6 +236,13 @@ void c_typecheck_baset::do_initializer(symbolt &symbol)
     typecheck_expr(symbol.value);
     do_initializer(symbol.value, symbol.type, true);
 
+    // The initializer of an object with static storage duration is evaluated
+    // before the program starts. Use the values of const-qualified objects
+    // right away, which also makes the initializer independent of the order
+    // in which objects are initialized.
+    if(symbol.is_static_lifetime)
+      replace_const_objects(symbol.value);
+
     // A flexible array may have been initialized, which entails a type change.
     // Note that the type equality test is important: we want to preserve
     // annotations like typedefs or const-ness when the type is otherwise the
