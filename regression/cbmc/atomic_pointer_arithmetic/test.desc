@@ -1,0 +1,24 @@
+CORE gcc-only
+main.c
+
+^EXIT=10$
+^SIGNAL=0$
+^\[main.assertion.1\] line 12 assertion old == &a\[0\]: SUCCESS$
+^\[main.assertion.2\] line 13 assertion p == &a\[2\]: SUCCESS$
+^\[main.assertion.3\] line 16 assertion .*: SUCCESS$
+^\[main.assertion.4\] line 18 assertion a\[2\] == 42: SUCCESS$
+^\[main.assertion.5\] line 20 assertion .*: SUCCESS$
+^\[main.assertion.6\] line 21 assertion .*: SUCCESS$
+^\[main.assertion.7\] line 22 assertion .*: SUCCESS$
+^\[main.assertion.8\] line 28 assertion .*: SUCCESS$
+^\[main.assertion.9\] line 30 assertion r == &a\[1\]: SUCCESS$
+^\[main.assertion.10\] line 32 assertion p == &a\[1\]: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+dereference failure.*: FAILURE
+--
+GCC performs the operations of the __atomic and __sync built-ins on pointers
+as if the operands were of type uintptr_t: addition and subtraction are not
+scaled by the size of the type pointed to.
