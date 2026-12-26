@@ -443,6 +443,7 @@ bool variable_sensitivity_dependence_domaint::merge(
 void variable_sensitivity_dependence_domaint::merge_three_way_function_return(
   const ai_domain_baset &function_start,
   const ai_domain_baset &function_end,
+  const std::function<bool(locationt)> &is_callee_location,
   const namespacet &ns)
 {
   // The gathering of the data dependencies for the domain is handled by the
@@ -451,7 +452,7 @@ void variable_sensitivity_dependence_domaint::merge_three_way_function_return(
   // the three way merge is that the underlying variable sensitivity domain
   // does its three way merge.
   variable_sensitivity_domaint::merge_three_way_function_return(
-    function_start, function_end, ns);
+    function_start, function_end, is_callee_location, ns);
 }
 
 /**

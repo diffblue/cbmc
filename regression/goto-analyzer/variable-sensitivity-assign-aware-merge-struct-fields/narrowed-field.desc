@@ -1,0 +1,14 @@
+CORE
+narrowed-field.c
+--verify --vsd --three-way-merge --vsd-structs every-field
+^\[main.assertion.1\] line \d+ assertion g1.x == 1: SUCCESS$
+^\[main.assertion.2\] line \d+ assertion g1.y == 2: SUCCESS$
+^\[main.assertion.3\] line \d+ assertion g2.x == 1: SUCCESS$
+^\[main.assertion.4\] line \d+ assertion g2.y == 3: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+The callees do not write g1.x or g2.x, but an assumption narrows them. The
+three-way merge must use the narrowed values from the end of the callee rather
+than the less precise values at the call site (assertions 1 and 3).

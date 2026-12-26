@@ -1,0 +1,14 @@
+CORE
+condition-only.c
+--verify --vsd --three-way-merge --vsd-structs every-field
+^\[main.assertion.1\] line \d+ assertion g.y == 1: SUCCESS$
+^\[main.assertion.2\] line \d+ assertion g.x == 2: SUCCESS$
+^\[main.assertion.3\] line \d+ assertion g.y == 2: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+f only reads g.x in a condition. Narrowing g.x on one branch changes the write
+locations of g as a whole, so the three-way merge considers g, but neither of
+its fields counts as written. Both fields keep their values from the call site
+instead of the merged values at the end of f (assertions 2 and 3).

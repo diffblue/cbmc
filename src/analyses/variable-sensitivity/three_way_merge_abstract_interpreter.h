@@ -24,6 +24,10 @@ Date: August 2020
 
 #include <analyses/ai.h>
 
+#include <unordered_map>
+#include <utility>
+#include <vector>
+
 class ai_three_way_merget : public ai_recursive_interproceduralt
 {
 public:
@@ -40,7 +44,28 @@ public:
   {
   }
 
+  void clear() override
+  {
+    ai_recursive_interproceduralt::clear();
+    reachable_location_ranges_cache.clear();
+  }
+
 protected:
+  /// Sorted, disjoint, inclusive ranges of location numbers.
+  using location_rangest = std::vector<std::pair<unsigned, unsigned>>;
+
+  /// Compute ranges of location numbers that contain every instruction of
+  /// \p function_id and of every function that it may call, directly or
+  /// indirectly. The ranges may also contain location numbers of other
+  /// instructions, which only makes the three-way merge more conservative.
+  /// The result is cached, as the program does not change during an analysis.
+  /// \param function_id: The function being called
+  /// \param goto_functions: All functions of the program
+  /// \return The ranges of location numbers
+  const location_rangest &reachable_location_ranges(
+    const irep_idt &function_id,
+    const goto_functionst &goto_functions);
+
   // Like ai_recursive_interproceduralt we hook the handling of function calls.
   // Much of this is the same as ai_recursive_interproceduralt's handling but
   // on function return the three-way merge is used.
@@ -53,6 +78,10 @@ protected:
     const goto_programt &callee,
     const goto_functionst &goto_functions,
     const namespacet &ns) override;
+
+private:
+  std::unordered_map<irep_idt, location_rangest>
+    reachable_location_ranges_cache;
 };
 
 #endif

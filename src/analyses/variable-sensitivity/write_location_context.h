@@ -62,6 +62,10 @@ public:
 
   locationst get_location_union(const locationst &locations) const;
 
+  /// \return The locations of the last writes to this object; empty if no
+  ///   write has been recorded.
+  virtual locationst get_last_written_locations() const;
+
   void output(std::ostream &out, const class ai_baset &ai, const namespacet &ns)
     const override;
 
@@ -88,7 +92,6 @@ protected:
   static void
   output_last_written_locations(std::ostream &out, const locationst &locations);
 
-  virtual locationst get_last_written_locations() const;
   void set_last_written_locations(const locationst &locations);
 
 private:

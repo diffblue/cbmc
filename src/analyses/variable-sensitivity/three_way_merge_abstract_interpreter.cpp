@@ -19,8 +19,79 @@ Date: August 2020
 /// especially important for preserving the value of (unmodified) global
 /// variables.
 
+#include <util/std_expr.h>
+
 #include <analyses/variable-sensitivity/three_way_merge_abstract_interpreter.h>
 #include <analyses/variable-sensitivity/variable_sensitivity_domain.h>
+
+#include <algorithm>
+#include <iterator>
+#include <unordered_set>
+
+const ai_three_way_merget::location_rangest &
+ai_three_way_merget::reachable_location_ranges(
+  const irep_idt &function_id,
+  const goto_functionst &goto_functions)
+{
+  auto cached = reachable_location_ranges_cache.find(function_id);
+  if(cached != reachable_location_ranges_cache.end())
+    return cached->second;
+
+  location_rangest ranges;
+  std::unordered_set<irep_idt> visited{function_id};
+  std::vector<irep_idt> worklist{function_id};
+  while(!worklist.empty())
+  {
+    const irep_idt current = worklist.back();
+    worklist.pop_back();
+
+    const auto function = goto_functions.function_map.find(current);
+    if(
+      function == goto_functions.function_map.end() ||
+      !function->second.body_available())
+    {
+      continue;
+    }
+
+    // Use the minimum and maximum so that the range contains every instruction
+    // of the body, whatever order the instructions have been numbered in.
+    const auto &instructions = function->second.body.instructions;
+    unsigned first = instructions.front().location_number;
+    unsigned last = first;
+    for(const auto &instruction : instructions)
+    {
+      first = std::min(first, instruction.location_number);
+      last = std::max(last, instruction.location_number);
+
+      // Indirect calls must have been removed before the analysis (see
+      // ai_baset::visit_function_call).
+      if(
+        instruction.is_function_call() &&
+        instruction.call_function().id() == ID_symbol)
+      {
+        const irep_idt &callee =
+          to_symbol_expr(instruction.call_function()).identifier();
+        if(visited.insert(callee).second)
+          worklist.push_back(callee);
+      }
+    }
+    ranges.emplace_back(first, last);
+  }
+
+  // Sort and merge overlapping or adjacent ranges.
+  std::sort(ranges.begin(), ranges.end());
+  location_rangest merged;
+  for(const auto &range : ranges)
+  {
+    if(!merged.empty() && range.first <= merged.back().second + 1)
+      merged.back().second = std::max(merged.back().second, range.second);
+    else
+      merged.push_back(range);
+  }
+
+  return reachable_location_ranges_cache.emplace(function_id, std::move(merged))
+    .first->second;
+}
 
 bool ai_three_way_merget::visit_edge_function_call(
   const irep_idt &calling_function_id,
@@ -99,6 +170,25 @@ bool ai_three_way_merget::visit_edge_function_call(
   // Find the histories at the end of the function
   auto traces = storage->abstract_traces_before(l_callee_end);
 
+  // The instructions that the call may execute: those of the callee and of
+  // every function that it may call, directly or indirectly.
+  const location_rangest &callee_ranges =
+    reachable_location_ranges(callee_function_id, goto_functions);
+  const auto is_callee_location = [&callee_ranges](locationt location)
+  {
+    const unsigned number = location->location_number;
+    // Find the first range that starts after `number`; only the range before
+    // it can contain `number`.
+    const auto next_range = std::upper_bound(
+      callee_ranges.begin(),
+      callee_ranges.end(),
+      number,
+      [](unsigned n, const std::pair<unsigned, unsigned> &range)
+      { return n < range.first; });
+    return next_range != callee_ranges.begin() &&
+           number <= std::prev(next_range)->second;
+  };
+
   bool new_data = false; // Whether we have changed a domain in the caller
 
   // As with recursive-interprocedural, there are potentially multiple histories
@@ -170,7 +260,7 @@ bool ai_three_way_merget::visit_edge_function_call(
 
     log.progress() << "three way merge... ";
     s_call_site_working.merge_three_way_function_return(
-      get_state(p_callee_start), s_working, ns);
+      get_state(p_callee_start), s_working, is_callee_location, ns);
 
     log.progress() << "merging... ";
     if(
