@@ -38,6 +38,39 @@ dfcc_contract_clauses_codegent::dfcc_contract_clauses_codegent(
 {
 }
 
+/// Throws an invalid_input_exceptiont if \p program, the code generated
+/// for an assigns or frees clause after inlining the functions called in its
+/// conditions, has a loop. The error names the function that the loop comes
+/// from; \p clause is the kind of clause.
+static void check_loop_free(
+  const goto_programt &program,
+  const std::string &clause,
+  const namespacet &ns,
+  messaget &log)
+{
+  if(is_loop_free(program, ns, log))
+    return;
+
+  for(const auto &instruction : program.instructions)
+  {
+    if(instruction.is_backwards_goto())
+    {
+      const source_locationt &location = instruction.source_location();
+      throw invalid_source_file_exceptiont{
+        "Function " + id2string(location.get_function()) +
+          ", called in the condition of a conditional target of " + clause +
+          " clause, contains a loop.\nPlease unwind this loop before "
+          "applying contracts.",
+        location};
+    }
+  }
+
+  throw invalid_input_exceptiont{
+    "The code for " + clause +
+    " clause contains a loop.\nPlease unwind loops in the functions called "
+    "in its conditions before applying contracts."};
+}
+
 void dfcc_contract_clauses_codegent::gen_spec_assigns_instructions(
   const irep_idt &language_mode,
   const exprt::operandst &assigns_clause,
@@ -60,10 +93,7 @@ void dfcc_contract_clauses_codegent::gen_spec_assigns_instructions(
   // inline resulting program and check for loops
   inline_and_check_warnings(dest);
   dest.update();
-  PRECONDITION_WITH_DIAGNOSTICS(
-    is_loop_free(dest, ns, log),
-    "loops in assigns clause specification functions must be unwound before "
-    "contracts instrumentation");
+  check_loop_free(dest, "an assigns", ns, log);
 }
 
 void dfcc_contract_clauses_codegent::gen_spec_frees_instructions(
@@ -87,10 +117,7 @@ void dfcc_contract_clauses_codegent::gen_spec_frees_instructions(
 
   // inline resulting program and check for loops
   inline_and_check_warnings(dest);
-  PRECONDITION_WITH_DIAGNOSTICS(
-    is_loop_free(dest, ns, log),
-    "loops in assigns clause specification functions must be unwound before "
-    "contracts instrumentation");
+  check_loop_free(dest, "a frees", ns, log);
 }
 
 void dfcc_contract_clauses_codegent::encode_assignable_target_group(
@@ -255,6 +282,52 @@ void dfcc_contract_clauses_codegent::encode_freeable_target(
   }
 }
 
+void dfcc_contract_clauses_codegent::record_function_bodies()
+{
+  for(const auto &entry : goto_model.goto_functions.function_map)
+    function_bodies.function_map[entry.first].copy_from(entry.second);
+  function_bodies_recorded = true;
+}
+
+/// Adds to \p function_bodies the functions with body that \p goto_program
+/// calls, directly or indirectly, and that are missing from
+/// \p function_bodies, taking them from \p goto_functions.
+static void add_missing_callees(
+  const goto_programt &goto_program,
+  const goto_functionst &goto_functions,
+  goto_functionst &function_bodies,
+  std::set<irep_idt> &visited)
+{
+  for(const auto &instruction : goto_program.instructions)
+  {
+    if(
+      !instruction.is_function_call() ||
+      instruction.call_function().id() != ID_symbol)
+    {
+      continue;
+    }
+
+    const irep_idt &callee =
+      to_symbol_expr(instruction.call_function()).identifier();
+    if(!visited.insert(callee).second)
+      continue;
+
+    auto recorded = function_bodies.function_map.find(callee);
+    if(recorded == function_bodies.function_map.end())
+    {
+      auto current = goto_functions.function_map.find(callee);
+      if(current == goto_functions.function_map.end())
+        continue;
+      recorded =
+        function_bodies.function_map.emplace(callee, goto_functiont{}).first;
+      recorded->second.copy_from(current->second);
+    }
+
+    add_missing_callees(
+      recorded->second.body, goto_functions, function_bodies, visited);
+  }
+}
+
 void dfcc_contract_clauses_codegent::inline_and_check_warnings(
   goto_programt &goto_program)
 {
@@ -265,14 +338,24 @@ void dfcc_contract_clauses_codegent::inline_and_check_warnings(
 
   // we inspect all warnings ourselves, no need to surface them
   null_message_handlert null_message_handler;
+  // dfcct::transform_goto_model records the bodies before it generates any
+  // instructions for clauses
+  PRECONDITION(function_bodies_recorded);
+  // functions created after the bodies were recorded are used as they are
+  std::set<irep_idt> visited;
+  add_missing_callees(
+    goto_program, goto_model.goto_functions, function_bodies, visited);
   dfcc_utilst::inline_program(
-    goto_model,
+    function_bodies,
+    ns,
     goto_program,
     no_body,
     recursive_call,
     missing_function,
     not_enough_arguments,
     null_message_handler);
+  // renumber with the counter of the model that the program becomes part of
+  goto_model.goto_functions.update(goto_program);
 
   // check that the only no body / missing functions are the cprover builtins
   for(const auto &id : no_body)
