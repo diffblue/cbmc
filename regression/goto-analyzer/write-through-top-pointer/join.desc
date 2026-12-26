@@ -1,0 +1,15 @@
+CORE
+join.c
+--verify --vsd
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ assertion g1 == 1: UNKNOWN$
+^\[main\.assertion\.2\] line \d+ assertion g2 == 1: UNKNOWN$
+--
+^warning: ignoring
+--
+A write through a pointer that may point anywhere makes all objects top
+(abstract_environmentt::havoc), and an object that the map of an environment
+does not contain is top. The join of two states only updated the objects that
+both maps contain, so that an object kept its value from the other branch,
+depending on the order in which the branches reached the join.
