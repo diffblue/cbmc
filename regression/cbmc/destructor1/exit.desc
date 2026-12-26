@@ -1,0 +1,15 @@
+CORE gcc-only
+atexit.c
+-DCALL_EXIT
+^\[finalize\.assertion\.1\] line \d+ after the registered functions: SUCCESS$
+^\[finalize\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+no body for callee
+^warning: ignoring
+--
+exit calls the destructor functions after the registered functions, as
+glibc does.  Before, exit called neither.

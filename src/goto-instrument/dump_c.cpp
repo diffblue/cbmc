@@ -25,6 +25,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <goto-programs/initialize_function.h>
 
+#include <ansi-c/ansi_c_entry_point.h>
 #include <ansi-c/expr2c.h>
 #include <ansi-c/type2name.h>
 #include <cpp/cpp_type2name.h>
@@ -1086,8 +1087,12 @@ void dump_ct::cleanup_harness(code_blockt &b)
         symbol_exprt &s=to_symbol_expr(func);
         if(s.identifier() == ID_main)
           s.identifier(CPROVER_PREFIX + id2string(ID_main));
-        else if(s.identifier() == INITIALIZE_FUNCTION)
+        else if(
+          s.identifier() == INITIALIZE_FUNCTION ||
+          s.identifier() == EXIT_HANDLERS_FUNCTION)
+        {
           continue;
+        }
       }
     }
 

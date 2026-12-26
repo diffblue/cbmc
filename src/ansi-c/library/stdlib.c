@@ -99,13 +99,105 @@ long long int __builtin_llabs(long long int i)
 
 #undef exit
 
+void __CPROVER_run_exit_handlers(void);
+
 void exit(int status)
 {
   (void)status;
+  // N3220 7.24.4.4/3: the functions registered with atexit are called first
+  __CPROVER_run_exit_handlers();
   __CPROVER_assume(0);
 #ifdef LIBRARY_CHECK
   __builtin_unreachable();
 #endif
+}
+
+/* FUNCTION: __CPROVER_run_exit_handlers */
+
+// Normal program termination of a program that registers no function with
+// atexit and has no destructor functions; for the others, the generation of
+// the entry point defines this function (generate_exit_handlers_function).
+void __CPROVER_run_exit_handlers(void)
+{
+__CPROVER_HIDE:;
+}
+
+/* FUNCTION: atexit */
+
+void __CPROVER_push_exit_handler(void (*)(void));
+
+// the number of functions registered with atexit
+unsigned __CPROVER_atexit_registrations;
+
+int atexit(void (*function)(void))
+{
+__CPROVER_HIDE:;
+  // N3220 7.24.4.2/3-4: at least 32 functions can be registered; the entry
+  // point calls as many (generate_exit_handlers_function)
+  int registered = 0;
+  __CPROVER_atomic_begin();
+  if(__CPROVER_atexit_registrations < 32)
+  {
+    ++__CPROVER_atexit_registrations;
+    registered = 1;
+  }
+  __CPROVER_atomic_end();
+  if(!registered)
+    return -1;
+  __CPROVER_push_exit_handler(function);
+  return 0;
+}
+
+/* FUNCTION: __CPROVER_push_exit_handler */
+
+// The functions that normal program termination calls, in the reverse order
+// of their registration (__CPROVER_pop_exit_handler): shared by all threads.
+// The generation of the entry point defines the table, with as many elements
+// as there can be registrations (generate_exit_handlers_function).
+extern void (*__CPROVER_exit_handlers[])(void);
+__CPROVER_size_t __CPROVER_exit_handler_count;
+
+void __CPROVER_push_exit_handler(void (*function)(void))
+{
+__CPROVER_HIDE:;
+  __CPROVER_atomic_begin();
+  // the table has an element for each registration there can be
+#pragma CPROVER check push
+#pragma CPROVER check disable "bounds"
+  __CPROVER_exit_handlers[__CPROVER_exit_handler_count] = function;
+#pragma CPROVER check pop
+  ++__CPROVER_exit_handler_count;
+  __CPROVER_atomic_end();
+}
+
+/* FUNCTION: __CPROVER_pop_exit_handler */
+
+extern void (*__CPROVER_exit_handlers[])(void);
+__CPROVER_size_t __CPROVER_exit_handler_count;
+
+// Call the most recently registered function, if any, after removing it, so
+// that a function it registers is called next (N3220 7.24.4.4/3).
+void __CPROVER_pop_exit_handler(void)
+{
+__CPROVER_HIDE:;
+  void (*function)(void) = 0;
+  __CPROVER_atomic_begin();
+  if(__CPROVER_exit_handler_count != 0)
+  {
+    --__CPROVER_exit_handler_count;
+#pragma CPROVER check push
+#pragma CPROVER check disable "bounds"
+    function = __CPROVER_exit_handlers[__CPROVER_exit_handler_count];
+#pragma CPROVER check pop
+  }
+  __CPROVER_atomic_end();
+  if(function != 0)
+  {
+#pragma CPROVER check push
+#pragma CPROVER check disable "pointer"
+    function();
+#pragma CPROVER check pop
+  }
 }
 
 /* FUNCTION: _Exit */

@@ -1,0 +1,15 @@
+CORE gcc-only
+harness.c
+--dump-c --harness _ --no-standard-checks
+^\[finalize\.assertion\.1\] line \d+ .*calls == 1 && finalized == 1: SUCCESS$
+^\[finalize\.assertion\.2\] line \d+ .*: FAILURE$
+^\*\* 1 of \d+ failed
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+The dumped main is compiled again with its own entry point, which calls the
+registered functions and the destructor function at the end; the dumped
+harness skips the call of __CPROVER_run_exit_handlers, as it skips that of
+__CPROVER_initialize.

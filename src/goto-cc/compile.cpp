@@ -336,8 +336,9 @@ bool compilet::link(std::optional<symbol_tablet> &&symbol_table)
   {
     // new symbols may have been added to a previously linked file
     // make sure a new entry point is created that contains all
-    // static initializers
+    // static initializers (and all functions to be called at exit)
     goto_model.goto_functions.function_map.erase(INITIALIZE_FUNCTION);
+    goto_model.goto_functions.function_map.erase(EXIT_HANDLERS_FUNCTION);
 
     goto_model.symbol_table.remove(goto_functionst::entry_point());
     goto_model.goto_functions.function_map.erase(
