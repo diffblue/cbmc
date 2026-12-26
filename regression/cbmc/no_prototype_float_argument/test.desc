@@ -1,0 +1,12 @@
+CORE
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+type mismatch
+--
+Calls through a declaration without a prototype must keep working when the
+callee is a K&R definition with parameters of type float and short.
