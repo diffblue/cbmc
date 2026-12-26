@@ -1,0 +1,14 @@
+CORE broken-z3-smt-backend
+scalar.c
+--external-smt2-solver '' --solve --inline --no-safety
+^EXIT=6$
+^SIGNAL=0$
+^Option: --external-smt2-solver$
+^Reason: the SMT2 solver binary must not be empty$
+--
+^\[main\.assertion\.\d+\] line \d+ .*: (SUCCESS|REFUTED)$
+--
+An empty solver binary is rejected rather than silently selecting the SAT
+backend. Tagged broken-z3-smt-backend because the z3 profile passes its own
+--external-smt2-solver first, which takes precedence; the test does not need
+z3.

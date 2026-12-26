@@ -12,49 +12,15 @@ Author: Daniel Kroening, dkr@amazon.com
 #include "counterexample_found.h"
 
 #include <util/cout_message.h>
+#include <util/exception_utils.h>
 #include <util/simplify_expr.h>
 
-#include <solvers/sat/satcheck.h>
+#include <solvers/decision_procedure.h>
 
 #include "axioms.h"
-#include "bv_pointers_wide.h"
 #include "simplify_state_expr.h"
 #include "state.h"
-
-void show_assignment(const bv_pointers_widet &solver)
-{
-#if 0
-  for(auto &entry : solver.get_cache())
-  {
-    const auto &expr = entry.first;
-    if(expr.id() == ID_and || expr.id() == ID_or || expr.id() == ID_not)
-      continue;
-    auto value = solver.l_get(entry.second);
-#  if 0
-    std::cout << "|| " << format(expr) << " --> " << value << "\n";
-#  endif
-  }
-#endif
-
-#if 0
-  for(auto &entry : solver.get_map().get_mapping())
-  {
-    const auto &identifier = entry.first;
-    auto symbol = symbol_exprt(identifier, entry.second.type);
-    auto value = solver.get(symbol);
-    std::cout << "|| " << format(symbol) << " --> " << format(value) << "\n";
-  }
-#endif
-
-#if 0
-  for(auto &entry : solver.get_symbols())
-  {
-    const auto &identifier = entry.first;
-    auto value = solver.l_get(entry.second);
-    std::cout << "|| " << identifier << " --> " << value << "\n";
-  }
-#endif
-}
+#include "state_encoding_solver_factory.h"
 
 static exprt evaluator_rec(
   const std::unordered_map<exprt, exprt, irep_hash> &memory,
@@ -106,7 +72,7 @@ static exprt evaluator(
 propertyt::tracet counterexample(
   const std::vector<framet> &frames,
   const workt &work,
-  const bv_pointers_widet &solver,
+  const decision_proceduret &solver,
   const axiomst &axioms,
   const namespacet &ns)
 {
@@ -185,7 +151,8 @@ std::optional<propertyt::tracet> counterexample_found(
   const workt &work,
   const std::unordered_set<symbol_exprt, irep_hash> &address_taken,
   bool verbose,
-  const namespacet &ns)
+  const namespacet &ns,
+  const std::string &smt2_solver_binary)
 {
   auto &f = frames[work.frame.index];
 
@@ -195,8 +162,11 @@ std::optional<propertyt::tracet> counterexample_found(
     {
       cout_message_handlert message_handler;
       message_handler.set_verbosity(verbose ? 10 : 1);
-      satcheckt satcheck(message_handler);
-      bv_pointers_widet solver(ns, satcheck, message_handler);
+
+      auto solver_bundle =
+        make_state_encoding_solver(ns, smt2_solver_binary, message_handler);
+      decision_proceduret &solver = *solver_bundle.solver;
+
       axiomst axioms(solver, address_taken, verbose, ns);
 
       // These are initial states, i.e., initial_state(ς) ⇒ SInitial(ς).
@@ -208,13 +178,18 @@ std::optional<propertyt::tracet> counterexample_found(
       switch(solver())
       {
       case decision_proceduret::resultt::D_SATISFIABLE:
-        if(verbose)
-          show_assignment(solver);
         return counterexample(frames, work, solver, axioms, ns);
       case decision_proceduret::resultt::D_UNSATISFIABLE:
         break;
       case decision_proceduret::resultt::D_ERROR:
-        throw "error reported by solver";
+        // D_ERROR covers both hard solver errors and an "unknown" answer.
+        // Treating it as "no counterexample" would let the caller report
+        // SUCCESS for a property that may be violated, so stop instead.
+        if(!solver_bundle.external_smt2)
+          throw analysis_exceptiont{"error reported by the SAT solver"};
+        throw analysis_exceptiont{
+          "external SMT2 solver '" + smt2_solver_binary +
+          "' failed or returned \"unknown\""};
       }
     }
   }

@@ -1,0 +1,19 @@
+CORE smt-backend
+pointers.c
+--external-smt2-solver z3 --solve --inline --no-safety --trace
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ object address: SUCCESS$
+^\[main\.assertion\.2\] line \d+ field address: SUCCESS$
+^\[main\.assertion\.3\] line \d+ element address: SUCCESS$
+^\[main\.assertion\.4\] line \d+ may alias: REFUTED$
+^ +\d+ main::1::p := address_of\(main::1::x\)$
+--
+INVALID-POINTER
+^ +\d+ main::1::p := NULL
+--
+Object, field and element addresses with the external SMT2 solver backend.
+smt2_convt declares these addresses as uninterpreted functions, under which x
+may share its address with another variable or be null: property 1 is then
+REFUTED and the trace shows p as NULL plus some offset. cprover_smt2_dect
+encodes the addresses like the SAT backend instead.
