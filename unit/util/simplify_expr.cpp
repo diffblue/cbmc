@@ -941,3 +941,253 @@ TEST_CASE("Simplify the difference of a pointer and itself", "[core][util]")
   const minus_exprt p_minus_q = difference(p, q);
   REQUIRE(simplify_expr(p_minus_q, empty_namespace) == p_minus_q);
 }
+
+TEST_CASE("Simplify nested if-then-else with same condition", "[core][util]")
+{
+  const symbol_tablet symbol_table;
+  const namespacet ns{symbol_table};
+
+  const symbol_exprt c{"c", bool_typet{}};
+  const symbol_exprt a{"a", signedbv_typet{32}};
+  const symbol_exprt b{"b", signedbv_typet{32}};
+
+  // (c ? a : (c ? a : b)) should simplify to (c ? a : b)
+  // because in the false branch, c is false, so inner (c ? a : b) -> b
+  const if_exprt inner{c, a, b};
+  const if_exprt nested{c, a, inner};
+  const exprt result = simplify_expr(nested, ns);
+  REQUIRE(result == if_exprt{c, a, b});
+}
+
+TEST_CASE(
+  "Simplify nested if: AND condition substitutes conjuncts in true branch",
+  "[core][util]")
+{
+  const symbol_tablet symbol_table;
+  const namespacet ns{symbol_table};
+
+  const symbol_exprt a{"a", bool_typet{}};
+  const symbol_exprt b{"b", bool_typet{}};
+  const symbol_exprt y{"y", signedbv_typet{32}};
+  const symbol_exprt z{"z", signedbv_typet{32}};
+  const symbol_exprt w{"w", signedbv_typet{32}};
+
+  // if(a && b, if(a, y, z), w): in the true branch a is known true, so the
+  // inner if(a, y, z) collapses to y.
+  const if_exprt inner{a, y, z};
+  const if_exprt nested{and_exprt{a, b}, inner, w};
+  REQUIRE(simplify_expr(nested, ns) == if_exprt{and_exprt{a, b}, y, w});
+
+  // The whole condition a && b is true in the true branch, too: its operands
+  // become true, and then true && true becomes true.
+  const if_exprt nested_same{
+    and_exprt{a, b}, if_exprt{and_exprt{a, b}, y, z}, w};
+  REQUIRE(simplify_expr(nested_same, ns) == if_exprt{and_exprt{a, b}, y, w});
+}
+
+TEST_CASE(
+  "Simplify nested if: OR condition substitutes disjuncts in false branch",
+  "[core][util]")
+{
+  const symbol_tablet symbol_table;
+  const namespacet ns{symbol_table};
+
+  const symbol_exprt a{"a", bool_typet{}};
+  const symbol_exprt b{"b", bool_typet{}};
+  const symbol_exprt x{"x", signedbv_typet{32}};
+  const symbol_exprt y{"y", signedbv_typet{32}};
+  const symbol_exprt z{"z", signedbv_typet{32}};
+
+  // if(a || b, x, if(a, y, z)): in the false branch a is known false, so the
+  // inner if(a, y, z) collapses to z.
+  const if_exprt inner{a, y, z};
+  const if_exprt nested{or_exprt{a, b}, x, inner};
+  REQUIRE(simplify_expr(nested, ns) == if_exprt{or_exprt{a, b}, x, z});
+}
+
+TEST_CASE(
+  "Simplify nested if: negated conjunct flips polarity in true branch",
+  "[core][util]")
+{
+  const symbol_tablet symbol_table;
+  const namespacet ns{symbol_table};
+
+  const symbol_exprt a{"a", bool_typet{}};
+  const symbol_exprt b{"b", bool_typet{}};
+  const symbol_exprt y{"y", signedbv_typet{32}};
+  const symbol_exprt z{"z", signedbv_typet{32}};
+  const symbol_exprt w{"w", signedbv_typet{32}};
+
+  // if(a && !b, if(b, y, z), w): in the true branch a is true and b is false,
+  // so the inner if(b, y, z) collapses to z.
+  const if_exprt inner{b, y, z};
+  const if_exprt nested{and_exprt{a, not_exprt{b}}, inner, w};
+  REQUIRE(
+    simplify_expr(nested, ns) == if_exprt{and_exprt{a, not_exprt{b}}, z, w});
+}
+
+TEST_CASE(
+  "Simplify nested if: the condition is not substituted for an lvalue",
+  "[core][util]")
+{
+  const symbol_exprt c{"c", bool_typet{}};
+  const pointer_typet pointer_type{bool_typet{}, 64};
+
+  // In if(c, &c, NULL) the operand of & denotes the object c, not its value,
+  // so it must not be replaced by true.
+  const if_exprt e{
+    c, address_of_exprt{c, pointer_type}, null_pointer_exprt{pointer_type}};
+  REQUIRE(simplify_expr(e, empty_namespace) == e);
+}
+
+TEST_CASE(
+  "Simplify nested if: negated outer condition (swap branches)",
+  "[core][util]")
+{
+  const symbol_tablet symbol_table;
+  const namespacet ns{symbol_table};
+
+  const symbol_exprt c{"c", bool_typet{}};
+  const symbol_exprt y{"y", signedbv_typet{32}};
+  const symbol_exprt z{"z", signedbv_typet{32}};
+  const symbol_exprt w{"w", signedbv_typet{32}};
+
+  // if(!c, if(c, y, z), w) == if(c, w, if(c, y, z)); in the (swapped) false
+  // branch c is known false, so the inner if(c, y, z) collapses to z.
+  const if_exprt inner{c, y, z};
+  const if_exprt nested{not_exprt{c}, inner, w};
+  REQUIRE(simplify_expr(nested, ns) == if_exprt{c, w, z});
+}
+
+TEST_CASE(
+  "Simplify nested if: conditions are split only where that is sound",
+  "[core][util]")
+{
+  const namespacet &ns = empty_namespace;
+
+  const symbol_exprt a{"a", bool_typet{}};
+  const symbol_exprt b{"b", bool_typet{}};
+  const symbol_exprt x{"x", signedbv_typet{32}};
+  const symbol_exprt y{"y", signedbv_typet{32}};
+  const symbol_exprt z{"z", signedbv_typet{32}};
+  const symbol_exprt w{"w", signedbv_typet{32}};
+
+  SECTION("an AND condition is not split in the false branch")
+  {
+    // a && b being false says nothing about a alone.
+    const if_exprt nested{and_exprt{a, b}, y, if_exprt{a, z, w}};
+    REQUIRE(simplify_expr(nested, ns) == nested);
+  }
+
+  SECTION("an OR condition is not split in the true branch")
+  {
+    // a || b being true says nothing about a alone.
+    const if_exprt nested{or_exprt{a, b}, if_exprt{a, z, w}, y};
+    REQUIRE(simplify_expr(nested, ns) == nested);
+  }
+
+  SECTION("a negated disjunct is true in the false branch")
+  {
+    // In the false branch of if(a || !b, ...), !b is false, i.e., b is true.
+    const or_exprt cond{a, not_exprt{b}};
+    const if_exprt nested{cond, y, if_exprt{b, z, w}};
+    REQUIRE(simplify_expr(nested, ns) == if_exprt{cond, y, z});
+  }
+
+  SECTION("facts of an enclosing if survive a nested if")
+  {
+    // a is false in the false branch of the outer if, including below the
+    // if on b.
+    const if_exprt nested{a, x, if_exprt{b, y, if_exprt{a, z, w}}};
+    REQUIRE(simplify_expr(nested, ns) == if_exprt{a, x, if_exprt{b, y, w}});
+  }
+}
+
+TEST_CASE(
+  "Simplify nested if: conditions are not substituted for bound variables",
+  "[core][util]")
+{
+  const namespacet &ns = empty_namespace;
+
+  const symbol_exprt y{"y", bool_typet{}};
+
+  SECTION("a quantifier binding the condition symbol")
+  {
+    // In if(x, forall x. x, y) the bound x is a different variable than the
+    // condition x.
+    const symbol_exprt x{"x", bool_typet{}};
+    const if_exprt e{x, forall_exprt{x, x}, y};
+    REQUIRE(simplify_expr(e, ns) == e);
+  }
+
+  // In if(i > 0, B, ...), where the binder B binds i, the condition i > 0 is
+  // about the free i and must not be substituted for i > 0 within B.
+  const symbol_exprt i{"i", integer_typet{}};
+  const binary_relation_exprt i_gt_0{
+    i, ID_gt, from_integer(0, integer_typet{})};
+  // Require that B is simplified within the true branch of if(i > 0, B, F)
+  // exactly as it is on its own.
+  const auto require_unaffected =
+    [&i_gt_0, &ns](const exprt &binder, const exprt &false_case)
+  {
+    const exprt result =
+      simplify_expr(if_exprt{i_gt_0, binder, false_case}, ns);
+    REQUIRE(result.id() == ID_if);
+    REQUIRE(to_if_expr(result).cond() == i_gt_0);
+    REQUIRE(to_if_expr(result).true_case() == simplify_expr(binder, ns));
+  };
+
+  SECTION("forall over a term that mentions the bound variable")
+  {
+    // forall i. i > 0 is false, whatever the value of the free i.
+    require_unaffected(forall_exprt{i, i_gt_0}, y);
+  }
+
+  SECTION("exists over a term that mentions the bound variable")
+  {
+    // exists i. !(i > 0) is true, whatever the value of the free i.
+    require_unaffected(exists_exprt{i, not_exprt{i_gt_0}}, y);
+  }
+
+  SECTION("lambda over a term that mentions the bound variable")
+  {
+    // lambda i. i > 0 is not the constant function true.
+    const lambda_exprt lambda{{i}, i_gt_0};
+    require_unaffected(lambda, symbol_exprt{"f", lambda.type()});
+  }
+
+  SECTION("array comprehension over a term that mentions the bound variable")
+  {
+    // The element at index 0 of array_comprehension i. i > 0 is false.
+    const array_typet array_type{
+      bool_typet{}, from_integer(2, integer_typet{})};
+    const array_comprehension_exprt comprehension{i, i_gt_0, array_type};
+    require_unaffected(comprehension, symbol_exprt{"a", array_type});
+  }
+
+  SECTION("let over a term that mentions the bound variable")
+  {
+    // let i = 0 in i > 0 is false, whatever the value of the free i.
+    require_unaffected(
+      let_exprt{i, from_integer(0, integer_typet{}), i_gt_0}, y);
+  }
+
+  SECTION("a let binding the condition symbol")
+  {
+    // In if(x, let x = y in x, y) the let-bound x is y, not true.
+    const symbol_exprt x{"x", bool_typet{}};
+    const if_exprt e{x, let_exprt{x, y, x}, y};
+    REQUIRE(simplify_expr(e, ns) == e);
+  }
+
+  SECTION("the value of a let is outside its scope")
+  {
+    // In if(x, let z = x in z, y) the value x is the condition x, which is
+    // true in the true branch.
+    const symbol_exprt x{"x", bool_typet{}};
+    const symbol_exprt z{"z", bool_typet{}};
+    const if_exprt e{x, let_exprt{z, x, z}, y};
+    REQUIRE(
+      simplify_expr(e, ns) == if_exprt{x, let_exprt{z, true_exprt{}, z}, y});
+  }
+}
