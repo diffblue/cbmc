@@ -1,0 +1,15 @@
+CORE
+nested_store.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^unsat$
+--
+^sat$
+^\(error
+--
+Issue #4749: smt2_solver reported sat. The elements of result_array are
+arrays, so the Ackermann constraint
+(= a (_ bv0 64)) => (= (select result_array a) (select result_array (_ bv0 64)))
+of the array decision procedure is an equality of arrays, which must in turn
+be constrained element-wise.

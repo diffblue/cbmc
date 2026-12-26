@@ -1,0 +1,13 @@
+CORE
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+When the inner dimension of a two-dimensional array is variable-length, the
+array is handled by the array decision procedure. A read at indices that equal
+the indices of a preceding write, but are different terms, must yield the
+written value, see Array_UF_multi_dimensional.
