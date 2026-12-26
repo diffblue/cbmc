@@ -1,0 +1,14 @@
+CORE
+main.c
+other.c
+^\[main\.assertion\.1\] line 13 assertion counter == 6: SUCCESS$
+^\[main\.assertion\.2\] line 14 assertion r == 42: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+A function declared with return type int and defined with return type void:
+the calls that ignore the result are fine, the result of the other one is
+nondeterministic. Linking failed with "conflicting function declarations".
