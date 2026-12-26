@@ -1,0 +1,12 @@
+CORE gcc-only
+main.cpp
+--std=c++98
+symbol 'nullptr' is unknown$
+^CONVERSION ERROR$
+^EXIT=1$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+GCC also accepts --std= for -std=, which must select C++98 as well: in C++98
+nullptr is an ordinary identifier, which this program does not declare.

@@ -1,0 +1,12 @@
+CORE gcc-only
+main.cpp
+-std=c++17 -ansi
+symbol 'nullptr' is unknown$
+^CONVERSION ERROR$
+^EXIT=1$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+As with GCC, the last of -std and -ansi wins: -ansi selects C++98, where nullptr
+is an ordinary identifier, which this program does not declare.

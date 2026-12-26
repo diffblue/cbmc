@@ -1,6 +1,6 @@
-// goto-cc selects the C++ standard of -std (or else the native compiler's
-// default) for parsing; the native compiler preprocesses with it. The descs
-// with -std define PREVIOUS and LATEST, the values of __cplusplus for the
+// goto-cc parses with the C++ standard that the native compiler preprocesses
+// with: that of the last -std for C++ or -ansi, or else the native default.
+// Some descs define PREVIOUS and LATEST, the values of __cplusplus for the
 // previous standard and for the selected one; provisional names (c++2a,
 // c++2b) may report values in between.
 

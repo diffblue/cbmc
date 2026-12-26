@@ -1,0 +1,13 @@
+CORE gcc-only
+main.cpp
+-std=c11
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+GCC ignores a -std option that names a C standard when compiling C++ (with a
+warning; Clang rejects it), so that it preprocesses with its default C++
+standard; goto-cc must parse with that standard as well, which has nullptr for
+GCC 6 and later. Before, goto-cc parsed C++98.

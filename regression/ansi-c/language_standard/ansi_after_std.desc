@@ -1,0 +1,12 @@
+CORE gcc-only
+main.c
+-std=c2x -ansi
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^PARSING ERROR$
+--
+As with GCC and Clang, the last of -std and -ansi wins: -ansi selects C90, where
+bool and true are identifiers, as they are not in C23. Taking the standard from
+-std=c2x alone, goto-cc parsed C23 whatever the native compiler's default.
