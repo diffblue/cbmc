@@ -512,11 +512,14 @@ protected:
   /// \param goto_function: function whose parameters we want to assign
   /// \param [out] state: state of the goto program
   /// \param arguments: arguments that are passed to the function
+  /// \param hidden: whether the assignments are hidden in traces, which is
+  ///   the case if and only if the function-call event of the call is hidden
   void parameter_assignments(
     const irep_idt &function_identifier,
     const goto_functionst::goto_functiont &goto_function,
     statet &state,
-    const exprt::operandst &arguments);
+    const exprt::operandst &arguments,
+    bool hidden);
 
   // exceptions
   /// Symbolically execute a THROW instruction

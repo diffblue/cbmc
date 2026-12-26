@@ -5,7 +5,8 @@
 // events carry the same hidden flag, so a trace consumer can ignore internal
 // steps yet still pair calls with returns. The call and return of
 // hidden_helper (hidden callee, visible caller) are visible; those of
-// nested_hidden (hidden callee, hidden caller) are hidden.
+// nested_hidden (hidden callee, hidden caller) are hidden. The assignments of
+// the arguments to the parameters have the hidden flag of the call.
 int nested_hidden(int v)
 {
 __CPROVER_HIDE:;

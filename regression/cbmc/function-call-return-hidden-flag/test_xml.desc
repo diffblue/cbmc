@@ -9,10 +9,15 @@ activate-multi-line-match
 <assignment[^>]*hidden="true"[^>]*>\n\s*<location file="test.c" function="hidden_helper"
 <function_call hidden="true" step_nr="\d+" thread="0">\n\s*<function display_name="nested_hidden" identifier="nested_hidden"
 <function_return hidden="true" step_nr="\d+" thread="0">\n\s*<function display_name="nested_hidden" identifier="nested_hidden"
+<assignment assignment_type="actual_parameter" base_name="p" display_name="hidden_helper::p" hidden="false"
+<assignment assignment_type="actual_parameter" base_name="v" display_name="nested_hidden::v" hidden="true"
 --
 ^warning: ignoring
+<assignment assignment_type="actual_parameter" base_name="p" display_name="hidden_helper::p" hidden="true"
+<assignment assignment_type="actual_parameter" base_name="v" display_name="nested_hidden::v" hidden="false"
 --
 Same as test.desc, using the XML trace output: the function-call and
 function-return events of hidden_helper (hidden callee, visible caller) are
 visible, those of nested_hidden (hidden callee, hidden caller) are hidden, and
-the assignments in hidden_helper's body stay hidden.
+the assignments in hidden_helper's body stay hidden. The assignments of the
+arguments to the parameters p and v have the hidden flag of their call.

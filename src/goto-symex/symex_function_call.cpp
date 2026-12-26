@@ -33,7 +33,8 @@ void goto_symext::parameter_assignments(
   const irep_idt &function_identifier,
   const goto_functionst::goto_functiont &goto_function,
   statet &state,
-  const exprt::operandst &arguments)
+  const exprt::operandst &arguments,
+  bool hidden)
 {
   // iterates over the arguments
   exprt::operandst::const_iterator it1=arguments.begin();
@@ -116,19 +117,11 @@ void goto_symext::parameter_assignments(
         }
       }
 
-      assignment_typet assignment_type;
-
-      // We hide if we are in a hidden function.
-      // TODO: top() is the callee's frame, which symex_function_call_post_clean
-      // creates before calling this function, but whose hidden_function it
-      // sets only afterwards. The flag is therefore always false here, so
-      // actual-parameter assignments are never hidden.
-      if(state.call_stack().top().hidden_function)
-        assignment_type =
-          symex_targett::assignment_typet::HIDDEN_ACTUAL_PARAMETER;
-      else
-        assignment_type =
-          symex_targett::assignment_typet::VISIBLE_ACTUAL_PARAMETER;
+      // The assignments are made at the call site, and the function-call
+      // event lists the same arguments, so they share its hidden flag.
+      const assignment_typet assignment_type =
+        hidden ? symex_targett::assignment_typet::HIDDEN_ACTUAL_PARAMETER
+               : symex_targett::assignment_typet::VISIBLE_ACTUAL_PARAMETER;
 
       lhs = to_symbol_expr(clean_expr(std::move(lhs), state, true));
       rhs = clean_expr(std::move(rhs), state, false);
@@ -343,7 +336,8 @@ void goto_symext::symex_function_call_post_clean(
   locality(identifier, state, goto_function);
 
   // assign actuals to formal parameters
-  parameter_assignments(identifier, goto_function, state, cleaned_arguments);
+  parameter_assignments(
+    identifier, goto_function, state, cleaned_arguments, hidden);
 
   frame.call_lhs = cleaned_lhs;
   frame.end_of_function = --goto_function.body.instructions.end();
