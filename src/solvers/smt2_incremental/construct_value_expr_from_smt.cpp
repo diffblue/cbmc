@@ -2,27 +2,62 @@
 
 #include <util/arith_tools.h>
 #include <util/c_types.h>
+#include <util/config.h>
 #include <util/namespace.h>
 #include <util/pointer_expr.h>
 #include <util/std_expr.h>
 #include <util/std_types.h>
 #include <util/type.h>
 
+#include <solvers/flattening/pointer_logic.h>
 #include <solvers/smt2_incremental/ast/smt_terms.h>
 #include <solvers/smt2_incremental/construct_value_expr_from_smt.h>
+
+#include <limits>
 
 class value_expr_from_smt_factoryt : public smt_term_const_downcast_visitort
 {
 private:
   const typet &type_to_construct;
   const namespacet &ns;
+  /// When not null, pointer values are constructed as annotated pointers.
+  const smt_object_lookupt *object_lookup;
   std::optional<exprt> result;
 
   explicit value_expr_from_smt_factoryt(
     const typet &type_to_construct,
-    const namespacet &ns)
-    : type_to_construct{type_to_construct}, ns{ns}, result{}
+    const namespacet &ns,
+    const smt_object_lookupt *object_lookup)
+    : type_to_construct{type_to_construct},
+      ns{ns},
+      object_lookup{object_lookup},
+      result{}
   {
+  }
+
+  /// Pair the pointer value \p value of \p type with the address that it
+  /// denotes. The value consists of the object identifier in the upper
+  /// `config.bv_encoding.object_bits` bits and the offset in the other bits.
+  exprt annotated_pointer(const mp_integer &value, const pointer_typet &type)
+  {
+    const std::size_t width = type.get_width();
+    const std::size_t object_bits = config.bv_encoding.object_bits;
+    INVARIANT(
+      width > object_bits, "Pointers shall be wider than the object bits.");
+    const std::size_t offset_bits = width - object_bits;
+    const mp_integer object = value / power(2, offset_bits);
+    // the offset is unsigned, as in bv_pointerst
+    const bytest offset{value % power(2, offset_bits)};
+    const auto lookup = [this](const mp_integer &object) -> const exprt *
+    {
+      // no object has an identifier that std::size_t cannot represent
+      if(object > std::numeric_limits<std::size_t>::max())
+        return nullptr;
+      return (*object_lookup)(numeric_cast_v<std::size_t>(object));
+    };
+    return annotated_pointer_constant_exprt{
+      integer2bvrep(value, width),
+      pointer_expr_for_object(object, offset, type, lookup, ns)};
   }
 
   void visit(const smt_bool_literal_termt &bool_literal) override
@@ -52,6 +87,10 @@ private:
       if(bit_vector_constant.value() == 0)
       {
         result = null_pointer_exprt{*pointer_type};
+      }
+      else if(object_lookup != nullptr)
+      {
+        result = annotated_pointer(bit_vector_constant.value(), *pointer_type);
       }
       else
       {
@@ -118,15 +157,16 @@ private:
   }
 
 public:
-  /// \brief This function is complete the external interface to this class. All
-  ///   construction of this class and construction of expressions should be
-  ///   carried out via this function.
+  /// \brief This function is the complete external interface to this class.
+  ///   All construction of this class and construction of expressions should
+  ///   be carried out via this function.
   static exprt make(
     const smt_termt &value_term,
     const typet &type_to_construct,
-    const namespacet &ns)
+    const namespacet &ns,
+    const smt_object_lookupt *object_lookup)
   {
-    value_expr_from_smt_factoryt factory{type_to_construct, ns};
+    value_expr_from_smt_factoryt factory{type_to_construct, ns, object_lookup};
     value_term.accept(factory);
     INVARIANT(factory.result.has_value(), "Factory must result in expr value.");
     return *factory.result;
@@ -138,5 +178,16 @@ exprt construct_value_expr_from_smt(
   const typet &type_to_construct,
   const namespacet &ns)
 {
-  return value_expr_from_smt_factoryt::make(value_term, type_to_construct, ns);
+  return value_expr_from_smt_factoryt::make(
+    value_term, type_to_construct, ns, nullptr);
+}
+
+exprt construct_value_expr_from_smt(
+  const smt_termt &value_term,
+  const typet &type_to_construct,
+  const namespacet &ns,
+  const smt_object_lookupt &object_lookup)
+{
+  return value_expr_from_smt_factoryt::make(
+    value_term, type_to_construct, ns, &object_lookup);
 }

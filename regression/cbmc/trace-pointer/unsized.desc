@@ -1,0 +1,14 @@
+CORE no-new-smt
+unsized.c
+--trace
+^EXIT=10$
+^SIGNAL=0$
+^\s*start=\(char \(\*\)\[\]\)&a!0@1 \(.*\)$
+^\s*middle=\(char \(\*\)\[\]\)\(a!0@1 \+ 1l?\) \(.*\)$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+Showing a pointer whose pointee type has no size in a trace used to fail an
+invariant. The incremental SMT2 back end fails earlier, when it computes the
+size of the pointee type for pointer arithmetic, hence no-new-smt.
