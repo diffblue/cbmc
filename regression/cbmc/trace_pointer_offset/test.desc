@@ -1,0 +1,22 @@
+CORE no-new-smt
+main.c
+--trace
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 22 assertion .*: SUCCESS$
+^\[main\.assertion\.2\] line 23 assertion .*: SUCCESS$
+^\[main\.assertion\.3\] line 24 assertion .*: SUCCESS$
+^\[main\.assertion\.4\] line 25 assertion .*: SUCCESS$
+^\[main\.assertion\.5\] line 27 assertion .*: FAILURE$
+^  p=\(signed int \(\*\)\[2l*\]\)\(\(char \*\)B \+ 24l*\) 
+^  q=\(signed int \(\*\)\[2l*\]\)\(\(char \*\)&s\.b \+ 8l*\) 
+^  r=\(signed short int \*\)\(\(char \*\)B\[2l*\] \+ 6l*\) 
+^  c=\(char \*\)A \+ 6l* 
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+A pointer into a sub-object that the trace prints as a byte offset from that
+sub-object must use the offset within the sub-object, not the offset within
+the whole object. The incremental SMT back end prints pointer values as
+numbers.
