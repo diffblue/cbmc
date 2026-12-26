@@ -1,0 +1,11 @@
+CORE
+c11.i
+/std:c11 --verbosity 2 /c /Foc11.obj
+^EXIT=0$
+^SIGNAL=0$
+--
+^unknown language standard
+^PARSING ERROR$
+^CONVERSION ERROR$
+--
+/std:c11 selects C11 (it used to be unknown).

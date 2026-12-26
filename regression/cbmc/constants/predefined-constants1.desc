@@ -1,7 +1,11 @@
-CORE
+CORE gcc-only
 predefined-constants1.c
 --c23
 ^EXIT=0$
 ^SIGNAL=0$
 --
 ^warning: ignoring
+--
+gcc-only: in Visual Studio mode (the default on Windows), false, true, bool
+and nullptr are not keywords in C23, as with cl /std:clatest; see
+Visual_Studio_C23_keywords.

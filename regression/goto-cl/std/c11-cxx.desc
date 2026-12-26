@@ -1,0 +1,12 @@
+CORE
+main.ii
+/std:c11 --verbosity 2 /c /Foc11-cxx.obj
+^EXIT=0$
+^SIGNAL=0$
+--
+^unknown language standard
+^PARSING ERROR$
+^CONVERSION ERROR$
+--
+A C standard does not change the C++ standard, which stays at C++14, the
+default of Visual Studio; it used to stay at C++98 on hosts other than Windows.
