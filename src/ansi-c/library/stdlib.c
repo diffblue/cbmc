@@ -414,45 +414,67 @@ __CPROVER_HIDE:;
     return 0;
   }
 
-  __CPROVER_size_t i = 0;
-  while(isspace((unsigned char)nptr[i]))
-    ++i;
-
+  // One pass over the string, reading the character at offset k in the k-th
+  // iteration only: an index that depended on the string (such as one that
+  // skips the white space first) would make each read a read at a
+  // nondeterministic offset, whose encoding grows with the number of
+  // objects the pointer may point to.
+  // state 0: in the leading white space; 1: at the first character after the
+  // white space and the sign; 2: at the letter of a "0x" or "0b" prefix;
+  // 3: in the digits
+  int state = 0;
   _Bool is_negative = 0;
-  if(nptr[i] == '-')
-  {
-    is_negative = 1;
-    ++i;
-  }
-  else if(nptr[i] == '+')
-    ++i;
-
-  // A prefix is only part of the subject sequence if a digit follows it.
-  if(
-    (base == 0 || base == 16) && nptr[i] == '0' &&
-    (nptr[i + 1] == 'x' || nptr[i + 1] == 'X') &&
-    __CPROVER_STRTO_DIGIT_VALUE(nptr[i + 2]) < 16)
-  {
-    base = 16;
-    i += 2;
-  }
-  else if(
-    c23 && (base == 0 || base == 2) && nptr[i] == '0' &&
-    (nptr[i + 1] == 'b' || nptr[i + 1] == 'B') &&
-    __CPROVER_STRTO_DIGIT_VALUE(nptr[i + 2]) < 2)
-  {
-    base = 2;
-    i += 2;
-  }
-  else if(base == 0)
-    base = nptr[i] == '0' ? 8 : 10;
-
-  const __CPROVER_size_t first_digit = i;
   unsigned long long result = 0;
   _Bool has_overflow = 0;
-  for(;; ++i)
+  // one past the subject sequence, 0 while no digit has been read
+  __CPROVER_size_t end = 0;
+  for(__CPROVER_size_t k = 0;; ++k)
   {
-    int digit = __CPROVER_STRTO_DIGIT_VALUE(nptr[i]);
+    const char ch = nptr[k];
+    if(state == 0)
+    {
+      if(isspace((unsigned char)ch))
+        continue;
+      state = 1;
+      if(ch == '-' || ch == '+')
+      {
+        is_negative = ch == '-';
+        continue;
+      }
+    }
+
+    if(state == 1)
+    {
+      state = 3;
+      // A prefix is only part of the subject sequence if a digit follows it.
+      if(
+        (base == 0 || base == 16) && ch == '0' &&
+        (nptr[k + 1] == 'x' || nptr[k + 1] == 'X') &&
+        __CPROVER_STRTO_DIGIT_VALUE(nptr[k + 2]) < 16)
+      {
+        base = 16;
+        state = 2;
+        continue;
+      }
+      else if(
+        c23 && (base == 0 || base == 2) && ch == '0' &&
+        (nptr[k + 1] == 'b' || nptr[k + 1] == 'B') &&
+        __CPROVER_STRTO_DIGIT_VALUE(nptr[k + 2]) < 2)
+      {
+        base = 2;
+        state = 2;
+        continue;
+      }
+      else if(base == 0)
+        base = ch == '0' ? 8 : 10;
+    }
+    else if(state == 2)
+    {
+      state = 3;
+      continue;
+    }
+
+    int digit = __CPROVER_STRTO_DIGIT_VALUE(ch);
     if(digit >= base)
       break;
     // keep consuming digits after an overflow, as endptr must point past the
@@ -464,9 +486,10 @@ __CPROVER_HIDE:;
     {
       has_overflow = 1;
     }
+    end = k + 1;
   }
 
-  if(i == first_digit)
+  if(end == 0)
   {
     // no conversion performed
     if(endptr != 0)
@@ -475,7 +498,7 @@ __CPROVER_HIDE:;
   }
 
   if(endptr != 0)
-    *endptr = (char *)nptr + i;
+    *endptr = (char *)nptr + end;
 
   *negative = is_negative;
   *overflow = has_overflow;

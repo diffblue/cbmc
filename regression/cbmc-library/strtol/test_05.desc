@@ -1,0 +1,18 @@
+CORE
+main_05.c
+--unwind 8
+^\[main\.assertion\.1\] line \d+ assertion v > -1000 && v < 10000: SUCCESS$
+^\[main\.assertion\.2\] line \d+ assertion v != 4242: FAILURE$
+^\*\* 1 of \d+ failed
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+The string is in a buffer inside a struct or on the heap, as with
+std::string's small-string optimisation, and its characters are
+nondeterministic.  The model reads the character at offset k in the k-th
+iteration of its loop only.  A model that skipped the white space first and
+then read at offsets that depend on the string took a minute and 1 million
+variables for this program.
