@@ -181,6 +181,11 @@ protected:
   /// \param guard: the condition for when the check should be made
   void uninitialized_check(const exprt &expr, const guardt &guard);
 
+  /// The initialization flags of the parts of the object with key \p key:
+  /// those whose key extends \p key by a member ("."), an element ("$N$")
+  /// or, for a pointer, the target of the pointer ("$deref"), ordered by key.
+  exprt::operandst flags_within(const std::string &key) const;
+
   /// Initiate the recursively analysis of \p expr with its `guard` set to TRUE.
   /// \param expr: the expression to be checked
   /// \param is_assigned: the expression is assigned to
@@ -2135,6 +2140,31 @@ void goto_check_ct::check_rec(
     uninitialized_check(expr, guard);
 }
 
+exprt::operandst goto_check_ct::flags_within(const std::string &key) const
+{
+  std::vector<std::pair<std::string, exprt>> flags;
+  for(const auto &[flag_key, flag] : init_flags)
+  {
+    const std::string &k = id2string(flag_key);
+    if(
+      k.size() > key.size() && k.compare(0, key.size(), key) == 0 &&
+      (k[key.size()] == '$' || k[key.size()] == '.'))
+    {
+      flags.emplace_back(k, flag);
+    }
+  }
+  // init_flags is a hash map: sort for a deterministic order
+  std::sort(
+    flags.begin(),
+    flags.end(),
+    [](const auto &a, const auto &b) { return a.first < b.first; });
+  exprt::operandst result;
+  result.reserve(flags.size());
+  for(auto &flag : flags)
+    result.push_back(std::move(flag.second));
+  return result;
+}
+
 void goto_check_ct::uninitialized_check(const exprt &expr, const guardt &guard)
 {
   if(expr.id() == ID_dereference)
@@ -2214,29 +2244,10 @@ void goto_check_ct::uninitialized_check(const exprt &expr, const guardt &guard)
     if(flag_it != init_flags.end())
       return;
     // every element that the index may select
-    std::vector<std::pair<std::string, exprt>> flags;
-    for(const auto &[flag_key, flag] : init_flags)
-    {
-      const std::string &k = id2string(flag_key);
-      if(
-        k.size() > key.size() && k.compare(0, key.size(), key) == 0 &&
-        (k[key.size()] == '$' || k[key.size()] == '.') &&
-        k.compare(key.size(), std::string::npos, "$deref") != 0)
-      {
-        flags.emplace_back(k, flag);
-      }
-    }
+    const exprt::operandst flags = flags_within(key);
     if(flags.empty())
       return;
-    // in a deterministic order
-    std::sort(
-      flags.begin(),
-      flags.end(),
-      [](const auto &a, const auto &b) { return a.first < b.first; });
-    exprt::operandst conjuncts;
-    for(auto &flag : flags)
-      conjuncts.push_back(std::move(flag.second));
-    initialized = conjunction(conjuncts);
+    initialized = conjunction(flags);
   }
 
   add_guarded_property(
@@ -2655,13 +2666,10 @@ void goto_check_ct::goto_check(
             // Symbolic index write: conservatively set all matching
             // element flags to true
             const std::string prefix = id2string(root_id) + suffix;
-            for(const auto &[k, flag] : init_flags)
+            for(const auto &flag : flags_within(prefix))
             {
-              if(id2string(k).substr(0, prefix.size()) == prefix)
-              {
-                new_code.add(goto_programt::make_assignment(
-                  flag, true_exprt{}, i.source_location()));
-              }
+              new_code.add(goto_programt::make_assignment(
+                flag, true_exprt{}, i.source_location()));
             }
           }
           else
@@ -2682,17 +2690,10 @@ void goto_check_ct::goto_check(
             // Whole-variable assignment: set all sub-flags
             if(suffix.empty())
             {
-              const std::string pfx = id2string(root_id);
-              for(auto &[k, v] : init_flags)
+              for(const auto &flag : flags_within(id2string(root_id)))
               {
-                const std::string ks = id2string(k);
-                if(
-                  ks.size() > pfx.size() && ks.substr(0, pfx.size()) == pfx &&
-                  (ks[pfx.size()] == '.' || ks[pfx.size()] == '$'))
-                {
-                  new_code.add(goto_programt::make_assignment(
-                    v, true_exprt{}, i.source_location()));
-                }
+                new_code.add(goto_programt::make_assignment(
+                  flag, true_exprt{}, i.source_location()));
               }
             }
           }

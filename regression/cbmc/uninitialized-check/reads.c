@@ -43,6 +43,18 @@ void heap_read_in_call(void)
     use(*p);
 }
 
+// A write with a non-constant index initializes the elements of v only, not
+// those of vec, whose name extends v's.
+int write_with_symbolic_index(void)
+{
+  int v[8];
+  int vec[8];
+  int i = nondet_int() & 7;
+  v[i] = 1;
+  int r = vec[0];
+  return r;
+}
+
 int main(void)
 {
   return 0;
