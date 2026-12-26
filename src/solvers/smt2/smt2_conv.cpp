@@ -5851,6 +5851,21 @@ void smt2_convt::set_to(const exprt &expr, bool value)
           out << ')' << '\n';
         }
 
+        // As for the symbols declared in find_symbols, the value of a
+        // range-typed symbol must be in its range, which the definition
+        // does not ensure when the size of the range isn't a power of
+        // two.
+        if(equal_expr.lhs().type().id() == ID_range)
+        {
+          auto &range_type = to_integer_range_type(equal_expr.lhs().type());
+          if(!is_power_of_two(range_type.size()))
+          {
+            out << "(assert (bvule " << smt2_identifier << ' ';
+            convert_expr(from_integer(range_type.to(), range_type));
+            out << "))\n"; // bvule, assert
+          }
+        }
+
         return; // done
       }
     }

@@ -308,6 +308,23 @@ TEST_CASE("smt2_convt range encoding", "[core][solvers][smt2]")
       REQUIRE(smt2_dec() == decision_proceduret::resultt::D_UNSATISFIABLE);
     }
   }
+
+  GIVEN("A range-typed symbol defined by an equality")
+  {
+    // The value of b, which is defined by the equality, must be in the
+    // range of b, as when b is declared, and hence, c cannot be 3.
+    integer_range_typet range_type_b{0, 2}; // {0,...,2}
+    integer_range_typet range_type_c{0, 3}; // {0,...,3}
+    symbol_exprt b{"b", range_type_b};
+    symbol_exprt c{"c", range_type_c};
+    smt2_dec << equal_exprt{b, typecast_exprt{c, range_type_b}};
+    smt2_dec << equal_exprt{c, from_integer(3, range_type_c)};
+
+    THEN("the SMT2 solver says it's UNSAT")
+    {
+      REQUIRE(smt2_dec() == decision_proceduret::resultt::D_UNSATISFIABLE);
+    }
+  }
 }
 
 TEST_CASE(
