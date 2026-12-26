@@ -14,6 +14,7 @@
 #include "symex_target_equation.h"
 
 #include <memory>
+#include <unordered_set>
 
 class cmdlinet;
 class optionst;
@@ -98,6 +99,11 @@ public:
   /// execution context, thus helping to avoid symex to follow spurious
   /// error-handling paths.
   std::unordered_map<irep_idt, local_safe_pointerst> safe_pointers;
+
+  /// Functions without a body that symbolic execution has already warned
+  /// about (when no assertion is made for their calls), so that each of them
+  /// is reported once also when symbolic execution is run once per path.
+  std::unordered_set<irep_idt> no_body_warnings;
 
   /// Provide a unique L1 index for a given \p id, starting from
   /// \p minimum_index.
