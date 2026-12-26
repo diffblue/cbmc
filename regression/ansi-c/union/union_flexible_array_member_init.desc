@@ -1,0 +1,11 @@
+CORE gcc-only
+union_flexible_array_member_init.c
+
+^EXIT=(1|64)$
+^SIGNAL=0$
+^CONVERSION ERROR$
+initialization of a flexible array member of a union is not supported
+--
+^Invariant check failed
+--
+Before support for this is implemented, it must be reported as an error.
