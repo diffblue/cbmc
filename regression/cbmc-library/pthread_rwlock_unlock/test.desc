@@ -1,4 +1,4 @@
-KNOWNBUG unix
+CORE unix
 main.c
 --pointer-check --bounds-check
 ^EXIT=0$
@@ -6,3 +6,7 @@ main.c
 ^VERIFICATION SUCCESSFUL$
 --
 ^warning: ignoring
+--
+A thread holds two read locks of rw; the first unlock releases one of them,
+so that a write lock still fails. The model marked the lock as held for
+reading without counting, and pthread_rwlock_unlock made it free.
