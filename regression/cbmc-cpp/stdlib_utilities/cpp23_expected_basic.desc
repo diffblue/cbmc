@@ -1,0 +1,22 @@
+KNOWNBUG libstdcxx12
+cpp23_expected_basic.cpp
+--cpp23
+^\[main\.assertion\.\d+\] line \d+ has value: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ value: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+dropped the body
+--
+C++23 std::expected<int, int> basic usage (construction, has_value,
+operator*), real libstdc++ <expected>.  N5008 [temp.constr.atomic]/3: the
+partial specialization `expected<_Tp, _Er> requires is_void_v<_Tp>` (whose
+operator* returns void) must not be selected for _Tp = int, as its
+requires-clause is not satisfied.  The test uses the full libstdc++ chain
+behind is_void_v.  Tagged libstdcxx12: libstdc++ provides <expected> since
+GCC 12.
+Fails on develop: PARSING ERROR in libstdc++'s <bits/c++config.h> (the
+`if consteval' of __is_constant_evaluated) and <initializer_list>.

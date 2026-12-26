@@ -1,0 +1,11 @@
+KNOWNBUG
+cpp23_deducing_this_lambda.cpp
+--cpp23
+^\[main\.assertion\.\d+\] line \d+ deducing this lambda: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+C++23 explicit object parameter in lambda (deducing this)

@@ -1,0 +1,10 @@
+KNOWNBUG
+cpp23_to_underlying.cpp
+--cpp23
+^\[main\.assertion\.\d+\] line \d+ to_underlying: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--

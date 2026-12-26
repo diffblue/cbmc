@@ -1,0 +1,16 @@
+CORE gnu-extensions
+cpp23_warning.cpp
+--cpp23
+warning: .*"This is a test warning"
+^\[main\.assertion\.1\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+--
+C++23 #warning ([cpp.error]): preprocessing reports the message and
+continues.  Tagged gnu-extensions (excluded with MSVC): #warning was a GNU
+extension before C++23, and cl accepts it only in C++23 mode, which cbmc
+does not request from cl.

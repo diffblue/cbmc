@@ -1,0 +1,23 @@
+KNOWNBUG libstdcxx16
+cpp23_probe_std_print.cpp
+--cpp23 --object-bits 12
+^\[main\.assertion\.1\] line \d+ print returned: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [print.fun]: std::print("{}", 42) returns.  g++ and clang++ (GCC 16
+for C++23 and C++26) accept this program, and it fails only its WRONG
+assertion.  libstdc++ 16's vprint_nonunicode formats into the FILE's own
+buffer through glibc internals; verifying the call needs a model of it,
+e.g. as libstdc++'s buffered variant (format into a string, then fwrite,
+[print.fun]/16-17), and of system_error's categories for a failing write.
+Tagged libstdcxx16: checked with GCC 16's libstdc++.  About 60 s.
+The develop output at hand used GCC 13's headers, which lack <print>
+("GCC preprocessing failed", PARSING ERROR); develop's result with
+libstdc++ 16 is unknown.

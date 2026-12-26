@@ -1,0 +1,19 @@
+KNOWNBUG
+cpp23_probe_if_consteval.cpp
+--cpp23
+^\[main\.assertion\.1\] line \d+ if consteval: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [stmt.if]/4: the first substatement of `if consteval' is executed in
+an immediate function context or during manifestly constant evaluation, so
+`constexpr int c = f()' is 1 and a run-time call of f returns 2.  See also
+cpp23_if_consteval_forms.  The last assertion is WRONG and must fail, so a
+pass is not vacuous.
+Fails on develop: PARSING ERROR at the `if consteval' in f.
