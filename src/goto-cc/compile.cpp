@@ -15,6 +15,7 @@ Date: June 2006
 
 #include <util/cmdline.h>
 #include <util/config.h>
+#include <util/expr_util.h>
 #include <util/get_base_name.h>
 #include <util/run.h>
 #include <util/symbol_table_builder.h>
@@ -23,6 +24,7 @@ Date: June 2006
 #include <util/unicode.h>
 #include <util/version.h>
 
+#include <goto-programs/compute_called_functions.h>
 #include <goto-programs/initialize_function.h>
 #include <goto-programs/name_mangler.h>
 #include <goto-programs/read_goto_binary.h>
@@ -31,16 +33,22 @@ Date: June 2006
 
 #include <ansi-c/ansi_c_entry_point.h>
 #include <ansi-c/c_object_factory_parameters.h>
+#include <ansi-c/cprover_library.h>
 #include <ansi-c/goto-conversion/goto_convert_functions.h>
 #include <langapi/language.h>
 #include <langapi/language_file.h>
 #include <langapi/mode.h>
 #include <linking/linking.h>
 
+#include <algorithm>
+#include <cctype>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <unordered_map>
+#include <unordered_set>
+#include <vector>
 
 #define DOTGRAPHSETTINGS  "color=black;" \
                           "orientation=portrait;" \
@@ -315,6 +323,175 @@ bool compilet::find_library(const std::string &name)
   return false;
 }
 
+/// Collect the functions that are called directly, or whose address is taken,
+/// in \p goto_functions. Each is mapped to the location of its first reference
+/// in the function whose identifier comes first in alphabetical order among the
+/// functions referencing it.
+static std::unordered_map<irep_idt, source_locationt>
+collect_function_references(const goto_functionst &goto_functions)
+{
+  std::vector<goto_functionst::function_mapt::const_iterator> functions;
+  functions.reserve(goto_functions.function_map.size());
+  for(auto it = goto_functions.function_map.begin();
+      it != goto_functions.function_map.end();
+      ++it)
+  {
+    functions.push_back(it);
+  }
+  std::sort(
+    functions.begin(),
+    functions.end(),
+    [](
+      goto_functionst::function_mapt::const_iterator a,
+      goto_functionst::function_mapt::const_iterator b)
+    { return id2string(a->first) < id2string(b->first); });
+
+  std::unordered_map<irep_idt, source_locationt> referenced;
+  for(const auto &f_it : functions)
+  {
+    for(const auto &instruction : f_it->second.body.instructions)
+    {
+      if(instruction.is_function_call())
+      {
+        const exprt &callee = skip_typecast(instruction.call_function());
+        if(callee.id() == ID_symbol)
+        {
+          referenced.emplace(
+            to_symbol_expr(callee).get_identifier(),
+            instruction.source_location());
+        }
+      }
+
+      // functions whose address is taken, e.g., to call them via a pointer
+      std::unordered_set<irep_idt> address_taken;
+      instruction.apply(
+        [&address_taken](const exprt &expr)
+        { compute_address_taken_functions(expr, address_taken); });
+      for(const auto &name : address_taken)
+        referenced.emplace(name, instruction.source_location());
+    }
+  }
+
+  return referenced;
+}
+
+/// Strip a `$link<N>` suffix that linking added when renaming a file-local
+/// symbol whose name clashed with another symbol: such a name cannot be
+/// referred to from C, while the name without the suffix is what the mangled
+/// function is called when the translation units are compiled separately.
+static std::string strip_link_suffix(const irep_idt &identifier)
+{
+  std::string result = id2string(identifier);
+  const std::size_t pos = result.rfind("$link");
+  if(
+    pos != std::string::npos && pos + 5 < result.size() &&
+    std::all_of(
+      result.begin() + pos + 5,
+      result.end(),
+      [](unsigned char c) { return std::isdigit(c) != 0; }))
+  {
+    result.resize(pos);
+  }
+  return result;
+}
+
+/// The original name of function \p identifier, which the name mangler records
+/// as pretty name of a mangled function (see function_name_manglert). In C++,
+/// the pretty name of a function differs from its identifier.
+static irep_idt original_name(
+  const symbol_table_baset &symbol_table,
+  const irep_idt &identifier)
+{
+  const symbolt *symbol = symbol_table.lookup(identifier);
+  if(symbol != nullptr && !symbol->pretty_name.empty())
+    return symbol->pretty_name;
+  else
+    return identifier;
+}
+
+/// Map the original name of each file-local function that has a body to the
+/// mangled names of all such functions.
+static std::unordered_map<irep_idt, std::vector<irep_idt>>
+file_local_functions_by_name(const goto_modelt &goto_model)
+{
+  std::unordered_map<irep_idt, std::vector<irep_idt>> file_local_by_name;
+  for(const auto &f : goto_model.goto_functions.function_map)
+  {
+    if(f.second.body_available() && f.first.starts_with(FILE_LOCAL_PREFIX))
+    {
+      file_local_by_name[original_name(goto_model.symbol_table, f.first)]
+        .push_back(f.first);
+    }
+  }
+  return file_local_by_name;
+}
+
+/// Warn about a file-local (`static`) function that has a body under its
+/// mangled name `__CPROVER_file_local_<file>_<sym>` (as produced by
+/// `--export-file-local-symbols`), while the program also calls or takes the
+/// address of the *unmangled* name `<sym>`, typically through an `extern`
+/// declaration in another translation unit. The unmangled reference does not
+/// bind to the mangled body, so `<sym>` has no body after linking.
+///
+/// The original name of each mangled function is matched exactly against the
+/// original name of the bodiless function (see original_name). A function that
+/// is not in the function map at all (as is the case for declarations when
+/// sources are compiled and linked in a single invocation) is treated as
+/// bodiless. Functions that the CPROVER C library has a model of are skipped,
+/// as cbmc uses the model.
+static void
+warn_file_local_stub_calls(const goto_modelt &goto_model, messaget &log)
+{
+  const auto file_local_by_name = file_local_functions_by_name(goto_model);
+  if(file_local_by_name.empty())
+    return;
+
+  const auto &function_map = goto_model.goto_functions.function_map;
+  const auto referenced =
+    collect_function_references(goto_model.goto_functions);
+
+  // bodiless functions that have a file-local twin
+  std::vector<irep_idt> findings;
+  for(const auto &entry : referenced)
+  {
+    const irep_idt &identifier = entry.first;
+    const auto f_it = function_map.find(identifier);
+    if(f_it != function_map.end() && f_it->second.body_available())
+      continue;
+
+    if(
+      file_local_by_name.find(original_name(
+        goto_model.symbol_table, identifier)) != file_local_by_name.end() &&
+      !cprover_c_library_has_model(identifier))
+    {
+      findings.push_back(identifier);
+    }
+  }
+  std::sort(
+    findings.begin(),
+    findings.end(),
+    [](const irep_idt &a, const irep_idt &b)
+    { return id2string(a) < id2string(b); });
+
+  for(const irep_idt &identifier : findings)
+  {
+    const irep_idt name = original_name(goto_model.symbol_table, identifier);
+    std::vector<std::string> mangled_names;
+    for(const auto &mangled : file_local_by_name.at(name))
+      mangled_names.push_back(strip_link_suffix(mangled));
+    std::sort(mangled_names.begin(), mangled_names.end());
+
+    log.warning().source_location = referenced.at(identifier);
+    log.warning() << "function '" << name << "' has no body, but "
+                  << (mangled_names.size() == 1
+                        ? "a file-local function of that name exists as "
+                        : "file-local functions of that name exist as ");
+    for(std::size_t i = 0; i < mangled_names.size(); ++i)
+      log.warning() << (i == 0 ? "'" : ", '") << mangled_names[i] << "'";
+    log.warning() << ", which this reference does not reach" << messaget::eom;
+  }
+}
+
 /// parses object files and links them
 /// \return true on error, false otherwise
 bool compilet::link(std::optional<symbol_tablet> &&symbol_table)
@@ -360,6 +537,19 @@ bool compilet::link(std::optional<symbol_tablet> &&symbol_table)
     function_name_manglert<file_name_manglert> mangler(
       log.get_message_handler(), goto_model, file_local_mangle_suffix);
     mangler.mangle();
+  }
+
+  // Warn about a file-local body that is shadowed by a bodiless unmangled
+  // call; see warn_file_local_stub_calls. Restricted to executable links (a
+  // `gcc -shared` link legitimately leaves symbols unresolved). Only run the
+  // check when warnings are shown: warnings are counted whatever the
+  // verbosity, and -Werror would otherwise fail the link without printing
+  // anything (as goto-cc's verbosity is M_ERROR unless, e.g., -Wall is given).
+  if(
+    mode == COMPILE_LINK_EXECUTABLE &&
+    log.get_message_handler().get_verbosity() >= messaget::M_WARNING)
+  {
+    warn_file_local_stub_calls(goto_model, log);
   }
 
   if(write_bin_object_file(output_file_executable, goto_model))

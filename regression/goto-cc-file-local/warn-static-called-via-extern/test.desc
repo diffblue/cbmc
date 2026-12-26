@@ -1,0 +1,15 @@
+CORE
+main.c
+final-link
+^EXIT=0$
+^SIGNAL=0$
+^main\.c(:9:\d+:|\(9\):) warning: function '_recv' has no body, but a file-local function of that name exists as '__CPROVER_file_local_impl_c__recv', which this reference does not reach$
+--
+^warning: ignoring
+^main\.c(:13:\d+:|\(13\):) warning
+--
+A `static` function (_recv) is defined in one translation unit but called via
+an unmangled `extern` declaration in another.  With --export-file-local-symbols
+its body lives under __CPROVER_file_local_impl_c__recv, so the unmangled call
+has no body.  goto-cc warns about this failure mode at executable link time,
+once per function: the second call (in main, line 13) is not reported again.

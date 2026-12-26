@@ -1,0 +1,12 @@
+CORE
+main.c
+final-link assertion-check
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+has no body, but a file-local function
+--
+strlen has a file-local twin in util.c and no body after linking, but there is
+a model of it in the CPROVER C library, which cbmc uses: there must not be a
+warning.

@@ -1,0 +1,12 @@
+CORE
+main.cpp
+final-link
+^EXIT=0$
+^SIGNAL=0$
+^main\.cpp(:5:\d+:|\(5\):) warning: function 'target\(signed int\)' has no body, but a file-local function of that name exists as '__CPROVER_file_local_impl_cpp_target\(signed_int\)'
+--
+^warning: ignoring
+--
+As warn-static-called-via-extern and warn-function-pointer, but in C++, where
+the identifier of a function (target(signed_int)) differs from its pretty name
+(target(signed int)).
