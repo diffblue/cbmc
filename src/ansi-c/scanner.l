@@ -242,6 +242,7 @@ c_char [^'\\\n]|{escape_sequence}
 s_char [^"\\\n]|{escape_sequence}
 
 char_lit        ("L"|"u"|"U")?[']{c_char}+[']
+utf8_char_lit   "u8"[']{c_char}+[']
 string_lit      ("L"|"u"|"U"|"u8")?["]{s_char}*["]
 
 CPROVER_PREFIX  "__CPROVER_"
@@ -311,6 +312,21 @@ enable_or_disable ("enable"|"disable")
 }
 
 <GRAMMAR>{char_lit} {
+                  loc();
+                  source_locationt l=parser_stack(yyansi_clval).source_location();
+                  parser_stack(yyansi_clval)=convert_character_literal(yytext, true, l);
+                  return TOK_CHARACTER;
+                }
+
+<GRAMMAR>{utf8_char_lit} {
+                  // C23 6.4.4.4 UTF-8 character constant; before C23 (as
+                  // in GCC), u8 is an identifier that precedes an integer
+                  // character constant.
+                  if(!PARSER.c23)
+                  {
+                    yyless(2);
+                    return make_identifier();
+                  }
                   loc();
                   source_locationt l=parser_stack(yyansi_clval).source_location();
                   parser_stack(yyansi_clval)=convert_character_literal(yytext, true, l);

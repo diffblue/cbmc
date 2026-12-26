@@ -1,0 +1,14 @@
+KNOWNBUG gcc-only
+main.c
+-std=c2x -DUNKNOWN_ESCAPE_SEQUENCE
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+^PARSING ERROR$
+--
+8 and 9 are not octal digits, so \8 and \9 are not escape sequences (C23
+6.4.4.4); GCC and Clang warn and take them to mean the characters 8 and 9.
+The shared unescape_string decodes them as octal escape sequences with the
+values 8 and 9, so the static assertions fail.

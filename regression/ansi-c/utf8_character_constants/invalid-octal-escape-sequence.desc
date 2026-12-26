@@ -1,0 +1,14 @@
+KNOWNBUG gcc-only
+invalid.c
+-std=c2x -DOCTAL_ESCAPE_SEQUENCE
+UTF-8 character constant must be a single character encodable in a single code unit$
+^EXIT=70$
+^SIGNAL=0$
+--
+^warning: ignoring
+^Invariant check failed$
+--
+An octal escape sequence has at most three digits (C23 6.4.4.4), so u8'\1234'
+consists of two characters, \123 and 4, and GCC and Clang reject it. The
+shared unescape_string reads all following digits and yields the single value
+0x9c (01234 truncated to 8 bits), so the constant is accepted.
