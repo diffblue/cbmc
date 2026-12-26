@@ -438,49 +438,82 @@ static void adjust_KnR_parameters(
 
 /*******************************************************************\
 
-Function: new_auto_type_declaration
+Function: has_auto_storage_class
 
-  Inputs:
+  Inputs: declaration specifiers
 
- Outputs:
+ Outputs: true if they include the storage-class specifier "auto"
 
- Purpose: Build a declaration for a GCC `__auto_type` declarator.
-
-   `[<qualifiers>] __auto_type <declarator> <attributes> = <initializer>;`
-
- is handled as
-
-   `[<qualifiers>] typeof(<initializer>) <declarator> = <initializer>;`
-
- Shared by the unqualified and qualified `TOK_GCC_AUTO_TYPE` productions
- in parser.y; keep those two productions in sync via this helper.
+ Purpose:
 
 \*******************************************************************/
 
-static void new_auto_type_declaration(
-  YYSTYPE &result,
-  YYSTYPE auto_type_node,
-  YYSTYPE declarator,
-  YYSTYPE attributes,
-  YYSTYPE initializer,
-  const YYSTYPE *qualifier_list)
+static bool has_auto_storage_class(const typet &type)
 {
-  // turn the __auto_type node into typeof(initializer)
-  parser_stack(auto_type_node).id(ID_typeof);
-  parser_stack(auto_type_node).copy_to_operands(parser_stack(initializer));
+  if(type.id() == ID_auto)
+    return true;
+  else if(type.id() == ID_merged_type)
+  {
+    for(const auto &subtype : to_type_with_subtypes(type).subtypes())
+    {
+      if(has_auto_storage_class(subtype))
+        return true;
+    }
+  }
 
-  // merge any qualifier list (const/volatile/...) into the typeof type
-  const YYSTYPE type_node = qualifier_list != nullptr
-                              ? merge(*qualifier_list, auto_type_node)
-                              : auto_type_node;
+  return false;
+}
 
-  declarator = merge(attributes, declarator);
+/*******************************************************************\
 
-  // the symbol has to be visible during initialization
-  init(result, ID_declaration);
-  parser_stack(result).type().swap(parser_stack(type_node));
-  PARSER.add_declarator(parser_stack(result), parser_stack(declarator));
-  // add the initializer
-  to_ansi_c_declaration(parser_stack(result))
-    .add_initializer(parser_stack(initializer));
+Function: c23_auto_type_declaration
+
+  Inputs: a declaration whose declaration specifiers have no type
+          specifier, with its first declarator
+
+ Outputs:
+
+ Purpose: In C23 (6.7.10), the type of an object declared with the
+          storage-class specifier "auto" and without type specifier is
+          inferred from its initializer. As for GCC's __auto_type (see
+          typeof_specifier in parser.y), the declaration's type gets a
+          typeof type marked as a type to be inferred, which the type
+          checker replaces. Before C23, the type of such a declaration is
+          int.
+
+\*******************************************************************/
+
+static void c23_auto_type_declaration(ansi_c_declarationt &declaration)
+{
+  typet &type = declaration.type();
+  if(!has_auto_storage_class(type))
+    return;
+
+  typet auto_type{ID_typeof};
+  auto_type.set(ID_C_auto_type, ID_auto);
+  auto_type.add_source_location() = type.source_location();
+
+  merge_types(type, auto_type);
+}
+
+/// GCC's __auto_type: an object declared with __auto_type is not in scope in
+/// its own initializer (`int x; ... __auto_type x = x;` initializes the new x
+/// from the outer one), as in GCC.
+/// \param type: the declaration specifiers of a declaration
+/// \return whether the first declarator of the declaration is to be added
+///   to the scope after its initializer
+static bool declarator_follows_initializer(const typet &type)
+{
+  if(type.id() == ID_typeof)
+    return type.get(ID_C_auto_type) == "__auto_type";
+  else if(type.id() == ID_merged_type)
+  {
+    for(const auto &subtype : to_type_with_subtypes(type).subtypes())
+    {
+      if(declarator_follows_initializer(subtype))
+        return true;
+    }
+  }
+
+  return false;
 }
