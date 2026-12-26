@@ -1,0 +1,13 @@
+CORE
+main.c
+--enforce-contract foo _ --enforce-contract foo
+^EXIT=6$
+^SIGNAL=0$
+^.*The contract of a function can be enforced only once per binary.*$
+--
+^Writing GOTO program to .*-mod2\.gb
+^Invariant check failed
+--
+This test enforces a contract on the same function twice in two
+goto-instrument invocations on the same goto binary. The second
+invocation must fail with the per-function error message.

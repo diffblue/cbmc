@@ -22,10 +22,30 @@ Date: September 2021
 #include <util/symbol.h>
 
 #include <goto-programs/cfg.h>
+#include <goto-programs/goto_model.h>
 
 #include <analyses/natural_loops.h>
 #include <ansi-c/c_expr.h>
 #include <langapi/language_util.h>
+
+bool is_dfcc_instrumented(const goto_modelt &goto_model)
+{
+  // also recognise the marker name used before the CPROVER_PREFIX rename
+  return goto_model.symbol_table.has_symbol(INSTRUMENTED_FUNCTIONS_MAP_NAME) ||
+         goto_model.symbol_table.has_symbol("__dfcc_instrumented_functions");
+}
+
+irep_idt contracts_original_name(const irep_idt &function)
+{
+  return CPROVER_PREFIX "contracts_original_" + id2string(function);
+}
+
+bool is_contract_enforced(
+  const goto_modelt &goto_model,
+  const irep_idt &function)
+{
+  return goto_model.symbol_table.has_symbol(contracts_original_name(function));
+}
 
 static void append_safe_havoc_code_for_expr(
   const source_locationt location,

@@ -109,6 +109,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "accelerate/accelerate.h"
 #include "contracts/contracts_wrangler.h"
+#include "contracts/utils.h"
 
 /// invoke main modules
 int goto_instrument_parse_optionst::doit()
@@ -1301,6 +1302,16 @@ void goto_instrument_parse_optionst::instrument_goto_program()
            cmdline.isset(FLAG_REPLACE_CALL) ||
            cmdline.isset(FLAG_ENFORCE_CONTRACT)))
   {
+    // The non-DFCC instrumentation assumes a program that the DFCC pipeline
+    // has not instrumented, and otherwise trips invariants. Check this before
+    // changing the model.
+    if(is_dfcc_instrumented(goto_model))
+    {
+      throw invalid_input_exceptiont(
+        "Non-DFCC contract instrumentation cannot be applied to a binary that "
+        "has already been instrumented by the DFCC pipeline.");
+    }
+
     do_indirect_call_and_rtti_removal();
     log.status() << "Trying to force one backedge per target" << messaget::eom;
     ensure_one_backedge_per_target(goto_model);

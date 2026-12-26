@@ -1,0 +1,13 @@
+CORE
+main.c
+--dfcc main --enforce-contract foo _ --replace-call-with-contract bar --enforce-contract foo
+^EXIT=6$
+^SIGNAL=0$
+^.*Non-DFCC contract instrumentation cannot be applied to a binary that has already been instrumented by the DFCC pipeline.*$
+--
+^Writing GOTO program to .*-mod2\.gb
+^Invariant check failed
+--
+As dfcc-enforce-then-enforce, but the non-DFCC pass also replaces a call by a
+contract, which happens before enforcement and used to fail an invariant in
+get_contract.

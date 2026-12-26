@@ -1257,15 +1257,21 @@ void code_contractst::check_frame_conditions_function(const irep_idt &function)
 
 void code_contractst::enforce_contract(const irep_idt &function)
 {
+  // the name we will rename the source function to
+  const irep_idt mangled = contracts_original_name(function);
+  const irep_idt original(function);
+
+  if(is_contract_enforced(goto_model, function))
+  {
+    throw invalid_input_exceptiont(
+      "Contract enforcement has already been applied to function '" +
+      id2string(function) +
+      "'.\nThe contract of a function can be enforced only once per binary.");
+  }
+
   // Add statements to the source function
   // to ensure assigns clause is respected.
   check_frame_conditions_function(function);
-
-  // Rename source function
-  std::stringstream ss;
-  ss << CPROVER_PREFIX << "contracts_original_" << function;
-  const irep_idt mangled(ss.str());
-  const irep_idt original(function);
 
   auto old_function = goto_functions.function_map.find(original);
   INVARIANT(
@@ -1287,7 +1293,7 @@ void code_contractst::enforce_contract(const irep_idt &function)
   const auto mangled_found = symbol_table.insert(std::move(mangled_sym));
   INVARIANT(
     mangled_found.second,
-    "There should be no existing function called " + ss.str() +
+    "There should be no existing function called " + id2string(mangled) +
       " in the symbol table because that name is a mangled name");
 
   // Insert wrapper function into goto_functions
@@ -1301,7 +1307,7 @@ void code_contractst::enforce_contract(const irep_idt &function)
   auto mangled_fun = goto_functions.function_map.find(mangled);
   INVARIANT(
     mangled_fun != goto_functions.function_map.end(),
-    "There should be a function called " + ss.str() +
+    "There should be a function called " + id2string(mangled) +
       " in the function map because we inserted a fresh goto-program"
       " with that mangled name");
 
