@@ -41,6 +41,7 @@ public:
     alias.clear();
     asm_label.clear();
     section.clear();
+    counted_by.clear();
   }
 
   bool is_typedef, is_extern, is_static, is_register,
@@ -53,19 +54,18 @@ public:
   irep_idt asm_label;
   irep_idt section;
 
+  // __attribute__((counted_by(member))) of a flexible array member
+  irep_idt counted_by;
+
   bool operator==(const c_storage_spect &other) const
   {
-    return is_typedef==other.is_typedef &&
-           is_extern==other.is_extern &&
-           is_static==other.is_static &&
-           is_register==other.is_register &&
-           is_thread_local==other.is_thread_local &&
-           is_inline==other.is_inline &&
-           is_weak==other.is_weak &&
-           is_used == other.is_used &&
-           alias==other.alias &&
-           asm_label==other.asm_label &&
-           section==other.section;
+    return is_typedef == other.is_typedef && is_extern == other.is_extern &&
+           is_static == other.is_static && is_register == other.is_register &&
+           is_thread_local == other.is_thread_local &&
+           is_inline == other.is_inline && is_weak == other.is_weak &&
+           is_used == other.is_used && alias == other.alias &&
+           asm_label == other.asm_label && section == other.section &&
+           counted_by == other.counted_by;
   }
 
   bool operator!=(const c_storage_spect &other) const
@@ -89,6 +89,8 @@ public:
       asm_label=other.asm_label;
     if(section.empty())
       section=other.section;
+    if(counted_by.empty())
+      counted_by = other.counted_by;
 
     return *this;
   }

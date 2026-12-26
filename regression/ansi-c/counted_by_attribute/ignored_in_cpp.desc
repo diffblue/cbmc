@@ -1,0 +1,11 @@
+CORE gcc-only
+invalid.c
+-xc++
+^EXIT=0$
+^SIGNAL=0$
+--
+^CONVERSION ERROR$
+^PARSING ERROR$
+--
+g++ ignores the counted_by attribute, which it does not support in C++ (with
+a warning); so does the C++ front end.
