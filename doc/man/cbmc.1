@@ -441,6 +441,11 @@ generate unwinding assertions (which are enabled by default; overrides
 \fB\-\-no\-unwinding\-assertions\fR when both of these are given); cannot be
 used with \fB\-\-cover\fR
 .TP
+\fB\-\-no\-body\-assertions\fR
+generate a failing assertion at each call of a function without a body, also
+when unwinding assertions are not generated (\fB\-\-no\-unwinding\-assertions\fR);
+cannot be used with \fB\-\-cover\fR
+.TP
 \fB\-\-partial\-loops\fR
 permit paths that execute loops only partially (up to the given unwinding bound)
 and then continue beyond the loop even when the loop condition would still hold

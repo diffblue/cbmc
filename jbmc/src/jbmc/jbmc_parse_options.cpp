@@ -211,6 +211,9 @@ void jbmc_parse_optionst::get_command_line_options(optionst &options)
     cmdline.isset("unwinding-assertions") ||
       !cmdline.isset("no-unwinding-assertions"));
 
+  if(cmdline.isset("no-body-assertions"))
+    options.set_option("no-body-assertions", true);
+
   if(cmdline.isset("unwind"))
   {
     options.set_option("unwind", cmdline.get_value("unwind"));

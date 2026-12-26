@@ -34,6 +34,12 @@ struct symex_configt final
 
   bool unwinding_assertions;
 
+  /// \brief Generate a failing assertion at each call of a function without a
+  /// body, also when unwinding_assertions is not set (which generates them as
+  /// well). Such a call is otherwise modelled as assigning a nondeterministic
+  /// value to the return value and changing nothing else.
+  bool no_body_assertions;
+
   bool partial_loops;
 
   /// \brief Should the additional validation checks be run?
