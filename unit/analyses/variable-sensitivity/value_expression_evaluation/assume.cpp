@@ -222,9 +222,10 @@ SCENARIO(
     }
     WHEN("!([1,2] == 1)")
     {
+      // the value may be 2
       auto is_equal =
         binary_expression(ID_equal, interval12, constant1, environment, ns);
-      ASSUME_FALSE(environment, not_exprt(is_equal), ns);
+      ASSUME_TRUE(environment, not_exprt(is_equal), ns);
     }
     WHEN("1 != 3")
     {
@@ -353,6 +354,20 @@ SCENARIO(
        "{ 1, 2, 3 } != [ 6, 10 ]",
        "{ 2, 3 } != { 4, 5 }"});
   }
+  GIVEN("possible inequality")
+  {
+    // The values may be equal, but need not be, unless both are the same
+    // single value.
+    assumeTester(
+      true,
+      {"[1, 2] != 1",          "[1, 2] != [1, 1]",     "[1, 2] != { 1 }",
+       "[1, 2] != 2",          "[1, 2] != [2, 2]",     "[1, 2] != [1, 2]",
+       "[1, 2] != {1, 2}",     "[1, 3] != 2",          "[1, 3] != [2, 2]",
+       "[1, 3] != { 2 }",      "{ 1, 2 } != 1",        "{ 1, 2 } != [ 1, 1 ]",
+       "{ 1, 2 } != [ 1, 2 ]", "{ 1, 2 } != [ 1, 3 ]", "{ 1, 2 } != [ 2, 5 ]",
+       "{ 1, 2 } != { 1 }",    "{ 1, 2 } != { 2 }",    "{ 1, 2 } != { 1, 2 }",
+       "{ 1, 2 } != { 1, 3 }", "{ 1, 2 } != { 2, 5 }"});
+  }
   GIVEN("expected not inequality")
   {
     assumeTester(
@@ -361,27 +376,7 @@ SCENARIO(
        "[1, 1] != 1",
        "[1, 1] != [1, 1]",
        "[1, 1] != { 1 }",
-       "[1, 2] != 1",
-       "[1, 2] != [1, 1]",
-       "[1, 2] != { 1 }",
-       "[1, 2] != 2",
-       "[1, 2] != [2, 2]",
-       "[1, 2] != [1, 2]",
-       "[1, 2] != {1, 2}",
-       "[1, 3] != 2",
-       "[1, 3] != [2, 2]",
-       "[1, 3] != { 2 }",
-       "{ 1 } != 1",
-       "{ 1, 2 } != 1",
-       "{ 1, 2 } != [ 1, 1 ]",
-       "{ 1, 2 } != [ 1, 2 ]",
-       "{ 1, 2 } != [ 1, 3 ]",
-       "{ 1, 2 } != [ 2, 5 ]",
-       "{ 1, 2 } != { 1 }",
-       "{ 1, 2 } != { 2 }",
-       "{ 1, 2 } != { 1, 2 }",
-       "{ 1, 2 } != { 1, 3 }",
-       "{ 1, 2 } != { 2, 5 }"});
+       "{ 1 } != 1"});
   }
   GIVEN("expected less than or equal to")
   {
@@ -771,13 +766,56 @@ SCENARIO(
     }
     WHEN("unknown == { 2, 3 } || { 3, 4 } != { 4, 5 }")
     {
+      // both operands may hold
       auto unknown = symbol_exprt("unknown", v23->type());
       auto lhs_expr = equal_exprt(unknown, c2_sym);
       auto rhs_expr = notequal_exprt(c3_sym, c4_sym);
 
       auto or_expr = or_exprt(lhs_expr, rhs_expr);
 
+      ASSUME_TRUE(environment, or_expr, ns);
+    }
+    WHEN("unknown != { 2, 3 } || { 3, 4 } == { 1, 2 }")
+    {
+      // the only operand that may hold cannot be evaluated
+      auto unknown = symbol_exprt("unknown", v23->type());
+      auto lhs_expr = notequal_exprt(unknown, c2_sym);
+      auto rhs_expr = equal_exprt(c3_sym, c1_sym);
+
+      auto or_expr = or_exprt(lhs_expr, rhs_expr);
+
       ASSUME_NIL(environment, or_expr, ns);
+    }
+    WHEN("{ 1, 2 } == { 2, 3 } || { 3, 4 } == { 1, 2 }")
+    {
+      // Only the first operand can hold, so the disjunction implies it.
+      auto expr0 = equal_exprt(c1_sym, c2_sym);
+      auto expr1 = equal_exprt(c3_sym, c1_sym);
+
+      auto or_expr = or_exprt(expr0, expr1);
+
+      THEN("the environment is pruned by the first operand")
+      {
+        REQUIRE(environment.do_assume(or_expr, ns) == true);
+        REQUIRE(environment.eval(c1_sym, ns)->to_constant() == val2);
+        REQUIRE(environment.eval(c2_sym, ns)->to_constant() == val2);
+        REQUIRE(environment.eval(c3_sym, ns)->to_constant().is_nil());
+      }
+    }
+    WHEN("{ 1, 2 } == { 2, 3 } || { 3, 4 } == { 4, 5 }")
+    {
+      // Both operands may hold, so neither may be used to prune.
+      auto expr0 = equal_exprt(c1_sym, c2_sym);
+      auto expr1 = equal_exprt(c3_sym, c4_sym);
+
+      auto or_expr = or_exprt(expr0, expr1);
+
+      THEN("the environment is not pruned")
+      {
+        REQUIRE(environment.do_assume(or_expr, ns) == true);
+        REQUIRE(environment.eval(c1_sym, ns)->to_constant().is_nil());
+        REQUIRE(environment.eval(c3_sym, ns)->to_constant().is_nil());
+      }
     }
     WHEN("{ 1, 2 } == { 4, 5 } || { 3, 4 } == { 1, 2 }")
     {

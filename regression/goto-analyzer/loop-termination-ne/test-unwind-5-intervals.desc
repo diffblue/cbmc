@@ -3,6 +3,11 @@ main.c
 --no-standard-checks --variable-sensitivity --vsd-values intervals --loop-unwind 5 --three-way-merge --show
 ^EXIT=0$
 ^SIGNAL=0$
-^main::1::1::i .* \[5, 5\] @ \[20\]
-^main::1::p .* \[2, 1F9\] @ \[19\]
+^main::1::1::i .* \[5, 5\] @ \[17, 20\]
+^main::1::p .* TOP @ \[15, 19\]
 --
+--
+Widening at the fifth iteration makes i and p TOP in the loop; after the
+loop, i is 5. The analysis does not relate p to i, so that p stays TOP. (Assuming
+i != 5 used to make the loop body unreachable as soon as i might be 5, which
+bounded p but also made feasible branches unreachable.)
