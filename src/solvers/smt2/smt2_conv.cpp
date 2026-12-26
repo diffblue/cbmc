@@ -3878,8 +3878,7 @@ void smt2_convt::convert_struct(const struct_exprt &expr)
   }
 }
 
-/// produce a flat bit-vector for a given array of fixed size
-void smt2_convt::flatten_array(const exprt &expr)
+void smt2_convt::flatten_array(const exprt &expr, std::size_t nesting)
 {
   const array_typet &array_type = to_array_type(expr.type());
   const auto &size_expr = array_type.size();
@@ -3897,7 +3896,10 @@ void smt2_convt::flatten_array(const exprt &expr)
   mp_integer size = numeric_cast_v<mp_integer>(to_constant_expr(size_expr));
   CHECK_RETURN_WITH_DIAGNOSTICS(size != 0, "can't convert zero-sized array");
 
-  out << "(let ((?far ";
+  // bind the array to a variable so that it is converted only once
+  const std::string variable_name = "?far" + std::to_string(nesting);
+  const smt2_symbolt array_variable{variable_name, array_type};
+  out << "(let ((" << variable_name << " ";
   convert_expr(expr);
   out << ")) ";
 
@@ -3905,9 +3907,18 @@ void smt2_convt::flatten_array(const exprt &expr)
   {
     if(i!=1)
       out << "(concat ";
-    out << "(select ?far ";
-    convert_expr(from_integer(i - 1, array_type.index_type()));
-    out << ")";
+
+    // (select ...) yields an element of the element type's sort, which need
+    // not be a bit-vector
+    const index_exprt element{
+      array_variable, from_integer(i - 1, array_type.index_type())};
+    if(element.type().id() == ID_array)
+      flatten_array(element, nesting + 1);
+    else if(element.is_boolean())
+      flatten2bv(element);
+    else
+      convert_expr(element);
+
     if(i!=1)
       out << " ";
   }

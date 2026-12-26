@@ -1,0 +1,20 @@
+CORE no-new-smt
+main.c
+
+^\[main\.assertion\.1\] line \d+ stored element: SUCCESS$
+^\[main\.assertion\.2\] line \d+ last element: SUCCESS$
+^\[main\.assertion\.3\] line \d+ may fail: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+With --cprover-smt2, which encodes structs as bit-vectors, flattening a struct
+member that is an array of arrays produced (concat (select ?far 1) (select ?far
+0)) over elements of array sort. The SMT-LIB 2 was ill-sorted, and
+smt2_solver failed an invariant. smt2_convt::flatten_array now flattens the
+elements of nested arrays as well.
+The incremental SMT back-end does not support the concatenation that such a
+struct is converted to (hence no-new-smt).
