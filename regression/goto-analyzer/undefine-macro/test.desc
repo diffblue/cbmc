@@ -1,0 +1,15 @@
+CORE
+main.c
+--verify -DFOO -DBAR -UFOO -U__CPROVER__
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.\d+\] line \d+ BAR is defined: FAILURE \(if reachable\)$
+^Summary: 0 pass, 1 fail if reachable, 0 unknown$
+--
+FOO is defined
+__CPROVER__ is defined
+^warning: ignoring
+--
+goto-analyzer accepts -U, which removes a macro that a -D option defines
+(FOO) and one that goto-analyzer predefines (__CPROVER__), and no other
+macro: BAR stays defined.

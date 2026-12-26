@@ -1,0 +1,16 @@
+CORE
+main.c
+-DFOO -DBAR
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.\d+\] line \d+ FOO is defined: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ BAR is defined: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ __CPROVER__ is defined: FAILURE$
+^\*\* 3 of 3 failed
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+Without -U, the assertions of all three macros fail. This shows that the
+assertions missing in the other tests of this directory are missing
+because of -U.

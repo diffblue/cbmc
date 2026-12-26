@@ -1036,6 +1036,9 @@ bool configt::set(const cmdlinet &cmdline)
   if(cmdline.isset('D'))
     ansi_c.defines=cmdline.get_values('D');
 
+  if(cmdline.isset('U'))
+    ansi_c.undefines = cmdline.get_values('U');
+
   if(cmdline.isset('I'))
     ansi_c.include_paths=cmdline.get_values('I');
 

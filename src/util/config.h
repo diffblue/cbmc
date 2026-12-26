@@ -23,7 +23,7 @@ class symbol_table_baset;
 // Options that are handled by configt are documented here.
 
 #define OPT_CONFIG_C_CPP                                                       \
-  "D:I:(include):(function)"                                                   \
+  "D:U:I:(include):(function)"                                                 \
   "(c89)(c99)(c11)(c17)(c23)(cpp98)(cpp03)(cpp11)(cpp14)(cpp17)(cpp20)(cpp23)" \
   "(cpp26)"                                                                    \
   "(unsigned-char)"                                                            \
@@ -35,6 +35,7 @@ class symbol_table_baset;
   " {y-I} {upath} \t set include path (C/C++)\n"                               \
   " {y--include} {ufile} \t set include file (C/C++)\n"                        \
   " {y-D} {umacro} \t define preprocessor macro (C/C++)\n"                     \
+  " {y-U} {umacro} \t undefine preprocessor macro (C/C++)\n"                   \
   " {y--c89}, {y--c99}, {y--c11},\n {y--c17}, {y--c23} \t "                    \
   "set C language standard (default: " +                                       \
     std::string(                                                               \
@@ -348,6 +349,10 @@ public:
     /// The preprocessors receive them before \ref defines; with gcc and
     /// clang, the later definition of a macro replaces the earlier one.
     std::list<std::string> arch_defines;
+    /// Macros to undefine when preprocessing: the -U options. The gcc,
+    /// clang, Visual Studio and ARM preprocessors receive them after
+    /// \ref arch_defines and \ref defines, so a -U option also removes a
+    /// macro that a -D option defines, whatever the order of the two.
     std::list<std::string> undefines;
     std::list<std::string> preprocessor_options;
     std::list<std::string> include_paths;
