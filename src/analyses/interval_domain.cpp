@@ -16,9 +16,12 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <langapi/language_util.h>
 #endif
 
+#include <util/arith_tools.h>
+#include <util/bitvector_expr.h>
+#include <util/bitvector_types.h>
+#include <util/interval_overflow.h>
 #include <util/simplify_expr.h>
 #include <util/std_expr.h>
-#include <util/arith_tools.h>
 
 void interval_domaint::output(
   std::ostream &out,
@@ -403,6 +406,73 @@ void interval_domaint::assume_rec(
         assume_rec(op, true);
     }
   }
+  else if(cond == true || cond == false)
+  {
+    // e.g., an overflow predicate over constants, folded by the simplifier
+    if((cond == true) == negation)
+      make_bottom();
+  }
+  else if(
+    const auto binary_overflow =
+      expr_try_dynamic_cast<binary_overflow_exprt>(cond))
+  {
+    const tvt overflow = evaluate_binary_overflow(
+      binary_overflow->id(),
+      binary_overflow->lhs().type(),
+      get_int_rec(binary_overflow->lhs()),
+      binary_overflow->rhs().type(),
+      get_int_rec(binary_overflow->rhs()));
+    // the assumption cannot hold
+    if(overflow.is_known() && overflow.is_true() == negation)
+      make_bottom();
+  }
+  else if(
+    const auto unary_minus_overflow =
+      expr_try_dynamic_cast<unary_minus_overflow_exprt>(cond))
+  {
+    const tvt overflow = evaluate_unary_minus_overflow(
+      unary_minus_overflow->op().type(),
+      get_int_rec(unary_minus_overflow->op()));
+    // the assumption cannot hold
+    if(overflow.is_known() && overflow.is_true() == negation)
+      make_bottom();
+  }
+}
+
+integer_intervalt interval_domaint::get_int_rec(const exprt &expr) const
+{
+  if(expr.is_constant())
+  {
+    if(const auto value = numeric_cast<mp_integer>(to_constant_expr(expr)))
+      return integer_intervalt{*value};
+  }
+  else if(expr.id() == ID_symbol)
+  {
+    const auto entry = int_map.find(to_symbol_expr(expr).identifier());
+    if(entry != int_map.end())
+      return entry->second;
+  }
+  else if(expr.id() == ID_typecast)
+  {
+    const exprt &op = to_typecast_expr(expr).op();
+    if(
+      can_cast_type<integer_bitvector_typet>(expr.type()) &&
+      can_cast_type<integer_bitvector_typet>(op.type()))
+    {
+      // the operand's values, which are within the bounds of its type
+      const auto &op_type = to_integer_bitvector_type(op.type());
+      integer_intervalt values = get_int_rec(op);
+      values.make_ge_than(op_type.smallest());
+      values.make_le_than(op_type.largest());
+
+      // are preserved by a conversion to a type that can represent them
+      const auto &type = to_integer_bitvector_type(expr.type());
+      if(values.lower >= type.smallest() && values.upper <= type.largest())
+        return values;
+    }
+  }
+
+  return integer_intervalt{};
 }
 
 exprt interval_domaint::make_expression(const symbol_exprt &src) const

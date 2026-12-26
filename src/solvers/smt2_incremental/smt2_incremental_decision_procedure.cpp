@@ -299,6 +299,29 @@ static exprt lower_rw_ok_pointer_in_range(exprt expr, const namespacet &ns)
   return expr;
 }
 
+/// Replace the overflow predicates that have no direct conversion to SMT by
+/// their lowering.
+static exprt lower_overflow_predicates(exprt expr)
+{
+  expr.visit_pre(
+    [](exprt &expr)
+    {
+      if(
+        const auto unary_minus_overflow =
+          expr_try_dynamic_cast<unary_minus_overflow_exprt>(expr))
+      {
+        expr = unary_minus_overflow->lower();
+      }
+      else if(
+        const auto shl_overflow =
+          expr_try_dynamic_cast<shl_overflow_exprt>(expr))
+      {
+        expr = shl_overflow->lower();
+      }
+    });
+  return expr;
+}
+
 static exprt lower_zero_extend(exprt expr, const namespacet &ns)
 {
   expr.visit_pre([](exprt &expr) {
@@ -743,7 +766,9 @@ exprt smt2_incremental_decision_proceduret::lower(exprt expression) const
   const exprt lowered = struct_encoding.encode(lower_zero_extend(
     lower_enum(
       lower_byte_operators(
-        lower_floatbv(lower_rw_ok_pointer_in_range(expression, ns)), ns),
+        lower_floatbv(lower_rw_ok_pointer_in_range(
+          lower_overflow_predicates(expression), ns)),
+        ns),
       ns),
     ns));
   log.conditional_output(log.debug(), [&](messaget::mstreamt &debug) {

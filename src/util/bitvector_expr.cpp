@@ -274,6 +274,72 @@ exprt mult_overflow_exprt::lower() const
     exact_result};
 }
 
+exprt shl_overflow_exprt::lower() const
+{
+  const auto &type = to_integer_bitvector_type(lhs().type());
+  const std::size_t width = type.get_width();
+  const auto &distance_type = to_integer_bitvector_type(rhs().type());
+
+  // a negative distance is not an overflow
+  const exprt negative_distance =
+    distance_type.id() == ID_signedbv
+      ? exprt{binary_relation_exprt{
+          rhs(), ID_lt, from_integer(0, distance_type)}}
+      : exprt{false_exprt{}};
+
+  // a distance greater than the width overflows for any non-zero value
+  const exprt too_far = distance_type.largest() > width
+                          ? exprt{binary_relation_exprt{
+                              rhs(), ID_gt, from_integer(width, distance_type)}}
+                          : exprt{false_exprt{}};
+
+  // any other distance overflows iff the result, which is exact when
+  // computed with twice the width, is not representable
+  integer_bitvector_typet double_type{type.id(), 2 * width};
+  const shl_exprt shifted{typecast_exprt{lhs(), double_type}, rhs()};
+  const notequal_exprt not_representable{
+    typecast_exprt{typecast_exprt{shifted, type}, double_type}, shifted};
+
+  return and_exprt{
+    not_exprt{negative_distance},
+    if_exprt{
+      too_far,
+      notequal_exprt{lhs(), from_integer(0, type)},
+      not_representable}};
+}
+
+exprt div_overflow_exprt::lower() const
+{
+  // Overflow on signed division: INT_MIN / -1 is undefined.
+  // Unsigned division never overflows.
+  const auto &type = lhs().type();
+  if(type.id() == ID_signedbv)
+  {
+    return and_exprt{
+      equal_exprt{lhs(), to_signedbv_type(type).smallest_expr()},
+      equal_exprt{rhs(), from_integer(-1, type)}};
+  }
+  return false_exprt{};
+}
+
+exprt unary_minus_overflow_exprt::lower() const
+{
+  const typet &type = op().type();
+
+  if(type.id() == ID_signedbv)
+    return equal_exprt{op(), to_signedbv_type(type).smallest_expr()};
+  else if(type.id() == ID_unsignedbv || type.id() == ID_natural)
+    return notequal_exprt{op(), from_integer(0, type)};
+  else if(
+    type.id() == ID_integer || type.id() == ID_rational || type.id() == ID_real)
+  {
+    return false_exprt{};
+  }
+
+  UNIMPLEMENTED_FEATURE(
+    "lowering of unary minus overflow over " + type.id_string());
+}
+
 exprt find_first_set_exprt::lower() const
 {
   exprt x = op();
