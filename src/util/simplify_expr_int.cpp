@@ -1234,7 +1234,21 @@ simplify_exprt::simplify_power(const power_exprt &expr)
   return from_integer(result, expr.type());
 }
 
-/// Simplifies extracting of bits from a constant.
+/// True if a typecast from \p from to \p to, of the same width, just
+/// reinterprets the bits rather than converting the value.
+static bool is_bit_reinterpretation(const typet &from, const typet &to)
+{
+  const auto is_plain_bv = [](const typet &type)
+  {
+    return type.id() == ID_unsignedbv || type.id() == ID_signedbv ||
+           type.id() == ID_bv;
+  };
+  return from == to || (is_plain_bv(from) && is_plain_bv(to));
+}
+
+/// Simplifies extracting bits from a constant, a concatenation or another
+/// extractbits expression, and full-width extracts that just reinterpret the
+/// bits.
 simplify_exprt::resultt<>
 simplify_exprt::simplify_extractbits(const extractbits_exprt &expr)
 {
@@ -1290,30 +1304,23 @@ simplify_exprt::simplify_extractbits(const extractbits_exprt &expr)
 
     return std::move(*result);
   }
+  else if(
+    *end == bitst{0} && *start + bitst{1} == *width &&
+    is_bit_reinterpretation(op0_type, expr.type()))
+  {
+    // A full-width extract is a typecast if that typecast just reinterprets
+    // the bits. For other types, such as floatbv or c_bool, a typecast
+    // converts the value, so the cases below must handle them.
+    // This must precede the concatenation case below: that case recurses on a
+    // smaller extract over a reduced concatenation, and when the reduced
+    // extract covers the whole reduced concatenation it relies on this branch
+    // to collapse to a typecast/identity.
+    typecast_exprt tc{expr.src(), expr.type()};
+    return changed(simplify_typecast(tc));
+  }
   else if(expr.src().id() == ID_concatenation)
   {
-    // the most-significant bit comes first in an concatenation_exprt, hence we
-    // count down
-    bitst offset = *width;
-
-    for(const auto &op : expr.src().operands())
-    {
-      auto op_width = pointer_offset_bits(op.type(), ns);
-
-      if(!op_width.has_value() || *op_width <= bitst{0})
-        return unchanged(expr);
-
-      if(*start < offset && offset <= *end + *op_width)
-      {
-        extractbits_exprt result = expr;
-        result.src() = op;
-        result.index() =
-          from_integer(*end - (offset - *op_width), expr.index().type());
-        return changed(simplify_extractbits(result));
-      }
-
-      offset -= *op_width;
-    }
+    return simplify_extractbits_over_concatenation(expr, *end, *start, *width);
   }
   else if(auto eb_src = expr_try_dynamic_cast<extractbits_exprt>(expr.src()))
   {
@@ -1327,10 +1334,88 @@ simplify_exprt::simplify_extractbits(const extractbits_exprt &expr)
       return changed(simplify_extractbits(result));
     }
   }
-  else if(*end == bitst{0} && *start + bitst{1} == *width)
+
+  return unchanged(expr);
+}
+
+/// Simplify \p expr, whose source is a concatenation, by dropping the
+/// operands that lie entirely above or below the extracted bit range.
+/// \param expr: extract over a concatenation
+/// \param end: index of the least significant extracted bit
+/// \param start: index of the most significant extracted bit
+/// \param width: width of the concatenation
+/// \return The simplified extract over the surviving operand(s), or
+///   unchanged if no operand can be dropped.
+simplify_exprt::resultt<>
+simplify_exprt::simplify_extractbits_over_concatenation(
+  const extractbits_exprt &expr,
+  const bitst &end,
+  const bitst &start,
+  const bitst &width)
+{
+  PRECONDITION(expr.src().id() == ID_concatenation);
+
+  // the most-significant bit comes first in a concatenation_exprt, hence we
+  // count down
+  bitst offset = width;
+
+  exprt::operandst new_operands;
+  new_operands.reserve(expr.src().operands().size());
+  bitst new_index = end;
+  bitst new_concat_width{0};
+
+  for(const auto &op : expr.src().operands())
   {
-    typecast_exprt tc{expr.src(), expr.type()};
-    return changed(simplify_typecast(tc));
+    auto op_width = pointer_offset_bits(op.type(), ns);
+
+    if(!op_width.has_value() || *op_width <= bitst{0})
+      return unchanged(expr);
+
+    // current value of offset is the index (within the concatenated
+    // expression) of the most-significant bit of op plus 1
+    if(end >= offset)
+    {
+      // Operand is entirely below the extracted range.
+      // Adjust new_index to account for the removed operand.
+      new_index -= *op_width;
+    }
+    else if(offset - *op_width <= start)
+    {
+      new_operands.push_back(op);
+      new_concat_width += *op_width;
+    }
+
+    offset -= *op_width;
+  }
+
+  if(new_operands.size() == 1)
+  {
+    extractbits_exprt result = expr;
+    result.src() = new_operands.front();
+    result.index() = from_integer(new_index, expr.index().type());
+    return changed(simplify_extractbits(result));
+  }
+  else if(
+    !new_operands.empty() && new_operands.size() < expr.src().operands().size())
+  {
+    // extractbits only depends on the bits of its source, so the reduced
+    // concatenation just needs the right width. A type such as floatbv has
+    // fields that depend on the width, so it is replaced by bv.
+    const std::size_t new_width = numeric_cast_v<std::size_t>(new_concat_width);
+    typet new_type;
+    if(expr.src().type().id() == ID_unsignedbv)
+      new_type = unsignedbv_typet{new_width};
+    else if(expr.src().type().id() == ID_signedbv)
+      new_type = signedbv_typet{new_width};
+    else
+      new_type = bv_typet{new_width};
+    concatenation_exprt new_concat{
+      std::move(new_operands), std::move(new_type)};
+    extractbits_exprt result{
+      std::move(new_concat),
+      from_integer(new_index, expr.index().type()),
+      expr.type()};
+    return changed(simplify_extractbits(result));
   }
 
   return unchanged(expr);
