@@ -188,6 +188,21 @@ public:
   /// - (this includes standard library functions).
   /// - specialise the instrumentation functions by unwinding loops they contain
   /// to the maximum size of any assigns clause involved in the model.
+  ///
+  /// Instruction numbering: between the steps, the location, target and loop
+  /// numbers and the incoming edges that `goto_functionst::update()`
+  /// computes are valid in every function body, and location numbers are
+  /// unique in the program. Within a step, this holds for every body that the
+  /// step is not changing. After linking the libraries the whole program is
+  /// numbered once. From then on, each body that the transformation creates
+  /// or changes is renumbered with `goto_functionst::update(goto_programt &)`
+  /// once it has finished changing that body. That overload takes fresh
+  /// location numbers from the counter of the model, so the other bodies keep
+  /// valid numbers. Renumbering the whole program after each function would
+  /// instead cost time quadratic in the number of functions.
+  /// \ref check_numbering checks the invariant after each step up to and
+  /// including the instrumentation of the remaining functions. The whole
+  /// program is renumbered after that step and after each later one.
   void transform_goto_model();
 
 protected:
@@ -314,14 +329,13 @@ protected:
 
   /// Checks that every function body of the model has valid instruction
   /// numbers, as computed by `goto_functionst::update`. DFCC keeps this
-  /// invariant between its stages, see
-  /// \ref dfcc_instrumentt::instrument_goto_function.
+  /// invariant between its stages, see \ref transform_goto_model.
   ///
   /// A violation is a bug in the transformation, not in the user's program, so
   /// it is reported as a failed invariant.
   ///
   /// \param stage name of the stage that has just finished, for the diagnostics
-  void check_numbering(const std::string &stage);
+  void check_numbering(const std::string &stage) const;
 };
 
 #endif

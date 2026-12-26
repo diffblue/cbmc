@@ -10,6 +10,10 @@ main.c
 ^VERIFICATION SUCCESSFUL$
 --
 --
-This test checks that a function replaced by its contract (g) can be called,
-through h, in a loop whose contract has no assigns clause. DFCC then infers the
-loop's assigns clause by inlining h, and with it the body that replaces g.
+This test checks a function checked against its contract (f) whose loop has
+no assigns clause and calls, through h, a function that is later replaced by
+its contract (g). DFCC checks f before it replaces g, so it infers the loop's
+assigns clause by inlining h and the original body of g. The replacement of g
+then has to keep the instruction numbers of the model valid, which DFCC checks
+after each of its stages. loop_assigns_inference_replaced_callee-02 covers the
+loop of a function that DFCC instruments after replacing g.

@@ -21,6 +21,7 @@
 #include <goto-programs/validate_goto_model.h>
 
 #include <ansi-c/goto-conversion/goto_convert_functions.h>
+#include <testing-utils/invariant.h>
 #include <testing-utils/message.h>
 #include <testing-utils/use_catch.h>
 
@@ -329,6 +330,16 @@ SCENARIO(
       REQUIRE_NOTHROW(body.validate_numbering(vm));
     }
 
+    WHEN("a location number is increased, leaving a gap")
+    {
+      instructions.end_function->location_number += 10;
+
+      THEN("the numbering is still valid")
+      {
+        REQUIRE_NOTHROW(body.validate_numbering(vm));
+      }
+    }
+
     WHEN("an instruction has the location number of the previous instruction")
     {
       instructions.forward_goto->location_number =
@@ -340,6 +351,16 @@ SCENARIO(
           body.validate_numbering(vm),
           incorrect_goto_program_exceptiont,
           exception_containing("location numbers must strictly increase"));
+      }
+      THEN("both instructions are named by their index and type")
+      {
+        REQUIRE_THROWS_MATCHES(
+          body.validate_numbering(vm),
+          incorrect_goto_program_exceptiont,
+          exception_containing(
+            "the instruction at index 0 (SKIP) with location number 0 is "
+            "followed by the instruction at index 1 (GOTO) with location "
+            "number 0"));
       }
     }
 
@@ -395,6 +416,25 @@ SCENARIO(
           body.validate_numbering(vm),
           incorrect_goto_program_exceptiont,
           exception_containing("loop numbers must be 0, 1, 2"));
+      }
+    }
+
+    WHEN("a backward goto with a source location has a wrong loop number")
+    {
+      source_locationt &location =
+        instructions.outer_back_goto->source_location_nonconst();
+      location.set_file("main.c");
+      location.set_line(7);
+      instructions.outer_back_goto->loop_number = 0;
+
+      THEN("it is named by its index, type and source location")
+      {
+        REQUIRE_THROWS_MATCHES(
+          body.validate_numbering(vm),
+          incorrect_goto_program_exceptiont,
+          exception_containing(
+            "the instruction at index 4 (GOTO, file main.c line 7) with "
+            "location number 4 has loop number 0, expected 1"));
       }
     }
 
@@ -464,6 +504,30 @@ SCENARIO(
     THEN("the numbering is valid")
     {
       REQUIRE_NOTHROW(goto_functions.validate_numbering(vm));
+    }
+
+    WHEN("one body is renumbered with update(body)")
+    {
+      goto_functions.update(first);
+
+      THEN("the numbering is valid")
+      {
+        REQUIRE_NOTHROW(goto_functions.validate_numbering(vm));
+      }
+    }
+
+    WHEN("the numbering of a body is not valid, in invariant mode")
+    {
+      second_instructions.outer_back_goto->loop_number = 0;
+      const cbmc_invariants_should_throwt invariants_throw;
+
+      THEN("an invariant fails and names the function")
+      {
+        REQUIRE_THROWS_MATCHES(
+          goto_functions.validate_numbering(validation_modet::INVARIANT),
+          invariant_failedt,
+          invariant_failure_containing("second_function"));
+      }
     }
 
     WHEN("the numbering of a body is not valid")
