@@ -1,0 +1,11 @@
+CORE
+deep_counterexample1.c
+--bounded-refutation
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.array_bounds\.1\] line \d+ array bounds in buffer\[.*k\]: REFUTED$
+--
+--
+The counterexample needs 17 iterations of the loop.  Without generalization,
+the obligation does not fail in the initial state, and generalization gives up.
+The bounded refutation search unrolls the obligation backwards to find it.
