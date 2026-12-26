@@ -1,0 +1,13 @@
+CORE dfcc-only
+main.c
+--dfcc main --enforce-contract f --no-malloc-may-fail _ --no-malloc-may-fail
+^\[f.assertion.\d+\] .* shadow memory of p: SUCCESS$
+^\[main.assertion.\d+\] .* shadow memory of g: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^Invariant check failed
+--
+The shadow-memory built-ins are CBMC built-ins: DFCC must not pass them a write
+set, nor check their effect against the write set of a function.

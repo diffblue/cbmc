@@ -1,0 +1,12 @@
+CORE
+main.c
+--no-pointer-check
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^Invariant check failed
+--
+Reading shadow memory through a pointer that may be NULL must not mix the type
+of the default value with the type of the field.

@@ -101,7 +101,11 @@ init_function_symbols(std::unordered_set<irep_idt> &function_symbols)
                             "contracts_write_set_record_deallocated");
     function_symbols.insert(CPROVER_PREFIX "contracts_write_set_release");
     function_symbols.insert(CPROVER_PREFIX "deallocate");
+    // shadow memory built-ins, which symbolic execution handles by name
+    function_symbols.insert(CPROVER_PREFIX "field_decl_global");
+    function_symbols.insert(CPROVER_PREFIX "field_decl_local");
     function_symbols.insert(CPROVER_PREFIX "freeable");
+    function_symbols.insert(CPROVER_PREFIX "get_field");
     function_symbols.insert(CPROVER_PREFIX "havoc_object");
     function_symbols.insert(CPROVER_PREFIX "havoc_slice");
     function_symbols.insert(CPROVER_PREFIX "initialize");
@@ -114,6 +118,7 @@ init_function_symbols(std::unordered_set<irep_idt> &function_symbols)
     function_symbols.insert(CPROVER_PREFIX "pointer_in_range_dfcc");
     function_symbols.insert(CPROVER_PREFIX "precondition");
     function_symbols.insert(CPROVER_PREFIX "printf");
+    function_symbols.insert(CPROVER_PREFIX "set_field");
     function_symbols.insert(CPROVER_PREFIX "was_freed");
   }
 }
