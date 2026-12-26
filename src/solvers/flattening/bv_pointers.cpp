@@ -23,6 +23,8 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <solvers/prop/bdd_expr.h>
 #include <solvers/prop/literal_expr.h>
 
+#include "literal_vector_expr.h"
+
 /// Map bytes according to the configured endianness. The key difference to
 /// endianness_mapt is that bv_endianness_mapt is aware of the bit-level
 /// encoding of types, which need not co-incide with the bit layout at
@@ -390,6 +392,8 @@ bvt bv_pointerst::convert_pointer_type(const exprt &expr)
   {
     return prop.new_variables(bits);
   }
+  else if(expr.id() == ID_literal_vector)
+    return to_literal_vector_expr(expr).bv();
   else if(expr.id()==ID_typecast)
   {
     const typecast_exprt &typecast_expr = to_typecast_expr(expr);

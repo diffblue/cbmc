@@ -1,0 +1,12 @@
+CORE no-new-smt
+nested.c
+
+^\[main.assertion.1\] line .* an element below n and m is zero: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Nested quantifiers whose ranges are not constant, in an assumption: the inner
+quantifiers of the outer one's instances are instantiated in turn.

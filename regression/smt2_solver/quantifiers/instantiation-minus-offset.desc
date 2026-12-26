@@ -1,0 +1,11 @@
+CORE
+instantiation-minus-offset.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^unsat$
+--
+^sat$
+--
+An array read at the variable minus an offset gives instantiation terms for a
+quantifier whose range is not constant.

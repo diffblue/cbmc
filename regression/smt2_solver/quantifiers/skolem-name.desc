@@ -1,0 +1,11 @@
+CORE
+skolem-name.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^sat$
+--
+^unsat$
+--
+The Skolem constant of a quantifier whose range is not constant is not a
+symbol that the formula can name.

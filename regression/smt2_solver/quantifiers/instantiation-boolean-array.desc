@@ -1,0 +1,11 @@
+CORE
+instantiation-boolean-array.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^unsat$
+--
+^sat$
+--
+Reads of Boolean array elements are instantiation terms for a quantifier whose
+range is not constant, as are reads of bit-vector elements.

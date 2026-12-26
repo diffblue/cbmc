@@ -1,0 +1,11 @@
+CORE
+instantiation-nary-plus.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^unsat$
+--
+^sat$
+--
+An array read at a sum of the variable and two other operands gives
+instantiation terms for a quantifier whose range is not constant.

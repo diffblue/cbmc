@@ -1,0 +1,12 @@
+CORE no-new-smt
+assumed.c
+
+^\[main.assertion.1\] line .* an element below n is zero: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+A universally quantified assumption whose range is not constant is instantiated
+at the indices at which the program reads the array.

@@ -1,0 +1,12 @@
+CORE dfcc-only
+mutated.c
+--no-malloc-may-fail --dfcc main --apply-loop-contracts
+^\[main.loop_invariant_step.\d+\] .* Check invariant after step for loop .*: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+The invariant of main.c negated (`p[j] != q[j]`): it holds before the loop but
+not after a step, and the witness of the failure is found.

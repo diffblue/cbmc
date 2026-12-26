@@ -1,0 +1,10 @@
+CORE
+duplicate-variables.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^sat$
+--
+^unsat$
+--
+A quantifier that binds the same name twice, with different sorts.

@@ -1,0 +1,13 @@
+CORE broken-z3-smt-backend no-new-smt
+exists.c
+
+^\[main.assertion.1\] line .* n is positive: SUCCESS$
+^\[main.assertion.2\] line .* some element is 6: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Existential quantifiers whose range is not constant: an assumed one has a
+witness in range, and an asserted one that need not hold fails.
