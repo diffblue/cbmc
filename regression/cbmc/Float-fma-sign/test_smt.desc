@@ -1,0 +1,12 @@
+CORE broken-cprover-smt-backend thorough-paths no-new-smt
+main.c
+--smt2 --z3
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+float_bvt::fma, which --smt2 uses without FPA. This is the only test of its
+sign selection for infinite and zero results: do not drop it as a duplicate
+of test.desc.

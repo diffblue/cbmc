@@ -1,0 +1,13 @@
+CORE thorough-paths no-new-smt
+valid.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The library's fma, fmaf and fmal raised FE_INVALID whenever the addend was
+infinite. A NaN factor of either sign must not be taken for an infinite
+product. With --paths lifo, the branches on the nondeterministic NaNs make
+this test take more than ten minutes, hence thorough-paths.

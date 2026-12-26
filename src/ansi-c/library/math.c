@@ -3543,14 +3543,25 @@ long double powl(long double x, long double y)
 
 double fma(double x, double y, double z)
 {
-  // IEEE 754: raise FE_INVALID for 0*inf or inf+(-inf)
+  // IEEE 754 7.2: 0 * inf and inf * 0 are invalid operations, whatever z
+  // is (for a quiet NaN z, this is implementation-defined). The
+  // __CPROVER_ built-ins, unlike the macros of some <math.h> headers, do
+  // not call functions that may lack a model (OpenBSD's signbit calls
+  // __signbitl, for example).
   if(
-    (isinf(x) || isinf(y)) &&
+    (__CPROVER_isinfd(x) || __CPROVER_isinfd(y)) &&
     (fpclassify(x) == FP_ZERO || fpclassify(y) == FP_ZERO))
   {
     feraiseexcept(FE_INVALID);
   }
-  else if(isinf(z)) // this is an over-approximation
+  // So is inf - inf: x * y is infinite if a factor is infinite and neither
+  // is zero (see above) or NaN, and z is an infinity of the opposite sign.
+  // A finite x * y plus an infinite z, and an infinite x * y plus an
+  // infinite z of the same sign, are exact and raise no flag.
+  else if(
+    (__CPROVER_isinfd(x) || __CPROVER_isinfd(y)) && !__CPROVER_isnand(x) &&
+    !__CPROVER_isnand(y) && __CPROVER_isinfd(z) &&
+    (__CPROVER_signd(x) != __CPROVER_signd(y)) != __CPROVER_signd(z))
   {
     feraiseexcept(FE_INVALID);
   }
@@ -3572,13 +3583,17 @@ double fma(double x, double y, double z)
 
 float fmaf(float x, float y, float z)
 {
+  // As for fma.
   if(
-    (isinff(x) || isinff(y)) &&
+    (__CPROVER_isinff(x) || __CPROVER_isinff(y)) &&
     (fpclassify(x) == FP_ZERO || fpclassify(y) == FP_ZERO))
   {
     feraiseexcept(FE_INVALID);
   }
-  else if(isinff(z)) // this is an over-approximation
+  else if(
+    (__CPROVER_isinff(x) || __CPROVER_isinff(y)) && !__CPROVER_isnanf(x) &&
+    !__CPROVER_isnanf(y) && __CPROVER_isinff(z) &&
+    (__CPROVER_signf(x) != __CPROVER_signf(y)) != __CPROVER_signf(z))
   {
     feraiseexcept(FE_INVALID);
   }
@@ -3600,13 +3615,17 @@ float fmaf(float x, float y, float z)
 
 long double fmal(long double x, long double y, long double z)
 {
+  // As for fma.
   if(
-    (isinfl(x) || isinfl(y)) &&
+    (__CPROVER_isinfld(x) || __CPROVER_isinfld(y)) &&
     (fpclassify(x) == FP_ZERO || fpclassify(y) == FP_ZERO))
   {
     feraiseexcept(FE_INVALID);
   }
-  else if(isinfl(z)) // this is an over-approximation
+  else if(
+    (__CPROVER_isinfld(x) || __CPROVER_isinfld(y)) && !__CPROVER_isnanld(x) &&
+    !__CPROVER_isnanld(y) && __CPROVER_isinfld(z) &&
+    (__CPROVER_signld(x) != __CPROVER_signld(y)) != __CPROVER_signld(z))
   {
     feraiseexcept(FE_INVALID);
   }

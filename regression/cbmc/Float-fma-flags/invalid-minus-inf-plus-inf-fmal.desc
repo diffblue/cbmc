@@ -1,0 +1,12 @@
+CORE no-new-smt
+invalid.c
+-DFMA=fmal -DCASE=2
+^EXIT=10$
+^SIGNAL=0$
+^\[feraiseexcept\.assertion\.1\] line \d+ floating-point exception: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+fmal(inf, -2, inf) computes -inf + inf, an invalid operation, so the library
+must raise FE_INVALID.
