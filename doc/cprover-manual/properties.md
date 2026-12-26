@@ -266,6 +266,13 @@ are tracked correctly.
 - Writes through aliased pointers (`int *p = &x; *p = 42;`)
 - Conditional aliasing (`int *p = cond ? &x : &y; *p = 1;`)
 
+**What counts as initialization:** an assignment to the local or to any
+part of it, also through a pointer and in a callee; a write by a library
+function such as `memset`, `memcpy` or `fread`; and a call of a function
+without a body, which may write through the pointers to non-const that it
+is passed. A local counts as initialized once any of its bytes has been
+written. Only `cbmc` supports this flag.
+
 **Performance:** The shadow memory instrumentation adds 0-20% overhead,
 applied only to the subset of variables that are address-taken.
 
