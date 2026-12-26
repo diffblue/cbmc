@@ -1,0 +1,11 @@
+CORE gcc-only
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^PARSING ERROR$
+--
+GCC attributes may follow a type qualifier that follows the type name, and
+_Atomic(type).
