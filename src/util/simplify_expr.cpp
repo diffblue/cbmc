@@ -1442,12 +1442,10 @@ simplify_exprt::simplify_typecast(const typecast_exprt &expr)
   }
   else if(auto extractbits = expr_try_dynamic_cast<extractbits_exprt>(operand))
   {
-    if(
-      expr_type_id != ID_floatbv && expr_type_id != ID_pointer &&
-      can_cast_type<bitvector_typet>(expr_type) &&
-      can_cast_type<bitvector_typet>(operand.type()) &&
-      to_bitvector_type(expr_type).get_width() ==
-        to_bitvector_type(operand.type()).get_width())
+    // (T)extractbits(x, i, U) is extractbits(x, i, T) if the typecast from U
+    // to T just reinterprets the bits. Other typecasts, e.g., from floatbv to
+    // an integer type, convert the value.
+    if(is_bit_reinterpretation(operand.type(), expr_type))
     {
       extractbits_exprt result = *extractbits;
       result.type() = expr_type;
