@@ -391,6 +391,14 @@ void cbmc_parse_optionst::get_command_line_options(optionst &options)
   // all (other) checks supported by goto_check
   PARSE_OPTIONS_GOTO_CHECK(cmdline, options);
 
+  // --uninitialized-check-all extends --uninitialized-check to locals whose
+  // address is taken
+  if(cmdline.isset("uninitialized-check-all"))
+  {
+    options.set_option("uninitialized-check", true);
+    options.set_option("uninitialized-check-all", true);
+  }
+
   if(cmdline.isset("partial-loops"))
   {
     options.set_option("partial-loops", true);
@@ -946,10 +954,11 @@ bool cbmc_parse_optionst::process_goto_program(
     nondet_static(goto_model);
   }
 
-  if(options.get_bool_option("uninitialized-check"))
+  if(options.get_bool_option("uninitialized-check-all"))
   {
-    // Hybrid: shadow-bool handles non-dirty variables (in goto_check_c),
-    // shadow-mem handles dirty (address-taken) variables precisely.
+    // goto_check_c (--uninitialized-check) checks the locals whose address
+    // is not taken, using shadow booleans; shadow memory tracks those whose
+    // address is taken.
     add_uninitialized_checks_precise(goto_model, log.get_message_handler());
   }
 
@@ -1081,6 +1090,8 @@ void cbmc_parse_optionst::help()
     "\n"
     "Program instrumentation options:\n"
     HELP_GOTO_CHECK
+    " {y--uninitialized-check-all} \t like {y--uninitialized-check}, and also"
+    " check reads of locals whose address is taken, using shadow memory\n"
     HELP_COVER
     " {y--mm} {uMM} \t memory consistency model for concurrent programs"
     " (default: {ysc})\n"

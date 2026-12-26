@@ -1,0 +1,13 @@
+CORE
+main.c
+--function test_address_taken_no_init --uninitialized-check
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+\[test_address_taken_no_init.uninitialized.*FAILURE
+--
+--uninitialized-check does not check x, whose address is taken: reading it
+yields an indeterminate value, which is not undefined behaviour (C11
+6.3.2.1p2). test_address_taken_no_init-all.desc checks it.

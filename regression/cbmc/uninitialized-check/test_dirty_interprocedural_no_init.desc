@@ -1,6 +1,6 @@
 CORE
 main.c
---function test_dirty_interprocedural_no_init --uninitialized-check --pointer-check
+--function test_dirty_interprocedural_no_init --uninitialized-check-all --pointer-check
 ^EXIT=10$
 ^SIGNAL=0$
 ^VERIFICATION FAILED$

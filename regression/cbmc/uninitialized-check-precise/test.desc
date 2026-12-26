@@ -1,6 +1,6 @@
 CORE
 main.c
---uninitialized-check --pointer-check
+--uninitialized-check-all --pointer-check
 ^EXIT=10$
 ^SIGNAL=0$
 reading uninitialized local 'z': FAILURE

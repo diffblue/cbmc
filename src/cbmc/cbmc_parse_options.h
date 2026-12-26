@@ -51,6 +51,7 @@ class optionst;
   OPT_CONFIG_BACKEND \
   OPT_CONFIG_LIBRARY \
   OPT_GOTO_CHECK \
+  "(uninitialized-check-all)" \
   OPT_XML_INTERFACE \
   OPT_JSON_INTERFACE \
   OPT_SOLVER \

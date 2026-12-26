@@ -1,0 +1,12 @@
+CORE
+main.c
+--function test_address_taken_no_init --uninitialized-check-all
+^EXIT=10$
+^SIGNAL=0$
+^\[test_address_taken_no_init\.uninitialized\.\d+\] line \d+ reading uninitialized local 'x': FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+--uninitialized-check-all also checks x, whose address is taken but which is
+never written.
