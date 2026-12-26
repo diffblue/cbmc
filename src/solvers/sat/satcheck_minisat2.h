@@ -91,6 +91,7 @@ public:
   using satcheck_minisat2_baset<Minisat::SimpSolver>::satcheck_minisat2_baset;
   std::string solver_text() const override final;
   void set_frozen(literalt a) override final;
+  void set_unfrozen(literalt a) override final;
   bool is_eliminated(literalt a) const;
 };
 
