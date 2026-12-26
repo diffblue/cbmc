@@ -236,3 +236,47 @@ SCENARIO(
     }
   }
 }
+
+SCENARIO(
+  "formula size of multipliers without overflow",
+  "[core][solvers][flattening][bv_utils]")
+{
+  // The multiplier forms one partial product per bit of one operand that
+  // is not constant false. A constant operand is that operand, so the
+  // formula size does not depend on the order of the operands.
+  // unsigned_divider multiplies its quotient by the divisor, i.e., puts the
+  // constant operand second, which gives a larger formula when the operands
+  // are not swapped.
+  const std::size_t width = 32;
+
+  // number of variables and clauses that x * y adds to the formula when
+  // x is unconstrained and y is made by make_y, with y first if y_first
+  auto formula_size = [&](auto make_y, bool y_first)
+  {
+    satcheckt satcheck(null_message_handler);
+    bv_utilst bv_utils(satcheck);
+    const bvt x = satcheck.new_variables(width);
+    const bvt y = make_y(bv_utils, satcheck);
+    const std::size_t variables = satcheck.no_variables();
+    const std::size_t clauses = satcheck.no_clauses();
+    bv_utils.multiplier_no_overflow(
+      y_first ? y : x, y_first ? x : y, bv_utilst::representationt::UNSIGNED);
+    return std::make_pair(
+      satcheck.no_variables() - variables, satcheck.no_clauses() - clauses);
+  };
+
+  GIVEN("an unconstrained operand and a constant one")
+  {
+    auto constant = [&](bv_utilst &, propt &)
+    { return bv_utilst::build_constant(7, width); };
+
+    const auto x_first = formula_size(constant, false);
+    const auto y_first = formula_size(constant, true);
+    INFO(
+      x_first.first << " and " << y_first.first << " variables, "
+                    << x_first.second << " and " << y_first.second
+                    << " clauses");
+    REQUIRE(x_first.first == y_first.first);
+    REQUIRE(x_first.second == y_first.second);
+  }
+}
