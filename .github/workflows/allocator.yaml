@@ -9,6 +9,12 @@ on:
       - 'src/common'
       - '.github/workflows/allocator.yaml'
 
+# Cancel the runs of a pull request that a newer push to it supersedes.
+# Runs on the default branch are never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   # Configure with each CBMC_ALLOCATOR value and confirm the allocator that the
   # configuration chooses. The explicit values have both libraries available,
