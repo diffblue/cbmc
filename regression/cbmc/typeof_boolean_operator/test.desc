@@ -1,0 +1,12 @@
+CORE
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Objects declared with typeof (or __auto_type) of a comparison or logical
+operator used to get CBMC's internal Boolean type, and arithmetic on them
+gave wrong results.

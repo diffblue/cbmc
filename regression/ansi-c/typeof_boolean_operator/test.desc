@@ -1,0 +1,12 @@
+CORE gcc-only
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+typeof of a comparison or logical operator used to give CBMC's internal
+Boolean type (a single bit) rather than int, and sizeof then failed with
+"sizeof cannot be applied to single bits".
