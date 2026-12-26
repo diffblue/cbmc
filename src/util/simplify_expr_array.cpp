@@ -232,6 +232,13 @@ simplify_exprt::simplify_index_preorder(const index_exprt &expr)
     {
       exprt result = expr;
       std::swap(result.operands(), *new_operands);
+      // Simplifying the array may have produced an if (e.g., from a member
+      // of an if); lift it as in the case above.
+      if(to_index_expr(result).array().id() == ID_if)
+      {
+        if_exprt if_expr = lift_if(result, 0);
+        return changed(simplify_if_preorder(if_expr));
+      }
       return result;
     }
   }
