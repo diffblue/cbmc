@@ -169,3 +169,92 @@ TEST_CASE(
 
   config.set(cmdlinet{});
 }
+
+TEST_CASE("Option clang selects the Clang flavour", "[core][util]")
+{
+  set_config({"--arch", "x86_64", "--os", "linux", "--clang"});
+  REQUIRE(config.ansi_c.mode == configt::ansi_ct::flavourt::CLANG);
+  REQUIRE(config.ansi_c.preprocessor == configt::ansi_ct::preprocessort::CLANG);
+
+  set_config({"--arch", "x86_64", "--os", "linux"});
+  REQUIRE(config.ansi_c.mode == configt::ansi_ct::flavourt::GCC);
+
+  REQUIRE_THROWS_AS(
+    set_config({"--os", "windows", "--gcc", "--clang"}),
+    invalid_command_line_argument_exceptiont);
+
+  config.set(cmdlinet{});
+}
+
+TEST_CASE("Cray T3E", "[core][util]")
+{
+  set_config({"--arch", "cray-t3e", "--os", "linux"});
+  REQUIRE(config.ansi_c.arch == "cray-t3e");
+  REQUIRE(config.ansi_c.short_int_width == 32);
+  REQUIRE(config.ansi_c.int_width == 64);
+  REQUIRE(config.ansi_c.long_int_width == 64);
+  REQUIRE(config.ansi_c.pointer_width == 64);
+  REQUIRE(config.ansi_c.long_double_width == 64);
+  REQUIRE(config.ansi_c.wchar_t_width == 64);
+  REQUIRE_FALSE(config.ansi_c.wchar_t_is_unsigned);
+  REQUIRE(
+    config.ansi_c.endianness == configt::ansi_ct::endiannesst::IS_BIG_ENDIAN);
+  // GCC's port keeps Alpha's signed char
+  REQUIRE_FALSE(config.ansi_c.char_is_unsigned);
+  REQUIRE(has_arch_define("_CRAYT3E"));
+
+  // other flavours follow Cray's compiler
+  set_config({"--arch", "cray-t3e", "--os", "linux", "--clang"});
+  REQUIRE(config.ansi_c.char_is_unsigned);
+
+  config.set(cmdlinet{});
+}
+
+TEST_CASE("AVR and MSP430", "[core][util]")
+{
+  SECTION("AVR")
+  {
+    set_config({"--arch", "avr", "--os", "linux"});
+    REQUIRE(config.ansi_c.int_width == 16);
+    REQUIRE(config.ansi_c.long_int_width == 32);
+    REQUIRE(config.ansi_c.pointer_width == 16);
+    REQUIRE(config.ansi_c.double_width == 32);
+    REQUIRE(config.ansi_c.long_double_width == 64);
+    REQUIRE_FALSE(config.ansi_c.char_is_unsigned);
+    REQUIRE(has_arch_define("__AVR__"));
+
+    // clang's long double has 32 bits
+    set_config({"--arch", "avr", "--os", "linux", "--clang"});
+    REQUIRE(config.ansi_c.long_double_width == 32);
+  }
+
+  SECTION("MSP430, small memory model")
+  {
+    set_config({"--arch", "msp430", "--os", "linux"});
+    REQUIRE(config.ansi_c.int_width == 16);
+    REQUIRE(config.ansi_c.long_int_width == 32);
+    REQUIRE(config.ansi_c.pointer_width == 16);
+    REQUIRE(config.ansi_c.double_width == 64);
+    REQUIRE(config.ansi_c.long_double_width == 64);
+    // char and wchar_t are unsigned in GCC and the EABI
+    REQUIRE(config.ansi_c.char_is_unsigned);
+    REQUIRE(config.ansi_c.wchar_t_is_unsigned);
+    REQUIRE(has_arch_define("__MSP430__"));
+    REQUIRE_FALSE(has_arch_define("__MSP430X_LARGE__"));
+
+    // char is unsigned in clang 21 as well, wchar_t is int in clang
+    set_config({"--arch", "msp430", "--os", "linux", "--clang"});
+    REQUIRE(config.ansi_c.char_is_unsigned);
+    REQUIRE_FALSE(config.ansi_c.wchar_t_is_unsigned);
+  }
+
+  SECTION("MSP430X, large data model")
+  {
+    set_config({"--arch", "msp430x", "--os", "linux"});
+    REQUIRE(config.ansi_c.int_width == 16);
+    REQUIRE(config.ansi_c.pointer_width == 32);
+    REQUIRE(has_arch_define("__MSP430X_LARGE__"));
+  }
+
+  config.set(cmdlinet{});
+}

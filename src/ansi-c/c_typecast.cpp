@@ -349,6 +349,15 @@ c_typecastt::c_typet c_typecastt::get_c_type(
     return BOOL;
   else if(type.id()==ID_floatbv)
   {
+    // float and double have the same width on some targets (AVR)
+    const irep_idt &c_type = type.get(ID_C_c_type);
+    if(c_type == ID_float)
+      return SINGLE;
+    else if(c_type == ID_double)
+      return DOUBLE;
+    else if(c_type == ID_long_double)
+      return LONGDOUBLE;
+
     const std::size_t width = to_bitvector_type(type).get_width();
 
     if(width<=config.ansi_c.single_width)
