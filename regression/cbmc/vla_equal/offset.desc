@@ -1,0 +1,15 @@
+CORE
+offset.c
+--arrays-uf-always --no-bounds-check
+^\[main\.assertion\.1\] line \d+ x\[k\] == 1: SUCCESS$
+^\[main\.assertion\.2\] line \d+ x and y \+ 1 may be equal: FAILURE$
+^\*\* 1 of 2 failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+With the array decision procedure, the comparison of x and the array
+comprehension that results from y + 1 must take place at the indices at which x
+is read.
