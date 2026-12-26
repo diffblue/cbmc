@@ -1,0 +1,15 @@
+CORE paths-lifo-expected-failure
+member.c
+--unwind 5 --verbosity 8
+^Generated [0-9]+ VCC\(s\), 0 remaining after simplification$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^\[main\.unwind\.0\]
+^warning: ignoring
+--
+The pointer is a member (s.p).  The check excludes NULL from its value set, so
+symbolic execution does not enter the loop and decides the assertion: no
+unwinding assertion is made and no VCC is left for the solver.  Single-path
+mode (--paths) does not filter value sets at branches.
