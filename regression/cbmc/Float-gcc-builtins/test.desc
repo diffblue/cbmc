@@ -1,0 +1,15 @@
+CORE gcc-only no-new-smt
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+GCC's floating-point classification built-ins and __builtin_fabs,
+__builtin_fabsf and __builtin_fabsl, which the C type checker implements,
+with finite, infinite, NaN and signed-zero arguments. __builtin_finite,
+__builtin_finitef and __builtin_finitel had neither a model nor an
+implementation in the type checker, so that their result was
+nondeterministic.

@@ -3307,6 +3307,10 @@ simplify_exprt::resultt<> simplify_exprt::simplify_node(const exprt &node)
   {
     r = simplify_isnan(to_unary_expr(expr));
   }
+  else if(expr.id() == ID_isfinite)
+  {
+    r = simplify_isfinite(to_unary_expr(expr));
+  }
   else if(expr.id()==ID_isnormal)
   {
     r = simplify_isnormal(to_unary_expr(expr));

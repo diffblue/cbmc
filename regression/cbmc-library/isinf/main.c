@@ -1,4 +1,5 @@
 #include <assert.h>
+#include <float.h>
 #include <math.h>
 
 #ifdef __GNUC__
@@ -20,6 +21,17 @@ int main(void)
 
   f00(f);
 #endif
+
+  assert(isinf(INFINITY));
+  assert(isinf(-HUGE_VAL));
+  assert(!isinf(DBL_MAX));
+  assert(!isinf(NAN));
+  float nf;
+  assert(!!isinf(nf) == (fpclassify(nf) == FP_INFINITE));
+  double d;
+  assert(!!isinf(d) == (fpclassify(d) == FP_INFINITE));
+  long double ld;
+  assert(!!isinf(ld) == (fpclassify(ld) == FP_INFINITE));
 
   return 0;
 }
