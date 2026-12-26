@@ -17,6 +17,7 @@ Author: Kiro
 #include <util/byte_operators.h>
 #include <util/c_types.h>
 #include <util/cprover_prefix.h>
+#include <util/expr_util.h>
 #include <util/pointer_expr.h>
 #include <util/prefix.h>
 #include <util/std_expr.h>
@@ -27,6 +28,9 @@ Author: Kiro
 #include <goto-programs/initialize_function.h>
 
 #include <analyses/dirty.h>
+
+#include <algorithm>
+#include <map>
 
 static const irep_idt FIELD_NAME = "__uninit";
 static unsigned tmp_counter = 0;
@@ -107,16 +111,17 @@ static void insert_set_field_bytes(
       pointer, pointer_type(unsigned_char_type())));
 }
 
-/// Insert `tmp = get_field(&expr); assert(tmp == 1);` before \p target.
-static void insert_check(
-  goto_programt &body,
-  goto_programt::targett target,
-  const exprt &expr,
+/// Append `tmp = get_field(&expr); assert(guard ==> tmp == 1);` to
+/// \p checks.
+static void add_check(
+  goto_programt &checks,
+  const source_locationt &loc,
+  const symbol_exprt &expr,
+  const exprt &guard,
   const std::string &comment,
   symbol_table_baset &symbol_table,
   const irep_idt &mode)
 {
-  const auto loc = target->source_location();
   const irep_idt tmp_name = "__uninit_tmp_" + std::to_string(tmp_counter++);
   auxiliary_symbolt tmp_sym{tmp_name, signed_int_type(), mode};
   tmp_sym.is_static_lifetime = false;
@@ -124,24 +129,96 @@ static void insert_check(
   symbol_table.add(tmp_sym);
   symbol_exprt tmp_expr{tmp_name, signed_int_type()};
 
-  body.insert_before(target, goto_programt::make_decl(tmp_expr, loc));
+  checks.add(goto_programt::make_decl(tmp_expr, loc));
 
   code_function_callt get_call{
     tmp_expr,
     shadow_memory_builtin(CPROVER_PREFIX "get_field"),
     {address_of_exprt{expr}, field_name_arg()}};
   get_call.add_source_location() = loc;
-  body.insert_before(target, goto_programt::make_function_call(get_call, loc));
+  checks.add(goto_programt::make_function_call(get_call, loc));
 
   source_locationt assert_loc = loc;
   assert_loc.set_comment(comment);
   assert_loc.set_property_class("uninitialized");
-  body.insert_before(
-    target,
-    goto_programt::make_assertion(
-      equal_exprt{tmp_expr, from_integer(1, signed_int_type())}, assert_loc));
+  const equal_exprt initialized{tmp_expr, from_integer(1, signed_int_type())};
+  checks.add(goto_programt::make_assertion(
+    guard.is_true() ? exprt{initialized} : implies_exprt{guard, initialized},
+    assert_loc));
 
-  body.insert_before(target, goto_programt::make_dead(tmp_expr, loc));
+  checks.add(goto_programt::make_dead(tmp_expr, loc));
+}
+
+/// The tracked locals that an expression reads, in the order of their first
+/// read, each with the conditions under which it is read.
+struct readst
+{
+  std::vector<symbol_exprt> symbols;
+  std::map<irep_idt, exprt::operandst> guards;
+};
+
+/// \p guard conjoined with \p condition.
+static exprt conjoin(const exprt &guard, const exprt &condition)
+{
+  return guard.is_true() ? condition : and_exprt{guard, condition};
+}
+
+/// Collect the reads of \p locals in \p expr into \p reads, where \p expr
+/// is evaluated when \p guard holds. The operands of ?:, && and || are
+/// evaluated under the conditions that select them. An address_of subtree
+/// is not a read.
+static void collect_reads(
+  const exprt &expr,
+  const exprt &guard,
+  const std::set<irep_idt> &locals,
+  readst &reads)
+{
+  if(expr.id() == ID_address_of)
+    return;
+
+  if(expr.id() == ID_symbol)
+  {
+    const symbol_exprt &symbol = to_symbol_expr(expr);
+    if(locals.count(symbol.get_identifier()))
+    {
+      auto &guards = reads.guards[symbol.get_identifier()];
+      if(guards.empty())
+        reads.symbols.push_back(symbol);
+      guards.push_back(guard);
+    }
+    return;
+  }
+
+  if(expr.id() == ID_if)
+  {
+    const if_exprt &if_expr = to_if_expr(expr);
+    collect_reads(if_expr.cond(), guard, locals, reads);
+    collect_reads(
+      if_expr.true_case(), conjoin(guard, if_expr.cond()), locals, reads);
+    collect_reads(
+      if_expr.false_case(),
+      conjoin(guard, boolean_negate(if_expr.cond())),
+      locals,
+      reads);
+    return;
+  }
+
+  if(expr.id() == ID_and || expr.id() == ID_or)
+  {
+    // an operand is evaluated only if the preceding ones do not decide the
+    // result
+    exprt operand_guard = guard;
+    for(const auto &op : expr.operands())
+    {
+      collect_reads(op, operand_guard, locals, reads);
+      operand_guard =
+        conjoin(operand_guard, expr.id() == ID_and ? op : boolean_negate(op));
+    }
+    return;
+  }
+
+  for(const auto &op : expr.operands())
+    collect_reads(op, guard, locals, reads);
 }
 
 void add_uninitialized_checks_precise(
@@ -293,38 +370,14 @@ void add_uninitialized_checks_precise(
 
     for(auto it : targets)
     {
+      readst reads;
+
       if(it->is_assign())
       {
         const auto &lhs = it->assign_lhs();
         const auto &rhs = it->assign_rhs();
 
-        // Check reads in RHS (skip address_of subtrees).
-        std::set<irep_idt> checked;
-        std::function<void(const exprt &)> check_reads = [&](const exprt &e)
-        {
-          if(e.id() == ID_address_of)
-            return;
-          if(e.id() == ID_symbol)
-          {
-            const auto &id = to_symbol_expr(e).get_identifier();
-            if(locals.count(id) && !checked.count(id))
-            {
-              checked.insert(id);
-              const auto &entry = ns.lookup(id);
-              insert_check(
-                body,
-                it,
-                to_symbol_expr(e),
-                "reading uninitialized local '" + id2string(entry.base_name) +
-                  "'",
-                goto_model.symbol_table,
-                fsym.mode);
-            }
-          }
-          for(const auto &op : e.operands())
-            check_reads(op);
-        };
-        check_reads(rhs);
+        collect_reads(rhs, true_exprt{}, locals, reads);
 
         // Set field after write to LHS.
         const exprt *cur = &lhs;
@@ -353,35 +406,9 @@ void add_uninitialized_checks_precise(
       }
       else if(it->is_function_call())
       {
-        // Check reads in the arguments (skip address_of subtrees: passing
-        // &x, also as (void *)&x, is not a read of x).
-        std::set<irep_idt> checked;
-        std::function<void(const exprt &)> check_reads = [&](const exprt &e)
-        {
-          if(e.id() == ID_address_of)
-            return;
-          if(e.id() == ID_symbol)
-          {
-            const auto &id = to_symbol_expr(e).get_identifier();
-            if(locals.count(id) && !checked.count(id))
-            {
-              checked.insert(id);
-              const auto &entry = ns.lookup(id);
-              insert_check(
-                body,
-                it,
-                to_symbol_expr(e),
-                "reading uninitialized local '" + id2string(entry.base_name) +
-                  "'",
-                goto_model.symbol_table,
-                fsym.mode);
-            }
-          }
-          for(const auto &op : e.operands())
-            check_reads(op);
-        };
+        // passing &x, also as (void *)&x, is not a read of x
         for(const auto &arg : it->call_arguments())
-          check_reads(arg);
+          collect_reads(arg, true_exprt{}, locals, reads);
 
         if(it->call_lhs().is_not_nil() && it->call_lhs().id() == ID_symbol)
         {
@@ -442,6 +469,34 @@ void add_uninitialized_checks_precise(
           insert_set_field_bytes(body, it, it->get_other().op0());
         }
       }
+      else if(it->is_goto())
+        collect_reads(it->condition(), true_exprt{}, locals, reads);
+      else if(it->is_set_return_value())
+        collect_reads(it->return_value(), true_exprt{}, locals, reads);
+
+      goto_programt checks;
+      for(const auto &symbol : reads.symbols)
+      {
+        const auto &guards = reads.guards.at(symbol.get_identifier());
+        const bool unconditional = std::any_of(
+          guards.begin(),
+          guards.end(),
+          [](const exprt &guard) { return guard.is_true(); });
+        add_check(
+          checks,
+          it->source_location(),
+          symbol,
+          unconditional ? true_exprt{} : disjunction(guards),
+          "reading uninitialized local '" +
+            id2string(ns.lookup(symbol.get_identifier()).base_name) + "'",
+          goto_model.symbol_table,
+          fsym.mode);
+      }
+
+      // Insert the checks such that jumps to the instruction reach them
+      // too; the writes above were inserted after it.
+      if(!checks.instructions.empty())
+        body.insert_before_swap(it, checks);
     }
   }
 
