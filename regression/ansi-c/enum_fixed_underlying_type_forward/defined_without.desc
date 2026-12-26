@@ -1,0 +1,11 @@
+CORE
+defined_without.c
+
+^EXIT=(1|64)$
+^SIGNAL=0$
+enum declared with but defined without fixed underlying type$
+^CONVERSION ERROR$
+--
+--
+GCC and Clang reject a definition without the fixed underlying type that an
+earlier declaration specified.
