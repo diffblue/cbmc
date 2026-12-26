@@ -1,0 +1,12 @@
+CORE
+reads.c
+--function member_struct_write --uninitialized-check
+^EXIT=0$
+^SIGNAL=0$
+^\[member_struct_write\.uninitialized\.\d+\] line 119 reading uninitialized local 't' in t\.in\.y: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Assigning a struct to a member of struct type initializes the members of that
+member.

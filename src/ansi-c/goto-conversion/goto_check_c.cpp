@@ -41,7 +41,9 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <langapi/mode.h>
 
 #include <algorithm>
+#include <cctype>
 #include <optional>
+#include <set>
 #include <unordered_set>
 
 class goto_check_ct
@@ -182,6 +184,26 @@ protected:
   /// \param expr: the expression that is read
   /// \param guard: the condition for when the check should be made
   void uninitialized_check(const exprt &expr, const guardt &guard);
+
+  /// An initialization flag that an access path may select: the key of the
+  /// flag and the condition under which the path selects it.
+  struct flag_accesst
+  {
+    exprt condition;
+    std::string key;
+    /// false if the path enters an object that a single flag tracks, so
+    /// that \p key is that object's
+    bool complete;
+  };
+
+  /// The flags that the access path \p expr (a symbol, possibly within
+  /// member and index expressions) may select: one per element that a
+  /// non-constant index may select, each under the condition that it does.
+  /// \return false if \p expr is not such an access path
+  bool flag_accesses(
+    const exprt &expr,
+    irep_idt &root,
+    std::vector<flag_accesst> &accesses) const;
 
   /// The initialization flags of the parts of the object with key \p key:
   /// those whose key extends \p key by a member ("."), an element ("$N$")
@@ -2142,6 +2164,106 @@ void goto_check_ct::check_rec(
     uninitialized_check(expr, guard);
 }
 
+bool goto_check_ct::flag_accesses(
+  const exprt &expr,
+  irep_idt &root,
+  std::vector<flag_accesst> &accesses) const
+{
+  if(expr.id() == ID_symbol)
+  {
+    root = to_symbol_expr(expr).get_identifier();
+    accesses = {{true_exprt{}, id2string(root), true}};
+    return true;
+  }
+
+  if(expr.id() == ID_member)
+  {
+    const member_exprt &member = to_member_expr(expr);
+    if(!flag_accesses(member.struct_op(), root, accesses))
+      return false;
+    for(auto &access : accesses)
+    {
+      if(access.complete && init_flags.count(access.key) == 0)
+        access.key += "." + id2string(member.get_component_name());
+      else
+        access.complete = false;
+    }
+    return true;
+  }
+
+  if(expr.id() == ID_index)
+  {
+    const index_exprt &index_expr = to_index_expr(expr);
+    if(!flag_accesses(index_expr.array(), root, accesses))
+      return false;
+    exprt index = index_expr.index();
+    if(index.id() == ID_typecast)
+      index = to_typecast_expr(index).op();
+    const auto constant_index = numeric_cast<mp_integer>(index);
+
+    std::vector<flag_accesst> result;
+    for(auto &access : accesses)
+    {
+      if(!access.complete || init_flags.count(access.key) != 0)
+      {
+        access.complete = false;
+        result.push_back(std::move(access));
+      }
+      else if(constant_index.has_value())
+      {
+        access.key += "$" + integer2string(*constant_index) + "$";
+        result.push_back(std::move(access));
+      }
+      else
+      {
+        // the elements that have flags: keys key$N$...
+        const std::string prefix = access.key + "$";
+        std::set<mp_integer> elements;
+        for(const auto &entry : init_flags)
+        {
+          const std::string &k = id2string(entry.first);
+          if(k.compare(0, prefix.size(), prefix) != 0)
+            continue;
+          const auto end = k.find('$', prefix.size());
+          if(end == std::string::npos || end == prefix.size())
+            continue;
+          const std::string digits =
+            k.substr(prefix.size(), end - prefix.size());
+          if(std::all_of(digits.begin(), digits.end(), ::isdigit))
+            elements.insert(string2integer(digits));
+        }
+        for(const auto &element : elements)
+        {
+          const equal_exprt selected{
+            index, from_integer(element, index.type())};
+          result.push_back(
+            {access.condition.is_true()
+               ? exprt{selected}
+               : exprt{and_exprt{access.condition, selected}},
+             prefix + integer2string(element) + "$",
+             true});
+        }
+      }
+    }
+    accesses = std::move(result);
+    return true;
+  }
+
+  if(
+    expr.id() == ID_byte_extract_little_endian ||
+    expr.id() == ID_byte_extract_big_endian)
+  {
+    // the bytes of the operand, which the flags of the operand track
+    if(!flag_accesses(to_byte_extract_expr(expr).op(), root, accesses))
+      return false;
+    for(auto &access : accesses)
+      access.complete = false;
+    return true;
+  }
+
+  return false;
+}
+
 exprt::operandst goto_check_ct::flags_within(const std::string &key) const
 {
   std::vector<std::pair<std::string, exprt>> flags;
@@ -2193,64 +2315,30 @@ void goto_check_ct::uninitialized_check(const exprt &expr, const guardt &guard)
   if(expr.id() != ID_symbol && expr.id() != ID_member && expr.id() != ID_index)
     return;
 
-  // The key of the access path: "." and the component name for a member,
-  // "$N$" for a constant index N; an index that is not constant drops what
-  // the path selects within the elements.
-  const exprt *cur = &expr;
-  std::string suffix;
-  bool symbolic_index = false;
-  while(cur->id() == ID_member || cur->id() == ID_index)
-  {
-    if(cur->id() == ID_member)
-    {
-      suffix =
-        "." + id2string(to_member_expr(*cur).get_component_name()) + suffix;
-      cur = &to_member_expr(*cur).struct_op();
-    }
-    else
-    {
-      exprt index = to_index_expr(*cur).index();
-      if(index.id() == ID_typecast)
-        index = to_typecast_expr(index).op();
-      const auto constant_index = numeric_cast<mp_integer>(index);
-      if(constant_index.has_value())
-        suffix = "$" + integer2string(*constant_index) + "$" + suffix;
-      else
-      {
-        symbolic_index = true;
-        suffix.clear();
-      }
-      cur = &to_index_expr(*cur).array();
-    }
-  }
-  if(cur->id() != ID_symbol)
+  irep_idt root_id;
+  std::vector<flag_accesst> accesses;
+  if(!flag_accesses(expr, root_id, accesses))
     return;
 
-  const irep_idt &root_id = to_symbol_expr(*cur).get_identifier();
-  const std::string key = id2string(root_id) + suffix;
-  const auto flag_it = init_flags.find(key);
-
-  exprt initialized;
-  if(!symbolic_index)
+  // A path that enters an object that a single flag tracks is covered by
+  // the check of the enclosing expression; one that selects an aggregate
+  // without a flag of its own reads it as a whole, which is not checked.
+  exprt::operandst conjuncts;
+  for(const auto &access : accesses)
   {
-    // A part without a flag of its own is an aggregate read as a whole,
-    // which is not checked, or a part of an object that is tracked as a
-    // whole, which the check of the enclosing expression covers.
+    if(!access.complete)
+      return;
+    const auto flag_it = init_flags.find(access.key);
     if(flag_it == init_flags.end())
-      return;
-    initialized = flag_it->second;
+      continue;
+    conjuncts.push_back(
+      access.condition.is_true()
+        ? flag_it->second
+        : exprt{implies_exprt{access.condition, flag_it->second}});
   }
-  else
-  {
-    // tracked as a whole: the check of the array operand covers it
-    if(flag_it != init_flags.end())
-      return;
-    // every element that the index may select
-    const exprt::operandst flags = flags_within(key);
-    if(flags.empty())
-      return;
-    initialized = conjunction(flags);
-  }
+  if(conjuncts.empty())
+    return;
+  const exprt initialized = conjunction(conjuncts);
 
   add_guarded_property(
     initialized,
@@ -2650,99 +2738,39 @@ void goto_check_ct::goto_check(
       else
         check(assign_rhs, false);
 
-      // the value of an initialization flag after this assignment writes the
-      // part that the flag tracks
-      const auto written = [&written_if](const exprt &flag) -> exprt
+      // The value of an initialization flag after this assignment writes
+      // the part that the flag tracks if \p condition holds.
+      const auto written =
+        [&written_if](const exprt &flag, const exprt &condition) -> exprt
       {
+        exprt when = condition;
         if(written_if.has_value())
-          return or_exprt{*written_if, flag};
-        return true_exprt{};
+          when = when.is_true() ? *written_if : and_exprt{*written_if, when};
+        if(when.is_true())
+          return true_exprt{};
+        return or_exprt{when, flag};
       };
 
-      // Track initialization: if LHS (or its root symbol for member/index
-      // writes) is a tracked symbol, set init=true.
-      // For struct member writes, use the per-member key.
+      // Track initialization: the flag of the part of a tracked local that
+      // the left-hand side writes, or the flags of all of its parts; with a
+      // non-constant index, that of each element under the condition that
+      // the index selects it.
       if(enable_uninitialized_check)
       {
-        const exprt *lhs_cur = &assign_lhs;
-        std::string suffix;
-        bool has_symbolic_index = false;
-        // Build full access path: member, index, and byte_extract
-        while(lhs_cur->id() == ID_member || lhs_cur->id() == ID_index ||
-              lhs_cur->id() == ID_byte_extract_little_endian ||
-              lhs_cur->id() == ID_byte_extract_big_endian)
+        irep_idt root_id;
+        std::vector<flag_accesst> accesses;
+        if(flag_accesses(assign_lhs, root_id, accesses))
         {
-          if(lhs_cur->id() == ID_member)
+          for(const auto &access : accesses)
           {
-            suffix = "." +
-                     id2string(to_member_expr(*lhs_cur).get_component_name()) +
-                     suffix;
-            lhs_cur = &to_member_expr(*lhs_cur).struct_op();
-          }
-          else if(lhs_cur->id() == ID_index)
-          {
-            auto idx_expr = to_index_expr(*lhs_cur).index();
-            if(idx_expr.id() == ID_typecast)
-              idx_expr = to_typecast_expr(idx_expr).op();
-            const auto idx = numeric_cast<mp_integer>(idx_expr);
-            if(idx.has_value())
-            {
-              suffix = "$" + integer2string(*idx) + "$" + suffix;
-            }
-            else
-            {
-              has_symbolic_index = true;
-              suffix.clear();
-            }
-            lhs_cur = &to_index_expr(*lhs_cur).array();
-          }
-          else
-          {
-            // byte_extract: treat as writing to the root object
-            suffix.clear();
-            lhs_cur = &to_byte_extract_expr(*lhs_cur).op();
-          }
-        }
-        if(lhs_cur->id() == ID_symbol)
-        {
-          const irep_idt &root_id = to_symbol_expr(*lhs_cur).get_identifier();
-
-          if(has_symbolic_index)
-          {
-            // Symbolic index write: conservatively set all matching
-            // element flags to true
-            const std::string prefix = id2string(root_id) + suffix;
-            for(const auto &flag : flags_within(prefix))
+            const auto flag_it = init_flags.find(access.key);
+            const exprt::operandst flags = flag_it != init_flags.end()
+                                             ? exprt::operandst{flag_it->second}
+                                             : flags_within(access.key);
+            for(const auto &flag : flags)
             {
               new_code.add(goto_programt::make_assignment(
-                flag, written(flag), i.source_location()));
-            }
-          }
-          else
-          {
-            irep_idt key = id2string(root_id) + suffix;
-            auto init_it = init_flags.find(key);
-            if(init_it == init_flags.end() && !suffix.empty())
-              init_it = init_flags.find(root_id);
-            // Skip pointer locals tracked via $deref (handled separately)
-            if(
-              init_it != init_flags.end() &&
-              init_flags.find(id2string(root_id) + "$deref") ==
-                init_flags.end())
-            {
-              new_code.add(goto_programt::make_assignment(
-                init_it->second,
-                written(init_it->second),
-                i.source_location()));
-            }
-            // Whole-variable assignment: set all sub-flags
-            if(suffix.empty())
-            {
-              for(const auto &flag : flags_within(id2string(root_id)))
-              {
-                new_code.add(goto_programt::make_assignment(
-                  flag, written(flag), i.source_location()));
-              }
+                flag, written(flag, access.condition), i.source_location()));
             }
           }
         }

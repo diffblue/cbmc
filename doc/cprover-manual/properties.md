@@ -226,7 +226,7 @@ before each read to verify the variable has been initialized.
 - Scalar local variables (int, float, pointers, etc.)
 - Struct members (recursive per-member tracking)
 - Array elements (per-element for constant-size arrays up to 64 elements)
-- Symbolic array indices (conservative: all elements must be initialized)
+- Non-constant array indices (the element that the index selects)
 - Union variables (any member write initializes the whole union)
 - Heap allocations by `malloc`, `alloca` and similar functions (via pointer
   init flags)
