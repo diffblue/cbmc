@@ -1,0 +1,12 @@
+CORE
+Test
+--function Test.nondetObject -cp `../../../../scripts/format_classpath.sh target/classes ../../../lib/java-models-library/target/core-models.jar ../../../lib/java-models-library/target/cprover-api.jar`
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+JBMC's object factory creates an object whose runtime type is java.lang.Object
+for a nondet parameter of that type. java.lang.Object.getClass must return the
+Class object of java.lang.Object for it.

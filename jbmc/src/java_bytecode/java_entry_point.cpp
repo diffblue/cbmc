@@ -106,6 +106,83 @@ static constant_exprt constant_bool(bool val)
   return from_integer(val ? 1 : 0, java_boolean_type());
 }
 
+/// \param class_literal: class literal symbol
+/// \return the identifier of the class of the class literal \p class_literal
+static irep_idt class_of_class_literal(const symbolt &class_literal)
+{
+  const std::string &name_str = id2string(class_literal.name);
+  return name_str.substr(0, name_str.size() - strlen(JAVA_CLASS_MODEL_SUFFIX));
+}
+
+symbol_exprt get_or_create_class_name_literal(
+  irep_idt class_id,
+  symbol_table_baset &symbol_table,
+  bool string_refinement_enabled)
+{
+  const symbolt &class_symbol = symbol_table.lookup_ref(class_id);
+  return get_or_create_string_literal_symbol(
+    to_class_type(class_symbol.type).get_tag(),
+    symbol_table,
+    string_refinement_enabled);
+}
+
+exprt::operandst java_class_literal_initializer_arguments(
+  const java_class_typet &class_type,
+  bool is_array,
+  exprt name,
+  const source_locationt &source_location)
+{
+  // For arguments we can't parse yet:
+  const side_effect_expr_nondett nondet_bool{
+    java_boolean_type(), source_location};
+
+  return {// name:
+          std::move(name),
+          // isAnnotation:
+          constant_bool(class_type.get_is_annotation()),
+          // isArray:
+          constant_bool(is_array),
+          // isInterface:
+          constant_bool(class_type.get_interface()),
+          // isSynthetic:
+          constant_bool(class_type.get_synthetic()),
+          // isLocalClass:
+          nondet_bool,
+          // isMemberClass:
+          nondet_bool,
+          // isEnum:
+          constant_bool(class_type.get_is_enumeration())};
+}
+
+void java_initialize_class_literal(
+  const symbol_exprt &class_literal,
+  const symbolt &initializer,
+  exprt::operandst arguments,
+  const namespacet &ns,
+  message_handlert &message_handler,
+  code_blockt &code)
+{
+  // First initialize the object as prior to a constructor:
+  auto zero_object =
+    zero_initializer(class_literal.type(), source_locationt{}, ns);
+  if(!zero_object.has_value())
+  {
+    messaget message{message_handler};
+    message.error() << "failed to zero-initialize "
+                    << class_literal.identifier() << messaget::eom;
+    throw 0;
+  }
+  set_class_identifier(
+    to_struct_expr(*zero_object), ns, to_struct_tag_type(class_literal.type()));
+
+  code.add(code_frontend_assignt{class_literal, *zero_object});
+
+  // Then call the init function:
+  arguments.insert(arguments.begin(), address_of_exprt{class_literal});
+  code.add(
+    code_function_callt{initializer.symbol_expr(), std::move(arguments)});
+}
+
 static std::unordered_set<irep_idt> init_symbol(
   const symbolt &sym,
   code_blockt &code_block,
@@ -123,74 +200,31 @@ static std::unordered_set<irep_idt> init_symbol(
     const symbolt *class_literal_init_method =
       get_class_literal_initializer(sym, symbol_table))
   {
-    const std::string &name_str = id2string(sym.name);
-    irep_idt class_name =
-      name_str.substr(0, name_str.size() - strlen(JAVA_CLASS_MODEL_SUFFIX));
-    const symbolt &class_symbol = symbol_table.lookup_ref(class_name);
-
-    bool class_is_array = is_java_array_tag(sym.name);
+    const irep_idt class_name = class_of_class_literal(sym);
 
     journalling_symbol_tablet journalling_table =
       journalling_symbol_tablet::wrap(symbol_table);
 
-    symbol_exprt class_name_literal = get_or_create_string_literal_symbol(
-      to_class_type(class_symbol.type).get_tag(),
-      journalling_table,
-      string_refinement_enabled);
+    // java_static_lifetime_init normally creates this before initialising
+    // class literals, so that it is initialised before it is used here
+    symbol_exprt class_name_literal = get_or_create_class_name_literal(
+      class_name, journalling_table, string_refinement_enabled);
 
     // If that created any new symbols make sure we initialise those too:
     additional_symbols = journalling_table.get_inserted();
 
     // Call the literal initializer method instead of a nondet initializer:
-
-    // For arguments we can't parse yet:
-    side_effect_expr_nondett nondet_bool(java_boolean_type(), sym.location);
-
-    const auto &java_class_type = to_java_class_type(class_symbol.type);
-
-    // Argument order is: name, isAnnotation, isArray, isInterface,
-    // isSynthetic, isLocalClass, isMemberClass, isEnum
-
-    code_function_callt initializer_call(
-      class_literal_init_method->symbol_expr(),
-      {// this:
-       address_of_exprt(sym.symbol_expr()),
-       // name:
-       address_of_exprt(class_name_literal),
-       // isAnnotation:
-       constant_bool(java_class_type.get_is_annotation()),
-       // isArray:
-       constant_bool(class_is_array),
-       // isInterface:
-       constant_bool(java_class_type.get_interface()),
-       // isSynthetic:
-       constant_bool(java_class_type.get_synthetic()),
-       // isLocalClass:
-       nondet_bool,
-       // isMemberClass:
-       nondet_bool,
-       // isEnum:
-       constant_bool(java_class_type.get_is_enumeration())});
-
-    // First initialize the object as prior to a constructor:
-    namespacet ns(symbol_table);
-
-    auto zero_object = zero_initializer(sym.type, source_locationt(), ns);
-    if(!zero_object.has_value())
-    {
-      messaget message(message_handler);
-      message.error() << "failed to zero-initialize " << sym.name
-                      << messaget::eom;
-      throw 0;
-    }
-    set_class_identifier(
-      to_struct_expr(*zero_object), ns, to_struct_tag_type(sym.type));
-
-    code_block.add(
-      std::move(code_frontend_assignt(sym.symbol_expr(), *zero_object)));
-
-    // Then call the init function:
-    code_block.add(std::move(initializer_call));
+    java_initialize_class_literal(
+      sym.symbol_expr(),
+      *class_literal_init_method,
+      java_class_literal_initializer_arguments(
+        to_java_class_type(symbol_table.lookup_ref(class_name).type),
+        is_java_array_tag(sym.name),
+        address_of_exprt{class_name_literal},
+        sym.location),
+      namespacet{symbol_table},
+      message_handler,
+      code_block);
   }
   else if(sym.value.is_nil() && sym.type != java_void_type())
   {
@@ -266,17 +300,48 @@ void java_static_lifetime_init(
   for(const auto &entry : symbol_table.symbols)
     symbol_names.insert(id2string(entry.first));
 
+  // Class literals are initialised by calling a method of the model of
+  // java.lang.Class, which may access static fields and thus run static
+  // initializers. Initialise class literals only once all other static symbols
+  // have been initialised: otherwise, zero-initialising a static field, or the
+  // flag that records whether a static initializer has run, may undo the
+  // effects of that method. This includes the String literals holding the
+  // names of the classes, which are passed to that method.
+  std::set<std::string> class_literals;
+  bool class_literal_phase = false;
   std::set<std::string> additional_symbols;
-  while(!symbol_names.empty() || !additional_symbols.empty())
+  while(true)
   {
     if(!additional_symbols.empty())
       symbol_names.swap(additional_symbols);
+    else if(symbol_names.empty())
+    {
+      if(class_literal_phase || class_literals.empty())
+        break;
+      class_literal_phase = true;
+      symbol_names.swap(class_literals);
+    }
 
     for(const auto &symbol_name : symbol_names)
     {
       const symbolt &sym = symbol_table.lookup_ref(symbol_name);
       if(should_init_symbol(sym))
       {
+        if(
+          !class_literal_phase &&
+          get_class_literal_initializer(sym, symbol_table) != nullptr)
+        {
+          journalling_symbol_tablet journalling_table =
+            journalling_symbol_tablet::wrap(symbol_table);
+          get_or_create_class_name_literal(
+            class_of_class_literal(sym),
+            journalling_table,
+            string_refinement_enabled);
+          for(const auto &new_symbol_name : journalling_table.get_inserted())
+            additional_symbols.insert(id2string(new_symbol_name));
+          class_literals.insert(symbol_name);
+          continue;
+        }
         auto new_symbols = init_symbol(
           sym,
           code_block,

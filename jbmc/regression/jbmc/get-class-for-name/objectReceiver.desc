@@ -1,0 +1,12 @@
+CORE
+Test
+--function Test.objectReceiver -cp `../../../../scripts/format_classpath.sh target/classes ../../../lib/java-models-library/target/core-models.jar ../../../lib/java-models-library/target/cprover-api.jar`
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Objects whose runtime type is java.lang.Object have no getClass override, but
+java.lang.Object.getClass returns the Class object of java.lang.Object for
+them, which must differ from those of other classes.

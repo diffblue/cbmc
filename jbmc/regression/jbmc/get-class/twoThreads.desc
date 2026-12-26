@@ -1,0 +1,13 @@
+CORE
+Test
+--function Test.twoThreads --java-threading -cp `../../../../scripts/format_classpath.sh target/classes ../../../lib/java-models-library/target/core-models.jar ../../../lib/java-models-library/target/cprover-api.jar`
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Two threads call getClass for a class whose class literal the program does not
+otherwise refer to. Only one of them must initialise the class literal, and the
+other one must wait for that to complete: otherwise, the first thread may see
+a name of null, as the second thread zero-initialises the class literal again.
