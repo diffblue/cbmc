@@ -1,0 +1,13 @@
+CORE
+invalid.c
+-DINCOMPLETE_TYPE_NAME
+error: invalid application of '_Countof' to incomplete type 'signed int \[\]'$
+^EXIT=(1|64)$
+^SIGNAL=0$
+^CONVERSION ERROR$
+--
+^warning: ignoring
+^Invariant check failed$
+--
+C2y 6.5.4.5 (N3369) requires the operand of _Countof to have complete array
+type; GCC and Clang reject this program.

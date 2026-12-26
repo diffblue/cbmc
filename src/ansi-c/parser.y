@@ -187,6 +187,7 @@ int yyansi_cerror(const std::string &error);
 %token TOK_GCC_BUILTIN_HAS_ATTRIBUTE "__builtin_has_attribute"%token TOK_CLANG_BUILTIN_CONVERTVECTOR "__builtin_convertvector"
 %token TOK_OFFSETOF    "__offsetof"
 %token TOK_ALIGNOF     "__alignof__"
+%token TOK_COUNTOF     "_Countof"
 %token TOK_MSC_TRY     "__try"
 %token TOK_MSC_FINALLY "__finally"
 %token TOK_MSC_EXCEPT  "__except"
@@ -759,6 +760,18 @@ unary_expression:
         {
           $$=$1;
           parser_stack($$).id(ID_alignof);
+          parser_stack($$).add(ID_type_arg).swap(parser_stack($3));
+        }
+        | TOK_COUNTOF unary_expression
+        { // C2y: like sizeof, no parentheses needed for expressions
+          $$=$1;
+          set($$, ID_countof);
+          mto($$, $2);
+        }
+        | TOK_COUNTOF '(' type_name ')'
+        {
+          $$=$1;
+          set($$, ID_countof);
           parser_stack($$).add(ID_type_arg).swap(parser_stack($3));
         }
         | TOK_BIT_CAST '(' type_name ',' unary_expression ')'

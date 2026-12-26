@@ -1,0 +1,15 @@
+CORE broken-cprover-smt-backend
+main.c
+
+^\[main\.assertion\.12\] line 41 assertion .*: FAILURE$
+^\*\* 1 of \d+ failed
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+^\[main\.assertion\.([1-9]|1[01])\] .*: FAILURE$
+--
+C2y's _Countof evaluates its operand if, and only if, the number of elements
+of the operand's array type is not constant. This is what GCC 16 does.
+CBMC's SMT2 solver does not support the variable length arrays used here.
