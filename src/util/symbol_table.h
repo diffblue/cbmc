@@ -18,6 +18,11 @@ private:
   symbol_base_mapt internal_symbol_base_map;
   /// Value referenced by \ref symbol_table_baset::symbol_module_map.
   symbol_module_mapt internal_symbol_module_map;
+  /// For each prefix passed to next_unused_suffix, the suffix at which the
+  /// next search for that prefix starts. Holds one entry per distinct prefix.
+  /// next_unused_suffix updates it although it is a const member function, so
+  /// concurrent calls of next_unused_suffix are not safe.
+  mutable std::unordered_map<std::string, std::size_t> suffix_hints;
 
 public:
   symbol_tablet()
@@ -36,7 +41,8 @@ public:
         internal_symbol_module_map),
       internal_symbols(other.internal_symbols),
       internal_symbol_base_map(other.internal_symbol_base_map),
-      internal_symbol_module_map(other.internal_symbol_module_map)
+      internal_symbol_module_map(other.internal_symbol_module_map),
+      suffix_hints(other.suffix_hints)
   {
   }
 
@@ -55,7 +61,8 @@ public:
         internal_symbol_module_map),
       internal_symbols(std::move(other.internal_symbols)),
       internal_symbol_base_map(std::move(other.internal_symbol_base_map)),
-      internal_symbol_module_map(std::move(other.internal_symbol_module_map))
+      internal_symbol_module_map(std::move(other.internal_symbol_module_map)),
+      suffix_hints(std::move(other.suffix_hints))
   {
   }
 
@@ -65,6 +72,7 @@ public:
     internal_symbols = std::move(other.internal_symbols);
     internal_symbol_base_map = std::move(other.internal_symbol_base_map);
     internal_symbol_module_map = std::move(other.internal_symbol_module_map);
+    suffix_hints = std::move(other.suffix_hints);
     return *this;
   }
 
@@ -75,6 +83,7 @@ public:
     internal_symbols.swap(other.internal_symbols);
     internal_symbol_base_map.swap(other.internal_symbol_base_map);
     internal_symbol_module_map.swap(other.internal_symbol_module_map);
+    suffix_hints.swap(other.suffix_hints);
   }
 
 public:
@@ -96,12 +105,26 @@ public:
   virtual bool move(symbolt &symbol, symbolt *&new_symbol) override;
 
   virtual void erase(const symbolst::const_iterator &entry) override;
+
+  using symbol_table_baset::next_unused_suffix;
+
+  /// Find an integer i such that there is no symbol named
+  /// prefix + std::to_string(i). The search starts where the previous search
+  /// for the same \p prefix ended, so that finding N suffixes for one prefix
+  /// takes time linear rather than quadratic in N. Hence i need not be the
+  /// smallest such integer: a call never returns a suffix up to the one that
+  /// the previous call for \p prefix returned, even if no symbol with that
+  /// suffix was inserted or the symbol has since been erased.
+  /// \param prefix: the prefix of the name
+  /// \return an unused suffix
+  std::size_t next_unused_suffix(const std::string &prefix) const override;
   /// Wipe internal state of the symbol table.
   virtual void clear() override
   {
     internal_symbols.clear();
     internal_symbol_base_map.clear();
     internal_symbol_module_map.clear();
+    suffix_hints.clear();
   }
 
   virtual iteratort begin() override
