@@ -1139,6 +1139,27 @@ std::string smt2_convt::datatype_update_name(
     "update-" + smt_typename + "." + id2string(component_name));
 }
 
+/// The size of the elements of \p expr, which is the last argument of the
+/// function that represents \p expr. It has type c_index_type(), whatever
+/// the type of the index is. An element type without a size, such as a
+/// mathematical type, has size -1, which no element type with a size has.
+static exprt
+element_address_size(const element_address_exprt &expr, const namespacet &ns)
+{
+  const auto size = size_of_expr(expr.element_type(), ns);
+  if(!size.has_value())
+    return from_integer(-1, c_index_type());
+  return typecast_exprt::conditional_cast(*size, c_index_type());
+}
+
+std::string
+smt2_convt::element_address_function(const element_address_exprt &expr) const
+{
+  // the element size always has type c_index_type()
+  return "element-address-" + type2id(expr.type()) + "_" +
+         type2id(expr.index().type());
+}
+
 std::string smt2_convt::type2id(const typet &type) const
 {
   if(type.id()==ID_floatbv)
@@ -1174,24 +1195,35 @@ std::string smt2_convt::type2id(const typet &type) const
   {
     return "p" + std::to_string(to_pointer_type(type).get_width());
   }
-  else if(type.id() == ID_struct_tag)
+  else if(type.id() == ID_struct_tag || type.id() == ID_struct)
   {
     if(use_datatypes)
       return datatype_map.at(type);
     else
       return "S" + std::to_string(boolbv_width(type));
   }
-  else if(type.id() == ID_union_tag)
+  else if(type.id() == ID_union_tag || type.id() == ID_union)
   {
     return "U" + std::to_string(boolbv_width(type));
   }
   else if(type.id() == ID_array)
   {
-    return "A" + type2id(to_array_type(type).element_type());
+    // convert_type also prints the index sort
+    const array_typet &array_type = to_array_type(type);
+    return "A" + type2id(array_type.index_type()) + "_" +
+           type2id(array_type.element_type());
+  }
+  else if(type.id() == ID_c_enum)
+  {
+    return type2id(to_c_enum_type(type).underlying_type());
   }
   else if(type.id() == ID_integer)
   {
     return "Int";
+  }
+  else if(type.id() == ID_natural)
+  {
+    return "Nat";
   }
   else if(type.id() == ID_real)
   {
@@ -1984,17 +2016,12 @@ void smt2_convt::convert_expr(const exprt &expr)
     // by adding the size of the array elements as third argument.
     const auto &element_address_expr = to_element_address_expr(expr);
 
-    auto element_size_expr_opt =
-      ::size_of_expr(element_address_expr.element_type(), ns);
-    CHECK_RETURN(element_size_expr_opt.has_value());
-
-    out << "(element-address-" << type2id(expr.type()) << ' ';
+    out << '(' << element_address_function(element_address_expr) << ' ';
     convert_expr(element_address_expr.base());
     out << ' ';
     convert_expr(element_address_expr.index());
     out << ' ';
-    convert_expr(typecast_exprt::conditional_cast(
-      *element_size_expr_opt, element_address_expr.index().type()));
+    convert_expr(element_address_size(element_address_expr, ns));
     out << ')';
   }
   else if(expr.id() == ID_field_address)
@@ -6565,16 +6592,17 @@ void smt2_convt::find_symbols(const exprt &expr)
   }
   else if(expr.id() == ID_element_address)
   {
-    irep_idt function = "element-address-" + type2id(expr.type());
+    const auto &element_address_expr = to_element_address_expr(expr);
+    const irep_idt function = element_address_function(element_address_expr);
 
     if(state_fkt_declared.insert(function).second)
     {
       out << "(declare-fun " << function << " (";
-      convert_type(to_element_address_expr(expr).base().type());
+      convert_type(element_address_expr.base().type());
       out << ' ';
-      convert_type(to_element_address_expr(expr).index().type());
-      out << ' '; // repeat, for the element size
-      convert_type(to_element_address_expr(expr).index().type());
+      convert_type(element_address_expr.index().type());
+      out << ' ';
+      convert_type(element_address_size(element_address_expr, ns).type());
       out << ") ";
       convert_type(expr.type()); // return type
       out << ")\n";              // declare-fun
