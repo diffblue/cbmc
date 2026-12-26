@@ -230,6 +230,34 @@ void goto_symext::symex_function_call_symbol(
   }
 }
 
+/// Whether \p identifier is a built-in function that has no body by design
+/// because an instrumentation or analysis interprets its calls, and which does
+/// nothing otherwise:
+/// - __CPROVER_cover: turned into a coverage goal by --cover cover;
+/// - __CPROVER_set_must, __CPROVER_clear_must, __CPROVER_set_may,
+///   __CPROVER_clear_may: read by the custom bit-vector analysis;
+/// - __CPROVER_cleanup: read by the escape analysis;
+/// - __CPROVER_allocated_memory: a memory region (as goto-cc creates from a
+///   linker script) that the pointer checks accept as valid;
+/// - __CPROVER_assignable, __CPROVER_object_whole, __CPROVER_object_from,
+///   __CPROVER_object_upto, __CPROVER_freeable: targets of assigns and frees
+///   clauses, interpreted by the code-contracts instrumentation.
+static bool is_annotation_built_in(const irep_idt &identifier)
+{
+  return identifier == CPROVER_PREFIX "cover" ||
+         identifier == CPROVER_PREFIX "set_must" ||
+         identifier == CPROVER_PREFIX "clear_must" ||
+         identifier == CPROVER_PREFIX "set_may" ||
+         identifier == CPROVER_PREFIX "clear_may" ||
+         identifier == CPROVER_PREFIX "cleanup" ||
+         identifier == CPROVER_PREFIX "allocated_memory" ||
+         identifier == CPROVER_PREFIX "assignable" ||
+         identifier == CPROVER_PREFIX "object_whole" ||
+         identifier == CPROVER_PREFIX "object_from" ||
+         identifier == CPROVER_PREFIX "object_upto" ||
+         identifier == CPROVER_PREFIX "freeable";
+}
+
 void goto_symext::symex_function_call_post_clean(
   const get_goto_functiont &get_goto_function,
   statet &state,
@@ -241,6 +269,17 @@ void goto_symext::symex_function_call_post_clean(
 
   const goto_functionst::goto_functiont &goto_function =
     get_goto_function(identifier);
+
+  // A call of an annotation built-in that no instrumentation has replaced has
+  // no effect. It is not a call of a function whose body is missing from the
+  // model, so it gets no assertion that the callee has no body.
+  if(
+    !goto_function.body_available() && cleaned_lhs.is_nil() &&
+    is_annotation_built_in(identifier))
+  {
+    symex_transition(state);
+    return;
+  }
 
   path_storage.dirty.populate_dirty_for_function(identifier, goto_function);
 
