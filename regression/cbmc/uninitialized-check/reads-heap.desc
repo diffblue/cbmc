@@ -1,0 +1,12 @@
+CORE
+reads.c
+--function heap_read_in_call --uninitialized-check
+^EXIT=10$
+^SIGNAL=0$
+^\[heap_read_in_call\.uninitialized\.\d+\] line 43 reading uninitialized heap via 'p' in \*p: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+The target of a pointer to freshly allocated memory read as a function-call
+argument is checked.
