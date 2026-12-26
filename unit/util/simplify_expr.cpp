@@ -941,3 +941,107 @@ TEST_CASE("Simplify the difference of a pointer and itself", "[core][util]")
   const minus_exprt p_minus_q = difference(p, q);
   REQUIRE(simplify_expr(p_minus_q, empty_namespace) == p_minus_q);
 }
+
+TEST_CASE("Simplify a member of a byte update of other bytes", "[core][util]")
+{
+  // this test requires a proper architecture to be set up so that pointers
+  // and _Bool have a width
+  const cmdlinet cmdline;
+  config.set(cmdline);
+
+  // union { struct { int *p; _Bool b; } s; } u;
+  const pointer_typet int_pointer = pointer_type(signed_int_type());
+  const struct_typet handle{{{"p", int_pointer}, {"b", c_bool_type()}}};
+  const union_typet storage{{{"s", handle}}};
+  const symbol_exprt u{"u", storage};
+  const std::size_t pointer_bytes =
+    config.ansi_c.pointer_width / config.ansi_c.char_width;
+  const constant_exprt true_c_bool = from_integer(1, c_bool_type());
+  const member_exprt u_s_p{member_exprt{u, "s", handle}, "p", int_pointer};
+
+  SECTION("an update of the bytes of b leaves s.p unchanged")
+  {
+    for(const irep_idt &id :
+        {ID_byte_update_little_endian, ID_byte_update_big_endian})
+    {
+      const byte_update_exprt update{
+        id,
+        u,
+        from_integer(pointer_bytes, c_index_type()),
+        true_c_bool,
+        config.ansi_c.char_width};
+      const member_exprt read{
+        member_exprt{update, "s", handle}, "p", int_pointer};
+      REQUIRE(simplify_expr(read, empty_namespace) == u_s_p);
+    }
+  }
+
+  SECTION("an update of a byte of s.p is kept")
+  {
+    const byte_update_exprt update = make_byte_update(
+      u, from_integer(pointer_bytes - 1, c_index_type()), true_c_bool);
+    const member_exprt read{
+      member_exprt{update, "s", handle}, "p", int_pointer};
+    REQUIRE(simplify_expr(read, empty_namespace) == read);
+  }
+
+  SECTION("a member in the last byte of an update is kept")
+  {
+    // struct { bv[4] a; bv[4] b; } t; the value fills the low nibble of byte
+    // 0 only, but lower_byte_update writes all of byte 0
+    const bv_typet nibble{4};
+    const symbol_exprt t{"t", struct_typet{{{"a", nibble}, {"b", nibble}}}};
+    const byte_update_exprt update{
+      ID_byte_update_little_endian,
+      t,
+      from_integer(0, c_index_type()),
+      from_integer(15, unsignedbv_typet{4}),
+      config.ansi_c.char_width};
+    const member_exprt b{update, "b", nibble};
+    REQUIRE(simplify_expr(b, empty_namespace) == b);
+  }
+
+  SECTION("an update at a non-constant offset is kept")
+  {
+    const byte_update_exprt update =
+      make_byte_update(u, symbol_exprt{"offset", c_index_type()}, true_c_bool);
+    const member_exprt read{
+      member_exprt{update, "s", handle}, "p", int_pointer};
+    REQUIRE(simplify_expr(read, empty_namespace) == read);
+  }
+
+  SECTION("bit-field and Boolean members are kept")
+  {
+    // union { struct { int *p; unsigned char f : 8; __CPROVER_bool c; } s; }
+    const c_bit_field_typet f_type{unsigned_char_type(), 8};
+    const struct_typet flags{
+      {{"p", int_pointer}, {"f", f_type}, {"c", bool_typet{}}}};
+    const symbol_exprt v{"v", union_typet{{{"s", flags}}}};
+    // writes the bytes of p only
+    const byte_update_exprt update = make_byte_update(
+      v, from_integer(0, c_index_type()), symbol_exprt{"q", int_pointer});
+    const member_exprt update_s{update, "s", flags};
+    const member_exprt f{update_s, "f", f_type};
+    REQUIRE(simplify_expr(f, empty_namespace) == f);
+    const member_exprt c{update_s, "c", bool_typet{}};
+    REQUIRE(simplify_expr(c, empty_namespace) == c);
+  }
+
+  SECTION("tags are looked up in the namespace")
+  {
+    symbol_tablet symbol_table;
+    symbol_table.add(type_symbolt{"tag-handle", handle, ID_C});
+    const struct_tag_typet handle_tag{"tag-handle"};
+    symbol_table.add(
+      type_symbolt{"tag-storage", union_typet{{{"s", handle_tag}}}, ID_C});
+    const namespacet ns{symbol_table};
+    const symbol_exprt tagged_u{"u", union_tag_typet{"tag-storage"}};
+    const byte_update_exprt update = make_byte_update(
+      tagged_u, from_integer(pointer_bytes, c_index_type()), true_c_bool);
+    const member_exprt read{
+      member_exprt{update, "s", handle_tag}, "p", int_pointer};
+    REQUIRE(
+      simplify_expr(read, ns) ==
+      member_exprt{member_exprt{tagged_u, "s", handle_tag}, "p", int_pointer});
+  }
+}
