@@ -1,0 +1,17 @@
+CORE
+nested-loops.c
+2
+^EXIT=0$
+^SIGNAL=0$
+^Instrumenting k-induction for k=2, base case$
+^Instrumenting k-induction for k=2, step case$
+^file nested-loops.c line 7 function main: k-induction: this loop contains nested loops, which are not instrumented; the analysis of the instrumented program has to unwind them$
+^## Base case passes$
+^## Step case passes$
+--
+^warning: ignoring
+--
+The step case used to crash: processing one loop erased instructions that the
+natural-loops analysis of the other loop still referred to. Only the outer loop
+is instrumented now; the inner loop is copied with it, and cbmc unwinds the
+copies because their bound is constant.

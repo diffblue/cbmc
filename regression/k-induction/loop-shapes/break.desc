@@ -1,0 +1,15 @@
+CORE
+break.c
+4
+^EXIT=0$
+^SIGNAL=0$
+^## Base case fails$
+^## Step case fails$
+--
+^warning: ignoring
+--
+The exit assumption used to be placed at the loop exit, where it also
+constrained the break path, and the step case removed all copies of a loop
+without assertions, keeping only that assumption. Both cases passed. The
+assumption is now only on the path that falls through after the last copy, and
+the step case removes at most the first copy.

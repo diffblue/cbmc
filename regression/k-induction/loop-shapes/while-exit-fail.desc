@@ -1,0 +1,16 @@
+CORE
+while-exit-fail.c
+2
+^EXIT=0$
+^SIGNAL=0$
+^Instrumenting k-induction for k=2, base case$
+^Instrumenting k-induction for k=2, step case$
+^## Base case fails$
+^## Step case fails$
+--
+^warning: ignoring
+--
+Polarity of the exit assumption. Assuming the loop condition i < 2 instead of
+its negation, or assuming false, prunes the state i == 2 and makes the base
+case pass. This already passed before the nested-loop fixes; it guards against
+an inverted exit assumption, which an earlier revision of the fix had.

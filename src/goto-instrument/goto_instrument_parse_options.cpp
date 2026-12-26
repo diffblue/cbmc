@@ -1729,7 +1729,7 @@ void goto_instrument_parse_optionst::instrument_goto_program()
     log.status() << "Instrumenting k-induction for k=" << k << ", "
                  << (base_case ? "base case" : "step case") << messaget::eom;
 
-    k_induction(goto_model, base_case, step_case, k);
+    k_induction(goto_model, base_case, step_case, k, ui_message_handler);
   }
 
   if(cmdline.isset("function-enter"))

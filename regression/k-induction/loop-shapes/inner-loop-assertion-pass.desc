@@ -1,0 +1,12 @@
+CORE
+inner-loop-assertion-pass.c
+1
+^EXIT=0$
+^SIGNAL=0$
+^## Base case passes$
+^## Step case passes$
+--
+^warning: ignoring
+--
+Like inner-loop-assertion-fail.desc, but with a valid assertion, which the
+step case proves without having to bound the nested loop on the command line.
