@@ -51,6 +51,69 @@ SCENARIO("boolbvt", "[core][solvers][flattening][boolbvt]")
   }
 }
 
+SCENARIO("boolbvt equality propagation", "[core][solvers][flattening][boolbvt]")
+{
+  console_message_handlert message_handler;
+  message_handler.set_verbosity(0);
+
+  unsignedbv_typet u32(32);
+  symbol_exprt a("a", u32), b("b", u32), x("x", u32), y("y", u32);
+  const equal_exprt x_def(x, plus_exprt(a, b));
+  const equal_exprt y_def(y, x);
+
+  GIVEN("Bit-vector equalities in a conjunction")
+  {
+    satcheckt satcheck1(message_handler);
+    boolbvt boolbv1(empty_namespace, satcheck1, message_handler);
+    boolbv1.set_to_true(x_def);
+    boolbv1.set_to_true(y_def);
+
+    satcheckt satcheck2(message_handler);
+    boolbvt boolbv2(empty_namespace, satcheck2, message_handler);
+    boolbv2.set_to_true(and_exprt(x_def, y_def));
+
+    THEN("the defined symbols do not get new variables")
+    {
+      REQUIRE(satcheck2.no_variables() == satcheck1.no_variables());
+    }
+  }
+
+  GIVEN("A model of a conjunction of bit-vector equalities")
+  {
+    satcheckt satcheck(message_handler);
+    boolbvt boolbv(empty_namespace, satcheck, message_handler);
+    boolbv.set_to_true(and_exprt(exprt::operandst{
+      equal_exprt(a, from_integer(1, u32)),
+      equal_exprt(b, from_integer(2, u32)),
+      x_def,
+      y_def}));
+
+    REQUIRE(boolbv() == decision_proceduret::resultt::D_SATISFIABLE);
+
+    THEN("the defined symbols have the expected values")
+    {
+      REQUIRE(boolbv.get(x) == from_integer(3, u32));
+      REQUIRE(boolbv.get(y) == from_integer(3, u32));
+    }
+  }
+
+  GIVEN("A bit-vector equality in a child context")
+  {
+    satcheck_no_simplifiert satcheck(message_handler);
+    boolbvt boolbv(empty_namespace, satcheck, message_handler);
+    boolbv.push();
+    boolbv.set_to_true(equal_exprt(x, from_integer(5, u32)));
+    REQUIRE(boolbv() == decision_proceduret::resultt::D_SATISFIABLE);
+    boolbv.pop();
+
+    THEN("the equality does not hold after leaving the context")
+    {
+      boolbv.set_to_true(equal_exprt(x, from_integer(6, u32)));
+      REQUIRE(boolbv() == decision_proceduret::resultt::D_SATISFIABLE);
+    }
+  }
+}
+
 SCENARIO("boolbvt floor_mod", "[core][solvers][flattening][boolbvt]")
 {
   console_message_handlert message_handler;

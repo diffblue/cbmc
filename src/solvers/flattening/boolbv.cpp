@@ -523,14 +523,12 @@ bool boolbvt::boolbv_set_equality_to_true(const equal_exprt &expr)
   return true;
 }
 
-void boolbvt::set_to(const exprt &expr, bool value)
+bool boolbvt::set_equality_to_true(const equal_exprt &expr)
 {
-  PRECONDITION(expr.is_boolean());
-
-  const auto equal_expr = expr_try_dynamic_cast<equal_exprt>(expr);
-  if(value && equal_expr && !boolbv_set_equality_to_true(*equal_expr))
-    return;
-  SUB::set_to(expr, value);
+  if(expr.lhs().is_boolean())
+    return SUB::set_equality_to_true(expr);
+  else
+    return boolbv_set_equality_to_true(expr);
 }
 
 bool boolbvt::is_unbounded_array(const typet &type) const
