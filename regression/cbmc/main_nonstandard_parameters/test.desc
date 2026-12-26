@@ -1,0 +1,15 @@
+CORE
+main.c
+
+^file main\.c line 10: 'main' with signature 'signed int \(signed int argc, char \*\*argv, char \*\*envp, struct foo \*extra\)' found, which is not one of:$
+^using nondeterministic values for parameter 'extra'$
+^\[main\.assertion\.1\] line 12 assertion argv\[argc\] == 0: SUCCESS$
+^\[main\.assertion\.2\] line 13 assertion envp != 0: SUCCESS$
+^\[main\.assertion\.3\] line 14 assertion extra == 0: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+--
+The first three parameters of main receive argc, argv and envp, the fourth
+receives a nondeterministic value.
