@@ -2254,6 +2254,15 @@ double exp(double x)
   // an upper bound and 90253 a lower bound, and we pick a value in between.
   int32_t lower = exp_a_x - 90253;
   int32_t upper = exp_a_x + 1;
+  // The approximation holds for the encodings of normal numbers. Keep the
+  // result a non-negative number: below the least normal one, the integer
+  // can be negative, and above the largest finite one, it can encode a NaN.
+  if(lower < 0)
+    lower = 0;
+  if(upper < 0)
+    upper = 0;
+  else if(upper > 0x7FF00000)
+    upper = 0x7FF00000;
   int32_t result = __VERIFIER_nondet_int32_t();
   __CPROVER_assume(result >= lower);
   __CPROVER_assume(result <= upper);
@@ -2328,6 +2337,15 @@ float expf(float x)
   // of Schraudolph's paper
   int32_t lower = exp_a_x - 722019;
   int32_t upper = exp_a_x + 1;
+  // The approximation holds for the encodings of normal numbers. Keep the
+  // result a non-negative number: below the least normal one, the integer
+  // can be negative, and above the largest finite one, it can encode a NaN.
+  if(lower < 0)
+    lower = 0;
+  if(upper < 0)
+    upper = 0;
+  else if(upper > 0x7F800000)
+    upper = 0x7F800000;
   int32_t result = __VERIFIER_nondet_int32_t();
   __CPROVER_assume(result >= lower);
   __CPROVER_assume(result <= upper);
@@ -2406,6 +2424,15 @@ long double expl(long double x)
   // of Schraudolph's paper
   int32_t lower = exp_a_x - 5641;
   int32_t upper = exp_a_x + 1;
+  // The approximation holds for the encodings of normal numbers. Keep the
+  // result a non-negative number: below the least normal one, the integer
+  // can be negative, and above the largest finite one, it can encode a NaN.
+  if(lower < 0)
+    lower = 0;
+  if(upper < 0)
+    upper = 0;
+  else if(upper > 0x7FFF0000)
+    upper = 0x7FFF0000;
   int32_t result = __VERIFIER_nondet_int32_t();
   __CPROVER_assume(result >= lower);
   __CPROVER_assume(result <= upper);
@@ -3097,6 +3124,10 @@ double __builtin_inf(void);
 
 double pow(double x, double y)
 {
+  // whether y is an odd integer, without fmod: y / 2 is exact
+  const int y_odd = __CPROVER_isfinited(y) &&
+                    __CPROVER_round_to_integrald(y, 3) == y &&
+                    __CPROVER_round_to_integrald(y / 2, 3) != y / 2;
   // see man pow (https://linux.die.net/man/3/pow)
   if(
     __CPROVER_isfinited(x) && __CPROVER_signd(x) && __CPROVER_isfinited(y) &&
@@ -3115,7 +3146,7 @@ double pow(double x, double y)
     return 1.0;
   else if(fpclassify(x) == FP_ZERO && !__CPROVER_signd(y))
   {
-    if(nearbyint(y) == y && fabs(fmod(y, 2.0)) == 1.0)
+    if(y_odd)
       return x;
     else
       return +0.0;
@@ -3144,14 +3175,14 @@ double pow(double x, double y)
   {
     if(__CPROVER_signd(y))
     {
-      if(nearbyint(y) == y && fabs(fmod(y, 2.0)) == 1.0)
+      if(y_odd)
         return -0.0;
       else
         return +0.0;
     }
     else
     {
-      if(nearbyint(y) == y && fabs(fmod(y, 2.0)) == 1.0)
+      if(y_odd)
         return -__builtin_inf();
       else
         return __builtin_inf();
@@ -3169,7 +3200,7 @@ double pow(double x, double y)
     errno = ERANGE;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-overflow"
-    if(__CPROVER_signd(x) && nearbyint(y) == y && fabs(fmod(y, 2.0)) == 1.0)
+    if(__CPROVER_signd(x) && y_odd)
       return -HUGE_VAL;
     else
       return HUGE_VAL;
@@ -3194,7 +3225,8 @@ double pow(double x, double y)
   {
     double d;
     int32_t i[2];
-  } u = {x};
+  } u = {fabs(x)};
+  const int negative = __CPROVER_signd(x) && y_odd;
   int32_t bias = (1 << 20) * ((1 << 10) - 1);
   int32_t exp_c = __VERIFIER_nondet_int32_t();
   __CPROVER_assume(exp_c >= -90253 && exp_c <= 1);
@@ -3211,17 +3243,27 @@ double pow(double x, double y)
     errno = ERANGE;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-overflow"
-    return y > 0.0 ? HUGE_VAL : 0.0;
+    return mult_result > 0 ? (negative ? -HUGE_VAL : HUGE_VAL)
+                           : (negative ? -0.0 : 0.0);
 #pragma CPROVER check pop
   }
+  int32_t result = (int32_t)mult_result + (bias + exp_c);
+  // The approximation holds for the encodings of normal numbers. Keep the
+  // result a non-negative number: below the least normal one, the integer
+  // can be negative, and above the largest finite one, it can encode a NaN.
+  if(result < 0)
+    result = 0;
+  else if(result > 0x7FF00000)
+    result = 0x7FF00000;
 #if !defined(__BYTE_ORDER__) || __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
-  u.i[1] = (int32_t)mult_result + (bias + exp_c);
+  u.i[1] = result;
   u.i[0] = 0;
 #else
-  u.i[0] = (int32_t)mult_result + (bias + exp_c);
+  u.i[0] = result;
   u.i[1] = 0;
 #endif
-  return u.d;
+  // the sign of a negative x raised to an odd integer
+  return negative ? -u.d : u.d;
 }
 
 /* FUNCTION: powf */
@@ -3247,6 +3289,10 @@ float __builtin_inff(void);
 
 float powf(float x, float y)
 {
+  // whether y is an odd integer, without fmod: y / 2 is exact
+  const int y_odd = __CPROVER_isfinitef(y) &&
+                    __CPROVER_round_to_integralf(y, 3) == y &&
+                    __CPROVER_round_to_integralf(y / 2, 3) != y / 2;
   // see man pow (https://linux.die.net/man/3/pow)
   if(
     __CPROVER_isfinitef(x) && __CPROVER_signf(x) && __CPROVER_isfinitef(y) &&
@@ -3265,7 +3311,7 @@ float powf(float x, float y)
     return 1.0f;
   else if(fpclassify(x) == FP_ZERO && !__CPROVER_signf(y))
   {
-    if(nearbyintf(y) == y && fabsf(fmodf(y, 2.0f)) == 1.0f)
+    if(y_odd)
       return x;
     else
       return +0.0f;
@@ -3294,14 +3340,14 @@ float powf(float x, float y)
   {
     if(__CPROVER_signf(y))
     {
-      if(nearbyintf(y) == y && fabsf(fmodf(y, 2.0f)) == 1.0f)
+      if(y_odd)
         return -0.0f;
       else
         return +0.0f;
     }
     else
     {
-      if(nearbyintf(y) == y && fabsf(fmodf(y, 2.0f)) == 1.0f)
+      if(y_odd)
         return -__builtin_inff();
       else
         return __builtin_inff();
@@ -3319,8 +3365,7 @@ float powf(float x, float y)
     errno = ERANGE;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-overflow"
-    if(
-      __CPROVER_signf(x) && nearbyintf(y) == y && fabsf(fmodf(y, 2.0f)) == 1.0f)
+    if(__CPROVER_signf(x) && y_odd)
     {
       return -HUGE_VALF;
     }
@@ -3346,7 +3391,8 @@ float powf(float x, float y)
   {
     float f;
     int32_t i;
-  } u = {x};
+  } u = {fabsf(x)};
+  const int negative = __CPROVER_signf(x) && y_odd;
   int32_t bias = (1 << 23) * ((1 << 7) - 1);
   int32_t exp_c = __VERIFIER_nondet_int32_t();
   __CPROVER_assume(exp_c >= -722019 && exp_c <= 1);
@@ -3359,11 +3405,21 @@ float powf(float x, float y)
     errno = ERANGE;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-overflow"
-    return y > 0.0f ? HUGE_VALF : 0.0f;
+    return mult_result > 0 ? (negative ? -HUGE_VALF : HUGE_VALF)
+                           : (negative ? -0.0f : 0.0f);
 #pragma CPROVER check pop
   }
-  u.i = (int32_t)mult_result + (bias + exp_c);
-  return u.f;
+  int32_t result = (int32_t)mult_result + (bias + exp_c);
+  // The approximation holds for the encodings of normal numbers. Keep the
+  // result a non-negative number: below the least normal one, the integer
+  // can be negative, and above the largest finite one, it can encode a NaN.
+  if(result < 0)
+    result = 0;
+  else if(result > 0x7F800000)
+    result = 0x7F800000;
+  u.i = result;
+  // the sign of a negative x raised to an odd integer
+  return negative ? -u.f : u.f;
 }
 
 /* FUNCTION: powl */
@@ -3394,6 +3450,10 @@ long double __builtin_infl(void);
 
 long double powl(long double x, long double y)
 {
+  // whether y is an odd integer, without fmod: y / 2 is exact
+  const int y_odd = __CPROVER_isfiniteld(y) &&
+                    __CPROVER_round_to_integralld(y, 3) == y &&
+                    __CPROVER_round_to_integralld(y / 2, 3) != y / 2;
   // see man pow (https://linux.die.net/man/3/pow)
   if(
     __CPROVER_isfiniteld(x) && __CPROVER_signld(x) && __CPROVER_isfiniteld(y) &&
@@ -3412,7 +3472,7 @@ long double powl(long double x, long double y)
     return 1.0l;
   else if(fpclassify(x) == FP_ZERO && !__CPROVER_signld(y))
   {
-    if(nearbyintl(y) == y && fabsl(fmodl(y, 2.0l)) == 1.0l)
+    if(y_odd)
       return x;
     else
       return +0.0l;
@@ -3441,14 +3501,14 @@ long double powl(long double x, long double y)
   {
     if(__CPROVER_signld(y))
     {
-      if(nearbyintl(y) == y && fabsl(fmodl(y, 2.0l)) == 1.0l)
+      if(y_odd)
         return -0.0l;
       else
         return +0.0l;
     }
     else
     {
-      if(nearbyintl(y) == y && fabsl(fmodl(y, 2.0l)) == 1.0l)
+      if(y_odd)
         return -__builtin_infl();
       else
         return __builtin_infl();
@@ -3466,9 +3526,7 @@ long double powl(long double x, long double y)
     errno = ERANGE;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-overflow"
-    if(
-      __CPROVER_signld(x) && nearbyintl(y) == y &&
-      fabsl(fmodl(y, 2.0l)) == 1.0l)
+    if(__CPROVER_signld(x) && y_odd)
     {
       return -HUGE_VALL;
     }
@@ -3486,6 +3544,7 @@ long double powl(long double x, long double y)
 #if LDBL_MAX_EXP == DBL_MAX_EXP
   return pow(x, y);
 #else
+  const int negative = __CPROVER_signld(x) && y_odd;
 #  ifndef _MSC_VER
   _Static_assert
 #  else
@@ -3497,7 +3556,7 @@ long double powl(long double x, long double y)
   {
     long double l;
     int32_t i[sizeof(long double) / sizeof(int32_t)];
-  } u = {x};
+  } u = {fabsl(x)};
 #  if !defined(__BYTE_ORDER__) || __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
   int32_t exponent = u.i[sizeof(long double) / sizeof(int32_t) - 1];
 #  else
@@ -3515,17 +3574,26 @@ long double powl(long double x, long double y)
     errno = ERANGE;
 #  pragma CPROVER check push
 #  pragma CPROVER check disable "float-overflow"
-    return y > 0.0l ? HUGE_VALL : 0.0l;
+    return mult_result > 0 ? (negative ? -HUGE_VALL : HUGE_VALL)
+                           : (negative ? -0.0l : 0.0l);
 #  pragma CPROVER check pop
   }
   int32_t result = (int32_t)mult_result + (bias + exp_c);
+  // The approximation holds for the encodings of normal numbers. Keep the
+  // result a non-negative number: below the least normal one, the integer
+  // can be negative, and above the largest finite one, it can encode a NaN.
+  if(result < 0)
+    result = 0;
+  else if(result > 0x7FFF0000)
+    result = 0x7FFF0000;
   union U result_u = {.i = {0}};
 #  if !defined(__BYTE_ORDER__) || __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
   result_u.i[sizeof(long double) / sizeof(int32_t) - 1] = result;
 #  else
   result_u.i[0] = result;
 #  endif
-  return result_u.l;
+  // the sign of a negative x raised to an odd integer
+  return negative ? -result_u.l : result_u.l;
 #endif
 }
 
@@ -3637,6 +3705,7 @@ double __builtin_inf(void);
 
 double __builtin_powi(double x, int y)
 {
+  const int y_odd = y % 2 != 0;
   // see man pow (https://linux.die.net/man/3/pow), specialized for y being an
   // integer
   if(x == 1.0)
@@ -3645,7 +3714,7 @@ double __builtin_powi(double x, int y)
     return 1.0;
   else if(fpclassify(x) == FP_ZERO && y > 0)
   {
-    if(y % 2 == 1)
+    if(y_odd)
       return x;
     else
       return +0.0;
@@ -3654,14 +3723,14 @@ double __builtin_powi(double x, int y)
   {
     if(y < 0)
     {
-      if(-y % 2 == 1)
+      if(y_odd)
         return -0.0;
       else
         return +0.0;
     }
     else
     {
-      if(y % 2 == 1)
+      if(y_odd)
         return -__builtin_inf();
       else
         return __builtin_inf();
@@ -3679,7 +3748,7 @@ double __builtin_powi(double x, int y)
     errno = ERANGE;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-overflow"
-    if(__CPROVER_signd(x) && -y % 2 == 1)
+    if(__CPROVER_signd(x) && y_odd)
       return -HUGE_VAL;
     else
       return HUGE_VAL;
@@ -3704,7 +3773,8 @@ double __builtin_powi(double x, int y)
   {
     double d;
     int32_t i[2];
-  } u = {x};
+  } u = {fabs(x)};
+  const int negative = __CPROVER_signd(x) && y_odd;
   int32_t bias = (1 << 20) * ((1 << 10) - 1);
   int32_t exp_c = __VERIFIER_nondet_int32_t();
   __CPROVER_assume(exp_c >= -90253 && exp_c <= 1);
@@ -3721,17 +3791,27 @@ double __builtin_powi(double x, int y)
     errno = ERANGE;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-overflow"
-    return y > 0 ? HUGE_VAL : 0.0;
+    return mult_result > 0 ? (negative ? -HUGE_VAL : HUGE_VAL)
+                           : (negative ? -0.0 : 0.0);
 #pragma CPROVER check pop
   }
+  int32_t result = (int32_t)mult_result + (bias + exp_c);
+  // The approximation holds for the encodings of normal numbers. Keep the
+  // result a non-negative number: below the least normal one, the integer
+  // can be negative, and above the largest finite one, it can encode a NaN.
+  if(result < 0)
+    result = 0;
+  else if(result > 0x7FF00000)
+    result = 0x7FF00000;
 #if !defined(__BYTE_ORDER__) || __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
-  u.i[1] = (int32_t)mult_result + (bias + exp_c);
+  u.i[1] = result;
   u.i[0] = 0;
 #else
-  u.i[0] = (int32_t)mult_result + (bias + exp_c);
+  u.i[0] = result;
   u.i[1] = 0;
 #endif
-  return u.d;
+  // the sign of a negative x raised to an odd integer
+  return negative ? -u.d : u.d;
 }
 
 /* FUNCTION: __builtin_powif */
@@ -3757,6 +3837,7 @@ float __builtin_inff(void);
 
 float __builtin_powif(float x, int y)
 {
+  const int y_odd = y % 2 != 0;
   // see man pow (https://linux.die.net/man/3/pow), specialized for y being an
   // integer
   if(x == 1.0f)
@@ -3765,7 +3846,7 @@ float __builtin_powif(float x, int y)
     return 1.0f;
   else if(fpclassify(x) == FP_ZERO && y > 0)
   {
-    if(y % 2 == 1)
+    if(y_odd)
       return x;
     else
       return +0.0f;
@@ -3774,14 +3855,14 @@ float __builtin_powif(float x, int y)
   {
     if(y < 0)
     {
-      if(-y % 2 == 1)
+      if(y_odd)
         return -0.0f;
       else
         return +0.0f;
     }
     else
     {
-      if(y % 2 == 1)
+      if(y_odd)
         return -__builtin_inff();
       else
         return __builtin_inff();
@@ -3799,7 +3880,7 @@ float __builtin_powif(float x, int y)
     errno = ERANGE;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-overflow"
-    if(__CPROVER_signf(x) && -y % 2 == 1)
+    if(__CPROVER_signf(x) && y_odd)
     {
       return -HUGE_VALF;
     }
@@ -3825,7 +3906,8 @@ float __builtin_powif(float x, int y)
   {
     float f;
     int32_t i;
-  } u = {x};
+  } u = {fabsf(x)};
+  const int negative = __CPROVER_signf(x) && y_odd;
   int32_t bias = (1 << 23) * ((1 << 7) - 1);
   int32_t exp_c = __VERIFIER_nondet_int32_t();
   __CPROVER_assume(exp_c >= -722019 && exp_c <= 1);
@@ -3838,11 +3920,21 @@ float __builtin_powif(float x, int y)
     errno = ERANGE;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-overflow"
-    return y > 0 ? HUGE_VALF : 0.0f;
+    return mult_result > 0 ? (negative ? -HUGE_VALF : HUGE_VALF)
+                           : (negative ? -0.0f : 0.0f);
 #pragma CPROVER check pop
   }
-  u.i = (int32_t)mult_result + (bias + exp_c);
-  return u.f;
+  int32_t result = (int32_t)mult_result + (bias + exp_c);
+  // The approximation holds for the encodings of normal numbers. Keep the
+  // result a non-negative number: below the least normal one, the integer
+  // can be negative, and above the largest finite one, it can encode a NaN.
+  if(result < 0)
+    result = 0;
+  else if(result > 0x7F800000)
+    result = 0x7F800000;
+  u.i = result;
+  // the sign of a negative x raised to an odd integer
+  return negative ? -u.f : u.f;
 }
 
 /* FUNCTION: __builtin_powil */
@@ -3874,6 +3966,7 @@ double __builtin_powi(double, int);
 
 long double __builtin_powil(long double x, int y)
 {
+  const int y_odd = y % 2 != 0;
   // see man pow (https://linux.die.net/man/3/pow), specialized for y being an
   // integer
   if(x == 1.0l)
@@ -3882,7 +3975,7 @@ long double __builtin_powil(long double x, int y)
     return 1.0l;
   else if(fpclassify(x) == FP_ZERO && y > 0)
   {
-    if(y % 2 == 1)
+    if(y_odd)
       return x;
     else
       return +0.0l;
@@ -3891,14 +3984,14 @@ long double __builtin_powil(long double x, int y)
   {
     if(y < 0)
     {
-      if(-y % 2 == 1)
+      if(y_odd)
         return -0.0l;
       else
         return +0.0l;
     }
     else
     {
-      if(y % 2 == 1)
+      if(y_odd)
         return -__builtin_infl();
       else
         return __builtin_infl();
@@ -3916,7 +4009,7 @@ long double __builtin_powil(long double x, int y)
     errno = ERANGE;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-overflow"
-    if(__CPROVER_signld(x) && -y % 2 == 1)
+    if(__CPROVER_signld(x) && y_odd)
     {
       return -HUGE_VALL;
     }
@@ -3934,6 +4027,7 @@ long double __builtin_powil(long double x, int y)
 #if LDBL_MAX_EXP == DBL_MAX_EXP
   return __builtin_powi(x, y);
 #else
+  const int negative = __CPROVER_signld(x) && y_odd;
 #  ifndef _MSC_VER
   _Static_assert
 #  else
@@ -3945,7 +4039,7 @@ long double __builtin_powil(long double x, int y)
   {
     long double l;
     int32_t i[sizeof(long double) / sizeof(int32_t)];
-  } u = {x};
+  } u = {fabsl(x)};
 #  if !defined(__BYTE_ORDER__) || __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
   int32_t exponent = u.i[sizeof(long double) / sizeof(int32_t) - 1];
 #  else
@@ -3964,16 +4058,25 @@ long double __builtin_powil(long double x, int y)
     errno = ERANGE;
 #  pragma CPROVER check push
 #  pragma CPROVER check disable "float-overflow"
-    return y > 0 ? HUGE_VALL : 0.0l;
+    return mult_result > 0 ? (negative ? -HUGE_VALL : HUGE_VALL)
+                           : (negative ? -0.0l : 0.0l);
 #  pragma CPROVER check pop
   }
   int32_t result = (int32_t)mult_result + (bias + exp_c);
+  // The approximation holds for the encodings of normal numbers. Keep the
+  // result a non-negative number: below the least normal one, the integer
+  // can be negative, and above the largest finite one, it can encode a NaN.
+  if(result < 0)
+    result = 0;
+  else if(result > 0x7FFF0000)
+    result = 0x7FFF0000;
   union U result_u = {.i = {0}};
 #  if !defined(__BYTE_ORDER__) || __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
   result_u.i[sizeof(long double) / sizeof(int32_t) - 1] = result;
 #  else
   result_u.i[0] = result;
 #  endif
-  return result_u.l;
+  // the sign of a negative x raised to an odd integer
+  return negative ? -result_u.l : result_u.l;
 #endif
 }
