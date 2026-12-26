@@ -1,0 +1,12 @@
+CORE gcc-only
+float_count.c
+
+^EXIT=6$
+^SIGNAL=0$
+^file float_count.c line \d+ function main: operator 'shr' not defined for types '.*' and 'double'$
+^CONVERSION ERROR$
+--
+^warning: ignoring
+Invariant check failed
+--
+As in GCC and Clang, the shift count of a vector must be an integer.

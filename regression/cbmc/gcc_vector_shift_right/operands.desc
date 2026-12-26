@@ -1,0 +1,13 @@
+CORE
+operands.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+As in GCC and Clang, the shift counts of a vector may be a vector whose
+elements differ in their signedness, and a scalar may be shifted by a vector,
+which converts the scalar to a vector with the scalar in each element. The
+expected values are those of GCC and Clang on x86-64 and GCC on 32-bit Arm.
