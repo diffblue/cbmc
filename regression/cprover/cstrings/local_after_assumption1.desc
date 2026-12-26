@@ -1,0 +1,15 @@
+CORE
+local_after_assumption1.c
+
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.pointer\.1\] line \d+ pointer input \+ .*0 safe: SUCCESS$
+^\[main\.pointer\.2\] line \d+ pointer input \+ .*0 safe: SUCCESS$
+^\[main\.assertion\.1\] line \d+ property 1: SUCCESS$
+^\[main\.assertion\.2\] line \d+ property 2: SUCCESS$
+--
+^\[main\.pointer\.\d+\] .*: REFUTED$
+--
+The local `data` enters scope after the assumption about `input`.  A pointer
+that was valid before a variable enters scope cannot point to that variable,
+so the reads of `input` after the declaration are safe.
