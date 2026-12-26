@@ -1,0 +1,16 @@
+KNOWNBUG
+local_after_assumption1.c
+
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.pointer\.1\] line \d+ pointer input \+ .*i safe: SUCCESS$
+^\[main\.pointer\.2\] line \d+ pointer input \+ .*i safe: SUCCESS$
+--
+^\[main\.pointer\.\d+\] .*: REFUTED$
+--
+The local `data` enters scope after the assumption about `input`.  The
+solver does not know that a pointer that was valid before a variable
+enters scope cannot point to that variable, so the writes to `data` may
+change `input`, and the reads of `input` are refuted spuriously.  With the
+declaration of `data` before the assumption, the properties are DROPPED
+instead (see scan_to_terminator1).
