@@ -311,6 +311,49 @@ TEST_CASE("smt2_convt range encoding", "[core][solvers][smt2]")
 }
 
 TEST_CASE(
+  "smt2_convt range arithmetic with a negative lower bound",
+  "[core][solvers][smt2]")
+{
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
+  null_message_handlert message_handler;
+  smt2_dect smt2_dec(
+    ns,
+    "unit test",
+    "",
+    "QF_AUFBV",
+    smt2_dect::solvert::Z3,
+    "",
+    message_handler);
+
+  // The offset -5 of the range must not be emitted as (_ bv-5 4).
+  const integer_range_typet range_type{-5, 5};
+  const symbol_exprt a{"a", range_type};
+  const symbol_exprt b{"b", range_type};
+  smt2_dec << equal_exprt{a, from_integer(-3, range_type)};
+  smt2_dec << equal_exprt{b, from_integer(2, range_type)};
+
+  SECTION("plus")
+  {
+    smt2_dec << notequal_exprt{plus_exprt{a, b}, from_integer(-1, range_type)};
+    REQUIRE(smt2_dec() == decision_proceduret::resultt::D_UNSATISFIABLE);
+  }
+
+  SECTION("minus")
+  {
+    smt2_dec << notequal_exprt{minus_exprt{a, b}, from_integer(-5, range_type)};
+    REQUIRE(smt2_dec() == decision_proceduret::resultt::D_UNSATISFIABLE);
+  }
+
+  SECTION("unary minus")
+  {
+    smt2_dec << notequal_exprt{
+      unary_minus_exprt{a}, from_integer(3, range_type)};
+    REQUIRE(smt2_dec() == decision_proceduret::resultt::D_UNSATISFIABLE);
+  }
+}
+
+TEST_CASE(
   "smt2_convt::flatten2bv FPA-encoded float constant",
   "[core][solvers][smt2]")
 {
