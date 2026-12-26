@@ -503,6 +503,8 @@ int goto_instrument_parse_optionst::doit()
     if(cmdline.isset("show-intervals"))
     {
       do_indirect_call_and_rtti_removal();
+      do_remove_returns();
+      parameter_assignments(goto_model);
 
       // recalculate numbers, etc.
       goto_model.goto_functions.update();
@@ -1701,6 +1703,15 @@ void goto_instrument_parse_optionst::instrument_goto_program()
 
   if(cmdline.isset("interval-analysis"))
   {
+    do_indirect_call_and_rtti_removal();
+    do_remove_returns();
+    // Do not run parameter_assignments() here, unlike --show-intervals: the
+    // assignments it inserts before each call become part of the output, and
+    // for a recursive call in f they overwrite f's own parameters.
+
+    // recalculate numbers, etc.
+    goto_model.goto_functions.update();
+
     log.status() << "Interval analysis" << messaget::eom;
     interval_analysis(goto_model);
   }

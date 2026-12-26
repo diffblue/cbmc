@@ -1,0 +1,16 @@
+CORE
+main.c
+--show-intervals
+^EXIT=0$
+^SIGNAL=0$
+^Interval Analysis$
+^0 <= main::1::x <= 0$
+^\s+ASSIGN main#return_value := main::1::x$
+--
+^warning: ignoring
+--
+Guards against the "SET_RETURN_VALUE must be removed before analysis"
+invariant failure: --show-intervals ran the interval analysis without
+removing returns. The ASSIGN to main#return_value shows that returns are now
+removed. The interval of x comes from the constant assignment alone; the
+test checks neither branch nor arithmetic precision.

@@ -1,0 +1,13 @@
+CORE
+parameter.c
+--show-intervals
+^EXIT=0$
+^SIGNAL=0$
+^\s+ASSIGN f::a := 3$
+^3 <= f::a <= 3$
+--
+^warning: ignoring
+--
+With --show-intervals, parameter_assignments() assigns the argument 3 to
+f::a before the call, so the analysis knows the value of f's parameter.
+Without it, f::a is unconstrained and no interval is printed for it.
