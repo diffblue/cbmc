@@ -1,0 +1,17 @@
+CORE
+trace.c
+--trace
+^\[main\.assertion\.1\] line 6 assertion havoc_slice W_OK.*: FAILURE$
+^\[main\.assertion\.2\] line 9 assertion havoc_slice W_OK.*: FAILURE$
+^Trace for main\.assertion\.2:$
+^  byte_extract_(little|big)_endian\(invalid_object, .*\)=
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Building the trace with the incremental SMT2 back-end used to abort with
+"Reached unimplemented Generation of SMT formula for type: empty". The full
+main.c is not used here: with --trace it hits an unrelated failure in
+lower_byte_operators with the incremental SMT2 back-end.

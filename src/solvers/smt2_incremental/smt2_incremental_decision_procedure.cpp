@@ -6,6 +6,7 @@
 #include <util/bitvector_expr.h>
 #include <util/byte_operators.h>
 #include <util/c_types.h>
+#include <util/pointer_offset_size.h>
 #include <util/range.h>
 #include <util/simplify_expr.h>
 #include <util/std_expr.h>
@@ -72,7 +73,8 @@ get_problem_messages(const smt_responset &response)
 ///   returned by this`gather_dependent_expressions` function.
 /// \details `symbol_exprt`, `array_exprt` and `nondet_symbol_exprt` add
 ///   dependant expressions.
-static std::vector<exprt> gather_dependent_expressions(const exprt &root_expr)
+static std::vector<exprt>
+gather_dependent_expressions(const exprt &root_expr, const namespacet &ns)
 {
   std::vector<exprt> dependent_expressions;
 
@@ -90,7 +92,13 @@ static std::vector<exprt> gather_dependent_expressions(const exprt &root_expr)
       can_cast_expr<nondet_symbol_exprt>(expr_node) ||
       can_cast_expr<string_constantt>(expr_node))
     {
-      dependent_expressions.push_back(expr_node);
+      // Skip zero-width-typed leaves: they have no SMT representation
+      // (convert_type_to_smt_sort would hit UNIMPLEMENTED_FEATURE on
+      // empty_typet) and are never declared. Equalities over such leaves
+      // are converted to `true` by convert_expr_to_smt without looking at
+      // the operands.
+      if(!is_zero_width(expr_node.type(), ns))
+        dependent_expressions.push_back(expr_node);
     }
     // The decision procedure does not depend on the values inside address of
     // code typed expressions. We can build the address without knowing the
@@ -194,7 +202,7 @@ void smt2_incremental_decision_proceduret::define_dependent_functions(
   std::stack<exprt> to_be_defined;
   const auto push_dependencies_needed = [&](const exprt &expr) {
     bool result = false;
-    for(const auto &dependency : gather_dependent_expressions(expr))
+    for(const auto &dependency : gather_dependent_expressions(expr, ns))
     {
       if(!seen_expressions.insert(dependency).second)
         continue;
@@ -430,7 +438,8 @@ smt2_incremental_decision_proceduret::convert_expr_to_smt(const exprt &expr)
     object_map,
     pointer_sizes_map,
     object_size_function.make_application,
-    is_dynamic_object_function.make_application);
+    is_dynamic_object_function.make_application,
+    ns);
 }
 
 exprt smt2_incremental_decision_proceduret::handle(const exprt &expr)
@@ -486,7 +495,8 @@ std::optional<exprt> smt2_incremental_decision_proceduret::get_expr(
       object_map,
       pointer_sizes_map,
       object_size_function.make_application,
-      is_dynamic_object_function.make_application);
+      is_dynamic_object_function.make_application,
+      ns);
     auto element = get_expr(
       smt_array_theoryt::select(array, index_term), type.element_type());
     if(!element)
@@ -585,6 +595,13 @@ exprt smt2_incremental_decision_proceduret::get(const exprt &expr) const
   log.conditional_output(log.debug(), [&](messaget::mstreamt &debug) {
     debug << "`get` - \n  " + expr.pretty(2, 0) << messaget::eom;
   });
+  // Zero-width-typed (typically void) expressions have no SMT sort and are
+  // never declared, see gather_dependent_expressions. Like smt2_convt::get
+  // for symbols it does not know, return them unchanged. The type is
+  // encoded first because struct_encodingt gives empty structs 8 bits, so
+  // their values can be fetched.
+  if(is_zero_width(struct_encoding.encode(expr.type()), ns))
+    return expr;
   auto descriptor = [&]() -> std::optional<smt_termt> {
     if(const auto index_expr = expr_try_dynamic_cast<index_exprt>(expr))
     {
@@ -599,7 +616,7 @@ exprt smt2_incremental_decision_proceduret::get(const exprt &expr) const
       return identifier_descriptor;
     }
     const exprt lowered = lower(expr);
-    if(gather_dependent_expressions(lowered).empty())
+    if(gather_dependent_expressions(lowered, ns).empty())
     {
       INVARIANT(
         objects_are_already_tracked(lowered, object_map),
@@ -610,7 +627,8 @@ exprt smt2_incremental_decision_proceduret::get(const exprt &expr) const
         object_map,
         pointer_sizes_map,
         object_size_function.make_application,
-        is_dynamic_object_function.make_application);
+        is_dynamic_object_function.make_application,
+        ns);
     }
     return {};
   }();
