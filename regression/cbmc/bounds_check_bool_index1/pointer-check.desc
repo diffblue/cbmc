@@ -1,0 +1,12 @@
+KNOWNBUG
+pointer.c
+--bounds-check
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.array_bounds\.\d+\] line 12 array\.b upper bound in p->b\[.*i\]: FAILURE$
+^VERIFICATION FAILED$
+--
+^Invariant check failed
+--
+The pointer checks of p->b[i] need the byte size of struct S, which has none, so
+pointer_validity_check fails a CHECK_RETURN on size_of_expr.

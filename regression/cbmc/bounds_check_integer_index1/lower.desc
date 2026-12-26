@@ -1,0 +1,14 @@
+CORE smt-backend broken-cprover-smt-backend no-new-smt
+lower.c
+--bounds-check --smt2
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.array_bounds\.\d+\] line 6 array 'arr' lower bound in arr\[.*i\]: FAILURE$
+^VERIFICATION FAILED$
+--
+upper bound in arr\[.*i\]: FAILURE$
+--
+A negative index into an array with a mathematical element type violates the
+lower-bound check, not the upper-bound one (whose status is UNKNOWN as the
+lower-bound check is fatal). The flattening back-end ignores relations over
+mathematical integers, so this test uses an SMT back-end.
