@@ -56,6 +56,12 @@ public:
   void set_frozen(const bvt &);
   void set_all_frozen();
 
+  /// See propt::requires_freezing
+  bool requires_freezing() const
+  {
+    return prop.requires_freezing();
+  }
+
   literalt convert(const exprt &expr) override;
   bool is_in_conflict(const exprt &expr) const override;
 

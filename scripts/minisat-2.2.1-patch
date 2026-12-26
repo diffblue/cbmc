@@ -280,3 +280,431 @@ diff --git a/minisat/mtl/XAlloc.h b/minisat/mtl/XAlloc.h
          throw OutOfMemoryException();
      }else
          return mem;
+diff --git a/minisat/simp/SimpSolver.cc b/minisat/simp/SimpSolver.cc
+--- a/minisat/simp/SimpSolver.cc
++++ b/minisat/simp/SimpSolver.cc
+@@ -22,6 +22,9 @@ OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWA
+ #include "minisat/simp/SimpSolver.h"
+ #include "minisat/utils/System.h"
+ 
++#include <cstdio>
++#include <cstdlib>
++
+ using namespace Minisat;
+ 
+ //=================================================================================================
+@@ -54,13 +57,26 @@ SimpSolver::SimpSolver() :
+   , merges             (0)
+   , asymm_lits         (0)
+   , eliminated_vars    (0)
++  , reintro_requests   (0)
++  , reintro_vars       (0)
++  , reintro_clauses    (0)
++  , elim_total         (0)
+   , elimorder          (1)
+   , use_simplification (true)
+   , occurs             (ClauseDeleted(ca))
+   , elim_heap          (ElimLt(n_occ))
+   , bwdsub_assigns     (0)
+   , n_touched          (0)
++  , dead_entries       (0)
++  , in_reintro         (false)
++  , internal_add       (false)
+ {
++    use_reintro        = false;
++    reintro_by_literal = true;
++    reintro_freeze     = 0;
++    reintro_melt       = 0;
++    n_solves           = 0;
++    check_models       = getenv("MINISAT_CHECK_MODEL") != NULL;
+     vec<Lit> dummy(1,lit_Undef);
+     ca.extra_clause_field = true; // NOTE: must happen before allocating the dummy clause below.
+     bwdsub_tmpunit        = ca.alloc(dummy);
+@@ -78,6 +94,13 @@ Var SimpSolver::newVar(lbool upol, bool dvar) {
+ 
+     frozen    .push((char)false);
+     eliminated.push((char)false);
++    ewitness.push();
++    ewitness.push();
++    reintro_mark.push(0);
++    reintro_mark.push(0);
++    reintro_count.push(0);
++    last_use.push(0);
++    auto_frozen.push(0);
+ 
+     if (use_simplification){
+         n_occ     .push(0);
+@@ -97,6 +120,14 @@ lbool SimpSolver::solve_(bool do_simp, bool turn_off_simp)
+ 
+     do_simp &= use_simplification;
+ 
++    // Assumptions may mention eliminated variables:
++    if (use_reintro){
++        for (int i = 0; i < assumptions.size(); i++){
++            last_use[var(assumptions[i])] = n_solves;
++            reintroduce(assumptions[i]); }
++        if (reintro_melt > 0) meltUnused();
++        n_solves++; }
++
+     if (do_simp){
+         // Assumptions must be temporarily frozen to run variable elimination:
+         for (int i = 0; i < assumptions.size(); i++){
+@@ -119,8 +150,9 @@ lbool SimpSolver::solve_(bool do_simp, bool turn_off_simp)
+     else if (verbosity >= 1)
+         printf("===============================================================================\n");
+ 
+-    if (result == l_True)
++    if (result == l_True){
+         extendModel();
++        if (check_models) checkModel(); }
+ 
+     if (do_simp)
+         // Unfreeze the assumptions that were frozen:
+@@ -132,6 +164,16 @@ lbool SimpSolver::solve_(bool do_simp, bool turn_off_simp)
+ 
+ bool SimpSolver::addClause_(vec<Lit>& ps)
+ {
++    if (use_reintro && !in_reintro)
++        for (int i = 0; i < ps.size(); i++){
++            last_use[var(ps[i])] = n_solves;
++            reintroduce(ps[i]); }
++
++    if (check_models && !internal_add){
++        user_clauses.push(ps.size());
++        for (int i = 0; i < ps.size(); i++)
++            user_clauses.push(toInt(ps[i])); }
++
+ #ifndef NDEBUG
+     for (int i = 0; i < ps.size(); i++)
+         assert(!isEliminated(var(ps[i])));
+@@ -498,8 +540,15 @@ bool SimpSolver::eliminateVar(Var v)
+     eliminated[v] = true;
+     setDecisionVar(v, false);
+     eliminated_vars++;
++    elim_total++;
+ 
+-    if (pos.size() > neg.size()){
++    if (use_reintro){
++        // Keep all removed clauses, with witness v or ~v:
++        for (int i = 0; i < pos.size(); i++)
++            pushEntry(mkLit(v), ca[pos[i]]);
++        for (int i = 0; i < neg.size(); i++)
++            pushEntry(~mkLit(v), ca[neg[i]]);
++    }else if (pos.size() > neg.size()){
+         for (int i = 0; i < neg.size(); i++)
+             mkElimClause(elimclauses, v, ca[neg[i]]);
+         mkElimClause(elimclauses, mkLit(v));
+@@ -514,10 +563,13 @@ bool SimpSolver::eliminateVar(Var v)
+ 
+     // Produce clauses in cross product:
+     vec<Lit>& resolvent = add_tmp;
++    internal_add = true;
+     for (int i = 0; i < pos.size(); i++)
+         for (int j = 0; j < neg.size(); j++)
+-            if (merge(ca[pos[i]], ca[neg[j]], v, resolvent) && !addClause_(resolvent))
+-                return false;
++            if (merge(ca[pos[i]], ca[neg[j]], v, resolvent) && !addClause_(resolvent)){
++                internal_add = false;
++                return false; }
++    internal_add = false;
+ 
+     // Free occurs list for this variable:
+     occurs[v].clear(true);
+@@ -532,6 +584,7 @@ bool SimpSolver::eliminateVar(Var v)
+ 
+ bool SimpSolver::substitute(Var v, Lit x)
+ {
++    assert(!use_reintro); // not recorded on the reconstruction stack
+     assert(!frozen[v]);
+     assert(!isEliminated(v));
+     assert(value(v) == l_Undef);
+@@ -567,6 +620,27 @@ void SimpSolver::extendModel()
+     int i, j;
+     Lit x;
+ 
++    if (use_reintro){
++        // Eliminated variables have no value yet:
++        for (i = 0; i < model.size(); i++)
++            if (model[i] == l_Undef) model[i] = l_False;
++
++        // Reverse order: if the clause of an entry is not satisfied,
++        // make its witness true.
++        for (i = eentries.size()-1; i >= 0; i--){
++            if (!eentries[i].alive) continue;
++            int pos  = eentries[i].pos;
++            Lit w    = toLit(estack[pos]);
++            int size = estack[pos+1];
++            bool sat = false;
++            for (j = 0; j < size && !sat; j++)
++                sat = modelValue(toLit(estack[pos+2+j])) == l_True;
++            if (!sat)
++                model[var(w)] = lbool(!sign(w));
++        }
++        return;
++    }
++
+     for (i = elimclauses.size()-1; i > 0; i -= j){
+         for (j = elimclauses[i--]; j > 1; j--, i--)
+             if (modelValue(toLit(elimclauses[i])) != l_False)
+@@ -579,6 +653,166 @@ void SimpSolver::extendModel()
+ }
+ 
+ 
++void SimpSolver::pushEntry(Lit witness, const Clause& c)
++{
++    int idx = eentries.size();
++    ElimEntry e;
++    e.pos   = estack.size();
++    e.alive = true;
++    eentries.push(e);
++    estack.push(toInt(witness));
++    estack.push(c.size());
++    for (int k = 0; k < c.size(); k++)
++        estack.push(toInt(c[k]));
++    ewitness[toInt(witness)].push(idx);
++}
++
++
++inline bool SimpSolver::needsRestore(Lit l) const
++{
++    return isEliminated(var(l))
++        || ewitness[toInt(~l)].size() > 0
++        || (!reintro_by_literal && ewitness[toInt(l)].size() > 0);
++}
++
++
++void SimpSolver::reintroduce(Lit l)
++{
++    assert(use_reintro);
++    assert(!in_reintro);
++
++    if (!needsRestore(l)) return;
++
++    assert(decisionLevel() == 0);
++    reintro_requests++;
++    in_reintro = true;
++
++    if (reintro_freeze > 0 && ++reintro_count[var(l)] >= reintro_freeze
++        && !frozen[var(l)]){
++        frozen[var(l)] = true;
++        auto_frozen[var(l)] = 1;
++        auto_frozen_vars.push(var(l)); }
++
++    // Taint 'l' (and '~l' unless restoring by literal). For every tainted
++    // literal t, restore the live entries with witness ~t, and taint the
++    // literals of the restored clauses. The restored clauses and 'l' are
++    // then clean w.r.t. the remaining stack.
++    reintro_queue.clear();
++    restore_list.clear();
++    reintro_queue.push(l);
++    reintro_mark[toInt(l)] = 1;
++    if (!reintro_by_literal && !reintro_mark[toInt(~l)]){
++        reintro_queue.push(~l);
++        reintro_mark[toInt(~l)] = 1; }
++
++    for (int q = 0; q < reintro_queue.size(); q++){
++        Lit t = reintro_queue[q];
++        Var u = var(t);
++
++        if (isEliminated(u)){
++            eliminated[u] = false;
++            eliminated_vars--;
++            reintro_vars++;
++            setDecisionVar(u, true); }
++
++        vec<int>& ws = ewitness[toInt(~t)];
++        for (int k = 0; k < ws.size(); k++){
++            ElimEntry& e = eentries[ws[k]];
++            if (!e.alive) continue;
++            e.alive = false;
++            dead_entries++;
++            restore_list.push(ws[k]);
++            int size = estack[e.pos+1];
++            for (int j = 0; j < size; j++){
++                Lit m = toLit(estack[e.pos+2+j]);
++                if (!reintro_mark[toInt(m)]){
++                    reintro_mark[toInt(m)] = 1;
++                    reintro_queue.push(m); }
++                if (!reintro_by_literal && !reintro_mark[toInt(~m)]){
++                    reintro_mark[toInt(~m)] = 1;
++                    reintro_queue.push(~m); } } }
++        ws.clear();
++    }
++
++    // Restore the clauses:
++    internal_add = true;
++    for (int k = 0; k < restore_list.size() && ok; k++){
++        const ElimEntry& e = eentries[restore_list[k]];
++        int size = estack[e.pos+1];
++        reintro_tmp.clear();
++        for (int j = 0; j < size; j++)
++            reintro_tmp.push(toLit(estack[e.pos+2+j]));
++        reintro_clauses++;
++        if (!addClause_(reintro_tmp))
++            ok = false; }
++    internal_add = false;
++
++    for (int q = 0; q < reintro_queue.size(); q++){
++        Lit t = reintro_queue[q];
++        reintro_mark[toInt(t)] = 0;
++        if (use_simplification) updateElimHeap(var(t)); }
++
++    in_reintro = false;
++}
++
++
++void SimpSolver::meltUnused()
++{
++    int j = 0;
++    for (int i = 0; i < auto_frozen_vars.size(); i++){
++        Var v = auto_frozen_vars[i];
++        if (!auto_frozen[v]) continue;
++        if (n_solves - last_use[v] >= reintro_melt){
++            auto_frozen[v] = 0;
++            reintro_count[v] = 0;
++            setFrozen(v, false); }
++        else
++            auto_frozen_vars[j++] = v; }
++    auto_frozen_vars.shrink(auto_frozen_vars.size() - j);
++}
++
++
++void SimpSolver::compactEntries()
++{
++    vec<uint32_t> ns;
++    int j = 0;
++    for (int i = 0; i < eentries.size(); i++){
++        if (!eentries[i].alive) continue;
++        int pos  = eentries[i].pos;
++        int size = estack[pos+1];
++        ElimEntry e;
++        e.pos   = ns.size();
++        e.alive = true;
++        for (int k = 0; k < size + 2; k++)
++            ns.push(estack[pos+k]);
++        eentries[j++] = e; }
++    eentries.shrink(eentries.size() - j);
++    ns.moveTo(estack);
++    for (int i = 0; i < ewitness.size(); i++)
++        ewitness[i].clear();
++    for (int i = 0; i < eentries.size(); i++)
++        ewitness[estack[eentries[i].pos]].push(i);
++    dead_entries = 0;
++}
++
++
++void SimpSolver::checkModel()
++{
++    for (int i = 0; i < user_clauses.size(); ){
++        int size = user_clauses[i++];
++        bool sat = false;
++        for (int k = 0; k < size; k++, i++)
++            if (modelValue(toLit(user_clauses[i])) == l_True) sat = true;
++        if (!sat){
++            fprintf(stderr, "MINISAT_CHECK_MODEL: user clause violated\n");
++            abort(); } }
++    for (int i = 0; i < assumptions.size(); i++)
++        if (modelValue(assumptions[i]) != l_True){
++            fprintf(stderr, "MINISAT_CHECK_MODEL: assumption violated\n");
++            abort(); }
++}
++
++
+ bool SimpSolver::eliminate(bool turn_off_elim)
+ {
+     if (!simplify())
+@@ -586,6 +820,10 @@ bool SimpSolver::eliminate(bool turn_off_elim)
+     else if (!use_simplification)
+         return true;
+ 
++    // Drop restored entries from the reconstruction stack once they dominate:
++    if (dead_entries > 10000 && 2 * dead_entries > eentries.size())
++        compactEntries();
++
+     // Main simplification loop:
+     //
+     while (n_touched > 0 || bwdsub_assigns < trail.size() || elim_heap.size() > 0){
+diff --git a/minisat/simp/SimpSolver.h b/minisat/simp/SimpSolver.h
+--- a/minisat/simp/SimpSolver.h
++++ b/minisat/simp/SimpSolver.h
+@@ -53,6 +53,22 @@ class SimpSolver : public Solver {
+     void    setFrozen (Var v, bool b); // If a variable is frozen it will not be eliminated.
+     bool    isEliminated(Var v) const;
+ 
++    // Re-introduction of eliminated variables (experimental):
++    // If 'use_reintro' is set, the solver keeps all clauses removed by
++    // variable elimination on a reconstruction stack of witness-labelled
++    // clauses. A clause or an assumption may then mention any variable,
++    // including eliminated ones: before it is added, the solver restores
++    // the clauses on the stack whose witness is the negation of one of
++    // its literals, recursively for the literals of restored clauses
++    // (Fazekas, Biere, Scholl, SAT 2019). Freezing is a performance hint.
++    // Must be set before the first variable is eliminated.
++    bool    use_reintro;
++    bool    reintro_by_literal; // false: restore all clauses of a variable
++    int     reintro_freeze;     // freeze a variable on its n-th re-use (0: never)
++    int     reintro_melt;       // unfreeze such a variable when it was not used
++                                // in a new clause for this many solves (0: never)
++    void    reintroduce(Lit l); // prepare 'l' for use in a new clause or assumption
++
+     // Solving:
+     //
+     bool    solve       (const vec<Lit>& assumps, bool do_simp = true, bool turn_off_simp = false);
+@@ -95,6 +111,10 @@ class SimpSolver : public Solver {
+     int     merges;
+     int     asymm_lits;
+     int     eliminated_vars;
++    uint64_t reintro_requests;  // re-uses of a literal that needed restoring
++    uint64_t reintro_vars;      // eliminated variables made active again
++    uint64_t reintro_clauses;   // clauses restored
++    uint64_t elim_total;        // variables eliminated, cumulative
+ 
+  protected:
+ 
+@@ -137,6 +157,37 @@ class SimpSolver : public Solver {
+     int                 bwdsub_assigns;
+     int                 n_touched;
+ 
++    // Reconstruction stack used if 'use_reintro' is set. 'estack' holds
++    // the entries [witness, size, lit_1, ..., lit_size] in elimination
++    // order; 'eentries' their positions; 'ewitness' maps a literal to the
++    // live entries with that witness.
++    struct ElimEntry { int pos; bool alive; };
++    vec<ElimEntry>      eentries;
++    vec<uint32_t>       estack;
++    vec<vec<int> >      ewitness;
++    int                 dead_entries;
++    vec<Lit>            reintro_queue;
++    vec<char>           reintro_mark;   // per literal
++    vec<int>            reintro_count;  // per variable
++    vec<int>            last_use;       // per variable: solve count of the last use
++    vec<char>           auto_frozen;    // per variable: frozen by 'reintro_freeze'
++    vec<Var>            auto_frozen_vars;
++    int                 n_solves;
++    void                meltUnused     ();
++    vec<int>            restore_list;
++    vec<Lit>            reintro_tmp;
++    bool                in_reintro;
++    void                pushEntry      (Lit witness, const Clause& c);
++    void                compactEntries ();
++    bool                needsRestore   (Lit l) const;
++
++    // Model checking for debugging (env MINISAT_CHECK_MODEL): all clauses
++    // added by the user, checked against the extended model.
++    bool                check_models;
++    bool                internal_add;
++    vec<uint32_t>       user_clauses;
++    void                checkModel();
++
+     // Temporaries:
+     //
+     CRef                bwdsub_tmpunit;
+@@ -179,7 +230,7 @@ inline bool SimpSolver::addEmptyClause()                     { add_tmp.clear();
+ inline bool SimpSolver::addClause    (Lit p)                 { add_tmp.clear(); add_tmp.push(p); return addClause_(add_tmp); }
+ inline bool SimpSolver::addClause    (Lit p, Lit q)          { add_tmp.clear(); add_tmp.push(p); add_tmp.push(q); return addClause_(add_tmp); }
+ inline bool SimpSolver::addClause    (Lit p, Lit q, Lit r)   { add_tmp.clear(); add_tmp.push(p); add_tmp.push(q); add_tmp.push(r); return addClause_(add_tmp); }
+-inline void SimpSolver::setFrozen    (Var v, bool b) { frozen[v] = (char)b; if (use_simplification && !b) { updateElimHeap(v); } }
++inline void SimpSolver::setFrozen    (Var v, bool b) { frozen[v] = (char)b; auto_frozen[v] = 0; if (use_simplification && !b) { updateElimHeap(v); } }
+ 
+ inline bool SimpSolver::solve        (                     bool do_simp, bool turn_off_simp)  { budgetOff(); assumptions.clear(); return solve_(do_simp, turn_off_simp) == l_True; }
+ inline bool SimpSolver::solve        (Lit p       ,        bool do_simp, bool turn_off_simp)  { budgetOff(); assumptions.clear(); assumptions.push(p); return solve_(do_simp, turn_off_simp) == l_True; }
