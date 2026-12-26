@@ -1,0 +1,11 @@
+CORE libcxx
+stdlib_libcxx.cpp
+--stdlib libc++ --preprocess
+^int libcxx_selected;$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+--preprocess, as the C++ front end does not yet parse all of libc++'s headers
+(e.g., the attributes of their inline namespaces).
