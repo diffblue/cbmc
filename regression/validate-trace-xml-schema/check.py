@@ -47,6 +47,7 @@ ExcludedTests = list(map(lambda s: os.path.join(test_base_dir, s[0], s[1]), [
     ['show-goto-functions-xml', 'test.desc'],
     ['sync_lock_release-1', 'symbol_per_type.desc'],
     ['unsigned1', 'test.desc'],
+    ['compound_literal_static_init', 'member_volatile.desc'],
     # uses --show-loops instead of producing a trace
     ['show-loops1', 'test.desc'],
     # this one wants show-properties instead producing a trace

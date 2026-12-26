@@ -20,12 +20,15 @@ Author: Michael Tautschnig
 #include <util/pointer_predicates.h>
 #include <util/simplify_expr.h>
 #include <util/simplify_utils.h>
+#include <util/std_code.h>
 #include <util/std_expr.h>
 #include <util/string_expr.h>
 #include <util/symbol_table.h>
 
 #include <testing-utils/empty_namespace.h>
 #include <testing-utils/use_catch.h>
+
+#include <vector>
 
 TEST_CASE("Simplify pointer_offset(address of array index)", "[core][util]")
 {
@@ -940,4 +943,169 @@ TEST_CASE("Simplify the difference of a pointer and itself", "[core][util]")
   // distinct operands: unchanged
   const minus_exprt p_minus_q = difference(p, q);
   REQUIRE(simplify_expr(p_minus_q, empty_namespace) == p_minus_q);
+}
+
+TEST_CASE("Simplify member of compound literal", "[core][util]")
+{
+  // member(compound_literal(v), .m) folds like member(v, .m) when v is
+  // constant data. Without the simplify_member compound-literal rule this
+  // does not fold, so this pins that rule independently of the front end.
+  const cmdlinet cmdline;
+  config.set(cmdline);
+
+  const signedbv_typet int_type{32};
+  const struct_typet struct_type{{{"counter", int_type}, {"other", int_type}}};
+  const auto member_of_literal =
+    [&struct_type, &int_type](const exprt &counter, const exprt &other)
+  {
+    const struct_exprt struct_value{{counter, other}, struct_type};
+    const unary_exprt compound_literal{
+      ID_compound_literal, struct_value, struct_type};
+    return member_exprt{compound_literal, "counter", int_type};
+  };
+
+  SECTION("Struct literal")
+  {
+    const member_exprt member =
+      member_of_literal(from_integer(0, int_type), from_integer(1, int_type));
+
+    REQUIRE(
+      simplify_expr(member, empty_namespace) == from_integer(0, int_type));
+  }
+
+  SECTION("Struct literal with an address")
+  {
+    const pointer_typet int_pointer = pointer_type(int_type);
+    const struct_typet pointer_struct_type{
+      {{"counter", int_type}, {"p", int_pointer}}};
+    const struct_exprt struct_value{
+      {from_integer(2, int_type),
+       address_of_exprt{symbol_exprt{"g", int_type}}},
+      pointer_struct_type};
+    const unary_exprt compound_literal{
+      ID_compound_literal, struct_value, pointer_struct_type};
+    const member_exprt member{compound_literal, "counter", int_type};
+
+    REQUIRE(
+      simplify_expr(member, empty_namespace) == from_integer(2, int_type));
+  }
+
+  SECTION("Struct literal of tag type")
+  {
+    symbol_tablet symbol_table;
+    type_symbolt struct_symbol{"tag-S", struct_type, ID_C};
+    symbol_table.insert(struct_symbol);
+    const namespacet ns{symbol_table};
+    const struct_tag_typet tag_type{"tag-S"};
+
+    const struct_exprt struct_value{
+      {from_integer(0, int_type), from_integer(1, int_type)}, tag_type};
+    const unary_exprt compound_literal{
+      ID_compound_literal, struct_value, tag_type};
+    const member_exprt member{compound_literal, "other", int_type};
+
+    REQUIRE(simplify_expr(member, ns) == from_integer(1, int_type));
+  }
+
+  SECTION("Union literal")
+  {
+    const union_typet union_type{{{"counter", int_type}}};
+    const union_exprt union_value{
+      "counter", from_integer(7, int_type), union_type};
+    const unary_exprt compound_literal{
+      ID_compound_literal, union_value, union_type};
+    const member_exprt member{compound_literal, "counter", int_type};
+
+    REQUIRE(
+      simplify_expr(member, empty_namespace) == from_integer(7, int_type));
+  }
+
+  SECTION("Union literal read through another member")
+  {
+    // writing a float and reading an int reinterprets the bits
+    const floatbv_typet float_type =
+      ieee_float_spect::single_precision().to_type();
+    const union_typet union_type{{{"f", float_type}, {"i", int_type}}};
+    const union_exprt union_value{
+      "f", ieee_float_valuet::one(float_type).to_expr(), union_type};
+    const unary_exprt compound_literal{
+      ID_compound_literal, union_value, union_type};
+    const member_exprt member{compound_literal, "i", int_type};
+
+    REQUIRE(
+      simplify_expr(member, empty_namespace) ==
+      from_integer(0x3f800000, int_type));
+  }
+
+  SECTION("Literals whose other initializers are not constant data")
+  {
+    // Folding to the selected member would drop the other initializer: a
+    // call, a division that may need a check, a dereference that may need a
+    // check, or a read of a (possibly volatile) variable.
+    const symbol_exprt z{"z", int_type};
+    const code_typet function_type{{}, int_type};
+    const side_effect_expr_function_callt call{
+      symbol_exprt{"g", function_type}, {}, int_type, source_locationt{}};
+    const dereference_exprt dereference{
+      symbol_exprt{"p", pointer_type(int_type)}};
+    for(const exprt &other : std::vector<exprt>{
+          call,
+          div_exprt{from_integer(1, int_type), z},
+          div_exprt{from_integer(1, int_type), from_integer(0, int_type)},
+          dereference,
+          z})
+    {
+      const member_exprt member =
+        member_of_literal(from_integer(0, int_type), other);
+      INFO("other initializer " + other.pretty());
+      CHECK(simplify_expr(member, empty_namespace) == member);
+    }
+  }
+
+  SECTION("Volatile literals and members")
+  {
+    // Reading a volatile literal, or a member that is or contains a volatile
+    // object, is a volatile access and is not folded. Reading a member that
+    // is not volatile is folded, even when another member is volatile.
+    typet volatile_int_type = int_type;
+    volatile_int_type.set(ID_C_volatile, true);
+    const struct_typet v_type{
+      {{"counter", int_type}, {"other", volatile_int_type}}};
+    symbol_tablet symbol_table;
+    symbol_table.insert(type_symbolt{"tag-V", v_type, ID_C});
+    const namespacet ns{symbol_table};
+    const struct_tag_typet v_tag_type{"tag-V"};
+    const struct_exprt v_value{
+      {from_integer(0, int_type), from_integer(1, volatile_int_type)},
+      v_tag_type};
+
+    typet volatile_struct_type = struct_type;
+    volatile_struct_type.set(ID_C_volatile, true);
+    const unary_exprt volatile_literal{
+      ID_compound_literal,
+      struct_exprt{
+        {from_integer(0, int_type), from_integer(1, int_type)}, struct_type},
+      volatile_struct_type};
+    const member_exprt member_of_volatile_literal{
+      volatile_literal, "counter", int_type};
+    CHECK(
+      simplify_expr(member_of_volatile_literal, ns) ==
+      member_of_volatile_literal);
+
+    const unary_exprt v_literal{ID_compound_literal, v_value, v_tag_type};
+    const member_exprt volatile_member{v_literal, "other", volatile_int_type};
+    CHECK(simplify_expr(volatile_member, ns) == volatile_member);
+
+    const member_exprt other_member{v_literal, "counter", int_type};
+    CHECK(simplify_expr(other_member, ns) == from_integer(0, int_type));
+
+    // struct W { struct V v; int c; }: reading .v reads the volatile member
+    const struct_typet w_type{{{"v", v_tag_type}, {"c", int_type}}};
+    const unary_exprt w_literal{
+      ID_compound_literal,
+      struct_exprt{{v_value, from_integer(2, int_type)}, w_type},
+      w_type};
+    const member_exprt containing_member{w_literal, "v", v_tag_type};
+    CHECK(simplify_expr(containing_member, ns) == containing_member);
+  }
 }
