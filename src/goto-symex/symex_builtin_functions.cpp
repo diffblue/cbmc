@@ -12,6 +12,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/arith_tools.h>
 #include <util/c_types.h>
 #include <util/expr_initializer.h>
+#include <util/expr_iterator.h>
 #include <util/expr_util.h>
 #include <util/fresh_symbol.h>
 #include <util/invariant_utils.h>
@@ -20,9 +21,11 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/std_code.h>
 #include <util/string_constant.h>
 
+#include "expr_skeleton.h"
 #include "goto_symex.h"
 #include "path_storage.h"
 #include "simplify_expr_with_value_set.h"
+#include "symex_assign.h"
 
 inline static std::optional<typet> c_sizeof_type_rec(const exprt &expr)
 {
@@ -178,7 +181,7 @@ void goto_symext::symex_allocate(
     const auto zero_value =
       zero_initializer(*object_type, code.source_location(), ns);
     CHECK_RETURN(zero_value.has_value());
-    symex_assign(state, value_symbol.symbol_expr(), *zero_value);
+    symex_zero_initialisation(state, value_symbol.symbol_expr(), *zero_value);
   }
   else
   {
@@ -206,6 +209,284 @@ void goto_symext::symex_allocate(
     state, value_symbol.symbol_expr(), code);
 
   symex_assign(state, lhs, typecast_exprt::conditional_cast(rhs, lhs.type()));
+}
+
+namespace
+{
+/// The assignments that symex_assignt makes, recorded instead of being added
+/// to the equation (see goto_symext::symex_zero_initialisation()). No other
+/// event is expected while it is the target.
+class assignment_recordert : public symex_targett
+{
+public:
+  struct recorded_assignmentt
+  {
+    exprt guard;
+    ssa_exprt ssa_lhs;
+    exprt ssa_full_lhs;
+    exprt original_full_lhs;
+    exprt ssa_rhs;
+    sourcet source;
+    assignment_typet assignment_type;
+  };
+  std::vector<recorded_assignmentt> assignments;
+
+  void assignment(
+    const exprt &guard,
+    const ssa_exprt &ssa_lhs,
+    const exprt &ssa_full_lhs,
+    const exprt &original_full_lhs,
+    const exprt &ssa_rhs,
+    const sourcet &source,
+    assignment_typet assignment_type) override
+  {
+    assignments.push_back(
+      {guard,
+       ssa_lhs,
+       ssa_full_lhs,
+       original_full_lhs,
+       ssa_rhs,
+       source,
+       assignment_type});
+  }
+
+  void shared_read(const exprt &, const ssa_exprt &, unsigned, const sourcet &)
+    override
+  {
+    UNREACHABLE;
+  }
+  void shared_write(const exprt &, const ssa_exprt &, unsigned, const sourcet &)
+    override
+  {
+    UNREACHABLE;
+  }
+  void decl(
+    const exprt &,
+    const ssa_exprt &,
+    const exprt &,
+    const sourcet &,
+    assignment_typet) override
+  {
+    UNREACHABLE;
+  }
+  void dead(const exprt &, const ssa_exprt &, const sourcet &) override
+  {
+    UNREACHABLE;
+  }
+  void function_call(
+    const exprt &,
+    const irep_idt &,
+    const std::vector<renamedt<exprt, L2>> &,
+    const sourcet &,
+    bool) override
+  {
+    UNREACHABLE;
+  }
+  void function_return(const exprt &, const irep_idt &, const sourcet &, bool)
+    override
+  {
+    UNREACHABLE;
+  }
+  void location(const exprt &, const sourcet &) override
+  {
+    UNREACHABLE;
+  }
+  void output(
+    const exprt &,
+    const sourcet &,
+    const irep_idt &,
+    const std::list<renamedt<exprt, L2>> &) override
+  {
+    UNREACHABLE;
+  }
+  void output_fmt(
+    const exprt &,
+    const sourcet &,
+    const irep_idt &,
+    const irep_idt &,
+    const std::list<exprt> &) override
+  {
+    UNREACHABLE;
+  }
+  void input(
+    const exprt &,
+    const sourcet &,
+    const irep_idt &,
+    const std::list<exprt> &) override
+  {
+    UNREACHABLE;
+  }
+  void assumption(const exprt &, const exprt &, const sourcet &) override
+  {
+    UNREACHABLE;
+  }
+  void assertion(
+    const exprt &,
+    const exprt &,
+    const irep_idt &,
+    const std::string &,
+    const sourcet &) override
+  {
+    UNREACHABLE;
+  }
+  void goto_instruction(
+    const exprt &,
+    const renamedt<exprt, L2> &,
+    const sourcet &) override
+  {
+    UNREACHABLE;
+  }
+  void constraint(const exprt &, const std::string &, const sourcet &) override
+  {
+    UNREACHABLE;
+  }
+  void spawn(const exprt &, const sourcet &) override
+  {
+    UNREACHABLE;
+  }
+  void memory_barrier(const exprt &, const sourcet &) override
+  {
+    UNREACHABLE;
+  }
+  void atomic_begin(const exprt &, unsigned, const sourcet &) override
+  {
+    UNREACHABLE;
+  }
+  void atomic_end(const exprt &, unsigned, const sourcet &) override
+  {
+    UNREACHABLE;
+  }
+};
+} // namespace
+
+void goto_symext::symex_zero_initialisation(
+  statet &state,
+  const symbol_exprt &object,
+  const exprt &zero_value)
+{
+  // Without constant propagation, reads of the fields refer to the L2 names
+  // that the steps define; with threads, the fields need write events.
+  if(!symex_config.constant_propagation || state.threads.size() > 1)
+  {
+    symex_assign(state, object, zero_value);
+    return;
+  }
+
+  // As symex_assign() would: the same generations, propagated values and
+  // value sets, but the steps (and their shared writes) are recorded aside.
+  const symex_targett::assignment_typet assignment_type =
+    state.call_stack().top().hidden_function ||
+        state.source.pc->source_location().get_hide()
+      ? symex_targett::assignment_typet::HIDDEN
+      : symex_targett::assignment_typet::STATE;
+  assignment_recordert recorder;
+  {
+    exprt lhs = clean_expr(object, state, true);
+    lhs = state.l2_rename_rvalues(lhs, ns);
+    lhs = state.field_sensitivity.apply(ns, state, std::move(lhs), true);
+    symex_assignt assign{
+      shadow_memory,
+      state,
+      assignment_type,
+      ns,
+      symex_config,
+      language_mode,
+      recorder};
+    exprt::operandst conditions;
+    state.record_events.push(false);
+    assign.assign_rec(lhs, expr_skeletont{}, zero_value, conditions);
+    state.record_events.pop();
+  }
+
+  // A step is not needed if the value it gives is the one constant
+  // propagation holds for the current generation of its left-hand side
+  // (every read then takes that value, also when paths merge), or if the
+  // left-hand side is a struct-like aggregate, which is only read through
+  // its fields. Steps of other fields (whose values are not propagated) go
+  // to the equation as they would have done.
+  bool deferred = false;
+  for(const auto &assignment : recorder.assignments)
+  {
+    const irep_idt &l1_identifier =
+      assignment.ssa_lhs.get_l1_object_identifier();
+    const bool needed =
+      !state.field_sensitivity.is_divisible(assignment.ssa_lhs, true) &&
+      (!state.propagation.find(l1_identifier).has_value() ||
+       std::to_string(state.get_level2().latest_index(l1_identifier)) !=
+         id2string(assignment.ssa_lhs.get_level_2()));
+    if(!needed)
+    {
+      deferred = true;
+      continue;
+    }
+
+    if(
+      state.write_is_shared(assignment.ssa_lhs, ns) ==
+      goto_symex_statet::write_is_shared_resultt::SHARED)
+    {
+      target.shared_write(
+        assignment.guard,
+        assignment.ssa_lhs,
+        state.atomic_section_id,
+        assignment.source);
+    }
+    target.assignment(
+      assignment.guard,
+      assignment.ssa_lhs,
+      assignment.ssa_full_lhs,
+      assignment.original_full_lhs,
+      assignment.ssa_rhs,
+      assignment.source,
+      assignment.assignment_type);
+  }
+
+  if(deferred)
+  {
+    target.deferred_initialisation(
+      state.guard.as_expr(),
+      state.rename_ssa<L1>(ssa_exprt{object}, ns).get(),
+      assignment_type,
+      state.source);
+  }
+}
+
+void goto_symext::add_deferred_initialisations(statet &state)
+{
+  for(const auto &initialisation : target.get_deferred_initialisations())
+  {
+    // the fields that threads read and write: every field that is not a
+    // struct-like aggregate, the members of unions included (as
+    // field_sensitivityt::field_assignments assigns them)
+    const exprt fields = state.field_sensitivity.get_fields(
+      ns, state, initialisation.object, false);
+    auto add_step = [&](ssa_exprt field)
+    {
+      if(state.field_sensitivity.is_divisible(field, true))
+        return;
+      // Nothing refers to the generation that the field got when it was
+      // initialised without a step (its value was propagated), so a fresh
+      // one is as good.
+      const irep_idt l1_identifier = field.identifier();
+      state.rename(field.type(), l1_identifier, ns);
+      field.update_type();
+      field.set_level_2(state.get_l2_name_provider()(l1_identifier));
+      const auto zero = zero_initializer(
+        field.type(), initialisation.source.pc->source_location(), ns);
+      CHECK_RETURN(zero.has_value());
+      target.deferred_initialisation_step(initialisation, field, *zero);
+    };
+    for(const exprt &e : pre_traversal(fields))
+    {
+      if(is_ssa_expr(e))
+        add_step(to_ssa_expr(e));
+      else if(
+        const auto field_sensitive =
+          expr_try_dynamic_cast<field_sensitive_ssa_exprt>(e))
+      {
+        add_step(field_sensitive->get_object_ssa());
+      }
+    }
+  }
 }
 
 /// Construct an entry for the var args array. Visual Studio complicates this as

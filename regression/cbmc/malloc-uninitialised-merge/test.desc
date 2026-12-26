@@ -1,0 +1,15 @@
+CORE
+main.c
+
+^\[main\.assertion\.1\] line \d+ assertion \*p == 1: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+A field of an uninitialised (malloc) object written on one branch only is
+not known on the other. Symbolic execution assigns such an object a
+nondeterministic value: without it, the field would still be at L2
+generation 0 where the paths merge, which merge_names takes for an invalid
+target, and the merged value would be the written one.

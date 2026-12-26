@@ -1,0 +1,24 @@
+CORE
+main.c
+
+^\[main\.assertion\.1\] line \d+ assertion s->a == 0 \|\| s->a == 1: SUCCESS$
+^\[main\.assertion\.2\] line \d+ assertion s->a == 1 \|\| s->arr\[1\] == 0: SUCCESS$
+^\[main\.assertion\.3\] line \d+ assertion s->u\.i == 0 && s->u\.c\[3\] == 0: SUCCESS$
+^\[main\.assertion\.4\] line \d+ assertion s->arr\[2\] == 0: SUCCESS$
+^\[main\.assertion\.5\] line \d+ assertion s->next == 0: SUCCESS$
+^\[main\.assertion\.6\] line \d+ assertion t->arr\[0\] == 3: SUCCESS$
+^\[main\.assertion\.7\] line \d+ assertion t->arr\[1\] == 0 && t->a == 0: SUCCESS$
+^\[main\.assertion\.8\] line \d+ assertion s->a == 1: FAILURE$
+^\*\* 1 of \d+ failed
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+The fields of a zero-initialised (calloc) object keep the value zero on
+paths that do not write them, also where paths merge and where the object
+exists on one branch only. Symbolic execution gives such fields their values
+by constant propagation, without SSA steps (goto_symext::
+symex_zero_initialisation); no-propagation.desc checks the same with the
+steps, paths.desc with path exploration.

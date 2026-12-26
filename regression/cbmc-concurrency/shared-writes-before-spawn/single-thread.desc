@@ -1,0 +1,11 @@
+CORE
+single-thread.c
+--program-only
+^EXIT=0$
+^SIGNAL=0$
+--
+SHARED_WRITE
+^warning: ignoring
+--
+A program that spawns no thread has no shared-write steps: they are only
+used by the memory model, which runs only when there are threads.
