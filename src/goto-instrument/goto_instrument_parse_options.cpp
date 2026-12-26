@@ -25,6 +25,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <goto-programs/ensure_one_backedge_per_target.h>
 #include <goto-programs/goto_check.h>
 #include <goto-programs/goto_inline.h>
+#include <goto-programs/initialize_goto_model.h>
 #include <goto-programs/interpreter.h>
 #include <goto-programs/label_function_pointer_call_sites.h>
 #include <goto-programs/loop_ids.h>
@@ -1019,6 +1020,8 @@ void goto_instrument_parse_optionst::get_goto_program()
   goto_model = std::move(result.value());
 
   config.set_from_symbol_table(goto_model.symbol_table);
+
+  update_malloc_failure_mode(goto_model, cmdline, ui_message_handler);
 }
 
 void goto_instrument_parse_optionst::parse_contract_replacement_options(

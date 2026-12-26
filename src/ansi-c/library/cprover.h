@@ -25,8 +25,15 @@ void __CPROVER_deallocate(void *);
 extern const void *__CPROVER_deallocated;
 extern const void *__CPROVER_memory_leak;
 
-extern int __CPROVER_malloc_failure_mode;
-extern __CPROVER_bool __CPROVER_malloc_may_fail;
+// The configuration of the models of malloc and calloc. These are globals so
+// that tools can update them in programs to which the library was added
+// before. Marked thread-local for the same reason as __CPROVER_max_malloc_size.
+extern __CPROVER_thread_local int __CPROVER_malloc_failure_mode;
+extern __CPROVER_thread_local __CPROVER_bool __CPROVER_malloc_may_fail;
+// Their initial values, which get_cprover_library_text sets according to the
+// configuration
+#define __CPROVER_MALLOC_FAILURE_MODE 1
+#define __CPROVER_MALLOC_MAY_FAIL 1
 // The maximum size of an object that we can handle under the object:offset
 // pointer encoding. Marked thread-local as it is a per-analysis constant that
 // can safely be constant-propagated even in concurrent execution.

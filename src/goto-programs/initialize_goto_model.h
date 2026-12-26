@@ -14,6 +14,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "goto_model.h"
 
+class cmdlinet;
 class language_filest;
 class message_handlert;
 class optionst;
@@ -59,5 +60,18 @@ void set_up_custom_entry_point(
 /// Update the initial value of `__CPROVER_max_malloc_size` in case the number
 /// of object bits has changed.
 void update_max_malloc_size(goto_modelt &, message_handlert &);
+
+/// Update the initial values of `__CPROVER_malloc_may_fail` and
+/// `__CPROVER_malloc_failure_mode`, which the C library's models of `malloc`
+/// and `calloc` use, if \p cmdline sets the malloc failure configuration
+/// (with `--malloc-may-fail`, `--no-malloc-may-fail`, `--malloc-fail-null` or
+/// `--malloc-fail-assert`), in case it differs from the one with which the
+/// library was added to the program, e.g., by `goto-instrument --add-library`.
+/// Otherwise, the program keeps the configuration with which the library was
+/// added, also when CBMC's `--no-standard-checks` implies a different one.
+void update_malloc_failure_mode(
+  goto_modelt &,
+  const cmdlinet &cmdline,
+  message_handlert &);
 
 #endif // CPROVER_GOTO_PROGRAMS_INITIALIZE_GOTO_MODEL_H

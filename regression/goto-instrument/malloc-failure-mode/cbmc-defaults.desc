@@ -1,0 +1,14 @@
+CORE
+main.c
+--add-library --no-malloc-may-fail _ --malloc-fail-null
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 6 malloc does not fail: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+goto-instrument adds the model of malloc with --no-malloc-may-fail. As CBMC is
+given a malloc failure option, its configuration, including its default of
+--malloc-may-fail, determines whether malloc may fail, as it does when CBMC
+adds the model of malloc itself.

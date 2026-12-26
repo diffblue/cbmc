@@ -167,6 +167,9 @@ protected:
     const goto_functiont &function,
     unsigned location_number_of_target);
 
+  /// Add the bodies of library functions that `goto_model` calls.
+  void link_library();
+
   /// Preprocess the goto model to prepare for verification.
   void preprocess_goto_model();
 

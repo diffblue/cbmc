@@ -429,6 +429,7 @@ int goto_analyzer_parse_optionst::doit()
   }
 
   goto_model = initialize_goto_model(cmdline.args, ui_message_handler, options);
+  update_malloc_failure_mode(goto_model, cmdline, ui_message_handler);
 
   // Preserve backwards compatibility in processing
   options.set_option("partial-inline", true);

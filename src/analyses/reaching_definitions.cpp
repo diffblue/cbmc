@@ -192,11 +192,15 @@ void rd_range_domaint::transform_function_call(
     {
       const irep_idt &identifier=it->first;
 
-      // dereferencing may introduce extra symbols
+      // Definitions of the caller's local variables do not reach the callee,
+      // unless the variables are dirty. Thread-local variables of static
+      // lifetime are not local to the caller, even though they are not
+      // shared. Dereferencing may introduce extra symbols.
       const symbolt *sym;
-      if((ns.lookup(identifier, sym) ||
-          !sym->is_shared()) &&
-         !rd.get_is_dirty()(identifier))
+      if(
+        (ns.lookup(identifier, sym) ||
+         (!sym->is_shared() && !sym->is_static_lifetime)) &&
+        !rd.get_is_dirty()(identifier))
       {
         export_cache.erase(identifier);
 

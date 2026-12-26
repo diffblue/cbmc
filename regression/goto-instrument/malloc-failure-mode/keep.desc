@@ -1,0 +1,12 @@
+CORE
+main.c
+--add-library --no-malloc-may-fail _ --pointer-check
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+goto-instrument adds the model of malloc with --no-malloc-may-fail. As CBMC is
+not given any malloc failure option, the program keeps that configuration,
+although CBMC's default is --malloc-may-fail.

@@ -13,10 +13,12 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <util/arith_tools.h>
 #include <util/c_types.h>
+#include <util/cmdline.h>
 #include <util/config.h>
 #include <util/exception_utils.h>
 #include <util/message.h>
 #include <util/options.h>
+#include <util/simplify_expr.h>
 #include <util/unicode.h>
 
 #include <goto-programs/initialize_function.h>
@@ -242,6 +244,51 @@ goto_modelt initialize_goto_model(
     goto_model.symbol_table);
 
   return goto_model;
+}
+
+/// Set the initial value of the static-lifetime object \p identifier, if the
+/// program has one, to \p value.
+/// \return true if this changed the initial value
+static bool update_initial_value(
+  symbol_table_baset &symbol_table,
+  const irep_idt &identifier,
+  const mp_integer &value)
+{
+  const symbolt *symbol = symbol_table.lookup(identifier);
+  if(symbol == nullptr)
+    return false;
+
+  constant_exprt new_value = from_integer(value, symbol->type);
+  if(simplify_expr(symbol->value, namespacet{symbol_table}) == new_value)
+    return false;
+
+  symbol_table.get_writeable_ref(identifier).value = std::move(new_value);
+  return true;
+}
+
+void update_malloc_failure_mode(
+  goto_modelt &goto_model,
+  const cmdlinet &cmdline,
+  message_handlert &message_handler)
+{
+  if(
+    !cmdline.isset("malloc-may-fail") && !cmdline.isset("no-malloc-may-fail") &&
+    !cmdline.isset("malloc-fail-null") && !cmdline.isset("malloc-fail-assert"))
+  {
+    return;
+  }
+
+  bool changed = update_initial_value(
+    goto_model.symbol_table,
+    CPROVER_PREFIX "malloc_may_fail",
+    config.ansi_c.malloc_may_fail ? 1 : 0);
+  changed |= update_initial_value(
+    goto_model.symbol_table,
+    CPROVER_PREFIX "malloc_failure_mode",
+    config.ansi_c.malloc_failure_mode);
+
+  if(changed && goto_model.can_produce_function(INITIALIZE_FUNCTION))
+    recreate_initialize_function(goto_model, message_handler);
 }
 
 void update_max_malloc_size(
