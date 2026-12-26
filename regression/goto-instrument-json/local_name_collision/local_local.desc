@@ -1,0 +1,19 @@
+CORE
+local_local.json_symtab
+--dump-c
+^EXIT=0$
+^SIGNAL=0$
+^int x\$2=0;$
+^int func\(int x\)$
+^  int x\$1=x;$
+^    int x\$3=x\$1 \+ x\$2;$
+^    return x\$3;$
+^    return x\$1;$
+--
+\b[23]_x\b
+^ +int x=
+--
+Two unscoped locals, "2_x" in the function body and "3_x" in a nested block,
+share the base name "x" with the parameter "1_x". They are renamed to x$1 and
+x$3: x$2 is skipped because it is the base name of the global "gx$2", which
+expr2c prints as x$2.

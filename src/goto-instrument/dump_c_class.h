@@ -18,6 +18,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <goto-programs/system_library_symbols.h>
 
+#include <optional>
 #include <set>
 #include <string>
 #include <unordered_set>
@@ -258,6 +259,12 @@ protected:
   void insert_local_type_decls(
     code_blockt &b,
     const std::list<irep_idt> &type_decls);
+
+  void rename_colliding_locals(const symbolt &function, code_blockt &b);
+
+  /// Base names of all symbols in copied_symbol_table, computed on first use
+  /// by rename_colliding_locals and extended by the symbols that it adds.
+  std::optional<std::unordered_set<irep_idt>> symbol_base_names;
 
   void cleanup_expr(exprt &expr);
   void cleanup_type(typet &type);
