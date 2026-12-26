@@ -1,0 +1,12 @@
+CORE no-new-smt gcc-only
+signed.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Enumerations with a signed underlying type must be sign-extended, also when
+their type is a c_enum_tag (as all C enumeration types are). The incremental
+SMT2 back end does not implement casts to fixedbv.
