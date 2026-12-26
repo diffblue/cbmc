@@ -1670,6 +1670,10 @@ void c_typecheck_baset::typecheck_typeof_type(typet &type)
   c_qualifierst c_qualifiers;
   c_qualifiers.read(type);
 
+  // retain GCC's packed and aligned attributes, as for typedef names
+  const bool is_packed = type.get_bool(ID_C_packed);
+  const irept alignment = type.find(ID_C_alignment);
+
   const auto &as_expr = (const exprt &)type;
 
   if(!as_expr.has_operands())
@@ -1695,6 +1699,11 @@ void c_typecheck_baset::typecheck_typeof_type(typet &type)
 
   type.add_source_location()=source_location;
   c_qualifiers.write(type);
+
+  if(is_packed)
+    type.set(ID_C_packed, true);
+  if(alignment.is_not_nil())
+    type.set(ID_C_alignment, alignment);
 }
 
 void c_typecheck_baset::typecheck_typedef_type(typet &type)
