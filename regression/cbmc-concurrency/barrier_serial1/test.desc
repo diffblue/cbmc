@@ -1,0 +1,18 @@
+CORE pthread
+main.c
+--no-standard-checks
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ assertion .*EINVAL.*: SUCCESS$
+^\[main\.assertion\.2\] line \d+ assertion .*: SUCCESS$
+^\[main\.assertion\.3\] line \d+ assertion serial_main \+ serial_thread == 1: SUCCESS$
+^\[main\.assertion\.4\] line \d+ assertion !serial_main: FAILURE$
+^\[main\.assertion\.5\] line \d+ assertion !serial_thread: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+pthread_barrier_wait gives exactly one thread of each round
+PTHREAD_BARRIER_SERIAL_THREAD, either of them (POSIX leaves which one
+unspecified; glibc gives it to the last to arrive). It returned an
+arbitrary int, and pthread_barrier_init did not fail for a count of 0.

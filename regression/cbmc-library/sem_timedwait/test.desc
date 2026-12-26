@@ -1,4 +1,4 @@
-KNOWNBUG
+CORE unix
 main.c
 --pointer-check --bounds-check
 ^EXIT=0$
@@ -6,3 +6,7 @@ main.c
 ^VERIFICATION SUCCESSFUL$
 --
 ^warning: ignoring
+--
+sem_timedwait decrements a positive value; with the value 0 and no
+other thread, it times out (it always succeeded), or fails with EINVAL for
+an invalid time.

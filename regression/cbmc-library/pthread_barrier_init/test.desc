@@ -1,4 +1,4 @@
-KNOWNBUG unix
+CORE unix
 main.c
 --pointer-check --bounds-check
 ^EXIT=0$
@@ -6,3 +6,7 @@ main.c
 ^VERIFICATION SUCCESSFUL$
 --
 ^warning: ignoring
+--
+pthread_barrier_init fails with EINVAL for a count of 0, and
+initialises the barrier for the count (it returned an arbitrary int).
+macOS has no pthread_barrier_t: there, the test checks nothing.
