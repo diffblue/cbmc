@@ -220,7 +220,7 @@ private:
 
   [[nodiscard]] exprt simplify_opt(
     exprt e,
-    const value_sett &value_set,
+    const goto_symex_statet &state,
     const namespacet &ns) const;
 
   /// \copydoc apply(const namespacet&,goto_symex_statet&,exprt,bool) const

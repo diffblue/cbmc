@@ -1,5 +1,6 @@
 SRC = auto_objects.cpp \
       build_goto_trace.cpp \
+      constant_sets.cpp \
       expr_skeleton.cpp \
       field_sensitivity.cpp \
       goto_state.cpp \

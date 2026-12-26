@@ -17,6 +17,7 @@ Author: Michael Tautschnig
 #include <pointer-analysis/value_set.h>
 #include <pointer-analysis/value_set_dereference.h>
 
+#include "constant_sets.h"
 #include "goto_symex_can_forward_propagate.h"
 
 /// Try to evaluate a simple pointer comparison.
@@ -128,10 +129,19 @@ static std::optional<exprt> try_evaluate_pointer_comparison(
 simplify_exprt::resultt<> simplify_expr_with_value_sett::simplify_inequality(
   const binary_relation_exprt &expr)
 {
-  if(expr.id() != ID_equal && expr.id() != ID_notequal)
-    return simplify_exprt::simplify_inequality(expr);
-
   if(!can_cast_type<pointer_typet>(to_binary_expr(expr).op0().type()))
+  {
+    // other than pointers, which the value set decides (below): the sets of
+    // constants
+    auto result = simplify_exprt::simplify_inequality(expr);
+    if(constant_sets == nullptr || result.expr.is_constant())
+      return result;
+    if(auto decided = constant_sets->evaluate(result.expr, ns))
+      return changed(*decided);
+    return result;
+  }
+
+  if(expr.id() != ID_equal && expr.id() != ID_notequal)
     return simplify_exprt::simplify_inequality(expr);
 
   exprt lhs = to_binary_expr(expr).op0(), rhs = to_binary_expr(expr).op1();
@@ -280,4 +290,17 @@ simplify_expr_with_value_sett::simplify_pointer_offset(
 
   return changed(
     simplify_rec(typecast_exprt::conditional_cast(*offset, expr.type())));
+}
+
+simplify_exprt::resultt<>
+simplify_expr_with_value_sett::simplify_boolean(const exprt &expr)
+{
+  auto result = simplify_exprt::simplify_boolean(expr);
+  // (for example, a disjunction of comparisons of one value that each of
+  // its constants satisfies)
+  if(constant_sets == nullptr || result.expr.is_constant())
+    return result;
+  if(auto decided = constant_sets->evaluate(result.expr, ns))
+    return changed(*decided);
+  return result;
 }

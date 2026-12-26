@@ -1,0 +1,14 @@
+CORE
+main.c
+--unwind 1 --unwinding-assertions --verbosity 8
+^Generated \d+ VCC\(s\), 0 remaining after simplification$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Symbolic execution decides comparisons of a value that a merge made one of
+several constants when all of these constants give the same result: the
+loop is not entered (so there is no unwinding assertion) and the assertions,
+also a disjunction of comparisons, hold without the solver.

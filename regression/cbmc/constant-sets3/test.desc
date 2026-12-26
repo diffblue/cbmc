@@ -1,0 +1,12 @@
+CORE
+main.c
+--verbosity 8
+^Generated \d+ VCC\(s\), 0 remaining after simplification$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+A condition that only one of the constants that a value may be satisfies
+gives that constant on its branch: the assertions hold without the solver.

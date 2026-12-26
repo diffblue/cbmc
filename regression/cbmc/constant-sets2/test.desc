@@ -1,0 +1,15 @@
+CORE
+main.c
+
+^\[main.assertion.1\] line 14 n is 1 if c: SUCCESS$
+^\[main.assertion.2\] line 15 n is 1: FAILURE$
+^\[main.assertion.3\] line 16 n is less than 2: FAILURE$
+^\[main.assertion.4\] line 17 n \+ c is not 3: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+Comparisons that the constants a merged value may be do not decide, and
+those of expressions with other symbols, are left to the solver.
