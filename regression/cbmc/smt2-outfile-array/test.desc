@@ -1,0 +1,29 @@
+CORE no-new-smt broken-cprover-smt-backend broken-z3-smt-backend
+main.c
+--smt2 --outfile -
+activate-multi-line-match
+\(declare-fun unflatten_base_\d+ \(\) \(Array \(_ BitVec \d+\) \(_ BitVec 32\)\)\)(?s:.)*\(store \(store \(store \(store unflatten_base_\d+ \(_ bv0 \d+\)
+^EXIT=0$
+^SIGNAL=0$
+--
+^Invariant check failed
+^warning: ignoring
+--
+Reproducer for #8637: --smt2 --outfile (without an explicit solver) used
+to abort with PRECONDITION(use_as_const) in unflatten when an array-typed
+member of a struct, which is flattened to a bit-vector, defined an array.
+
+The generic SMT2 back-end supports neither `(as const ...)` nor
+`(lambda ...)`. It declares an auxiliary array constant, before the
+define-fun that uses it, and stores all elements onto it, starting with
+index 0. With the other bases, the stores start at index 1. `--outfile -`
+writes to stdout to avoid leaving an `outfile.smt2` artifact in the test
+directory.
+
+The `no-new-smt` tag excludes this test from the incremental SMT2
+back-end (`--incremental-smt2-solver`), which uses a separate code
+path and is incompatible with `--smt2 --outfile`.
+`broken-cprover-smt-backend` and `broken-z3-smt-backend` tags exclude the
+cprover-smt2 and z3 profiles, which prepend `--cprover-smt2` / `--z3` to the
+test command. Those back-ends use `(as const ...)` and `(lambda ...)`,
+respectively, so `unflatten_base_*` declarations are not emitted.

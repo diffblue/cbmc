@@ -1,0 +1,22 @@
+CORE no-new-smt broken-cprover-smt-backend broken-z3-smt-backend
+nested.c
+--nondet-static --smt2 --outfile -
+activate-multi-line-match
+^\(declare-fun unflatten_base_0 \(\) \(Array \(_ BitVec \d+\) \(_ BitVec 32\)\)\)\n\(declare-fun unflatten_base_1 \(\) \(Array \(_ BitVec \d+\) \(Array \(_ BitVec \d+\) \(_ BitVec 32\)\)\)\)$
+\(store \(store unflatten_base_1 \(_ bv0 \d+\) \(let \(\(\?ufop1 \(\(_ extract 63 0\) \?ufop0\)\)\) \(store \(store unflatten_base_0 \(_ bv0 \d+\) \(\(_ extract 31 0\) \?ufop1\)\)\(_ bv1 \d+\) \(\(_ extract 63 32\) \?ufop1\)\)\)\)\(_ bv1 \d+\) \(let \(\(\?ufop1 \(\(_ extract 127 64\) \?ufop0\)\)\) \(store \(store unflatten_base_0 \(_ bv0 \d+\)
+^EXIT=0$
+^SIGNAL=0$
+--
+^Invariant check failed
+^warning: ignoring
+--
+The two-dimensional case of test.desc: find_symbols_rec declares the
+auxiliary array constants of the inner and of the outer sort, in this
+order. The outer array is a store chain onto unflatten_base_1, whose
+elements are store chains onto unflatten_base_0.
+
+The struct is a global with --nondet-static rather than the return value
+of a function: in the latter case the struct equality that symex
+generates makes flatten_array concatenate the inner arrays without
+flattening them, which yields ill-sorted SMT2 also with --cprover-smt2.
+The tags are set for the same reason as in test.desc.
