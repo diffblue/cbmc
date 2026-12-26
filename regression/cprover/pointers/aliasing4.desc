@@ -1,0 +1,11 @@
+CORE
+aliasing4.c
+
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ property 1: REFUTED$
+--
+--
+The _Bool read and the unsigned char read of the same address must not be
+equated via a typecast to _Bool, which yields 0 or 1 instead of keeping the
+bits. Before the fix, this was reported as SUCCESS.

@@ -1,0 +1,11 @@
+CORE
+aliasing5.c
+
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ property 1: REFUTED$
+--
+--
+The int read and the char read of the same address have different widths, so
+the typecast between them truncates or extends and they must not be equated.
+Before the fix, this was reported as SUCCESS.
