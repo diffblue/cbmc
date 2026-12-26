@@ -5,6 +5,7 @@
 #include <util/bitvector_types.h>
 #include <util/config.h>
 #include <util/exception_utils.h>
+#include <util/mathematical_expr.h>
 #include <util/namespace.h>
 #include <util/string_constant.h>
 #include <util/symbol_table.h>
@@ -16,6 +17,7 @@
 #include <solvers/smt2_incremental/encoding/nondet_padding.h>
 #include <solvers/smt2_incremental/smt2_incremental_decision_procedure.h>
 #include <solvers/smt2_incremental/smt_solver_process.h>
+#include <solvers/smt2_incremental/smt_to_smt2_string.h>
 #include <solvers/smt2_incremental/theories/smt_array_theory.h>
 #include <solvers/smt2_incremental/theories/smt_bit_vector_theory.h>
 #include <solvers/smt2_incremental/theories/smt_core_theory.h>
@@ -1238,4 +1240,84 @@ TEST_CASE(
       smt_identifier_termt{symbol_with_value.name, smt_bit_vector_sortt{56}})}};
 
   CHECK(test.sent_commands == expected_commands);
+}
+
+TEST_CASE(
+  "smt2_incremental_decision_proceduret commands sent for quantifiers",
+  "[core][smt2_incremental]")
+{
+  auto test = decision_procedure_test_environmentt::make();
+  test.sent_commands.clear();
+  const signedbv_typet int_type{32};
+  const smt_bit_vector_sortt int_sort{32};
+  const symbol_exprt i{"i", int_type};
+  const symbol_exprt j{"j", int_type};
+  const symbol_exprt y{"y", int_type};
+  const smt_identifier_termt i_term{"i", int_sort};
+  const smt_identifier_termt j_term{"j", int_sort};
+  const smt_identifier_termt y_term{"y", int_sort};
+
+  SECTION("Nested quantifiers")
+  {
+    // forall i. forall j. i + j == y
+    test.procedure.set_to(
+      forall_exprt{i, forall_exprt{j, equal_exprt{plus_exprt{i, j}, y}}}, true);
+    // Only y is declared, as i and j are bound by the quantifiers. The outer
+    // quantifier is defined as a Boolean function via two implications.
+    const smt_identifier_termt quantifier_term{"B0", smt_bool_sortt{}};
+    const smt_termt definition = smt_forall_termt{
+      {i_term},
+      smt_forall_termt{
+        {j_term},
+        smt_core_theoryt::equal(
+          smt_bit_vector_theoryt::add(i_term, j_term), y_term)}};
+    REQUIRE(
+      test.sent_commands ==
+      std::vector<smt_commandt>{
+        smt_declare_function_commandt{y_term, {}},
+        smt_declare_function_commandt{quantifier_term, {}},
+        smt_assert_commandt{
+          smt_core_theoryt::implies(quantifier_term, definition)},
+        smt_assert_commandt{
+          smt_core_theoryt::implies(definition, quantifier_term)},
+        smt_assert_commandt{quantifier_term}});
+  }
+
+  SECTION("Array update whose index is a bound variable")
+  {
+    // forall i. with(a, i, y)[i] == y: the index must not be defined outside
+    // the quantifier
+    const array_typet array_type{int_type, from_integer(4, int_type)};
+    const symbol_exprt a{"a", array_type};
+    const exprt index = typecast_exprt::conditional_cast(i, c_index_type());
+    test.procedure.set_to(
+      forall_exprt{
+        i, equal_exprt{index_exprt{with_exprt{a, index, y}, index}, y}},
+      true);
+    REQUIRE(!test.sent_commands.empty());
+    for(const auto &command : test.sent_commands)
+    {
+      const std::string command_string = smt_to_smt2_string(command);
+      INFO("command: " << command_string);
+      CHECK(command_string.find("index_") == std::string::npos);
+    }
+  }
+
+  SECTION("Array literal that depends on a bound variable")
+  {
+    // forall i. {i, i}[0] == i: the array literal cannot be defined outside
+    // the quantifier
+    const cbmc_invariants_should_throwt invariants_throw;
+    const array_exprt array{
+      {i, i}, array_typet{int_type, from_integer(2, int_type)}};
+    REQUIRE_THROWS_MATCHES(
+      test.procedure.set_to(
+        forall_exprt{
+          i,
+          equal_exprt{index_exprt{array, from_integer(0, c_index_type())}, i}},
+        true),
+      invariant_failedt,
+      invariant_failure_containing(
+        "array expression depending on a quantified variable"));
+  }
 }
