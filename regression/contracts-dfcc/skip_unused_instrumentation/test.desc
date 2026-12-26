@@ -14,8 +14,8 @@ Instrumenting '__bswap_16'
 --- begin invariant violation report ---
 Invariant check failed
 File: /src/goto-instrument/contracts/dynamic-frames/dfcc_instrument.cpp:329 function: instrument_function
-Condition: Precondition
-Reason: found != goto_model.goto_functions.function_map.end()
+Condition: found != goto_model.goto_functions.function_map.end()
+Reason: Precondition
 Backtrace:
 build/bin/goto-instrument(+0xbfe182) [0x649c3d22b182]
 [...]
