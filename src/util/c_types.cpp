@@ -299,6 +299,14 @@ std::string c_type_as_string(const irep_idt &c_type)
 std::optional<std::pair<struct_union_typet::componentt, bitst>>
 union_typet::find_widest_union_component(const namespacet &ns) const
 {
+  return find_widest_union_component([&ns](const typet &type)
+                                     { return pointer_offset_bits(type, ns); });
+}
+
+std::optional<std::pair<struct_union_typet::componentt, bitst>>
+union_typet::find_widest_union_component(
+  const std::function<std::optional<bitst>(const typet &)> &get_width) const
+{
   const union_typet::componentst &comps = components();
 
   std::optional<bitst> max_width;
@@ -307,7 +315,7 @@ union_typet::find_widest_union_component(const namespacet &ns) const
 
   for(const auto &comp : comps)
   {
-    auto element_width = pointer_offset_bits(comp.type(), ns);
+    auto element_width = get_width(comp.type());
 
     if(!element_width.has_value())
       return {};
