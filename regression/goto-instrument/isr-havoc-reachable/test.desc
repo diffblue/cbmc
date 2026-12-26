@@ -1,0 +1,12 @@
+CORE
+main.c
+--isr isr
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 16 the handler may run before the read: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+The inline assembly in the interrupt handler may write flag (it has a "memory"
+clobber), so the handler may run before main reads flag.

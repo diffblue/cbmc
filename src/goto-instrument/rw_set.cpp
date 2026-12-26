@@ -16,8 +16,8 @@ Date: February 2006
 #include <util/pointer_expr.h>
 
 #include <langapi/language_util.h>
-
 #include <pointer-analysis/goto_program_dereference.h>
+#include <pointer-analysis/reachable_objects.h>
 
 void rw_set_baset::output(std::ostream &out) const
 {
@@ -67,6 +67,49 @@ void _rw_set_loct::compute()
 
     if(target->call_lhs().is_not_nil())
       write(target->call_lhs());
+  }
+  else if(
+    target->is_other() &&
+    target->get_other().get_statement() == ID_havoc_reachable)
+  {
+    havoc_reachable(target->get_other());
+  }
+}
+
+void _rw_set_loct::havoc_reachable(const codet &code)
+{
+  for(const auto &op : code.operands())
+    read(op);
+
+  std::vector<exprt> roots;
+  if(code.get_bool(ID_arbitrary_memory))
+  {
+    for(const auto &object : static_lifetime_objects(ns.get_symbol_table(), ns))
+      roots.push_back(object);
+  }
+
+  const reachable_objectst reachable = find_reachable_objects(
+    code.operands(),
+    roots,
+    [this](const exprt &pointer)
+    { return value_sets.get_values(function_id, target, pointer); },
+    ns);
+
+  // pointers with unknown targets may point to any object
+  if(reachable.has_unknown_targets && !code.get_bool(ID_arbitrary_memory))
+  {
+    for(const auto &object : static_lifetime_objects(ns.get_symbol_table(), ns))
+      write(object);
+  }
+
+  // the statement reads the pointers it follows, and writes the objects it
+  // reaches (objects other than symbols are not tracked)
+  for(const auto &pointer : reachable.pointers)
+    read(pointer);
+  for(const auto &object : reachable.objects)
+  {
+    if(object.id() == ID_symbol)
+      write(object);
   }
 }
 

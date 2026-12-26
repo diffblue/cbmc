@@ -1,0 +1,19 @@
+CORE gcc-only no-new-smt
+main.c
+
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 11 element changed: FAILURE$
+^\[main\.assertion\.2\] line 12 first element changed: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+The havoc_reachable statement assigns each pointer in the array separately.
+Assigning a[i][j] as an element of the whole array, rather than assigning the
+symbol that field-sensitive symbolic execution has for it, expanded all 4096
+elements for each of the 4096 assignments: symbolic execution took 80 s
+instead of 0.5 s. The test thus checks a time bound when run with a timeout
+(test.pl -t).
+The test is not run with the new SMT backend (no-new-smt), with which it took
+57 s (z3), as the solver is not what it checks.

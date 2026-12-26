@@ -1,0 +1,30 @@
+CORE gcc-only
+main.c
+--no-standard-checks
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 35 unknown target of a static: FAILURE$
+^\[main\.assertion\.2\] line 36 unknown target, struct: FAILURE$
+^\[main\.assertion\.3\] line 37 unknown target of a local: SUCCESS$
+^\[main\.assertion\.4\] line 38 integer address, memory clobber: FAILURE$
+^\[main\.assertion\.5\] line 39 unknown target of a const pointer: FAILURE$
+^\[main\.assertion\.6\] line 43 unknown target of an operand: FAILURE$
+^\[main\.assertion\.7\] line 47 integer address of an operand: FAILURE$
+^havocking the objects reachable at file main\.c line 52 function main: some pointers have targets that are not known, and the objects they point to keep their values$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+^havocking the objects reachable at file main\.c line (34|42|46) function main: some pointers have targets
+--
+Dereferencing a pointer variable whose target is not known (gp, gn, cp, lp:
+the results of functions without a body) yields the variable's failed object
+(gp$object, ...). The havoc_reachable statement changes the failed objects of
+the reachable pointer variables (assertions 1, 2, 5, 6), also if the pointer
+points to a constant type (the object it points to need not be constant), and
+__CPROVER_memory, which models memory at integer addresses, with a "memory"
+clobber or if an operand may point to an integer address (assertions 4, 7).
+lp is a local variable whose address is not taken, which the statement cannot
+reach (assertion 3). The operand *pp is read from memory that was not
+written: it is no variable, and has no failed object, so a warning is
+printed. Without --no-standard-checks, the dereferences of these pointers fail
+the pointer checks.

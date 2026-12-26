@@ -1,0 +1,15 @@
+KNOWNBUG gcc-only
+main.cpp
+
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 6 output of an approximated statement: FAILURE$
+^\[main\.assertion\.2\] line 11 tied output: SUCCESS$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+The C++ parser (rGCCAsmStatement in src/cpp/parse.cpp) parses the operands
+of gcc-style inline assembly, but discards them. remove_asm thus treats the
+statements as basic assembly: it neither writes out nor x, and CBMC proves
+out == 0, which fails with g++.

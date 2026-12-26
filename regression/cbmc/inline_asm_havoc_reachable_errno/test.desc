@@ -1,0 +1,17 @@
+CORE gcc-only
+main.c
+--arch riscv64 --no-standard-checks
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 17 errno unchanged by operands only: SUCCESS$
+^\[main\.assertion\.2\] line 18 passwd unchanged by operands only: SUCCESS$
+^\[main\.assertion\.3\] line 21 errno unchanged: FAILURE$
+^\[main\.assertion\.4\] line 22 passwd unchanged: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+A statement with a "memory" clobber may change all objects of static lifetime,
+including __CPROVER_errno, which models errno, and __CPROVER_passwd, which
+getpwnam returns. Both were treated as internal objects of CPROVER and kept
+their values.
