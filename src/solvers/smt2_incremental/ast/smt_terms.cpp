@@ -220,6 +220,22 @@ smt_exists_termt::bound_variables() const
   });
 }
 
+smt_const_array_termt::smt_const_array_termt(
+  smt_array_sortt sort,
+  smt_termt value)
+  : smt_termt{ID_smt_const_array_term, sort}
+{
+  INVARIANT(
+    value.get_sort() == sort.element_sort(),
+    "The value of a constant array must have the element sort of the array.");
+  set(ID_value, std::move(value));
+}
+
+const smt_termt &smt_const_array_termt::value() const
+{
+  return static_cast<const smt_termt &>(find(ID_value));
+}
+
 template <typename visitort>
 void accept(const smt_termt &term, const irep_idt &id, visitort &&visitor)
 {

@@ -49,7 +49,8 @@ To run the incremental smt2 backend it is necessary to have an smt solver that:
 
 Because of the way supported features are encoded the smt solver should be capable to handle arrays,
 bit-vectors, uninterpreted functions and quantifiers. Also, the solver should work with the `ALL`
-smt theory.
+smt theory, and support constant arrays (`((as const (Array I E)) v)`). CVC5 requires the
+`--arrays-exp` option for these.
 
 At the time of writing the smt solvers tested in CI
 are [Z3](https://github.com/Z3Prover/z3)
@@ -75,7 +76,7 @@ with `'<command-to-execute-z3> -smt2 -in'`,
 Similarly to execute CBMC using the CVC5 solver:
 
 ```shell
-cbmc --incremental-smt2-solver 'cvc5 --lang=smtlib2.6 --incremental' program.c
+cbmc --incremental-smt2-solver 'cvc5 --lang=smtlib2.6 --incremental --arrays-exp' program.c
 ```
 
 As the command to execute the solver is left to the user, it is possible to fine-tune it by passing

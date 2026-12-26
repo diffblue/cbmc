@@ -127,18 +127,32 @@ void smt2_incremental_decision_proceduret::initialize_array_elements(
   const array_of_exprt &array,
   const smt_identifier_termt &array_identifier)
 {
-  const smt_sortt index_type =
-    convert_type_to_smt_sort(array.type().index_type());
-  const smt_identifier_termt array_index_identifier{
-    id2string(array_identifier.identifier()) + "_index", index_type};
+  identifier_table.emplace(array_identifier.identifier(), array_identifier);
   const smt_termt element_value = convert_expr_to_smt(array.what());
-
-  const smt_assert_commandt elements_definition{smt_forall_termt{
-    {array_index_identifier},
-    smt_core_theoryt::equal(
-      smt_array_theoryt::select(array_identifier, array_index_identifier),
-      element_value)}};
-  solver_process->send(elements_definition);
+  // cvc5 accepts a constant array only if its value is a literal, so use a
+  // quantifier for any other fill value.
+  if(can_cast_expr<constant_exprt>(array.what()))
+  {
+    const auto *const array_sort =
+      array_identifier.get_sort().cast<smt_array_sortt>();
+    INVARIANT(
+      array_sort != nullptr,
+      "The identifier of an array_of term must have an array sort.");
+    solver_process->send(smt_assert_commandt{smt_core_theoryt::equal(
+      array_identifier, smt_const_array_termt{*array_sort, element_value})});
+  }
+  else
+  {
+    const smt_sortt index_type =
+      convert_type_to_smt_sort(array.type().index_type());
+    const smt_identifier_termt array_index_identifier{
+      id2string(array_identifier.identifier()) + "_index", index_type};
+    solver_process->send(smt_assert_commandt{smt_forall_termt{
+      {array_index_identifier},
+      smt_core_theoryt::equal(
+        smt_array_theoryt::select(array_identifier, array_index_identifier),
+        element_value)}});
+  }
 }
 
 void smt2_incremental_decision_proceduret::initialize_array_elements(
@@ -275,6 +289,8 @@ smt2_incremental_decision_proceduret::smt2_incremental_decision_proceduret(
 {
   solver_process->send(
     smt_set_option_commandt{smt_option_produce_modelst{true}});
+  // The `ALL` logic is required for the quantifier that encodes an `array_of`
+  // whose value is not a literal (see initialize_array_elements).
   solver_process->send(smt_set_logic_commandt{smt_logic_allt{}});
   solver_process->send(object_size_function.declaration);
   solver_process->send(is_dynamic_object_function.declaration);

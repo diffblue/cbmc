@@ -1,0 +1,12 @@
+CORE
+array_of_nondet_value.c
+
+Passing problem to incremental SMT2 solving
+^\[main\.assertion\.1\] line 7 fill value: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+cvc5 rejects a constant array whose value is not a literal, so an array_of with
+a non-literal value is encoded using a quantifier.

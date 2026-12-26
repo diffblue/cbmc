@@ -245,6 +245,17 @@ TEST_CASE("SMT exists term to string conversion", "[core][smt2_incremental]")
   }
 }
 
+TEST_CASE(
+  "SMT const array term to string conversion",
+  "[core][smt2_incremental]")
+{
+  CHECK(
+    smt_to_smt2_string(smt_const_array_termt{
+      smt_array_sortt{smt_bit_vector_sortt{8}, smt_bit_vector_sortt{8}},
+      smt_bit_vector_constant_termt{0, 8}}) ==
+    "((as const (Array (_ BitVec 8) (_ BitVec 8))) (_ bv0 8))");
+}
+
 // This test is expected to fail so that we can test the error printing of the
 // unit test framework for regressions. It is not included in the [core] or
 // default set of tests, so that the usual output is not polluted with
