@@ -1,0 +1,26 @@
+CORE dfcc-only
+reinterpret.c
+--dfcc main --apply-loop-contracts _ --no-standard-checks
+^EXIT=10$
+^SIGNAL=0$
+^\[main.assertion.1\] .* y1 written through a pointer in a union: FAILURE$
+^\[main.assertion.2\] .* y2 written through a pointer to void: FAILURE$
+^\[main.assertion.3\] .* y3 written through a first member: FAILURE$
+^\[main.assertion.4\] .* y4 written after writing bytes: FAILURE$
+^VERIFICATION FAILED$
+--
+^\[main\.assigns\.\d+\] .*: FAILURE$
+^\[main\.loop_assigns\.\d+\] .*: FAILURE$
+--
+Each function writes through its parameter after accessing a local as another
+type than it was declared with: storing a pointer in a union, passing a pointer
+through a `void *`, reading through a pointer to the first member of a struct,
+and writing the bytes of a struct through a `char *`. Each loop must havoc what
+the function writes. In the first three the bytes that are read as a pointer
+were written as that pointer, so the write summary is that the function writes
+through its parameter. In the last, the summary is unknown, so the function
+keeps its body, but the write through the parameter, which the summary knows
+of, is added in front of it. The loop assigns inference does not see the write
+in the inlined body itself (#9393). A summary that is unknown without adding
+the writes it knows of, which is what the first three got from an earlier
+version of the reinterpretation rules, gives a false proof.
