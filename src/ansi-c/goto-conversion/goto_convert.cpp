@@ -518,13 +518,17 @@ void goto_convertt::convert_label(
   }
   else
   {
+    // The label designates the point before the labelled statement. When
+    // that statement is a declaration (as C23 and Visual Studio permit), the
+    // declared object is not yet in scope at the label.
+    const node_indext label_scope = targets.scope_stack.get_current_node();
+
     convert(to_code_label(code).code(), tmp, mode);
 
     goto_programt::targett target = tmp.instructions.begin();
     dest.destructive_append(tmp);
 
-    targets.labels.insert(
-      {label, {target, targets.scope_stack.get_current_node()}});
+    targets.labels.insert({label, {target, label_scope}});
     target->labels.push_front(label);
   }
 }

@@ -34,6 +34,7 @@ ExcludedTests = list(map(lambda s: os.path.join(test_base_dir, s[0], s[1]), [
     ['Linking_file_local_renames', 'gaps.desc'],
     ['Linking_file_local_renames', 'names.desc'],
     ['Linking_file_local_renames', 'skip.desc'],
+    ['label_declaration', 'goto-program.desc'],
     ['r_w_ok9', 'simplify.desc'],
     ['rational1', 'typecheck.desc'],
     ['reachability-slice', 'test.desc'],
