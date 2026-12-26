@@ -16,6 +16,7 @@
 #include <solvers/smt2_incremental/theories/smt_bit_vector_theory.h>
 #include <solvers/smt2_incremental/theories/smt_core_theory.h>
 #include <solvers/smt2_incremental/type_size_mapping.h>
+#include <testing-utils/analysis_exception.h>
 #include <testing-utils/empty_namespace.h>
 #include <testing-utils/invariant.h>
 #include <testing-utils/use_catch.h>
@@ -1532,23 +1533,35 @@ TEST_CASE(
         invariant_failure_containing("Objects should be tracked before "
                                      "converting their address to SMT terms"));
     }
+  }
+  SECTION("Configuration checks")
+  {
     SECTION("There should be enough bits for object id")
     {
       config.bv_encoding.object_bits = 8;
       const address_of_exprt address_of_foo{foo};
       track_expression_objects(address_of_foo, ns, test.object_map);
       test.object_map.at(foo).unique_id = 256;
-      REQUIRE_THROWS_AS(
-        test.convert(address_of_exprt{foo}), analysis_exceptiont);
+      REQUIRE_THROWS_MATCHES(
+        test.convert(address_of_exprt{foo}),
+        analysis_exceptiont,
+        analysis_exception_containing(
+          "too many addressed objects: maximum number of objects is set to "
+          "2^n=256 (with n=8)"));
     }
     SECTION("Pointer should be wide enough to encode offset")
     {
+      // With 64 object bits, the bound on object identifiers is 2^64, which
+      // std::size_t cannot represent.
       config.bv_encoding.object_bits = 64;
       const address_of_exprt address_of_foo{foo};
       track_expression_objects(address_of_foo, ns, test.object_map);
       test.object_map.at(foo).unique_id = 256;
-      REQUIRE_THROWS_AS(
-        test.convert(address_of_exprt{foo}), analysis_exceptiont);
+      REQUIRE_THROWS_MATCHES(
+        test.convert(address_of_exprt{foo}),
+        analysis_exceptiont,
+        analysis_exception_containing(
+          "pointer width 64 must be greater than object_bits (64)"));
     }
   }
   SECTION("Comparison of address of operations.")
