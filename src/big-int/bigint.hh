@@ -129,22 +129,22 @@ public:
   enum { small = sizeof (ullong_t) / sizeof (onedig_t) };
 
 private:
-  unsigned size;			// Length of digit vector.
-  unsigned length;			// Used places in digit vector.
+  std::size_t size;     // Length of digit vector.
+  std::size_t length;   // Used places in digit vector.
   onedig_t *digit;			// Least significant first.
   bool positive;			// Signed magnitude representation.
 
   // Storage of the digits. Invariant: length <= size, unless size is 0 (see
   // the auxiliary constructor below).
   // Allocate new storage for at least \p digits digits; the length is 0.
-  inline void allocate (unsigned digits);
+  inline void allocate(std::size_t digits);
   // Make room for at least \p digits digits, discarding the value: the
   // length is 0 afterwards, and the caller sets the digits and the length.
-  inline void discard_and_reserve(unsigned digits);
+  inline void discard_and_reserve(std::size_t digits);
   // Make room for at least \p digits digits, keeping the value, i.e., the
   // first \c length digits. As std::vector::reserve, this does not change
   // the length: set it after calling this, not before.
-  inline void reserve(unsigned digits);
+  inline void reserve(std::size_t digits);
 
   // Adjust length (e.g. after subtraction).
   inline void adjust();
@@ -155,12 +155,12 @@ private:
 
   // Aux methods, only for internal use.
   inline int ucompare (BigInt const &) const;
-  void add (onedig_t const *, unsigned, bool) _fast;
-  void mul (onedig_t const *, unsigned, bool) _fast;
+  void add(onedig_t const *, std::size_t, bool) _fast;
+  void mul(onedig_t const *, std::size_t, bool) _fast;
 
   // Auxiliary constructor used for temporary or static BigInt.
   // Sets size=0 which indicates that ~BigInt must not delete[].
-  inline BigInt (onedig_t *, unsigned, bool) _fast;
+  inline BigInt(onedig_t *, std::size_t, bool) _fast;
 
 public:
   ~BigInt() _fast;
@@ -190,19 +190,19 @@ public:
 
   // Return an upper bound for the number of digits the textual
   // representation of this might have.
-  unsigned digits (onedig_t = 10) const _fast;
+  std::size_t digits(onedig_t = 10) const _fast;
 
   // Convert into string, right adjusted in field of specified width.
   // Returns pointer to start of number or NULL if field too small.
-  char *as_string (char *, unsigned, onedig_t = 10) const _fasta;
+  char *as_string(char *, std::size_t, onedig_t = 10) const _fasta;
 
   // Convert to/from a binary representation.
 
   // Write and read in a compact byte-wise binary form. Effectively
   // print in base 256 with the most significant digit first. Also
   // read back from such a representation. Return success.
-  bool dump (unsigned char *, unsigned) _fast;
-  void load (unsigned char const *, unsigned) _fast;
+  bool dump(unsigned char *, std::size_t) _fast;
+  void load(unsigned char const *, std::size_t) _fast;
 
   // Conversions to elementary types.
 
@@ -290,11 +290,11 @@ public:
 
   // Returns the largest x such that 2^x <= abs() or 0 if input is 0
   // Not part of original BigInt.
-  unsigned floorPow2 () const _fast;
+  std::size_t floorPow2() const _fast;
 
   // Sets the number to the power of two given by the exponent
   // Not part of original BigInt.
-  void setPower2 (unsigned exponent) _fast;
+  void setPower2(std::size_t exponent) _fast;
 
   void swap (BigInt &other)
   {
@@ -313,7 +313,7 @@ struct BigInt::divisiont
 
 // Functions on BigInt. Implementations in bigint-func.cc.
 
-BigInt pow (BigInt const &, unsigned) _fast;
+BigInt pow(BigInt const &, std::size_t) _fast;
 BigInt pow (BigInt const &, BigInt const &, BigInt const &modulus) _fast;
 BigInt sqrt (BigInt const &) _fast;
 BigInt gcd (const BigInt &, const BigInt &) _fast;
