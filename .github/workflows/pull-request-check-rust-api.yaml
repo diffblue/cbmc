@@ -63,6 +63,7 @@ jobs:
       # We won't be running any of the regular regression tests, as these are covered
       # by the other jobs already present in `pull-request-checks.yaml`.
       - name: Run Rust API tests
+        if: github.event_name == 'pull_request'
         run: |
           VERSION=$(cat src/config.inc | python3 -c "import sys,re;line = [line for line in sys.stdin if re.search(r'CBMC_VERSION = (\d+\.\d+\.\d+)', line)];sys.stdout.write(re.search(r'CBMC_VERSION = (\d+\.\d+\.\d+)', line[0]).group(1))")
           cd src/libcprover-rust;\

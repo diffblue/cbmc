@@ -1,8 +1,6 @@
 # Run performance benchmarks comparing two different CBMC versions.
 name: Performance Benchmarking
 on:
-  push:
-    branches: [ develop ]
   pull_request:
     branches: [ develop ]
 

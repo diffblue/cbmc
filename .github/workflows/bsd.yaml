@@ -64,6 +64,10 @@ jobs:
             echo "Running expected failure tests"
             gmake TAGS='[!shouldfail]' -C unit test
             # gmake TAGS='[!shouldfail]' -C jbmc/unit test
+            if [ "${{ github.event_name }}" != "pull_request" ] ; then
+              echo "Skipping the regression tests"
+              exit 0
+            fi
             echo "Run regression tests"
             gmake -C regression/cbmc test
             # gmake -C regression test-parallel JOBS=2
@@ -132,6 +136,10 @@ jobs:
             echo "Running expected failure tests"
             gmake TAGS='[!shouldfail]' -C unit test
             # gmake TAGS='[!shouldfail]' -C jbmc/unit test
+            if [ "${{ github.event_name }}" != "pull_request" ] ; then
+              echo "Skipping the regression tests"
+              exit 0
+            fi
             echo "Run regression tests"
             gmake -C regression/cbmc test
             # gmake -C regression test-parallel JOBS=2
@@ -202,6 +210,10 @@ jobs:
             echo "Running expected failure tests"
             gmake TAGS='[!shouldfail]' -C unit test
             # gmake TAGS='[!shouldfail]' -C jbmc/unit test
+            if [ "${{ github.event_name }}" != "pull_request" ] ; then
+              echo "Skipping the regression tests"
+              exit 0
+            fi
             echo "Run regression tests"
             # TODO: we need to model some more library functions
             gmake -C regression/cbmc test || true
