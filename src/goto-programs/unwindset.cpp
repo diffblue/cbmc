@@ -10,6 +10,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <util/exception_utils.h>
 #include <util/message.h>
+#include <util/prefix.h>
 #include <util/string2int.h>
 #include <util/string_utils.h>
 #include <util/symbol_table.h>
@@ -18,12 +19,41 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "abstract_goto_model.h"
 
 #include <algorithm>
+#include <cstring>
 #include <fstream>
 
 void unwindsett::parse_unwind(const std::string &unwind)
 {
   if(!unwind.empty())
     global_limit = unsafe_string2unsigned(unwind);
+}
+
+void unwindsett::parse_unwind_pragmas(const abstract_goto_modelt &goto_model)
+{
+  for(const auto &function : goto_model.get_goto_functions().function_map)
+  {
+    for(const auto &instruction : function.second.body.instructions)
+    {
+      if(!instruction.is_backwards_goto())
+        continue;
+
+      for(const auto &pragma : instruction.source_location().get_pragmas())
+      {
+        const std::string &name = id2string(pragma.first);
+        if(!has_prefix(name, "unwind:"))
+          continue;
+
+        const auto bound =
+          string2optional_unsigned(name.substr(std::strlen("unwind:")));
+        if(bound.has_value())
+        {
+          const std::string loop_id = id2string(function.first) + "." +
+                                      std::to_string(instruction.loop_number);
+          pragma_loop_map[loop_id] = *bound;
+        }
+      }
+    }
+  }
 }
 
 void unwindsett::parse_unwindset_one_loop(
@@ -206,6 +236,12 @@ unwindsett::get_limit(const irep_idt &loop_id, unsigned thread_nr) const
 
   if(l_it != loop_map.end())
     return l_it->second;
+
+  // #pragma CPROVER unwind
+  auto p_it = pragma_loop_map.find(loop_id);
+
+  if(p_it != pragma_loop_map.end())
+    return p_it->second;
 
   // global, if any
   return global_limit;

@@ -37,6 +37,7 @@ int yyansi_cerror(const std::string &error);
 #include "ansi_c_y.tab.h"
 
 #include <util/mathematical_expr.h>
+#include <util/prefix.h>
 
 #ifdef _MSC_VER
 // possible loss of data
@@ -2593,6 +2594,20 @@ iteration_statement:
           statement
           TOK_WHILE '(' comma_expression ')' ';'
         {
+          // the scanner attaches a #pragma CPROVER unwind that precedes the
+          // while of a do-while loop to that while
+          for(const auto &pragma :
+              parser_stack($6).source_location().get_pragmas())
+          {
+            if(has_prefix(id2string(pragma.first), "unwind:"))
+            {
+              PARSER.parse_error(
+                "#pragma CPROVER unwind must precede the do of a do-while loop",
+                "");
+              YYABORT;
+            }
+          }
+
           $$=$1;
           statement($$, ID_dowhile);
           parser_stack($$).add_to_operands(std::move(parser_stack($8)), std::move(parser_stack($5)));

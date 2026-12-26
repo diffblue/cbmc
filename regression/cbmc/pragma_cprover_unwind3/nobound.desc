@@ -1,0 +1,11 @@
+CORE
+nobound.c
+
+^file nobound\.c line 4( function main)?: #pragma CPROVER unwind expects a non-negative integer bound$
+^PARSING ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^Invariant check failed
+--
+The bound is mandatory.

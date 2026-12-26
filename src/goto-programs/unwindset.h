@@ -27,13 +27,19 @@ class unwindsett
 public:
   // We have
   // 1) a global limit
-  // 2) a limit per loop, all threads
-  // 3) a limit for a particular thread.
+  // 2) a limit per loop from a #pragma CPROVER unwind in the source code
+  // 3) a limit per loop, all threads
+  // 4) a limit for a particular thread.
   // We use the most specific of the above.
   unwindsett() = default;
 
   // global limit for all loops
   void parse_unwind(const std::string &unwind);
+
+  /// Limit loops whose backwards goto has an `unwind:N` pragma (from a
+  /// `#pragma CPROVER unwind N`) to N, unless parse_unwindset sets a limit
+  /// for that loop.
+  void parse_unwind_pragmas(const abstract_goto_modelt &goto_model);
 
   // limit for instances of a loop
   void parse_unwindset(
@@ -58,6 +64,9 @@ protected:
   // This may have 'no value'.
   typedef std::map<irep_idt, std::optional<unsigned>> loop_mapt;
   loop_mapt loop_map;
+
+  // limits from #pragma CPROVER unwind
+  std::map<irep_idt, unsigned> pragma_loop_map;
 
   // separate limits per thread
   using thread_loop_mapt =

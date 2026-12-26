@@ -1,0 +1,11 @@
+CORE
+dowhile_tail.c
+
+^file dowhile_tail\.c line 7( function main)?: #pragma CPROVER unwind must precede the do of a do-while loop$
+^PARSING ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^Invariant check failed
+--
+The bound of a do-while loop belongs before its do.
