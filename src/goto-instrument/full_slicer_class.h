@@ -118,6 +118,32 @@ public:
   }
 };
 
+/// Matches the instructions that another criterion matches and the calls of
+/// functions without a body. Symbolic execution adds an assertion at each such
+/// call (unless unwinding assertions are disabled), whichever properties are
+/// selected, so a slicer that is to keep the results must keep these calls.
+class or_calls_without_body_criteriont : public slicing_criteriont
+{
+public:
+  /// \param criterion: the criterion to extend; must outlive this one
+  /// \param goto_functions: the functions to look up callees in; must outlive
+  ///   this criterion
+  or_calls_without_body_criteriont(
+    const slicing_criteriont &criterion,
+    const goto_functionst &goto_functions)
+    : criterion{criterion}, goto_functions{goto_functions}
+  {
+  }
+
+  bool operator()(
+    const irep_idt &function_id,
+    goto_programt::const_targett target) const override;
+
+protected:
+  const slicing_criteriont &criterion;
+  const goto_functionst &goto_functions;
+};
+
 class in_function_criteriont : public slicing_criteriont
 {
 public:

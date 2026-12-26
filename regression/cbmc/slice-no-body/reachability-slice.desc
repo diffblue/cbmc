@@ -1,0 +1,21 @@
+CORE
+main.c
+--reachability-slice
+^\[main\.no-body\.compute\] line 18 no body for callee compute: FAILURE$
+^\[main\.assertion\.1\] line 19 i is 1: FAILURE$
+^\[g\.no-body\.update\] line 12 no body for callee update: FAILURE$
+^\[main\.assertion\.2\] line 22 r is not 0: FAILURE$
+^\[main\.no-body\.notify\] line 23 no body for callee notify: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+The reachability slicer keeps the calls of functions without a body, so
+symbolic execution still adds the assertions that they have no body. No
+assertion is reachable from the call of notify, which the slicer keeps all the
+same. The call of update is in g, which main calls before the second
+assertion: the slicer must walk back from the end of g through that call to the
+start of g; if it stopped at the call, the start of g would be replaced by
+ASSUME false and the assertion would hold vacuously.
