@@ -1,0 +1,13 @@
+CORE
+main.c
+--no-standard-checks
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The value sets of p and q both have the integer-address object, which is no
+single object: the back ends take the object of such a pointer from the bits
+of the integer.  The value-set simplifier must not decide that p and q point
+to the same object.
