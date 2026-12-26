@@ -3,6 +3,7 @@
 #include <util/arith_tools.h>
 #include <util/bitvector_types.h>
 #include <util/c_types.h>
+#include <util/mathematical_types.h>
 #include <util/namespace.h>
 #include <util/std_expr.h>
 #include <util/std_types.h>
@@ -114,6 +115,8 @@ TEST_CASE("Value expr construction from smt.", "[core][smt2_incremental]")
     rowt{
       smt_bit_vector_constant_termt{2, 42},
       constant_exprt{"2", c_enum_tag_typet{enum_type_symbol.name}}},
+    rowt{smt_int_constant_termt{42}, from_integer(42, integer_typet{})},
+    rowt{smt_int_constant_termt{-42}, from_integer(-42, integer_typet{})},
     UNSIGNED_BIT_VECTOR_TESTS(8),
     SIGNED_BIT_VECTOR_TESTS(8),
     UNSIGNED_BIT_VECTOR_TESTS(16),
@@ -166,6 +169,11 @@ TEST_CASE(
       empty_typet{},
       "construct_value_expr_from_smt for bit vector should not be applied "
       "to unsupported type empty"},
+    rowt{
+      smt_int_constant_termt{0},
+      unsignedbv_typet{16},
+      "construct_value_expr_from_smt for integer should not be applied to "
+      "unsupported type unsignedbv"},
     rowt{
       smt_core_theoryt::make_not(smt_bool_literal_termt{true}),
       unsignedbv_typet{16},

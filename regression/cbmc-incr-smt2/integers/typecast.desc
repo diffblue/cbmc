@@ -1,0 +1,15 @@
+KNOWNBUG
+typecast.c
+
+Passing problem to incremental SMT2 solving
+^\[main\.assertion\.1\] line 5 range: SUCCESS$
+^\[main\.assertion\.2\] line 7 round trip: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+Casts between bit-vector types and __CPROVER_integer are not supported by the
+incremental SMT2 back-end (nor, for non-constant operands, by the
+non-incremental SMT2 back-end): the conversion of the typecast expression fails
+as an unimplemented feature.
