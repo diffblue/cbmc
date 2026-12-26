@@ -1,0 +1,13 @@
+CORE no-new-smt
+one-element.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Arrays with a single element, also as members of structs or as elements of
+arrays, are compared element by element as well. The lowered comparison is
+then an equality of the elements, which must still replace the equality of
+the arrays.

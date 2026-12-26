@@ -1,0 +1,11 @@
+CORE smt-backend no-new-smt
+main.c
+--arrays-uf-always --no-propagation --no-simplify
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+As test.desc, which the SMT2 back-end passes as it compares the arrays element
+by element.

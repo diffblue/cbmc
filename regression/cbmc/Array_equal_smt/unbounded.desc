@@ -1,0 +1,15 @@
+CORE no-new-smt
+unbounded.c
+
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ a and b may differ: FAILURE$
+^\[main\.assertion\.2\] line \d+ a and b are equal: SUCCESS$
+^\[main\.assertion\.3\] line \d+ c and d may differ: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+^Invariant check failed
+--
+Arrays of infinite size and arrays of unknown size have no size that bounds the
+indices to compare: they are compared over the entire index domain.

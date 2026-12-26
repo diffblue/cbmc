@@ -1,0 +1,12 @@
+CORE smt-backend no-new-smt
+empty.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Arrays without any elements are equal. Comparing them must not construct a
+conjunct per element of the outermost dimension, which would exhaust memory.
+The propositional back-end reports a spurious failure for this test.
