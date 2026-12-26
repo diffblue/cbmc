@@ -1,0 +1,11 @@
+CORE smt-backend broken-cprover-smt-backend no-new-smt
+signed.c
+--cvc5
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+As cvc5.desc, for signed quantified variables, which are rebound as signed
+64-bit variables constrained to the range of int32_t.

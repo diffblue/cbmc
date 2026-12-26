@@ -1,0 +1,12 @@
+CORE broken-smt-backend no-new-smt
+main.c
+--cvc5 --outfile - --no-widen-quantified-variables
+\(select \|main::1::a!0@1#1\| \(\(_ zero_extend 32\) \|main::1::1::j!0@1#0\|\)\)
+^EXIT=0$
+^SIGNAL=0$
+--
+\$wide
+--
+--no-widen-quantified-variables keeps the 32-bit quantified variable j and
+zero-extends it to the index width.  broken-smt-backend: the test inspects
+the output only.
