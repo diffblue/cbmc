@@ -1,0 +1,15 @@
+CORE gcc-only no-new-smt
+main.c
+--arch s390x -DEXPECT_BIG_ENDIAN
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+redefined
+--
+gcc and clang predefine the byte order of the architecture they preprocess
+for, which is that of the host, not of the target that --arch selects. The
+library models of htonl and exp, for example, depend on it. The Visual Studio
+flavour does not support s390x, and cl does not predefine these macros.
+The new SMT back-end does not support the floating-point operations of exp.

@@ -730,6 +730,34 @@ bool c_preprocess_gcc_clang(
   for(const std::string macro : {"_LP64", "__LP64__"})
     argv.push_back((lp64 ? "-D" : "-U") + macro);
 
+  // gcc and clang predefine macros for the byte order of the architecture
+  // they preprocess for, which need not be the target's, e.g., for
+  // --arch s390x on x86_64. Define them as gcc or clang for the target
+  // would: both define __BYTE_ORDER__, only gcc defines
+  // __FLOAT_WORD_ORDER__, and clang defines one of __BIG_ENDIAN__ and
+  // __LITTLE_ENDIAN__ for every architecture, gcc only for some, e.g.,
+  // powerpc, but neither defines the one of the other byte order. This
+  // follows arch_defines, which --big-endian and --little-endian do not
+  // change, and precedes the user's -D options, which may override it.
+  // Without a byte order (--arch none), keep the preprocessor's.
+  if(config.ansi_c.endianness != configt::ansi_ct::endiannesst::NO_ENDIANNESS)
+  {
+    const bool big_endian =
+      config.ansi_c.endianness == configt::ansi_ct::endiannesst::IS_BIG_ENDIAN;
+    const std::string byte_order =
+      big_endian ? "__ORDER_BIG_ENDIAN__" : "__ORDER_LITTLE_ENDIAN__";
+    argv.push_back("-U__BYTE_ORDER__");
+    argv.push_back("-D__BYTE_ORDER__=" + byte_order);
+    if(preprocessor == configt::ansi_ct::preprocessort::GCC)
+    {
+      argv.push_back("-U__FLOAT_WORD_ORDER__");
+      argv.push_back("-D__FLOAT_WORD_ORDER__=" + byte_order);
+    }
+    argv.push_back(big_endian ? "-U__LITTLE_ENDIAN__" : "-U__BIG_ENDIAN__");
+    if(preprocessor == configt::ansi_ct::preprocessort::CLANG)
+      argv.push_back(big_endian ? "-D__BIG_ENDIAN__" : "-D__LITTLE_ENDIAN__");
+  }
+
   for(const auto &define : config.ansi_c.defines)
     argv.push_back("-D" + define);
 

@@ -1,0 +1,14 @@
+CORE gcc-only no-new-smt
+main.c
+--arch x86_64 -DEXPECT_LITTLE_ENDIAN
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+redefined
+--
+Like big-endian-arch.desc for a little-endian target, which only differs from
+the byte order of a big-endian host, such as s390x or ppc64. cl does not
+predefine these macros.
+The new SMT back-end does not support the floating-point operations of exp.
