@@ -60,3 +60,28 @@ SCENARIO("run() error reporting", "[core][util][run]")
     }
   }
 }
+
+#ifndef _WIN32
+SCENARIO("run() of a shell script without #! line", "[core][util][run]")
+{
+  GIVEN("An executable file of shell commands that does not start with #!")
+  {
+    temporary_filet script("script", ".sh");
+    {
+      std::ofstream out{script()};
+      out << "echo \"$1\"\n";
+    }
+    REQUIRE(run("chmod", {"chmod", "u+x", script()}) == 0);
+
+    THEN("run executes it with /bin/sh, as execvp does")
+    {
+      temporary_filet output("output", ".txt");
+      REQUIRE(run(script(), {script(), "argument"}, "", output(), "") == 0);
+      std::ifstream in{output()};
+      std::string line;
+      REQUIRE(std::getline(in, line));
+      REQUIRE(line == "argument");
+    }
+  }
+}
+#endif

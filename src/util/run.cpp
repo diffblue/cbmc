@@ -36,12 +36,20 @@ Date: August 2012
 #  include <cstring>
 #  include <fcntl.h>
 #  include <signal.h>
+#  include <spawn.h>
 #  include <unistd.h>
 // POSIX defines S_IRUSR and S_IWUSR in sys/stat.h. glibc's fcntl.h also
 // defines them, so include-what-you-use, which runs with glibc, would ask to
 // remove this include.
 #  ifndef __GLIBC__
 #    include <sys/stat.h>
+#  endif
+
+#  ifdef __APPLE__
+#    include <crt_externs.h>
+#    define environ (*_NSGetEnviron())
+#  else
+extern char **environ;
 #  endif
 
 #endif
@@ -164,6 +172,134 @@ static fdt stdio_redirection(int fd, const std::string &file)
 
   return result_fd;
 }
+
+#ifndef _WIN32
+/// The file that execvp runs for \p what: \p what itself if it contains a
+/// slash, and otherwise the first file of that name in the directories of
+/// the search path (PATH, or "/bin:/usr/bin" if it is not set) that this
+/// process may execute.
+static std::string executable_path(const std::string &what)
+{
+  if(what.find('/') != std::string::npos)
+    return what;
+
+  const char *search_path = std::getenv("PATH");
+  const std::string directories =
+    search_path == nullptr ? "/bin:/usr/bin" : search_path;
+  std::size_t begin = 0;
+  while(true)
+  {
+    const std::size_t end = directories.find(':', begin);
+    const std::string directory = directories.substr(
+      begin, end == std::string::npos ? std::string::npos : end - begin);
+    // an empty element names the current directory
+    const std::string candidate =
+      (directory.empty() ? std::string{"."} : directory) + '/' + what;
+    if(access(candidate.c_str(), X_OK) == 0)
+      return candidate;
+    if(end == std::string::npos)
+      return what;
+    begin = end + 1;
+  }
+}
+
+/// Start \p what, found as execvp finds it, with arguments \p argv and with
+/// \p stdin_fd, \p stdout_fd and \p stderr_fd as its standard input, output
+/// and error, with the signal mask \p signal_mask and with the default
+/// action for SIGTERM (which the signal catcher of this process handles).
+/// This uses posix_spawnp rather than fork and execvp: fork copies the page
+/// tables of this process, which then takes a page fault on its first write
+/// to each page, so that running a preprocessor from a CBMC process that
+/// holds a large program cost several milliseconds of kernel time, which
+/// adding a library model (one run each) paid every time. A file that
+/// execvp runs with /bin/sh, as it is not an executable (a shell script
+/// without a #! line), is run with /bin/sh here too.
+/// \param what: the executable
+/// \param argv: the arguments, the first one being the program name
+/// \param stdin_fd: the standard input of the child
+/// \param stdout_fd: the standard output of the child
+/// \param stderr_fd: the standard error of the child
+/// \param close_fd: a file descriptor to close in the child, or -1
+/// \param signal_mask: the signal mask of the child
+/// \return the process id of the child, or -1 if it could not be started,
+///   in which case a message saying why has been written to \p stderr_fd
+static pid_t spawn_child(
+  const std::string &what,
+  const std::vector<std::string> &argv,
+  int stdin_fd,
+  int stdout_fd,
+  int stderr_fd,
+  int close_fd,
+  const sigset_t &signal_mask)
+{
+  posix_spawn_file_actions_t file_actions;
+  posix_spawn_file_actions_init(&file_actions);
+  if(close_fd != -1)
+    posix_spawn_file_actions_addclose(&file_actions, close_fd);
+  if(stdin_fd != STDIN_FILENO)
+    posix_spawn_file_actions_adddup2(&file_actions, stdin_fd, STDIN_FILENO);
+  if(stdout_fd != STDOUT_FILENO)
+    posix_spawn_file_actions_adddup2(&file_actions, stdout_fd, STDOUT_FILENO);
+  if(stderr_fd != STDERR_FILENO)
+    posix_spawn_file_actions_adddup2(&file_actions, stderr_fd, STDERR_FILENO);
+
+  posix_spawnattr_t attributes;
+  posix_spawnattr_init(&attributes);
+  sigset_t default_signals;
+  sigemptyset(&default_signals);
+  sigaddset(&default_signals, SIGTERM);
+  posix_spawnattr_setsigdefault(&attributes, &default_signals);
+  posix_spawnattr_setsigmask(&attributes, &signal_mask);
+  posix_spawnattr_setflags(
+    &attributes, POSIX_SPAWN_SETSIGDEF | POSIX_SPAWN_SETSIGMASK);
+
+  // posix_spawnp does not modify the arguments
+  std::vector<char *> _argv(argv.size() + 1);
+  for(std::size_t i = 0; i < argv.size(); i++)
+    _argv[i] = const_cast<char *>(argv[i].c_str());
+  _argv[argv.size()] = nullptr;
+
+  pid_t childpid;
+  int error = posix_spawnp(
+    &childpid, what.c_str(), &file_actions, &attributes, _argv.data(), environ);
+
+  if(error == ENOEXEC)
+  {
+    // execvp runs a file that is not an executable (a shell script without
+    // a #! line) with /bin/sh; posix_spawnp does not
+    const std::string path = executable_path(what);
+    std::vector<char *> sh_argv{
+      const_cast<char *>("/bin/sh"), const_cast<char *>(path.c_str())};
+    for(std::size_t i = 1; i < argv.size(); i++)
+      sh_argv.push_back(_argv[i]);
+    sh_argv.push_back(nullptr);
+    error = posix_spawn(
+      &childpid,
+      "/bin/sh",
+      &file_actions,
+      &attributes,
+      sh_argv.data(),
+      environ);
+  }
+
+  posix_spawnattr_destroy(&attributes);
+  posix_spawn_file_actions_destroy(&file_actions);
+
+  if(error != 0)
+  {
+    // what the child wrote when it called execvp
+    const std::string message =
+      "execvp " + what + " failed: " + std::strerror(error) + "\n";
+    if(write(stderr_fd, message.data(), message.size()) < 0)
+    {
+      // nowhere else to report it
+    }
+    return -1;
+  }
+
+  return childpid;
+}
+#endif
 
 #ifdef _WIN32
 // Read
@@ -364,79 +500,51 @@ int run(
   sigprocmask(SIG_SETMASK, &new_mask, &old_mask);
 
   /* now create new process */
-  pid_t childpid = fork();
+  const pid_t childpid =
+    spawn_child(what, argv, stdin_fd, stdout_fd, stderr_fd, -1, old_mask);
 
-  if(childpid>=0) /* fork succeeded */
+  if(childpid >= 0) /* spawn succeeded */
   {
-    if(childpid==0) /* fork() returns 0 to the child process */
+    // must do before resuming signals to avoid race
+    register_child(childpid);
+
+    // resume signals
+    sigprocmask(SIG_SETMASK, &old_mask, nullptr);
+
+    int status; /* parent process: child's exit status */
+
+    /* wait for child to exit, and store its status */
+    while(waitpid(childpid, &status, 0) == -1)
     {
-      // resume signals
-      remove_signal_catcher();
-      sigprocmask(SIG_SETMASK, &old_mask, nullptr);
-
-      std::vector<char *> _argv(argv.size()+1);
-      for(std::size_t i=0; i<argv.size(); i++)
-        _argv[i]=strdup(argv[i].c_str());
-
-      _argv[argv.size()]=nullptr;
-
-      if(stdin_fd!=STDIN_FILENO)
-        dup2(stdin_fd, STDIN_FILENO);
-      if(stdout_fd!=STDOUT_FILENO)
-        dup2(stdout_fd, STDOUT_FILENO);
-      if(stderr_fd != STDERR_FILENO)
-        dup2(stderr_fd, STDERR_FILENO);
-
-      errno=0;
-      execvp(what.c_str(), _argv.data());
-
-      /* usually no return */
-      perror(std::string("execvp "+what+" failed").c_str());
-      exit(1);
-    }
-    else /* fork() returns new pid to the parent process */
-    {
-      // must do before resuming signals to avoid race
-      register_child(childpid);
-
-      // resume signals
-      sigprocmask(SIG_SETMASK, &old_mask, nullptr);
-
-      int status;     /* parent process: child's exit status */
-
-      /* wait for child to exit, and store its status */
-      while(waitpid(childpid, &status, 0)==-1)
+      if(errno == EINTR)
+        continue; // try again
+      else
       {
-        if(errno==EINTR)
-          continue; // try again
-        else
-        {
-          unregister_child();
+        unregister_child();
 
-          perror("Waiting for child process failed");
-          if(stdin_fd!=STDIN_FILENO)
-            close(stdin_fd);
-          if(stdout_fd!=STDOUT_FILENO)
-            close(stdout_fd);
-          if(stderr_fd != STDERR_FILENO)
-            close(stderr_fd);
-          return 1;
-        }
+        perror("Waiting for child process failed");
+        if(stdin_fd != STDIN_FILENO)
+          close(stdin_fd);
+        if(stdout_fd != STDOUT_FILENO)
+          close(stdout_fd);
+        if(stderr_fd != STDERR_FILENO)
+          close(stderr_fd);
+        return 1;
       }
-
-      unregister_child();
-
-      if(stdin_fd!=STDIN_FILENO)
-        close(stdin_fd);
-      if(stdout_fd!=STDOUT_FILENO)
-        close(stdout_fd);
-      if(stderr_fd != STDERR_FILENO)
-        close(stderr_fd);
-
-      return WEXITSTATUS(status);
     }
+
+    unregister_child();
+
+    if(stdin_fd != STDIN_FILENO)
+      close(stdin_fd);
+    if(stdout_fd != STDOUT_FILENO)
+      close(stdout_fd);
+    if(stderr_fd != STDERR_FILENO)
+      close(stderr_fd);
+
+    return WEXITSTATUS(status);
   }
-  else /* fork returns -1 on failure */
+  else /* spawn failed */
   {
     // resume signals
     sigprocmask(SIG_SETMASK, &old_mask, nullptr);
@@ -562,91 +670,61 @@ int run(
   sigemptyset(&new_mask);
   sigprocmask(SIG_SETMASK, &new_mask, &old_mask);
 
-  /* now create new process */
-  pid_t childpid = fork();
+  /* now create new process; pipefd[0] is unused in the child */
+  const pid_t childpid = spawn_child(
+    what, argv, stdin_fd, stdout_fd, stderr_fd, pipefd[0], old_mask);
 
-  if(childpid >= 0) /* fork succeeded */
+  if(childpid >= 0) /* spawn succeeded */
   {
-    if(childpid == 0) /* fork() returns 0 to the child process */
+    // must do before resuming signals to avoid race
+    register_child(childpid);
+
+    // resume signals
+    sigprocmask(SIG_SETMASK, &old_mask, nullptr);
+
+    close(pipefd[1]); // unused in the parent
+
+    const int buffer_size = 1024;
+    std::vector<char> buffer(buffer_size);
+    ssize_t bytes_read;
+
+    while((bytes_read = read(pipefd[0], buffer.data(), buffer_size)) > 0)
+      std_output.write(buffer.data(), bytes_read);
+
+    int status; /* parent process: child's exit status */
+
+    /* wait for child to exit, and store its status */
+    while(waitpid(childpid, &status, 0) == -1)
     {
-      // resume signals
-      remove_signal_catcher();
-      sigprocmask(SIG_SETMASK, &old_mask, nullptr);
-
-      close(pipefd[0]); // unused in child
-
-      std::vector<char *> _argv(argv.size() + 1);
-      for(std::size_t i = 0; i < argv.size(); i++)
-        _argv[i] = strdup(argv[i].c_str());
-
-      _argv[argv.size()] = nullptr;
-
-      if(stdin_fd != STDIN_FILENO)
-        dup2(stdin_fd, STDIN_FILENO);
-      if(stdout_fd != STDOUT_FILENO)
-        dup2(stdout_fd, STDOUT_FILENO);
-      if(stderr_fd != STDERR_FILENO)
-        dup2(stderr_fd, STDERR_FILENO);
-
-      errno = 0;
-      execvp(what.c_str(), _argv.data());
-
-      /* usually no return */
-      perror(std::string("execvp " + what + " failed").c_str());
-      exit(1);
-    }
-    else /* fork() returns new pid to the parent process */
-    {
-      // must do before resuming signals to avoid race
-      register_child(childpid);
-
-      // resume signals
-      sigprocmask(SIG_SETMASK, &old_mask, nullptr);
-
-      close(pipefd[1]); // unused in the parent
-
-      const int buffer_size = 1024;
-      std::vector<char> buffer(buffer_size);
-      ssize_t bytes_read;
-
-      while((bytes_read = read(pipefd[0], buffer.data(), buffer_size)) > 0)
-        std_output.write(buffer.data(), bytes_read);
-
-      int status; /* parent process: child's exit status */
-
-      /* wait for child to exit, and store its status */
-      while(waitpid(childpid, &status, 0) == -1)
+      if(errno == EINTR)
+        continue; // try again
+      else
       {
-        if(errno == EINTR)
-          continue; // try again
-        else
-        {
-          unregister_child();
+        unregister_child();
 
-          perror("Waiting for child process failed");
-          if(stdin_fd != STDIN_FILENO)
-            close(stdin_fd);
-          if(stdout_fd != STDOUT_FILENO)
-            close(stdout_fd);
-          if(stderr_fd != STDERR_FILENO)
-            close(stderr_fd);
-          return 1;
-        }
+        perror("Waiting for child process failed");
+        if(stdin_fd != STDIN_FILENO)
+          close(stdin_fd);
+        if(stdout_fd != STDOUT_FILENO)
+          close(stdout_fd);
+        if(stderr_fd != STDERR_FILENO)
+          close(stderr_fd);
+        return 1;
       }
-
-      unregister_child();
-
-      if(stdin_fd != STDIN_FILENO)
-        close(stdin_fd);
-      if(stdout_fd != STDOUT_FILENO)
-        close(stdout_fd);
-      if(stderr_fd != STDERR_FILENO)
-        close(stderr_fd);
-
-      return WEXITSTATUS(status);
     }
+
+    unregister_child();
+
+    if(stdin_fd != STDIN_FILENO)
+      close(stdin_fd);
+    if(stdout_fd != STDOUT_FILENO)
+      close(stdout_fd);
+    if(stderr_fd != STDERR_FILENO)
+      close(stderr_fd);
+
+    return WEXITSTATUS(status);
   }
-  else /* fork returns -1 on failure */
+  else /* spawn failed */
   {
     // resume signals
     sigprocmask(SIG_SETMASK, &old_mask, nullptr);
