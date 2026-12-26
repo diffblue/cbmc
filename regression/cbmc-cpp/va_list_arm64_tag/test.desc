@@ -1,0 +1,11 @@
+CORE
+main.ii
+--arch arm64 --os linux
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+CBMC's C++ front end declared the arm64 va_list struct with the tag __va_list
+in the global namespace, which conflicted with a program's struct __va_list.
