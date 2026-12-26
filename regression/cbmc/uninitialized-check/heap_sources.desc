@@ -1,0 +1,18 @@
+CORE no-new-smt
+heap_sources.c
+--uninitialized-check
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.uninitialized\.\d+\] line 8 reading uninitialized heap via 's' in \*s: SUCCESS$
+^\[main\.uninitialized\.\d+\] line 10 reading uninitialized heap via 't' in \*t: SUCCESS$
+^\[main\.uninitialized\.\d+\] line 12 reading uninitialized heap via 'q' in \*q: SUCCESS$
+^\[main\.uninitialized\.\d+\] line 16 reading uninitialized heap via 'p' in \*p: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+Only memory that an allocation function such as malloc returns is
+uninitialized: getenv, strchr and calloc return pointers to memory that they
+have initialized.
+no-new-smt: calloc's model uses an overflow_result expression, which the
+new SMT back end does not support.

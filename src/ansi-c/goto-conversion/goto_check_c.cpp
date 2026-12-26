@@ -42,6 +42,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <algorithm>
 #include <optional>
+#include <unordered_set>
 
 class goto_check_ct
 {
@@ -2290,6 +2291,24 @@ void goto_check_ct::memory_leak_check(const irep_idt &function_id)
     identity);
 }
 
+/// Whether a call of \p function returns memory that nothing has written
+/// yet.
+static bool allocates_uninitialized_memory(const exprt &function)
+{
+  if(function.id() != ID_symbol)
+    return false;
+  static const std::unordered_set<irep_idt> allocators = {
+    "malloc",
+    "__builtin_malloc",
+    "aligned_alloc",
+    "memalign",
+    "valloc",
+    "pvalloc",
+    "alloca",
+    "__builtin_alloca"};
+  return allocators.count(to_symbol_expr(function).get_identifier()) != 0;
+}
+
 void goto_check_ct::goto_check(
   const irep_idt &function_identifier,
   goto_functiont &goto_function)
@@ -2802,8 +2821,10 @@ void goto_check_ct::goto_check(
         }
       }
 
-      // Track heap allocation: if call returns a pointer, create
-      // a heap init flag and set it to false (uninitialized heap)
+      // Track heap allocation: if call returns a pointer, create a heap
+      // init flag. Only an allocation function returns memory that nothing
+      // has written yet; any other function (getenv, strchr, calloc, ...)
+      // returns a pointer to memory that it may have initialized.
       if(
         enable_uninitialized_check && i.call_lhs().id() == ID_symbol &&
         i.call_lhs().type().id() == ID_pointer)
@@ -2827,7 +2848,9 @@ void goto_check_ct::goto_check(
         }
         auto it2 = init_flags.find(deref_key);
         new_code.add(goto_programt::make_assignment(
-          it2->second, false_exprt{}, i.source_location()));
+          it2->second,
+          make_boolean_expr(!allocates_uninitialized_memory(i.call_function())),
+          i.source_location()));
       }
 
       // the call might invalidate any assertion
