@@ -1,0 +1,14 @@
+CORE
+main.c
+--unwind 10 --unwindset main.L-1-fa747dbcb0c78421:2 --unwinding-assertions _ --no-standard-checks
+^loop identifier main\.L-1-fa747dbcb0c78421 provided with unwindset: the loop has moved; its current identifier is main\.L-2-fa747dbcb0c78421$
+^\[main\.unwind\.\d+\] line 16 unwinding assertion loop 2: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+unwinding assertion loop 1: FAILURE
+--
+goto-instrument computes the same sketches as cbmc. The identifier is the one of
+the while loop before the second for loop was added, see
+regression/cbmc/unwindset-loop-sketch.

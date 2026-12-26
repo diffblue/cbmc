@@ -1,0 +1,14 @@
+CORE
+main.c
+--unwind 10 --unwinding-assertions --no-standard-checks --unwindset main.L-1-fa747dbcb0c78421:2
+^loop identifier main\.L-1-fa747dbcb0c78421 provided with unwindset: the loop has moved; its current identifier is main\.L-2-fa747dbcb0c78421$
+^\[main\.unwind\.2\] line 16 unwinding assertion loop 2: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+unwinding assertion loop 1: FAILURE
+--
+--show-loops printed this identifier for the while loop before the second for
+loop was added. The sketch shows that it still refers to the while loop, and not
+to the second for loop, which now has index 1.

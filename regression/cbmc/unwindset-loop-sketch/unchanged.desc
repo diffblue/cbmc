@@ -1,0 +1,14 @@
+CORE
+main.c
+--unwind 10 --unwinding-assertions --no-standard-checks --unwindset main.L-2-fa747dbcb0c78421:2
+^\[main\.unwind\.2\] line 16 unwinding assertion loop 2: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+provided with unwindset
+--
+The identifier is the current one of the while loop, so the bound applies to it
+without a warning. The bound is too small, while the global bound suffices for
+the other loops. As --no-standard-checks removes all assertions from the loops,
+sketches are the same as without that option.

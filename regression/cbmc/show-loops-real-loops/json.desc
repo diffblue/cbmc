@@ -1,0 +1,14 @@
+CORE
+main.c
+--show-loops --json-ui
+activate-multi-line-match
+^EXIT=0$
+^SIGNAL=0$
+"name": "main\.0",\n      "pseudoLoop": true,
+"name": "main\.1",\n      "realLoopId": "main\.L-0-[0-9a-f]{16}",
+"name": "main\.2",\n      "realLoopId": "main\.L-1-[0-9a-f]{16}",
+"name": "main\.3",\n      "pseudoLoop": true,
+"name": "main\.4",\n      "realLoopId": "main\.L-2-[0-9a-f]{16}",
+--
+^warning: ignoring
+--
