@@ -233,8 +233,18 @@ void c_typecheck_baset::do_initializer(symbolt &symbol)
 
   if(symbol.value.is_not_nil())
   {
+    // Keep the code computing array sizes of the declared type apart: it is
+    // to be run before the declaration, and must not be merged into a type
+    // cast or sizeof expression in the initializer.
+    std::list<codet> declaration_clean_code;
+    declaration_clean_code.swap(clean_code);
+    const bool old_typechecking_static_initializer =
+      typechecking_static_initializer;
+    typechecking_static_initializer = symbol.is_static_lifetime;
     typecheck_expr(symbol.value);
     do_initializer(symbol.value, symbol.type, true);
+    typechecking_static_initializer = old_typechecking_static_initializer;
+    clean_code.splice(clean_code.begin(), declaration_clean_code);
 
     // A flexible array may have been initialized, which entails a type change.
     // Note that the type equality test is important: we want to preserve

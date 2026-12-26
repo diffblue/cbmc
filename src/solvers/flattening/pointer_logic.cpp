@@ -117,7 +117,20 @@ exprt pointer_logict::pointer_expr(
   }
   auto deep_object_opt =
     get_subexpression_at_offset(object_expr, pointer.offset, subtype, ns);
-  CHECK_RETURN(deep_object_opt.has_value());
+  if(!deep_object_opt.has_value())
+  {
+    // The size of the pointer's target type need not be constant, as with a
+    // pointer to a variable length array; use the offset in bytes.
+    const address_of_exprt base{object_expr};
+    if(pointer.offset == bytest{0})
+      return typecast_exprt::conditional_cast(base, type);
+
+    return typecast_exprt::conditional_cast(
+      plus_exprt(
+        typecast_exprt(base, pointer_type(char_type())),
+        from_integer(pointer.offset, pointer_diff_type())),
+      type);
+  }
   exprt deep_object = deep_object_opt.value();
   simplify(deep_object, ns);
   if(
