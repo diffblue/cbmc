@@ -1,0 +1,12 @@
+CORE
+main.c
+
+^\[main\.assertion\.1\] line 18 b changed: should fail: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+The struct version of byte_update19: the bit field b, from bit 6 to bit 9, is
+in bytes 0 and 1; writing byte 1 changes it.
