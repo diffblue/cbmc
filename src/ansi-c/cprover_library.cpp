@@ -16,6 +16,14 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <sstream>
 
+// cprover_library.inc may not have been generated when running Doxygen, thus
+// make Doxygen skip this part
+/// \cond
+static const struct cprover_library_entryt cprover_library[] =
+#include "cprover_library.inc" // IWYU pragma: keep
+  ;                            // NOLINT(whitespace/semicolon)
+/// \endcond
+
 static std::string get_cprover_library_text(
   const std::set<irep_idt> &functions,
   const symbol_table_baset &symbol_table,
@@ -51,14 +59,6 @@ static std::string get_cprover_library_text(
   if(config.ansi_c.simple_invalid_pointer_model)
     library_text << "#define " CPROVER_PREFIX
                     "DFCC_SIMPLE_INVALID_POINTER_MODEL\n";
-
-  // cprover_library.inc may not have been generated when running Doxygen, thus
-  // make Doxygen skip this part
-  /// \cond
-  const struct cprover_library_entryt cprover_library[] =
-#include "cprover_library.inc" // IWYU pragma: keep
-    ;                          // NOLINT(whitespace/semicolon)
-  /// \endcond
 
   return get_cprover_library_text(
     functions, symbol_table, cprover_library, library_text.str(), force_load);
@@ -103,6 +103,73 @@ std::string get_cprover_library_text(
     return library_text.str();
 }
 
+/// Whether the model of \p function may change what the models after it in
+/// the same translation unit mean: it defines or undefines a macro other
+/// than the guard `__CPROVER_..._INCLUDED` of a header it includes (such as
+/// `\#undef isnan` before defining isnan, which would make a later model's
+/// `isnan(x)` call that function rather than expand the type-generic macro),
+/// or it does not pop each `\#pragma CPROVER check` state it pushes.
+static bool model_changes_preprocessor_state(const irep_idt &function)
+{
+  const cprover_library_entryt *entry = nullptr;
+  for(const cprover_library_entryt *e = cprover_library; e->function != nullptr;
+      e++)
+  {
+    if(function == e->function)
+    {
+      entry = e;
+      break;
+    }
+  }
+  if(entry == nullptr)
+    return false;
+
+  const std::string guard_prefix = CPROVER_PREFIX;
+  const std::string guard_suffix = "_INCLUDED";
+  std::istringstream in{entry->model};
+  std::string line;
+  long pushed = 0;
+  while(std::getline(in, line))
+  {
+    std::size_t i = line.find_first_not_of(" \t");
+    if(i == std::string::npos || line[i] != '#')
+      continue;
+    i = line.find_first_not_of(" \t", i + 1);
+    if(i == std::string::npos)
+      continue;
+    if(line.compare(i, 5, "undef") == 0)
+      return true;
+    if(line.compare(i, 6, "define") == 0)
+    {
+      const std::size_t begin = line.find_first_not_of(" \t", i + 6);
+      if(begin == std::string::npos)
+        return true;
+      const std::size_t end = line.find_first_of(" \t(", begin);
+      const std::string macro = line.substr(begin, end - begin);
+      const bool guard =
+        macro.size() > guard_prefix.size() + guard_suffix.size() &&
+        macro.compare(0, guard_prefix.size(), guard_prefix) == 0 &&
+        macro.compare(
+          macro.size() - guard_suffix.size(),
+          guard_suffix.size(),
+          guard_suffix) == 0 &&
+        line.find_first_not_of(
+          " \t", end == std::string::npos ? line.size() : end) ==
+          std::string::npos;
+      if(!guard)
+        return true;
+    }
+    else if(line.compare(i, 6, "pragma") == 0)
+    {
+      if(line.find("CPROVER check push") != std::string::npos)
+        ++pushed;
+      else if(line.find("CPROVER check pop") != std::string::npos)
+        --pushed;
+    }
+  }
+  return pushed != 0;
+}
+
 void cprover_c_library_factory(
   const std::set<irep_idt> &functions,
   const symbol_table_baset &symbol_table,
@@ -112,10 +179,39 @@ void cprover_c_library_factory(
   if(config.ansi_c.lib==configt::ansi_ct::libt::LIB_NONE)
     return;
 
+  // The models of several functions share one translation unit, which is
+  // preprocessed, parsed and type checked once: link_to_library asks for all
+  // the functions that one round of linking needs. A model that may change
+  // what the models after it mean gets a translation unit of its own, as
+  // each model had when link_to_library asked for one function at a time.
+  std::set<irep_idt> remaining = functions;
+  std::set<irep_idt> on_their_own;
+  if(remaining.size() > 1)
+  {
+    for(auto it = remaining.begin(); it != remaining.end();)
+    {
+      if(model_changes_preprocessor_state(*it))
+      {
+        on_their_own.insert(*it);
+        it = remaining.erase(it);
+      }
+      else
+        ++it;
+    }
+  }
+
   std::string library_text =
-    get_cprover_library_text(functions, symbol_table, false);
+    get_cprover_library_text(remaining, symbol_table, false);
 
   add_library(library_text, dest_symbol_table, message_handler);
+
+  for(const irep_idt &function : on_their_own)
+  {
+    add_library(
+      get_cprover_library_text({function}, symbol_table, false),
+      dest_symbol_table,
+      message_handler);
+  }
 }
 
 void add_library(
