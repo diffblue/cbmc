@@ -1,0 +1,11 @@
+CORE gcc-only
+main.c
+-std=c2x
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+Redefinitions of structures and unions with the same content are permitted in
+C23.
