@@ -1,0 +1,15 @@
+CORE
+main.c
+--validate-goto-model
+^\[main\.assertion\.1\] line 7 a global pointer is initially null: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+find_symbols visited a type's single subtype twice (as its subtype and
+among its subtypes), so that the C front end's search for the symbols of
+a type (find_type_and_expr_symbols), and --validate-goto-model, took time
+exponential in the nesting depth: 6.8 s at a depth of 26 pointers, and no
+end at 64.
