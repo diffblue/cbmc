@@ -236,3 +236,85 @@ SCENARIO(
     }
   }
 }
+
+SCENARIO(
+  "multipliers without overflow and dividers with zero-extended operands",
+  "[core][solvers][flattening][bv_utils]")
+{
+  // operands whose upper bits are constant zeros, as a zero extension
+  // gives them, in either position: the multiplier forms its partial
+  // products over the operand with fewer bits that are not constant
+  const std::size_t width = 6, narrow = 3;
+  const mp_integer modulus = power(2, width);
+  auto zero_extended = [&](satcheckt &satcheck, const mp_integer &value)
+  {
+    bv_utilst bv_utils(satcheck);
+    const bvt low = satcheck.new_variables(narrow);
+    satcheck.l_set_to_true(
+      bv_utils.equal(low, bv_utilst::build_constant(value, narrow)));
+    return bv_utils.zero_extension(low, width);
+  };
+  auto full = [&](satcheckt &satcheck, const mp_integer &value)
+  {
+    bv_utilst bv_utils(satcheck);
+    const bvt result = satcheck.new_variables(width);
+    satcheck.l_set_to_true(
+      bv_utils.equal(result, bv_utilst::build_constant(value, width)));
+    return result;
+  };
+  auto value_of = [](satcheckt &satcheck, const bvt &bv)
+  {
+    mp_integer result = 0;
+    for(std::size_t i = bv.size(); i > 0; --i)
+      result = 2 * result + (satcheck.l_get(bv[i - 1]).is_true() ? 1 : 0);
+    return result;
+  };
+
+  GIVEN("a product that does not overflow")
+  {
+    for(mp_integer a = 0; a < power(2, narrow); ++a)
+    {
+      for(mp_integer b = 0; b < modulus; ++b)
+      {
+        satcheckt satcheck(null_message_handler);
+        bv_utilst bv_utils(satcheck);
+        const bvt x = zero_extended(satcheck, a), y = full(satcheck, b);
+        const bvt xy = bv_utils.multiplier_no_overflow(
+          x, y, bv_utilst::representationt::UNSIGNED);
+        const bvt yx = bv_utils.multiplier_no_overflow(
+          y, x, bv_utilst::representationt::UNSIGNED);
+        const auto result = satcheck.prop_solve();
+        if(a * b < modulus)
+        {
+          REQUIRE(result == propt::resultt::P_SATISFIABLE);
+          REQUIRE(value_of(satcheck, xy) == a * b);
+          REQUIRE(value_of(satcheck, yx) == a * b);
+        }
+        else
+          REQUIRE(result == propt::resultt::P_UNSATISFIABLE);
+      }
+    }
+  }
+
+  GIVEN("a division by a zero-extended divisor")
+  {
+    for(mp_integer a = 0; a < modulus; ++a)
+    {
+      for(mp_integer b = 1; b < power(2, narrow); ++b)
+      {
+        satcheckt satcheck(null_message_handler);
+        bv_utilst bv_utils(satcheck);
+        bvt quotient, remainder;
+        bv_utils.divider(
+          full(satcheck, a),
+          zero_extended(satcheck, b),
+          quotient,
+          remainder,
+          bv_utilst::representationt::UNSIGNED);
+        REQUIRE(satcheck.prop_solve() == propt::resultt::P_SATISFIABLE);
+        REQUIRE(value_of(satcheck, quotient) == a / b);
+        REQUIRE(value_of(satcheck, remainder) == a % b);
+      }
+    }
+  }
+}
