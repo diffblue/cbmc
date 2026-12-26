@@ -415,8 +415,12 @@ __CPROVER_HIDE:;
   }
 
   __CPROVER_size_t i = 0;
+  // the conversion of char to unsigned char is intended to wrap
+#pragma CPROVER check push
+#pragma CPROVER check disable "conversion"
   while(isspace((unsigned char)nptr[i]))
     ++i;
+#pragma CPROVER check pop
 
   _Bool is_negative = 0;
   if(nptr[i] == '-')
@@ -685,7 +689,10 @@ __CPROVER_HIDE:;
 
   // C23 7.24.1.7p5: a leading '-' negates the converted value in the return
   // type
+#pragma CPROVER check push
+#pragma CPROVER check disable "unsigned-overflow"
   return negative ? -(unsigned long)magnitude : (unsigned long)magnitude;
+#pragma CPROVER check pop
 }
 
 /* FUNCTION: strtoul */
@@ -760,7 +767,10 @@ __CPROVER_HIDE:;
 
   // C23 7.24.1.7p5: a leading '-' negates the converted value in the return
   // type
+#pragma CPROVER check push
+#pragma CPROVER check disable "unsigned-overflow"
   return negative ? -magnitude : magnitude;
+#pragma CPROVER check pop
 }
 /* FUNCTION: strtoull */
 
