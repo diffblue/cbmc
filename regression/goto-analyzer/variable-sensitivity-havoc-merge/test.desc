@@ -1,0 +1,13 @@
+CORE
+main.c
+--verify --vsd
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 12 conditional call: UNKNOWN$
+--
+^warning: ignoring
+--
+Havocking the environment, as for a call of a function without a body,
+removed all variables from it. A merge only merges the variables that both
+environments have, so when the path that jumps over the call reached the
+label first, m kept the value 0, and the assertion was reported as holding.

@@ -1,0 +1,17 @@
+CORE
+main.c
+compile-and-link assertion-check
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 43 x: SUCCESS$
+^\[main\.assertion\.2\] line 44 jump is not taken: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+^\*\*\*\* WARNING: no body for function
+--
+goto-cc --export-file-local-symbols renames the symbols of file-local
+functions. The variable that selects the label an asm goto jumps to must be
+renamed with them, else symbolic execution fails to find it (and crashes), or
+the dispatch on it is lost, in which case the jump is never taken and the
+second assertion holds.

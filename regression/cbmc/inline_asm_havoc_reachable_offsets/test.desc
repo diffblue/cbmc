@@ -1,0 +1,21 @@
+CORE gcc-only
+main.c
+
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 26 pointer arithmetic: FAILURE$
+^\[main\.assertion\.2\] line 27 interior pointer: FAILURE$
+^\[main\.assertion\.3\] line 28 one past the end: SUCCESS$
+^\[main\.assertion\.4\] line 31 start of a node: SUCCESS$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+dereference failure.*: FAILURE$
+--
+Each pointer stored in an object that the havoc_reachable statement changes
+may, after the statement, point to any position within the objects its
+candidate values point into, provided that an object of the pointer's target
+type fits there and that the position is a multiple of the alignment of that
+type. The statement is assumed not to store other pointers, such as
+pointers one past the end of an object. Pointers to objects of exactly the
+pointer's target type, such as head, keep pointing to the start of objects.

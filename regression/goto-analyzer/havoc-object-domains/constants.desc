@@ -1,0 +1,14 @@
+CORE
+main.c
+--verify --constants
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 7 pointee: UNKNOWN$
+^\[main\.assertion\.2\] line 8 local without address: SUCCESS$
+^\[main\.assertion\.3\] line 17 conditional pointee: UNKNOWN$
+--
+^warning: ignoring
+--
+__CPROVER_havoc_object, which the approximation of inline assembly uses for
+the objects its pointer operands point to, may change any of the objects of
+static lifetime and the address-taken variables. The domain ignored it.
