@@ -1,0 +1,12 @@
+CORE
+check-sat-assuming1.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^\(error "warning: ignoring /$
+^unknown$
+--
+^sat$
+--
+As for check-sat, an assumption with a term the solver cannot convert must not
+yield sat.
