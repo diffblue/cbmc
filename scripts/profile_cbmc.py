@@ -8,6 +8,8 @@ with aggregated results across multiple benchmarks.
 Usage:
   scripts/profile_cbmc.py [options] <input.c> [-- <cbmc-args>]
   scripts/profile_cbmc.py [options] --auto [-- <cbmc-args>]
+  scripts/profile_cbmc.py [options] --command [--name N] [--cwd DIR] \
+    -- <tool> <args>
   scripts/profile_cbmc.py --diff <ref-a> <ref-b> [-- <cbmc-args>]
   scripts/profile_cbmc.py --compare <dir-a> <dir-b> [--compare-labels A B]
 
@@ -26,11 +28,23 @@ Options:
   --compare DIR_A DIR_B Compare two existing result directories
   --compare-labels A B  Labels for --compare (default: directory names)
   --runs N             Run each benchmark N times for statistical significance
+  --command            Profile the command line after "--" (any CBMC tool,
+                       e.g. goto-cc, goto-ld, goto-instrument) as it is
+  --name NAME          Benchmark name for --command (default: tool name)
+  --cwd DIR            Working directory for --command
+  --call-graph MODE    dwarf (default), fp (needs -fno-omit-frame-pointer)
+                       or lbr
+  --frequency HZ       Sampling frequency (default: 997)
+  --perf-timeout SECS  Timeout of each perf report/script step (default: 120)
+  --no-inline          Do not resolve inlined frames in perf report/script
   --help               Show this help
 
 Outputs (per benchmark):
   perf.data            Raw perf recording
   flamegraph.svg       Interactive flamegraph
+  stacks.folded        Folded stacks the flamegraph was made from
+  perf-report.txt      perf report (self time, with call graphs)
+  cbmc_output.txt      Output of the profiled command
 
 Outputs (aggregated):
   summary.txt          Text summary with optimization suggestions
@@ -55,6 +69,26 @@ Differential profiling:
 
   This builds both refs, runs the same benchmarks on each, and reports
   which functions got faster or slower.
+
+Profiling other tools:
+  With --command, the arguments after "--" are the complete command line to
+  profile, for example a goto-cc compilation or goto-ld link replayed from a
+  build log, or goto-instrument loading a large goto binary. It runs in the
+  directory given by --cwd. CBMC-specific options (--dimacs, --verbosity)
+  are not added. The summary reports wall time, CPU time and maximum
+  resident set size, and the functions of the profiled binary (symbolic
+  links such as goto-ld are resolved to goto-cc). If that binary has debug
+  information, it is used for source locations.
+
+    scripts/profile_cbmc.py --command --name link --cwd build-dir \
+      --call-graph fp --frequency 499 --timeout 3600 --memory-limit 65536 \
+      --perf-timeout 1800 -- /path/to/goto-ld -r -o out.o a.o b.o
+
+  For runs of more than a few minutes, use a build with frame pointers
+  (-DCMAKE_CXX_FLAGS=-fno-omit-frame-pointer, plus
+  -mno-omit-leaf-frame-pointer where supported) and --call-graph fp: DWARF
+  call graphs copy DWARF_STACK_SIZE bytes per sample, i.e. about 1 GB per
+  minute at 997 Hz.
 
 Statistical significance:
   Use --runs N to run each benchmark multiple times. The summary will
@@ -121,7 +155,8 @@ from scripts.profiling.benchmarks import (
     generate_csmith_benchmarks,
 )
 from scripts.profiling.runner import (
-    generate_aggregated_flamegraph, run_profile_set,
+    DEFAULT_FREQUENCY, DEFAULT_POST_TIMEOUT, generate_aggregated_flamegraph,
+    perf_settings, run_profile_set,
 )
 from scripts.profiling.analysis import (
     print_diff_summary, print_summary,
@@ -203,6 +238,26 @@ def parse_args():
                    help="Labels for --compare (default: directory names)")
     p.add_argument("--runs", type=int, default=1,
                    help="Run each benchmark N times for statistical significance")
+    p.add_argument("--command", action="store_true",
+                   help="Profile the command line given after '--' as it is "
+                        "(any CBMC tool, e.g. goto-cc, goto-ld, "
+                        "goto-instrument)")
+    p.add_argument("--name", default="",
+                   help="Benchmark name for --command (default: tool name)")
+    p.add_argument("--cwd", default=None,
+                   help="Working directory for --command")
+    p.add_argument("--call-graph", choices=("dwarf", "fp", "lbr"),
+                   default="dwarf",
+                   help="perf call-graph mode (fp needs a build with "
+                        "-fno-omit-frame-pointer)")
+    p.add_argument("--frequency", type=int, default=DEFAULT_FREQUENCY,
+                   help="Sampling frequency in Hz")
+    p.add_argument("--perf-timeout", type=int, default=DEFAULT_POST_TIMEOUT,
+                   help="Timeout in seconds of each perf report / perf "
+                        "script post-processing step")
+    p.add_argument("--no-inline", action="store_true",
+                   help="Do not resolve inlined frames in perf report / "
+                        "perf script (faster on large recordings)")
     args = p.parse_args(argv)
     args.cbmc_args = cbmc_args
     return args
@@ -213,6 +268,8 @@ def main():
     output_dir = Path(args.output_dir)
     build_dir = Path(args.build_dir)
     skip_solver = not args.no_skip_solver
+    perf = perf_settings(args.call_graph, args.frequency, args.perf_timeout,
+                         not args.no_inline)
 
     # Differential mode
     if args.diff:
@@ -242,12 +299,12 @@ def main():
         info(f"Profiling {ref_a}...")
         results_a, _ = run_profile_set(
             cbmc_a, benchmarks, dir_a, fg_dir,
-            args.timeout, args.memory_limit, skip_solver, args.runs)
+            args.timeout, args.memory_limit, skip_solver, args.runs, perf)
 
         info(f"Profiling {ref_b}...")
         results_b, _ = run_profile_set(
             cbmc_b, benchmarks, dir_b, fg_dir,
-            args.timeout, args.memory_limit, skip_solver, args.runs)
+            args.timeout, args.memory_limit, skip_solver, args.runs, perf)
 
         if results_a and results_b:
             print()
@@ -276,6 +333,31 @@ def main():
         labels = args.compare_labels or [dir_a.name, dir_b.name]
         output_dir.mkdir(parents=True, exist_ok=True)
         print_diff_summary(results_a, results_b, labels[0], labels[1], output_dir)
+        return
+
+    # Command mode: profile one complete command line
+    if args.command:
+        if not args.cbmc_args:
+            die("--command needs the command line to profile after '--'")
+        if args.inputs or args.auto or args.auto_large or args.auto_csmith:
+            die("--command cannot be combined with input files or --auto*")
+        check_prerequisites()
+        fg_dir = ensure_flamegraph(args.flamegraph_dir)
+        output_dir.mkdir(parents=True, exist_ok=True)
+        if args.cwd is not None and not Path(args.cwd).is_dir():
+            die(f"Working directory not found: {args.cwd}")
+        benchmarks = [{
+            "name": args.name or Path(args.cbmc_args[0]).name,
+            "command": args.cbmc_args,
+            "cwd": args.cwd,
+        }]
+        results, all_folded = run_profile_set(
+            None, benchmarks, output_dir, fg_dir,
+            args.timeout, args.memory_limit, skip_solver, args.runs, perf)
+        if not results:
+            die("The command produced no profile")
+        print()
+        print_summary(results, output_dir, all_folded, args.debug_binary)
         return
 
     # Normal mode
@@ -315,7 +397,7 @@ def main():
 
     results, all_folded = run_profile_set(
         cbmc, benchmarks, output_dir, fg_dir,
-        args.timeout, args.memory_limit, skip_solver, args.runs)
+        args.timeout, args.memory_limit, skip_solver, args.runs, perf)
 
     if not results:
         die("No benchmarks produced results")

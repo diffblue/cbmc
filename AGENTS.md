@@ -795,12 +795,20 @@ scripts/profile_cbmc.py --auto --debug-binary build-debug/bin/cbmc
 
 # Differential profiling: compare two git refs
 scripts/profile_cbmc.py --diff develop my-optimization-branch
+
+# Profile any command line of a CBMC tool as it is, e.g. a goto-ld link
+# replayed from a build log; for long runs, build with
+# -DCMAKE_CXX_FLAGS=-fno-omit-frame-pointer and use frame-pointer call graphs
+scripts/profile_cbmc.py --command --name link --cwd <build-dir> \
+  --call-graph fp --no-inline --timeout 3600 --memory-limit 65536 \
+  --perf-timeout 1800 -- /path/to/goto-ld -r -o out.o a.o b.o
 ```
 
 **Outputs** (in `profile-results/` by default):
 - `flamegraph.svg` per benchmark - Interactive flamegraph
 - `aggregated.svg` - Combined flamegraph across all benchmarks
-- `summary.txt` - Text summary with hotspot analysis and optimization suggestions
+- `summary.txt` - Text summary with resource usage, hotspots (self time and
+  including callees) and their call paths
 - `results.json` - Machine-readable results
 
 **CI integration:** The `profiling.yaml` workflow runs `--auto --runs 3` on
