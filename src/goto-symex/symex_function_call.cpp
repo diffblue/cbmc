@@ -119,6 +119,10 @@ void goto_symext::parameter_assignments(
       assignment_typet assignment_type;
 
       // We hide if we are in a hidden function.
+      // TODO: top() is the callee's frame, which symex_function_call_post_clean
+      // creates before calling this function, but whose hidden_function it
+      // sets only afterwards. The flag is therefore always false here, so
+      // actual-parameter assignments are never hidden.
       if(state.call_stack().top().hidden_function)
         assignment_type =
           symex_targett::assignment_typet::HIDDEN_ACTUAL_PARAMETER;
@@ -344,7 +348,10 @@ void goto_symext::symex_function_call_post_clean(
   frame.call_lhs = cleaned_lhs;
   frame.end_of_function = --goto_function.body.instructions.end();
   frame.function_identifier=identifier;
+  // See framet: the body's steps use the callee's own hidden flag, while the
+  // matching function-return event reuses the call event's combined flag.
   frame.hidden_function = goto_function.is_hidden();
+  frame.hidden_function_call = hidden;
 
   // set up the 'return value symbol' when needed
   if(frame.call_lhs.is_not_nil())
@@ -438,7 +445,9 @@ void goto_symext::symex_end_of_function(statet &state)
 {
   PRECONDITION(!state.call_stack().empty());
 
-  const bool hidden = state.call_stack().top().hidden_function;
+  // Use the hidden flag of the matching function-call event, see
+  // framet::hidden_function_call.
+  const bool hidden = state.call_stack().top().hidden_function_call;
 
   // first record the return
   target.function_return(

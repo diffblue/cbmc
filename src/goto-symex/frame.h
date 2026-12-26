@@ -37,7 +37,17 @@ struct framet
   goto_programt::const_targett end_of_function;
   exprt call_lhs = nil_exprt();                // cleaned, but not renamed
   std::optional<symbol_exprt> return_value_symbol; // not renamed
+  /// Whether declarations and assignments executed in this function's body
+  /// are hidden in traces. Set from goto_functiont::is_hidden() (e.g. because
+  /// of a __CPROVER_HIDE label or a call to make_hidden()).
   bool hidden_function = false;
+  /// Whether the function-call and matching function-return events for this
+  /// frame are hidden in traces: for a called function, true iff both the
+  /// caller and the callee are hidden; for the entry point, equal to
+  /// hidden_function.
+  /// Kept separate from hidden_function so that a hidden function's body stays
+  /// hidden while its call/return boundary is visible from a visible caller.
+  bool hidden_function_call = false;
 
   symex_level1t old_level1;
 

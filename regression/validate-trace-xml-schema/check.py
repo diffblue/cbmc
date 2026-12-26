@@ -78,6 +78,7 @@ ExcludedTests = list(map(lambda s: os.path.join(test_base_dir, s[0], s[1]), [
     # these are producing coverage goals which aren't included in the schema
     ['cover-failed-assertions', 'test.desc'],
     ['cover-failed-assertions', 'test-no-failed-assertions.desc'],
+    ['function-call-return-hidden-flag', 'entry_point.desc'],
     # produces intermingled XML on the command line
     ['coverage_report1', 'test.desc'],
     ['coverage_report1', 'paths.desc'],

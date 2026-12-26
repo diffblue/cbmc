@@ -431,6 +431,9 @@ std::unique_ptr<goto_symext::statet> goto_symext::initialize_entry_point_state(
   state->call_stack().top().calling_location.pc =
     state->call_stack().top().end_of_function;
   state->call_stack().top().hidden_function = start_function->is_hidden();
+  // There is no function-call event for the entry point, so its
+  // function-return event just uses the entry point's own hidden flag.
+  state->call_stack().top().hidden_function_call = start_function->is_hidden();
 
   state->symex_target = &target;
 
