@@ -488,6 +488,7 @@ void cbmc_parse_optionst::get_command_line_options(optionst &options)
     options.set_option("show-points-to-sets", true);
 
   PARSE_OPTIONS_GOTO_TRACE(cmdline, options);
+  PARSE_OPTIONS_PROPERTY_REPORT(cmdline, options);
 
   // Options for process_goto_program
   options.set_option("rewrite-rw-ok", true);
@@ -1103,6 +1104,7 @@ void cbmc_parse_optionst::help()
     HELP_XML_INTERFACE
     HELP_JSON_INTERFACE
     HELP_GOTO_TRACE
+    HELP_PROPERTY_REPORT
     HELP_FLUSH
     " {y--verbosity} {u#} \t verbosity level (default 6)\n"
     HELP_TIMESTAMP

@@ -46,7 +46,11 @@ public:
 
   void report() override
   {
-    output_properties(properties, iterations, ui_message_handler);
+    output_properties(
+      properties,
+      iterations,
+      property_report_optionst(options),
+      ui_message_handler);
     output_overall_result(determine_result(properties), ui_message_handler);
   }
 

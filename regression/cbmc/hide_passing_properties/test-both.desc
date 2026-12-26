@@ -1,0 +1,19 @@
+CORE
+main.c
+--bounds-check --hide-passing-properties --hide-passing-library-properties
+^4 passing properties not listed:$
+^  At user-code locations \(4\):$
+^    array bounds: 2$
+^    assertion "index in range": 1$
+^    assertion "stored value": 1$
+^To list these properties, rerun without --hide-passing-properties and --hide-passing-library-properties.$
+^\*\* 0 of 4 failed
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^\[main\.
+built-in library
+--
+When both options are given, all passing properties are hidden and the summary
+is not restricted to the built-in library.

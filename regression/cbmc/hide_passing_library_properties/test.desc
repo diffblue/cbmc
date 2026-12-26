@@ -1,0 +1,19 @@
+CORE broken-cprover-smt-backend no-new-smt
+main.c
+--bounds-check --pointer-check --conversion-check --hide-passing-library-properties
+^\[main\.assertion\.1\] line 12 first byte set: SUCCESS$
+^\d+ passing properties of CBMC's built-in library not listed:$
+^  CBMC's model of malloc \(\d+\): assertion \d+$
+^  CBMC's model of (memset|__builtin___memset_chk) \(\d+\): overflow \d+$
+^To list these properties, rerun without --hide-passing-library-properties.$
+^\*\* 0 of \d+ failed
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^\[malloc\.
+^\[(memset|__builtin___memset_chk)\.
+^<builtin-library-
+--
+With --hide-passing-library-properties, passing properties of the built-in
+library (here malloc and memset) are checked and counted but not listed.
