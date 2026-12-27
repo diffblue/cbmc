@@ -1,0 +1,9 @@
+CORE
+ashr_arity.smt2
+
+^EXIT=20$
+^SIGNAL=0$
+^\(error "line 1: bvashr takes two operands"\)$
+--
+--
+bvashr with one operand is rejected.
