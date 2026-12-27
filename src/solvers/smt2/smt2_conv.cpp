@@ -1837,75 +1837,7 @@ void smt2_convt::convert_expr(const exprt &expr)
           expr.id()==ID_lshr ||
           expr.id()==ID_shl)
   {
-    const shift_exprt &shift_expr = to_shift_expr(expr);
-    const typet &type = shift_expr.type();
-
-    if(type.id()==ID_unsignedbv ||
-       type.id()==ID_signedbv ||
-       type.id()==ID_bv)
-    {
-      if(shift_expr.id() == ID_ashr)
-        out << "(bvashr ";
-      else if(shift_expr.id() == ID_lshr)
-        out << "(bvlshr ";
-      else if(shift_expr.id() == ID_shl)
-        out << "(bvshl ";
-      else
-        UNREACHABLE;
-
-      convert_expr(shift_expr.op());
-      out << " ";
-
-      // SMT2 requires the shift distance to have the same width as
-      // the value that is shifted -- odd!
-
-      const auto &distance_type = shift_expr.distance().type();
-      if(distance_type.id() == ID_integer || distance_type.id() == ID_natural)
-      {
-        const auto i =
-          numeric_cast_v<bitst>(to_constant_expr(shift_expr.distance()));
-
-        // shift distance must be bit vector
-        std::size_t width_op0 = boolbv_width(shift_expr.op().type());
-        exprt tmp=from_integer(i, unsignedbv_typet(width_op0));
-        convert_expr(tmp);
-      }
-      else if(
-        distance_type.id() == ID_signedbv ||
-        distance_type.id() == ID_unsignedbv ||
-        distance_type.id() == ID_c_enum || distance_type.id() == ID_c_bool)
-      {
-        std::size_t width_op0 = boolbv_width(shift_expr.op().type());
-        std::size_t width_op1 = boolbv_width(distance_type);
-
-        if(width_op0==width_op1)
-          convert_expr(shift_expr.distance());
-        else if(width_op0>width_op1)
-        {
-          out << "((_ zero_extend " << width_op0-width_op1 << ") ";
-          convert_expr(shift_expr.distance());
-          out << ")"; // zero_extend
-        }
-        else // width_op0<width_op1
-        {
-          out << "((_ extract " << width_op0-1 << " 0) ";
-          convert_expr(shift_expr.distance());
-          out << ")"; // extract
-        }
-      }
-      else
-      {
-        UNEXPECTEDCASE(
-          "unsupported distance type for " + shift_expr.id_string() + ": " +
-          distance_type.id_string());
-      }
-
-      out << ")"; // bv*sh
-    }
-    else
-      UNEXPECTEDCASE(
-        "unsupported type for " + shift_expr.id_string() + ": " +
-        type.id_string());
+    convert_shift(to_shift_expr(expr));
   }
   else if(expr.id() == ID_rol || expr.id() == ID_ror)
   {
@@ -4193,6 +4125,78 @@ void smt2_convt::convert_floor_mod(const floor_mod_exprt &expr)
   else
     UNEXPECTEDCASE(
       "unsupported type for floor_mod: " + expr.type().id_string());
+}
+
+void smt2_convt::convert_shift(const shift_exprt &shift_expr)
+{
+  const typet &type = shift_expr.type();
+
+  if(
+    type.id() == ID_unsignedbv || type.id() == ID_signedbv ||
+    type.id() == ID_bv)
+  {
+    if(shift_expr.id() == ID_ashr)
+      out << "(bvashr ";
+    else if(shift_expr.id() == ID_lshr)
+      out << "(bvlshr ";
+    else if(shift_expr.id() == ID_shl)
+      out << "(bvshl ";
+    else
+      UNREACHABLE;
+
+    convert_expr(shift_expr.op());
+    out << " ";
+
+    // SMT2 requires the shift distance to have the same width as
+    // the value that is shifted -- odd!
+
+    const auto &distance_type = shift_expr.distance().type();
+    if(distance_type.id() == ID_integer || distance_type.id() == ID_natural)
+    {
+      const auto i =
+        numeric_cast_v<bitst>(to_constant_expr(shift_expr.distance()));
+
+      // shift distance must be bit vector
+      std::size_t width_op0 = boolbv_width(shift_expr.op().type());
+      exprt tmp = from_integer(i, unsignedbv_typet(width_op0));
+      convert_expr(tmp);
+    }
+    else if(
+      distance_type.id() == ID_signedbv ||
+      distance_type.id() == ID_unsignedbv || distance_type.id() == ID_c_enum ||
+      distance_type.id() == ID_c_bool)
+    {
+      std::size_t width_op0 = boolbv_width(shift_expr.op().type());
+      std::size_t width_op1 = boolbv_width(distance_type);
+
+      if(width_op0 == width_op1)
+        convert_expr(shift_expr.distance());
+      else if(width_op0 > width_op1)
+      {
+        out << "((_ zero_extend " << width_op0 - width_op1 << ") ";
+        convert_expr(shift_expr.distance());
+        out << ")"; // zero_extend
+      }
+      else // width_op0<width_op1
+      {
+        out << "((_ extract " << width_op0 - 1 << " 0) ";
+        convert_expr(shift_expr.distance());
+        out << ")"; // extract
+      }
+    }
+    else
+    {
+      UNEXPECTEDCASE(
+        "unsupported distance type for " + shift_expr.id_string() + ": " +
+        distance_type.id_string());
+    }
+
+    out << ")"; // bv*sh
+  }
+  else
+    UNEXPECTEDCASE(
+      "unsupported type for " + shift_expr.id_string() + ": " +
+      type.id_string());
 }
 
 void smt2_convt::convert_mod(const mod_exprt &expr)
