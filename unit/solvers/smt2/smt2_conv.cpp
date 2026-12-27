@@ -1190,3 +1190,67 @@ TEST_CASE(
     result.find("(|struct.0.S::y| (|update-struct.0.S::x| s ") !=
     std::string::npos);
 }
+
+TEST_CASE("smt2_convt constant arrays", "[core][solvers][smt2]")
+{
+  const auto convert =
+    [](smt2_convt::solvert solver, const std::string &logic, std::size_t size)
+  {
+    symbol_tablet symbol_table;
+    namespacet ns(symbol_table);
+    std::ostringstream out;
+    smt2_convt conv{ns, "test", "", logic, solver, out};
+    const unsignedbv_typet u8{8};
+    const unsignedbv_typet u16{16};
+    array_typet type{u8, from_integer(size, u16)};
+    type.index_type_nonconst() = u16;
+    conv.set_to(
+      equal_exprt{
+        index_exprt{
+          array_of_exprt{from_integer(5, u8), type},
+          symbol_exprt{"i", type.index_type()}},
+        symbol_exprt{"x", u8}},
+      true);
+    return out.str();
+  };
+
+  const auto contains = [](const std::string &text, const std::string &what)
+  { return text.find(what) != std::string::npos; };
+
+  SECTION("a quantifier-free logic gets one constraint per element")
+  {
+    const auto solver =
+      GENERATE(smt2_convt::solvert::GENERIC, smt2_convt::solvert::YICES);
+    const auto text = convert(solver, "QF_AUFBV", 3);
+    REQUIRE(contains(text, "(set-logic QF_AUFBV)"));
+    for(const std::string i : {"0", "1", "2"})
+    {
+      REQUIRE(contains(
+        text, "(assert (= (select array.0 (_ bv" + i + " 16)) (_ bv5 8)))"));
+    }
+    REQUIRE(!contains(text, "(_ bv3 16)"));
+    REQUIRE(!contains(text, "forall"));
+    REQUIRE(!contains(text, "as const"));
+  }
+
+  SECTION("large arrays, and logics with quantifiers, use a quantifier")
+  {
+    REQUIRE(contains(
+      convert(smt2_convt::solvert::YICES, "QF_AUFBV", 1001), "(forall "));
+    REQUIRE(
+      contains(convert(smt2_convt::solvert::GENERIC, "ALL", 3), "(forall "));
+    REQUIRE(
+      contains(convert(smt2_convt::solvert::Z3, "QF_AUFBV", 3), "(forall "));
+  }
+
+  SECTION("(as const ...) is used where available")
+  {
+    const auto solver = GENERATE(
+      smt2_convt::solvert::BITWUZLA,
+      smt2_convt::solvert::CPROVER_SMT2,
+      smt2_convt::solvert::CVC5);
+    const auto text = convert(solver, "QF_AUFBV", 3);
+    REQUIRE(contains(text, "((as const "));
+    REQUIRE(!contains(text, "forall"));
+  }
+}

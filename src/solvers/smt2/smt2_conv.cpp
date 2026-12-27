@@ -27,6 +27,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/format_expr.h>
 #include <util/ieee_float.h>
 #include <util/invariant.h>
+#include <util/magic.h>
 #include <util/mathematical_expr.h>
 #include <util/namespace.h>
 #include <util/pointer_offset_size.h>
@@ -6095,6 +6096,20 @@ void smt2_convt::find_symbols(const exprt &expr)
       {
         const auto &array_of = to_array_of_expr(expr);
         const auto &array_type = array_of.type();
+
+        // The QF_ logics do not allow quantifiers. Define the elements one by
+        // one, unless there are too many of them.
+        const auto size = numeric_cast<std::size_t>(array_type.size());
+        if(
+          emit_set_logic && has_prefix(logic, "QF_") && size.has_value() &&
+          *size <= MAX_FLATTENED_ARRAY_SIZE)
+        {
+          const array_exprt array{
+            exprt::operandst(*size, array_of.what()), array_type};
+          find_symbols(array);
+          defined_expressions[expr] = defined_expressions.at(array);
+          return;
+        }
 
         const irep_idt id =
           "array_of." + std::to_string(defined_expressions.size());
