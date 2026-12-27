@@ -104,11 +104,18 @@ static json_objectt value_set_dereference_stats_to_json(
 /// If `expr` is of the form (c1 ? e1[o1] : c2 ? e2[o2] : c3 ? ...)
 /// then return `c1 ? e1[o1 + offset] : e2[o2 + offset] : c3 ? ...`
 /// otherwise return an empty std::optional.
+/// Also return an empty std::optional if one of the arrays `e1`, `e2`, ... is
+/// itself an element of an array: the offset may then lead to a different
+/// element of the outer array, as in `&a[0][0] + 2` for `char a[2][2]`, which
+/// is the address of `a[1][0]` and not of `a[0][2]`.
 static std::optional<exprt>
 try_add_offset_to_indices(const exprt &expr, const exprt &offset_elements)
 {
   if(const auto *index_expr = expr_try_dynamic_cast<index_exprt>(expr))
   {
+    if(index_expr->array().id() == ID_index)
+      return {};
+
     return index_exprt{
       index_expr->array(),
       plus_exprt{index_expr->index(),

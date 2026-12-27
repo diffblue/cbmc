@@ -1,0 +1,14 @@
+CORE broken-cprover-smt-backend no-new-smt
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The pointer refers to a row other than the first one, and the index is not a
+constant. The write must not be lost as an out-of-bounds write to row 0.
+This test does not pass with the CPROVER SMT2 backend, which gives wrong results
+for byte updates of nested arrays, see
+https://github.com/diffblue/cbmc/issues/4749.

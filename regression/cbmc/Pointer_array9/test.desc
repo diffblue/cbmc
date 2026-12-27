@@ -1,0 +1,11 @@
+CORE no-new-smt
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The pointer refers to a row other than the first one, and the index is not a
+constant. The read must not be turned into an out-of-bounds read of row 0.
