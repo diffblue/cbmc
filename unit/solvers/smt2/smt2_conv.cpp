@@ -19,9 +19,11 @@
 
 #include <solvers/smt2/smt2_conv.h>
 #include <solvers/smt2/smt2_dec.h>
+#include <solvers/smt2/smt2_parser.h>
 #include <testing-utils/use_catch.h>
 
 #include <regex>
+#include <sstream>
 
 TEST_CASE(
   "smt2_convt::convert_identifier character escaping.",
@@ -1189,4 +1191,55 @@ TEST_CASE(
   CHECK(
     result.find("(|struct.0.S::y| (|update-struct.0.S::x| s ") !=
     std::string::npos);
+}
+
+TEST_CASE(
+  "smt2_convt lowers popcount of an element of an array literal",
+  "[core][solvers][smt2]")
+{
+  // The array literal is defined as given, i.e., prior to simplification.
+  symbol_tablet symbol_table;
+  namespacet ns(symbol_table);
+  std::ostringstream out;
+  smt2_convt conv(ns, "test", "", "QF_AUFBV", smt2_convt::solvert::YICES, out);
+  const unsignedbv_typet type{8};
+  const symbol_exprt a{"a", type}, i{"i", type}, r{"r", type};
+  const array_typet array_type{type, from_integer(2, type)};
+  const array_exprt array{
+    {plus_exprt{a, from_integer(0, type)}, a}, array_type};
+  REQUIRE_NOTHROW(conv.set_to_true(
+    equal_exprt{r, popcount_exprt{index_exprt{array, i}, type}}));
+}
+
+TEST_CASE(
+  "smt2_convt stores a Boolean into a flattened array element",
+  "[core][solvers][smt2]")
+{
+  // without datatypes, an array member of a struct is a bit-vector
+  symbol_tablet symbol_table;
+  namespacet ns(symbol_table);
+  std::ostringstream out;
+  smt2_convt conv(ns, "test", "", "QF_AUFBV", smt2_convt::solvert::YICES, out);
+  const unsignedbv_typet index_type{8};
+  array_typet array_type{bool_typet{}, from_integer(2, index_type)};
+  array_type.index_type_nonconst() = index_type;
+  const struct_typet struct_type{{{"a", array_type}}};
+  const symbol_exprt s{"s", struct_type}, t{"t", struct_type};
+  const symbol_exprt i{"i", index_type}, d{"d", bool_typet{}};
+  conv.set_to_true(equal_exprt{
+    t,
+    struct_exprt{
+      {with_exprt{member_exprt{s, "a", array_type}, i, d}}, struct_type}});
+
+  std::istringstream lines{out.str()};
+  std::string text, line;
+  while(std::getline(lines, line))
+    if(
+      line.rfind("(declare-fun", 0) == 0 || line.rfind("(define-fun", 0) == 0 ||
+      line.rfind("(assert", 0) == 0)
+      text += line + '\n';
+  REQUIRE(text.find("distance?") != std::string::npos);
+  std::istringstream in{text};
+  smt2_parsert parser{in};
+  REQUIRE_NOTHROW(parser.parse());
 }
