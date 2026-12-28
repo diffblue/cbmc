@@ -25,6 +25,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/string_utils.h>
 
 #include <analyses/does_remove_const.h>
+#include <linking/layout_compatibility.h>
 
 #include "compute_called_functions.h"
 #include "goto_model.h"
@@ -106,6 +107,15 @@ static bool arg_is_type_compatible(
 {
   if(call_type == function_type)
     return true;
+
+  // types that describe the same bytes in the same way, e.g., a pointer and
+  // a struct that wraps one, as Rust code linked with C code uses them
+  if(
+    layout_compatibility(call_type, function_type, ns) <=
+    layout_compatibilityt::REPRESENTATION)
+  {
+    return true;
+  }
 
   // any integer-vs-enum-vs-pointer is ok
   if(

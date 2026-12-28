@@ -1,0 +1,16 @@
+CORE
+function-pointer.c
+function-pointer-lib.c
+^EXIT=10$
+^SIGNAL=0$
+^\[main.assertion.1\] line \d+ apply\(plus_one, some\) == 2: SUCCESS$
+^\[main.assertion.2\] line \d+ apply\(plus_one, none\) == 0: SUCCESS$
+^\[main.assertion.3\] line \d+ apply\(plus_one, some\) == 1: FAILURE$
+^\*\* 1 of \d+ failed
+--
+no candidates
+^warning: ignoring
+--
+The function that a C function pointer points to takes an argument with the
+same layout as the pointer's parameter type, but of another type. The function
+is a candidate when removing function pointers, and the argument is converted.
