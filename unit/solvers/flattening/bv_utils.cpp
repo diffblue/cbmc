@@ -236,3 +236,45 @@ SCENARIO(
     }
   }
 }
+
+namespace
+{
+/// A SAT back end that claims not to handle CNF well, like the AIG back ends.
+class no_cnf_satcheckt : public satcheckt
+{
+public:
+  using satcheckt::satcheckt;
+  bool cnf_handled_well() const override
+  {
+    return false;
+  }
+};
+} // namespace
+
+TEST_CASE(
+  "cond_implies_equal constrains a back end that does not handle CNF well",
+  "[core][solvers][flattening][bv_utils]")
+{
+  console_message_handlert message_handler;
+  message_handler.set_verbosity(0);
+
+  no_cnf_satcheckt satcheck(message_handler);
+  bv_utilst bv_utils(satcheck);
+  const bvt a = bv_utilst::build_constant(1, 4);
+  const bvt b = bv_utilst::build_constant(2, 4);
+  const literalt cond = satcheck.new_variable();
+
+  bv_utils.cond_implies_equal(cond, a, b);
+
+  SECTION("condition false leaves the problem satisfiable")
+  {
+    satcheck.l_set_to_false(cond);
+    REQUIRE(satcheck.prop_solve() == propt::resultt::P_SATISFIABLE);
+  }
+
+  SECTION("condition true with a != b is unsatisfiable")
+  {
+    satcheck.l_set_to_true(cond);
+    REQUIRE(satcheck.prop_solve() == propt::resultt::P_UNSATISFIABLE);
+  }
+}
