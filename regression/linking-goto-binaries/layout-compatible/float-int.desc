@@ -1,0 +1,14 @@
+CORE
+float-int.c
+float-int-lib.c
+^EXIT=0$
+^SIGNAL=0$
+^\[main.assertion.1\] line \d+ f\(1.0f\) == 0x3f800001: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+type mismatch
+^warning: ignoring
+--
+A declaration that takes a float and a definition that takes an int of the
+same width link (see also regression/ansi-c/linking1), and the call passes the
+bits of the argument.

@@ -1,0 +1,12 @@
+CORE
+struct-array.c
+struct-array-lib.c
+^EXIT=(1|6)$
+^SIGNAL=0$
+conflicting types for variable 'g'
+--
+^VERIFICATION
+--
+A struct declaration and an array definition of the same size do not link:
+only declarations and definitions where a struct or union meets a non-array
+type are reinterpreted.
