@@ -10,6 +10,7 @@ Author: Daniel Kroening, kroening@kroening.com
 /// Symbolic Execution of ANSI-C
 
 #include <util/arith_tools.h>
+#include <util/byte_operators.h>
 #include <util/c_types.h>
 #include <util/expr_initializer.h>
 #include <util/expr_util.h>
@@ -208,9 +209,29 @@ void goto_symext::symex_allocate(
   symex_assign(state, lhs, typecast_exprt::conditional_cast(rhs, lhs.type()));
 }
 
-/// Construct an entry for the var args array. Visual Studio complicates this as
-/// we need to put immediate values or pointers in there, depending on the size
-/// of the parameter.
+/// Construct the entry for \p parameter in the array of variadic arguments,
+/// an array of `void *` with one element per argument.
+///
+/// For a va_list of type `void **` (the `__builtin_va_list` of GCC and Clang,
+/// and the `__stack` member of AArch64's va_list) each element is the address
+/// of its argument, which `__builtin_va_arg` dereferences.
+///
+/// A va_list of any other pointer type is the `char *` of Visual Studio,
+/// whose x64 `__va_start` and `va_arg` this models: each argument takes the
+/// bytes of one pointer. An argument whose size is a power of two that is at
+/// most the size of a pointer (1, 2, 4 or 8 bytes on x64) is passed by value:
+/// the element starts with the argument's object representation, which
+/// `va_arg` reads as the argument's type. Any other argument is passed by
+/// reference: the element is its address, which `va_arg` dereferences.
+/// Microsoft's x64 calling convention: "Any argument that doesn't fit in 8
+/// bytes, or isn't 1, 2, 4, or 8 bytes, must be passed by reference"; its
+/// `va_arg` macro (vadefs.h) tests `sizeof(t) > sizeof(__int64) ||
+/// (sizeof(t) & (sizeof(t) - 1)) != 0`. (Visual Studio's x86 `va_start`
+/// does not call `__va_start`.)
+/// \param parameter: identifier of the parameter that holds the argument
+/// \param lhs_type: type of the va_list
+/// \param ns: namespace
+/// \return the element of type `void *`
 static exprt va_list_entry(
   const irep_idt &parameter,
   const pointer_typet &lhs_type,
@@ -220,29 +241,43 @@ static exprt va_list_entry(
 
   symbol_exprt parameter_expr = ns.lookup(parameter).symbol_expr();
 
-  // Visual Studio has va_list == char* and stores parameters of size no
-  // greater than the size of a pointer as immediate values
-  if(lhs_type.base_type().id() != ID_pointer)
-  {
-    auto parameter_size = size_of_expr(parameter_expr.type(), ns);
-    CHECK_RETURN(parameter_size.has_value());
-
-    binary_predicate_exprt fits_slot{
-      *parameter_size,
-      ID_le,
-      from_integer(lhs_type.get_width(), parameter_size->type())};
-
-    return if_exprt{
-      fits_slot,
-      typecast_exprt::conditional_cast(parameter_expr, void_ptr_type),
-      typecast_exprt::conditional_cast(
-        address_of_exprt{parameter_expr}, void_ptr_type)};
-  }
-  else
+  if(lhs_type.base_type().id() == ID_pointer)
   {
     return typecast_exprt::conditional_cast(
       address_of_exprt{std::move(parameter_expr)}, void_ptr_type);
   }
+
+  const auto parameter_size = pointer_offset_size(parameter_expr.type(), ns);
+  CHECK_RETURN(parameter_size.has_value());
+  const auto element_size = pointer_offset_size(void_ptr_type, ns);
+  CHECK_RETURN(element_size.has_value());
+
+  if(*parameter_size > *element_size || !is_power_of_two(parameter_size->get()))
+  {
+    return typecast_exprt::conditional_cast(
+      address_of_exprt{std::move(parameter_expr)}, void_ptr_type);
+  }
+
+  // CBMC converts a bit-vector, enumeration or Boolean value to a pointer by
+  // extending its bits with zeros, which on a little-endian target (as
+  // Visual Studio's are) puts the argument's object representation into the
+  // first bytes of the element. symex_printf relies on finding the argument
+  // as the operand of this conversion.
+  const typet &parameter_type = parameter_expr.type();
+  if(
+    can_cast_type<bitvector_typet>(parameter_type) ||
+    parameter_type.id() == ID_c_enum || parameter_type.id() == ID_c_enum_tag ||
+    parameter_type.id() == ID_bool)
+  {
+    return typecast_exprt::conditional_cast(parameter_expr, void_ptr_type);
+  }
+
+  // A conversion to a pointer is not defined for structs, unions and other
+  // types: store the argument's bytes at the start of the element.
+  return make_byte_update(
+    null_pointer_exprt{void_ptr_type},
+    from_integer(0, c_index_type()),
+    std::move(parameter_expr));
 }
 
 void goto_symext::symex_va_start(

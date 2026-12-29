@@ -1,4 +1,4 @@
-KNOWNBUG no-new-smt
+CORE no-new-smt
 msvc_x64_by_reference.c
 --winx64
 ^\[main\.assertion\.1\] line \d+ 16 and 64 bytes by reference: SUCCESS$
@@ -15,9 +15,8 @@ bytes by reference, and its va_arg macro (msvc_x64_va.h) reads such an
 argument through the address in the argument's 8 bytes. Clang 18 with
 --target=x86_64-pc-windows-msvc passes 16-byte structs to a variadic function
 by address. va_list_entry (src/goto-symex/symex_builtin_functions.cpp)
-compares the size of the argument in bytes with the width of a pointer in
-bits, so every argument of up to 64 bytes is stored as a value, and va_arg
-dereferences the bytes of the struct as a pointer: dereference failures and
-a wrong value.
+compared the size of the argument in bytes with the width of a pointer in
+bits, so every argument of up to 64 bytes was stored as a value, and va_arg
+dereferenced the bytes of the struct as a pointer.
 The incremental SMT back end does not support this program (structs with
-array members passed through `...'), independently of the problem above.
+array members passed through `...').

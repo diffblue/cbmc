@@ -1,4 +1,4 @@
-KNOWNBUG
+CORE
 msvc_x64_by_value.c
 --winx64
 ^\[main\.assertion\.1\] line \d+ structs and a union by value: SUCCESS$
@@ -14,6 +14,6 @@ Visual Studio x64 passes a struct or union of 1, 2, 4 or 8 bytes by value in
 the 8 bytes of its argument, and va_arg (msvc_x64_va.h) reads these bytes as
 the struct or union. Clang 18 with --target=x86_64-pc-windows-msvc passes
 4- and 8-byte structs to a variadic function in registers, by value.
-va_list_entry (src/goto-symex/symex_builtin_functions.cpp) converts the
-struct or union to `void *' with a typecast, which does not keep its bytes,
-so va_arg reads wrong values.
+va_list_entry (src/goto-symex/symex_builtin_functions.cpp) converted the
+struct or union to `void *' with a typecast, which does not keep its bytes;
+it now stores the bytes (a byte_update of a null pointer at offset 0).
