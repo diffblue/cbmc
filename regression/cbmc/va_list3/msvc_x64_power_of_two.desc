@@ -1,0 +1,23 @@
+KNOWNBUG no-new-smt
+msvc_x64_power_of_two.c
+--winx64
+^\[main\.assertion\.1\] line \d+ 3 and 6 bytes by reference: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Visual Studio's x64 calling convention: "Any argument that doesn't fit in 8
+bytes, or isn't 1, 2, 4, or 8 bytes, must be passed by reference"
+(https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention), and
+its va_arg macro (msvc_x64_va.h) reads such an argument through its address.
+Clang 18 with --target=x86_64-pc-windows-msvc passes a 3-byte struct to a
+variadic function by address. va_list_entry
+(src/goto-symex/symex_builtin_functions.cpp) stores every argument of at most
+the size of a pointer as a value (and, comparing bytes with bits, of up to 64
+bytes), so va_arg dereferences the bytes of the struct as a pointer.
+The incremental SMT back end does not support this program (structs with
+array members passed through `...'), independently of the problem above.
