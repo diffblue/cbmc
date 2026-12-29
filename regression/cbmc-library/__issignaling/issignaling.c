@@ -3,13 +3,17 @@
 int __issignaling(double);
 int __issignalingf(float);
 int __issignalingl(long double);
+double __builtin_nans(const char *);
+float __builtin_nansf(const char *);
+long double __builtin_nansl(const char *);
+float __builtin_nanf(const char *);
 
 // glibc's issignaling (__issignaling, __issignalingf and __issignalingl): a
 // NaN is signalling if its most significant fraction bit is clear, or, on
 // HPPA and legacy MIPS (HIGH_ORDER_BIT_IS_SET_FOR_SNAN), set. glibc does not
 // set HIGH_ORDER_BIT_IS_SET_FOR_SNAN for SH-4, although GCC and the hardware
-// use the encoding of HPPA there, so that it takes, e.g., GCC's NAN
-// (0x7FBFFFFF) to be signalling. q denotes a quiet and s a
+// use the encoding of HPPA there, so that it takes GCC's NAN to be
+// signalling, and GCC's SNAN to be quiet. q denotes a quiet and s a
 // signalling NaN in the IEEE 754-2008 encoding. The .desc files select the
 // architecture with --arch and -DARCH_..., which selects the expected
 // results in E(...) (in the order arm64, hppa, mips, sh4). Compiled with
@@ -246,5 +250,9 @@ int main(void)
       0x3FF0000000000000ull, 0x3FFF000000000000ull, 0x0000000000000000ull)) ==
       E(0, 0, 0, 0),
     "");
+  REPORT("SNAN", __issignaling(__builtin_nans("")) == E(1, 1, 1, 0), "");
+  REPORT("SNANF", __issignalingf(__builtin_nansf("")) == E(1, 1, 1, 0), "");
+  REPORT("SNANL", __issignalingl(__builtin_nansl("")) == E(1, 1, 1, 0), "");
+  REPORT("NAN", __issignalingf(__builtin_nanf("")) == E(0, 0, 0, 1), "");
   return 0;
 }

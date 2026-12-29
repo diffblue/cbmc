@@ -8,6 +8,7 @@ issignaling.c
 ^warning: ignoring
 ^\[main\.assertion\.\d+\] .*: FAILURE$
 --
-glibc's issignaling (25 checks).
+glibc's issignaling (29 checks).
 SH-4: glibc uses the IEEE 754-2008 encoding (the generic
-nan-high-order-bit.h), unlike GCC and the hardware.
+nan-high-order-bit.h), GCC the one of HPPA, so that
+issignaling(SNAN) is 0 and issignaling(NAN) is 1.

@@ -707,52 +707,353 @@ __CPROVER_hide:;
   return ret;
 }
 
-/* FUNCTION: __builtin_nan */
+/* FUNCTION: __CPROVER_nan_payload */
 
-double __builtin_nan(const char *str)
+unsigned long long __VERIFIER_nondet_unsigned_long_long(void);
+
+/// The number that GCC's __builtin_nan and __builtin_nans, and thereby nan
+/// with a string literal argument, take as the payload from their argument
+/// (real_nan in gcc/real.cc): optional white space and a sign, which is
+/// ignored, followed by an octal number with a leading 0, a hexadecimal one
+/// with a leading 0x or 0X, or a decimal one, which must end the string.
+/// Straight-line code rather than a loop parses the first 48 characters,
+/// which suffice for any number of up to 128 bits without leading zeros, so
+/// that symbolic execution terminates also if the string is not constant or
+/// it does not simplify (--no-simplify); the number in a longer string is
+/// nondeterministic.
+/// \param str: the argument
+/// \param [out] hi: bits 64 to 127 of the number
+/// \param [out] lo: bits 0 to 63 of the number
+/// \return 0 for the empty string, which selects the canonical NaN; 1 for a
+///   number; -1 for any other string, for which GCC does not evaluate the
+///   call (and nan returns the canonical quiet NaN, as glibc does)
+int __CPROVER_nan_payload(
+  const char *str,
+  unsigned long long *hi,
+  unsigned long long *lo)
 {
-  // the 'str' argument is not yet used
 __CPROVER_hide:;
-  (void)*str;
-  // GCC returns the quiet NaN without payload, which is positive also on
-  // architectures whose default NaN is negative or has payload bits set. A
-  // NaN is quiet if the most significant fraction bit is set (IEEE 754-2008)
-  // or, on HPPA, SH-4 and legacy MIPS, if it is clear, and GCC then sets all
-  // other fraction bits (mips_double_format in gcc/real.cc).
-  union
+  // only this read of the string is checked, as the models did before: the
+  // checks of the 48 copies of the step below would add hundreds of
+  // properties to every program that uses NAN, the other reads are within
+  // the bounds of a terminated string, and the arithmetic is modulo 2^128
+  const char first = str[0];
+#pragma CPROVER check push
+#pragma CPROVER check disable "pointer"
+#pragma CPROVER check disable "pointer-primitive"
+#pragma CPROVER check disable "pointer-overflow"
+#pragma CPROVER check disable "bounds"
+#pragma CPROVER check disable "signed-overflow"
+#pragma CPROVER check disable "unsigned-overflow"
+#pragma CPROVER check disable "undefined-shift"
+#pragma CPROVER check disable "conversion"
+  *hi = 0;
+  *lo = 0;
+  if(first == 0)
+    return 0;
+  // 0 before the sign, 1 after it, 2 after a leading 0, 3 in the digits, 4
+  // at the first character after the number
+  int state = 0;
+  unsigned base = 10;
+  __CPROVER_size_t i = 0;
+  unsigned long long h = 0, l = 0, l8;
+  // one character; (h, l) = (h, l) * base + digit, modulo 2^128
+#define __CPROVER_NAN_PAYLOAD_STEP                                             \
+  if(state != 4)                                                               \
+  {                                                                            \
+    const char c = str[i];                                                     \
+    const unsigned digit = c >= '0' && c <= '9'   ? (unsigned)(c - '0')        \
+                           : c >= 'a' && c <= 'f' ? (unsigned)(c - 'a' + 10)   \
+                           : c >= 'A' && c <= 'F' ? (unsigned)(c - 'A' + 10)   \
+                                                  : 16u;                       \
+    if(state == 0 && (c == ' ' || (c >= '\t' && c <= '\r')))                   \
+    {                                                                          \
+    }                                                                          \
+    else if(state == 0 && (c == '-' || c == '+'))                              \
+      state = 1;                                                               \
+    else if(state <= 1 && c == '0')                                            \
+    {                                                                          \
+      state = 2;                                                               \
+      base = 8;                                                                \
+    }                                                                          \
+    else if(state == 2 && (c == 'x' || c == 'X'))                              \
+    {                                                                          \
+      state = 3;                                                               \
+      base = 16;                                                               \
+    }                                                                          \
+    else if(digit < base)                                                      \
+    {                                                                          \
+      state = 3;                                                               \
+      if(base == 10)                                                           \
+      {                                                                        \
+        l8 = l << 3;                                                           \
+        h = ((h << 3) | (l >> 61)) + ((h << 1) | (l >> 63));                   \
+        l = l8 + (l << 1);                                                     \
+        h += l < l8;                                                           \
+      }                                                                        \
+      else if(base == 8)                                                       \
+      {                                                                        \
+        h = (h << 3) | (l >> 61);                                              \
+        l <<= 3;                                                               \
+      }                                                                        \
+      else                                                                     \
+      {                                                                        \
+        h = (h << 4) | (l >> 60);                                              \
+        l <<= 4;                                                               \
+      }                                                                        \
+      l += digit;                                                              \
+      h += l < digit;                                                          \
+    }                                                                          \
+    else                                                                       \
+      state = 4;                                                               \
+    if(state != 4)                                                             \
+      ++i;                                                                     \
+  }
+#define __CPROVER_NAN_PAYLOAD_STEP4                                            \
+  __CPROVER_NAN_PAYLOAD_STEP __CPROVER_NAN_PAYLOAD_STEP                        \
+    __CPROVER_NAN_PAYLOAD_STEP __CPROVER_NAN_PAYLOAD_STEP
+#define __CPROVER_NAN_PAYLOAD_STEP16                                           \
+  __CPROVER_NAN_PAYLOAD_STEP4 __CPROVER_NAN_PAYLOAD_STEP4                      \
+    __CPROVER_NAN_PAYLOAD_STEP4 __CPROVER_NAN_PAYLOAD_STEP4
+  __CPROVER_NAN_PAYLOAD_STEP16
+  __CPROVER_NAN_PAYLOAD_STEP16
+  __CPROVER_NAN_PAYLOAD_STEP16
+#undef __CPROVER_NAN_PAYLOAD_STEP16
+#undef __CPROVER_NAN_PAYLOAD_STEP4
+#undef __CPROVER_NAN_PAYLOAD_STEP
+  if(state != 4)
   {
-    unsigned long long i;
-    double d;
-  } u;
-#ifdef __CPROVER_SIGNALLING_NAN_BIT_IS_ONE
-  u.i = 0x7FF7FFFFFFFFFFFFull;
-#else
-  u.i = 0x7FF8000000000000ull;
-#endif
-  return u.d;
+    // more than 48 characters: any payload, which includes the canonical one
+    *hi = __VERIFIER_nondet_unsigned_long_long();
+    *lo = __VERIFIER_nondet_unsigned_long_long();
+    return 1;
+  }
+  *hi = h;
+  *lo = l;
+  return str[i] == 0 ? 1 : -1;
+#pragma CPROVER check pop
 }
 
-/* FUNCTION: __builtin_nanf */
+/* FUNCTION: __CPROVER_gcc_nanf */
 
-float __builtin_nanf(const char *str)
+int __CPROVER_nan_payload(
+  const char *str,
+  unsigned long long *hi,
+  unsigned long long *lo);
+
+/// The NaN that GCC's __builtin_nanf (if \p quiet) or __builtin_nansf (if
+/// not) returns for \p str (real_nan and encode_ieee_single in
+/// gcc/real.cc): the payload modulo 2^23 or, for the empty string, the
+/// canonical payload, with the most significant fraction bit set or cleared
+/// as the encoding requires, and the second one set if no other bit is.
+/// HPPA, SH-4 and legacy MIPS use mips_single_format: a NaN whose most
+/// significant fraction bit is set is signalling, and the canonical payload
+/// has all other fraction bits set.
+float __CPROVER_gcc_nanf(const char *str, int quiet)
 {
-  // the 'str' argument is not yet used
 __CPROVER_hide:;
-  (void)*str;
-  // as __builtin_nan
+  unsigned long long hi, lo;
+  int is_number = __CPROVER_nan_payload(str, &hi, &lo) == 1;
+  const unsigned int quiet_bit = 1u << 22;
+#ifdef __CPROVER_SIGNALLING_NAN_BIT_IS_ONE
+  unsigned int sig = is_number ? (unsigned int)(lo & 0x7FFFFFu) : quiet_bit - 1;
+  if(quiet)
+    sig &= ~quiet_bit;
+  else
+    sig |= quiet_bit;
+#else
+  unsigned int sig = is_number ? (unsigned int)(lo & 0x7FFFFFu) : 0u;
+  if(quiet)
+    sig |= quiet_bit;
+  else
+    sig &= ~quiet_bit;
+#endif
+  if(sig == 0)
+    sig = quiet_bit >> 1;
   union
   {
     unsigned int i;
     float f;
   } u;
-#ifdef __CPROVER_SIGNALLING_NAN_BIT_IS_ONE
-  u.i = 0x7FBFFFFFu;
-#else
-  u.i = 0x7FC00000u;
-#endif
+  u.i = 0x7F800000u | sig;
   return u.f;
 }
 
+/* FUNCTION: __CPROVER_gcc_nan */
+
+int __CPROVER_nan_payload(
+  const char *str,
+  unsigned long long *hi,
+  unsigned long long *lo);
+
+/// The NaN that GCC's __builtin_nan (if \p quiet) or __builtin_nans (if not)
+/// returns for \p str, as __CPROVER_gcc_nanf, with the payload modulo 2^52
+/// (encode_ieee_double in gcc/real.cc).
+double __CPROVER_gcc_nan(const char *str, int quiet)
+{
+__CPROVER_hide:;
+  unsigned long long hi, lo;
+  int is_number = __CPROVER_nan_payload(str, &hi, &lo) == 1;
+  const unsigned long long quiet_bit = 1ull << 51;
+  const unsigned long long fraction = 0xFFFFFFFFFFFFFull;
+#ifdef __CPROVER_SIGNALLING_NAN_BIT_IS_ONE
+  unsigned long long sig = is_number ? lo & fraction : quiet_bit - 1;
+  if(quiet)
+    sig &= ~quiet_bit;
+  else
+    sig |= quiet_bit;
+#else
+  unsigned long long sig = is_number ? lo & fraction : 0ull;
+  if(quiet)
+    sig |= quiet_bit;
+  else
+    sig &= ~quiet_bit;
+#endif
+  if(sig == 0)
+    sig = quiet_bit >> 1;
+  union
+  {
+    unsigned long long i;
+    double d;
+  } u;
+  u.i = 0x7FF0000000000000ull | sig;
+  return u.d;
+}
+
+/* FUNCTION: __CPROVER_gcc_nanl */
+
+#ifndef __CPROVER_LIMITS_H_INCLUDED
+#  include <limits.h>
+#  define __CPROVER_LIMITS_H_INCLUDED
+#endif
+
+int __CPROVER_nan_payload(
+  const char *str,
+  unsigned long long *hi,
+  unsigned long long *lo);
+double __CPROVER_gcc_nan(const char *str, int quiet);
+
+/// The NaN that GCC's __builtin_nanl (if \p quiet) or __builtin_nansl (if
+/// not) returns for \p str, as __CPROVER_gcc_nanf, in the format of CBMC's
+/// long double: that of double if long double has 64 bits, and otherwise
+/// one with 15 exponent bits (see long_double_type), whose payload is
+/// modulo 2^112 for 128 bits (encode_ieee_quad in gcc/real.cc). For x86,
+/// whose long double has another format, CBMC uses one of the latter.
+long double __CPROVER_gcc_nanl(const char *str, int quiet)
+{
+__CPROVER_hide:;
+  if(sizeof(long double) == sizeof(double))
+  {
+    union
+    {
+      double d;
+      long double ld;
+    } u;
+    u.d = __CPROVER_gcc_nan(str, quiet);
+    return u.ld;
+  }
+
+#ifdef LIBRARY_CHECK
+  __extension__ typedef unsigned __int128 bitst;
+#else
+  typedef unsigned __CPROVER_bitvector[CHAR_BIT * sizeof(long double)] bitst;
+#endif
+  const int fraction_bits = CHAR_BIT * (int)sizeof(long double) - 16;
+  const bitst quiet_bit = (bitst)1 << (fraction_bits - 1);
+  unsigned long long hi, lo;
+  int is_number = __CPROVER_nan_payload(str, &hi, &lo) == 1;
+  bitst payload = ((bitst)hi << 64) | lo;
+#ifdef __CPROVER_SIGNALLING_NAN_BIT_IS_ONE
+  bitst sig = is_number ? payload & ((quiet_bit << 1) - 1) : quiet_bit - 1;
+  if(quiet)
+    sig &= ~quiet_bit;
+  else
+    sig |= quiet_bit;
+#else
+  bitst sig = is_number ? payload & ((quiet_bit << 1) - 1) : (bitst)0;
+  if(quiet)
+    sig |= quiet_bit;
+  else
+    sig &= ~quiet_bit;
+#endif
+  if(sig == 0)
+    sig = quiet_bit >> 1;
+  union
+  {
+    bitst i;
+    long double ld;
+  } u;
+  u.i = ((bitst)0x7FFF << fraction_bits) | sig;
+  return u.ld;
+}
+
+/* FUNCTION: __builtin_nan */
+
+double __CPROVER_gcc_nan(const char *str, int quiet);
+
+double __builtin_nan(const char *str)
+{
+__CPROVER_hide:;
+  // a positive quiet NaN with the payload that str gives; GCC evaluates the
+  // call at compile time
+  return __CPROVER_gcc_nan(str, 1);
+}
+
+/* FUNCTION: __builtin_nanf */
+
+float __CPROVER_gcc_nanf(const char *str, int quiet);
+
+float __builtin_nanf(const char *str)
+{
+__CPROVER_hide:;
+  // as __builtin_nan
+  return __CPROVER_gcc_nanf(str, 1);
+}
+
+/* FUNCTION: __builtin_nanl */
+
+long double __CPROVER_gcc_nanl(const char *str, int quiet);
+
+long double __builtin_nanl(const char *str)
+{
+__CPROVER_hide:;
+  // as __builtin_nan
+  return __CPROVER_gcc_nanl(str, 1);
+}
+
+/* FUNCTION: __builtin_nans */
+
+double __CPROVER_gcc_nan(const char *str, int quiet);
+
+double __builtin_nans(const char *str)
+{
+__CPROVER_hide:;
+  // a positive signalling NaN with the payload that str gives, as GCC
+  // evaluates the call at compile time (glibc's SNAN)
+  return __CPROVER_gcc_nan(str, 0);
+}
+
+/* FUNCTION: __builtin_nansf */
+
+float __CPROVER_gcc_nanf(const char *str, int quiet);
+
+float __builtin_nansf(const char *str)
+{
+__CPROVER_hide:;
+  // as __builtin_nans (glibc's SNANF)
+  return __CPROVER_gcc_nanf(str, 0);
+}
+
+/* FUNCTION: __builtin_nansl */
+
+long double __CPROVER_gcc_nanl(const char *str, int quiet);
+
+long double __builtin_nansl(const char *str)
+{
+__CPROVER_hide:;
+  // as __builtin_nans (glibc's SNANL)
+  return __CPROVER_gcc_nanl(str, 0);
+}
 
 /* ISO 9899:2011
  * The call nan("n-char-sequence") is equivalent to
@@ -769,57 +1070,39 @@ __CPROVER_hide:;
 
 /* FUNCTION: nan */
 
-double nan(const char *str) {
-  // the 'str' argument is not yet used
- __CPROVER_hide:;
-  (void)*str;
-  // glibc returns NAN, the quiet NaN without payload that GCC's
-  // __builtin_nanf returns, converted to double at compile time
-  union
-  {
-    unsigned long long i;
-    double d;
-  } u;
-#ifdef __CPROVER_SIGNALLING_NAN_BIT_IS_ONE
-  u.i = 0x7FF7FFFFFFFFFFFFull;
-#else
-  u.i = 0x7FF8000000000000ull;
-#endif
-  return u.d;
+double __CPROVER_gcc_nan(const char *str, int quiet);
+
+double nan(const char *str)
+{
+__CPROVER_hide:;
+  // GCC evaluates calls with a string literal as it does for __builtin_nan,
+  // and calls glibc's nan otherwise, which returns NAN, the canonical quiet
+  // NaN, for an argument that GCC does not accept, and the same NaN as GCC
+  // for most other arguments (not, e.g., for leading white space, a sign or
+  // a number of more than 64 bits)
+  return __CPROVER_gcc_nan(str, 1);
 }
 
 /* FUNCTION: nanf */
 
-float nanf(const char *str) {
-  // the 'str' argument is not yet used
- __CPROVER_hide:;
-  (void)*str;
+float __CPROVER_gcc_nanf(const char *str, int quiet);
+
+float nanf(const char *str)
+{
+__CPROVER_hide:;
   // as nan
-  union
-  {
-    unsigned int i;
-    float f;
-  } u;
-#ifdef __CPROVER_SIGNALLING_NAN_BIT_IS_ONE
-  u.i = 0x7FBFFFFFu;
-#else
-  u.i = 0x7FC00000u;
-#endif
-  return u.f;
+  return __CPROVER_gcc_nanf(str, 1);
 }
 
 /* FUNCTION: nanl */
 
-double nan(const char *str);
+long double __CPROVER_gcc_nanl(const char *str, int quiet);
 
 long double nanl(const char *str)
 {
 __CPROVER_hide:;
-  // as nan, converted to long double, which keeps the payload (or, on
-  // architectures that do not propagate NaN operands, yields their default
-  // NaN, which is GCC's quiet NaN there); fabsl clears a sign that
-  // --nan-with-nondet-sign makes nondeterministic
-  return __CPROVER_fabsl((long double)nan(str));
+  // as nan
+  return __CPROVER_gcc_nanl(str, 1);
 }
 
 /* FUNCTION: nextUpf */

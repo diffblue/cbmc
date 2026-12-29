@@ -215,9 +215,16 @@ returns `x + y`, which GCC compiles as `y + x` for AArch64. glibc's
 `issignaling` (`__issignaling`, `__issignalingf` and `__issignalingl`)
 uses the encoding of signalling NaNs described above, except on SH-4,
 where glibc uses the IEEE 754-2008 encoding, unlike GCC and the
-hardware. Other C libraries differ: for example, musl (which Emscripten
-uses) and the libm of FreeBSD return `y` for two NaN arguments of
-`fmax`, and the other argument for one signalling NaN.
+hardware. `nan`, `__builtin_nan` and `__builtin_nans` (glibc's `NAN`
+and `SNAN` macros), and their `float` and `long double` variants,
+return the NaN that GCC computes for a string literal: the string is a
+decimal, octal (with a leading `0`) or hexadecimal (with a leading `0x`)
+number, after optional white space and a sign, which is ignored; its
+least significant bits are the payload. For any other string, they
+return the NaN that the empty string selects. Other C libraries differ:
+for example, musl (which Emscripten uses) and the libm of FreeBSD return
+`y` for two NaN arguments of `fmax`, and the other argument for one
+signalling NaN.
 
 ### Fixed-point Arithmetic
 

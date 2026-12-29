@@ -1,0 +1,13 @@
+CORE
+payload.c
+--arch x86_64 -DARCH_IEEE
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^\[main\.assertion\.\d+\] .*: FAILURE$
+--
+GCC's NaNs for payload strings (81 checks).
+x86-64: as on AArch64; CBMC's long double is binary128 rather than
+the x87 format.

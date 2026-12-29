@@ -8,5 +8,5 @@ issignaling.c
 ^warning: ignoring
 ^\[main\.assertion\.\d+\] .*: FAILURE$
 --
-glibc's issignaling (25 checks).
+glibc's issignaling (29 checks).
 HPPA: a NaN with the most significant fraction bit set is signalling.
