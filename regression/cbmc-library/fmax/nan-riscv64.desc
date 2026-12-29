@@ -1,0 +1,13 @@
+CORE
+nan.c
+--arch riscv64 -DARCH_RISCV64
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^\[main\.assertion\.\d+\] .*: FAILURE$
+--
+glibc's results of fmax and fmin for NaN arguments (46 checks).
+RISC-V: fmax.d, fmax.s, fmin.d and fmin.s return the canonical NaN
+for two NaN arguments; long double uses the generic code.

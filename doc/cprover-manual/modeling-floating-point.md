@@ -204,6 +204,21 @@ functions as the accuracy of implementations can vary considerably. The
 C compilers can (and many do) say that the accuracy of these functions
 is unknown.
 
+For NaN arguments, the models return the NaNs that glibc and GCC return
+on the selected architecture, which follow from the rules above (for
+example, `sqrt(x)` returns `x + x` for a NaN `x`). `fmax` and `fmin`
+ignore a quiet NaN argument, and return `x + y` if an argument is a
+signalling NaN (for two quiet NaN arguments, glibc for RISC-V returns
+the canonical NaN). `pow(x, +-0)` and `pow(1, y)` are 1 also for a quiet
+NaN, and `x + y` for a signalling one; for two NaN arguments, `pow`
+returns `x + y`, which GCC compiles as `y + x` for AArch64. glibc's
+`issignaling` (`__issignaling`, `__issignalingf` and `__issignalingl`)
+uses the encoding of signalling NaNs described above, except on SH-4,
+where glibc uses the IEEE 754-2008 encoding, unlike GCC and the
+hardware. Other C libraries differ: for example, musl (which Emscripten
+uses) and the libm of FreeBSD return `y` for two NaN arguments of
+`fmax`, and the other argument for one signalling NaN.
+
 ### Fixed-point Arithmetic
 
 CPROVER also has support for fixed-point types. The `--fixedbv` flag

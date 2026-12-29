@@ -1,0 +1,12 @@
+CORE
+issignaling.c
+--arch arm64 -DARCH_ARM64
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^\[main\.assertion\.\d+\] .*: FAILURE$
+--
+glibc's issignaling (25 checks).
+AArch64: as natively with glibc 2.43.

@@ -1,0 +1,14 @@
+CORE
+payload.c
+--arch hppa -DARCH_HPPA
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^\[main\.assertion\.\d+\] .*: FAILURE$
+--
+glibc's results of pow, powf and powl for signalling NaN arguments and for
+two NaN arguments (25 checks).
+HPPA: a NaN with the most significant fraction bit set is
+signalling, also for glibc's issignaling (HIGH_ORDER_BIT_IS_SET_FOR_SNAN).

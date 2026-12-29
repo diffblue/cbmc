@@ -1,0 +1,14 @@
+CORE
+payload.c
+--arch arm64 -DARCH_ARM64
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^\[main\.assertion\.\d+\] .*: FAILURE$
+--
+glibc's results of pow, powf and powl for signalling NaN arguments and for
+two NaN arguments (25 checks).
+AArch64: as natively with glibc 2.43; pow computes fadd d31, d1, d0
+(y + x), powf and powl x + y.

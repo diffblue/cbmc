@@ -6,3 +6,6 @@ main.c
 ^VERIFICATION SUCCESSFUL$
 --
 ^warning: ignoring
+--
+fminf returns the other argument if one is a quiet NaN, and a NaN if one
+is a signalling NaN, as glibc does.

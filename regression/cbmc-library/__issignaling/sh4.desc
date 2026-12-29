@@ -1,0 +1,13 @@
+CORE
+issignaling.c
+--arch sh4 -DARCH_SH4
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^\[main\.assertion\.\d+\] .*: FAILURE$
+--
+glibc's issignaling (25 checks).
+SH-4: glibc uses the IEEE 754-2008 encoding (the generic
+nan-high-order-bit.h), unlike GCC and the hardware.

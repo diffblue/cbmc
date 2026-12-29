@@ -56,6 +56,31 @@ static std::string get_cprover_library_text(
   if(config.ansi_c.signalling_NaN_bit_is_one)
     library_text << "#define " CPROVER_PREFIX "SIGNALLING_NAN_BIT_IS_ONE\n";
 
+  // glibc's issignaling, and the glibc functions that use it, take a NaN
+  // whose most significant fraction bit is set to be signalling on HPPA and
+  // legacy MIPS (HIGH_ORDER_BIT_IS_SET_FOR_SNAN in sysdeps/hppa and
+  // sysdeps/mips, nan-high-order-bit.h), but not on SH-4, which uses the
+  // generic definition, unlike GCC and the hardware
+  if(config.ansi_c.signalling_NaN_bit_is_one && config.ansi_c.arch != "sh4")
+  {
+    library_text << "#define " CPROVER_PREFIX
+                    "GLIBC_SIGNALLING_NAN_BIT_IS_ONE\n";
+  }
+
+  // glibc's fmax, fmaxf, fmin and fminf for RISC-V return the canonical NaN,
+  // which is the default NaN there, for two NaN arguments
+  // (sysdeps/riscv/rvd/s_fmax.c and sysdeps/riscv/rvf/s_fmaxf.c)
+  if(config.ansi_c.arch == "riscv64")
+    library_text << "#define " CPROVER_PREFIX
+                    "GLIBC_FMAX_NANS_GIVE_DEFAULT_NAN\n";
+
+  // glibc's pow, as GCC compiles it for AArch64, computes the NaN result for
+  // two NaN arguments x and y as y + x rather than x + y, as the source says
+  // (sysdeps/ieee754/dbl-64/e_pow.c), which matters when neither or both of
+  // them are signalling
+  if(config.ansi_c.arch == "arm64")
+    library_text << "#define " CPROVER_PREFIX "GLIBC_POW_NAN_IS_Y_PLUS_X\n";
+
   // cprover_library.inc may not have been generated when running Doxygen, thus
   // make Doxygen skip this part
   /// \cond

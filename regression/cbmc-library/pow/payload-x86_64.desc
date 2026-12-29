@@ -1,0 +1,14 @@
+CORE
+payload.c
+--arch x86_64 -DARCH_X86_64
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^\[main\.assertion\.\d+\] .*: FAILURE$
+--
+glibc's results of pow, powf and powl for signalling NaN arguments and for
+two NaN arguments (25 checks).
+x86-64: the disassembly of glibc 2.43 (Ubuntu 2.43-2ubuntu2.9) shows
+addsd/vaddsd %xmm1, %xmm0 (x + y) in pow and addss/vaddss in powf.

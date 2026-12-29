@@ -1,0 +1,13 @@
+CORE
+issignaling.c
+--arch mips -DARCH_MIPS
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^\[main\.assertion\.\d+\] .*: FAILURE$
+--
+glibc's issignaling (25 checks).
+Legacy MIPS: a NaN with the most significant fraction bit set is
+signalling.

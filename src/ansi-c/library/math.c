@@ -242,6 +242,80 @@ int __isnand(double d)
   return __CPROVER_isnand(d);
 }
 
+/* FUNCTION: __issignaling */
+
+int __issignaling(double d)
+{
+__CPROVER_hide:;
+  // glibc's issignaling for double (sysdeps/ieee754/dbl-64/s_issignaling.c):
+  // a NaN is signalling if its most significant fraction bit is clear, or,
+  // with HIGH_ORDER_BIT_IS_SET_FOR_SNAN (HPPA and legacy MIPS), set
+  union
+  {
+    double d;
+    unsigned long long i;
+  } u = {d};
+  int bit_is_set = (u.i >> 51) & 1;
+#ifdef __CPROVER_GLIBC_SIGNALLING_NAN_BIT_IS_ONE
+  return __CPROVER_isnand(d) && bit_is_set;
+#else
+  return __CPROVER_isnand(d) && !bit_is_set;
+#endif
+}
+
+/* FUNCTION: __issignalingf */
+
+int __issignalingf(float f)
+{
+__CPROVER_hide:;
+  // as __issignaling (sysdeps/ieee754/flt-32/s_issignalingf.c)
+  union
+  {
+    float f;
+    unsigned int i;
+  } u = {f};
+  int bit_is_set = (u.i >> 22) & 1;
+#ifdef __CPROVER_GLIBC_SIGNALLING_NAN_BIT_IS_ONE
+  return __CPROVER_isnanf(f) && bit_is_set;
+#else
+  return __CPROVER_isnanf(f) && !bit_is_set;
+#endif
+}
+
+/* FUNCTION: __issignalingl */
+
+#ifndef __CPROVER_LIMITS_H_INCLUDED
+#  include <limits.h>
+#  define __CPROVER_LIMITS_H_INCLUDED
+#endif
+
+// as __issignaling (sysdeps/ieee754/ldbl-128/s_issignalingl.c), for the
+// format of CBMC's long double: that of double if long double has 64 bits,
+// and otherwise one with 15 exponent bits (see long_double_type)
+int __issignalingl(long double ld)
+{
+__CPROVER_hide:;
+#ifdef LIBRARY_CHECK
+  __extension__ typedef unsigned __int128 bitst;
+#else
+  typedef unsigned __CPROVER_bitvector[CHAR_BIT * sizeof(long double)] bitst;
+#endif
+  union
+  {
+    long double ld;
+    bitst i;
+  } u = {ld};
+  const int fraction_bits = sizeof(long double) == sizeof(double)
+                              ? 52
+                              : CHAR_BIT * (int)sizeof(long double) - 16;
+  int bit_is_set = (int)((u.i >> (fraction_bits - 1)) & 1);
+#ifdef __CPROVER_GLIBC_SIGNALLING_NAN_BIT_IS_ONE
+  return __CPROVER_isnanld(ld) && bit_is_set;
+#else
+  return __CPROVER_isnanld(ld) && !bit_is_set;
+#endif
+}
+
 /* FUNCTION: isnormal */
 
 #undef isnormal
@@ -1184,8 +1258,29 @@ __CPROVER_hide:;
 #define __CPROVER_MATH_H_INCLUDED
 #endif
 
+int __issignaling(double);
+
 // TODO : Should call a __CPROVER_function so that it can be converted to SMT-LIB
-double fmax(double f, double g) { return ((f >= g) || isnan(g)) ? f : g; }
+double fmax(double f, double g)
+{
+__CPROVER_hide:;
+  // glibc's generic fmax (math/s_fmax_template.c), with which those for x86
+  // (sysdeps/x86_64/fpu/s_fmax.S, whose NaN result is f + g) and AArch64
+  // (the fmaxnm instruction) agree: a quiet NaN argument is ignored, and a
+  // signalling one gives the NaN result of f + g
+  if(f >= g)
+    return f;
+  else if(f < g)
+    return g;
+  else if(__issignaling(f) || __issignaling(g))
+    return f + g;
+#ifdef __CPROVER_GLIBC_FMAX_NANS_GIVE_DEFAULT_NAN
+  else if(isnan(f) && isnan(g))
+    return f + g; // the canonical NaN that RISC-V's fmax.d returns
+#endif
+  else
+    return isnan(g) ? f : g;
+}
 
 /* FUNCTION: fmaxf */
 
@@ -1194,8 +1289,26 @@ double fmax(double f, double g) { return ((f >= g) || isnan(g)) ? f : g; }
 #define __CPROVER_MATH_H_INCLUDED
 #endif
 
+int __issignalingf(float);
+
 // TODO : Should call a __CPROVER_function so that it can be converted to SMT-LIB
-float fmaxf(float f, float g) { return ((f >= g) || isnan(g)) ? f : g; }
+float fmaxf(float f, float g)
+{
+__CPROVER_hide:;
+  // as fmax
+  if(f >= g)
+    return f;
+  else if(f < g)
+    return g;
+  else if(__issignalingf(f) || __issignalingf(g))
+    return f + g;
+#ifdef __CPROVER_GLIBC_FMAX_NANS_GIVE_DEFAULT_NAN
+  else if(isnan(f) && isnan(g))
+    return f + g; // the canonical NaN that RISC-V's fmax.s returns
+#endif
+  else
+    return isnan(g) ? f : g;
+}
 
 /* FUNCTION: fmaxl */
 
@@ -1204,9 +1317,23 @@ float fmaxf(float f, float g) { return ((f >= g) || isnan(g)) ? f : g; }
 #define __CPROVER_MATH_H_INCLUDED
 #endif
 
-// TODO : Should call a __CPROVER_function so that it can be converted to SMT-LIB
-long double fmaxl(long double f, long double g) { return ((f >= g) || isnan(g)) ? f : g; }
+int __issignalingl(long double);
 
+// TODO : Should call a __CPROVER_function so that it can be converted to SMT-LIB
+long double fmaxl(long double f, long double g)
+{
+__CPROVER_hide:;
+  // as fmax, which glibc uses for long double also on AArch64 and RISC-V
+  // (x86 uses the x87 rule for two NaNs, which CBMC does not model)
+  if(f >= g)
+    return f;
+  else if(f < g)
+    return g;
+  else if(__issignalingl(f) || __issignalingl(g))
+    return f + g;
+  else
+    return isnan(g) ? f : g;
+}
 
 /* ISO 9899:2011
  * The fmin functions determine the minimum numeric value of their
@@ -1226,9 +1353,27 @@ long double fmaxl(long double f, long double g) { return ((f >= g) || isnan(g)) 
 #include <math.h>
 #define __CPROVER_MATH_H_INCLUDED
 #endif
- 
+
+int __issignaling(double);
+
 // TODO : Should call a __CPROVER_function so that it can be converted to SMT-LIB
-double fmin(double f, double g) { return ((f <= g) || isnan(g)) ? f : g; }
+double fmin(double f, double g)
+{
+__CPROVER_hide:;
+  // as fmax (math/s_fmin_template.c, sysdeps/x86_64/fpu/s_fmin.S, fminnm)
+  if(f <= g)
+    return f;
+  else if(f > g)
+    return g;
+  else if(__issignaling(f) || __issignaling(g))
+    return f + g;
+#ifdef __CPROVER_GLIBC_FMAX_NANS_GIVE_DEFAULT_NAN
+  else if(isnan(f) && isnan(g))
+    return f + g; // the canonical NaN that RISC-V's fmin.d returns
+#endif
+  else
+    return isnan(g) ? f : g;
+}
 
 /* FUNCTION: fminf */
 
@@ -1237,8 +1382,26 @@ double fmin(double f, double g) { return ((f <= g) || isnan(g)) ? f : g; }
 #define __CPROVER_MATH_H_INCLUDED
 #endif
 
-// TODO : Should call a __CPROVER_function so that it can be converted to SMT-LIB 
-float fminf(float f, float g) { return ((f <= g) || isnan(g)) ? f : g; }
+int __issignalingf(float);
+
+// TODO : Should call a __CPROVER_function so that it can be converted to SMT-LIB
+float fminf(float f, float g)
+{
+__CPROVER_hide:;
+  // as fmin
+  if(f <= g)
+    return f;
+  else if(f > g)
+    return g;
+  else if(__issignalingf(f) || __issignalingf(g))
+    return f + g;
+#ifdef __CPROVER_GLIBC_FMAX_NANS_GIVE_DEFAULT_NAN
+  else if(isnan(f) && isnan(g))
+    return f + g; // the canonical NaN that RISC-V's fmin.s returns
+#endif
+  else
+    return isnan(g) ? f : g;
+}
 
 /* FUNCTION: fminl */
 
@@ -1247,9 +1410,22 @@ float fminf(float f, float g) { return ((f <= g) || isnan(g)) ? f : g; }
 #define __CPROVER_MATH_H_INCLUDED
 #endif
 
-// TODO : Should call a __CPROVER_function so that it can be converted to SMT-LIB 
-long double fminl(long double f, long double g) { return ((f <= g) || isnan(g)) ? f : g; }
+int __issignalingl(long double);
 
+// TODO : Should call a __CPROVER_function so that it can be converted to SMT-LIB
+long double fminl(long double f, long double g)
+{
+__CPROVER_hide:;
+  // as fmaxl
+  if(f <= g)
+    return f;
+  else if(f > g)
+    return g;
+  else if(__issignalingl(f) || __issignalingl(g))
+    return f + g;
+  else
+    return isnan(g) ? f : g;
+}
 
 /* ISO 9899:2011
  * The fdim functions determine the positive difference between their
@@ -3206,6 +3382,8 @@ int32_t __VERIFIER_nondet_int32_t(void);
 
 double __builtin_inf(void);
 
+int __issignaling(double);
+
 double pow(double x, double y)
 {
   // see man pow (https://linux.die.net/man/3/pow)
@@ -3221,17 +3399,29 @@ double pow(double x, double y)
 #pragma CPROVER check pop
   }
   else if(x == 1.0)
-    return 1.0;
+  {
+    // 1 also for a quiet NaN y, but glibc (sysdeps/ieee754/dbl-64/e_pow.c)
+    // returns x + y for a signalling one
+    return __issignaling(y) ? x + y : 1.0;
+  }
   else if(fpclassify(y) == FP_ZERO)
-    return 1.0;
+  {
+    // as for x == 1
+    return __issignaling(x) ? x + y : 1.0;
+  }
   else if(isnan(x) || isnan(y))
   {
     // NaN results as glibc computes them (sysdeps/ieee754/dbl-64/e_pow.c):
     // x + y if y is a NaN or infinite, and otherwise x * x, negated if x is
     // negative and y an odd integer, and inverted if y is negative. (y is
-    // odd if y / 2 is not an integer; __CPROVER_fmod is not exact.)
+    // odd if y / 2 is not an integer; __CPROVER_fmod is not exact.) GCC
+    // compiles x + y as y + x for AArch64, which matters for two NaNs.
     if(isnan(y) || isinf(y))
+#ifdef __CPROVER_GLIBC_POW_NAN_IS_Y_PLUS_X
+      return y + x;
+#else
       return x + y;
+#endif
     double x2 = x * x;
     if(__CPROVER_signd(x) && nearbyint(y) == y && nearbyint(y / 2) != y / 2)
       x2 = -x2;
@@ -3363,6 +3553,8 @@ int32_t __VERIFIER_nondet_int32_t(void);
 
 float __builtin_inff(void);
 
+int __issignalingf(float);
+
 float powf(float x, float y)
 {
   // see man pow (https://linux.die.net/man/3/pow)
@@ -3378,9 +3570,12 @@ float powf(float x, float y)
 #pragma CPROVER check pop
   }
   else if(x == 1.0f)
-    return 1.0f;
+  {
+    // as for pow (sysdeps/ieee754/flt-32/e_powf.c)
+    return __issignalingf(y) ? x + y : 1.0f;
+  }
   else if(fpclassify(y) == FP_ZERO)
-    return 1.0f;
+    return __issignalingf(x) ? x + y : 1.0f;
   else if(isnanf(x) || isnanf(y))
   {
     // NaN results as glibc computes them (sysdeps/ieee754/flt-32/e_powf.c):
@@ -3519,6 +3714,8 @@ int32_t __VERIFIER_nondet_int32_t(void);
 
 long double __builtin_infl(void);
 
+int __issignalingl(long double);
+
 long double powl(long double x, long double y)
 {
   // see man pow (https://linux.die.net/man/3/pow)
@@ -3534,9 +3731,12 @@ long double powl(long double x, long double y)
 #pragma CPROVER check pop
   }
   else if(x == 1.0l)
-    return 1.0l;
+  {
+    // as for pow (sysdeps/ieee754/ldbl-128/e_powl.c)
+    return __issignalingl(y) ? x + y : 1.0l;
+  }
   else if(fpclassify(y) == FP_ZERO)
-    return 1.0l;
+    return __issignalingl(x) ? x + y : 1.0l;
   else if(isnanl(x) || isnanl(y))
   {
     // as glibc computes NaN results for a binary128 long double
