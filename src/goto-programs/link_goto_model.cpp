@@ -165,9 +165,16 @@ void finalize_linking(
   goto_modelt &dest,
   const replace_symbolt::expr_mapt &type_updates)
 {
+  // Linking one goto model after another can update the type of a symbol
+  // more than once, and each step records the type of its own update. The
+  // symbol table has the final type of each symbol.
   casting_replace_symbolt object_type_updates;
-  object_type_updates.get_expr_map().insert(
-    type_updates.begin(), type_updates.end());
+  for(const auto &update : type_updates)
+  {
+    const symbolt *symbol = dest.symbol_table.lookup(update.first);
+    object_type_updates.get_expr_map().emplace(
+      update.first, symbol ? exprt{symbol->symbol_expr()} : update.second);
+  }
 
   goto_functionst &dest_functions = dest.goto_functions;
   symbol_tablet &dest_symbol_table = dest.symbol_table;
