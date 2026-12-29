@@ -22,8 +22,10 @@ struct line_markert
 {
   /// the number of the line that follows the marker
   unsigned line_number;
-  /// the file name, with escape sequences such as `\\` and `\"` replaced
-  /// by the characters they stand for, if the marker has one
+  /// the file name, with escape sequences such as `\\`, `\"` and `\303`
+  /// replaced by the characters they stand for (see unescape_string), if
+  /// the marker has one; as written if it has an invalid escape sequence
+  /// such as `\x` without hexadecimal digits
   std::optional<std::string> file_name;
 };
 

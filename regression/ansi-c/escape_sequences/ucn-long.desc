@@ -1,0 +1,10 @@
+CORE test-c++-front-end
+errors.c
+-DUCN_LONG
+error: incomplete universal character name \\U00e9$
+^EXIT=70$
+^SIGNAL=0$
+--
+^Invariant check failed$
+--
+Fewer than eight hexadecimal digits follow \U, which gcc and clang reject.

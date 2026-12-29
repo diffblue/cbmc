@@ -61,6 +61,27 @@ TEST_CASE("Line markers", "[core][util][line_marker]")
     REQUIRE(marker->file_name == "d");
   }
 
+  SECTION("octal escape sequences in the file name")
+  {
+    // clang -E writes each byte of the UTF-8 encoding of U+00E9, the e
+    // with acute accent, in the directory name "dir <U+00E9>1" as three
+    // octal digits; the 1 that follows is not part of the escape sequence
+    const auto marker = parse_line_marker("# 1 \"./dir \\303\\2511/h1.h\" 1");
+    REQUIRE(marker.has_value());
+    const std::string e_acute = "\xc3\xa9";
+    REQUIRE(marker->file_name == "./dir " + e_acute + "1/h1.h");
+  }
+
+  SECTION("invalid escape sequences in the file name")
+  {
+    // gcc and clang reject \x without hexadecimal digits in #line; the
+    // file name is kept as written
+    const auto marker = parse_line_marker("#line 1 \"C:\\xyz\\n.h\"");
+    REQUIRE(marker.has_value());
+    REQUIRE(marker->line_number == 1);
+    REQUIRE(marker->file_name == "C:\\xyz\\n.h");
+  }
+
   SECTION("line numbers up to the largest unsigned int")
   {
     const unsigned max = std::numeric_limits<unsigned>::max();

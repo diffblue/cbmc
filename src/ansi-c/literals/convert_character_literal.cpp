@@ -13,6 +13,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <util/arith_tools.h>
 #include <util/c_types.h>
+#include <util/exception_utils.h>
 #include <util/unescape_string.h>
 
 #include <climits>
@@ -31,8 +32,15 @@ exprt convert_character_literal(
     PRECONDITION(src[1] == '\'');
     PRECONDITION(src[src.size() - 1] == '\'');
 
-    std::basic_string<char32_t> value =
-      unescape_wide_string(std::string(src, 2, src.size() - 3));
+    std::basic_string<char32_t> value;
+    try
+    {
+      value = unescape_wide_string(std::string(src, 2, src.size() - 3));
+    }
+    catch(const invalid_input_exceptiont &e)
+    {
+      throw invalid_source_file_exceptiont{e.reason(), source_location};
+    }
     // the parser rejects empty character constants
     CHECK_RETURN(!value.empty());
 
@@ -70,8 +78,15 @@ exprt convert_character_literal(
     PRECONDITION(src[0] == '\'');
     PRECONDITION(src[src.size() - 1] == '\'');
 
-    std::string value=
-      unescape_string(std::string(src, 1, src.size()-2));
+    std::string value;
+    try
+    {
+      value = unescape_string(std::string(src, 1, src.size() - 2));
+    }
+    catch(const invalid_input_exceptiont &e)
+    {
+      throw invalid_source_file_exceptiont{e.reason(), source_location};
+    }
     // the parser rejects empty character constants
     CHECK_RETURN(!value.empty());
 

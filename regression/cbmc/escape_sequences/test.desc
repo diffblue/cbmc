@@ -1,0 +1,12 @@
+CORE
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Escape sequences have the values and lengths that C11 6.4.4.4 and 6.4.3
+give them, as with gcc and clang: an octal escape sequence has at most
+three digits, and \8 is the character 8.

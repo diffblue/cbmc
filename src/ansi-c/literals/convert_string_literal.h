@@ -16,6 +16,15 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <util/expr.h>
 
-exprt convert_string_literal(const std::string &src);
+/// Converts a string literal, or several that are to be concatenated.
+/// \param src: the literals as written, with their prefixes and quotes,
+///   possibly separated by white space
+/// \param source_location: where the literals start
+/// \return a string_constantt or, if a literal is wide, an array
+/// \throws invalid_source_file_exceptiont at \p source_location if a
+///   literal has an invalid escape sequence (see unescape_string)
+exprt convert_string_literal(
+  const std::string &src,
+  const source_locationt &source_location);
 
 #endif // CPROVER_ANSI_C_LITERALS_CONVERT_STRING_LITERAL_H

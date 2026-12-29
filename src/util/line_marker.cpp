@@ -11,6 +11,7 @@ Author: Kiro
 
 #include "line_marker.h"
 
+#include "exception_utils.h"
 #include "unescape_string.h"
 
 #include <limits>
@@ -69,6 +70,16 @@ std::optional<line_markert> parse_line_marker(std::string_view text)
     }
     escaped += text[i];
   }
-  result.file_name = unescape_string(escaped);
+  try
+  {
+    result.file_name = unescape_string(escaped);
+  }
+  catch(const invalid_input_exceptiont &)
+  {
+    // gcc -E and clang -E do not write such a name, and both reject it
+    // in #line. Keep the name as written, which likely is a path with
+    // single backslashes, such as C:\xyz.
+    result.file_name = escaped;
+  }
   return result;
 }

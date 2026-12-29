@@ -13,6 +13,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <util/arith_tools.h>
 #include <util/c_types.h>
+#include <util/exception_utils.h>
 #include <util/string_constant.h>
 #include <util/unescape_string.h>
 #include <util/unicode.h>
@@ -64,7 +65,9 @@ std::basic_string<char32_t> convert_one_string_literal(const std::string &src)
   }
 }
 
-exprt convert_string_literal(const std::string &src)
+exprt convert_string_literal(
+  const std::string &src,
+  const source_locationt &source_location)
 {
   // note that 'src' could be a concatenation of string literals,
   // e.g., something like "asd" "xyz".
@@ -99,8 +102,14 @@ exprt convert_string_literal(const std::string &src)
     INVARIANT(j < src.size(), "non-terminated string constant '" + src + "'");
 
     std::string tmp_src=std::string(src, i, j-i+1);
-    std::basic_string<char32_t> tmp_value = convert_one_string_literal(tmp_src);
-    value.append(tmp_value);
+    try
+    {
+      value.append(convert_one_string_literal(tmp_src));
+    }
+    catch(const invalid_input_exceptiont &e)
+    {
+      throw invalid_source_file_exceptiont{e.reason(), source_location};
+    }
     i=j;
   }
 
