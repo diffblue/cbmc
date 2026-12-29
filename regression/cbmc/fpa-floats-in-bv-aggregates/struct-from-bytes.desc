@@ -1,0 +1,22 @@
+CORE no-new-smt
+struct-from-bytes.c
+
+^\[main\.assertion\.1\] line \d+ float member unchanged: SUCCESS$
+^\[main\.assertion\.2\] line \d+ double member updated: SUCCESS$
+^\[main\.assertion\.3\] line \d+ members of a nested struct unchanged: SUCCESS$
+^\[main\.assertion\.4\] line \d+ members of an array of structs unchanged: SUCCESS$
+^\[main\.assertion\.5\] line \d+ bits of a float member unchanged: SUCCESS$
+^\[main\.assertion\.6\] line \d+ float member with a zeroed byte: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Without datatypes, as with --cprover-smt2, structs are bit-vectors. Writing a
+byte at a non-constant offset rebuilds the struct from its bytes, with float
+members that are bit-wise conversions of bytes. These members were written into
+the bit-vector as FloatingPoint terms, and read back as bit-vectors where a
+FloatingPoint term was expected. The incremental SMT back end does not support
+the concatenation that the byte update yields.
