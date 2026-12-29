@@ -1,0 +1,30 @@
+CORE
+leftshift_bit_pattern.c
+--c89
+^\[sign_bit_only\.overflow\.1\] line \d+ implementation-defined or undefined result of signed shl in x << 31: FAILURE$
+^\[sign_bit_and_value_bit\.overflow\.1\] line \d+ implementation-defined or undefined result of signed shl in x << 30: FAILURE$
+^\[out_of_the_type\.overflow\.1\] line \d+ implementation-defined or undefined result of signed shl in x << 31: FAILURE$
+^\[value_bits_only\.overflow\.1\] line \d+ implementation-defined or undefined result of signed shl in x << 30: SUCCESS$
+^\[negative\.overflow\.1\] line \d+ implementation-defined or undefined result of signed shl in x << 1: FAILURE$
+^\[main\.assertion\.1\] line \d+ 1 << 31 == INT_MIN: SUCCESS$
+^\[main\.assertion\.2\] line \d+ 3 << 30 == -2\^30: SUCCESS$
+^\[main\.assertion\.3\] line \d+ 2 << 31 == 0: SUCCESS$
+^\[main\.assertion\.4\] line \d+ 1 << 30 == 2\^30: SUCCESS$
+^\[main\.assertion\.5\] line \d+ -1 << 1 == -2: SUCCESS$
+^\*\* 4 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+shift operand is negative
+arithmetic overflow on signed shl
+--
+In C89 the result of the left shift of a negative value, or of a 1 into or
+beyond the sign bit, is implementation-defined (C89 3.3 and WG14 DR 081: the
+bitwise operators have implementation-defined aspects for signed types) or,
+read as E1 * 2^E2, undefined (C89 3.3). cbmc flags 1 << 31, 3 << 30, 2 << 31
+and -1 << 1 with a property that is not fatal, and continues with the shifted
+bit pattern: gcc 13 and 14 and clang 18 and 20 with -std=c89 give the same
+values (clang's -fsanitize=undefined reports all four shifts, gcc's none).
+The operands are nondeterministic so that each back end computes the shifts.

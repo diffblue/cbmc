@@ -18,7 +18,10 @@ Author: Kiro
 /// The values of a signed E1 (of width N after the integral promotions) for
 /// which a language standard defines E1 << E2, given that E2 is not negative
 /// and less than N (a distance outside that range is undefined in every
-/// standard: C11 6.5.7/3, N5008 [expr.shift]/1).
+/// standard: C11 6.5.7/3, N5008 [expr.shift]/1). Whatever the rule, the
+/// value of E1 << E2 is the bit pattern of E1 shifted left by E2 bit
+/// positions (shl_exprt); goto_check_c adds a property that fails for the
+/// other values of E1.
 enum class signed_left_shiftt
 {
   /// Every E1: the result is the unique value that is congruent to
@@ -27,13 +30,22 @@ enum class signed_left_shiftt
   /// E1 is not negative and E1 * 2^E2 is representable in the unsigned type
   /// that corresponds to the result type; that value, converted to the result
   /// type, is the result (C++11 [expr.shift]/2 as amended by CWG 1457, a
-  /// defect report against C++11, and C++14 and C++17). This also checks C89
-  /// and C++98, which specify the value for an unsigned E1 only: a 1 may be
-  /// shifted into the sign bit, not beyond it.
+  /// defect report against C++11, and C++14 and C++17).
   NON_NEGATIVE_FITS_UNSIGNED,
   /// E1 is not negative and E1 * 2^E2 is representable in the result type
   /// (C99 to C23: C11 6.5.7/4, N3220 6.5.8/4).
-  NON_NEGATIVE_FITS_SIGNED
+  NON_NEGATIVE_FITS_SIGNED,
+  /// The result is the bit pattern of E1 shifted left by E2 bit positions;
+  /// its value is specified for an unsigned E1 only (C89 3.3.7, C++98 and
+  /// C++03 [expr.shift]/2). For a signed E1 that value is E1 * 2^E2 when E1
+  /// is not negative and E1 * 2^E2 is representable in the result type.
+  /// Otherwise the value is implementation-defined (C89 3.3 and WG14 DR 081:
+  /// the bitwise operators have implementation-defined aspects for signed
+  /// types; C++98 [basic.fundamental]/7 permits 2's complement, 1's
+  /// complement and signed magnitude representations) or, if E1 * 2^E2 is
+  /// taken to be the result, undefined (C89 3.3, C++98 [expr]/5: a result
+  /// that is not representable).
+  BIT_PATTERN
 };
 
 /// \param mode: the language of the function that contains the shift

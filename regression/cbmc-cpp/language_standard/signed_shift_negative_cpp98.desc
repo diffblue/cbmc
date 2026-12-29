@@ -1,11 +1,18 @@
 CORE
 signed_shift_negative.cpp
 --cpp98 --undefined-shift-check --signed-overflow-check
-^\[negative\.undefined-shift\.\d+\] line \d+ shift operand is negative in x << 1: FAILURE$
+^\[negative\.overflow\.\d+\] line \d+ implementation-defined or undefined result of signed shl in x << 1: FAILURE$
+^\[main\.assertion\.1\] line \d+ -1 << 1 is -2: SUCCESS$
 ^VERIFICATION FAILED$
 ^EXIT=10$
 ^SIGNAL=0$
 --
 ^warning: ignoring
+shift operand is negative
 --
-C++98 is checked as C89: the left shift of a negative value is undefined.
+C++98 specifies the value of E1 << E2 for an unsigned E1 only: for a negative
+E1, the result (the shifted bit pattern) is implementation-defined or, read as
+E1 * 2^E2, undefined where that is not representable. cbmc flags it with a
+property that is not fatal and continues with the shifted bit pattern, -2.
+clang++ 18 and 20 with -std=c++98 -fsanitize=undefined report -1 << 1, g++ 13
+and 14 do not; all four give -2.

@@ -625,11 +625,16 @@ void goto_check_ct::undefined_shift_check(
       expr,
       guard);
 
-    // a left shift of a negative value is undefined unless the standard
-    // defines it for every value (C++20 and later), see signed_left_shiftt
+    // a left shift of a negative value is undefined where the standard
+    // defines a signed left shift for some non-negative values only; C++20
+    // and later define it, and the result that C89 and C++98 give it is
+    // implementation-defined or undefined, which integer_overflow_check
+    // reports, see signed_left_shiftt
+    const signed_left_shiftt rule = signed_left_shift_rule(mode);
     if(
       op_type.id() == ID_signedbv && expr.id() == ID_shl &&
-      signed_left_shift_rule(mode) != signed_left_shiftt::ALL_VALUES)
+      (rule == signed_left_shiftt::NON_NEGATIVE_FITS_UNSIGNED ||
+       rule == signed_left_shiftt::NON_NEGATIVE_FITS_SIGNED))
     {
       binary_relation_exprt inequality(
         expr.op(), ID_ge, from_integer(0, op_type));
@@ -981,11 +986,13 @@ void goto_check_ct::integer_overflow_check(
       const auto &distance = shl_expr.distance();
       const auto &distance_type = distance.type();
 
-      // a left shift of a negative value is undefined;
-      // yet this isn't an overflow
+      // a left shift of a negative value is undefined, which
+      // undefined_shift_check reports, yet this isn't an overflow; in C89
+      // and C++98 its result is implementation-defined or undefined, which
+      // the check of the top bits below reports (they are not zero)
       exprt neg_value_shift;
 
-      if(op_type.id() == ID_unsignedbv)
+      if(rule == signed_left_shiftt::BIT_PATTERN)
         neg_value_shift = false_exprt();
       else
         neg_value_shift =
@@ -1023,6 +1030,14 @@ void goto_check_ct::integer_overflow_check(
         rule == signed_left_shiftt::NON_NEGATIVE_FITS_UNSIGNED ? op_width
                                                                : op_width + 1;
 
+      // in C89 and C++98 the result of a shift of a negative value or of a
+      // 1 into or beyond the sign bit, the shifted bit pattern, is
+      // implementation-defined or undefined, see BIT_PATTERN
+      const std::string comment =
+        rule == signed_left_shiftt::BIT_PATTERN
+          ? "implementation-defined or undefined result of signed shl"
+          : "arithmetic overflow on signed shl";
+
       const exprt top_bits = extractbits_exprt(
         op_ext_shifted,
         new_type.get_width() - number_of_top_bits,
@@ -1043,7 +1058,7 @@ void goto_check_ct::integer_overflow_check(
            dist_too_large,
            op_zero,
            top_bits_zero}),
-        "arithmetic overflow on signed shl",
+        comment,
         "overflow",
         false, // fatal
         expr.find_source_location(),

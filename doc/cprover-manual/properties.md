@@ -46,7 +46,15 @@ the following properties:
     result in [NaNs](http://en.wikipedia.org/wiki/NaN).
 
 -   **Arithmetic overflow.** Check whether a numerical overflow occurs
-    during an arithmetic operation.
+    during an arithmetic operation. A signed left shift `E1 << E2`
+    follows the configured language standard: C99 to C23 require `E1`
+    not to be negative (an undefined shift otherwise) and `E1 * 2^E2` to
+    be representable in the result type, C++11 to C++17 in the
+    corresponding unsigned type, and C++20 and later define every `E1`.
+    C89, C++98 and C++03 specify the value for an unsigned `E1` only, and
+    a shift of a negative `E1` or of a 1 into or beyond the sign bit fails
+    the property "implementation-defined or undefined result of signed
+    shl". In every case the result is the shifted bit pattern.
 
 -   **Undefined shifts.** Check for shifts with excessive distance.
 
