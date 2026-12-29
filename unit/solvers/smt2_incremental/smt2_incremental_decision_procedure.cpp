@@ -5,6 +5,9 @@
 #include <util/bitvector_types.h>
 #include <util/config.h>
 #include <util/exception_utils.h>
+#include <util/floatbv_expr.h>
+#include <util/ieee_float.h>
+#include <util/mathematical_expr.h>
 #include <util/namespace.h>
 #include <util/string_constant.h>
 #include <util/symbol_table.h>
@@ -16,6 +19,7 @@
 #include <solvers/smt2_incremental/encoding/nondet_padding.h>
 #include <solvers/smt2_incremental/smt2_incremental_decision_procedure.h>
 #include <solvers/smt2_incremental/smt_solver_process.h>
+#include <solvers/smt2_incremental/smt_to_smt2_string.h>
 #include <solvers/smt2_incremental/theories/smt_array_theory.h>
 #include <solvers/smt2_incremental/theories/smt_bit_vector_theory.h>
 #include <solvers/smt2_incremental/theories/smt_core_theory.h>
@@ -33,6 +37,9 @@
 
 #include <algorithm>
 #include <deque>
+#include <optional>
+#include <string>
+#include <unordered_set>
 
 class analysis_execption_with_messaget
   : public Catch::MatcherBase<analysis_exceptiont>
@@ -1238,4 +1245,222 @@ TEST_CASE(
       smt_identifier_termt{symbol_with_value.name, smt_bit_vector_sortt{56}})}};
 
   CHECK(test.sent_commands == expected_commands);
+}
+
+/// Tracks the identifiers that the commands sent to the solver declare or
+/// define, to check that the shared sub-expressions of floating-point
+/// encodings are defined before their first use, and that no identifier is
+/// declared or defined twice.
+class definition_trackert
+{
+public:
+  /// What `track` found in one sequence of commands.
+  struct resultt
+  {
+    std::size_t shared_definitions = 0;
+    std::vector<std::string> used_before_definition;
+    std::vector<std::string> defined_twice;
+  };
+
+  /// Records the declarations, definitions and uses of shared definitions in
+  /// \p commands, which follow the commands passed to earlier calls.
+  resultt track(const std::vector<smt_commandt> &commands);
+
+private:
+  std::unordered_set<std::string> declared;
+};
+
+/// \return The identifier that \p smt2, a command printed in SMT-LIB format,
+///   declares or defines, if it is a `declare-fun` or `define-fun` command.
+static std::optional<std::string> declared_identifier(const std::string &smt2)
+{
+  for(const std::string prefix : {"(declare-fun ", "(define-fun "})
+  {
+    if(smt2.compare(0, prefix.size(), prefix) != 0)
+      continue;
+    const std::size_t start = prefix.size();
+    const std::size_t end = smt2[start] == '|'
+                              ? smt2.find('|', start + 1) + 1
+                              : smt2.find_first_of(" (", start);
+    return smt2.substr(start, end - start);
+  }
+  return {};
+}
+
+/// \return The identifiers of the shared sub-expressions of floating-point
+///   encodings in \p smt2, in order of their occurrence.
+static std::vector<std::string> shared_identifiers(const std::string &smt2)
+{
+  const std::string prefix = "|float_bv::shared$";
+  std::vector<std::string> result;
+  for(std::size_t start = smt2.find(prefix); start != std::string::npos;)
+  {
+    const std::size_t end = smt2.find('|', start + 1);
+    REQUIRE(end != std::string::npos);
+    result.push_back(smt2.substr(start, end + 1 - start));
+    start = smt2.find(prefix, end + 1);
+  }
+  return result;
+}
+
+definition_trackert::resultt
+definition_trackert::track(const std::vector<smt_commandt> &commands)
+{
+  resultt result;
+  for(const smt_commandt &command : commands)
+  {
+    const std::string smt2 = smt_to_smt2_string(command);
+    const std::optional<std::string> identifier = declared_identifier(smt2);
+    std::vector<std::string> uses = shared_identifiers(smt2);
+    if(identifier && !uses.empty() && uses.front() == *identifier)
+    {
+      ++result.shared_definitions;
+      uses.erase(uses.begin());
+    }
+    for(const std::string &use : uses)
+    {
+      if(declared.count(use) == 0)
+        result.used_before_definition.push_back(use);
+    }
+    if(identifier && !declared.insert(*identifier).second)
+      result.defined_twice.push_back(*identifier);
+  }
+  return result;
+}
+
+TEST_CASE(
+  "smt2_incremental_decision_proceduret shares sub-expressions of "
+  "floating-point encodings",
+  "[core][smt2_incremental]")
+{
+  auto test = decision_procedure_test_environmentt::make();
+  definition_trackert definitions;
+  definitions.track(test.sent_commands);
+  test.sent_commands.clear();
+  const std::vector<std::string> none;
+
+  const floatbv_typet float_type =
+    ieee_float_spect::single_precision().to_type();
+  const symbol_exprt a{"a", float_type};
+  const symbol_exprt b{"b", float_type};
+  const symbol_exprt c{"c", float_type};
+  const symbol_exprt rounding_mode{"rounding_mode", signedbv_typet{32}};
+  const ieee_float_equal_exprt product_is_c{
+    ieee_float_op_exprt{a, ID_floatbv_mult, b, rounding_mode}, c};
+
+  test.procedure.set_to(product_is_c, true);
+  const auto result = definitions.track(test.sent_commands);
+  // The bit-vector encoding of the multiplication refers to many of its
+  // sub-expressions more than once.
+  CHECK(result.shared_definitions > 10);
+  CHECK(result.used_before_definition == none);
+  CHECK(result.defined_twice == none);
+  REQUIRE(!test.sent_commands.empty());
+  const smt_commandt assertion = test.sent_commands.back();
+  REQUIRE(smt_to_smt2_string(assertion).rfind("(assert ", 0) == 0);
+  test.sent_commands.clear();
+
+  SECTION("Setting the same expression again sends no new definitions")
+  {
+    test.procedure.set_to(product_is_c, true);
+    CHECK(test.sent_commands == std::vector<smt_commandt>{assertion});
+  }
+  SECTION("Handling the same expression sends no new shared definitions")
+  {
+    test.procedure.handle(product_is_c);
+    REQUIRE(test.sent_commands.size() == 1);
+    CHECK(
+      declared_identifier(smt_to_smt2_string(test.sent_commands.front())) ==
+      "B0");
+    const auto handle_result = definitions.track(test.sent_commands);
+    CHECK(handle_result.shared_definitions == 0);
+    CHECK(handle_result.used_before_definition == none);
+    CHECK(handle_result.defined_twice == none);
+  }
+}
+
+/// \return Whether one of \p commands, printed in SMT-LIB format, starts with
+///   \p prefix.
+static bool has_command_starting_with(
+  const std::vector<smt_commandt> &commands,
+  const std::string &prefix)
+{
+  return std::any_of(
+    commands.begin(),
+    commands.end(),
+    [&](const smt_commandt &command)
+    { return smt_to_smt2_string(command).rfind(prefix, 0) == 0; });
+}
+
+TEST_CASE(
+  "smt2_incremental_decision_proceduret defines the shared sub-expressions "
+  "of floating-point encodings where they are needed",
+  "[core][smt2_incremental]")
+{
+  auto test = decision_procedure_test_environmentt::make();
+  definition_trackert definitions;
+  definitions.track(test.sent_commands);
+  test.sent_commands.clear();
+  const std::vector<std::string> none;
+
+  const floatbv_typet float_type =
+    ieee_float_spect::single_precision().to_type();
+  const symbol_exprt a{"a", float_type};
+  const symbol_exprt b{"b", float_type};
+  const symbol_exprt c{"c", float_type};
+  const symbol_exprt rounding_mode{"rounding_mode", signedbv_typet{32}};
+  const ieee_float_op_exprt product{a, ID_floatbv_mult, b, rounding_mode};
+
+  SECTION("A product in two nested array literals")
+  {
+    // The definitions of the shared sub-expressions are needed by both inner
+    // array literals, and must precede the elements of the first one that is
+    // defined. This is the form of the initialisation of a nested array.
+    const signedbv_typet index_type{32};
+    const array_typet inner_type{float_type, from_integer(2, index_type)};
+    const array_typet outer_type{inner_type, from_integer(2, index_type)};
+    const array_exprt outer{
+      {array_exprt{{product, c}, inner_type},
+       array_exprt{{product, a}, inner_type}},
+      outer_type};
+    test.procedure.set_to(
+      equal_exprt{symbol_exprt{"nested", outer_type}, outer}, true);
+    const auto result = definitions.track(test.sent_commands);
+    CHECK(result.shared_definitions > 10);
+    CHECK(result.used_before_definition == none);
+    CHECK(result.defined_twice == none);
+  }
+
+  SECTION("A symbol of the program with the name of a shared definition")
+  {
+    // A goto binary may contain a symbol of that name; it must be declared,
+    // rather than taken for the definition of a shared sub-expression.
+    const symbolt program_symbol =
+      make_test_symbol("float_bv::shared$0", float_type);
+    test.symbol_table.insert(program_symbol);
+    test.procedure.set_to(
+      ieee_float_equal_exprt{product, program_symbol.symbol_expr()}, true);
+    CHECK(has_command_starting_with(
+      test.sent_commands, "(declare-fun |float_bv::shared$0| ()"));
+    CHECK_FALSE(has_command_starting_with(
+      test.sent_commands, "(define-fun |float_bv::shared$0| ()"));
+    CHECK(has_command_starting_with(
+      test.sent_commands, "(define-fun |float_bv::shared$1| ()"));
+  }
+
+  SECTION("No sharing within a quantifier")
+  {
+    // A shared definition would move the bound variable out of its scope.
+    // Converting the quantifier itself is not supported yet.
+    // Outside of a binder, the encoding of a comparison shares
+    // sub-expressions.
+    test.procedure.set_to(binary_relation_exprt{a, ID_lt, c}, true);
+    REQUIRE(definitions.track(test.sent_commands).shared_definitions > 0);
+    test.sent_commands.clear();
+    const symbol_exprt bound{"bound", float_type};
+    const cbmc_invariants_should_throwt invariants_throw;
+    CHECK_THROWS(test.procedure.set_to(
+      forall_exprt{bound, binary_relation_exprt{bound, ID_lt, c}}, true));
+    CHECK(definitions.track(test.sent_commands).shared_definitions == 0);
+  }
 }

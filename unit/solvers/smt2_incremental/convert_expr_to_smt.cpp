@@ -1353,11 +1353,20 @@ TEST_CASE(
 
   SECTION("extract bit with constant index")
   {
+    const smt_termt expected = smt_core_theoryt::equal(
+      smt_bit_vector_theoryt::extract(3, 3)(foo_term),
+      smt_bit_vector_constant_termt{1, 1});
+    CHECK(test.convert(extractbit_exprt{foo, 3}) == expected);
     CHECK(
-      test.convert(extractbit_exprt{foo, 3}) ==
-      smt_core_theoryt::equal(
-        smt_bit_vector_theoryt::extract(3, 3)(foo_term),
-        smt_bit_vector_constant_termt{1, 1}));
+      test.convert(extractbit_exprt{foo, from_integer(3, foo.type())}) ==
+      expected);
+  }
+
+  SECTION("extract bit with non-constant index is not supported")
+  {
+    const cbmc_invariants_should_throwt invariants_throw;
+    CHECK_THROWS(test.convert(
+      extractbit_exprt{foo, symbol_exprt{"bar", unsignedbv_typet{8}}}));
   }
 
   SECTION("extract bit with an index outside the operand is not supported")
