@@ -1261,3 +1261,133 @@ TEST_CASE("Simplify equalities with common addends", "[core][util]")
     }
   }
 }
+
+TEST_CASE("Simplify relations of sums with constants", "[core][util]")
+{
+  symbol_tablet symbol_table;
+  const c_enum_typet enum_type{signedbv_typet{32}};
+  symbol_table.add(type_symbolt{"tag-E", enum_type, ID_C});
+  const namespacet ns{symbol_table};
+
+  // simplify_inequality_rhs_is_constant moves the constants in a sum to the
+  // right-hand side of == and !=. For bit-vectors, it subtracts modulo 2^n.
+  for(const typet &type :
+      {typet{unsignedbv_typet{32}},
+       typet{signedbv_typet{8}},
+       typet{integer_typet{}},
+       typet{natural_typet{}}})
+  {
+    SECTION("constants move for " + type.id_string())
+    {
+      const symbol_exprt x{"x", type};
+      const exprt one = from_integer(1, type);
+      const exprt two = from_integer(2, type);
+      REQUIRE(
+        simplify_expr(equal_exprt{plus_exprt{x, one}, two}, ns) ==
+        equal_exprt{x, one});
+      // the simplifier turns != over bit-vectors into a negated ==
+      const exprt x_notequal_one = can_cast_type<integer_bitvector_typet>(type)
+                                     ? exprt{not_exprt{equal_exprt{x, one}}}
+                                     : exprt{notequal_exprt{x, one}};
+      REQUIRE(
+        simplify_expr(notequal_exprt{plus_exprt{x, one}, two}, ns) ==
+        x_notequal_one);
+      REQUIRE(
+        simplify_expr(equal_exprt{two, plus_exprt{one, x}}, ns) ==
+        equal_exprt{x, one});
+      if(type.id() != ID_natural)
+      {
+        REQUIRE(
+          simplify_expr(
+            equal_exprt{plus_exprt{x, from_integer(3, type)}, two}, ns) ==
+          equal_exprt{x, from_integer(-1, type)});
+      }
+    }
+  }
+
+  SECTION("constants stay for natural if the difference is negative")
+  {
+    // x + 3 == 2 has no solution in the naturals, and from_integer cannot
+    // build -1 for them. It used to abort.
+    const natural_typet type;
+    const symbol_exprt x{"x", type};
+    const plus_exprt x_plus_three{x, from_integer(3, type)};
+    SECTION("=")
+    {
+      const equal_exprt equal{x_plus_three, from_integer(2, type)};
+      const exprt equal_result = simplify_expr(equal, ns);
+      CHECK((equal_result == equal || equal_result == false_exprt{}));
+    }
+    SECTION("notequal")
+    {
+      const notequal_exprt notequal{x_plus_three, from_integer(2, type)};
+      const exprt notequal_result = simplify_expr(notequal, ns);
+      CHECK((notequal_result == notequal || notequal_result == true_exprt{}));
+    }
+  }
+
+  // simplify_plus does not remove the zeros of these types from sums, or
+  // from_integer cannot build them, so simplify_inequality_rhs_is_constant
+  // must not move constants. For c_bool, c_bit_field, c_enum and the ranges,
+  // it used to, and simplify_expr then recursed until the stack overflowed or
+  // aborted in from_integer. It never moved the constants of bv and
+  // c_enum_tag, as to_integer cannot read them.
+  struct named_typet
+  {
+    std::string name;
+    typet type;
+  };
+  // from_integer has no case for c_enum_tag
+  const auto constant = [&enum_type](int value, const typet &type)
+  {
+    if(type.id() == ID_c_enum_tag)
+      return constant_exprt{from_integer(value, enum_type).get_value(), type};
+    return from_integer(value, type);
+  };
+  for(const named_typet &named_type :
+      {named_typet{"bv", bv_typet{8}},
+       named_typet{"c_bool", c_bool_typet{8}},
+       named_typet{"c_bit_field", c_bit_field_typet{signedbv_typet{32}, 4}},
+       named_typet{"c_enum", enum_type},
+       named_typet{"c_enum_tag", c_enum_tag_typet{"tag-E"}},
+       named_typet{"range [1, 10]", integer_range_typet{1, 10}},
+       named_typet{"range [-5, 5]", integer_range_typet{-5, 5}}})
+  {
+    SECTION("constants stay for " + named_type.name)
+    {
+      const typet &type = named_type.type;
+      const symbol_exprt x{"x", type};
+      const constant_exprt one = constant(1, type);
+      const plus_exprt x_plus_one{x, one};
+      for(const irep_idt &relation :
+          {ID_equal, ID_notequal, ID_lt, ID_le, ID_gt, ID_ge})
+      {
+        SECTION(id2string(relation))
+        {
+          const binary_relation_exprt x_plus_one_rel_one{
+            x_plus_one, relation, one};
+          CHECK(simplify_expr(x_plus_one_rel_one, ns) == x_plus_one_rel_one);
+        }
+      }
+      SECTION("swapped")
+      {
+        CHECK(
+          simplify_expr(equal_exprt{one, x_plus_one}, ns) ==
+          equal_exprt{x_plus_one, one});
+      }
+      if(
+        type.id() != ID_range || (to_integer_range_type(type).from() <= 0 &&
+                                  to_integer_range_type(type).to() >= 0))
+      {
+        SECTION("zero")
+        {
+          const constant_exprt zero = constant(0, type);
+          const equal_exprt x_plus_zero_equal_zero{plus_exprt{x, zero}, zero};
+          CHECK(
+            simplify_expr(x_plus_zero_equal_zero, ns) ==
+            x_plus_zero_equal_zero);
+        }
+      }
+    }
+  }
+}

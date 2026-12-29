@@ -1779,24 +1779,27 @@ simplify_exprt::resultt<> simplify_exprt::simplify_inequality_both_constant(
   }
 }
 
-/// \return True if \ref eliminate_common_addends may cancel an addend of type
-///   \p type that occurs on both sides of an equality, as in `x + a == y + a`
-///   to `x == y`, by replacing it with zero. This requires two properties.
+/// \return True if the simplifier may replace an addend of type \p type with
+///   zero, to cancel it on both sides of an equality. eliminate_common_addends
+///   does so for addends that occur on both sides, as in `x + a == y + a` to
+///   `x == y`. simplify_inequality_rhs_is_constant does so for constant
+///   addends, which it subtracts from the constant on the right-hand side, as
+///   in `x + 1 == 3` to `x == 2`. This requires two properties.
 ///   - Soundness: adding the addend is injective. It is in the integers,
 ///     naturals, rationals and reals, and in signed and unsigned bit-vectors
 ///     and fixed-point numbers, whose addition wraps around modulo 2^n.
 ///     Floating-point addition rounds, so it is not injective.
 ///   - Termination: `== 0` recognises the zero that \ref from_integer builds
 ///     for the type, and simplify_plus removes it from sums. Otherwise, the
-///     zeros remain addends and get cancelled again, without end.
+///     zeros remain addends and get cancelled or moved again, without end.
 ///
 ///   Other types fail the second property, or from_integer has no zero for
 ///   them: complex numbers, vectors, bv, c_bool, c_bit_field, c_enum,
 ///   c_enum_tag and integer ranges. Pointers are not listed either: if both
 ///   sides have the same pointer addend, simplify_object yields the same
 ///   object for them, and simplify_inequality_no_constant compares their
-///   offsets instead, before it gets here. The integer offsets in sums of
-///   pointers are cancelled as integers.
+///   offsets instead, before it calls eliminate_common_addends. The integer
+///   offsets in sums of pointers are cancelled as integers.
 static bool is_cancellable_addend_type(const typet &type)
 {
   const irep_idt &id = type.id();
@@ -2097,7 +2100,9 @@ simplify_exprt::resultt<> simplify_exprt::simplify_inequality_rhs_is_constant(
   {
     // see if there is a constant in the sum
 
-    if(expr.id()==ID_equal || expr.id()==ID_notequal)
+    if(
+      (expr.id() == ID_equal || expr.id() == ID_notequal) &&
+      is_cancellable_addend_type(expr.op0().type()))
     {
       mp_integer constant=0;
       bool op_changed = false;
@@ -2122,11 +2127,17 @@ simplify_exprt::resultt<> simplify_exprt::simplify_inequality_rhs_is_constant(
         // adjust the constant on the RHS
         mp_integer i =
           numeric_cast_v<mp_integer>(to_constant_expr(new_expr.op1()));
-        i-=constant;
-        new_expr.op1() = from_integer(i, new_expr.op1().type());
+        i -= constant;
 
-        new_expr.op0() = simplify_plus(to_plus_expr(new_expr.op0()));
-        return changed(simplify_inequality(new_expr));
+        // In the naturals, x + c == d has no solution if d < c, and
+        // from_integer cannot build d - c.
+        if(i >= 0 || new_expr.op1().type().id() != ID_natural)
+        {
+          new_expr.op1() = from_integer(i, new_expr.op1().type());
+
+          new_expr.op0() = simplify_plus(to_plus_expr(new_expr.op0()));
+          return changed(simplify_inequality(new_expr));
+        }
       }
     }
   }
