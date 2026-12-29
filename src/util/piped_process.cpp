@@ -447,8 +447,10 @@ std::string piped_processt::receive()
       process_state = statet::ERRORED;
     success = nbytes > 0;
 #endif
+    // A read fills the whole buffer whenever at least BUFSIZE bytes are
+    // waiting; the next iterations then read the rest.
     INVARIANT(
-      nbytes < BUFSIZE,
+      nbytes <= BUFSIZE,
       "More bytes cannot be read at a time, than the size of the buffer");
     if(nbytes > 0)
     {
