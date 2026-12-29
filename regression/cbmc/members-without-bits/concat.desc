@@ -1,0 +1,13 @@
+CORE gcc-only no-new-smt
+concat.c
+--smt2 --outfile -
+^EXIT=0$
+^SIGNAL=0$
+--
+\(concat (\|[^|]*\||\([^()]*\)) \)
+^warning: ignoring
+--
+SMT-LIB's concat takes two operands. Leaving out the members of a struct that
+have no bits must not leave a concat with just one operand behind, which some
+solvers accept nevertheless. This checks the formula of the SMT2 back end that
+--smt2 selects, not that of the new SMT back end.

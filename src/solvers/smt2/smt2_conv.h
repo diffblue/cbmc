@@ -289,6 +289,25 @@ protected:
   /// conversion of \p expr applies flatten2bv to.
   void find_symbols_flatten2bv_operands(const exprt &);
   void unflatten(wheret, const typet &, unsigned nesting=0);
+  /// Converts the value of type \p type whose bits, as flatten2bv produces
+  /// them, are all zero. Unlike unflatten, this also works for types that
+  /// have no bits (see has_no_bits) but that SMT-LIB still represents by a
+  /// term, such as an array of size zero.
+  void convert_zero_bits(const typet &type, unsigned nesting = 0);
+
+  /// \return True if, and only if, flattening a value of type \p type to a
+  ///   bit-vector, as flatten2bv and the encoding of structs and unions as
+  ///   bit-vectors do, yields no bits. Unlike ::is_zero_width, this holds for
+  ///   arrays of size zero, too, and for structs or unions whose members are
+  ///   such arrays.
+  bool has_no_bits(const typet &type) const;
+  /// \return True if, and only if, the SMT-LIB encoding of values of type
+  ///   \p type has no term, so that no symbol of that type is declared and
+  ///   equalities over that type hold trivially. Arrays that use the array
+  ///   theory are SMT-LIB arrays even when they have no elements, as there
+  ///   may be out-of-bounds accesses to model. Structs and unions that are
+  ///   bit-vectors have no term when they have no bits.
+  bool is_zero_width(const typet &type) const;
 
   // pointers
   pointer_logict pointer_logic;

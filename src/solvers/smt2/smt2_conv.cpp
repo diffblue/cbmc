@@ -708,7 +708,7 @@ smt2_convt::parse_struct(const irept &src, const struct_typet &type)
     for(std::size_t i=0; i<components.size(); i++)
     {
       const struct_typet::componentt &c=components[i];
-      if(is_zero_width(components[i].type(), ns))
+      if(is_zero_width(components[i].type()))
       {
         result.operands()[i] = nil_exprt{};
       }
@@ -736,8 +736,19 @@ smt2_convt::parse_struct(const irept &src, const struct_typet &type)
 
     for(std::size_t i=0; i<components.size(); i++)
     {
-      if(is_zero_width(components[i].type(), ns))
+      if(has_no_bits(components[i].type()))
+      {
+        // an array of size zero still has a value
+        const auto &component_type = components[i].type();
+        if(
+          component_type.id() == ID_array &&
+          numeric_cast<mp_integer>(to_array_type(component_type).size()) ==
+            mp_integer{0})
+        {
+          result.operands()[i] = array_exprt{{}, to_array_type(component_type)};
+        }
         continue;
+      }
 
       std::size_t component_width=boolbv_width(components[i].type());
 
@@ -1339,7 +1350,7 @@ void smt2_convt::convert_expr(const exprt &expr)
     exprt::operandst non_zero_width_ops;
     for(const auto &op : expr.operands())
     {
-      if(!is_zero_width(op.type(), ns))
+      if(!has_no_bits(op.type()))
         non_zero_width_ops.push_back(op);
     }
 
@@ -1550,11 +1561,16 @@ void smt2_convt::convert_expr(const exprt &expr)
       expr.type().id() == ID_array && !use_array_theory(if_expr.true_case()) &&
       use_array_theory(if_expr.false_case()))
     {
-      unflatten(wheret::BEGIN, expr.type());
+      if(has_no_bits(expr.type()))
+        convert_zero_bits(expr.type());
+      else
+      {
+        unflatten(wheret::BEGIN, expr.type());
 
-      convert_expr(if_expr.true_case());
+        convert_expr(if_expr.true_case());
 
-      unflatten(wheret::END, expr.type());
+        unflatten(wheret::END, expr.type());
+      }
     }
     else
     {
@@ -1565,11 +1581,16 @@ void smt2_convt::convert_expr(const exprt &expr)
       expr.type().id() == ID_array && use_array_theory(if_expr.true_case()) &&
       !use_array_theory(if_expr.false_case()))
     {
-      unflatten(wheret::BEGIN, expr.type());
+      if(has_no_bits(expr.type()))
+        convert_zero_bits(expr.type());
+      else
+      {
+        unflatten(wheret::BEGIN, expr.type());
 
-      convert_expr(if_expr.false_case());
+        convert_expr(if_expr.false_case());
 
-      unflatten(wheret::END, expr.type());
+        unflatten(wheret::END, expr.type());
+      }
     }
     else
     {
@@ -1660,7 +1681,7 @@ void smt2_convt::convert_expr(const exprt &expr)
       equal_expr.op0().type() == equal_expr.op1().type(),
       "operands of equal expression shall have same type");
 
-    if(is_zero_width(equal_expr.lhs().type(), ns))
+    if(is_zero_width(equal_expr.lhs().type()))
     {
       convert_expr(true_exprt());
     }
@@ -3776,7 +3797,7 @@ void smt2_convt::convert_struct(const struct_exprt &expr)
         it!=components.end();
         it++, i++)
     {
-      if(is_zero_width(it->type(), ns))
+      if(is_zero_width(it->type()))
         continue;
       out << " ";
       convert_expr(expr.operands()[i]);
@@ -3789,39 +3810,34 @@ void smt2_convt::convert_struct(const struct_exprt &expr)
     auto convert_operand = [this](const exprt &op) {
       // may need to flatten array-theory arrays in there
       if(op.type().id() == ID_array && use_array_theory(op))
-      {
-        const auto size =
-          numeric_cast<mp_integer>(to_array_type(op.type()).size());
-        if(!size.has_value() || *size != 0)
-          flatten_array(op);
-      }
+        flatten_array(op);
       else if(op.type().id() == ID_bool)
         flatten2bv(op);
       else
         convert_expr(op);
     };
 
-    // SMT-LIB 2 concat is binary only
-    std::size_t n_concat = 0;
-    for(std::size_t i = components.size(); i > 1; i--)
+    // the components that have bits, the most significant one first
+    std::vector<std::size_t> with_bits;
+    for(std::size_t i = components.size(); i > 0; --i)
     {
-      if(is_zero_width(components[i - 1].type(), ns))
-        continue;
-      else if(i > 2 || !is_zero_width(components[0].type(), ns))
-      {
-        ++n_concat;
-        out << "(concat ";
-      }
+      if(!has_no_bits(components[i - 1].type()))
+        with_bits.push_back(i - 1);
+    }
+    INVARIANT(
+      !with_bits.empty(), "a struct without bits shall not be converted");
 
-      convert_operand(expr.operands()[i - 1]);
-
+    // SMT-LIB 2 concat is binary only
+    for(std::size_t k = 0; k + 1 < with_bits.size(); ++k)
+    {
+      out << "(concat ";
+      convert_operand(expr.operands()[with_bits[k]]);
       out << " ";
     }
 
-    if(!is_zero_width(components[0].type(), ns))
-      convert_operand(expr.op0());
+    convert_operand(expr.operands()[with_bits.back()]);
 
-    out << std::string(n_concat, ')');
+    out << std::string(with_bits.size() - 1, ')');
   }
 }
 
@@ -3874,7 +3890,12 @@ void smt2_convt::convert_union(const union_exprt &expr)
 
   std::size_t member_width=boolbv_width(op.type());
 
-  if(total_width==member_width)
+  if(has_no_bits(op.type()))
+  {
+    // all bits are padding, which is zero as below
+    out << "(_ bv0 " << total_width << ")";
+  }
+  else if(total_width == member_width)
   {
     flatten2bv(op);
   }
@@ -5206,7 +5227,12 @@ void smt2_convt::convert_with(const with_exprt &expr)
       const boolbv_widtht::membert &m =
         boolbv_width.get_member(struct_type, component_name);
 
-      if(m.width==struct_width)
+      if(has_no_bits(value.type()))
+      {
+        // there are no bits to update
+        convert_expr(expr.old());
+      }
+      else if(m.width == struct_width)
       {
         // the struct is the same as the member, no concat needed
         convert_operand(value);
@@ -5256,7 +5282,12 @@ void smt2_convt::convert_with(const with_exprt &expr)
 
     std::size_t member_width=boolbv_width(value.type());
 
-    if(total_width==member_width)
+    if(has_no_bits(value.type()))
+    {
+      // there are no bits to update
+      convert_expr(expr.old());
+    }
+    else if(total_width == member_width)
     {
       flatten2bv(value);
     }
@@ -5343,6 +5374,12 @@ void smt2_convt::convert_index(const index_exprt &expr)
         convert_expr(typecast_exprt(expr.index(), array_type.index_type()));
         out << ")";
       }
+    }
+    else if(has_no_bits(array_type))
+    {
+      // Every index is out of bounds, or the elements have no bits. Reading
+      // out of the bounds of a flattened array yields zeros (see below).
+      convert_zero_bits(array_type.element_type());
     }
     else
     {
@@ -5431,6 +5468,13 @@ void smt2_convt::convert_member(const member_exprt &expr)
   else if(
     struct_op_type.id() == ID_union || struct_op_type.id() == ID_union_tag)
   {
+    if(use_datatypes && has_no_bits(expr.type()))
+    {
+      // e.g. an array of size zero, which is an SMT-LIB array
+      convert_zero_bits(expr.type());
+      return;
+    }
+
     std::size_t width=boolbv_width(expr.type());
     CHECK_RETURN_WITH_DIAGNOSTICS(
       width != 0, "failed to get union member width");
@@ -5487,6 +5531,7 @@ void smt2_convt::flatten2bv(const exprt &expr)
 
       mp_integer size =
         numeric_cast_v<mp_integer>(to_constant_expr(array_type.size()));
+      INVARIANT(size > 0, "an array without elements shall not be flattened");
 
       // SMT-LIB 2 concat is binary only
       std::size_t n_concat = 0;
@@ -5520,29 +5565,27 @@ void smt2_convt::flatten2bv(const exprt &expr)
       const struct_typet::componentst &components=
         struct_type.components();
 
-      // SMT-LIB 2 concat is binary only
-      std::size_t n_concat = 0;
-      for(std::size_t i=components.size(); i>1; i--)
+      // the components that have bits, the most significant one first
+      std::vector<std::size_t> with_bits;
+      for(std::size_t i = components.size(); i > 0; --i)
       {
-        if(is_zero_width(components[i - 1].type(), ns))
-          continue;
-        else if(i > 2 || !is_zero_width(components[0].type(), ns))
-        {
-          ++n_concat;
-          out << "(concat ";
-        }
+        if(!has_no_bits(components[i - 1].type()))
+          with_bits.push_back(i - 1);
+      }
+      INVARIANT(
+        !with_bits.empty(), "a struct without bits shall not be flattened");
 
-        flatten2bv(member_exprt{expr, components[i - 1]});
-
+      // SMT-LIB 2 concat is binary only
+      for(std::size_t k = 0; k + 1 < with_bits.size(); ++k)
+      {
+        out << "(concat ";
+        flatten2bv(member_exprt{expr, components[with_bits[k]]});
         out << " ";
       }
 
-      if(!is_zero_width(components[0].type(), ns))
-      {
-        flatten2bv(member_exprt{expr, components[0]});
-      }
+      flatten2bv(member_exprt{expr, components[with_bits.back()]});
 
-      out << std::string(n_concat, ')'); // concat
+      out << std::string(with_bits.size() - 1, ')'); // concat
     }
     else
       convert_expr(expr);
@@ -5650,7 +5693,7 @@ void smt2_convt::find_symbols_flatten2bv(const exprt &expr)
 
       for(const auto &component : struct_type.components())
       {
-        if(is_zero_width(component.type(), ns))
+        if(has_no_bits(component.type()))
           continue;
         member_exprt member{expr, component};
         find_symbols(member);
@@ -5801,8 +5844,15 @@ void smt2_convt::unflatten(
             it != components.end();
             it++)
         {
-          if(is_zero_width(it->type(), ns))
+          if(is_zero_width(it->type()))
             continue;
+          else if(has_no_bits(it->type()))
+          {
+            // a datatype member, but there are no bits to extract
+            out << " ";
+            convert_zero_bits(it->type(), nesting + 1);
+            continue;
+          }
 
           std::size_t member_width=boolbv_width(it->type());
 
@@ -5840,6 +5890,119 @@ void smt2_convt::unflatten(
   }
 }
 
+bool smt2_convt::has_no_bits(const typet &type) const
+{
+  if(type.id() == ID_array)
+  {
+    const array_typet &array_type = to_array_type(type);
+    const auto size = numeric_cast<mp_integer>(array_type.size());
+    return (size.has_value() && *size == 0) ||
+           has_no_bits(array_type.element_type());
+  }
+  else if(type.id() == ID_struct_tag)
+    return has_no_bits(ns.follow_tag(to_struct_tag_type(type)));
+  else if(type.id() == ID_union_tag)
+    return has_no_bits(ns.follow_tag(to_union_tag_type(type)));
+  else if(type.id() == ID_struct || type.id() == ID_union)
+  {
+    for(const auto &component : to_struct_union_type(type).components())
+    {
+      if(!has_no_bits(component.type()))
+        return false;
+    }
+    return true;
+  }
+  else
+    return ::is_zero_width(type, ns);
+}
+
+bool smt2_convt::is_zero_width(const typet &type) const
+{
+  if(type.id() == ID_array)
+    return is_zero_width(to_array_type(type).element_type());
+  else if(type.id() == ID_struct || type.id() == ID_struct_tag)
+  {
+    if(!use_datatypes)
+      return has_no_bits(type);
+
+    const struct_typet &struct_type =
+      type.id() == ID_struct_tag ? ns.follow_tag(to_struct_tag_type(type))
+                                 : to_struct_type(type);
+    for(const auto &component : struct_type.components())
+    {
+      if(!is_zero_width(component.type()))
+        return false;
+    }
+    return true;
+  }
+  else if(type.id() == ID_union || type.id() == ID_union_tag)
+    return has_no_bits(type);
+  else
+    return ::is_zero_width(type, ns);
+}
+
+void smt2_convt::convert_zero_bits(const typet &type, unsigned nesting)
+{
+  PRECONDITION(!is_zero_width(type));
+
+  if(!has_no_bits(type))
+  {
+    unflatten(wheret::BEGIN, type, nesting);
+    out << "(_ bv0 " << boolbv_width(type) << ")";
+    unflatten(wheret::END, type, nesting);
+  }
+  else if(type.id() == ID_array)
+  {
+    // all elements are out of bounds, or have no bits themselves
+    const array_typet &array_type = to_array_type(type);
+    PRECONDITION(use_as_const || use_lambda_for_array);
+    // All solvers that have constant arrays or lambdas also have arrays of
+    // Booleans. unflatten assumes this, too, as it builds Boolean elements.
+    INVARIANT(
+      array_type.element_type().id() != ID_bool || use_array_of_bool,
+      "constant arrays of Booleans require arrays of Booleans");
+
+    if(use_as_const)
+    {
+      out << "((as const ";
+      convert_type(array_type);
+      out << ") ";
+    }
+    else
+    {
+      out << "(lambda ((?zbidx" << nesting << " ";
+      convert_type(array_type.index_type());
+      out << ")) ";
+    }
+
+    convert_zero_bits(array_type.element_type(), nesting + 1);
+
+    out << ")"; // as const, lambda
+  }
+  else if(type.id() == ID_struct || type.id() == ID_struct_tag)
+  {
+    // a datatype, as structs without bits that are bit-vectors have no term
+    const struct_typet &struct_type =
+      type.id() == ID_struct_tag ? ns.follow_tag(to_struct_tag_type(type))
+                                 : to_struct_type(type);
+
+    out << "(mk-" << datatype_map.at(type);
+
+    for(const auto &component : struct_type.components())
+    {
+      if(is_zero_width(component.type()))
+        continue;
+
+      out << " ";
+      convert_zero_bits(component.type(), nesting + 1);
+    }
+
+    out << ")"; // mk-
+  }
+  else
+    UNREACHABLE;
+}
+
 void smt2_convt::set_to(const exprt &expr, bool value)
 {
   PRECONDITION(expr.is_boolean());
@@ -5871,7 +6034,7 @@ void smt2_convt::set_to(const exprt &expr, bool value)
   if(expr.id() == ID_equal && value)
   {
     const equal_exprt &equal_expr=to_equal_expr(expr);
-    if(is_zero_width(equal_expr.lhs().type(), ns))
+    if(is_zero_width(equal_expr.lhs().type()))
     {
       // ignore equality checking over expressions with empty (void) type
       return;
@@ -5917,6 +6080,11 @@ void smt2_convt::set_to(const exprt &expr, bool value)
             use_array_theory(prepared_rhs))
           {
             convert_expr(prepared_rhs);
+          }
+          else if(has_no_bits(equal_expr.lhs().type()))
+          {
+            // a flattened array without bits
+            convert_zero_bits(equal_expr.lhs().type());
           }
           else
           {
@@ -6111,7 +6279,7 @@ exprt smt2_convt::prepare_for_convert_expr(const exprt &expr)
 /// \param expr: expression to scan for symbols
 void smt2_convt::find_symbols(const exprt &expr)
 {
-  if(is_zero_width(expr.type(), ns))
+  if(is_zero_width(expr.type()))
     return;
 
   // recursive call on type
@@ -6237,7 +6405,7 @@ void smt2_convt::find_symbols(const exprt &expr)
         convert_type(array_type);
         out << ")\n";
 
-        if(!is_zero_width(array_type.element_type(), ns))
+        if(!is_zero_width(array_type.element_type()))
         {
           // use a quantifier-based initialization instead of lambda
           out << "(assert (forall ((i ";
@@ -6320,7 +6488,7 @@ void smt2_convt::find_symbols(const exprt &expr)
       convert_type(array_type);
       out << ")" << "\n";
 
-      if(!is_zero_width(array_type.element_type(), ns))
+      if(!is_zero_width(array_type.element_type()))
       {
         for(std::size_t i = 0; i < expr.operands().size(); i++)
         {
@@ -6980,7 +7148,7 @@ void smt2_convt::find_symbols_rec(
 
       for(const auto &component : components)
       {
-        if(is_zero_width(component.type(), ns))
+        if(is_zero_width(component.type()))
           continue;
 
         out << "(" << datatype_selector_name(smt_typename, component.get_name())
@@ -7011,7 +7179,7 @@ void smt2_convt::find_symbols_rec(
           it!=components.end();
           ++it)
       {
-        if(is_zero_width(it->type(), ns))
+        if(is_zero_width(it->type()))
           continue;
 
         const struct_union_typet::componentt &component=*it;
@@ -7031,7 +7199,7 @@ void smt2_convt::find_symbols_rec(
         {
           if(it==it2)
             out << "v ";
-          else if(!is_zero_width(it2->type(), ns))
+          else if(!is_zero_width(it2->type()))
           {
             out << "(" << datatype_selector_name(smt_typename, it2->get_name())
                 << " s) ";

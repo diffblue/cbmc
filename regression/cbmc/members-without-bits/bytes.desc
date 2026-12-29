@@ -1,0 +1,13 @@
+CORE gcc-only no-new-smt
+bytes.c
+
+^\[main\.assertion\.1\] line \d+ read as int: SUCCESS$
+^\[main\.assertion\.2\] line \d+ read as struct: SUCCESS$
+^\[main\.assertion\.3\] line \d+ nondeterministic: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Byte-wise access to structs that have arrays of size zero as members. The new
+SMT back end does not support structs with array members.

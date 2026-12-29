@@ -1,0 +1,15 @@
+CORE gcc-only no-new-smt
+conditional.c
+
+^\[main\.assertion\.1\] line \d+ array of size zero: SUCCESS$
+^\[main\.assertion\.2\] line \d+ array of size one: SUCCESS$
+^\[main\.assertion\.3\] line \d+ nondeterministic: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Conditionals whose operands encode an array member differently: as an SMT-LIB
+array when the struct is a local variable, and as part of a bit-vector when the
+struct is an element of an array. The new SMT back end does not support structs
+with array members.
