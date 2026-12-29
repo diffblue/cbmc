@@ -1,0 +1,9 @@
+CORE
+extract-float.smt2
+
+^EXIT=20$
+^SIGNAL=0$
+^\(error "line 5: extract expects bit-vector operands, but got '\(_ FloatingPoint 8 24\)'"\)$
+--
+--
+As concat-float.desc, for the operand of extract.

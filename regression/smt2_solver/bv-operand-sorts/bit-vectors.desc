@@ -1,0 +1,11 @@
+CORE
+bit-vectors.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^sat$
+--
+expects bit-vector operands
+--
+concat and extract of bit-vectors, including the result of a signed division
+and the operand of a bit-pattern to_fp, are still accepted.
