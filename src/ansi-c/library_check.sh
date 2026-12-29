@@ -70,6 +70,7 @@ perl -p -i -e 's/^(creat|fcntl|open|openat)64\n//' __functions # same as creat, 
 perl -p -i -e 's/^__CPROVER_deallocate\n//' __functions # free-01
 perl -p -i -e 's/^__CPROVER_(push|pop)_exit_handler\n//' __functions # atexit
 perl -p -i -e 's/^__CPROVER_run_exit_handlers\n//' __functions # exit, atexit
+perl -p -i -e 's/^__CPROVER_pop_quick_exit_handler\n//' __functions # quick_exit
 perl -p -i -e 's/^__CPROVER_vsnprintf\n//' __functions # vsnprintf
 perl -p -i -e 's/^__builtin_alloca\n//' __functions # alloca-01
 perl -p -i -e 's/^fclose_cleanup\n//' __functions # fopen
