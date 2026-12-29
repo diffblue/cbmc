@@ -8,6 +8,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "replace_symbol.h"
 
+#include "c_types.h"
 #include "expr_util.h"
 #include "invariant.h"
 #include "pointer_expr.h"
@@ -238,25 +239,12 @@ bool replace_symbolt::replace(typet &dest) const
       if(!replace(p))
         result=false;
 
-    const exprt &spec_assigns =
-      static_cast<const exprt &>(dest.find(ID_C_spec_assigns));
-    if(spec_assigns.is_not_nil() && have_to_replace(spec_assigns))
-      result &= replace(static_cast<exprt &>(dest.add(ID_C_spec_assigns)));
-
-    const exprt &spec_frees =
-      static_cast<const exprt &>(dest.find(ID_C_spec_frees));
-    if(spec_frees.is_not_nil() && have_to_replace(spec_frees))
-      result &= replace(static_cast<exprt &>(dest.add(ID_C_spec_frees)));
-
-    const exprt &spec_ensures =
-      static_cast<const exprt &>(dest.find(ID_C_spec_ensures));
-    if(spec_ensures.is_not_nil() && have_to_replace(spec_ensures))
-      result &= replace(static_cast<exprt &>(dest.add(ID_C_spec_ensures)));
-
-    const exprt &spec_requires =
-      static_cast<const exprt &>(dest.find(ID_C_spec_requires));
-    if(spec_requires.is_not_nil() && have_to_replace(spec_requires))
-      result &= replace(static_cast<exprt &>(dest.add(ID_C_spec_requires)));
+    for(const irep_idt &clause : code_with_contract_typet::clause_ids())
+    {
+      const exprt &spec = static_cast<const exprt &>(dest.find(clause));
+      if(spec.is_not_nil() && have_to_replace(spec))
+        result &= replace(static_cast<exprt &>(dest.add(clause)));
+    }
   }
   else if(dest.id()==ID_array)
   {
@@ -303,20 +291,12 @@ bool replace_symbolt::have_to_replace(const typet &dest) const
       if(have_to_replace(p))
         return true;
 
-    const exprt &spec_assigns =
-      static_cast<const exprt &>(dest.find(ID_C_spec_assigns));
-    if(spec_assigns.is_not_nil() && have_to_replace(spec_assigns))
-      return true;
-
-    const exprt &spec_ensures =
-      static_cast<const exprt &>(dest.find(ID_C_spec_ensures));
-    if(spec_ensures.is_not_nil() && have_to_replace(spec_ensures))
-      return true;
-
-    const exprt &spec_requires =
-      static_cast<const exprt &>(dest.find(ID_C_spec_requires));
-    if(spec_requires.is_not_nil() && have_to_replace(spec_requires))
-      return true;
+    for(const irep_idt &clause : code_with_contract_typet::clause_ids())
+    {
+      const exprt &spec = static_cast<const exprt &>(dest.find(clause));
+      if(spec.is_not_nil() && have_to_replace(spec))
+        return true;
+    }
   }
   else if(dest.id()==ID_array)
     return have_to_replace(to_array_type(dest).size());

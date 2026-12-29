@@ -326,3 +326,13 @@ union_typet::find_widest_union_component(const namespacet &ns) const
     return std::make_pair(
       struct_union_typet::componentt{max_comp_name, max_comp_type}, *max_width);
 }
+
+const std::array<irep_idt, 4> &code_with_contract_typet::clause_ids()
+{
+  static const std::array<irep_idt, 4> ids{
+    {ID_C_spec_assigns,
+     ID_C_spec_frees,
+     ID_C_spec_ensures,
+     ID_C_spec_requires}};
+  return ids;
+}
