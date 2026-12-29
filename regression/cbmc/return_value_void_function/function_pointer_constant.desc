@@ -1,0 +1,16 @@
+CORE
+function_pointer.c
+-DCONSTANT
+^\[main\.assertion\.1\] line \d+ bump was called: SUCCESS$
+^\[main\.assertion\.2\] line \d+ r may differ from 42: FAILURE$
+^\[main\.assertion\.3\] line \d+ r may be 42: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+As function_pointer.desc, with a constant pointer, which has a single
+candidate. The call assigned the void result of bump to r, which made the goto
+program invalid (--validate-goto-model: "function returns expression of wrong
+type").

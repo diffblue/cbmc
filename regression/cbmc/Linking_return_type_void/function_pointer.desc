@@ -1,0 +1,16 @@
+CORE
+function_pointer.c
+def_void.c
+^\[main\.assertion\.1\] line \d+ assertion counter == 1: SUCCESS$
+^\[main\.assertion\.2\] line \d+ assertion r == 42: FAILURE$
+^\[main\.assertion\.3\] line \d+ assertion r != 42: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+no candidates for dereferenced function pointer
+^warning: ignoring
+--
+A function declared with return type int and defined with return type void,
+called through a function pointer: as for direct calls, the result is
+nondeterministic.
