@@ -1,4 +1,4 @@
-CORE broken-cprover-smt-backend no-new-smt
+CORE no-new-smt
 functional.c
 -DN=4 -DASSIGN_DIRECT
 ^VERIFICATION FAILED$

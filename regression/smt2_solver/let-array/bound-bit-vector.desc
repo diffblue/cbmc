@@ -1,0 +1,13 @@
+CORE
+bound-bit-vector.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^unsat$
+--
+^sat$
+Invariant check failed
+--
+The array theory used the body of an array-valued let expression, with the
+bound variable ?v as a free symbol. As ?v has different widths in x and y,
+this failed an invariant in boolbv_mapt::get_literals.

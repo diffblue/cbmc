@@ -1,0 +1,18 @@
+CORE no-new-smt
+byte-update.c
+
+^\[main\.assertion\.1\] line \d+ element unchanged: SUCCESS$
+^\[main\.assertion\.2\] line \d+ member updated: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+As int.desc. Without datatypes, the byte update rebuilds the struct, and the
+two-dimensional array member is turned back into an array using let
+expressions that bind ?ufop0 and ?ufop1 to bit-vectors of different widths.
+The array theory of smt2_solver used the bodies of these let expressions
+with the bound variables free, which failed an invariant in
+boolbv_mapt::get_literals.

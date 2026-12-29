@@ -1,0 +1,14 @@
+CORE
+bound-index.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^unsat$
+--
+^sat$
+Invariant check failed
+--
+The index sets of the array theory included the variable ?i bound by a let
+expression, which therefore was a free symbol in the Ackermann constraints.
+As ?i has different widths in x and y, this failed an invariant in
+boolbv_mapt::get_literals.

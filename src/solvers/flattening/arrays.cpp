@@ -10,6 +10,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <util/arith_tools.h>
 #include <util/json.h>
+#include <util/mathematical_expr.h>
 #include <util/message.h>
 #include <util/replace_expr.h>
 #include <util/replace_symbol.h>
@@ -40,6 +41,22 @@ arrayst::arrayst(
   incremental_cache = false;  // for incremental solving
   // get_array_constraints is true when --show-array-constraints is used
   get_array_constraints = _get_array_constraints;
+}
+
+/// The body of \p let_expr with the bound variables replaced by their
+/// values. The bound variables are not visible outside of \p let_expr, and
+/// therefore must not occur in index sets or in constraints.
+static exprt instantiate_let(const let_exprt &let_expr)
+{
+  exprt where = let_expr.where();
+  replace_symbolt replace_symbol;
+  for(const auto &binding :
+      make_range(let_expr.variables()).zip(let_expr.values()))
+  {
+    replace_symbol.insert(binding.first, binding.second);
+  }
+  replace_symbol(where);
+  return where;
 }
 
 void arrayst::record_array_index(const index_exprt &index)
@@ -106,7 +123,19 @@ void arrayst::collect_indices()
 
 void arrayst::collect_indices(const exprt &expr)
 {
-  if(expr.id()!=ID_index)
+  // Variables bound by a let or a quantifier must not end up in index sets.
+  if(auto let_expr = expr_try_dynamic_cast<let_exprt>(expr))
+  {
+    for(const auto &value : let_expr->values())
+      collect_indices(value);
+    collect_indices(instantiate_let(*let_expr));
+  }
+  else if(can_cast_expr<quantifier_exprt>(expr))
+  {
+    // The indices in the body either depend on the bound variables, or are
+    // recorded when the instances of the quantifier are converted.
+  }
+  else if(expr.id() != ID_index)
   {
     if(expr.id() == ID_array_comprehension)
       array_comprehension_args.insert(
@@ -255,8 +284,9 @@ void arrayst::collect_arrays(const exprt &a)
   }
   else if(auto let_expr = expr_try_dynamic_cast<let_exprt>(a))
   {
-    arrays.make_union(a, let_expr->where());
-    collect_arrays(let_expr->where());
+    const exprt where = instantiate_let(*let_expr);
+    arrays.make_union(a, where);
+    collect_arrays(where);
   }
   else
   {
@@ -634,14 +664,7 @@ void arrayst::add_array_constraints(
     // we got x=let(a=e, A)
     // add x[i]=A[a/e][i]
 
-    exprt where = let_expr->where();
-    replace_symbolt replace_symbol;
-    for(const auto &binding :
-        make_range(let_expr->variables()).zip(let_expr->values()))
-    {
-      replace_symbol.insert(binding.first, binding.second);
-    }
-    replace_symbol(where);
+    const exprt where = instantiate_let(*let_expr);
 
     for(const auto &index : index_set)
     {
