@@ -1,0 +1,16 @@
+CORE no-new-smt
+bool.c
+
+^\[main\.assertion\.1\] line \d+ element written: SUCCESS$
+^\[main\.assertion\.2\] line \d+ element of the copy: SUCCESS$
+^\[main\.assertion\.3\] line \d+ element not written: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+As int.desc, with an array of __CPROVER_bool. With --cprover-smt2, the
+elements of such an array are Booleans in the array theory, which were
+concatenated as they were, an ill-sorted term that smt2_solver rejected.

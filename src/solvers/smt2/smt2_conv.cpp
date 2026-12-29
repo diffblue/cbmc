@@ -3876,14 +3876,15 @@ void smt2_convt::convert_bv_struct_operand(const exprt &op)
 {
   if(op.type().id() == ID_array && use_array_theory(op))
   {
-    // An array of FPA-encoded floats is flattened element-wise, using the
-    // bit-vectors that find_symbols_flatten2bv defines for its elements.
-    if(
-      use_FPA_theory &&
-      to_array_type(op.type()).element_type().id() == ID_floatbv)
-    {
+    // An array of FPA-encoded floats, or of arrays of them, is flattened
+    // element-wise, using the bit-vectors that find_symbols_flatten2bv
+    // defines for its elements.
+    const typet *element_type = &to_array_type(op.type()).element_type();
+    while(element_type->id() == ID_array)
+      element_type = &to_array_type(*element_type).element_type();
+
+    if(use_FPA_theory && element_type->id() == ID_floatbv)
       flatten2bv(op);
-    }
     else
       flatten_array(op);
   }
@@ -3897,8 +3898,13 @@ void smt2_convt::convert_bv_struct_operand(const exprt &op)
     convert_expr(op);
 }
 
-/// produce a flat bit-vector for a given array of fixed size
-void smt2_convt::flatten_array(const exprt &expr)
+/// Produce a flat bit-vector for \p expr, an array of constant size that is
+/// encoded using the array theory. The element at index 0 makes the least
+/// significant bits.
+/// \param expr: the array
+/// \param nesting: the number of arrays that \p expr is an element of, which
+///   makes the names of the let-bound variables of arrays of arrays unique
+void smt2_convt::flatten_array(const exprt &expr, unsigned nesting)
 {
   const array_typet &array_type = to_array_type(expr.type());
   const auto &size_expr = array_type.size();
@@ -3916,7 +3922,16 @@ void smt2_convt::flatten_array(const exprt &expr)
   mp_integer size = numeric_cast_v<mp_integer>(to_constant_expr(size_expr));
   CHECK_RETURN_WITH_DIAGNOSTICS(size != 0, "can't convert zero-sized array");
 
-  out << "(let ((?far ";
+  // The elements of an FPA-encoded float array need the bit-vectors that
+  // find_symbols_flatten2bv defines for them, see convert_bv_struct_operand.
+  INVARIANT(
+    !use_FPA_theory || array_type.element_type().id() != ID_floatbv,
+    "flatten_array does not flatten FPA-encoded floats");
+
+  // Bind the array to a variable so that it is converted only once. Nested
+  // arrays are bound to variables of their own.
+  const smt2_symbolt array_var{"?far" + std::to_string(nesting), array_type};
+  out << "(let ((" << array_var.get_identifier() << ' ';
   convert_expr(expr);
   out << ")) ";
 
@@ -3924,9 +3939,15 @@ void smt2_convt::flatten_array(const exprt &expr)
   {
     if(i!=1)
       out << "(concat ";
-    out << "(select ?far ";
-    convert_expr(from_integer(i - 1, array_type.index_type()));
-    out << ")";
+    // The elements need not be bit-vectors: they may be arrays, which are
+    // flattened recursively, or Booleans, which flatten2bv turns into
+    // bit-vectors of width 1.
+    const index_exprt element{
+      array_var, from_integer(i - 1, array_type.index_type())};
+    if(element.type().id() == ID_array)
+      flatten_array(element, nesting + 1);
+    else
+      flatten2bv(element);
     if(i!=1)
       out << " ";
   }

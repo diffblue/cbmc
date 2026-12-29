@@ -1,0 +1,22 @@
+CORE no-new-smt
+int.c
+
+^\[main\.assertion\.1\] line \d+ element written: SUCCESS$
+^\[main\.assertion\.2\] line \d+ element of the copy: SUCCESS$
+^\[main\.assertion\.3\] line \d+ element not written: FAILURE$
+^\[main\.assertion\.4\] line \d+ element of a three-dimensional array: SUCCESS$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Without datatypes, as with --cprover-smt2, structs are bit-vectors, and an
+array member that uses the array theory is flattened by concatenating its
+elements. The elements of a two-dimensional array are arrays, which were
+concatenated as they were, an ill-sorted term that smt2_solver, z3 and cvc5
+reject. smt2_solver also needs the constraints for the equalities of arrays
+a[i]=a[j] that the Ackermann constraints of an array of arrays yield (issue
+#4749). The incremental SMT back end does not support the concatenation of
+the struct members.
