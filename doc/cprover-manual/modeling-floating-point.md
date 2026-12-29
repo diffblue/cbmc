@@ -199,10 +199,30 @@ the compiler gives them a deterministic result. An array size that
 depends on floating-point arithmetic is not an integer constant
 expression, so that the array has variable length, and C evaluates its
 size at execution time; CPROVER applies the rule of the architecture to
-it. CPROVER also
-evaluates `__builtin_nan` (and thereby glibc's `NAN` macro) at execution
-time, also in static initializers, which thus follow the rule of the
-architecture where they compute with `NAN`.
+it.
+
+As GCC and Clang do, CPROVER evaluates `__builtin_nan`,
+`__builtin_nanf`, `__builtin_nanl`, `__builtin_nans`, `__builtin_nansf`
+and `__builtin_nansl` of a string literal during translation, so that
+they are constant expressions (glibc's `NAN` macro is
+`__builtin_nanf("")`), if the compiler parses the string as the payload:
+GCC accepts the empty string or a decimal, octal (`0`) or hexadecimal
+(`0x`) number, after optional white space and sign, and Clang the empty
+string or a decimal, octal (`0` or `0o`), hexadecimal (`0x`) or binary
+(`0b`) number. The result is a positive NaN whose fraction field holds
+the least significant bits of the payload, with the most significant
+fraction bit set (`__builtin_nan`) or clear (`__builtin_nans`, which
+then sets the next bit if no other one is set), as IEEE 754-2008
+recommends. On HPPA, SH-4 and MIPS, GCC clears the most significant
+fraction bit of a quiet NaN and sets it in a signalling one
+(`__builtin_nanf("0x5")` is `0x7F800005`), and the empty string selects
+its quiet NaN `0x7FBFFFFF` or the signalling NaN `0x7FFFFFFF`; Clang
+gives `__builtin_nan` on MIPS the bits of `__builtin_nans` elsewhere,
+and the other way round (`__builtin_nanf("")` is `0x7FA00000`). Other
+calls are evaluated at execution time by the library models, see below,
+which parse the string as GCC does during translation; for some strings
+that Clang does not parse, such as `"-1"`, the `nan` of glibc, which
+Clang calls, gives a NaN without payload instead.
 
 The architecture does not fully determine NaN results at execution time
 either: compilers may swap the operands of commutative operations (such

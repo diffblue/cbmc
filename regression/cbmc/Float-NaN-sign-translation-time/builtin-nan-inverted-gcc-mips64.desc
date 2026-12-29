@@ -1,0 +1,44 @@
+CORE broken-cprover-smt-backend no-new-smt
+builtin-nan-inverted-encoding.i
+--arch mips64 --os linux
+^\[main\.assertion\.\d+\] line \d+ nan is 7ff7ffffffffffff: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nan is 7ff4000000000000: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ nans is 7fffffffffffffff: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nans is 7ff8000000000000: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ nan of 0x5 is 7ff0000000000005: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nans of 0x5 is 7ff8000000000005: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nan of 0 is 7ff4000000000000: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nanf is 7fbfffff: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nanf is 7fa00000: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ nansf is 7fffffff: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nansf is 7fc00000: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ 64-bit nanl is 7ff7ffffffffffff: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ 128-bit nanl is 7fff7fffffffffffffffffffffffffff: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 128-bit nanl is 7fff4000000000000000000000000000: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ nan \+ 1 is 7ff7ffffffffffff: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nan \+ 1 is 7ffc000000000000: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ nans \+ 1 is 7ff7ffffffffffff: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nans \+ 1 is 7ff8000000000000: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ nans of 0x5 \+ 1 is 7ff0000000000005: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nans of 0x5 \+ 1 is 7ff8000000000005: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ NAN as double is 7ff7ffffffffffff: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ NAN as double is 7ffc000000000000: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ -NAN \+ 1 is fff7ffffffffffff: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ -NAN \+ 1 is fffc000000000000: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ narrowed nan of 0x5 is 7fa00000: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ narrowed nan of 0x5 is 7fc00000: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ nans of 0x5 at execution time: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ x \+ 1 is 7ff4000000000005: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ x \+ 1 is 7ff7ffffffffffff: SUCCESS$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+As builtin-nan-inverted-gcc-hppa.desc, for legacy MIPS64, for which
+mips_option_override (gcc/config/mips/mips.cc) selects these formats
+unless -mnan=2008 is given, and mips_quad_format for the long double;
+at execution time, MIPS returns its default NaN. The expected results
+follow from the source of GCC; no GCC for MIPS was run.
+As with main.i, the SMT back ends are excluded: the floating-point theory
+of --cprover-smt2 does not model the bits of a NaN (#9208).

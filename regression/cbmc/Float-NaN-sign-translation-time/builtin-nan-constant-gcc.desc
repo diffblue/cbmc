@@ -1,0 +1,23 @@
+CORE
+builtin-nan-constant.i
+--arch riscv64 --os linux
+^\[main\.assertion\.\d+\] line \d+ enumerator NAN is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ enumerator -NAN is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ enumerator -NAN \+ 1\.0 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ enumerator 1\.0 - NAN is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ enumerator nanl is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ case label -nan is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ -NAN \+ 1\.0 is constant: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nan of -1 is constant: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nan of 0b1 is constant: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+GCC accepts __builtin_nan of a string literal that it parses in constant
+expressions; the expected results are those of builtin-nan-constant.i
+compiled by GCC 15.2 at -O0 on AArch64, with printf in place of
+__CPROVER_assert. The NaN operand of -NAN + 1.0 propagates with its sign,
+although RISC-V returns its positive canonical NaN at execution time.

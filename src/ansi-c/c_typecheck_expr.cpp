@@ -2620,6 +2620,226 @@ void c_typecheck_baset::typecheck_side_effect_function_call(
     typecheck_function_call_arguments(expr);
 }
 
+/// \return the value of \p c as a digit of base 36 (`0` to `9`, then `a` to
+///   `z` or `A` to `Z`), or no value if \p c is not such a digit
+static std::optional<unsigned> base36_digit(char c)
+{
+  if(c >= '0' && c <= '9')
+    return c - '0';
+  else if(c >= 'a' && c <= 'z')
+    return c - 'a' + 10;
+  else if(c >= 'A' && c <= 'Z')
+    return c - 'A' + 10;
+  else
+    return {};
+}
+
+/// \return the unsigned integer that the digits in \p digits, from position
+///   \p begin on, denote in base \p base, or no value if one of them is not
+///   a digit of this base
+static std::optional<mp_integer>
+parse_unsigned(const std::string &digits, std::size_t begin, unsigned base)
+{
+  mp_integer result = 0;
+  for(std::size_t i = begin; i < digits.size(); ++i)
+  {
+    const auto digit = base36_digit(digits[i]);
+    if(!digit.has_value() || *digit >= base)
+      return {};
+    result = result * base + *digit;
+  }
+  return result;
+}
+
+/// The payload that GCC gives the NaN of `__builtin_nan(tag)` when it
+/// evaluates the call during translation (real_nan in gcc/real.cc): the
+/// characters of \p tag up to its first null character are, after optional
+/// white space and an optional sign (which GCC ignores), the digits of an
+/// unsigned integer, hexadecimal after `0x` or `0X`, octal after `0`, and
+/// decimal otherwise. There may be no digits at all, as in "", "-" or "0x".
+/// \param tag: the characters of a string literal
+/// \return the payload, or no value if GCC does not evaluate the call during
+///   translation, but calls the library function (such as `nan`) instead
+static std::optional<mp_integer> gcc_NaN_payload(const std::string &tag)
+{
+  const std::string characters = tag.substr(0, tag.find('\0'));
+  std::size_t i = 0;
+
+  // ISSPACE of libiberty's safe-ctype.h
+  while(
+    i < characters.size() &&
+    (characters[i] == ' ' || (characters[i] >= '\t' && characters[i] <= '\r')))
+  {
+    ++i;
+  }
+
+  if(i < characters.size() && (characters[i] == '-' || characters[i] == '+'))
+    ++i;
+
+  unsigned base = 10;
+  if(i < characters.size() && characters[i] == '0')
+  {
+    ++i;
+    if(i < characters.size() && (characters[i] == 'x' || characters[i] == 'X'))
+    {
+      base = 16;
+      ++i;
+    }
+    else
+      base = 8;
+  }
+
+  return parse_unsigned(characters, i, base);
+}
+
+/// The payload that Clang gives the NaN of `__builtin_nan(tag)` when it
+/// evaluates the call during translation (TryEvaluateBuiltinNaN in
+/// clang/lib/AST/ExprConstant.cpp, which uses StringRef::getAsInteger with
+/// radix 0 from llvm/lib/Support/StringRef.cpp): the empty string gives zero;
+/// otherwise, all characters of \p tag are the digits of an unsigned integer,
+/// hexadecimal after `0x` or `0X`, binary after `0b` or `0B`, octal after
+/// `0o` or after `0` followed by a decimal digit, and decimal otherwise, and
+/// there must be at least one digit after the prefix.
+/// \param tag: the characters of a string literal
+/// \return the payload, or no value if Clang does not evaluate the call
+///   during translation, but calls the library function (such as `nan`)
+///   instead
+static std::optional<mp_integer> clang_NaN_payload(const std::string &tag)
+{
+  if(tag.empty())
+    return mp_integer{0};
+
+  unsigned radix = 10;
+  std::size_t begin = 0;
+  if(tag.size() >= 2 && tag[0] == '0')
+  {
+    if(tag[1] == 'x' || tag[1] == 'X')
+    {
+      radix = 16;
+      begin = 2;
+    }
+    else if(tag[1] == 'b' || tag[1] == 'B')
+    {
+      radix = 2;
+      begin = 2;
+    }
+    else if(tag[1] == 'o')
+    {
+      radix = 8;
+      begin = 2;
+    }
+    else if(tag[1] >= '0' && tag[1] <= '9')
+    {
+      radix = 8;
+      begin = 1;
+    }
+  }
+
+  if(begin == tag.size())
+    return {};
+
+  return parse_unsigned(tag, begin, radix);
+}
+
+/// \return the string literal that \p argument is, possibly converted to a
+///   pointer to its first character, or nullptr if \p argument is not a
+///   string literal
+static const string_constantt *string_literal(const exprt &argument)
+{
+  const exprt *object = &argument;
+  while(object->id() == ID_typecast)
+    object = &to_typecast_expr(*object).op();
+
+  if(object->id() == ID_address_of)
+  {
+    const exprt &element = to_address_of_expr(*object).object();
+    if(element.id() != ID_index || to_index_expr(element).index() != 0)
+      return nullptr;
+    object = &to_index_expr(element).array();
+  }
+
+  if(object->id() != ID_string_constant)
+    return nullptr;
+
+  return &to_string_constant(*object);
+}
+
+/// GCC and Clang evaluate a call of `__builtin_nan`, `__builtin_nanf`,
+/// `__builtin_nanl`, `__builtin_nans`, `__builtin_nansf` or `__builtin_nansl`
+/// whose argument is a string literal during translation, so that it is a
+/// constant expression (glibc's `NAN` is `(__builtin_nanf (""))`), if they can
+/// parse the string as a payload (clang_NaN_payload for the compiler flavour
+/// CLANG of config.ansi_c.mode, gcc_NaN_payload for the others, which are not
+/// verified apart from GCC). The result is the positive NaN of the return type
+/// with the least significant bits of the payload in its fraction field, whose
+/// most significant bit makes the NaN quiet (`__builtin_nan`) or signalling
+/// (`__builtin_nans`) in the encoding of the architecture: it is set in a
+/// quiet NaN with the encoding of IEEE 754-2008 (6.2.1), and clear on HPPA,
+/// SH-4 and legacy MIPS (configt::ansi_ct::signalling_NaN_bit_is_one); if no
+/// fraction bit remains set, the next one is set, as the NaN would be an
+/// infinity otherwise. GCC uses the encoding of the target (real_nan, and
+/// mips_single_format and the like, in gcc/real.cc), and gives the empty
+/// string its canonical NaN, which has all other fraction bits set with the
+/// encoding of HPPA, SH-4 and legacy MIPS (canonical_nan_lsbs_set). Clang
+/// computes with the encoding of IEEE 754-2008 on all targets, but swaps
+/// `__builtin_nan` and `__builtin_nans` for MIPS with the legacy encoding
+/// (TryEvaluateBuiltinNaN, where isNan2008 is false), which gives the same
+/// most significant fraction bit; LLVM has no HPPA and SH-4 targets. The call
+/// is type checked outside translation_time_NaN_rulet, so that config.ansi_c
+/// describes the architecture.
+/// \param call: the call, whose type is the return type of the function
+/// \param signalling: whether the function is one of the `__builtin_nans`
+/// \return the NaN, or no value if the compiler does not evaluate \p call
+///   during translation, but calls the library function at execution time
+static std::optional<constant_exprt>
+builtin_NaN(const side_effect_expr_function_callt &call, bool signalling)
+{
+  if(call.arguments().size() != 1 || call.type().id() != ID_floatbv)
+    return {};
+
+  const string_constantt *tag = string_literal(call.arguments().front());
+  if(tag == nullptr)
+    return {};
+
+  const std::string &characters = id2string(tag->value());
+  const bool clang = config.ansi_c.mode == configt::ansi_ct::flavourt::CLANG;
+  const auto payload =
+    clang ? clang_NaN_payload(characters) : gcc_NaN_payload(characters);
+  if(!payload.has_value())
+    return {};
+
+  const ieee_float_spect spec{to_floatbv_type(call.type())};
+  // the explicit integer bit of x86 extended precision is not modelled
+  if(spec.x86_extended || spec.f < 2)
+    return {};
+
+  const bool inverted = config.ansi_c.signalling_NaN_bit_is_one;
+  const mp_integer most_significant_bit = power(2, spec.f - 1);
+  mp_integer fraction = *payload % power(2, spec.f);
+  // GCC's canonical NaN (get_canonical_qnan and get_canonical_snan), which
+  // the characters up to the first null character select if there are none
+  if(!clang && inverted && (characters.empty() || characters.front() == '\0'))
+    fraction = most_significant_bit - 1;
+
+  if(signalling == inverted)
+  {
+    if(fraction < most_significant_bit)
+      fraction += most_significant_bit;
+  }
+  else
+  {
+    if(fraction >= most_significant_bit)
+      fraction -= most_significant_bit;
+    if(fraction == 0)
+      fraction = power(2, spec.f - 2);
+  }
+
+  return constant_exprt{
+    integer2bvrep(
+      spec.max_exponent() * power(2, spec.f) + fraction, spec.width()),
+    call.type()};
+}
+
 exprt c_typecheck_baset::do_special_functions(
   side_effect_expr_function_callt &expr)
 {
@@ -3314,6 +3534,23 @@ exprt c_typecheck_baset::do_special_functions(
     infl_expr.add_source_location()=source_location;
 
     return std::move(infl_expr);
+  }
+  else if(
+    identifier == "__builtin_nan" || identifier == "__builtin_nanf" ||
+    identifier == "__builtin_nanl" || identifier == "__builtin_nans" ||
+    identifier == "__builtin_nansf" || identifier == "__builtin_nansl")
+  {
+    // A call that is not evaluated during translation remains a call, which
+    // the library models evaluate at execution time.
+    auto NaN_expr = builtin_NaN(
+      expr,
+      identifier == "__builtin_nans" || identifier == "__builtin_nansf" ||
+        identifier == "__builtin_nansl");
+    if(!NaN_expr.has_value())
+      return nil_exprt();
+
+    NaN_expr->add_source_location() = source_location;
+    return std::move(*NaN_expr);
   }
   else if(
     identifier == CPROVER_PREFIX "round_to_integralf" ||

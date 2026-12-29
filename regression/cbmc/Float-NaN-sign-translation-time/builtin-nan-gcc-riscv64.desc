@@ -1,0 +1,34 @@
+CORE
+builtin-nan.i
+--arch riscv64 --os linux
+^\[main\.assertion\.\d+\] line \d+ static nan of empty string: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static nan of 0x123: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static nan of 123: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static nan of 0123: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static nan of 53 bits: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static nanf of 0x123: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static nanl of 0x123: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static nans of 0x123: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static nans of quiet bit: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static nansf of empty string: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static -NAN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static -NAN \+ 1\.0 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static nan of 0x123 \+ 1\.0 keeps the payload: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nan of 0x5: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nan of -1 has payload 1: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nan of -1 is constant: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nan of 0b101 has payload 5: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ nan of 0b101 is constant: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ nan of abc has no payload: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nan of tag is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nan of empty string is constant: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nan of tag is not constant: SUCCESS$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+As builtin-nan-gcc-x86_64.desc, for RISC-V, whose long double is
+binary128. During translation, the NaN operands of -NAN + 1.0 and of
+__builtin_nan("0x123") + 1.0 propagate with their signs and payloads,
+whereas at execution time RISC-V returns its positive canonical NaN.

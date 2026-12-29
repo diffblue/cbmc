@@ -1,0 +1,15 @@
+KNOWNBUG
+builtin-nan.i
+--arch x86_64 --os macos
+^\[main\.assertion\.\d+\] line \d+ nan of -1 has payload 1: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Clang does not evaluate __builtin_nan("-1") during translation, but calls
+nan at execution time, which in glibc (strtod_nan_main.c) returns the NaN
+without payload for a string that contains characters other than digits,
+letters and underscores: Clang 21.1 at -O0 on AArch64 gives
+0x7FF8000000000000. CBMC's library model parses the string as GCC does
+during translation, and gives the NaN the payload 1.

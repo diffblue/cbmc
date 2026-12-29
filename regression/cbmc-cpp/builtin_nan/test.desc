@@ -1,0 +1,15 @@
+CORE gnu-extensions
+main.cpp
+
+^\[main\.assertion\.1\] line \d+ enumerator NAN is a NaN: SUCCESS$
+^\[main\.assertion\.2\] line \d+ enumerator -NAN is negative: SUCCESS$
+^\[main\.assertion\.3\] line \d+ nan of 0x123: SUCCESS$
+^\[main\.assertion\.4\] line \d+ nans of empty string: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The expected results are those of main.cpp compiled by g++ 15.2 and
+clang++ 21.1 at -O0 on AArch64, with printf in place of __CPROVER_assert.

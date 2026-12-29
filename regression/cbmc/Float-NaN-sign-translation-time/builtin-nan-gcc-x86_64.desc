@@ -1,0 +1,40 @@
+CORE
+builtin-nan.i
+--arch x86_64 --os linux
+^\[main\.assertion\.\d+\] line \d+ static nan of empty string: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static nan of 0x123: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static nan of 123: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static nan of 0123: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static nan of 53 bits: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static nanf of 0x123: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static nans of 0x123: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static nans of quiet bit: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static nansf of empty string: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static -NAN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static -NAN \+ 1\.0 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ static nan of 0x123 \+ 1\.0 keeps the payload: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nan of 0x5: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nan of -1 has payload 1: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nan of -1 is constant: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nan of 0b101 has payload 5: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ nan of 0b101 is constant: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ nan of abc has no payload: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nan of tag is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nan of empty string is constant: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nan of tag is not constant: SUCCESS$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+GCC (--os linux) evaluates __builtin_nan and its variants of a string
+literal during translation (fold_const_builtin_nan in
+gcc/fold-const-call.cc, real_nan in gcc/real.cc), also in code that runs at
+execution time: the string is
+a hexadecimal (0x), octal (0) or decimal number after optional white space
+and an optional sign, which GCC ignores. For other strings, such as 0b101,
+GCC calls nan at execution time. The expected results are those of
+builtin-nan.i compiled by GCC 15.2 at -O0 on AArch64, with printf in place
+of __CPROVER_assert (gcc/real.cc does not depend on the target for the
+IEEE 754 formats). The long double of x86-64 has the x87 format, which
+CBMC models as binary128, so that its NaN is not compared.

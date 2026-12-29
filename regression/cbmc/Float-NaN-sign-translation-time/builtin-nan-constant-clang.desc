@@ -1,0 +1,21 @@
+CORE
+builtin-nan-constant.i
+--arch riscv64 --os freebsd
+^\[main\.assertion\.\d+\] line \d+ enumerator NAN is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ enumerator -NAN is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ enumerator -NAN \+ 1\.0 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ enumerator 1\.0 - NAN is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ enumerator nanl is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ case label -nan is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ -NAN \+ 1\.0 is constant: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ nan of -1 is constant: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ nan of 0b1 is constant: SUCCESS$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+As builtin-nan-constant-gcc.desc, for Clang (--os freebsd), which parses
+other strings than GCC; the expected results are those of Clang 21.1 at
+-O0 on AArch64.

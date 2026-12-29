@@ -3,11 +3,15 @@ int __issignalingl(long double);
 
 int main()
 {
-  long double ld = __builtin_nanl("");
+  // A call with a string literal as argument is evaluated during
+  // translation; these are evaluated by the library model.
+  const char *empty = "";
+  const char *payload = "0x123";
+  long double ld = __builtin_nanl(empty);
   __CPROVER_assert(__CPROVER_isnanld(ld), "__builtin_nanl returns a NaN");
   __CPROVER_assert(!__issignalingl(ld), "the NaN is quiet");
   __CPROVER_assert(!__CPROVER_signld(ld), "the NaN is positive");
-  long double p = __builtin_nanl("0x123");
+  long double p = __builtin_nanl(payload);
   __CPROVER_assert(
     __CPROVER_isnanld(p) && !__issignalingl(p) && !__CPROVER_signld(p),
     "with a payload as well");
