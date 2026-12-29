@@ -30,6 +30,16 @@ public:
     static_cast<exprt &>(add(ID_expression)).type()=type();
   }
 
+  /// Set the type of the root object (the symbol) of the original expression
+  /// to \p root_object_type, the type of each member and index expression in
+  /// the original expression to the type of the component or element that it
+  /// selects, and the type of the original expression to the type of this
+  /// expression. This keeps the original expression well-typed when renaming
+  /// changes the type of the root object, for example when the size of an
+  /// array is renamed.
+  /// \param root_object_type: new type of the root object
+  void update_type(const typet &root_object_type);
+
   const exprt &get_original_expr() const
   {
     return static_cast<const exprt &>(find(ID_expression));

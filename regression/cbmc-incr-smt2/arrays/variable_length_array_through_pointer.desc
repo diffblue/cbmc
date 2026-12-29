@@ -1,0 +1,17 @@
+CORE
+variable_length_array_through_pointer.c
+
+Passing problem to incremental SMT2 solving
+^\[main\.assertion\.1\] line \d+ one-dimensional: SUCCESS$
+^\[main\.assertion\.2\] line \d+ two-dimensional: SUCCESS$
+^\[main\.assertion\.3\] line \d+ expected to fail: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+--
+^SMT solver returned an error message
+--
+The elements of variable-length arrays of constant size are field-sensitive SSA
+expressions. Before, the writes through pointers produced SSA expressions for
+a[1] and m[0][1] whose original expression had the array type renamed to L1
+only, while other SSA expressions with the same identifiers had the type
+renamed to L2, and both z3 and cvc5 rejected the second declaration of each.

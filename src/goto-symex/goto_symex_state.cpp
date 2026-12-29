@@ -91,7 +91,7 @@ renamedt<ssa_exprt, L2> goto_symex_statet::assignment(
   rename<L2>(lhs.type(), l1_identifier, ns);
   if(rhs_is_simplified)
     simplify_expr_with_value_sett{value_set, language_mode, ns}.simplify(lhs);
-  lhs.update_type();
+  update_original_expr_types<L2>(lhs, ns);
   if(run_validation_checks)
   {
     DATA_INVARIANT(!check_renaming_l1(lhs), "lhs renaming failed on l1");
@@ -148,7 +148,7 @@ goto_symex_statet::rename_ssa(ssa_exprt ssa, const namespacet &ns)
     "rename_ssa can only be used for levels L0 and L1");
   ssa = set_indices<level>(std::move(ssa), ns).get();
   rename<level>(ssa.type(), ssa.identifier(), ns);
-  ssa.update_type();
+  update_original_expr_types<level>(ssa, ns);
   return renamedt<ssa_exprt, level>{ssa};
 }
 
@@ -188,7 +188,7 @@ goto_symex_statet::rename(exprt expr, const namespacet &ns)
     {
       ssa = set_indices<L1>(std::move(ssa), ns).get();
       rename<level>(expr.type(), ssa.identifier(), ns);
-      ssa.update_type();
+      update_original_expr_types<level>(ssa, ns);
 
       // renaming taken care of by l2_thread_encoding, or already at L2
       if(l2_thread_read_encoding(ssa, ns) || !ssa.get_level_2().empty())
@@ -578,7 +578,7 @@ void goto_symex_statet::rename_address(exprt &expr, const namespacet &ns)
     ssa = set_indices<L1>(std::move(ssa), ns).get();
 
     rename<level>(expr.type(), ssa.identifier(), ns);
-    ssa.update_type();
+    update_original_expr_types<level>(ssa, ns);
   }
   else if(expr.id()==ID_symbol)
   {
@@ -773,6 +773,50 @@ void goto_symex_statet::rename(
   if(level==L2 &&
      !l1_identifier.empty())
     l1_type_entry.first->second=type;
+}
+
+bool goto_symex_statet::object_type_requires_renaming(
+  const typet &type,
+  const namespacet &ns)
+{
+  if(type.id() != ID_struct_tag && type.id() != ID_union_tag)
+    return requires_renaming(type, ns);
+
+  const irep_idt &tag = to_tag_type(type).get_identifier();
+  auto entry = tag_requires_renaming.find(tag);
+  if(entry == tag_requires_renaming.end())
+    entry =
+      tag_requires_renaming.emplace(tag, requires_renaming(type, ns)).first;
+  return entry->second;
+}
+
+template <levelt level>
+void goto_symex_statet::update_original_expr_types(
+  ssa_exprt &ssa,
+  const namespacet &ns)
+{
+  const exprt &original_expr = ssa.get_original_expr();
+  if(original_expr.id() == ID_symbol)
+  {
+    ssa.update_type();
+    return;
+  }
+
+  typet root_object_type =
+    object_descriptor_exprt::root_object(original_expr).type();
+  if(object_type_requires_renaming(root_object_type, ns))
+  {
+    // At L2, use the type that the object was given when it was first renamed
+    // to L2, just like renaming an SSA expression for the object does.
+    rename<level>(
+      root_object_type,
+      level == L2 ? ssa.get_l1_object().identifier() : irep_idt{},
+      ns);
+  }
+  // Even if the type of the object needs no renaming (any more), the member
+  // and index expressions may have types that were renamed to a different
+  // level, or not at all.
+  ssa.update_type(root_object_type);
 }
 
 /// Dumps the current state of symex, printing the function name and location

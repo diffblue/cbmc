@@ -8,9 +8,10 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "ssa_expr.h"
 
-#include <sstream>
-
 #include "pointer_expr.h"
+
+#include <optional>
+#include <sstream>
 
 /// If \p expr is:
 /// - a symbol_exprt "s" add "s" to the stream \p os
@@ -140,6 +141,71 @@ void ssa_exprt::set_expression(exprt expr)
   type() = as_const(expr).type();
   add(ID_expression, std::move(expr));
   ::update_identifier(*this);
+}
+
+/// Set the type of the root object of \p expr, a symbol or a member or index
+/// expression as described for \ref initialize_ssa_identifier, to
+/// \p root_object_type, and the type of each member and index expression in
+/// \p expr to the type of the component or element that it selects.
+/// \return the updated expression, or an empty optional if \p expr already
+///   has these types
+static std::optional<exprt>
+with_root_object_type(const exprt &expr, const typet &root_object_type)
+{
+  if(expr.id() == ID_member || expr.id() == ID_index)
+  {
+    // the struct or union operand of a member expression, or the array
+    // operand of an index expression
+    const exprt &op = expr.operands().front();
+    std::optional<exprt> new_op = with_root_object_type(op, root_object_type);
+    const typet &op_type = new_op.has_value() ? new_op->type() : op.type();
+
+    std::optional<typet> new_type;
+    if(
+      expr.id() == ID_member &&
+      (op_type.id() == ID_struct || op_type.id() == ID_union))
+    {
+      // The components of a struct or union tag are those of its definition,
+      // which renaming does not change, so the type of a member of a tag is
+      // kept.
+      const auto &component = to_struct_union_type(op_type).get_component(
+        to_member_expr(expr).get_component_name());
+      if(component.is_not_nil() && component.type() != expr.type())
+        new_type = component.type();
+    }
+    else if(
+      expr.id() == ID_index && op_type.id() == ID_array &&
+      to_array_type(op_type).element_type() != expr.type())
+    {
+      new_type = to_array_type(op_type).element_type();
+    }
+
+    if(!new_op.has_value() && !new_type.has_value())
+      return {};
+
+    exprt result = expr;
+    if(new_op.has_value())
+      result.operands().front() = std::move(*new_op);
+    if(new_type.has_value())
+      result.type() = std::move(*new_type);
+    return result;
+  }
+
+  PRECONDITION(expr.id() == ID_symbol);
+  if(expr.type() == root_object_type)
+    return {};
+  exprt result = expr;
+  result.type() = root_object_type;
+  return result;
+}
+
+void ssa_exprt::update_type(const typet &root_object_type)
+{
+  std::optional<exprt> original_expr =
+    with_root_object_type(get_original_expr(), root_object_type);
+  if(original_expr.has_value())
+    add(ID_expression, std::move(*original_expr));
+  update_type();
 }
 
 irep_idt ssa_exprt::get_object_name() const

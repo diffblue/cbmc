@@ -228,3 +228,57 @@ TEST_CASE("ssa_exprt::get_l1_object", "[unit][util][ssa_expr]")
     }
   }
 }
+
+TEST_CASE("ssa_exprt::update_type", "[unit][util][ssa_expr]")
+{
+  const signedbv_typet int_type{32};
+  const symbol_exprt size{"size", int_type};
+
+  GIVEN("An ssa_exprt for `sym.array_field[[9]]` with `sym` of type T")
+  {
+    // T is struct { int array_field[10]; int other; }
+    const array_typet array_type{int_type, from_integer(10, int_type)};
+    const struct_typet struct_type{
+      {{"array_field", array_type}, {"other", int_type}}};
+    const symbol_exprt symbol{"sym", struct_type};
+    const index_exprt index{
+      member_exprt{symbol, struct_type.components().front()},
+      from_integer(9, int_type)};
+    ssa_exprt ssa{index};
+    ssa.set_level_0(1);
+
+    WHEN("update_type is called with T where array_field has size `size`")
+    {
+      const array_typet new_array_type{int_type, size};
+      const struct_typet new_struct_type{
+        {{"array_field", new_array_type}, {"other", int_type}}};
+      ssa.update_type(new_struct_type);
+
+      THEN("The types in the original expression are updated")
+      {
+        const index_exprt &new_index = to_index_expr(ssa.get_original_expr());
+        REQUIRE(new_index.type() == int_type);
+        const member_exprt &member = to_member_expr(new_index.array());
+        REQUIRE(member.type() == new_array_type);
+        REQUIRE(member.compound().type() == new_struct_type);
+        REQUIRE(to_symbol_expr(member.compound()).identifier() == "sym");
+      }
+      THEN("The identifier and the type are unchanged")
+      {
+        REQUIRE(ssa.identifier() == "sym!1..array_field[[9]]");
+        REQUIRE(ssa.type() == int_type);
+      }
+    }
+
+    WHEN("update_type is called with T itself")
+    {
+      const ssa_exprt copy = ssa;
+      ssa.update_type(struct_type);
+
+      THEN("The SSA expression is unchanged")
+      {
+        REQUIRE(ssa == copy);
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+CORE smt-backend broken-cprover-smt-backend no-new-smt
+struct_nondet.c
+--z3 --validate-ssa-equation
+^\[main\.assertion\.1\] line \d+ struct copy: SUCCESS$
+^\[main\.assertion\.2\] line \d+ expected to fail: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^Invariant check failed
+^warning: ignoring
+--
+As struct.desc, with a nondeterministic array size. Before, this failed
+--validate-ssa-equation like struct.desc. The SAT back end and --cprover-smt2
+do not support struct members of non-constant size, and the incremental SMT2
+back end does not support structs.

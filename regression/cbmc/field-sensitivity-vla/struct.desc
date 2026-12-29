@@ -1,0 +1,22 @@
+CORE no-new-smt
+struct.c
+--validate-ssa-equation
+^\[main\.assertion\.1\] line \d+ struct copy: SUCCESS$
+^\[main\.assertion\.2\] line \d+ through a pointer: SUCCESS$
+^\[main\.assertion\.3\] line \d+ nested struct: SUCCESS$
+^\[main\.assertion\.4\] line \d+ union: SUCCESS$
+^\[main\.assertion\.5\] line \d+ expected to fail: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^Invariant check failed
+^warning: ignoring
+--
+Renaming the SSA expression for a member of a struct or union that has a
+variable-length array member must also rename the type of the struct or union
+inside the SSA expression's original expression. Before, only the type of the
+member was renamed, and --validate-ssa-equation reported "member expression's
+type must match the addressed struct or union component". The incremental SMT2
+back end does not support structs.
