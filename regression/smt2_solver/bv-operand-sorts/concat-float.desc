@@ -1,0 +1,11 @@
+CORE
+concat-float.smt2
+
+^EXIT=20$
+^SIGNAL=0$
+^\(error "line 5: concat expects bit-vector operands, but got '\(_ FloatingPoint 8 24\)'"\)$
+--
+--
+The operands of concat must be bit-vectors. A FloatingPoint term used to be
+accepted as its bit pattern, which hid ill-sorted formulas that the SMT2
+conversion produced for floats in structs that are bit-vectors.

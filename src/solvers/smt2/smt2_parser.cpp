@@ -363,6 +363,22 @@ void smt2_parsert::check_matching_operand_types(
   }
 }
 
+void smt2_parsert::check_bv_operands(
+  const irep_idt &id,
+  const exprt::operandst &op) const
+{
+  // the sort (_ BitVec n) is parsed as unsignedbv; the conversion of signed
+  // operations uses signedbv internally
+  for(const auto &o : op)
+  {
+    if(o.type().id() != ID_unsignedbv && o.type().id() != ID_signedbv)
+    {
+      throw error() << id << " expects bit-vector operands, but got '"
+                    << smt2_format(o.type()) << '\'';
+    }
+  }
+}
+
 exprt smt2_parsert::multi_ary(irep_idt id, const exprt::operandst &op)
 {
   if(op.empty())
@@ -647,6 +663,8 @@ exprt smt2_parsert::function_application()
 
           if(op.size()!=1)
             throw error("extract takes one operand");
+
+          check_bv_operands(id, op);
 
           if(upper<lower)
             throw error("extract got bad indices");
@@ -1282,6 +1300,10 @@ void smt2_parsert::setup_expressions()
 
   expressions["concat"] = [this] {
     auto op = operands();
+
+    // to_bitvector_type below would accept a FloatingPoint term, as
+    // floatbv_typet is a bitvector_typet
+    check_bv_operands("concat", op);
 
     // add the widths
     auto op_width = make_range(op).map(
