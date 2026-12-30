@@ -1,0 +1,17 @@
+CORE no-new-smt broken-z3-smt-backend broken-cprover-smt-backend
+uf-always-three-dimensional.c
+--arrays-uf-always --dimacs
+^EXIT=0$
+^SIGNAL=0$
+^p cnf [0-9]{1,5} [0-9]{1,6}$
+--
+^warning: ignoring
+--
+As uf-always-three-dimensional.desc, writing the formula in DIMACS format.
+--dimacs ignored --arrays-uf-always and flattened the array of 70 * 70 * 70
+integers, which takes 10,976,000 variables for each version of the array, and
+ran out of memory with a limit of 8 GiB. The test requires fewer than 100,000
+variables, so that it fails also where flattening does not run out of memory.
+The array decision procedure adds all its constraints before the formula is
+written, so the formula is satisfiable if and only if the default back end
+reports a violated property.

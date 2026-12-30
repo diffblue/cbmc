@@ -11,6 +11,7 @@ Author: Michael Tautschnig
 
 #include <util/message.h>
 #include <util/options.h>
+#include <util/tempfile.h>
 
 #include <goto-checker/solver_factory.h>
 #include <testing-utils/empty_namespace.h>
@@ -22,18 +23,39 @@ TEST_CASE(
 {
   null_message_handlert message_handler;
 
-  // the options that select the default, bit-vector refinement and string
-  // refinement decision procedures, respectively
-  const std::string solver_option =
-    GENERATE(as<std::string>{}, "", "refine", "refine-strings");
+  // the options that select the default, bit-vector refinement, string
+  // refinement, DIMACS and external SAT solver decision procedures,
+  // respectively
+  const std::string solver_option = GENERATE(
+    as<std::string>{},
+    "",
+    "refine",
+    "refine-strings",
+    "dimacs",
+    "external-sat-solver");
 
   const auto arrays_uf = GENERATE(
     std::make_pair("auto", boolbvt::unbounded_arrayt::U_NONE),
     std::make_pair("never", boolbvt::unbounded_arrayt::U_NONE),
     std::make_pair("always", boolbvt::unbounded_arrayt::U_ALL));
 
+  // the DIMACS decision procedure writes the formula to this file rather
+  // than to the standard output when it is destroyed; this must outlive the
+  // solver
+  temporary_filet dimacs_file{"solver_factory_arrays_uf", ".cnf"};
+
   optionst options;
-  if(!solver_option.empty())
+  if(solver_option == "external-sat-solver")
+  {
+    // the command is not run, as nothing is solved
+    options.set_option(solver_option, "not-run");
+  }
+  else if(solver_option == "dimacs")
+  {
+    options.set_option(solver_option, true);
+    options.set_option("outfile", dimacs_file());
+  }
+  else if(!solver_option.empty())
     options.set_option(solver_option, true);
   options.set_option("arrays-uf", arrays_uf.first);
 

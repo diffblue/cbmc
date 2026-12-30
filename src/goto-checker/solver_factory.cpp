@@ -400,6 +400,7 @@ std::unique_ptr<solver_factoryt::solvert> solver_factoryt::get_dimacs()
   {
     std::unique_ptr<boolbvt> bv_dimacs =
       std::make_unique<bv_dimacst>(ns, *prop, message_handler, std::cout);
+    set_unbounded_array(*bv_dimacs, options);
 
     return std::make_unique<solvert>(std::move(bv_dimacs), std::move(prop));
   }
@@ -408,6 +409,7 @@ std::unique_ptr<solver_factoryt::solvert> solver_factoryt::get_dimacs()
 
   std::unique_ptr<boolbvt> bv_dimacs =
     std::make_unique<bv_dimacst>(ns, *prop, message_handler, *outfile);
+  set_unbounded_array(*bv_dimacs, options);
 
   return std::make_unique<solvert>(
     std::move(bv_dimacs), std::move(prop), std::move(outfile));
@@ -424,6 +426,7 @@ std::unique_ptr<solver_factoryt::solvert> solver_factoryt::get_external_sat()
 
   std::unique_ptr<boolbvt> bv_pointers =
     std::make_unique<bv_pointerst>(ns, *prop, message_handler);
+  set_unbounded_array(*bv_pointers, options);
 
   return std::make_unique<solvert>(std::move(bv_pointers), std::move(prop));
 }
