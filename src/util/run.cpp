@@ -33,7 +33,6 @@ Date: August 2012
 #  include <cerrno>
 #  include <cstdio>
 #  include <cstdlib>
-#  include <cstring>
 #  include <fcntl.h>
 #  include <signal.h>
 #  include <unistd.h>
@@ -358,9 +357,19 @@ int run(
   if(stdin_fd == -1 || stdout_fd == -1 || stderr_fd == -1)
     return 1;
 
-  // temporarily suspend all signals
+  // Prepare the arguments in the parent: the child process must not allocate
+  // memory before execvp.
+  std::vector<char *> _argv(argv.size() + 1);
+  for(std::size_t i = 0; i < argv.size(); i++)
+    _argv[i] = const_cast<char *>(argv[i].c_str());
+  _argv[argv.size()] = nullptr;
+  const std::string execvp_error = "execvp " + what + " failed";
+
+  // Block all signals while creating the child process: the child restores
+  // the default action of SIGTERM before it unblocks signals, and the parent
+  // registers the child before its SIGTERM handler can run.
   sigset_t new_mask, old_mask;
-  sigemptyset(&new_mask);
+  sigfillset(&new_mask);
   sigprocmask(SIG_SETMASK, &new_mask, &old_mask);
 
   /* now create new process */
@@ -374,12 +383,6 @@ int run(
       remove_signal_catcher();
       sigprocmask(SIG_SETMASK, &old_mask, nullptr);
 
-      std::vector<char *> _argv(argv.size()+1);
-      for(std::size_t i=0; i<argv.size(); i++)
-        _argv[i]=strdup(argv[i].c_str());
-
-      _argv[argv.size()]=nullptr;
-
       if(stdin_fd!=STDIN_FILENO)
         dup2(stdin_fd, STDIN_FILENO);
       if(stdout_fd!=STDOUT_FILENO)
@@ -391,8 +394,9 @@ int run(
       execvp(what.c_str(), _argv.data());
 
       /* usually no return */
-      perror(std::string("execvp "+what+" failed").c_str());
-      exit(1);
+      perror(execvp_error.c_str());
+      // do not run the parent's atexit handlers and static destructors
+      _exit(1);
     }
     else /* fork() returns new pid to the parent process */
     {
@@ -557,9 +561,19 @@ int run(
   if(stdin_fd == -1 || stdout_fd == -1 || stderr_fd == -1)
     return 1;
 
-  // temporarily suspend all signals
+  // Prepare the arguments in the parent: the child process must not allocate
+  // memory before execvp.
+  std::vector<char *> _argv(argv.size() + 1);
+  for(std::size_t i = 0; i < argv.size(); i++)
+    _argv[i] = const_cast<char *>(argv[i].c_str());
+  _argv[argv.size()] = nullptr;
+  const std::string execvp_error = "execvp " + what + " failed";
+
+  // Block all signals while creating the child process: the child restores
+  // the default action of SIGTERM before it unblocks signals, and the parent
+  // registers the child before its SIGTERM handler can run.
   sigset_t new_mask, old_mask;
-  sigemptyset(&new_mask);
+  sigfillset(&new_mask);
   sigprocmask(SIG_SETMASK, &new_mask, &old_mask);
 
   /* now create new process */
@@ -575,12 +589,6 @@ int run(
 
       close(pipefd[0]); // unused in child
 
-      std::vector<char *> _argv(argv.size() + 1);
-      for(std::size_t i = 0; i < argv.size(); i++)
-        _argv[i] = strdup(argv[i].c_str());
-
-      _argv[argv.size()] = nullptr;
-
       if(stdin_fd != STDIN_FILENO)
         dup2(stdin_fd, STDIN_FILENO);
       if(stdout_fd != STDOUT_FILENO)
@@ -592,8 +600,9 @@ int run(
       execvp(what.c_str(), _argv.data());
 
       /* usually no return */
-      perror(std::string("execvp " + what + " failed").c_str());
-      exit(1);
+      perror(execvp_error.c_str());
+      // do not run the parent's atexit handlers and static destructors
+      _exit(1);
     }
     else /* fork() returns new pid to the parent process */
     {
