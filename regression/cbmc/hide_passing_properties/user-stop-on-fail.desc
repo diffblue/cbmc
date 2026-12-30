@@ -2,16 +2,14 @@ CORE
 user_properties.c
 --bounds-check --hide-passing-properties --stop-on-fail
 ^4 passing properties not listed:$
-^  At user-code locations \(4\):$
-^    array bounds: 2$
-^    assertion: 2$
+^  At user-code locations \(4\): array bounds 2, assertion 2$
 ^To list these properties, rerun without --hide-passing-properties.$
 ^\*\* 0 of 4 failed
 ^VERIFICATION SUCCESSFUL$
 ^EXIT=0$
 ^SIGNAL=0$
 --
-^    assertion "
+assertion "
 ^\[main\.
 --
 The stop-on-fail verifier's passing branch honours the report option.

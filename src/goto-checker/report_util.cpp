@@ -18,6 +18,7 @@ Author: Daniel Kroening, Peter Schrammel
 #include <util/options.h>
 #include <util/prefix.h>
 #include <util/string2int.h>
+#include <util/string_utils.h>
 #include <util/ui_message.h>
 #include <util/xml.h>
 #include <util/xml_irep.h>
@@ -31,6 +32,7 @@ Author: Daniel Kroening, Peter Schrammel
 
 #include <algorithm>
 #include <map>
+#include <sstream>
 
 void report_success(ui_message_handlert &ui_message_handler)
 {
@@ -284,31 +286,20 @@ static bool hide_property_plain(
          property_info.pc->source_location().is_built_in();
 }
 
-/// Number of hidden properties per property class.
-using property_class_countst = std::map<std::string, std::size_t>;
-
-/// Print \p counts with \p indent, on one line when \p inline_list is true.
-static void output_property_class_counts(
-  const property_class_countst &counts,
-  const std::string &indent,
-  bool inline_list,
-  messaget &log)
+/// Passing properties of one group (the properties of one entry of CBMC's
+/// built-in library, or those outside it) that the plain-text report does
+/// not list.
+struct hidden_property_groupt
 {
-  bool first = true;
-  for(const auto &[property_class, count] : counts)
-  {
-    if(inline_list)
-    {
-      log.result() << (first ? "" : ", ") << property_class << ' ' << count;
-      first = false;
-    }
-    else
-      log.result() << indent << property_class << ": " << count
-                   << messaget::eom;
-  }
-  if(inline_list)
-    log.result() << messaget::eom;
-}
+  /// Number of properties in the group.
+  std::size_t count = 0;
+  /// Number of properties per property class.
+  std::map<std::string, std::size_t> class_counts;
+};
+
+/// Groups of passing properties that the plain-text report does not list,
+/// by group name.
+using hidden_propertiest = std::map<std::string, hidden_property_groupt>;
 
 /// Label a hidden property using its class.
 static std::string property_summary_label(const property_infot &property)
@@ -337,6 +328,62 @@ static std::string built_in_code_name(const std::string &file_name)
   return file_name;
 }
 
+/// Name the options that hide properties from the plain-text report, for
+/// the hint how to list the hidden properties.
+/// \param report_options: the options of this report
+/// \return the names of the options set in \p report_options, joined by
+///   " and "
+static std::string
+hiding_options(const property_report_optionst &report_options)
+{
+  std::vector<std::string> options;
+  if(report_options.hide_passing_properties)
+    options.push_back("--hide-passing-properties");
+  if(report_options.hide_passing_library_properties)
+    options.push_back("--hide-passing-library-properties");
+  std::ostringstream result;
+  join_strings(result, options.begin(), options.end(), " and ");
+  return result.str();
+}
+
+/// Summarize the passing properties that the plain-text report did not
+/// list: print one line per group, with the number of properties per
+/// property class, and say how to list them.
+/// \param hidden: total number of properties not listed
+/// \param hidden_properties: properties not listed, by group
+/// \param report_options: options that hid the properties
+/// \param log: where to print the summary
+static void output_hidden_properties_summary(
+  std::size_t hidden,
+  const hidden_propertiest &hidden_properties,
+  const property_report_optionst &report_options,
+  messaget &log)
+{
+  log.result() << '\n'
+               << hidden << " passing "
+               << (hidden == 1 ? "property" : "properties")
+               << (report_options.hide_passing_properties
+                     ? ""
+                     : " of CBMC's built-in library")
+               << " not listed:" << messaget::eom;
+
+  for(const auto &[group_name, group] : hidden_properties)
+  {
+    log.result() << "  " << group_name << " (" << group.count << "): ";
+    join_strings(
+      log.result(),
+      group.class_counts.begin(),
+      group.class_counts.end(),
+      ", ",
+      [](const auto &class_count)
+      { return class_count.first + ' ' + std::to_string(class_count.second); });
+    log.result() << messaget::eom;
+  }
+
+  log.result() << "To list these properties, rerun without "
+               << hiding_options(report_options) << '.' << messaget::eom;
+}
+
 static void output_properties_plain(
   const std::vector<propertiest::const_iterator> &sorted_properties,
   const property_report_optionst &report_options,
@@ -348,7 +395,7 @@ static void output_properties_plain(
   log.result() << "\n** Results:" << messaget::eom;
   // now show in the order we have determined
   std::size_t hidden = 0;
-  std::map<std::string, property_class_countst> hidden_properties;
+  hidden_propertiest hidden_properties;
   irep_idt previous_function;
   irep_idt current_file;
   for(const auto &p : sorted_properties)
@@ -361,7 +408,9 @@ static void output_properties_plain(
         source_location.is_built_in()
           ? built_in_code_name(id2string(source_location.get_file()))
           : "At user-code locations";
-      ++hidden_properties[group][property_summary_label(p->second)];
+      auto &hidden_group = hidden_properties[group];
+      ++hidden_group.count;
+      ++hidden_group.class_counts[property_summary_label(p->second)];
       continue;
     }
 
@@ -385,48 +434,8 @@ static void output_properties_plain(
   }
 
   if(hidden > 0)
-  {
-    log.result() << '\n'
-                 << hidden << " passing "
-                 << (hidden == 1 ? "property" : "properties");
-    if(report_options.hide_passing_properties)
-    {
-      log.result() << " not listed:" << messaget::eom;
-      for(const auto &[origin, classes] : hidden_properties)
-      {
-        std::size_t origin_count = 0;
-        for(const auto &[property_class, count] : classes)
-          origin_count += count;
-        log.result() << "  " << origin << " (" << origin_count
-                     << "):" << messaget::eom;
-        output_property_class_counts(classes, "    ", false, log);
-      }
-    }
-    else
-    {
-      log.result() << " of CBMC's built-in library not listed:"
-                   << messaget::eom;
-      for(const auto &[origin, classes] : hidden_properties)
-      {
-        std::size_t library_count = 0;
-        for(const auto &[property_class, count] : classes)
-          library_count += count;
-        log.result() << "  " << origin << " (" << library_count << "): ";
-        output_property_class_counts(classes, "", true, log);
-      }
-    }
-
-    log.result() << "To list these properties, rerun without ";
-    if(report_options.hide_passing_properties)
-      log.result() << "--hide-passing-properties";
-    if(
-      report_options.hide_passing_properties &&
-      report_options.hide_passing_library_properties)
-      log.result() << " and ";
-    if(report_options.hide_passing_library_properties)
-      log.result() << "--hide-passing-library-properties";
-    log.result() << '.' << messaget::eom;
-  }
+    output_hidden_properties_summary(
+      hidden, hidden_properties, report_options, log);
 }
 
 static void output_iterations(

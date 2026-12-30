@@ -2,18 +2,16 @@ CORE broken-cprover-smt-backend no-new-smt
 library_properties.c
 --bounds-check --pointer-check --conversion-check --hide-passing-properties
 ^\d+ passing properties not listed:$
-^  At user-code locations \(\d+\):$
-^    instantiated function preconditions: \d+$
-^  CBMC's model of malloc \(2\):$
-^    assertion: 2$
-^  CBMC's model of (memset|__builtin___memset_chk) \(\d+\):$
+^  At user-code locations \(\d+\): assertion 1, instantiated function preconditions \d+, pointer dereference \d+$
+^  CBMC's model of malloc \(2\): assertion 2$
+^  CBMC's model of (memset|__builtin___memset_chk) \(\d+\): overflow \d+$
 ^To list these properties, rerun without --hide-passing-properties\.$
 ^\*\* 0 of \d+ failed
 ^VERIFICATION SUCCESSFUL$
 ^EXIT=0$
 ^SIGNAL=0$
 --
-^    assertion "
+assertion "
 ^\[
 built-in library not listed
 --
