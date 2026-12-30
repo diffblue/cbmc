@@ -407,7 +407,7 @@ static void output_properties_plain(
       const auto group =
         source_location.is_built_in()
           ? built_in_code_name(id2string(source_location.get_file()))
-          : "At user-code locations";
+          : "Outside CBMC's built-in library";
       auto &hidden_group = hidden_properties[group];
       ++hidden_group.count;
       ++hidden_group.class_counts[property_summary_label(p->second)];
