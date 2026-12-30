@@ -90,6 +90,19 @@ TEST_CASE("floating-point types to C", "[core][ansi-c][expr2c]")
     CPROVER_PREFIX "floatbv[28][20] x;");
 }
 
+/// An array of constants of type \p element_type with the values \p values
+/// that is marked as the result of a string literal.
+static array_exprt
+string_literal_array(const std::vector<mp_integer> &values, typet element_type)
+{
+  array_exprt result{
+    {}, array_typet{element_type, from_integer(values.size(), size_type())}};
+  for(const auto &value : values)
+    result.add_to_operands(from_integer(value, element_type));
+  result.set(ID_C_string_constant, true);
+  return result;
+}
+
 /// The configuration of expr2c for XML and JSON output and for dump-c
 static expr2c_configurationt ascii_configuration()
 {
@@ -155,6 +168,64 @@ TEST_CASE("string literals to C", "[core][ansi-c][expr2c]")
   const std::string printable =
     "\302\240\357\267\217\357\277\275\360\220\200\200";
   CHECK(narrow(printable) == '"' + printable + '"');
+
+  // wide strings, with the terminating zero; wchar_t is a signed type
+  const array_exprt wide = string_literal_array(
+    {'a', 0, '1', 0x7f, 0xe9, -1, '?', '?', 0}, wchar_t_type());
+  CHECK(
+    expr2c(wide, empty_namespace) ==
+    "L\"a\\0\" L\"1\\x7f\303\251\\xffffffff?\\?\"");
+  CHECK(
+    expr2c(wide, empty_namespace, ascii) ==
+    R"(L"a\0" L"1\x7f\xe9\xffffffff?\?")");
+  const array_exprt utf16 =
+    string_literal_array({1, 'f', 0x20ac, 'g', 0}, char16_t_type());
+  CHECK(expr2c(utf16, empty_namespace) == "u\"\\x1\" u\"f\342\202\254g\"");
+  CHECK(expr2c(utf16, empty_namespace, ascii) == R"(u"\x1" u"f\x20acg")");
+  // a surrogate pair (U+1F600) and a lone surrogate
+  const array_exprt surrogates = string_literal_array(
+    {0xd83d, 0xde00, 'a', 0xd800, 'b', 0xdc00, 0}, char16_t_type());
+  CHECK(
+    expr2c(surrogates, empty_namespace) ==
+    "u\"\360\237\230\200a\\xd800\" u\"b\\xdc00\"");
+  CHECK(
+    expr2c(surrogates, empty_namespace, ascii) ==
+    R"(u"\xd83d\xde00" u"a\xd800" u"b\xdc00")");
+  // control characters, noncharacters and code points beyond U+10FFFF
+  CHECK(
+    expr2c(
+      string_literal_array(
+        {0x85, 0xfffe, 0x10ffff, 0x110000, 0}, wchar_t_type()),
+      empty_namespace) == R"(L"\x85\xfffe\x10ffff\x110000")");
+  // the terminating zero was dropped
+  CHECK(
+    expr2c(string_literal_array({'a', 'b'}, wchar_t_type()), empty_namespace) ==
+    "{ 97, 98 }");
+  // arrays of char are escaped as string constants are; char is signed
+  CHECK(
+    expr2c(
+      string_literal_array({'a', 0, '1', -1, 0}, char_type()),
+      empty_namespace) == R"("a\0" "1\377")");
+  CHECK(
+    expr2c(
+      string_literal_array({0xc3 - 0x100, 0xa9 - 0x100, 0}, char_type()),
+      empty_namespace) == "\"\303\251\"");
+  CHECK(
+    expr2c(
+      string_literal_array({0xc3 - 0x100, 0xa9 - 0x100, 0}, char_type()),
+      empty_namespace,
+      ascii) == R"("\303\251")");
+
+  // char32_t has the same representation as wchar_t on arm64
+  config.ansi_c.set_arch_spec_arm("arm64");
+  REQUIRE(char32_t_type() == wchar_t_type());
+  const array_exprt utf32 =
+    string_literal_array({0x1f600, 'a', 0}, char32_t_type());
+  CHECK(expr2c(utf32, empty_namespace) == "U\"\360\237\230\200a\"");
+  CHECK(expr2c(utf32, empty_namespace, ascii) == R"(U"\x1f600" U"a")");
+  CHECK(
+    expr2c(string_literal_array({'a', 0}, wchar_t_type()), empty_namespace) ==
+    R"(L"a")");
 }
 
 /// \return whether \p s is well-formed UTF-8 of characters other than control
@@ -224,5 +295,44 @@ TEST_CASE("string literals read back", "[core][ansi-c][expr2c]")
     REQUIRE(
       to_string_constant(convert_string_literal('"' + escaped + '"')).value() ==
       value);
+  }
+
+  // wide strings: code units followed by digits and other characters; CBMC's
+  // front-end reads UTF-8 in wide string literals as one code unit per byte,
+  // so only check the output that escapes all code units beyond ASCII
+  const std::vector<char32_t> code_units{
+    0, 1, '\n', '?', 0x7f, 0x80, 0xe9, 0xff, 0x100, 0x20ac, 0xd800, 0xffff};
+  const std::vector<char32_t> next{
+    0, '0', '7', '8', '9', 'a', 'f', 'A', 'F', 'g', '?', '=', 0x80};
+  const std::vector<std::pair<std::string, std::size_t>> prefixes{
+    {"L", 32}, {"u", 16}, {"U", 32}};
+  for(const char32_t first : code_units)
+  {
+    for(const char32_t second : next)
+    {
+      for(const auto &prefix_and_width : prefixes)
+      {
+        const std::string &prefix = prefix_and_width.first;
+        const std::basic_string<char32_t> value{first, second};
+        const std::string escaped =
+          escape_wide_string(value, prefix, prefix_and_width.second, true);
+        REQUIRE(std::all_of(
+          escaped.begin(),
+          escaped.end(),
+          [](char c) { return c >= ' ' && c <= '~'; }));
+        const exprt parsed =
+          convert_string_literal(prefix + '"' + escaped + '"');
+        REQUIRE(parsed.operands().size() == 3);
+        for(std::size_t i = 0; i < 2; ++i)
+        {
+          const auto &constant = to_constant_expr(parsed.operands()[i]);
+          REQUIRE(
+            bvrep2integer(
+              constant.get_value(),
+              to_bitvector_type(constant.type()).get_width(),
+              false) == value[i]);
+        }
+      }
+    }
   }
 }

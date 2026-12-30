@@ -2248,83 +2248,86 @@ std::string expr2ct::convert_union(
   return dest;
 }
 
+/// Convert an array that results from a string literal back to a string
+/// literal.
+/// \param src: an array of constants
+/// \param escape_non_ascii: write all characters beyond ASCII as escape
+///   sequences, see \ref expr2c_configurationt::escape_non_ascii
+/// \return the string literal, or an empty optional if the elements are not
+///   of a character type, are of a type char with more than 8 bits, or if the
+///   last element is not zero (which happens when an initializer drops the
+///   terminating zero of a string literal)
+static std::optional<std::string>
+string_literal_of_array(const exprt &src, bool escape_non_ascii)
+{
+  const typet &element_type = to_array_type(src.type()).element_type();
+
+  if(
+    !can_cast_type<bitvector_typet>(element_type) ||
+    to_bitvector_type(element_type).get_width() > 32 ||
+    src.operands().empty() || src.operands().back() != 0)
+  {
+    return {};
+  }
+
+  // char16_t and char32_t may have the same representation as wchar_t
+  const irep_idt &c_type = element_type.get(ID_C_c_type);
+  const std::size_t width = to_bitvector_type(element_type).get_width();
+  std::string prefix;
+  if(c_type == ID_char16_t)
+    prefix = "u";
+  else if(c_type == ID_char32_t)
+    prefix = "U";
+  else if(element_type == wchar_t_type())
+    prefix = "L";
+  else if(element_type != char_type() || width > 8)
+    return {};
+
+  std::basic_string<char32_t> code_units;
+  code_units.reserve(src.operands().size());
+  // without the terminating zero
+  for(auto it = src.operands().begin(); it + 1 != src.operands().end(); ++it)
+  {
+    code_units.push_back(numeric_cast_v<unsigned>(
+      bvrep2integer(to_constant_expr(*it).get_value(), width, false)));
+  }
+
+  if(!prefix.empty())
+  {
+    return prefix + '"' +
+           escape_wide_string(code_units, prefix, width, escape_non_ascii) +
+           '"';
+  }
+
+  std::string bytes;
+  bytes.reserve(code_units.size());
+  for(const char32_t c : code_units)
+    bytes.push_back(static_cast<char>(c));
+
+  return '"' + MetaString(bytes, escape_non_ascii) + '"';
+}
+
 std::string expr2ct::convert_array(const exprt &src)
 {
   std::string dest;
 
   // we treat arrays of characters as string constants,
-  // and arrays of wchar_t as wide strings
+  // and arrays of wide characters as wide strings
 
-  const typet &element_type = to_array_type(src.type()).element_type();
-
-  bool all_constant=true;
+  bool all_constant = true;
 
   for(const auto &op : src.operands())
   {
     if(!op.is_constant())
-      all_constant=false;
+      all_constant = false;
   }
 
-  if(
-    src.get_bool(ID_C_string_constant) && all_constant &&
-    (element_type == char_type() || element_type == wchar_t_type()))
+  if(src.get_bool(ID_C_string_constant) && all_constant)
   {
-    bool wide = element_type == wchar_t_type();
-
-    if(wide)
-      dest+='L';
-
-    dest+="\"";
-
-    dest.reserve(dest.size()+1+src.operands().size());
-
-    bool last_was_hex=false;
-
-    forall_operands(it, src)
-    {
-      // these have a trailing zero
-      if(it==--src.operands().end())
-        break;
-
-      const unsigned int ch = numeric_cast_v<unsigned>(to_constant_expr(*it));
-
-      if(last_was_hex)
-      {
-        // we use "string splicing" to avoid ambiguity
-        if(isxdigit(ch))
-          dest+="\" \"";
-
-        last_was_hex=false;
-      }
-
-      switch(ch)
-      {
-      case '\n': dest+="\\n"; break; /* NL (0x0a) */
-      case '\t': dest+="\\t"; break; /* HT (0x09) */
-      case '\v': dest+="\\v"; break; /* VT (0x0b) */
-      case '\b': dest+="\\b"; break; /* BS (0x08) */
-      case '\r': dest+="\\r"; break; /* CR (0x0d) */
-      case '\f': dest+="\\f"; break; /* FF (0x0c) */
-      case '\a': dest+="\\a"; break; /* BEL (0x07) */
-      case '\\': dest+="\\\\"; break;
-      case '"': dest+="\\\""; break;
-
-      default:
-        if(ch>=' ' && ch!=127 && ch<0xff)
-          dest+=static_cast<char>(ch);
-        else
-        {
-          std::ostringstream oss;
-          oss << "\\x" << std::hex << ch;
-          dest += oss.str();
-          last_was_hex=true;
-        }
-      }
-    }
-
-    dest+="\"";
-
-    return dest;
+    auto string_literal =
+      string_literal_of_array(src, configuration.escape_non_ascii);
+    if(string_literal.has_value())
+      return *string_literal;
   }
 
   dest="{ ";
