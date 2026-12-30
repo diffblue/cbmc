@@ -63,6 +63,7 @@ ExcludedTests = list(map(lambda s: os.path.join(test_base_dir, s[0], s[1]), [
     ['havoc_slice', 'functional_slice_bytes.desc'],
     ['havoc_slice', 'functional_slice_typed.desc'],
     ['saturating_arithmetric', 'output-formula.desc'],
+    ['smt2_rotate_nonconstant', 'nested-formula.desc'],
     ['switch8', 'program-only.desc'],
     ['pointer-difference-self', 'test.desc'],
     # these test for invalid command line handling

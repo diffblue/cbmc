@@ -1,0 +1,14 @@
+CORE no-new-smt
+nested.c
+--no-standard-checks
+^\*\* 0 of 1 failed
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Nested rotates by non-constant distances in one expression, one of them in
+the distance of another, so that the bindings of nested rotates are nested.
+Each distance is one of two values, so that the solvers decide quickly. The
+incremental SMT2 back end does not support rotates.

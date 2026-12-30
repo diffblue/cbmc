@@ -4448,10 +4448,15 @@ void smt2_convt::convert_nonconstant_rotate(const shift_exprt &shift_expr)
   const std::size_t dist_width = boolbv_width(distance_type);
   const std::size_t mod_width = std::max(width, dist_width);
 
-  // (let ((?rot_d <(distance mod width) as bit vector of width bits>))
-  //   (bvor (bvshl x ?rot_d)
-  //         (bvlshr x (bvsub width_bv ?rot_d))))
-  out << "(let ((?rot_d ";
+  // (let ((?rot_x x)
+  //       (?rot_d <(distance mod width) as bit vector of width bits>))
+  //   (bvor (bvshl ?rot_x ?rot_d)
+  //         (bvlshr ?rot_x (bvsub width_bv ?rot_d))))
+  // The operand is bound once, as it is used twice: nested rotates would
+  // otherwise yield a formula of exponential size.
+  out << "(let ((?rot_x ";
+  convert_expr(shift_expr.op());
+  out << ") (?rot_d ";
   if(mod_width > width)
     out << "((_ extract " << width - 1 << " 0) ";
   out << "(bvurem ";
@@ -4473,15 +4478,13 @@ void smt2_convt::convert_nonconstant_rotate(const shift_exprt &shift_expr)
     out << "(bvshl ";
   else
     out << "(bvlshr ";
-  convert_expr(shift_expr.op());
-  out << " ?rot_d) ";
+  out << "?rot_x ?rot_d) ";
 
   if(shift_expr.id() == ID_rol)
     out << "(bvlshr ";
   else
     out << "(bvshl ";
-  convert_expr(shift_expr.op());
-  out << " (bvsub (_ bv" << width << " " << width << ") ?rot_d))";
+  out << "?rot_x (bvsub (_ bv" << width << " " << width << ") ?rot_d))";
 
   out << "))"; // bvor, let
 }

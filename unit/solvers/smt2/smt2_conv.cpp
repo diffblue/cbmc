@@ -1295,8 +1295,9 @@ TEST_CASE(
   SECTION("a distance of the operand's width")
   {
     const std::string expected =
-      "(assert (= (let ((?rot_d (bvurem d (_ bv8 8)))) "
-      "(bvor (bvshl x ?rot_d) (bvlshr x (bvsub (_ bv8 8) ?rot_d)))) y))";
+      "(assert (= (let ((?rot_x x) (?rot_d (bvurem d (_ bv8 8)))) "
+      "(bvor (bvshl ?rot_x ?rot_d) "
+      "(bvlshr ?rot_x (bvsub (_ bv8 8) ?rot_d)))) y))";
     REQUIRE(
       get_assert(equal_exprt{
         shift_exprt{x8, ID_rol, symbol_exprt{"d", u8}}, y8}) == expected);
@@ -1305,8 +1306,10 @@ TEST_CASE(
   SECTION("a wider signed distance")
   {
     const std::string expected =
-      "(assert (= (let ((?rot_d ((_ extract 7 0) (bvurem d (_ bv8 16))))) "
-      "(bvor (bvlshr x ?rot_d) (bvshl x (bvsub (_ bv8 8) ?rot_d)))) y))";
+      "(assert (= (let ((?rot_x x) "
+      "(?rot_d ((_ extract 7 0) (bvurem d (_ bv8 16))))) "
+      "(bvor (bvlshr ?rot_x ?rot_d) "
+      "(bvshl ?rot_x (bvsub (_ bv8 8) ?rot_d)))) y))";
     REQUIRE(
       get_assert(equal_exprt{
         shift_exprt{x8, ID_ror, symbol_exprt{"d", signedbv_typet{16}}}, y8}) ==
@@ -1317,8 +1320,10 @@ TEST_CASE(
   {
     const unsignedbv_typet u5{5};
     const std::string expected =
-      "(assert (= (let ((?rot_d (bvurem ((_ zero_extend 2) d) (_ bv5 5)))) "
-      "(bvor (bvshl x ?rot_d) (bvlshr x (bvsub (_ bv5 5) ?rot_d)))) y))";
+      "(assert (= (let ((?rot_x x) "
+      "(?rot_d (bvurem ((_ zero_extend 2) d) (_ bv5 5)))) "
+      "(bvor (bvshl ?rot_x ?rot_d) "
+      "(bvlshr ?rot_x (bvsub (_ bv5 5) ?rot_d)))) y))";
     REQUIRE(
       get_assert(equal_exprt{
         shift_exprt{
@@ -1333,8 +1338,10 @@ TEST_CASE(
     // read as the unsigned number of the 3 bits of the bit-field
     const unsignedbv_typet u5{5};
     const std::string expected =
-      "(assert (= (let ((?rot_d (bvurem ((_ zero_extend 2) d) (_ bv5 5)))) "
-      "(bvor (bvlshr x ?rot_d) (bvshl x (bvsub (_ bv5 5) ?rot_d)))) y))";
+      "(assert (= (let ((?rot_x x) "
+      "(?rot_d (bvurem ((_ zero_extend 2) d) (_ bv5 5)))) "
+      "(bvor (bvlshr ?rot_x ?rot_d) "
+      "(bvshl ?rot_x (bvsub (_ bv5 5) ?rot_d)))) y))";
     REQUIRE(
       get_assert(equal_exprt{
         shift_exprt{
