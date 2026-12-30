@@ -11,7 +11,6 @@ class smt_commandt;
 #include <solvers/smt2_incremental/ast/smt_responses.h>
 
 #include <memory>
-#include <sstream>
 #include <string>
 
 class smt_base_solver_processt
@@ -61,8 +60,9 @@ protected:
   std::unique_ptr<std::ostream> out_stream;
   /// The raw solver sub process.
   piped_processt process;
-  /// For buffering / combining communications from the solver to cbmc.
-  std::stringstream response_stream;
+  /// Output of the solver that has been received but is not part of a
+  /// response returned by `receive_response` yet.
+  std::string received_text;
   /// For debug printing.
   messaget log;
 };
