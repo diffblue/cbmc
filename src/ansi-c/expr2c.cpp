@@ -1783,7 +1783,7 @@ build_sizeof_expr(const constant_exprt &expr, const namespacet &ns)
 
   const unsignedbv_typet t(size_type());
   DATA_INVARIANT(
-    address_bits(*val + 1) <= t.get_width(),
+    bits_to_represent(*val) <= t.get_width(),
     "sizeof value does not fit size_type");
 
   mp_integer remainder = 0;

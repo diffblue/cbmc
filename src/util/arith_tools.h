@@ -195,8 +195,22 @@ from_integer(const named_mp_integert<Tag> &int_value, const typet &type)
   return from_integer(int_value.get(), type);
 }
 
-// ceil(log2(size))
+/// Number of bits needed to address \p size distinct values, that is, to
+/// hold every value from 0 to size - 1 as an unsigned bit-vector. This is
+/// ceil(log2(size)), but at least 1. It does not suffice to hold the value
+/// \p size itself when \p size is a power of two; use bits_to_represent for
+/// that.
+/// \param size: the number of distinct values
+/// \return The number of bits
 std::size_t address_bits(const mp_integer &size);
+
+/// Number of bits an unsigned bit-vector needs to hold the value \p n: the
+/// least w >= 1 such that n < 2^w. This is address_bits(n + 1), which
+/// exceeds address_bits(n) when \p n is a power of two. A signed bit-vector
+/// that holds \p n needs one more bit.
+/// \param n: a non-negative value
+/// \return The number of bits
+std::size_t bits_to_represent(const mp_integer &n);
 
 mp_integer power(const mp_integer &base, const mp_integer &exponent);
 
