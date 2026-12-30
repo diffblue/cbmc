@@ -13,6 +13,10 @@ interprocess communication with any binary:
   the `piped_processt` object is called.
   * This will occur automatically when the `piped_processt` goes out of scope if
     it's locally scoped.
+  * Except on Windows, the destructor waits for the child process to terminate
+    and reaps it, so that no zombie process remains. If the child process has
+    not terminated after about one second, for example because it ignores
+    SIGTERM, the destructor kills it with SIGKILL.
   * Except on Windows, the child process is registered with `register_child`
     (`src/util/signal_catcher.h`), so that the SIGTERM handler that the tools
     install forwards SIGTERM to it. On Linux, the child process also receives

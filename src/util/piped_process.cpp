@@ -81,6 +81,8 @@
 #  include <tchar.h>   // library for _tcscpy function
 #  include <windows.h>
 #else
+#  include <sys/wait.h> // library for waitpid function
+
 #  include <fcntl.h>  // library for fcntl function
 #  include <poll.h>   // library for poll function
 #  include <signal.h> // library for kill function
@@ -96,7 +98,9 @@
 #include "piped_process.h"
 #include "signal_catcher.h"
 
+#include <algorithm>
 #include <cerrno>
+#include <chrono>
 #include <cstring> // library for strerror function (on linux)
 #include <vector>
 
@@ -120,6 +124,35 @@ static void write_all(int fd, const char *data, std::size_t size)
       return;
     data += written;
     size -= static_cast<std::size_t>(written);
+  }
+}
+
+/// Wait for child process \p pid, which has been sent SIGTERM, to terminate,
+/// and reap it, so that it does not remain a zombie process until this
+/// process terminates. Send SIGKILL if it has not terminated after about one
+/// second, as it may ignore SIGTERM or not terminate when handling it.
+static void reap_child(pid_t pid)
+{
+  // A process normally terminates within milliseconds of receiving SIGTERM:
+  // poll with delays that start at 0.1 milliseconds and double up to 0.1
+  // seconds.
+  const auto deadline =
+    std::chrono::steady_clock::now() + std::chrono::seconds{1};
+  useconds_t delay = 100;
+  while(std::chrono::steady_clock::now() < deadline)
+  {
+    const pid_t result = waitpid(pid, nullptr, WNOHANG);
+    if(result == pid)
+      return;
+    // ECHILD: the child was reaped already, e.g., because SIGCHLD is ignored
+    if(result == -1 && errno != EINTR)
+      return;
+    usleep(delay);
+    delay = std::min<useconds_t>(2 * delay, 100000);
+  }
+  kill(pid, SIGKILL);
+  while(waitpid(pid, nullptr, 0) == -1 && errno == EINTR)
+  {
   }
 }
 #endif
@@ -400,7 +433,10 @@ piped_processt::~piped_processt()
   close(pipe_output[0]);
   // Send signal to the child process to terminate
   kill(child_process_id, SIGTERM);
+  // Stop forwarding signals to the child before reaping it: once it has been
+  // reaped, its process id may be reused by an unrelated process.
   unregister_child(child_process_id);
+  reap_child(child_process_id);
 #  endif
 }
 

@@ -8,9 +8,17 @@
 #include <testing-utils/message.h>
 #include <testing-utils/use_catch.h>
 
-#ifdef _WIN32
 // Used for testing destructor/timing
 #include <chrono>
+
+#ifndef _WIN32
+#  include <util/string2int.h>
+
+#  include <sys/wait.h>
+
+#  include <cerrno>
+#  include <csignal>
+#  include <optional>
 #endif
 
 TEST_CASE(
@@ -316,3 +324,54 @@ TEST_CASE(
   REQUIRE(
     process.send("(exit)\n") == piped_processt::send_responset::SUCCEEDED);
 }
+
+#ifndef _WIN32
+/// Receive the first line of output of \p process, which must be the process
+/// id of the sub process.
+/// \return the process id, or an empty optional if the output is not a number
+static std::optional<int> receive_process_id(piped_processt &process)
+{
+  std::string output = process.wait_receive();
+  for(int i = 0; i < 100 && output.find('\n') == std::string::npos; ++i)
+  {
+    process.can_receive(100);
+    output += process.receive();
+  }
+  return string2optional_int(strip_string(output));
+}
+
+TEST_CASE(
+  "The destructor of piped_processt reaps the sub process",
+  "[core][util][piped_process]")
+{
+  // The sub process terminates when it receives SIGTERM, or ignores SIGTERM.
+  const std::string script = GENERATE(
+    std::string{"echo $$; exec sleep 30"},
+    std::string{"trap '' TERM; echo $$; exec sleep 30"});
+
+  std::optional<int> sub_process_id;
+  const auto start = std::chrono::steady_clock::now();
+  {
+    piped_processt process{{"/bin/sh", "-c", script}, null_message_handler};
+    sub_process_id = receive_process_id(process);
+  }
+  const auto duration = std::chrono::steady_clock::now() - start;
+
+  REQUIRE(sub_process_id.has_value());
+  REQUIRE(*sub_process_id > 0);
+  // waitpid fails with ECHILD as the destructor has reaped the sub process;
+  // it returns 0 for a sub process that is still running, and the process id
+  // of a zombie process.
+  const pid_t result = waitpid(*sub_process_id, nullptr, WNOHANG);
+  const int error = errno;
+  if(result != -1)
+  {
+    kill(*sub_process_id, SIGKILL);
+    waitpid(*sub_process_id, nullptr, 0);
+  }
+  REQUIRE(result == -1);
+  REQUIRE(error == ECHILD);
+  // The destructor did not wait for the sub process to finish sleeping.
+  REQUIRE(duration < std::chrono::seconds{10});
+}
+#endif
