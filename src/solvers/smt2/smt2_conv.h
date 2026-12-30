@@ -115,6 +115,22 @@ public:
     std::optional<std::size_t> distance_width,
     std::size_t operand_width);
 
+  /// The index that SMT-LIB's rotate_left or rotate_right is given for a
+  /// rotate by a constant distance (see shift_exprt): the distance modulo the
+  /// operand's width, where a negative bit-vector distance is read as its bit
+  /// pattern at the distance's width, and a negative integer or natural one
+  /// gives its remainder from 0 to the width minus 1.
+  /// \param distance: the value of the constant distance
+  /// \param distance_width: the width of a bit-vector distance; no value for
+  ///   an integer or natural distance
+  /// \param operand_width: the width of the rotated operand
+  /// \return a number from 0 to \p operand_width minus 1; 0 if
+  ///   \p operand_width is 0
+  static mp_integer constant_rotate_distance(
+    const mp_integer &distance,
+    std::optional<std::size_t> distance_width,
+    std::size_t operand_width);
+
   void set_converter(irep_idt id, std::function<void(const exprt &)> converter)
   {
     converters[id] = std::move(converter);

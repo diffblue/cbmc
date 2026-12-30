@@ -1860,11 +1860,20 @@ void smt2_convt::convert_expr(const exprt &expr)
 
       out << ' ';
 
-      auto distance_int_op = numeric_cast<bitst>(shift_expr.distance());
+      const auto distance_int_op =
+        numeric_cast<mp_integer>(shift_expr.distance());
 
       if(distance_int_op.has_value())
       {
-        out << distance_int_op.value();
+        // The index is reduced modulo the width (see shift_exprt); solvers
+        // reject or misread indices of 2^32 and more.
+        const typet &distance_type = shift_expr.distance().type();
+        out << constant_rotate_distance(
+          *distance_int_op,
+          distance_type.id() == ID_integer || distance_type.id() == ID_natural
+            ? std::optional<std::size_t>{}
+            : boolbv_width(distance_type),
+          boolbv_width(type));
       }
       else
         UNEXPECTEDCASE(
@@ -4150,6 +4159,35 @@ mp_integer smt2_convt::constant_shift_distance(
   }
 
   return std::min(value, mp_integer{operand_width});
+}
+
+mp_integer smt2_convt::constant_rotate_distance(
+  const mp_integer &distance,
+  const std::optional<std::size_t> distance_width,
+  const std::size_t operand_width)
+{
+  if(operand_width == 0)
+    return 0;
+
+  mp_integer value = distance;
+
+  // the bit pattern of a negative bit-vector distance, read as an unsigned
+  // number
+  if(value < 0 && distance_width.has_value())
+  {
+    const mp_integer modulus = power(2, *distance_width);
+    value %= modulus;
+    if(value < 0)
+      value += modulus;
+  }
+
+  // the remainder from 0 to the width minus 1, also for a negative integer
+  const mp_integer width{operand_width};
+  value %= width;
+  if(value < 0)
+    value += width;
+
+  return value;
 }
 
 void smt2_convt::convert_shift(const shift_exprt &shift_expr)

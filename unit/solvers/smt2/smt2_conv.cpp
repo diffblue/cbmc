@@ -492,6 +492,78 @@ TEST_CASE("smt2_convt::constant_shift_distance", "[core][solvers][smt2]")
   }
 }
 
+TEST_CASE("smt2_convt rotate by a constant distance", "[core][solvers][smt2]")
+{
+  // The index is the distance modulo the width (see shift_exprt).
+  const unsignedbv_typet u8{8};
+  const unsignedbv_typet u64{64};
+  const integer_typet integer;
+  const symbol_exprt x8{"x", u8};
+  const symbol_exprt y8{"y", u8};
+
+  SECTION("distances of at least the width")
+  {
+    REQUIRE(
+      get_assert(equal_exprt{
+        shift_exprt{x8, ID_rol, from_integer(power(2, 32) + 1, u64)}, y8}) ==
+      "(assert (= ((_ rotate_left 1) x) y))");
+    REQUIRE(
+      get_assert(equal_exprt{
+        shift_exprt{x8, ID_ror, from_integer(power(2, 65) + 3, integer)},
+        y8}) == "(assert (= ((_ rotate_right 3) x) y))");
+  }
+
+  SECTION("negative distances")
+  {
+    // -3 as an 8-bit pattern is 253, which is 5 modulo 8
+    REQUIRE(
+      get_assert(equal_exprt{
+        shift_exprt{x8, ID_ror, from_integer(-3, signedbv_typet{8})}, y8}) ==
+      "(assert (= ((_ rotate_right 5) x) y))");
+    // the integer -1 is 7 modulo 8
+    REQUIRE(
+      get_assert(
+        equal_exprt{shift_exprt{x8, ID_rol, from_integer(-1, integer)}, y8}) ==
+      "(assert (= ((_ rotate_left 7) x) y))");
+  }
+}
+
+TEST_CASE("smt2_convt::constant_rotate_distance", "[core][solvers][smt2]")
+{
+  const std::optional<std::size_t> unbounded;
+
+  SECTION("the distance modulo the width")
+  {
+    REQUIRE(smt2_convt::constant_rotate_distance(3, 64, 8) == 3);
+    REQUIRE(smt2_convt::constant_rotate_distance(8, 64, 8) == 0);
+    REQUIRE(
+      smt2_convt::constant_rotate_distance(power(2, 64) - 1, 64, 64) == 63);
+    REQUIRE(
+      smt2_convt::constant_rotate_distance(power(2, 65), unbounded, 7) == 4);
+  }
+
+  SECTION("a negative bit-vector distance is read as its bit pattern")
+  {
+    // 2^8 - 1 = 255 is 0 modulo 3
+    REQUIRE(smt2_convt::constant_rotate_distance(-1, 8, 3) == 0);
+    // 2^32 - 3 is 29 modulo 32
+    REQUIRE(smt2_convt::constant_rotate_distance(-3, 32, 32) == 29);
+  }
+
+  SECTION("a negative integer distance gives its remainder")
+  {
+    REQUIRE(smt2_convt::constant_rotate_distance(-1, unbounded, 3) == 2);
+    REQUIRE(smt2_convt::constant_rotate_distance(-1, unbounded, 8) == 7);
+    REQUIRE(
+      smt2_convt::constant_rotate_distance(-power(2, 32), unbounded, 3) == 2);
+  }
+
+  SECTION("an operand of width 0")
+  {
+    REQUIRE(smt2_convt::constant_rotate_distance(5, unbounded, 0) == 0);
+  }
+}
+
 TEST_CASE("smt2_convt unsupported shifts", "[core][solvers][smt2]")
 {
   const cbmc_invariants_should_throwt invariants_throw;
