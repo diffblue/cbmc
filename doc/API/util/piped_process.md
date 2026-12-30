@@ -19,8 +19,13 @@ interprocess communication with any binary:
     SIGTERM, the destructor kills it with SIGKILL.
   * Except on Windows, the child process is registered with `register_child`
     (`src/util/signal_catcher.h`), so that the SIGTERM handler that the tools
-    install forwards SIGTERM to it. On Linux, the child process also receives
-    SIGTERM when its parent terminates (`PR_SET_PDEATHSIG`).
+    install forwards SIGTERM to it.
+  * On Linux and FreeBSD, the child process also receives SIGTERM when its
+    parent terminates, even if the parent is killed by SIGKILL
+    (`prctl(PR_SET_PDEATHSIG)` and `procctl(PROC_PDEATHSIG_CTL)`). Other
+    systems, for example macOS, have no such mechanism: a child process whose
+    parent was killed by SIGKILL keeps running until it reads the end of its
+    input, which a solver only does once it has finished its current command.
 * Use `send()` to send a string message to the child process' input.
   * This returns a `send_responset`, an enum that shows whether the
     sending of the message through the pipe succeeded or failed.

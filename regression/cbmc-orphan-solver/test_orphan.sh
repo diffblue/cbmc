@@ -1,7 +1,8 @@
 #!/bin/sh
 # Test that solver child processes are terminated when CBMC is killed by
-# SIGKILL or SIGTERM. With SIGKILL, this is Linux-specific (relies on
-# PR_SET_PDEATHSIG). With SIGTERM, CBMC must itself be terminated by SIGTERM
+# SIGKILL or SIGTERM. With SIGKILL, this relies on the parent death signal
+# (PR_SET_PDEATHSIG on Linux, PROC_PDEATHSIG_CTL on FreeBSD; other systems have
+# none). With SIGTERM, CBMC must itself be terminated by SIGTERM
 # (exit status 143 in the shell), not exit from its signal handler.
 # Usage: test_orphan.sh <path to cbmc> KILL|TERM, in the directory of the test.
 

@@ -81,8 +81,10 @@ ifndef WITH_MEMORY_ANALYZER
   endif
 endif
 
-# The tests in cbmc-orphan-solver rely on PR_SET_PDEATHSIG, which only Linux
-# has; CMakeLists.txt adds them on Linux only as well.
+# The tests in cbmc-orphan-solver rely on the parent death signal that
+# piped_processt requests on Linux (PR_SET_PDEATHSIG) and FreeBSD
+# (PROC_PDEATHSIG_CTL). They have only been run on Linux; CMakeLists.txt adds
+# them on Linux only as well.
 ifneq ($(OS),Windows_NT)
   ifeq ($(shell sh -c 'uname 2>/dev/null'),Linux)
     DIRS += cbmc-orphan-solver

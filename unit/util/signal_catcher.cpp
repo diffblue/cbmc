@@ -7,8 +7,10 @@ Author: Michael Tautschnig
 \*******************************************************************/
 
 /// \file
-/// Unit tests for the SIGTERM handler. Each test forks the processes that
-/// receive signals, so that the unit test process itself is not terminated.
+/// Unit tests for the SIGTERM handler, and for the termination of the sub
+/// process of a piped_processt when its parent is terminated. Each test forks
+/// the processes that receive signals, so that the unit test process itself is
+/// not terminated.
 
 #include <util/signal_catcher.h>
 
@@ -164,10 +166,10 @@ static bool process_is_running(pid_t pid)
 #  endif
 }
 
-TEST_CASE(
-  "The sub process of a piped_processt is terminated when the process that "
-  "created it receives SIGTERM",
-  "[core][util][signal_catcher][piped_process]")
+/// Fork a process that starts a sub process with piped_processt and is then
+/// terminated by signal \p sig, and require that the sub process terminates
+/// as well.
+static void require_sub_process_terminates_with_parent(int sig)
 {
   int report[2];
   REQUIRE(pipe(report) == 0);
@@ -178,7 +180,7 @@ TEST_CASE(
   const pid_t parent = fork();
   if(parent == 0)
   {
-    // Start a sub process, report its process id, and receive SIGTERM.
+    // Start a sub process, report its process id, and receive the signal.
     close(report[0]);
     alarm(30);
     try
@@ -197,7 +199,7 @@ TEST_CASE(
         static_cast<ssize_t>(output.size()))
       {
         close(report[1]);
-        raise(SIGTERM);
+        raise(sig);
       }
     }
     catch(...)
@@ -230,10 +232,31 @@ TEST_CASE(
   }
 
   REQUIRE(parent != -1);
-  REQUIRE(terminated_by(parent_status, SIGTERM));
+  REQUIRE(terminated_by(parent_status, sig));
   REQUIRE(sub_process_id.has_value());
-  // signal_catcher forwards SIGTERM to the sub process; on Linux, its
-  // PR_SET_PDEATHSIG setting also terminates it
   REQUIRE(sub_process_terminated);
 }
+
+TEST_CASE(
+  "The sub process of a piped_processt is terminated when the process that "
+  "created it receives SIGTERM",
+  "[core][util][signal_catcher][piped_process]")
+{
+  // signal_catcher forwards SIGTERM to the sub process; on Linux and FreeBSD,
+  // the parent death signal also terminates it
+  require_sub_process_terminates_with_parent(SIGTERM);
+}
+
+#  if defined(__linux__) || defined(__FreeBSD__)
+TEST_CASE(
+  "The sub process of a piped_processt is terminated when the process that "
+  "created it is killed by SIGKILL",
+  "[core][util][piped_process]")
+{
+  // The sub process is sent SIGTERM when its parent terminates: by
+  // PR_SET_PDEATHSIG on Linux and PROC_PDEATHSIG_CTL on FreeBSD. Other systems
+  // have no such mechanism.
+  require_sub_process_terminates_with_parent(SIGKILL);
+}
+#  endif
 #endif

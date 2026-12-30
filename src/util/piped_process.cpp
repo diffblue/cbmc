@@ -89,6 +89,14 @@
 #  include <unistd.h> // library for read/write/sleep/etc. functions
 #  ifdef __linux__
 #    include <sys/prctl.h> // library for prctl function
+#  elif defined(__FreeBSD__)
+#    include <sys/procctl.h> // library for procctl function
+#  endif
+// Linux and FreeBSD can send a signal to a process when its parent process
+// terminates. FreeBSD has PROC_PDEATHSIG_CTL since version 11.2.
+#  if defined(__linux__) ||                                                    \
+    (defined(__FreeBSD__) && defined(PROC_PDEATHSIG_CTL))
+#    define HAVE_PARENT_DEATH_SIGNAL
 #  endif
 #endif
 
@@ -322,7 +330,7 @@ piped_processt::piped_processt(
   args[commandvec.size()] = nullptr;
   const std::string launch_error =
     "Launching " + commandvec[0] + " failed with error: ";
-#  ifdef __linux__
+#  ifdef HAVE_PARENT_DEATH_SIGNAL
   const pid_t parent_process_id = getpid();
 #  endif
 
@@ -344,13 +352,21 @@ piped_processt::piped_processt(
     // signal to the parent's children.
     remove_signal_catcher();
 
-#  ifdef __linux__
+#  ifdef HAVE_PARENT_DEATH_SIGNAL
     // Request the kernel to send SIGTERM to this (child) process
     // when the parent process dies. This prevents orphan processes
-    // (e.g. z3) from persisting after CBMC is killed.
+    // (e.g. z3) from persisting after CBMC is killed, also by SIGKILL. The
+    // setting is kept by execvp, except for set-user-ID and set-group-ID
+    // executables. prctl and procctl are system calls, which are safe to use
+    // between fork and execvp.
+#    ifdef __linux__
     prctl(PR_SET_PDEATHSIG, SIGTERM);
+#    else
+    int parent_death_signal = SIGTERM;
+    procctl(P_PID, 0, PROC_PDEATHSIG_CTL, &parent_death_signal);
+#    endif
     // Handle the race where the parent died between fork() and
-    // prctl(): if we've been reparented, the parent is already gone.
+    // prctl()/procctl(): if we've been reparented, the parent is already gone.
     // The new parent need not be init (process 1), it may be a subreaper.
     if(getppid() != parent_process_id)
       _exit(1);
