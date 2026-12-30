@@ -480,28 +480,38 @@ bool piped_processt::can_receive(std::optional<std::size_t> wait_time)
 #ifdef _WIN32
   int waited_time = 0;
   DWORD total_bytes_available = 0;
-  while(timeout < 0 || waited_time >= timeout)
+  while(true)
   {
     const LPVOID lpBuffer = nullptr;
     const DWORD nBufferSize = 0;
     const LPDWORD lpBytesRead = nullptr;
     const LPDWORD lpTotalBytesAvail = &total_bytes_available;
     const LPDWORD lpBytesLeftThisMessage = nullptr;
-    PeekNamedPipe(
-      child_std_OUT_Rd,
-      lpBuffer,
-      nBufferSize,
-      lpBytesRead,
-      lpTotalBytesAvail,
-      lpBytesLeftThisMessage);
+    if(!PeekNamedPipe(
+         child_std_OUT_Rd,
+         lpBuffer,
+         nBufferSize,
+         lpBytesRead,
+         lpTotalBytesAvail,
+         lpBytesLeftThisMessage))
+    {
+      // This fails, for example, once the sub process has closed its end of
+      // the pipe: waiting longer would not make any data arrive.
+      break;
+    }
     if(total_bytes_available > 0)
     {
       return true;
     }
+    if(timeout >= 0 && waited_time >= timeout)
+      break;
 // TODO make this define and choice better
 #  define WIN_POLL_WAIT 10
     Sleep(WIN_POLL_WAIT);
-    waited_time += WIN_POLL_WAIT;
+    // Count only for a finite timeout, so that an infinite wait (for a solver
+    // running for weeks) cannot overflow waited_time.
+    if(timeout >= 0)
+      waited_time += WIN_POLL_WAIT;
   }
 #else
   struct pollfd fds // NOLINT
