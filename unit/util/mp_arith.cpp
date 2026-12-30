@@ -60,3 +60,20 @@ TEST_CASE("mp_arith shifts of wide patterns", "[core][util][mp_arith]")
   REQUIRE(logic_left_shift(1, 63, 64) == -power(2, 63));
   REQUIRE(logic_right_shift(-1, 0, 64) == power(2, 64) - 1);
 }
+
+TEST_CASE("mp_arith shifts of zero-width patterns", "[core][util][mp_arith]")
+{
+  // the only 0-bit pattern is 0, whatever the operand and the distance
+  for(const mp_integer &a : {mp_integer(0), mp_integer(1), mp_integer(-1)})
+  {
+    for(const mp_integer &b : {mp_integer(0), mp_integer(3), power(2, 100)})
+    {
+      REQUIRE(arith_left_shift(a, b, 0) == 0);
+      REQUIRE(logic_left_shift(a, b, 0) == 0);
+      REQUIRE(arith_right_shift(a, b, 0) == 0);
+      REQUIRE(logic_right_shift(a, b, 0) == 0);
+      REQUIRE(rotate_right(a, b, 0) == 0);
+      REQUIRE(rotate_left(a, b, 0) == 0);
+    }
+  }
+}

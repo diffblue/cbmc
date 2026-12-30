@@ -291,7 +291,6 @@ mp_integer arith_right_shift(
   std::size_t true_size)
 {
   PRECONDITION(!b.is_negative());
-  PRECONDITION(true_size != 0);
 
   const mp_integer value = to_signed(a, true_size);
 
@@ -334,7 +333,10 @@ mp_integer rotate_right(
   std::size_t true_size)
 {
   PRECONDITION(!b.is_negative());
-  PRECONDITION(true_size != 0);
+
+  // the only 0-bit pattern is 0, and b % 0 is undefined
+  if(true_size == 0)
+    return 0;
 
   const mp_integer value = to_unsigned(a, true_size);
   const mp_integer shift = b % true_size;
@@ -350,7 +352,10 @@ mp_integer rotate_left(
   std::size_t true_size)
 {
   PRECONDITION(!b.is_negative());
-  PRECONDITION(true_size != 0);
+
+  // the only 0-bit pattern is 0, and b % 0 is undefined
+  if(true_size == 0)
+    return 0;
 
   const mp_integer shift = b % true_size;
   return rotate_right(a, true_size - shift, true_size);
