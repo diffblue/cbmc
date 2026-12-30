@@ -85,7 +85,19 @@ exprt convert_string_literal(
       for(const auto &text : texts)
         value += unescape_string(text, narrow_options);
 
-      return string_constantt(value);
+      string_constantt result{value};
+      // C23 6.4.5p6 gives the elements of a u8 string literal type char8_t,
+      // which is unsigned char (7.30), where C11 and C17, and C++ up to
+      // C++17, give them type char. C++20's char8_t is a distinct type,
+      // which the C++ front end does not have.
+      if(
+        prefix == "u8" && !cpp &&
+        config.ansi_c.c_standard >= configt::ansi_ct::c_standardt::C23)
+      {
+        result.type().element_type() = unsigned_char_type();
+      }
+
+      return std::move(result);
     }
 
     // L is wchar_t, u is char16_t, U is char32_t.

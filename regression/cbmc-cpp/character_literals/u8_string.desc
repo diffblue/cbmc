@@ -1,0 +1,11 @@
+CORE
+u8_string.ii
+--cpp17 --c23 --arch x86_64 --os linux
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The C23 type of the elements of u8 string literals, unsigned char, does not
+apply to C++: with --arch x86_64, where char is signed, u8"\xff"[0] is -1.
