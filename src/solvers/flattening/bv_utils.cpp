@@ -928,11 +928,32 @@ bvt bv_utilst::dadda_tree(const std::vector<bvt> &pps)
 // our multiplier that's not using a tree reduction scheme, but aren't uniformly
 // better either.
 
+/// The multipliers form one partial product per bit of one operand that is
+/// not constant false, and add them up one by one.
+/// \return True if, and only if, \p op1 should be that operand: it is
+///   constant and \p op0 is not, or neither is constant and \p op1 has more
+///   bits that are not constant false. Then each partial product only has as
+///   many such bits as the other operand, e.g., a zero-extended one, which
+///   keeps the carry chains of the additions short. Ties keep the order of
+///   the operands.
+static bool partial_products_from_op1(const bvt &op0, const bvt &op1)
+{
+  const bool op0_constant = bv_utilst::is_constant(op0);
+  const bool op1_constant = bv_utilst::is_constant(op1);
+  if(op0_constant != op1_constant)
+    return op1_constant;
+
+  const auto not_false = [](const bvt &bv) {
+    return bv.size() - std::count(bv.begin(), bv.end(), const_literal(false));
+  };
+  return not_false(op1) > not_false(op0);
+}
+
 bvt bv_utilst::unsigned_multiplier(const bvt &_op0, const bvt &_op1)
 {
   bvt op0=_op0, op1=_op1;
 
-  if(is_constant(op1))
+  if(partial_products_from_op1(op0, op1))
     std::swap(op0, op1);
 
   // With a constant operand, there is one partial product per one bit of the
@@ -995,7 +1016,7 @@ bvt bv_utilst::unsigned_multiplier_no_overflow(
 
   PRECONDITION(_op0.size() == _op1.size());
 
-  if(is_constant(_op1))
+  if(partial_products_from_op1(_op0, _op1))
     _op0.swap(_op1);
 
   bvt product;
