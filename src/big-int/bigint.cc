@@ -522,18 +522,21 @@ BigInt::scan_on (char const *s, onedig_t b)
       // Convert digit. Use 0..9A..Z for singles up to 36. Ignoring case.
       c = toupper (c);
       onedig_t dig;
+      // Stop at the first character that is no digit, and normalise the
+      // value: returning without adjust() left a zero that compared unequal
+      // to 0 after scanning, e.g., "0x" or "-0;".
       if (c < '0')
-	return s;
+        break;
       else if (c <= '9')
 	dig = c - '0';
       else if (c < 'A')
-	return s;
+        break;
       else if (c <= 'Z')
 	dig = c - 'A' + 10;
       else
-	return s;
+        break;
       if (dig >= b)
-	return s;
+        break;
       // Multiply this by single and add digit.
       onedig_t r = digit_mul (digit, length, b);
       if(r)

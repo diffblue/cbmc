@@ -109,6 +109,27 @@ TEST_CASE("arbitrary precision integers", "[core][big-int][bigint]")
     REQUIRE(to_string(i) == "1");
   }
 
+  // BigInt::scan used to return without normalising the value when it
+  // stopped at a character that is no digit in the base. Scanning a zero
+  // then yielded a digit string of length one, which compared unequal to 0.
+  SECTION("scanning up to a character that is no digit")
+  {
+    BigInt x;
+    const char *const s = "0g";
+    REQUIRE(x.scan(s, 16) == s + 1);
+    REQUIRE(x.is_zero());
+    REQUIRE(x == 0);
+    REQUIRE(to_string(x) == "0");
+
+    const BigInt y{"-0;"};
+    REQUIRE(y.is_zero());
+    REQUIRE(y.is_positive());
+    REQUIRE(y == 0);
+
+    const BigInt z{"-0012x"};
+    REQUIRE(z == -12);
+  }
+
   // =====================================================================
   // Compound assignment with an operand equal to the left-hand side.
   // =====================================================================
