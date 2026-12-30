@@ -90,6 +90,20 @@ TEST_CASE("floating-point types to C", "[core][ansi-c][expr2c]")
     CPROVER_PREFIX "floatbv[28][20] x;");
 }
 
+TEST_CASE("wide character types to C", "[core][ansi-c][expr2c]")
+{
+  config.ansi_c.mode = configt::ansi_ct::flavourt::GCC;
+  config.ansi_c.set_arch_spec_x86_64();
+  // the types of wide string literals are typedef names of <stddef.h> and
+  // <uchar.h>, which need not be included: write the underlying types
+  CHECK(type2c(wchar_t_type(), empty_namespace) == "int");
+  CHECK(type2c(char16_t_type(), empty_namespace) == "unsigned short int");
+  CHECK(
+    type2c(
+      array_typet{char32_t_type(), from_integer(3, c_index_type())},
+      empty_namespace) == "unsigned int [3l]");
+}
+
 /// An array of constants of type \p element_type with the values \p values
 /// that is marked as the result of a string literal.
 static array_exprt

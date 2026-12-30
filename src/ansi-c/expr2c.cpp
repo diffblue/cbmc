@@ -327,10 +327,17 @@ std::string expr2ct::convert_rec(
       else
         return q+"unsigned char"+d;
     }
-    else if(c_type!=ID_wchar_t && !c_type_str.empty())
-      return q+c_type_str+d;
+    else if(
+      c_type != ID_wchar_t && c_type != ID_char16_t && c_type != ID_char32_t &&
+      !c_type_str.empty())
+    {
+      return q + c_type_str + d;
+    }
 
-    // There is also wchar_t among the above, but this isn't a C type.
+    // wchar_t, char16_t and char32_t are not C types, but typedef names
+    // declared by headers such as <stddef.h> and <uchar.h>. Wide character
+    // and string literals have these types also where no header has been
+    // included, so we write the underlying integer type.
 
     const std::size_t width = to_bitvector_type(src).get_width();
 

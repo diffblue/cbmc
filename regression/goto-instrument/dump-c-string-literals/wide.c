@@ -49,5 +49,17 @@ int main()
   assert(UTF32[1] == 'f');
   assert(UTF32[2] == 0x1f600);
   assert(UTF32[3] == 0);
+
+  // The element types char16_t and char32_t are typedef names of <uchar.h>,
+  // which this file does not include: the dump must not use these names in
+  // sizeof, casts or declarations.
+  __typeof__(UTF16[0]) c16 = (__typeof__(UTF16[0]))UTF32[2];
+  __typeof__(UTF32[0]) *p32 = UTF32;
+  assert(sizeof(UTF16) == 7 * 2);
+  assert(sizeof(UTF32) == 4 * 4);
+  assert(sizeof(c16) == 2);
+  assert(sizeof(*p32) == 4);
+  assert(c16 == 0xf600);
+  assert(p32 != 0);
   return 0;
 }
