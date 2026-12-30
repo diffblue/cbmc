@@ -1923,6 +1923,46 @@ exprt lower_address_of_array_index(exprt expr)
   return expr;
 }
 
+/// Replaces the distance of a shift by a constant of type integer or natural
+/// with an unsigned bit-vector constant of the operand's width, as integers
+/// have no SMT sort here. Following shift_exprt, a negative integer distance
+/// counts as at least the width, and every distance of at least the width
+/// shifts by the width.
+/// \param expr: the expression whose shifts are lowered
+/// \return \p expr with the distances of such shifts replaced
+static exprt lower_shift_by_constant_integer(exprt expr)
+{
+  expr.visit_pre(
+    [](exprt &expr)
+    {
+      if(
+        !can_cast_expr<shl_exprt>(expr) && !can_cast_expr<lshr_exprt>(expr) &&
+        !can_cast_expr<ashr_exprt>(expr))
+      {
+        return;
+      }
+      shift_exprt &shift = to_shift_expr(expr);
+      const irep_idt &distance_type_id = shift.distance().type().id();
+      if(
+        (distance_type_id != ID_integer && distance_type_id != ID_natural) ||
+        !shift.distance().is_constant())
+      {
+        return;
+      }
+      const auto operand_type =
+        type_try_dynamic_cast<bitvector_typet>(shift.op().type());
+      if(!operand_type || operand_type->get_width() == 0)
+        return;
+      const mp_integer width{operand_type->get_width()};
+      const mp_integer distance =
+        numeric_cast_v<mp_integer>(to_constant_expr(shift.distance()));
+      shift.distance() = from_integer(
+        distance < 0 || distance > width ? width : distance,
+        unsignedbv_typet{operand_type->get_width()});
+    });
+  return expr;
+}
+
 /// Post order traversal where the children of a node are only visited if
 /// applying the \p filter function to that node returns true. Note that this
 /// function is based on the `visit_post_template` function.
@@ -1981,7 +2021,8 @@ smt_termt convert_expr_to_smt(
   const auto end_conversion = at_scope_exit([&]() { in_conversion = false; });
 #endif
   sub_expression_mapt sub_expression_map;
-  const auto lowered_expr = lower_address_of_array_index(expr);
+  const auto lowered_expr =
+    lower_shift_by_constant_integer(lower_address_of_array_index(expr));
   filtered_visit_post(
     lowered_expr,
     [](const exprt &expr) {

@@ -6,6 +6,7 @@
 #include <util/c_types.h>
 #include <util/config.h>
 #include <util/constructor_of.h>
+#include <util/mathematical_types.h>
 #include <util/pointer_predicates.h>
 #include <util/std_expr.h>
 
@@ -1223,6 +1224,45 @@ TEST_CASE(
         CHECK(test.convert(input) == expected_result);
       }
     }
+  }
+}
+
+TEST_CASE(
+  "expr to smt conversion for shifts by constant integer distances.",
+  "[core][smt2_incremental]")
+{
+  // A negative integer distance counts as at least the width, and every
+  // distance of at least the width shifts by the width (see shift_exprt).
+  auto test = expr_to_smt_conversion_test_environmentt::make(test_archt::i386);
+  const symbol_exprt foo{"foo", unsignedbv_typet{8}};
+  const smt_termt foo_term =
+    smt_identifier_termt{"foo", smt_bit_vector_sortt{8}};
+  const auto width_term = smt_bit_vector_constant_termt{8, 8};
+  SECTION("A negative integer distance")
+  {
+    REQUIRE(
+      test.convert(shl_exprt{foo, from_integer(-3, integer_typet{})}) ==
+      smt_bit_vector_theoryt::shift_left(foo_term, width_term));
+    REQUIRE(
+      test.convert(ashr_exprt{foo, from_integer(-1, integer_typet{})}) ==
+      smt_bit_vector_theoryt::arithmetic_shift_right(foo_term, width_term));
+  }
+  SECTION("An integer distance of at least the width")
+  {
+    REQUIRE(
+      test.convert(lshr_exprt{foo, from_integer(300, integer_typet{})}) ==
+      smt_bit_vector_theoryt::logical_shift_right(foo_term, width_term));
+  }
+  SECTION("Integer and natural distances below the width")
+  {
+    REQUIRE(
+      test.convert(shl_exprt{foo, from_integer(3, integer_typet{})}) ==
+      smt_bit_vector_theoryt::shift_left(
+        foo_term, smt_bit_vector_constant_termt{3, 8}));
+    REQUIRE(
+      test.convert(lshr_exprt{foo, from_integer(2, natural_typet{})}) ==
+      smt_bit_vector_theoryt::logical_shift_right(
+        foo_term, smt_bit_vector_constant_termt{2, 8}));
   }
 }
 
