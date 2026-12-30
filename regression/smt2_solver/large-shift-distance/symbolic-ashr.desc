@@ -1,0 +1,13 @@
+CORE
+symbolic-ashr.smt2
+
+^unsat$
+^EXIT=0$
+^SIGNAL=0$
+--
+^sat$
+^\(error
+--
+An arithmetic shift by a symbolic distance whose only set bit is bit 64
+fills all bits with the sign bit. The two bounds keep the distance
+symbolic, so that the barrel shifter in bv_utilst::shift converts it.
