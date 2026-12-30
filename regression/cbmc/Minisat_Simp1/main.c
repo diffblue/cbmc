@@ -1,5 +1,6 @@
 double fabs(double);
 int isnan(double);
+double __VERIFIER_nondet_double(void);
 
 int main()
 {

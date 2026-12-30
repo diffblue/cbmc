@@ -1,6 +1,8 @@
 #include <assert.h>
 #include <stdlib.h>
 
+size_t __VERIFIER_nondet_size_t(void);
+
 int main()
 {
   int *p = NULL;

@@ -1,5 +1,7 @@
 #include <assert.h>
 
+double __VERIFIER_nondet_double(void);
+
 int main()
 {
 #if 0

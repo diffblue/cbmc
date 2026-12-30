@@ -1,3 +1,5 @@
+float nondet_float(void);
+
 #define MAX_CLIMB_SUM_ERR 10
 #define MAX_CLIMB 1
 

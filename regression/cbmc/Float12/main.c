@@ -1,3 +1,6 @@
+float __VERIFIER_nondet_float(void);
+char __VERIFIER_nondet_char(void);
+
 int main()
 {
   float f = __VERIFIER_nondet_float();

@@ -1,5 +1,7 @@
 #include <assert.h>
 
+long __VERIFIER_nondet_long(void);
+
 void int_test()
 {
   int *p, v = __VERIFIER_nondet_int(), x, x_before;

@@ -1,3 +1,5 @@
+double __VERIFIER_nondet_double(void);
+
 int main()
 {
   double d, q = __VERIFIER_nondet_double(), r;

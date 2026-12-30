@@ -1,6 +1,8 @@
 #include <assert.h>
 #include <math.h>
 
+float __VERIFIER_nondet_float(void);
+
 int main()
 {
   float a = __VERIFIER_nondet_float();
