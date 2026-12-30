@@ -1,0 +1,35 @@
+CORE no-new-smt
+distance-types.json_symtab
+--no-standard-checks
+^\[__CPROVER__start\.1\] line \d+ rol 8-bit by 64-bit: SUCCESS$
+^\[__CPROVER__start\.2\] line \d+ ror 8-bit by signed 64-bit: SUCCESS$
+^\[__CPROVER__start\.3\] line \d+ rol 64-bit by 8-bit: SUCCESS$
+^\[__CPROVER__start\.4\] line \d+ ror 64-bit by signed 8-bit: SUCCESS$
+^\[__CPROVER__start\.5\] line \d+ rol 24-bit by 8-bit: SUCCESS$
+^\[__CPROVER__start\.6\] line \d+ ror 7-bit by 3-bit: SUCCESS$
+^\[__CPROVER__start\.7\] line \d+ rol 3-bit by signed 8-bit: SUCCESS$
+^\[__CPROVER__start\.8\] line \d+ ror 5-bit by signed 8-bit: SUCCESS$
+^\[__CPROVER__start\.9\] line \d+ rol 7-bit by signed 64-bit: SUCCESS$
+^\[__CPROVER__start\.10\] line \d+ rol 24-bit by signed 4-bit: SUCCESS$
+^\[__CPROVER__start\.11\] line \d+ rol 7-bit by 3-bit bit-field: SUCCESS$
+^\[__CPROVER__start\.12\] line \d+ ror 5-bit by signed 3-bit bit-field: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Rotates by non-constant distances that are wider or narrower than the
+operand, of signed and unsigned type and of type c_bit_field, with operands of
+3, 5, 7, 8, 24 and 64 bits. C cannot express these, as the distance of Clang's
+built-ins has the operand's type.
+Each distance is one of two constants, chosen by a non-deterministic Boolean,
+so that it is not constant; the result is compared with rotates by these
+constants modulo the width, reading signed distances as unsigned numbers.
+Assertions 7 to 10 rotate operands whose width is not a power of two by
+negative signed distances, for which this reading and reading the distance as
+a negative number give different remainders (e.g. the 8-bit pattern of -1 is 0
+modulo 3, while -1 is 2 modulo 3). Assertions 11 and 12 rotate by bit-field
+distances, which are read as the unsigned number of the bits of their width:
+the signed 3-bit -1 is 7, which is 2 modulo 5, while -1 is 4 modulo 5. The
+incremental SMT2 back end does not support rotates.
