@@ -173,13 +173,12 @@ static bool is_binary_digit(char c)
   return c == '0' || c == '1';
 }
 
-/// Characters accepted after the `#x` prefix of a hexadecimal literal: the
-/// ASCII digits and letters. This admits more than the hexadecimal digits,
-/// but the tokenizer ends a `#x` numeral at the first other character.
-static bool is_hex_literal_character(char c)
+/// \returns True if \p c is a hexadecimal digit: one of the ASCII digits 0 to
+///   9 or one of the letters a to f or A to F.
+static bool is_hex_digit(char c)
 {
-  return is_decimal_digit(c) || (c >= 'A' && c <= 'Z') ||
-         (c >= 'a' && c <= 'z');
+  return is_decimal_digit(c) || (c >= 'a' && c <= 'f') ||
+         (c >= 'A' && c <= 'F');
 }
 
 /// \returns True if \p text consists of \p prefix followed by one or more
@@ -244,7 +243,7 @@ static std::optional<smt_termt> valid_smt_binary(const std::string &text)
 
 static std::optional<smt_termt> valid_smt_hex(const std::string &text)
 {
-  if(!is_prefixed_digit_sequence(text, "#x", is_hex_literal_character))
+  if(!is_prefixed_digit_sequence(text, "#x", is_hex_digit))
     return {};
   const std::string hex{text.begin() + 2, text.end()};
   // SMT-LIB 2 allows hex characters to be upper or lower case, but they should

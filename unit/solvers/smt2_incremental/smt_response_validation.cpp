@@ -163,6 +163,39 @@ TEST_CASE("smt get-value response validation", "[core][smt2_incremental]")
           smt_identifier_termt{"a", smt_bit_vector_sortt{8}},
           smt_bit_vector_constant_termt{42, 8}}}});
     }
+    SECTION("Letters in hex values")
+    {
+      // The letters a to f and A to F are hexadecimal digits.
+      const response_or_errort<smt_responset> response_letters =
+        validate_smt_response(
+          *smt2irep("((b #xaAbBcCdDeEfF))").parsed_output,
+          table_with_identifiers({{"b", smt_bit_vector_sortt{48}}}));
+      REQUIRE(response_letters.get_if_valid());
+      CHECK(
+        *response_letters.get_if_valid() ==
+        smt_get_value_responset{{smt_get_value_responset::valuation_pairt{
+          smt_identifier_termt{"b", smt_bit_vector_sortt{48}},
+          smt_bit_vector_constant_termt{
+            string2integer("AABBCCDDEEFF", 16), 48}}}});
+      // Other letters are not. The tokenizer ends a `#x` numeral at the first
+      // character which is not a hexadecimal digit, so only a quoted symbol
+      // or a string literal can contain one.
+      for(const std::string value : {"#x1G", "#xg2", "#xFz", "#x0Z"})
+      {
+        for(const std::string &term : {"|" + value + "|", "\"" + value + "\""})
+        {
+          INFO("term: " + term);
+          const response_or_errort<smt_responset> response =
+            validate_smt_response(
+              *smt2irep("((a " + term + "))").parsed_output, identifier_table);
+          REQUIRE(response.get_if_error());
+          CHECK(
+            *response.get_if_error() ==
+            std::vector<std::string>{
+              "Unrecognised SMT term - \"" + value + "\"."});
+        }
+      }
+    }
     SECTION("Array values")
     {
       // Construction of select part of response
