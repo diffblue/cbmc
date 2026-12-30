@@ -1,0 +1,14 @@
+CORE
+main.c
+
+^\[main\.assertion\.1\] line \d+ assertion third->id == 2: SUCCESS$
+^\[main\.assertion\.2\] line \d+ assertion third->id == 3: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+--
+Each write through the pointer is a byte update of the whole array at an
+offset that is not constant, and field sensitivity assigns each field of each
+element of the array. The value that each field is assigned must still be the
+value written, which the assertions check.

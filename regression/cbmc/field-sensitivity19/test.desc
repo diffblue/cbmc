@@ -1,0 +1,22 @@
+CORE
+main.c
+--pointer-check
+^\[main\.assertion\.1\] line \d+ assertion third->ptr == &a \|\| third->ptr == freed: SUCCESS$
+^\[main\.assertion\.2\] line \d+ assertion third->ptr == &a: FAILURE$
+^\[main\.assertion\.3\] line \d+ assertion third->status == 2: SUCCESS$
+^\[main\.assertion\.4\] line \d+ assertion \*records\[1\]\.ptr == 1: SUCCESS$
+^\[main\.assertion\.5\] line \d+ assertion records\[1\]\.length == 7: SUCCESS$
+^\[main\.assertion\.6\] line \d+ assertion records\[1\]\.length == 8: FAILURE$
+^\[main\.pointer_dereference\.\d+\] line \d+ dereference failure: deallocated dynamic object in \*third->ptr: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^\[main\.pointer_dereference\.\d+\] line \d+ dereference failure: deallocated dynamic object in \*\(records \+ .*\)->ptr: FAILURE$
+--
+As field-sensitivity18, but with a pointer member: the fields assigned from
+the symbol that the whole array has just been assigned must keep the pointer
+targets the value set gives them, so that the dereference of the pointer that
+may point to the freed object is flagged and the one that cannot is not. That
+dereference comes last because pointer checks are fatal: properties reachable
+after a failed one are reported as UNKNOWN.
