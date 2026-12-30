@@ -9,6 +9,7 @@ Author: Kiro
 /// \file
 /// Unit tests of unescape_string and unescape_wide_string
 
+#include <util/config.h>
 #include <util/exception_utils.h>
 #include <util/unescape_string.h>
 
@@ -142,6 +143,57 @@ TEST_CASE("Universal character names", "[core][util][unescape_string]")
     REQUIRE(
       wide_unescape_error("\\u{110000}", 32, clang) ==
       "\\u{110000} is not a valid universal character");
+  }
+
+  SECTION("Code points below 0xa0")
+  {
+    // gcc, and clang in C23 and C++11
+    REQUIRE(unescape_string("\\u0041\\U0000009f") == "A\xc2\x9f");
+    REQUIRE(
+      unescape_wide_string("\\u0000\\u{7f}") == std::u32string(U"\0\x7f", 2));
+
+    // clang in C before C23 (C11 6.4.3p2)
+    unescape_optionst c11;
+    c11.reject_universal_characters_below_a0 = true;
+    REQUIRE(
+      unescape_string("\\u0024\\u0040\\u0060\\u00a0", c11) == "$@`\xc2\xa0");
+    REQUIRE(
+      unescape_error("\\u0041", c11) ==
+      "character 'A' cannot be specified by a universal character name");
+    REQUIRE(
+      unescape_error("\\u{20}", c11) ==
+      "character ' ' cannot be specified by a universal character name");
+    REQUIRE(
+      unescape_error("\\u0000", c11) ==
+      "universal character name refers to a control character");
+    REQUIRE(
+      unescape_error("\\U0000007f", c11) ==
+      "universal character name refers to a control character");
+    REQUIRE(
+      wide_unescape_error("\\u009f", 32, c11) ==
+      "universal character name refers to a control character");
+  }
+
+  SECTION("Options of the language flavours and standards")
+  {
+    const configt::ansi_ct saved = config.ansi_c;
+    const auto below_a0 = [](bool cpp)
+    {
+      return unescape_optionst::from_config(cpp)
+        .reject_universal_characters_below_a0;
+    };
+
+    config.ansi_c.mode = configt::ansi_ct::flavourt::CLANG;
+    config.ansi_c.c_standard = configt::ansi_ct::c_standardt::C17;
+    REQUIRE(below_a0(false));
+    REQUIRE(!below_a0(true));
+    config.ansi_c.c_standard = configt::ansi_ct::c_standardt::C23;
+    REQUIRE(!below_a0(false));
+    config.ansi_c.mode = configt::ansi_ct::flavourt::GCC;
+    config.ansi_c.c_standard = configt::ansi_ct::c_standardt::C11;
+    REQUIRE(!below_a0(false));
+
+    config.ansi_c = saved;
   }
 }
 

@@ -22,13 +22,14 @@ Author: Daniel Kroening, kroening@kroening.com
 exprt convert_character_literal(
   const std::string &src,
   bool force_integer_type,
+  bool cpp,
   const source_locationt &source_location)
 {
   PRECONDITION(src.size() >= 2);
 
   exprt result;
 
-  const unescape_optionst options = unescape_optionst::from_config();
+  const unescape_optionst options = unescape_optionst::from_config(cpp);
 
   if(src[0]=='L' || src[0]=='u' || src[0]=='U')
   {

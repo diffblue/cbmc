@@ -1,0 +1,11 @@
+CORE
+clang.i
+--arch x86_64 --os macos --c23
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+C23 6.4.3p2 allows universal character names below 0xa0 in literals, and
+clang accepts them with -std=c23.

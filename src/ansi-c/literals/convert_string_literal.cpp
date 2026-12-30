@@ -79,6 +79,7 @@ static std::basic_string<char32_t> convert_one_string_literal(
 
 exprt convert_string_literal(
   const std::string &src,
+  bool cpp,
   const source_locationt &source_location)
 {
   // note that 'src' could be a concatenation of string literals,
@@ -87,7 +88,7 @@ exprt convert_string_literal(
 
   std::basic_string<char32_t> value;
 
-  const unescape_optionst options = unescape_optionst::from_config();
+  const unescape_optionst options = unescape_optionst::from_config(cpp);
 
   char wide=0;
 

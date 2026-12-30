@@ -39,5 +39,10 @@ int main(void)
   __CPROVER_assert("\x{1000000041}"[0] == 'A', "\\x{1000000041}");
   __CPROVER_assert("\o{501}"[0] == 'A', "\\o{501}");
   __CPROVER_assert(L"\o{40000000101}"[0] == 0101, "\\o{40000000101}");
+
+  // gcc accepts universal character names below 0xa0 before C23 (with a
+  // pedantic warning; clang rejects them)
+  __CPROVER_assert(sizeof("\u0041") == 2 && "\u0041"[0] == 'A', "\\u0041");
+  __CPROVER_assert(L'\u0000' == 0 && '\U0000009f' == 0xc29f, "\\u0000");
   return 0;
 }

@@ -36,10 +36,20 @@ struct unescape_optionst
   /// warning). All of them reject larger ones.
   bool reject_beyond_unicode = false;
 
+  /// Reject a universal character name below 0xa0 other than `$`, `@` and
+  /// `` ` `` (C11 6.4.3p2), as clang does in C before C23, rather than
+  /// accept it, as gcc does (with a pedantic warning before C23). C23
+  /// 6.4.3p2 and C++11 ([lex.charset]/2) allow such names in literals.
+  /// clang also rejects them in C++98 and C++03, which from_config does not
+  /// follow: CBMC's default C++ standard is C++98 on hosts other than
+  /// Windows, while clang++ defaults to C++17.
+  bool reject_universal_characters_below_a0 = false;
+
+  /// \param cpp: whether the literal is C++ rather than C
   /// \return the options that follow the language flavour
-  ///   config.ansi_c.mode, with gcc's choices for flavours other than clang
-  ///   and Visual Studio
-  static unescape_optionst from_config();
+  ///   config.ansi_c.mode and, in C, the standard config.ansi_c.c_standard,
+  ///   with gcc's choices for flavours other than clang and Visual Studio
+  static unescape_optionst from_config(bool cpp);
 };
 
 /// Replaces the escape sequences in \p src, the text of a C string or
@@ -62,8 +72,9 @@ struct unescape_optionst
 ///   hexadecimal digit follows a `\x`, fewer than four (eight) follow a `\u`
 ///   (`\U`), a delimited escape sequence is empty or lacks its `}`, a
 ///   universal character name is a surrogate or too large, or, depending
-///   on \p options, a value does not fit in a char; also for named
-///   universal characters `\N{...}`, which are not supported
+///   on \p options, a value does not fit in a char or a universal character
+///   name is below 0xa0; also for named universal characters `\N{...}`,
+///   which are not supported
 std::string
 unescape_string(const std::string &src, const unescape_optionst &options = {});
 

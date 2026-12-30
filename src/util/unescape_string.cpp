@@ -19,7 +19,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <climits>
 #include <cstdint>
 
-unescape_optionst unescape_optionst::from_config()
+unescape_optionst unescape_optionst::from_config(bool cpp)
 {
   using flavourt = configt::ansi_ct::flavourt;
   const flavourt mode = config.ansi_c.mode;
@@ -30,6 +30,9 @@ unescape_optionst unescape_optionst::from_config()
   options.reject_out_of_range =
     mode == flavourt::CLANG || mode == flavourt::VISUAL_STUDIO;
   options.reject_beyond_unicode = options.reject_out_of_range;
+  options.reject_universal_characters_below_a0 =
+    mode == flavourt::CLANG && !cpp &&
+    config.ansi_c.c_standard < configt::ansi_ct::c_standardt::C23;
   return options;
 }
 
@@ -153,10 +156,12 @@ static std::uint32_t code_unit(
 /// \return the code point of a universal character name
 /// \param value: the value of the digits of the universal character name
 /// \param text: the universal character name as written
-/// \param options: whether to reject code points above 0x10ffff
+/// \param options: whether to reject code points above 0x10ffff and below
+///   0xa0
 /// \throws invalid_input_exceptiont, with gcc's message, for a surrogate
 ///   (0xd800 to 0xdfff) or a value above 0x7fffffff, or above 0x10ffff if
-///   \p options says so
+///   \p options says so; with clang's messages for a value below 0xa0 other
+///   than `$`, `@` and `` ` `` if \p options says so
 static std::uint32_t universal_character(
   const escape_valuet &value,
   const std::string &text,
@@ -174,6 +179,23 @@ static std::uint32_t universal_character(
   {
     throw invalid_input_exceptiont{
       text + " is not a valid universal character"};
+  }
+
+  // C11 6.4.3p2 also rules out those below 0xa0 other than $, @ and `,
+  // which C23 and C++11 allow in literals
+  if(
+    options.reject_universal_characters_below_a0 && code_point < 0xa0 &&
+    code_point != '$' && code_point != '@' && code_point != '`')
+  {
+    if(code_point < 0x20 || code_point >= 0x7f)
+    {
+      throw invalid_input_exceptiont{
+        "universal character name refers to a control character"};
+    }
+
+    throw invalid_input_exceptiont{
+      "character '" + std::string(1, static_cast<char>(code_point)) +
+      "' cannot be specified by a universal character name"};
   }
 
   return code_point;

@@ -44,5 +44,17 @@ int main(void)
   return sizeof("\N{LATIN SMALL LETTER E WITH ACUTE}");
 #elif defined(SURROGATE_DELIMITED)
   return U'\u{dfff}';
+#elif defined(UCN_BASIC)
+  // gcc: pedantic warning before C23: \u0041 is not a valid universal
+  // character name before C23; clang: error before C23: character 'A' cannot
+  // be specified by a universal character name; both accept it in C23 and
+  // C++11
+  return sizeof(
+    "\u0024\u0040\u0060\u00a0"
+    "\u0041");
+#elif defined(UCN_CONTROL)
+  // clang: error before C23: universal character name refers to a control
+  // character
+  return L'\u{9f}';
 #endif
 }
