@@ -2,10 +2,11 @@ name: Publish CBMC documentation
 on: [push, pull_request]
 
 # Cancel the runs of a pull request that a newer push to it supersedes.
-# Runs on the default branch are never cancelled.
+# Any other run gets a group of its own, so it never waits and is never
+# cancelled.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   # This job takes approximately 3 minutes
