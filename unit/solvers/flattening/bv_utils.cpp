@@ -23,6 +23,7 @@ Author: Daniel Kroening
 #include <testing-utils/use_catch.h>
 
 #include <algorithm>
+#include <vector>
 
 SCENARIO("1-bit signed less-than", "[core][solvers][flattening][bv_utils]")
 {
@@ -239,37 +240,108 @@ SCENARIO(
   }
 }
 
+/// Expected bit of a shift or rotate, computed on mp_integer.
+/// \param x: the value that is shifted or rotated
+/// \param width: the width of \p x
+/// \param s: kind of shift or rotate
+/// \param distance: the shift or rotate distance
+/// \param i: index of the result bit
+/// \return bit \p i of the result
+static bool shifted_bit(
+  const mp_integer &x,
+  const std::size_t width,
+  const bv_utilst::shiftt s,
+  const mp_integer &distance,
+  const std::size_t i)
+{
+  const mp_integer n = i, w = width;
+
+  // the index of the bit of x that ends up at index i, or -1 for 0
+  mp_integer j = -1;
+  switch(s)
+  {
+  case bv_utilst::shiftt::SHIFT_LEFT:
+    j = n - distance;
+    break;
+  case bv_utilst::shiftt::SHIFT_LRIGHT:
+    if(n + distance < w)
+      j = n + distance;
+    break;
+  case bv_utilst::shiftt::SHIFT_ARIGHT:
+    j = std::min(n + distance, w - 1);
+    break;
+  case bv_utilst::shiftt::ROTATE_LEFT:
+    j = (n + w - distance % w) % w;
+    break;
+  case bv_utilst::shiftt::ROTATE_RIGHT:
+    j = (n + distance) % w;
+    break;
+  }
+
+  return j >= 0 && (x / power(2, j)) % 2 == 1;
+}
+
 SCENARIO(
-  "rotates by distances wider than std::size_t",
+  "shifts and rotates by distances wider than std::size_t",
   "[core][solvers][flattening][bv_utils]")
 {
-  // 2^k mod 3 is 1 for even k and 2 for odd k
-  const std::size_t width = 3;
   const std::size_t dist_width = 70;
+  const mp_integer p63 = power(2, 63), p64 = power(2, 64), p65 = power(2, 65);
+  const std::vector<mp_integer> distances = {
+    0,
+    1,
+    2,
+    5,
+    p63,
+    p64,
+    p65,
+    p65 + p64,
+    p64 + 3,
+    power(2, 69),
+    power(2, dist_width) - 1};
 
-  for(const auto s :
-      {bv_utilst::shiftt::ROTATE_LEFT, bv_utilst::shiftt::ROTATE_RIGHT})
+  for(const std::size_t width : {1, 3, 4, 8, 64})
   {
-    for(const std::size_t set_bit : {0, 1, 63, 64, 65, 66, 69})
+    // the top and the bottom bit are set
+    const mp_integer x_value = width == 1 ? 1 : power(2, width - 1) + 1;
+
+    for(const auto s :
+        {bv_utilst::shiftt::SHIFT_LEFT,
+         bv_utilst::shiftt::SHIFT_LRIGHT,
+         bv_utilst::shiftt::SHIFT_ARIGHT,
+         bv_utilst::shiftt::ROTATE_LEFT,
+         bv_utilst::shiftt::ROTATE_RIGHT})
     {
-      satcheckt satcheck(null_message_handler);
-      bv_utilst bv_utils(satcheck);
-      const bvt x = satcheck.new_variables(width);
-      satcheck.l_set_to_true(
-        bv_utils.equal(x, bv_utilst::build_constant(1, width)));
-      const bvt dist = bv_utilst::build_constant(power(2, set_bit), dist_width);
-
-      const bvt result = bv_utils.shift(x, s, dist);
-      REQUIRE(satcheck.prop_solve() == propt::resultt::P_SATISFIABLE);
-
-      const std::size_t amount = set_bit % 2 == 0 ? 1 : 2;
-      const std::size_t one_position = s == bv_utilst::shiftt::ROTATE_LEFT
-                                         ? amount % width
-                                         : (width - amount) % width;
-      REQUIRE(result.size() == width);
-      for(std::size_t i = 0; i < width; ++i)
+      for(const auto &distance : distances)
       {
-        REQUIRE(satcheck.l_get(result[i]).is_true() == (i == one_position));
+        for(const bool symbolic_distance : {false, true})
+        {
+          satcheckt satcheck(null_message_handler);
+          bv_utilst bv_utils(satcheck);
+          const bvt x = satcheck.new_variables(width);
+          satcheck.l_set_to_true(
+            bv_utils.equal(x, bv_utilst::build_constant(x_value, width)));
+
+          const bvt dist_constant =
+            bv_utilst::build_constant(distance, dist_width);
+          bvt dist = dist_constant;
+          if(symbolic_distance)
+          {
+            dist = satcheck.new_variables(dist_width);
+            satcheck.l_set_to_true(bv_utils.equal(dist, dist_constant));
+          }
+
+          const bvt result = bv_utils.shift(x, s, dist);
+          REQUIRE(satcheck.prop_solve() == propt::resultt::P_SATISFIABLE);
+
+          REQUIRE(result.size() == width);
+          for(std::size_t i = 0; i < width; ++i)
+          {
+            REQUIRE(
+              satcheck.l_get(result[i]).is_true() ==
+              shifted_bit(x_value, width, s, distance, i));
+          }
+        }
       }
     }
   }
