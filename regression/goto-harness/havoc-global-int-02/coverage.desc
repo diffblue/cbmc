@@ -1,0 +1,15 @@
+CORE
+main.c
+harness.gb --harness-type initialize-with-memory-snapshot --memory-snapshot ../load-snapshot-json-snapshots/global-int-x-y-snapshot.json --initial-goto-location main:70 --havoc-variables y _ --symex-coverage-report -
+activate-multi-line-match
+<method [^>]*name="generated_entry_function"
+^EXIT=10$
+^SIGNAL=0$
+--
+END_FUNCTION\n[^\n]*\n\s*END_FUNCTION\n
+Invariant check failed
+--
+The harness function has one end (goto_convert makes it), which is in the file
+of its last instruction with a location, and the coverage report attributes
+the harness function to that file. The harness used to end twice, the second
+time without a location, and the report failed an invariant on it.

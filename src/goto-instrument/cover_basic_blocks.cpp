@@ -193,7 +193,10 @@ cover_basic_blocks_javat::cover_basic_blocks_javat(
     if(entry.second)
     {
       block_infos.push_back(it);
-      block_locations.push_back(location);
+      // the end of a function is no instruction of the bytecode: it makes
+      // no goal, even where goto_convert gave it a location with a file
+      block_locations.push_back(
+        it->is_end_function() ? source_locationt::nil() : location);
       block_source_lines.emplace_back(location);
     }
     else

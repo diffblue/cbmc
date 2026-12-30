@@ -1,0 +1,16 @@
+CORE
+main.c
+--enforce-contract f1 _ --symex-coverage-report -
+activate-multi-line-match
+<method [^>]*name="f1"
+<method [^>]*name="__CPROVER_contracts_original_f1"
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+\n\s*// \d+ no location\n\s*END_FUNCTION\n
+Invariant check failed
+--
+The wrapper that --enforce-contract makes for f1 ends at the location of f1,
+and the coverage report attributes it to that file. The end of the wrapper
+used to have no location, and the report failed an invariant on it.

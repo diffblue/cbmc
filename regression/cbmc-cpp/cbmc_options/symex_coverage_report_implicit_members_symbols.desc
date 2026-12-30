@@ -1,0 +1,11 @@
+CORE
+symex_coverage_report_implicit_members.cpp
+--show-symbol-table
+activate-multi-line-match
+\nSymbol\.+: #cpp_dynamic_initialization#\S+\n((?!Symbol\.)[^\n]*\n)*?Location\.+: file [^\n]*symex_coverage_report_implicit_members\.cpp line 15\n
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+The dynamic initialisation of the translation unit is at the first object
+that it initialises (global_a).

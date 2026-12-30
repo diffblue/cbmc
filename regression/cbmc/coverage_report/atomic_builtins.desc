@@ -1,0 +1,19 @@
+CORE gcc-only
+atomic_builtins.c
+--symex-coverage-report -
+^<coverage [^>]* lines-covered="9" lines-valid="9"
+<class [^>]*filename="atomic_builtins.c"
+<method [^>]*name="main"
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+<method [^>]*name="__(atomic|sync)_
+^warning: ignoring
+^Invariant check failed
+--
+The C front end makes one body for each GCC atomic built-in and type, at the
+first call, and all calls share it. The body is in a built-in file, so that
+the report lists only the lines of main (9 of them, each once), rather than
+counting a call's line as hit when only another call runs. The report failed
+an invariant when the end of such a body had no source location.

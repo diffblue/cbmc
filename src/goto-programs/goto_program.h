@@ -19,6 +19,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <limits>
 #include <list>
+#include <optional>
 #include <set>
 #include <string>
 
@@ -848,6 +849,12 @@ public:
 
   /// Does the goto program have an assertion?
   bool has_assertion() const;
+
+  /// Get the source location of the last instruction whose source location
+  /// has a file
+  /// \return that source location, or an empty optional if no instruction
+  ///   of the goto program has a source location with a file
+  std::optional<source_locationt> last_source_location_with_file() const;
 
   typedef std::set<irep_idt> decl_identifierst;
   /// get the variables in decl statements

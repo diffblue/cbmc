@@ -1,0 +1,19 @@
+CORE
+symex_coverage_report_implicit_members.cpp
+--symex-coverage-report -
+<method [^>]*name="A::A\(this\)"
+<method [^>]*name="#cpp_dynamic_initialization#
+<method [^>]*name="B::~B\(this\)"
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^Invariant check failed
+--
+The report attributes each function to the file of the end of its body.
+The end of the dynamic initialisation of the translation unit and of the
+implicit destructor of B has no location of its own: it is in the file of
+the last instruction with a location, or of the function. The report failed
+an invariant on such bodies. It leaves out bodies without any location,
+such as that of the implicit operator= of B.

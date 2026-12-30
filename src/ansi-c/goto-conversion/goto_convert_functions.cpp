@@ -135,6 +135,25 @@ void goto_convert_functionst::add_return(
     goto_programt::make_set_return_value(std::move(rhs), source_location));
 }
 
+/// The location of the end of a function body that has no end location: the
+/// file (with working directory and function) of \p location, without its
+/// line, column or any property. A line would make location coverage
+/// (cover_basic_blockst) add a goal for the end of the body, reported at a
+/// line that need not be executed when the end of the body is.
+/// \param location: the location of an instruction of the body, or of the
+///   function
+/// \return the location of the end of the body
+static source_locationt end_of_body_location(const source_locationt &location)
+{
+  source_locationt end_location;
+  end_location.set_file(location.get_file());
+  if(!location.get_working_directory().empty())
+    end_location.set_working_directory(location.get_working_directory());
+  if(!location.get_function().empty())
+    end_location.set_function(location.get_function());
+  return end_location;
+}
+
 void goto_convert_functionst::convert_function(
   const irep_idt &identifier,
   goto_functionst::goto_functiont &f)
@@ -222,6 +241,33 @@ void goto_convert_functionst::convert_function(
     {
       if(instruction.is_goto() && instruction.get_target()->is_end_function())
         instruction.set_target(a_end);
+    }
+  }
+
+  // A body without an end location (front ends that do not record one, or
+  // symbol tables read from JSON) ends in the file of its last instruction
+  // with a location, so that the end of a function with source locations
+  // has one, too. A body without any located instruction (such as a C++
+  // implicit destructor, which later passes may add checks with locations
+  // to) ends in the file of its function, but only if the function's
+  // location has a line: a method of a Java class compiled without line
+  // numbers has just the file, and neither it nor any instruction of its
+  // body has a position in the source, so the body stays without any
+  // location, as a body made from no source (such as a stub) does.
+  if(end_function->source_location().get_file().empty())
+  {
+    const auto last_location = f.body.last_source_location_with_file();
+    if(last_location.has_value())
+    {
+      end_function->source_location_nonconst() =
+        end_of_body_location(*last_location);
+    }
+    else if(
+      !symbol.location.get_file().empty() &&
+      !symbol.location.get_line().empty())
+    {
+      end_function->source_location_nonconst() =
+        end_of_body_location(symbol.location);
     }
   }
 
