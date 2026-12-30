@@ -425,6 +425,35 @@ TEST_CASE("smt2_convt shift by a constant distance", "[core][solvers][smt2]")
   }
 }
 
+TEST_CASE(
+  "smt2_convt shift by a symbolic integer distance",
+  "[core][solvers][smt2]")
+{
+  // A negative distance counts as at least the width, as does a distance of
+  // at least the width; both shift by the width (see shift_exprt).
+  const unsignedbv_typet u8{8};
+  const symbol_exprt x8{"x", u8};
+  const symbol_exprt y8{"y", u8};
+
+  SECTION("an integer distance")
+  {
+    REQUIRE(
+      get_assert(
+        equal_exprt{shl_exprt{x8, symbol_exprt{"d", integer_typet{}}}, y8}) ==
+      "(assert (= (let ((?sd d)) (bvshl x ((_ int2bv 8) "
+      "(ite (and (<= 0 ?sd) (< ?sd 8)) ?sd 8)))) y))");
+  }
+
+  SECTION("a natural distance, and ashr")
+  {
+    REQUIRE(
+      get_assert(
+        equal_exprt{ashr_exprt{x8, symbol_exprt{"d", natural_typet{}}}, y8}) ==
+      "(assert (= (let ((?sd d)) (bvashr x ((_ int2bv 8) "
+      "(ite (and (<= 0 ?sd) (< ?sd 8)) ?sd 8)))) y))");
+  }
+}
+
 TEST_CASE("smt2_convt::constant_shift_distance", "[core][solvers][smt2]")
 {
   const std::optional<std::size_t> unbounded;
@@ -496,16 +525,6 @@ TEST_CASE("smt2_convt unsupported shifts", "[core][solvers][smt2]")
         equal_exprt{shl_exprt{x8, symbol_exprt{"d", real_typet{}}}, x8}),
       invariant_failedt,
       invariant_failure_containing("unsupported distance type for shl: real"));
-  }
-
-  SECTION("a non-constant integer distance")
-  {
-    REQUIRE_THROWS_MATCHES(
-      get_assert(
-        equal_exprt{shl_exprt{x8, symbol_exprt{"d", integer_typet{}}}, x8}),
-      invariant_failedt,
-      invariant_failure_containing(
-        "non-constant distance of type integer for shl"));
   }
 }
 

@@ -4228,9 +4228,20 @@ void smt2_convt::convert_shift(const shift_exprt &shift_expr)
 
   if(unbounded_distance)
   {
-    UNEXPECTEDCASE(
-      "non-constant distance of type " + distance_type.id_string() + " for " +
-      shift_expr.id_string());
+    // An integer or natural distance d: d < 0 counts as at least the width
+    // (see shift_exprt), and so does d >= width; both shift by the width.
+    // The distance is clamped to 0 .. width as an Int, which int2bv then
+    // turns into a bit vector of the operand's width. int2bv is not in
+    // SMT-LIB 2.6, but z3 and cvc5 accept it, and these are the solvers that
+    // support Int. Applying int2bv to the clamped distance once, rather than
+    // choosing between two shifts, keeps z3 4.15 from slowing down.
+    out << "(let ((?sd ";
+    convert_expr(distance);
+    out << ")) (" << smt2_operator << ' ';
+    convert_expr(shift_expr.op());
+    out << " ((_ int2bv " << width_op0 << ") (ite (and (<= 0 ?sd) (< ?sd "
+        << width_op0 << ")) ?sd " << width_op0 << "))))";
+    return;
   }
 
   // Both operands are brought to the wider of the two widths. A distance
