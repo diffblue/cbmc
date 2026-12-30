@@ -271,7 +271,13 @@ void arrayst::add_array_constraint(const lazy_constraintt &lazy, bool refine)
 {
   if(lazy_arrays && refine)
   {
-    // lazily add the constraint
+    // Lazily add the constraint: the refinement loop adds it only once a
+    // model violates it. Yet convert it now, as an eagerly added constraint
+    // would be: when elements are arrays, converting it records array
+    // equalities, arrays and indices, which add_array_constraints must
+    // constrain before it returns.
+    convert(lazy.lazy);
+
     if(incremental_cache)
     {
       if(expr_map.find(lazy.lazy) == expr_map.end())
