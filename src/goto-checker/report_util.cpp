@@ -302,7 +302,8 @@ struct hidden_property_groupt
 /// by group name.
 using hidden_propertiest = std::map<std::string, hidden_property_groupt>;
 
-/// Label a hidden property using its class.
+/// Label a hidden property using its class. Some properties have no class,
+/// for example the assertions that goto-instrument --race-check adds.
 static std::string property_summary_label(const property_infot &property)
 {
   const auto &property_class =
