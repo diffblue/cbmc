@@ -4,14 +4,14 @@ user_properties.c
 ^4 passing properties not listed:$
 ^  At user-code locations \(4\):$
 ^    array bounds: 2$
-^    assertion "index in range": 1$
-^    assertion "stored value": 1$
+^    assertion: 2$
 ^To list these properties, rerun without --hide-passing-properties and --hide-passing-library-properties.$
 ^\*\* 0 of 4 failed
 ^VERIFICATION SUCCESSFUL$
 ^EXIT=0$
 ^SIGNAL=0$
 --
+^    assertion "
 ^\[main\.
 built-in library
 --

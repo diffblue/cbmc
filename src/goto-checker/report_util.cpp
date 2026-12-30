@@ -18,7 +18,6 @@ Author: Daniel Kroening, Peter Schrammel
 #include <util/options.h>
 #include <util/prefix.h>
 #include <util/string2int.h>
-#include <util/string_utils.h>
 #include <util/ui_message.h>
 #include <util/xml.h>
 #include <util/xml_irep.h>
@@ -311,14 +310,11 @@ static void output_property_class_counts(
     log.result() << messaget::eom;
 }
 
-/// Label a hidden property using its class and, for assertions, description.
-static std::string
-property_summary_label(const property_infot &property, bool expand_assertions)
+/// Label a hidden property using its class.
+static std::string property_summary_label(const property_infot &property)
 {
   const auto &property_class =
     property.pc->source_location().get_property_class();
-  if(expand_assertions && property_class == ID_assertion)
-    return "assertion \"" + escape(property.description) + '"';
   if(property_class == ID_precondition_instance)
     return "instantiated function preconditions";
   return property_class.empty() ? "(unclassified)" : id2string(property_class);
@@ -365,8 +361,7 @@ static void output_properties_plain(
         source_location.is_built_in()
           ? built_in_code_name(id2string(source_location.get_file()))
           : "At user-code locations";
-      ++hidden_properties[group][property_summary_label(
-        p->second, report_options.hide_passing_properties)];
+      ++hidden_properties[group][property_summary_label(p->second)];
       continue;
     }
 
