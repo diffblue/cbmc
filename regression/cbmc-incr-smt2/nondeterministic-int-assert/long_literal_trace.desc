@@ -1,0 +1,16 @@
+CORE
+long_literal_trace.c
+--trace
+Passing problem to incremental SMT2 solving via
+\[main\.assertion\.1\] line \d+ x is zero: FAILURE
+^  x=\d+ \([01 ]+\)$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+Invalid SMT response
+--
+Test that a solver response with a very long bit vector literal is accepted.
+Z3 and CVC5 print the 60001-bit value of x in binary. Validating the literal
+with std::regex used to overflow the stack, because libstdc++ recurses once per
+character: with an 8 MiB stack on aarch64 Linux, 30001 characters crashed.

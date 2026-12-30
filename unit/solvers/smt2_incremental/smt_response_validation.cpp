@@ -1,5 +1,6 @@
 // Author: Diffblue Ltd.
 
+#include <util/arith_tools.h>
 #include <util/mp_arith.h> // IWYU pragma: keep
 
 #include <solvers/smt2_incremental/ast/smt_responses.h>
@@ -354,6 +355,93 @@ TEST_CASE("smt get-value response validation", "[core][smt2_incremental]")
                                  "1: #x2A\n"
                                  "Descriptor has sort Bool\n"
                                  "Value has sort (_ BitVec 8)"});
+    }
+  }
+}
+
+TEST_CASE(
+  "smt get-value response validation of long bit vector literals",
+  "[core][smt2_incremental]")
+{
+  // Solvers print bit vector values with one digit per bit or per four bits,
+  // which takes hundreds of thousands of characters for large values.
+  // Matching these with `std::regex` overflowed the stack.
+  const std::size_t length = 1000000;
+  // Validates the get-value response `((a <value>))`, where `a` has a bit
+  // vector sort of the given width.
+  const auto validate = [](const std::string &value, std::size_t width)
+  {
+    const std::unordered_map<irep_idt, smt_identifier_termt> identifier_table{
+      {"a", smt_identifier_termt{"a", smt_bit_vector_sortt{width}}}};
+    return validate_smt_response(
+      *smt2irep("((a " + value + "))").parsed_output, identifier_table);
+  };
+  const auto expected_response = [](const mp_integer &value, std::size_t width)
+  {
+    return smt_get_value_responset{{smt_get_value_responset::valuation_pairt{
+      smt_identifier_termt{"a", smt_bit_vector_sortt{width}},
+      smt_bit_vector_constant_termt{value, width}}}};
+  };
+  const auto unrecognised = [](const std::string &printed_term)
+  {
+    return std::vector<std::string>{
+      "Unrecognised SMT term - \"" + printed_term + "\"."};
+  };
+  const auto unrecognised_indexed = [&](const std::string &index)
+  { return unrecognised("\n0: _\n1: " + index + "\n2: 8"); };
+  SECTION("Binary literal")
+  {
+    const auto response = validate(
+      "#b" + std::string(length - 64, '0') + std::string(64, '1'), length);
+    REQUIRE(response.get_if_valid());
+    CHECK(
+      *response.get_if_valid() == expected_response(power(2, 64) - 1, length));
+  }
+  SECTION("Hexadecimal literal")
+  {
+    const auto response = validate(
+      "#x" + std::string(length - 16, '0') + "0123456789abcDEF", 4 * length);
+    REQUIRE(response.get_if_valid());
+    CHECK(
+      *response.get_if_valid() ==
+      expected_response(string2integer("0123456789ABCDEF", 16), 4 * length));
+  }
+  SECTION("Indexed literal")
+  {
+    const auto response =
+      validate("(_ bv" + std::string(length, '0') + "42 8)", 8);
+    REQUIRE(response.get_if_valid());
+    CHECK(*response.get_if_valid() == expected_response(42, 8));
+  }
+  SECTION("Malformed long literals")
+  {
+    // Quoted symbols are the only way to get these past the tokenizer.
+    const std::string binary = "#b" + std::string(length, '1') + "2";
+    CHECK(
+      *validate("|" + binary + "|", length).get_if_error() ==
+      unrecognised(binary));
+    const std::string hex = "#x" + std::string(length, 'F') + "-";
+    CHECK(
+      *validate("|" + hex + "|", 4 * length).get_if_error() ==
+      unrecognised(hex));
+    const std::string index = "bv" + std::string(length, '1') + "x";
+    CHECK(
+      *validate("(_ " + index + " 8)", 8).get_if_error() ==
+      unrecognised_indexed(index));
+  }
+  SECTION("Malformed short literals")
+  {
+    CHECK(*validate("#b", 8).get_if_error() == unrecognised("#b"));
+    CHECK(*validate("#x", 8).get_if_error() == unrecognised("#x"));
+    CHECK(*validate("|#b012|", 8).get_if_error() == unrecognised("#b012"));
+    CHECK(*validate("|#xAB-|", 8).get_if_error() == unrecognised("#xAB-"));
+    CHECK(*validate("|#B1|", 8).get_if_error() == unrecognised("#B1"));
+    for(const std::string index : {"bv", "bv1a", "xbv1", "bv-1", "BV1"})
+    {
+      INFO("index: " + index);
+      CHECK(
+        *validate("(_ " + index + " 8)", 8).get_if_error() ==
+        unrecognised_indexed(index));
     }
   }
 }
