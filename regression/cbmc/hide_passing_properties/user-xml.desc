@@ -1,0 +1,14 @@
+CORE
+user_properties.c
+--bounds-check --hide-passing-properties --xml-ui
+^<result property="main\.array_bounds\.1" status="SUCCESS">$
+^<result property="main\.array_bounds\.2" status="SUCCESS">$
+^<result property="main\.assertion\.1" status="SUCCESS">$
+^<result property="main\.assertion\.2" status="SUCCESS">$
+^EXIT=0$
+^SIGNAL=0$
+--
+not listed
+--
+The option affects the plain-text report only; the XML report still lists
+every property.

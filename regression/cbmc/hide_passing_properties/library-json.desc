@@ -1,0 +1,14 @@
+CORE broken-cprover-smt-backend no-new-smt
+library_properties.c
+--bounds-check --pointer-check --conversion-check --hide-passing-library-properties --json-ui
+"property": "main\.assertion\.1"
+"property": "malloc\.assertion\.1"
+"property": "malloc\.assertion\.2"
+"property": "(memset|__builtin___memset_chk)\.overflow\.1"
+^EXIT=0$
+^SIGNAL=0$
+--
+not listed
+--
+--hide-passing-library-properties affects the plain-text report only; the JSON
+report still lists the passing properties of the built-in library.
