@@ -13,6 +13,7 @@
 #include <util/config.h>
 #include <util/expr_util.h>
 #include <util/pointer_offset_size.h>
+#include <util/replace_expr.h>
 #include <util/simplify_expr.h>
 #include <util/simplify_utils.h>
 #include <util/std_types.h>
@@ -509,6 +510,84 @@ SCENARIO("byte_update_lowering", "[core][util][lowering][byte_update]")
             REQUIRE(lower_bu.type() == bu.type());
             REQUIRE(lower_bu == *r);
             REQUIRE(lower_bu_s == *r);
+          }
+        }
+      }
+    }
+  }
+
+  GIVEN("A byte_update of a struct at a non-constant offset")
+  {
+    unsignedbv_typet u8(8);
+    unsignedbv_typet u16(16);
+    signedbv_typet s32(32);
+    unsignedbv_typet u64(64);
+
+    const array_typet row_type{s32, from_integer(2, size_type())};
+
+    const std::vector<struct_typet> struct_types = {
+      struct_typet({{"comp1", u16}, {"comp2", u16}}),
+      struct_typet({{"comp1", s32}, {"comp2", u64}}),
+      struct_typet(
+        {{"comp1", s32},
+         {"compX", c_bit_field_typet(u8, 4)},
+         {"pad", c_bit_field_typet(u8, 4)},
+         {"comp2", u8}}),
+      struct_typet(
+        {{"comp1", array_typet{row_type, from_integer(2, size_type())}},
+         {"comp2", u16}})};
+
+    const symbol_exprt offset{"offset", c_index_type()};
+
+    THEN("each offset yields the byte update at that offset")
+    {
+      for(const auto &endianness :
+          {ID_byte_update_little_endian, ID_byte_update_big_endian})
+      {
+        const bool little_endian = endianness == ID_byte_update_little_endian;
+
+        std::ostringstream oss;
+        for(int i = 0; i < 64; ++i)
+        {
+          std::string bits = integer2binary(i, 8);
+          std::reverse(bits.begin(), bits.end());
+          oss << bits;
+        }
+        const std::string all_bits = oss.str();
+        const std::string u_string = all_bits.substr(64 * 8 - 16);
+        const auto u = bits2expr(u_string, u16, little_endian, ns);
+        REQUIRE(u.has_value());
+
+        for(const auto &struct_type : struct_types)
+        {
+          const auto type_bits = pointer_offset_bits(struct_type, ns);
+          REQUIRE(type_bits);
+          const auto type_bits_int = numeric_cast_v<std::size_t>(*type_bits);
+          const std::string s_string = all_bits.substr(0, type_bits_int);
+          const auto s = bits2expr(s_string, struct_type, little_endian, ns);
+          REQUIRE(s.has_value());
+
+          const byte_update_exprt bu(
+            endianness, *s, offset, *u, config.ansi_c.char_width);
+
+          const exprt lower_bu = lower_byte_operators(bu, ns);
+
+          REQUIRE(!has_subexpr(lower_bu, endianness));
+          REQUIRE(!has_subexpr(lower_bu, ID_byte_extract_big_endian));
+          REQUIRE(!has_subexpr(lower_bu, ID_byte_extract_little_endian));
+          REQUIRE(lower_bu.type() == bu.type());
+
+          for(std::size_t i = 0; i * 8 + u_string.size() <= type_bits_int; ++i)
+          {
+            std::string r_string = s_string;
+            r_string.replace(i * 8, u_string.size(), u_string);
+            const auto r = bits2expr(r_string, struct_type, little_endian, ns);
+            REQUIRE(r.has_value());
+
+            exprt lower_bu_at_i = lower_bu;
+            replace_expr(
+              offset, from_integer(i, c_index_type()), lower_bu_at_i);
+            REQUIRE(simplify_expr(lower_bu_at_i, ns) == *r);
           }
         }
       }

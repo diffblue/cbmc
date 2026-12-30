@@ -7,6 +7,7 @@ Author: Daniel Kroening, kroening@kroening.com
 \*******************************************************************/
 
 #include "arith_tools.h"
+#include "as_const.h"
 #include "bitvector_expr.h"
 #include "byte_operators.h"
 #include "c_types.h"
@@ -19,6 +20,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "string_constant.h"
 
 #include <algorithm>
+#include <vector>
 
 static exprt bv_to_expr(
   const exprt &bitvector_expr,
@@ -1324,8 +1326,12 @@ exprt lower_byte_extract(const byte_extract_exprt &src, const namespacet &ns)
     upper_bound_int_opt,
     src.get_bits_per_byte(),
     ns);
+  // Use const accessors: the non-const ones would copy the node of the
+  // unpacked operand when it is shared, e.g., an array of many bytes that
+  // unpack_rec returned unchanged.
   CHECK_RETURN(
-    to_bitvector_type(to_type_with_subtype(unpacked.op().type()).subtype())
+    to_bitvector_type(
+      to_type_with_subtype(as_const(unpacked).op().type()).subtype())
       .get_width() == src.get_bits_per_byte());
 
   if(src.type().id() == ID_array || src.type().id() == ID_vector)
@@ -1446,7 +1452,7 @@ exprt lower_byte_extract(const byte_extract_exprt &src, const namespacet &ns)
   auto size_bits = pointer_offset_bits(unpacked.type(), ns);
   if(!size_bits.has_value())
   {
-    auto op0_bits = pointer_offset_bits(unpacked.op().type(), ns);
+    auto op0_bits = pointer_offset_bits(root.type(), ns);
     // all cases with non-constant width should have been handled above
     DATA_INVARIANT(
       op0_bits.has_value(),
@@ -2175,6 +2181,52 @@ static exprt lower_byte_update_array_vector(
       vector_exprt{std::move(elements), to_vector_type(src.type())}, ns);
 }
 
+/// Turn \p bytes, a byte array that is an array expression updated by with
+/// expressions, into an array expression. \ref lower_byte_update yields such a
+/// byte array for an update at a non-constant offset of the bytes of a struct
+/// (see \ref lower_byte_update_struct). Extracting the members of the struct
+/// from it simplifies an index expression for each byte, and each of these
+/// simplifies all of \p bytes again: the time is quadratic in the size of the
+/// struct. Here, element `i` is `i == where ? new_value : old[i]`, nested for
+/// each update, which is what simplifying `bytes[i]` yields as well.
+/// \param bytes: Byte array
+/// \param ns: Namespace
+/// \return Array expression of the elements of \p bytes, or \p bytes itself if
+///   it is not an array expression updated by with expressions.
+static exprt with_chain_as_array_expr(const exprt &bytes, const namespacet &ns)
+{
+  // the updates, the outermost one first
+  std::vector<const with_exprt *> updates;
+  const exprt *base = &bytes;
+  while(base->id() == ID_with && base->operands().size() == 3)
+  {
+    updates.push_back(&to_with_expr(*base));
+    base = &updates.back()->old();
+  }
+
+  if(updates.empty() || base->id() != ID_array)
+    return bytes;
+
+  const array_typet &array_type = to_array_type(bytes.type());
+  exprt::operandst elements = base->operands();
+  for(std::size_t i = 0; i < elements.size(); ++i)
+  {
+    const exprt index = from_integer(i, array_type.index_type());
+    for(auto it = updates.rbegin(); it != updates.rend(); ++it)
+    {
+      elements[i] = if_exprt{
+        equal_exprt{
+          index,
+          typecast_exprt::conditional_cast((*it)->where(), index.type())},
+        (*it)->new_value(),
+        std::move(elements[i])};
+    }
+    elements[i] = simplify_expr(std::move(elements[i]), ns);
+  }
+
+  return array_exprt{std::move(elements), array_type};
+}
+
 /// Apply a byte update \p src to a struct typed operand using the byte array
 /// \p value_as_byte_array as update value.
 /// \param src: Original byte-update expression
@@ -2237,8 +2289,10 @@ static exprt lower_byte_update_struct(
       return lower_byte_extract(
         byte_extract_exprt{
           extract_opcode,
-          lower_byte_update(
-            bu, value_as_byte_array, non_const_update_bound, ns),
+          with_chain_as_array_expr(
+            lower_byte_update(
+              bu, value_as_byte_array, non_const_update_bound, ns),
+            ns),
           from_integer(0, src.offset().type()),
           src.get_bits_per_byte(),
           src.type()},
