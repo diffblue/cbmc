@@ -1,0 +1,15 @@
+CORE
+get_value_const.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^sat$
+^\(\(c \(store \(\(as const \(Array \(_ BitVec 8\) \(_ BitVec 8\)\)\) \(_ bv7 8\)\) \(_ bv2 8\) \(_ bv7 8\)\)\)\)$
+^\(\(d \(store \(\(as const \(Array \(_ BitVec 8\) \(_ BitVec 8\)\)\) \(_ bv7 8\)\) \(_ bv2 8\) \(_ bv5 8\)\)\)\)$
+--
+^\(error
+--
+get-value gave c the value 7 at index 2 only, and zero elsewhere, as the
+array decision procedure only has the values at the indices that it
+considers. Elsewhere, an array now has the value that its definition gives,
+here 7 for both c and d.

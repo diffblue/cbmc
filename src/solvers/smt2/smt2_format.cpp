@@ -11,6 +11,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/arith_tools.h>
 #include <util/bitvector_types.h>
 #include <util/ieee_float.h>
+#include <util/std_expr.h>
 
 std::ostream &smt2_format_rec(std::ostream &out, const typet &type)
 {
@@ -142,6 +143,11 @@ std::ostream &smt2_format_rec(std::ostream &out, const exprt &expr)
     out << "(store " << smt2_format(with_expr.old()) << ' '
         << smt2_format(with_expr.where()) << ' '
         << smt2_format(with_expr.new_value()) << ')';
+  }
+  else if(expr.id() == ID_array_of)
+  {
+    out << "((as const " << smt2_format(expr.type()) << ") "
+        << smt2_format(to_array_of_expr(expr).what()) << ')';
   }
   else if(expr.id() == ID_array_list)
   {

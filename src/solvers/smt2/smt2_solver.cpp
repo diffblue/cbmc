@@ -23,16 +23,17 @@ Author: Daniel Kroening, kroening@kroening.com
 class smt2_solvert:public smt2_parsert
 {
 public:
-  smt2_solvert(std::istream &_in, stack_decision_proceduret &_solver)
+  smt2_solvert(std::istream &_in, boolbvt &_solver)
     : smt2_parsert(_in), solver(_solver), status(NOT_SOLVED)
   {
     setup_commands();
   }
 
 protected:
-  stack_decision_proceduret &solver;
+  boolbvt &solver;
 
   void setup_commands();
+  exprt get_value(const exprt &);
   void define_constants();
   void expand_function_applications(exprt &);
   void report_result(decision_proceduret::resultt);
@@ -105,6 +106,17 @@ void smt2_solvert::report_result(decision_proceduret::resultt result)
     std::cout << "error\n";
     status = NOT_SOLVED;
   }
+}
+
+/// Get the value of \p expr in the model. A model of an array has a value at
+/// every index (the array decision procedure only has values at the indices
+/// that it considers).
+exprt smt2_solvert::get_value(const exprt &expr)
+{
+  if(expr.type().id() == ID_array)
+    return solver.get_array_with_default(expr);
+  else
+    return solver.get(expr);
 }
 
 void smt2_solvert::expand_function_applications(exprt &expr)
@@ -244,7 +256,7 @@ void smt2_solvert::setup_commands()
         if(id_map_it == id_map.end())
           throw error() << "unexpected symbol '" << identifier << '\'';
 
-        const exprt value = solver.get(op);
+        const exprt value = get_value(op);
 
         if(value.is_nil())
           throw error() << "no value for '" << identifier << '\'';
@@ -321,7 +333,7 @@ void smt2_solvert::setup_commands()
       for(const auto &id : id_map)
       {
         const symbol_exprt name(id.first, id.second.type);
-        const auto value = simplify_expr(solver.get(name), ns);
+        const auto value = simplify_expr(get_value(name), ns);
 
         if(value.is_not_nil())
         {
