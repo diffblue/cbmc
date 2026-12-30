@@ -8,6 +8,9 @@ Author: Diffblue Ltd.
 
 #include <goto-programs/interpreter_class.h>
 
+#include <util/arith_tools.h>
+#include <util/bitvector_expr.h>
+#include <util/bitvector_types.h>
 #include <util/message.h>
 #include <util/mp_arith.h>
 #include <util/pointer_expr.h>
@@ -69,5 +72,47 @@ SCENARIO("interpreter evaluation null pointer expressions")
     mp_vectort mp_vector = interpreter_test.evaluate(outer_expression);
 
     REQUIRE_THAT(mp_vector, Catch::Equals(null_vector));
+  }
+}
+
+SCENARIO(
+  "interpreter evaluation of shifts and rotations",
+  "[core][goto-programs][interpreter]")
+{
+  interpreter_testt interpreter_test;
+
+  // the value of op (of type type) shifted or rotated by distance bits
+  const auto evaluate = [&interpreter_test](
+                          const irep_idt &id,
+                          const mp_integer &op,
+                          const typet &type,
+                          std::size_t distance)
+  {
+    const shift_exprt expr{
+      from_integer(op, type), id, from_integer(distance, unsignedbv_typet{8})};
+    return interpreter_test.evaluate(expr);
+  };
+
+  const signedbv_typet s8{8}, s32{32}, s64{64};
+  const unsignedbv_typet u8{8}, u64{64};
+
+  THEN("the result has the representation of a signed result type")
+  {
+    REQUIRE(evaluate(ID_shl, -1, s64, 1) == mp_vectort{-2});
+    REQUIRE(evaluate(ID_shl, -1, s32, 1) == mp_vectort{-2});
+    REQUIRE(evaluate(ID_lshr, -4, s8, 0) == mp_vectort{-4});
+    REQUIRE(evaluate(ID_lshr, -4, s8, 1) == mp_vectort{126});
+    REQUIRE(evaluate(ID_ashr, -5, s64, 0) == mp_vectort{-5});
+    REQUIRE(evaluate(ID_ror, 1, s8, 1) == mp_vectort{-128});
+    REQUIRE(evaluate(ID_rol, 0x40, s8, 1) == mp_vectort{-128});
+  }
+
+  THEN("the result has the representation of an unsigned result type")
+  {
+    REQUIRE(evaluate(ID_shl, 1, u64, 63) == mp_vectort{power(2, 63)});
+    REQUIRE(evaluate(ID_lshr, 0xfc, u8, 1) == mp_vectort{0x7e});
+    REQUIRE(evaluate(ID_ashr, 0x80, u8, 1) == mp_vectort{0xc0});
+    REQUIRE(evaluate(ID_ror, 0xcf, u8, 5) == mp_vectort{0x7e});
+    REQUIRE(evaluate(ID_rol, 0xcf, u8, 5) == mp_vectort{0xf9});
   }
 }

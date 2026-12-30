@@ -1,0 +1,16 @@
+CORE
+main.c
+se
+^Starting interpreter$
+^\d+- Program End\.$
+^EXIT=0$
+^SIGNAL=0$
+--
+^assertion failed at \d+$
+^!! failed to evaluate expression
+--
+The interpreter stores the result of a shift or rotation in the
+representation of the result type: the two's complement value for signed
+types, the unsigned value otherwise. Left shifts of negative values are
+undefined in ISO C, but GCC defines them on the two's complement pattern,
+as the interpreter and CBMC do.
