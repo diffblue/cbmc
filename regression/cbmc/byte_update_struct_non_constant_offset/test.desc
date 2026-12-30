@@ -1,0 +1,16 @@
+CORE broken-cprover-smt-backend no-new-smt
+main.c
+
+^\[main\.assertion\.1\] line \d+ element unchanged: SUCCESS$
+^\[main\.assertion\.2\] line \d+ member updated: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+A byte of a struct is written at a non-constant offset. The SMT2 back ends
+lower this byte update, see smt2.desc and z3.desc. smt2_solver fails an
+invariant on the formula, which flattens the array of arrays into the
+bit-vector of the struct by concatenating array-sorted terms, and the
+incremental SMT2 back end does not support concatenating struct members.

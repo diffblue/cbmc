@@ -1,0 +1,15 @@
+CORE smt-backend broken-cprover-smt-backend no-new-smt
+main.c
+--z3
+^\[main\.assertion\.1\] line \d+ element unchanged: SUCCESS$
+^\[main\.assertion\.2\] line \d+ member updated: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+The results with an SMT solver must be those of the SAT back end (test.desc).
+Converting the formula took 183 seconds while each of the 275 assignments that
+contain the byte update lowered it anew, in time quadratic in the size of the
+struct.
