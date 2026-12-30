@@ -49,6 +49,33 @@ finally uploading the results to [Codecov](https://about.codecov.io) which
 then updates pull request with coverage statistics after the job has finished
 running.
 
+## Cancelling superseded runs
+
+Every workflow with a `pull_request` trigger has this block at the top
+level:
+
+```yaml
+# Cancel the runs of a pull request that a newer push to it supersedes.
+# Any other run gets a group of its own, so it never waits and is never
+# cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+```
+
+All runs of one workflow for one pull request share a group, so a new push to
+the pull request cancels that workflow's queued or running runs for earlier
+pushes. Runs for any other event, such as pushes to `develop`, use their
+unique run ID instead, so they neither wait for nor cancel each other, and
+every merge gets a full set of results; for example, the run of
+`coverage.yaml` for each merge uploads the Codecov baseline that pull requests
+are compared with. The group uses the pull request number rather than the
+branch name, as pull requests from different forks can have the same branch
+name. Copy the block into new workflows that have a `pull_request` trigger. Do
+not add it to the workflows without one (`regular-release.yaml`,
+`release-packages.yaml` and `ci-analysis.yaml`): they must run for every event
+that triggers them, and a release run must never be cancelled.
+
 ## Maven downloads
 
 Building the Java models library and the classes of the JBMC regression tests
