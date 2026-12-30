@@ -1,9 +1,9 @@
 #!/bin/sh
 # Test that solver child processes are terminated when CBMC is killed.
 # Linux-specific (relies on PR_SET_PDEATHSIG).
+# Usage: test_orphan.sh <path to cbmc>, in the directory of the test.
 
-CBMC=../../src/cbmc/cbmc
-[ -x "$CBMC" ] || CBMC=../../build/bin/cbmc
+CBMC=$1
 [ -x "$CBMC" ] || { echo "FAILED: cannot find cbmc"; exit 1; }
 
 PIDFILE=/tmp/cbmc_test_solver_$$.pid

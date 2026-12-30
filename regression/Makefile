@@ -49,7 +49,6 @@ DIRS = cbmc-shadow-memory \
        goto-harness \
        goto-harness-multi-file-project \
        goto-cc-file-local \
-       cbmc-orphan-solver \
        goto-cc-multi-file \
        goto-cc-regression-gh-issue-5380 \
        linking-goto-binaries \
@@ -78,6 +77,14 @@ ifndef WITH_MEMORY_ANALYZER
     else
       WITH_MEMORY_ANALYZER = 0
     endif
+  endif
+endif
+
+# The tests in cbmc-orphan-solver rely on PR_SET_PDEATHSIG, which only Linux
+# has; CMakeLists.txt adds them on Linux only as well.
+ifneq ($(OS),Windows_NT)
+  ifeq ($(shell sh -c 'uname 2>/dev/null'),Linux)
+    DIRS += cbmc-orphan-solver
   endif
 endif
 

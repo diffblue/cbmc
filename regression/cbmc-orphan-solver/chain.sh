@@ -1,7 +1,5 @@
 #!/bin/sh
-# Chain script for orphan solver process test.
-# test.pl passes the test input file as $1; we run test_orphan.sh
-# from the same directory.
-dir=$(dirname "$0")
-cd "$dir"
-exec ./test_orphan.sh
+# Chain script for the orphan solver process tests.
+# test.pl runs it in the directory of the test, passing the path of cbmc as
+# $1, followed by the options of the test and the test input file.
+exec "$(dirname "$0")/test_orphan.sh" "$1"
