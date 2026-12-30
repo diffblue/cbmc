@@ -18,6 +18,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <cctype>
 #include <climits>
 #include <cstdint>
+#include <utility>
 
 unescape_optionst unescape_optionst::from_config(bool cpp)
 {
@@ -201,36 +202,112 @@ static std::uint32_t universal_character(
   return code_point;
 }
 
-/// Appends the UTF-8 encoding of \p code_point to \p dest. Code points above
+/// Appends the code units of \p code_point to \p dest: its UTF-8 encoding
+/// if \p unit_width is less than 16, its UTF-16 encoding if it is less than
+/// 32, and the code point itself otherwise. In UTF-8, code points above
 /// 0x10ffff, which only gcc accepts, take up to six bytes, as in the
 /// original definition of UTF-8 (RFC 2279) and as with gcc.
-static void append_universal_char(std::uint32_t code_point, std::string &dest)
+/// \throws invalid_input_exceptiont for a code point above 0x10ffff in
+///   UTF-16, as gcc reports
+template <typename T>
+static void append_code_point(
+  std::uint32_t code_point,
+  std::size_t unit_width,
+  std::basic_string<T> &dest)
 {
   PRECONDITION(code_point <= 0x7fffffff);
 
-  if(code_point < 0x80)
+  if(unit_width >= 32 || code_point < (unit_width >= 16 ? 0x10000u : 0x80u))
   {
-    dest += static_cast<char>(code_point);
-    return;
+    dest.push_back(static_cast<T>(code_point));
   }
+  else if(unit_width >= 16)
+  {
+    if(code_point > 0x10ffff)
+    {
+      throw invalid_input_exceptiont{
+        "converting UCN to execution character set: Invalid or incomplete "
+        "multibyte or wide character"};
+    }
 
-  // the number of continuation bytes, each of which holds six bits; the
-  // first byte holds 6 - continuation bits
-  std::size_t continuation = 1;
-  while(continuation < 5 && (code_point >> (5 * continuation + 6)) != 0)
-    ++continuation;
+    // a surrogate pair
+    const std::uint32_t offset = code_point - 0x10000;
+    dest.push_back(static_cast<T>(0xd800 + (offset >> 10)));
+    dest.push_back(static_cast<T>(0xdc00 + (offset & 0x3ff)));
+  }
+  else
+  {
+    // the number of continuation bytes, each of which holds six bits; the
+    // first byte holds 6 - continuation bits
+    std::size_t continuation = 1;
+    while(continuation < 5 && (code_point >> (5 * continuation + 6)) != 0)
+      ++continuation;
 
-  const std::uint32_t lead_marks = (0xffu << (7 - continuation)) & 0xffu;
-  dest += static_cast<char>(lead_marks | (code_point >> (6 * continuation)));
-  for(std::size_t k = continuation; k-- > 0;)
-    dest += static_cast<char>(0x80 | ((code_point >> (6 * k)) & 0x3f));
+    const std::uint32_t lead_marks = (0xffu << (7 - continuation)) & 0xffu;
+    dest.push_back(
+      static_cast<T>(lead_marks | (code_point >> (6 * continuation))));
+    for(std::size_t k = continuation; k-- > 0;)
+      dest.push_back(static_cast<T>(0x80 | ((code_point >> (6 * k)) & 0x3f)));
+  }
 }
 
-static void append_universal_char(
-  std::uint32_t code_point,
-  std::basic_string<char32_t> &dest)
+/// Decodes the UTF-8 encoding (RFC 3629) of a character.
+/// \param src: the text
+/// \param i: the index of the first byte of the character in \p src
+/// \return the number of bytes and the code point of the character, or a
+///   number of 0 if the bytes from \p i on are no valid UTF-8 encoding: a
+///   truncated or overlong one, or one of a surrogate or of a value above
+///   0x10ffff
+static std::pair<std::size_t, std::uint32_t>
+utf8_character(const std::string &src, std::size_t i)
 {
-  dest.push_back(code_point);
+  const auto lead = static_cast<unsigned char>(src[i]);
+  if(lead < 0x80)
+    return {1, lead};
+
+  std::size_t length;
+  std::uint32_t code_point;
+  std::uint32_t minimum;
+  if(lead >= 0xc2 && lead <= 0xdf)
+  {
+    length = 2;
+    code_point = lead & 0x1fu;
+    minimum = 0x80;
+  }
+  else if(lead >= 0xe0 && lead <= 0xef)
+  {
+    length = 3;
+    code_point = lead & 0x0fu;
+    minimum = 0x800;
+  }
+  else if(lead >= 0xf0 && lead <= 0xf4)
+  {
+    length = 4;
+    code_point = lead & 0x07u;
+    minimum = 0x10000;
+  }
+  else
+    return {0, 0};
+
+  if(src.size() - i < length)
+    return {0, 0};
+
+  for(std::size_t k = 1; k < length; ++k)
+  {
+    const auto byte = static_cast<unsigned char>(src[i + k]);
+    if((byte & 0xc0u) != 0x80u)
+      return {0, 0};
+    code_point = (code_point << 6) | (byte & 0x3fu);
+  }
+
+  if(
+    code_point < minimum || code_point > 0x10ffff ||
+    (code_point >= 0xd800 && code_point <= 0xdfff))
+  {
+    return {0, 0};
+  }
+
+  return {length, code_point};
 }
 
 template <typename T>
@@ -239,6 +316,8 @@ std::basic_string<T> unescape_string_templ(
   std::size_t unit_width,
   const unescape_optionst &options)
 {
+  PRECONDITION(unit_width <= sizeof(T) * CHAR_BIT);
+
   std::basic_string<T> dest;
 
   dest.reserve(src.size()); // about that long, but may be shorter
@@ -318,8 +397,9 @@ std::basic_string<T> unescape_string_templ(
           i = end - 1;
         }
 
-        append_universal_char(
+        append_code_point(
           universal_character(value, src.substr(start, i + 1 - start), options),
+          unit_width,
           dest);
         break;
       }
@@ -387,6 +467,18 @@ std::basic_string<T> unescape_string_templ(
           dest.push_back(ch);
         }
       }
+    }
+    else if(unit_width >= 16)
+    {
+      // A wide literal holds the code points of the source characters,
+      // which gcc and clang read as UTF-8, in UTF-16 or UTF-32 (C11
+      // 6.4.5p6); a narrow one holds the bytes of the source.
+      const auto [length, code_point] = utf8_character(src, i);
+      if(length == 0)
+        throw invalid_input_exceptiont{"illegal character encoding"};
+
+      append_code_point(code_point, unit_width, dest);
+      i += length - 1;
     }
     else
       dest.push_back(ch);

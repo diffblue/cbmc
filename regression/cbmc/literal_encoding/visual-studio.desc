@@ -1,0 +1,13 @@
+CORE
+visual-studio.i
+--winx64
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Where wchar_t has 16 bits, as on Windows, L literals hold UTF-16 code
+units, as with Visual Studio 19.50 (/utf-8) and gcc for Windows. Visual
+Studio takes the first code unit of an L character constant with more than
+one.

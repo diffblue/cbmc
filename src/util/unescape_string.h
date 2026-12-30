@@ -78,17 +78,24 @@ struct unescape_optionst
 std::string
 unescape_string(const std::string &src, const unescape_optionst &options = {});
 
-/// As unescape_string, but each byte of \p src outside escape sequences
-/// becomes one char32_t, a universal character name becomes its code
-/// point, and an octal or hexadecimal escape sequence becomes a char32_t
-/// with its value.
+/// As unescape_string, but for a literal whose code units have
+/// \p unit_width bits, each of which becomes one char32_t. For a width of
+/// 32 bits, they are UTF-32, for 16 to 31 bits UTF-16, and for fewer bits
+/// UTF-8, as with unescape_string. In UTF-16 and UTF-32, the characters of
+/// \p src outside escape sequences must be UTF-8, the encoding that gcc and
+/// clang assume for source files. A source character and a universal
+/// character name become their code units, a code point above 0xffff thus
+/// a surrogate pair in UTF-16, and an octal or hexadecimal escape sequence
+/// becomes one code unit.
 /// \param src: the text of the literal
 /// \param unit_width: the width in bits of the literal's code units, at
 ///   most 32: an octal or hexadecimal escape sequence keeps the low-order
 ///   \p unit_width bits of its value, or is rejected if the value does not
 ///   fit and \p options says so
 /// \param options: the choices where compilers differ
-/// \throws invalid_input_exceptiont as unescape_string does
+/// \throws invalid_input_exceptiont as unescape_string does, and also for
+///   source characters that are no valid UTF-8 and for code points above
+///   0x10ffff in UTF-16
 std::basic_string<char32_t> unescape_wide_string(
   const std::string &src,
   std::size_t unit_width = 32,

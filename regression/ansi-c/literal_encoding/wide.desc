@@ -1,0 +1,15 @@
+CORE gcc-only test-c++-front-end
+wide.c
+
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+Wide string literals and character constants hold the code points of the
+characters of the UTF-8 source file, encoded in UTF-16 or UTF-32, and the
+prefix of a concatenation applies to all its parts, as with gcc and clang.
+CBMC used to take each source byte as a code point and to decode unprefixed
+parts as narrow literals. gcc-only: the source is UTF-8, which Visual
+Studio reads differently without /utf-8.

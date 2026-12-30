@@ -240,3 +240,53 @@ TEST_CASE("Escape sequences out of range", "[core][util][unescape_string]")
       unescape_wide_string("\\o{37777777777}", 32, clang) == U"\xffffffff");
   }
 }
+
+TEST_CASE(
+  "Source characters and encodings of wide literals",
+  "[core][util][unescape_string]")
+{
+  SECTION("UTF-8 source characters")
+  {
+    REQUIRE(unescape_wide_string("a\xc3\xa9", 32, {}) == U"a\u00e9");
+    REQUIRE(unescape_wide_string("\xe2\x82\xac", 16, {}) == U"\u20ac");
+    REQUIRE(unescape_wide_string("\xf0\x9f\x98\x80", 32, {}) == U"\U0001F600");
+    // narrow literals keep the bytes of the source, valid UTF-8 or not
+    REQUIRE(unescape_string("\xc3\xa9\xff") == "\xc3\xa9\xff");
+    REQUIRE(unescape_wide_string("\xc3\xa9", 8, {}) == U"\xc3\xa9");
+  }
+
+  SECTION("UTF-16")
+  {
+    REQUIRE(
+      unescape_wide_string("\xf0\x9f\x98\x80", 16, {}) == U"\xd83d\xde00");
+    REQUIRE(unescape_wide_string("\\U0001F600", 16, {}) == U"\xd83d\xde00");
+    REQUIRE(unescape_wide_string("\\U0010FFFF", 16, {}) == U"\xdbff\xdfff");
+    REQUIRE(unescape_wide_string("\\uffff", 16, {}) == U"\xffff");
+    // gcc accepts this universal character name, but not in UTF-16
+    REQUIRE(
+      wide_unescape_error("\\U00110000", 16, {}) ==
+      "converting UCN to execution character set: Invalid or incomplete "
+      "multibyte or wide character");
+    REQUIRE(unescape_wide_string("\\U00110000", 32, {}) == U"\x110000");
+  }
+
+  SECTION("Invalid UTF-8")
+  {
+    const std::string invalid[] = {
+      "\xe9",             // a lead byte alone
+      "\x80",             // a continuation byte alone
+      "\xc0\x80",         // overlong
+      "\xe0\x80\x80",     // overlong
+      "\xed\xa0\x80",     // a surrogate
+      "\xf4\x90\x80\x80", // above 0x10ffff
+      "\xe2\x82",         // truncated
+      "\xf8\x88\x80\x80\x80"};
+    for(const auto &text : invalid)
+    {
+      REQUIRE(
+        wide_unescape_error(text, 32, {}) == "illegal character encoding");
+      REQUIRE(
+        wide_unescape_error(text, 16, {}) == "illegal character encoding");
+    }
+  }
+}

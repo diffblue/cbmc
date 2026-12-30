@@ -22,9 +22,12 @@ Author: Daniel Kroening, kroening@kroening.com
 /// \param cpp: whether the literals are C++ rather than C, which decides
 ///   which universal character names are valid (see unescape_optionst)
 /// \param source_location: where the literals start
-/// \return a string_constantt or, if a literal is wide, an array
+/// \return a string_constantt or, if a literal has the prefix L, u or U,
+///   which then applies to all of them, an array
 /// \throws invalid_source_file_exceptiont at \p source_location if a
-///   literal has an invalid escape sequence (see unescape_string)
+///   literal has an invalid escape sequence or source character (see
+///   unescape_string and unescape_wide_string), or if literals have
+///   different prefixes
 exprt convert_string_literal(
   const std::string &src,
   bool cpp,
