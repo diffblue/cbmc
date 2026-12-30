@@ -6,6 +6,16 @@ Author: Daniel Kroening
 
 \*******************************************************************/
 
+#include <util/arith_tools.h>
+#include <util/bitvector_types.h>
+#include <util/namespace.h>
+#include <util/symbol_table.h>
+
+#include <solvers/flattening/boolbv.h>
+#include <solvers/floatbv/float_approximation.h>
+#include <solvers/floatbv/float_bv.h>
+#include <solvers/floatbv/float_utils.h>
+#include <solvers/sat/satcheck.h>
 #include <testing-utils/message.h>
 #include <testing-utils/use_catch.h>
 
@@ -13,10 +23,8 @@ Author: Daniel Kroening
 #include <iostream>
 #include <limits>
 #include <random>
-
-#include <solvers/floatbv/float_approximation.h>
-#include <solvers/floatbv/float_utils.h>
-#include <solvers/sat/satcheck.h>
+#include <utility>
+#include <vector>
 
 typedef std::uniform_int_distribution<unsigned> distt;
 
@@ -416,6 +424,52 @@ SCENARIO("float_utils_fma", "[core][solvers][floatbv][float_utils]")
       // x - 5*y with separate ops: 0x1.55555p-3 (two roundings)
       // fma(-5, y, x): 0x1.555554p-3 (single rounding, more precise)
       check_fma(-5.0f, 0x1.555556p-2f, 0x1.d55556p+0f, 0x1.555554p-3f);
+    }
+  }
+
+  GIVEN("Formats whose fraction is much wider than 2^e")
+  {
+    // fma rounds a sum of 2 * (f + 1) + 5 bits, whose exponent has only
+    // e + 3 bits: 67 and 6 bits for f = 30, e = 3, and 127 and 7 bits for
+    // f = 60, e = 4. The product of the smallest subnormal with itself
+    // underflows to +0.
+    for(const auto &f_e :
+        std::vector<std::pair<std::size_t, std::size_t>>{{30, 3}, {60, 4}})
+    {
+      const ieee_float_spect spec{f_e.first, f_e.second};
+      ieee_float_valuet tiny{spec};
+      tiny.unpack(1); // the smallest positive subnormal
+      const ieee_float_valuet zero = ieee_float_valuet::zero(spec);
+
+      // float_utilst, used by the SAT back end
+      float_utils.spec = spec;
+      const bvt utils_result = float_utils.fma(
+        float_utils.build_constant(tiny),
+        float_utils.build_constant(tiny),
+        float_utils.build_constant(zero));
+      REQUIRE(satcheck.prop_solve() == satcheckt::resultt::P_SATISFIABLE);
+      const ieee_float_valuet utils_value = float_utils.get(utils_result);
+
+      // float_bvt, used by the SMT back ends
+      symbol_tablet symbol_table;
+      const namespacet ns{symbol_table};
+      satcheckt bv_satcheck{null_message_handler};
+      boolbvt boolbv{ns, bv_satcheck, null_message_handler};
+      const bvt bv_result = boolbv.convert_bv(float_bvt{}.fma(
+        tiny.to_expr(),
+        tiny.to_expr(),
+        zero.to_expr(),
+        from_integer(ieee_floatt::ROUND_TO_EVEN, signedbv_typet{32}),
+        spec));
+      REQUIRE(bv_satcheck.prop_solve() == satcheckt::resultt::P_SATISFIABLE);
+      ieee_float_valuet bv_value{spec};
+      bv_value.unpack(boolbv.get_value(bv_result));
+
+      INFO(
+        "f=" << spec.f << " e=" << spec.e << " float_utilst: " << utils_value
+             << " float_bvt: " << bv_value);
+      CHECK(utils_value.pack() == zero.pack());
+      CHECK(bv_value.pack() == zero.pack());
     }
   }
 }
