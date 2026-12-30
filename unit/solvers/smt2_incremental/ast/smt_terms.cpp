@@ -40,6 +40,12 @@ TEST_CASE("smt_identifier_termt construction", "[core][smt2_incremental]")
   CHECK_NOTHROW(smt_identifier_termt{"foo bar", smt_bool_sortt{}});
   CHECK_THROWS(smt_identifier_termt{"|foo bar|", smt_bool_sortt{}});
   CHECK_NOTHROW(smt_identifier_termt{"foo\\ bar", smt_bool_sortt{}});
+  CHECK_NOTHROW(smt_identifier_termt{"foo\nbar", smt_bool_sortt{}});
+  CHECK_THROWS(smt_identifier_termt{"foo|bar", smt_bool_sortt{}});
+  // Checking a long identifier with `std::regex` overflowed the stack.
+  const std::string long_identifier(1000000, 'a');
+  CHECK_NOTHROW(smt_identifier_termt{long_identifier, smt_bool_sortt{}});
+  CHECK_THROWS(smt_identifier_termt{long_identifier + "|", smt_bool_sortt{}});
 }
 
 TEST_CASE("smt_identifier_termt getters.", "[core][smt2_incremental]")
