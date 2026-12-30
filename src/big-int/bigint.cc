@@ -9,7 +9,6 @@
 
 #include "allocainc.h" // IWYU pragma: keep
 
-#include <cctype>
 #include <climits>
 #include <cstdlib>
 #include <cstring>
@@ -513,50 +512,194 @@ BigInt::operator= (BigInt &&y)
   return *this;
 }
 
+// Conversion from and to text in base b. The digits are 0..9, then A..Z
+// (or a..z when reading) for 10..35. Power-of-two bases take time linear in
+// the number of digits. For other bases, each pass over the number handles
+// the largest power of b that fits into a single digit, which divides the
+// number of passes by 9 for base 10 with 32-bit digits.
 
-char const *
-BigInt::scan_on (char const *s, onedig_t b)
+/// Value of a digit in bases up to 36, ignoring the case of letters.
+/// \param c: the character
+/// \return 0..9 for '0'..'9', 10..35 for 'A'..'Z' and 'a'..'z', and
+///   single_max, which is no digit in any base, for other characters
+static inline onedig_t digit_value(char c)
 {
-  for (char c = *s; c; c = *++s)
+  if(c >= '0' && c <= '9')
+    return onedig_t(c - '0');
+  else if(c >= 'A' && c <= 'Z')
+    return onedig_t(c - 'A' + 10);
+  else if(c >= 'a' && c <= 'z')
+    return onedig_t(c - 'a' + 10);
+  else
+    return onedig_t(single_max);
+}
+
+/// Character representing a digit value.
+/// \param r: the digit value, less than 36
+/// \return '0'..'9' for 0..9, 'A'..'Z' for 10..35
+static inline char digit_char(onedig_t r)
+{
+  return static_cast<char>(r < 10 ? '0' + r : 'A' + r - 10);
+}
+
+/// Exponent of a base that is a power of two.
+/// \param b: the base
+/// \return k if \p b is 2^k for some k > 0, else 0
+static inline unsigned power_of_two_exponent(onedig_t b)
+{
+  if(b < 2 || (b & (b - 1)) != 0)
+    return 0;
+  unsigned k = 0;
+  while(b >>= 1)
+    ++k;
+  return k;
+}
+
+/// The largest power of a base that fits into a single digit.
+struct digit_powert
+{
+  /// The power, base^exponent.
+  onedig_t power;
+  /// The exponent, which is the number of digits in the base that a single
+  /// digit of a BigInt can hold.
+  unsigned exponent;
+};
+
+/// Compute the largest power of a base that fits into a single digit.
+/// \param b: the base
+/// \return the largest power of \p b and its exponent if \p b > 1, else
+///   1 = b^0, as there is no largest power
+static constexpr digit_powert largest_digit_power(onedig_t b)
+{
+  digit_powert result{1, 0};
+  if(b < 2)
+    return result;
+  for(; result.power <= single_max / b; ++result.exponent)
+    result.power = onedig_t(result.power * b);
+  return result;
+}
+
+/// Multiply unsigned digit string by single digit and add single digit,
+/// replacing the argument with the result.
+/// \param [in,out] b: the digit string
+/// \param l: the length of \p b
+/// \param m: the factor
+/// \param a: the summand
+/// \return the overflowing digit
+static _fast onedig_t
+digit_mul_add(onedig_t *b, unsigned l, onedig_t m, onedig_t a)
+{
+  twodig_t p = a;
+  for(unsigned i = 0; i < l; ++i)
+  {
+    p += twodig_t(m) * b[i];
+    b[i] = onedig_t(p);
+    p >>= single_bits;
+  }
+  return onedig_t(p);
+}
+
+/// Replace an unsigned digit string d by d * 2^(n * bits) plus the value of
+/// n digits in base 2^bits, which takes time linear in l and n.
+/// \param [in,out] d: the digit string, with room for
+///   l + n * bits / single_bits + 1 digits
+/// \param [in,out] l: the length of \p d
+/// \param first: the first character, the most significant digit
+/// \param last: the end of the n = last - first digits
+/// \param bits: the number of bits of each digit, less than single_bits
+static void from_string_power_of_two(
+  onedig_t *d,
+  unsigned &l,
+  char const *first,
+  char const *last,
+  unsigned bits)
+{
+  const ullong_t shift = ullong_t(last - first) * bits;
+  const unsigned words = unsigned(shift / single_bits);
+  const unsigned rest = unsigned(shift % single_bits);
+  // Shift left, from the most significant digit down, as the digits move up:
+  // each one is read before being overwritten.
+  d[l + words] = 0;
+  for(unsigned i = l; i-- > 0;)
+  {
+    const twodig_t t = twodig_t(d[i]) << rest;
+    d[i + words + 1] |= onedig_t(t >> single_bits);
+    d[i + words] = onedig_t(t);
+  }
+  memset(d, 0, words * sizeof(onedig_t));
+  l += words + 1;
+  // Or in the digits, the least significant first.
+  unsigned i = 0;
+  unsigned pos = 0;
+  while(last != first)
+  {
+    const twodig_t t = twodig_t(digit_value(*--last)) << pos;
+    d[i] |= onedig_t(t);
+    pos += bits;
+    if(pos > unsigned(single_bits))
+      d[i + 1] |= onedig_t(t >> single_bits);
+    if(pos >= unsigned(single_bits))
+      pos -= single_bits, ++i;
+  }
+}
+
+/// Replace an unsigned digit string d by d * b^n plus the value of n digits
+/// in base b. Each pass multiplies by the largest power of b that fits into
+/// a single digit.
+/// \param [in,out] d: the digit string, with room for the result
+/// \param [in,out] l: the length of \p d
+/// \param first: the first character, the most significant digit
+/// \param last: the end of the n = last - first digits
+/// \param b: the base, greater than 1
+static void from_string_by_multiplication(
+  onedig_t *d,
+  unsigned &l,
+  char const *first,
+  char const *last,
+  onedig_t b)
+{
+  const unsigned m = largest_digit_power(b).exponent;
+  while(first != last)
+  {
+    // Multiply by b^i and add the value of the next i <= m digits.
+    onedig_t factor = 1;
+    onedig_t value = 0;
+    for(unsigned i = 0; i < m && first != last; ++i, ++first)
     {
-      // Convert digit. Use 0..9A..Z for singles up to 36. Ignoring case.
-      c = toupper (c);
-      onedig_t dig;
-      // Stop at the first character that is no digit, and normalise the
-      // value: returning without adjust() left a zero that compared unequal
-      // to 0 after scanning, e.g., "0x" or "-0;".
-      if (c < '0')
-        break;
-      else if (c <= '9')
-	dig = c - '0';
-      else if (c < 'A')
-        break;
-      else if (c <= 'Z')
-	dig = c - 'A' + 10;
-      else
-        break;
-      if (dig >= b)
-        break;
-      // Multiply this by single and add digit.
-      onedig_t r = digit_mul (digit, length, b);
-      if(r)
-      {
-        reserve(length + 1);
-        digit[length++] = r;
-      }
-      if (length == 0)
-	// digit_add() would choke on empty first argument.
-	length = 1, digit[0] = dig;
-      else
-      {
-        r = digit_add(digit, length, &dig, 1, digit);
-        if(r)
-        {
-          reserve(length + 1);
-          digit[length++] = r;
-        }
-      }
+      factor = onedig_t(factor * b);
+      value = onedig_t(value * b + digit_value(*first));
     }
+    const onedig_t r = digit_mul_add(d, l, factor, value);
+    if(r)
+      d[l++] = r;
+  }
+}
+
+char const *BigInt::scan_on(char const *s, onedig_t b)
+{
+  // Find the end of the digits.
+  char const *const first = s;
+  while(digit_value(*s) < b)
+    ++s;
+  // Without digits, or in base 1, where all digits are zero, the value does
+  // not change.
+  if(s != first && b > 1)
+  {
+    // Make room for the result: each digit adds at most as many bits as
+    // b - 1 has.
+    const ullong_t n = ullong_t(s - first);
+    unsigned digit_bits = 0;
+    for(onedig_t t = b - 1; t != 0; t >>= 1)
+      ++digit_bits;
+    reserve(unsigned(
+      length + n / single_bits * digit_bits +
+      (n % single_bits * digit_bits + single_bits - 1) / single_bits + 1));
+    const unsigned k = power_of_two_exponent(b);
+    if(k != 0)
+      from_string_power_of_two(digit, length, first, s, k);
+    else
+      from_string_by_multiplication(digit, length, first, s, b);
+  }
   adjust();
   return s;
 }
@@ -581,39 +724,134 @@ BigInt::digits (onedig_t b) const
   return (single_bits * length + bits - 1) / bits;
 }
 
-
-char *
-BigInt::as_string (char *p, unsigned l, onedig_t b) const
+/// Write the digits of an unsigned digit string in base 2^bits right to
+/// left, which takes time linear in the number of digits.
+/// \param d: the digit string
+/// \param len: the length of \p d, greater than 0, with d[len - 1] != 0
+/// \param bits: the number of bits of each digit, less than single_bits
+/// \param p: the buffer
+/// \param [in,out] l: the end of the characters to write in \p p, which
+///   decreases by the number of characters written
+/// \return false if there is not enough room
+static bool to_string_power_of_two(
+  onedig_t const *d,
+  unsigned len,
+  unsigned bits,
+  char *p,
+  unsigned &l)
 {
-  if (l < 2)
-    return 0;				// Not enough room for number.
+  const onedig_t mask = onedig_t((onedig_t(1) << bits) - 1);
+  // Number of significant bits of the most significant digit.
+  unsigned top_bits = 0;
+  for(onedig_t t = d[len - 1]; t != 0; t >>= 1)
+    ++top_bits;
+  // Take bits starting at bit pos of d[i] until there are no significant
+  // bits left.
+  unsigned i = 0;
+  unsigned pos = 0;
+  while(i + 1 < len || (i + 1 == len && pos < top_bits))
+  {
+    twodig_t window = d[i];
+    if(i + 1 < len)
+      window |= twodig_t(d[i + 1]) << single_bits;
+    if(l == 0)
+      return false;
+    p[--l] = digit_char(onedig_t(window >> pos) & mask);
+    pos += bits;
+    if(pos >= unsigned(single_bits))
+      pos -= single_bits, ++i;
+  }
+  return true;
+}
+
+/// Write the digits of an unsigned digit string in base b right to left.
+/// Each pass divides by the largest power of b that fits into a single digit.
+/// \tparam fixed_base: 0, or \p b, which then is a compile-time constant:
+///   compilers implement the divisions by it as multiplications, which are
+///   faster
+/// \param [in,out] d: the digit string, which becomes zero
+/// \param len: the length of \p d, greater than 0, with d[len - 1] != 0
+/// \param b: the base, greater than 1
+/// \param p: the buffer
+/// \param [in,out] l: the end of the characters to write in \p p, which
+///   decreases by the number of characters written
+/// \return false if there is not enough room
+template <onedig_t fixed_base>
+static bool to_string_by_division(
+  onedig_t *d,
+  unsigned len,
+  onedig_t b,
+  char *p,
+  unsigned &l)
+{
+  constexpr digit_powert fixed_power = largest_digit_power(fixed_base);
+  const digit_powert power =
+    fixed_base != 0 ? fixed_power : largest_digit_power(b);
+  if(fixed_base != 0)
+    b = fixed_base;
+  do
+  {
+    // Replace d by d / power.power, as digit_div does.
+    twodig_t r = 0;
+    for(unsigned i = len; i-- > 0;)
+    {
+      r = r << single_bits | d[i];
+      d[i] = onedig_t(r / power.power);
+      r %= power.power;
+    }
+    if(d[len - 1] == 0)
+      --len;
+    // The remainder yields power.exponent digits, or, for the most
+    // significant ones, the digits up to the last non-zero one.
+    onedig_t rem = onedig_t(r);
+    for(unsigned j = 0; len != 0 ? j < power.exponent : rem != 0; ++j)
+    {
+      if(l == 0)
+        return false;
+      p[--l] = digit_char(onedig_t(rem % b));
+      rem = onedig_t(rem / b);
+    }
+  } while(len);
+  return true;
+}
+
+char *BigInt::as_string(char *p, unsigned l, onedig_t b) const
+{
+  if(l < 2)
+    return 0; // Not enough room for number.
   p[--l] = '\0';
   // Check for zero. Would otherwise print as empty string.
   unsigned len = length;
-  while (len && digit[len-1] == 0)
+  while(len && digit[len - 1] == 0)
     --len;
-  if (len == 0)
-    {
-      p[--l] = '0';
-      return p + l;
-    }
-  // Make a temporary copy of the digits.
-  onedig_t *dig = (onedig_t *)alloca (len * sizeof (onedig_t));
-  memcpy (dig, digit, len * sizeof (onedig_t));
-  // Divide down by single, generating digits from right to left.
-  do
-    {
-      if (l == 0)
-	return 0;
-      onedig_t r = digit_div (dig, len, b);
-      p[--l] = r < 10 ? r + '0' : 'A' + r - 10;
-      if (dig[len-1] == 0)
-	--len;
-    }
-  while (len);
+  if(len == 0)
+  {
+    p[--l] = '0';
+    return p + l;
+  }
+  // Bases 0 and 1 have no representation of non-zero numbers.
+  if(b < 2)
+    return 0;
+  const unsigned k = power_of_two_exponent(b);
+  bool fits;
+  if(k != 0)
+    fits = to_string_power_of_two(digit, len, k, p, l);
+  else
+  {
+    // Make a temporary copy of the digits.
+    onedig_t *dig = static_cast<onedig_t *>(alloca(len * sizeof(onedig_t)));
+    memcpy(dig, digit, len * sizeof(onedig_t));
+    if(b == 10)
+      fits = to_string_by_division<10>(dig, len, b, p, l);
+    else
+      fits = to_string_by_division<0>(dig, len, b, p, l);
+  }
+  if(!fits)
+    return 0;
   // Maybe attach sign.
-  if (!positive){
-    if (l == 0)
+  if(!positive)
+  {
+    if(l == 0)
       return 0;
     else
       p[--l] = '-';

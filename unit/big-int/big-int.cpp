@@ -483,3 +483,261 @@ TEST_CASE("arbitrary precision integers", "[core][big-int][bigint]")
     REQUIRE(N.floorPow2() == 1);
   }
 }
+
+// =====================================================================
+// Conversion from and to text in all bases.
+// =====================================================================
+
+// Digits of x in base b, computed by repeated division instead of
+// BigInt::as_string.
+static std::string reference_to_string(BigInt x, unsigned b)
+{
+  if(x.is_zero())
+    return "0";
+  const bool negative = x.is_negative();
+  if(negative)
+    x.negate();
+  std::string reversed;
+  while(!x.is_zero())
+  {
+    const unsigned d = static_cast<unsigned>((x % b).to_ulong());
+    reversed += static_cast<char>(d < 10 ? '0' + d : 'A' + d - 10);
+    x /= b;
+  }
+  if(negative)
+    reversed += '-';
+  return std::string(reversed.rbegin(), reversed.rend());
+}
+
+// Value of the digits in s in base b, computed by multiplication and
+// addition instead of BigInt::scan.
+static BigInt reference_from_string(const std::string &s, unsigned b)
+{
+  BigInt x;
+  for(const char c : s)
+  {
+    x *= b;
+    if(c >= '0' && c <= '9')
+      x += c - '0';
+    else if(c >= 'a' && c <= 'z')
+      x += c - 'a' + 10;
+    else
+      x += c - 'A' + 10;
+  }
+  return x;
+}
+
+TEST_CASE(
+  "conversion of arbitrary precision integers from and to text",
+  "[core][big-int][bigint]")
+{
+  // Values around the boundaries of digits (32 bits) and of the largest
+  // powers of the bases that fit into a digit, e.g., 10^9 and 10^18.
+  std::vector<BigInt> values;
+  for(unsigned bits : {0u, 1u, 5u, 31u, 32u, 33u, 63u, 64u, 65u, 96u, 160u})
+  {
+    const BigInt power = pow(BigInt{2}, bits);
+    values.push_back(power - 1);
+    values.push_back(power);
+    values.push_back(power + 1);
+  }
+  for(unsigned base = 3; base <= 36; ++base)
+  {
+    for(unsigned exponent : {6u, 9u, 13u, 18u, 20u, 27u})
+    {
+      const BigInt power = pow(BigInt{base}, exponent);
+      values.push_back(power - 1);
+      values.push_back(power);
+      values.push_back(power + 1);
+    }
+  }
+  // Mixed patterns, also with runs of zero digits in the middle.
+  values.push_back(BigInt{"123456789012345678901234567890"});
+  values.push_back(pow(BigInt{2}, 200) + pow(BigInt{2}, 37) + 12345);
+  values.push_back(pow(BigInt{10}, 50) + 7);
+  values.push_back(pow(BigInt{3}, 300));
+
+  SECTION("all bases, both signs")
+  {
+    for(const BigInt &magnitude : values)
+    {
+      for(int sign : {1, -1})
+      {
+        const BigInt x = magnitude * sign;
+        for(unsigned base = 2; base <= 36; ++base)
+        {
+          const std::string expected = reference_to_string(x, base);
+          INFO("base " << base << ", value " << expected);
+          REQUIRE(to_string(x, base) == expected);
+
+          BigInt y;
+          REQUIRE(read(expected, y, base));
+          REQUIRE(y == x);
+
+          // Reading ignores the case of letters.
+          std::string lower = expected;
+          for(char &c : lower)
+          {
+            if(c >= 'A' && c <= 'Z')
+              c = static_cast<char>(c - 'A' + 'a');
+          }
+          BigInt z;
+          REQUIRE(read(lower, z, base));
+          REQUIRE(z == x);
+        }
+      }
+    }
+  }
+
+  SECTION("zero")
+  {
+    for(unsigned base = 2; base <= 36; ++base)
+    {
+      INFO("base " << base);
+      REQUIRE(to_string(BigInt{0}, base) == "0");
+      REQUIRE(to_string(-BigInt{0}, base) == "0");
+      for(const std::string s : {"0", "000", "-0", "+00"})
+      {
+        BigInt x;
+        REQUIRE(read(s, x, base));
+        REQUIRE(x.is_zero());
+        REQUIRE(x.is_positive());
+      }
+    }
+  }
+
+  SECTION("leading zeros and signs")
+  {
+    for(unsigned base = 2; base <= 36; ++base)
+    {
+      INFO("base " << base);
+      BigInt x;
+      REQUIRE(read("+0001", x, base));
+      REQUIRE(x == 1);
+      BigInt y;
+      REQUIRE(read("-00000000000000000000000000000000000000001", y, base));
+      REQUIRE(y == -1);
+      const std::string many_zeros(1000, '0');
+      BigInt z;
+      REQUIRE(read(many_zeros + "10", z, base));
+      REQUIRE(z == base);
+    }
+  }
+
+  SECTION("scanning stops at the first character that is no digit")
+  {
+    for(unsigned base = 2; base <= 36; ++base)
+    {
+      INFO("base " << base);
+      // The first character that is no digit in the base.
+      const char stop = base <= 10 ? static_cast<char>('0' + base)
+                                   : static_cast<char>('A' + base - 10);
+      const std::string s = std::string{"11"} + stop + "1";
+      BigInt x;
+      REQUIRE(x.scan(s.c_str(), base) == s.c_str() + 2);
+      REQUIRE(x == base + 1);
+      for(const char *t : {"1 1", "1-1", "1_1", "1;1", "1@1", "1[1", "1`1"})
+      {
+        BigInt y;
+        REQUIRE(y.scan(t, base) == t + 1);
+        REQUIRE(y == 1);
+      }
+    }
+  }
+
+  SECTION("scanning onto a value")
+  {
+    // scan_on multiplies the value by base^n for n digits and adds their
+    // value.
+    for(unsigned base = 2; base <= 36; ++base)
+    {
+      for(const BigInt &initial : {BigInt{7}, pow(BigInt{2}, 100) + 5})
+      {
+        const std::string digits = reference_to_string(values.back(), base);
+        BigInt x = initial;
+        REQUIRE(
+          x.scan_on(digits.c_str(), base) == digits.c_str() + digits.size());
+        REQUIRE(
+          x == initial * pow(BigInt{base}, digits.size()) + values.back());
+      }
+    }
+  }
+
+  SECTION("buffer sizes")
+  {
+    for(const BigInt &x : {pow(BigInt{2}, 70) + 3, -pow(BigInt{10}, 30)})
+    {
+      for(unsigned base = 2; base <= 36; ++base)
+      {
+        INFO("base " << base);
+        const std::string expected = reference_to_string(x, base);
+        // Room for the digits, the sign and the terminating zero.
+        const unsigned size = static_cast<unsigned>(expected.size() + 1);
+        std::vector<char> buffer(size + 1);
+        const char *s = x.as_string(buffer.data(), size, base);
+        REQUIRE(s == buffer.data());
+        REQUIRE(std::string{s} == expected);
+        REQUIRE(x.as_string(buffer.data(), size - 1, base) == nullptr);
+        s = x.as_string(buffer.data(), size + 1, base);
+        REQUIRE(s == buffer.data() + 1);
+        REQUIRE(std::string{s} == expected);
+      }
+    }
+  }
+
+  SECTION("large values")
+  {
+    // 2^100001 - 1 in all power-of-two bases: 100001 bits are
+    // 1 + 2 * 50000 = 2 + 3 * 33333 = 1 + 4 * 25000 = 1 + 5 * 20000 bits.
+    const BigInt ones = pow(BigInt{2}, 100001) - 1;
+    const std::string binary(100001, '1');
+    const std::string base4 = "1" + std::string(50000, '3');
+    const std::string octal = "3" + std::string(33333, '7');
+    const std::string hex = "1" + std::string(25000, 'F');
+    const std::string base32 = "1" + std::string(20000, 'V');
+    REQUIRE(to_string(ones, 2) == binary);
+    REQUIRE(to_string(ones, 4) == base4);
+    REQUIRE(to_string(ones, 8) == octal);
+    REQUIRE(to_string(ones, 16) == hex);
+    REQUIRE(to_string(ones, 32) == base32);
+    REQUIRE(to_string(-ones, 16) == "-" + hex);
+    const auto read_ones = [&ones](const std::string &digits, unsigned base)
+    {
+      BigInt x;
+      REQUIRE(read(digits, x, base));
+      REQUIRE(x == ones);
+    };
+    read_ones(binary, 2);
+    read_ones(base4, 4);
+    read_ones(octal, 8);
+    read_ones(hex, 16);
+    read_ones(base32, 32);
+
+    // 10^30000 and 10^30000 - 1.
+    const BigInt power = pow(BigInt{10}, 30000);
+    const std::string power_digits = "1" + std::string(30000, '0');
+    const std::string nines(30000, '9');
+    REQUIRE(to_string(power) == power_digits);
+    REQUIRE(to_string(power - 1) == nines);
+    REQUIRE(to_string(1 - power) == "-" + nines);
+    BigInt x;
+    REQUIRE(read(power_digits, x));
+    REQUIRE(x == power);
+    BigInt y;
+    REQUIRE(read("-" + nines, y));
+    REQUIRE(y == 1 - power);
+
+    // A value without structure, against the reference implementations.
+    const BigInt z = pow(BigInt{3}, 2000) + pow(BigInt{7}, 500);
+    for(unsigned base : {2u, 7u, 10u, 16u, 36u})
+    {
+      INFO("base " << base);
+      const std::string expected = reference_to_string(z, base);
+      REQUIRE(to_string(z, base) == expected);
+      REQUIRE(reference_from_string(expected, base) == z);
+      BigInt w;
+      REQUIRE(read(expected, w, base));
+      REQUIRE(w == z);
+    }
+  }
+}
