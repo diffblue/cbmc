@@ -247,11 +247,28 @@ protected:
   void flatten2bv(const exprt &);
   /// The part of find_symbols for an expression that flatten2bv will be
   /// applied to: defines the bit-vectors of the non-constant floats that
-  /// flatten2bv reaches when using the FPA theory.
+  /// flatten2bv reaches when using the FPA theory. find_symbols must have
+  /// been applied to \p expr already.
   void find_symbols_flatten2bv(const exprt &);
   /// Calls find_symbols_flatten2bv on the operands of \p expr that the
   /// conversion of \p expr applies flatten2bv to.
   void find_symbols_flatten2bv_operands(const exprt &);
+  /// Whether flatten2bv, applied to an expression of type \p type, may reach
+  /// a float, for which it uses the bit-vector that find_symbols_flatten2bv
+  /// defines: \p type is a float, or an array of such a type, or, with
+  /// datatypes, a struct with a member of such a type.
+  bool flatten2bv_needs_float_bits(const typet &type);
+  /// The results of flatten2bv_needs_float_bits for arrays and structs.
+  std::unordered_map<typet, bool, irep_hash> flatten2bv_needs_float_bits_cache;
+  /// Declares a bit-vector for the bits of the float \p expr.op() and
+  /// asserts that it converts to that float, unless this has been done
+  /// already, and records the bit-vector as the conversion of \p expr in
+  /// float_bits. find_symbols must have been applied to
+  /// \p expr.op(), or to the array or struct that it is an element or a
+  /// member of, already.
+  /// \param expr: a bit-wise conversion of a float into a bit-vector of the
+  ///   same width, with the FPA theory
+  void define_float_bits(const typecast_exprt &expr);
   void unflatten(wheret, const typet &, unsigned nesting=0);
 
   // pointers
@@ -297,6 +314,13 @@ protected:
 
   typedef std::map<exprt, irep_idt> defined_expressionst;
   defined_expressionst defined_expressions;
+  /// The bit-vectors that define_float_bits has declared, by the bit-wise
+  /// conversion of a float into a bit-vector that each stands for. Looking
+  /// up a key in the std::map defined_expressions compares it with other
+  /// keys in full, which is expensive when the floats are elements of a
+  /// large array. A hash map compares keys only when their hashes match, and
+  /// using irept::operator==, which skips shared subexpressions.
+  std::unordered_map<exprt, irep_idt, irep_hash> float_bits;
   /// The values which boolean identifiers have been `smt2_convt::set_to` or
   /// in other words those which are asserted as true / false in the output
   /// smt2 formula.
