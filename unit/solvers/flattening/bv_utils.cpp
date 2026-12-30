@@ -236,3 +236,195 @@ SCENARIO(
     }
   }
 }
+
+SCENARIO(
+  "formula size of multipliers without overflow",
+  "[core][solvers][flattening][bv_utils]")
+{
+  // The multiplier forms one partial product per bit of one operand that
+  // is not constant false. A constant operand is that operand, so the
+  // formula size does not depend on the order of the operands.
+  // unsigned_divider multiplies its quotient by the divisor, i.e., puts the
+  // constant operand second, which gives a larger formula when the operands
+  // are not swapped.
+  const std::size_t width = 32;
+
+  // number of variables and clauses that x * y adds to the formula when
+  // x is unconstrained and y is made by make_y, with y first if y_first
+  auto formula_size = [&](auto make_y, bool y_first)
+  {
+    satcheckt satcheck(null_message_handler);
+    bv_utilst bv_utils(satcheck);
+    const bvt x = satcheck.new_variables(width);
+    const bvt y = make_y(bv_utils, satcheck);
+    const std::size_t variables = satcheck.no_variables();
+    const std::size_t clauses = satcheck.no_clauses();
+    bv_utils.multiplier_no_overflow(
+      y_first ? y : x, y_first ? x : y, bv_utilst::representationt::UNSIGNED);
+    return std::make_pair(
+      satcheck.no_variables() - variables, satcheck.no_clauses() - clauses);
+  };
+
+  GIVEN("an unconstrained operand and a constant one")
+  {
+    auto constant = [&](bv_utilst &, propt &)
+    { return bv_utilst::build_constant(7, width); };
+
+    const auto x_first = formula_size(constant, false);
+    const auto y_first = formula_size(constant, true);
+    INFO(
+      x_first.first << " and " << y_first.first << " variables, "
+                    << x_first.second << " and " << y_first.second
+                    << " clauses");
+    REQUIRE(x_first.first == y_first.first);
+    REQUIRE(x_first.second == y_first.second);
+  }
+}
+
+SCENARIO(
+  "multipliers and dividers with zero-extended operands",
+  "[core][solvers][flattening][bv_utils]")
+{
+  // operands whose upper bits are constant zeros, as a zero extension gives
+  // them, in either position: the multipliers form the partial products
+  // from the other operand
+  const std::size_t width = 6, narrow = 3;
+  const mp_integer modulus = power(2, width);
+  auto zero_extended = [&](satcheckt &satcheck, const mp_integer &value)
+  {
+    bv_utilst bv_utils(satcheck);
+    const bvt low = satcheck.new_variables(narrow);
+    satcheck.l_set_to_true(
+      bv_utils.equal(low, bv_utilst::build_constant(value, narrow)));
+    return bv_utils.zero_extension(low, width);
+  };
+  auto full = [&](satcheckt &satcheck, const mp_integer &value)
+  {
+    bv_utilst bv_utils(satcheck);
+    const bvt result = satcheck.new_variables(width);
+    satcheck.l_set_to_true(
+      bv_utils.equal(result, bv_utilst::build_constant(value, width)));
+    return result;
+  };
+  auto value_of = [](satcheckt &satcheck, const bvt &bv)
+  {
+    mp_integer result = 0;
+    for(std::size_t i = bv.size(); i > 0; --i)
+      result = 2 * result + (satcheck.l_get(bv[i - 1]).is_true() ? 1 : 0);
+    return result;
+  };
+
+  GIVEN("products with and without overflow")
+  {
+    for(mp_integer a = 0; a < power(2, narrow); ++a)
+    {
+      for(mp_integer b = 0; b < modulus; ++b)
+      {
+        for(const bool narrow_first : {true, false})
+        {
+          for(const bool no_overflow : {true, false})
+          {
+            INFO(
+              "a = " << integer2string(a) << ", b = " << integer2string(b)
+                     << ", narrow_first = " << narrow_first
+                     << ", no_overflow = " << no_overflow);
+            satcheckt satcheck(null_message_handler);
+            bv_utilst bv_utils(satcheck);
+            const bvt x = zero_extended(satcheck, a), y = full(satcheck, b);
+            const bvt &op0 = narrow_first ? x : y;
+            const bvt &op1 = narrow_first ? y : x;
+            const auto rep = bv_utilst::representationt::UNSIGNED;
+            const bvt product =
+              no_overflow ? bv_utils.multiplier_no_overflow(op0, op1, rep)
+                          : bv_utils.multiplier(op0, op1, rep);
+            const auto result = satcheck.prop_solve();
+            if(no_overflow && a * b >= modulus)
+              REQUIRE(result == propt::resultt::P_UNSATISFIABLE);
+            else
+            {
+              REQUIRE(result == propt::resultt::P_SATISFIABLE);
+              REQUIRE(
+                integer2string(value_of(satcheck, product)) ==
+                integer2string((a * b) % modulus));
+            }
+          }
+        }
+      }
+    }
+  }
+
+  GIVEN("a division by a zero-extended divisor")
+  {
+    for(mp_integer a = 0; a < modulus; ++a)
+    {
+      for(mp_integer b = 1; b < power(2, narrow); ++b)
+      {
+        INFO("a = " << integer2string(a) << ", b = " << integer2string(b));
+        satcheckt satcheck(null_message_handler);
+        bv_utilst bv_utils(satcheck);
+        bvt quotient, remainder;
+        bv_utils.divider(
+          full(satcheck, a),
+          zero_extended(satcheck, b),
+          quotient,
+          remainder,
+          bv_utilst::representationt::UNSIGNED);
+        // the encoding determines the quotient and the remainder
+        satcheck.l_set_to_true(satcheck.lor(
+          !bv_utils.equal(quotient, bv_utilst::build_constant(a / b, width)),
+          !bv_utils.equal(remainder, bv_utilst::build_constant(a % b, width))));
+        REQUIRE(satcheck.prop_solve() == propt::resultt::P_UNSATISFIABLE);
+      }
+    }
+  }
+}
+
+SCENARIO(
+  "formula size of multipliers with a zero-extended operand",
+  "[core][solvers][flattening][bv_utils]")
+{
+  // Both multipliers form the partial products from the unconstrained
+  // operand, whatever the order of the operands: 32 partial products with
+  // three bits each, which have short carry chains when added up, rather
+  // than three partial products of 32 bits.
+  const std::size_t width = 32;
+
+  // number of variables and clauses that x * y adds to the formula, where x
+  // is unconstrained and y is a zero-extended 3-bit value, y first if y_first
+  auto formula_size = [&](bool no_overflow, bool y_first)
+  {
+    satcheckt satcheck(null_message_handler);
+    bv_utilst bv_utils(satcheck);
+    const bvt x = satcheck.new_variables(width);
+    const bvt y = bv_utils.zero_extension(satcheck.new_variables(3), width);
+    const std::size_t variables = satcheck.no_variables();
+    const std::size_t clauses = satcheck.no_clauses();
+    const bvt &op0 = y_first ? y : x;
+    const bvt &op1 = y_first ? x : y;
+    if(no_overflow)
+    {
+      bv_utils.multiplier_no_overflow(
+        op0, op1, bv_utilst::representationt::UNSIGNED);
+    }
+    else
+      bv_utils.multiplier(op0, op1, bv_utilst::representationt::UNSIGNED);
+    return std::make_pair(
+      satcheck.no_variables() - variables, satcheck.no_clauses() - clauses);
+  };
+
+  for(const bool no_overflow : {true, false})
+  {
+    const auto x_first = formula_size(no_overflow, false);
+    const auto y_first = formula_size(no_overflow, true);
+    INFO(
+      "no_overflow = " << no_overflow << ": " << x_first.first << " and "
+                       << y_first.first << " variables, " << x_first.second
+                       << " and " << y_first.second << " clauses");
+    REQUIRE(x_first.first == y_first.first);
+    REQUIRE(x_first.second == y_first.second);
+    // 32 partial products of three bits take 273 (276 without overflow)
+    // variables, three partial products of 32 bits 215 (218): the former
+    // take one half adder per partial product more
+    REQUIRE(x_first.first > 245);
+  }
+}
