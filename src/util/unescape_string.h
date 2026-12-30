@@ -12,7 +12,28 @@ Author: Daniel Kroening, kroening@kroening.com
 #ifndef CPROVER_UTIL_UNESCAPE_STRING_H
 #define CPROVER_UTIL_UNESCAPE_STRING_H
 
+#include <cstddef>
 #include <string>
+
+/// The choices of unescape_string and unescape_wide_string where gcc, clang
+/// and Visual Studio differ. The defaults are gcc's.
+struct unescape_optionst
+{
+  /// Reject an octal or hexadecimal escape sequence whose value does not fit
+  /// in a code unit, as clang and Visual Studio do, rather than keep its
+  /// low-order bits, as gcc does (with a warning).
+  bool reject_out_of_range = false;
+
+  /// Reject a universal character name from 0x110000 to 0x7fffffff, as clang
+  /// and Visual Studio do, rather than accept it, as gcc does (with a
+  /// warning). All of them reject larger ones.
+  bool reject_beyond_unicode = false;
+
+  /// \return the options that follow the language flavour
+  ///   config.ansi_c.mode, with gcc's choices for flavours other than clang
+  ///   and Visual Studio
+  static unescape_optionst from_config();
+};
 
 /// Replaces the escape sequences in \p src, the text of a C string or
 /// character literal between its quotes, by the characters they stand
@@ -23,19 +44,33 @@ Author: Daniel Kroening, kroening@kroening.com
 /// hexadecimal digits, becomes its UTF-8 encoding. A backslash followed
 /// by a character that starts no escape sequence becomes that character,
 /// as gcc and cl turn `\%` into `%` and gcc and clang turn `\8` into `8`.
-/// A value that does not fit in a char keeps its low-order bits.
+/// An octal or hexadecimal escape sequence whose value does not fit in a
+/// char keeps its low-order bits, unless \p options says to reject it.
 /// \p src must not end with a backslash that escapes nothing.
-/// \throws invalid_input_exceptiont if no hexadecimal digit follows a
-///   `\x`, or fewer than four (eight) follow a `\u` (`\U`), which gcc
-///   and clang reject
-std::string unescape_string(const std::string &src);
+/// \param src: the text of the literal
+/// \param options: the choices where compilers differ
+/// \throws invalid_input_exceptiont if an escape sequence is invalid: no
+///   hexadecimal digit follows a `\x`, fewer than four (eight) follow a `\u`
+///   (`\U`), a universal character name is a surrogate or too large, or,
+///   depending on \p options, a value does not fit in a char
+std::string
+unescape_string(const std::string &src, const unescape_optionst &options = {});
 
 /// As unescape_string, but each byte of \p src outside escape sequences
 /// becomes one char32_t, a universal character name becomes its code
 /// point, and an octal or hexadecimal escape sequence becomes a char32_t
-/// with its value, keeping the low-order 32 bits.
+/// with its value.
+/// \param src: the text of the literal
+/// \param unit_width: the width in bits of the literal's code units, at
+///   most 32: an octal or hexadecimal escape sequence keeps the low-order
+///   \p unit_width bits of its value, or is rejected if the value does not
+///   fit and \p options says so
+/// \param options: the choices where compilers differ
 /// \throws invalid_input_exceptiont as unescape_string does
-std::basic_string<char32_t> unescape_wide_string(const std::string &src);
+std::basic_string<char32_t> unescape_wide_string(
+  const std::string &src,
+  std::size_t unit_width = 32,
+  const unescape_optionst &options = {});
 
 /// \return the value of the hexadecimal number in the first \p digits
 ///   characters of \p hex, or in fewer if \p hex ends earlier

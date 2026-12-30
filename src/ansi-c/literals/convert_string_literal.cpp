@@ -13,12 +13,19 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <util/arith_tools.h>
 #include <util/c_types.h>
+#include <util/config.h>
 #include <util/exception_utils.h>
 #include <util/string_constant.h>
 #include <util/unescape_string.h>
 #include <util/unicode.h>
 
-std::basic_string<char32_t> convert_one_string_literal(const std::string &src)
+/// Converts one string literal.
+/// \param src: the literal as written, with its prefix and quotes
+/// \param options: the choices of unescape_string where compilers differ
+/// \return the code units of the literal, without a terminating zero
+static std::basic_string<char32_t> convert_one_string_literal(
+  const std::string &src,
+  const unescape_optionst &options)
 {
   PRECONDITION(src.size() >= 2);
 
@@ -28,7 +35,7 @@ std::basic_string<char32_t> convert_one_string_literal(const std::string &src)
     PRECONDITION(src[2] == '"');
 
     std::basic_string<char32_t> value =
-      unescape_wide_string(std::string(src, 3, src.size() - 4));
+      unescape_wide_string(std::string(src, 3, src.size() - 4), 32, options);
 
     // turn into utf-8
     const std::string utf8_value = utf32_native_endian_to_utf8(value);
@@ -45,15 +52,20 @@ std::basic_string<char32_t> convert_one_string_literal(const std::string &src)
     PRECONDITION(src[src.size() - 1] == '"');
     PRECONDITION(src[1] == '"');
 
-    return unescape_wide_string(std::string(src, 2, src.size()-3));
+    // the width of wchar_t, char16_t or char32_t
+    const std::size_t unit_width = src[0] == 'L'   ? config.ansi_c.wchar_t_width
+                                   : src[0] == 'u' ? 16
+                                                   : 32;
+    return unescape_wide_string(
+      std::string(src, 2, src.size() - 3), unit_width, options);
   }
   else
   {
     PRECONDITION(src[0] == '"');
     PRECONDITION(src[src.size() - 1] == '"');
 
-    std::string char_value=
-      unescape_string(std::string(src, 1, src.size()-2));
+    std::string char_value =
+      unescape_string(std::string(src, 1, src.size() - 2), options);
 
     // pad into wide string
     std::basic_string<char32_t> value;
@@ -74,6 +86,8 @@ exprt convert_string_literal(
   // GCC allows "asd" L"xyz"!
 
   std::basic_string<char32_t> value;
+
+  const unescape_optionst options = unescape_optionst::from_config();
 
   char wide=0;
 
@@ -104,7 +118,7 @@ exprt convert_string_literal(
     std::string tmp_src=std::string(src, i, j-i+1);
     try
     {
-      value.append(convert_one_string_literal(tmp_src));
+      value.append(convert_one_string_literal(tmp_src, options));
     }
     catch(const invalid_input_exceptiont &e)
     {

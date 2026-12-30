@@ -11,57 +11,180 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "unescape_string.h"
 
+#include "config.h"
 #include "exception_utils.h"
 #include "invariant.h"
-#include "unicode.h"
 
 #include <cctype>
+#include <climits>
+#include <cstdint>
 
-static void append_universal_char(unsigned int value, std::string &dest)
+unescape_optionst unescape_optionst::from_config()
 {
-  std::basic_string<char32_t> value_str(1, value);
+  using flavourt = configt::ansi_ct::flavourt;
+  const flavourt mode = config.ansi_c.mode;
 
-  // turn into utf-8
-  const std::string utf8_value = utf32_native_endian_to_utf8(value_str);
-
-  dest.append(utf8_value);
+  unescape_optionst options;
+  options.reject_out_of_range =
+    mode == flavourt::CLANG || mode == flavourt::VISUAL_STUDIO;
+  options.reject_beyond_unicode = options.reject_out_of_range;
+  return options;
 }
 
-static void
-append_universal_char(unsigned int value, std::basic_string<char32_t> &dest)
+namespace
 {
-  dest.push_back(value);
-}
+/// The value of the digits of an escape sequence
+struct escape_valuet
+{
+  /// the low-order 32 bits of the value
+  std::uint32_t low_bits = 0;
+  /// whether the value needs more than 32 bits
+  bool exceeds_32_bits = false;
+};
+} // namespace
 
-/// \return whether \p ch is one of 0-9, a-f, A-F
-static bool is_hex_digit(char ch)
+/// \return the value of \p ch as a digit in base \p radix, 8 or 16, or
+///   \p radix if \p ch is no such digit
+static unsigned digit_value(char ch, unsigned radix)
 {
-  return (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f') ||
-         (ch >= 'A' && ch <= 'F');
-}
-
-/// \return whether \p ch is one of 0-7
-static bool is_octal_digit(char ch)
-{
-  return ch >= '0' && ch <= '7';
+  unsigned value;
+  if(ch >= '0' && ch <= '9')
+    value = static_cast<unsigned>(ch - '0');
+  else if(ch >= 'a' && ch <= 'f')
+    value = static_cast<unsigned>(ch - 'a') + 10;
+  else if(ch >= 'A' && ch <= 'F')
+    value = static_cast<unsigned>(ch - 'A') + 10;
+  else
+    return radix;
+  return value < radix ? value : radix;
 }
 
 /// \return the end of the longest sequence of at most \p max_digits
-///   characters of \p src from \p start on that \p is_digit accepts
+///   characters of \p src from \p start on that are digits in base \p radix
 static std::size_t digits_end(
   const std::string &src,
   std::size_t start,
   std::size_t max_digits,
-  bool (*is_digit)(char))
+  unsigned radix)
 {
   std::size_t end = start;
-  while(end < src.size() && end - start < max_digits && is_digit(src[end]))
+  while(end < src.size() && end - start < max_digits &&
+        digit_value(src[end], radix) < radix)
+  {
     ++end;
+  }
   return end;
 }
 
+/// \return the value of the digits in base \p radix from \p begin to \p end
+///   in \p src
+static escape_valuet digits_value(
+  const std::string &src,
+  std::size_t begin,
+  std::size_t end,
+  unsigned radix)
+{
+  escape_valuet result;
+  for(std::size_t i = begin; i < end; ++i)
+  {
+    const std::uint64_t value =
+      std::uint64_t{result.low_bits} * radix + digit_value(src[i], radix);
+    // the value never decreases, so once it needs more than 32 bits, it
+    // keeps needing them
+    if(value > UINT32_MAX)
+      result.exceeds_32_bits = true;
+    result.low_bits = static_cast<std::uint32_t>(value);
+  }
+  return result;
+}
+
+/// \return the code unit of an octal or hexadecimal escape sequence of
+///   value \p value: its low-order \p unit_width bits
+/// \throws invalid_input_exceptiont if \p value does not fit in
+///   \p unit_width bits and \p options says to reject it
+static std::uint32_t code_unit(
+  const escape_valuet &value,
+  std::size_t unit_width,
+  const unescape_optionst &options,
+  const std::string &kind)
+{
+  PRECONDITION(unit_width >= 1 && unit_width <= 32);
+
+  const std::uint32_t mask =
+    unit_width == 32 ? UINT32_MAX : (std::uint32_t{1} << unit_width) - 1;
+  const bool fits = !value.exceeds_32_bits && (value.low_bits & ~mask) == 0;
+  if(!fits && options.reject_out_of_range)
+    throw invalid_input_exceptiont{kind + " escape sequence out of range"};
+
+  return value.low_bits & mask;
+}
+
+/// \return the code point of a universal character name
+/// \param value: the value of the digits of the universal character name
+/// \param text: the universal character name as written
+/// \param options: whether to reject code points above 0x10ffff
+/// \throws invalid_input_exceptiont, with gcc's message, for a surrogate
+///   (0xd800 to 0xdfff) or a value above 0x7fffffff, or above 0x10ffff if
+///   \p options says so
+static std::uint32_t universal_character(
+  const escape_valuet &value,
+  const std::string &text,
+  const unescape_optionst &options)
+{
+  // C11 6.4.3p2 rules out surrogates, C23 6.4.3p2 and C++11 [lex.charset]
+  // also values above 0x10ffff. gcc accepts those up to 0x7fffffff with a
+  // warning.
+  const std::uint32_t code_point = value.low_bits;
+  const bool surrogate = code_point >= 0xd800 && code_point <= 0xdfff;
+  const bool beyond_unicode = code_point > 0x10ffff;
+  if(
+    value.exceeds_32_bits || surrogate || code_point > 0x7fffffff ||
+    (beyond_unicode && options.reject_beyond_unicode))
+  {
+    throw invalid_input_exceptiont{
+      text + " is not a valid universal character"};
+  }
+
+  return code_point;
+}
+
+/// Appends the UTF-8 encoding of \p code_point to \p dest. Code points above
+/// 0x10ffff, which only gcc accepts, take up to six bytes, as in the
+/// original definition of UTF-8 (RFC 2279) and as with gcc.
+static void append_universal_char(std::uint32_t code_point, std::string &dest)
+{
+  PRECONDITION(code_point <= 0x7fffffff);
+
+  if(code_point < 0x80)
+  {
+    dest += static_cast<char>(code_point);
+    return;
+  }
+
+  // the number of continuation bytes, each of which holds six bits; the
+  // first byte holds 6 - continuation bits
+  std::size_t continuation = 1;
+  while(continuation < 5 && (code_point >> (5 * continuation + 6)) != 0)
+    ++continuation;
+
+  const std::uint32_t lead_marks = (0xffu << (7 - continuation)) & 0xffu;
+  dest += static_cast<char>(lead_marks | (code_point >> (6 * continuation)));
+  for(std::size_t k = continuation; k-- > 0;)
+    dest += static_cast<char>(0x80 | ((code_point >> (6 * k)) & 0x3f));
+}
+
+static void append_universal_char(
+  std::uint32_t code_point,
+  std::basic_string<char32_t> &dest)
+{
+  dest.push_back(code_point);
+}
+
 template <typename T>
-std::basic_string<T> unescape_string_templ(const std::string &src)
+std::basic_string<T> unescape_string_templ(
+  const std::string &src,
+  std::size_t unit_width,
+  const unescape_optionst &options)
 {
   std::basic_string<T> dest;
 
@@ -73,6 +196,8 @@ std::basic_string<T> unescape_string_templ(const std::string &src)
 
     if(ch == '\\') // escape?
     {
+      const std::size_t start = i;
+
       // go to next character
       i++;
       INVARIANT(i < src.size(), "backslash can't be last character");
@@ -116,49 +241,45 @@ std::basic_string<T> unescape_string_templ(const std::string &src)
       {
         // C11 6.4.3: exactly four or eight hexadecimal digits
         const std::size_t digits = (ch == 'u') ? 4 : 8;
-        const std::size_t end = digits_end(src, i + 1, digits, is_hex_digit);
+        const std::size_t end = digits_end(src, i + 1, digits, 16);
         if(end - (i + 1) != digits)
         {
           throw invalid_input_exceptiont{
             "incomplete universal character name " +
-            src.substr(i - 1, end - (i - 1))};
+            src.substr(start, end - start)};
         }
 
-        append_universal_char(hex_to_unsigned(&src[i + 1], digits), dest);
-
+        const escape_valuet value = digits_value(src, i + 1, end, 16);
         i = end - 1;
+
+        append_universal_char(
+          universal_character(value, src.substr(start, i + 1 - start), options),
+          dest);
         break;
       }
 
       case 'x': // hex
       {
         // C11 6.4.4.4: all hexadecimal digits that follow, at least one
-        const std::size_t end =
-          digits_end(src, i + 1, src.size(), is_hex_digit);
+        const std::size_t end = digits_end(src, i + 1, src.size(), 16);
         if(end == i + 1)
           throw invalid_input_exceptiont{
             "\\x used with no following hex digits"};
 
-        // if T isn't sufficiently wide to hold unsigned values
-        // the following might truncate; but then
-        // universal characters in non-wide strings don't
-        // really work; gcc just issues a warning.
-        ch = hex_to_unsigned(&src[i + 1], end - (i + 1));
-        dest.push_back(ch);
+        dest.push_back(static_cast<T>(code_unit(
+          digits_value(src, i + 1, end, 16), unit_width, options, "hex")));
 
         i = end - 1;
         break;
       }
 
       default:
-        if(is_octal_digit(src[i]))
+        if(digit_value(src[i], 8) < 8)
         {
           // C11 6.4.4.4: one to three octal digits, so "\1234" is "S4"
-          const std::size_t end = digits_end(src, i, 3, is_octal_digit);
-
-          // as for hex, T may be too narrow for values above 0377
-          ch = octal_to_unsigned(&src[i], end - i);
-          dest.push_back(ch);
+          const std::size_t end = digits_end(src, i, 3, 8);
+          dest.push_back(static_cast<T>(code_unit(
+            digits_value(src, i, end, 8), unit_width, options, "octal")));
 
           i = end - 1;
         }
@@ -178,14 +299,18 @@ std::basic_string<T> unescape_string_templ(const std::string &src)
   return dest;
 }
 
-std::string unescape_string(const std::string &src)
+std::string
+unescape_string(const std::string &src, const unescape_optionst &options)
 {
-  return unescape_string_templ<char>(src);
+  return unescape_string_templ<char>(src, CHAR_BIT, options);
 }
 
-std::basic_string<char32_t> unescape_wide_string(const std::string &src)
+std::basic_string<char32_t> unescape_wide_string(
+  const std::string &src,
+  std::size_t unit_width,
+  const unescape_optionst &options)
 {
-  return unescape_string_templ<char32_t>(src);
+  return unescape_string_templ<char32_t>(src, unit_width, options);
 }
 
 unsigned hex_to_unsigned(const char *hex, std::size_t digits)

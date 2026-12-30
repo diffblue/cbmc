@@ -231,6 +231,7 @@ SRC += analyses/ai/ai.cpp \
        util/string_utils/wrap_line.cpp \
        util/symbol_table.cpp \
        util/symbol.cpp \
+       util/unescape_string.cpp \
        util/unicode.cpp \
        util/xml.cpp \
        # Empty last line

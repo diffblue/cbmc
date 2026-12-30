@@ -13,6 +13,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <util/arith_tools.h>
 #include <util/c_types.h>
+#include <util/config.h>
 #include <util/exception_utils.h>
 #include <util/unescape_string.h>
 
@@ -27,15 +28,22 @@ exprt convert_character_literal(
 
   exprt result;
 
+  const unescape_optionst options = unescape_optionst::from_config();
+
   if(src[0]=='L' || src[0]=='u' || src[0]=='U')
   {
     PRECONDITION(src[1] == '\'');
     PRECONDITION(src[src.size() - 1] == '\'');
 
+    // the width of wchar_t, char16_t or char32_t
+    const std::size_t unit_width = src[0] == 'L'   ? config.ansi_c.wchar_t_width
+                                   : src[0] == 'u' ? 16
+                                                   : 32;
     std::basic_string<char32_t> value;
     try
     {
-      value = unescape_wide_string(std::string(src, 2, src.size() - 3));
+      value = unescape_wide_string(
+        std::string(src, 2, src.size() - 3), unit_width, options);
     }
     catch(const invalid_input_exceptiont &e)
     {
@@ -81,7 +89,7 @@ exprt convert_character_literal(
     std::string value;
     try
     {
-      value = unescape_string(std::string(src, 1, src.size() - 2));
+      value = unescape_string(std::string(src, 1, src.size() - 2), options);
     }
     catch(const invalid_input_exceptiont &e)
     {

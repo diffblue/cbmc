@@ -1,0 +1,11 @@
+CORE clang-only
+errors.c
+-DUCN_BEYOND_UNICODE
+error: \\U00110000 is not a valid universal character$
+^EXIT=70$
+^SIGNAL=0$
+--
+^Invariant check failed$
+--
+clang rejects universal character names above 0x10ffff; gcc accepts
+those up to 0x7fffffff with a warning (see regression/cbmc/escape_sequences).

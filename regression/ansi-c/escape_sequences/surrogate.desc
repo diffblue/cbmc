@@ -1,0 +1,11 @@
+CORE test-c++-front-end
+errors.c
+-DSURROGATE
+^errors.c[:(]19[:)].*error: \\ud800 is not a valid universal character$
+^EXIT=70$
+^SIGNAL=0$
+--
+^Invariant check failed$
+--
+Universal character names must not be surrogates (C11 6.4.3, C++
+[lex.charset]). gcc, clang and Visual Studio reject them.

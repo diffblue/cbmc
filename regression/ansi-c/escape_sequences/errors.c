@@ -14,5 +14,21 @@ int main(void)
   return sizeof("\u00e");
 #elif defined(UCN_LONG)
   return sizeof(U"\U00e9");
+#elif defined(SURROGATE)
+  // gcc: error: \ud800 is not a valid universal character
+  return sizeof("\ud800");
+#elif defined(UCN_TOO_LARGE)
+  // gcc: error: \U80000000 is not a valid universal character
+  return sizeof(L"\U80000000");
+#elif defined(UCN_BEYOND_UNICODE)
+  // gcc: warning: \U00110000 is outside the UCS codespace
+  // clang: error: invalid universal character
+  return sizeof("\U00110000");
+#elif defined(HEX_OUT_OF_RANGE)
+  // gcc: warning, clang: error: hex escape sequence out of range
+  return sizeof("\x100");
+#elif defined(OCTAL_OUT_OF_RANGE)
+  // gcc: warning, clang: error: octal escape sequence out of range
+  return sizeof("\400");
 #endif
 }
