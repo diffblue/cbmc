@@ -497,6 +497,9 @@ std::basic_string<T> unescape_string_templ(
       // the bytes of the source; those of a UTF-8 sequence make one
       // character
       const std::size_t length = utf8_character(src, i).first;
+      if(length == 0 && options.reject_invalid_utf8)
+        throw invalid_input_exceptiont{"illegal character encoding"};
+
       dest.push_back(ch);
       for(std::size_t k = 1; k < length; ++k)
         dest.push_back(static_cast<unsigned char>(src[++i]));

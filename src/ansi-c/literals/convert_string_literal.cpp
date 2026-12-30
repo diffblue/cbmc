@@ -73,10 +73,17 @@ exprt convert_string_literal(
   {
     if(prefix.empty() || prefix == "u8")
     {
-      // UTF-8 code units, in u8 literals too (C11 6.4.5p6)
+      // UTF-8 code units, in u8 literals too (C11 6.4.5p6). clang rejects a
+      // u8 literal whose source characters are no valid UTF-8; gcc keeps
+      // their bytes, as both do in an ordinary literal.
+      unescape_optionst narrow_options = options;
+      narrow_options.reject_invalid_utf8 =
+        prefix == "u8" &&
+        config.ansi_c.mode == configt::ansi_ct::flavourt::CLANG;
+
       std::string value;
       for(const auto &text : texts)
-        value += unescape_string(text, options);
+        value += unescape_string(text, narrow_options);
 
       return string_constantt(value);
     }

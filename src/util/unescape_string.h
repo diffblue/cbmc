@@ -46,6 +46,13 @@ struct unescape_optionst
   /// Windows, while clang++ defaults to C++17.
   bool reject_universal_characters_below_a0 = false;
 
+  /// Reject source characters that are no valid UTF-8 (RFC 3629) in a
+  /// literal whose code units have fewer than 16 bits, as clang does in u8
+  /// string literals, rather than keep their bytes, as gcc does there and
+  /// both do in ordinary string literals. from_config does not set this.
+  /// Literals with wider code units always reject them.
+  bool reject_invalid_utf8 = false;
+
   /// \param cpp: whether the literal is C++ rather than C
   /// \return the options that follow the language flavour
   ///   config.ansi_c.mode and, in C, the standard config.ansi_c.c_standard,
@@ -73,9 +80,9 @@ struct unescape_optionst
 ///   hexadecimal digit follows a `\x`, fewer than four (eight) follow a `\u`
 ///   (`\U`), a delimited escape sequence is empty or lacks its `}`, a
 ///   universal character name is a surrogate or too large, or, depending
-///   on \p options, a value does not fit in a char or a universal character
-///   name is below 0xa0; also for named universal characters `\N{...}`,
-///   which are not supported
+///   on \p options, a value does not fit in a char, a universal character
+///   name is below 0xa0 or a source character is no valid UTF-8; also for
+///   named universal characters `\N{...}`, which are not supported
 std::string
 unescape_string(const std::string &src, const unescape_optionst &options = {});
 

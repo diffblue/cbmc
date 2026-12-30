@@ -281,13 +281,25 @@ TEST_CASE(
       "\xf4\x90\x80\x80", // above 0x10ffff
       "\xe2\x82",         // truncated
       "\xf8\x88\x80\x80\x80"};
+    // clang's rules for u8 string literals
+    unescape_optionst utf8_literal;
+    utf8_literal.reject_invalid_utf8 = true;
     for(const auto &text : invalid)
     {
       REQUIRE(
         wide_unescape_error(text, 32, {}) == "illegal character encoding");
       REQUIRE(
         wide_unescape_error(text, 16, {}) == "illegal character encoding");
+      REQUIRE(
+        unescape_error("a" + text, utf8_literal) ==
+        "illegal character encoding");
+      // gcc's rules, and ordinary string literals
+      REQUIRE(unescape_string("a" + text) == "a" + text);
     }
+    // escape sequences are code units, not source characters
+    REQUIRE(
+      unescape_string("\\xe9\\377\xc3\xa9", utf8_literal) ==
+      "\xe9\xff\xc3\xa9");
   }
 }
 
