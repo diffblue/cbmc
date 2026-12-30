@@ -1,0 +1,12 @@
+CORE
+ashr_simplify_wide.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^\(_ bv0 64\)$
+--
+^\(error
+Invariant check failed
+--
+The simplifier folds an arithmetic right shift of a constant by the distance
+2^32, at least the width of the operand, to all sign bits.

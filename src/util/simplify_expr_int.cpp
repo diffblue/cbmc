@@ -1151,7 +1151,12 @@ simplify_exprt::simplify_shifts(const shift_exprt &expr)
     }
     else if(expr.id()==ID_ashr)
     {
-      if(*distance >= 0)
+      // this is to guard against large values of distance
+      if(*distance >= width)
+      {
+        return from_integer(*value < 0 ? -1 : 0, expr.type());
+      }
+      else if(*distance >= 0)
       {
         // this is to simulate an arithmetic right shift
         mp_integer new_value = *value >> *distance;
