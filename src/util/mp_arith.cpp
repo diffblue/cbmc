@@ -244,6 +244,9 @@ mp_integer bitwise_xor(const mp_integer &a, const mp_integer &b)
   return bitwise(a, b, [](bool a, bool b) { return a != b; });
 }
 
+/// Read a number as a bit pattern and return the pattern as an unsigned number.
+/// \param a: any number
+/// \param width: the width of the bit pattern
 /// \return \p a modulo 2^\p width, in [0, 2^\p width)
 static mp_integer to_unsigned(const mp_integer &a, std::size_t width)
 {
@@ -254,8 +257,13 @@ static mp_integer to_unsigned(const mp_integer &a, std::size_t width)
   return result;
 }
 
+/// Read a number as a bit pattern and return the pattern as a two's complement
+/// number.
+/// \param a: any number
+/// \param width: the width of the bit pattern
 /// \return the two's complement value of the \p width-bit pattern
-///   \p a modulo 2^\p width, in [-2^(\p width - 1), 2^(\p width - 1))
+///   \p a modulo 2^\p width, in [-2^(\p width - 1), 2^(\p width - 1)); 0 if
+///   \p width is 0
 static mp_integer to_signed(const mp_integer &a, std::size_t width)
 {
   const mp_integer u = to_unsigned(a, width);
@@ -264,9 +272,6 @@ static mp_integer to_signed(const mp_integer &a, std::size_t width)
   return u;
 }
 
-/// Left shift of the \p true_size-bit pattern of \p a by \p b bits.
-/// \return the shifted pattern as an unsigned number, in
-///   [0, 2^\p true_size); 0 if \p b is at least \p true_size
 mp_integer arith_left_shift(
   const mp_integer &a,
   const mp_integer &b,
@@ -280,11 +285,6 @@ mp_integer arith_left_shift(
   return to_unsigned(a * power(2, b), true_size);
 }
 
-/// Arithmetic right shift of the \p true_size-bit pattern of \p a by \p b
-/// bits: the vacated bits are copies of bit \p true_size - 1.
-/// \return the shifted pattern as a two's complement number, in
-///   [-2^(\p true_size - 1), 2^(\p true_size - 1)); 0 or -1 if \p b is at
-///   least \p true_size
 mp_integer arith_right_shift(
   const mp_integer &a,
   const mp_integer &b,
@@ -302,10 +302,6 @@ mp_integer arith_right_shift(
   return value >> b;
 }
 
-/// Left shift of the \p true_size-bit pattern of \p a by \p b bits.
-/// \return the shifted pattern as a two's complement number, in
-///   [-2^(\p true_size - 1), 2^(\p true_size - 1)); 0 if \p b is at least
-///   \p true_size
 mp_integer logic_left_shift(
   const mp_integer &a,
   const mp_integer &b,
@@ -319,10 +315,6 @@ mp_integer logic_left_shift(
   return to_signed(a * power(2, b), true_size);
 }
 
-/// Logical right shift of the \p true_size-bit pattern of \p a by \p b
-/// bits: the vacated bits are zero.
-/// \return the shifted pattern as an unsigned number, in
-///   [0, 2^\p true_size); 0 if \p b is at least \p true_size
 mp_integer logic_right_shift(
   const mp_integer &a,
   const mp_integer &b,
@@ -336,9 +328,6 @@ mp_integer logic_right_shift(
   return to_unsigned(a, true_size) / power(2, b);
 }
 
-/// Rotation to the right of the \p true_size-bit pattern of \p a by \p b
-/// bits: bit i of the result is bit (i + \p b) mod \p true_size of \p a.
-/// \return the rotated pattern as an unsigned number, in [0, 2^\p true_size)
 mp_integer rotate_right(
   const mp_integer &a,
   const mp_integer &b,
@@ -355,9 +344,6 @@ mp_integer rotate_right(
   return value / split + (value % split) * power(2, true_size - shift);
 }
 
-/// Rotation to the left of the \p true_size-bit pattern of \p a by \p b
-/// bits: bit (i + \p b) mod \p true_size of the result is bit i of \p a.
-/// \return the rotated pattern as an unsigned number, in [0, 2^\p true_size)
 mp_integer rotate_left(
   const mp_integer &a,
   const mp_integer &b,
