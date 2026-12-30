@@ -6,13 +6,15 @@ Author: Vojtech Forejt, forejtv@diffblue.com
 
 \*******************************************************************/
 
+#include <util/unicode.h>
+
 #include <testing-utils/use_catch.h>
 
-#include <string>
 #include <codecvt>
 #include <locale>
-
-#include <util/unicode.h>
+#include <optional>
+#include <stdexcept>
+#include <string>
 
 // This unit test compares our implementation with codecvt implementation,
 // checking bit-by-bit equivalence of results.
@@ -107,4 +109,43 @@ TEST_CASE("utf16_native_endian_to_java_string", "[core][util][unicode]")
   const std::wstring in = L"abc \" ' \\ub374 \\";
   REQUIRE(
     utf16_native_endian_to_java_string(in) == "abc \\\" \' \\\\ub374 \\\\");
+}
+
+TEST_CASE(
+  "Java escapes do not depend on the global locale",
+  "[core][util][unicode]")
+{
+  // With a UTF-8 locale, std::isprint holds for the characters from 0xa0 to
+  // 0xff. Make such a locale the global one, if the system has one.
+  std::optional<std::locale> utf8_locale;
+  for(const char *name : {"C.UTF-8", "en_US.UTF-8", ".UTF-8"})
+  {
+    try
+    {
+      utf8_locale = std::locale{name};
+      break;
+    }
+    catch(const std::runtime_error &)
+    {
+    }
+  }
+  if(!utf8_locale.has_value() || !std::isprint(L'\u00e9', *utf8_locale))
+  {
+    WARN("no UTF-8 locale that classifies U+00E9 as printable");
+    return;
+  }
+
+  struct restore_global_localet
+  {
+    const std::locale previous;
+    ~restore_global_localet()
+    {
+      std::locale::global(previous);
+    }
+  } restore{std::locale::global(*utf8_locale)};
+
+  REQUIRE(utf16_native_endian_to_java(u'\u00e9') == "\\u00e9");
+  REQUIRE(
+    utf16_native_endian_to_java_string(L"\u00a0\u00e9\u00ff") ==
+    "\\u00a0\\u00e9\\u00ff");
 }

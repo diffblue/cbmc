@@ -268,11 +268,8 @@ std::u32string utf8_to_utf32(const std::string &utf8_str)
 /// \param ch: UTF-16 character in architecture-native endianness encoding
 /// \param result: stream to receive string in US-ASCII format, with \\uxxxx
 ///   escapes for other characters
-/// \param loc: locale to check for printable characters
-static void utf16_native_endian_to_java_string(
-  const wchar_t ch,
-  std::ostringstream &result,
-  const std::locale &loc)
+static void
+utf16_native_endian_to_java_string(const wchar_t ch, std::ostringstream &result)
 {
   // \u unicode characters are translated very early by the Java compiler and so
   // \u000a or \u000d would become a newline character in a char constant, which
@@ -289,9 +286,14 @@ static void utf16_native_endian_to_java_string(
     result << "\\b";
   else if(ch == '\t')
     result << "\\t";
-  else if(ch <= 255 && isprint(ch, loc))
+  // Write printable ASCII characters as they are. Testing the range rather
+  // than using std::isprint makes the result independent of the global
+  // locale: with a UTF-8 locale, std::isprint holds for the characters from
+  // 0xa0 to 0xff, which would then be written as single bytes that are not
+  // valid UTF-8.
+  else if(ch >= ' ' && ch <= '~')
   {
-    const auto uch = static_cast<unsigned char>(ch);
+    const auto uch = static_cast<char>(ch);
     // ", and \ need to be escaped, but not ' for java strings
     // e.g. "\"\\" needs escaping but "'" does not.
     if(uch == '"' || uch == '\\')
@@ -312,11 +314,8 @@ static void utf16_native_endian_to_java_string(
 /// \param ch: UTF-16 character in architecture-native endianness encoding
 /// \param result: stream to receive string in US-ASCII format, with \\uxxxx
 ///   escapes for other characters
-/// \param loc: locale to check for printable characters
-static void utf16_native_endian_to_java(
-  const wchar_t ch,
-  std::ostringstream &result,
-  const std::locale &loc)
+static void
+utf16_native_endian_to_java(const wchar_t ch, std::ostringstream &result)
 {
   if(ch == (wchar_t)'\'')
   {
@@ -326,7 +325,7 @@ static void utf16_native_endian_to_java(
   }
   else
   {
-    utf16_native_endian_to_java_string(ch, result, loc);
+    utf16_native_endian_to_java_string(ch, result);
   }
 }
 
@@ -335,8 +334,7 @@ static void utf16_native_endian_to_java(
 std::string utf16_native_endian_to_java(const char16_t ch)
 {
   std::ostringstream result;
-  const std::locale loc;
-  utf16_native_endian_to_java(ch, result, loc);
+  utf16_native_endian_to_java(ch, result);
   return result.str();
 }
 
@@ -350,9 +348,8 @@ std::string utf16_native_endian_to_java(const char16_t ch)
 std::string utf16_native_endian_to_java_string(const std::wstring &in)
 {
   std::ostringstream result;
-  const std::locale loc;
   for(const auto ch : in)
-    utf16_native_endian_to_java_string(ch, result, loc);
+    utf16_native_endian_to_java_string(ch, result);
   return result.str();
 }
 
