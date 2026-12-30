@@ -62,6 +62,7 @@ SRC += analyses/ai/ai.cpp \
        goto-cc/ms_cl_cmdline.cpp \
        goto-checker/properties/property_status.cpp \
        goto-checker/report_util/is_property_less_than.cpp \
+       goto-checker/solver_factory/arrays_uf.cpp \
        goto-instrument/cover_instrument.cpp \
        goto-instrument/cover/cover_only.cpp \
        goto-synthesizer/expr_enumerator/expr_enumerator.cpp \
@@ -114,6 +115,7 @@ SRC += analyses/ai/ai.cpp \
        solvers/floatbv/float_utils.cpp \
        solvers/floatbv/round_to_integral.cpp \
        solvers/prop/bdd_expr.cpp \
+       solvers/refinement/bv_refinement.cpp \
        solvers/sat/external_sat.cpp \
        solvers/sat/satcheck_cadical.cpp \
        solvers/sat/satcheck_minisat2.cpp \

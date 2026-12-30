@@ -1,0 +1,15 @@
+CORE
+uf-always-three-dimensional.c
+--arrays-uf-always --refine-arrays
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+As uf-always-three-dimensional.desc, with --refine-arrays. The refinement
+solvers ignored --arrays-uf-always, and flattening the array of 70 * 70 * 70
+integers ran out of memory with a limit of 16 GiB. With the array decision
+procedure, the element-wise constraints of the equalities of arrays in the
+Ackermann constraints, which --refine-arrays adds lazily, must be added as for
+the default back end.

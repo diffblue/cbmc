@@ -357,6 +357,19 @@ static std::unique_ptr<std::ofstream> open_outfile_and_check(
   return out;
 }
 
+/// Make \p boolbv flatten arrays or handle them with the array decision
+/// procedure as the option `arrays-uf` requests.
+/// \param [out] boolbv: the decision procedure to configure
+/// \param options: the options; `arrays-uf` is "never", "always", or "auto",
+///   which keeps the default of \p boolbv
+static void set_unbounded_array(boolbvt &boolbv, const optionst &options)
+{
+  if(options.get_option("arrays-uf") == "never")
+    boolbv.unbounded_array = boolbvt::unbounded_arrayt::U_NONE;
+  else if(options.get_option("arrays-uf") == "always")
+    boolbv.unbounded_array = boolbvt::unbounded_arrayt::U_ALL;
+}
+
 std::unique_ptr<solver_factoryt::solvert> solver_factoryt::get_default()
 {
   auto sat_solver = get_sat_solver(message_handler, options);
@@ -366,10 +379,7 @@ std::unique_ptr<solver_factoryt::solvert> solver_factoryt::get_default()
   auto bv_pointers = std::make_unique<bv_pointerst>(
     ns, *sat_solver, message_handler, get_array_constraints);
 
-  if(options.get_option("arrays-uf") == "never")
-    bv_pointers->unbounded_array = bv_pointerst::unbounded_arrayt::U_NONE;
-  else if(options.get_option("arrays-uf") == "always")
-    bv_pointers->unbounded_array = bv_pointerst::unbounded_arrayt::U_ALL;
+  set_unbounded_array(*bv_pointers, options);
 
   set_decision_procedure_time_limit(*bv_pointers);
 
@@ -438,6 +448,7 @@ std::unique_ptr<solver_factoryt::solvert> solver_factoryt::get_bv_refinement()
 
   std::unique_ptr<boolbvt> decision_procedure =
     std::make_unique<bv_refinementt>(info);
+  set_unbounded_array(*decision_procedure, options);
   set_decision_procedure_time_limit(*decision_procedure);
   return std::make_unique<solvert>(
     std::move(decision_procedure), std::move(prop));
@@ -464,6 +475,7 @@ solver_factoryt::get_string_refinement()
 
   std::unique_ptr<boolbvt> decision_procedure =
     std::make_unique<string_refinementt>(info);
+  set_unbounded_array(*decision_procedure, options);
   set_decision_procedure_time_limit(*decision_procedure);
   return std::make_unique<solvert>(
     std::move(decision_procedure), std::move(prop));
