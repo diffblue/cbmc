@@ -706,6 +706,13 @@ std::size_t float_div_exponent_width(const ieee_float_spect &spec)
   return std::max(spec.e, address_bits(spec.f)) + 2;
 }
 
+std::size_t normalization_shift_exponent_width(
+  std::size_t fraction_width,
+  std::size_t exponent_width)
+{
+  return std::max(address_bits(fraction_width) + 1, exponent_width) + 1;
+}
+
 bvt float_utilst::div(const bvt &src1, const bvt &src2)
 {
   // unpack
@@ -1065,9 +1072,10 @@ void float_utilst::normalization_shift(bvt &fraction, bvt &exponent)
   // stages.
   std::size_t depth = address_bits(fraction.size());
 
-  // sign-extend to ensure the arithmetic below cannot result in overflow/underflow
-  exponent =
-    bv_utils.sign_extension(exponent, std::max(depth, exponent.size() + 1));
+  // sign-extend so that subtracting the shift distance below cannot wrap
+  exponent = bv_utils.sign_extension(
+    exponent,
+    normalization_shift_exponent_width(fraction.size(), exponent.size()));
 
   bvt exponent_delta=bv_utils.zeros(exponent.size());
 
@@ -1188,14 +1196,6 @@ float_utilst::unbiased_floatt float_utilst::rounder(const unbiased_floatt &src)
 
   {
     std::size_t exponent_bits = std::max(address_bits(spec.f), spec.e) + 1;
-
-    // normalization_shift subtracts up to n - 1 from the exponent, where n is
-    // the width of the fraction, and extends the exponent by one bit. This
-    // cannot wrap if the exponent has at least address_bits(n) + 1 bits. That
-    // matters when the fraction is much wider than 2^e, e.g., the product of
-    // two subnormals of __CPROVER_floatbv[19][15] has a 32-bit fraction.
-    exponent_bits =
-      std::max(exponent_bits, address_bits(aligned_fraction.size()) + 1);
 
     // before normalization, make sure exponent is large enough
     if(aligned_exponent.size()<exponent_bits)

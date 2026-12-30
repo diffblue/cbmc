@@ -1306,9 +1306,9 @@ void float_bvt::normalization_shift(
   // stages.
   std::size_t depth = address_bits(fraction_bits);
 
-  // sign-extend to ensure the arithmetic below cannot result in
-  // overflow/underflow
-  const std::size_t extended_exponent_bits = std::max(depth, exponent_bits + 1);
+  // sign-extend so that subtracting the shift distance below cannot wrap
+  const std::size_t extended_exponent_bits =
+    normalization_shift_exponent_width(fraction_bits, exponent_bits);
   exponent = typecast_exprt{exponent, signedbv_typet{extended_exponent_bits}};
 
   exprt exponent_delta=from_integer(0, exponent.type());
@@ -1438,16 +1438,6 @@ exprt float_bvt::rounder(
 
   {
     std::size_t exponent_bits = std::max(address_bits(spec.f), spec.e) + 1;
-
-    // normalization_shift subtracts up to n - 1 from the exponent, where n is
-    // the width of the fraction, and extends the exponent by one bit. This
-    // cannot wrap if the exponent has at least address_bits(n) + 1 bits. That
-    // matters when the fraction is much wider than 2^e, e.g., the product of
-    // two subnormals of __CPROVER_floatbv[19][15] has a 32-bit fraction.
-    exponent_bits = std::max(
-      exponent_bits,
-      address_bits(to_unsignedbv_type(aligned_fraction.type()).get_width()) +
-        1);
 
     // before normalization, make sure exponent is large enough
     if(to_signedbv_type(aligned_exponent.type()).get_width()<exponent_bits)

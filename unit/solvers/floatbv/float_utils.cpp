@@ -227,6 +227,30 @@ SCENARIO("float_approximation", "[core][solvers][floatbv][float_approximation]")
   }
 }
 
+SCENARIO(
+  "float_approximation_wide_fraction",
+  "[core][solvers][floatbv][float_approximation]")
+{
+  // The product of two subnormals of f = 15, e = 3 has a 32-bit fraction,
+  // which normalization_shift may need to shift by up to 31, while the
+  // exponent of the product has only e + 2 = 5 bits. float_approximationt
+  // overrides normalization_shift, which therefore has to extend the
+  // exponent itself.
+  const ieee_float_spect spec{15, 3};
+  ieee_float_valuet tiny{spec};
+  tiny.unpack(1); // the smallest positive subnormal
+
+  satcheckt satcheck(null_message_handler);
+  float_approximationt float_utils(satcheck);
+  float_utils.spec = spec;
+  const bvt result = float_utils.mul(
+    float_utils.build_constant(tiny), float_utils.build_constant(tiny));
+  REQUIRE(satcheck.prop_solve() == satcheckt::resultt::P_SATISFIABLE);
+  const ieee_float_valuet fres = float_utils.get(result);
+  INFO("result = " << fres);
+  REQUIRE(fres.pack() == ieee_float_valuet::zero(spec).pack());
+}
+
 static ieee_float_valuet
 round_to_integral(ieee_float_valuet op, ieee_floatt::rounding_modet rm)
 {
