@@ -415,7 +415,7 @@ int run(
           continue; // try again
         else
         {
-          unregister_child();
+          unregister_child(childpid);
 
           perror("Waiting for child process failed");
           if(stdin_fd!=STDIN_FILENO)
@@ -428,7 +428,7 @@ int run(
         }
       }
 
-      unregister_child();
+      unregister_child(childpid);
 
       if(stdin_fd!=STDIN_FILENO)
         close(stdin_fd);
@@ -630,7 +630,7 @@ int run(
           continue; // try again
         else
         {
-          unregister_child();
+          unregister_child(childpid);
 
           perror("Waiting for child process failed");
           if(stdin_fd != STDIN_FILENO)
@@ -643,7 +643,7 @@ int run(
         }
       }
 
-      unregister_child();
+      unregister_child(childpid);
 
       if(stdin_fd != STDIN_FILENO)
         close(stdin_fd);

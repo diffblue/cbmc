@@ -4,7 +4,8 @@ To utilise the `piped_process` API (`src/util/piped_process.{cpp, h}`) for
 interprocess communication with any binary:
 
 * You need to initialise it by calling the construct `piped_processt("binary with args")`.
-  * If IPC fails before child process creation, you will get a `system_exceptiont`.
+  * If IPC fails before child process creation, or the child process cannot be
+    created, you will get a `system_exceptiont`.
   * If the `binary command` does not correspond to a binary in the `$PATH` or is
     not a path to a binary itself, you'll read a string `Launching <xyz> failed with error: <error>`
     when you attempt to `receive()` output from the child process.
@@ -12,6 +13,10 @@ interprocess communication with any binary:
   the `piped_processt` object is called.
   * This will occur automatically when the `piped_processt` goes out of scope if
     it's locally scoped.
+  * Except on Windows, the child process is registered with `register_child`
+    (`src/util/signal_catcher.h`), so that the SIGTERM handler that the tools
+    install forwards SIGTERM to it. On Linux, the child process also receives
+    SIGTERM when its parent terminates (`PR_SET_PDEATHSIG`).
 * Use `send()` to send a string message to the child process' input.
   * This returns a `send_responset`, an enum that shows whether the
     sending of the message through the pipe succeeded or failed.

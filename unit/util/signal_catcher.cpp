@@ -12,14 +12,22 @@ Author: Michael Tautschnig
 
 #include <util/signal_catcher.h>
 
+#include <testing-utils/message.h>
 #include <testing-utils/use_catch.h>
 
 #ifndef _WIN32
+#  include <util/piped_process.h>
+#  include <util/string2int.h>
+#  include <util/string_utils.h>
+
 #  include <sys/wait.h>
 
 #  include <csignal>
 #  include <cstdlib>
+#  include <fcntl.h>
+#  include <fstream>
 #  include <optional>
+#  include <string>
 #  include <unistd.h>
 
 /// Wait up to ten seconds for child process \p pid to terminate; kill it with
@@ -94,7 +102,7 @@ TEST_CASE(
 }
 
 TEST_CASE(
-  "signal_catcher forwards the signal to the registered child",
+  "signal_catcher forwards the signal to registered children",
   "[core][util][signal_catcher]")
 {
   // Block SIGTERM until each child process has set up its signal handling.
@@ -104,13 +112,18 @@ TEST_CASE(
   sigprocmask(SIG_BLOCK, &sigterm, &old_mask);
 
   const pid_t registered = fork_waiting_child(old_mask);
+  const pid_t unregistered = fork_waiting_child(old_mask);
   const pid_t catcher = fork();
   if(catcher == 0)
   {
     install_signal_catcher();
     alarm(30);
-    if(registered > 0)
+    if(registered > 0 && unregistered > 0)
+    {
       register_child(registered);
+      register_child(unregistered);
+      unregister_child(unregistered);
+    }
     sigprocmask(SIG_SETMASK, &old_mask, nullptr);
     raise(SIGTERM);
     _exit(0);
@@ -119,10 +132,108 @@ TEST_CASE(
 
   const auto catcher_status = wait_for_child(catcher);
   const auto registered_status = wait_for_child(registered);
+  // The signal was not forwarded to this one, which is still waiting.
+  if(unregistered > 0)
+    kill(unregistered, SIGKILL);
+  const auto unregistered_status = wait_for_child(unregistered);
 
   REQUIRE(registered != -1);
+  REQUIRE(unregistered != -1);
   REQUIRE(catcher != -1);
   REQUIRE(terminated_by(catcher_status, SIGTERM));
   REQUIRE(terminated_by(registered_status, SIGTERM));
+  REQUIRE(terminated_by(unregistered_status, SIGKILL));
+}
+
+/// \return true if process \p pid exists and, on Linux, is not a zombie
+static bool process_is_running(pid_t pid)
+{
+  if(kill(pid, 0) != 0)
+    return false;
+#  ifdef __linux__
+  std::ifstream stat_file{"/proc/" + std::to_string(pid) + "/stat"};
+  std::string stat;
+  if(!std::getline(stat_file, stat))
+    return false;
+  // the state follows the parenthesised command name
+  const auto end_of_name = stat.rfind(')');
+  return end_of_name == std::string::npos || end_of_name + 2 >= stat.size() ||
+         stat[end_of_name + 2] != 'Z';
+#  else
+  return true;
+#  endif
+}
+
+TEST_CASE(
+  "The sub process of a piped_processt is terminated when the process that "
+  "created it receives SIGTERM",
+  "[core][util][signal_catcher][piped_process]")
+{
+  int report[2];
+  REQUIRE(pipe(report) == 0);
+  // the sub process must not inherit the pipe, else reading it would wait
+  // until the sub process terminates
+  fcntl(report[0], F_SETFD, FD_CLOEXEC);
+  fcntl(report[1], F_SETFD, FD_CLOEXEC);
+  const pid_t parent = fork();
+  if(parent == 0)
+  {
+    // Start a sub process, report its process id, and receive SIGTERM.
+    close(report[0]);
+    alarm(30);
+    try
+    {
+      install_signal_catcher();
+      piped_processt process{
+        {"/bin/sh", "-c", "echo $$; exec sleep 30"}, null_message_handler};
+      std::string output = process.wait_receive();
+      for(int i = 0; i < 100 && output.find('\n') == std::string::npos; ++i)
+      {
+        process.can_receive(100);
+        output += process.receive();
+      }
+      if(
+        write(report[1], output.c_str(), output.size()) ==
+        static_cast<ssize_t>(output.size()))
+      {
+        close(report[1]);
+        raise(SIGTERM);
+      }
+    }
+    catch(...)
+    {
+    }
+    _exit(1);
+  }
+  close(report[1]);
+  std::string sub_process_id_text;
+  char buffer[64];
+  ssize_t bytes_read;
+  while((bytes_read = read(report[0], buffer, sizeof(buffer))) > 0)
+    sub_process_id_text.append(buffer, bytes_read);
+  close(report[0]);
+  const auto parent_status = wait_for_child(parent);
+  const auto sub_process_id =
+    string2optional_int(strip_string(sub_process_id_text));
+
+  bool sub_process_terminated = false;
+  if(sub_process_id.has_value() && *sub_process_id > 0)
+  {
+    for(int i = 0; i < 1000 && !sub_process_terminated; ++i)
+    {
+      sub_process_terminated = !process_is_running(*sub_process_id);
+      if(!sub_process_terminated)
+        usleep(10000);
+    }
+    if(!sub_process_terminated)
+      kill(*sub_process_id, SIGKILL);
+  }
+
+  REQUIRE(parent != -1);
+  REQUIRE(terminated_by(parent_status, SIGTERM));
+  REQUIRE(sub_process_id.has_value());
+  // signal_catcher forwards SIGTERM to the sub process; on Linux, its
+  // PR_SET_PDEATHSIG setting also terminates it
+  REQUIRE(sub_process_terminated);
 }
 #endif
