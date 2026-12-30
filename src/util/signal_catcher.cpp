@@ -16,6 +16,8 @@ Date:
 #  include <atomic>
 #  include <csignal>
 #  include <cstddef>
+#  include <cstdlib>
+#  include <cstring>
 #  include <unistd.h>
 #endif
 
@@ -56,6 +58,61 @@ void unregister_child(pid_t pid)
     pid_t expected = pid;
     if(child_pid.compare_exchange_strong(expected, 0))
       return;
+  }
+}
+
+static_assert(
+  std::atomic<char *>::is_always_lock_free,
+  "signal_catcher requires lock-free atomic access to pointers");
+
+/// Maximum number of temporary files that can be registered at the same time.
+static constexpr std::size_t max_temporary_files = 64;
+
+/// The processes that registered the entries of \ref temporary_files, 0
+/// indicates an unused entry. A process forked by the registering process
+/// inherits the entries, but must not remove the files.
+static std::atomic<pid_t> temporary_file_owners[max_temporary_files];
+
+/// Copies, allocated with strdup, of the names of the temporary files that
+/// \ref signal_catcher removes, or nullptr. The copies are made when the files
+/// are registered, as the signal handler must not allocate memory.
+static std::atomic<char *> temporary_files[max_temporary_files];
+
+void register_temporary_file(const std::string &name)
+{
+  char *copy = strdup(name.c_str());
+  if(copy == nullptr)
+    return;
+  const pid_t self = getpid();
+  for(std::size_t i = 0; i < max_temporary_files; ++i)
+  {
+    pid_t expected = 0;
+    if(temporary_file_owners[i].compare_exchange_strong(expected, self))
+    {
+      temporary_files[i].store(copy);
+      return;
+    }
+  }
+  // all entries are in use
+  free(copy);
+}
+
+void unregister_temporary_file(const std::string &name)
+{
+  const pid_t self = getpid();
+  for(std::size_t i = 0; i < max_temporary_files; ++i)
+  {
+    if(temporary_file_owners[i].load() != self)
+      continue;
+    char *const registered = temporary_files[i].load();
+    if(registered == nullptr || name != registered)
+      continue;
+    // Remove the entry before freeing the name, which the signal handler may
+    // read until then.
+    temporary_files[i].store(nullptr);
+    temporary_file_owners[i].store(0);
+    free(registered);
+    return;
   }
 }
 #endif
@@ -107,6 +164,17 @@ void signal_catcher(int sig)
     const pid_t pid = child_pid.load();
     if(pid != 0)
       kill(pid, sig);
+  }
+
+  // remove the temporary files that this process registered
+  const pid_t self = getpid();
+  for(std::size_t i = 0; i < max_temporary_files; ++i)
+  {
+    if(temporary_file_owners[i].load() != self)
+      continue;
+    const char *const name = temporary_files[i].load();
+    if(name != nullptr)
+      unlink(name);
   }
 
   // Terminate with the default action of the signal, so that our parent

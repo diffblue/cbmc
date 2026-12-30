@@ -21,12 +21,14 @@ Author: Michael Tautschnig
 #  include <util/piped_process.h>
 #  include <util/string2int.h>
 #  include <util/string_utils.h>
+#  include <util/tempfile.h>
 
 #  include <sys/wait.h>
 
 #  include <csignal>
 #  include <cstdlib>
 #  include <fcntl.h>
+#  include <filesystem>
 #  include <fstream>
 #  include <optional>
 #  include <string>
@@ -145,6 +147,69 @@ TEST_CASE(
   REQUIRE(terminated_by(catcher_status, SIGTERM));
   REQUIRE(terminated_by(registered_status, SIGTERM));
   REQUIRE(terminated_by(unregistered_status, SIGKILL));
+}
+
+TEST_CASE(
+  "signal_catcher removes the temporary files of the process",
+  "[core][util][signal_catcher]")
+{
+  int report[2];
+  REQUIRE(pipe(report) == 0);
+  const pid_t catcher = fork();
+  if(catcher == 0)
+  {
+    // Create a temporary file, report its name, and receive SIGTERM.
+    close(report[0]);
+    alarm(30);
+    install_signal_catcher();
+    temporary_filet file{"signal_catcher_test", ".tmp"};
+    const std::string name = file();
+    if(
+      write(report[1], name.c_str(), name.size()) ==
+      static_cast<ssize_t>(name.size()))
+    {
+      close(report[1]);
+      raise(SIGTERM);
+    }
+    _exit(1);
+  }
+  close(report[1]);
+  std::string name;
+  char buffer[256];
+  ssize_t bytes_read;
+  while((bytes_read = read(report[0], buffer, sizeof(buffer))) > 0)
+    name.append(buffer, bytes_read);
+  close(report[0]);
+  const auto status = wait_for_child(catcher);
+  const bool exists = !name.empty() && std::filesystem::exists(name);
+  if(exists)
+    std::filesystem::remove(name);
+
+  REQUIRE(catcher != -1);
+  REQUIRE(terminated_by(status, SIGTERM));
+  REQUIRE_FALSE(name.empty());
+  REQUIRE_FALSE(exists);
+}
+
+TEST_CASE(
+  "signal_catcher does not remove the temporary files of the parent process",
+  "[core][util][signal_catcher]")
+{
+  temporary_filet file{"signal_catcher_test", ".tmp"};
+  const pid_t child = fork();
+  if(child == 0)
+  {
+    // This process inherits the registration of the file.
+    alarm(30);
+    install_signal_catcher();
+    raise(SIGTERM);
+    _exit(1);
+  }
+  const auto status = wait_for_child(child);
+
+  REQUIRE(child != -1);
+  REQUIRE(terminated_by(status, SIGTERM));
+  REQUIRE(std::filesystem::exists(file()));
 }
 
 /// \return true if process \p pid exists and, on Linux, is not a zombie
