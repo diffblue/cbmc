@@ -83,6 +83,18 @@ public:
   static bvt shift(const bvt &op, const shiftt shift, std::size_t distance);
   bvt shift(const bvt &op, const shiftt shift, const bvt &distance);
 
+  /// Distance by which stage \p stage of a barrel shifter moves an operand
+  /// of \p width bits when distance bit \p stage is set: 2^stage, capped at
+  /// \p width for shifts (a distance of at least \p width shifts out every
+  /// bit) and reduced modulo \p width for rotates. This also holds for
+  /// stages where 2^stage does not fit into `std::size_t`.
+  /// \param shift: kind of shift or rotate
+  /// \param stage: index of the distance bit
+  /// \param width: width of the operand
+  /// \return the distance, at most \p width
+  static std::size_t
+  shift_stage_distance(shiftt shift, std::size_t stage, std::size_t width);
+
   /// \return the product of \p op0 and \p op1 modulo 2^width, where width
   ///   is the width of the operands
   bvt unsigned_multiplier(const bvt &op0, const bvt &op1);

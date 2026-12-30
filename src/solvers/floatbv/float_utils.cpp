@@ -1574,7 +1574,6 @@ bvt float_utilst::sticky_right_shift(
   const bvt &dist,
   literalt &sticky)
 {
-  std::size_t d=1;
   bvt result=op;
   sticky=const_literal(false);
 
@@ -1582,6 +1581,8 @@ bvt float_utilst::sticky_right_shift(
   {
     if(dist[stage]!=const_literal(false))
     {
+      const std::size_t d = bv_utilst::shift_stage_distance(
+        bv_utilst::shiftt::SHIFT_LRIGHT, stage, result.size());
       bvt tmp=bv_utils.shift(result, bv_utilst::shiftt::SHIFT_LRIGHT, d);
 
       bvt lost_bits;
@@ -1597,8 +1598,6 @@ bvt float_utilst::sticky_right_shift(
 
       result=bv_utils.select(dist[stage], tmp, result);
     }
-
-    d=d<<1;
   }
 
   return result;

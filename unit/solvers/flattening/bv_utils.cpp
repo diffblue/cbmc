@@ -22,6 +22,8 @@ Author: Daniel Kroening
 #include <testing-utils/message.h>
 #include <testing-utils/use_catch.h>
 
+#include <algorithm>
+
 SCENARIO("1-bit signed less-than", "[core][solvers][flattening][bv_utils]")
 {
   console_message_handlert message_handler;
@@ -268,6 +270,40 @@ SCENARIO(
       for(std::size_t i = 0; i < width; ++i)
       {
         REQUIRE(satcheck.l_get(result[i]).is_true() == (i == one_position));
+      }
+    }
+  }
+}
+
+SCENARIO(
+  "barrel shifter stage distances do not wrap around",
+  "[core][solvers][flattening][bv_utils]")
+{
+  for(const std::size_t width : {0, 1, 2, 3, 4, 5, 8, 63, 64, 65, 100})
+  {
+    // the stages up to 129 include those for 2^64 and above
+    for(std::size_t stage = 0; stage < 130; ++stage)
+    {
+      const mp_integer distance = power(2, stage);
+
+      const std::size_t shift_distance =
+        numeric_cast_v<std::size_t>(std::min(distance, mp_integer{width}));
+      for(const auto s :
+          {bv_utilst::shiftt::SHIFT_LEFT,
+           bv_utilst::shiftt::SHIFT_LRIGHT,
+           bv_utilst::shiftt::SHIFT_ARIGHT})
+      {
+        REQUIRE(
+          bv_utilst::shift_stage_distance(s, stage, width) == shift_distance);
+      }
+
+      const std::size_t rotate_distance =
+        width == 0 ? 0 : numeric_cast_v<std::size_t>(distance % width);
+      for(const auto s :
+          {bv_utilst::shiftt::ROTATE_LEFT, bv_utilst::shiftt::ROTATE_RIGHT})
+      {
+        REQUIRE(
+          bv_utilst::shift_stage_distance(s, stage, width) == rotate_distance);
       }
     }
   }

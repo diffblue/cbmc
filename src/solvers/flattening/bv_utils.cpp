@@ -11,6 +11,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/arith_tools.h>
 
 #include <algorithm>
+#include <limits>
 #include <list>
 #include <utility>
 
@@ -525,6 +526,28 @@ bvt bv_utilst::adder_no_overflow(const bvt &op0, const bvt &op1)
   return adder_no_overflow(op0, op1, false, representationt::UNSIGNED);
 }
 
+std::size_t bv_utilst::shift_stage_distance(
+  const shiftt shift,
+  const std::size_t stage,
+  const std::size_t width)
+{
+  if(shift == shiftt::ROTATE_LEFT || shift == shiftt::ROTATE_RIGHT)
+  {
+    if(width == 0)
+      return 0;
+    return numeric_cast_v<std::size_t>(power(2, stage) % width);
+  }
+
+  if(stage < std::numeric_limits<std::size_t>::digits)
+  {
+    const std::size_t distance = std::size_t{1} << stage;
+    if(distance < width)
+      return distance;
+  }
+
+  return width;
+}
+
 bvt bv_utilst::shift(const bvt &op, const shiftt s, const bvt &dist)
 {
   std::size_t width = op.size();
@@ -533,27 +556,15 @@ bvt bv_utilst::shift(const bvt &op, const shiftt s, const bvt &dist)
   if(width == 0)
     return result;
 
-  const bool is_rotate = s == shiftt::ROTATE_LEFT || s == shiftt::ROTATE_RIGHT;
-
-  // The distance of stage k is 2^k. This must not wrap around in
-  // std::size_t: for shifts, it saturates once it reaches the width
-  // (everything is shifted out); for rotates, it is kept modulo the width.
-  std::size_t d = is_rotate ? 1 % width : 1;
-
   for(std::size_t stage=0; stage<dist.size(); stage++)
   {
     if(dist[stage]!=const_literal(false))
     {
-      bvt tmp=shift(result, s, d);
+      bvt tmp = shift(result, s, shift_stage_distance(s, stage, width));
 
       for(std::size_t i=0; i<width; i++)
         result[i]=prop.lselect(dist[stage], tmp[i], result[i]);
     }
-
-    if(is_rotate)
-      d = (d * 2) % width; // d < width, so no overflow
-    else if(d < width)
-      d = d * 2;
   }
 
   return result;

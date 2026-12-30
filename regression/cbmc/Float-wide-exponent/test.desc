@@ -1,0 +1,14 @@
+CORE no-new-smt
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+Invariant check failed
+--
+Rounding in formats whose exponent is wide compared with the fraction
+(float_utilst::sticky_right_shift): the distance bits at index 64 and
+above must shift out every bit of the significand. The incremental SMT
+back end runs out of memory on this test.

@@ -1,0 +1,13 @@
+CORE smt-backend no-new-smt
+main.c
+--z3
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^SMT2 solver returned error message
+--
+Rounding in formats whose exponent is wide compared with the fraction,
+with an SMT back end without floating-point theory, which uses
+float_bvt::sticky_right_shift.
