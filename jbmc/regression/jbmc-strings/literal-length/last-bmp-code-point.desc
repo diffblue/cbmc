@@ -1,0 +1,14 @@
+CORE
+Test
+--function Test.checkLastBmpCodePoint --cp `../../../../scripts/format_classpath.sh . ../../../lib/java-models-library/target/core-models.jar ../../../lib/java-models-library/target/cprover-api.jar`
+assertion at file Test.java line 17 .* SUCCESS
+assertion at file Test.java line 19 .* FAILURE
+assertion at file Test.java line 21 .* SUCCESS
+^EXIT=10$
+^SIGNAL=0$
+--
+--
+U+FFFF, the last code point of the Basic Multilingual Plane, takes one UTF-16
+code unit, so the string literal "\uffff" has length 1 and its only character
+is '\uffff'. JBMC used to decode the literal as the surrogate pair of U+10FFFF,
+of length 2, and then reported SUCCESS for the assertion on line 19.
