@@ -45,6 +45,7 @@ expr2c_configurationt expr2c_configurationt::default_configuration
   "FALSE",
   true,
   false,
+  false,
   false
 };
 
@@ -56,6 +57,7 @@ expr2c_configurationt expr2c_configurationt::clean_configuration
   "1",
   "0",
   false,
+  true,
   true,
   true
 };
@@ -653,7 +655,9 @@ std::string expr2ct::convert_rec(
   {
     lispexprt lisp;
     irep2lisp(src, lisp);
-    std::string dest="irep(\""+MetaString(lisp.expr2string())+"\")";
+    std::string dest =
+      "irep(\"" +
+      MetaString(lisp.expr2string(), configuration.escape_non_ascii) + "\")";
     dest+=d;
 
     return dest;
@@ -1656,7 +1660,9 @@ std::string expr2ct::convert_norep(
 {
   lispexprt lisp;
   irep2lisp(src, lisp);
-  std::string dest="irep(\""+MetaString(lisp.expr2string())+"\")";
+  std::string dest =
+    "irep(\"" + MetaString(lisp.expr2string(), configuration.escape_non_ascii) +
+    "\")";
   precedence=16;
   return dest;
 }
@@ -1918,7 +1924,7 @@ std::string expr2ct::convert_constant(
         dest+="'\\''";
       else if(int_value=='\\')
         dest+="'\\\\'";
-      else if(int_value>=' ' && int_value<126)
+      else if(int_value >= ' ' && int_value <= '~')
       {
         dest+='\'';
         dest += numeric_cast_v<char>(int_value);
@@ -4032,7 +4038,13 @@ std::string expr2ct::convert_with_precedence(
   }
 
   else if(src.id()==ID_string_constant)
-    return '"' + MetaString(id2string(to_string_constant(src).value())) + '"';
+  {
+    return '"' +
+           MetaString(
+             id2string(to_string_constant(src).value()),
+             configuration.escape_non_ascii) +
+           '"';
+  }
 
   else if(src.id()==ID_struct)
     return convert_struct(src, precedence);

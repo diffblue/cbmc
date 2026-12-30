@@ -86,7 +86,10 @@ public:
   ~ansi_c_languaget() override;
   ansi_c_languaget() { }
 
-  bool from_expr(
+  bool from_expr(const exprt &expr, std::string &code, const namespacet &ns)
+    override;
+
+  bool from_expr_ascii(
     const exprt &expr,
     std::string &code,
     const namespacet &ns) override;

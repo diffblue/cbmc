@@ -25,7 +25,13 @@ Author: Daniel Kroening, kroening@cs.cmu.edu
 class expr2cppt:public expr2ct
 {
 public:
-  explicit expr2cppt(const namespacet &_ns):expr2ct(_ns) { }
+  explicit expr2cppt(
+    const namespacet &_ns,
+    const expr2c_configurationt &configuration =
+      expr2c_configurationt::default_configuration)
+    : expr2ct(_ns, configuration)
+  {
+  }
 
 protected:
   std::string convert_with_precedence(
@@ -255,7 +261,9 @@ std::string expr2cppt::convert_rec(
       {
         lispexprt lisp;
         irep2lisp(argument, lisp);
-        dest+="irep(\""+MetaString(lisp.expr2string())+"\")";
+        dest += "irep(\"" +
+                MetaString(lisp.expr2string(), configuration.escape_non_ascii) +
+                "\")";
       }
     }
 
@@ -485,7 +493,15 @@ std::string expr2cppt::convert_extractbit(const exprt &src)
 
 std::string expr2cpp(const exprt &expr, const namespacet &ns)
 {
-  expr2cppt expr2cpp(ns);
+  return expr2cpp(expr, ns, expr2c_configurationt::default_configuration);
+}
+
+std::string expr2cpp(
+  const exprt &expr,
+  const namespacet &ns,
+  const expr2c_configurationt &configuration)
+{
+  expr2cppt expr2cpp(ns, configuration);
   expr2cpp.get_shorthands(expr);
   return expr2cpp.convert(expr);
 }

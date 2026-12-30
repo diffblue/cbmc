@@ -43,13 +43,13 @@ static void replace_string_constants_rec(exprt &expr)
 static std::string
 get_printable_xml(const namespacet &ns, const irep_idt &id, const exprt &expr)
 {
-  std::string result = from_expr(ns, id, expr);
+  std::string result = from_expr_ascii(ns, id, expr);
 
   if(!xmlt::is_printable_xml(result))
   {
     exprt new_expr = expr;
     replace_string_constants_rec(new_expr);
-    result = from_expr(ns, id, new_expr);
+    result = from_expr_ascii(ns, id, new_expr);
 
     // give up
     if(!xmlt::is_printable_xml(result))
