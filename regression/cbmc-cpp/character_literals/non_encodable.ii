@@ -1,0 +1,8 @@
+// A u character literal whose one character needs two UTF-16 code units is
+// ill-formed (C++11 [lex.ccon]/2).  Preprocessed input, so that it works on
+// any host.
+int main()
+{
+  (void)u'😀';
+  return 0;
+}

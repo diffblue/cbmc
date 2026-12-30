@@ -290,3 +290,26 @@ TEST_CASE(
     }
   }
 }
+
+TEST_CASE("Characters of literals", "[core][util][unescape_string]")
+{
+  using characterst = std::vector<std::basic_string<char32_t>>;
+
+  SECTION("UTF-8 code units")
+  {
+    // the bytes of a UTF-8 sequence make one character, invalid ones one each
+    REQUIRE(
+      unescape_characters("a\xc3\xa9\\x41\\u00e9\xff", 8, {}) ==
+      characterst{U"a", U"\xc3\xa9", U"A", U"\xc3\xa9", U"\xff"});
+  }
+
+  SECTION("UTF-16 and UTF-32 code units")
+  {
+    REQUIRE(
+      unescape_characters("a\xf0\x9f\x98\x80\\xd83d", 16, {}) ==
+      characterst{U"a", U"\xd83d\xde00", U"\xd83d"});
+    REQUIRE(
+      unescape_characters("a\xf0\x9f\x98\x80", 32, {}) ==
+      characterst{U"a", U"\U0001F600"});
+  }
+}

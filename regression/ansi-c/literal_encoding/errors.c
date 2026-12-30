@@ -9,5 +9,13 @@ int main(void)
   return sizeof(
     L"a"
     u"b");
+#elif defined(NARROW_TOO_LARGE)
+  // gcc: warning: multi-character character constant, 0xc3a9
+  // clang: error: character too large for enclosing character literal type
+  return 'é';
+#elif defined(UTF16_TOO_LARGE)
+  // gcc: warning: character not encodable in a single code unit, 0xde00
+  // clang: error: character too large for enclosing character literal type
+  return u'😀';
 #endif
 }

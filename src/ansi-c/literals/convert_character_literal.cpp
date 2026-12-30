@@ -17,35 +17,46 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/exception_utils.h>
 #include <util/unescape_string.h>
 
+#include <algorithm>
 #include <climits>
+#include <vector>
 
 /// The value of a character literal with the prefix \p prefix (L, u or U)
-/// that contains more than one character, as the compiler of
-/// `config.ansi_c.mode` gives it.
+/// that has more than one code unit, as the compiler of
+/// `config.ansi_c.mode` gives it: a literal with more than one character,
+/// or with one character that needs more than one code unit, such as
+/// u'\U0001F600', a surrogate pair in UTF-16.
 ///
 /// C11 6.4.4.4p11 leaves the value implementation-defined.  In C++, such a
 /// literal with prefix u or U is ill-formed, and one with prefix L is
 /// conditionally-supported with an implementation-defined value (C++11
 /// [lex.ccon]/2) up to C++20, and ill-formed from C++23 on (P2362R3).
 ///
-/// Measured with GCC 10 to 16, Clang 14 to 23 and Visual Studio 19.51:
-/// GCC gives the last character, except that it rejects a prefix u or U in
-/// C++, and, from GCC 13 on, a prefix L in C++23 and later; Clang rejects
-/// all of these literals; Visual Studio gives the first character of an L
-/// literal, except with /std:c++latest, and rejects a u or U literal.  Other
-/// flavours are treated like GCC (not measured).
+/// Measured with GCC 10 to 16, Clang 14 to 23 and Visual Studio 19.51 for
+/// more than one character, and with GCC 15.2, Clang 21.1 and Visual Studio
+/// 19.50 for one character of more than one code unit: GCC gives the last
+/// code unit, except that it rejects a prefix u or U in C++, and, from GCC
+/// 13 on, a prefix L in C++23 and later; Clang rejects all of these
+/// literals; Visual Studio gives the first code unit of an L literal,
+/// except with /std:c++latest, and rejects a u or U literal.  So
+/// u'\U0001F600' is 0xde00 with GCC in C, and L'\U0001F600' is 0xd83d with
+/// Visual Studio, whose wchar_t has 16 bits.  Other flavours are treated
+/// like GCC (not measured).  The messages are GCC's in all flavours.
 /// \param prefix: L, u or U
-/// \param value: the characters, at least two
+/// \param characters: the code units of each character, at least two code
+///   units in all
 /// \param cpp: the literal is C++ rather than C
 /// \param source_location: the location of the literal
 /// \return the value
 static char32_t multi_character_value(
   char prefix,
-  const std::basic_string<char32_t> &value,
+  const std::vector<std::basic_string<char32_t>> &characters,
   bool cpp,
   const source_locationt &source_location)
 {
-  PRECONDITION(value.size() >= 2);
+  PRECONDITION(
+    characters.size() >= 2 ||
+    (characters.size() == 1 && characters.front().size() >= 2));
 
   using flavourt = configt::ansi_ct::flavourt;
   const flavourt flavour = config.ansi_c.mode;
@@ -56,11 +67,14 @@ static char32_t multi_character_value(
     (cpp && config.cpp.cpp_standard >= configt::cppt::cpp_standardt::CPP23))
   {
     throw invalid_source_file_exceptiont{
-      "multi-character literal cannot have an encoding prefix",
+      characters.size() == 1
+        ? "character not encodable in a single code unit"
+        : "multi-character literal cannot have an encoding prefix",
       source_location};
   }
 
-  return flavour == flavourt::VISUAL_STUDIO ? value.front() : value.back();
+  return flavour == flavourt::VISUAL_STUDIO ? characters.front().front()
+                                            : characters.back().back();
 }
 
 exprt convert_character_literal(
@@ -83,10 +97,10 @@ exprt convert_character_literal(
     const std::size_t unit_width = src[0] == 'L'   ? config.ansi_c.wchar_t_width
                                    : src[0] == 'u' ? 16
                                                    : 32;
-    std::basic_string<char32_t> value;
+    std::vector<std::basic_string<char32_t>> characters;
     try
     {
-      value = unescape_wide_string(
+      characters = unescape_characters(
         std::string(src, 2, src.size() - 3), unit_width, options);
     }
     catch(const invalid_input_exceptiont &e)
@@ -94,7 +108,7 @@ exprt convert_character_literal(
       throw invalid_source_file_exceptiont{e.reason(), source_location};
     }
     // the parser rejects empty character constants
-    CHECK_RETURN(!value.empty());
+    CHECK_RETURN(!characters.empty());
 
     // L is wchar_t, u is char16_t, U is char32_t (C11 6.4.4.4p9, C++11
     // [lex.ccon]/2), as for string literals
@@ -102,14 +116,12 @@ exprt convert_character_literal(
                        : src[0] == 'u' ? typet{char16_t_type()}
                                        : typet{char32_t_type()};
 
-    if(value.size() == 1)
-    {
-      result=from_integer(value[0], type);
-    }
+    if(characters.size() == 1 && characters.front().size() == 1)
+      result = from_integer(characters.front().front(), type);
     else
     {
       result = from_integer(
-        multi_character_value(src[0], value, cpp, source_location), type);
+        multi_character_value(src[0], characters, cpp, source_location), type);
     }
   }
   else
@@ -117,17 +129,23 @@ exprt convert_character_literal(
     PRECONDITION(src[0] == '\'');
     PRECONDITION(src[src.size() - 1] == '\'');
 
-    std::string value;
+    std::vector<std::basic_string<char32_t>> characters;
     try
     {
-      value = unescape_string(std::string(src, 1, src.size() - 2), options);
+      characters = unescape_characters(
+        std::string(src, 1, src.size() - 2), CHAR_BIT, options);
     }
     catch(const invalid_input_exceptiont &e)
     {
       throw invalid_source_file_exceptiont{e.reason(), source_location};
     }
     // the parser rejects empty character constants
-    CHECK_RETURN(!value.empty());
+    CHECK_RETURN(!characters.empty());
+
+    // the bytes
+    std::string value;
+    for(const auto &character : characters)
+      value.append(character.begin(), character.end());
 
     if(value.size() == 1)
     {
@@ -145,6 +163,20 @@ exprt convert_character_literal(
       }
       else
         result = char_value;
+    }
+    else if(
+      config.ansi_c.mode == configt::ansi_ct::flavourt::CLANG &&
+      std::any_of(
+        characters.begin(),
+        characters.end(),
+        [](const auto &character) { return character.size() > 1; }))
+    {
+      // gcc and Visual Studio make 'é' in a UTF-8 file the multi-character
+      // constant 0xc3a9, and clang rejects it; clang's message, as gcc has
+      // only a warning ("multi-character character constant")
+      throw invalid_source_file_exceptiont{
+        "character too large for enclosing character literal type",
+        source_location};
     }
     else if(value.size()>=2 && value.size()<=4)
     {

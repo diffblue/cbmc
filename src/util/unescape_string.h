@@ -14,6 +14,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <cstddef>
 #include <string>
+#include <vector>
 
 /// The choices of unescape_string and unescape_wide_string where gcc, clang
 /// and Visual Studio differ. The defaults are gcc's.
@@ -100,6 +101,21 @@ std::basic_string<char32_t> unescape_wide_string(
   const std::string &src,
   std::size_t unit_width = 32,
   const unescape_optionst &options = {});
+
+/// As unescape_wide_string, but gives the code units of each character
+/// separately: of each source character, a UTF-8 sequence, and of each
+/// escape sequence. In UTF-8 (\p unit_width less than 16), the bytes of a
+/// source character that are no valid UTF-8 are characters each.
+/// \param src: the text of the literal
+/// \param unit_width: the width in bits of the literal's code units, at
+///   most 32
+/// \param options: the choices where compilers differ
+/// \return the code units of each character
+/// \throws invalid_input_exceptiont as unescape_wide_string does
+std::vector<std::basic_string<char32_t>> unescape_characters(
+  const std::string &src,
+  std::size_t unit_width,
+  const unescape_optionst &options);
 
 /// \return the value of the hexadecimal number in the first \p digits
 ///   characters of \p hex, or in fewer if \p hex ends earlier

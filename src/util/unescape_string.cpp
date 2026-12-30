@@ -310,11 +310,20 @@ utf8_character(const std::string &src, std::size_t i)
   return {length, code_point};
 }
 
+/// Decodes the text of a literal (see unescape_wide_string).
+/// \param src: the text
+/// \param unit_width: the width of the code units
+/// \param options: the choices where compilers differ
+/// \param [out] character_starts: if not null, receives the index in the
+///   result of the first code unit of each character, a source character or
+///   an escape sequence
+/// \return the code units
 template <typename T>
 std::basic_string<T> unescape_string_templ(
   const std::string &src,
   std::size_t unit_width,
-  const unescape_optionst &options)
+  const unescape_optionst &options,
+  std::vector<std::size_t> *character_starts = nullptr)
 {
   PRECONDITION(unit_width <= sizeof(T) * CHAR_BIT);
 
@@ -324,6 +333,9 @@ std::basic_string<T> unescape_string_templ(
 
   for(std::size_t i = 0; i < src.size(); i++)
   {
+    if(character_starts != nullptr)
+      character_starts->push_back(dest.size());
+
     T ch = (unsigned char)src[i];
 
     if(ch == '\\') // escape?
@@ -481,7 +493,14 @@ std::basic_string<T> unescape_string_templ(
       i += length - 1;
     }
     else
+    {
+      // the bytes of the source; those of a UTF-8 sequence make one
+      // character
+      const std::size_t length = utf8_character(src, i).first;
       dest.push_back(ch);
+      for(std::size_t k = 1; k < length; ++k)
+        dest.push_back(static_cast<unsigned char>(src[++i]));
+    }
   }
 
   return dest;
@@ -499,6 +518,26 @@ std::basic_string<char32_t> unescape_wide_string(
   const unescape_optionst &options)
 {
   return unescape_string_templ<char32_t>(src, unit_width, options);
+}
+
+std::vector<std::basic_string<char32_t>> unescape_characters(
+  const std::string &src,
+  std::size_t unit_width,
+  const unescape_optionst &options)
+{
+  std::vector<std::size_t> starts;
+  const std::basic_string<char32_t> units =
+    unescape_string_templ<char32_t>(src, unit_width, options, &starts);
+
+  std::vector<std::basic_string<char32_t>> characters;
+  characters.reserve(starts.size());
+  for(std::size_t k = 0; k < starts.size(); ++k)
+  {
+    const std::size_t end =
+      k + 1 < starts.size() ? starts[k + 1] : units.size();
+    characters.push_back(units.substr(starts[k], end - starts[k]));
+  }
+  return characters;
 }
 
 unsigned hex_to_unsigned(const char *hex, std::size_t digits)

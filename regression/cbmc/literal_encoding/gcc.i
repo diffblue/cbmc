@@ -37,5 +37,11 @@ int main(void)
   __CPROVER_assert(L'aé' == 0xe9, "L, last character");
   __CPROVER_assert(L'éa' == 'a', "L, last character, ASCII");
   __CPROVER_assert(U'a😀' == 0x1f600, "U, last character");
+
+  // gcc makes a character constant without a prefix whose character has
+  // more than one byte a multi-character constant, with a warning; clang
+  // rejects it
+  __CPROVER_assert('é' == 0xc3a9, "multi-character constant");
+  __CPROVER_assert('\u00e9' == 0xc3a9, "universal character name");
   return 0;
 }
