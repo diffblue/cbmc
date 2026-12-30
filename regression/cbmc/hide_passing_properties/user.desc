@@ -1,5 +1,5 @@
 CORE
-main.c
+user_properties.c
 --bounds-check --hide-passing-properties
 ^4 passing properties not listed:$
 ^  At user-code locations \(4\):$

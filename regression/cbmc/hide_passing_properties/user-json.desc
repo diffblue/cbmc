@@ -1,5 +1,5 @@
 CORE
-main.c
+user_properties.c
 --bounds-check --hide-passing-properties --json-ui
 "property": "main\.array_bounds\.1"
 "property": "main\.assertion\.1"

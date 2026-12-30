@@ -1,5 +1,5 @@
 CORE
-main_fail.c
+user_failure.c
 --bounds-check --hide-passing-properties --trace
 ^\[main\.array_bounds\.2\] line 6 array 'a' upper bound in a\[.*i\]: FAILURE$
 ^\[main\.assertion\.1\] line 7 index in range: FAILURE$

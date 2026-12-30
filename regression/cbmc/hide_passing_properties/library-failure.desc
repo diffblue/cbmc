@@ -1,5 +1,5 @@
 CORE broken-cprover-smt-backend broken-z3-smt-backend no-new-smt
-main.c
+library_properties.c
 --bounds-check --pointer-check --conversion-check --malloc-may-fail --malloc-fail-assert --hide-passing-library-properties
 ^\[malloc\.assertion\.2\] line \d+ max allocation may fail: FAILURE$
 ^\d+ passing properties of CBMC's built-in library not listed:$

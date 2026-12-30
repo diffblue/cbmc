@@ -1,5 +1,5 @@
 CORE broken-cprover-smt-backend no-new-smt
-main.c
+library_properties.c
 --bounds-check --pointer-check --conversion-check --hide-passing-library-properties
 ^\[main\.assertion\.1\] line 12 first byte set: SUCCESS$
 ^\d+ passing properties of CBMC's built-in library not listed:$
