@@ -27,6 +27,7 @@
 #include "smt_to_smt2_string.h"
 
 #include <algorithm>
+#include <limits>
 
 static response_or_errort<smt_termt> validate_term(
   const irept &parse_tree,
@@ -197,7 +198,11 @@ static bool is_prefixed_digit_sequence(
 }
 
 /// Checks for valid bit vector constants of the form `(_ bv(value) (width))`
-/// for example - `(_ bv4 64)`.
+/// for example - `(_ bv4 64)`. The value and the width must be decimal
+/// numerals, and the width must be positive and at most the largest
+/// `unsigned` value (2^32 - 1). `smt_bit_vector_constant_termt` computes
+/// 2^width with `power`, which converts the width to `unsigned`, so CBMC
+/// cannot represent a wider bit vector constant.
 static std::optional<smt_termt>
 valid_smt_indexed_bit_vector(const irept &parse_tree)
 {
@@ -211,11 +216,20 @@ valid_smt_indexed_bit_vector(const irept &parse_tree)
   const std::string value_digits = value_string.substr(2);
   const auto value = string2integer(value_digits);
   const auto bit_width_string = id2string(parse_tree.get_sub().at(2).id());
-  const auto bit_width =
-    numeric_cast_v<std::size_t>(string2integer(bit_width_string));
-  if(bit_width == 0)
+  if(!is_prefixed_digit_sequence(bit_width_string, "", is_decimal_digit))
     return {};
-  if(value >= power(mp_integer{2}, bit_width))
+  const mp_integer bit_width_value = string2integer(bit_width_string);
+  if(
+    bit_width_value == 0 ||
+    bit_width_value > std::numeric_limits<unsigned>::max())
+  {
+    return {};
+  }
+  const auto bit_width = numeric_cast_v<unsigned>(bit_width_value);
+  // The value must be less than 2^width. `floorPow2` is the largest x such
+  // that 2^x <= value (and 0 for the value 0), so this checks that without
+  // computing 2^width, which would take width / 8 bytes.
+  if(value.floorPow2() >= bit_width)
     return {};
   return smt_bit_vector_constant_termt{value, bit_width};
 }

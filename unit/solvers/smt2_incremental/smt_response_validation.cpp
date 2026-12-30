@@ -1,6 +1,7 @@
 // Author: Diffblue Ltd.
 
 #include <util/arith_tools.h>
+#include <util/invariant.h>
 #include <util/mp_arith.h> // IWYU pragma: keep
 
 #include <solvers/smt2_incremental/ast/smt_responses.h>
@@ -306,6 +307,88 @@ TEST_CASE("smt get-value response validation", "[core][smt2_incremental]")
                                      "0: _\n"
                                      "1: bv0\n"
                                      "2: 0\"."});
+        }
+        SECTION("Malformed width.")
+        {
+          // The width must be a decimal numeral. Invariant failures throw, so
+          // that they fail this test rather than aborting the test run.
+          const cbmc_invariants_should_throwt invariants_throw;
+          for(const std::string width : {"|8x|", "-8"})
+          {
+            INFO("width: " + width);
+            const std::string printed_width =
+              width.front() == '|' ? width.substr(1, width.size() - 2) : width;
+            const response_or_errort<smt_responset> pair_value_response =
+              validate_smt_response(
+                *smt2irep("(((_ bv1 " + width + ") #xff))").parsed_output, {});
+            REQUIRE(pair_value_response.get_if_error());
+            CHECK(
+              *pair_value_response.get_if_error() ==
+              std::vector<std::string>{
+                "Unrecognised SMT term - \"\n"
+                "0: _\n"
+                "1: bv1\n"
+                "2: " +
+                printed_width + "\"."});
+          }
+        }
+        SECTION("Large width.")
+        {
+          // CBMC cannot represent bit vector constants of 2^32 bits or more.
+          // These widths failed invariants of `power` and `numeric_cast_v`,
+          // or, for 2^64 - 1, took too long to compute 2^width. Invariant
+          // failures throw, so that they fail this test rather than aborting
+          // the test run.
+          const cbmc_invariants_should_throwt invariants_throw;
+          for(const std::string &width : std::vector<std::string>{
+                "4294967296",
+                "18446744073709551615",
+                "18446744073709551616",
+                "18446744073709551624",
+                std::string(1000, '9')})
+          {
+            INFO("width: " + width);
+            const response_or_errort<smt_responset> pair_value_response =
+              validate_smt_response(
+                *smt2irep("(((_ bv1 " + width + ") #xff))").parsed_output, {});
+            REQUIRE(pair_value_response.get_if_error());
+            CHECK(
+              *pair_value_response.get_if_error() ==
+              std::vector<std::string>{
+                "Unrecognised SMT term - \"\n"
+                "0: _\n"
+                "1: bv1\n"
+                "2: " +
+                width + "\"."});
+          }
+        }
+        SECTION("Value against width.")
+        {
+          // The value must be less than 2^width.
+          for(const std::size_t width : {1, 8, 64, 1000})
+          {
+            INFO("width: " + std::to_string(width));
+            const mp_integer largest = power(2, width) - 1;
+            const auto validate_indexed = [&](const mp_integer &value)
+            {
+              return validate_smt_response(
+                *smt2irep(
+                   "((a (_ bv" + integer2string(value) + " " +
+                   std::to_string(width) + ")))")
+                   .parsed_output,
+                table_with_identifiers({{"a", smt_bit_vector_sortt{width}}}));
+            };
+            const response_or_errort<smt_responset> largest_response =
+              validate_indexed(largest);
+            REQUIRE(largest_response.get_if_valid());
+            CHECK(
+              *largest_response.get_if_valid() ==
+              smt_get_value_responset{{smt_get_value_responset::valuation_pairt{
+                smt_identifier_termt{"a", smt_bit_vector_sortt{width}},
+                smt_bit_vector_constant_termt{largest, width}}}});
+            CHECK(validate_indexed(0).get_if_valid());
+            CHECK(validate_indexed(largest + 1).get_if_error());
+          }
         }
       }
     }
