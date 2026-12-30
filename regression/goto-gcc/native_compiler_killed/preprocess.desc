@@ -1,0 +1,11 @@
+CORE
+main.c
+--native-compiler ./killed.sh -c
+^EXIT=137$
+^SIGNAL=0$
+^preprocessing has failed$
+--
+--
+goto-gcc preprocesses main.c with the native compiler, which is terminated
+by SIGKILL. goto-gcc must report the failure and exit with status 137 (128
+plus the signal number), as a shell does; it used to exit with status 0.

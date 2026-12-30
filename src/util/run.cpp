@@ -164,6 +164,21 @@ static fdt stdio_redirection(int fd, const std::string &file)
   return result_fd;
 }
 
+#ifndef _WIN32
+/// \return the exit status of a child process that has terminated with status
+///   \p status, as reported by waitpid: the exit status if the child exited,
+///   or 128 plus the number of the signal that terminated it, as shells
+///   report it
+static int exit_status(int status)
+{
+  if(WIFSIGNALED(status))
+    return 128 + WTERMSIG(status);
+  // waitpid only reports stopped children when given WUNTRACED
+  INVARIANT(WIFEXITED(status), "child process has terminated");
+  return WEXITSTATUS(status);
+}
+#endif
+
 #ifdef _WIN32
 // Read
 // https://blogs.msdn.microsoft.com/twistylittlepassagesallalike/2011/04/23/everyone-quotes-command-line-arguments-the-wrong-way/
@@ -437,7 +452,7 @@ int run(
       if(stderr_fd != STDERR_FILENO)
         close(stderr_fd);
 
-      return WEXITSTATUS(status);
+      return exit_status(status);
     }
   }
   else /* fork returns -1 on failure */
@@ -652,7 +667,7 @@ int run(
       if(stderr_fd != STDERR_FILENO)
         close(stderr_fd);
 
-      return WEXITSTATUS(status);
+      return exit_status(status);
     }
   }
   else /* fork returns -1 on failure */

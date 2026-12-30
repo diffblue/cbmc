@@ -1,0 +1,14 @@
+#!/bin/sh
+# Stands in for the preprocessor (gcc or clang) that cbmc runs. Asked to
+# preprocess main.c, it writes a program without the failing assertion of
+# main.c and is then terminated by SIGKILL, as if it had run out of memory.
+# It fails any other command, such as the query of the version of gcc.
+last=
+for argument in "$@"; do
+  last=$argument
+done
+if [ "$last" = main.c ]; then
+  echo 'int main(void) { return 0; }'
+  kill -s KILL $$
+fi
+exit 1

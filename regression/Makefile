@@ -56,6 +56,7 @@ DIRS = cbmc-shadow-memory \
        solver-hardness \
        goto-ld \
        goto-cc-hybrid \
+       cbmc-fake-preprocessor \
        validate-trace-xml-schema \
        cbmc-primitives \
        goto-interpreter \

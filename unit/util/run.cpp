@@ -112,3 +112,32 @@ SCENARIO("run() keeps signals blocked", "[core][util][run]")
   }
 }
 #endif
+
+#ifndef _WIN32
+SCENARIO("run() reports termination by a signal", "[core][util][run]")
+{
+  GIVEN("A command that is terminated by SIGKILL")
+  {
+    const std::vector<std::string> argv{"/bin/sh", "-c", "kill -s KILL $$"};
+
+    THEN("run() returns 128 plus the signal number, as shells do")
+    {
+      REQUIRE(run(argv[0], argv) == 128 + SIGKILL);
+      std::ostringstream output;
+      REQUIRE(run(argv[0], argv, "", output, "") == 128 + SIGKILL);
+    }
+  }
+
+  GIVEN("A command that exits with status 3")
+  {
+    const std::vector<std::string> argv{"/bin/sh", "-c", "exit 3"};
+
+    THEN("run() returns the exit status")
+    {
+      REQUIRE(run(argv[0], argv) == 3);
+      std::ostringstream output;
+      REQUIRE(run(argv[0], argv, "", output, "") == 3);
+    }
+  }
+}
+#endif
