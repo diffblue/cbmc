@@ -1,0 +1,14 @@
+CORE gcc-only test-c++-front-end
+utf8.c
+
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+u8 string literals hold UTF-8 code units, as with gcc and clang: the
+bytes of the UTF-8 source file and one byte per octal or hexadecimal escape
+sequence. CBMC used to decode them as wide strings and encode the result in
+UTF-8, so "\377" and each source byte from 0x80 on took two bytes. gcc-only:
+the source is UTF-8, which Visual Studio reads differently without /utf-8.

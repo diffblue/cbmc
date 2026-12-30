@@ -17,7 +17,6 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/exception_utils.h>
 #include <util/string_constant.h>
 #include <util/unescape_string.h>
-#include <util/unicode.h>
 
 /// Converts one string literal.
 /// \param src: the literal as written, with its prefix and quotes
@@ -34,16 +33,16 @@ static std::basic_string<char32_t> convert_one_string_literal(
     PRECONDITION(src[src.size() - 1] == '"');
     PRECONDITION(src[2] == '"');
 
-    std::basic_string<char32_t> value =
-      unescape_wide_string(std::string(src, 3, src.size() - 4), 32, options);
-
-    // turn into utf-8
-    const std::string utf8_value = utf32_native_endian_to_utf8(value);
+    // UTF-8 code units, as in an ordinary string literal (C11 6.4.5p6):
+    // "\377" is one byte, and so are the bytes of the UTF-8 source
+    const std::string char_value =
+      unescape_string(std::string(src, 3, src.size() - 4), options);
 
     // pad into wide string
-    value.resize(utf8_value.size());
-    for(std::size_t i=0; i<utf8_value.size(); i++)
-      value[i]=utf8_value[i];
+    std::basic_string<char32_t> value;
+    value.resize(char_value.size());
+    for(std::size_t i = 0; i < char_value.size(); i++)
+      value[i] = char_value[i];
 
     return value;
   }

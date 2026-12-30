@@ -1,0 +1,12 @@
+CORE
+gcc.i
+--arch x86_64 --os linux
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The values of string literals and character constants in a UTF-8 source
+file with gcc's rules (--os linux), as gcc 15.2 gives them. clang rejects
+the escape sequence out of range (see regression/ansi-c/literal_encoding).
