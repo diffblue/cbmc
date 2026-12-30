@@ -508,7 +508,8 @@ bool piped_processt::can_receive(std::optional<std::size_t> wait_time)
   {
     pipe_output[0], POLLIN, 0
   };
-  nfds_t nfds = POLLIN;
+  // The number of descriptors in fds.
+  const nfds_t nfds = 1;
   const int ready = poll(&fds, nfds, timeout);
 
   switch(ready)
