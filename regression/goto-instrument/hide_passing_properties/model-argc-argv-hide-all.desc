@@ -1,0 +1,15 @@
+CORE
+model_argc_argv.c
+--model-argc-argv 2 --unwind 3 --unwinding-assertions _ --hide-passing-properties
+^\d+ passing properties not listed:$
+^  Outside CBMC's built-in library \(\d+\): .*assertion 1, .*unwind 1$
+^To list these properties, rerun without --hide-passing-properties\.$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^\[
+^  <built-in-library> \(
+--
+The unwinding assertion of the code that --model-argc-argv adds, located in
+"<built-in-library>", is counted outside CBMC's built-in library.

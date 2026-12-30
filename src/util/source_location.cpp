@@ -20,6 +20,19 @@ bool source_locationt::is_built_in(const std::string &s)
   return has_prefix(s, built_in1) || has_prefix(s, built_in2);
 }
 
+std::optional<std::string>
+source_locationt::built_in_library_entry(const std::string &file)
+{
+  const std::string prefix = "<builtin-library-";
+  if(
+    file.size() <= prefix.size() + 1 || !has_prefix(file, prefix) ||
+    file.back() != '>')
+  {
+    return {};
+  }
+  return file.substr(prefix.size(), file.size() - prefix.size() - 1);
+}
+
 /// \par parameters: print_cwd, print the absolute path to the file
 std::string source_locationt::as_string(bool print_cwd) const
 {

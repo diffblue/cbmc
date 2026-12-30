@@ -1,0 +1,14 @@
+CORE
+model_argc_argv.c
+--model-argc-argv 2 --unwind 3 --unwinding-assertions _ --hide-passing-library-properties
+^\[__CPROVER__start\.unwind\.\d+\] file <built-in-library> line \d+ unwinding assertion loop \d+: SUCCESS$
+^\[main\.assertion\.1\] line 4 argv\[1\] non-null: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+not listed
+--
+--model-argc-argv adds code located in "<built-in-library>", which is not an
+entry of CBMC's built-in library: its passing unwinding assertion remains listed
+with --hide-passing-library-properties.

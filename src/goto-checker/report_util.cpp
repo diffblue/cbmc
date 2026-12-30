@@ -16,7 +16,7 @@ Author: Daniel Kroening, Peter Schrammel
 #include <util/json_irep.h>
 #include <util/json_stream.h>
 #include <util/options.h>
-#include <util/prefix.h>
+#include <util/source_location.h>
 #include <util/string2int.h>
 #include <util/string_utils.h>
 #include <util/ui_message.h>
@@ -272,8 +272,9 @@ property_report_optionst::property_report_optionst(const optionst &options)
 
 /// Decide whether to leave a property out of the plain-text report. A passing
 /// property is hidden if all passing properties are to be hidden, or if it
-/// belongs to the built-in library and passing library properties are to be
-/// hidden. A property that did not pass is always listed.
+/// belongs to an entry of CBMC's built-in library (see
+/// source_locationt::is_built_in_library()) and passing library properties
+/// are to be hidden. A property that did not pass is always listed.
 static bool hide_property_plain(
   const property_infot &property_info,
   const property_report_optionst &report_options)
@@ -283,7 +284,7 @@ static bool hide_property_plain(
   if(report_options.hide_passing_properties)
     return true;
   return report_options.hide_passing_library_properties &&
-         property_info.pc->source_location().is_built_in();
+         property_info.pc->source_location().is_built_in_library();
 }
 
 /// Passing properties of one group (the properties of one entry of CBMC's
@@ -311,21 +312,19 @@ static std::string property_summary_label(const property_infot &property)
   return property_class.empty() ? "(unclassified)" : id2string(property_class);
 }
 
-/// Name the built-in library entry denoted by \p file_name.
-static std::string built_in_code_name(const std::string &file_name)
+/// Name the group of a hidden property at \p source_location: the entry of
+/// CBMC's built-in library it belongs to, or the properties outside the
+/// library.
+static std::string
+hidden_property_group_name(const source_locationt &source_location)
 {
-  if(file_name == "<builtin-library-" CPROVER_PREFIX "contracts_library>")
+  const auto library_entry = source_locationt::built_in_library_entry(
+    id2string(source_location.get_file()));
+  if(!library_entry.has_value())
+    return "Outside CBMC's built-in library";
+  if(*library_entry == CPROVER_PREFIX "contracts_library")
     return "CBMC's contracts library";
-
-  const std::string prefix = "<builtin-library-";
-  if(has_prefix(file_name, prefix) && file_name.back() == '>')
-  {
-    return "CBMC's model of " +
-           file_name.substr(
-             prefix.size(), file_name.size() - prefix.size() - 1);
-  }
-
-  return file_name;
+  return "CBMC's model of " + *library_entry;
 }
 
 /// Name the options that hide properties from the plain-text report, for
@@ -403,12 +402,8 @@ static void output_properties_plain(
     if(hide_property_plain(p->second, report_options))
     {
       ++hidden;
-      const auto &source_location = p->second.pc->source_location();
-      const auto group =
-        source_location.is_built_in()
-          ? built_in_code_name(id2string(source_location.get_file()))
-          : "Outside CBMC's built-in library";
-      auto &hidden_group = hidden_properties[group];
+      auto &hidden_group = hidden_properties[hidden_property_group_name(
+        p->second.pc->source_location())];
       ++hidden_group.count;
       ++hidden_group.class_counts[property_summary_label(p->second)];
       continue;
