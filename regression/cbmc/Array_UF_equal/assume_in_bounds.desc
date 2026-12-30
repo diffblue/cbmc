@@ -1,0 +1,13 @@
+CORE broken-smt-backend no-new-smt
+assume_in_bounds.c
+--no-standard-checks
+^\[main\.assertion\.1\] line \d+ b\[w\] is 0: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+An assumption of equal arrays compares the elements below the size, where the
+array_of expression of __CPROVER_array_set constrains b to 0, also at an index
+that is not a constant.

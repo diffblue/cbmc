@@ -1,0 +1,14 @@
+CORE broken-smt-backend no-new-smt
+assume_beyond_size_const.c
+--arrays-uf-always --unwind 66 --no-standard-checks
+^\[main\.assertion\.1\] line \d+ reachable: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+As assume_beyond_size.desc, for arrays of constant size in the array theory:
+k makes index N an index of the theory, at which the array_of expressions of
+__CPROVER_array_set constrained a to 0 and b to 1, and the assertion was
+proved.

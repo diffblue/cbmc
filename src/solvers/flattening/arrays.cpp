@@ -9,6 +9,8 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "arrays.h"
 
 #include <util/arith_tools.h>
+#include <util/bitvector_types.h>
+#include <util/expr_util.h>
 #include <util/json.h>
 #include <util/message.h>
 #include <util/replace_expr.h>
@@ -715,13 +717,64 @@ void arrayst::add_array_constraints_update(
 #endif
 }
 
+/// \return An expression that holds if and only if \p index is at least zero
+///   and less than \p size, the size of an array of bounded size. Where
+///   \p index and \p size are bit vectors of different types, they are
+///   compared in a type that represents all values of both, so that neither is
+///   truncated.
+static exprt index_below_size(const exprt &index, const exprt &size)
+{
+  const auto index_value = numeric_cast<mp_integer>(index);
+  const auto size_value = numeric_cast<mp_integer>(size);
+  if(index_value.has_value() && size_value.has_value())
+    return make_boolean_expr(*index_value >= 0 && *index_value < *size_value);
+
+  typet type = index.type();
+  if(
+    index.type() != size.type() &&
+    is_signed_or_unsigned_bitvector(index.type()) &&
+    is_signed_or_unsigned_bitvector(size.type()))
+  {
+    const std::size_t index_width = to_bitvector_type(index.type()).get_width();
+    const std::size_t size_width = to_bitvector_type(size.type()).get_width();
+    if(index.type().id() == ID_unsignedbv && size.type().id() == ID_unsignedbv)
+      type = unsignedbv_typet{std::max(index_width, size_width)};
+    else
+    {
+      // a signed bit vector needs one more bit for the values of an unsigned
+      // one of the same width
+      type = signedbv_typet{std::max(
+        index.type().id() == ID_unsignedbv ? index_width + 1 : index_width,
+        size.type().id() == ID_unsignedbv ? size_width + 1 : size_width)};
+    }
+  }
+
+  const exprt typed_index = typecast_exprt::conditional_cast(index, type);
+  binary_relation_exprt below_size{
+    typed_index, ID_lt, typecast_exprt::conditional_cast(size, type)};
+  if(type.id() != ID_signedbv && type.id() != ID_integer)
+    return std::move(below_size);
+
+  return and_exprt{
+    binary_relation_exprt{typed_index, ID_ge, from_integer(0, type)},
+    std::move(below_size)};
+}
+
 void arrayst::add_array_constraints_array_of(
   const index_sett &index_set,
   const array_of_exprt &expr)
 {
   // we got x=array_of[v]
   // get other array index applications
-  // and add constraint x[i]=v
+  // and add constraint x[i]=v for those below the size of x
+  //
+  // As for array literals (see add_array_constraints_array_constant), the
+  // elements beyond the size remain unconstrained: a program cannot read them
+  // without undefined behaviour, and an equality that compares the arrays at
+  // all indices, such as an assumption of equal arrays that is set to true,
+  // must not compare values that only the initialisation determines there.
+  const exprt &size = expr.type().size();
+  const bool bounded = size.is_not_nil() && size.id() != ID_infinity;
 
   for(const auto &index : index_set)
   {
@@ -732,9 +785,18 @@ void arrayst::add_array_constraints_array_of(
       index_expr.type() == expr.what().type(),
       "array_of operand type should match array element type");
 
+    exprt constraint = equal_exprt{index_expr, expr.what()};
+    if(bounded)
+    {
+      exprt in_bounds = index_below_size(index, size);
+      if(in_bounds.is_false())
+        continue;
+      if(!in_bounds.is_true())
+        constraint = implies_exprt{std::move(in_bounds), std::move(constraint)};
+    }
+
     // add constraint
-    lazy_constraintt lazy(
-      lazy_typet::ARRAY_OF, equal_exprt(index_expr, expr.what()));
+    lazy_constraintt lazy(lazy_typet::ARRAY_OF, std::move(constraint));
     add_array_constraint(lazy, false); // added immediately
     array_constraint_count[constraint_typet::ARRAY_OF]++;
   }

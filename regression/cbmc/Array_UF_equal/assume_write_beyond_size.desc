@@ -1,0 +1,17 @@
+KNOWNBUG broken-smt-backend no-new-smt
+assume_write_beyond_size.c
+--no-standard-checks
+^\[main\.assertion\.1\] line \d+ reachable: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+a[k] and b[k] are written beyond the size of a and b, which is undefined
+behaviour (--no-standard-checks does not report it). All elements below the
+size are 0, so the assumption holds for all elements a program can read, and
+arrays as bit vectors (int a[65], b[65] without --arrays-uf-always), which
+have no elements beyond their size, report the assertion as failing. The array
+theory keeps the writes, and the assumption, set to true in the root context
+with a single assertion, compares all indices: the assertion is proved.

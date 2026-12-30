@@ -1,0 +1,18 @@
+CORE broken-smt-backend no-new-smt
+read_beyond_size.c
+--no-standard-checks
+^\[main\.assertion\.1\] line \d+ the same element: SUCCESS$
+^\[main\.assertion\.2\] line \d+ beyond the size: FAILURE$
+^\*\* 1 of 2 failed
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+The array_of expression of __CPROVER_array_set only constrains the elements
+below the size: a program reads the element beyond the size, which has no
+value, only with undefined behaviour (which --no-standard-checks does not
+report). Reading the same element twice still yields the same value.
+The SMT back ends constrain a constant array at every index (hence the tag
+broken-smt-backend).

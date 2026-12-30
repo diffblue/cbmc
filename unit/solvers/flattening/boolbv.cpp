@@ -96,3 +96,105 @@ SCENARIO(
     }
   }
 }
+
+/// Whether \p formula is satisfiable for the array theory of a fresh solver,
+/// which represents all arrays when \p all_arrays is true, else those of
+/// non-constant size.
+static decision_proceduret::resultt
+array_theory_solve(const exprt &formula, bool all_arrays)
+{
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
+  satcheckt satcheck{null_message_handler};
+  boolbvt boolbv{ns, satcheck, null_message_handler};
+  if(all_arrays)
+    boolbv.unbounded_array = boolbvt::unbounded_arrayt::U_ALL;
+  boolbv << formula;
+  return boolbv();
+}
+
+SCENARIO(
+  "array theory: array_of constrains the indices below its size",
+  "[core][solvers][flattening][boolbvt][arrays]")
+{
+  config.ansi_c.mode = configt::ansi_ct::flavourt::GCC;
+  config.ansi_c.set_arch_spec_x86_64();
+  const auto sat = decision_proceduret::resultt::D_SATISFIABLE;
+  const auto unsat = decision_proceduret::resultt::D_UNSATISFIABLE;
+
+  const unsignedbv_typet u8{8};
+  const exprt five = from_integer(5, u8);
+  const symbol_exprt i{"i", c_index_type()};
+
+  GIVEN("an array_of of non-constant size n, which is 3")
+  {
+    const symbol_exprt n{"n", size_type()};
+    const array_of_exprt array_of{five, array_typet{u8, n}};
+    const exprt n_is_3 = equal_exprt{n, from_integer(3, size_type())};
+    const auto element_differs_at = [&](const exprt &index)
+    {
+      return and_exprt{
+        n_is_3,
+        equal_exprt{i, index},
+        notequal_exprt{index_exprt{array_of, i}, five}};
+    };
+
+    THEN("its elements below the size are its value")
+    {
+      REQUIRE(
+        array_theory_solve(
+          element_differs_at(from_integer(0, c_index_type())), false) == unsat);
+      REQUIRE(
+        array_theory_solve(
+          element_differs_at(from_integer(2, c_index_type())), false) == unsat);
+    }
+    THEN("its elements beyond the size are unconstrained")
+    {
+      REQUIRE(
+        array_theory_solve(
+          element_differs_at(from_integer(3, c_index_type())), false) == sat);
+      REQUIRE(
+        array_theory_solve(
+          element_differs_at(from_integer(-1, c_index_type())), false) == sat);
+    }
+    THEN("an element beyond the size is the same at equal indices")
+    {
+      const symbol_exprt j{"j", c_index_type()};
+      const exprt formula = and_exprt{
+        n_is_3,
+        equal_exprt{i, from_integer(7, c_index_type())},
+        equal_exprt{j, i},
+        notequal_exprt{index_exprt{array_of, i}, index_exprt{array_of, j}}};
+      REQUIRE(array_theory_solve(formula, false) == unsat);
+    }
+  }
+
+  GIVEN("an array_of of constant size 300 and an index of 8 bits")
+  {
+    const array_of_exprt array_of{
+      five, array_typet{u8, from_integer(300, size_type())}};
+    const symbol_exprt k{"k", u8};
+
+    THEN("the index is not compared with the size truncated to 8 bits")
+    {
+      const exprt formula = and_exprt{
+        equal_exprt{k, from_integer(200, u8)},
+        notequal_exprt{index_exprt{array_of, k}, five}};
+      REQUIRE(array_theory_solve(formula, true) == unsat);
+    }
+  }
+
+  GIVEN("an array_of of infinite size")
+  {
+    const array_of_exprt array_of{
+      five, array_typet{u8, infinity_exprt{size_type()}}};
+
+    THEN("all its elements are its value")
+    {
+      const exprt formula = and_exprt{
+        equal_exprt{i, from_integer(1000, c_index_type())},
+        notequal_exprt{index_exprt{array_of, i}, five}};
+      REQUIRE(array_theory_solve(formula, false) == unsat);
+    }
+  }
+}
