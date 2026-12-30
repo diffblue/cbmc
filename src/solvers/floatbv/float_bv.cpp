@@ -832,7 +832,16 @@ exprt float_bvt::add_sub(
   return rounder(result, rm, spec);
 }
 
-/// Limits the shift distance
+/// Limits the shift distance \p dist to at most address_bits(limit + 1)
+/// bits, which can hold \p limit itself.
+/// \param dist: an unsigned shift distance
+/// \param limit: the caller treats all distances of at least \p limit alike
+/// \return A distance that equals \p dist if dist <= limit, and is at least
+///   \p limit otherwise: it is \p dist itself if
+///   dist < 2^address_bits(limit + 1), and 2^address_bits(limit + 1) - 1
+///   otherwise. As the result can exceed \p limit, callers must accept
+///   shift distances that are larger than the width of the shifted operand,
+///   as sticky_right_shift does.
 exprt float_bvt::limit_distance(
   const exprt &dist,
   mp_integer limit)
