@@ -1,10 +1,10 @@
 CORE
 main.c
-
+KILL
 ^PASSED$
 ^EXIT=0$
 ^SIGNAL=0$
 --
 --
-Verifies solver child processes are terminated when CBMC is killed
+Verifies solver child processes are terminated when CBMC is killed by SIGKILL
 (Linux PR_SET_PDEATHSIG).

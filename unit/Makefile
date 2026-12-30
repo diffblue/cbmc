@@ -211,6 +211,7 @@ SRC += analyses/ai/ai.cpp \
        util/run.cpp \
        util/sharing_map.cpp \
        util/sharing_node.cpp \
+       util/signal_catcher.cpp \
        util/simplify_expr.cpp \
        util/small_map.cpp \
        util/small_shared_n_way_ptr.cpp \

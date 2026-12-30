@@ -1,0 +1,10 @@
+CORE
+main.c
+TERM
+^PASSED$
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+Verifies that CBMC is terminated by SIGTERM when it receives SIGTERM while the
+solver runs, and that the solver child process is terminated.

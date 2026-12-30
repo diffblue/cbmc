@@ -13,8 +13,9 @@ Date:
 
 #if defined(_WIN32)
 #else
+#  include <atomic>
 #  include <csignal>
-#  include <cstdlib>
+#  include <unistd.h>
 #endif
 
 // Here we have an instance of an ugly global object.
@@ -23,7 +24,11 @@ Date:
 
 #ifdef _WIN32
 #else
-pid_t child_pid = 0;
+// The signal handler reads child_pid, hence it must be a lock-free atomic.
+static_assert(
+  std::atomic<pid_t>::is_always_lock_free,
+  "signal_catcher requires lock-free atomic access to pid_t");
+static std::atomic<pid_t> child_pid{0};
 
 void register_child(pid_t pid)
 {
@@ -76,16 +81,32 @@ void signal_catcher(int sig)
 #if defined(_WIN32)
   (void)sig; // unused parameter
 #else
+  // Only async-signal-safe functions may be used here: the signal may have
+  // interrupted any code, including malloc or free.
 
-#if 0
-  // kill any children by killing group
-  killpg(0, sig);
-#else
   // pass on to our child, if any
-  if(child_pid != 0)
-    kill(child_pid, sig);
-#endif
+  const pid_t pid = child_pid.load();
+  if(pid != 0)
+    kill(pid, sig);
 
-  exit(sig); // should contemplate something from sysexits.h
+  // Terminate with the default action of the signal, so that our parent
+  // process sees that we were terminated by this signal.
+  // NOLINTNEXTLINE(readability/identifiers)
+  struct sigaction act;
+  act.sa_handler = SIG_DFL;
+  act.sa_flags = 0;
+  sigemptyset(&act.sa_mask);
+  sigaction(sig, &act, nullptr);
+
+  // The signal is blocked while its handler runs: unblock it, which delivers
+  // the signal raised below.
+  sigset_t unblock;
+  sigemptyset(&unblock);
+  sigaddset(&unblock, sig);
+  sigprocmask(SIG_UNBLOCK, &unblock, nullptr);
+  raise(sig);
+
+  // not reached when the default action of sig terminates the process
+  _exit(128 + sig);
 #endif
 }

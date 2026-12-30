@@ -1,9 +1,12 @@
 #!/bin/sh
-# Test that solver child processes are terminated when CBMC is killed.
-# Linux-specific (relies on PR_SET_PDEATHSIG).
-# Usage: test_orphan.sh <path to cbmc>, in the directory of the test.
+# Test that solver child processes are terminated when CBMC is killed by
+# SIGKILL or SIGTERM. With SIGKILL, this is Linux-specific (relies on
+# PR_SET_PDEATHSIG). With SIGTERM, CBMC must itself be terminated by SIGTERM
+# (exit status 143 in the shell), not exit from its signal handler.
+# Usage: test_orphan.sh <path to cbmc> KILL|TERM, in the directory of the test.
 
 CBMC=$1
+SIGNAL=$2
 [ -x "$CBMC" ] || { echo "FAILED: cannot find cbmc"; exit 1; }
 
 PIDFILE=/tmp/cbmc_test_solver_$$.pid
@@ -40,9 +43,16 @@ fi
 
 SOLVER_PID=$(cat "$PIDFILE")
 
-# Kill CBMC with SIGKILL (cannot clean up)
-kill -9 $CBMC_PID 2>/dev/null
+# Kill CBMC with SIGKILL (cannot clean up) or SIGTERM
+kill -s "$SIGNAL" $CBMC_PID 2>/dev/null
 wait $CBMC_PID 2>/dev/null
+CBMC_STATUS=$?
+
+if [ "$SIGNAL" = TERM ] && [ "$CBMC_STATUS" -ne 143 ]; then
+  echo "FAILED: CBMC was not terminated by SIGTERM (status $CBMC_STATUS)"
+  kill -9 "$SOLVER_PID" 2>/dev/null
+  exit 1
+fi
 
 # Give kernel time to deliver PDEATHSIG
 sleep 2
