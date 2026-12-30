@@ -256,6 +256,32 @@ SCENARIO(
 }
 
 SCENARIO(
+  "boolbvt shifts by a symbolic integer distance",
+  "[core][solvers][flattening][boolbvt]")
+{
+  console_message_handlert message_handler;
+  message_handler.set_verbosity(0);
+
+  GIVEN("1 << n for a symbol n of type integer")
+  {
+    const unsignedbv_typet u8{8};
+    const symbol_exprt n{"n", integer_typet{}};
+
+    THEN("the result is not restricted to shifts and rotates by 0 and 1")
+    {
+      for(const irep_idt &id : {ID_shl, ID_rol})
+      {
+        satcheckt satcheck(message_handler);
+        boolbvt boolbv(empty_namespace, satcheck, message_handler);
+        boolbv << equal_exprt{
+          shift_exprt{from_integer(1, u8), id, n}, from_integer(4, u8)};
+        REQUIRE(boolbv() == decision_proceduret::resultt::D_SATISFIABLE);
+      }
+    }
+  }
+}
+
+SCENARIO(
   "boolbvt convert_let with a byte_update in an unbounded array value",
   "[core][solvers][flattening][boolbvt]")
 {

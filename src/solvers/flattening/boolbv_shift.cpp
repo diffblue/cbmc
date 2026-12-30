@@ -100,6 +100,13 @@ bvt boolbvt::convert_shift(const binary_exprt &expr)
   }
   else
   {
+    // The propositional encoding has no unbounded integers: boolbv_width
+    // gives 1 for integer and natural, so the distance would be a single
+    // literal that does not stand for its value.
+    const irep_idt &distance_type_id = expr.op1().type().id();
+    if(distance_type_id == ID_integer || distance_type_id == ID_natural)
+      return conversion_failed(expr);
+
     const bvt &distance=convert_bv(expr.op1());
     return bv_utils.shift(op, shift, distance);
   }

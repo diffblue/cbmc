@@ -1,0 +1,16 @@
+CORE broken-smt-backend no-new-smt
+symbolic-integer.c
+--no-standard-checks
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ shl of 1 by an integer is at most 2: FAILURE$
+^VERIFICATION FAILED$
+--
+--
+A shift by a symbolic distance of type __CPROVER_integer, which is 4 for
+n == 2. The SAT back end has no unbounded integers: it warns that it ignores
+the shift and leaves the result unconstrained, rather than shifting by a
+single literal (boolbv_width of integer is 1) and reporting success.
+broken-smt-backend: smt2_convt rejects a non-constant integer distance, and
+smt2_solver has no integers. no-new-smt: the incremental SMT2 back end has no
+integers.
