@@ -30,5 +30,19 @@ int main(void)
 #elif defined(OCTAL_OUT_OF_RANGE)
   // gcc: warning, clang: error: octal escape sequence out of range
   return sizeof("\400");
+#elif defined(DELIMITED_EMPTY)
+  // gcc: error: empty delimited escape sequence
+  return sizeof("\x{}");
+#elif defined(DELIMITED_UNTERMINATED)
+  // gcc: error: '\u{' not terminated with '}' after \u{e9
+  return L'\u{e9';
+#elif defined(OCTAL_WITHOUT_BRACE)
+  // gcc: error: '\o' not followed by '{'
+  return sizeof("\o101");
+#elif defined(NAMED)
+  // gcc and clang accept named universal characters, CBMC does not
+  return sizeof("\N{LATIN SMALL LETTER E WITH ACUTE}");
+#elif defined(SURROGATE_DELIMITED)
+  return U'\u{dfff}';
 #endif
 }

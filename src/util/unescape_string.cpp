@@ -25,6 +25,8 @@ unescape_optionst unescape_optionst::from_config()
   const flavourt mode = config.ansi_c.mode;
 
   unescape_optionst options;
+  // Visual Studio's C compiler reads "\o{101}" as "o{101}"
+  options.delimited_escapes = mode != flavourt::VISUAL_STUDIO;
   options.reject_out_of_range =
     mode == flavourt::CLANG || mode == flavourt::VISUAL_STUDIO;
   options.reject_beyond_unicode = options.reject_out_of_range;
@@ -96,6 +98,35 @@ static escape_valuet digits_value(
     result.low_bits = static_cast<std::uint32_t>(value);
   }
   return result;
+}
+
+/// Reads the digits of a delimited escape sequence such as `\x{41}`.
+/// \param src: the text of a literal
+/// \param [in,out] i: the index of the `{` in \p src, which follows a
+///   backslash and a letter; on return, the index of the `}`
+/// \param radix: 8 or 16
+/// \return the value of the digits
+/// \throws invalid_input_exceptiont, with gcc's messages, if there is no
+///   digit or a character other than a digit comes before the `}`
+static escape_valuet
+delimited_escape_value(const std::string &src, std::size_t &i, unsigned radix)
+{
+  PRECONDITION(i >= 2 && src[i] == '{');
+
+  const std::size_t end = digits_end(src, i + 1, src.size(), radix);
+  if(end < src.size() && src[end] == '}')
+  {
+    if(end == i + 1)
+      throw invalid_input_exceptiont{"empty delimited escape sequence"};
+
+    const escape_valuet value = digits_value(src, i + 1, end, radix);
+    i = end;
+    return value;
+  }
+
+  throw invalid_input_exceptiont{
+    "'\\" + std::string(1, src[i - 1]) + "{' not terminated with '}' after " +
+    src.substr(i - 2, end - (i - 2))};
 }
 
 /// \return the code unit of an octal or hexadecimal escape sequence of
@@ -202,6 +233,10 @@ std::basic_string<T> unescape_string_templ(
       i++;
       INVARIANT(i < src.size(), "backslash can't be last character");
 
+      // \x{41}, \o{101}, \u{41} and \N{LATIN CAPITAL LETTER A}
+      const bool delimited =
+        options.delimited_escapes && i + 1 < src.size() && src[i + 1] == '{';
+
       ch = (unsigned char)src[i];
       switch(ch)
       {
@@ -239,18 +274,27 @@ std::basic_string<T> unescape_string_templ(
       case 'u': // universal character
       case 'U': // universal character
       {
-        // C11 6.4.3: exactly four or eight hexadecimal digits
-        const std::size_t digits = (ch == 'u') ? 4 : 8;
-        const std::size_t end = digits_end(src, i + 1, digits, 16);
-        if(end - (i + 1) != digits)
+        escape_valuet value;
+        if(ch == 'u' && delimited)
         {
-          throw invalid_input_exceptiont{
-            "incomplete universal character name " +
-            src.substr(start, end - start)};
+          ++i;
+          value = delimited_escape_value(src, i, 16);
         }
+        else
+        {
+          // C11 6.4.3: exactly four or eight hexadecimal digits
+          const std::size_t digits = (ch == 'u') ? 4 : 8;
+          const std::size_t end = digits_end(src, i + 1, digits, 16);
+          if(end - (i + 1) != digits)
+          {
+            throw invalid_input_exceptiont{
+              "incomplete universal character name " +
+              src.substr(start, end - start)};
+          }
 
-        const escape_valuet value = digits_value(src, i + 1, end, 16);
-        i = end - 1;
+          value = digits_value(src, i + 1, end, 16);
+          i = end - 1;
+        }
 
         append_universal_char(
           universal_character(value, src.substr(start, i + 1 - start), options),
@@ -260,16 +304,26 @@ std::basic_string<T> unescape_string_templ(
 
       case 'x': // hex
       {
-        // C11 6.4.4.4: all hexadecimal digits that follow, at least one
-        const std::size_t end = digits_end(src, i + 1, src.size(), 16);
-        if(end == i + 1)
-          throw invalid_input_exceptiont{
-            "\\x used with no following hex digits"};
+        escape_valuet value;
+        if(delimited)
+        {
+          ++i;
+          value = delimited_escape_value(src, i, 16);
+        }
+        else
+        {
+          // C11 6.4.4.4: all hexadecimal digits that follow, at least one
+          const std::size_t end = digits_end(src, i + 1, src.size(), 16);
+          if(end == i + 1)
+            throw invalid_input_exceptiont{
+              "\\x used with no following hex digits"};
 
-        dest.push_back(static_cast<T>(code_unit(
-          digits_value(src, i + 1, end, 16), unit_width, options, "hex")));
+          value = digits_value(src, i + 1, end, 16);
+          i = end - 1;
+        }
 
-        i = end - 1;
+        dest.push_back(
+          static_cast<T>(code_unit(value, unit_width, options, "hex")));
         break;
       }
 
@@ -282,6 +336,26 @@ std::basic_string<T> unescape_string_templ(
             digits_value(src, i, end, 8), unit_width, options, "octal")));
 
           i = end - 1;
+        }
+        else if((ch == 'o' || ch == 'N') && options.delimited_escapes)
+        {
+          // gcc's messages
+          if(!delimited)
+          {
+            throw invalid_input_exceptiont{
+              "'\\" + std::string(1, src[i]) + "' not followed by '{'"};
+          }
+
+          // \N{...} would need the names of all Unicode characters
+          if(ch == 'N')
+          {
+            throw invalid_input_exceptiont{
+              "named universal character escapes are not supported"};
+          }
+
+          ++i;
+          dest.push_back(static_cast<T>(code_unit(
+            delimited_escape_value(src, i, 8), unit_width, options, "octal")));
         }
         else
         {

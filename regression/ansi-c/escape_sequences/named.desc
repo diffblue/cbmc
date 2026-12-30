@@ -1,0 +1,13 @@
+CORE gcc-only test-c++-front-end
+errors.c
+-DNAMED
+error: named universal character escapes are not supported$
+^EXIT=70$
+^SIGNAL=0$
+--
+^Invariant check failed$
+--
+gcc and clang accept named universal characters, \N{...}, in all
+language modes. CBMC does not support them, as that would need the names of
+all Unicode characters, and reports an error rather than the wrong value.
+Visual Studio reads \N as an unknown escape sequence, hence gcc-only.

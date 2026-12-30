@@ -19,6 +19,13 @@ Author: Daniel Kroening, kroening@kroening.com
 /// and Visual Studio differ. The defaults are gcc's.
 struct unescape_optionst
 {
+  /// Decode the delimited escape sequences `\x{...}`, `\o{...}` and
+  /// `\u{...}` of C2y and C++23, which gcc and clang accept in all language
+  /// modes, and reject `\o` and `\N` without a following `{`, as they do.
+  /// Otherwise `\o` and `\N` are unknown escape sequences, as with Visual
+  /// Studio's C compiler.
+  bool delimited_escapes = true;
+
   /// Reject an octal or hexadecimal escape sequence whose value does not fit
   /// in a code unit, as clang and Visual Studio do, rather than keep its
   /// low-order bits, as gcc does (with a warning).
@@ -41,9 +48,11 @@ struct unescape_optionst
 /// octal digits, so `\1234` is `\123` followed by `4`. A hexadecimal
 /// escape sequence takes all hexadecimal digits that follow `\x`. A
 /// universal character name, `\u` with four or `\U` with eight
-/// hexadecimal digits, becomes its UTF-8 encoding. A backslash followed
-/// by a character that starts no escape sequence becomes that character,
-/// as gcc and cl turn `\%` into `%` and gcc and clang turn `\8` into `8`.
+/// hexadecimal digits, becomes its UTF-8 encoding. Unless
+/// \p options says otherwise, `\x{...}`, `\o{...}` and `\u{...}` take all
+/// digits up to the `}`. A backslash followed by a character that starts no
+/// escape sequence becomes that character, as gcc and cl turn `\%` into `%`
+/// and gcc and clang turn `\8` into `8`.
 /// An octal or hexadecimal escape sequence whose value does not fit in a
 /// char keeps its low-order bits, unless \p options says to reject it.
 /// \p src must not end with a backslash that escapes nothing.
@@ -51,8 +60,10 @@ struct unescape_optionst
 /// \param options: the choices where compilers differ
 /// \throws invalid_input_exceptiont if an escape sequence is invalid: no
 ///   hexadecimal digit follows a `\x`, fewer than four (eight) follow a `\u`
-///   (`\U`), a universal character name is a surrogate or too large, or,
-///   depending on \p options, a value does not fit in a char
+///   (`\U`), a delimited escape sequence is empty or lacks its `}`, a
+///   universal character name is a surrogate or too large, or, depending
+///   on \p options, a value does not fit in a char; also for named
+///   universal characters `\N{...}`, which are not supported
 std::string
 unescape_string(const std::string &src, const unescape_optionst &options = {});
 

@@ -1,0 +1,11 @@
+CORE gcc-only test-c++-front-end
+errors.c
+-DSURROGATE_DELIMITED
+error: \\u\{dfff\} is not a valid universal character$
+^EXIT=70$
+^SIGNAL=0$
+--
+^Invariant check failed$
+--
+A delimited universal character name that is a surrogate, which gcc and
+clang reject.

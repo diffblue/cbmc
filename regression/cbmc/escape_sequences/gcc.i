@@ -32,5 +32,12 @@ int main(void)
   __CPROVER_assert(L"\x100000041"[0] == 0x41, "wchar_t, more than 32 bits");
   __CPROVER_assert(u"\x10000"[0] == 0, "char16_t");
   __CPROVER_assert(u'\x10041' == 0x41, "char16_t constant");
+
+  // the same with delimited escape sequences
+  __CPROVER_assert(sizeof("\u{110000}") == 5, "\\u{110000}");
+  __CPROVER_assert("\x{100}"[0] == 0, "\\x{100}");
+  __CPROVER_assert("\x{1000000041}"[0] == 'A', "\\x{1000000041}");
+  __CPROVER_assert("\o{501}"[0] == 'A', "\\o{501}");
+  __CPROVER_assert(L"\o{40000000101}"[0] == 0101, "\\o{40000000101}");
   return 0;
 }

@@ -1,0 +1,11 @@
+CORE gcc-only test-c++-front-end
+errors.c
+-DDELIMITED_EMPTY
+^errors.c[:(]35[:)].*error: empty delimited escape sequence$
+^EXIT=70$
+^SIGNAL=0$
+--
+^Invariant check failed$
+--
+A delimited escape sequence without digits, which gcc and clang reject.
+Visual Studio does not support delimited escape sequences, hence gcc-only.
