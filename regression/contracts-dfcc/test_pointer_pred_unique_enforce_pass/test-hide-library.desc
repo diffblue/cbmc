@@ -2,8 +2,8 @@ CORE dfcc-only
 main.c
 --dfcc main --enforce-contract foo _ --arrays-uf-always --slice-formula --hide-passing-library-properties
 ^\d+ passing properties of CBMC's built-in library not listed:$
-^  CBMC's contracts library \(\d+\): assertion \d+, bit count \d+, pointer dereference \d+, unwind \d+$
-^  CBMC's model of malloc \(\d+\): assertion \d+$
+^  CBMC's contracts library \(\d+\): assertion \d+
+^  CBMC's model of malloc \(\d+\): assertion \d+
 ^To list these properties, rerun without --hide-passing-library-properties.$
 ^\*\* 0 of \d+ failed \(1 iterations\)$
 ^VERIFICATION SUCCESSFUL$
@@ -13,6 +13,10 @@ main.c
 ^\[__CPROVER_contracts_
 ^\[malloc\.
 --
-The library option enumerates every hidden property class and distinguishes
-CBMC's contracts library from its model of malloc. All properties remain
-checked and counted.
+The library option summarizes the passing properties of CBMC's contracts
+library and of its model of malloc separately, and all properties remain checked
+and counted. This existing test is reused because its harness uses the pointer
+predicates of the contracts library, __CPROVER_is_fresh allocates through
+malloc, and every property passes. Only the group headers and one class each are
+matched, so that changes to the checks inside the libraries do not break this
+test.
