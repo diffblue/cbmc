@@ -399,6 +399,22 @@ literalt boolbvt::convert_rest(const exprt &expr)
     CHECK_RETURN(bv.size() == 1);
     return bv[0];
   }
+  else if(
+    expr.id() == ID_byte_extract_little_endian ||
+    expr.id() == ID_byte_extract_big_endian)
+  {
+    bvt bv = convert_byte_extract(to_byte_extract_expr(expr));
+    CHECK_RETURN(bv.size() == 1);
+    return bv[0];
+  }
+  else if(
+    expr.id() == ID_byte_update_little_endian ||
+    expr.id() == ID_byte_update_big_endian)
+  {
+    bvt bv = convert_byte_update(to_byte_update_expr(expr));
+    CHECK_RETURN(bv.size() == 1);
+    return bv[0];
+  }
   else if(expr.id()==ID_sign)
   {
     const auto &op = to_sign_expr(expr).op();

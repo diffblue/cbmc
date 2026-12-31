@@ -1,0 +1,17 @@
+CORE broken-smt-backend no-new-smt
+bool_member.c
+--little-endian
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+A union of a __CPROVER_bool and an unsigned char, with little-endian byte
+order: the Boolean is the least significant bit of the byte. Reading u.b after
+writing u.c is a byte extract of Boolean type, which the SAT back end did not
+convert: it warned "ignoring byte_extract_little_endian" and used an
+unconstrained literal instead, so that the first assertion failed.
+
+The SMT2 back ends fail to lower the byte update of the union with a Boolean
+value (broken-smt-backend, no-new-smt); see #6488.
