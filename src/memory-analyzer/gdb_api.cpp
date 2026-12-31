@@ -15,16 +15,41 @@ Author: Malte Mues <mail.mues@gmail.com>
 #include "gdb_api.h"
 
 #include <util/prefix.h>
+#include <util/signal_catcher.h>
 #include <util/string2int.h>
 #include <util/string_utils.h>
 
 #include <sys/wait.h>
 
 #include <cerrno>
+#include <csignal>
 #include <cstdio>
 #include <cstring>
 #include <regex>
 #include <unistd.h>
+
+/// Write \p size bytes from \p data to file descriptor \p fd, using only
+/// async-signal-safe functions. Errors are ignored.
+static void write_all(int fd, const char *data, std::size_t size)
+{
+  while(size > 0)
+  {
+    const ssize_t written = write(fd, data, size);
+    if(written < 0 && errno == EINTR)
+      continue;
+    if(written <= 0)
+      return;
+    data += written;
+    size -= static_cast<std::size_t>(written);
+  }
+}
+
+/// Write \p text to file descriptor \p fd, using only async-signal-safe
+/// functions. Errors are ignored.
+static void write_all(int fd, const char *text)
+{
+  write_all(fd, text, std::strlen(text));
+}
 
 gdb_apit::gdb_apit(const std::vector<std::string> &args, const bool log)
   : args(args), log(log), gdb_state(gdb_statet::NOT_CREATED)
@@ -51,7 +76,17 @@ gdb_apit::~gdb_apit()
   fclose(command_stream);
   fclose(response_stream);
 
-  wait(NULL);
+  reap_gdb_process();
+}
+
+void gdb_apit::reap_gdb_process()
+{
+  // Stop forwarding signals to gdb before reaping it: once it has been
+  // reaped, its process id may be reused by an unrelated process.
+  unregister_child(gdb_process);
+  while(waitpid(gdb_process, nullptr, 0) == -1 && errno == EINTR)
+  {
+  }
 }
 
 size_t gdb_apit::query_malloc_size(const std::string &pointer_expr)
@@ -71,8 +106,6 @@ void gdb_apit::create_gdb_process()
 
   command_log.clear();
 
-  pid_t gdb_process;
-
   int pipe_input[2];
   int pipe_output[2];
 
@@ -83,19 +116,54 @@ void gdb_apit::create_gdb_process()
 
   if(pipe(pipe_output) == -1)
   {
+    close(pipe_input[0]);
+    close(pipe_input[1]);
     throw gdb_interaction_exceptiont("could not create pipe for stdout");
   }
+
+  // Prepare the arguments and the messages in the parent: the child process
+  // must not allocate memory before execvp.
+  std::vector<std::string> exec_cmd;
+  exec_cmd.reserve(args.size() + 3);
+  exec_cmd.push_back("gdb");
+  exec_cmd.push_back("--interpreter=mi");
+  exec_cmd.push_back("--args");
+  exec_cmd.insert(exec_cmd.end(), args.begin(), args.end());
+  std::vector<char *> exec_argv(exec_cmd.size() + 1);
+  for(std::size_t i = 0; i < exec_cmd.size(); ++i)
+    exec_argv[i] = const_cast<char *>(exec_cmd[i].c_str());
+  exec_argv[exec_cmd.size()] = nullptr;
+  const std::string start_message =
+    "binary name: " + args.front() + "\nLoading gdb...\n";
+
+  // Block all signals until the child process has restored the default action
+  // of SIGTERM and this process has registered the child, see below.
+  sigset_t all_signals, old_mask;
+  sigfillset(&all_signals);
+  sigprocmask(SIG_SETMASK, &all_signals, &old_mask);
 
   gdb_process = fork();
 
   if(gdb_process == -1)
   {
+    sigprocmask(SIG_SETMASK, &old_mask, nullptr);
+    close(pipe_input[0]);
+    close(pipe_input[1]);
+    close(pipe_output[0]);
+    close(pipe_output[1]);
     throw gdb_interaction_exceptiont("could not create gdb process");
   }
 
   if(gdb_process == 0)
   {
     // child process
+
+    // Restore the default action of SIGTERM while signals are still blocked:
+    // the parent's handler must not run in the child, it would forward the
+    // signal to the parent's children.
+    remove_signal_catcher();
+    sigprocmask(SIG_SETMASK, &old_mask, nullptr);
+
     close(pipe_input[1]);
     close(pipe_output[0]);
 
@@ -103,38 +171,28 @@ void gdb_apit::create_gdb_process()
     dup2(pipe_output[1], STDOUT_FILENO);
     dup2(pipe_output[1], STDERR_FILENO);
 
-    dprintf(pipe_output[1], "binary name: %s\n", args.front().c_str());
+    write_all(pipe_output[1], start_message.c_str(), start_message.size());
+    execvp(exec_argv[0], exec_argv.data());
 
-    std::vector<std::string> exec_cmd;
-    exec_cmd.reserve(args.size() + 3);
-    exec_cmd.push_back("gdb");
-    exec_cmd.push_back("--interpreter=mi");
-    exec_cmd.push_back("--args");
-    exec_cmd.insert(exec_cmd.end(), args.begin(), args.end());
-
-    char **exec_cmd_ptr = static_cast<char **>(malloc(
-      sizeof(char *) * (exec_cmd.size() + 1)));
-    exec_cmd_ptr[exec_cmd.size()] = NULL;
-
-    for(std::size_t i = 0; i < exec_cmd.size(); i++)
-    {
-      exec_cmd_ptr[i] = static_cast<char *>(malloc(
-        sizeof(char) * (exec_cmd[i].length() + 1)));
-      strcpy(exec_cmd_ptr[i], exec_cmd[i].c_str()); // NOLINT(runtime/printf)
-    }
-
-    dprintf(pipe_output[1], "Loading gdb...\n");
-    execvp("gdb", exec_cmd_ptr);
-
-    // Only reachable, if execvp failed
-    int errno_value = errno;
-    dprintf(pipe_output[1], "Starting gdb failed: %s\n", strerror(errno_value));
-    dprintf(pipe_output[1], "(gdb) \n");
-    throw gdb_interaction_exceptiont("could not run gdb");
+    // Only reachable if execvp failed. strerror is not async-signal-safe
+    // according to POSIX; it is only called when execvp has failed.
+    const char *const reason = std::strerror(errno);
+    write_all(pipe_output[1], "Starting gdb failed: ");
+    write_all(pipe_output[1], reason);
+    write_all(pipe_output[1], "\n(gdb) \n");
+    // Do not return into the code of the parent process, and do not run its
+    // atexit handlers and static destructors: the parent reports the failure.
+    _exit(1);
   }
   else
   {
     // parent process
+
+    // Register gdb before unblocking signals, so that the handler of SIGTERM
+    // forwards the signal to it.
+    register_child(gdb_process);
+    sigprocmask(SIG_SETMASK, &old_mask, nullptr);
+
     close(pipe_input[0]);
     close(pipe_output[1]);
 
@@ -146,7 +204,12 @@ void gdb_apit::create_gdb_process()
 
     std::string line = read_most_recent_line();
     if(has_prefix(line, "Starting gdb failed:"))
+    {
+      fclose(command_stream);
+      fclose(response_stream);
+      reap_gdb_process();
       throw gdb_interaction_exceptiont(line);
+    }
 
     gdb_state = gdb_statet::CREATED;
 

@@ -18,11 +18,13 @@ Author: Malte Mues <mail.mues@gmail.com>
 #ifndef CPROVER_MEMORY_ANALYZER_GDB_API_H
 #define CPROVER_MEMORY_ANALYZER_GDB_API_H
 
+#include <util/exception_utils.h>
+
+#include <sys/types.h>
+
 #include <algorithm>
 #include <forward_list>
 #include <map>
-
-#include <util/exception_utils.h>
 
 /// Interface for running and querying GDB
 class gdb_apit
@@ -143,6 +145,12 @@ protected:
 
   FILE *response_stream;
   FILE *command_stream;
+
+  /// Process id of gdb, valid once \ref create_gdb_process has started gdb
+  pid_t gdb_process = -1;
+
+  /// Stop forwarding SIGTERM to gdb, and wait for gdb to terminate.
+  void reap_gdb_process();
 
   const bool log;
   commandst command_log;
