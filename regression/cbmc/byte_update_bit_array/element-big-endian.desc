@@ -1,0 +1,22 @@
+CORE broken-cprover-smt-backend
+element.c
+--big-endian -DBIG_ENDIAN --no-bounds-check --no-simplify
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Writing one element of a union member of type __CPROVER_bool[2][2], which takes
+up four bits of a byte, with big-endian byte order: element [i][j] is bit
+7 - (2 * i + j) of the byte. The byte update of the union has the four-bit array
+as its value. Lowering it failed a check, as size_of_expr gives no size for
+__CPROVER_bool (before byte extracts of such arrays were lowered correctly,
+lowering the byte extract of the array failed an invariant first).
+
+--no-simplify keeps the byte operators for the back end to lower; with
+simplification, the simplifier treats u.b[1] as if it started at a byte offset.
+--no-bounds-check avoids a failed precondition in the bounds check of an index
+into an array of __CPROVER_bool. Without datatypes, the SMT2 back end encodes
+the union as a bit vector, which the CPROVER SMT2 solver does not handle for
+such arrays (broken-cprover-smt-backend).

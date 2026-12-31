@@ -7,10 +7,12 @@
 \*******************************************************************/
 
 #include <util/arith_tools.h>
+#include <util/bitvector_expr.h>
 #include <util/byte_operators.h>
 #include <util/c_types.h>
 #include <util/cmdline.h>
 #include <util/config.h>
+#include <util/cout_message.h>
 #include <util/expr_util.h>
 #include <util/pointer_offset_size.h>
 #include <util/simplify_expr.h>
@@ -18,6 +20,8 @@
 #include <util/std_types.h>
 #include <util/string_constant.h>
 
+#include <solvers/flattening/boolbv.h>
+#include <solvers/sat/satcheck.h>
 #include <testing-utils/empty_namespace.h>
 #include <testing-utils/use_catch.h>
 
@@ -448,6 +452,17 @@ SCENARIO("byte_update_lowering", "[core][util][lowering][byte_update]")
       array_typet(u8, size),
       array_typet(s32, size),
       array_typet(u64, size),
+      array_typet{bv_typet{1}, from_integer(128, size_type())},
+      array_typet{bv_typet{3}, from_integer(40, size_type())},
+      array_typet{bv_typet{12}, from_integer(10, size_type())},
+      // arrays of arrays whose elements are not whole bytes either, the last
+      // one not filling its last byte
+      array_typet{
+        array_typet{bv_typet{3}, from_integer(2, size_type())},
+        from_integer(20, size_type())},
+      array_typet{
+        array_typet{bv_typet{1}, from_integer(2, size_type())},
+        from_integer(2, size_type())},
       unsignedbv_typet(24),
       unsignedbv_typet(128),
       signedbv_typet(24),
@@ -466,16 +481,6 @@ SCENARIO("byte_update_lowering", "[core][util][lowering][byte_update]")
       // complex_typet(s16),
       // complex_typet(u64)
     };
-
-    // Arrays of elements that are not a whole number of bytes wide, as
-    // values only: updating such arrays is not yet lowered correctly.
-    std::vector<typet> value_types = types;
-    value_types.push_back(
-      array_typet{bv_typet{1}, from_integer(128, size_type())});
-    value_types.push_back(
-      array_typet{bv_typet{3}, from_integer(40, size_type())});
-    value_types.push_back(
-      array_typet{bv_typet{12}, from_integer(10, size_type())});
 
     THEN("byte_update lowering yields the expected value")
     {
@@ -501,7 +506,7 @@ SCENARIO("byte_update_lowering", "[core][util][lowering][byte_update]")
             s_string, t1, endianness == ID_byte_update_little_endian, ns);
           REQUIRE(s.has_value());
 
-          for(const auto &t2 : value_types)
+          for(const auto &t2 : types)
           {
             oss.str("");
             for(int i = 64; i < 128; ++i)
@@ -642,5 +647,134 @@ TEST_CASE(
     const exprt big_result = extract(big, value, 0, type);
     REQUIRE(big_result.id() == ID_array);
     CHECK(big_result.operands()[2] == from_integer(2, bv3));
+  }
+}
+
+TEST_CASE(
+  "byte operators with Booleans and arrays of Booleans",
+  "[core][util][lowering][byte_extract][byte_update]")
+{
+  cmdlinet cmdline;
+  config.set(cmdline);
+  const namespacet &ns = empty_namespace;
+  console_message_handlert message_handler;
+  message_handler.set_verbosity(0);
+
+  // Booleans have a width, but no size in bytes (size_of_expr fails for them).
+  // Check that the lowering of a byte operator is equivalent to the bit-level
+  // encoding of the byte operator by boolbvt, for all values of the operands.
+  const auto equivalent = [&](const exprt &expr, const exprt &lowered)
+  {
+    REQUIRE(!has_subexpr(lowered, ID_byte_update_little_endian));
+    REQUIRE(!has_subexpr(lowered, ID_byte_update_big_endian));
+    REQUIRE(!has_subexpr(lowered, ID_byte_extract_little_endian));
+    REQUIRE(!has_subexpr(lowered, ID_byte_extract_big_endian));
+    REQUIRE(lowered.type() == expr.type());
+
+    satcheckt satcheck{message_handler};
+    boolbvt boolbv{ns, satcheck, message_handler};
+    boolbv << notequal_exprt{expr, lowered};
+    return boolbv() == decision_proceduret::resultt::D_UNSATISFIABLE;
+  };
+  const auto check_update =
+    [&](const typet &op_type, std::size_t offset, const typet &value_type)
+  {
+    for(const irep_idt &id :
+        {ID_byte_update_little_endian, ID_byte_update_big_endian})
+    {
+      INFO(
+        "update " + op_type.pretty() + " at offset " + std::to_string(offset) +
+        " with " + value_type.pretty() + " (" + id2string(id) + ")");
+      const byte_update_exprt bu{
+        id,
+        symbol_exprt{"op", op_type},
+        from_integer(offset, c_index_type()),
+        symbol_exprt{"value", value_type},
+        8};
+      CHECK(equivalent(bu, lower_byte_update(bu, ns)));
+    }
+  };
+  const auto check_extract =
+    [&](const typet &op_type, std::size_t offset, const typet &type)
+  {
+    for(const irep_idt &id :
+        {ID_byte_extract_little_endian, ID_byte_extract_big_endian})
+    {
+      INFO(
+        "extract " + type.pretty() + " from " + op_type.pretty() +
+        " at offset " + std::to_string(offset) + " (" + id2string(id) + ")");
+      const byte_extract_exprt be{
+        id,
+        symbol_exprt{"op", op_type},
+        from_integer(offset, c_index_type()),
+        8,
+        type};
+      CHECK(equivalent(be, lower_byte_extract(be, ns)));
+    }
+  };
+
+  const unsignedbv_typet u8{8};
+  const unsignedbv_typet u16{16};
+  const bool_typet bool_type;
+  const auto array_of = [](const typet &element_type, std::size_t size)
+  { return array_typet{element_type, from_integer(size, size_type())}; };
+
+  SECTION("Booleans and arrays of Booleans as update values")
+  {
+    check_update(u16, 1, bool_type);
+    check_update(u16, 1, array_of(bool_type, 3));
+    check_update(u16, 0, array_of(array_of(bool_type, 2), 2));
+    check_update(u16, 1, array_of(array_of(bool_type, 2), 2));
+    check_update(u16, 0, array_of(bool_type, 16));
+  }
+
+  SECTION("arrays of Booleans as the updated object")
+  {
+    check_update(array_of(bool_type, 16), 1, u8);
+    check_update(array_of(bool_type, 16), 0, u16);
+    check_update(array_of(bool_type, 16), 1, array_of(bool_type, 3));
+    check_update(array_of(array_of(bool_type, 8), 2), 1, u8);
+    check_update(array_of(array_of(bool_type, 2), 2), 0, bool_type);
+  }
+
+  SECTION("extracting arrays of Booleans and bytes from them")
+  {
+    check_extract(u16, 1, array_of(bool_type, 3));
+    check_extract(u16, 0, array_of(array_of(bool_type, 2), 2));
+    check_extract(array_of(bool_type, 16), 1, u8);
+    check_extract(array_of(array_of(bool_type, 2), 8), 1, u8);
+  }
+
+  SECTION("extracting a Boolean")
+  {
+    // boolbvt does not convert byte extracts of Boolean type, so compare with
+    // the first bit of the byte: the least significant one on little-endian
+    // targets and the most significant one on big-endian targets
+    const symbol_exprt x{"op", u16};
+    const byte_extract_exprt x_little{
+      ID_byte_extract_little_endian,
+      x,
+      from_integer(1, c_index_type()),
+      8,
+      bool_type};
+    CHECK(equivalent(extractbit_exprt{x, 8}, lower_byte_extract(x_little, ns)));
+    const byte_extract_exprt x_big{
+      ID_byte_extract_big_endian,
+      x,
+      from_integer(1, c_index_type()),
+      8,
+      bool_type};
+    CHECK(equivalent(extractbit_exprt{x, 7}, lower_byte_extract(x_big, ns)));
+
+    const array_typet bool_array = array_of(bool_type, 16);
+    const symbol_exprt a{"op", bool_array};
+    const index_exprt a8{a, from_integer(8, bool_array.index_type())};
+    for(const irep_idt &id :
+        {ID_byte_extract_little_endian, ID_byte_extract_big_endian})
+    {
+      const byte_extract_exprt be{
+        id, a, from_integer(1, c_index_type()), 8, bool_type};
+      CHECK(equivalent(a8, lower_byte_extract(be, ns)));
+    }
   }
 }

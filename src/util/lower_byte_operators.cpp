@@ -1731,19 +1731,21 @@ exprt lower_byte_extract(const byte_extract_exprt &src, const namespacet &ns)
   }
 
   // A bit-vector whose width is not a multiple of the byte size, such as a
-  // 5-bit bit-field, and an array or vector whose elements are not a whole
-  // number of bytes wide (arrays of byte-sized elements were handled above),
-  // such as an array of five 3-bit elements, take up the first bits of their
-  // bytes: the least significant ones on little-endian targets and the most
-  // significant ones on big-endian targets, just as lower_byte_update places
-  // a bit-vector and unpack_bit_array_vector lays out such an array.
+  // 5-bit bit-field, a Boolean, and an array or vector whose elements are not
+  // a whole number of bytes wide (arrays of byte-sized elements were handled
+  // above), such as an array of five 3-bit elements, take up the first bits of
+  // their bytes: the least significant ones on little-endian targets and the
+  // most significant ones on big-endian targets, just as lower_byte_update
+  // places such a value and unpack_bit_array_vector lays out such an array.
   const bool is_array_or_vector =
     src.type().id() == ID_array || src.type().id() == ID_vector;
   const bool partial_last_byte =
     *size_bits % bitst{src.get_bits_per_byte()} != bitst{0};
   if(
     (is_array_or_vector && (has_bit_layout(src.type()) || partial_last_byte)) ||
-    (can_cast_type<bitvector_typet>(src.type()) && partial_last_byte))
+    ((can_cast_type<bitvector_typet>(src.type()) ||
+      src.type().id() == ID_bool) &&
+     partial_last_byte))
   {
     const std::size_t bits = numeric_cast_v<std::size_t>(*size_bits);
     const std::size_t padded_bits = width_bytes * src.get_bits_per_byte();
@@ -2450,6 +2452,51 @@ static exprt lower_byte_update_array_vector(
       vector_exprt{std::move(elements), to_vector_type(src.type())}, ns);
 }
 
+/// Apply a byte update \p src to an array or vector whose elements are not a
+/// whole number of bytes wide, using the byte array \p value_as_byte_array as
+/// update value. Neighbouring elements of such an array share bytes, so update
+/// the bytes of the array, as \ref unpack_rec lays them out, and build the
+/// array from the updated bytes.
+/// \param src: Original byte-update expression, of a type that
+///   \ref has_bit_layout
+/// \param value_as_byte_array: Update value as an array of bytes
+/// \param non_const_update_bound: If set, (symbolically) constrain updates such
+///   as to at most update \p non_const_update_bound bytes
+/// \param ns: Namespace
+/// \return Array/vector expression reflecting all updates.
+static exprt lower_byte_update_bit_array_vector(
+  const byte_update_exprt &src,
+  const exprt &value_as_byte_array,
+  const std::optional<exprt> &non_const_update_bound,
+  const namespacet &ns)
+{
+  PRECONDITION(has_bit_layout(src.type()));
+  const bool little_endian = src.id() == ID_byte_update_little_endian;
+
+  const exprt bytes = unpack_rec(
+    src.op(),
+    little_endian,
+    std::nullopt,
+    std::nullopt,
+    src.get_bits_per_byte(),
+    ns,
+    true);
+  const byte_update_exprt bytes_update{
+    src.id(), bytes, src.offset(), src.value(), src.get_bits_per_byte()};
+  const exprt updated_bytes = lower_byte_update(
+    bytes_update, value_as_byte_array, non_const_update_bound, ns);
+
+  return lower_byte_extract(
+    byte_extract_exprt{
+      little_endian ? ID_byte_extract_little_endian
+                    : ID_byte_extract_big_endian,
+      updated_bytes,
+      from_integer(0, src.offset().type()),
+      src.get_bits_per_byte(),
+      src.type()},
+    ns);
+}
+
 /// Apply a byte update \p src to a struct typed operand using the byte array
 /// \p value_as_byte_array as update value.
 /// \param src: Original byte-update expression
@@ -2631,6 +2678,14 @@ static exprt lower_byte_update(
         to_array_expr(value_as_byte_array),
         non_const_update_bound,
         ns);
+    }
+    else if(
+      element_width.has_value() &&
+      *element_width % bitst{src.get_bits_per_byte()} != bitst{0} &&
+      has_bit_layout(src.type()))
+    {
+      return lower_byte_update_bit_array_vector(
+        src, value_as_byte_array, non_const_update_bound, ns);
     }
     else
     {
@@ -2858,29 +2913,48 @@ exprt lower_byte_update(const byte_update_exprt &src, const namespacet &ns)
   std::optional<exprt> non_const_update_bound;
   // update value, may require extension to full bytes
   exprt update_value = src.value();
-  auto update_size_expr_opt = size_of_expr(update_value.type(), ns);
-  CHECK_RETURN(update_size_expr_opt.has_value());
-  simplify(update_size_expr_opt.value(), ns);
+  exprt update_size_expr;
 
   const irep_idt extract_opcode = src.id() == ID_byte_update_little_endian
                                     ? ID_byte_extract_little_endian
                                     : ID_byte_extract_big_endian;
   const std::size_t bits_per_byte = src.get_bits_per_byte();
 
-  if(!update_size_expr_opt.value().is_constant())
-    non_const_update_bound = *update_size_expr_opt;
-  else
+  // Use the width of the update value, where it has one: types that contain
+  // __CPROVER_bool have a width, but no size in bytes (size_of_expr fails).
+  const auto update_bits = pointer_offset_bits(update_value.type(), ns);
+  if(!update_bits.has_value())
   {
-    auto update_bits = pointer_offset_bits(update_value.type(), ns);
+    auto update_size_expr_opt = size_of_expr(update_value.type(), ns);
+    CHECK_RETURN(update_size_expr_opt.has_value());
+    simplify(update_size_expr_opt.value(), ns);
     // If the following invariant fails, then the type was only found to be
     // constant via simplification. Such instances should be fixed at the place
     // introducing these constant-but-not-constant_exprt type sizes.
     DATA_INVARIANT(
-      update_bits.has_value(), "constant size-of should imply fixed bit width");
+      !update_size_expr_opt->is_constant(),
+      "constant size-of should imply fixed bit width");
+    non_const_update_bound = *update_size_expr_opt;
+    update_size_expr = std::move(*update_size_expr_opt);
+  }
+  else
+  {
     const size_t update_bits_int = numeric_cast_v<size_t>(*update_bits);
 
     if(update_bits_int % bits_per_byte != 0)
     {
+      update_size_expr =
+        from_integer(update_bits_int / bits_per_byte + 1, size_type());
+
+      // Booleans and arrays whose elements are not a whole number of bytes
+      // wide are updated with their bits, laid out as unpack_rec lays them out
+      if(
+        !can_cast_type<bitvector_typet>(update_value.type()) &&
+        has_bit_layout(update_value.type()))
+      {
+        update_value = concatenate_bits(
+          update_value, src.id() == ID_byte_update_little_endian, ns);
+      }
       DATA_INVARIANT(
         can_cast_type<bitvector_typet>(update_value.type()),
         "non-byte aligned type expected to be a bitvector type");
@@ -2920,8 +2994,8 @@ exprt lower_byte_update(const byte_update_exprt &src, const namespacet &ns)
     }
     else
     {
-      update_size_expr_opt = from_integer(
-        update_bits_int / bits_per_byte, update_size_expr_opt->type());
+      update_size_expr =
+        from_integer(update_bits_int / bits_per_byte, size_type());
     }
   }
 
@@ -2930,7 +3004,7 @@ exprt lower_byte_update(const byte_update_exprt &src, const namespacet &ns)
     update_value,
     from_integer(0, src.offset().type()),
     src.get_bits_per_byte(),
-    array_typet{bv_typet{bits_per_byte}, *update_size_expr_opt}};
+    array_typet{bv_typet{bits_per_byte}, update_size_expr}};
 
   const exprt value_as_byte_array = lower_byte_extract(byte_extract_expr, ns);
 
