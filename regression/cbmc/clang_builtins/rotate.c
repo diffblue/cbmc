@@ -2,6 +2,9 @@
 #include <limits.h>
 #include <stdint.h>
 
+uint8_t __VERIFIER_nondet_uint8_t(void);
+uint16_t __VERIFIER_nondet_uint16_t(void);
+
 #define rol(type, x, d)                                                        \
   ((type)(((x) << (d)) | ((x) >> ((8 * sizeof(type)) - (d)))))
 
@@ -33,7 +36,7 @@ void check_left8(void)
 
 void check_left16(void)
 {
-  uint16_t op = {0};
+  uint16_t op = __VERIFIER_nondet_uint16_t();
   assert(__builtin_rotateleft16(op, 1) == rol(uint16_t, op, 1));
   assert(__builtin_rotateleft16(op, 2) == rol(uint16_t, op, 2));
   assert(__builtin_rotateleft16(op, 3) == rol(uint16_t, op, 3));

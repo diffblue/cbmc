@@ -2,9 +2,11 @@
 
 typedef __CPROVER_fixedbv[32][16] fbvt;
 
+fbvt nondet_fbvt(void);
+
 int main()
 {
-  fbvt f = {0};
+  fbvt f = nondet_fbvt();
 
   // addition
   assert(100.0+10==110);

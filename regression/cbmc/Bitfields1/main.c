@@ -29,8 +29,10 @@ struct bft {
   INTEL_CACHE_TYPE Field2 : IntelCacheTrace;
 };
 
+struct bft nondet_struct_bft(void);
+
 int main() {
-  struct bft bf = {0};
+  struct bft bf = nondet_struct_bft();
 
   assert(bf.a<=7);
   assert(bf.b<=1);

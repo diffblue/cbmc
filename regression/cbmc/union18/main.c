@@ -8,7 +8,7 @@ union u_type
 
 int main()
 {
-  union u_type u = {0};
+  union u_type u;
 
   u.ch = 2;
   assert(u.ch == 2);
