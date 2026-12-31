@@ -1,0 +1,13 @@
+CORE
+payload.c
+--arch mips64 -DARCH_MIPS
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^\[main\.assertion\.\d+\] .*: FAILURE$
+--
+GCC's NaNs for payload strings (81 checks).
+MIPS64: mips_single_format, mips_double_format and mips_quad_format
+(legacy NaN encoding); long double is binary128.

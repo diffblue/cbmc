@@ -1,0 +1,63 @@
+CORE broken-cprover-smt-backend no-new-smt
+main.c
+--arch arm64
+^\[main\.assertion\.\d+\] line \d+ convert_n is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ convert_n is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ convert_n is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ narrow_n is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ narrow_n is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ narrow_n is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ n_plus_1 is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ n_plus_1 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ n_plus_1 is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ 1_minus_n is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 1_minus_n is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 1_minus_n is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ n_times_1 is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ n_times_1 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ n_times_1 is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ n_div_1 is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ n_div_1 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ n_div_1 is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ fma_n is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fma_n is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fma_n is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ rint_n is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ rint_n is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ rint_n is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ n_plus_p is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ n_plus_p is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ n_plus_p is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ p_plus_n is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ p_plus_n is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ p_plus_n is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 0_div_0 is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 0_div_0 is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ 0_div_0 is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ inf_minus_inf is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ inf_minus_inf is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ inf_minus_inf is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 0_times_inf is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 0_times_inf is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ 0_times_inf is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ minus_n is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ minus_n is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ minus_n is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fabs_n is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fabs_n is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ fabs_n is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ copysign_n is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ copysign_n is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ copysign_n is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ copysign_p is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ copysign_p is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ copysign_p is positive: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+On Arm, a NaN result takes the sign of a NaN operand (of the first one if
+there are several, unless one is signalling), and invalid operations return
+the positive default NaN. As measured on an AArch64 host (FPCR.DN clear).

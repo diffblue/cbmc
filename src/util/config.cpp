@@ -188,6 +188,24 @@ void configt::ansi_ct::set_arch_spec_i386()
   char_is_unsigned=false;
   NULL_is_zero=true;
 
+  // x86 propagates a NaN operand, quieted, and its default NaN, the QNaN
+  // floating-point indefinite, is 0xFFC00000 in single precision (Intel SDM,
+  // Vol. 1, 4.8.3.5, 4.8.3.7 and Table 4-3; QEMU, default_nan_pattern
+  // 0b11000000 in target/i386/tcg/fpu_helper.c). With two NaN operands, SSE
+  // returns the first source operand, signalling or not (Intel SDM, Vol. 1,
+  // Table 4-7). A fused multiply-add returns the first NaN of a, b and c,
+  // also for 0 * inf + c (Intel SDM, Vol. 1, 14.5.2). QEMU implements the
+  // latter, but applies the rule of the x87 FPU to SSE, which a comment
+  // there notes to be incorrect. The x87 FPU, which GCC uses for long
+  // double, and for float and double on i386 unless -mfpmath=sse is given,
+  // returns the NaN with the larger significand, which is not modelled.
+  NaN_operand_propagates = true;
+  default_NaN_pattern = 0b11000000;
+  signalling_NaN_bit_is_one = false;
+  NaN_2_operand_rule = NaN_2_operand_rulet::AB;
+  NaN_3_operand_rule = NaN_3_operand_rulet::ABC;
+  NaN_inf_zero_rule = NaN_inf_zero_rulet::INPUT_NAN;
+
   switch(mode)
   {
   case flavourt::GCC:
@@ -223,6 +241,14 @@ void configt::ansi_ct::set_arch_spec_x86_64()
   long_double_width=16*8;
   char_is_unsigned=false;
   NULL_is_zero=true;
+
+  // as on i386
+  NaN_operand_propagates = true;
+  default_NaN_pattern = 0b11000000;
+  signalling_NaN_bit_is_one = false;
+  NaN_2_operand_rule = NaN_2_operand_rulet::AB;
+  NaN_3_operand_rule = NaN_3_operand_rulet::ABC;
+  NaN_inf_zero_rule = NaN_inf_zero_rulet::INPUT_NAN;
 
   switch(mode)
   {
@@ -272,6 +298,17 @@ void configt::ansi_ct::set_arch_spec_power(const irep_idt &subarch)
   long_double_width=16*8;
   char_is_unsigned=true;
   NULL_is_zero=true;
+
+  // Propagates, the first NaN operand of a and b, signalling or not; for a
+  // fused multiply-add the first NaN of a, c and b; 0 * inf + c returns c;
+  // the default NaN is 0x7FC00000 (QEMU, ppc_cpu_reset_hold in
+  // target/ppc/cpu_init.c, default_nan_pattern 0b01000000).
+  NaN_operand_propagates = true;
+  default_NaN_pattern = 0b01000000;
+  signalling_NaN_bit_is_one = false;
+  NaN_2_operand_rule = NaN_2_operand_rulet::AB;
+  NaN_3_operand_rule = NaN_3_operand_rulet::ACB;
+  NaN_inf_zero_rule = NaN_inf_zero_rulet::INPUT_NAN;
 
   switch(mode)
   {
@@ -342,6 +379,22 @@ void configt::ansi_ct::set_arch_spec_arm(const irep_idt &subarch)
   wchar_t_is_unsigned = true;
   NULL_is_zero=true;
 
+  // Propagates unless FPCR.DN (AArch64) or FPSCR.DN (AArch32) is set, which
+  // Linux leaves clear, as it leaves FPCR.AH clear. A signalling NaN
+  // operand takes precedence, then the first operand, and for a fused
+  // multiply-add the addend c, then a and b; 0 * inf + c returns the default
+  // NaN if c is quiet; the default NaN is 0x7FC00000 (Arm ARM, FPDefaultNaN,
+  // FPProcessNaN, FPProcessNaNs, FPProcessNaNs3, FPMulAdd and FPConvertNaN;
+  // QEMU, arm_set_default_fp_behaviours in target/arm/tcg/vfp_helper.c,
+  // default_nan_pattern 0b01000000). AArch32 Advanced SIMD instructions,
+  // however, always produce the default NaN.
+  NaN_operand_propagates = true;
+  default_NaN_pattern = 0b01000000;
+  signalling_NaN_bit_is_one = false;
+  NaN_2_operand_rule = NaN_2_operand_rulet::S_AB;
+  NaN_3_operand_rule = NaN_3_operand_rulet::S_CAB;
+  NaN_inf_zero_rule = NaN_inf_zero_rulet::DEFAULT_NAN_IF_QUIET;
+
   switch(mode)
   {
   case flavourt::GCC:
@@ -381,6 +434,19 @@ void configt::ansi_ct::set_arch_spec_alpha()
   long_double_width=16*8;
   char_is_unsigned=false;
   NULL_is_zero=true;
+
+  // Propagates, the second NaN operand (Fb) first, signalling or not; the
+  // default NaN is 0x7FC00000 (Alpha Architecture Handbook, version 4,
+  // 4.7.10.4; QEMU, alpha_cpu_initfn in target/alpha/cpu.c,
+  // default_nan_pattern 0b01000000). Alpha has no fused multiply-add
+  // instruction; the rule for it is that of computing (a * b) + c with the
+  // rule above, which C library implementations do for NaN operands.
+  NaN_operand_propagates = true;
+  default_NaN_pattern = 0b01000000;
+  signalling_NaN_bit_is_one = false;
+  NaN_2_operand_rule = NaN_2_operand_rulet::BA;
+  NaN_3_operand_rule = NaN_3_operand_rulet::CBA;
+  NaN_inf_zero_rule = NaN_inf_zero_rulet::INPUT_NAN;
 
   switch(mode)
   {
@@ -432,6 +498,22 @@ void configt::ansi_ct::set_arch_spec_mips(const irep_idt &subarch)
   char_is_unsigned=false;
   NULL_is_zero=true;
 
+  // These ABIs use the legacy NaN encoding (unlike MIPS R6 or -mnan=2008,
+  // which CBMC has no architecture for), in which a NaN is signalling if the
+  // most significant fraction bit is set. With it, every NaN result is the
+  // default NaN 0x7FBFFFFF (MIPS32 Architecture For Programmers, Vol. I-A,
+  // revision 6.01, 6.3.1.5 and Table 6.3; QEMU, restore_snan_bit_mode in
+  // target/mips/fpu_helper.h, default_nan_pattern 0b00111111). The operand
+  // rules are QEMU's for this mode, which does not use them. The MIPS
+  // manual, however, says that a quiet NaN operand is propagated "when
+  // possible", as the FPU emulator of Linux (arch/mips/math-emu) does.
+  NaN_operand_propagates = false;
+  default_NaN_pattern = 0b00111111;
+  signalling_NaN_bit_is_one = true;
+  NaN_2_operand_rule = NaN_2_operand_rulet::S_AB;
+  NaN_3_operand_rule = NaN_3_operand_rulet::S_ABC;
+  NaN_inf_zero_rule = NaN_inf_zero_rulet::DEFAULT_NAN;
+
   switch(mode)
   {
   case flavourt::GCC:
@@ -466,6 +548,17 @@ void configt::ansi_ct::set_arch_spec_riscv64()
   char_is_unsigned = true;
   NULL_is_zero = true;
 
+  // Every NaN result is the canonical NaN 0x7FC00000 (RISC-V unprivileged
+  // ISA, F extension, "NaN Generation and Propagation"; QEMU,
+  // riscv_cpu_reset_hold in target/riscv/cpu.c, default_nan_pattern
+  // 0b01000000); the operand rules are not used.
+  NaN_operand_propagates = false;
+  default_NaN_pattern = 0b01000000;
+  signalling_NaN_bit_is_one = false;
+  NaN_2_operand_rule = NaN_2_operand_rulet::AB;
+  NaN_3_operand_rule = NaN_3_operand_rulet::ABC;
+  NaN_inf_zero_rule = NaN_inf_zero_rulet::INPUT_NAN;
+
   switch(mode)
   {
   case flavourt::GCC:
@@ -494,6 +587,17 @@ void configt::ansi_ct::set_arch_spec_s390()
   long_double_width=16*8;
   char_is_unsigned=true;
   NULL_is_zero=true;
+
+  // Propagates, a signalling NaN operand first, then a, b (and c for a
+  // fused multiply-add); 0 * inf + c returns the default NaN, which is
+  // 0x7FC00000 (QEMU, s390_cpu_reset_hold in target/s390x/cpu.c,
+  // default_nan_pattern 0b01000000).
+  NaN_operand_propagates = true;
+  default_NaN_pattern = 0b01000000;
+  signalling_NaN_bit_is_one = false;
+  NaN_2_operand_rule = NaN_2_operand_rulet::S_AB;
+  NaN_3_operand_rule = NaN_3_operand_rulet::S_ABC;
+  NaN_inf_zero_rule = NaN_inf_zero_rulet::DEFAULT_NAN;
 
   switch(mode)
   {
@@ -524,6 +628,14 @@ void configt::ansi_ct::set_arch_spec_s390x()
   endianness=endiannesst::IS_BIG_ENDIAN;
   char_is_unsigned=true;
   NULL_is_zero=true;
+
+  // as on s390
+  NaN_operand_propagates = true;
+  default_NaN_pattern = 0b01000000;
+  signalling_NaN_bit_is_one = false;
+  NaN_2_operand_rule = NaN_2_operand_rulet::S_AB;
+  NaN_3_operand_rule = NaN_3_operand_rulet::S_ABC;
+  NaN_inf_zero_rule = NaN_inf_zero_rulet::DEFAULT_NAN;
 
   switch(mode)
   {
@@ -565,6 +677,18 @@ void configt::ansi_ct::set_arch_spec_sparc(const irep_idt &subarch)
   char_is_unsigned=false;
   NULL_is_zero=true;
 
+  // Propagates, a signalling NaN operand first, then b and a, and for a
+  // fused multiply-add c, b and a; 0 * inf + c returns c; the default NaN is
+  // 0x7FFFFFFF, with all fraction bits set (QEMU, sparc_cpu_realizefn in
+  // target/sparc/cpu.c, default_nan_pattern 0b01111111; Oracle Solaris
+  // Studio 12.4, Numerical Computation Guide: quiet_nanf(0) is 0x7FFFFFFF).
+  NaN_operand_propagates = true;
+  default_NaN_pattern = 0b01111111;
+  signalling_NaN_bit_is_one = false;
+  NaN_2_operand_rule = NaN_2_operand_rulet::S_BA;
+  NaN_3_operand_rule = NaN_3_operand_rulet::S_CBA;
+  NaN_inf_zero_rule = NaN_inf_zero_rulet::INPUT_NAN;
+
   switch(mode)
   {
   case flavourt::GCC:
@@ -597,6 +721,16 @@ void configt::ansi_ct::set_arch_spec_ia64()
   endianness=endiannesst::IS_LITTLE_ENDIAN;
   char_is_unsigned=false;
   NULL_is_zero=true;
+
+  // Not verified (QEMU has no such target): the IEEE 754-2019 (6.2.3)
+  // recommendation, in the order of the operands, and the default NaN
+  // 0x7FC00000.
+  NaN_operand_propagates = true;
+  default_NaN_pattern = 0b01000000;
+  signalling_NaN_bit_is_one = false;
+  NaN_2_operand_rule = NaN_2_operand_rulet::AB;
+  NaN_3_operand_rule = NaN_3_operand_rulet::ABC;
+  NaN_inf_zero_rule = NaN_inf_zero_rulet::INPUT_NAN;
 
   switch(mode)
   {
@@ -633,6 +767,14 @@ void configt::ansi_ct::set_arch_spec_x32()
   endianness=endiannesst::IS_LITTLE_ENDIAN;
   char_is_unsigned=false;
   NULL_is_zero=true;
+
+  // as on i386
+  NaN_operand_propagates = true;
+  default_NaN_pattern = 0b11000000;
+  signalling_NaN_bit_is_one = false;
+  NaN_2_operand_rule = NaN_2_operand_rulet::AB;
+  NaN_3_operand_rule = NaN_3_operand_rulet::ABC;
+  NaN_inf_zero_rule = NaN_inf_zero_rulet::INPUT_NAN;
 
   switch(mode)
   {
@@ -682,6 +824,16 @@ void configt::ansi_ct::set_arch_spec_v850()
   char_is_unsigned=false;
   NULL_is_zero=true;
 
+  // Not verified (QEMU has no such target): the IEEE 754-2019 (6.2.3)
+  // recommendation, in the order of the operands, and the default NaN
+  // 0x7FC00000.
+  NaN_operand_propagates = true;
+  default_NaN_pattern = 0b01000000;
+  signalling_NaN_bit_is_one = false;
+  NaN_2_operand_rule = NaN_2_operand_rulet::AB;
+  NaN_3_operand_rule = NaN_3_operand_rulet::ABC;
+  NaN_inf_zero_rule = NaN_inf_zero_rulet::INPUT_NAN;
+
   // No preprocessor definitions due to lack of information
 }
 
@@ -695,6 +847,23 @@ void configt::ansi_ct::set_arch_spec_hppa()
   endianness=endiannesst::IS_BIG_ENDIAN;
   char_is_unsigned=false;
   NULL_is_zero=true;
+
+  // A NaN is signalling if the most significant fraction bit is set;
+  // quieting clears it and sets the second fraction bit; a NaN result
+  // propagates a signalling NaN operand first, then a and b; the default NaN
+  // has only the second fraction bit set, 0x7FA00000; a conversion to a
+  // narrower format sets the second fraction bit if the remaining fraction
+  // is zero (PA-RISC 2.0 Architecture, 8-22 and 8-23; QEMU,
+  // HELPER(loaded_fr0) in target/hppa/fpu_helper.c, default_nan_pattern
+  // 0b00100000, which always sets the second bit when quieting, as the
+  // architecture allows). For a fused multiply-add, QEMU uses a, b and c
+  // (which a comment there doubts); 0 * inf + c returns c.
+  NaN_operand_propagates = true;
+  default_NaN_pattern = 0b00100000;
+  signalling_NaN_bit_is_one = true;
+  NaN_2_operand_rule = NaN_2_operand_rulet::S_AB;
+  NaN_3_operand_rule = NaN_3_operand_rulet::ABC;
+  NaN_inf_zero_rule = NaN_inf_zero_rulet::INPUT_NAN;
 
   switch(mode)
   {
@@ -726,6 +895,17 @@ void configt::ansi_ct::set_arch_spec_sh4()
   endianness=endiannesst::IS_LITTLE_ENDIAN;
   char_is_unsigned=false;
   NULL_is_zero=true;
+
+  // A NaN is signalling if the most significant fraction bit is set, and
+  // every NaN result is the default NaN 0x7FBFFFFF (QEMU,
+  // superh_cpu_reset_hold in target/sh4/cpu.c, default_nan_pattern
+  // 0b00111111); the operand rules are not used.
+  NaN_operand_propagates = false;
+  default_NaN_pattern = 0b00111111;
+  signalling_NaN_bit_is_one = true;
+  NaN_2_operand_rule = NaN_2_operand_rulet::AB;
+  NaN_3_operand_rule = NaN_3_operand_rulet::ABC;
+  NaN_inf_zero_rule = NaN_inf_zero_rulet::INPUT_NAN;
 
   switch(mode)
   {
@@ -759,6 +939,17 @@ void configt::ansi_ct::set_arch_spec_loongarch64()
   char_is_unsigned = false;
   NULL_is_zero = true;
 
+  // Propagates, a signalling NaN operand first, then a and b, and for a
+  // fused multiply-add c, a and b; 0 * inf + c returns c; the default NaN is
+  // 0x7FC00000 (QEMU, restore_fp_status in target/loongarch/tcg/fpu_helper.c,
+  // default_nan_pattern 0b01000000).
+  NaN_operand_propagates = true;
+  default_NaN_pattern = 0b01000000;
+  signalling_NaN_bit_is_one = false;
+  NaN_2_operand_rule = NaN_2_operand_rulet::S_AB;
+  NaN_3_operand_rule = NaN_3_operand_rulet::S_CAB;
+  NaN_inf_zero_rule = NaN_inf_zero_rulet::INPUT_NAN;
+
   switch(mode)
   {
   case flavourt::GCC:
@@ -789,6 +980,21 @@ void configt::ansi_ct::set_arch_spec_emscripten()
   long_double_width = 16 * 8;
   char_is_unsigned = false;
   NULL_is_zero = true;
+
+  // WebAssembly makes the sign of a NaN result nondeterministic, as
+  // --nan-with-nondet-sign does for other architectures, and its payload:
+  // the canonical NaN if all NaN operands are canonical, and any arithmetic
+  // NaN otherwise (WebAssembly specification, Numerics, "NaN Propagation";
+  // only its deterministic profile always returns the positive canonical
+  // NaN). The other members are not used then.
+  NaN_sign_is_nondet = true;
+  NaN_payload_is_nondet = true;
+  NaN_operand_propagates = true;
+  default_NaN_pattern = 0b01000000;
+  signalling_NaN_bit_is_one = false;
+  NaN_2_operand_rule = NaN_2_operand_rulet::AB;
+  NaN_3_operand_rule = NaN_3_operand_rulet::ABC;
+  NaN_inf_zero_rule = NaN_inf_zero_rulet::INPUT_NAN;
 
   switch(mode)
   {
@@ -837,10 +1043,66 @@ configt::cppt::cpp_standardt configt::cppt::default_cpp_standard()
   #endif
 }
 
+configt::ansi_ct::NaN_operand_precedencet
+configt::ansi_ct::NaN_operand_precedence(std::size_t number_of_operands) const
+{
+  if(number_of_operands == 1)
+    return {false, {0}};
+  else if(number_of_operands == 2)
+  {
+    switch(NaN_2_operand_rule)
+    {
+    case NaN_2_operand_rulet::AB:
+      return {false, {0, 1}};
+    case NaN_2_operand_rulet::BA:
+      return {false, {1, 0}};
+    case NaN_2_operand_rulet::S_AB:
+      return {true, {0, 1}};
+    case NaN_2_operand_rulet::S_BA:
+      return {true, {1, 0}};
+    }
+  }
+  else if(number_of_operands == 3)
+  {
+    switch(NaN_3_operand_rule)
+    {
+    case NaN_3_operand_rulet::ABC:
+      return {false, {0, 1, 2}};
+    case NaN_3_operand_rulet::ACB:
+      return {false, {0, 2, 1}};
+    case NaN_3_operand_rulet::BAC:
+      return {false, {1, 0, 2}};
+    case NaN_3_operand_rulet::BCA:
+      return {false, {1, 2, 0}};
+    case NaN_3_operand_rulet::CAB:
+      return {false, {2, 0, 1}};
+    case NaN_3_operand_rulet::CBA:
+      return {false, {2, 1, 0}};
+    case NaN_3_operand_rulet::S_ABC:
+      return {true, {0, 1, 2}};
+    case NaN_3_operand_rulet::S_ACB:
+      return {true, {0, 2, 1}};
+    case NaN_3_operand_rulet::S_BAC:
+      return {true, {1, 0, 2}};
+    case NaN_3_operand_rulet::S_BCA:
+      return {true, {1, 2, 0}};
+    case NaN_3_operand_rulet::S_CAB:
+      return {true, {2, 0, 1}};
+    case NaN_3_operand_rulet::S_CBA:
+      return {true, {2, 1, 0}};
+    }
+  }
+
+  UNREACHABLE;
+}
+
 void configt::set_arch(const irep_idt &arch)
 {
   ansi_c.arch=arch;
   ansi_c.arch_defines.clear();
+  // the architecture may set these as well
+  ansi_c.NaN_sign_is_nondet = ansi_c.NaN_sign_is_nondet_requested;
+  ansi_c.NaN_payload_is_nondet = false;
 
   if(arch=="none")
   {
@@ -850,6 +1112,14 @@ void configt::set_arch(const irep_idt &arch)
     ansi_c.NULL_is_zero=false;
     ansi_c.arch_is_x86_family = false;
     ansi_c.set_argument_evaluation_order();
+    // the IEEE 754-2019 (6.2.3) recommendation, in the order of the
+    // operands, and the IEEE 754-2008 (6.2.1) quiet bit
+    ansi_c.NaN_operand_propagates = true;
+    ansi_c.default_NaN_pattern = 0b01000000;
+    ansi_c.signalling_NaN_bit_is_one = false;
+    ansi_c.NaN_2_operand_rule = ansi_ct::NaN_2_operand_rulet::AB;
+    ansi_c.NaN_3_operand_rule = ansi_ct::NaN_3_operand_rulet::ABC;
+    ansi_c.NaN_inf_zero_rule = ansi_ct::NaN_inf_zero_rulet::INPUT_NAN;
 
     if(sizeof(long int)==8)
       ansi_c.set_64();
@@ -1029,6 +1299,9 @@ bool configt::set(const cmdlinet &cmdline)
   // - All floating-point exception status flags are cleared.
   // - The rounding direction mode is rounding to nearest.
   ansi_c.rounding_mode=ieee_floatt::ROUND_TO_EVEN;
+
+  // set_arch sets ansi_c.NaN_sign_is_nondet from this
+  ansi_c.NaN_sign_is_nondet_requested = cmdline.isset("nan-with-nondet-sign");
 
   if(cmdline.isset("function"))
     main=cmdline.get_value("function");

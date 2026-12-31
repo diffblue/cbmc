@@ -11,12 +11,225 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/arith_tools.h>
 #include <util/bitvector_expr.h>
 #include <util/bitvector_types.h>
+#include <util/config.h>
 #include <util/floatbv_expr.h>
 #include <util/std_expr.h>
 
 #include "float_utils.h"
 
 #include <algorithm>
+#include <string>
+#include <vector>
+
+bool float_bvt::has_nondet_NaN(const exprt &expr)
+{
+  if(!config.ansi_c.NaN_result_is_nondet())
+    return false;
+
+  if(expr.id() == ID_floatbv_typecast)
+  {
+    return expr.type().id() == ID_floatbv &&
+           to_floatbv_typecast_expr(expr).op().type().id() == ID_floatbv;
+  }
+
+  return expr.id() == ID_floatbv_plus || expr.id() == ID_floatbv_minus ||
+         expr.id() == ID_floatbv_mult || expr.id() == ID_floatbv_div ||
+         expr.id() == ID_floatbv_fma ||
+         expr.id() == ID_floatbv_round_to_integral;
+}
+
+float_bvt::NaN_operandt
+float_bvt::NaN_operand(const exprt &src, const ieee_float_spect &spec)
+{
+  const exprt NaN = isnan(src, spec);
+  const extractbit_exprt msb{src, spec.f - 1};
+  return {
+    src,
+    spec,
+    NaN,
+    config.ansi_c.signalling_NaN_bit_is_one ? and_exprt{NaN, msb}
+                                            : and_exprt{NaN, not_exprt{msb}}};
+}
+
+exprt float_bvt::propagated_NaN(
+  const NaN_operandt &operand,
+  const ieee_float_spect &spec)
+{
+  const std::size_t operand_f = operand.spec.f;
+
+  // Quieted, for a NaN operand, which is the only one this result is used
+  // for: the most significant fraction bit is set, or, if
+  // signalling_NaN_bit_is_one holds, it is clear, and the second one is set
+  // if the first one was.
+  exprt fraction;
+  if(operand_f == 1)
+  {
+    fraction = from_integer(
+      config.ansi_c.signalling_NaN_bit_is_one ? 0 : 1, unsignedbv_typet{1});
+  }
+  else if(!config.ansi_c.signalling_NaN_bit_is_one)
+  {
+    fraction = concatenation_exprt{
+      true_exprt{},
+      extractbits_exprt{operand.value, 0, unsignedbv_typet{operand_f - 1}},
+      unsignedbv_typet{operand_f}};
+  }
+  else
+  {
+    exprt::operandst parts{
+      false_exprt{},
+      or_exprt{
+        extractbit_exprt{operand.value, operand_f - 1},
+        extractbit_exprt{operand.value, operand_f - 2}}};
+    if(operand_f > 2)
+    {
+      parts.push_back(
+        extractbits_exprt{operand.value, 0, unsignedbv_typet{operand_f - 2}});
+    }
+    fraction =
+      concatenation_exprt{std::move(parts), unsignedbv_typet{operand_f}};
+  }
+
+  // aligned at the most significant bit
+  if(spec.f > operand_f)
+  {
+    fraction = concatenation_exprt{
+      fraction,
+      from_integer(0, unsignedbv_typet{spec.f - operand_f}),
+      unsignedbv_typet{spec.f}};
+  }
+  else if(spec.f < operand_f)
+  {
+    fraction =
+      extractbits_exprt{fraction, operand_f - spec.f, unsignedbv_typet{spec.f}};
+  }
+
+  // a NaN rather than an infinity, which only the conversion of a quiet NaN
+  // to a narrower format, or a format with a single fraction bit, may
+  // require if signalling_NaN_bit_is_one holds (see propagated_NaN in
+  // util/ieee_float.cpp)
+  if(
+    config.ansi_c.signalling_NaN_bit_is_one &&
+    (spec.f < operand_f || operand_f < 2))
+  {
+    const unsignedbv_typet fraction_type{spec.f};
+    fraction = if_exprt{
+      equal_exprt{fraction, from_integer(0, fraction_type)},
+      from_integer(power(2, spec.f >= 2 ? spec.f - 2 : 0), fraction_type),
+      fraction};
+  }
+
+  return typecast_exprt{
+    concatenation_exprt{
+      {sign_bit(operand.value),
+       from_integer(-1, unsignedbv_typet{spec.e}),
+       std::move(fraction)},
+      bv_typet{spec.width()}},
+    spec.to_type()};
+}
+
+exprt float_bvt::nondet_NaN_bits(const ieee_float_spect &spec) const
+{
+  if(nondet_NaN.has_value())
+  {
+    PRECONDITION(
+      to_bitvector_type(nondet_NaN->type()).get_width() == spec.width());
+    return *nondet_NaN;
+  }
+
+  static std::size_t nondet_NaN_counter = 0;
+  return nondet_symbol_exprt{
+    "float_bv::nondet_NaN" + std::to_string(nondet_NaN_counter++),
+    bv_typet{spec.width()}};
+}
+
+exprt float_bvt::NaN_result(
+  std::initializer_list<NaN_operandt> operands,
+  const ieee_float_spect &spec,
+  const exprt &is_default_NaN) const
+{
+  if(config.ansi_c.NaN_payload_is_nondet)
+  {
+    // the canonical NaN if all NaN operands are canonical, and an arithmetic
+    // NaN otherwise (see configt::ansi_ct::NaN_payload_is_nondet)
+    exprt::operandst canonical_or_not_NaN;
+    for(const auto &operand : operands)
+    {
+      const ieee_float_valuet canonical = ieee_float_valuet::NaN(operand.spec);
+      const unsignedbv_typet fraction_type{operand.spec.f};
+      canonical_or_not_NaN.push_back(or_exprt{
+        not_exprt{operand.is_NaN},
+        equal_exprt{
+          extractbits_exprt{operand.value, 0, fraction_type},
+          from_integer(canonical.get_fraction(), fraction_type)}});
+    }
+    const exprt all_canonical = conjunction(canonical_or_not_NaN);
+
+    const exprt nondet = nondet_NaN_bits(spec);
+    const unsignedbv_typet payload_type{spec.f - 1};
+    exprt::operandst parts{
+      extractbit_exprt{nondet, spec.width() - 1},
+      from_integer(-1, unsignedbv_typet{spec.e}),
+      true_exprt{}};
+    if(spec.f > 1)
+    {
+      parts.push_back(if_exprt{
+        all_canonical,
+        from_integer(0, payload_type),
+        extractbits_exprt{nondet, 0, payload_type}});
+    }
+    return typecast_exprt{
+      concatenation_exprt{std::move(parts), bv_typet{spec.width()}},
+      spec.to_type()};
+  }
+
+  const exprt default_NaN = ieee_float_valuet::default_NaN(spec).to_expr();
+  exprt result = default_NaN;
+
+  if(config.ansi_c.NaN_operand_propagates && operands.size() != 0)
+  {
+    const auto precedence =
+      config.ansi_c.NaN_operand_precedence(operands.size());
+    std::vector<exprt> propagated;
+    for(const auto &operand : operands)
+      propagated.push_back(propagated_NaN(operand, spec));
+    const auto operand = [&operands](std::size_t index) -> const NaN_operandt &
+    { return *(operands.begin() + index); };
+
+    // the first NaN operand in the order of precedence ...
+    for(auto it = precedence.order.rbegin(); it != precedence.order.rend();
+        ++it)
+    {
+      result = if_exprt{operand(*it).is_NaN, propagated[*it], result};
+    }
+
+    // ... unless a signalling one takes precedence
+    if(precedence.signalling_first)
+    {
+      for(auto it = precedence.order.rbegin(); it != precedence.order.rend();
+          ++it)
+      {
+        result =
+          if_exprt{operand(*it).is_signalling_NaN, propagated[*it], result};
+      }
+    }
+
+    if(!is_default_NaN.is_false())
+      result = if_exprt{is_default_NaN, default_NaN, result};
+  }
+
+  if(config.ansi_c.NaN_sign_is_nondet)
+  {
+    result = typecast_exprt{
+      concatenation_exprt{
+        extractbit_exprt{nondet_NaN_bits(spec), spec.width() - 1},
+        extractbits_exprt{result, 0, unsignedbv_typet{spec.width() - 1}},
+        bv_typet{spec.width()}},
+      spec.to_type()};
+  }
+
+  return result;
+}
 
 exprt float_bvt::convert(const exprt &expr) const
 {
@@ -514,18 +727,24 @@ exprt float_bvt::conversion(
     }
 
     // the flags get copied
-    result.sign=unpacked_src.sign;
     result.NaN=unpacked_src.NaN;
     result.infinity=unpacked_src.infinity;
+    result.sign = unpacked_src.sign;
 
     // no rounding needed!
-    return pack(bias(result, dest_spec), dest_spec);
+    return if_exprt{
+      result.NaN,
+      NaN_result({NaN_operand(src, src_spec)}, dest_spec),
+      pack(bias(result, dest_spec), dest_spec)};
   }
   else
   {
     // we actually need to round
     unbiased_floatt result=unpack(src, src_spec);
-    return rounder(result, rm, dest_spec);
+    return if_exprt{
+      result.NaN,
+      NaN_result({NaN_operand(src, src_spec)}, dest_spec),
+      rounder(result, rm, dest_spec)};
   }
 }
 
@@ -653,7 +872,12 @@ exprt float_bvt::round_to_integral(
   const exprt result_uint = if_exprt{inc, plus_exprt{masked, unit}, masked};
 
   const exprt result = extractbits_exprt{result_uint, 0, spec.to_type()};
-  return if_exprt{or_exprt{is_special, exp_ge_f}, src, result};
+
+  const NaN_operandt NaN_src = NaN_operand(src, spec);
+  return if_exprt{
+    NaN_src.is_NaN,
+    NaN_result({NaN_src}, spec),
+    if_exprt{or_exprt{is_special, exp_ge_f}, src, result}};
 }
 
 exprt float_bvt::isnormal(
@@ -694,6 +918,10 @@ exprt float_bvt::add_sub(
 {
   unbiased_floatt unpacked1=unpack(op0, spec);
   unbiased_floatt unpacked2=unpack(op1, spec);
+
+  // A NaN result: a NaN subtrahend is not negated.
+  const exprt NaN =
+    NaN_result({NaN_operand(op0, spec), NaN_operand(op1, spec)}, spec);
 
   // subtract?
   if(subtract)
@@ -827,7 +1055,7 @@ exprt float_bvt::add_sub(
     add_sub_sign);
   #endif
 
-  return rounder(result, rm, spec);
+  return if_exprt{result.NaN, NaN, rounder(result, rm, spec)};
 }
 
 /// Limits the shift distance
@@ -902,7 +1130,10 @@ exprt float_bvt::mul(
      and_exprt(unpacked1.zero, unpacked2.infinity),
      and_exprt(unpacked2.zero, unpacked1.infinity)});
 
-  return rounder(result, rm, spec);
+  return if_exprt{
+    result.NaN,
+    NaN_result({NaN_operand(src1, spec), NaN_operand(src2, spec)}, spec),
+    rounder(result, rm, spec)};
 }
 
 exprt float_bvt::div(
@@ -1014,7 +1245,10 @@ exprt float_bvt::div(
       from_integer(0, result.fraction.type()),
       result.fraction);
 
-  return rounder(result, rm, spec);
+  return if_exprt{
+    result.NaN,
+    NaN_result({NaN_operand(src1, spec), NaN_operand(src2, spec)}, spec),
+    rounder(result, rm, spec)};
 }
 
 exprt float_bvt::fma(
@@ -1162,7 +1396,35 @@ exprt float_bvt::fma(
     infinity_sign,
     if_exprt{result.zero, zero_sign, add_sub_sign}};
 
-  return rounder(result, rm, spec);
+  // For inf * 0 + NaN, some architectures return the default NaN rather
+  // than the NaN addend.
+  const NaN_operandt NaN_add = NaN_operand(addend, spec);
+  const exprt inf_times_zero = or_exprt{
+    and_exprt{unpacked_lhs.zero, unpacked_rhs.infinity},
+    and_exprt{unpacked_rhs.zero, unpacked_lhs.infinity}};
+  exprt is_default_NaN = false_exprt{};
+  switch(config.ansi_c.NaN_inf_zero_rule)
+  {
+  case configt::ansi_ct::NaN_inf_zero_rulet::INPUT_NAN:
+    break;
+  case configt::ansi_ct::NaN_inf_zero_rulet::DEFAULT_NAN:
+    is_default_NaN = inf_times_zero;
+    break;
+  case configt::ansi_ct::NaN_inf_zero_rulet::DEFAULT_NAN_IF_QUIET:
+    is_default_NaN =
+      and_exprt{inf_times_zero, not_exprt{NaN_add.is_signalling_NaN}};
+    break;
+  }
+
+  return if_exprt{
+    result.NaN,
+    NaN_result(
+      {NaN_operand(multiply_lhs, spec),
+       NaN_operand(multiply_rhs, spec),
+       NaN_add},
+      spec,
+      is_default_NaN),
+    rounder(result, rm, spec)};
 }
 
 exprt float_bvt::relation(
@@ -1794,14 +2056,15 @@ exprt float_bvt::pack(
   PRECONDITION(to_unsignedbv_type(src.fraction.type()).get_width() == spec.f);
   PRECONDITION(to_unsignedbv_type(src.exponent.type()).get_width() == spec.e);
 
-  // do sign -- we make this 'false' for NaN
-  const if_exprt sign_bit(src.NaN, false_exprt(), src.sign);
+  // do sign; the operations that may return a NaN return NaN_result for
+  // it rather than the NaN that this function returns
+  exprt sign_bit = src.sign;
 
-  // the fraction is zero in case of infinity,
-  // and one in case of NaN
+  // the fraction is zero in case of infinity; for a NaN, only the most
+  // significant fraction bit is set
   const if_exprt fraction(
     src.NaN,
-    from_integer(1, src.fraction.type()),
+    from_integer(power(2, spec.f - 1), src.fraction.type()),
     if_exprt(src.infinity, from_integer(0, src.fraction.type()), src.fraction));
 
   const or_exprt infinity_or_NaN(src.NaN, src.infinity);

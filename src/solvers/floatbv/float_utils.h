@@ -14,6 +14,8 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <solvers/flattening/bv_utils.h>
 
+#include <initializer_list>
+
 /// Width of the signed bit-vector in which floating-point division
 /// (float_utilst::div and float_bvt::div) subtracts the exponents of its
 /// operands and then adds spec.f. The result lies in
@@ -102,7 +104,9 @@ public:
 
   ieee_float_spect spec;
 
-  bvt build_constant(const ieee_float_valuet &);
+  /// \param src: a value in the format \ref spec
+  /// \return the encoding of \p src; a NaN keeps its sign and payload
+  bvt build_constant(const ieee_float_valuet &src);
 
   static inline literalt sign_bit(const bvt &src)
   {
@@ -217,6 +221,56 @@ protected:
   struct unbiased_floatt:public unpacked_floatt
   {
   };
+
+  /// An operand of an operation, with the properties that a NaN result
+  /// depends on, see \ref NaN_result
+  struct NaN_operandt
+  {
+    /// the operand
+    bvt value;
+    /// its format
+    ieee_float_spect spec;
+    literalt is_NaN;
+    /// whether the operand is a signalling NaN, i.e., a NaN whose most
+    /// significant fraction bit is clear (or set, see
+    /// configt::ansi_ct::signalling_NaN_bit_is_one)
+    literalt is_signalling_NaN;
+  };
+
+  /// \param src: a floating-point number in the format \ref spec
+  /// \param src_is_NaN: is_NaN(src)
+  /// \return \p src as an operand of an operation that may return a NaN
+  NaN_operandt NaN_operand(const bvt &src, literalt src_is_NaN);
+
+  /// \param operand: a NaN operand
+  /// \return \p operand, quieted, in the format \ref spec: the NaN that an
+  ///   operation returns when it propagates \p operand, as in constant
+  ///   folding (propagated_NaN in util/ieee_float.cpp)
+  bvt propagated_NaN(const NaN_operandt &operand);
+
+  /// The NaN that an operation returns in the format \ref spec, as
+  /// configured in configt::ansi_ct: if NaN_operand_propagates holds and an
+  /// operand is a NaN, the NaN operand that
+  /// configt::ansi_ct::NaN_operand_precedence chooses, quieted and in the
+  /// format \ref spec (\ref propagated_NaN), and the default NaN if not;
+  /// with NaN_sign_is_nondet, its sign is a fresh variable, and with
+  /// NaN_payload_is_nondet, the result is \ref nondet_NaN_result. Constant
+  /// folding (ieee_floatt) implements the same rule.
+  /// \param operands: the operands of the operation, in order
+  /// \param is_default_NaN: a condition under which the result is the
+  ///   default NaN although an operand is a NaN (inf * 0 + NaN, see
+  ///   configt::ansi_ct::NaN_inf_zero_rule)
+  /// \return the NaN result
+  bvt NaN_result(
+    std::initializer_list<NaN_operandt> operands,
+    literalt is_default_NaN = const_literal(false));
+
+  /// \param operands: the operands of the operation
+  /// \return a NaN result in the format \ref spec with a nondeterministic
+  ///   sign and payload, as configt::ansi_ct::NaN_payload_is_nondet
+  ///   describes: the canonical NaN if all NaN operands are canonical, and
+  ///   an arithmetic NaN otherwise
+  bvt nondet_NaN_result(std::initializer_list<NaN_operandt> operands);
 
   unbiased_floatt unpack(const bvt &);
   biased_floatt bias(const unbiased_floatt &);

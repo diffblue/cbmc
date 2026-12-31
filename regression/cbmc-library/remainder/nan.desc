@@ -1,0 +1,38 @@
+CORE
+nan.c
+--arch arm64
+^\[main\.assertion\.\d+\] line \d+ remainder_qn_2 is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ remainder_qn_2 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ remainder_qn_2 is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ remainder_2_qn is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ remainder_2_qn is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ remainder_2_qn is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ remainder_0_qn is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ remainder_0_qn is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ remainder_0_qn is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ remainder_qn_inf is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ remainder_qn_inf is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ remainder_qn_inf is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ remainder_qn_qp is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ remainder_qn_qp is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ remainder_qn_qp is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ remainder_qp_qn is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ remainder_qp_qn is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ remainder_qp_qn is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ remainderf_2_qn is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ remainderf_2_qn is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ remainderf_2_qn is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ remainderl_qn_2 is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ remainderl_qn_2 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ remainderl_qn_2 is positive: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+glibc computes x * fabs(y) for NaN operands (for remainder and
+remainderf), rather than returning x for x == 0 or an infinite y, and
+negating y.
+The expected results are those of glibc 2.43 on an AArch64 host
+(nan.c compiled with -DNATIVE).

@@ -1,0 +1,15 @@
+CORE
+main.c
+--arch arm64
+^\[main.assertion.1\] .* __builtin_nansl returns a NaN: SUCCESS$
+^\[main.assertion.2\] .* the NaN is signalling: SUCCESS$
+^\[main.assertion.3\] .* the NaN is positive: SUCCESS$
+^\[main.assertion.4\] .* with a payload as well: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+GCC's __builtin_nansl (glibc's SNANL) returns a positive signalling NaN;
+../__builtin_nans/payload.c checks the payloads for several architectures.

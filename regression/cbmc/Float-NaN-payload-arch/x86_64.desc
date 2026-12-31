@@ -1,0 +1,42 @@
+CORE broken-smt-backend no-new-smt
+payload.c
+--arch x86_64 -DARCH_X86_64
+^\[main\.assertion\.\d+\] line \d+ qn_plus_1: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ sp_plus_1: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 1_minus_sp: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ sp_div_1: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ qn_div_1: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ rint_sp: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fmod_sp_1: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ sqrt_sp: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ dlow_plus_1: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ qn_times_sp: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ sp_div_qn: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ qp_plus_qn: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fma_qn_1_sp: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fma_0_inf_qn: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 0_div_0: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ inf_minus_inf: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ d_0_div_0: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ double_qn: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ double_sp: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ float_dq: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ float_dlow: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ float_dhigh: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ minus_sp: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fabs_qn: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ the end is reachable: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+x86 propagates a NaN operand, quieted, with its payload, taking the first
+NaN operand of a and b (and of a, b and c for fma), also for 0 * inf + c;
+conversions keep the most significant bits of the payload; the default NaN
+is 0xFFC00000 (Intel SDM, Vol. 1, 4.8.3.5, 4.8.3.7, Table 4-7, 14.5.2).
+The operands are constants: constant folding computes the results,
+except those of fmaf and fmodf, which the simplifier does not fold.
+The SMT2 back end does not support fmodf without the floating-point
+theory, which has no NaN payloads (hence broken-smt-backend).

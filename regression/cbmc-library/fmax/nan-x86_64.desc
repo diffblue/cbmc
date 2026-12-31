@@ -1,0 +1,12 @@
+CORE
+nan.c
+--arch x86_64 -DARCH_X86_64
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^\[main\.assertion\.\d+\] .*: FAILURE$
+--
+glibc's results of fmax and fmin for NaN arguments (46 checks).
+x86-64: the NaN result of x + y is the first NaN operand, quieted.

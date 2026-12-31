@@ -105,6 +105,9 @@ static bool sum_expr(
     auto rm = ieee_floatt::rounding_modet::ROUND_TO_EVEN;
     ieee_floatt f(dest, rm);
     f += ieee_floatt(expr, rm);
+    // no constant represents a nondeterministic NaN result
+    if(f.is_NaN() && config.ansi_c.NaN_result_is_nondet())
+      return true;
     dest=f.to_expr();
     return false;
   }
@@ -155,6 +158,9 @@ static bool mul_expr(
     auto rm = ieee_floatt::rounding_modet::ROUND_TO_EVEN;
     ieee_floatt f(to_constant_expr(dest), rm);
     f *= ieee_floatt(to_constant_expr(expr), rm);
+    // no constant represents a nondeterministic NaN result
+    if(f.is_NaN() && config.ansi_c.NaN_result_is_nondet())
+      return true;
     dest=f.to_expr();
     return false;
   }
@@ -474,11 +480,11 @@ simplify_exprt::resultt<> simplify_exprt::simplify_plus(const plus_exprt &expr)
 
       if(next != new_operands.end())
       {
-        if(it->type()==next->type() &&
-           it->is_constant() &&
-           next->is_constant())
+        if(
+          it->type() == next->type() && it->is_constant() &&
+          next->is_constant() &&
+          !sum_expr(to_constant_expr(*it), to_constant_expr(*next)))
         {
-          sum_expr(to_constant_expr(*it), to_constant_expr(*next));
           new_operands.erase(next);
           no_change = false;
         }
@@ -1993,7 +1999,10 @@ simplify_exprt::resultt<> simplify_exprt::simplify_inequality_rhs_is_constant(
     ieee_floatt const_val_converted_back=const_val_converted;
     const_val_converted_back.change_spec(
       ieee_float_spect(to_floatbv_type(expr.op0().type())));
-    if(const_val_converted_back==const_val)
+    // A NaN is not represented exactly: the conversions quiet it, may drop
+    // the least significant bits of its payload, and need not keep its
+    // sign.
+    if(!const_val.is_NaN() && const_val_converted_back == const_val)
     {
       auto result = expr;
       result.op0() = to_typecast_expr(expr.op0()).op();

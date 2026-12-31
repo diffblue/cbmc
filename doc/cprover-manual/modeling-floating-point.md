@@ -89,6 +89,112 @@ The rounding mode is stored in the (thread local) variable
 `__CPROVER_rounding_mode`, but users are strongly advised not to use
 this directly.
 
+### Sign and Payload of NaN Results
+
+IEEE 754 does not specify the sign of a NaN that an arithmetic operation
+or a conversion returns, and only recommends that the result propagates
+the payload (the fraction bits) of a NaN operand; only negation, `fabs`
+and `copysign` set the sign bit of a NaN, as of any other value, and
+keep its payload. Platforms differ: on x86, a NaN result is a NaN
+operand, quieted if it is signalling, and invalid operations such as
+`0.0 / 0.0`, `inf - inf` or `sqrt(-1.0)` return a negative NaN. On Arm,
+a NaN result propagates a NaN operand as well, but invalid operations
+return a positive NaN. On RISC-V, every NaN result is the positive
+canonical NaN. By default, CPROVER follows the architecture selected
+with `--arch` (the one CPROVER runs on, unless specified otherwise).
+
+When several operands are NaNs, the architecture's rule chooses the
+one that the result propagates. CPROVER models these rules after the
+vendor manuals and the per-target settings of QEMU (see the
+`set_arch_spec_*` functions in `src/util/config.cpp` for the sources);
+`fma(a, b, c)` computes `a * b + c`:
+
+| Architecture | Two NaN operands | `fma(a, b, c)` | `fma(0, inf, c)` | Default NaN |
+|---|---|---|---|---|
+| x86 (SSE) | first | a, b, c | c | `0xFFC00000` |
+| Arm | signalling first, then first | signalling first, then c, a, b | default NaN if c is quiet | `0x7FC00000` |
+| POWER | first | a, c, b | c | `0x7FC00000` |
+| s390x | signalling first, then first | signalling first, then a, b, c | default NaN | `0x7FC00000` |
+| SPARC | signalling first, then second | signalling first, then c, b, a | c | `0x7FFFFFFF` |
+| LoongArch | signalling first, then first | signalling first, then c, a, b | c | `0x7FC00000` |
+| HPPA | signalling first, then first | a, b, c | c | `0x7FA00000` |
+| Alpha | second | c, b, a | c | `0x7FC00000` |
+| RISC-V | default NaN | default NaN | default NaN | `0x7FC00000` |
+| MIPS, SH-4 | default NaN | default NaN | default NaN | `0x7FBFFFFF` |
+| WebAssembly (`--arch emscripten`) | nondeterministic | nondeterministic | nondeterministic | nondeterministic |
+| others, and `--arch none` | first | a, b, c | c | `0x7FC00000` |
+
+The default NaN is given in single precision; in other formats, its
+sign and most significant fraction bits are the same, and the least
+significant fraction bit shown is replicated into the remaining ones
+(as QEMU's `default_nan_pattern` specifies), so that, e.g., the default
+NaN of SPARC in double precision is `0x7FFFFFFFFFFFFFFF`.
+
+A NaN is signalling if the most significant bit of its fraction is
+clear, as IEEE 754-2008 recommends, except on HPPA, SH-4 and MIPS with
+its legacy NaN encoding, where it is signalling if this bit is set. For
+MIPS, CPROVER models the legacy NaN encoding of the MIPS ABIs it
+supports, and not the IEEE 754-2008 encoding of MIPS R6 (`-mnan=2008`).
+As QEMU does, CPROVER returns the default NaN for every NaN result
+there, although the MIPS architecture manual says that a quiet NaN
+operand is propagated "when possible", as the FPU emulator of Linux
+does; properties of the payload of NaN results that CPROVER proves for
+MIPS may therefore not hold on all MIPS systems. The x87 FPU, which GCC
+uses for `long double` on x86, and for all floating-point types on i386
+unless `-mfpmath=sse` is given, returns the NaN operand with the larger
+significand; CPROVER applies the SSE rule instead.
+
+The architecture does not fully determine the sign in compiled code:
+compilers may swap the operands of commutative operations (such as the
+multiplicands of `fma`), which changes the NaN that the rules above
+choose. Compilers may also evaluate operations on constants at compile
+time, which yields a positive NaN with GCC and Clang (for example, for
+the initializer of `static double d = 0.0 / 0.0;`, also on x86), or
+move negations across other operations. The option
+`--nan-with-nondet-sign` makes the sign of every NaN result of an
+arithmetic operation or conversion nondeterministic, which covers all
+of these cases as far as the sign is concerned. For WebAssembly, whose
+specification makes this sign nondeterministic, this is the default.
+WebAssembly makes the payload nondeterministic as well: a NaN result is
+the canonical NaN (only the most significant fraction bit set) if all
+NaN operands are canonical, and otherwise any NaN whose most significant
+fraction bit is set; CPROVER models this for `--arch emscripten`.
+CPROVER chooses the nondeterministic sign and payload once per
+expression rather than once per evaluation: two evaluations of the same
+operation on the same operand values (for example, of `x + y` twice,
+with no assignment to `x` or `y` in between) yield the same NaN,
+although WebAssembly allows them to differ. The same applies to the
+sign with `--nan-with-nondet-sign`.
+
+A NaN result that propagates a NaN operand keeps its sign and payload,
+and quiets it if it is signalling by setting the most significant
+fraction bit (on HPPA, by clearing it and setting the second one, as
+QEMU does; the PA-RISC architecture leaves it to the implementation
+whether to set the second bit if other fraction bits are set). A
+conversion keeps the most significant bits of the payload: converting
+to a wider format appends zeros to the fraction, and converting to a
+narrower one drops its least significant bits (on HPPA, the second
+fraction bit is then set if no bit remains set). Compilers that
+evaluate operations on constants at compile time give the result their
+own quiet NaN (with GCC, the one that `nan("")` returns) rather than
+the default NaN of the architecture, which differs on SPARC, HPPA and
+x86 (for example, for the initializer of
+`static float f = 0.0f / 0.0f;`, GCC gives `0x7FC00000` on SPARC). With
+`--nan-with-nondet-sign`, the payload still follows the rules above, as
+IEEE 754 recommends propagating it; when a compiler swaps the operands
+of an operation with two NaN operands, the payload of the result
+changes as well, which the option does not cover.
+
+The SMT-LIB floating-point theory, which CPROVER uses with `--fpa` and
+by default with some SMT solvers (such as cvc5 and Bitwuzla), has a
+single NaN without a sign or payload. With this theory, only the NaN
+results that CPROVER computes from constants before calling the solver
+follow the rules above; the solver treats the sign of all other NaNs as
+positive (#9209), and `--nan-with-nondet-sign` (or WebAssembly) has no
+effect on them, which CPROVER warns about. The payloads of these NaNs
+are not modelled either: their bit patterns, as read through a union or
+`memcpy`, may be those of any NaN (#9208).
+
 ### Math Library
 
 CPROVER implements some of `math.h`, including `fabs`, `fpclassify`, and
@@ -97,6 +203,28 @@ must be taken when verifying properties that are dependent on these
 functions as the accuracy of implementations can vary considerably. The
 C compilers can (and many do) say that the accuracy of these functions
 is unknown.
+
+For NaN arguments, the models return the NaNs that glibc and GCC return
+on the selected architecture, which follow from the rules above (for
+example, `sqrt(x)` returns `x + x` for a NaN `x`). `fmax` and `fmin`
+ignore a quiet NaN argument, and return `x + y` if an argument is a
+signalling NaN (for two quiet NaN arguments, glibc for RISC-V returns
+the canonical NaN). `pow(x, +-0)` and `pow(1, y)` are 1 also for a quiet
+NaN, and `x + y` for a signalling one; for two NaN arguments, `pow`
+returns `x + y`, which GCC compiles as `y + x` for AArch64. glibc's
+`issignaling` (`__issignaling`, `__issignalingf` and `__issignalingl`)
+uses the encoding of signalling NaNs described above, except on SH-4,
+where glibc uses the IEEE 754-2008 encoding, unlike GCC and the
+hardware. `nan`, `__builtin_nan` and `__builtin_nans` (glibc's `NAN`
+and `SNAN` macros), and their `float` and `long double` variants,
+return the NaN that GCC computes for a string literal: the string is a
+decimal, octal (with a leading `0`) or hexadecimal (with a leading `0x`)
+number, after optional white space and a sign, which is ignored; its
+least significant bits are the payload. For any other string, they
+return the NaN that the empty string selects. Other C libraries differ:
+for example, musl (which Emscripten uses) and the libm of FreeBSD return
+`y` for two NaN arguments of `fmax`, and the other argument for one
+signalling NaN.
 
 ### Fixed-point Arithmetic
 

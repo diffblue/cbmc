@@ -13,9 +13,32 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/ieee_float.h>
 #include <util/std_expr.h>
 
+#include <initializer_list>
+#include <optional>
+#include <utility>
+
 class float_bvt
 {
 public:
+  float_bvt() = default;
+
+  /// \param nondet_NaN: a bit-vector expression of the width of the result
+  ///   whose sign bit (and, with configt::ansi_ct::NaN_payload_is_nondet,
+  ///   fraction bits other than the most significant one) to use for NaN
+  ///   results when these are nondeterministic
+  ///   (configt::ansi_ct::NaN_result_is_nondet), rather than a fresh
+  ///   nondet_symbol_exprt for each operation. Each conversion uses it for
+  ///   one operation only, see \ref has_nondet_NaN.
+  explicit float_bvt(exprt nondet_NaN) : nondet_NaN(std::move(nondet_NaN))
+  {
+  }
+
+  /// \return true iff converting \p expr (without converting its operands)
+  ///   introduces a nondeterministic NaN result, i.e., iff
+  ///   configt::ansi_ct::NaN_result_is_nondet holds and \p expr is an
+  ///   arithmetic operation or a conversion between floating-point types
+  static bool has_nondet_NaN(const exprt &expr);
+
   exprt operator()(const exprt &src) const
   {
     return convert(src);
@@ -99,8 +122,9 @@ public:
   /// \param rm: rounding mode encoded as `ieee_floatt::rounding_modet`.
   /// \param spec: target IEEE format.
   /// \return Packed bit-vector encoding of `roundToIntegral(rm, src)`.
-  ///   Special values (NaN, ±Inf, ±0) and values whose unbiased exponent
-  ///   already meets or exceeds the fraction width short-circuit to `src`.
+  ///   A NaN gives the NaN result that \ref NaN_result chooses. Other
+  ///   special values (±Inf, ±0) and values whose unbiased exponent already
+  ///   meets or exceeds the fraction width short-circuit to `src`.
   /// \note `float_utilst::round_to_integral` is the bvt-level mirror; keep
   ///   the two implementations in lockstep when changing the rounding
   ///   logic.
@@ -115,6 +139,61 @@ public:
   relation(const exprt &, relt rel, const exprt &, const ieee_float_spect &);
 
 private:
+  std::optional<exprt> nondet_NaN;
+
+  /// \param spec: the format of a NaN result
+  /// \return \ref nondet_NaN, or a fresh nondet_symbol_exprt of the width
+  ///   of \p spec, whose bits make up a nondeterministic NaN result
+  exprt nondet_NaN_bits(const ieee_float_spect &spec) const;
+
+  /// An operand of an operation, with the properties that a NaN result
+  /// depends on, see \ref NaN_result
+  struct NaN_operandt
+  {
+    /// the operand
+    exprt value;
+    /// its format
+    ieee_float_spect spec;
+    exprt is_NaN;
+    /// whether the operand is a signalling NaN, i.e., a NaN whose most
+    /// significant fraction bit is clear (or set, see
+    /// configt::ansi_ct::signalling_NaN_bit_is_one)
+    exprt is_signalling_NaN;
+  };
+
+  /// \param src: a floating-point number in the format \p spec
+  /// \param spec: the format of \p src
+  /// \return \p src as an operand of an operation that may return a NaN
+  static NaN_operandt
+  NaN_operand(const exprt &src, const ieee_float_spect &spec);
+
+  /// \param operand: a NaN operand
+  /// \param spec: the format of the result
+  /// \return \p operand, quieted, in the format \p spec: the NaN that an
+  ///   operation returns when it propagates \p operand, as in constant
+  ///   folding (propagated_NaN in util/ieee_float.cpp)
+  static exprt
+  propagated_NaN(const NaN_operandt &operand, const ieee_float_spect &spec);
+
+  /// The NaN that an operation returns in the format \p spec, as configured
+  /// in configt::ansi_ct: if NaN_operand_propagates holds and an operand is a
+  /// NaN, the NaN operand that configt::ansi_ct::NaN_operand_precedence
+  /// chooses, quieted and in the format \p spec (\ref propagated_NaN), and
+  /// the default NaN if not; with NaN_sign_is_nondet, its sign is that of
+  /// \ref nondet_NaN_bits, and with NaN_payload_is_nondet, so is the
+  /// payload of an arithmetic NaN result. This mirrors
+  /// float_utilst::NaN_result.
+  /// \param operands: the operands of the operation, in order
+  /// \param spec: the format of the result
+  /// \param is_default_NaN: a condition under which the result is the
+  ///   default NaN although an operand is a NaN (inf * 0 + NaN, see
+  ///   configt::ansi_ct::NaN_inf_zero_rule)
+  /// \return the NaN result
+  exprt NaN_result(
+    std::initializer_list<NaN_operandt> operands,
+    const ieee_float_spect &spec,
+    const exprt &is_default_NaN = false_exprt{}) const;
+
   // helpers
   static ieee_float_spect get_spec(const exprt &);
   // still biased

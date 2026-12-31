@@ -1,4 +1,4 @@
-CORE no-new-smt
+CORE no-new-smt thorough-z3-smt-backend
 main.c
 
 ^EXIT=0$
@@ -6,3 +6,11 @@ main.c
 ^VERIFICATION SUCCESSFUL$
 --
 ^warning: ignoring
+--
+The simplifier rewrites each of the 10000 divisions by one into a
+conditional that is the dividend unless it is a NaN (whose result the
+division quiets, or replaces by the default NaN), which is cheap to encode
+for the propositional back end. Z3's default preprocessing takes about
+100 seconds on the resulting chain of 10000 nested conditionals (Z3 4.13.3;
+4 seconds with the tactic simplify, bit-blast, sat), hence the tag
+thorough-z3-smt-backend.

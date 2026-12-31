@@ -1,9 +1,11 @@
-#include <assert.h>
 #include <math.h>
+
+double __builtin_nan(const char *);
 
 int main()
 {
-  __builtin_nan();
-  assert(0);
+  double x = __builtin_nan("");
+  __CPROVER_assert(__CPROVER_isnand(x), "__builtin_nan returns a NaN");
+  __CPROVER_assert(!__CPROVER_signd(x), "__builtin_nan returns a positive NaN");
   return 0;
 }

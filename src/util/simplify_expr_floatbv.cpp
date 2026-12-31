@@ -9,7 +9,10 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "simplify_expr_class.h"
 
 #include "arith_tools.h"
+#include "bitvector_expr.h"
+#include "bitvector_types.h"
 #include "c_types.h"
+#include "config.h"
 #include "expr_util.h"
 #include "floatbv_expr.h"
 #include "ieee_float.h"
@@ -18,6 +21,8 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "simplify_expr.h"
 #include "simplify_utils.h"
 #include "std_expr.h"
+
+#include <optional>
 
 simplify_exprt::resultt<>
 simplify_exprt::simplify_isinf(const unary_exprt &expr)
@@ -151,7 +156,13 @@ simplify_exprt::resultt<> simplify_exprt::simplify_floatbv_round_to_integral(
       to_constant_expr(op),
       static_cast<ieee_floatt::rounding_modet>(rounding_mode_index)};
 
-    return op_value.round_to_integral().to_expr();
+    const ieee_floatt result = op_value.round_to_integral();
+
+    // no constant represents a nondeterministic NaN result
+    if(result.is_NaN() && config.ansi_c.NaN_result_is_nondet())
+      return unchanged(expr);
+
+    return result.to_expr();
   }
 
   return unchanged(expr);
@@ -218,6 +229,11 @@ simplify_exprt::simplify_floatbv_typecast(const floatbv_typecast_exprt &expr)
           ieee_floatt result(to_constant_expr(casted_expr), rounding_mode);
           result.change_spec(
             ieee_float_spect(to_floatbv_type(dest_type)));
+
+          // no constant represents a nondeterministic NaN result
+          if(result.is_NaN() && config.ansi_c.NaN_result_is_nondet())
+            return unchanged(expr);
+
           return result.to_expr();
         }
         else if(dest_type.id()==ID_signedbv ||
@@ -291,6 +307,56 @@ simplify_exprt::simplify_floatbv_typecast(const floatbv_typecast_exprt &expr)
   return unchanged(expr);
 }
 
+/// \return an expression for \p x / 1, which is \p x unless \p x is a NaN: the
+///   division then returns the NaN result that constant folding and the
+///   solver encodings choose for a single NaN operand (see NaN_result in
+///   ieee_float.cpp), \p x quieted or the default NaN; nothing if this NaN
+///   result is nondeterministic. Unlike the division, the result is cheap
+///   to encode.
+static std::optional<exprt> division_by_one(const exprt &x)
+{
+  if(config.ansi_c.NaN_result_is_nondet())
+    return {};
+
+  const floatbv_typet &type = to_floatbv_type(x.type());
+  const ieee_float_spect spec{type};
+  exprt NaN_result;
+  if(config.ansi_c.NaN_operand_propagates)
+  {
+    const bv_typet bv_type{spec.width()};
+    const typecast_exprt bits{x, bv_type};
+    auto bv_constant = [&spec, &bv_type](const mp_integer &value)
+    { return constant_exprt{integer2bvrep(value, spec.width()), bv_type}; };
+    const mp_integer msb = power(2, spec.f - 1);
+    exprt quieted;
+    if(!config.ansi_c.signalling_NaN_bit_is_one)
+    {
+      // the most significant fraction bit is set
+      quieted = bitor_exprt{bits, bv_constant(msb)};
+    }
+    else if(spec.f >= 2)
+    {
+      // if it is set, it is cleared, and the second one is set
+      quieted = if_exprt{
+        extractbit_exprt{bits, spec.f - 1},
+        bitor_exprt{
+          bitand_exprt{bits, bv_constant(power(2, spec.width()) - 1 - msb)},
+          bv_constant(power(2, spec.f - 2))},
+        bits};
+    }
+    else
+    {
+      // the only NaN of the format is the quieted one
+      quieted = bits;
+    }
+    NaN_result = typecast_exprt{quieted, type};
+  }
+  else
+    NaN_result = ieee_float_valuet::default_NaN(spec).to_expr();
+
+  return if_exprt{isnan_exprt{x}, std::move(NaN_result), x};
+}
+
 simplify_exprt::resultt<>
 simplify_exprt::simplify_floatbv_op(const ieee_float_op_exprt &expr)
 {
@@ -342,6 +408,10 @@ simplify_exprt::simplify_floatbv_op(const ieee_float_op_exprt &expr)
       else
         UNREACHABLE;
 
+      // no constant represents a nondeterministic NaN result
+      if(result.is_NaN() && config.ansi_c.NaN_result_is_nondet())
+        return unchanged(expr);
+
       return result.to_expr();
     }
   }
@@ -351,7 +421,9 @@ simplify_exprt::simplify_floatbv_op(const ieee_float_op_exprt &expr)
     expr.id() == ID_floatbv_div && op1.is_constant() &&
     ieee_float_valuet{to_constant_expr(op1)} == 1)
   {
-    return op0;
+    auto result = division_by_one(op0);
+    if(result.has_value())
+      return std::move(*result);
   }
 
   return unchanged(expr);

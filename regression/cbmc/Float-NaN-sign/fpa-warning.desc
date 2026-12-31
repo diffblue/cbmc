@@ -1,0 +1,14 @@
+CORE no-new-smt
+fpa_warning.c
+--nan-with-nondet-sign --z3 --fpa
+^--nan-with-nondet-sign has no effect with the SMT-LIB floating-point theory, in which NaN has no sign$
+^\[main\.assertion\.1\] line \d+ f \+ 1 can be 3: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+The SMT-LIB floating-point theory has a single NaN, which has no sign (see
+issue #9209), so --nan-with-nondet-sign cannot take effect, which cbmc warns
+about.

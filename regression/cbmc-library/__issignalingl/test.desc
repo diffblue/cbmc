@@ -1,0 +1,15 @@
+CORE
+main.c
+--arch arm64
+^\[main.assertion.1\] .* a quiet NaN is not signalling: SUCCESS$
+^\[main.assertion.2\] .* a signalling NaN is signalling: SUCCESS$
+^\[main.assertion.3\] .* infinity is not signalling: SUCCESS$
+^\[main.assertion.4\] .* 1 is not signalling: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+glibc's issignaling for long double; ../__issignaling/issignaling.c checks
+the encodings of several architectures.

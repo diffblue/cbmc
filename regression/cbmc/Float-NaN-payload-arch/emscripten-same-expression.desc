@@ -1,0 +1,17 @@
+KNOWNBUG broken-cprover-smt-backend no-new-smt
+same-expression.c
+--arch emscripten
+^\[main\.assertion\.\d+\] line \d+ same NaN: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+WebAssembly lets each evaluation of an operation choose its NaN result
+(WebAssembly specification, Numerics, "NaN Propagation"), but CBMC makes
+this choice once per expression: the propositional encoding caches the
+conversion of each expression, and the SMT2 back end declares one constant
+per expression, so that the two evaluations of qn + one, which symbolic
+execution represents by the same expression, give the same NaN. The sign
+with --nan-with-nondet-sign is chosen in the same way.

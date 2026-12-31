@@ -1,0 +1,43 @@
+CORE broken-smt-backend no-new-smt
+payload.c
+--arch hppa -DARCH_HPPA -DNONDET
+^\[main\.assertion\.\d+\] line \d+ qn_plus_1: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ sp_plus_1: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 1_minus_sp: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ sp_div_1: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ qn_div_1: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ rint_sp: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fmod_sp_1: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ sqrt_sp: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ dlow_plus_1: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ qn_times_sp: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ sp_div_qn: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ qp_plus_qn: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fma_qn_1_sp: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fma_0_inf_qn: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ 0_div_0: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ inf_minus_inf: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ d_0_div_0: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ double_qn: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ double_sp: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ float_dq: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ float_dlow: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ float_dhigh: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ minus_sp: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fabs_qn: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ the end is reachable: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+On HPPA, a NaN is signalling if the most significant fraction bit is set;
+quieting clears it and sets the second fraction bit; a signalling NaN
+operand takes precedence, then the first operand (for fma, a, b, c); a
+narrowing conversion sets the second fraction bit if no fraction bit
+remains set; the default NaN is 0x7FA00000 (PA-RISC 2.0 Architecture,
+8-22 and 8-23; QEMU target/hppa/fpu_helper.c).
+The operands are nondeterministic (the propositional encoding).
+The SMT2 back end does not support fmodf without the floating-point
+theory, which has no NaN payloads (hence broken-smt-backend).

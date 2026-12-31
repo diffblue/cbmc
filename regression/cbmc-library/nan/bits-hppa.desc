@@ -1,0 +1,18 @@
+CORE
+bits.c
+--arch hppa -DEXPECTED_DOUBLE=0x7FF7FFFFFFFFFFFFull -DEXPECTED_FLOAT=0x7FBFFFFFu
+^\[main.assertion.1\] .* nan: SUCCESS$
+^\[main.assertion.2\] .* nanf: SUCCESS$
+^\[main.assertion.3\] .* NAN: SUCCESS$
+^\[main.assertion.4\] .* __builtin_nan: SUCCESS$
+^\[main.assertion.5\] .* nanl: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+On HPPA, a quiet NaN has the most significant fraction bit clear, and
+GCC sets all other fraction bits (mips_single_format and
+mips_double_format in gcc/real.cc, as gcc/config/pa/pa-modes.def selects);
+this is not the default NaN of HPPA (0x7FA00000).

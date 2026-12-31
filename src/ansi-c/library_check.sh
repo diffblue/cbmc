@@ -68,6 +68,8 @@ perl -p -i -e 's/^__CPROVER_(creat|fcntl|open|openat)\n//' __functions # creat, 
 perl -p -i -e 's/^__CPROVER_(tolower|toupper)\n//' __functions # tolower, toupper
 perl -p -i -e 's/^(creat|fcntl|open|openat)64\n//' __functions # same as creat, fcntl, open, openat
 perl -p -i -e 's/^__CPROVER_deallocate\n//' __functions # free-01
+perl -p -i -e 's/^__CPROVER_gcc_nan[fl]?\n//' __functions # nan, __builtin_nans
+perl -p -i -e 's/^__CPROVER_nan_payload\n//' __functions # nan, __builtin_nans
 perl -p -i -e 's/^__CPROVER_vsnprintf\n//' __functions # vsnprintf
 perl -p -i -e 's/^__builtin_alloca\n//' __functions # alloca-01
 perl -p -i -e 's/^fclose_cleanup\n//' __functions # fopen

@@ -1,0 +1,13 @@
+CORE
+payload.c
+--arch sparc64 -DARCH_SPARC64
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^\[main\.assertion\.\d+\] .*: FAILURE$
+--
+glibc's results of pow, powf and powl for signalling NaN arguments and for
+two NaN arguments (25 checks).
+SPARC: x + y gives the signalling operand, else the second one.

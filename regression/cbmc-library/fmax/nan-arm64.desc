@@ -1,0 +1,13 @@
+CORE
+nan.c
+--arch arm64 -DARCH_ARM64
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^\[main\.assertion\.\d+\] .*: FAILURE$
+--
+glibc's results of fmax and fmin for NaN arguments (46 checks).
+AArch64: as natively with glibc 2.43 (fmaxnm and fminnm for double
+and float, the generic code for long double).

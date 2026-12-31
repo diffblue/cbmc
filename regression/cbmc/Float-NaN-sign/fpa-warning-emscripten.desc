@@ -1,0 +1,14 @@
+CORE no-new-smt
+fpa_warning.c
+--arch emscripten --z3 --fpa
+^the sign of NaN results, which is nondeterministic on emscripten, is not modelled with the SMT-LIB floating-point theory, in which NaN has no sign$
+^\[main\.assertion\.1\] line \d+ f \+ 1 can be 3: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^--nan-with-nondet-sign has no effect
+^warning: ignoring
+--
+As fpa-warning.desc, for the nondeterministic sign of NaN results that
+WebAssembly specifies.

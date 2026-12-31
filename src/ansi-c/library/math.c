@@ -242,6 +242,80 @@ int __isnand(double d)
   return __CPROVER_isnand(d);
 }
 
+/* FUNCTION: __issignaling */
+
+int __issignaling(double d)
+{
+__CPROVER_hide:;
+  // glibc's issignaling for double (sysdeps/ieee754/dbl-64/s_issignaling.c):
+  // a NaN is signalling if its most significant fraction bit is clear, or,
+  // with HIGH_ORDER_BIT_IS_SET_FOR_SNAN (HPPA and legacy MIPS), set
+  union
+  {
+    double d;
+    unsigned long long i;
+  } u = {d};
+  int bit_is_set = (u.i >> 51) & 1;
+#ifdef __CPROVER_GLIBC_SIGNALLING_NAN_BIT_IS_ONE
+  return __CPROVER_isnand(d) && bit_is_set;
+#else
+  return __CPROVER_isnand(d) && !bit_is_set;
+#endif
+}
+
+/* FUNCTION: __issignalingf */
+
+int __issignalingf(float f)
+{
+__CPROVER_hide:;
+  // as __issignaling (sysdeps/ieee754/flt-32/s_issignalingf.c)
+  union
+  {
+    float f;
+    unsigned int i;
+  } u = {f};
+  int bit_is_set = (u.i >> 22) & 1;
+#ifdef __CPROVER_GLIBC_SIGNALLING_NAN_BIT_IS_ONE
+  return __CPROVER_isnanf(f) && bit_is_set;
+#else
+  return __CPROVER_isnanf(f) && !bit_is_set;
+#endif
+}
+
+/* FUNCTION: __issignalingl */
+
+#ifndef __CPROVER_LIMITS_H_INCLUDED
+#  include <limits.h>
+#  define __CPROVER_LIMITS_H_INCLUDED
+#endif
+
+// as __issignaling (sysdeps/ieee754/ldbl-128/s_issignalingl.c), for the
+// format of CBMC's long double: that of double if long double has 64 bits,
+// and otherwise one with 15 exponent bits (see long_double_type)
+int __issignalingl(long double ld)
+{
+__CPROVER_hide:;
+#ifdef LIBRARY_CHECK
+  __extension__ typedef unsigned __int128 bitst;
+#else
+  typedef unsigned __CPROVER_bitvector[CHAR_BIT * sizeof(long double)] bitst;
+#endif
+  union
+  {
+    long double ld;
+    bitst i;
+  } u = {ld};
+  const int fraction_bits = sizeof(long double) == sizeof(double)
+                              ? 52
+                              : CHAR_BIT * (int)sizeof(long double) - 16;
+  int bit_is_set = (int)((u.i >> (fraction_bits - 1)) & 1);
+#ifdef __CPROVER_GLIBC_SIGNALLING_NAN_BIT_IS_ONE
+  return __CPROVER_isnanld(ld) && bit_is_set;
+#else
+  return __CPROVER_isnanld(ld) && !bit_is_set;
+#endif
+}
+
 /* FUNCTION: isnormal */
 
 #undef isnormal
@@ -633,34 +707,353 @@ __CPROVER_hide:;
   return ret;
 }
 
+/* FUNCTION: __CPROVER_nan_payload */
+
+unsigned long long __VERIFIER_nondet_unsigned_long_long(void);
+
+/// The number that GCC's __builtin_nan and __builtin_nans, and thereby nan
+/// with a string literal argument, take as the payload from their argument
+/// (real_nan in gcc/real.cc): optional white space and a sign, which is
+/// ignored, followed by an octal number with a leading 0, a hexadecimal one
+/// with a leading 0x or 0X, or a decimal one, which must end the string.
+/// Straight-line code rather than a loop parses the first 48 characters,
+/// which suffice for any number of up to 128 bits without leading zeros, so
+/// that symbolic execution terminates also if the string is not constant or
+/// it does not simplify (--no-simplify); the number in a longer string is
+/// nondeterministic.
+/// \param str: the argument
+/// \param [out] hi: bits 64 to 127 of the number
+/// \param [out] lo: bits 0 to 63 of the number
+/// \return 0 for the empty string, which selects the canonical NaN; 1 for a
+///   number; -1 for any other string, for which GCC does not evaluate the
+///   call (and nan returns the canonical quiet NaN, as glibc does)
+int __CPROVER_nan_payload(
+  const char *str,
+  unsigned long long *hi,
+  unsigned long long *lo)
+{
+__CPROVER_hide:;
+  // only this read of the string is checked, as the models did before: the
+  // checks of the 48 copies of the step below would add hundreds of
+  // properties to every program that uses NAN, the other reads are within
+  // the bounds of a terminated string, and the arithmetic is modulo 2^128
+  const char first = str[0];
+#pragma CPROVER check push
+#pragma CPROVER check disable "pointer"
+#pragma CPROVER check disable "pointer-primitive"
+#pragma CPROVER check disable "pointer-overflow"
+#pragma CPROVER check disable "bounds"
+#pragma CPROVER check disable "signed-overflow"
+#pragma CPROVER check disable "unsigned-overflow"
+#pragma CPROVER check disable "undefined-shift"
+#pragma CPROVER check disable "conversion"
+  *hi = 0;
+  *lo = 0;
+  if(first == 0)
+    return 0;
+  // 0 before the sign, 1 after it, 2 after a leading 0, 3 in the digits, 4
+  // at the first character after the number
+  int state = 0;
+  unsigned base = 10;
+  __CPROVER_size_t i = 0;
+  unsigned long long h = 0, l = 0, l8;
+  // one character; (h, l) = (h, l) * base + digit, modulo 2^128
+#define __CPROVER_NAN_PAYLOAD_STEP                                             \
+  if(state != 4)                                                               \
+  {                                                                            \
+    const char c = str[i];                                                     \
+    const unsigned digit = c >= '0' && c <= '9'   ? (unsigned)(c - '0')        \
+                           : c >= 'a' && c <= 'f' ? (unsigned)(c - 'a' + 10)   \
+                           : c >= 'A' && c <= 'F' ? (unsigned)(c - 'A' + 10)   \
+                                                  : 16u;                       \
+    if(state == 0 && (c == ' ' || (c >= '\t' && c <= '\r')))                   \
+    {                                                                          \
+    }                                                                          \
+    else if(state == 0 && (c == '-' || c == '+'))                              \
+      state = 1;                                                               \
+    else if(state <= 1 && c == '0')                                            \
+    {                                                                          \
+      state = 2;                                                               \
+      base = 8;                                                                \
+    }                                                                          \
+    else if(state == 2 && (c == 'x' || c == 'X'))                              \
+    {                                                                          \
+      state = 3;                                                               \
+      base = 16;                                                               \
+    }                                                                          \
+    else if(digit < base)                                                      \
+    {                                                                          \
+      state = 3;                                                               \
+      if(base == 10)                                                           \
+      {                                                                        \
+        l8 = l << 3;                                                           \
+        h = ((h << 3) | (l >> 61)) + ((h << 1) | (l >> 63));                   \
+        l = l8 + (l << 1);                                                     \
+        h += l < l8;                                                           \
+      }                                                                        \
+      else if(base == 8)                                                       \
+      {                                                                        \
+        h = (h << 3) | (l >> 61);                                              \
+        l <<= 3;                                                               \
+      }                                                                        \
+      else                                                                     \
+      {                                                                        \
+        h = (h << 4) | (l >> 60);                                              \
+        l <<= 4;                                                               \
+      }                                                                        \
+      l += digit;                                                              \
+      h += l < digit;                                                          \
+    }                                                                          \
+    else                                                                       \
+      state = 4;                                                               \
+    if(state != 4)                                                             \
+      ++i;                                                                     \
+  }
+#define __CPROVER_NAN_PAYLOAD_STEP4                                            \
+  __CPROVER_NAN_PAYLOAD_STEP __CPROVER_NAN_PAYLOAD_STEP                        \
+    __CPROVER_NAN_PAYLOAD_STEP __CPROVER_NAN_PAYLOAD_STEP
+#define __CPROVER_NAN_PAYLOAD_STEP16                                           \
+  __CPROVER_NAN_PAYLOAD_STEP4 __CPROVER_NAN_PAYLOAD_STEP4                      \
+    __CPROVER_NAN_PAYLOAD_STEP4 __CPROVER_NAN_PAYLOAD_STEP4
+  __CPROVER_NAN_PAYLOAD_STEP16
+  __CPROVER_NAN_PAYLOAD_STEP16
+  __CPROVER_NAN_PAYLOAD_STEP16
+#undef __CPROVER_NAN_PAYLOAD_STEP16
+#undef __CPROVER_NAN_PAYLOAD_STEP4
+#undef __CPROVER_NAN_PAYLOAD_STEP
+  if(state != 4)
+  {
+    // more than 48 characters: any payload, which includes the canonical one
+    *hi = __VERIFIER_nondet_unsigned_long_long();
+    *lo = __VERIFIER_nondet_unsigned_long_long();
+    return 1;
+  }
+  *hi = h;
+  *lo = l;
+  return str[i] == 0 ? 1 : -1;
+#pragma CPROVER check pop
+}
+
+/* FUNCTION: __CPROVER_gcc_nanf */
+
+int __CPROVER_nan_payload(
+  const char *str,
+  unsigned long long *hi,
+  unsigned long long *lo);
+
+/// The NaN that GCC's __builtin_nanf (if \p quiet) or __builtin_nansf (if
+/// not) returns for \p str (real_nan and encode_ieee_single in
+/// gcc/real.cc): the payload modulo 2^23 or, for the empty string, the
+/// canonical payload, with the most significant fraction bit set or cleared
+/// as the encoding requires, and the second one set if no other bit is.
+/// HPPA, SH-4 and legacy MIPS use mips_single_format: a NaN whose most
+/// significant fraction bit is set is signalling, and the canonical payload
+/// has all other fraction bits set.
+float __CPROVER_gcc_nanf(const char *str, int quiet)
+{
+__CPROVER_hide:;
+  unsigned long long hi, lo;
+  int is_number = __CPROVER_nan_payload(str, &hi, &lo) == 1;
+  const unsigned int quiet_bit = 1u << 22;
+#ifdef __CPROVER_SIGNALLING_NAN_BIT_IS_ONE
+  unsigned int sig = is_number ? (unsigned int)(lo & 0x7FFFFFu) : quiet_bit - 1;
+  if(quiet)
+    sig &= ~quiet_bit;
+  else
+    sig |= quiet_bit;
+#else
+  unsigned int sig = is_number ? (unsigned int)(lo & 0x7FFFFFu) : 0u;
+  if(quiet)
+    sig |= quiet_bit;
+  else
+    sig &= ~quiet_bit;
+#endif
+  if(sig == 0)
+    sig = quiet_bit >> 1;
+  union
+  {
+    unsigned int i;
+    float f;
+  } u;
+  u.i = 0x7F800000u | sig;
+  return u.f;
+}
+
+/* FUNCTION: __CPROVER_gcc_nan */
+
+int __CPROVER_nan_payload(
+  const char *str,
+  unsigned long long *hi,
+  unsigned long long *lo);
+
+/// The NaN that GCC's __builtin_nan (if \p quiet) or __builtin_nans (if not)
+/// returns for \p str, as __CPROVER_gcc_nanf, with the payload modulo 2^52
+/// (encode_ieee_double in gcc/real.cc).
+double __CPROVER_gcc_nan(const char *str, int quiet)
+{
+__CPROVER_hide:;
+  unsigned long long hi, lo;
+  int is_number = __CPROVER_nan_payload(str, &hi, &lo) == 1;
+  const unsigned long long quiet_bit = 1ull << 51;
+  const unsigned long long fraction = 0xFFFFFFFFFFFFFull;
+#ifdef __CPROVER_SIGNALLING_NAN_BIT_IS_ONE
+  unsigned long long sig = is_number ? lo & fraction : quiet_bit - 1;
+  if(quiet)
+    sig &= ~quiet_bit;
+  else
+    sig |= quiet_bit;
+#else
+  unsigned long long sig = is_number ? lo & fraction : 0ull;
+  if(quiet)
+    sig |= quiet_bit;
+  else
+    sig &= ~quiet_bit;
+#endif
+  if(sig == 0)
+    sig = quiet_bit >> 1;
+  union
+  {
+    unsigned long long i;
+    double d;
+  } u;
+  u.i = 0x7FF0000000000000ull | sig;
+  return u.d;
+}
+
+/* FUNCTION: __CPROVER_gcc_nanl */
+
+#ifndef __CPROVER_LIMITS_H_INCLUDED
+#  include <limits.h>
+#  define __CPROVER_LIMITS_H_INCLUDED
+#endif
+
+int __CPROVER_nan_payload(
+  const char *str,
+  unsigned long long *hi,
+  unsigned long long *lo);
+double __CPROVER_gcc_nan(const char *str, int quiet);
+
+/// The NaN that GCC's __builtin_nanl (if \p quiet) or __builtin_nansl (if
+/// not) returns for \p str, as __CPROVER_gcc_nanf, in the format of CBMC's
+/// long double: that of double if long double has 64 bits, and otherwise
+/// one with 15 exponent bits (see long_double_type), whose payload is
+/// modulo 2^112 for 128 bits (encode_ieee_quad in gcc/real.cc). For x86,
+/// whose long double has another format, CBMC uses one of the latter.
+long double __CPROVER_gcc_nanl(const char *str, int quiet)
+{
+__CPROVER_hide:;
+  if(sizeof(long double) == sizeof(double))
+  {
+    union
+    {
+      double d;
+      long double ld;
+    } u;
+    u.d = __CPROVER_gcc_nan(str, quiet);
+    return u.ld;
+  }
+
+#ifdef LIBRARY_CHECK
+  __extension__ typedef unsigned __int128 bitst;
+#else
+  typedef unsigned __CPROVER_bitvector[CHAR_BIT * sizeof(long double)] bitst;
+#endif
+  const int fraction_bits = CHAR_BIT * (int)sizeof(long double) - 16;
+  const bitst quiet_bit = (bitst)1 << (fraction_bits - 1);
+  unsigned long long hi, lo;
+  int is_number = __CPROVER_nan_payload(str, &hi, &lo) == 1;
+  bitst payload = ((bitst)hi << 64) | lo;
+#ifdef __CPROVER_SIGNALLING_NAN_BIT_IS_ONE
+  bitst sig = is_number ? payload & ((quiet_bit << 1) - 1) : quiet_bit - 1;
+  if(quiet)
+    sig &= ~quiet_bit;
+  else
+    sig |= quiet_bit;
+#else
+  bitst sig = is_number ? payload & ((quiet_bit << 1) - 1) : (bitst)0;
+  if(quiet)
+    sig |= quiet_bit;
+  else
+    sig &= ~quiet_bit;
+#endif
+  if(sig == 0)
+    sig = quiet_bit >> 1;
+  union
+  {
+    bitst i;
+    long double ld;
+  } u;
+  u.i = ((bitst)0x7FFF << fraction_bits) | sig;
+  return u.ld;
+}
+
 /* FUNCTION: __builtin_nan */
+
+double __CPROVER_gcc_nan(const char *str, int quiet);
 
 double __builtin_nan(const char *str)
 {
-  // the 'str' argument is not yet used
 __CPROVER_hide:;
-  (void)*str;
-#pragma CPROVER check push
-#pragma CPROVER check disable "float-div-by-zero"
-#pragma CPROVER check disable "nan"
-  return 0.0/0.0;
-#pragma CPROVER check pop
+  // a positive quiet NaN with the payload that str gives; GCC evaluates the
+  // call at compile time
+  return __CPROVER_gcc_nan(str, 1);
 }
 
 /* FUNCTION: __builtin_nanf */
 
+float __CPROVER_gcc_nanf(const char *str, int quiet);
+
 float __builtin_nanf(const char *str)
 {
-  // the 'str' argument is not yet used
 __CPROVER_hide:;
-  (void)*str;
-#pragma CPROVER check push
-#pragma CPROVER check disable "float-div-by-zero"
-#pragma CPROVER check disable "nan"
-  return 0.0f/0.0f;
-#pragma CPROVER check pop
+  // as __builtin_nan
+  return __CPROVER_gcc_nanf(str, 1);
 }
 
+/* FUNCTION: __builtin_nanl */
+
+long double __CPROVER_gcc_nanl(const char *str, int quiet);
+
+long double __builtin_nanl(const char *str)
+{
+__CPROVER_hide:;
+  // as __builtin_nan
+  return __CPROVER_gcc_nanl(str, 1);
+}
+
+/* FUNCTION: __builtin_nans */
+
+double __CPROVER_gcc_nan(const char *str, int quiet);
+
+double __builtin_nans(const char *str)
+{
+__CPROVER_hide:;
+  // a positive signalling NaN with the payload that str gives, as GCC
+  // evaluates the call at compile time (glibc's SNAN)
+  return __CPROVER_gcc_nan(str, 0);
+}
+
+/* FUNCTION: __builtin_nansf */
+
+float __CPROVER_gcc_nanf(const char *str, int quiet);
+
+float __builtin_nansf(const char *str)
+{
+__CPROVER_hide:;
+  // as __builtin_nans (glibc's SNANF)
+  return __CPROVER_gcc_nanf(str, 0);
+}
+
+/* FUNCTION: __builtin_nansl */
+
+long double __CPROVER_gcc_nanl(const char *str, int quiet);
+
+long double __builtin_nansl(const char *str)
+{
+__CPROVER_hide:;
+  // as __builtin_nans (glibc's SNANL)
+  return __CPROVER_gcc_nanl(str, 0);
+}
 
 /* ISO 9899:2011
  * The call nan("n-char-sequence") is equivalent to
@@ -677,41 +1070,39 @@ __CPROVER_hide:;
 
 /* FUNCTION: nan */
 
-double nan(const char *str) {
-  // the 'str' argument is not yet used
- __CPROVER_hide:;
-  (void)*str;
-#pragma CPROVER check push
-#pragma CPROVER check disable "float-div-by-zero"
-#pragma CPROVER check disable "nan"
-  return 0.0/0.0;
-#pragma CPROVER check pop
+double __CPROVER_gcc_nan(const char *str, int quiet);
+
+double nan(const char *str)
+{
+__CPROVER_hide:;
+  // GCC evaluates calls with a string literal as it does for __builtin_nan,
+  // and calls glibc's nan otherwise, which returns NAN, the canonical quiet
+  // NaN, for an argument that GCC does not accept, and the same NaN as GCC
+  // for most other arguments (not, e.g., for leading white space, a sign or
+  // a number of more than 64 bits)
+  return __CPROVER_gcc_nan(str, 1);
 }
 
 /* FUNCTION: nanf */
 
-float nanf(const char *str) {
-  // the 'str' argument is not yet used
- __CPROVER_hide:;
-  (void)*str;
-#pragma CPROVER check push
-#pragma CPROVER check disable "float-div-by-zero"
-#pragma CPROVER check disable "nan"
-  return 0.0f/0.0f;
-#pragma CPROVER check pop
+float __CPROVER_gcc_nanf(const char *str, int quiet);
+
+float nanf(const char *str)
+{
+__CPROVER_hide:;
+  // as nan
+  return __CPROVER_gcc_nanf(str, 1);
 }
 
 /* FUNCTION: nanl */
 
-long double nanl(const char *str) {
-  // the 'str' argument is not yet used
- __CPROVER_hide:;
-  (void)*str;
-#pragma CPROVER check push
-#pragma CPROVER check disable "float-div-by-zero"
-#pragma CPROVER check disable "nan"
-  return 0.0/0.0;
-#pragma CPROVER check pop
+long double __CPROVER_gcc_nanl(const char *str, int quiet);
+
+long double nanl(const char *str)
+{
+__CPROVER_hide:;
+  // as nan
+  return __CPROVER_gcc_nanl(str, 1);
 }
 
 /* FUNCTION: nextUpf */
@@ -738,12 +1129,10 @@ union mixf
 float nextUpf(float f)
 {
 __CPROVER_hide:;
+  // as glibc's nextupf returns, x + x for a NaN x: the NaN result that the
+  // architecture gives for the NaN operand x
   if (__CPROVER_isnanf(f))
-#pragma CPROVER check push
-#pragma CPROVER check disable "float-div-by-zero"
-#pragma CPROVER check disable "nan"
-    return 0.0f/0.0f;  // NaN
-#pragma CPROVER check pop
+    return f + f;
   else if (f == 0.0f)
     return 0x1p-149f;
   else if (f > 0.0f)
@@ -791,12 +1180,10 @@ union mixd
 double nextUp(double d)
 {
 __CPROVER_hide:;
+  // as glibc's nextup returns, x + x for a NaN x: the NaN result that the
+  // architecture gives for the NaN operand x
   if (__CPROVER_isnand(d))
-#pragma CPROVER check push
-#pragma CPROVER check disable "float-div-by-zero"
-#pragma CPROVER check disable "nan"
-    return 0.0/0.0;  // NaN
-#pragma CPROVER check pop
+    return d + d;
   else if (d == 0.0)
     return 0x1.0p-1074;
   else if (d > 0.0)
@@ -843,12 +1230,10 @@ union mixl
 long double nextUpl(long double d)
 {
 __CPROVER_hide:;
+  // as glibc's nextupl returns, x + x for a NaN x: the NaN result that the
+  // architecture gives for the NaN operand x
   if(__CPROVER_isnanld(d))
-#pragma CPROVER check push
-#pragma CPROVER check disable "float-div-by-zero"
-#pragma CPROVER check disable "nan"
-    return 0.0/0.0;  // NaN
-#pragma CPROVER check pop
+    return d + d;
   else if (d == 0.0)
   {
     union mixl m;
@@ -910,10 +1295,13 @@ __CPROVER_hide:;
 #pragma CPROVER check disable "nan"
     return 0.0f / 0.0f; // NaN
 #pragma CPROVER check pop
-  else if(
-    __CPROVER_isinff(f) || // +Inf only
-    f == 0.0f ||           // Includes -0
-    __CPROVER_isnanf(f))
+  else if(__CPROVER_isnanf(f))
+  {
+    // the NaN result that the architecture gives for the NaN operand f, as
+    // the square root instructions return
+    return f + f;
+  }
+  else if(__CPROVER_isinff(f) || f == 0.0f) // +Inf, or +-0
   {
     return f;
   }
@@ -990,10 +1378,13 @@ __CPROVER_hide:;
 #pragma CPROVER check disable "nan"
     return 0.0 / 0.0; // NaN
 #pragma CPROVER check pop
-  else if(
-    __CPROVER_isinfd(f) || // +Inf only
-    f == 0.0 ||            // Includes -0
-    __CPROVER_isnand(f))
+  else if(__CPROVER_isnand(f))
+  {
+    // the NaN result that the architecture gives for the NaN operand f, as
+    // the square root instructions return
+    return f + f;
+  }
+  else if(__CPROVER_isinfd(f) || f == 0.0) // +Inf, or +-0
   {
     return f;
   }
@@ -1070,10 +1461,13 @@ __CPROVER_hide:;
 #pragma CPROVER check disable "nan"
     return 0.0l / 0.0l; // NaN
 #pragma CPROVER check pop
-  else if(
-    __CPROVER_isinfld(f) || // +Inf only
-    f == 0.0l ||            // Includes -0
-    __CPROVER_isnanld(f))
+  else if(__CPROVER_isnanld(f))
+  {
+    // the NaN result that the architecture gives for the NaN operand f, as
+    // the square root instructions return
+    return f + f;
+  }
+  else if(__CPROVER_isinfld(f) || f == 0.0l) // +Inf, or +-0
   {
     return f;
   }
@@ -1147,8 +1541,29 @@ __CPROVER_hide:;
 #define __CPROVER_MATH_H_INCLUDED
 #endif
 
+int __issignaling(double);
+
 // TODO : Should call a __CPROVER_function so that it can be converted to SMT-LIB
-double fmax(double f, double g) { return ((f >= g) || isnan(g)) ? f : g; }
+double fmax(double f, double g)
+{
+__CPROVER_hide:;
+  // glibc's generic fmax (math/s_fmax_template.c), with which those for x86
+  // (sysdeps/x86_64/fpu/s_fmax.S, whose NaN result is f + g) and AArch64
+  // (the fmaxnm instruction) agree: a quiet NaN argument is ignored, and a
+  // signalling one gives the NaN result of f + g
+  if(f >= g)
+    return f;
+  else if(f < g)
+    return g;
+  else if(__issignaling(f) || __issignaling(g))
+    return f + g;
+#ifdef __CPROVER_GLIBC_FMAX_NANS_GIVE_DEFAULT_NAN
+  else if(isnan(f) && isnan(g))
+    return f + g; // the canonical NaN that RISC-V's fmax.d returns
+#endif
+  else
+    return isnan(g) ? f : g;
+}
 
 /* FUNCTION: fmaxf */
 
@@ -1157,8 +1572,26 @@ double fmax(double f, double g) { return ((f >= g) || isnan(g)) ? f : g; }
 #define __CPROVER_MATH_H_INCLUDED
 #endif
 
+int __issignalingf(float);
+
 // TODO : Should call a __CPROVER_function so that it can be converted to SMT-LIB
-float fmaxf(float f, float g) { return ((f >= g) || isnan(g)) ? f : g; }
+float fmaxf(float f, float g)
+{
+__CPROVER_hide:;
+  // as fmax
+  if(f >= g)
+    return f;
+  else if(f < g)
+    return g;
+  else if(__issignalingf(f) || __issignalingf(g))
+    return f + g;
+#ifdef __CPROVER_GLIBC_FMAX_NANS_GIVE_DEFAULT_NAN
+  else if(isnan(f) && isnan(g))
+    return f + g; // the canonical NaN that RISC-V's fmax.s returns
+#endif
+  else
+    return isnan(g) ? f : g;
+}
 
 /* FUNCTION: fmaxl */
 
@@ -1167,9 +1600,23 @@ float fmaxf(float f, float g) { return ((f >= g) || isnan(g)) ? f : g; }
 #define __CPROVER_MATH_H_INCLUDED
 #endif
 
-// TODO : Should call a __CPROVER_function so that it can be converted to SMT-LIB
-long double fmaxl(long double f, long double g) { return ((f >= g) || isnan(g)) ? f : g; }
+int __issignalingl(long double);
 
+// TODO : Should call a __CPROVER_function so that it can be converted to SMT-LIB
+long double fmaxl(long double f, long double g)
+{
+__CPROVER_hide:;
+  // as fmax, which glibc uses for long double also on AArch64 and RISC-V
+  // (x86 uses the x87 rule for two NaNs, which CBMC does not model)
+  if(f >= g)
+    return f;
+  else if(f < g)
+    return g;
+  else if(__issignalingl(f) || __issignalingl(g))
+    return f + g;
+  else
+    return isnan(g) ? f : g;
+}
 
 /* ISO 9899:2011
  * The fmin functions determine the minimum numeric value of their
@@ -1189,9 +1636,27 @@ long double fmaxl(long double f, long double g) { return ((f >= g) || isnan(g)) 
 #include <math.h>
 #define __CPROVER_MATH_H_INCLUDED
 #endif
- 
+
+int __issignaling(double);
+
 // TODO : Should call a __CPROVER_function so that it can be converted to SMT-LIB
-double fmin(double f, double g) { return ((f <= g) || isnan(g)) ? f : g; }
+double fmin(double f, double g)
+{
+__CPROVER_hide:;
+  // as fmax (math/s_fmin_template.c, sysdeps/x86_64/fpu/s_fmin.S, fminnm)
+  if(f <= g)
+    return f;
+  else if(f > g)
+    return g;
+  else if(__issignaling(f) || __issignaling(g))
+    return f + g;
+#ifdef __CPROVER_GLIBC_FMAX_NANS_GIVE_DEFAULT_NAN
+  else if(isnan(f) && isnan(g))
+    return f + g; // the canonical NaN that RISC-V's fmin.d returns
+#endif
+  else
+    return isnan(g) ? f : g;
+}
 
 /* FUNCTION: fminf */
 
@@ -1200,8 +1665,26 @@ double fmin(double f, double g) { return ((f <= g) || isnan(g)) ? f : g; }
 #define __CPROVER_MATH_H_INCLUDED
 #endif
 
-// TODO : Should call a __CPROVER_function so that it can be converted to SMT-LIB 
-float fminf(float f, float g) { return ((f <= g) || isnan(g)) ? f : g; }
+int __issignalingf(float);
+
+// TODO : Should call a __CPROVER_function so that it can be converted to SMT-LIB
+float fminf(float f, float g)
+{
+__CPROVER_hide:;
+  // as fmin
+  if(f <= g)
+    return f;
+  else if(f > g)
+    return g;
+  else if(__issignalingf(f) || __issignalingf(g))
+    return f + g;
+#ifdef __CPROVER_GLIBC_FMAX_NANS_GIVE_DEFAULT_NAN
+  else if(isnan(f) && isnan(g))
+    return f + g; // the canonical NaN that RISC-V's fmin.s returns
+#endif
+  else
+    return isnan(g) ? f : g;
+}
 
 /* FUNCTION: fminl */
 
@@ -1210,9 +1693,22 @@ float fminf(float f, float g) { return ((f <= g) || isnan(g)) ? f : g; }
 #define __CPROVER_MATH_H_INCLUDED
 #endif
 
-// TODO : Should call a __CPROVER_function so that it can be converted to SMT-LIB 
-long double fminl(long double f, long double g) { return ((f <= g) || isnan(g)) ? f : g; }
+int __issignalingl(long double);
 
+// TODO : Should call a __CPROVER_function so that it can be converted to SMT-LIB
+long double fminl(long double f, long double g)
+{
+__CPROVER_hide:;
+  // as fmaxl
+  if(f <= g)
+    return f;
+  else if(f > g)
+    return g;
+  else if(__issignalingl(f) || __issignalingl(g))
+    return f + g;
+  else
+    return isnan(g) ? f : g;
+}
 
 /* ISO 9899:2011
  * The fdim functions determine the positive difference between their
@@ -1229,8 +1725,11 @@ long double fminl(long double f, long double g) { return ((f <= g) || isnan(g)) 
 #define __CPROVER_MATH_H_INCLUDED
 #endif
 
-double fdim(double f, double g) { return ((f > g) ? f - g : +0.0); }
-
+// glibc's fdim returns f - g, a NaN, if f or g is a NaN
+double fdim(double f, double g)
+{
+  return ((f <= g) ? +0.0 : f - g);
+}
 
 /* FUNCTION: fdimf */
 
@@ -1239,8 +1738,11 @@ double fdim(double f, double g) { return ((f > g) ? f - g : +0.0); }
 #define __CPROVER_MATH_H_INCLUDED
 #endif
 
-float fdimf(float f, float g) { return ((f > g) ? f - g : +0.0f); }
-
+// glibc's fdimf returns f - g, a NaN, if f or g is a NaN
+float fdimf(float f, float g)
+{
+  return ((f <= g) ? +0.0f : f - g);
+}
 
 /* FUNCTION: fdiml */
 
@@ -1249,7 +1751,11 @@ float fdimf(float f, float g) { return ((f > g) ? f - g : +0.0f); }
 #define __CPROVER_MATH_H_INCLUDED
 #endif
 
-long double fdiml(long double f, long double g) { return ((f > g) ? f - g : +0.0); }
+// glibc's fdiml returns f - g, a NaN, if f or g is a NaN
+long double fdiml(long double f, long double g)
+{
+  return ((f <= g) ? +0.0l : f - g);
+}
 
 /* ISO 9899:2011
  *
@@ -1944,7 +2450,13 @@ long double modfl(long double x, long double *iptr)
 
 double __sort_of_CPROVER_remainder (int rounding_mode, double x, double y)
 {
-  if (x == 0.0 || __CPROVER_isinfd(y))
+  // glibc's remainder computes a NaN result as x * fabs(y)
+  // (sysdeps/ieee754/dbl-64/e_remainder.c), except that it gives the
+  // NaN the sign of a NaN x if y is finite, which only differs on
+  // architectures that do not propagate the sign of a NaN operand
+  if(__CPROVER_isnand(x) || __CPROVER_isnand(y))
+    return x * __CPROVER_fabs(y);
+  else if(x == 0.0 || __CPROVER_isinfd(y))
     return x;
 
   // Extended precision helps... a bit...
@@ -1959,7 +2471,13 @@ double __sort_of_CPROVER_remainder (int rounding_mode, double x, double y)
 
 float __sort_of_CPROVER_remainderf (int rounding_mode, float x, float y)
 {
-  if (x == 0.0f || __CPROVER_isinff(y))
+  // glibc's remainderf computes a NaN result as x * fabsf(y)
+  // (sysdeps/ieee754/flt-32/e_remainderf.c), except that it gives the
+  // NaN the sign of a NaN x if y is finite, which only differs on
+  // architectures that do not propagate the sign of a NaN operand
+  if(__CPROVER_isnanf(x) || __CPROVER_isnanf(y))
+    return x * __CPROVER_fabsf(y);
+  else if(x == 0.0f || __CPROVER_isinff(y))
     return x;
 
   // Extended precision helps... a bit...
@@ -1974,7 +2492,11 @@ float __sort_of_CPROVER_remainderf (int rounding_mode, float x, float y)
 
 long double __sort_of_CPROVER_remainderl (int rounding_mode, long double x, long double y)
 {
-  if (x == 0.0 || __CPROVER_isinfld(y))
+  // glibc's remainderl computes a NaN result for a binary128 long double as
+  // (x * y) / (x * y) (see sysdeps/ieee754/ldbl-128/e_remainderl.c)
+  if(__CPROVER_isnanld(x) || __CPROVER_isnanld(y))
+    return x * y;
+  else if(x == 0.0 || __CPROVER_isinfld(y))
     return x;
 
   // Extended precision helps... a bit...
@@ -2225,7 +2747,11 @@ int32_t __VERIFIER_nondet_int32_t(void);
 
 double exp(double x)
 {
-  if(__CPROVER_isnand(x) || (__CPROVER_isinfd(x) && !__CPROVER_signd(x)))
+  // the NaN result that the architecture gives for the NaN operand x, as
+  // glibc returns, e.g., x + x
+  if(__CPROVER_isnand(x))
+    return x + x;
+  else if(__CPROVER_isinfd(x) && !__CPROVER_signd(x))
     return x;
   else if(__CPROVER_isinfd(x) && __CPROVER_signd(x))
     return +0.0;
@@ -2302,7 +2828,11 @@ int32_t __VERIFIER_nondet_int32_t(void);
 
 float expf(float x)
 {
-  if(__CPROVER_isnanf(x) || (__CPROVER_isinff(x) && !__CPROVER_signf(x)))
+  // the NaN result that the architecture gives for the NaN operand x, as
+  // glibc returns, e.g., x + x
+  if(__CPROVER_isnanf(x))
+    return x + x;
+  else if(__CPROVER_isinff(x) && !__CPROVER_signf(x))
     return x;
   else if(__CPROVER_isinff(x) && __CPROVER_signf(x))
     return +0.0f;
@@ -2377,7 +2907,11 @@ int32_t __VERIFIER_nondet_int32_t(void);
 
 long double expl(long double x)
 {
-  if(__CPROVER_isnanld(x) || (__CPROVER_isinfld(x) && !__CPROVER_signld(x)))
+  // the NaN result that the architecture gives for the NaN operand x, as
+  // glibc returns, e.g., x + x
+  if(__CPROVER_isnanld(x))
+    return x + x;
+  else if(__CPROVER_isinfld(x) && !__CPROVER_signld(x))
     return x;
   else if(__CPROVER_isinfld(x) && __CPROVER_signld(x))
     return +0.0l;
@@ -2455,7 +2989,11 @@ int32_t __VERIFIER_nondet_int32_t(void);
 
 double log(double x)
 {
-  if(__CPROVER_isnand(x) || (__CPROVER_isinfd(x) && !__CPROVER_signd(x)))
+  // the NaN result that the architecture gives for the NaN operand x, as
+  // glibc returns, e.g., x + x
+  if(__CPROVER_isnand(x))
+    return x + x;
+  else if(__CPROVER_isinfd(x) && !__CPROVER_signd(x))
     return x;
   else if(x == 1.0)
     return +0.0;
@@ -2524,7 +3062,11 @@ int32_t __VERIFIER_nondet_int32_t(void);
 
 float logf(float x)
 {
-  if(__CPROVER_isnanf(x) || (__CPROVER_isinff(x) && !__CPROVER_signf(x)))
+  // the NaN result that the architecture gives for the NaN operand x, as
+  // glibc returns, e.g., x + x
+  if(__CPROVER_isnanf(x))
+    return x + x;
+  else if(__CPROVER_isinff(x) && !__CPROVER_signf(x))
     return x;
   else if(x == 1.0f)
     return +0.0f;
@@ -2594,7 +3136,11 @@ int32_t __VERIFIER_nondet_int32_t(void);
 
 long double logl(long double x)
 {
-  if(__CPROVER_isnanld(x) || (__CPROVER_isinfld(x) && !__CPROVER_signld(x)))
+  // the NaN result that the architecture gives for the NaN operand x, as
+  // glibc returns, e.g., x + x
+  if(__CPROVER_isnanld(x))
+    return x + x;
+  else if(__CPROVER_isinfld(x) && !__CPROVER_signld(x))
     return x;
   else if(x == 1.0l)
     return +0.0l;
@@ -2669,7 +3215,11 @@ int32_t __VERIFIER_nondet_int32_t(void);
 
 double log2(double x)
 {
-  if(__CPROVER_isnand(x) || (__CPROVER_isinfd(x) && !__CPROVER_signd(x)))
+  // the NaN result that the architecture gives for the NaN operand x, as
+  // glibc returns, e.g., x + x
+  if(__CPROVER_isnand(x))
+    return x + x;
+  else if(__CPROVER_isinfd(x) && !__CPROVER_signd(x))
     return x;
   else if(x == 1.0)
     return +0.0;
@@ -2737,7 +3287,11 @@ int32_t __VERIFIER_nondet_int32_t(void);
 
 float log2f(float x)
 {
-  if(__CPROVER_isnanf(x) || (__CPROVER_isinff(x) && !__CPROVER_signf(x)))
+  // the NaN result that the architecture gives for the NaN operand x, as
+  // glibc returns, e.g., x + x
+  if(__CPROVER_isnanf(x))
+    return x + x;
+  else if(__CPROVER_isinff(x) && !__CPROVER_signf(x))
     return x;
   else if(x == 1.0f)
     return +0.0f;
@@ -2806,7 +3360,11 @@ int32_t __VERIFIER_nondet_int32_t(void);
 
 long double log2l(long double x)
 {
-  if(__CPROVER_isnanld(x) || (__CPROVER_isinfld(x) && !__CPROVER_signld(x)))
+  // the NaN result that the architecture gives for the NaN operand x, as
+  // glibc returns, e.g., x + x
+  if(__CPROVER_isnanld(x))
+    return x + x;
+  else if(__CPROVER_isinfld(x) && !__CPROVER_signld(x))
     return x;
   else if(x == 1.0l)
     return +0.0l;
@@ -2881,7 +3439,11 @@ int32_t __VERIFIER_nondet_int32_t(void);
 
 double log10(double x)
 {
-  if(__CPROVER_isnand(x) || (__CPROVER_isinfd(x) && !__CPROVER_signd(x)))
+  // the NaN result that the architecture gives for the NaN operand x, as
+  // glibc returns, e.g., x + x
+  if(__CPROVER_isnand(x))
+    return x + x;
+  else if(__CPROVER_isinfd(x) && !__CPROVER_signd(x))
     return x;
   else if(x == 1.0)
     return +0.0;
@@ -2952,7 +3514,11 @@ int32_t __VERIFIER_nondet_int32_t(void);
 
 float log10f(float x)
 {
-  if(__CPROVER_isnanf(x) || (__CPROVER_isinff(x) && !__CPROVER_signf(x)))
+  // the NaN result that the architecture gives for the NaN operand x, as
+  // glibc returns, e.g., x + x
+  if(__CPROVER_isnanf(x))
+    return x + x;
+  else if(__CPROVER_isinff(x) && !__CPROVER_signf(x))
     return x;
   else if(x == 1.0f)
     return +0.0f;
@@ -3023,7 +3589,11 @@ int32_t __VERIFIER_nondet_int32_t(void);
 
 long double log10l(long double x)
 {
-  if(__CPROVER_isnanld(x) || (__CPROVER_isinfld(x) && !__CPROVER_signld(x)))
+  // the NaN result that the architecture gives for the NaN operand x, as
+  // glibc returns, e.g., x + x
+  if(__CPROVER_isnanld(x))
+    return x + x;
+  else if(__CPROVER_isinfld(x) && !__CPROVER_signld(x))
     return x;
   else if(x == 1.0l)
     return +0.0l;
@@ -3095,6 +3665,8 @@ int32_t __VERIFIER_nondet_int32_t(void);
 
 double __builtin_inf(void);
 
+int __issignaling(double);
+
 double pow(double x, double y)
 {
   // see man pow (https://linux.die.net/man/3/pow)
@@ -3110,9 +3682,34 @@ double pow(double x, double y)
 #pragma CPROVER check pop
   }
   else if(x == 1.0)
-    return 1.0;
+  {
+    // 1 also for a quiet NaN y, but glibc (sysdeps/ieee754/dbl-64/e_pow.c)
+    // returns x + y for a signalling one
+    return __issignaling(y) ? x + y : 1.0;
+  }
   else if(fpclassify(y) == FP_ZERO)
-    return 1.0;
+  {
+    // as for x == 1
+    return __issignaling(x) ? x + y : 1.0;
+  }
+  else if(isnan(x) || isnan(y))
+  {
+    // NaN results as glibc computes them (sysdeps/ieee754/dbl-64/e_pow.c):
+    // x + y if y is a NaN or infinite, and otherwise x * x, negated if x is
+    // negative and y an odd integer, and inverted if y is negative. (y is
+    // odd if y / 2 is not an integer; __CPROVER_fmod is not exact.) GCC
+    // compiles x + y as y + x for AArch64, which matters for two NaNs.
+    if(isnan(y) || isinf(y))
+#ifdef __CPROVER_GLIBC_POW_NAN_IS_Y_PLUS_X
+      return y + x;
+#else
+      return x + y;
+#endif
+    double x2 = x * x;
+    if(__CPROVER_signd(x) && nearbyint(y) == y && nearbyint(y / 2) != y / 2)
+      x2 = -x2;
+    return __CPROVER_signd(y) ? 1.0 / x2 : x2;
+  }
   else if(fpclassify(x) == FP_ZERO && !__CPROVER_signd(y))
   {
     if(nearbyint(y) == y && fabs(fmod(y, 2.0)) == 1.0)
@@ -3175,12 +3772,6 @@ double pow(double x, double y)
       return HUGE_VAL;
 #pragma CPROVER check pop
   }
-  else if(isnan(x) || isnan(y))
-#pragma CPROVER check push
-#pragma CPROVER check disable "float-div-by-zero"
-#pragma CPROVER check disable "nan"
-    return 0.0 / 0.0;
-#pragma CPROVER check pop
 
 #ifndef _MSC_VER
   _Static_assert
@@ -3245,6 +3836,8 @@ int32_t __VERIFIER_nondet_int32_t(void);
 
 float __builtin_inff(void);
 
+int __issignalingf(float);
+
 float powf(float x, float y)
 {
   // see man pow (https://linux.die.net/man/3/pow)
@@ -3260,9 +3853,27 @@ float powf(float x, float y)
 #pragma CPROVER check pop
   }
   else if(x == 1.0f)
-    return 1.0f;
+  {
+    // as for pow (sysdeps/ieee754/flt-32/e_powf.c)
+    return __issignalingf(y) ? x + y : 1.0f;
+  }
   else if(fpclassify(y) == FP_ZERO)
-    return 1.0f;
+    return __issignalingf(x) ? x + y : 1.0f;
+  else if(isnanf(x) || isnanf(y))
+  {
+    // NaN results as glibc computes them (sysdeps/ieee754/flt-32/e_powf.c):
+    // x + y if y is a NaN or infinite, and otherwise x * x, negated if x is
+    // negative and y an odd integer, and inverted if y is negative. (y is
+    // odd if y / 2 is not an integer; __CPROVER_fmodf is not exact.)
+    if(isnanf(y) || isinff(y))
+      return x + y;
+    float x2 = x * x;
+    if(__CPROVER_signf(x) && nearbyintf(y) == y && nearbyintf(y / 2) != y / 2)
+    {
+      x2 = -x2;
+    }
+    return __CPROVER_signf(y) ? 1.0f / x2 : x2;
+  }
   else if(fpclassify(x) == FP_ZERO && !__CPROVER_signf(y))
   {
     if(nearbyintf(y) == y && fabsf(fmodf(y, 2.0f)) == 1.0f)
@@ -3328,12 +3939,6 @@ float powf(float x, float y)
       return HUGE_VALF;
 #pragma CPROVER check pop
   }
-  else if(isnanf(x) || isnanf(y))
-#pragma CPROVER check push
-#pragma CPROVER check disable "float-div-by-zero"
-#pragma CPROVER check disable "nan"
-    return 0.0f / 0.0f;
-#pragma CPROVER check pop
 
 #ifndef _MSC_VER
   _Static_assert
@@ -3392,6 +3997,8 @@ int32_t __VERIFIER_nondet_int32_t(void);
 
 long double __builtin_infl(void);
 
+int __issignalingl(long double);
+
 long double powl(long double x, long double y)
 {
   // see man pow (https://linux.die.net/man/3/pow)
@@ -3407,9 +4014,18 @@ long double powl(long double x, long double y)
 #pragma CPROVER check pop
   }
   else if(x == 1.0l)
-    return 1.0l;
+  {
+    // as for pow (sysdeps/ieee754/ldbl-128/e_powl.c)
+    return __issignalingl(y) ? x + y : 1.0l;
+  }
   else if(fpclassify(y) == FP_ZERO)
-    return 1.0l;
+    return __issignalingl(x) ? x + y : 1.0l;
+  else if(isnanl(x) || isnanl(y))
+  {
+    // as glibc computes NaN results for a binary128 long double
+    // (sysdeps/ieee754/ldbl-128/e_powl.c)
+    return x + y;
+  }
   else if(fpclassify(x) == FP_ZERO && !__CPROVER_signld(y))
   {
     if(nearbyintl(y) == y && fabsl(fmodl(y, 2.0l)) == 1.0l)
@@ -3476,12 +4092,6 @@ long double powl(long double x, long double y)
       return HUGE_VALL;
 #pragma CPROVER check pop
   }
-  else if(isnanl(x) || isnanl(y))
-#pragma CPROVER check push
-#pragma CPROVER check disable "float-div-by-zero"
-#pragma CPROVER check disable "nan"
-    return 0.0l / 0.0l;
-#pragma CPROVER check pop
 
 #if LDBL_MAX_EXP == DBL_MAX_EXP
   return pow(x, y);
@@ -3686,11 +4296,12 @@ double __builtin_powi(double x, int y)
 #pragma CPROVER check pop
   }
   else if(isnan(x))
-#pragma CPROVER check push
-#pragma CPROVER check disable "float-div-by-zero"
-#pragma CPROVER check disable "nan"
-    return 0.0 / 0.0;
-#pragma CPROVER check pop
+  {
+    // as libgcc (__powidf2 and its variants) computes it: x itself for
+    // y == 1, and otherwise a product, which is the NaN result that the
+    // architecture gives for the NaN operand x
+    return y == 1 ? x : x + x;
+  }
 
 #ifndef _MSC_VER
   _Static_assert
@@ -3808,11 +4419,12 @@ float __builtin_powif(float x, int y)
 #pragma CPROVER check pop
   }
   else if(isnanf(x))
-#pragma CPROVER check push
-#pragma CPROVER check disable "float-div-by-zero"
-#pragma CPROVER check disable "nan"
-    return 0.0f / 0.0f;
-#pragma CPROVER check pop
+  {
+    // as libgcc (__powidf2 and its variants) computes it: x itself for
+    // y == 1, and otherwise a product, which is the NaN result that the
+    // architecture gives for the NaN operand x
+    return y == 1 ? x : x + x;
+  }
 
 #ifndef _MSC_VER
   _Static_assert
@@ -3925,11 +4537,12 @@ long double __builtin_powil(long double x, int y)
 #pragma CPROVER check pop
   }
   else if(isnan(x))
-#pragma CPROVER check push
-#pragma CPROVER check disable "float-div-by-zero"
-#pragma CPROVER check disable "nan"
-    return 0.0l / 0.0l;
-#pragma CPROVER check pop
+  {
+    // as libgcc (__powidf2 and its variants) computes it: x itself for
+    // y == 1, and otherwise a product, which is the NaN result that the
+    // architecture gives for the NaN operand x
+    return y == 1 ? x : x + x;
+  }
 
 #if LDBL_MAX_EXP == DBL_MAX_EXP
   return __builtin_powi(x, y);

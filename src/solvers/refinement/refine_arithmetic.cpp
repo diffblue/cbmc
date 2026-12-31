@@ -6,17 +6,18 @@ Author: Daniel Kroening, kroening@kroening.com
 
 \*******************************************************************/
 
-#include "bv_refinement.h"
-
 #include <util/arith_tools.h>
 #include <util/bitvector_types.h>
 #include <util/bv_arithmetic.h>
+#include <util/config.h>
 #include <util/expr_util.h>
 #include <util/floatbv_expr.h>
 #include <util/ieee_float.h>
 
 #include <solvers/floatbv/float_utils.h>
 #include <solvers/prop/literal_expr.h>
+
+#include "bv_refinement.h"
 
 // Parameters
 #define MAX_INTEGER_UNDERAPPROX 3
@@ -198,8 +199,22 @@ void bv_refinementt::check_SAT(approximationt &a)
     else
       UNREACHABLE;
 
-    if(result.pack()==a.result_value) // ok
+    // With --nan-with-nondet-sign, a NaN result may have either sign. On
+    // WebAssembly, its payload is nondeterministic as well; constant folding
+    // then gives one of the possible results.
+    const bool NaN_sign_is_free =
+      result.is_NaN() && config.ansi_c.NaN_sign_is_nondet;
+    const bool NaN_payload_is_free =
+      result.is_NaN() && config.ansi_c.NaN_payload_is_nondet;
+    ieee_floatt negated_result = result;
+    negated_result.negate();
+
+    if(
+      result.pack() == a.result_value ||
+      (NaN_sign_is_free && negated_result.pack() == a.result_value)) // ok
+    {
       return;
+    }
 
 #ifdef DEBUG
     ieee_floatt rr(spec);
@@ -219,7 +234,9 @@ void bv_refinementt::check_SAT(approximationt &a)
                 << messaget::eom;
 #endif
 
-    if(a.over_state<config_.max_node_refinement)
+    // With a nondeterministic payload, the constraint below would exclude
+    // the other possible results: use the full encoding instead.
+    if(a.over_state < config_.max_node_refinement && !NaN_payload_is_free)
     {
       bvt r;
       float_utilst float_utils(prop);
@@ -234,6 +251,13 @@ void bv_refinementt::check_SAT(approximationt &a)
 
       literalt result_equal=
         bv_utils.equal(a.result_bv, float_utils.build_constant(result));
+      if(NaN_sign_is_free)
+      {
+        result_equal = prop.lor(
+          result_equal,
+          bv_utils.equal(
+            a.result_bv, float_utils.build_constant(negated_result)));
+      }
 
       literalt op0_and_op1_equal=
         prop.land(op0_equal, op1_equal);

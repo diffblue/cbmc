@@ -1,0 +1,13 @@
+CORE
+nan.c
+--arch sparc64 -DARCH_SPARC64
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^\[main\.assertion\.\d+\] .*: FAILURE$
+--
+glibc's results of fmax and fmin for NaN arguments (46 checks).
+SPARC: the generic code; the NaN result of x + y is the signalling
+operand, else the second one.

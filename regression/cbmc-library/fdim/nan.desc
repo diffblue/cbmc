@@ -1,0 +1,30 @@
+CORE
+nan.c
+--arch arm64
+^\[main\.assertion\.\d+\] line \d+ fdim_qn_2 is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fdim_qn_2 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fdim_qn_2 is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ fdim_2_qn is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fdim_2_qn is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fdim_2_qn is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ fdim_qn_qp is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fdim_qn_qp is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fdim_qn_qp is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ fdim_qp_qn is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fdim_qp_qn is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ fdim_qp_qn is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fdimf_qn_2 is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fdimf_qn_2 is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fdimf_qn_2 is positive: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ fdiml_2_qn is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fdiml_2_qn is negative: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ fdiml_2_qn is positive: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+glibc returns x - y, a NaN, if x or y is a NaN, rather than +0.
+The expected results are those of glibc 2.43 on an AArch64 host
+(nan.c compiled with -DNATIVE).
