@@ -1,0 +1,16 @@
+; get-value for arrays of arrays: a is declared, c is a constant array of
+; constant arrays, and d updates c with an updated element of a.
+(set-logic QF_ABV)
+(declare-fun i () (_ BitVec 8))
+(declare-fun a () (Array (_ BitVec 8) (Array (_ BitVec 8) (_ BitVec 8))))
+(define-fun c () (Array (_ BitVec 8) (Array (_ BitVec 8) (_ BitVec 8)))
+  ((as const (Array (_ BitVec 8) (Array (_ BitVec 8) (_ BitVec 8))))
+    ((as const (Array (_ BitVec 8) (_ BitVec 8))) #x07)))
+(define-fun d () (Array (_ BitVec 8) (Array (_ BitVec 8) (_ BitVec 8)))
+  (store c i (store (select a i) #x01 #x05)))
+(assert (= i #x02))
+(assert (= (select (select a i) #x03) #x04))
+(check-sat)
+(get-value (a))
+(get-value (c))
+(get-value (d))

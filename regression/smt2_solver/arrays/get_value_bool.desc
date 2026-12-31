@@ -1,0 +1,14 @@
+CORE
+get_value_bool.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^sat$
+^\(\(a \(store \(\(as const \(Array \(_ BitVec 8\) Bool\)\) false\) \(_ bv1 8\) false\)\)\)$
+^\(\(b \(store \(store \(\(as const \(Array \(_ BitVec 8\) Bool\)\) false\) \(_ bv1 8\) false\) \(_ bv2 8\) true\)\)\)$
+--
+^\(error
+--
+get-value of an array of Booleans recursed until the stack overflowed: the
+element of a at index i is not in the formula, so its value was obtained by
+evaluating the operands of the index expression, which include a itself.

@@ -3153,9 +3153,8 @@ void smt2_convt::convert_typecast(const typecast_exprt &expr)
 
         if(use_FPA_theory)
         {
-          defined_expressionst::const_iterator it =
-            defined_expressions.find(expr);
-          CHECK_RETURN(it != defined_expressions.end());
+          const auto it = float_bits.find(expr);
+          CHECK_RETURN(it != float_bits.end());
           out << it->second;
         }
         else
@@ -3786,15 +3785,8 @@ void smt2_convt::convert_struct(const struct_exprt &expr)
   }
   else
   {
-    auto convert_operand = [this](const exprt &op) {
-      // may need to flatten array-theory arrays in there
-      if(op.type().id() == ID_array && use_array_theory(op))
-        flatten_array(op);
-      else if(op.type().id() == ID_bool)
-        flatten2bv(op);
-      else
-        convert_expr(op);
-    };
+    auto convert_operand = [this](const exprt &op)
+    { convert_bv_struct_operand(op); };
 
     // SMT-LIB 2 concat is binary only
     std::size_t n_concat = 0;
@@ -3820,8 +3812,41 @@ void smt2_convt::convert_struct(const struct_exprt &expr)
   }
 }
 
-/// produce a flat bit-vector for a given array of fixed size
-void smt2_convt::flatten_array(const exprt &expr)
+/// Convert \p op, an operand of a struct that is encoded as a bit-vector
+/// rather than as a datatype, into a bit-vector.
+void smt2_convt::convert_bv_struct_operand(const exprt &op)
+{
+  if(op.type().id() == ID_array && use_array_theory(op))
+  {
+    // An array of FPA-encoded floats, or of arrays of them, is flattened
+    // element-wise, using the bit-vectors that find_symbols_flatten2bv
+    // defines for its elements.
+    const typet *element_type = &to_array_type(op.type()).element_type();
+    while(element_type->id() == ID_array)
+      element_type = &to_array_type(*element_type).element_type();
+
+    if(use_FPA_theory && element_type->id() == ID_floatbv)
+      flatten2bv(op);
+    else
+      flatten_array(op);
+  }
+  else if(
+    op.type().id() == ID_bool ||
+    (op.type().id() == ID_floatbv && use_FPA_theory))
+  {
+    flatten2bv(op);
+  }
+  else
+    convert_expr(op);
+}
+
+/// Produce a flat bit-vector for \p expr, an array of constant size that is
+/// encoded using the array theory. The element at index 0 makes the least
+/// significant bits.
+/// \param expr: the array
+/// \param nesting: the number of arrays that \p expr is an element of, which
+///   makes the names of the let-bound variables of arrays of arrays unique
+void smt2_convt::flatten_array(const exprt &expr, unsigned nesting)
 {
   const array_typet &array_type = to_array_type(expr.type());
   const auto &size_expr = array_type.size();
@@ -3839,7 +3864,16 @@ void smt2_convt::flatten_array(const exprt &expr)
   mp_integer size = numeric_cast_v<mp_integer>(to_constant_expr(size_expr));
   CHECK_RETURN_WITH_DIAGNOSTICS(size != 0, "can't convert zero-sized array");
 
-  out << "(let ((?far ";
+  // The elements of an FPA-encoded float array need the bit-vectors that
+  // find_symbols_flatten2bv defines for them, see convert_bv_struct_operand.
+  INVARIANT(
+    !use_FPA_theory || array_type.element_type().id() != ID_floatbv,
+    "flatten_array does not flatten FPA-encoded floats");
+
+  // Bind the array to a variable so that it is converted only once. Nested
+  // arrays are bound to variables of their own.
+  const smt2_symbolt array_var{"?far" + std::to_string(nesting), array_type};
+  out << "(let ((" << array_var.get_identifier() << ' ';
   convert_expr(expr);
   out << ")) ";
 
@@ -3847,9 +3881,15 @@ void smt2_convt::flatten_array(const exprt &expr)
   {
     if(i!=1)
       out << "(concat ";
-    out << "(select ?far ";
-    convert_expr(from_integer(i - 1, array_type.index_type()));
-    out << ")";
+    // The elements need not be bit-vectors: they may be arrays, which are
+    // flattened recursively, or Booleans, which flatten2bv turns into
+    // bit-vectors of width 1.
+    const index_exprt element{
+      array_var, from_integer(i - 1, array_type.index_type())};
+    if(element.type().id() == ID_array)
+      flatten_array(element, nesting + 1);
+    else
+      flatten2bv(element);
     if(i!=1)
       out << " ";
   }
@@ -5152,7 +5192,7 @@ void smt2_convt::convert_with(const with_exprt &expr)
       out << ") "; // bvand
       out << "(bvshl ";
       out << "((_ zero_extend " << array_width-sub_width << ") ";
-      convert_expr(expr.new_value());
+      flatten2bv(expr.new_value());
       out << ") distance?)))"; // zero_extend, bvshl, bvor, let
     }
   }
@@ -5185,15 +5225,7 @@ void smt2_convt::convert_with(const with_exprt &expr)
     else
     {
       auto convert_operand = [this](const exprt &op)
-      {
-        // may need to flatten array-theory arrays in there
-        if(op.type().id() == ID_array && use_array_theory(op))
-          flatten_array(op);
-        else if(op.type().id() == ID_bool)
-          flatten2bv(op);
-        else
-          convert_expr(op);
-      };
+      { convert_bv_struct_operand(op); };
 
       std::size_t struct_width=boolbv_width(struct_type);
 
@@ -5412,15 +5444,22 @@ void smt2_convt::convert_member(const member_exprt &expr)
     {
       // we extract
       const auto &member_offset = boolbv_width.get_member(struct_type, name);
+      // the bits of an FPA-encoded float are reinterpreted
+      const bool is_fpa_float =
+        expr.type().id() == ID_floatbv && use_FPA_theory;
 
       if(expr.type().id() == ID_bool)
         out << "(= ";
+      else if(is_fpa_float)
+        unflatten(wheret::BEGIN, expr.type());
       out << "((_ extract " << (member_offset.offset + member_offset.width - 1)
           << " " << member_offset.offset << ") ";
       convert_expr(struct_op);
       out << ")";
       if(expr.type().id() == ID_bool)
         out << " #b1)";
+      else if(is_fpa_float)
+        unflatten(wheret::END, expr.type());
     }
   }
   else if(
@@ -5442,9 +5481,17 @@ void smt2_convt::convert_member(const member_exprt &expr)
     }
     else
     {
+      // the bits of an FPA-encoded float are reinterpreted
+      const bool is_fpa_float =
+        expr.type().id() == ID_floatbv && use_FPA_theory;
+
+      if(is_fpa_float)
+        unflatten(wheret::BEGIN, expr.type());
       out << "((_ extract " << (width - 1) << " 0) ";
       convert_expr(struct_op);
       out << ")";
+      if(is_fpa_float)
+        unflatten(wheret::END, expr.type());
     }
   }
   else
@@ -5567,8 +5614,8 @@ void smt2_convt::flatten2bv(const exprt &expr)
         // literal. find_symbols_flatten2bv has defined a bit-vector for it.
         const typecast_exprt as_bv{
           expr, bv_typet{to_floatbv_type(type).get_width()}};
-        const auto it = defined_expressions.find(as_bv);
-        CHECK_RETURN(it != defined_expressions.end());
+        const auto it = float_bits.find(as_bv);
+        CHECK_RETURN(it != float_bits.end());
         out << it->second;
       }
     }
@@ -5583,11 +5630,24 @@ void smt2_convt::find_symbols_flatten2bv_operands(const exprt &expr)
 {
   // the operands that the conversion of expr turns into bit-vectors
   // using flatten2bv
+  const bool is_union =
+    expr.type().id() == ID_union || expr.type().id() == ID_union_tag;
+  const bool is_bv_struct =
+    (expr.type().id() == ID_struct || expr.type().id() == ID_struct_tag) &&
+    !use_datatypes;
+
   if(expr.id() == ID_union)
     find_symbols_flatten2bv(to_union_expr(expr).op());
+  else if(expr.id() == ID_struct && is_bv_struct)
+  {
+    // convert_bv_struct_operand
+    for(const auto &op : expr.operands())
+      find_symbols_flatten2bv(op);
+  }
   else if(
     expr.id() == ID_with &&
-    (expr.type().id() == ID_union || expr.type().id() == ID_union_tag))
+    (is_union || is_bv_struct ||
+     (expr.type().id() == ID_array && !use_array_theory(expr))))
   {
     find_symbols_flatten2bv(to_with_expr(expr).new_value());
   }
@@ -5612,12 +5672,53 @@ void smt2_convt::find_symbols_flatten2bv_operands(const exprt &expr)
   }
 }
 
+bool smt2_convt::flatten2bv_needs_float_bits(const typet &type)
+{
+  if(type.id() == ID_floatbv)
+    return true;
+
+  // flatten2bv recurses only into arrays, and into structs with datatypes;
+  // it converts any other expression using convert_expr
+  const bool is_struct = type.id() == ID_struct || type.id() == ID_struct_tag;
+  if(type.id() != ID_array && !(is_struct && use_datatypes))
+    return false;
+
+  const auto entry = flatten2bv_needs_float_bits_cache.find(type);
+  if(entry != flatten2bv_needs_float_bits_cache.end())
+    return entry->second;
+
+  bool result = false;
+  if(type.id() == ID_array)
+    result = flatten2bv_needs_float_bits(to_array_type(type).element_type());
+  else
+  {
+    const struct_typet &struct_type =
+      type.id() == ID_struct_tag ? ns.follow_tag(to_struct_tag_type(type))
+                                 : to_struct_type(type);
+    for(const auto &component : struct_type.components())
+    {
+      if(flatten2bv_needs_float_bits(component.type()))
+      {
+        result = true;
+        break;
+      }
+    }
+  }
+
+  flatten2bv_needs_float_bits_cache.emplace(type, result);
+  return result;
+}
+
 void smt2_convt::find_symbols_flatten2bv(const exprt &expr)
 {
-  if(!use_FPA_theory)
+  // Only floats need a bit-vector, and whether flatten2bv reaches a float
+  // depends on the type of expr alone.
+  if(!use_FPA_theory || !flatten2bv_needs_float_bits(expr.type()))
     return;
 
-  // This follows the recursion of flatten2bv.
+  // This follows the recursion of flatten2bv. The caller has applied
+  // find_symbols to expr, which covers the elements and members of expr,
+  // and so find_symbols is not applied to each element or member again.
   const typet &type = expr.type();
 
   if(type.id() == ID_array)
@@ -5629,9 +5730,8 @@ void smt2_convt::find_symbols_flatten2bv(const exprt &expr)
         numeric_cast_v<mp_integer>(to_constant_expr(array_type.size()));
       for(mp_integer i = 0; i < size; ++i)
       {
-        index_exprt index{expr, from_integer(i, array_type.index_type())};
-        find_symbols(index);
-        find_symbols_flatten2bv(index);
+        find_symbols_flatten2bv(
+          index_exprt{expr, from_integer(i, array_type.index_type())});
       }
     }
   }
@@ -5647,9 +5747,7 @@ void smt2_convt::find_symbols_flatten2bv(const exprt &expr)
       {
         if(is_zero_width(component.type(), ns))
           continue;
-        member_exprt member{expr, component};
-        find_symbols(member);
-        find_symbols_flatten2bv(member);
+        find_symbols_flatten2bv(member_exprt{expr, component});
       }
     }
   }
@@ -5658,10 +5756,58 @@ void smt2_convt::find_symbols_flatten2bv(const exprt &expr)
     if(!expr.is_constant() && !is_bitwise_cast_from_bv(expr))
     {
       // defines the bit-vector via the bvfromfloat round-trip
-      find_symbols(
+      define_float_bits(
         typecast_exprt{expr, bv_typet{to_floatbv_type(type).get_width()}});
     }
   }
+}
+
+void smt2_convt::define_float_bits(const typecast_exprt &expr)
+{
+  PRECONDITION(use_FPA_theory);
+  PRECONDITION(expr.op().type().id() == ID_floatbv);
+  PRECONDITION(expr.type().id() == ID_bv);
+
+  // This is _NOT_ a semantic conversion, but bit-wise.
+  if(float_bits.find(expr) != float_bits.end())
+    return;
+
+  // The bit-vector below is declared at the top level, and therefore
+  // cannot stand for the bits of a float that depends on a variable that
+  // a quantifier binds.
+  const bool depends_on_bound_variable = has_subexpr(
+    expr.op(),
+    [this](const exprt &e)
+    {
+      if(e.id() != ID_symbol)
+        return false;
+      const auto entry = identifier_map.find(to_symbol_expr(e).identifier());
+      return entry != identifier_map.end() && entry->second.is_bound;
+    });
+  if(depends_on_bound_variable)
+  {
+    throw unsupported_operation_exceptiont(
+      "the bits of a floating-point value that depends on a quantified "
+      "variable cannot be encoded with the SMT-LIB FloatingPoint theory");
+  }
+
+  // This conversion is non-trivial as it requires creating a
+  // new bit-vector variable and then asserting that it converts
+  // to the required floating-point number.
+  const irep_idt id = "bvfromfloat." + std::to_string(float_bits.size());
+  out << "(declare-fun " << id << " () ";
+  convert_type(expr.type());
+  out << ')' << '\n';
+
+  const auto &floatbv_type = to_floatbv_type(expr.op().type());
+  out << "(assert (= ";
+  out << "((_ to_fp " << floatbv_type.get_e() << " " << floatbv_type.get_f() + 1
+      << ") " << id << ')';
+  convert_expr(expr.op());
+  out << ')'; // =
+  out << ')' << '\n';
+
+  float_bits.emplace(expr, id);
 }
 
 void smt2_convt::unflatten(
@@ -6451,50 +6597,7 @@ void smt2_convt::find_symbols(const exprt &expr)
     to_typecast_expr(expr).op().type().id() == ID_floatbv &&
     expr.type().id() == ID_bv)
   {
-    // This is _NOT_ a semantic conversion, but bit-wise.
-    if(defined_expressions.find(expr) == defined_expressions.end())
-    {
-      const typecast_exprt &tc = to_typecast_expr(expr);
-
-      // The bit-vector below is declared at the top level, and therefore
-      // cannot stand for the bits of a float that depends on a variable that
-      // a quantifier binds.
-      const bool depends_on_bound_variable = has_subexpr(
-        tc.op(),
-        [this](const exprt &e)
-        {
-          if(e.id() != ID_symbol)
-            return false;
-          const auto entry =
-            identifier_map.find(to_symbol_expr(e).identifier());
-          return entry != identifier_map.end() && entry->second.is_bound;
-        });
-      if(depends_on_bound_variable)
-      {
-        throw unsupported_operation_exceptiont(
-          "the bits of a floating-point value that depends on a quantified "
-          "variable cannot be encoded with the SMT-LIB FloatingPoint theory");
-      }
-
-      // This conversion is non-trivial as it requires creating a
-      // new bit-vector variable and then asserting that it converts
-      // to the required floating-point number.
-      const irep_idt id =
-        "bvfromfloat." + std::to_string(defined_expressions.size());
-      out << "(declare-fun " << id << " () ";
-      convert_type(expr.type());
-      out << ')' << '\n';
-
-      const auto &floatbv_type = to_floatbv_type(tc.op().type());
-      out << "(assert (= ";
-      out << "((_ to_fp " << floatbv_type.get_e() << " "
-          << floatbv_type.get_f() + 1 << ") " << id << ')';
-      convert_expr(tc.op());
-      out << ')'; // =
-      out << ')' << '\n';
-
-      defined_expressions[expr] = id;
-    }
+    define_float_bits(to_typecast_expr(expr));
   }
   else if(expr.id() == ID_initial_state)
   {

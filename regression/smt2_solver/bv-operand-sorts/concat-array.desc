@@ -1,0 +1,10 @@
+CORE
+concat-array.smt2
+
+^EXIT=20$
+^SIGNAL=0$
+^\(error "line 5: concat expects bit-vector operands, but got '\(Array \(_ BitVec 8\) \(_ BitVec 8\)\)'"\)$
+--
+Invariant check failed
+--
+An array operand of concat used to fail an invariant.

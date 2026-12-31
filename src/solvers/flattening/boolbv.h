@@ -25,6 +25,10 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "boolbv_width.h"
 #include "bv_utils.h" // IWYU pragma: keep
 
+#include <map>
+#include <set>
+#include <unordered_map>
+
 class binary_overflow_exprt;
 class bitreverse_exprt;
 class bswap_exprt;
@@ -71,6 +75,19 @@ public:
 
   // overloading
   exprt get(const exprt &expr) const override;
+
+  /// Get the value of \p expr, an array that the array decision procedure
+  /// handles (see is_unbounded_array), with a value at every index, as a model
+  /// of the SMT-LIB theory of arrays has. get() only has the values at the
+  /// indices that the procedure considers. Elsewhere, the array has the value
+  /// that its definition gives (following updates, if-then-else expressions
+  /// and asserted equalities down to an `array_of` expression), else that of
+  /// an `array_of` expression that it equals in the model, else zero. The
+  /// elements of an array of arrays have such values in turn.
+  /// \return A `with` expression that updates an `array_of` expression, or
+  ///   the result of bv_get_unbounded_array if the element type has no zero
+  exprt get_array_with_default(const exprt &expr) const;
+
   void set_to(const exprt &expr, bool value) override;
   void print_assignment(std::ostream &out) const override;
   exprt handle(const exprt &) override;
@@ -253,6 +270,83 @@ protected:
     bvt &bv);
 
   virtual exprt bv_get_unbounded_array(const exprt &) const;
+
+  /// Get the values of \p expr, an array that the array decision procedure
+  /// handles, at the indices that the procedure considers.
+  /// \param expr: the array
+  /// \param size: the size of the array, if it is known
+  /// \param with_default: whether the values of elements that are arrays
+  ///   are to be obtained by get_array_with_default
+  /// \return A map from indices to values, which may be `unknown`
+  std::map<mp_integer, exprt> bv_get_unbounded_array_values(
+    const exprt &expr,
+    const std::optional<mp_integer> &size,
+    bool with_default) const;
+
+  /// Get the value of element \p index of an array that the array decision
+  /// procedure handles, recursively for an array of arrays.
+  /// \param index: the element
+  /// \param with_default: whether to use get_array_with_default for an
+  ///   element that is an array
+  /// \return The value, which may be nil if the element has no value, or no
+  ///   value if no constraint mentions the element.
+  std::optional<exprt> bv_get_unbounded_array_element(
+    const index_exprt &index,
+    bool with_default) const;
+
+  /// Get the value of \p expr, which is not an array. Unlike get(), use the
+  /// bit-vector cache, as \p expr may be an index of an array of arrays,
+  /// which need not have been converted (then evaluate its operands, except
+  /// for arrays).
+  /// \return The value, or nil if it is not known.
+  exprt bv_get_scalar(const exprt &expr) const;
+
+  /// Record \p equality, an equality of arrays that the array decision
+  /// procedure handles that is asserted (outside any context), for
+  /// get_array_default_value.
+  void record_array_definition(const equal_exprt &equality);
+
+  /// For each array, the arrays that it is asserted to equal.
+  std::unordered_multimap<exprt, exprt, irep_hash> array_definitions;
+
+  /// For each array, pairs of an index and an array that the element at that
+  /// index is asserted to equal.
+  std::unordered_multimap<exprt, std::pair<exprt, exprt>, irep_hash>
+    array_element_definitions;
+
+  /// For each array of the array decision procedure (by its number in
+  /// `arrays`): the number of an `array_of` expression that the array is
+  /// equal to at the indices that the procedure does not consider, following
+  /// updates, if-then-else expressions and array equalities that hold in the
+  /// current model, if there is one.
+  const std::vector<std::optional<std::size_t>> &array_default_sources() const;
+
+  struct array_default_sources_cachet
+  {
+    std::size_t solver_calls;
+    std::size_t equalities;
+    std::vector<std::optional<std::size_t>> sources;
+  };
+
+  /// Cache of array_default_sources(), for the solver call and the arrays and
+  /// array equalities it was computed for
+  mutable std::optional<array_default_sources_cachet>
+    array_default_sources_cache;
+
+  /// Get the value of the array `array[indices[0]][indices[1]]...` at the
+  /// indices that the array decision procedure does not consider. Follow the
+  /// definition of the array: the array that an update updates, the case of
+  /// an if-then-else that the condition selects, the arrays that it is
+  /// asserted to equal, down to an `array_of` expression, whose value
+  /// determines it.
+  /// \param array: the array
+  /// \param indices: the indices into \p array, if any
+  /// \param visited: the arrays and indices visited so far
+  /// \return The value, or no value if it is not determined
+  std::optional<exprt> get_array_default_value(
+    const exprt &array,
+    const exprt::operandst &indices,
+    std::set<std::pair<exprt, exprt::operandst>> &visited) const;
 
   virtual exprt
   bv_get_rec(const exprt &expr, const bvt &bv, std::size_t offset) const;
