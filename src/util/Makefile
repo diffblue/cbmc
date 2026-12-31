@@ -41,6 +41,7 @@ SRC = \
       irep_ids.cpp \
       irep_serialization.cpp \
       interval_constraint.cpp \
+      interval_overflow.cpp \
       invariant_utils.cpp \
       json.cpp \
       json_irep.cpp \

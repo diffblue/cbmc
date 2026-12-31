@@ -1,0 +1,16 @@
+CORE
+shl_overflow_predicate.c
+
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ negative distance: SUCCESS$
+^\[main\.assertion\.2\] line \d+ distance beyond the width: SUCCESS$
+^\[main\.assertion\.3\] line \d+ exact result: SUCCESS$
+^\[main\.assertion\.4\] line \d+ constant: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^Invariant check failed
+--
+The solver back-ends and the simplifier agree on the semantics of the
+left-shift overflow predicate.

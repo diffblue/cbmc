@@ -142,6 +142,9 @@ protected:
   /// \returns string for performing rol/ror as bit twiddling with C
   std::string convert_rox(const shift_exprt &src, unsigned precedence);
 
+  /// Print an overflow predicate (\ref binary_overflow_exprt or
+  /// \ref unary_minus_overflow_exprt) as a call of the built-in function that
+  /// the C front end type checks to it.
   std::string convert_overflow(
     const exprt &src, unsigned &precedence);
 

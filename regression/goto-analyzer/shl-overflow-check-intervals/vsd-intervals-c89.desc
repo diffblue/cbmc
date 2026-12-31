@@ -1,0 +1,14 @@
+CORE
+main.c
+--vsd --vsd-values intervals --no-standard-checks --signed-overflow-check --verify --c89
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.overflow\.\d+\] line 8 arithmetic overflow on signed shl in x << 29: SUCCESS$
+^\[main\.overflow\.\d+\] line 11 arithmetic overflow on signed shl in x << 30: SUCCESS$
+^\[main\.overflow\.\d+\] line 16 arithmetic overflow on signed shl in y << 30: SUCCESS$
+^\[main\.overflow\.\d+\] line 21 arithmetic overflow on signed shl in n << 30: SUCCESS$
+--
+^warning: ignoring
+--
+C89 permits shifting a 1 into the sign bit, which the check models as an
+overflow of the unsigned type of the same width.

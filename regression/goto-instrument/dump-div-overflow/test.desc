@@ -1,0 +1,14 @@
+CORE
+main.c
+--signed-overflow-check --dump-c
+^\s*assert\(!__CPROVER_overflow_div\(x, y\)\);$
+VERIFICATION SUCCESSFUL
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+overflow\("/"
+--
+dump-c prints the division-overflow check as __CPROVER_overflow_div, which
+goto-cc type checks to the same predicate: the output is compiled again, and
+the assertion must then hold, as the divisor is positive.

@@ -18,11 +18,114 @@
 
 #include "arith_tools.h"
 #include "bitvector_expr.h"
+#include "bitvector_types.h"
 #include "c_types.h"
+#include "interval_overflow.h"
 #include "namespace.h"
 #include "simplify_expr.h"
 #include "std_expr.h"
 #include "symbol_table.h"
+
+#include <algorithm>
+#include <initializer_list>
+#include <optional>
+#include <vector>
+
+namespace
+{
+/// The smallest and the largest value of an interval
+struct integer_boundst
+{
+  mp_integer lower;
+  mp_integer upper;
+};
+
+/// The bounds of \p interval if its type is a signed or unsigned bit-vector
+/// type, where the extremes stand for the bounds of the type.
+/// \return The bounds, or an empty optional if the type is not a signed or
+///   unsigned bit-vector type, or the interval is empty
+std::optional<integer_boundst>
+bitvector_bounds(const constant_interval_exprt &interval)
+{
+  if(!can_cast_type<integer_bitvector_typet>(interval.type()))
+    return {};
+
+  const auto &type = to_integer_bitvector_type(interval.type());
+  integer_boundst bounds{type.smallest(), type.largest()};
+
+  const exprt &lower = interval.get_lower();
+  if(lower.is_constant())
+  {
+    const auto value = numeric_cast<mp_integer>(lower);
+    if(!value.has_value())
+      return {};
+    bounds.lower = std::max(bounds.lower, *value);
+  }
+  else if(lower.id() != ID_min_value)
+    return {};
+
+  const exprt &upper = interval.get_upper();
+  if(upper.is_constant())
+  {
+    const auto value = numeric_cast<mp_integer>(upper);
+    if(!value.has_value())
+      return {};
+    bounds.upper = std::min(bounds.upper, *value);
+  }
+  else if(upper.id() != ID_max_value)
+    return {};
+
+  if(bounds.lower > bounds.upper)
+    return {};
+
+  return bounds;
+}
+
+/// The interval of the results of an operation over the signed or unsigned
+/// bit-vector type \p type, whose exact (unbounded) results are \p exact.
+/// Results that are not representable in \p type wrap around; unless all of
+/// them do so equally often, the interval is top.
+constant_interval_exprt
+wrapped_interval(const typet &type, const integer_boundst &exact)
+{
+  const auto &bv_type = to_integer_bitvector_type(type);
+  const mp_integer smallest = bv_type.smallest();
+  const mp_integer largest = bv_type.largest();
+  const mp_integer modulus = largest - smallest + 1;
+
+  // how often a value wraps around
+  auto wraps = [&](const mp_integer &value)
+  {
+    const mp_integer offset = value - smallest;
+    mp_integer quotient = offset / modulus;
+    if(offset < 0 && quotient * modulus != offset)
+      --quotient;
+    return quotient;
+  };
+
+  // all results wrap around equally often iff their interval does not
+  // contain both the largest and the smallest value after wrapping around
+  const mp_integer lower_wraps = wraps(exact.lower);
+  if(lower_wraps != wraps(exact.upper))
+    return constant_interval_exprt::top(type);
+
+  const mp_integer lower = exact.lower - lower_wraps * modulus;
+  const mp_integer upper = exact.upper - lower_wraps * modulus;
+
+  return constant_interval_exprt{
+    lower == smallest ? exprt{min_value_exprt{type}}
+                      : exprt{from_integer(lower, type)},
+    upper == largest ? exprt{max_value_exprt{type}}
+                     : exprt{from_integer(upper, type)},
+    type};
+}
+
+/// The smallest interval that contains all of \p values
+integer_boundst hull(std::initializer_list<mp_integer> values)
+{
+  return {std::min(values), std::max(values)};
+}
+} // namespace
 
 const exprt &constant_interval_exprt::get_lower() const
 {
@@ -43,8 +146,11 @@ constant_interval_exprt constant_interval_exprt::unary_minus() const
 {
   if(is_single_value_interval())
   {
-    handle_constant_unary_expression(ID_unary_minus);
+    return handle_constant_unary_expression(ID_unary_minus);
   }
+
+  if(const auto a = bitvector_bounds(*this))
+    return wrapped_interval(type(), {-a->upper, -a->lower});
 
   exprt lower;
   exprt upper;
@@ -75,8 +181,13 @@ constant_interval_exprt::plus(const constant_interval_exprt &o) const
 {
   if(o.is_single_value_interval() && is_single_value_interval())
   {
-    handle_constant_binary_expression(o, ID_plus);
+    return handle_constant_binary_expression(o, ID_plus);
   }
+
+  const auto a = bitvector_bounds(*this);
+  const auto b = bitvector_bounds(o);
+  if(a.has_value() && b.has_value() && type() == o.type())
+    return wrapped_interval(type(), {a->lower + b->lower, a->upper + b->upper});
 
   exprt lower = min();
   exprt upper = max();
@@ -113,8 +224,13 @@ constant_interval_exprt::minus(const constant_interval_exprt &other) const
 {
   if(other.is_single_value_interval() && is_single_value_interval())
   {
-    handle_constant_binary_expression(other, ID_minus);
+    return handle_constant_binary_expression(other, ID_minus);
   }
+
+  const auto a = bitvector_bounds(*this);
+  const auto b = bitvector_bounds(other);
+  if(a.has_value() && b.has_value() && type() == other.type())
+    return wrapped_interval(type(), {a->lower - b->upper, a->upper - b->lower});
 
   // [this.lower - other.upper, this.upper - other.lower]
   return plus(other.unary_minus());
@@ -125,7 +241,20 @@ constant_interval_exprt::multiply(const constant_interval_exprt &o) const
 {
   if(o.is_single_value_interval() && is_single_value_interval())
   {
-    handle_constant_binary_expression(o, ID_mult);
+    return handle_constant_binary_expression(o, ID_mult);
+  }
+
+  const auto a = bitvector_bounds(*this);
+  const auto b = bitvector_bounds(o);
+  if(a.has_value() && b.has_value() && type() == o.type())
+  {
+    return wrapped_interval(
+      type(),
+      hull(
+        {a->lower * b->lower,
+         a->lower * b->upper,
+         a->upper * b->lower,
+         a->upper * b->upper}));
   }
 
   return get_extremes(*this, o, ID_mult);
@@ -308,6 +437,35 @@ constant_interval_exprt::left_shift(const constant_interval_exprt &o) const
   if(is_negative(o.get_lower()))
   {
     return top();
+  }
+
+  const auto a = bitvector_bounds(*this);
+  const auto b = bitvector_bounds(o);
+  if(a.has_value() && b.has_value())
+  {
+    // Shifting by the width or more yields zero. Any smaller distance d
+    // multiplies by 2^d, which is monotonic in either argument when the other
+    // one is fixed, hence the extremes are found at the corners.
+    const mp_integer width = to_bitvector_type(type()).get_width();
+    std::vector<integer_boundst> parts;
+    if(b->lower < width)
+    {
+      const mp_integer lower_factor = power(2, b->lower);
+      const mp_integer upper_factor = power(2, std::min(b->upper, width - 1));
+      parts.push_back(hull(
+        {a->lower * lower_factor,
+         a->lower * upper_factor,
+         a->upper * lower_factor,
+         a->upper * upper_factor}));
+    }
+    if(b->upper >= width)
+      parts.push_back({0, 0});
+
+    integer_boundst exact = parts.front();
+    for(const auto &part : parts)
+      exact = hull({exact.lower, exact.upper, part.lower, part.upper});
+
+    return wrapped_interval(type(), exact);
   }
 
   return get_extremes(*this, o, ID_shl);
@@ -790,6 +948,28 @@ exprt constant_interval_exprt::generate_modulo_expression(
   return simplified_expr(modulo_expr);
 }
 
+/// The integer interval of the values in \p interval; unset bounds stand for
+/// extremes and for bounds that are not integer constants.
+static integer_intervalt
+to_integer_interval(const constant_interval_exprt &interval)
+{
+  integer_intervalt result;
+
+  if(interval.get_lower().is_constant())
+  {
+    if(const auto lower = numeric_cast<mp_integer>(interval.get_lower()))
+      result.make_ge_than(*lower);
+  }
+
+  if(interval.get_upper().is_constant())
+  {
+    if(const auto upper = numeric_cast<mp_integer>(interval.get_upper()))
+      result.make_le_than(*upper);
+  }
+
+  return result;
+}
+
 constant_interval_exprt constant_interval_exprt::eval(const irep_idt &id) const
 {
   if(id == ID_unary_plus)
@@ -807,6 +987,11 @@ constant_interval_exprt constant_interval_exprt::eval(const irep_idt &id) const
   if(id == ID_not)
   {
     return tvt_to_interval(logical_not());
+  }
+  if(id == ID_overflow_unary_minus)
+  {
+    return tvt_to_interval(
+      evaluate_unary_minus_overflow(type(), to_integer_interval(*this)));
   }
 
   return top();
@@ -891,6 +1076,15 @@ constant_interval_exprt constant_interval_exprt::eval(
   if(binary_operator == ID_xor)
   {
     return tvt_to_interval(logical_xor(other));
+  }
+  if(binary_overflow_exprt::valid_id(binary_operator))
+  {
+    return tvt_to_interval(evaluate_binary_overflow(
+      binary_operator,
+      type(),
+      to_integer_interval(*this),
+      other.type(),
+      to_integer_interval(other)));
   }
 
   return top();

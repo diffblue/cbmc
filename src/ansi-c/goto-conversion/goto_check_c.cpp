@@ -907,13 +907,8 @@ void goto_check_ct::integer_overflow_check(
     {
       const auto &div_expr = to_div_expr(expr);
 
-      equal_exprt int_min_eq(
-        div_expr.dividend(), to_signedbv_type(type).smallest_expr());
-
-      equal_exprt minus_one_eq(div_expr.divisor(), from_integer(-1, type));
-
       add_guarded_property(
-        not_exprt(and_exprt(int_min_eq, minus_one_eq)),
+        not_exprt(div_overflow_exprt{div_expr.dividend(), div_expr.divisor()}),
         "arithmetic overflow on signed division",
         "overflow",
         false, // fatal
@@ -982,39 +977,13 @@ void goto_check_ct::integer_overflow_check(
 
       // a left shift of a negative value is undefined;
       // yet this isn't an overflow
-      exprt neg_value_shift;
-
-      if(op_type.id() == ID_unsignedbv)
-        neg_value_shift = false_exprt();
-      else
-        neg_value_shift =
-          binary_relation_exprt(op, ID_lt, from_integer(0, op_type));
-
-      // a shift with negative distance is undefined;
-      // yet this isn't an overflow
-      exprt neg_dist_shift;
-
-      if(distance_type.id() == ID_unsignedbv)
-        neg_dist_shift = false_exprt();
-      else
-      {
-        neg_dist_shift = binary_relation_exprt(
-          distance, ID_lt, from_integer(0, distance_type));
-      }
+      const binary_relation_exprt neg_value_shift{
+        op, ID_lt, from_integer(0, op_type)};
 
       // shifting a non-zero value by more than its width is undefined;
       // yet this isn't an overflow
-      const exprt dist_too_large = binary_predicate_exprt(
-        distance, ID_gt, from_integer(op_width, distance_type));
-
-      const exprt op_zero = equal_exprt(op, from_integer(0, op_type));
-
-      auto new_type = to_bitvector_type(op_type);
-      new_type.set_width(op_width * 2);
-
-      const exprt op_ext = typecast_exprt(op, new_type);
-
-      const exprt op_ext_shifted = shl_exprt(op_ext, distance);
+      const binary_relation_exprt dist_too_large{
+        distance, ID_gt, from_integer(op_width, distance_type)};
 
       // The semantics of signed left shifts are contentious for the case
       // that a '1' is shifted into the signed bit.
@@ -1042,29 +1011,23 @@ void goto_check_ct::integer_overflow_check(
           allow_shift_into_sign_bit = false;
       }
 
-      const unsigned number_of_top_bits =
-        allow_shift_into_sign_bit ? op_width : op_width + 1;
+      // For a non-negative value, shifting a '1' into the sign bit is an
+      // overflow of the signed type, but not of the unsigned type of the same
+      // width.
+      const exprt shifted_op =
+        allow_shift_into_sign_bit
+          ? exprt{typecast_exprt{op, unsignedbv_typet{op_width}}}
+          : exprt{op};
 
-      const exprt top_bits = extractbits_exprt(
-        op_ext_shifted,
-        new_type.get_width() - number_of_top_bits,
-        unsignedbv_typet(number_of_top_bits));
-
-      const exprt top_bits_zero =
-        equal_exprt(top_bits, from_integer(0, top_bits.type()));
-
-      // a negative distance shift isn't an overflow;
       // a negative value shift isn't an overflow;
       // a shift that's too far isn't an overflow;
-      // a shift of zero isn't overflow;
-      // else check the top bits
+      // shl_overflow_exprt is false for a negative distance, which isn't an
+      // overflow, and for a value of zero
       add_guarded_property(
-        disjunction(
-          {neg_value_shift,
-           neg_dist_shift,
-           dist_too_large,
-           op_zero,
-           top_bits_zero}),
+        or_exprt{
+          neg_value_shift,
+          dist_too_large,
+          not_exprt{shl_overflow_exprt{shifted_op, distance}}},
         "arithmetic overflow on signed shl",
         "overflow",
         false, // fatal
