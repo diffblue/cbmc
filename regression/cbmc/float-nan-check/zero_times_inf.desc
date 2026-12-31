@@ -1,0 +1,13 @@
+CORE no-new-smt
+zero_times_inf.c
+--nan-check
+^\[main\.NaN\.1\] line \d+ NaN on \* in x \* y: FAILURE$
+^\[main\.NaN\.2\] line \d+ NaN on \* in y \* x: FAILURE$
+^\[main\.NaN\.3\] line \d+ NaN on \* in nzero \* pinf: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+--
+Multiplying zero (of either sign) and infinity (of either sign), in either
+order, yields NaN.
