@@ -121,6 +121,103 @@ TEST_CASE("Set expression", "[unit][util][ssa_expr]")
   }
 }
 
+TEST_CASE(
+  "Identifiers of accesses and of new L2 indices",
+  "[unit][util][ssa_expr]")
+{
+  // struct T { int a[4]; }; struct S { struct T t; }; S main::1::s;
+  const signedbv_typet int_type{32};
+  const array_typet array_type{int_type, from_integer(4, int_type)};
+  const struct_typet inner_type{{{"a", array_type}}};
+  const struct_typet outer_type{{{"t", inner_type}}};
+  const symbol_exprt symbol{"main::1::s", outer_type};
+
+  GIVEN("An SSA expression of the symbol with all levels set")
+  {
+    ssa_exprt ssa{symbol};
+    ssa.set_level_0(2);
+    ssa.set_level_1(5);
+    ssa.set_level_2(3);
+    REQUIRE(ssa.identifier() == "main::1::s!2@5#3");
+    REQUIRE(ssa.get_l1_object_identifier() == "main::1::s!2@5");
+
+    WHEN("its expression becomes nested accesses, one at a time")
+    {
+      ssa.set_expression(
+        member_exprt{ssa.get_original_expr(), "t", inner_type});
+      ssa.set_expression(
+        member_exprt{ssa.get_original_expr(), "a", array_type});
+      ssa.set_expression(
+        index_exprt{ssa.get_original_expr(), from_integer(1, int_type)});
+
+      THEN("the identifiers have the accesses after the L2 index")
+      {
+        REQUIRE(ssa.identifier() == "main::1::s!2@5#3..t..a[[1]]");
+        REQUIRE(ssa.get_l1_object_identifier() == "main::1::s!2@5..t..a[[1]]");
+        REQUIRE(ssa.get_object_name() == "main::1::s");
+      }
+
+      AND_WHEN("the L2 index changes")
+      {
+        ssa.set_level_2(11);
+        THEN("it is after the root object's levels")
+        {
+          REQUIRE(ssa.identifier() == "main::1::s!2@5#11..t..a[[1]]");
+          REQUIRE(
+            ssa.get_l1_object_identifier() == "main::1::s!2@5..t..a[[1]]");
+        }
+      }
+
+      AND_WHEN("the L2 index is removed")
+      {
+        ssa.remove_level_2();
+        THEN("the identifier is the L1 object identifier")
+        {
+          REQUIRE(ssa.identifier() == "main::1::s!2@5..t..a[[1]]");
+        }
+      }
+    }
+
+    WHEN("its expression becomes an access to another symbol")
+    {
+      const symbol_exprt other{"main::1::u", outer_type};
+      ssa.set_expression(member_exprt{other, "t", inner_type});
+      THEN("the identifiers are those of the new expression")
+      {
+        REQUIRE(ssa.identifier() == "main::1::u!2@5#3..t");
+        REQUIRE(ssa.get_l1_object_identifier() == "main::1::u!2@5..t");
+        REQUIRE(ssa.get_object_name() == "main::1::u");
+      }
+    }
+  }
+
+  GIVEN("An SSA expression of a member without levels")
+  {
+    ssa_exprt ssa{member_exprt{symbol, "t", inner_type}};
+
+    WHEN("its L2 index is set")
+    {
+      ssa.set_level_2(4);
+      THEN("it is right after the symbol's identifier")
+      {
+        REQUIRE(ssa.identifier() == "main::1::s#4..t");
+        REQUIRE(ssa.get_l1_object_identifier() == "main::1::s..t");
+      }
+    }
+
+    WHEN("its L1 index is set, then its L2 index")
+    {
+      ssa.set_level_1(6);
+      ssa.set_level_2(4);
+      THEN("both are after the symbol's identifier")
+      {
+        REQUIRE(ssa.identifier() == "main::1::s@6#4..t");
+        REQUIRE(ssa.get_l1_object_identifier() == "main::1::s@6..t");
+      }
+    }
+  }
+}
+
 TEST_CASE("ssa_exprt::get_object_name", "[unit][util][ssa_expr]")
 {
   GIVEN("An ssa_exprt constructed from a symbol")
