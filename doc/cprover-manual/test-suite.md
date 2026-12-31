@@ -88,39 +88,47 @@ the figure below.
 50:
 51: }
 52:
-53: int main()
-54: {
-55:
-56:   while(1)
-57:   {
-58:     /** Non-deterministic input values */
-59:     desired_climb=nondet_float();
-60:     estimator_z_dot=nondet_float();
-61:
-62:     /** Range of input values */
-63:     __CPROVER_assume(desired_climb>=-MAX_CLIMB && desired_climb<=MAX_CLIMB);
-64:     __CPROVER_assume(estimator_z_dot>=-MAX_CLIMB && estimator_z_dot<=MAX_CLIMB);
-65:
-66:     __CPROVER_input("desired_climb", desired_climb);
-67:     __CPROVER_input("estimator_z_dot", estimator_z_dot);
-68:
-69:     climb_pid_run();
+53: float nondet_float(void);
+54:
+55: int main()
+56: {
+57:
+58:   while(1)
+59:   {
+60:     /** Non-deterministic input values */
+61:     desired_climb=nondet_float();
+62:     estimator_z_dot=nondet_float();
+63:
+64:     /** Range of input values */
+65:     __CPROVER_assume(desired_climb>=-MAX_CLIMB && desired_climb<=MAX_CLIMB);
+66:     __CPROVER_assume(estimator_z_dot>=-MAX_CLIMB && estimator_z_dot<=MAX_CLIMB);
+67:
+68:     __CPROVER_input("desired_climb", desired_climb);
+69:     __CPROVER_input("estimator_z_dot", estimator_z_dot);
 70:
-71:     __CPROVER_output("desired_gaz", desired_gaz);
-72:     __CPROVER_output("desired_pitch", desired_pitch);
-73:
-74:   }
+71:     climb_pid_run();
+72:
+73:     __CPROVER_output("desired_gaz", desired_gaz);
+74:     __CPROVER_output("desired_pitch", desired_pitch);
 75:
-76:   return 0;
-77: }
+76:   }
+77:
+78:   return 0;
+79: }
 ```
 
 To test the PID controller, we construct a main control loop,
-which repeatedly invokes the function `climb_pid_run` (line 69). This
+which repeatedly invokes the function `climb_pid_run` (line 71). This
 PID function has two input variables: the desired speed `desired_climb`
 and the estimated speed `estimated_z_dot`. In the beginning of each loop
-iteration, values of the inputs are assigned non-deterministically.
-Subsequently, the `__CPROVER_assume` statement in lines 63 and 64
+iteration, values of the inputs are assigned non-deterministically:
+`nondet_float` is declared in line 53, but not defined, and CBMC treats
+a call of such a function whose name begins with `nondet_` as returning
+a non-deterministic value of its return type (see
+[Nondeterminism](../modeling/nondeterminism/)). Without the declaration,
+`nondet_float` would implicitly be declared to return `int`, and the
+inputs would only take integral values.
+Subsequently, the `__CPROVER_assume` statement in lines 65 and 66
 guarantees that both values are bounded within a valid range. The
 `__CPROVER_input` and `__CPROVER_output` will help clarify the inputs
 and outputs of interest for generating test suites.

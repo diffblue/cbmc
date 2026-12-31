@@ -40,6 +40,12 @@ unsigned short int nondet_ushortint();
 
 Note that the body of the function is not defined. The name of the
 function itself is irrelevant (save for the prefix), but must be unique.
+The function must be declared with the return type that is wanted: like
+C89 and most C compilers, CBMC implicitly declares a function that is
+called without a declaration to return `int` (and warns that the
+function is not declared). For example, `double d = nondet_double();`
+without a declaration of `nondet_double` only yields `int` values
+converted to `double`.
 Also note that a nondeterministic choice is not to be confused with a
 probabilistic (or random) choice.
 

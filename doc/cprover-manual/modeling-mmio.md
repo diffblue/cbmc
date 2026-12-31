@@ -80,6 +80,8 @@ to model the reading or writing of an address at a fixed integer address. If the
 test harness provides implementations of these functions, CBMC will use these
 functions to model every read or write of memory. For example, defining
 ```C
+char nondet_char();
+
 char __CPROVER_mm_io_r(void *a, unsigned s) {
   if(a == 0x1000)
     return 2;
