@@ -1,4 +1,4 @@
-CORE no-new-smt
+CORE
 operators.c
 --no-signed-overflow-check
 ^EXIT=0$
