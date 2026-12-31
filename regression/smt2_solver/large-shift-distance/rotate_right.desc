@@ -1,0 +1,9 @@
+CORE
+rotate_right.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^unsat$
+--
+--
+As rotate.desc, for rotate_right.

@@ -175,6 +175,9 @@ protected:
     const symbol_exprt &function,
     const exprt::operandst &op);
 
+  /// Apply typecast to signedbv to given expression
+  exprt cast_bv_to_signed(const exprt &);
+
   /// Apply typecast to signedbv to expressions in vector
   exprt::operandst cast_bv_to_signed(const exprt::operandst &);
 

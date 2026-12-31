@@ -1,0 +1,16 @@
+CORE
+simplify-ashr.c
+--no-undefined-shift-check
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ ashr of -5 by 2\^32: SUCCESS$
+^\[main\.assertion\.2\] line \d+ ashr of -5 by 2\^63: SUCCESS$
+^\[main\.assertion\.3\] line \d+ ashr of 5 by 2\^63: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+Invariant check failed
+--
+Arithmetic right shifts of constants by distances of at least the width of
+the operand, which the simplifier folds to all sign bits. Distances of 2^32
+or more used to fail an invariant, and 2^63 did not terminate.

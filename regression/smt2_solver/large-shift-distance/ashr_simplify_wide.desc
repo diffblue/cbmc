@@ -1,0 +1,15 @@
+CORE
+ashr_simplify_wide.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^\(_ bv18446744073709551615 64\)$
+^\(_ bv68719476735 36\)$
+^\(_ bv0 64\)$
+--
+^\(error
+Invariant check failed
+--
+The simplifier folds arithmetic right shifts of constants by distances of
+2^32 or more, at least the width of the operand, to all sign bits: the
+distance 2^63 on 64 bits, 2^35 on 36 bits, and 2^32 on 64 bits.

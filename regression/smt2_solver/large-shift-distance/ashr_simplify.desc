@@ -1,0 +1,10 @@
+CORE
+ashr_simplify.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^\(_ bv255 8\)$
+--
+--
+The distance of bvashr stays unsigned: the simplifier folds the shift by 255
+of an 8-bit value.

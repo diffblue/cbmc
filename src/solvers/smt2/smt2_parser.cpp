@@ -313,25 +313,25 @@ exprt smt2_parsert::function_application(
   return function_application_exprt(function, op);
 }
 
+exprt smt2_parsert::cast_bv_to_signed(const exprt &expr)
+{
+  if(expr.type().id() == ID_signedbv) // no need to cast
+    return expr;
+
+  if(expr.type().id() != ID_unsignedbv)
+    throw error("expected unsigned bitvector");
+
+  const auto width = to_unsignedbv_type(expr.type()).get_width();
+  return typecast_exprt(expr, signedbv_typet(width));
+}
+
 exprt::operandst smt2_parsert::cast_bv_to_signed(const exprt::operandst &op)
 {
-  exprt::operandst result = op;
+  exprt::operandst result;
+  result.reserve(op.size());
 
-  for(auto &expr : result)
-  {
-    if(expr.type().id() == ID_signedbv) // no need to cast
-    {
-    }
-    else if(expr.type().id() != ID_unsignedbv)
-    {
-      throw error("expected unsigned bitvector");
-    }
-    else
-    {
-      const auto width = to_unsignedbv_type(expr.type()).get_width();
-      expr = typecast_exprt(expr, signedbv_typet(width));
-    }
-  }
+  for(const auto &expr : op)
+    result.push_back(cast_bv_to_signed(expr));
 
   return result;
 }
@@ -1238,8 +1238,15 @@ void smt2_parsert::setup_expressions()
     return if_exprt(binary_predicate(ID_equal, operands()), b1, b0);
   };
 
-  expressions["bvashr"] = [this] {
-    return cast_bv_to_unsigned(binary(ID_ashr, cast_bv_to_signed(operands())));
+  expressions["bvashr"] = [this]
+  {
+    const auto op = operands();
+    if(op.size() != 2)
+      throw error("bvashr takes two operands");
+    check_matching_operand_types(op);
+    // The distance is an unsigned number: only the shifted operand is cast
+    // to signed, as a negative distance has no meaning.
+    return cast_bv_to_unsigned(ashr_exprt{cast_bv_to_signed(op[0]), op[1]});
   };
 
   expressions["bvlshr"] = [this] { return binary(ID_lshr, operands()); };

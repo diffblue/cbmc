@@ -10,11 +10,13 @@ Author: Daniel Kroening
 /// Unit tests for boolbvt
 
 #include <util/arith_tools.h>
+#include <util/bitvector_expr.h>
 #include <util/bitvector_types.h>
 #include <util/byte_operators.h>
 #include <util/c_types.h>
 #include <util/config.h>
 #include <util/cout_message.h>
+#include <util/mathematical_types.h>
 #include <util/namespace.h>
 #include <util/std_expr.h>
 
@@ -108,6 +110,173 @@ SCENARIO("boolbvt floor_mod", "[core][solvers][flattening][boolbvt]")
       REQUIRE(holds(c(7), c(3), c(1)));
       REQUIRE(holds(c(250), c(7), c(5)));
       REQUIRE_FALSE(holds(c(7), c(3), c(2)));
+    }
+  }
+}
+
+SCENARIO(
+  "boolbvt shifts by a constant distance",
+  "[core][solvers][flattening][boolbvt]")
+{
+  console_message_handlert message_handler;
+  message_handler.set_verbosity(0);
+
+  // the flattening of assumption && a != b is unsatisfiable
+  auto equal_given =
+    [&](const exprt &assumption, const exprt &a, const exprt &b)
+  {
+    satcheckt satcheck(message_handler);
+    boolbvt boolbv(empty_namespace, satcheck, message_handler);
+    boolbv << assumption;
+    boolbv << notequal_exprt{a, b};
+    return boolbv() == decision_proceduret::resultt::D_UNSATISFIABLE;
+  };
+  auto equal = [&](const exprt &a, const exprt &b)
+  { return equal_given(true_exprt{}, a, b); };
+
+  const unsignedbv_typet u64{64};
+  const integer_typet integer;
+  const mp_integer two_to_31 = power(2, 31);
+
+  GIVEN("an 8-bit Verilog operand, which has two literals per bit")
+  {
+    const symbol_exprt x{"x", bitvector_typet{ID_verilog_unsignedbv, 8}};
+
+    THEN("a shift by 2^31 shifts out every bit, as a shift by 8 does")
+    {
+      REQUIRE(equal(
+        shl_exprt{x, from_integer(two_to_31, u64)},
+        shl_exprt{x, from_integer(8, u64)}));
+      REQUIRE(equal(
+        lshr_exprt{x, from_integer(two_to_31, u64)},
+        lshr_exprt{x, from_integer(8, u64)}));
+    }
+
+    THEN("a rotate takes the distance modulo the width of 8")
+    {
+      REQUIRE(equal(
+        shift_exprt{x, ID_rol, from_integer(two_to_31 + 1, integer)},
+        shift_exprt{x, ID_rol, from_integer(1, integer)}));
+      REQUIRE(equal(
+        shift_exprt{x, ID_ror, from_integer(two_to_31 + 3, integer)},
+        shift_exprt{x, ID_ror, from_integer(3, integer)}));
+      REQUIRE(
+        equal(shift_exprt{x, ID_rol, from_integer(two_to_31 + 8, integer)}, x));
+    }
+  }
+
+  GIVEN("a 32-bit operand and negative distances")
+  {
+    const unsignedbv_typet u32{32};
+    const signedbv_typet s32{32};
+    const symbol_exprt x{"x", u32};
+    const exprt width = from_integer(32, u64);
+
+    THEN(
+      "a bit-vector distance is read as its bit pattern, as the symbolic "
+      "path reads it")
+    {
+      const symbol_exprt n{"n", s32};
+      const equal_exprt n_is_minus_3{n, from_integer(-3, s32)};
+      for(const irep_idt &id : {ID_shl, ID_lshr, ID_ashr, ID_rol, ID_ror})
+      {
+        REQUIRE(equal_given(
+          n_is_minus_3,
+          shift_exprt{x, id, from_integer(-3, s32)},
+          shift_exprt{x, id, n}));
+      }
+      // 2^32 - 3 is at least the width
+      REQUIRE(equal(shl_exprt{x, from_integer(-3, s32)}, shl_exprt{x, width}));
+      REQUIRE(
+        equal(ashr_exprt{x, from_integer(-1, s32)}, ashr_exprt{x, width}));
+      // -5 as a 4-bit pattern is 11, less than the width
+      REQUIRE(equal(
+        shl_exprt{x, from_integer(-5, signedbv_typet{4})},
+        shl_exprt{x, from_integer(11, u64)}));
+      // 2^8 - 3 = 253 is 29 modulo 32
+      REQUIRE(equal(
+        shift_exprt{x, ID_rol, from_integer(-3, signedbv_typet{8})},
+        shift_exprt{x, ID_rol, from_integer(29, u64)}));
+      // 2^8 - 1 = 255 is 0 modulo 3
+      const symbol_exprt x3{"x3", unsignedbv_typet{3}};
+      REQUIRE(equal(
+        shift_exprt{x3, ID_rol, from_integer(-1, signedbv_typet{8})}, x3));
+    }
+
+    THEN("a negative integer distance shifts out every bit")
+    {
+      REQUIRE(
+        equal(shl_exprt{x, from_integer(-1, integer)}, shl_exprt{x, width}));
+      // -2^40 is 0 modulo 2^32: it must not become a shift by 0
+      REQUIRE(equal(
+        lshr_exprt{x, from_integer(-power(2, 40), integer)},
+        lshr_exprt{x, width}));
+      REQUIRE(
+        equal(ashr_exprt{x, from_integer(-3, integer)}, ashr_exprt{x, width}));
+    }
+
+    THEN("a rotate by a negative integer rotates by the remainder in 0 to 31")
+    {
+      REQUIRE(equal(
+        shift_exprt{x, ID_rol, from_integer(-1, integer)},
+        shift_exprt{x, ID_ror, from_integer(1, u64)}));
+      // -(2^31 + 1) is 31 modulo 32
+      REQUIRE(equal(
+        shift_exprt{x, ID_ror, from_integer(-(two_to_31 + 1), integer)},
+        shift_exprt{x, ID_rol, from_integer(1, u64)}));
+      // -1 is 2 modulo 3
+      const symbol_exprt x3{"x3", unsignedbv_typet{3}};
+      REQUIRE(equal(
+        shift_exprt{x3, ID_rol, from_integer(-1, integer)},
+        shift_exprt{x3, ID_rol, from_integer(2, u64)}));
+      // two literals per bit: -1 is 7 modulo 8
+      const symbol_exprt v{"v", bitvector_typet{ID_verilog_unsignedbv, 8}};
+      REQUIRE(equal(
+        shift_exprt{v, ID_rol, from_integer(-1, integer)},
+        shift_exprt{v, ID_rol, from_integer(7, u64)}));
+    }
+  }
+
+  GIVEN("an operand of width 0")
+  {
+    const symbol_exprt x{"x", unsignedbv_typet{0}};
+    satcheckt satcheck(message_handler);
+    boolbvt boolbv(empty_namespace, satcheck, message_handler);
+
+    THEN("shifts and rotates by a constant give no literals")
+    {
+      REQUIRE(boolbv.convert_bv(shl_exprt{x, from_integer(3, u64)}).empty());
+      REQUIRE(boolbv.convert_bv(shift_exprt{x, ID_rol, from_integer(3, u64)})
+                .empty());
+      REQUIRE(
+        boolbv.convert_bv(shift_exprt{x, ID_ror, from_integer(3, integer)})
+          .empty());
+    }
+  }
+}
+
+SCENARIO(
+  "boolbvt shifts by a symbolic integer distance",
+  "[core][solvers][flattening][boolbvt]")
+{
+  console_message_handlert message_handler;
+  message_handler.set_verbosity(0);
+
+  GIVEN("1 << n for a symbol n of type integer")
+  {
+    const unsignedbv_typet u8{8};
+    const symbol_exprt n{"n", integer_typet{}};
+
+    THEN("the result is not restricted to shifts and rotates by 0 and 1")
+    {
+      for(const irep_idt &id : {ID_shl, ID_rol})
+      {
+        satcheckt satcheck(message_handler);
+        boolbvt boolbv(empty_namespace, satcheck, message_handler);
+        boolbv << equal_exprt{
+          shift_exprt{from_integer(1, u8), id, n}, from_integer(4, u8)};
+        REQUIRE(boolbv() == decision_proceduret::resultt::D_SATISFIABLE);
+      }
     }
   }
 }

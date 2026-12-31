@@ -1,0 +1,9 @@
+CORE
+shl.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^unsat$
+--
+--
+A shift by a constant distance above INT_MAX shifts out all bits (#9351).

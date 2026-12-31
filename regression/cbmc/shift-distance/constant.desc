@@ -1,0 +1,16 @@
+CORE
+constant.c
+--no-standard-checks
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ shl by 2\^31: SUCCESS$
+^\[main\.assertion\.2\] line \d+ lshr by 2\^31: SUCCESS$
+^\[main\.assertion\.3\] line \d+ ashr by 2\^31: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Shifts of a 32-bit value x != 0 (and s < 0 for ashr) by the 64-bit constant
+distance 2^31: x << 2^31 == 0, x >> 2^31 == 0 (lshr), s >> 2^31 == -1
+(ashr). --no-standard-checks turns off the undefined-shift check, which these
+shifts fail.

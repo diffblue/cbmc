@@ -1,0 +1,1 @@
+(simplify (bvashr #x01))

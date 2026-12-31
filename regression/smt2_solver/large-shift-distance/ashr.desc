@@ -1,0 +1,10 @@
+CORE
+ashr.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^unsat$
+--
+--
+An arithmetic shift by a constant distance above INT_MAX fills with the sign
+bit.
