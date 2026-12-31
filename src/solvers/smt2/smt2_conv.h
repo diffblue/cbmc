@@ -10,12 +10,14 @@ Author: Daniel Kroening, kroening@kroening.com
 #ifndef CPROVER_SOLVERS_SMT2_SMT2_CONV_H
 #define CPROVER_SOLVERS_SMT2_SMT2_CONV_H
 
+#include <util/mp_arith.h>
 #include <util/pointer_expr.h>
 #include <util/std_expr.h>
 #include <util/threeval.h>
 
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <set>
 #include <sstream>
 
@@ -34,6 +36,7 @@ class floatbv_fma_exprt;
 class floatbv_typecast_exprt;
 class ieee_float_op_exprt;
 class floatbv_round_to_integral_exprt;
+class shift_exprt;
 class union_typet;
 class update_bit_exprt;
 class update_bits_exprt;
@@ -96,6 +99,38 @@ public:
     const std::string &smt_typename,
     const irep_idt &component_name);
 
+  /// The distance that SMT-LIB's bvshl, bvlshr or bvashr is given for a shift
+  /// by a constant distance (see shift_exprt). A negative bit-vector distance
+  /// is read as its bit pattern at the distance's width, a negative integer or
+  /// natural one counts as at least the operand's width. Shifting by at least
+  /// the operand's width gives the same result whatever the distance, so the
+  /// result is capped at that width.
+  /// \param distance: the value of the constant distance
+  /// \param distance_width: the width of a bit-vector distance; no value for
+  ///   an integer or natural distance
+  /// \param operand_width: the width of the shifted operand
+  /// \return a number from 0 to \p operand_width
+  static mp_integer constant_shift_distance(
+    const mp_integer &distance,
+    std::optional<std::size_t> distance_width,
+    std::size_t operand_width);
+
+  /// The index that SMT-LIB's rotate_left or rotate_right is given for a
+  /// rotate by a constant distance (see shift_exprt): the distance modulo the
+  /// operand's width, where a negative bit-vector distance is read as its bit
+  /// pattern at the distance's width, and a negative integer or natural one
+  /// gives its remainder from 0 to the width minus 1.
+  /// \param distance: the value of the constant distance
+  /// \param distance_width: the width of a bit-vector distance; no value for
+  ///   an integer or natural distance
+  /// \param operand_width: the width of the rotated operand
+  /// \return a number from 0 to \p operand_width minus 1; 0 if
+  ///   \p operand_width is 0
+  static mp_integer constant_rotate_distance(
+    const mp_integer &distance,
+    std::optional<std::size_t> distance_width,
+    std::size_t operand_width);
+
   void set_converter(irep_idt id, std::function<void(const exprt &)> converter)
   {
     converters[id] = std::move(converter);
@@ -155,6 +190,7 @@ protected:
   void
   convert_floatbv_round_to_integral(const floatbv_round_to_integral_exprt &);
   void convert_mod(const mod_exprt &expr);
+  void convert_shift(const shift_exprt &shift_expr);
   void convert_euclidean_mod(const euclidean_mod_exprt &expr);
   void convert_floor_mod(const floor_mod_exprt &expr);
   void convert_index(const index_exprt &expr);

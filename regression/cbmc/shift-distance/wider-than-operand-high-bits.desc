@@ -1,0 +1,14 @@
+CORE smt-backend broken-cprover-smt-backend
+wider-than-operand.c
+-DHIGH_BITS --no-undefined-shift-check
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Shifts of 32-bit values by a 64-bit distance of 2^32 or more shift out every
+bit (or leave only sign bits). The SMT2 back end used to truncate the distance
+to 32 bits. The SAT back end, which --cprover-smt2 also uses, ignores distance
+bits at index 32 and above on hosts whose std::size_t has 32 bits, until #9751
+is merged (bv_utilst::shift); the tags keep this test away from it until then.

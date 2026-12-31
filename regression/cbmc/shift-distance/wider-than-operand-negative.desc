@@ -1,0 +1,22 @@
+CORE smt-backend broken-cprover-smt-backend
+wider-than-operand.c
+-DNEGATIVE --no-undefined-shift-check
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ lshr by -2\^32: SUCCESS$
+^\[main\.assertion\.2\] line \d+ lshr by a symbolic -2\^32: SUCCESS$
+^\[main\.assertion\.3\] line \d+ shl by -2\^32: SUCCESS$
+^\[main\.assertion\.4\] line \d+ shl by a symbolic -2\^32: SUCCESS$
+^\[main\.assertion\.5\] line \d+ ashr by -2\^32: SUCCESS$
+^\[main\.assertion\.6\] line \d+ ashr by a symbolic -2\^32: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Shifts of 32-bit values by the 64-bit distance -2^32, as a constant and as a
+symbol: the distance is read as its bit pattern, 2^64 - 2^32, which is at
+least the width, although its low 32 bits are 0. smt-backend: the SAT back end
+keeps the operand for a negative constant distance until #9750 is merged.
+broken-cprover-smt-backend: the SAT back end, which --cprover-smt2 also uses,
+ignores distance bits at index 32 and above on hosts whose std::size_t has 32
+bits, until #9751 is merged (bv_utilst::shift).

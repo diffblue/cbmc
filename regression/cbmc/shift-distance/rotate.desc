@@ -1,0 +1,16 @@
+CORE smt-backend no-new-smt
+rotate.c
+
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ rol by 2\^64 - 1: SUCCESS$
+^\[main\.assertion\.2\] line \d+ ror by 2\^32 \+ 1: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Rotates of a 64-bit value by constant distances of 2^32 and more: the
+distance is taken modulo the width, so rol by 2^64 - 1 is ror by 1, and ror by
+2^32 + 1 is ror by 1. smt-backend: the SAT back end treats constant distances
+above INT_MAX as 0 until #9750 is merged. no-new-smt: the incremental SMT2 back
+end does not support rotates.

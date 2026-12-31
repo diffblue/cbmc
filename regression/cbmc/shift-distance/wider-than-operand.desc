@@ -1,0 +1,13 @@
+CORE
+wider-than-operand.c
+--no-undefined-shift-check
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Shifts of 32-bit values by a 64-bit distance below 2^32, through every back
+end: the operand is extended (sign-extended for an arithmetic right shift) to
+the width of the distance. wider-than-operand-high-bits.desc covers distances
+of 2^32 and more.

@@ -19,6 +19,7 @@
 
 #include <solvers/smt2/smt2_conv.h>
 #include <solvers/smt2/smt2_dec.h>
+#include <testing-utils/invariant.h>
 #include <testing-utils/use_catch.h>
 
 #include <regex>
@@ -263,6 +264,339 @@ TEST_CASE(
       "((_ zero_extend 8) ua) ((_ zero_extend 8) ub)))) "
       "(mk-struct.0 ((_ extract 7 0) prod) "
       "(bvuge prod (_ bv256 16))))) (_ bv0 8))))");
+  }
+}
+
+TEST_CASE("smt2_convt shift distance width handling", "[core][solvers][smt2]")
+{
+  // SMT-LIB bvshl/bvlshr/bvashr require the shift distance to have the same
+  // width as the shifted operand. smt2_convt must bring the distance to that
+  // width soundly.
+  const unsignedbv_typet u8{8};
+  const unsignedbv_typet u16{16};
+  const signedbv_typet s8{8};
+  const symbol_exprt x8{"x", u8};
+  const symbol_exprt y8{"y", u8};
+  const symbol_exprt d8{"d8", u8};
+  const symbol_exprt d16{"d16", u16};
+  const symbol_exprt sx8{"sx", s8};
+
+  SECTION("equal widths: distance passed through")
+  {
+    REQUIRE(
+      get_assert(equal_exprt{lshr_exprt{x8, d8}, y8}) ==
+      "(assert (= (bvlshr x d8) y))");
+  }
+
+  SECTION("distance narrower than operand: zero-extend the distance")
+  {
+    const unsignedbv_typet u4{4};
+    const symbol_exprt d4{"d4", u4};
+    REQUIRE(
+      get_assert(equal_exprt{lshr_exprt{x8, d4}, y8}) ==
+      "(assert (= (bvlshr x ((_ zero_extend 4) d4)) y))");
+  }
+
+  SECTION("distance wider than operand (lshr): shift in wider width")
+  {
+    // Must NOT truncate the 16-bit distance to 8 bits; instead zero-extend
+    // the operand to 16 bits, shift, and extract the low 8 bits.
+    REQUIRE(
+      get_assert(equal_exprt{lshr_exprt{x8, d16}, y8}) ==
+      "(assert (= ((_ extract 7 0) (bvlshr ((_ zero_extend 8) x) d16)) y))");
+  }
+
+  SECTION("distance wider than operand (shl): shift in wider width")
+  {
+    REQUIRE(
+      get_assert(equal_exprt{shl_exprt{x8, d16}, y8}) ==
+      "(assert (= ((_ extract 7 0) (bvshl ((_ zero_extend 8) x) d16)) y))");
+  }
+
+  SECTION("distance wider than operand (ashr): sign-extend the operand")
+  {
+    REQUIRE(
+      get_assert(equal_exprt{ashr_exprt{sx8, d16}, sx8}) ==
+      "(assert (= ((_ extract 7 0) (bvashr ((_ sign_extend 8) sx) d16)) sx))");
+  }
+
+  SECTION("the shift, not the operand's type, decides how to extend")
+  {
+    REQUIRE(
+      get_assert(equal_exprt{lshr_exprt{sx8, d16}, sx8}) ==
+      "(assert (= ((_ extract 7 0) (bvlshr ((_ zero_extend 8) sx) d16)) sx))");
+    REQUIRE(
+      get_assert(equal_exprt{ashr_exprt{x8, d16}, y8}) ==
+      "(assert (= ((_ extract 7 0) (bvashr ((_ sign_extend 8) x) d16)) y))");
+  }
+
+  SECTION("a bv operand is shifted like an unsigned one")
+  {
+    const symbol_exprt b8{"b", bv_typet{8}};
+    REQUIRE(
+      get_assert(equal_exprt{lshr_exprt{b8, d16}, b8}) ==
+      "(assert (= ((_ extract 7 0) (bvlshr ((_ zero_extend 8) b) d16)) b))");
+    REQUIRE(
+      get_assert(equal_exprt{ashr_exprt{b8, d16}, b8}) ==
+      "(assert (= ((_ extract 7 0) (bvashr ((_ sign_extend 8) b) d16)) b))");
+  }
+
+  SECTION("a signed distance is read as an unsigned number")
+  {
+    const symbol_exprt sd4{"sd4", signedbv_typet{4}};
+    const symbol_exprt sd16{"sd16", signedbv_typet{16}};
+    REQUIRE(
+      get_assert(equal_exprt{shl_exprt{x8, sd4}, y8}) ==
+      "(assert (= (bvshl x ((_ zero_extend 4) sd4)) y))");
+    REQUIRE(
+      get_assert(equal_exprt{shl_exprt{x8, sd16}, y8}) ==
+      "(assert (= ((_ extract 7 0) (bvshl ((_ zero_extend 8) x) sd16)) y))");
+  }
+}
+
+TEST_CASE("smt2_convt shift by a constant distance", "[core][solvers][smt2]")
+{
+  // A constant distance of at least the operand's width is replaced by that
+  // width, and the shift is done at the operand's width.
+  const unsignedbv_typet u8{8};
+  const symbol_exprt x8{"x", u8};
+  const symbol_exprt y8{"y", u8};
+
+  SECTION("integer distances")
+  {
+    REQUIRE(
+      get_assert(
+        equal_exprt{lshr_exprt{x8, from_integer(3, integer_typet{})}, y8}) ==
+      "(assert (= (bvlshr x (_ bv3 8)) y))");
+    // 256 must not wrap around to a shift by 0
+    REQUIRE(
+      get_assert(
+        equal_exprt{lshr_exprt{x8, from_integer(256, integer_typet{})}, y8}) ==
+      "(assert (= (bvlshr x (_ bv8 8)) y))");
+    REQUIRE(
+      get_assert(equal_exprt{
+        shl_exprt{x8, from_integer(4294967296, natural_typet{})}, y8}) ==
+      "(assert (= (bvshl x (_ bv8 8)) y))");
+  }
+
+  SECTION("bit-vector distances keep the width of the operand")
+  {
+    const unsignedbv_typet u64{64};
+    REQUIRE(
+      get_assert(equal_exprt{shl_exprt{x8, from_integer(3, u64)}, y8}) ==
+      "(assert (= (bvshl x (_ bv3 8)) y))");
+    REQUIRE(
+      get_assert(equal_exprt{ashr_exprt{x8, from_integer(300, u64)}, y8}) ==
+      "(assert (= (bvashr x (_ bv8 8)) y))");
+    const unsignedbv_typet u4{4};
+    REQUIRE(
+      get_assert(equal_exprt{shl_exprt{x8, from_integer(7, u4)}, y8}) ==
+      "(assert (= (bvshl x (_ bv7 8)) y))");
+  }
+
+  SECTION("negative constant distances")
+  {
+    // a bit-vector distance is read as its bit pattern, a negative integer
+    // counts as at least the width (see shift_exprt)
+    const unsignedbv_typet u16{16};
+    const symbol_exprt x16{"x", u16};
+    const symbol_exprt y16{"y", u16};
+    // -5 as a 4-bit pattern is 11
+    REQUIRE(
+      get_assert(equal_exprt{
+        shl_exprt{x16, from_integer(-5, signedbv_typet{4})}, y16}) ==
+      "(assert (= (bvshl x (_ bv11 16)) y))");
+    // the integer -3 shifts out every bit
+    REQUIRE(
+      get_assert(
+        equal_exprt{shl_exprt{x8, from_integer(-3, integer_typet{})}, y8}) ==
+      "(assert (= (bvshl x (_ bv8 8)) y))");
+    // so does the integer -256, whose low 8 bits alone would be a shift by 0
+    REQUIRE(
+      get_assert(
+        equal_exprt{lshr_exprt{x8, from_integer(-256, integer_typet{})}, y8}) ==
+      "(assert (= (bvlshr x (_ bv8 8)) y))");
+    // -256 as a 16-bit pattern is 65280, which is capped at 8; its low 8 bits
+    // alone would be a shift by 0
+    REQUIRE(
+      get_assert(equal_exprt{
+        shl_exprt{x8, from_integer(-256, signedbv_typet{16})}, y8}) ==
+      "(assert (= (bvshl x (_ bv8 8)) y))");
+  }
+}
+
+TEST_CASE(
+  "smt2_convt shift by a symbolic integer distance",
+  "[core][solvers][smt2]")
+{
+  // A negative distance counts as at least the width, as does a distance of
+  // at least the width; both shift by the width (see shift_exprt).
+  const unsignedbv_typet u8{8};
+  const symbol_exprt x8{"x", u8};
+  const symbol_exprt y8{"y", u8};
+
+  SECTION("an integer distance")
+  {
+    REQUIRE(
+      get_assert(
+        equal_exprt{shl_exprt{x8, symbol_exprt{"d", integer_typet{}}}, y8}) ==
+      "(assert (= (let ((?sd d)) (bvshl x ((_ int2bv 8) "
+      "(ite (and (<= 0 ?sd) (< ?sd 8)) ?sd 8)))) y))");
+  }
+
+  SECTION("a natural distance, and ashr")
+  {
+    REQUIRE(
+      get_assert(
+        equal_exprt{ashr_exprt{x8, symbol_exprt{"d", natural_typet{}}}, y8}) ==
+      "(assert (= (let ((?sd d)) (bvashr x ((_ int2bv 8) "
+      "(ite (and (<= 0 ?sd) (< ?sd 8)) ?sd 8)))) y))");
+  }
+}
+
+TEST_CASE("smt2_convt::constant_shift_distance", "[core][solvers][smt2]")
+{
+  const std::optional<std::size_t> unbounded;
+
+  SECTION("distances below the operand's width are kept")
+  {
+    REQUIRE(smt2_convt::constant_shift_distance(0, 64, 8) == 0);
+    REQUIRE(smt2_convt::constant_shift_distance(3, 64, 8) == 3);
+    REQUIRE(smt2_convt::constant_shift_distance(7, 4, 8) == 7);
+    REQUIRE(smt2_convt::constant_shift_distance(3, unbounded, 8) == 3);
+  }
+
+  SECTION("distances of at least the operand's width are capped")
+  {
+    REQUIRE(smt2_convt::constant_shift_distance(8, 64, 8) == 8);
+    REQUIRE(smt2_convt::constant_shift_distance(300, 64, 8) == 8);
+    REQUIRE(smt2_convt::constant_shift_distance(power(2, 32), 64, 32) == 32);
+    REQUIRE(
+      smt2_convt::constant_shift_distance(power(2, 64) + 1, unbounded, 8) == 8);
+  }
+
+  SECTION("a negative bit-vector distance is read as its bit pattern")
+  {
+    // -5 as a 4-bit pattern is 11
+    REQUIRE(smt2_convt::constant_shift_distance(-5, 4, 16) == 11);
+    // -256 as a 16-bit pattern is 65280, which is capped at 8
+    REQUIRE(smt2_convt::constant_shift_distance(-256, 16, 8) == 8);
+  }
+
+  SECTION("a negative integer distance counts as at least the width")
+  {
+    REQUIRE(smt2_convt::constant_shift_distance(-3, unbounded, 8) == 8);
+    REQUIRE(smt2_convt::constant_shift_distance(-256, unbounded, 8) == 8);
+    REQUIRE(
+      smt2_convt::constant_shift_distance(-power(2, 32), unbounded, 32) == 32);
+  }
+}
+
+TEST_CASE("smt2_convt rotate by a constant distance", "[core][solvers][smt2]")
+{
+  // The index is the distance modulo the width (see shift_exprt).
+  const unsignedbv_typet u8{8};
+  const unsignedbv_typet u64{64};
+  const integer_typet integer;
+  const symbol_exprt x8{"x", u8};
+  const symbol_exprt y8{"y", u8};
+
+  SECTION("distances of at least the width")
+  {
+    REQUIRE(
+      get_assert(equal_exprt{
+        shift_exprt{x8, ID_rol, from_integer(power(2, 32) + 1, u64)}, y8}) ==
+      "(assert (= ((_ rotate_left 1) x) y))");
+    REQUIRE(
+      get_assert(equal_exprt{
+        shift_exprt{x8, ID_ror, from_integer(power(2, 65) + 3, integer)},
+        y8}) == "(assert (= ((_ rotate_right 3) x) y))");
+  }
+
+  SECTION("negative distances")
+  {
+    // -3 as an 8-bit pattern is 253, which is 5 modulo 8
+    REQUIRE(
+      get_assert(equal_exprt{
+        shift_exprt{x8, ID_ror, from_integer(-3, signedbv_typet{8})}, y8}) ==
+      "(assert (= ((_ rotate_right 5) x) y))");
+    // the integer -1 is 7 modulo 8
+    REQUIRE(
+      get_assert(
+        equal_exprt{shift_exprt{x8, ID_rol, from_integer(-1, integer)}, y8}) ==
+      "(assert (= ((_ rotate_left 7) x) y))");
+  }
+}
+
+TEST_CASE("smt2_convt::constant_rotate_distance", "[core][solvers][smt2]")
+{
+  const std::optional<std::size_t> unbounded;
+
+  SECTION("the distance modulo the width")
+  {
+    REQUIRE(smt2_convt::constant_rotate_distance(3, 64, 8) == 3);
+    REQUIRE(smt2_convt::constant_rotate_distance(8, 64, 8) == 0);
+    REQUIRE(
+      smt2_convt::constant_rotate_distance(power(2, 64) - 1, 64, 64) == 63);
+    REQUIRE(
+      smt2_convt::constant_rotate_distance(power(2, 65), unbounded, 7) == 4);
+  }
+
+  SECTION("a negative bit-vector distance is read as its bit pattern")
+  {
+    // 2^8 - 1 = 255 is 0 modulo 3
+    REQUIRE(smt2_convt::constant_rotate_distance(-1, 8, 3) == 0);
+    // 2^32 - 3 is 29 modulo 32
+    REQUIRE(smt2_convt::constant_rotate_distance(-3, 32, 32) == 29);
+  }
+
+  SECTION("a negative integer distance gives its remainder")
+  {
+    REQUIRE(smt2_convt::constant_rotate_distance(-1, unbounded, 3) == 2);
+    REQUIRE(smt2_convt::constant_rotate_distance(-1, unbounded, 8) == 7);
+    REQUIRE(
+      smt2_convt::constant_rotate_distance(-power(2, 32), unbounded, 3) == 2);
+  }
+
+  SECTION("an operand of width 0")
+  {
+    REQUIRE(smt2_convt::constant_rotate_distance(5, unbounded, 0) == 0);
+  }
+}
+
+TEST_CASE("smt2_convt unsupported shifts", "[core][solvers][smt2]")
+{
+  const cbmc_invariants_should_throwt invariants_throw;
+
+  const unsignedbv_typet u8{8};
+  const symbol_exprt x8{"x", u8};
+
+  SECTION("an operand that is not a bit-vector")
+  {
+    const symbol_exprt f{"f", ieee_float_spect::single_precision().to_type()};
+    REQUIRE_THROWS_MATCHES(
+      get_assert(equal_exprt{shl_exprt{f, symbol_exprt{"d", u8}}, f}),
+      invariant_failedt,
+      invariant_failure_containing("unsupported type for shl: floatbv"));
+  }
+
+  SECTION("a result that is wider than the operand")
+  {
+    shl_exprt shl{x8, symbol_exprt{"d", u8}};
+    shl.type() = unsignedbv_typet{16};
+    REQUIRE_THROWS_MATCHES(
+      get_assert(equal_exprt{shl, symbol_exprt{"y", shl.type()}}),
+      invariant_failedt,
+      invariant_failure_containing("unsupported result width for shl"));
+  }
+
+  SECTION("a distance that is not a bit-vector or an integer")
+  {
+    REQUIRE_THROWS_MATCHES(
+      get_assert(
+        equal_exprt{shl_exprt{x8, symbol_exprt{"d", real_typet{}}}, x8}),
+      invariant_failedt,
+      invariant_failure_containing("unsupported distance type for shl: real"));
   }
 }
 

@@ -1,0 +1,21 @@
+CORE smt-backend broken-cprover-smt-backend no-new-smt
+integer.c
+-DSYMBOLIC --no-standard-checks
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ shl by the integer -2\^32: SUCCESS$
+^\[main\.assertion\.2\] line \d+ lshr by the integer -2\^32 \+ 1: SUCCESS$
+^\[main\.assertion\.3\] line \d+ ashr by the integer -1: SUCCESS$
+^\[main\.assertion\.4\] line \d+ shl by the integer 2\^32: SUCCESS$
+^\[main\.assertion\.5\] line \d+ shl by the integer 3: SUCCESS$
+^\[main\.assertion\.6\] line \d+ 1 << n is 0 exactly when n < 0 or n >= 32: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+Invariant check failed
+--
+Shifts of 32-bit values by symbolic distances of type integer, with the values
+of integer.desc: they give the same results as the constants, and 1 << n is 0
+exactly when n is negative or at least the width. smt-backend: the SAT back end
+has no unbounded integers. broken-cprover-smt-backend: smt2_solver has no
+integers. no-new-smt: the incremental SMT2 back end has no integers.
