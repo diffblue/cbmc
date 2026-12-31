@@ -10,7 +10,10 @@ Author: Daniel Kroening, kroening@kroening.com
 #define CPROVER_UTIL_UNICODE_H
 
 #include <algorithm>
+#include <cstddef>
+#include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 // we follow the ideas suggested at
@@ -60,6 +63,17 @@ char16_t codepoint_hex_to_utf16_native_endian(const std::string &hex);
 ///   (e.g.\ "0041" for \\u0041)
 /// \return UTF-8 encoding of the codepoint
 std::string codepoint_hex_to_utf8(const std::string &hex);
+
+/// Decode the UTF-8 encoding of one code point. Only the well-formed byte
+/// sequences of the Unicode Standard (table 3-7) are accepted: the shortest
+/// encoding of a code point that is at most U+10FFFF and is not a surrogate.
+/// \param s: a string
+/// \param pos: position in \p s of the first byte of the encoding
+/// \return the code point and the number of bytes of its encoding, or an
+///   empty optional if the bytes of \p s from \p pos on do not start with a
+///   well-formed UTF-8 byte sequence
+std::optional<std::pair<char32_t, std::size_t>>
+decode_utf8(const std::string &s, std::size_t pos);
 
 template <typename It>
 std::vector<const char *> to_c_str_array(It b, It e)

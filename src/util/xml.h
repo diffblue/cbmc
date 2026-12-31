@@ -125,9 +125,9 @@ public:
 
   /// Determine whether \p s does not contain any characters that cannot be
   /// escaped in XML 1.0. See https://www.w3.org/TR/xml/#charsets for details.
-  /// \param s: string to verify
-  /// \return True if, and only if, all characters in \p s are taken from the
-  ///   charset permitted in XML 1.0.
+  /// \param s: string to verify, which XML output declares to be UTF-8
+  /// \return True if, and only if, \p s is well-formed UTF-8 and all
+  ///   characters in \p s are taken from the charset permitted in XML 1.0.
   static bool is_printable_xml(const std::string &s);
 
 protected:

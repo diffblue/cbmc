@@ -385,3 +385,62 @@ std::string codepoint_hex_to_utf8(const std::string &hex)
 {
   return utf16_native_endian_to_utf8(codepoint_hex_to_utf16_native_endian(hex));
 }
+
+std::optional<std::pair<char32_t, std::size_t>>
+decode_utf8(const std::string &s, std::size_t pos)
+{
+  PRECONDITION(pos < s.size());
+
+  const unsigned char lead = static_cast<unsigned char>(s[pos]);
+  if(lead <= 0x7f)
+    return {{lead, 1}};
+
+  std::size_t length;
+  char32_t code_point;
+  char32_t minimum;
+  if(lead >= 0xc2 && lead <= 0xdf)
+  {
+    length = 2;
+    code_point = lead & 0x1fu;
+    minimum = 0x80;
+  }
+  else if(lead >= 0xe0 && lead <= 0xef)
+  {
+    length = 3;
+    code_point = lead & 0x0fu;
+    minimum = 0x800;
+  }
+  else if(lead >= 0xf0 && lead <= 0xf4)
+  {
+    length = 4;
+    code_point = lead & 0x07u;
+    minimum = 0x10000;
+  }
+  else
+  {
+    // a continuation byte, a lead byte that only starts overlong encodings
+    // (0xc0, 0xc1), or one that only starts encodings beyond U+10FFFF
+    return {};
+  }
+
+  if(s.size() - pos < length)
+    return {};
+
+  for(std::size_t i = 1; i < length; ++i)
+  {
+    const unsigned char continuation = static_cast<unsigned char>(s[pos + i]);
+    if((continuation & 0xc0u) != 0x80u)
+      return {};
+    code_point = (code_point << 6) | (continuation & 0x3fu);
+  }
+
+  // overlong encodings, surrogates and code points beyond U+10FFFF
+  if(
+    code_point < minimum || code_point > 0x10ffff ||
+    (code_point >= 0xd800 && code_point <= 0xdfff))
+  {
+    return {};
+  }
+
+  return {{code_point, length}};
+}
