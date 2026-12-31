@@ -8,6 +8,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "java_bytecode_parse_tree.h"
 
+#include <util/arith_tools.h>
 #include <util/namespace.h>
 #include <util/symbol_table.h>
 
@@ -24,7 +25,8 @@ namespace
 /// parsed, and expr2java looks up a struct tag to write its tag name. This
 /// writes a reference to a class, and the struct tag of a class, as the name
 /// of the class, and a Java array as its element type followed by `[]`,
-/// without any lookup.
+/// without any lookup. It writes the unsigned numbers in operands of
+/// instructions as numbers.
 class parse_tree_expr2javat : public expr2javat
 {
 public:
@@ -37,6 +39,9 @@ protected:
     const typet &src,
     const c_qualifierst &qualifiers,
     const std::string &declarator) override;
+
+  std::string
+  convert_constant(const constant_exprt &src, unsigned &precedence) override;
 };
 } // namespace
 
@@ -64,6 +69,22 @@ std::string parse_tree_expr2javat::convert_rec(
     return convert(java_array_element_type(tag)) + "[]" + d;
 
   return id2string(strip_java_namespace_prefix(tag.get_identifier())) + d;
+}
+
+std::string parse_tree_expr2javat::convert_constant(
+  const constant_exprt &src,
+  unsigned &precedence)
+{
+  // The parser gives branch targets, indices of local variables, and the
+  // counts and dimensions in some instructions unsigned bit-vector types.
+  // expr2java writes constants of type unsignedbv_typet{16}, which is
+  // java_char_type(), and of type unsignedbv_typet{8}, which is char_type()
+  // where char is unsigned, as character literals. There are no constants of
+  // type char in a parse tree: the constant pool stores them as int.
+  if(src.type().id() == ID_unsignedbv)
+    return integer2string(numeric_cast_v<mp_integer>(src));
+
+  return expr2javat::convert_constant(src, precedence);
 }
 
 /// Write an expression of a parse tree, see \ref parse_tree_expr2javat.

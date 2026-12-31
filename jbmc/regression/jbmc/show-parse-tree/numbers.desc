@@ -1,0 +1,16 @@
+CORE
+Numbers
+--main-class Numbers -cp target/classes --show-parse-tree
+^EXIT=0$
+^SIGNAL=0$
+^    2: if_icmple 8$
+^    0: iinc 0, \(short\)200$
+^    0: iload 10$
+--
+'
+--
+Branch targets and indices of local variables are shown as numbers. The
+parser gives them unsigned types, one of which is the type of Java's char
+(and, where char is unsigned, another one is the type of C's char), so
+expr2java used to show them as character literals, such as if_icmple '\b' and
+iinc '\u0000', (short)200.

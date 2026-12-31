@@ -72,6 +72,35 @@ SCENARIO(
     }
   }
 
+  GIVEN("Instructions with unsigned numbers as operands")
+  {
+    java_bytecode_parse_treet::methodt method;
+    method.name = "m";
+    method.descriptor = "()V";
+    // As the parser creates them for a branch target, a local variable index
+    // and the index of a wide instruction.
+    add_instruction(method, BC_goto, from_integer(65, unsignedbv_typet{16}));
+    add_instruction(method, BC_iload, from_integer(10, unsignedbv_typet{8}));
+    add_instruction(method, BC_iload, from_integer(0, unsignedbv_typet{16}));
+
+    THEN("They are shown as numbers")
+    {
+      std::ostringstream out;
+      method.output(out);
+      REQUIRE(
+        out.str() ==
+        "  m : ()V\n"
+        "  {\n"
+        "    0: goto 65\n"
+        "    1: iload 10\n"
+        "    2: iload 0\n"
+        "  }\n"
+        "\n"
+        "  Locals:\n"
+        "\n");
+    }
+  }
+
   GIVEN("Annotations")
   {
     java_bytecode_parse_treet::annotationt marker;
