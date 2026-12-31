@@ -105,6 +105,13 @@ ExcludedTests = list(map(lambda s: os.path.join(test_base_dir, s[0], s[1]), [
     ['real-irrational1', 'test.desc']
 ]))
 
+# The formula of this test nests about 260 levels deep, and the Visual Studio
+# builds of cbmc presumably run out of stack (1 MiB by default on Windows) in
+# the recursion of smt2_convt::convert_expr while converting it
+if sys.platform == 'win32':
+    ExcludedTests.append(
+        os.path.join(test_base_dir, 'Float-wide-exponent', 'z3.desc'))
+
 # TODO maybe consider looking them up on PATH, but direct paths are
 #      harder to get wrong
 if len(sys.argv) != 3:

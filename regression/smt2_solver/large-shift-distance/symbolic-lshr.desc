@@ -1,0 +1,13 @@
+CORE
+symbolic-lshr.smt2
+
+^unsat$
+^EXIT=0$
+^SIGNAL=0$
+--
+^sat$
+^\(error
+--
+A shift by a symbolic distance whose only set bit is bit 64 shifts out
+all bits. The two bounds keep the distance symbolic, so that the barrel
+shifter in bv_utilst::shift converts it.

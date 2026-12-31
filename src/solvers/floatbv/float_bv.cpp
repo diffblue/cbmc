@@ -14,6 +14,8 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/floatbv_expr.h>
 #include <util/std_expr.h>
 
+#include <solvers/flattening/bv_utils.h>
+
 #include "float_utils.h"
 
 #include <algorithm>
@@ -1823,7 +1825,7 @@ exprt float_bvt::sticky_right_shift(
   const exprt &dist,
   exprt &sticky)
 {
-  std::size_t d=1, width=to_unsignedbv_type(op.type()).get_width();
+  std::size_t width=to_unsignedbv_type(op.type()).get_width();
   exprt result=op;
   sticky=false_exprt();
 
@@ -1831,11 +1833,13 @@ exprt float_bvt::sticky_right_shift(
 
   for(std::size_t stage=0; stage<dist_width; stage++)
   {
+    const std::size_t d = bv_utilst::shift_stage_distance(
+      bv_utilst::shiftt::SHIFT_LRIGHT, stage, width);
     const lshr_exprt tmp(result, d);
 
     exprt lost_bits;
 
-    if(d<=width)
+    if(d < width)
       lost_bits = extractbits_exprt(result, 0, unsignedbv_typet(d));
     else
       lost_bits=result;
@@ -1850,8 +1854,6 @@ exprt float_bvt::sticky_right_shift(
         sticky);
 
     result=if_exprt(dist_bit, tmp, result);
-
-    d=d<<1;
   }
 
   return result;
