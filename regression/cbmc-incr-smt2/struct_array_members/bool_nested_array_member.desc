@@ -1,0 +1,20 @@
+KNOWNBUG
+bool_nested_array_member.c
+--trace --no-bounds-check
+Passing problem to incremental SMT2 solving
+^\[main\.assertion\.1\] line \d+ fail: FAILURE$
+^\s*s=\{ \.b=\{ \{ [A-Z]+, [A-Z]+ \}, \{ [A-Z]+, [A-Z]+ \} \} \}
+^\s*s\.b\[1l{0,2}\]\[0l{0,2}\]=TRUE\s
+^EXIT=10$
+^SIGNAL=0$
+--
+Unrecognised SMT term
+Invalid SMT response
+--
+As nested_array_member.desc, with __CPROVER_bool elements: building the trace
+fails with "Unrecognised SMT term" (z3 and cvc5), as the solver answers
+(get-value (array_2)) with an array value whose elements are arrays of Bool,
+while get() expects the 4-bit bit vector that encodes struct S.
+--no-bounds-check avoids a failed precondition of from_integer in the bounds
+check of an index into an array of __CPROVER_bool arrays, which happens with
+all back ends.
