@@ -9,6 +9,13 @@ env:
   default_solver: "minisat2"
   default_include_dir: "src/libcprover-cpp/"
 
+# Cancel the runs of a pull request that a newer push to it supersedes.
+# Any other run gets a group of its own, so it never waits and is never
+# cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 # This workflow tests the Rust API on Linux; check-macos-26-cmake-clang in
 # pull-request-checks.yaml tests it on macOS, reusing that job's build. Both
 # use CMake, as we only support building the Rust API with CMake (due to

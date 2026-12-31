@@ -10,6 +10,13 @@ env:
   linux-vcpus: 4
   windows-vcpus: 4
 
+# Cancel the runs of a pull request that a newer push to it supersedes.
+# Any other run gets a group of its own, so it never waits and is never
+# cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   # This job takes approximately 15 to 40 minutes
   check-ubuntu-24_04-make-gcc:
