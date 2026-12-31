@@ -3,7 +3,9 @@
 #include <util/arith_tools.h>
 #include <util/bitvector_types.h>
 #include <util/c_types.h>
+#include <util/config.h>
 #include <util/namespace.h>
+#include <util/pointer_expr.h>
 #include <util/std_expr.h>
 #include <util/std_types.h>
 #include <util/symbol_table.h>
@@ -204,5 +206,103 @@ TEST_CASE(
       construct_value_expr_from_smt(*input_term, *input_type, ns),
       invariant_failedt,
       invariant_failure_containing(invariant_reason));
+  }
+}
+
+TEST_CASE(
+  "Annotated pointer constants from smt values",
+  "[core][smt2_incremental]")
+{
+  config.ansi_c.mode = configt::ansi_ct::flavourt::GCC;
+  config.ansi_c.set_arch_spec_x86_64();
+  // object identifier in the upper object_bits bits, offset in the others
+  const std::size_t pointer_width = 64;
+  const std::size_t offset_bits =
+    pointer_width - config.bv_encoding.object_bits;
+  const auto encode = [offset_bits](std::size_t object, std::size_t offset)
+  { return power2(offset_bits) * object + offset; };
+
+  const signedbv_typet int_type{32};
+  const pointer_typet int_pointer{int_type, pointer_width};
+  const symbol_exprt variable{"variable", int_type};
+  const array_typet array_type{int_type, from_integer(4, size_type())};
+  const symbol_exprt array{"array", array_type};
+  const smt_object_lookupt lookup =
+    [&variable, &array](std::size_t object) -> const exprt *
+  {
+    if(object == 2)
+      return &variable;
+    if(object == 3)
+      return &array;
+    return nullptr;
+  };
+
+  symbol_tablet symbol_table;
+  const namespacet ns{symbol_table};
+  const auto construct = [&](const mp_integer &value)
+  {
+    const exprt result = construct_value_expr_from_smt(
+      smt_bit_vector_constant_termt{value, pointer_width},
+      int_pointer,
+      ns,
+      lookup);
+    REQUIRE(can_cast_expr<annotated_pointer_constant_exprt>(result));
+    const auto &annotated = to_annotated_pointer_constant_expr(result);
+    // the value that traces show in parentheses
+    CHECK(annotated.get_value() == integer2bvrep(value, pointer_width));
+    return annotated.symbolic_pointer();
+  };
+
+  SECTION("NULL is not annotated")
+  {
+    REQUIRE(
+      construct_value_expr_from_smt(
+        smt_bit_vector_constant_termt{0, pointer_width},
+        int_pointer,
+        ns,
+        lookup) == null_pointer_exprt{int_pointer});
+  }
+
+  SECTION("an object")
+  {
+    REQUIRE(construct(encode(2, 0)) == address_of_exprt{variable});
+  }
+
+  SECTION("an element of an array object")
+  {
+    REQUIRE(
+      construct(encode(3, 8)) ==
+      address_of_exprt{
+        index_exprt{array, from_integer(2, array_type.index_type())}});
+  }
+
+  SECTION("an integer address")
+  {
+    REQUIRE(
+      construct(encode(0, 0xDEADBEEF)) ==
+      plus_exprt{
+        null_pointer_exprt{int_pointer},
+        from_integer(0xDEADBEEF, pointer_diff_type())});
+  }
+
+  SECTION("the invalid object")
+  {
+    REQUIRE(construct(encode(1, 0)) == constant_exprt{"INVALID", int_pointer});
+  }
+
+  SECTION("an unknown object")
+  {
+    REQUIRE(
+      construct(encode(99, 0)) == constant_exprt{"INVALID-99", int_pointer});
+  }
+
+  SECTION("without a lookup, pointers are not annotated")
+  {
+    REQUIRE(
+      construct_value_expr_from_smt(
+        smt_bit_vector_constant_termt{encode(2, 0), pointer_width},
+        int_pointer,
+        ns) ==
+      constant_exprt{integer2bvrep(encode(2, 0), pointer_width), int_pointer});
   }
 }
