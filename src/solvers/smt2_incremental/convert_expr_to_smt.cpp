@@ -8,6 +8,7 @@
 #include <util/expr_cast.h>
 #include <util/floatbv_expr.h>
 #include <util/mathematical_expr.h>
+#include <util/mathematical_types.h>
 #include <util/pointer_expr.h>
 #include <util/pointer_predicates.h>
 #include <util/range.h>
@@ -15,6 +16,7 @@
 #include <util/string_constant.h>
 
 #include <solvers/prop/literal_expr.h>
+#include <solvers/smt2_incremental/ast/smt_commands.h>
 #include <solvers/smt2_incremental/convert_expr_to_smt.h>
 #include <solvers/smt2_incremental/theories/smt_array_theory.h>
 #include <solvers/smt2_incremental/theories/smt_bit_vector_theory.h>
@@ -120,6 +122,14 @@ smt_sortt convert_type_to_smt_sort(const typet &type)
   {
     return convert_type_to_smt_sort(*array_type);
   }
+  if(can_cast_type<mathematical_function_typet>(type))
+  {
+    // Mathematical function types are not converted to sorts. Symbols of
+    // such types are declared as functions, and their applications are
+    // converted as function_application_exprt.
+    UNREACHABLE_BECAUSE(
+      "mathematical_function type should not be converted to a sort");
+  }
   // Note: the SMT-LIB theory-of-strings types (String/RegLan) and the
   // cprover_string_*/cprover_regex_* built-ins are intentionally not supported
   // by this incremental back-end; they are lowered only by the non-incremental
@@ -130,6 +140,14 @@ smt_sortt convert_type_to_smt_sort(const typet &type)
 
 static smt_termt convert_expr_to_smt(const symbol_exprt &symbol_expr)
 {
+  // Symbols with mathematical_function_typet represent uninterpreted
+  // functions. They should not be converted to SMT terms directly - only their
+  // applications (function_application_exprt) should be converted.
+  INVARIANT(
+    !can_cast_type<mathematical_function_typet>(symbol_expr.type()),
+    "Symbols with mathematical_function_typet should not be converted to SMT "
+    "terms - only function applications should be converted");
+
   return smt_identifier_termt{
     symbol_expr.identifier(), convert_type_to_smt_sort(symbol_expr.type())};
 }
@@ -1435,6 +1453,54 @@ static smt_termt convert_expr_to_smt(
 }
 
 static smt_termt convert_expr_to_smt(
+  const function_application_exprt &function_application,
+  const sub_expression_mapt &converted)
+{
+  const auto func_symbol =
+    expr_try_dynamic_cast<symbol_exprt>(function_application.function());
+  if(!func_symbol)
+  {
+    UNIMPLEMENTED_FEATURE(
+      "Generation of SMT formula for function application with non-symbol "
+      "function: " +
+      function_application.pretty());
+  }
+
+  INVARIANT(
+    can_cast_type<mathematical_function_typet>(func_symbol->type()),
+    "Function in function_application_exprt should have "
+    "mathematical_function_typet");
+
+  const auto &function_type =
+    to_mathematical_function_type(func_symbol->type());
+  const smt_sortt return_sort =
+    convert_type_to_smt_sort(function_type.codomain());
+  INVARIANT(
+    convert_type_to_smt_sort(function_application.type()) == return_sort,
+    "function application should have the sort of the codomain");
+
+  // For zero-argument functions, return an identifier term (SMT constant).
+  if(function_application.arguments().empty())
+    return smt_identifier_termt{func_symbol->identifier(), return_sort};
+
+  // The declaration of the function, see send_function_definition, which
+  // smt_command_functiont uses to check the arguments of the application.
+  std::vector<smt_sortt> parameter_sorts;
+  for(const auto &parameter_type : function_type.domain())
+    parameter_sorts.push_back(convert_type_to_smt_sort(parameter_type));
+  const smt_declare_function_commandt declaration{
+    smt_identifier_termt{func_symbol->identifier(), return_sort},
+    std::move(parameter_sorts)};
+
+  std::vector<smt_termt> argument_terms;
+  for(const auto &argument : function_application.arguments())
+    argument_terms.push_back(converted.at(argument));
+
+  return smt_function_application_termt::factoryt<smt_command_functiont>{
+    declaration}(argument_terms);
+}
+
+static smt_termt convert_expr_to_smt(
   const object_size_exprt &object_size,
   const sub_expression_mapt &converted,
   const smt_object_sizet::make_applicationt &call_object_size)
@@ -1821,6 +1887,20 @@ static smt_termt dispatch_expr_to_smt_conversion(
   {
     return convert_expr_to_smt(*vector, converted);
   }
+  if(expr.id() == ID_tuple)
+  {
+    // Tuple expressions are used internally by function_application_exprt to
+    // store arguments. They should not be converted directly to SMT.
+    UNREACHABLE_BECAUSE(
+      "tuple expression should not be directly converted to SMT - it is used "
+      "internally by function_application_exprt");
+  }
+  if(
+    const auto function_application =
+      expr_try_dynamic_cast<function_application_exprt>(expr))
+  {
+    return convert_expr_to_smt(*function_application, converted);
+  }
   if(const auto object_size = expr_try_dynamic_cast<object_size_exprt>(expr))
   {
     return convert_expr_to_smt(*object_size, converted, call_object_size);
@@ -1977,7 +2057,8 @@ smt_termt convert_expr_to_smt(
   const auto lowered_expr = lower_address_of_array_index(expr);
   filtered_visit_post(
     lowered_expr,
-    [](const exprt &expr) {
+    [](const exprt &expr)
+    {
       // Code values inside "address of" expressions do not need to be converted
       // as the "address of" conversion only depends on the object identifier.
       // Avoiding the conversion side steps a need to convert arbitrary code to
@@ -1987,7 +2068,20 @@ smt_termt convert_expr_to_smt(
         return true;
       return !can_cast_type<code_typet>(address_of->object().type());
     },
-    [&](const exprt &expr) {
+    [&](const exprt &expr)
+    {
+      // Skip symbols with mathematical_function_typet - they represent
+      // uninterpreted function declarations, not terms.
+      if(
+        can_cast_expr<symbol_exprt>(expr) &&
+        can_cast_type<mathematical_function_typet>(expr.type()))
+        return;
+
+      // Skip the tuple wrapper inside function_application_exprt - only
+      // the individual arguments (which are visited as children) matter.
+      if(expr.id() == ID_tuple)
+        return;
+
       const auto find_result = sub_expression_map.find(expr);
       if(find_result != sub_expression_map.cend())
         return;
