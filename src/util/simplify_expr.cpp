@@ -2301,13 +2301,19 @@ simplify_exprt::simplify_byte_update(const byte_update_exprt &expr)
       }
       else if(with.type().id() == ID_array)
       {
-        auto i =
-          pointer_offset_size(to_array_type(with.type()).element_type(), ns);
-        if(i.has_value())
+        auto el_bits =
+          pointer_offset_bits(to_array_type(with.type()).element_type(), ns);
+        // Elements whose width is not a multiple of the byte size share bytes
+        // with their neighbours and do not start at a byte offset.
+        if(
+          el_bits.has_value() &&
+          *el_bits % bitst{expr.get_bits_per_byte()} == bitst{0})
         {
+          const bytest el_bytes =
+            bits_to_bytes_trunc(*el_bits, expr.get_bits_per_byte());
           const exprt &index=with.where();
-          exprt index_offset =
-            simplify_mult(mult_exprt(index, from_integer(*i, index.type())));
+          exprt index_offset = simplify_mult(
+            mult_exprt(index, from_integer(el_bytes, index.type())));
 
           // index_offset may need a typecast
           if(offset.type() != index.type())
@@ -2338,9 +2344,15 @@ simplify_exprt::simplify_byte_update(const byte_update_exprt &expr)
   {
     auto el_size = pointer_offset_bits(array_type->element_type(), ns);
 
+    // The value's elements after the first one are extracted at byte offsets
+    // below, which requires elements whose width is a multiple of the byte
+    // size: narrower elements, such as those of an array of __CPROVER_bool,
+    // share bytes with their neighbours.
     if(
       el_size.has_value() && *el_size > bitst{0} &&
-      *val_size % *el_size == bitst{0})
+      *val_size % *el_size == bitst{0} &&
+      (*val_size == *el_size ||
+       *el_size % bitst{expr.get_bits_per_byte()} == bitst{0}))
     {
       if(
         offset_int.has_value() &&

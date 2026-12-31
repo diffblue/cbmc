@@ -13,6 +13,7 @@ Author: Michael Tautschnig
 #include <util/c_types.h>
 #include <util/cmdline.h>
 #include <util/config.h>
+#include <util/cout_message.h>
 #include <util/ieee_float.h>
 #include <util/mathematical_expr.h>
 #include <util/namespace.h>
@@ -24,6 +25,8 @@ Author: Michael Tautschnig
 #include <util/string_expr.h>
 #include <util/symbol_table.h>
 
+#include <solvers/flattening/boolbv.h>
+#include <solvers/sat/satcheck.h>
 #include <testing-utils/empty_namespace.h>
 #include <testing-utils/use_catch.h>
 
@@ -940,4 +943,70 @@ TEST_CASE("Simplify the difference of a pointer and itself", "[core][util]")
   // distinct operands: unchanged
   const minus_exprt p_minus_q = difference(p, q);
   REQUIRE(simplify_expr(p_minus_q, empty_namespace) == p_minus_q);
+}
+
+TEST_CASE(
+  "Simplify byte operators on arrays of elements narrower than a byte",
+  "[core][util]")
+{
+  cmdlinet cmdline;
+  config.set(cmdline);
+  const namespacet &ns = empty_namespace;
+  console_message_handlert message_handler;
+  message_handler.set_verbosity(0);
+
+  // Neighbouring elements of such arrays share bytes: element i does not start
+  // at byte i. Check that simplification preserves the value of the
+  // expression, for all values of its operands.
+  const auto equivalent_to_simplified = [&](const exprt &expr)
+  {
+    satcheckt satcheck{message_handler};
+    boolbvt boolbv{ns, satcheck, message_handler};
+    boolbv << notequal_exprt{expr, simplify_expr(expr, ns)};
+    return boolbv() == decision_proceduret::resultt::D_UNSATISFIABLE;
+  };
+
+  const bv_typet bit{1};
+  const unsignedbv_typet u8{8};
+  const array_typet pair{bit, from_integer(2, size_type())};
+  const array_typet pairs{pair, from_integer(2, size_type())};
+  const symbol_exprt byte{"byte", u8};
+  const symbol_exprt value{"value", bit};
+  const exprt zero_offset = from_integer(0, c_index_type());
+  const exprt one = from_integer(1, pairs.index_type());
+  const exprt zero = from_integer(0, pairs.index_type());
+
+  for(const bool little_endian : {true, false})
+  {
+    INFO((little_endian ? "little endian" : "big endian"));
+    // the simplifier creates byte extracts of the configured byte order
+    config.ansi_c.endianness =
+      little_endian ? configt::ansi_ct::endiannesst::IS_LITTLE_ENDIAN
+                    : configt::ansi_ct::endiannesst::IS_BIG_ENDIAN;
+    const irep_idt extract_id = little_endian ? ID_byte_extract_little_endian
+                                              : ID_byte_extract_big_endian;
+    const irep_idt update_id =
+      little_endian ? ID_byte_update_little_endian : ID_byte_update_big_endian;
+    const byte_extract_exprt extract{extract_id, byte, zero_offset, 8, pairs};
+
+    // an element of an array of arrays extracted from a byte
+    const index_exprt row{extract, one};
+    CHECK(equivalent_to_simplified(index_exprt{row, zero}));
+
+    // a byte update with such an array, of which one element is updated
+    CHECK(equivalent_to_simplified(byte_update_exprt{
+      update_id,
+      byte,
+      zero_offset,
+      with_exprt{extract, one, with_exprt{row, zero, value}},
+      8}));
+
+    // a byte update of an array of such elements
+    const symbol_exprt bits{
+      "bits", array_typet{bit, from_integer(16, size_type())}};
+    CHECK(equivalent_to_simplified(byte_update_exprt{
+      update_id, bits, from_integer(1, c_index_type()), byte, 8}));
+  }
+
+  config.set(cmdline);
 }
