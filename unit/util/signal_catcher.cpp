@@ -63,20 +63,43 @@ static bool terminated_by(const std::optional<int> &status, int sig)
   return status.has_value() && WIFSIGNALED(*status) && WTERMSIG(*status) == sig;
 }
 
-/// Fork a child process that waits for a signal, with the default action of
-/// SIGTERM and signal mask \p mask. It terminates itself after 30 seconds.
-static pid_t fork_waiting_child(const sigset_t &mask)
+/// Fork a child process that reports whether it has been sent SIGTERM. The
+/// caller must have blocked SIGTERM, which the child process keeps blocked.
+/// The child waits until all write ends of the pipe \p go are closed, then
+/// writes 'P' to the write end of the pipe \p report if SIGTERM is pending,
+/// and 'N' otherwise, and exits. It closes its copy of the write end of \p go,
+/// unless that is -1. It terminates itself after 30 seconds.
+static pid_t fork_reporting_child(const int go[2], const int report[2])
 {
   const pid_t pid = fork();
   if(pid == 0)
   {
-    signal(SIGTERM, SIG_DFL);
     alarm(30);
-    sigprocmask(SIG_SETMASK, &mask, nullptr);
-    while(true)
-      pause();
+    if(go[1] != -1)
+      close(go[1]);
+    char byte;
+    while(read(go[0], &byte, 1) > 0)
+    {
+    }
+    sigset_t pending;
+    sigemptyset(&pending);
+    sigpending(&pending);
+    const char result = sigismember(&pending, SIGTERM) == 1 ? 'P' : 'N';
+    _exit(write(report[1], &result, 1) == 1 ? 0 : 1);
   }
   return pid;
+}
+
+/// Read the report of a process forked by \ref fork_reporting_child from the
+/// read end of the pipe \p report, and close the pipe.
+/// \return 'P', 'N', or 0 if the process terminated without a report
+static char read_report(const int report[2])
+{
+  char result = 0;
+  if(read(report[0], &result, 1) != 1)
+    result = 0;
+  close(report[0]);
+  return result;
 }
 
 /// Called by exit(), but not by the default action of a signal.
@@ -109,44 +132,99 @@ TEST_CASE(
   "signal_catcher forwards the signal to registered children",
   "[core][util][signal_catcher]")
 {
-  // Block SIGTERM until each child process has set up its signal handling.
+  int go[2], registered_report[2], unregistered_report[2];
+  REQUIRE(pipe(go) == 0);
+  REQUIRE(pipe(registered_report) == 0);
+  REQUIRE(pipe(unregistered_report) == 0);
+
+  // Block SIGTERM, which the children forked by the catcher keep blocked.
   sigset_t sigterm, old_mask;
   sigemptyset(&sigterm);
   sigaddset(&sigterm, SIGTERM);
   sigprocmask(SIG_BLOCK, &sigterm, &old_mask);
 
-  const pid_t registered = fork_waiting_child(old_mask);
-  const pid_t unregistered = fork_waiting_child(old_mask);
   const pid_t catcher = fork();
   if(catcher == 0)
   {
-    install_signal_catcher();
     alarm(30);
+    close(go[1]);
+    go[1] = -1;
+    install_signal_catcher();
+    const pid_t registered = fork_reporting_child(go, registered_report);
+    const pid_t unregistered = fork_reporting_child(go, unregistered_report);
     if(registered > 0 && unregistered > 0)
     {
       register_child(registered);
       register_child(unregistered);
       unregister_child(unregistered);
+      sigprocmask(SIG_SETMASK, &old_mask, nullptr);
+      raise(SIGTERM);
     }
-    sigprocmask(SIG_SETMASK, &old_mask, nullptr);
-    raise(SIGTERM);
-    _exit(0);
+    _exit(1);
   }
   sigprocmask(SIG_SETMASK, &old_mask, nullptr);
+  close(registered_report[1]);
+  close(unregistered_report[1]);
 
   const auto catcher_status = wait_for_child(catcher);
-  const auto registered_status = wait_for_child(registered);
-  // The signal was not forwarded to this one, which is still waiting.
-  if(unregistered > 0)
-    kill(unregistered, SIGKILL);
-  const auto unregistered_status = wait_for_child(unregistered);
+  // The catcher has sent all its signals: let its children report.
+  close(go[1]);
+  const char registered_result = read_report(registered_report);
+  const char unregistered_result = read_report(unregistered_report);
+  close(go[0]);
 
-  REQUIRE(registered != -1);
-  REQUIRE(unregistered != -1);
   REQUIRE(catcher != -1);
   REQUIRE(terminated_by(catcher_status, SIGTERM));
-  REQUIRE(terminated_by(registered_status, SIGTERM));
-  REQUIRE(terminated_by(unregistered_status, SIGKILL));
+  REQUIRE(registered_result == 'P');
+  REQUIRE(unregistered_result == 'N');
+}
+
+TEST_CASE(
+  "signal_catcher does not signal registered processes that are not its "
+  "children",
+  "[core][util][signal_catcher]")
+{
+  // run() unregisters its child only after reaping it. In between, the
+  // process id of the child may belong to an unrelated process, such as
+  // `other`, which is not a child of the catcher.
+  int go[2], report[2];
+  REQUIRE(pipe(go) == 0);
+  REQUIRE(pipe(report) == 0);
+
+  sigset_t sigterm, old_mask;
+  sigemptyset(&sigterm);
+  sigaddset(&sigterm, SIGTERM);
+  sigprocmask(SIG_BLOCK, &sigterm, &old_mask);
+
+  const pid_t other = fork_reporting_child(go, report);
+  const pid_t catcher = fork();
+  if(catcher == 0)
+  {
+    alarm(30);
+    install_signal_catcher();
+    if(other > 0)
+    {
+      register_child(other);
+      sigprocmask(SIG_SETMASK, &old_mask, nullptr);
+      raise(SIGTERM);
+    }
+    _exit(1);
+  }
+  sigprocmask(SIG_SETMASK, &old_mask, nullptr);
+  close(report[1]);
+
+  const auto catcher_status = wait_for_child(catcher);
+  close(go[1]);
+  const char other_result = read_report(report);
+  close(go[0]);
+  const auto other_status = wait_for_child(other);
+
+  REQUIRE(other != -1);
+  REQUIRE(catcher != -1);
+  REQUIRE(terminated_by(catcher_status, SIGTERM));
+  REQUIRE(other_result == 'N');
+  REQUIRE(other_status.has_value());
+  REQUIRE(WIFEXITED(*other_status));
 }
 
 TEST_CASE(

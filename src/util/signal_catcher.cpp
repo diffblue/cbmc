@@ -13,6 +13,8 @@ Date:
 
 #if defined(_WIN32)
 #else
+#  include <sys/wait.h>
+
 #  include <atomic>
 #  include <csignal>
 #  include <cstddef>
@@ -158,11 +160,19 @@ void signal_catcher(int sig)
   // Only async-signal-safe functions may be used here: the signal may have
   // interrupted any code, including malloc or free.
 
-  // pass on to our children, if any
+  // Pass on to our children, if any. A registered child may have been reaped
+  // already, as run() unregisters its child only after waitpid has returned,
+  // and its process id may then belong to an unrelated process. waitpid with
+  // WNOHANG returns 0 only for a child of this process that has not
+  // terminated. It reaps a child that has terminated, which needs no signal,
+  // and fails for a process id that is not that of a child of this process.
+  // While this handler runs, no other code of this process can reap the child
+  // (the tools do not reap children in other threads), so kill signals a child
+  // of this process.
   for(const auto &child_pid : child_pids)
   {
     const pid_t pid = child_pid.load();
-    if(pid != 0)
+    if(pid != 0 && waitpid(pid, nullptr, WNOHANG) == 0)
       kill(pid, sig);
   }
 
