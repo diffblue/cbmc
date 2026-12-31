@@ -1,0 +1,14 @@
+CORE
+symbolic_nested.c
+--no-bounds-check
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ a\[1\] and b\[1\] may differ: FAILURE$
+^\[main\.assertion\.2\] line \d+ equal now: SUCCESS$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+Arrays of non-constant size whose elements are arrays of constant size are
+compared using a bounded quantifier over the outer dimension, with the elements
+compared element by element.
