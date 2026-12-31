@@ -1,6 +1,6 @@
 KNOWNBUG
 cpp20_msvc_no_unique_address_placement.cpp
---winx64
+--winx64 --cpp20
 ^\[main\.assertion\.1\] line \d+ R1: e at 1: SUCCESS$
 ^\[main\.assertion\.2\] line \d+ R2: e at 1: SUCCESS$
 ^\[main\.assertion\.3\] line \d+ Q: d at 1: SUCCESS$
