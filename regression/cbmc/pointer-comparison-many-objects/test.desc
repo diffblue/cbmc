@@ -1,0 +1,22 @@
+CORE no-new-smt
+main.c
+--unwind 257 --object-bits 10
+^\[main\.assertion\.1\] line 25 the last write through p: SUCCESS$
+^\[main\.assertion\.2\] line 26 an older value: FAILURE$
+^\[main\.assertion\.3\] line 27 a field no write touches: SUCCESS$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+A pointer that may point to any of 256 heap objects is written twice. Each
+write becomes 256 guarded assignments, and the guard of the k-th one holds k
+comparisons of the pointer with an object's address. The simplifier used to
+look up and convert the pointer's whole value set for each comparison, and
+to test the value-set elements one by one up to the one matching the
+address, which made symbolic execution of each write cubic in the number of
+objects (about 65 seconds of symbolic execution for the two writes, against
+1.4 seconds with each value set looked up once per simplification).
+Tagged no-new-smt: z3 through the incremental SMT back end did not solve the
+formula within 16 minutes.
