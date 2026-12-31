@@ -792,30 +792,30 @@ void c_typecastt::implicit_typecast_arithmetic(
   }
   else if(max_type==COMPLEX)
   {
-    if(c_type1==COMPLEX && c_type2==COMPLEX)
-    {
-      // promote to the one with bigger subtype
-      if(
-        get_c_type(to_complex_type(type1).subtype()) >
-        get_c_type(to_complex_type(type2).subtype()))
-      {
-        do_typecast(expr2, type1);
-      }
-      else
-        do_typecast(expr1, type2);
-    }
-    else if(c_type1==COMPLEX)
-    {
-      INVARIANT(c_type2 != COMPLEX, "both types were COMPLEX");
-      do_typecast(expr2, to_complex_type(type1).subtype());
-      do_typecast(expr2, type1);
-    }
-    else
-    {
-      INVARIANT(c_type2 == COMPLEX, "neither type was COMPLEX");
-      do_typecast(expr1, to_complex_type(type2).subtype());
-      do_typecast(expr1, type2);
-    }
+    // Operands of the same complex type are not converted. Otherwise, the
+    // common real type is that of the usual arithmetic conversions of the
+    // operands' real types, including the integer promotions for complex
+    // integer types (a GNU extension), and both operands are converted to
+    // the complex type of it (C11 6.3.1.8p1). GCC 13 and Clang 18 agree,
+    // e.g., `_Complex float` and `double` give `_Complex double`, and
+    // `_Complex char` and `char` give `_Complex int`.
+    if(type1 == type2)
+      return;
+
+    exprt real1{
+      ID_nil, c_type1 == COMPLEX ? to_complex_type(type1).subtype() : type1};
+    exprt real2{
+      ID_nil, c_type2 == COMPLEX ? to_complex_type(type2).subtype() : type2};
+    implicit_typecast_arithmetic(real1, real2);
+    const typet common_real = real1.type();
+    const complex_typet complex_type{common_real};
+
+    if(c_type1 != COMPLEX)
+      do_typecast(expr1, common_real);
+    do_typecast(expr1, complex_type);
+    if(c_type2 != COMPLEX)
+      do_typecast(expr2, common_real);
+    do_typecast(expr2, complex_type);
 
     return;
   }
