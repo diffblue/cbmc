@@ -1,0 +1,13 @@
+CORE
+test.sh
+as
+^goto-as exit status: 1$
+^EXIT=0$
+^SIGNAL=0$
+--
+^remains:
+--
+goto-as assembles invalid.s, whose goto-cc section holds main.i, to the goto
+binary main.o, moves it to main.o.goto-cc-saved, and runs the native
+assembler, which fails on the first line of invalid.s. goto-as must remove
+main.o.goto-cc-saved; it used to remain.

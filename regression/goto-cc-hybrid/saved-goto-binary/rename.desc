@@ -1,0 +1,13 @@
+CORE
+test.sh
+rename
+^goto-gcc exit status: 1$
+^Rename failed: .*other\.o\.goto-cc-saved
+^EXIT=0$
+^SIGNAL=0$
+--
+^remains:
+--
+goto-gcc compiles main.i and other.i to goto binaries and moves main.o to
+main.o.goto-cc-saved. Moving other.o fails, as other.o.goto-cc-saved is a
+directory. goto-gcc must remove main.o.goto-cc-saved; it used to remain.

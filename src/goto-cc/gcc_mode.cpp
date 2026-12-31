@@ -1093,38 +1093,31 @@ int gcc_modet::gcc_hybrid_binary(compilet &compiler)
   log.debug() << "Running " << native_tool_name << " to generate hybrid binary"
               << messaget::eom;
 
-  // save the goto-cc output files
-  std::list<std::string> goto_binaries;
-  for(std::list<std::string>::const_iterator
-      it=output_files.begin();
-      it!=output_files.end();
-      it++)
+  // Move the goto binaries aside so that the native compiler can write the
+  // output files. The destructors of saved_goto_binaryt remove them on every
+  // path out of this function, also when the native compiler or a merge
+  // fails.
+  std::list<saved_goto_binaryt> goto_binaries;
+  for(const auto &output_file : output_files)
   {
-    std::string bin_name=*it+goto_binary_tmp_suffix;
-
     try
     {
-      std::filesystem::rename(*it, bin_name);
+      goto_binaries.emplace_back(output_file, goto_binary_tmp_suffix);
     }
     catch(const std::filesystem::filesystem_error &e)
     {
       log.error() << "Rename failed: " << e.what() << messaget::eom;
       return 1;
     }
-
-    goto_binaries.push_back(bin_name);
   }
 
   int result=run_gcc(compiler);
 
-  if(result==0 &&
-     cmdline.isset('T') &&
-     goto_binaries.size()==1 &&
-     output_files.size()==1)
+  if(result == 0 && cmdline.isset('T') && goto_binaries.size() == 1)
   {
     linker_script_merget ls_merge(
-      output_files.front(),
-      goto_binaries.front(),
+      goto_binaries.front().output_file(),
+      goto_binaries.front().goto_binary_file(),
       cmdline,
       gcc_message_handler);
     result=ls_merge.add_linker_script_definitions();
@@ -1137,20 +1130,15 @@ int gcc_modet::gcc_hybrid_binary(compilet &compiler)
   else if(has_suffix(compiler_name(cmdline, base_name), "-gcc"))
     native_tool=compiler_name(cmdline, base_name);
 
-  // merge output from gcc with goto-binaries
-  // using objcopy, or do cleanup if an earlier call failed
-  for(std::list<std::string>::const_iterator
-      it=output_files.begin();
-      it!=output_files.end();
-      it++)
+  // merge output from gcc with goto-binaries using objcopy, unless an earlier
+  // step failed
+  for(const auto &goto_binary : goto_binaries)
   {
-    std::string goto_binary=*it+goto_binary_tmp_suffix;
-
     if(result==0)
       result = hybrid_binary(
         native_tool,
-        goto_binary,
-        *it,
+        goto_binary.goto_binary_file(),
+        goto_binary.output_file(),
         compiler.mode == compilet::COMPILE_LINK_EXECUTABLE,
         gcc_message_handler);
   }

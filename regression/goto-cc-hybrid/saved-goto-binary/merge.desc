@@ -1,0 +1,14 @@
+CORE
+test.sh
+merge
+^goto-gcc exit status: 1$
+^EXIT=0$
+^SIGNAL=0$
+--
+^remains:
+--
+goto-gcc moves the goto binaries main.o and other.o aside and runs the native
+compiler, which succeeds but writes no object file. Merging the goto binary
+into main.o fails, and goto-gcc does not try to merge other.o. goto-gcc must
+remove both main.o.goto-cc-saved and other.o.goto-cc-saved; the latter used to
+remain.

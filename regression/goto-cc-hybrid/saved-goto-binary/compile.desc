@@ -1,0 +1,12 @@
+CORE
+test.sh
+compile
+^goto-gcc exit status: 1$
+^EXIT=0$
+^SIGNAL=0$
+--
+^remains:
+--
+goto-gcc compiles main.i, which needs no preprocessing, to the goto binary
+sub/main.o, moves it to sub/main.o.goto-cc-saved, and runs the native compiler,
+which fails. goto-gcc must remove sub/main.o.goto-cc-saved; it used to remain.

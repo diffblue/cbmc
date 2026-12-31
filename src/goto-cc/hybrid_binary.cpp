@@ -15,12 +15,29 @@ Author: Michael Tautschnig, 2018
 #include <util/run.h>
 #include <util/suffix.h>
 
-#include <cstring>
 #include <filesystem>
+#include <system_error>
 
 #if defined(__APPLE__)
 #  include <sys/stat.h>
+
+#  include <cerrno>
+#  include <cstring>
 #endif
+
+saved_goto_binaryt::saved_goto_binaryt(
+  const std::string &output_file,
+  const std::string &suffix)
+  : output(output_file), goto_binary(output_file + suffix)
+{
+  std::filesystem::rename(output, goto_binary);
+}
+
+saved_goto_binaryt::~saved_goto_binaryt()
+{
+  std::error_code ignored;
+  std::filesystem::remove(goto_binary, ignored);
+}
 
 std::string objcopy_command(const std::string &compiler_or_linker)
 {
@@ -81,16 +98,6 @@ int hybrid_binary(
     }
   }
 
-  // delete the goto binary
-  bool remove_result = std::filesystem::remove(goto_binary_file);
-  if(!remove_result)
-  {
-    message.error() << "Remove failed: " << std::strerror(errno)
-                    << messaget::eom;
-    if(result == 0)
-      result = remove_result;
-  }
-
 #elif defined(__APPLE__)
   // Mac
 
@@ -139,16 +146,6 @@ int hybrid_binary(
                                         output_file};
 
     result = run(ld_argv[0], ld_argv);
-  }
-
-  // delete the goto binary
-  bool remove_result = std::filesystem::remove(goto_binary_file);
-  if(!remove_result)
-  {
-    message.error() << "Remove failed: " << std::strerror(errno)
-                    << messaget::eom;
-    if(result == 0)
-      result = remove_result;
   }
 
 #else
