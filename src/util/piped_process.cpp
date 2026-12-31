@@ -370,10 +370,13 @@ piped_processt::send(const std::string &message)
   // many bytes as fit into the pipe's buffer, and possibly none at all if we
   // write messages faster than the sub process reads them. Keep writing the
   // remainder of the message, giving the sub process a chance to read the
-  // waiting data whenever no progress was made.
+  // waiting data whenever no progress was made. As `fputs` on the blocking
+  // pipe of the POSIX implementation, wait for as long as the sub process is
+  // running: it may be busy with an earlier command, e.g. an assertion that
+  // takes long to process.
   const char *remaining_data = message.c_str();
   DWORD remaining_size = message_size;
-  const int retry_limit = 10;
+  const int max_wait_exponent = 7;
   int send_attempts = 0;
   while(remaining_size > 0)
   {
@@ -393,22 +396,19 @@ piped_processt::send(const std::string &message)
       send_attempts = 0;
       continue;
     }
-    if(send_attempts == retry_limit)
-      break;
-    // Give the sub-process chance to read the waiting message(s).
+    // The sub process has terminated, so nothing will read the message.
+    if(WaitForSingleObject(proc_info->hProcess, 0) != WAIT_TIMEOUT)
+      return send_responset::FAILED;
+    // Give the sub-process chance to read the waiting message(s), waiting
+    // 1, 2, 4, ..., 128 milliseconds, and then 128 milliseconds each time.
     const auto wait_milliseconds = narrow<DWORD>(1 << send_attempts);
     log.debug() << "Zero bytes send to sub process. Retrying in "
                 << wait_milliseconds << " milliseconds." << messaget::eom;
     FlushFileBuffers(child_std_IN_Wr);
     Sleep(wait_milliseconds);
-    ++send_attempts;
+    if(send_attempts < max_wait_exponent)
+      ++send_attempts;
   }
-  INVARIANT(
-    remaining_size == 0,
-    "Number of bytes written to sub process must match message size."
-    "Message size is " +
-      std::to_string(message_size) + " but " +
-      std::to_string(message_size - remaining_size) + " bytes were written.");
 #else
   // send message to solver process
   int send_status = fputs(message.c_str(), command_stream);
