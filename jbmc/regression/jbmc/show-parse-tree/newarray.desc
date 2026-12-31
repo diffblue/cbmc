@@ -1,0 +1,20 @@
+CORE
+PrimitiveArrays
+--main-class PrimitiveArrays -cp target/classes --show-parse-tree
+^EXIT=0$
+^SIGNAL=0$
+^    [0-9]+: newarray boolean$
+^    [0-9]+: newarray char$
+^    [0-9]+: newarray float$
+^    [0-9]+: newarray double$
+^    [0-9]+: newarray byte$
+^    [0-9]+: newarray short$
+^    [0-9]+: newarray int$
+^    [0-9]+: newarray long$
+--
+irep\(
+__CPROVER_bool
+--
+The operand of newarray is shown as the primitive element type. The parser
+represents it as a type whose id is the name of the type (bool for boolean),
+which expr2java showed as an irep dump, or as __CPROVER_bool for boolean.

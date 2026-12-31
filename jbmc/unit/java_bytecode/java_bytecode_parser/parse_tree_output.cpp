@@ -101,6 +101,45 @@ SCENARIO(
     }
   }
 
+  GIVEN("Instructions with operands that expr2java does not know")
+  {
+    java_bytecode_parse_treet::methodt method;
+    method.name = "m";
+    method.descriptor = "()V";
+    add_instruction(
+      method,
+      BC_getstatic,
+      fieldref_exprt{
+        java_reference_array_type(java_classname("java/lang/String")),
+        "f",
+        "java::pkg.C"});
+    add_instruction(method, BC_newarray, type_exprt{typet{ID_bool}});
+    add_instruction(method, BC_newarray, type_exprt{typet{ID_int}});
+    exprt call_site{"invokedynamic"};
+    call_site.type() = java_method_typet{
+      {java_method_typet::parametert{java_int_type()}},
+      java_reference_type(java_classname("java/lang/Runnable"))};
+    add_instruction(method, BC_invokedynamic, call_site);
+
+    THEN("They are shown in Java syntax")
+    {
+      std::ostringstream out;
+      method.output(out);
+      REQUIRE(
+        out.str() ==
+        "  m : ()V\n"
+        "  {\n"
+        "    0: getstatic pkg.C.f : java.lang.String[]\n"
+        "    1: newarray boolean\n"
+        "    2: newarray int\n"
+        "    3: invokedynamic (int) -> java.lang.Runnable\n"
+        "  }\n"
+        "\n"
+        "  Locals:\n"
+        "\n");
+    }
+  }
+
   GIVEN("Annotations")
   {
     java_bytecode_parse_treet::annotationt marker;

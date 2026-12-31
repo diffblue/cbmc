@@ -26,7 +26,9 @@ namespace
 /// writes a reference to a class, and the struct tag of a class, as the name
 /// of the class, and a Java array as its element type followed by `[]`,
 /// without any lookup. It writes the unsigned numbers in operands of
-/// instructions as numbers.
+/// instructions as numbers. It also writes the operands of field
+/// instructions, newarray and invokedynamic, which expr2java would write as
+/// irep dumps.
 class parse_tree_expr2javat : public expr2javat
 {
 public:
@@ -42,6 +44,9 @@ protected:
 
   std::string
   convert_constant(const constant_exprt &src, unsigned &precedence) override;
+
+  std::string
+  convert_with_precedence(const exprt &src, unsigned &precedence) override;
 };
 } // namespace
 
@@ -59,16 +64,31 @@ std::string parse_tree_expr2javat::convert_rec(
       to_pointer_type(src).base_type(), qualifiers, declarator);
   }
 
-  if(src.id() != ID_struct_tag)
-    return expr2javat::convert_rec(src, qualifiers, declarator);
-
   // The types in a parse tree have no qualifiers.
   const std::string d = declarator.empty() ? declarator : " " + declarator;
-  const struct_tag_typet &tag = to_struct_tag_type(src);
-  if(is_java_array_tag(tag.get_identifier()))
-    return convert(java_array_element_type(tag)) + "[]" + d;
 
-  return id2string(strip_java_namespace_prefix(tag.get_identifier())) + d;
+  if(src.id() == ID_struct_tag)
+  {
+    const struct_tag_typet &tag = to_struct_tag_type(src);
+    if(is_java_array_tag(tag.get_identifier()))
+      return convert(java_array_element_type(tag)) + "[]" + d;
+
+    return id2string(strip_java_namespace_prefix(tag.get_identifier())) + d;
+  }
+
+  // The operand of newarray is the element type: a type whose id is the name
+  // of a primitive type, or ID_bool for boolean.
+  if(src.id() == ID_bool)
+    return "boolean" + d;
+  if(
+    src.id() == ID_char || src.id() == ID_float || src.id() == ID_double ||
+    src.id() == ID_byte || src.id() == ID_short || src.id() == ID_int ||
+    src.id() == ID_long)
+  {
+    return id2string(src.id()) + d;
+  }
+
+  return expr2javat::convert_rec(src, qualifiers, declarator);
 }
 
 std::string parse_tree_expr2javat::convert_constant(
@@ -85,6 +105,30 @@ std::string parse_tree_expr2javat::convert_constant(
     return integer2string(numeric_cast_v<mp_integer>(src));
 
   return expr2javat::convert_constant(src, precedence);
+}
+
+std::string parse_tree_expr2javat::convert_with_precedence(
+  const exprt &src,
+  unsigned &precedence)
+{
+  // The operand of getfield, putfield, getstatic and putstatic
+  if(const auto fieldref = expr_try_dynamic_cast<fieldref_exprt>(src))
+  {
+    precedence = 16;
+    return id2string(strip_java_namespace_prefix(fieldref->class_name())) +
+           '.' + id2string(fieldref->component_name()) + " : " +
+           convert(fieldref->type());
+  }
+
+  // The first operand of invokedynamic, which has the method type of the call
+  // site
+  if(src.id() == "invokedynamic")
+  {
+    precedence = 16;
+    return convert(src.type());
+  }
+
+  return expr2javat::convert_with_precedence(src, precedence);
 }
 
 /// Write an expression of a parse tree, see \ref parse_tree_expr2javat.

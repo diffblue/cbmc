@@ -1,0 +1,16 @@
+CORE
+FieldReferences
+--main-class FieldReferences -cp target/classes --show-parse-tree
+^EXIT=0$
+^SIGNAL=0$
+^    [0-9]+: getfield FieldReferences\.instanceField : int$
+^    [0-9]+: putfield FieldReferences\.instanceField : int$
+^    [0-9]+: getstatic FieldReferences\.staticField : java\.lang\.String\[\]$
+^    [0-9]+: putstatic FieldReferences\.staticField : java\.lang\.String\[\]$
+^    [0-9]+: getstatic java\.lang\.System\.out : java\.io\.PrintStream$
+--
+irep\(
+--
+The operands of field instructions are shown as the name of the class, the
+name of the field and its type. They used to be shown as irep dumps, as
+expr2java does not know these operands (fieldref_exprt).
