@@ -1,5 +1,6 @@
 var NAVTREEINDEX41 =
 {
+"classinstrumentert_1_1cfg__visitort.html":[5,0,651,0],
 "classinstrumentert_1_1cfg__visitort.html#a00201d1dec6a4b2912e2d035530853f9":[5,0,651,0,40],
 "classinstrumentert_1_1cfg__visitort.html#a040abc75af909f560e36ed477d77f6dd":[5,0,651,0,27],
 "classinstrumentert_1_1cfg__visitort.html#a0427dff181a737cfe29be7d297221e6a":[5,0,651,0,13],
@@ -248,6 +249,5 @@ var NAVTREEINDEX41 =
 "classinterval__index__ranget.html#ae963f89676d999fddadd7f16e7d30987":[5,0,662,1],
 "classinterval__sparse__arrayt.html":[5,0,663],
 "classinterval__sparse__arrayt.html#a2020089c035fb0d73097926fb83c41a2":[5,0,663,2],
-"classinterval__sparse__arrayt.html#a326df8a7e4b802c8356e6fc537048081":[5,0,663,7],
-"classinterval__sparse__arrayt.html#a37d42cac90f9229d0cb19b60c2105a2e":[5,0,663,6]
+"classinterval__sparse__arrayt.html#a326df8a7e4b802c8356e6fc537048081":[5,0,663,7]
 };

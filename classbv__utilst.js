@@ -63,6 +63,7 @@ var classbv__utilst =
     [ "set_equal", "classbv__utilst.html#a5c272b6108723f636c107d6ed9c83557", null ],
     [ "shift", "classbv__utilst.html#ac1353b18f0f5b513617d29e82c453154", null ],
     [ "shift", "classbv__utilst.html#a971a1cf1b68239674b28889818fdbcbe", null ],
+    [ "shift_stage_distance", "classbv__utilst.html#a4351cb7dc7b97bf820c6d32a262d396c", null ],
     [ "sign_bit", "classbv__utilst.html#a5f5953aec35c4d86c138fe6d81821118", null ],
     [ "sign_extension", "classbv__utilst.html#af40320556789c5486c9eb4a508710fbc", null ],
     [ "signed_divider", "classbv__utilst.html#a74aa1c5f63c43f8acf44bd827a104751", null ],

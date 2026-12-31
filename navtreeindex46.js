@@ -1,5 +1,6 @@
 var NAVTREEINDEX46 =
 {
+"classjournalling__symbol__tablet.html#a34445a113ce3862ba36a46aefb1c7b85":[5,0,743,2],
 "classjournalling__symbol__tablet.html#a3d60541990fcc47019a44dabea2ece34":[5,0,743,25],
 "classjournalling__symbol__tablet.html#a47d6de5acf1609dbf1f6b0fb75addd89":[5,0,743,21],
 "classjournalling__symbol__tablet.html#a6654e0adbd9a4a3509d3fb29ab1d67d3":[5,0,743,3],
@@ -248,6 +249,5 @@ var NAVTREEINDEX46 =
 "classlanguaget.html#aa4ae493ad0691ec1d685dea4e2f2048d":[5,0,765,17],
 "classlanguaget.html#aad1ac972d7a135c29ded6c29d4dc8938":[5,0,765,15],
 "classlanguaget.html#aad84bf9c24dfeb676c6a2e5b30dc8b82":[5,0,765,12],
-"classlanguaget.html#accea2a680b8739d3395ad63b7f485f07":[5,0,765,20],
-"classlanguaget.html#af1e5abdaf9c6aea7f4dcf8d4ebd75d7a":[5,0,765,13]
+"classlanguaget.html#accea2a680b8739d3395ad63b7f485f07":[5,0,765,20]
 };

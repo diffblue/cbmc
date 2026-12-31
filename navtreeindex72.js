@@ -1,5 +1,7 @@
 var NAVTREEINDEX72 =
 {
+"classvariable__sensitivity__domain__factoryt.html#aa1d449eb87a8ef1d052a3e27fc7cc7c1":[5,0,1373,2],
+"classvariable__sensitivity__domain__factoryt.html#aa1dbce0888a47804c6b78790620198f9":[5,0,1373,3],
 "classvariable__sensitivity__domain__factoryt.html#aadeccd6a566d79bb26bd93a4292cbed4":[5,0,1373,0],
 "classvariable__sensitivity__domain__factoryt.html#afe9459f197249f671c3e0507f968a2d8":[5,0,1373,1],
 "classvariable__sensitivity__domaint.html":[5,0,1374],
@@ -247,7 +249,5 @@ var NAVTREEINDEX72 =
 "cnf__clause__list_8cpp_source.html":[6,0,2,27,7,2],
 "cnf__clause__list_8h.html":[6,0,2,27,7,3],
 "cnf__clause__list_8h_source.html":[6,0,2,27,7,3],
-"code-walkthrough.html":[0,4,11],
-"code-walkthrough.html#bmct-class-section":[0,4,11,3],
-"code-walkthrough.html#data-structures-core-structures-and-ast-section":[0,4,11,0]
+"code-walkthrough.html":[0,4,11]
 };

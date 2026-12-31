@@ -1,5 +1,7 @@
 var NAVTREEINDEX68 =
 {
+"classsymex__slicet.html#a8779a4425032cebf55622bcec2c2d578":[5,0,1280,4],
+"classsymex__slicet.html#ac578ebbce3f8a59d23e0d6c2929c85f0":[5,0,1280,6],
 "classsymex__slicet.html#acdcbec9f5f75cbf14fee84ec9a82502f":[5,0,1280,2],
 "classsymex__slicet.html#af30aff8b24f41030fd5bf111cf3f92d5":[5,0,1280,5],
 "classsymex__target__equationt.html":[5,0,1281],
@@ -247,7 +249,5 @@ var NAVTREEINDEX68 =
 "classtree__nodet.html":[5,0,1306],
 "classtree__nodet.html#a29d3309a833548c958ebedc6f8d8159c":[5,0,1306,9],
 "classtree__nodet.html#a2a5dfabe21290780458ffb8e438ded57":[5,0,1306,0],
-"classtree__nodet.html#a473113d78a4f522ba80649aee765f5a1":[5,0,1306,11],
-"classtree__nodet.html#a631f999346dfdd8489e3378501ef9e9d":[5,0,1306,2],
-"classtree__nodet.html#a67b0fe014bf0ea00aae8c8b576048365":[5,0,1306,6]
+"classtree__nodet.html#a473113d78a4f522ba80649aee765f5a1":[5,0,1306,11]
 };

@@ -1,5 +1,6 @@
 var NAVTREEINDEX28 =
 {
+"classdstringt.html#adfc25440194b30c046c3dad7fa8665ee":[5,0,424,30],
 "classdstringt.html#ae4fb067f04c5f3fa31dcebe08a649db8":[5,0,424,36],
 "classdstringt.html#af567e01147202eca3e9e0851dc25608e":[5,0,424,29],
 "classdstringt.html#afe70257a0a5fbf3556dfaab2df2bb0b3":[5,0,424,24],
@@ -248,6 +249,5 @@ var NAVTREEINDEX28 =
 "classescape__domaint.html#aeb003eddf56f4fdfae363730b96f50e9":[5,0,455,22],
 "classeuclidean__mod__exprt.html":[5,0,456],
 "classeuclidean__mod__exprt.html#a16f206467e61a9800a74b58c4878dbff":[5,0,456,3],
-"classeuclidean__mod__exprt.html#a1f5322bd71a7e0487ed7976c80e1f83c":[5,0,456,0],
-"classeuclidean__mod__exprt.html#a3469e51230f678c6bb43d0a7999a6567":[5,0,456,4]
+"classeuclidean__mod__exprt.html#a1f5322bd71a7e0487ed7976c80e1f83c":[5,0,456,0]
 };

@@ -180,6 +180,8 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memdesc:a5977b70e3ca4b6df325425a34a6b7b47"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the unsigned integer value of the constant bitvector <code class="param">bv</code>.  <br /></td></tr>
 <tr class="memitem:a0419160b94042cd0c0ea228806b1d9b6" id="r_a0419160b94042cd0c0ea228806b1d9b6"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="literal_8h.html#aa86e912c029391c43aeffc6402b57e33">bvt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0419160b94042cd0c0ea228806b1d9b6">inverted</a> (const <a class="el" href="literal_8h.html#aa86e912c029391c43aeffc6402b57e33">bvt</a> &amp;op)</td></tr>
 <tr class="memitem:a971a1cf1b68239674b28889818fdbcbe" id="r_a971a1cf1b68239674b28889818fdbcbe"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="literal_8h.html#aa86e912c029391c43aeffc6402b57e33">bvt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a971a1cf1b68239674b28889818fdbcbe">shift</a> (const <a class="el" href="literal_8h.html#aa86e912c029391c43aeffc6402b57e33">bvt</a> &amp;op, const <a class="el" href="#aa0f3ee3af1950795702240672d2ab262">shiftt</a> shift, std::size_t distance)</td></tr>
+<tr class="memitem:a4351cb7dc7b97bf820c6d32a262d396c" id="r_a4351cb7dc7b97bf820c6d32a262d396c"><td class="memItemLeft" align="right" valign="top">static std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4351cb7dc7b97bf820c6d32a262d396c">shift_stage_distance</a> (<a class="el" href="#aa0f3ee3af1950795702240672d2ab262">shiftt</a> <a class="el" href="#a971a1cf1b68239674b28889818fdbcbe">shift</a>, std::size_t stage, std::size_t width)</td></tr>
+<tr class="memdesc:a4351cb7dc7b97bf820c6d32a262d396c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Distance by which stage <code class="param">stage</code> of a barrel shifter moves an operand of <code class="param">width</code> bits when distance bit <code class="param">stage</code> is set: 2^stage, capped at <code class="param">width</code> for shifts (a distance of at least <code class="param">width</code> shifts out every bit) and reduced modulo <code class="param">width</code> for rotates.  <br /></td></tr>
 <tr class="memitem:a5f5953aec35c4d86c138fe6d81821118" id="r_a5f5953aec35c4d86c138fe6d81821118"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classliteralt.html">literalt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5f5953aec35c4d86c138fe6d81821118">sign_bit</a> (const <a class="el" href="literal_8h.html#aa86e912c029391c43aeffc6402b57e33">bvt</a> &amp;op)</td></tr>
 <tr class="memitem:a09f9c1a298cd94e373c2df16190a62df" id="r_a09f9c1a298cd94e373c2df16190a62df"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a09f9c1a298cd94e373c2df16190a62df">is_constant</a> (const <a class="el" href="literal_8h.html#aa86e912c029391c43aeffc6402b57e33">bvt</a> &amp;bv)</td></tr>
 <tr class="memitem:ac9579e316ddd24d4162efde44d8affc2" id="r_ac9579e316ddd24d4162efde44d8affc2"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="literal_8h.html#aa86e912c029391c43aeffc6402b57e33">bvt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac9579e316ddd24d4162efde44d8affc2">extension</a> (const <a class="el" href="literal_8h.html#aa86e912c029391c43aeffc6402b57e33">bvt</a> &amp;bv, std::size_t new_size, <a class="el" href="#aa4d1c03546bab20a5344ba318a75f775">representationt</a> rep)</td></tr>
@@ -315,7 +317,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01060">1060</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01084">1084</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -374,7 +376,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00350">350</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00351">351</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -402,7 +404,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00362">362</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00363">363</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -435,7 +437,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00341">341</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00342">342</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -473,7 +475,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Return the sum and carry-out when adding <code class="param">op0</code> and <code class="param">op1</code> under initial carry <code class="param">carry_in</code>. </p>
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00310">310</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00311">311</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -504,7 +506,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00523">523</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00524">524</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -545,7 +547,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00488">488</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00489">489</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -576,7 +578,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00017">17</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00018">18</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -604,7 +606,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00243">243</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00244">244</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -632,7 +634,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00326">326</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00327">327</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -663,7 +665,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00092">92</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00093">93</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -691,7 +693,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01699">1699</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01723">1723</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -714,7 +716,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01047">1047</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01071">1071</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -745,7 +747,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01066">1066</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01090">1090</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -772,7 +774,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00704">704</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00728">728</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -810,7 +812,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01165">1165</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01189">1189</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -846,7 +848,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8h_source.html#l00096">96</a> of file <a class="el" href="bv__utils_8h_source.html">bv_utils.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8h_source.html#l00108">108</a> of file <a class="el" href="bv__utils_8h_source.html">bv_utils.h</a>.</p>
 
 </div>
 </div>
@@ -879,7 +881,7 @@ Protected Attributes</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The literal that is true if and only if they are equal. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01412">1412</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01436">1436</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -915,7 +917,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00121">121</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00122">122</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -951,7 +953,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00054">54</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00055">55</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -982,7 +984,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00082">82</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00083">83</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1013,7 +1015,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00070">70</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00071">71</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1043,7 +1045,7 @@ Protected Attributes</h2></td></tr>
 <p>Returns the unsigned integer value of the constant bitvector <code class="param">bv</code>. </p>
 <p>This is the inverse of <a class="el" href="#a748440f4b5fac544203b8ca8d9930d73">build_constant</a> for non-negative values. </p><dl class="section pre"><dt>Precondition</dt><dd>all literals in <code class="param">bv</code> are constant (see <a class="el" href="#a09f9c1a298cd94e373c2df16190a62df">is_constant</a>) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00028">28</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00029">29</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1076,7 +1078,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00152">152</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00153">153</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1131,7 +1133,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00626">626</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00650">650</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1154,7 +1156,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00641">641</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00665">665</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1181,7 +1183,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00649">649</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00673">673</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1208,7 +1210,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8h_source.html#l00165">165</a> of file <a class="el" href="bv__utils_8h_source.html">bv_utils.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8h_source.html#l00177">177</a> of file <a class="el" href="bv__utils_8h_source.html">bv_utils.h</a>.</p>
 
 </div>
 </div>
@@ -1235,7 +1237,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01688">1688</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01712">1712</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1262,7 +1264,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8h_source.html#l00156">156</a> of file <a class="el" href="bv__utils_8h_source.html">bv_utils.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8h_source.html#l00168">168</a> of file <a class="el" href="bv__utils_8h_source.html">bv_utils.h</a>.</p>
 
 </div>
 </div>
@@ -1289,7 +1291,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8h_source.html#l00153">153</a> of file <a class="el" href="bv__utils_8h_source.html">bv_utils.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8h_source.html#l00165">165</a> of file <a class="el" href="bv__utils_8h_source.html">bv_utils.h</a>.</p>
 
 </div>
 </div>
@@ -1308,7 +1310,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00038">38</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00039">39</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1335,7 +1337,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8h_source.html#l00150">150</a> of file <a class="el" href="bv__utils_8h_source.html">bv_utils.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8h_source.html#l00162">162</a> of file <a class="el" href="bv__utils_8h_source.html">bv_utils.h</a>.</p>
 
 </div>
 </div>
@@ -1368,7 +1370,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01447">1447</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01471">1471</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1396,7 +1398,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01095">1095</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01119">1119</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1424,7 +1426,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01114">1114</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01138">1138</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1443,7 +1445,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00601">601</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00625">625</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1462,7 +1464,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00609">609</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00633">633</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1490,7 +1492,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00440">440</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00441">441</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1509,7 +1511,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00615">615</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00639">639</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1537,7 +1539,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00463">463</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00464">464</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1565,7 +1567,7 @@ Protected Attributes</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A bit vector representing the count </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01756">1756</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01780">1780</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1598,7 +1600,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01666">1666</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01690">1690</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1634,7 +1636,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8h_source.html#l00103">103</a> of file <a class="el" href="bv__utils_8h_source.html">bv_utils.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8h_source.html#l00115">115</a> of file <a class="el" href="bv__utils_8h_source.html">bv_utils.h</a>.</p>
 
 </div>
 </div>
@@ -1667,7 +1669,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00371">371</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00372">372</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1697,7 +1699,7 @@ Protected Attributes</h2></td></tr>
 
 <p>If s is true, selects a otherwise selects b. </p>
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00108">108</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00109">109</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1720,7 +1722,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00047">47</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00048">48</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1748,7 +1750,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00528">528</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00551">551</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1784,7 +1786,54 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00549">549</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00573">573</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a4351cb7dc7b97bf820c6d32a262d396c" name="a4351cb7dc7b97bf820c6d32a262d396c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4351cb7dc7b97bf820c6d32a262d396c">&#9670;&#160;</a></span>shift_stage_distance()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t bv_utilst::shift_stage_distance </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#aa0f3ee3af1950795702240672d2ab262">shiftt</a></td>          <td class="paramname"><span class="paramname"><em>shift</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>stage</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>width</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Distance by which stage <code class="param">stage</code> of a barrel shifter moves an operand of <code class="param">width</code> bits when distance bit <code class="param">stage</code> is set: 2^stage, capped at <code class="param">width</code> for shifts (a distance of at least <code class="param">width</code> shifts out every bit) and reduced modulo <code class="param">width</code> for rotates. </p>
+<p>This also holds for stages where 2^stage does not fit into <span class="tt">std::size_t</span>. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">shift</td><td>kind of shift or rotate </td></tr>
+    <tr><td class="paramname">stage</td><td>index of the distance bit </td></tr>
+    <tr><td class="paramname">width</td><td>width of the operand </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>the distance, at most <code class="param">width</code> </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00529">529</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1811,7 +1860,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8h_source.html#l00145">145</a> of file <a class="el" href="bv__utils_8h_source.html">bv_utils.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8h_source.html#l00157">157</a> of file <a class="el" href="bv__utils_8h_source.html">bv_utils.h</a>.</p>
 
 </div>
 </div>
@@ -1842,7 +1891,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8h_source.html#l00189">189</a> of file <a class="el" href="bv__utils_8h_source.html">bv_utils.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8h_source.html#l00201">201</a> of file <a class="el" href="bv__utils_8h_source.html">bv_utils.h</a>.</p>
 
 </div>
 </div>
@@ -1875,7 +1924,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01130">1130</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01154">1154</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1898,7 +1947,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01659">1659</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01683">1683</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1921,7 +1970,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01029">1029</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01053">1053</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -1952,7 +2001,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01073">1073</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01097">1097</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -2016,7 +2065,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01183">1183</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01207">1207</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -2039,7 +2088,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01652">1652</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01676">1676</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -2063,7 +2112,7 @@ Protected Attributes</h2></td></tr>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>the product of <code class="param">op0</code> and <code class="param">op1</code> modulo 2^width, where width is the width of the operands </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00931">931</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00955">955</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -2094,7 +2143,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00990">990</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01014">1014</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -2113,7 +2162,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01722">1722</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01746">1746</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -2140,7 +2189,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01737">1737</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l01761">1761</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -2167,7 +2216,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00657">657</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8cpp_source.html#l00681">681</a> of file <a class="el" href="bv__utils_8cpp_source.html">bv_utils.cpp</a>.</p>
 
 </div>
 </div>
@@ -2198,7 +2247,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8h_source.html#l00194">194</a> of file <a class="el" href="bv__utils_8h_source.html">bv_utils.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8h_source.html#l00206">206</a> of file <a class="el" href="bv__utils_8h_source.html">bv_utils.h</a>.</p>
 
 </div>
 </div>
@@ -2225,7 +2274,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8h_source.html#l00199">199</a> of file <a class="el" href="bv__utils_8h_source.html">bv_utils.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8h_source.html#l00211">211</a> of file <a class="el" href="bv__utils_8h_source.html">bv_utils.h</a>.</p>
 
 </div>
 </div>
@@ -2250,7 +2299,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bv__utils_8h_source.html#l00235">235</a> of file <a class="el" href="bv__utils_8h_source.html">bv_utils.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bv__utils_8h_source.html#l00247">247</a> of file <a class="el" href="bv__utils_8h_source.html">bv_utils.h</a>.</p>
 
 </div>
 </div>

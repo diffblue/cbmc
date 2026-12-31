@@ -1,5 +1,7 @@
 var NAVTREEINDEX82 =
 {
+"format__type_8h.html#ae4d79a1ea1edb4369facf3516ebecff0":[6,0,2,30,72,0],
+"format__type_8h_source.html":[6,0,2,30,72],
 "forward__list__as__map_8h.html":[6,0,2,30,73],
 "forward__list__as__map_8h_source.html":[6,0,2,30,73],
 "frame_8h.html":[6,0,2,17,11],
@@ -247,7 +249,5 @@ var NAVTREEINDEX82 =
 "gcc__builtin__headers__alpha_8h.html#a5a0bcc076a572997a030042710f67b8e":[6,0,2,1,0,3,21],
 "gcc__builtin__headers__alpha_8h.html#a5c4ad6b16035f7bf1695f87185088985":[6,0,2,1,0,3,10],
 "gcc__builtin__headers__alpha_8h.html#a5e6740c3fd85a6bc4c9e1c4d21f27852":[6,0,2,1,0,3,22],
-"gcc__builtin__headers__alpha_8h.html#a5eebe89bc860626902dfa54a15d42732":[6,0,2,1,0,3,19],
-"gcc__builtin__headers__alpha_8h.html#a6012b8f63c4a6b078d57740113ed9737":[6,0,2,1,0,3,7],
-"gcc__builtin__headers__alpha_8h.html#a62b14e0b733e9a993125175c59b2c4e4":[6,0,2,1,0,3,17]
+"gcc__builtin__headers__alpha_8h.html#a5eebe89bc860626902dfa54a15d42732":[6,0,2,1,0,3,19]
 };
