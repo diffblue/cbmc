@@ -95,6 +95,22 @@ public:
   static std::size_t
   shift_stage_distance(shiftt shift, std::size_t stage, std::size_t width);
 
+  /// Distance bits for the stages of a barrel shifter that moves an operand
+  /// of \p width bits by \p dist: the stage for bit i moves the operand by
+  /// shift_stage_distance(\p s, i, \p width) if bit i is set. For shifts,
+  /// every stage from the first one that moves the operand by \p width on
+  /// shifts out all bits, whichever of their bits are set. So these stages
+  /// are merged into one, whose bit is the disjunction of their bits. This
+  /// saves `width` selects per merged stage, e.g. 58 stages of 32 selects
+  /// for a 32-bit operand shifted by a 64-bit distance. Rotates keep \p dist.
+  /// \param s: kind of shift or rotate
+  /// \param dist: the distance, least significant bit first
+  /// \param width: width of the operand
+  /// \return \p dist, or the bits of \p dist below the first stage that
+  ///   moves the operand by \p width, followed by the disjunction of the
+  ///   remaining bits
+  bvt shift_stage_bits(shiftt s, const bvt &dist, std::size_t width);
+
   /// \return the product of \p op0 and \p op1 modulo 2^width, where width
   ///   is the width of the operands
   bvt unsigned_multiplier(const bvt &op0, const bvt &op1);

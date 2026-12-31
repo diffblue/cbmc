@@ -23,6 +23,7 @@ Author: Daniel Kroening
 #include <testing-utils/use_catch.h>
 
 #include <algorithm>
+#include <string>
 #include <vector>
 
 SCENARIO("1-bit signed less-than", "[core][solvers][flattening][bv_utils]")
@@ -343,6 +344,89 @@ SCENARIO(
           }
         }
       }
+    }
+  }
+}
+
+SCENARIO(
+  "symbolic shift distances agree with constant ones",
+  "[core][solvers][flattening][bv_utils]")
+{
+  // One character per distance bit, least significant first: 's' is a
+  // fresh variable, '0' and '1' are constants. The patterns put symbolic
+  // and constant bits into the stages that shift by at least the width.
+  const std::vector<std::string> patterns = {
+    "s", "1", "ssssss", "sss000", "ss0s0s", "s0ss1s", "1sssss"};
+
+  for(const std::size_t width : {1, 2, 3, 4, 5, 7, 8, 9})
+  {
+    for(const auto s :
+        {bv_utilst::shiftt::SHIFT_LEFT,
+         bv_utilst::shiftt::SHIFT_LRIGHT,
+         bv_utilst::shiftt::SHIFT_ARIGHT,
+         bv_utilst::shiftt::ROTATE_LEFT,
+         bv_utilst::shiftt::ROTATE_RIGHT})
+    {
+      for(const auto &pattern : patterns)
+      {
+        satcheckt satcheck(null_message_handler);
+        bv_utilst bv_utils(satcheck);
+        const bvt x = satcheck.new_variables(width);
+        bvt dist;
+        for(const char c : pattern)
+        {
+          dist.push_back(
+            c == 's' ? satcheck.new_variable() : const_literal(c == '1'));
+        }
+
+        const bvt result = bv_utils.shift(x, s, dist);
+        REQUIRE(result.size() == width);
+
+        // the result differs from the constant-distance shift by the
+        // value of dist for some value of dist
+        bvt mismatches;
+        for(std::size_t value = 0; value < (std::size_t{1} << dist.size());
+            ++value)
+        {
+          mismatches.push_back(satcheck.land(
+            bv_utils.equal(dist, bv_utilst::build_constant(value, dist.size())),
+            !bv_utils.equal(result, bv_utilst::shift(x, s, value))));
+        }
+        satcheck.l_set_to_true(satcheck.lor(mismatches));
+
+        REQUIRE(satcheck.prop_solve() == propt::resultt::P_UNSATISFIABLE);
+      }
+    }
+  }
+}
+
+SCENARIO(
+  "shifts by wide symbolic distances share the saturated stages",
+  "[core][solvers][flattening][bv_utils]")
+{
+  const std::size_t dist_width = 64;
+
+  for(const std::size_t width : {24, 32})
+  {
+    for(const auto s :
+        {bv_utilst::shiftt::SHIFT_LEFT,
+         bv_utilst::shiftt::SHIFT_LRIGHT,
+         bv_utilst::shiftt::SHIFT_ARIGHT})
+    {
+      satcheckt satcheck(null_message_handler);
+      bv_utilst bv_utils(satcheck);
+      const bvt x = satcheck.new_variables(width);
+      const bvt dist = satcheck.new_variables(dist_width);
+      const std::size_t variables_before = satcheck.no_variables();
+
+      bv_utils.shift(x, s, dist);
+
+      // The address_bits(width) stages that shift by less than the width
+      // add at most width variables each. The remaining stages share one
+      // disjunction of their distance bits and one select per bit, instead
+      // of width selects per stage (2048 variables for a 32-bit shl).
+      const std::size_t bound = (address_bits(width) + 1) * width + 1;
+      REQUIRE(satcheck.no_variables() - variables_before <= bound);
     }
   }
 }
