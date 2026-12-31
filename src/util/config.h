@@ -259,8 +259,35 @@ public:
     /// float_snan_bit_is_one; HPPA, SH-4 and the legacy NaN encoding of
     /// MIPS), rather than the other way round, as IEEE 754-2008 (6.2.1)
     /// recommends. Quieting a signalling NaN then clears this bit and sets
-    /// the next one (QEMU's parts_silence_nan_frac).
+    /// the next one (QEMU's parts_silence_nan_frac), see
+    /// \ref quieting_sets_second_NaN_bit.
     bool signalling_NaN_bit_is_one = false;
+
+    /// With \ref signalling_NaN_bit_is_one, whether quieting a signalling
+    /// NaN, which clears the most significant fraction bit, always sets the
+    /// second most significant one, as QEMU does for HPPA
+    /// (parts_silence_nan_frac), rather than only if no other fraction bit
+    /// is set, so that the result is a NaN rather than an infinity, as GCC
+    /// does when it evaluates constant expressions (encode_ieee_single and
+    /// the like in gcc/real.cc). Without signalling_NaN_bit_is_one,
+    /// quieting sets the most significant fraction bit, and this member does
+    /// not apply.
+    bool quieting_sets_second_NaN_bit = true;
+
+    /// Whether the conversion of a NaN whose fraction, once quieted, is that
+    /// of the default NaN (see \ref default_NaN_pattern) to a format with
+    /// more fraction bits gives the fraction of the default NaN of that
+    /// format, rather than appending zeros. GCC does this when it evaluates
+    /// constant expressions: it marks its default NaN as canonical
+    /// (get_canonical_qnan in gcc/real.cc), keeps the mark in conversions
+    /// (real_convert), and encodes canonical NaNs with all fraction bits but
+    /// the most significant one set in the formats of HPPA, SH-4 and legacy
+    /// MIPS (canonical_nan_lsbs_set of mips_single_format and the like). The
+    /// encoding does not show the mark, so that a NaN that GCC does not mark,
+    /// but which has the same bits, such as __builtin_nanf("0x3fffff") there,
+    /// converts to the default NaN as well. This makes no difference for
+    /// default NaNs whose least significant fraction bit is clear.
+    bool default_NaN_widens_to_default_NaN = false;
 
     /// Whether the NaN result of an invalid multiplication or division
     /// without NaN operands (0 * inf, 0 / 0, inf / inf), the default NaN, has

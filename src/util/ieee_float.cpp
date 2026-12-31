@@ -35,15 +35,21 @@ static bool is_signalling_NaN(const ieee_float_valuet &value)
 ///   and fpu/softfloat-specialize.c.inc): the sign and the payload are kept,
 ///   a signalling NaN is quieted by setting the most significant fraction
 ///   bit (or, if configt::ansi_ct::signalling_NaN_bit_is_one holds, by
-///   clearing it and setting the next bit), and the fraction is aligned at
-///   its most significant bit, so that a conversion to a wider format
-///   appends zeros and one to a narrower format drops the least significant
-///   bits (IEEE 754-2019, 6.2.3). If no fraction bit remains set, which is
-///   only possible if signalling_NaN_bit_is_one holds (after narrowing a
-///   quiet NaN, or quieting the NaN of a format with a single fraction bit),
-///   the second most significant bit (or the only one) is set, as on PA-RISC
-///   (PA-RISC 2.0 Architecture, 8-23), so that the result is a NaN rather
-///   than an infinity.
+///   clearing it and, if configt::ansi_ct::quieting_sets_second_NaN_bit
+///   holds, setting the next bit), and the fraction is aligned at its most
+///   significant bit, so that a conversion to a wider format appends zeros
+///   and one to a narrower format drops the least significant bits (IEEE
+///   754-2019, 6.2.3); with
+///   configt::ansi_ct::default_NaN_widens_to_default_NaN, a quieted NaN with
+///   the fraction of the default NaN gets the fraction of the default NaN of
+///   a wider format instead. If no fraction bit remains set, which is only
+///   possible if signalling_NaN_bit_is_one holds (after narrowing a quiet
+///   NaN, after quieting a NaN without quieting_sets_second_NaN_bit, or
+///   after quieting the NaN of a format with a single fraction bit), the
+///   second most significant bit (or the only one) is set, as on PA-RISC
+///   (PA-RISC 2.0 Architecture, 8-23) and in GCC (encode_ieee_single and the
+///   like in gcc/real.cc), so that the result is a NaN rather than an
+///   infinity.
 static ieee_float_valuet
 propagated_NaN(const ieee_float_valuet &operand, const ieee_float_spect &spec)
 {
@@ -59,7 +65,7 @@ propagated_NaN(const ieee_float_valuet &operand, const ieee_float_spect &spec)
     else
     {
       fraction -= msb;
-      if(operand_f >= 2)
+      if(operand_f >= 2 && config.ansi_c.quieting_sets_second_NaN_bit)
       {
         const mp_integer second = power(2, operand_f - 2);
         if((fraction / second) % 2 == 0)
@@ -68,7 +74,13 @@ propagated_NaN(const ieee_float_valuet &operand, const ieee_float_spect &spec)
     }
   }
 
-  if(spec.f >= operand_f)
+  if(
+    spec.f > operand_f && config.ansi_c.default_NaN_widens_to_default_NaN &&
+    fraction == ieee_float_valuet::default_NaN(operand.spec).get_fraction())
+  {
+    fraction = ieee_float_valuet::default_NaN(spec).get_fraction();
+  }
+  else if(spec.f >= operand_f)
     fraction *= power(2, spec.f - operand_f);
   else
     fraction /= power(2, operand_f - spec.f);

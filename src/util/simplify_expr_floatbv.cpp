@@ -315,12 +315,20 @@ simplify_exprt::simplify_floatbv_typecast(const floatbv_typecast_exprt &expr)
 ///   division then returns the NaN result that constant folding and the
 ///   solver encodings choose for a single NaN operand (see NaN_result in
 ///   ieee_float.cpp), \p x quieted or the default NaN; nothing if this NaN
-///   result is nondeterministic. Unlike the division, the result is cheap
+///   result is nondeterministic, or if quieting follows GCC's rule
+///   (configt::ansi_ct::quieting_sets_second_NaN_bit), which only applies
+///   during translation, where \p x / 1 is not a constant unless \p x is
+///   one, which ieee_floatt folds. Unlike the division, the result is cheap
 ///   to encode.
 static std::optional<exprt> division_by_one(const exprt &x)
 {
-  if(config.ansi_c.NaN_result_is_nondet())
+  if(
+    config.ansi_c.NaN_result_is_nondet() ||
+    (config.ansi_c.signalling_NaN_bit_is_one &&
+     !config.ansi_c.quieting_sets_second_NaN_bit))
+  {
     return {};
+  }
 
   const floatbv_typet &type = to_floatbv_type(x.type());
   const ieee_float_spect spec{type};

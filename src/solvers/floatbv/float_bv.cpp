@@ -60,7 +60,7 @@ exprt float_bvt::propagated_NaN(
   // Quieted, for a NaN operand, which is the only one this result is used
   // for: the most significant fraction bit is set, or, if
   // signalling_NaN_bit_is_one holds, it is clear, and the second one is set
-  // if the first one was.
+  // if the first one was and quieting_sets_second_NaN_bit holds.
   exprt fraction;
   if(operand_f == 1)
   {
@@ -71,6 +71,13 @@ exprt float_bvt::propagated_NaN(
   {
     fraction = concatenation_exprt{
       true_exprt{},
+      extractbits_exprt{operand.value, 0, unsignedbv_typet{operand_f - 1}},
+      unsignedbv_typet{operand_f}};
+  }
+  else if(!config.ansi_c.quieting_sets_second_NaN_bit)
+  {
+    fraction = concatenation_exprt{
+      false_exprt{},
       extractbits_exprt{operand.value, 0, unsignedbv_typet{operand_f - 1}},
       unsignedbv_typet{operand_f}};
   }
@@ -90,13 +97,28 @@ exprt float_bvt::propagated_NaN(
       concatenation_exprt{std::move(parts), unsignedbv_typet{operand_f}};
   }
 
-  // aligned at the most significant bit
+  // aligned at the most significant bit, or the default NaN of a wider
+  // format (see propagated_NaN in util/ieee_float.cpp)
   if(spec.f > operand_f)
   {
-    fraction = concatenation_exprt{
+    exprt widened = concatenation_exprt{
       fraction,
       from_integer(0, unsignedbv_typet{spec.f - operand_f}),
       unsignedbv_typet{spec.f}};
+    if(config.ansi_c.default_NaN_widens_to_default_NaN)
+    {
+      widened = if_exprt{
+        equal_exprt{
+          fraction,
+          from_integer(
+            ieee_float_valuet::default_NaN(operand.spec).get_fraction(),
+            unsignedbv_typet{operand_f})},
+        from_integer(
+          ieee_float_valuet::default_NaN(spec).get_fraction(),
+          unsignedbv_typet{spec.f}),
+        std::move(widened)};
+    }
+    fraction = std::move(widened);
   }
   else if(spec.f < operand_f)
   {
@@ -105,12 +127,14 @@ exprt float_bvt::propagated_NaN(
   }
 
   // a NaN rather than an infinity, which only the conversion of a quiet NaN
-  // to a narrower format, or a format with a single fraction bit, may
-  // require if signalling_NaN_bit_is_one holds (see propagated_NaN in
+  // to a narrower format, quieting without quieting_sets_second_NaN_bit, or
+  // a format with a single fraction bit, may require if
+  // signalling_NaN_bit_is_one holds (see propagated_NaN in
   // util/ieee_float.cpp)
   if(
     config.ansi_c.signalling_NaN_bit_is_one &&
-    (spec.f < operand_f || operand_f < 2))
+    (spec.f < operand_f || operand_f < 2 ||
+     !config.ansi_c.quieting_sets_second_NaN_bit))
   {
     const unsignedbv_typet fraction_type{spec.f};
     fraction = if_exprt{

@@ -581,5 +581,52 @@ TEST_CASE("NaN encodings by architecture", "[core][util][ieee_float]")
     REQUIRE(sum(value(sp, 0x7F800000), value(sp, 0xFF800000)) == 0x7FA00000);
   }
 
+  SECTION("GCC's quieting and default NaN with HPPA's encoding")
+  {
+    // mips_single_format and mips_double_format in gcc/real.cc
+    config.ansi_c.NaN_operand_propagates = true;
+    config.ansi_c.default_NaN_pattern = 0b00111111;
+    config.ansi_c.signalling_NaN_bit_is_one = true;
+    config.ansi_c.quieting_sets_second_NaN_bit = false;
+    config.ansi_c.default_NaN_widens_to_default_NaN = true;
+    config.ansi_c.NaN_2_operand_rule =
+      configt::ansi_ct::NaN_2_operand_rulet::AB;
+    const ieee_floatt one = value(sp, 0x3F800000);
+
+    auto sum = [](ieee_floatt a, const ieee_floatt &b)
+    {
+      a += b;
+      return a.pack();
+    };
+    auto converted = [](ieee_floatt v, const ieee_float_spect &spec)
+    {
+      v.change_spec(spec);
+      return v.pack();
+    };
+
+    // quieting clears the most significant bit, and sets the second one
+    // only if no other bit is set
+    REQUIRE(sum(value(sp, 0xFFC00001), one) == 0xFF800001);
+    REQUIRE(sum(value(sp, 0x7FC00000), one) == 0x7FA00000);
+    REQUIRE(sum(value(sp, 0x7FFFFFFF), one) == 0x7FBFFFFF);
+    // a quiet NaN is propagated unchanged
+    REQUIRE(sum(value(sp, 0x7F800003), one) == 0x7F800003);
+    // the default NaN, in a wider format, is the default NaN
+    REQUIRE(
+      converted(value(sp, 0x7FBFFFFF), dp) == mp_integer{0x7FF7FFFFFFFFFFFF});
+    REQUIRE(
+      converted(value(sp, 0xFFFFFFFF), dp) == mp_integer{0xFFF7FFFFFFFFFFFF});
+    // other NaNs get zeros appended
+    REQUIRE(
+      converted(value(sp, 0x7FBFFFFE), dp) == mp_integer{0x7FF7FFFFC0000000});
+    REQUIRE(
+      converted(value(sp, 0x7FC00005), dp) == mp_integer{0x7FF00000A0000000});
+    // narrowing keeps the most significant bits
+    REQUIRE(converted(value(dp, 0x7FF7FFFFFFFFFFFF), sp) == 0x7FBFFFFF);
+    REQUIRE(converted(value(dp, 0x7FF0000000000005), sp) == 0x7FA00000);
+    // invalid operations give the default NaN
+    REQUIRE(sum(value(sp, 0x7F800000), value(sp, 0xFF800000)) == 0x7FBFFFFF);
+  }
+
   config.ansi_c = saved;
 }

@@ -569,10 +569,15 @@ static bool reference_is_signalling(const ieee_float_valuet &v)
 }
 
 /// \return \p operand, a NaN, quieted as QEMU's softfloat does
-///   (parts_silence_nan_frac in fpu/softfloat-specialize.c.inc) and
-///   converted to the format \p spec (keeping the most significant bits of
-///   the fraction); if no fraction bit remains set, the second one (or the
-///   only one) is set, as PA-RISC does (QEMU would return an infinity)
+///   (parts_silence_nan_frac in fpu/softfloat-specialize.c.inc), or, without
+///   configt::ansi_ct::quieting_sets_second_NaN_bit, as GCC does
+///   (encode_ieee_single in gcc/real.cc), and converted to the format \p spec
+///   (keeping the most significant bits of the fraction, or, with
+///   configt::ansi_ct::default_NaN_widens_to_default_NaN, the default NaN
+///   of a wider format for the default NaN, as GCC's real_convert keeps a
+///   canonical NaN canonical); if no fraction bit remains set, the second
+///   one (or the only one) is set, as PA-RISC and GCC do (QEMU would return
+///   an infinity)
 static mp_integer reference_quieted(
   const ieee_float_valuet &operand,
   const ieee_float_spect &spec)
@@ -586,7 +591,7 @@ static mp_integer reference_quieted(
     else
     {
       fraction -= msb;
-      if(operand.spec.f >= 2)
+      if(operand.spec.f >= 2 && config.ansi_c.quieting_sets_second_NaN_bit)
       {
         const mp_integer second = power(2, operand.spec.f - 2);
         if((fraction / second) % 2 == 0)
@@ -594,7 +599,14 @@ static mp_integer reference_quieted(
       }
     }
   }
-  if(spec.f >= operand.spec.f)
+  if(
+    config.ansi_c.default_NaN_widens_to_default_NaN &&
+    spec.f > operand.spec.f &&
+    fraction == ieee_float_valuet::default_NaN(operand.spec).get_fraction())
+  {
+    fraction = ieee_float_valuet::default_NaN(spec).get_fraction();
+  }
+  else if(spec.f >= operand.spec.f)
     fraction *= power(2, spec.f - operand.spec.f);
   else
     fraction /= power(2, operand.spec.f - spec.f);
@@ -634,17 +646,33 @@ static std::optional<mp_integer> reference_NaN(
 }
 
 /// A convention for the encoding of NaNs: the one of IEEE 754-2008 with
-/// x86's default NaN, and HPPA's
+/// x86's default NaN, HPPA's, and GCC's for HPPA, SH-4 and legacy MIPS when
+/// it evaluates constant expressions (mips_single_format in gcc/real.cc)
 struct NaN_conventiont
 {
   bool signalling_NaN_bit_is_one;
   std::uint8_t default_NaN_pattern;
+  bool quieting_sets_second_NaN_bit;
+  bool default_NaN_widens_to_default_NaN;
   /// the default NaN in single precision
   mp_integer default_NaN;
 };
 static const std::vector<NaN_conventiont> NaN_conventions{
-  {false, 0b11000000, 0xFFC00000},
-  {true, 0b00100000, 0x7FA00000}};
+  {false, 0b11000000, true, false, 0xFFC00000},
+  {true, 0b00100000, true, false, 0x7FA00000},
+  {true, 0b00111111, false, true, 0x7FBFFFFF}};
+
+/// Configures \p convention in config.ansi_c.
+static void set_NaN_convention(const NaN_conventiont &convention)
+{
+  config.ansi_c.signalling_NaN_bit_is_one =
+    convention.signalling_NaN_bit_is_one;
+  config.ansi_c.default_NaN_pattern = convention.default_NaN_pattern;
+  config.ansi_c.quieting_sets_second_NaN_bit =
+    convention.quieting_sets_second_NaN_bit;
+  config.ansi_c.default_NaN_widens_to_default_NaN =
+    convention.default_NaN_widens_to_default_NaN;
+}
 
 /// \return the encoding of \p v if it is a NaN, and nothing otherwise
 static std::optional<mp_integer> NaN_bits(const ieee_float_valuet &v)
@@ -715,9 +743,7 @@ TEST_CASE(
       for(const auto &rule : rules)
         for(const bool product_sign : {false, true})
         {
-          config.ansi_c.signalling_NaN_bit_is_one =
-            convention.signalling_NaN_bit_is_one;
-          config.ansi_c.default_NaN_pattern = convention.default_NaN_pattern;
+          set_NaN_convention(convention);
           config.ansi_c.NaN_2_operand_rule = rule.first;
           config.ansi_c.invalid_product_NaN_has_product_sign = product_sign;
           for(const auto &a : values)
@@ -838,9 +864,7 @@ TEST_CASE(
     for(const auto &convention : NaN_conventions)
       for(const auto &inf_zero_rule : inf_zero_rules)
       {
-        config.ansi_c.signalling_NaN_bit_is_one =
-          convention.signalling_NaN_bit_is_one;
-        config.ansi_c.default_NaN_pattern = convention.default_NaN_pattern;
+        set_NaN_convention(convention);
         config.ansi_c.NaN_inf_zero_rule = inf_zero_rule.first;
         for(const auto &rule : rules)
         {
@@ -913,7 +937,10 @@ TEST_CASE(
     value(hp, 0x7C01),
     value(f2, 0b01111101),
     value(f2, 0b11111110),
-    value(f1, 0b0111111)};
+    value(f1, 0b0111111),
+    // the default NaNs of the pattern 0b00111111
+    value(sp, 0x7FBFFFFF),
+    value(hp, 0x7DFF)};
 
   const auto saved = config.ansi_c;
   config.ansi_c.NaN_sign_is_nondet = false;
@@ -921,9 +948,7 @@ TEST_CASE(
   for(const auto &convention : NaN_conventions)
     for(const bool propagates : {true, false})
     {
-      config.ansi_c.signalling_NaN_bit_is_one =
-        convention.signalling_NaN_bit_is_one;
-      config.ansi_c.default_NaN_pattern = convention.default_NaN_pattern;
+      set_NaN_convention(convention);
       config.ansi_c.NaN_operand_propagates = propagates;
       for(const auto &v : values)
       {

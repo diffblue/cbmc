@@ -1015,6 +1015,37 @@ TEST_CASE(
 }
 
 TEST_CASE(
+  "Simplify a floating-point division by one with GCC's quieting",
+  "[core][util]")
+{
+  const floatbv_typet type = ieee_float_spect::double_precision().to_type();
+  const symbol_exprt x{"x", type};
+  ieee_float_valuet one_value{ieee_float_spect::double_precision()};
+  one_value.from_double(1.0);
+  const exprt division = ieee_float_op_exprt{
+    x,
+    ID_floatbv_div,
+    one_value.to_expr(),
+    from_integer(ieee_floatt::ROUND_TO_EVEN, signedbv_typet{32})};
+
+  const auto saved = config.ansi_c;
+  config.ansi_c.NaN_sign_is_nondet = false;
+  config.ansi_c.NaN_payload_is_nondet = false;
+  config.ansi_c.NaN_operand_propagates = true;
+  config.ansi_c.signalling_NaN_bit_is_one = true;
+
+  // the rule of HPPA: x unless it is a NaN, which is quieted
+  config.ansi_c.quieting_sets_second_NaN_bit = true;
+  REQUIRE(simplify_expr(division, empty_namespace).id() == ID_if);
+
+  // GCC's rule, which only applies during translation: the division stays
+  config.ansi_c.quieting_sets_second_NaN_bit = false;
+  REQUIRE(simplify_expr(division, empty_namespace) == division);
+
+  config.ansi_c = saved;
+}
+
+TEST_CASE(
   "Simplify complex floating-point operations on constants",
   "[core][util]")
 {
