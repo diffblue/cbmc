@@ -4427,26 +4427,12 @@ void smt2_convt::convert_nonconstant_rotate(const shift_exprt &shift_expr)
   if(boolbv_width(type) != width)
     UNEXPECTEDCASE("unsupported result width for " + shift_expr.id_string());
 
+  // convert_expr has checked that the distance has a distance type (see
+  // shift_exprt).
   const auto &distance = shift_expr.distance();
   const auto &distance_type = distance.type();
   const bool unbounded_distance =
     distance_type.id() == ID_integer || distance_type.id() == ID_natural;
-
-  // convert_expr has checked that the distance has a distance type (see
-  // shift_exprt). Integer and natural distances have no bit pattern for
-  // bvurem to take the remainder of.
-  if(unbounded_distance)
-  {
-    UNEXPECTEDCASE(
-      "unsupported distance type for " + shift_expr.id_string() + ": " +
-      distance_type.id_string());
-  }
-
-  // s mod w is computed in the wider of the two widths, as truncating the
-  // distance first would yield the wrong result when w is not a power of
-  // two. bvurem reads the distance as an unsigned number, whatever its type.
-  const std::size_t dist_width = boolbv_width(distance_type);
-  const std::size_t mod_width = std::max(width, dist_width);
 
   // (let ((?rot_x x)
   //       (?rot_d <(distance mod width) as bit vector of width bits>))
@@ -4457,20 +4443,44 @@ void smt2_convt::convert_nonconstant_rotate(const shift_exprt &shift_expr)
   out << "(let ((?rot_x ";
   convert_expr(shift_expr.op());
   out << ") (?rot_d ";
-  if(mod_width > width)
-    out << "((_ extract " << width - 1 << " 0) ";
-  out << "(bvurem ";
-  if(dist_width < mod_width)
+
+  if(unbounded_distance)
   {
-    out << "((_ zero_extend " << mod_width - dist_width << ") ";
+    // An integer or natural distance has no bit pattern; it gives its
+    // remainder from 0 to the width minus 1, so that rotating left by -1
+    // rotates right by 1. SMT-LIB's mod by a positive divisor is that
+    // remainder, which int2bv then turns into a bit vector of the operand's
+    // width. int2bv is not in SMT-LIB 2.6, but z3 and cvc5 accept it, and
+    // these are the solvers that support Int.
+    out << "((_ int2bv " << width << ") (mod ";
     convert_expr(distance);
-    out << ")";
+    out << ' ' << width << "))";
   }
   else
-    convert_expr(distance);
-  out << " (_ bv" << width << " " << mod_width << "))";
-  if(mod_width > width)
-    out << ")"; // extract
+  {
+    // s mod w is computed in the wider of the two widths, as truncating the
+    // distance first would yield the wrong result when w is not a power of
+    // two. bvurem reads the distance as an unsigned number, whatever its
+    // type.
+    const std::size_t dist_width = boolbv_width(distance_type);
+    const std::size_t mod_width = std::max(width, dist_width);
+
+    if(mod_width > width)
+      out << "((_ extract " << width - 1 << " 0) ";
+    out << "(bvurem ";
+    if(dist_width < mod_width)
+    {
+      out << "((_ zero_extend " << mod_width - dist_width << ") ";
+      convert_expr(distance);
+      out << ")";
+    }
+    else
+      convert_expr(distance);
+    out << " (_ bv" << width << " " << mod_width << "))";
+    if(mod_width > width)
+      out << ")"; // extract
+  }
+
   out << ")) "; // binding, bindings
 
   out << "(bvor ";

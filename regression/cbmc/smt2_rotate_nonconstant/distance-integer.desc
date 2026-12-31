@@ -1,0 +1,18 @@
+CORE smt-backend broken-cprover-smt-backend no-new-smt
+distance-integer.json_symtab
+--no-standard-checks
+^\[__CPROVER__start\.1\] line \d+ rol 3-bit by integer: SUCCESS$
+^\[__CPROVER__start\.2\] line \d+ ror 5-bit by integer: SUCCESS$
+^\[__CPROVER__start\.3\] line \d+ rol 7-bit by integer: SUCCESS$
+^\[__CPROVER__start\.4\] line \d+ ror 24-bit by integer: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+As distance-types.desc, for distances of type integer and operands of widths
+that are not powers of two, which C cannot express. An integer distance gives
+its remainder from 0 to the width minus 1: -1 rotates a 3-bit value by 2, while
+the 3-bit pattern of -1 would rotate it by 1. The tags are those of
+integer-symbolic.desc.

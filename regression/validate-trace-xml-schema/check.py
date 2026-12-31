@@ -66,6 +66,12 @@ ExcludedTests = list(map(lambda s: os.path.join(test_base_dir, s[0], s[1]), [
     ['smt2_rotate_nonconstant', 'nested-formula.desc'],
     ['switch8', 'program-only.desc'],
     ['pointer-difference-self', 'test.desc'],
+    # these tests are marked smt-backend, and the SAT back-end fails a
+    # precondition in bv_get_rec when it builds a trace with values of their
+    # integer distances; they can be checked once it no longer fails there
+    ['smt2_rotate_nonconstant', 'distance-integer.desc'],
+    ['smt2_rotate_nonconstant', 'integer-every.desc'],
+    ['smt2_rotate_nonconstant', 'integer-symbolic.desc'],
     # these test for invalid command line handling
     ['bad_option', 'test_multiple.desc'],
     ['bad_option', 'test.desc'],

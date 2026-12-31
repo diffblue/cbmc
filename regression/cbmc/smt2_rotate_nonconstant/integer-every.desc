@@ -1,0 +1,18 @@
+CORE smt-backend broken-cprover-smt-backend no-new-smt
+integer.c
+-DEVERY --no-standard-checks
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ rol by n is rol by n \+ 32: SUCCESS$
+^\[main\.assertion\.2\] line \d+ ror by n is ror by n - 32: SUCCESS$
+^\[main\.assertion\.3\] line \d+ rol of 1 by n is 1 exactly when n is a multiple of 32: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+Invariant check failed
+--
+Rotates by an unconstrained symbolic distance n of type integer: the result
+repeats with period 32 in n, also for negative n, and is the operand only when
+n is a multiple of 32. These checks are kept apart from integer-symbolic.desc,
+as solvers take much longer on both sets of assertions together. The tags are
+those of integer-symbolic.desc.

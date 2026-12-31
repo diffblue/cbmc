@@ -1,0 +1,25 @@
+CORE smt-backend broken-cprover-smt-backend no-new-smt
+integer.c
+-DSYMBOLIC --no-standard-checks
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ rol by the integer -1: SUCCESS$
+^\[main\.assertion\.2\] line \d+ ror by the integer -33: SUCCESS$
+^\[main\.assertion\.3\] line \d+ rol by the integer -2\^32 - 1: SUCCESS$
+^\[main\.assertion\.4\] line \d+ ror by the integer 2\^65 \+ 3: SUCCESS$
+^\[main\.assertion\.5\] line \d+ rol by the integer 37: SUCCESS$
+^\[main\.assertion\.6\] line \d+ rol 8-bit by the integer -3: SUCCESS$
+^\[main\.assertion\.7\] line \d+ rol 8-bit by the integer 2\^40 \+ 7: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+Invariant check failed
+--
+Rotates by symbolic distances of type integer, with the values of integer.desc:
+an integer distance gives its remainder from 0 to the width minus 1, so that
+rotating left by -1 rotates right by 1, as for constant distances. The
+built-ins are declared without a prototype for the distance, so that it keeps
+its type (with Clang, the distance would be converted to the operand's type).
+smt-backend: the SAT back end has no unbounded integers.
+broken-cprover-smt-backend: smt2_solver has no integers. no-new-smt: the
+incremental SMT2 back end has neither integers nor rotates.

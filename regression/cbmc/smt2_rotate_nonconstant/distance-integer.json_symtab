@@ -1,0 +1,2653 @@
+{
+"symbolTable": {
+"__CPROVER__start::1::x1": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "x1",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::x1",
+"prettyName": "__CPROVER__start::1::x1",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-integer.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "2",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start::1::c": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "c",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::c",
+"prettyName": "__CPROVER__start::1::c",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-integer.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start::1::d1": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "d1",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::d1",
+"prettyName": "__CPROVER__start::1::d1",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "integer",
+"sub": [],
+"namedSub": {}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-integer.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "4",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start::1::x2": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "x2",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::x2",
+"prettyName": "__CPROVER__start::1::x2",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-integer.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start::1::d2": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "d2",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::d2",
+"prettyName": "__CPROVER__start::1::d2",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "integer",
+"sub": [],
+"namedSub": {}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-integer.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start::1::x3": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "x3",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::x3",
+"prettyName": "__CPROVER__start::1::x3",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-integer.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "11",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start::1::d3": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "d3",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::d3",
+"prettyName": "__CPROVER__start::1::d3",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "integer",
+"sub": [],
+"namedSub": {}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-integer.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "12",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start::1::x4": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "x4",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::x4",
+"prettyName": "__CPROVER__start::1::x4",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-integer.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "15",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start::1::d4": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "d4",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::d4",
+"prettyName": "__CPROVER__start::1::d4",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "integer",
+"sub": [],
+"namedSub": {}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-integer.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "16",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": false,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": false,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "__CPROVER__start",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start",
+"prettyName": "__CPROVER__start",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "code",
+"sub": [],
+"namedSub": {
+"parameters": {
+"id": "",
+"sub": [],
+"namedSub": {}
+},
+"return_type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "code",
+"sub": [
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x1",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-integer.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "2",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-integer.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "integer",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d1",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-integer.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "4",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "integer",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d1",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "if",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "integer",
+"sub": [],
+"namedSub": {}
+},
+"value": {
+"id": "-1",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "integer",
+"sub": [],
+"namedSub": {}
+},
+"value": {
+"id": "-2",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "integer",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "assign",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-integer.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "=",
+"sub": [
+{
+"id": "rol",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x1",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "integer",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d1",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "if",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "rol",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x1",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "2",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "rol",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x1",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "1",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "assert",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-integer.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "6",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+},
+"comment": {
+"id": "rol 3-bit by integer",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x2",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-integer.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "integer",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d2",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-integer.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "integer",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d2",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "if",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "integer",
+"sub": [],
+"namedSub": {}
+},
+"value": {
+"id": "-3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "integer",
+"sub": [],
+"namedSub": {}
+},
+"value": {
+"id": "1267650600228229401496703205377",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "integer",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "assign",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-integer.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "9",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "=",
+"sub": [
+{
+"id": "ror",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x2",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "integer",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d2",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "if",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "ror",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x2",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "2",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "ror",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x2",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "2",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "assert",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-integer.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "10",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+},
+"comment": {
+"id": "ror 5-bit by integer",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x3",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-integer.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "11",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "integer",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d3",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-integer.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "12",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "integer",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "if",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "integer",
+"sub": [],
+"namedSub": {}
+},
+"value": {
+"id": "36893488147419103232",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "integer",
+"sub": [],
+"namedSub": {}
+},
+"value": {
+"id": "-6",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "integer",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "assign",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-integer.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "13",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "=",
+"sub": [
+{
+"id": "rol",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "integer",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d3",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "if",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "rol",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "4",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "rol",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "1",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "assert",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-integer.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "14",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+},
+"comment": {
+"id": "rol 7-bit by integer",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x4",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-integer.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "15",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "integer",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d4",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-integer.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "16",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "integer",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d4",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "if",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "integer",
+"sub": [],
+"namedSub": {}
+},
+"value": {
+"id": "-1",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "integer",
+"sub": [],
+"namedSub": {}
+},
+"value": {
+"id": "4294967296",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "integer",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "assign",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-integer.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "17",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "=",
+"sub": [
+{
+"id": "ror",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x4",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "integer",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d4",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "if",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "ror",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x4",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "17",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "ror",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x4",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "10",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "assert",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-integer.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "18",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+},
+"comment": {
+"id": "ror 24-bit by integer",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "block",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-integer.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "1",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+}
