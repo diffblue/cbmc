@@ -1,0 +1,11 @@
+CORE
+Values
+--main-class Values -cp target/classes --show-parse-tree
+^EXIT=0$
+^SIGNAL=0$
+^@java\.lang\.annotation\.Retention\("value"=
+^class Values extends java\.lang\.Object \{$
+--
+--
+An annotation interface with a Retention annotation, as most are. Showing its
+parse tree used to fail an invariant (see annotations.desc).

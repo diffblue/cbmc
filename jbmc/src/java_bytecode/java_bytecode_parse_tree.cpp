@@ -8,13 +8,82 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "java_bytecode_parse_tree.h"
 
+#include <util/namespace.h>
+#include <util/symbol_table.h>
+
+#include "expr2java.h"
+#include "java_utils.h"
+
 #include <algorithm>
 #include <ostream>
 
-#include <util/symbol_table.h>
-#include <util/namespace.h>
+namespace
+{
+/// expr2java for the types and values in a parse tree. These refer to classes
+/// by struct tags, but there are no symbols for classes while they are being
+/// parsed, and expr2java looks up a struct tag to write its tag name. This
+/// writes a reference to a class, and the struct tag of a class, as the name
+/// of the class, and a Java array as its element type followed by `[]`,
+/// without any lookup.
+class parse_tree_expr2javat : public expr2javat
+{
+public:
+  explicit parse_tree_expr2javat(const namespacet &ns) : expr2javat{ns}
+  {
+  }
 
-#include "expr2java.h"
+protected:
+  std::string convert_rec(
+    const typet &src,
+    const c_qualifierst &qualifiers,
+    const std::string &declarator) override;
+};
+} // namespace
+
+std::string parse_tree_expr2javat::convert_rec(
+  const typet &src,
+  const c_qualifierst &qualifiers,
+  const std::string &declarator)
+{
+  // A reference type is a pointer to the struct tag of a class.
+  if(
+    src.id() == ID_pointer &&
+    to_pointer_type(src).base_type().id() == ID_struct_tag)
+  {
+    return convert_rec(
+      to_pointer_type(src).base_type(), qualifiers, declarator);
+  }
+
+  if(src.id() != ID_struct_tag)
+    return expr2javat::convert_rec(src, qualifiers, declarator);
+
+  // The types in a parse tree have no qualifiers.
+  const std::string d = declarator.empty() ? declarator : " " + declarator;
+  const struct_tag_typet &tag = to_struct_tag_type(src);
+  if(is_java_array_tag(tag.get_identifier()))
+    return convert(java_array_element_type(tag)) + "[]" + d;
+
+  return id2string(strip_java_namespace_prefix(tag.get_identifier())) + d;
+}
+
+/// Write an expression of a parse tree, see \ref parse_tree_expr2javat.
+static std::string parse_tree_expr2java(const exprt &expr)
+{
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
+  parse_tree_expr2javat expr2java{ns};
+  expr2java.get_shorthands(expr);
+  return expr2java.convert(expr);
+}
+
+/// Write a type of a parse tree, see \ref parse_tree_expr2javat.
+static std::string parse_tree_type2java(const typet &type)
+{
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
+  parse_tree_expr2javat expr2java{ns};
+  return expr2java.convert(type);
+}
 
 void java_bytecode_parse_treet::output(std::ostream &out) const
 {
@@ -52,10 +121,7 @@ void java_bytecode_parse_treet::classt::output(std::ostream &out) const
 
 void java_bytecode_parse_treet::annotationt::output(std::ostream &out) const
 {
-  symbol_tablet symbol_table;
-  namespacet ns(symbol_table);
-
-  out << '@' << type2java(type, ns);
+  out << '@' << parse_tree_type2java(type);
 
   if(!element_value_pairs.empty())
   {
@@ -78,11 +144,8 @@ void java_bytecode_parse_treet::annotationt::output(std::ostream &out) const
 void java_bytecode_parse_treet::annotationt::element_value_pairt::output(
   std::ostream &out) const
 {
-  symbol_tablet symbol_table;
-  namespacet ns(symbol_table);
-
   out << '"' << element_name << '"' << '=';
-  out << expr2java(value, ns);
+  out << parse_tree_expr2java(value);
 }
 
 /// Find an annotation given its name
@@ -113,9 +176,6 @@ java_bytecode_parse_treet::find_annotation(
 
 void java_bytecode_parse_treet::methodt::output(std::ostream &out) const
 {
-  symbol_tablet symbol_table;
-  namespacet ns(symbol_table);
-
   for(const auto &annotation : annotations)
   {
     out << "  ";
@@ -168,11 +228,7 @@ void java_bytecode_parse_treet::methodt::output(std::ostream &out) const
         first = false;
       else
         out << ',';
-#if 0
-      out << ' ' << from_expr(arg);
-#else
-      out << ' ' << expr2java(arg, ns);
-#endif
+      out << ' ' << parse_tree_expr2java(arg);
     }
 
     out << '\n';

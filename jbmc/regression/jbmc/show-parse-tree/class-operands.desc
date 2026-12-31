@@ -1,0 +1,20 @@
+CORE
+ClassOperands
+--main-class ClassOperands -cp target/classes --show-parse-tree
+^EXIT=0$
+^SIGNAL=0$
+^    [0-9]+: new java\.lang\.Object$
+^    [0-9]+: anewarray java\.lang\.String$
+^    [0-9]+: multianewarray int\[\]\[\], 2$
+^    [0-9]+: multianewarray java\.lang\.String\[\]\[\], 2$
+^    [0-9]+: checkcast java\.lang\.String$
+^    [0-9]+: checkcast int\[\]$
+^    [0-9]+: instanceof java\.lang\.Integer$
+^    [0-9]+: ldc java\.lang\.String$
+^    [0-9]+: ldc long\[\]\[\]$
+--
+--
+The operands of instructions that refer to a class or an array type are shown
+as the name of the class, or as the element type followed by [] for an array.
+This used to fail an invariant: the parse tree was shown with an empty
+namespace, in which expr2java looked up the struct tag of the class.

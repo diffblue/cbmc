@@ -1,0 +1,107 @@
+/*******************************************************************\
+
+Module: Unit tests for showing a Java bytecode parse tree
+
+Author: Michael Tautschnig
+
+\*******************************************************************/
+
+/// \file
+/// Unit tests for showing a Java bytecode parse tree
+
+#include <util/arith_tools.h>
+#include <util/std_expr.h>
+#include <util/string_constant.h>
+
+#include <java_bytecode/bytecode_info.h>
+#include <java_bytecode/java_bytecode_parse_tree.h>
+#include <java_bytecode/java_types.h>
+#include <testing-utils/use_catch.h>
+
+#include <sstream>
+
+/// Add an instruction \p bytecode with operand \p arg to \p method.
+static void add_instruction(
+  java_bytecode_parse_treet::methodt &method,
+  const u8 bytecode,
+  const exprt &arg)
+{
+  java_bytecode_parse_treet::instructiont &instruction =
+    method.add_instruction();
+  instruction.address = method.instructions.size() - 1;
+  instruction.bytecode = bytecode;
+  instruction.args.push_back(arg);
+}
+
+SCENARIO(
+  "java_bytecode_parse_tree_output",
+  "[core][java_bytecode][java_bytecode_parse_tree]")
+{
+  GIVEN("Instructions with class and array types as operands")
+  {
+    // The parse tree has no symbols for these classes.
+    java_bytecode_parse_treet::methodt method;
+    method.name = "m";
+    method.descriptor = "()V";
+    add_instruction(
+      method, BC_new, type_exprt{java_classname("java/lang/Object")});
+    add_instruction(
+      method, BC_anewarray, type_exprt{java_classname("java/lang/String")});
+    add_instruction(method, BC_checkcast, type_exprt{java_classname("[I")});
+    add_instruction(
+      method, BC_checkcast, type_exprt{java_classname("[[Ljava/lang/String;")});
+    add_instruction(method, BC_ldc, type_exprt{java_classname("[[J")});
+
+    THEN("They are shown as names of classes and Java array types")
+    {
+      std::ostringstream out;
+      method.output(out);
+      REQUIRE(
+        out.str() ==
+        "  m : ()V\n"
+        "  {\n"
+        "    0: new java.lang.Object\n"
+        "    1: anewarray java.lang.String\n"
+        "    2: checkcast int[]\n"
+        "    3: checkcast java.lang.String[][]\n"
+        "    4: ldc long[][]\n"
+        "  }\n"
+        "\n"
+        "  Locals:\n"
+        "\n");
+    }
+  }
+
+  GIVEN("Annotations")
+  {
+    java_bytecode_parse_treet::annotationt marker;
+    marker.type = java_reference_type(java_classname("Marker"));
+
+    java_bytecode_parse_treet::annotationt values;
+    values.type = java_reference_type(java_classname("pkg/Values"));
+    values.element_value_pairs.resize(3);
+    values.element_value_pairs[0].element_name = "stringValue";
+    values.element_value_pairs[0].value = string_constantt{"text"};
+    values.element_value_pairs[1].element_name = "classValue";
+    values.element_value_pairs[1].value =
+      symbol_exprt::typeless("Ljava/lang/String;");
+    values.element_value_pairs[2].element_name = "intArray";
+    values.element_value_pairs[2].value = array_exprt{
+      {from_integer(1, java_int_type()), from_integer(2, java_int_type())},
+      array_typet{typet{}, exprt{}}};
+
+    THEN("They are shown with the names of their classes")
+    {
+      std::ostringstream marker_out;
+      marker.output(marker_out);
+      REQUIRE(marker_out.str() == "@Marker");
+
+      std::ostringstream values_out;
+      values.output(values_out);
+      REQUIRE(
+        values_out.str() ==
+        "@pkg.Values(\"stringValue\"=\"text\", "
+        "\"classValue\"=Ljava/lang/String;, \"intArray\"={ 1, 2 })");
+    }
+  }
+}
