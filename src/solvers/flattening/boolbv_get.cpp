@@ -7,9 +7,12 @@ Author: Daniel Kroening, kroening@kroening.com
 \*******************************************************************/
 
 #include <util/arith_tools.h>
+#include <util/byte_operators.h>
 #include <util/c_types.h>
 #include <util/expr_initializer.h>
+#include <util/magic.h>
 #include <util/namespace.h>
+#include <util/pointer_expr.h>
 #include <util/simplify_expr.h>
 #include <util/std_expr.h>
 #include <util/threeval.h>
@@ -18,9 +21,101 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "boolbv_type.h"
 
 #include <algorithm>
+#include <iterator>
+
+/// Get the values of the indices, offsets, conditions and pointers in
+/// \p object, the operand of an address-of expression. The object itself is
+/// not a value: replacing an array or an element by its value would yield
+/// the address of a constant rather than that of the object.
+/// \param object: the operand of an address-of expression
+/// \param solver: the solver to get values from
+/// \return \p object with the values of its indices, offsets, conditions
+///   and pointers
+static exprt get_object(const exprt &object, const decision_proceduret &solver)
+{
+  if(object.id() == ID_index)
+  {
+    index_exprt result = to_index_expr(object);
+    result.array() = get_object(result.array(), solver);
+    result.index() = solver.get(result.index());
+    return std::move(result);
+  }
+  else if(object.id() == ID_member)
+  {
+    member_exprt result = to_member_expr(object);
+    result.compound() = get_object(result.compound(), solver);
+    return std::move(result);
+  }
+  else if(
+    object.id() == ID_byte_extract_little_endian ||
+    object.id() == ID_byte_extract_big_endian)
+  {
+    byte_extract_exprt result = to_byte_extract_expr(object);
+    result.op() = get_object(result.op(), solver);
+    result.offset() = solver.get(result.offset());
+    return std::move(result);
+  }
+  else if(object.id() == ID_if)
+  {
+    if_exprt result = to_if_expr(object);
+    result.cond() = solver.get(result.cond());
+    result.true_case() = get_object(result.true_case(), solver);
+    result.false_case() = get_object(result.false_case(), solver);
+    return std::move(result);
+  }
+  else if(object.id() == ID_typecast)
+  {
+    typecast_exprt result = to_typecast_expr(object);
+    result.op() = get_object(result.op(), solver);
+    return std::move(result);
+  }
+  else if(object.id() == ID_dereference)
+  {
+    dereference_exprt result = to_dereference_expr(object);
+    result.pointer() = solver.get(result.pointer());
+    return std::move(result);
+  }
+
+  // symbols, constants, and other objects
+  return object;
+}
 
 exprt boolbvt::get(const exprt &expr) const
 {
+  // Do not evaluate the object of an address-of expression, only the values
+  // in it.
+  if(expr.id() == ID_address_of)
+  {
+    address_of_exprt result = to_address_of_expr(expr);
+    result.object() = get_object(result.object(), *this);
+    return std::move(result);
+  }
+
+  // Arrays that the array decision procedure handles have no bit-vector of
+  // their own (a symbol may have an empty one). As when converting them, lower
+  // byte operators first. An array whose size has no value in the model, such
+  // as an array of infinite size of the string solver, is handled below: a
+  // symbol that an index expression reads has the values of the procedure,
+  // any other symbol is its own value, which string_refinementt::get takes as
+  // an array that the model does not determine, and other expressions have
+  // their operands evaluated.
+  if(is_unbounded_array(expr.type()) && array_size_has_value(expr.type()))
+  {
+    return bv_get_unbounded_array(
+      has_byte_operator(expr) ? lower_byte_operators(expr, ns) : expr);
+  }
+
+  // An element of such an array. If the model does not determine its value,
+  // evaluate the operands as below.
+  if(
+    expr.id() == ID_index &&
+    is_unbounded_array(to_index_expr(expr).array().type()) &&
+    array_size_has_value(to_index_expr(expr).array().type()))
+  {
+    if(auto value = get_unbounded_array_element_value(to_index_expr(expr)))
+      return std::move(*value);
+  }
+
   if(expr.id()==ID_symbol ||
      expr.id()==ID_nondet_symbol)
   {
@@ -445,6 +540,51 @@ exprt boolbvt::bv_get_unbounded_array(const exprt &expr) const
 
   auto values = bv_get_unbounded_array_values(expr, size_opt, false);
 
+  // An element that is an array without the value of any element is not
+  // known either.
+  for(auto it = values.begin(); it != values.end();)
+  {
+    if(it->second.id() == ID_array_list && !it->second.has_operands())
+      it = values.erase(it);
+    else
+      ++it;
+  }
+
+  // The number of elements, including those of arrays of arrays.
+  std::optional<mp_integer> number_of_elements = size_opt;
+  for(const typet *element_type = &to_array_type(type).element_type();
+      number_of_elements.has_value() && is_unbounded_array(*element_type);
+      element_type = &to_array_type(*element_type).element_type())
+  {
+    const auto element_size = numeric_cast<mp_integer>(
+      simplify_expr(get(to_array_type(*element_type).size()), ns));
+    if(element_size.has_value() && *element_size >= 0)
+      *number_of_elements *= *element_size;
+    else
+      number_of_elements.reset();
+  }
+
+  // Elsewhere, the definition of the array may determine the value. Do not
+  // try this for each of the elements of large arrays.
+  if(
+    number_of_elements.has_value() && *size_opt >= 0 &&
+    *number_of_elements <= MAX_FLATTENED_ARRAY_SIZE)
+  {
+    std::set<mp_integer> indices;
+    for(mp_integer i = 0; i < *size_opt; ++i)
+    {
+      const auto value_it = values.find(i);
+      if(value_it == values.end() || value_it->second.id() == ID_unknown)
+        indices.insert(indices.end(), i);
+    }
+
+    for(auto &index_and_value :
+        get_array_element_values(expr, std::move(indices)))
+    {
+      values[index_and_value.first] = std::move(index_and_value.second);
+    }
+  }
+
   exprt result;
 
   if(!size_opt.has_value() || values.size() != *size_opt)
@@ -667,6 +807,319 @@ std::optional<exprt> boolbvt::get_array_default_value(
         }
       }
     }
+  }
+
+  return {};
+}
+
+std::map<mp_integer, exprt> boolbvt::get_array_element_values(
+  const exprt &array,
+  std::set<mp_integer> indices) const
+{
+  std::map<mp_integer, exprt> values;
+
+  const auto value_of = [this](const exprt &index)
+  { return numeric_cast<mp_integer>(bv_get_scalar(index)); };
+
+  // The elements at the indices in `which` have the value of expr, if the
+  // model determines it.
+  const auto set_values =
+    [this, &values](const exprt &expr, const std::set<mp_integer> &which)
+  {
+    const auto value = get_value_if_determined(expr);
+    if(value.has_value())
+    {
+      for(const auto &index : which)
+        values.emplace(index, *value);
+    }
+  };
+
+  // An array to follow with the elements at indices of the array
+  // `array[outer_indices[0]][outer_indices[1]]...`. Following the definition
+  // of the array for all indices at once avoids walking long chains of
+  // updates once for each index. Only the definitions of a symbol give more
+  // than one way to go.
+  struct statet
+  {
+    exprt array;
+    std::vector<mp_integer> outer_indices;
+    std::set<mp_integer> indices;
+  };
+  std::vector<statet> worklist;
+  worklist.push_back(statet{array, {}, std::move(indices)});
+  // the indices that have been followed for a symbol and outer indices
+  std::map<std::pair<exprt, std::vector<mp_integer>>, std::set<mp_integer>>
+    visited;
+
+  while(!worklist.empty())
+  {
+    statet state = std::move(worklist.back());
+    worklist.pop_back();
+
+    while(true)
+    {
+      for(auto it = state.indices.begin(); it != state.indices.end();)
+        it = values.count(*it) != 0 ? state.indices.erase(it) : std::next(it);
+      if(state.indices.empty())
+        break;
+
+      const exprt &current = state.array;
+
+      if(current.id() == ID_with)
+      {
+        // operands are old, where, new value, where, new value, ... and the
+        // last update is the outermost one
+        const exprt::operandst &operands = current.operands();
+        std::optional<std::size_t> update;
+        bool unknown_where = false;
+        for(std::size_t i = operands.size() - 1; i >= 2; i -= 2)
+        {
+          const auto where = value_of(operands[i - 1]);
+          if(!where.has_value())
+          {
+            unknown_where = true;
+            break;
+          }
+          else if(!state.outer_indices.empty())
+          {
+            if(*where == state.outer_indices.front())
+            {
+              update = i;
+              break;
+            }
+          }
+          else if(state.indices.erase(*where) != 0)
+            set_values(operands[i], {*where});
+        }
+
+        if(unknown_where)
+          break;
+        else if(update.has_value())
+        {
+          state.outer_indices.erase(state.outer_indices.begin());
+          state.array = exprt{operands[*update]};
+        }
+        else
+          state.array = exprt{to_with_expr(current).old()};
+      }
+      else if(current.id() == ID_if)
+      {
+        const exprt cond = bv_get_scalar(to_if_expr(current).cond());
+        if(cond == true)
+          state.array = exprt{to_if_expr(current).true_case()};
+        else if(cond == false)
+          state.array = exprt{to_if_expr(current).false_case()};
+        else
+          break;
+      }
+      else if(current.id() == ID_array_of)
+      {
+        if(state.outer_indices.empty())
+        {
+          set_values(to_array_of_expr(current).what(), state.indices);
+          break;
+        }
+
+        state.outer_indices.erase(state.outer_indices.begin());
+        state.array = exprt{to_array_of_expr(current).what()};
+      }
+      else if(current.id() == ID_array)
+      {
+        const exprt::operandst &operands = current.operands();
+        const auto in_range = [&operands](const mp_integer &index)
+        {
+          const auto i = numeric_castt<std::size_t>{}(index);
+          return i.has_value() && *i < operands.size()
+                   ? i
+                   : std::optional<std::size_t>{};
+        };
+
+        if(state.outer_indices.empty())
+        {
+          for(const auto &index : state.indices)
+          {
+            if(const auto i = in_range(index))
+              set_values(operands[*i], {index});
+          }
+          break;
+        }
+
+        const auto i = in_range(state.outer_indices.front());
+        if(!i.has_value())
+          break;
+
+        state.outer_indices.erase(state.outer_indices.begin());
+        state.array = exprt{operands[*i]};
+      }
+      else if(current.id() == ID_index)
+      {
+        const auto index = value_of(to_index_expr(current).index());
+        if(!index.has_value())
+          break;
+
+        state.outer_indices.insert(state.outer_indices.begin(), *index);
+        state.array = exprt{to_index_expr(current).array()};
+      }
+      else if(current.id() == ID_symbol || current.id() == ID_nondet_symbol)
+      {
+        // Continue with the arrays that the symbol is asserted to equal, and
+        // the arrays that its elements are asserted to equal.
+        std::set<mp_integer> &followed =
+          visited[{current, state.outer_indices}];
+        std::set<mp_integer> new_indices;
+        std::set_difference(
+          state.indices.begin(),
+          state.indices.end(),
+          followed.begin(),
+          followed.end(),
+          std::inserter(new_indices, new_indices.end()));
+        followed.insert(new_indices.begin(), new_indices.end());
+
+        if(new_indices.empty())
+          break;
+
+        const auto definitions = array_definitions.equal_range(current);
+        for(auto it = definitions.first; it != definitions.second; ++it)
+        {
+          worklist.push_back(
+            statet{it->second, state.outer_indices, new_indices});
+        }
+
+        const auto element_definitions =
+          array_element_definitions.equal_range(current);
+        for(auto it = element_definitions.first;
+            it != element_definitions.second;
+            ++it)
+        {
+          const auto index = value_of(it->second.first);
+          if(!index.has_value())
+            continue;
+          else if(state.outer_indices.empty())
+          {
+            if(new_indices.count(*index) != 0)
+              set_values(it->second.second, {*index});
+          }
+          else if(*index == state.outer_indices.front())
+          {
+            worklist.push_back(statet{
+              it->second.second,
+              {std::next(state.outer_indices.begin()),
+               state.outer_indices.end()},
+              new_indices});
+          }
+        }
+
+        break;
+      }
+      else
+        break;
+    }
+  }
+
+  return values;
+}
+
+std::optional<exprt>
+boolbvt::get_unbounded_array_element_value(const index_exprt &index) const
+{
+  PRECONDITION(is_unbounded_array(index.array().type()));
+  PRECONDITION(!is_unbounded_array(index.type()));
+
+  const auto value = bv_get_unbounded_array_element(index, false);
+  if(value.has_value() && value->is_not_nil())
+    return value;
+
+  const auto index_value =
+    numeric_cast<mp_integer>(bv_get_scalar(index.index()));
+  if(!index_value.has_value())
+    return {};
+
+  const auto values = bv_get_unbounded_array_values(
+    index.array(), std::optional<mp_integer>{}, false);
+  const auto value_it = values.find(*index_value);
+  if(value_it != values.end() && value_it->second.id() != ID_unknown)
+    return value_it->second;
+
+  auto element_values = get_array_element_values(index.array(), {*index_value});
+  if(element_values.empty())
+    return {};
+
+  return std::move(element_values.begin()->second);
+}
+
+bool boolbvt::array_size_has_value(const typet &type) const
+{
+  return numeric_cast<mp_integer>(
+           simplify_expr(get(to_array_type(type).size()), ns))
+    .has_value();
+}
+
+std::optional<exprt> boolbvt::get_value_if_determined(const exprt &expr) const
+{
+  if(is_unbounded_array(expr.type()))
+  {
+    // get() may return the expression itself (see there).
+    exprt value = get(expr);
+    if(
+      value.id() == ID_array ||
+      (value.id() == ID_array_list && value.has_operands()))
+    {
+      return value;
+    }
+    return {};
+  }
+
+  if(expr.is_constant())
+    return expr;
+
+  if(expr.is_boolean())
+  {
+    const auto value = get_bool(expr);
+    if(value.has_value())
+      return *value ? exprt{true_exprt{}} : exprt{false_exprt{}};
+  }
+  else
+  {
+    const auto cache_it = bv_cache.find(expr);
+    if(cache_it != bv_cache.end())
+      return bv_get(cache_it->second, expr.type());
+  }
+
+  if(expr.id() == ID_symbol || expr.id() == ID_nondet_symbol)
+  {
+    if(map.get_map_entry(expr.get(ID_identifier)).has_value())
+      return get(expr);
+  }
+  else if(
+    expr.id() == ID_index &&
+    is_unbounded_array(to_index_expr(expr).array().type()))
+  {
+    return get_unbounded_array_element_value(to_index_expr(expr));
+  }
+  else if(expr.has_operands() && expr.id() != ID_address_of)
+  {
+    // Evaluate the operands (but not that of an address-of expression, which
+    // is not a value), e.g., of typecasts that lowering byte operators yields.
+    exprt result = expr;
+    for(auto &op : result.operands())
+    {
+      auto value = get_value_if_determined(op);
+      if(!value.has_value())
+        return {};
+      op = std::move(*value);
+    }
+
+    if(
+      expr.id() == ID_array || expr.id() == ID_struct ||
+      expr.id() == ID_union || expr.id() == ID_vector ||
+      expr.id() == ID_complex)
+    {
+      return result;
+    }
+
+    simplify(result, ns);
+    if(result.is_constant())
+      return result;
   }
 
   return {};

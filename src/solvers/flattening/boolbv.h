@@ -269,6 +269,15 @@ protected:
     const exprt &new_value,
     bvt &bv);
 
+  /// Get the value of \p expr, an array that the array decision procedure
+  /// handles: the values of the procedure at the indices that it considers,
+  /// and, unless the array has more than MAX_FLATTENED_ARRAY_SIZE elements in
+  /// total or a size without a value in the model, the values that the
+  /// definition of the array determines at the other indices (see
+  /// get_array_element_values). An element that is an array is known if the
+  /// value of one of its elements is.
+  /// \return An array constant if all elements are known, else an
+  ///   `array_list` expression of the known elements
   virtual exprt bv_get_unbounded_array(const exprt &) const;
 
   /// Get the values of \p expr, an array that the array decision procedure
@@ -347,6 +356,47 @@ protected:
     const exprt &array,
     const exprt::operandst &indices,
     std::set<std::pair<exprt, exprt::operandst>> &visited) const;
+
+  /// Get the values of the elements of \p array at \p indices that the
+  /// definition of \p array determines. Follow the definition: the update
+  /// of an element by an update expression, else the array that it updates,
+  /// the case of an if-then-else expression that the condition selects, the
+  /// value of an `array_of` expression, the element of an array constant,
+  /// the arrays that a symbol is asserted to equal, down to a constant or an
+  /// expression that has a value in the model (see get_value_if_determined).
+  /// Unlike get_array_default_value, elements that this does not determine
+  /// have no value.
+  /// \param array: an array that the array decision procedure handles
+  /// \param indices: the values of the indices
+  /// \return A map from indices to the values of those elements that the
+  ///   definition determines
+  std::map<mp_integer, exprt> get_array_element_values(
+    const exprt &array,
+    std::set<mp_integer> indices) const;
+
+  /// Get the value of \p index, an element of an array that the array
+  /// decision procedure handles, if the model determines it: the value of
+  /// the element if a constraint mentions it, else that of an element at the
+  /// same index, else what the definition of the array determines (see
+  /// get_array_element_values).
+  /// \return The value, or no value if it is not determined
+  std::optional<exprt>
+  get_unbounded_array_element_value(const index_exprt &index) const;
+
+  /// \return Whether the size of \p type, an array type, has a value in the
+  ///   model. The size of an array of infinite size has none.
+  bool array_size_has_value(const typet &type) const;
+
+  /// Get the value of \p expr if the model determines it: \p expr is a
+  /// constant, a constraint mentions it, it is an element of an array that
+  /// the array decision procedure handles (see
+  /// get_unbounded_array_element_value), it is an array, struct, union,
+  /// vector or complex expression of such operands, or it simplifies to a
+  /// constant once its operands are replaced by their values. For an array
+  /// that the array decision procedure handles, this is get() if that is an
+  /// array constant or an `array_list` expression with elements.
+  /// \return The value, or no value if it is not determined
+  std::optional<exprt> get_value_if_determined(const exprt &expr) const;
 
   virtual exprt
   bv_get_rec(const exprt &expr, const bvt &bv, std::size_t offset) const;

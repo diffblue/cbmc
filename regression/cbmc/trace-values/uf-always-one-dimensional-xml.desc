@@ -1,0 +1,13 @@
+CORE broken-smt-backend no-new-smt
+uf-always-one-dimensional.c
+--arrays-uf-always --trace --xml-ui
+activate-multi-line-match
+^EXIT=10$
+^SIGNAL=0$
+<full_lhs>x\.a</full_lhs>\n\s*<full_lhs_value>\{ 5, 6, 7 \}</full_lhs_value>
+<full_lhs>u</full_lhs>\n\s*<full_lhs_value>\{  \}</full_lhs_value>
+<full_lhs>y\.a</full_lhs>\n\s*<full_lhs_value>\{ 5, 10, 7 \}</full_lhs_value>
+--
+!\d+@\d+#\d+
+--
+As uf-always-one-dimensional.desc, with the XML trace.
