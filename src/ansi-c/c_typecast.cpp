@@ -12,6 +12,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/c_types.h>
 #include <util/config.h>
 #include <util/expr_util.h>
+#include <util/ieee_float.h>
 #include <util/mathematical_types.h>
 #include <util/namespace.h>
 #include <util/pointer_expr.h>
@@ -516,8 +517,87 @@ c_typecastt::c_typet c_typecastt::minimum_promotion(
 
 void c_typecastt::implicit_typecast_arithmetic(exprt &expr)
 {
+  // The integer promotions (C11 6.3.1.1p2) do not apply to floating types,
+  // whatever their width: neither _Float16 nor __CPROVER_floatbv[40][5] is
+  // promoted to a standard floating type.
+  if(expr.type().id() == ID_floatbv)
+    return;
+
   c_typet c_type=minimum_promotion(expr.type());
   implicit_typecast_arithmetic(expr, c_type);
+}
+
+/// The common real type of two binary floating-point types under the usual
+/// arithmetic conversions (C23 H.4.3), for every `floatbv_typet`: standard,
+/// interchange (_FloatN) and extended (_FloatNx) types as well as CBMC's
+/// `__CPROVER_floatbv`. The set of values of a format with \c e exponent and
+/// \c f fraction bits contains those of another format exactly when neither
+/// \c e nor \c f is smaller. That type is the common type. C23 leaves the
+/// behaviour undefined when neither set of values contains the other (e.g.,
+/// `double` and `__CPROVER_floatbv[40][5]`, which has a 34-bit exponent);
+/// both operands are then converted to the smallest format that contains
+/// both, so that no value is lost.
+/// \param type1: type of the first operand
+/// \param type2: type of the second operand
+/// \return the common real type, without qualifiers and typedef name
+static typet
+common_floatbv_type(const floatbv_typet &type1, const floatbv_typet &type2)
+{
+  const ieee_float_spect spec1{type1};
+  const ieee_float_spect spec2{type2};
+
+  typet result;
+  if(type1 == type2 || (spec2.e <= spec1.e && spec2.f <= spec1.f))
+    result = type1;
+  else if(spec1.e <= spec2.e && spec1.f <= spec2.f)
+    result = type2;
+  else
+  {
+    result =
+      ieee_float_spect{std::max(spec1.f, spec2.f), std::max(spec1.e, spec2.e)}
+        .to_type();
+  }
+
+  c_qualifierst::clear(result);
+  result.remove(ID_C_typedef);
+  return result;
+}
+
+bool c_typecastt::implicit_typecast_arithmetic_floatbv(
+  exprt &expr1,
+  exprt &expr2)
+{
+  const typet type1 = expr1.type();
+  const typet type2 = expr2.type();
+  const bool floatbv1 = type1.id() == ID_floatbv;
+  const bool floatbv2 = type2.id() == ID_floatbv;
+
+  if(floatbv1 && floatbv2)
+  {
+    const typet common =
+      common_floatbv_type(to_floatbv_type(type1), to_floatbv_type(type2));
+    do_typecast(expr1, common);
+    do_typecast(expr2, common);
+    return true;
+  }
+  else if(floatbv1 || floatbv2)
+  {
+    // If only one operand has a floating type, the other operand is
+    // converted to that type (C23 H.4.3): integers, Booleans, enumerations,
+    // bit-fields, and fixed-point numbers, but neither complex nor
+    // mathematical real or rational numbers, which the caller handles.
+    exprt &other = floatbv1 ? expr2 : expr1;
+    if(minimum_promotion(other.type()) > FIXEDBV)
+      return false;
+
+    typet dest_type = floatbv1 ? type1 : type2;
+    c_qualifierst::clear(dest_type);
+    dest_type.remove(ID_C_typedef);
+    do_typecast(other, dest_type);
+    return true;
+  }
+  else
+    return false;
 }
 
 void c_typecastt::implicit_typecast(
@@ -662,6 +742,12 @@ void c_typecastt::implicit_typecast_arithmetic(
   exprt &expr1,
   exprt &expr2)
 {
+  // Floating-point operands are converted according to their formats, not
+  // their widths: ranking a 40-bit format between float and double would
+  // convert __CPROVER_floatbv[40][5] to double, losing its range.
+  if(implicit_typecast_arithmetic_floatbv(expr1, expr2))
+    return;
+
   const typet &type1 = expr1.type();
   const typet &type2 = expr2.type();
 
@@ -732,15 +818,6 @@ void c_typecastt::implicit_typecast_arithmetic(
     }
 
     return;
-  }
-  else if(max_type==SINGLE || max_type==DOUBLE ||
-          max_type==LONGDOUBLE || max_type==FLOAT128)
-  {
-    // Special-case optimisation:
-    // If we have two non-standard sized floats, don't do implicit type
-    // promotion if we can possibly avoid it.
-    if(type1==type2)
-      return;
   }
   else if(max_type == OTHER)
   {

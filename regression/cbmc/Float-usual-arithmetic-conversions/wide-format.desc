@@ -1,0 +1,13 @@
+CORE
+wide-format.c
+
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+The usual arithmetic conversions of a 160-bit floating-point type, which is
+wider than any standard floating type. Arithmetic with an integer or double
+operand used to be rejected ("implicit arithmetic conversion not
+permitted").

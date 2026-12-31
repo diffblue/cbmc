@@ -1,0 +1,14 @@
+CORE
+half.c
+
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+The type of arithmetic with _Float16 operands, as C23 H.4.3 and GCC 13 and
+Clang 18 (x86_64, -O0 and -O2) have it: an integer operand is converted to
+_Float16, and _Float16 is not promoted to float. Both compilers evaluate
+_Float16 arithmetic in float on x86_64 (excess precision), which CBMC does
+not model; the test therefore checks types only.

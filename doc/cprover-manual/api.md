@@ -287,6 +287,15 @@ parameter is the total size (in bits) of the number, and the second is
 the size (in bits) of the mantissa, or significand (not including the
 hidden bit, thus for single precision this should be 23).
 
+The usual arithmetic conversions treat this type as C23 Annex H treats
+the interchange and extended floating types: an integer operand is
+converted to it, and with another floating type both operands are
+converted to the type whose values include those of the other one.
+If neither does, as with `__CPROVER_floatbv[40][5]` (34 exponent bits)
+and `double`, both operands are converted to the smallest format that
+includes both, here one with 34 exponent and 52 fraction bits.
+Operands of this type are not promoted to a standard floating type.
+
 ### \_\_CPROVER\_fixedbv
 
 ```C
