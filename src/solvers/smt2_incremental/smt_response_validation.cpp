@@ -99,6 +99,21 @@ response_or_errort<smt_baset> validation_propagating(argumentst &&... arguments)
   }
 }
 
+/// \returns A copy of \p parse_tree without comments, such as the
+///   `ID_C_quoted` that `smt2irep` sets on quoted symbols.
+static irept without_comments(const irept &parse_tree)
+{
+  irept result{parse_tree.id()};
+  for(const auto &named_sub : parse_tree.get_named_sub())
+  {
+    if(!irept::is_comment(named_sub.first))
+      result.add(named_sub.first, without_comments(named_sub.second));
+  }
+  for(const auto &sub : parse_tree.get_sub())
+    result.get_sub().push_back(without_comments(sub));
+  return result;
+}
+
 /// Produces a human-readable representation of the given \p parse_tree, for use
 /// in error messaging.
 /// \note This is currently implemented using `pretty`, but this function is
@@ -107,7 +122,7 @@ response_or_errort<smt_baset> validation_propagating(argumentst &&... arguments)
 ///   is more easily readable by users of CBMC.
 static std::string print_parse_tree(const irept &parse_tree)
 {
-  return parse_tree.pretty(0, 0);
+  return without_comments(parse_tree).pretty(0, 0);
 }
 
 static response_or_errort<irep_idt>
@@ -197,12 +212,24 @@ static bool is_prefixed_digit_sequence(
          std::all_of(text.begin() + prefix.size(), text.end(), is_digit);
 }
 
+/// \returns True if \p parse_tree is a leaf that is neither a quoted symbol nor
+///   a string literal. If its text starts with a digit or `#`, it is then a
+///   numeral, because simple symbols cannot start with either. A quoted symbol
+///   such as `|#x2a|` or a string literal such as `"#x2a"` is not a numeral,
+///   even though `smt2irep` gives it the same id as the numeral `#x2a`.
+static bool is_unquoted_leaf(const irept &parse_tree)
+{
+  return parse_tree.get_sub().empty() && !parse_tree.get_bool(ID_C_quoted) &&
+         !parse_tree.get_bool(ID_C_string_constant);
+}
+
 /// Checks for valid bit vector constants of the form `(_ bv(value) (width))`
-/// for example - `(_ bv4 64)`. The value and the width must be decimal
-/// numerals, and the width must be positive and at most the largest
-/// `unsigned` value (2^32 - 1). `smt_bit_vector_constant_termt` computes
-/// 2^width with `power`, which converts the width to `unsigned`, so CBMC
-/// cannot represent a wider bit vector constant.
+/// for example - `(_ bv4 64)`. The value must be decimal digits, and the width
+/// must be a decimal numeral (not a quoted symbol or a string literal) that is
+/// positive and at most the largest `unsigned` value (2^32 - 1).
+/// `smt_bit_vector_constant_termt` computes 2^width with `power`, which
+/// converts the width to `unsigned`, so CBMC cannot represent a wider bit
+/// vector constant.
 static std::optional<smt_termt>
 valid_smt_indexed_bit_vector(const irept &parse_tree)
 {
@@ -215,9 +242,14 @@ valid_smt_indexed_bit_vector(const irept &parse_tree)
     return {};
   const std::string value_digits = value_string.substr(2);
   const auto value = string2integer(value_digits);
-  const auto bit_width_string = id2string(parse_tree.get_sub().at(2).id());
-  if(!is_prefixed_digit_sequence(bit_width_string, "", is_decimal_digit))
+  const irept &bit_width_tree = parse_tree.get_sub().at(2);
+  const auto bit_width_string = id2string(bit_width_tree.id());
+  if(
+    !is_unquoted_leaf(bit_width_tree) ||
+    !is_prefixed_digit_sequence(bit_width_string, "", is_decimal_digit))
+  {
     return {};
+  }
   const mp_integer bit_width_value = string2integer(bit_width_string);
   if(
     bit_width_value == 0 ||
@@ -273,7 +305,7 @@ valid_smt_bit_vector_constant(const irept &parse_tree)
 {
   if(const auto indexed = valid_smt_indexed_bit_vector(parse_tree))
     return *indexed;
-  if(!parse_tree.get_sub().empty() || parse_tree.id().empty())
+  if(!is_unquoted_leaf(parse_tree) || parse_tree.id().empty())
     return {};
   const auto value_string = id2string(parse_tree.id());
   if(const auto smt_binary = valid_smt_binary(value_string))

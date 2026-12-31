@@ -197,6 +197,37 @@ TEST_CASE("smt get-value response validation", "[core][smt2_incremental]")
         }
       }
     }
+    SECTION("Quoted symbols and string literals")
+    {
+      // In SMT-LIB, |#x2a| is a symbol and "#x2a" is a string literal.
+      // Neither is the numeral #x2a, although `smt2irep` gives all three the
+      // same id.
+      for(const std::string value : {"#x2a", "#b00101010"})
+      {
+        for(const std::string &term : {"|" + value + "|", "\"" + value + "\""})
+        {
+          INFO("term: " + term);
+          const response_or_errort<smt_responset> response =
+            validate_smt_response(
+              *smt2irep("((a " + term + "))").parsed_output, identifier_table);
+          REQUIRE(response.get_if_error());
+          CHECK(
+            *response.get_if_error() ==
+            std::vector<std::string>{
+              "Unrecognised SMT term - \"" + value + "\"."});
+        }
+      }
+      // A quoted symbol is still a symbol, here the identifier a.
+      const response_or_errort<smt_responset> quoted_identifier_response =
+        validate_smt_response(
+          *smt2irep("((|a| #x2a))").parsed_output, identifier_table);
+      REQUIRE(quoted_identifier_response.get_if_valid());
+      CHECK(
+        *quoted_identifier_response.get_if_valid() ==
+        smt_get_value_responset{{smt_get_value_responset::valuation_pairt{
+          smt_identifier_termt{"a", smt_bit_vector_sortt{8}},
+          smt_bit_vector_constant_termt{42, 8}}}});
+    }
     SECTION("Array values")
     {
       // Construction of select part of response
@@ -310,14 +341,17 @@ TEST_CASE("smt get-value response validation", "[core][smt2_incremental]")
         }
         SECTION("Malformed width.")
         {
-          // The width must be a decimal numeral. Invariant failures throw, so
-          // that they fail this test rather than aborting the test run.
+          // The width must be a decimal numeral, which a quoted symbol or a
+          // string literal is not. Invariant failures throw, so that they fail
+          // this test rather than aborting the test run.
           const cbmc_invariants_should_throwt invariants_throw;
-          for(const std::string width : {"|8x|", "-8"})
+          for(const std::string width : {"|8x|", "-8", "|8|", "\"8\""})
           {
             INFO("width: " + width);
             const std::string printed_width =
-              width.front() == '|' ? width.substr(1, width.size() - 2) : width;
+              width.front() == '|' || width.front() == '"'
+                ? width.substr(1, width.size() - 2)
+                : width;
             const response_or_errort<smt_responset> pair_value_response =
               validate_smt_response(
                 *smt2irep("(((_ bv1 " + width + ") #xff))").parsed_output, {});
