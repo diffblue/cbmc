@@ -1,0 +1,11 @@
+CORE no-new-smt
+union-member.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Without datatypes, as with --cprover-smt2, unions are bit-vectors. Reading a
+float member yielded a bit-vector where a FloatingPoint term was expected.

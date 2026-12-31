@@ -159,6 +159,9 @@ protected:
   typet function_signature_declaration();
   signature_with_parameter_idst function_signature_definition();
   void check_matching_operand_types(const exprt::operandst &) const;
+  /// Throw an error unless all operands in \p op have a bit-vector sort,
+  /// which SMT-LIB requires of the operands of \p id, e.g., concat.
+  void check_bv_operands(const irep_idt &id, const exprt::operandst &op) const;
   exprt multi_ary(irep_idt, const exprt::operandst &);
   exprt binary_predicate(irep_idt, const exprt::operandst &);
   exprt binary(irep_idt, const exprt::operandst &);
