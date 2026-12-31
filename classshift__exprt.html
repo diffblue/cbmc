@@ -319,8 +319,9 @@ Additional Inherited Members</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A base class for shift and rotate operators. </p>
+<p>In contrast to SMT-LIB, the width of the shift operand and the width of the distance are not required to be equal. A distance of a bit-vector type, signed or not, is read as the unsigned number that its bits represent. A distance of type integer or natural has no bit pattern: a negative one counts as at least the width of the shifted operand. Shifting by at least that width gives 0 for shl and lshr, and copies of the most significant bit for ashr. Rotates take the distance modulo the width; for a negative integer distance this is the remainder from 0 to the width minus 1, so that rotating left by -1 rotates right by 1. </p>
 
-<p class="definition">Definition at line <a class="el" href="bitvector__expr_8h_source.html#l00421">421</a> of file <a class="el" href="bitvector__expr_8h_source.html">bitvector_expr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bitvector__expr_8h_source.html#l00431">431</a> of file <a class="el" href="bitvector__expr_8h_source.html">bitvector_expr.h</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="ab13fe12a0cd9f8c5845975528c8f25ea" name="ab13fe12a0cd9f8c5845975528c8f25ea"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab13fe12a0cd9f8c5845975528c8f25ea">&#9670;&#160;</a></span>shift_exprt() <span class="overload">[1/2]</span></h2>
@@ -354,7 +355,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bitvector__expr_8h_source.html#l00424">424</a> of file <a class="el" href="bitvector__expr_8h_source.html">bitvector_expr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bitvector__expr_8h_source.html#l00434">434</a> of file <a class="el" href="bitvector__expr_8h_source.html">bitvector_expr.h</a>.</p>
 
 </div>
 </div>
@@ -410,7 +411,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bitvector__expr_8h_source.html#l00441">441</a> of file <a class="el" href="bitvector__expr_8h_source.html">bitvector_expr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bitvector__expr_8h_source.html#l00451">451</a> of file <a class="el" href="bitvector__expr_8h_source.html">bitvector_expr.h</a>.</p>
 
 </div>
 </div>
@@ -437,7 +438,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bitvector__expr_8h_source.html#l00446">446</a> of file <a class="el" href="bitvector__expr_8h_source.html">bitvector_expr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bitvector__expr_8h_source.html#l00456">456</a> of file <a class="el" href="bitvector__expr_8h_source.html">bitvector_expr.h</a>.</p>
 
 </div>
 </div>
@@ -464,7 +465,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bitvector__expr_8h_source.html#l00431">431</a> of file <a class="el" href="bitvector__expr_8h_source.html">bitvector_expr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bitvector__expr_8h_source.html#l00441">441</a> of file <a class="el" href="bitvector__expr_8h_source.html">bitvector_expr.h</a>.</p>
 
 </div>
 </div>
@@ -491,7 +492,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bitvector__expr_8h_source.html#l00436">436</a> of file <a class="el" href="bitvector__expr_8h_source.html">bitvector_expr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bitvector__expr_8h_source.html#l00446">446</a> of file <a class="el" href="bitvector__expr_8h_source.html">bitvector_expr.h</a>.</p>
 
 </div>
 </div>

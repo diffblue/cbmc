@@ -1,5 +1,8 @@
 var NAVTREEINDEX73 =
 {
+"code-walkthrough.html#data-structures-from-ast-to-goto-program-section":[0,4,11,1],
+"code-walkthrough.html#equation-section":[0,4,11,3,0],
+"code-walkthrough.html#front-end-languages-generating-codet-from-multiple-languages-section":[0,4,11,2],
 "code-walkthrough.html#language-uit-section":[0,4,11,2,0],
 "code-walkthrough.html#languages-c-section":[0,4,11,2,1],
 "code-walkthrough.html#languages-cpp-section":[0,4,11,2,2],
@@ -246,8 +249,5 @@ var NAVTREEINDEX73 =
 "contracts-functions.html#autotoc_md97":[1,0,0,1],
 "contracts-history-variables.html":[1,0,9],
 "contracts-history-variables.html#autotoc_md100":[1,0,9,0,1],
-"contracts-history-variables.html#autotoc_md101":[1,0,9,0,2],
-"contracts-history-variables.html#autotoc_md102":[1,0,9,1],
-"contracts-history-variables.html#autotoc_md103":[1,0,9,1,0],
-"contracts-history-variables.html#autotoc_md104":[1,0,9,1,1]
+"contracts-history-variables.html#autotoc_md101":[1,0,9,0,2]
 };

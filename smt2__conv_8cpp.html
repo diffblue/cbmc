@@ -136,13 +136,14 @@ $(function(){initNavTree('smt2__conv_8cpp.html','',''); });
 <code>#include &lt;<a class="el" href="float__bv_8h_source.html">solvers/floatbv/float_bv.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="literal__expr_8h_source.html">solvers/prop/literal_expr.h</a>&gt;</code><br />
 <code>#include &quot;<a class="el" href="smt2__tokenizer_8h_source.html">smt2_tokenizer.h</a>&quot;</code><br />
+<code>#include &lt;algorithm&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;map&gt;</code><br />
 </div><div class="textblock"><div id="dynsection-0" onclick="return dynsection.toggleVisibility(this)" class="dynheader closed" style="cursor:pointer;"><span class="dynarrow"><span class="arrowhead closed"></span></span>Include dependency graph for smt2_conv.cpp:</div>
 <div id="dynsection-0-summary" class="dynsummary" style="display:block;">
 </div>
 <div id="dynsection-0-content" class="dyncontent" style="display:none;">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="smt2__conv_8cpp__incl.svg" width="4114" height="595"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="smt2__conv_8cpp__incl.svg" width="4324" height="595"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div>
 <p><a href="smt2__conv_8cpp_source.html">Go to the source code of this file.</a></p>
@@ -181,7 +182,7 @@ Functions</h2></td></tr>
 <b>Value:</b><div class="fragment"><div class="line"><a class="code hl_define" href="src_2util_2invariant_8h.html#a374614a855cdf4de2b5e5361cf5ec700">PRECONDITION_WITH_DIAGNOSTICS</a>(<span class="keyword">false</span>, <span class="stringliteral">&quot;TODO: &quot;</span> S)</div>
 <div class="ttc" id="asrc_2util_2invariant_8h_html_a374614a855cdf4de2b5e5361cf5ec700"><div class="ttname"><a href="src_2util_2invariant_8h.html#a374614a855cdf4de2b5e5361cf5ec700">PRECONDITION_WITH_DIAGNOSTICS</a></div><div class="ttdeci">#define PRECONDITION_WITH_DIAGNOSTICS(CONDITION,...)</div><div class="ttdef"><b>Definition</b> <a href="src_2util_2invariant_8h_source.html#l00464">invariant.h:464</a></div></div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l00061">61</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l00062">62</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
 
 </div>
 </div>
@@ -201,7 +202,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 <b>Value:</b><div class="fragment"><div class="line"><a class="code hl_define" href="src_2util_2invariant_8h.html#a374614a855cdf4de2b5e5361cf5ec700">PRECONDITION_WITH_DIAGNOSTICS</a>(<span class="keyword">false</span>, S);</div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l00058">58</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l00059">59</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
 
 </div>
 </div>
@@ -229,7 +230,7 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l00950">950</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l00951">951</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
 
 </div>
 </div>
@@ -259,7 +260,7 @@ Functions</h2></td></tr>
 <p>Whether <code class="param">expr</code> is a bit-wise conversion of a bit-vector into a float of the same width, as lower_byte_operators produces. </p>
 <p>With the FPA theory, flatten2bv uses the bits of the bit-vector for such a float, and therefore find_symbols_flatten2bv does not define a bit-vector for it. </p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l05330">5330</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l05459">5459</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
 
 </div>
 </div>
@@ -286,7 +287,7 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l01067">1067</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__conv_8cpp_source.html#l01068">1068</a> of file <a class="el" href="smt2__conv_8cpp_source.html">smt2_conv.cpp</a>.</p>
 
 </div>
 </div>
