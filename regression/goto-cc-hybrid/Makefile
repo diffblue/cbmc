@@ -10,8 +10,9 @@ tests.log: ../test.pl
 
 else
 ifeq ($(BUILD_ENV_),OSX)
-  # Hybrid binaries on macOS are not ELF files, and ld is not GNU ld.
-  not_gnu_ld = -X gnu-ld-only
+  # Hybrid binaries on macOS are not ELF files, and ld is not GNU ld. gcc is
+  # clang, which does not support gcc-only options (e.g. --target-help).
+  not_gnu_ld = -X gnu-ld-only -X gcc-only
 endif
 
 tools = ../../../src/goto-cc/goto-cc \

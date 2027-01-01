@@ -1,0 +1,14 @@
+CORE
+compare.sh
+goto-gcc -print-search-dirs ../main.c
+^same output as gcc$
+^status: 0$
+^EXIT=0$
+^SIGNAL=0$
+--
+^written:
+--
+With -print-search-dirs, gcc prints its search directories and compiles
+nothing, also when given a source file. goto-gcc used to print them twice, as it
+ran the native compiler first to preprocess main.c and then with the original
+command line.

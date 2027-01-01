@@ -1,0 +1,13 @@
+CORE gcc-only
+test.sh
+goto-gcc --help=warnings ../main.c
+^status: 0$
+^EXIT=0$
+^SIGNAL=0$
+--
+^written:
+objcopy
+--
+With --help=warnings, gcc prints the options that control warnings and compiles
+nothing, also when given a source file. goto-gcc used to compile main.c and fail
+to merge the goto binary into a.out, which the native compiler had not written.

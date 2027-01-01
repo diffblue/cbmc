@@ -1,0 +1,15 @@
+CORE
+test.sh
+goto-gcc -Wall -### ../main.c
+^status: 0$
+^EXIT=0$
+^SIGNAL=0$
+--
+^written:
+goto-cc-[A-Za-z0-9]+/main\.i
+failed to open file
+--
+With -###, gcc prints the commands that it would run and runs none. goto-gcc
+used to run the native compiler with -### twice. The first run, meant to
+preprocess main.c to a temporary file, printed the preprocessing commands and
+wrote no file, and goto-gcc warned that it failed to open that file.

@@ -1,0 +1,12 @@
+CORE gcc-only
+compare.sh
+goto-cc --target-help ../main.c
+^same output as gcc$
+^status: 0$
+^EXIT=0$
+^SIGNAL=0$
+--
+^written:
+--
+goto-cc (not in hybrid mode) passes --target-help to gcc as well. It used to
+write the goto binary a.out instead.
