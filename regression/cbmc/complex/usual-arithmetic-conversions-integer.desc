@@ -1,0 +1,14 @@
+KNOWNBUG
+usual-arithmetic-conversions-integer.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The usual arithmetic conversions with a complex integer operand: the common
+real type is determined from both operands' real types (C23 6.3.1.8p1).
+Fails on develop: a real operand is converted to the real type of the
+complex one, e.g., _Complex int + 0.5 is _Complex int and _Complex int + 1L
+is _Complex int. Fixed by PR #9933.
