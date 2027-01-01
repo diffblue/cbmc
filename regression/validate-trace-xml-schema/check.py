@@ -59,6 +59,7 @@ ExcludedTests = list(map(lambda s: os.path.join(test_base_dir, s[0], s[1]), [
     ['trace-non-ascii', 'properties-json.desc'],
     ['trace-non-ascii', 'wide.desc'],
     ['trace-non-ascii', 'wide-json.desc'],
+    ['xml-escaping', 'show-properties.desc'],
     # these show verification conditions instead of producing a trace
     ['format-string-constants', 'vcc.desc'],
     ['format-string-constants', 'vcc-json.desc'],

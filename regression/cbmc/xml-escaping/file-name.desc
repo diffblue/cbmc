@@ -1,0 +1,16 @@
+CORE
+file-name.c
+--xml-ui
+^EXIT=10$
+^SIGNAL=0$
+<location file="file\\001name\\377\.c" function="main" line="3"
+<failure hidden="false" property="main\.assertion\.1" reason="fails\\001here"
+--
+[\x00-\x08\x0b\x0c\x0e-\x1f]
+[\xc0\xc1\xf5-\xff]
+^Invariant check failed
+--
+The #line directive gives a file name that contains a control character and a
+byte that is not well-formed UTF-8. The file attribute of each location
+element writes them as escape sequences, so that the XML output is
+well-formed.
