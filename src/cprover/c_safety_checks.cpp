@@ -17,6 +17,7 @@ Author: Daniel Kroening, dkr@amazon.com
 #include <util/pointer_expr.h>
 #include <util/pointer_offset_size.h>
 #include <util/pointer_predicates.h>
+#include <util/simplify_expr.h>
 
 #include <goto-programs/goto_model.h>
 
@@ -81,7 +82,8 @@ static exprt guard(const exprt::operandst &guards, exprt cond)
 
 /// Adds an assertion of each of the \p properties of \p expr, which
 /// goto_check_c's condition builders return, with the property class and
-/// description that cbmc uses.
+/// description that cbmc uses. As in goto_check_c, the conditions are
+/// simplified, and properties that are trivially true are dropped.
 /// \param properties: the properties to be asserted
 /// \param expr: the checked expression
 /// \param guards: the conditions under which \p expr is evaluated
@@ -96,12 +98,17 @@ static void add_properties(
 {
   for(const auto &property : properties)
   {
+    exprt condition = simplify_expr(property.condition, ns);
+
+    if(condition == true)
+      continue;
+
     auto source_location = expr.find_source_location();
     source_location.set_property_class(property.property_class);
     source_location.set_comment(
       property.description + " in " + expr2c(expr, ns));
     dest.add(goto_programt::make_assertion(
-      guard(guards, property.condition), source_location));
+      guard(guards, std::move(condition)), source_location));
   }
 }
 
@@ -126,9 +133,7 @@ static void signed_overflow_check(
 
   if(
     expr.id() == ID_plus || expr.id() == ID_minus || expr.id() == ID_mult ||
-    expr.id() == ID_div || expr.id() == ID_shl ||
-    (expr.id() == ID_unary_minus &&
-     !to_unary_minus_expr(expr).op().is_constant()))
+    expr.id() == ID_div || expr.id() == ID_unary_minus || expr.id() == ID_shl)
   {
     // the mode decides when a signed left shift overflows
     const irep_idt &mode = ns.lookup(f.first).mode;

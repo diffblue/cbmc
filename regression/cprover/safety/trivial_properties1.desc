@@ -1,0 +1,16 @@
+CORE
+trivial_properties1.c
+
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.overflow\.1\] line 5 arithmetic overflow on signed shl in 1 << 31: REFUTED$
+^\[main\.undefined-shift\.1\] line 8 shift operand is negative in x << 1: REFUTED$
+^\[main\.overflow\.2\] line 8 arithmetic overflow on signed shl in x << 1: REFUTED$
+--
+^\[main\.undefined-shift\.\d+\] line 5
+^\[main\.overflow\.\d+\] line (6|7)
+^\[main\.undefined-shift\.\d+\] line 8 shift distance
+--
+Properties that are trivially true are not reported, as in cbmc: the shift
+distances are constants in range, 2 is not -1, and 5 is not INT_MIN. 1 << 31
+is undefined in C99 and later (the default is C11).
