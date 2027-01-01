@@ -996,7 +996,7 @@ void c_typecheck_baset::typecheck_compound_body(
         ID_static_assert,
         std::move(declaration.operands()),
         declaration.source_location()};
-      typecheck_code(code);
+      typecheck_static_assert(code);
     }
     else
     {

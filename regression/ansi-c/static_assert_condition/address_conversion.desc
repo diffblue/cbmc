@@ -1,0 +1,13 @@
+CORE gcc-only
+unknown_value.c
+-DADDRESS_CONVERSION
+^unknown_value\.c:14:[0-9]+: error: static assertion condition is not an integer constant expression: the value of '.*' is not known$
+^CONVERSION ERROR$
+^EXIT=(1|64)$
+^SIGNAL=0$
+--
+^warning: ignoring
+Invariant check failed
+--
+An address converted to an integer at block scope is rejected, as GCC and
+Clang do. CBMC used to accept the static assertion.

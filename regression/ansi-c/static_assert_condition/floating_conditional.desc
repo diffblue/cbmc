@@ -1,0 +1,15 @@
+CORE gcc-only
+non_integer.c
+-DFLOATING_CONDITIONAL
+^non_integer\.c:37:[0-9]+: error: (static assertion condition is not an integer constant expression: it has type 'double'|static assertion failed: Clang mode: a floating conditional expression)$
+^CONVERSION ERROR$
+^EXIT=(1|64)$
+^SIGNAL=0$
+--
+^warning: ignoring
+Invariant check failed
+--
+A conditional expression of type double in a struct is not an integer
+constant expression: it is rejected, as GCC does. CBMC used to convert it
+to bool and report a failed static assertion. In Clang mode it still does,
+as Clang does (the second alternative).

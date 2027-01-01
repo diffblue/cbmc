@@ -155,6 +155,13 @@ protected:
   virtual void typecheck_break(codet &code);
   virtual void typecheck_continue(codet &code);
   virtual void typecheck_decl(codet &code);
+  /// Typecheck the static assertion \p code at file, block or member scope
+  /// (C11 6.7.10, C23 6.7.11): an ID_static_assert statement whose operands
+  /// are the condition and, optionally, the message. Report an error if the
+  /// condition is false, if its value is not known at compile time, or if it
+  /// does not have integer type (except in Clang mode, which converts any
+  /// scalar condition to bool, as Clang does).
+  void typecheck_static_assert(codet &code);
   virtual void typecheck_expression(codet &code);
   virtual void typecheck_for(codet &code);
   virtual void typecheck_goto(code_gotot &code);

@@ -1,0 +1,15 @@
+CORE gcc-only
+non_integer.c
+-std=c2x -DNULLPTR
+^non_integer\.c:40:[0-9]+: error: (static assertion condition is not an integer constant expression: it has type 'void \*'|static assertion failed: Clang mode: nullptr)$
+^CONVERSION ERROR$
+^EXIT=(1|64)$
+^SIGNAL=0$
+--
+^warning: ignoring
+Invariant check failed
+--
+The C23 nullptr is not an integer constant expression: it is rejected, as
+GCC does. CBMC used to convert it to bool and report a failed static
+assertion. In Clang mode it still does, as Clang does (the second
+alternative).
