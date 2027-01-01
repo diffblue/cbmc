@@ -93,6 +93,15 @@ TEST_CASE("unicode4", "[core][util][unicode]")
   REQUIRE(compare_utf8_to_utf16(s));
 }
 
+TEST_CASE("unicode5", "[core][util][unicode]")
+{
+  // The last two code points of the Basic Multilingual Plane, which take one
+  // UTF-16 code unit each, and the first one beyond it, which takes two.
+  const std::string s = u8"\uFFFE\uFFFF\U00010000";
+  REQUIRE(compare_utf8_to_utf16(s));
+  REQUIRE(utf8_to_utf16_native_endian(s).size() == 4);
+}
+
 TEST_CASE("utf16_native_endian_to_java_string", "[core][util][unicode]")
 {
   const std::wstring in = L"abc \" ' \\ub374 \\";
