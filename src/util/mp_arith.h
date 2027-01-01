@@ -27,23 +27,97 @@ mp_integer bitwise_or(const mp_integer &, const mp_integer &);
 mp_integer bitwise_and(const mp_integer &, const mp_integer &);
 mp_integer bitwise_xor(const mp_integer &, const mp_integer &);
 
+// Shifts and rotations of bit patterns of any width. Each function reads its
+// operand `a` as the `true_size` least significant bits of the two's
+// complement representation of `a` (that is, modulo 2^true_size), so `a` may
+// be given as an unsigned or as a two's complement number and may lie outside
+// the range of either. arith_right_shift and logic_left_shift return the
+// resulting pattern as a two's complement number, the other four as an
+// unsigned number, whatever the sign of `a`. The distance `b` must not be
+// negative and may exceed `true_size`. `true_size` may be 0: the only 0-bit
+// pattern is 0, which all six functions return then.
+
+/// Left shift of a bit pattern, with the result as an unsigned number.
+///
+/// Computes the same bits as logic_left_shift, which returns them as a two's
+/// complement number instead.
+/// \param a: the operand, read as a \p true_size-bit pattern
+/// \param b: the distance, must not be negative
+/// \param true_size: the width of the pattern; if it is 0, the result is 0
+/// \return the shifted pattern as an unsigned number, in [0, 2^true_size);
+///   0 if \p b is at least \p true_size
 mp_integer arith_left_shift(
-  const mp_integer &, const mp_integer &, std::size_t true_size);
+  const mp_integer &a,
+  const mp_integer &b,
+  std::size_t true_size);
 
+/// Arithmetic right shift of a bit pattern, with the result as a two's
+/// complement number.
+///
+/// The vacated bits are copies of the top bit (bit true_size-1) of the
+/// pattern.
+/// \param a: the operand, read as a \p true_size-bit pattern
+/// \param b: the distance, must not be negative
+/// \param true_size: the width of the pattern; if it is 0, the result is 0
+/// \return the shifted pattern as a two's complement number, in
+///   [-2^(true_size-1), 2^(true_size-1)); if \p b is at least \p true_size,
+///   -1 if the top bit of the pattern is set and 0 otherwise
 mp_integer arith_right_shift(
-  const mp_integer &, const mp_integer &, std::size_t true_size);
+  const mp_integer &a,
+  const mp_integer &b,
+  std::size_t true_size);
 
+/// Left shift of a bit pattern, with the result as a two's complement number.
+///
+/// Computes the same bits as arith_left_shift, which returns them as an
+/// unsigned number instead.
+/// \param a: the operand, read as a \p true_size-bit pattern
+/// \param b: the distance, must not be negative
+/// \param true_size: the width of the pattern; if it is 0, the result is 0
+/// \return the shifted pattern as a two's complement number, in
+///   [-2^(true_size-1), 2^(true_size-1)); 0 if \p b is at least \p true_size
 mp_integer logic_left_shift(
-  const mp_integer &, const mp_integer &, std::size_t true_size);
+  const mp_integer &a,
+  const mp_integer &b,
+  std::size_t true_size);
 
+/// Logical right shift of a bit pattern, with the result as an unsigned
+/// number.
+///
+/// The vacated bits are zero.
+/// \param a: the operand, read as a \p true_size-bit pattern
+/// \param b: the distance, must not be negative
+/// \param true_size: the width of the pattern; if it is 0, the result is 0
+/// \return the shifted pattern as an unsigned number, in [0, 2^true_size);
+///   0 if \p b is at least \p true_size
 mp_integer logic_right_shift(
-  const mp_integer &, const mp_integer &, std::size_t true_size);
+  const mp_integer &a,
+  const mp_integer &b,
+  std::size_t true_size);
 
-mp_integer rotate_right(
-  const mp_integer &, const mp_integer &, std::size_t true_size);
+/// Rotation of a bit pattern to the right, with the result as an unsigned
+/// number.
+///
+/// Bit i of the result is bit (i + b) mod true_size of the pattern.
+/// \param a: the operand, read as a \p true_size-bit pattern
+/// \param b: the distance, must not be negative; it is taken modulo
+///   \p true_size
+/// \param true_size: the width of the pattern; if it is 0, the result is 0
+/// \return the rotated pattern as an unsigned number, in [0, 2^true_size)
+mp_integer
+rotate_right(const mp_integer &a, const mp_integer &b, std::size_t true_size);
 
-mp_integer rotate_left(
-  const mp_integer &, const mp_integer &, std::size_t true_size);
+/// Rotation of a bit pattern to the left, with the result as an unsigned
+/// number.
+///
+/// Bit (i + b) mod true_size of the result is bit i of the pattern.
+/// \param a: the operand, read as a \p true_size-bit pattern
+/// \param b: the distance, must not be negative; it is taken modulo
+///   \p true_size
+/// \param true_size: the width of the pattern; if it is 0, the result is 0
+/// \return the rotated pattern as an unsigned number, in [0, 2^true_size)
+mp_integer
+rotate_left(const mp_integer &a, const mp_integer &b, std::size_t true_size);
 
 const std::string integer2string(const mp_integer &, unsigned base=10);
 const mp_integer string2integer(const std::string &, unsigned base=10);

@@ -306,6 +306,25 @@ bool interpretert::memory_offset_to_byte_offset(
   }
 }
 
+/// Convert the result of a shift or rotation to the representation that the
+/// interpreter uses for values of the result type.
+///
+/// The functions of util/mp_arith.h return a bit pattern either as an
+/// unsigned number or as a two's complement number, depending on the
+/// function and not on the type of the operand.
+/// \param value: the result bit pattern, given as an unsigned or as a two's
+///   complement number
+/// \param type: the type of the shift or rotation expression
+/// \return the two's complement value of the pattern if \p type is a signed
+///   bit-vector type, and its unsigned value otherwise
+static mp_integer
+shift_result_to_representation(const mp_integer &value, const typet &type)
+{
+  const std::size_t width = to_bitvector_type(type).get_width();
+  return bvrep2integer(
+    integer2bvrep(value, width), width, type.id() == ID_signedbv);
+}
+
 /// Evaluate an expression
 /// \param expr: expression to evaluate
 /// \return vector in which the result of the evaluation is stored
@@ -527,7 +546,7 @@ interpretert::mp_vectort interpretert::evaluate(const exprt &expr)
         tmp0.front(),
         tmp1.front(),
         to_bitvector_type(to_shl_expr(expr).op0().type()).get_width());
-      return {final};
+      return {shift_result_to_representation(final, expr.type())};
     }
   }
   else if(expr.id() == ID_shr || expr.id() == ID_lshr)
@@ -540,7 +559,7 @@ interpretert::mp_vectort interpretert::evaluate(const exprt &expr)
         tmp0.front(),
         tmp1.front(),
         to_bitvector_type(to_shift_expr(expr).op0().type()).get_width());
-      return {final};
+      return {shift_result_to_representation(final, expr.type())};
     }
   }
   else if(expr.id()==ID_ashr)
@@ -553,7 +572,7 @@ interpretert::mp_vectort interpretert::evaluate(const exprt &expr)
         tmp0.front(),
         tmp1.front(),
         to_bitvector_type(to_shift_expr(expr).op0().type()).get_width());
-      return {final};
+      return {shift_result_to_representation(final, expr.type())};
     }
   }
   else if(expr.id()==ID_ror)
@@ -566,7 +585,7 @@ interpretert::mp_vectort interpretert::evaluate(const exprt &expr)
         tmp0.front(),
         tmp1.front(),
         to_bitvector_type(to_binary_expr(expr).op0().type()).get_width());
-      return {final};
+      return {shift_result_to_representation(final, expr.type())};
     }
   }
   else if(expr.id()==ID_rol)
@@ -579,7 +598,7 @@ interpretert::mp_vectort interpretert::evaluate(const exprt &expr)
         tmp0.front(),
         tmp1.front(),
         to_bitvector_type(to_binary_expr(expr).op0().type()).get_width());
-      return {final};
+      return {shift_result_to_representation(final, expr.type())};
     }
   }
   else if(expr.id()==ID_equal ||
