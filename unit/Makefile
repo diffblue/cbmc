@@ -54,6 +54,7 @@ SRC += analyses/ai/ai.cpp \
        ansi-c/gcc_version.cpp \
        ansi-c/type2name.cpp \
        ansi-c/c_typecheck_base.cpp \
+       ansi-c/goto_check_c.cpp \
        big-int/big-int.cpp \
        compound_block_locations.cpp \
        empty_namespace_test.cpp \

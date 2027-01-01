@@ -12,12 +12,19 @@ Author: Daniel Kroening, kroening@kroening.com
 #ifndef CPROVER_ANSI_C_GOTO_CHECK_C_H
 #define CPROVER_ANSI_C_GOTO_CHECK_C_H
 
+#include <util/expr.h>
+
 #include <goto-programs/goto_functions.h>
+
+#include <string>
+#include <vector>
 
 class goto_modelt;
 class namespacet;
 class optionst;
 class message_handlert;
+class mod_exprt;
+class shift_exprt;
 
 void goto_check_c(
   const namespacet &ns,
@@ -36,6 +43,63 @@ void goto_check_c(
   const optionst &options,
   goto_modelt &goto_model,
   message_handlert &message_handler);
+
+/// A property that a check of an expression asserts. goto_check_c and other
+/// instrumentation passes (cprover's c_safety_checks) build their properties
+/// with the functions below, so that they check the same conditions.
+struct goto_check_c_propertyt
+{
+  /// The condition that must hold for the checked expression to be defined
+  exprt condition;
+
+  /// The description of the property; the instrumentation pass appends
+  /// " in " and the checked expression
+  std::string description;
+
+  /// The property class, e.g., "overflow"
+  std::string property_class;
+
+  /// Whether the property checks for undefined behaviour after which
+  /// nothing can be said about the execution, see
+  /// source_locationt::property_fatal
+  bool is_fatal;
+};
+
+using goto_check_c_propertiest = std::vector<goto_check_c_propertyt>;
+
+/// Returns the properties that make the shift \p expr defined, as checked by
+/// --undefined-shift-check: the shift distance is not negative and less than
+/// the width of the shifted operand, and a signed left shift is not applied
+/// to a negative value. A shift of an operand that is not a bit-vector is
+/// reported as undefined.
+/// \param expr: a left or right shift
+/// \return the properties, to be asserted in this order
+goto_check_c_propertiest undefined_shift_properties(const shift_exprt &expr);
+
+/// Returns the properties that state that the integer operation \p expr
+/// does not overflow, as checked by --signed-overflow-check and
+/// --unsigned-overflow-check: one property for a binary +, -, * or /
+/// (signed only) and for unary minus, one property per partial result of an
+/// n-ary +, - or *, and one property for a signed left shift unless the
+/// language standard defines its result for all values (C++20 and later).
+/// Returns no property for a pointer difference, whose operands are not
+/// integers.
+/// \param expr: an expression of signedbv or unsignedbv type with id
+///   ID_plus, ID_minus, ID_mult, ID_div, ID_unary_minus or ID_shl
+/// \param mode: the language mode of the function that contains \p expr,
+///   which, together with the configured language standard, decides when a
+///   signed left shift overflows
+/// \return the properties, to be asserted in this order
+goto_check_c_propertiest
+integer_overflow_properties(const exprt &expr, const irep_idt &mode);
+
+/// Returns the property that the result of the remainder operation \p expr
+/// is representable, i.e., that it is not INT_MIN % -1, as checked by
+/// --signed-overflow-check. Returns no property unless \p expr is signed.
+/// \param expr: a remainder operation (not a floor_mod_exprt, whose result
+///   for these operands is 0)
+/// \return the properties, to be asserted in this order
+goto_check_c_propertiest mod_overflow_properties(const mod_exprt &expr);
 
 #define OPT_GOTO_CHECK                                                         \
   "(bounds-check)(pointer-check)(memory-leak-check)(memory-cleanup-check)"     \

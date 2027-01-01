@@ -264,6 +264,17 @@ protected:
     const exprt &src_expr,
     const guardt &guard);
 
+  /// Include each of the \p properties of \p src_expr in the code, as
+  /// add_guarded_property does, at the source location of \p src_expr.
+  /// \param properties: the properties to be asserted
+  /// \param src_expr: the original expression to be included in the comment
+  /// \param guard: the condition under which the properties should be taken
+  ///   into account
+  void add_guarded_properties(
+    const goto_check_c_propertiest &properties,
+    const exprt &src_expr,
+    const guardt &guard);
+
   goto_programt new_code;
   typedef std::set<std::pair<exprt, exprt>> assertionst;
   assertionst assertions;
@@ -582,12 +593,9 @@ void goto_check_ct::enum_range_check(
     guard);
 }
 
-void goto_check_ct::undefined_shift_check(
-  const shift_exprt &expr,
-  const guardt &guard)
+goto_check_c_propertiest undefined_shift_properties(const shift_exprt &expr)
 {
-  if(!enable_undefined_shift_check)
-    return;
+  goto_check_c_propertiest properties;
 
   // Undefined for all types and shifts if distance exceeds width,
   // and also undefined for negative distances.
@@ -599,14 +607,11 @@ void goto_check_ct::undefined_shift_check(
     binary_relation_exprt inequality(
       expr.distance(), ID_ge, from_integer(0, distance_type));
 
-    add_guarded_property(
-      inequality,
-      "shift distance is negative",
-      "undefined-shift",
-      true, // fatal
-      expr.find_source_location(),
-      expr,
-      guard);
+    properties.push_back(
+      {std::move(inequality),
+       "shift distance is negative",
+       "undefined-shift",
+       true}); // fatal
   }
 
   const typet &op_type = expr.op().type();
@@ -616,41 +621,44 @@ void goto_check_ct::undefined_shift_check(
     exprt width_expr =
       from_integer(to_bitvector_type(op_type).get_width(), distance_type);
 
-    add_guarded_property(
-      binary_relation_exprt(expr.distance(), ID_lt, std::move(width_expr)),
-      "shift distance too large",
-      "undefined-shift",
-      true, // fatal
-      expr.find_source_location(),
-      expr,
-      guard);
+    properties.push_back(
+      {binary_relation_exprt(expr.distance(), ID_lt, std::move(width_expr)),
+       "shift distance too large",
+       "undefined-shift",
+       true}); // fatal
 
     if(op_type.id() == ID_signedbv && expr.id() == ID_shl)
     {
       binary_relation_exprt inequality(
         expr.op(), ID_ge, from_integer(0, op_type));
 
-      add_guarded_property(
-        inequality,
-        "shift operand is negative",
-        "undefined-shift",
-        true, // fatal
-        expr.find_source_location(),
-        expr,
-        guard);
+      properties.push_back(
+        {std::move(inequality),
+         "shift operand is negative",
+         "undefined-shift",
+         true}); // fatal
     }
   }
   else
   {
-    add_guarded_property(
-      false_exprt(),
-      "shift of non-integer type",
-      "undefined-shift",
-      true, // fatal
-      expr.find_source_location(),
-      expr,
-      guard);
+    properties.push_back(
+      {false_exprt(),
+       "shift of non-integer type",
+       "undefined-shift",
+       true}); // fatal
   }
+
+  return properties;
+}
+
+void goto_check_ct::undefined_shift_check(
+  const shift_exprt &expr,
+  const guardt &guard)
+{
+  if(!enable_undefined_shift_check)
+    return;
+
+  add_guarded_properties(undefined_shift_properties(expr), expr, guard);
 }
 
 void goto_check_ct::mod_by_zero_check(
@@ -676,6 +684,30 @@ void goto_check_ct::mod_by_zero_check(
     guard);
 }
 
+goto_check_c_propertiest mod_overflow_properties(const mod_exprt &expr)
+{
+  const auto &type = expr.type();
+
+  if(type.id() != ID_signedbv)
+    return {};
+
+  // INT_MIN % -1 is, in principle, defined to be zero in
+  // ANSI C, C99, C++98, and C++11. Most compilers, however,
+  // fail to produce 0, and in some cases generate an exception.
+  // C11 explicitly makes this case undefined.
+
+  notequal_exprt int_min_neq(
+    expr.op0(), to_signedbv_type(type).smallest_expr());
+
+  notequal_exprt minus_one_neq(expr.op1(), from_integer(-1, expr.op1().type()));
+
+  return {
+    {or_exprt(int_min_neq, minus_one_neq),
+     "result of signed mod is not representable",
+     "overflow",
+     false}}; // fatal
+}
+
 /// check a mod expression for the case INT_MIN % -1
 void goto_check_ct::mod_overflow_check(
   const mod_exprt &expr,
@@ -684,30 +716,7 @@ void goto_check_ct::mod_overflow_check(
   if(!enable_signed_overflow_check)
     return;
 
-  const auto &type = expr.type();
-
-  if(type.id() == ID_signedbv)
-  {
-    // INT_MIN % -1 is, in principle, defined to be zero in
-    // ANSI C, C99, C++98, and C++11. Most compilers, however,
-    // fail to produce 0, and in some cases generate an exception.
-    // C11 explicitly makes this case undefined.
-
-    notequal_exprt int_min_neq(
-      expr.op0(), to_signedbv_type(type).smallest_expr());
-
-    notequal_exprt minus_one_neq(
-      expr.op1(), from_integer(-1, expr.op1().type()));
-
-    add_guarded_property(
-      or_exprt(int_min_neq, minus_one_neq),
-      "result of signed mod is not representable",
-      "overflow",
-      false, // fatal
-      expr.find_source_location(),
-      expr,
-      guard);
-  }
+  add_guarded_properties(mod_overflow_properties(expr), expr, guard);
 }
 
 void goto_check_ct::conversion_check(const exprt &expr, const guardt &guard)
@@ -882,23 +891,10 @@ void goto_check_ct::conversion_check(const exprt &expr, const guardt &guard)
   }
 }
 
-void goto_check_ct::integer_overflow_check(
-  const exprt &expr,
-  const guardt &guard)
+goto_check_c_propertiest
+integer_overflow_properties(const exprt &expr, const irep_idt &mode)
 {
-  if(!enable_signed_overflow_check && !enable_unsigned_overflow_check)
-    return;
-
-  // First, check type.
   const typet &type = expr.type();
-
-  if(type.id() == ID_signedbv && !enable_signed_overflow_check)
-    return;
-
-  if(type.id() == ID_unsignedbv && !enable_unsigned_overflow_check)
-    return;
-
-  // add overflow subgoal
 
   if(expr.id() == ID_div)
   {
@@ -912,17 +908,14 @@ void goto_check_ct::integer_overflow_check(
 
       equal_exprt minus_one_eq(div_expr.divisor(), from_integer(-1, type));
 
-      add_guarded_property(
-        not_exprt(and_exprt(int_min_eq, minus_one_eq)),
-        "arithmetic overflow on signed division",
-        "overflow",
-        false, // fatal
-        expr.find_source_location(),
-        expr,
-        guard);
+      return {
+        {not_exprt(and_exprt(int_min_eq, minus_one_eq)),
+         "arithmetic overflow on signed division",
+         "overflow",
+         false}}; // fatal
     }
 
-    return;
+    return {};
   }
   else if(expr.id() == ID_unary_minus)
   {
@@ -934,14 +927,11 @@ void goto_check_ct::integer_overflow_check(
       equal_exprt int_min_eq(
         to_unary_minus_expr(expr).op(), to_signedbv_type(type).smallest_expr());
 
-      add_guarded_property(
-        not_exprt(int_min_eq),
-        "arithmetic overflow on signed unary minus",
-        "overflow",
-        false, // fatal
-        expr.find_source_location(),
-        expr,
-        guard);
+      return {
+        {not_exprt(int_min_eq),
+         "arithmetic overflow on signed unary minus",
+         "overflow",
+         false}}; // fatal
     }
     else if(type.id() == ID_unsignedbv)
     {
@@ -951,17 +941,14 @@ void goto_check_ct::integer_overflow_check(
       equal_exprt eq_zero(
         to_unary_minus_expr(expr).op(), to_unsignedbv_type(type).zero_expr());
 
-      add_guarded_property(
-        eq_zero,
-        "arithmetic overflow on unsigned unary minus",
-        "overflow",
-        false, // fatal
-        expr.find_source_location(),
-        expr,
-        guard);
+      return {
+        {eq_zero,
+         "arithmetic overflow on unsigned unary minus",
+         "overflow",
+         false}}; // fatal
     }
 
-    return;
+    return {};
   }
   else if(expr.id() == ID_shl)
   {
@@ -1058,26 +1045,34 @@ void goto_check_ct::integer_overflow_check(
       // a shift that's too far isn't an overflow;
       // a shift of zero isn't overflow;
       // else check the top bits
-      add_guarded_property(
-        disjunction(
-          {neg_value_shift,
-           neg_dist_shift,
-           dist_too_large,
-           op_zero,
-           top_bits_zero}),
-        "arithmetic overflow on signed shl",
-        "overflow",
-        false, // fatal
-        expr.find_source_location(),
-        expr,
-        guard);
+      return {
+        {disjunction(
+           {neg_value_shift,
+            neg_dist_shift,
+            dist_too_large,
+            op_zero,
+            top_bits_zero}),
+         "arithmetic overflow on signed shl",
+         "overflow",
+         false}}; // fatal
     }
 
-    return;
+    return {};
   }
 
-  multi_ary_exprt overflow(
-    "overflow-" + expr.id_string(), expr.operands(), bool_typet());
+  // A pointer difference p - q has result type signedbv (ptrdiff_t),
+  // but its operands are pointers.  overflow-(p, q) tests the operand type
+  // (unsigned / pointer), not the result type, and would therefore flag
+  // every case where q > p.  Skip the check: the result is already
+  // range-checked by the pointer-arithmetic bounds checks.
+  if(
+    expr.id() == ID_minus && expr.operands().size() == 2 &&
+    expr.operands()[0].type().id() == ID_pointer)
+  {
+    return {};
+  }
+
+  goto_check_c_propertiest properties;
 
   if(expr.operands().size() >= 3)
   {
@@ -1098,14 +1093,11 @@ void goto_check_ct::integer_overflow_check(
 
       std::string kind = type.id() == ID_unsignedbv ? "unsigned" : "signed";
 
-      add_guarded_property(
-        not_exprt{binary_overflow_exprt{tmp, expr.id(), expr.operands()[i]}},
-        "arithmetic overflow on " + kind + " " + expr.id_string(),
-        "overflow",
-        false, // fatal
-        expr.find_source_location(),
-        expr,
-        guard);
+      properties.push_back(
+        {not_exprt{binary_overflow_exprt{tmp, expr.id(), expr.operands()[i]}},
+         "arithmetic overflow on " + kind + " " + expr.id_string(),
+         "overflow",
+         false}); // fatal
     }
   }
   else if(expr.operands().size() == 2)
@@ -1113,14 +1105,11 @@ void goto_check_ct::integer_overflow_check(
     std::string kind = type.id() == ID_unsignedbv ? "unsigned" : "signed";
 
     const binary_exprt &bexpr = to_binary_expr(expr);
-    add_guarded_property(
-      not_exprt{binary_overflow_exprt{bexpr.lhs(), expr.id(), bexpr.rhs()}},
-      "arithmetic overflow on " + kind + " " + expr.id_string(),
-      "overflow",
-      false, // fatal
-      expr.find_source_location(),
-      expr,
-      guard);
+    properties.push_back(
+      {not_exprt{binary_overflow_exprt{bexpr.lhs(), expr.id(), bexpr.rhs()}},
+       "arithmetic overflow on " + kind + " " + expr.id_string(),
+       "overflow",
+       false}); // fatal
   }
   else
   {
@@ -1128,15 +1117,34 @@ void goto_check_ct::integer_overflow_check(
 
     std::string kind = type.id() == ID_unsignedbv ? "unsigned" : "signed";
 
-    add_guarded_property(
-      not_exprt{unary_minus_overflow_exprt{to_unary_expr(expr).op()}},
-      "arithmetic overflow on " + kind + " " + expr.id_string(),
-      "overflow",
-      false, // fatal
-      expr.find_source_location(),
-      expr,
-      guard);
+    properties.push_back(
+      {not_exprt{unary_minus_overflow_exprt{to_unary_expr(expr).op()}},
+       "arithmetic overflow on " + kind + " " + expr.id_string(),
+       "overflow",
+       false}); // fatal
   }
+
+  return properties;
+}
+
+void goto_check_ct::integer_overflow_check(
+  const exprt &expr,
+  const guardt &guard)
+{
+  if(!enable_signed_overflow_check && !enable_unsigned_overflow_check)
+    return;
+
+  // First, check type.
+  const typet &type = expr.type();
+
+  if(type.id() == ID_signedbv && !enable_signed_overflow_check)
+    return;
+
+  if(type.id() == ID_unsignedbv && !enable_unsigned_overflow_check)
+    return;
+
+  // add overflow subgoal
+  add_guarded_properties(integer_overflow_properties(expr, mode), expr, guard);
 }
 
 void goto_check_ct::float_overflow_check(const exprt &expr, const guardt &guard)
@@ -1827,6 +1835,24 @@ void goto_check_ct::add_guarded_property(
   }
 }
 
+void goto_check_ct::add_guarded_properties(
+  const goto_check_c_propertiest &properties,
+  const exprt &src_expr,
+  const guardt &guard)
+{
+  for(const auto &property : properties)
+  {
+    add_guarded_property(
+      property.condition,
+      property.description,
+      property.property_class,
+      property.is_fatal,
+      src_expr.find_source_location(),
+      src_expr,
+      guard);
+  }
+}
+
 void goto_check_ct::check_rec_address(const exprt &expr, const guardt &guard)
 {
   // we don't look into quantifiers
@@ -1976,17 +2002,9 @@ void goto_check_ct::check_rec_arithmetic_op(
 {
   if(expr.type().id() == ID_signedbv || expr.type().id() == ID_unsignedbv)
   {
-    // A pointer difference p - q has result type signedbv (ptrdiff_t),
-    // but its operands are pointers.  integer_overflow_check builds
-    // overflow-(p, q) which tests the operand type (unsigned / pointer),
-    // not the result type, and therefore flags every case where q > p.
-    // Skip the check: the result is already range-checked by the
-    // pointer-arithmetic bounds checks.
-    const bool is_pointer_difference =
-      expr.id() == ID_minus && expr.operands().size() == 2 &&
-      expr.operands()[0].type().id() == ID_pointer;
-    if(!is_pointer_difference)
-      integer_overflow_check(expr, guard);
+    // integer_overflow_properties returns no property for a pointer
+    // difference
+    integer_overflow_check(expr, guard);
 
     if(
       expr.operands().size() == 2 && expr.id() == ID_minus &&
