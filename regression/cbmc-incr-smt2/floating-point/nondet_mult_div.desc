@@ -1,0 +1,13 @@
+CORE
+nondet_arithmetic.c
+--property main.assertion.4 --property main.assertion.5
+^\[main\.assertion\.4\] line 17 product can be one: FAILURE$
+^\[main\.assertion\.5\] line 19 quotient can be one: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+--
+Multiplication and division of an unconstrained float. Converting their
+bit-vector encoding as a tree ran out of memory. The results match those of the
+SAT back-end.

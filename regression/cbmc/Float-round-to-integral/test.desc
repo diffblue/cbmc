@@ -12,3 +12,7 @@ modes, for special values, subnormals, ties, already-integral values, and
 formats with 4-, 2- and 1-bit exponents, including rounding up to infinity.
 The inputs are nondeterministic, so that the flattening encoding is used rather
 than constant folding.
+no-new-smt: the incremental SMT2 back end passes this test, but on Windows
+its SMT-LIB command of 326 KB exceeds the buffer of the pipe to the solver,
+and piped_processt::send does not write the rest of a message after a
+partial write (#9494 fixes this and removes the tag).

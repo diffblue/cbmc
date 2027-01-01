@@ -1,0 +1,11 @@
+CORE
+nondet_arithmetic.c
+--property main.assertion.6
+^\[main\.assertion\.6\] line 24 double sum can be zero: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+--
+Addition of an unconstrained double. Converting its bit-vector encoding as a
+tree ran out of memory. The result matches that of the SAT back-end.

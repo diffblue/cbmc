@@ -1,0 +1,15 @@
+CORE
+nested_arrays.c
+
+^\[main\.assertion\.1\] line \d+ first product: SUCCESS$
+^\[main\.assertion\.2\] line \d+ expected to fail: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+--
+A float operation that occurs in two nested array literals. The shared
+sub-expressions of its encoding were pushed as dependencies of one inner array
+literal only, and the other one, which uses them too, was defined first: the
+solver rejected the input ("unknown constant float_bv::shared$10"). The
+expected results are those of the SAT back-end.

@@ -186,7 +186,7 @@ always present
   <full_lhs_value binary="10010000000000000000000000000000">-1879048192</full_lhs_value>
 </assignment>
 <assignment assignment_type="state" base_name="d" display_name="main::1::d" hidden="false" identifier="main::1::d" mode="C" step_nr="26" thread="0">
-  <location file="main.i" function="main" line="3" working-directory="/home/tkiley/workspace/cbmc/regression/cbmc/Float24"/>
+  <location file="xml-trace-win32.i" function="main" line="3" working-directory="/home/tkiley/workspace/cbmc/regression/cbmc/Float-constants"/>
   <type>double</type>
   <full_lhs>d</full_lhs>
   <full_lhs_value binary="0100000000010100011001100110011001100110011001100110011001100110">5.1</full_lhs_value>

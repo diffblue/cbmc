@@ -6,7 +6,7 @@
 #include <util/bitvector_expr.h>
 #include <util/byte_operators.h>
 #include <util/c_types.h>
-#include <util/range.h>
+#include <util/namespace.h>
 #include <util/simplify_expr.h>
 #include <util/std_expr.h>
 #include <util/string_constant.h>
@@ -183,33 +183,87 @@ void send_function_definition(
 
 /// \brief Defines any functions which \p expr depends on, which have not yet
 ///   been defined, along with their dependencies in turn.
+/// \details An expression is defined only once all of its own dependencies
+///   are: those of the elements of an array literal, for example, or those
+///   of the definition of a shared sub-expression of a floating-point
+///   encoding (see `shared_definitions`). A dependency that is not defined
+///   yet is pushed even when it is already on the stack, as a dependency of
+///   some other expression, so that it is defined first; its other copies are
+///   skipped once it is defined. This terminates: the dependencies of an
+///   expression are within its operands or, for a shared sub-expression, its
+///   definition, which only refers to symbols that were introduced before it.
 void smt2_incremental_decision_proceduret::define_dependent_functions(
   const exprt &expr)
 {
-  std::unordered_set<exprt, irep_hash> seen_expressions =
-    make_range(expression_identifiers)
-      .map([](const std::pair<exprt, smt_identifier_termt> &expr_identifier) {
-        return expr_identifier.first;
-      });
+  // Look up dependencies in expression_identifiers directly: copying it, as
+  // it holds every shared definition, would make the time to convert n
+  // floating-point operations quadratic in n.
+  const auto is_defined = [&](const exprt &dependency)
+  {
+    return expression_identifiers.find(dependency) !=
+           expression_identifiers.end();
+  };
   std::stack<exprt> to_be_defined;
-  const auto push_dependencies_needed = [&](const exprt &expr) {
+  const auto push_undefined = [&](const std::vector<exprt> &dependencies)
+  {
     bool result = false;
-    for(const auto &dependency : gather_dependent_expressions(expr))
+    for(const auto &dependency : dependencies)
     {
-      if(!seen_expressions.insert(dependency).second)
+      if(is_defined(dependency))
         continue;
       result = true;
       to_be_defined.push(dependency);
     }
     return result;
   };
-  push_dependencies_needed(expr);
+  push_undefined(gather_dependent_expressions(expr));
   while(!to_be_defined.empty())
   {
     const exprt current = to_be_defined.top();
-    if(push_dependencies_needed(current))
+    if(is_defined(current))
+    {
+      // defined as a dependency of another expression since it was pushed
+      to_be_defined.pop();
       continue;
-    if(const auto symbol_expr = expr_try_dynamic_cast<symbol_exprt>(current))
+    }
+    const auto symbol_expr = expr_try_dynamic_cast<symbol_exprt>(current);
+    const auto shared_definition =
+      symbol_expr ? shared_definitions.find(symbol_expr->identifier())
+                  : shared_definitions.end();
+    const bool is_shared = shared_definition != shared_definitions.end();
+    std::vector<exprt> dependencies;
+    if(is_shared)
+      dependencies = gather_dependent_expressions(shared_definition->second);
+    else
+    {
+      // The dependencies within current, which gather_dependent_expressions
+      // would include current itself in.
+      for(const auto &operand : current.operands())
+      {
+        const std::vector<exprt> operand_dependencies =
+          gather_dependent_expressions(operand);
+        dependencies.insert(
+          dependencies.end(),
+          operand_dependencies.begin(),
+          operand_dependencies.end());
+      }
+    }
+    if(push_undefined(dependencies))
+      continue;
+    if(is_shared)
+    {
+      // An intermediate result of lowering floating-point operations, which
+      // is defined to be equal to its (already lowered) definition.
+      const smt_define_function_commandt function{
+        symbol_expr->identifier(),
+        {},
+        convert_expr_to_smt(shared_definition->second)};
+      expression_identifiers.emplace(*symbol_expr, function.identifier());
+      identifier_table.emplace(
+        symbol_expr->identifier(), function.identifier());
+      solver_process->send(function);
+    }
+    else if(symbol_expr)
     {
       send_function_definition(
         *symbol_expr,
@@ -324,23 +378,154 @@ static bool has_floatbv_type(const exprt &expr)
   return false;
 }
 
-/// \brief Lower floating-point operations to bitvector expressions.
-/// Traverses \p expr bottom-up and replaces float-specific sub-expressions
-/// (e.g., ieee_float_equal, floatbv_plus) with their bitvector equivalents
-/// using \ref float_bvt::convert.
-static exprt lower_floatbv(exprt expr)
+/// \brief Replace each sub-expression of \p root that has more than one
+///   parent, and is not a leaf, by a symbol.
+/// \param root: The expression to rebuild.
+/// \param make_symbol: Called once for each sub-expression to replace,
+///   bottom-up, with that sub-expression after the replacement of its own
+///   shared sub-expressions. It returns the symbol that replaces it, and
+///   records the definition of that symbol.
+/// \return \p root with its shared sub-expressions replaced.
+/// \note The symbols are defined at the top level. A sub-expression that
+///   refers to a variable bound inside \p root must therefore not be
+///   replaced; the caller ensures that there is none.
+template <typename make_symbolt>
+static exprt
+share_subexpressions(const exprt &root, const make_symbolt &make_symbol)
+{
+  // Count the number of parents of each distinct sub-expression. Each
+  // distinct sub-expression is visited once, so this is linear in the size of
+  // the expression as a DAG.
+  std::unordered_map<exprt, std::size_t, irep_hash> parents;
+  {
+    std::stack<const exprt *> stack;
+    stack.push(&root);
+    std::unordered_set<exprt, irep_hash> visited{root};
+    while(!stack.empty())
+    {
+      const exprt &node = *stack.top();
+      stack.pop();
+      for(const auto &op : node.operands())
+      {
+        ++parents[op];
+        if(visited.insert(op).second)
+          stack.push(&op);
+      }
+    }
+  }
+
+  // Rebuild bottom-up, replacing the sub-expressions with more than one
+  // parent by symbols. Leaves (symbols, constants, ...) are not worth
+  // replacing. Each stack entry holds a node and whether its operands have
+  // been pushed already. A node that is reached again via another parent
+  // has been rebuilt already, as it cannot be its own sub-expression, so each
+  // distinct sub-expression is rebuilt once.
+  std::unordered_map<exprt, exprt, irep_hash> rebuilt;
+  std::stack<std::pair<const exprt *, bool>> stack;
+  stack.emplace(&root, false);
+  while(!stack.empty())
+  {
+    const exprt &node = *stack.top().first;
+    if(!node.has_operands() || rebuilt.find(node) != rebuilt.end())
+    {
+      stack.pop();
+      continue;
+    }
+    if(!stack.top().second)
+    {
+      stack.top().second = true;
+      // in reverse, so that the operands are rebuilt (and their symbols
+      // numbered) from first to last
+      const exprt::operandst &operands = node.operands();
+      for(auto op = operands.rbegin(); op != operands.rend(); ++op)
+        stack.emplace(&*op, false);
+      continue;
+    }
+    exprt result = node;
+    for(auto &op : result.operands())
+    {
+      if(op.has_operands())
+        op = rebuilt.at(op);
+    }
+    const auto parents_entry = parents.find(node);
+    if(parents_entry != parents.end() && parents_entry->second > 1)
+      result = make_symbol(std::move(result));
+    rebuilt.emplace(node, std::move(result));
+    stack.pop();
+  }
+
+  return root.has_operands() ? rebuilt.at(root) : root;
+}
+
+irep_idt smt2_incremental_decision_proceduret::make_shared_identifier() const
+{
+  // define_dependent_functions takes any symbol with an identifier in
+  // shared_definitions to be a shared definition. Skip the names of symbols
+  // that the program may use: the symbols in the namespace and the
+  // identifiers sent to the solver already.
+  const symbolt *symbol = nullptr;
+  while(true)
+  {
+    const irep_idt identifier =
+      "float_bv::shared$" + std::to_string(shared_sequence());
+    if(
+      ns.lookup(identifier, symbol) &&
+      identifier_table.find(identifier) == identifier_table.end())
+    {
+      return identifier;
+    }
+  }
+}
+
+/// \brief Check whether \p expr binds variables in its operands.
+static bool is_binder(const exprt &expr)
+{
+  return can_cast_expr<binding_exprt>(expr) || expr.id() == ID_let_binding;
+}
+
+exprt smt2_incremental_decision_proceduret::lower_floatbv(
+  exprt expr,
+  bool in_binder) const
 {
   // Recurse into operands first (bottom-up)
+  const bool operands_in_binder = in_binder || is_binder(expr);
   for(auto &op : expr.operands())
-    op = lower_floatbv(op);
+    op = lower_floatbv(op, operands_in_binder);
 
   // Only attempt float_bv conversion on expressions involving floats
   if(has_floatbv_type(expr))
   {
+    // Within a binder, the encoding may refer to bound variables, which the
+    // shared definitions would move out of their scope. A cached result
+    // might also be one where a bound variable of the same name is free.
+    // Such encodings are therefore neither cached nor shared.
+    if(!in_binder)
+    {
+      const auto cached = lowered_floatbv_cache.find(expr);
+      if(cached != lowered_floatbv_cache.end())
+        return cached->second;
+    }
+
     const float_bvt float_bv;
     const exprt converted = float_bv.convert(expr);
     if(!converted.is_nil())
-      return converted;
+    {
+      if(in_binder)
+        return converted;
+      const exprt shared = share_subexpressions(
+        converted,
+        [this](exprt definition)
+        {
+          const symbol_exprt symbol{
+            make_shared_identifier(), definition.type()};
+          shared_definitions.emplace(
+            symbol.get_identifier(),
+            lower_after_floatbv(std::move(definition)));
+          return symbol;
+        });
+      lowered_floatbv_cache.emplace(expr, shared);
+      return shared;
+    }
   }
 
   return expr;
@@ -738,14 +923,17 @@ void smt2_incremental_decision_proceduret::define_object_properties()
   }
 }
 
+exprt smt2_incremental_decision_proceduret::lower_after_floatbv(
+  exprt expression) const
+{
+  return struct_encoding.encode(lower_zero_extend(
+    lower_enum(lower_byte_operators(expression, ns), ns), ns));
+}
+
 exprt smt2_incremental_decision_proceduret::lower(exprt expression) const
 {
-  const exprt lowered = struct_encoding.encode(lower_zero_extend(
-    lower_enum(
-      lower_byte_operators(
-        lower_floatbv(lower_rw_ok_pointer_in_range(expression, ns)), ns),
-      ns),
-    ns));
+  const exprt lowered = lower_after_floatbv(
+    lower_floatbv(lower_rw_ok_pointer_in_range(expression, ns)));
   log.conditional_output(log.debug(), [&](messaget::mstreamt &debug) {
     if(lowered != expression)
       debug << "lowered to -\n  " << lowered.pretty(2, 0) << messaget::eom;

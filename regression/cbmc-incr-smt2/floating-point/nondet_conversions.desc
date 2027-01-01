@@ -1,0 +1,17 @@
+CORE
+nondet_conversions.c
+
+^\[main\.assertion\.1\] line 10 narrowed can be one: FAILURE$
+^\[main\.assertion\.2\] line 11 narrowing keeps non-NaN: SUCCESS$
+^\[main\.assertion\.3\] line 15 widening is exact: SUCCESS$
+^\[main\.assertion\.4\] line 19 int to float can be three: FAILURE$
+^\[main\.assertion\.5\] line 23 float to int range: SUCCESS$
+^\[main\.assertion\.6\] line 24 float to int can be 42: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+--
+Conversions of unconstrained values between float, double and int. Converting
+the bit-vector encoding of double to float and of int to float as a tree ran
+out of memory. The results match those of the SAT back-end.
