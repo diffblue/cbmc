@@ -286,19 +286,19 @@ int yyansi_cerror(const std::string &error);
 
 %start grammar
 
-%expect 4 /* the famous "dangling `else'" ambiguity */
+%expect 5 /* the famous "dangling `else'" ambiguity */
           /* results in one shift/reduce conflict   */
           /* that we don't want to be reported      */
 
-          /* three more shift/reduce conflicts arise on a ':' after */
+          /* four more shift/reduce conflicts arise on a ':' after */
           /* `enum tag`, which may start a C23 fixed underlying type */
           /* (enum_name) or follow the type: as the width of an */
           /* unnamed bit-field, or in a _Generic association. Bison */
-          /* shifts the ':'. Two of these conflicts are in the states */
-          /* after the tag in the member_declaring_list productions for */
-          /* unnamed bit-fields of enum type, where the token after the */
-          /* ':' then decides. The third is in the state for all other */
-          /* contexts, where the association `enum E: 1` fails to parse. */
+          /* shifts the ':'. The conflicts are in the states after the */
+          /* tag in the member_declaring_list and generic_association */
+          /* productions that have `enum tag` and the ':' in one rule, */
+          /* with and without type qualifiers before `enum`. In these */
+          /* states, the token after the shifted ':' then decides. */
 
 %{
 /************************************************************************/
@@ -425,6 +425,46 @@ generic_association:
           parser_stack($$).id(ID_generic_association);
           parser_stack($$).set(ID_type_arg, parser_stack($1));
           parser_stack($$).set(ID_value, parser_stack($3));
+        }
+        // An association for an enum type, `enum E: 1`. As with unnamed
+        // bit-fields of enum type (see member_declaring_list), the ':'
+        // after `enum E` may also start a C23 fixed underlying type. The
+        // two productions below have the enum tag and the ':' in one rule,
+        // so that the token after the ':' decides. The second production
+        // allows type qualifiers before `enum`.
+        | gcc_type_attribute_opt
+          enum_key
+          gcc_type_attribute_opt
+          identifier_or_typedef_name
+          ':'
+          assignment_expression
+        {
+          // the type `enum E`, as built by type_name
+          $2=new_enum_tag_type($2, $3, $4);
+          $2=merge($2, $1);
+
+          $$=$5;
+          parser_stack($$).id(ID_generic_association);
+          parser_stack($$).set(ID_type_arg, parser_stack($2));
+          parser_stack($$).set(ID_value, parser_stack($6));
+        }
+        | gcc_type_attribute_opt
+          type_qualifier_list
+          enum_key
+          gcc_type_attribute_opt
+          identifier_or_typedef_name
+          ':'
+          assignment_expression
+        {
+          // the type `<qualifiers> enum E`, as built by type_name
+          $3=new_enum_tag_type($3, $4, $5);
+          $2=merge($2, $3);
+          $2=merge($2, $1);
+
+          $$=$6;
+          parser_stack($$).id(ID_generic_association);
+          parser_stack($$).set(ID_type_arg, parser_stack($2));
+          parser_stack($$).set(ID_value, parser_stack($7));
         }
         | TOK_DEFAULT ':' assignment_expression
         {
