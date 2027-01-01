@@ -1,0 +1,19 @@
+KNOWNBUG
+array_and_scalar_members.c
+
+Passing problem to incremental SMT2 solving
+^\[main\.assertion\.1\] line \d+ expected to fail: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+unimplemented
+--
+Converting the formula fails with "Reached unimplemented Generation of SMT
+formula for concatenation expression" (z3 and cvc5). struct_encodingt encodes
+a struct with more than one member as the concatenation of its members, here
+of the array member a and the int member i. The array is an SMT array, not a
+bit vector, and convert_expr_to_smt only supports the concatenation of bit
+vectors. In regression/cbmc, equality_through_struct_containing_arrays2 and
+the havoc_slice/test_struct_* tests are tagged no-new-smt and fail the same
+way.

@@ -1,0 +1,20 @@
+KNOWNBUG
+nested_array_member.c
+--trace
+Passing problem to incremental SMT2 solving
+^\[main\.assertion\.1\] line \d+ fail: FAILURE$
+^\s*s=\{ \.b=\{ \{ -?\d+, -?\d+ \}, \{ -?\d+, -?\d+ \} \} \}
+^\s*s\.b\[1l{0,2}\]\[0l{0,2}\]=1\s
+^EXIT=10$
+^SIGNAL=0$
+--
+Unrecognised SMT term
+Invalid SMT response
+--
+As array_member.desc, with an array of arrays as the only member: building
+the trace fails with "Unrecognised SMT term" (z3 and cvc5). The lowered trace
+value of s is the array literal of the two inner array literals, defined as
+array_2, and get() sends (get-value (array_2)) expecting a 128-bit bit vector
+(the encoding of struct S). The solver answers with a nested array value such
+as ((as const (Array (_ BitVec 64) (Array (_ BitVec 64) (_ BitVec 32))))
+((as const (Array (_ BitVec 64) (_ BitVec 32))) #x00000000)).

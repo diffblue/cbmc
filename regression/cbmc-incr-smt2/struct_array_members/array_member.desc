@@ -1,0 +1,27 @@
+KNOWNBUG
+array_member.c
+--trace
+Passing problem to incremental SMT2 solving
+^\[main\.assertion\.1\] line \d+ fail: FAILURE$
+^\s*s=\{ \.a=\{ 1, 2 \} \}
+^EXIT=10$
+^SIGNAL=0$
+--
+Unrecognised SMT term
+Invalid SMT response
+--
+Without --trace, CBMC reports VERIFICATION FAILED as expected. With --trace,
+building the trace fails with "Unrecognised SMT term" and "Invalid SMT
+response received from solver" (z3 and cvc5).
+
+Field sensitivity represents the trace value of s by a struct expression
+whose only operand is the array literal { s..a[[0]], s..a[[1]] }.
+struct_encodingt::encode replaces a struct expression with one operand by
+that operand, so the lowered expression is the array literal, which the
+decision procedure has defined as array_0. get() finds this identifier, but
+takes the type from the struct, which struct_encodingt encodes as a 64-bit
+bit vector. Hence get() does not read the array element by element: it sends
+(get-value (array_0)) and expects a bit vector. The solver answers with an
+array value, e.g. (store ((as const (Array (_ BitVec 64) (_ BitVec 32)))
+#x00000002) #x0000000000000000 #x00000001), which smt_response_validation
+does not accept.
