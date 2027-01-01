@@ -75,3 +75,18 @@ This folder contains the CProver regression test-suite.
   These tests are known to not work with Z3 (the version running on our CI).
 - `thorough-z3-smt-backend`:
   These tests are too slow to be run in CI with Z3.
+
+## C++ standard of tests named `cppNN_`
+
+In `cbmc-cpp` and `cpp`, a test whose name (the stem of its desc, or the
+directory of a `test.desc`) starts with `cppNN_`, such as `cpp11_` or
+`cpp20_`, is about a rule or feature of C++NN.  Its desc selects a C++
+standard explicitly: `--cppNN` for cbmc, `-std=c++NN` or `-std=gnu++NN` for
+goto-cc (`regression/cpp`).  Without that option the test runs with a default
+that depends on the host and on the options: cbmc uses C++98, but C++14 when
+it is built for Windows or runs with `--winx64`, `--win32`, `--i386-win32` or
+`--os windows` without `--gcc`; goto-cc uses the default of the host compiler.
+The desc normally selects the prefix's standard, or a newer one where the test
+program or the library headers it includes need it.  A further desc that runs
+the same source with another standard adds `-cppMM` to the stem, for example
+`cpp20_parenthesized_aggregate_init_one_element-cpp17.desc`.
