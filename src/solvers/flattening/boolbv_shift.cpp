@@ -7,6 +7,7 @@ Author: Daniel Kroening, kroening@kroening.com
 \*******************************************************************/
 
 #include <util/arith_tools.h>
+#include <util/bitvector_expr.h>
 
 #include "boolbv.h"
 
@@ -21,6 +22,11 @@ bvt boolbvt::convert_shift(const binary_exprt &expr)
      type_id!=ID_bv &&
      type_id!=ID_verilog_signedbv &&
      type_id!=ID_verilog_unsignedbv)
+    return conversion_failed(expr);
+
+  // A distance without a numeric interpretation, such as one of type bv, is
+  // not supported (see shift_exprt).
+  if(!is_shift_distance_type(expr.op1().type()))
     return conversion_failed(expr);
 
   std::size_t width=boolbv_width(expr.type());
