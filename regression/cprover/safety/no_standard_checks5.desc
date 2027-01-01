@@ -1,0 +1,14 @@
+CORE
+no_standard_checks1.c
+--no-standard-checks --pointer-check --div-by-zero-check --signed-overflow-check
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.pointer\.1\] line 7 pointer p safe: REFUTED$
+^\[main\.division-by-zero\.1\] line 8 division by zero in x / y: REFUTED$
+^\[main\.overflow\.2\] line 9 arithmetic overflow on signed \+ in x \+ y: REFUTED$
+^\[main\.assertion\.1\] line 11 property 1: REFUTED$
+--
+^\[main\.(array_bounds|undefined-shift)\.
+--
+The checks that no_standard_checks3.desc leaves disabled can be enabled
+individually after --no-standard-checks, too.

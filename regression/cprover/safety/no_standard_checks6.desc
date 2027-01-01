@@ -1,0 +1,10 @@
+CORE
+no_standard_checks1.c
+--bounds-check --no-bounds-check --no-pointer-check --pointer-check --div-by-zero-check --no-div-by-zero-check --no-signed-overflow-check --signed-overflow-check --undefined-shift-check --no-undefined-shift-check
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 11 property 1: REFUTED$
+--
+^\[main\.(array_bounds|pointer|division-by-zero|overflow|undefined-shift)\.
+--
+--no-X-check takes precedence over --X-check, in either order.
