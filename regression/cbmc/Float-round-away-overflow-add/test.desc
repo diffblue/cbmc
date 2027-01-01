@@ -1,0 +1,14 @@
+KNOWNBUG no-new-smt
+main.c
+--floatbv
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+IEEE 754 section 7.4: under roundTiesToAway (__CPROVER_rounding_mode 4) every
+overflow goes to infinity. float_utilst::round_exponent and
+float_bvt::round_exponent leave round_to_away out of overflow_to_inf, so
+FLT_MAX + FLT_MAX rounds to the largest finite float instead, while the
+constant folder (ieee_floatt) gives infinity.
