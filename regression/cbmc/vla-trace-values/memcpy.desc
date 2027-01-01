@@ -1,0 +1,18 @@
+CORE smt-backend broken-cprover-smt-backend no-new-smt
+memcpy.c
+--z3 --trace
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ expected to fail: FAILURE$
+^  src=\{ [^,]*, [^,]*, [^,]* \} \(
+^  dst=\{ [^,]*, [^,]*, [^,]* \} \(
+^  src\[1l\]=5 \([01 ]+\)$
+^  y=5 \([01 ]+\)$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+[\]\}]\[\d+l\] \(\?\)$
+--
+memset and memcpy of arrays of non-constant size use quantifiers, which
+CPROVER SMT2 and the incremental SMT back end do not support. The trace
+showed src={ 0 } and src[1l]={ 0 }[1l] (?).

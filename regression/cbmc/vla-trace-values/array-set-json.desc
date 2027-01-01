@@ -1,0 +1,12 @@
+CORE smt-backend broken-cprover-smt-backend no-new-smt
+array-set.c
+--z3 --json-ui
+^EXIT=10$
+^SIGNAL=0$
+^\s*"index": 2,$
+^\s*"data": "7",$
+--
+^\s*"index": 3,$
+--
+The JSON trace of array-set.c with Z3 has an element at index 2 of b, which
+has three elements, and no element at index 3.

@@ -1,0 +1,11 @@
+CORE smt-backend broken-cprover-smt-backend no-new-smt
+array-set.c
+--z3 --xml-ui
+^EXIT=10$
+^SIGNAL=0$
+<full_lhs_type>signed int \[3ul\]</full_lhs_type>
+<full_lhs_value>\{ 7, 7, 7 \}</full_lhs_value>
+--
+<full_lhs_value>\{ 7 \}</full_lhs_value>
+--
+The XML trace of array-set.c with Z3 shows the three elements of b.

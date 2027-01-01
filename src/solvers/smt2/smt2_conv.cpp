@@ -27,6 +27,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/format_expr.h>
 #include <util/ieee_float.h>
 #include <util/invariant.h>
+#include <util/magic.h>
 #include <util/mathematical_expr.h>
 #include <util/namespace.h>
 #include <util/pointer_offset_size.h>
@@ -586,6 +587,36 @@ constant_exprt smt2_convt::parse_literal(
       type.id_string());
 }
 
+/// Build the value of an array of unknown or large size from the values that
+/// \ref smt2_convt::walk_array_tree found: the values at the indices of store
+/// operations in [0, \p size), without the default value of the array.
+/// \param operands_map: the values by index, as walk_array_tree fills it
+/// \param type: the type of the array
+/// \param size: the size of the array, if known
+/// \return The index/value pairs in increasing order of the indices.
+static array_list_exprt parse_array_list(
+  const std::unordered_map<int64_t, exprt> &operands_map,
+  const array_typet &type,
+  const std::optional<mp_integer> &size)
+{
+  std::vector<int64_t> indices;
+  for(const auto &index_and_value : operands_map)
+  {
+    // -1 is the key of the default value
+    if(
+      index_and_value.first >= 0 &&
+      (!size.has_value() || index_and_value.first < *size))
+    {
+      indices.push_back(index_and_value.first);
+    }
+  }
+  std::sort(indices.begin(), indices.end());
+  array_list_exprt result{{}, type};
+  for(const auto index : indices)
+    result.add(from_integer(index, type.size().type()), operands_map.at(index));
+  return result;
+}
+
 exprt smt2_convt::parse_array(
   const irept &src,
   const array_typet &type)
@@ -602,30 +633,31 @@ exprt smt2_convt::parse_array(
     default_op = maybe_default_op->second;
   int64_t i = 0;
   auto maybe_size = numeric_cast<std::int64_t>(type.size());
-  if(maybe_size.has_value())
+  if(!maybe_size.has_value())
   {
-    while(i < maybe_size.value())
-    {
-      auto found_op = operands_map.find(i);
-      if(found_op != operands_map.end())
-        operands.emplace_back(found_op->second);
-      else
-        operands.emplace_back(default_op);
-      i++;
-    }
+    // The size of a variable-length array or of a dynamic object is an
+    // expression over SSA symbols, such as b$array_size!0@1#2 for int b[n],
+    // whose values are in the model: smt2_dect::read_result parses their
+    // values before those of arrays.
+    const auto model_size =
+      numeric_cast<mp_integer>(simplify_expr(get(type.size()), ns));
+    // The model may give such an array any size: only expand it to an array
+    // constant if that size is small. Arrays of unknown size, such as those of
+    // infinite size, and larger arrays get the values of their stores only.
+    if(!model_size.has_value() || *model_size > MAX_FLATTENED_ARRAY_SIZE)
+      return parse_array_list(operands_map, type, model_size);
+    // a negative size yields no elements, as for a constant size
+    maybe_size =
+      *model_size < 0 ? 0 : numeric_cast_v<std::int64_t>(*model_size);
   }
-  else
+  while(i < *maybe_size)
   {
-    // Array size is unknown, keep adding with known indexes in order
-    // until we fail to find one.
     auto found_op = operands_map.find(i);
-    while(found_op != operands_map.end())
-    {
+    if(found_op != operands_map.end())
       operands.emplace_back(found_op->second);
-      i++;
-      found_op = operands_map.find(i);
-    }
-    operands.emplace_back(default_op);
+    else
+      operands.emplace_back(default_op);
+    i++;
   }
   return array_exprt(operands, type);
 }

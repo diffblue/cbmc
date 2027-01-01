@@ -1,0 +1,18 @@
+CORE no-new-smt
+infinite.c
+--trace
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ expected to fail: FAILURE$
+^  a\[5l\]=5 \([01 ]+\)$
+^  a\[1l\]=2 \([01 ]+\)$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+[\]\}]\[\d+l\] \(\?\)$
+--
+smt2_convt builds the value of an array of unknown size from its store
+operations only. Before, it made the elements at the indices 0, 1, ... up
+to the first index without a store, plus the default value, and the trace
+showed a[5l]={ 0 }[5l] (?) and a[1l]={ 0 }[1l] (?) with the SMT back ends.
+The incremental SMT back end does not support arrays of infinite size.

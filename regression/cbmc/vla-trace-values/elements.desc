@@ -1,0 +1,20 @@
+CORE
+elements.c
+--trace
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ expected to fail: FAILURE$
+^  b\[3l\]=5 \([01 ]+\)$
+^  b\[0l\]=1 \([01 ]+\)$
+^  x=5 \([01 ]+\)$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+[\]\}]\[\d+l\] \(\?\)$
+--
+The trace takes the value of b[3l] from the value of the array b, of which
+the SMT back ends give store operations on a default value. smt2_convt only
+made the elements at the indices 0, 1, ... up to the first index without a
+store, plus the default value, as it did not take the size of b from the
+model. The trace showed b[3l]={ 0 }[3l] (?) with Z3 and b[3l]={ 5, 0 }[3l]
+(?) with CPROVER SMT2.

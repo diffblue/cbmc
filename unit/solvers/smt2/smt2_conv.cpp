@@ -1524,3 +1524,82 @@ TEST_CASE(
     result.find("(|struct.0.S::y| (|update-struct.0.S::x| s ") !=
     std::string::npos);
 }
+
+/// Subclass exposing the protected \ref smt2_dect::read_result method so that
+/// models can be parsed without running a solver.
+class read_result_smt2_dect : public smt2_dect
+{
+public:
+  using smt2_dect::read_result;
+  using smt2_dect::smt2_dect;
+};
+
+TEST_CASE(
+  "smt2_dect::read_result values of arrays of non-constant size",
+  "[core][solvers][smt2]")
+{
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
+  null_message_handlert message_handler;
+  read_result_smt2_dect smt2_dec{
+    ns,
+    "unit test",
+    "",
+    "QF_AUFBV",
+    smt2_dect::solvert::Z3,
+    "",
+    message_handler};
+
+  const signedbv_typet int_type{32};
+  const unsignedbv_typet size_type{64};
+  const symbol_exprt n{"n", size_type};
+  const array_typet array_type{int_type, n};
+  const symbol_exprt b{"b", array_type};
+  const array_typet infinite_array_type{int_type, infinity_exprt{size_type}};
+  const symbol_exprt a{"a", infinite_array_type};
+  smt2_dec.set_to_true(equal_exprt{b, b});
+  smt2_dec.set_to_true(equal_exprt{a, a});
+
+  // b is 7 except at the indices 1 (9) and 5000 (5). a, of infinite size, is
+  // 7 except at the index 2 (8). Each section adds the value of the size n of
+  // b.
+  const std::string arrays =
+    "sat\n"
+    "((|b| (store (store ((as const (Array (_ BitVec 64) (_ BitVec 32))) "
+    "#x00000007) #x0000000000000001 #x00000009) #x0000000000001388 "
+    "#x00000005)))\n"
+    "((|a| (store ((as const (Array (_ BitVec 64) (_ BitVec 32))) "
+    "#x00000007) #x0000000000000002 #x00000008)))\n";
+  const exprt seven = from_integer(7, int_type);
+  const exprt eight = from_integer(8, int_type);
+  const exprt nine = from_integer(9, int_type);
+
+  SECTION("The model determines the size")
+  {
+    std::istringstream in{arrays + "((|n| #x0000000000000003))\n"};
+    REQUIRE(
+      smt2_dec.read_result(in) == decision_proceduret::resultt::D_SATISFIABLE);
+    REQUIRE(smt2_dec.get(b) == array_exprt{{seven, nine, seven}, array_type});
+  }
+
+  SECTION("The size is too large to show all elements")
+  {
+    // The store at index 5000 is beyond the size of 2000.
+    std::istringstream in{arrays + "((|n| #x00000000000007d0))\n"};
+    REQUIRE(
+      smt2_dec.read_result(in) == decision_proceduret::resultt::D_SATISFIABLE);
+    array_list_exprt expected{{}, array_type};
+    expected.add(from_integer(1, size_type), nine);
+    REQUIRE(smt2_dec.get(b) == expected);
+  }
+
+  SECTION("The size is unknown")
+  {
+    std::istringstream in{arrays + "((|n| #x0000000000000003))\n"};
+    REQUIRE(
+      smt2_dec.read_result(in) == decision_proceduret::resultt::D_SATISFIABLE);
+    array_list_exprt expected{{}, infinite_array_type};
+    expected.add(from_integer(2, size_type), eight);
+    REQUIRE(smt2_dec.get(a) == expected);
+  }
+}
