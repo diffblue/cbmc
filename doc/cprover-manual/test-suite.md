@@ -261,8 +261,8 @@ Unwinding](../cbmc/unwinding/).
 In this tutorial, we present the automatic test suite generation
 functionality of CBMC, by applying the MC/DC code coverage criterion to
 a PID controller case study. In addition to `--cover mcdc`, other
-coverage criteria such as `branch`, `decision`, and `path` are also
-available when calling CBMC.
+coverage criteria such as `branch` and `decision` are also available
+when calling CBMC.
 
 ## Coverage Criteria
 
@@ -277,6 +277,5 @@ branch    |Generate a test for every branch outcome
 decision  |Generate a test for both outcomes of every Boolean expression that is not an operand of a propositional connective
 condition |Generate a test for both outcomes of every Boolean expression
 mcdc      |Modified Condition/Decision Coverage (MC/DC)
-path      |Bounded path coverage
 cover     |Generate a test for every `__CPROVER_cover` statement
 
