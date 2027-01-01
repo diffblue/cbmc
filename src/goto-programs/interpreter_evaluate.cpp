@@ -909,6 +909,17 @@ interpretert::mp_vectort interpretert::evaluate_unnormalized(const exprt &expr)
       return {tmp0.front() / tmp1.front()};
     return {};
   }
+  else if(expr.id() == ID_mod)
+  {
+    mp_vectort tmp0 = evaluate(to_mod_expr(expr).op0());
+    mp_vectort tmp1 = evaluate(to_mod_expr(expr).op1());
+
+    // mp_integer's % truncates as C's % does: the sign of a non-zero result
+    // is that of the dividend
+    if(tmp0.size() == 1 && tmp1.size() == 1)
+      return {tmp0.front() % tmp1.front()};
+    return {};
+  }
   else if(expr.id()==ID_unary_minus)
   {
     mp_vectort tmp0 = evaluate(to_unary_minus_expr(expr).op());

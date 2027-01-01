@@ -204,6 +204,23 @@ SCENARIO(
       mp_vectort{-3});
   }
 
+  THEN("the remainder has the sign of the dividend")
+  {
+    REQUIRE(
+      evaluate(mod_exprt{from_integer(-7, s32), from_integer(2, s32)}) ==
+      mp_vectort{-1});
+    REQUIRE(
+      evaluate(mod_exprt{from_integer(7, s32), from_integer(-2, s32)}) ==
+      mp_vectort{1});
+    REQUIRE(
+      evaluate(mod_exprt{from_integer(s32_min, s32), from_integer(-1, s32)}) ==
+      mp_vectort{0});
+    REQUIRE(
+      evaluate(
+        mod_exprt{from_integer(u32_max - 6, u32), from_integer(4, u32)}) ==
+      mp_vectort{1});
+  }
+
   THEN("bitwise operations accept operands of any sign")
   {
     const auto minus_one = from_integer(-1, s32);

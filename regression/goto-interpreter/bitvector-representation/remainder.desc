@@ -1,0 +1,13 @@
+CORE
+remainder.c
+se
+^Starting interpreter$
+^\d+- Program End\.$
+^EXIT=0$
+^SIGNAL=0$
+--
+^assertion failed at \d+$
+^!! failed to evaluate expression
+--
+The remainder operator truncates as in C. Its result depends on the
+representation of the operands: -7 converted to unsigned is 4294967289.
