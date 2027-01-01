@@ -1,11 +1,15 @@
-KNOWNBUG
+CORE
 bool_array_write.c
 
 Passing problem to incremental SMT2 solving
+\[main\.array_bounds\.1\] line \d+ array 'bool_array' upper bound in .*: SUCCESS
 \[main\.assertion\.1\] line \d+ Array condition: SUCCESS
 \[main\.assertion\.2\] line \d+ Array condition: FAILURE
 ^EXIT=10$
 ^SIGNAL=0$
 --
 --
-Test of updating the value at an index of a __CPROVER_bool (boolean) array.
+Test of writing to and then reading from an element of a __CPROVER_bool array
+at a nondeterministic index. The array becomes an SMT array with Bool
+elements. The index is assumed to be in bounds: after a failed array bounds
+check, an assertion that holds is reported as UNKNOWN.
