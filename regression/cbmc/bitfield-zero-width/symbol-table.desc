@@ -1,0 +1,14 @@
+CORE
+main.c
+--show-symbol-table
+\.\$anon0=0
+\.\$anon1=0
+^EXIT=0$
+^SIGNAL=0$
+--
+Invariant check failed
+--
+Printing the initialisers of structs with zero-width bit-fields (in
+__CPROVER_initialize's and main's values): their members have a type of
+width 0, whose single value is 0. Before, bvrep2integer
+failed its precondition "width >= 1" here (also with --show-goto-functions).

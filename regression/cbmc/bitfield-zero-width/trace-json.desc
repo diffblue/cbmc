@@ -1,0 +1,17 @@
+CORE broken-smt-backend no-new-smt
+main.c
+--trace --json-ui
+activate-multi-line-match
+"lhs": "global\.\$anon0",(\n\s*["}].*)*\n\s*"value": \{\n\s*"binary": "",\n\s*"data": "0",
+"status": "FAILURE"
+^EXIT=10$
+^SIGNAL=0$
+--
+Invariant check failed
+--
+As trace.desc, with --json-ui: the value of the signed zero-width
+bit-field is 0 with an empty bit string. The lines between "lhs" and
+"value" must start with '"' or '}', which keeps the match within one trace
+step. broken-smt-backend: with the SMT2 back end, the missing values of
+bit-field members (#9346) fail the invariant "full_lhs_value in
+assignment must not be nil" in json_goto_trace.cpp.

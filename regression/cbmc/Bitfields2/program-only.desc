@@ -1,0 +1,13 @@
+CORE
+main.c
+--program-only
+^\(\d+\) main_s!0@1#2\.\.\$anon0 == 0$
+^\(\d+\) main_u!0@1#2\.\.\$anon0 == 0$
+^EXIT=0$
+^SIGNAL=0$
+--
+Invariant check failed
+--
+The constraints that initialise the zero-width bit-fields (signed : 0) print
+with their single value 0. Before, bvrep2integer failed its precondition
+"width >= 1" on these signed width-0 constants.

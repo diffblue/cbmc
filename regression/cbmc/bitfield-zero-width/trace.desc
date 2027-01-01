@@ -1,0 +1,21 @@
+CORE broken-smt-backend no-new-smt
+main.c
+--trace
+^\[main\.assertion\.2\] line 21 assertion global\.a == 2: FAILURE$
+^Trace for main\.assertion\.2:$
+^  local\.\$anon0=0 \(\)$
+^  global\.\$anon0=0 \(\)$
+^  global\.\$anon1=0u \(\)$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+Invariant check failed
+--
+The trace of a failing property shows the members of the zero-width
+bit-fields (int : 0 and unsigned : 0) with their single value 0 and an
+empty bit string. Before, bvrep2integer failed its precondition
+"width >= 1" on the value of the signed one. no-new-smt: see test.desc.
+broken-smt-backend: the SMT2 back end does not return values of
+bit-field members (#9346), and prints those of the zero-width members as
+their SSA symbols (e.g. global#2..$anon0).
