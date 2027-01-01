@@ -1,0 +1,15 @@
+CORE
+main.c
+--symex-coverage-report -
+<line branch="false" hits="0" number="11"/>
+<line branch="false" hits="0" number="12"/>
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+<line branch="false" hits="[1-9][0-9]*" number="1[12]"/>
+^warning: ignoring
+--
+The else branch is never taken: symbolic execution passes it in a state that
+is not reachable (whose guard is false), after the unconditional jump at the
+end of the then branch. Neither the assignment nor the goto in it is covered.

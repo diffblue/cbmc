@@ -93,10 +93,11 @@ void symex_bmct::symex_step(
     // before merge_gotos, also state.guard will be false (we have
     // taken an impossible transition); thus we synthesize a
     // transition from the goto instruction to its target to make
-    // sure the goto is considered covered
+    // sure the goto is considered covered, unless the guard was false
+    // already (an unreachable state passing the goto takes no transition)
     if(
       cur_pc->is_goto() && cur_pc->get_target() != state.source.pc &&
-      cur_pc->condition() == true)
+      cur_pc->condition() == true && !cur_guard.is_false())
       symex_coverage.covered(cur_pc, cur_pc->get_target());
     else if(!state.guard.is_false())
       symex_coverage.covered(cur_pc, state.source.pc);

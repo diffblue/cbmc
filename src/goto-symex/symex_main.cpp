@@ -602,6 +602,85 @@ void goto_symext::symex_step(
   kill_instruction_local_symbols(state);
 }
 
+/// Whether executing \p instruction in a state that is unreachable and whose
+/// guard is false does nothing but move that state to the next instruction,
+/// apart from changes that are not used later (DEAD removes an object from
+/// the state's value set, propagation map and L2 renaming, which merge_goto
+/// replaces by those of a reachable state, and a thread that is executed
+/// after this one accesses this thread's locals only as shared objects).
+/// This holds for all instructions but the end of a function (which pops the
+/// frame), the instructions at which states wait to be merged, backward gotos
+/// and the instructions that one leads to (transitions from and to these
+/// maintain the frame's loop counters and active loops, see
+/// \ref symex_transition), and the instructions of threads, atomic sections
+/// and exceptions (whose handlers check reachability themselves and may be
+/// overridden or extended).
+static bool is_no_op_when_unreachable(
+  goto_programt::const_targett instruction,
+  const framet &frame)
+{
+  switch(instruction->type())
+  {
+  case END_FUNCTION:
+  case START_THREAD:
+  case ATOMIC_BEGIN:
+  case ATOMIC_END:
+  case CATCH:
+  case THROW:
+  case NO_INSTRUCTION_TYPE:
+  case INCOMPLETE_GOTO:
+    return false;
+  case GOTO:
+    if(instruction->is_backwards_goto())
+      return false;
+    break;
+  case SKIP:
+  case LOCATION:
+  case ASSUME:
+  case ASSERT:
+  case SET_RETURN_VALUE:
+  case ASSIGN:
+  case FUNCTION_CALL:
+  case OTHER:
+  case DECL:
+  case DEAD:
+  case END_THREAD:
+    break;
+  }
+
+  for(const auto &predecessor : instruction->incoming_edges)
+  {
+    if(predecessor->is_backwards_goto())
+      return false;
+  }
+
+  return frame.goto_state_map.find(instruction) == frame.goto_state_map.end();
+}
+
+/// Move \p state, which is unreachable and whose guard is false, past the
+/// instructions that would only move it to the next instruction (see
+/// \ref is_no_op_when_unreachable), counting them towards its depth as
+/// executing them would; an instruction that would exceed \p max_depth is not
+/// skipped.
+/// \return whether \p state moved
+static bool
+skip_no_op_instructions(goto_symex_statet &state, unsigned max_depth)
+{
+  const framet &frame = state.call_stack().top();
+  goto_programt::const_targett next = state.source.pc;
+  while(state.depth <= max_depth && is_no_op_when_unreachable(next, frame))
+  {
+    ++next;
+    ++state.depth;
+  }
+
+  if(next == state.source.pc)
+    return false;
+
+  symex_transition(state, next, false);
+  return true;
+}
+
 void goto_symext::execute_next_instruction(
   const get_goto_functiont &get_goto_function,
   statet &state)
@@ -613,6 +692,16 @@ void goto_symext::execute_next_instruction(
 
   if(!symex_config.doing_path_exploration)
     merge_gotos(state);
+
+  // Most instructions leave an unreachable state whose guard is false as it
+  // is: rather than executing them one by one, move such a state to the next
+  // instruction that may change it.
+  if(
+    !state.reachable && state.guard.is_false() &&
+    skip_no_op_instructions(state, symex_config.max_depth))
+  {
+    return;
+  }
 
   // depth exceeded?
   if(state.depth > symex_config.max_depth)
