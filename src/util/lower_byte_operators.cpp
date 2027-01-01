@@ -1802,6 +1802,24 @@ static exprt lower_byte_update(
   const std::optional<exprt> &non_const_update_bound,
   const namespacet &ns);
 
+/// Determine the size in bytes of objects of type \p type. Types that contain
+/// __CPROVER_bool have a width, but \ref size_of_expr gives no size for them:
+/// use the width where it is known and a multiple of \p bits_per_byte.
+/// \param type: type of the object
+/// \param bits_per_byte: number of bits that make up a byte
+/// \param ns: namespace for type lookups
+/// \return Size in bytes, or an empty optional if it cannot be determined
+static std::optional<exprt> object_size_in_bytes(
+  const typet &type,
+  const std::size_t bits_per_byte,
+  const namespacet &ns)
+{
+  const auto bits = pointer_offset_bits(type, ns);
+  if(bits.has_value() && *bits % bitst{bits_per_byte} == bitst{0})
+    return from_integer(bits_to_bytes_trunc(*bits, bits_per_byte), size_type());
+  return size_of_expr(type, ns);
+}
+
 /// Apply a byte update \p src to an array/vector of bytes using the byte-array
 /// typed expression \p value_as_byte_array as update value.
 /// \param src: Original byte-update expression
@@ -2058,7 +2076,8 @@ static exprt lower_byte_update_array_vector_non_const(
 {
   // do all arithmetic below using index/offset types - the array theory
   // back-end is really picky about indices having the same type
-  auto subtype_size_opt = size_of_expr(subtype, ns);
+  auto subtype_size_opt =
+    object_size_in_bytes(subtype, src.get_bits_per_byte(), ns);
   CHECK_RETURN(subtype_size_opt.has_value());
 
   const exprt subtype_size = simplify_expr(
@@ -2542,7 +2561,8 @@ static exprt lower_byte_update_struct(
                                         ? ID_byte_extract_little_endian
                                         : ID_byte_extract_big_endian;
 
-      auto src_size_opt = size_of_expr(src.type(), ns);
+      auto src_size_opt =
+        object_size_in_bytes(src.type(), src.get_bits_per_byte(), ns);
       CHECK_RETURN(src_size_opt.has_value());
 
       const byte_extract_exprt byte_extract_expr{
@@ -2722,10 +2742,12 @@ static exprt lower_byte_update(
   }
   else if(
     can_cast_type<bitvector_typet>(src.type()) ||
-    src.type().id() == ID_c_enum || src.type().id() == ID_c_enum_tag)
+    src.type().id() == ID_c_enum || src.type().id() == ID_c_enum_tag ||
+    src.type().id() == ID_bool)
   {
     // mask out the bits to be updated, shift the value according to the
-    // offset and bit-or
+    // offset and bit-or; a Boolean is updated as a one-bit bit-vector, which
+    // takes up the first bit of its byte, as lower_byte_extract expects
     const auto type_width = pointer_offset_bits(src.type(), ns);
     CHECK_RETURN(type_width.has_value() && *type_width > bitst{0});
     const std::size_t type_bits = numeric_cast_v<std::size_t>(*type_width);

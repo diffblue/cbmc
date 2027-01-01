@@ -662,8 +662,12 @@ TEST_CASE(
 
   // Booleans have a width, but no size in bytes (size_of_expr fails for them).
   // Check that the lowering of a byte operator is equivalent to the bit-level
-  // encoding of the byte operator by boolbvt, for all values of the operands.
-  const auto equivalent = [&](const exprt &expr, const exprt &lowered)
+  // encoding of the byte operator by boolbvt, for all values of the operands
+  // that satisfy the assumption.
+  const auto equivalent = [&](
+                            const exprt &expr,
+                            const exprt &lowered,
+                            const exprt &assumption = true_exprt{})
   {
     REQUIRE(!has_subexpr(lowered, ID_byte_update_little_endian));
     REQUIRE(!has_subexpr(lowered, ID_byte_update_big_endian));
@@ -673,6 +677,7 @@ TEST_CASE(
 
     satcheckt satcheck{message_handler};
     boolbvt boolbv{ns, satcheck, message_handler};
+    boolbv << assumption;
     boolbv << notequal_exprt{expr, lowered};
     return boolbv() == decision_proceduret::resultt::D_UNSATISFIABLE;
   };
@@ -735,6 +740,95 @@ TEST_CASE(
     check_update(array_of(bool_type, 16), 1, array_of(bool_type, 3));
     check_update(array_of(array_of(bool_type, 8), 2), 1, u8);
     check_update(array_of(array_of(bool_type, 2), 2), 0, bool_type);
+  }
+
+  SECTION("Booleans and structs with Boolean members as the updated object")
+  {
+    // An offset that is not constant. boolbvt ignores updates at negative
+    // offsets, and the lowering of updates of bit-vectors multiplies the offset
+    // by the byte size, so only compare for small, non-negative offsets.
+    const symbol_exprt offset{"offset", c_index_type()};
+    const auto offset_at_most = [&](std::size_t max_offset)
+    {
+      return and_exprt{
+        binary_relation_exprt{offset, ID_ge, from_integer(0, offset.type())},
+        binary_relation_exprt{
+          offset, ID_le, from_integer(max_offset, offset.type())}};
+    };
+
+    // boolbvt does not convert byte updates of Boolean type, so compare with
+    // the update of an array of one Boolean, which has the same layout: the
+    // Boolean takes up the first bit of its byte
+    const array_typet one_bool = array_of(bool_type, 1);
+    const symbol_exprt op{"op", bool_type};
+    for(const typet &value_type :
+        {typet{bool_type},
+         typet{u8},
+         typet{u16},
+         typet{array_of(bool_type, 3)},
+         typet{c_bit_field_typet{u8, 5}}})
+    {
+      const symbol_exprt value{"value", value_type};
+      for(const irep_idt &id :
+          {ID_byte_update_little_endian, ID_byte_update_big_endian})
+      {
+        INFO(
+          "update Boolean with " + value_type.pretty() + " (" + id2string(id) +
+          ")");
+        for(const exprt &update_offset :
+            {exprt{from_integer(0, offset.type())},
+             exprt{from_integer(1, offset.type())},
+             exprt{offset}})
+        {
+          const byte_update_exprt bu{id, op, update_offset, value, 8};
+          const byte_update_exprt array_bu{
+            id, array_exprt{{op}, one_bool}, update_offset, value, 8};
+          CHECK(equivalent(
+            index_exprt{array_bu, from_integer(0, one_bool.index_type())},
+            lower_byte_update(bu, ns),
+            offset_at_most(2)));
+        }
+      }
+    }
+
+    // Booleans as struct members, as the C front end lays them out, and
+    // arrays of such structs
+    const struct_typet bools{
+      {{"x", bool_type}, {"y", bool_type}, {"pad", bv_typet{6}}}};
+    const struct_typet bools_and_byte{
+      {{"x", bool_type}, {"y", bool_type}, {"pad", bv_typet{6}}, {"z", u8}}};
+    check_update(bools, 0, u8);
+    check_update(bools, 0, bool_type);
+    check_update(bools, 0, array_of(bool_type, 3));
+    for(const auto &op_type_and_max_offset :
+        {std::pair<typet, std::size_t>{bools, 1},
+         std::pair<typet, std::size_t>{bools_and_byte, 2},
+         std::pair<typet, std::size_t>{array_of(bools_and_byte, 2), 4}})
+    {
+      for(const irep_idt &id :
+          {ID_byte_update_little_endian, ID_byte_update_big_endian})
+      {
+        INFO(
+          "update " + op_type_and_max_offset.first.pretty() +
+          " at an offset that is not constant (" + id2string(id) + ")");
+        const byte_update_exprt bu{
+          id,
+          symbol_exprt{"op", op_type_and_max_offset.first},
+          offset,
+          symbol_exprt{"value", u8},
+          8};
+        CHECK(equivalent(
+          bu,
+          lower_byte_update(bu, ns),
+          offset_at_most(op_type_and_max_offset.second)));
+      }
+    }
+
+    // a _Bool bit-field has the same layout as a Boolean
+    const c_bit_field_typet bool_bit_field{c_bool_typet{8}, 1};
+    check_update(bool_bit_field, 0, u8);
+    check_update(bool_bit_field, 0, bool_type);
+    check_update(bool_bit_field, 1, u8);
   }
 
   SECTION("extracting arrays of Booleans and bytes from them")
