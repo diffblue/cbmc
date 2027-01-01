@@ -235,11 +235,25 @@ decision_proceduret::resultt smt2_dect::read_result(std::istream &in)
   if(res != resultt::D_SATISFIABLE)
     return res;
 
-  for(auto &assignment : identifier_map)
+  const auto parse_value = [&](identifier_mapt::value_type &assignment)
   {
     std::string conv_id = drop_quotes(convert_identifier(assignment.first));
     const irept &value = parsed_values[conv_id];
     assignment.second.value = parse_rec(value, assignment.second.type);
+  };
+
+  // parse_array takes the size of an array of non-constant size, such as a
+  // variable-length array, from the values of the symbols in the size
+  // expression. These are not of array type: parse their values first.
+  for(auto &assignment : identifier_map)
+  {
+    if(assignment.second.type.id() != ID_array)
+      parse_value(assignment);
+  }
+  for(auto &assignment : identifier_map)
+  {
+    if(assignment.second.type.id() == ID_array)
+      parse_value(assignment);
   }
 
   // Booleans

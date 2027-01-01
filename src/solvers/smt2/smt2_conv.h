@@ -225,6 +225,10 @@ protected:
   exprt parse_union(const irept &s, const union_typet &type);
   /// This function is for parsing array output from SMT solvers
   /// when "(get-value |???|)" returns an array object.
+  /// If the size of \p type is not a constant, its value in the model gives
+  /// the number of elements. If that value is unknown or larger than
+  /// MAX_FLATTENED_ARRAY_SIZE, the result is an array_list_exprt of the
+  /// values at the indices of the store operations in the model.
   /// \param s: is the irept parsed from the SMT output
   /// \param type: is the expected type
   /// \returns an exprt that represents the array

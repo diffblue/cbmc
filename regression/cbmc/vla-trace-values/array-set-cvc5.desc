@@ -1,0 +1,13 @@
+CORE smt-backend broken-cprover-smt-backend no-new-smt
+array-set.c
+--cvc5 --trace
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ expected to fail: FAILURE$
+^  b=\{ 7, 7, 7 \} \(\{ [01 ]+, [01 ]+, [01 ]+ \}\)$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+^  b=\{ [^,]* \} \(
+--
+The trace of array-set.c with cvc5 shows the three elements of b.

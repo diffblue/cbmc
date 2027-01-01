@@ -1,0 +1,19 @@
+CORE no-new-smt
+large.c
+--trace
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ expected to fail: FAILURE$
+^  dynamic_object\[5l\]='\*' \([01 ]+\)$
+^  b\[7l\]=3 \([01 ]+\)$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+[\]\}]\[\d+l\] \(\?\)$
+--
+The sizes of the dynamic object and of b are over 100000000 in the model.
+smt2_convt builds the values of arrays of non-constant size with more than
+MAX_FLATTENED_ARRAY_SIZE elements from their store operations only. Before,
+the trace showed dynamic_object[5l]={ 0 }[5l] (?) and b[7l]={ 0 }[7l] (?)
+with the SMT back ends. The incremental SMT back end runs out of memory, as
+it reserves memory for all elements.

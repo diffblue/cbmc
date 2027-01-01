@@ -1,0 +1,19 @@
+CORE smt-backend broken-cprover-smt-backend no-new-smt
+array-set.c
+--z3 --trace
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ expected to fail: FAILURE$
+^  b=\{ 7, 7, 7 \} \(\{ [01 ]+, [01 ]+, [01 ]+ \}\)$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+^  b=\{ [^,]* \} \(
+--
+The size of b is the L2 symbol b$array_size!0@1#2, whose value 3 is in the
+model. smt2_convt::parse_array used the size only if it was a constant, and
+else made an array of the elements at the indices 0, 1, ... up to the first
+index without a store, plus the default value. The trace showed b={ 7 } for
+the model ((as const (Array (_ BitVec 64) (_ BitVec 32))) #x00000007).
+smt2_solver gives the name of b as its value, and the trace shows three
+unknown elements with CPROVER SMT2.

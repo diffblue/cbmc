@@ -1,0 +1,22 @@
+CORE smt-backend broken-cprover-smt-backend no-new-smt
+two-dimensional.c
+--z3 --trace --unwind 4
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ expected to fail: FAILURE$
+^  c=\{ \{ [^,{}]*, [^,{}]*, [^,{}]* \}, \{ [^,{}]*, [^,{}]*, [^,{}]* \} \} \(
+^  c\[0l\]\[1l\]=1 \([01 ]+\)$
+^  c\[0l\]\[2l\]=2 \([01 ]+\)$
+^  c\[1l\]\[2l\]=12 \([01 ]+\)$
+^  z=10 \([01 ]+\)$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+[\]\}]\[\d+l\] \(\?\)$
+--
+Both sizes of c are symbols whose values are in the model. The trace showed
+c={ { 0 } } and c[0l][1l]={ 0 }[1l] (?). With CPROVER SMT2, simplify_expr
+fails an invariant while building the trace, as smt2_solver gives no values
+for the elements. The incremental SMT back end fails an invariant, as the
+trace asks it for the value of the size symbol c$array_size, which has no
+L2 index.
