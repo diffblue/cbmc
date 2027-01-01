@@ -1,4 +1,4 @@
-KNOWNBUG
+CORE
 multi_dimension_array_write.c
 
 Passing problem to incremental SMT2 solving
@@ -8,4 +8,7 @@ Passing problem to incremental SMT2 solving
 ^SIGNAL=0$
 --
 --
-Test of updating the value at an index of a __CPROVER_bool (boolean) array.
+Test of writing to and then reading from an element of a two-dimensional
+array at nondeterministic indices. The array becomes an SMT array whose
+elements are SMT arrays. The write becomes a store into the outer array of a
+store into the inner array selected from it.
