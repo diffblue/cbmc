@@ -268,7 +268,7 @@ $(function(){initNavTree('unicode_8cpp_source.html','',''); });
 <div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>  <span class="comment">// we do not treat 0xD800 to 0xDFFF, although</span></div>
 <div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>  <span class="comment">// they are not valid unicode symbols</span></div>
 <div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span> </div>
-<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>  <span class="keywordflow">if</span>(code &lt; 0xFFFF)</div>
+<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>  <span class="keywordflow">if</span>(code &lt;= 0xFFFF)</div>
 <div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>  {</div>
 <div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>    <span class="comment">// code is encoded as one UTF16 character</span></div>
 <div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>    result += <span class="keyword">static_cast&lt;</span><span class="keywordtype">wchar_t</span><span class="keyword">&gt;</span>(code);</div>
