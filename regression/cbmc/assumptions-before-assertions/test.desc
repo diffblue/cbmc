@@ -1,0 +1,20 @@
+CORE
+main.c
+
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 10 before the first assumption: FAILURE$
+^\[main\.assertion\.2\] line 12 after the first assumption: SUCCESS$
+^\[main\.assertion\.3\] line 16 after the loop: SUCCESS$
+^\[main\.assertion\.4\] line 19 before the second assumption: FAILURE$
+^\[main\.assertion\.5\] line 22 after all assumptions: SUCCESS$
+^\[main\.assertion\.6\] line 23 not implied by any assumption: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+Each assertion is converted as "the assumptions before it imply its
+condition". The first two assertions see a flat conjunction of the
+assumptions. After the 100 assumptions of the loop, the conjunction is
+replaced by a handle, which is then extended by the two assumptions
+before assertion 5, and by none before assertions 4 and 6.

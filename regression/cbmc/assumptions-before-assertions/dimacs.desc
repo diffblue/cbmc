@@ -1,0 +1,14 @@
+CORE no-new-smt broken-z3-smt-backend broken-cprover-smt-backend
+size.c
+--dimacs
+^p cnf [0-9]+ [0-9]{1,5}$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+500 assumptions, each followed by an assertion it implies. After the first
+64, each assertion is converted against a handle for the assumptions before
+it, made of the previous handle and one more assumption, so the formula needs
+fewer than 100,000 clauses (6,452). Conjoining all earlier assumptions afresh
+for each assertion took 128,750.

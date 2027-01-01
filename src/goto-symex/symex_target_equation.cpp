@@ -553,6 +553,19 @@ void symex_target_equationt::convert_assertions(
   or_exprt::operandst disjuncts;
   disjuncts.reserve(number_of_assertions);
 
+  // Each assertion is converted as "the assumptions before it imply its
+  // condition", where `assumption` is the conjunction of those assumptions.
+  // Conjoining all earlier assumptions afresh for each assertion makes the
+  // encoding quadratic when assumptions and assertions alternate. Once the
+  // conjunction has more than `max_flat_operands` operands, it is therefore
+  // replaced by a handle, and from then on each assertion after new
+  // assumptions takes a new handle for the conjunction of the previous handle
+  // and the new assumptions. Below that size the flat conjunction costs
+  // little, and keeping it leaves those formulas as they were: even a
+  // renumbering of the variables can make a SAT solver much slower or faster
+  // on a formula.
+  const std::size_t max_flat_operands = 64;
+  bool chained = false;
   exprt assumption=true_exprt();
 
   std::vector<goto_programt::const_targett> involved_steps;
@@ -571,6 +584,14 @@ void symex_target_equationt::convert_assertions(
         step.output(mstream);
         mstream << messaget::eom;
       });
+
+      if(
+        assumption.id() == ID_and &&
+        (chained || assumption.operands().size() > max_flat_operands))
+      {
+        assumption = decision_procedure.handle(assumption);
+        chained = true;
+      }
 
       implies_exprt implication(
         assumption,
