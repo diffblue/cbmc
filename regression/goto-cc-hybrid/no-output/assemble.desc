@@ -1,0 +1,11 @@
+CORE
+test.sh
+goto-gcc -fsyntax-only -S ../main.c
+^status: 0$
+^EXIT=0$
+^SIGNAL=0$
+--
+^written:
+--
+With -fsyntax-only, -S writes no assembler file. goto-gcc used to write main.s
+with the preprocessed source.

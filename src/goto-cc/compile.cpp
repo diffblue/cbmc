@@ -369,7 +369,8 @@ bool compilet::link(std::optional<symbol_tablet> &&symbol_table)
 }
 
 /// Parses source files and writes object files, or keeps the symbols in the
-/// symbol_table if not compiling/assembling only.
+/// symbol_table if not compiling/assembling only. In mode SYNTAX_ONLY, it
+/// parses, type checks and converts each source file and writes nothing.
 /// \return Symbol table, if parsing and type checking succeeded, else empty
 std::optional<symbol_tablet> compilet::compile()
 {
@@ -402,14 +403,26 @@ std::optional<symbol_tablet> compilet::compile()
       return {}; // parser/typecheck error
     }
 
-    if(mode==COMPILE_ONLY || mode==ASSEMBLE_ONLY)
+    if(mode == COMPILE_ONLY || mode == ASSEMBLE_ONLY || mode == SYNTAX_ONLY)
     {
-      // output an object file for every source file
+      // output an object file for every source file, unless only checking
+      // the source files
 
       // "compile" functions
       goto_modelt file_goto_model;
       file_goto_model.symbol_table = std::move(*file_symbol_table);
       convert_symbols(file_goto_model);
+
+      if(mode == SYNTAX_ONLY)
+      {
+        // like gcc -fsyntax-only, check each source file on its own and write
+        // nothing, but record the __CPROVER macros that the native compiler
+        // is to define away, as when compiling
+        if(add_written_cprover_symbols(file_goto_model.symbol_table))
+          return {};
+
+        continue;
+      }
 
       std::string cfn;
 

@@ -1,0 +1,13 @@
+CORE
+test.sh
+goto-gcc -fsyntax-only ../main.c ../other.c -o prog
+^status: 0$
+^EXIT=0$
+^SIGNAL=0$
+--
+^written:
+objcopy
+--
+With -fsyntax-only, gcc checks the source files and writes no output file.
+goto-gcc used to write the goto binary to prog, move it aside, and fail to merge
+it into prog, which the native compiler had not written.

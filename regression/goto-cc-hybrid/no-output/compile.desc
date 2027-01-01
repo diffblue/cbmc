@@ -1,0 +1,13 @@
+CORE
+test.sh
+goto-gcc -fsyntax-only -c ../main.c ../other.c
+^status: 0$
+^EXIT=0$
+^SIGNAL=0$
+--
+^written:
+objcopy
+--
+With -fsyntax-only, -c writes no object files either. goto-gcc used to write
+goto binaries to main.o and other.o and fail to merge them into the object files
+that the native compiler had not written.

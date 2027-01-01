@@ -1,0 +1,11 @@
+CORE
+test.sh
+goto-cc -fsyntax-only ../error.c
+error: failed to find symbol 'undeclared'$
+^status: 1$
+^EXIT=0$
+^SIGNAL=0$
+--
+^written:
+--
+goto-cc -fsyntax-only reports the errors that it finds and exits with status 1.

@@ -1,0 +1,12 @@
+CORE
+test.sh
+goto-gcc -fsyntax-only ../error.c
+error: failed to find symbol 'undeclared'$
+^status: 1$
+^EXIT=0$
+^SIGNAL=0$
+--
+^written:
+--
+goto-gcc -fsyntax-only reports the errors that goto-cc finds, exits with status
+1, and writes nothing.

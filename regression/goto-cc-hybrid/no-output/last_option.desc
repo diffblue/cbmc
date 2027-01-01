@@ -1,0 +1,12 @@
+CORE
+test.sh
+goto-gcc -fsyntax-only -fno-syntax-only -c ../main.c
+^status: 0$
+^written: main.o$
+^goto binary: main.o$
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+As with gcc, the last of -fsyntax-only and -fno-syntax-only wins: here, goto-gcc
+compiles main.c to the hybrid object file main.o.
