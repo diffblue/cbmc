@@ -1,0 +1,13 @@
+CORE gcc-only no-new-smt
+assign.c
+
+^\[main\.assertion\.1\] line \d+ member without bits: SUCCESS$
+^\[main\.assertion\.2\] line \d+ nondeterministic: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Assignments to members that have no bits, such as a struct whose only member
+is an array of size zero. The new SMT back end does not support structs with
+array members.

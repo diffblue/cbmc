@@ -1524,3 +1524,262 @@ TEST_CASE(
     result.find("(|struct.0.S::y| (|update-struct.0.S::x| s ") !=
     std::string::npos);
 }
+
+/// An array type of \p size elements of type \p element_type with 8-bit
+/// indices, which, unlike the default index type, does not depend on the
+/// configuration.
+/// \param element_type: type of the elements
+/// \param size: number of elements
+/// \return the array type
+static array_typet
+small_array_type(const typet &element_type, const std::size_t size)
+{
+  const unsignedbv_typet index_type{8};
+  array_typet array_type{element_type, from_integer(size, index_type)};
+  array_type.index_type_nonconst() = index_type;
+  return array_type;
+}
+
+/// Converts the equality \p equal, whose left-hand side is a symbol, for
+/// \p solver.
+/// \param solver: the solver whose settings to use
+/// \param equal: the equality
+/// \return the SMT-LIB text that defines the symbol, without the
+///   declarations of the symbols and types it uses
+static std::string
+smt2_definition(const smt2_convt::solvert solver, const equal_exprt &equal)
+{
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
+  std::ostringstream out;
+  smt2_convt conv{ns, "test", "", "", solver, out};
+  conv.set_to_true(equal);
+  const std::string text = out.str();
+  const std::string marker = "; set_to true (equal)\n";
+  const auto pos = text.rfind(marker);
+  REQUIRE(pos != std::string::npos);
+  const auto end = text.find_last_not_of('\n');
+  return text.substr(pos + marker.size(), end + 1 - pos - marker.size());
+}
+
+/// The SMT-LIB text that defines the symbol \p name of sort \p sort as
+/// \p value, in the form that set_to uses for \p solver.
+/// \param solver: the solver whose settings to use
+/// \param name: the name of the symbol
+/// \param sort: the sort of the symbol
+/// \param value: the value of the symbol
+/// \return the definition
+static std::string smt2_defined_as(
+  const smt2_convt::solvert solver,
+  const std::string &name,
+  const std::string &sort,
+  const std::string &value)
+{
+  // set_to avoids define-fun when lambdas may occur in the value
+  if(solver == smt2_convt::solvert::Z3)
+  {
+    return "(declare-fun " + name + " () " + sort + ")\n(assert (= " + name +
+           " " + value + "))";
+  }
+  else
+    return "(define-fun " + name + " () " + sort + " " + value + ")";
+}
+
+TEST_CASE("smt2_convt values without bits", "[core][solvers][smt2]")
+{
+  // Without datatypes, structs and unions are bit-vectors, in which arrays of
+  // size zero and structs without members have no bits.
+  const auto solver = smt2_convt::solvert::CPROVER_SMT2;
+  const unsignedbv_typet u8{8};
+  const array_typet empty_array = small_array_type(u8, 0);
+  const array_exprt empty_array_value{{}, empty_array};
+  const struct_typet empty{};
+  // struct { u8 x; u8 z[0]; }
+  const struct_typet gnu{{{"x", u8}, {"z", empty_array}}};
+  // union { u8 z[0]; struct { } e; u32 i; }
+  const union_typet padded{
+    {{"z", empty_array}, {"e", empty}, {"i", unsignedbv_typet{32}}}};
+
+  const symbol_exprt s{"s", gnu}, t{"t", gnu};
+  const symbol_exprt u{"u", padded}, v{"v", padded};
+  const symbol_exprt a{"a", empty_array};
+  const symbol_exprt b{"b", bool_typet{}};
+  const symbol_exprt i{"i", u8}, c{"c", u8};
+  const member_exprt s_z{s, "z", empty_array};
+
+  SECTION("a union literal of a member without bits is all padding")
+  {
+    CHECK(
+      smt2_definition(
+        solver, equal_exprt{u, union_exprt{"z", empty_array_value, padded}}) ==
+      "(define-fun u () (_ BitVec 32) (_ bv0 32))");
+    CHECK(
+      smt2_definition(
+        solver,
+        equal_exprt{u, union_exprt{"e", struct_exprt{{}, empty}, padded}}) ==
+      "(define-fun u () (_ BitVec 32) (_ bv0 32))");
+  }
+
+  SECTION("updating a member without bits keeps the struct or union")
+  {
+    CHECK(
+      smt2_definition(
+        solver,
+        equal_exprt{
+          t, with_exprt{s, member_designatort{"z"}, empty_array_value}}) ==
+      "(define-fun t () (_ BitVec 8) s)");
+    CHECK(
+      smt2_definition(
+        solver,
+        equal_exprt{
+          v, with_exprt{u, member_designatort{"z"}, empty_array_value}}) ==
+      "(define-fun v () (_ BitVec 32) u)");
+  }
+
+  SECTION("elements of an array without bits are zero")
+  {
+    CHECK(
+      smt2_definition(solver, equal_exprt{c, index_exprt{s_z, i}}) ==
+      "(define-fun c () (_ BitVec 8) (_ bv0 8))");
+  }
+
+  SECTION("a conditional between an SMT-LIB array and one without bits")
+  {
+    const std::string zeros =
+      "((as const (Array (_ BitVec 8) (_ BitVec 8))) (_ bv0 8))";
+    CHECK(
+      smt2_definition(
+        solver, equal_exprt{c, index_exprt{if_exprt{b, a, s_z}, i}}) ==
+      "(define-fun c () (_ BitVec 8) (select (ite b a " + zeros + ") i))");
+    CHECK(
+      smt2_definition(
+        solver, equal_exprt{c, index_exprt{if_exprt{b, s_z, a}, i}}) ==
+      "(define-fun c () (_ BitVec 8) (select (ite b " + zeros + " a) i))");
+  }
+
+  SECTION("a conditional between an SMT-LIB array and one with bits")
+  {
+    const array_typet one_array = small_array_type(u8, 1);
+    const struct_typet one{{{"x", u8}, {"z", one_array}}};
+    const symbol_exprt o{"o", one};
+    const symbol_exprt a1{"a1", one_array};
+    const std::string unflattened =
+      "(let ((?ufop0 ((_ extract 15 8) o))) "
+      "((as const (Array (_ BitVec 8) (_ BitVec 8))) "
+      "((_ extract 7 0) ?ufop0)) )";
+    CHECK(
+      smt2_definition(
+        solver,
+        equal_exprt{
+          c,
+          index_exprt{if_exprt{b, a1, member_exprt{o, "z", one_array}}, i}}) ==
+      "(define-fun c () (_ BitVec 8) (select (ite b a1 " + unflattened +
+        ") i))");
+  }
+}
+
+TEST_CASE(
+  "smt2_convt values without bits in datatypes",
+  "[core][solvers][smt2]")
+{
+  // With datatypes, structs are datatypes, in which an array of size zero is
+  // a field, but unions remain bit-vectors, from which such fields are built.
+  const unsignedbv_typet u8{8};
+  const array_typet empty_array = small_array_type(u8, 0);
+  // struct { u8 x; u8 z[0]; }
+  const struct_typet gnu{{{"x", u8}, {"z", empty_array}}};
+  // struct { struct { } e; u8 z[0]; }: no bits, but a field
+  const struct_typet unit{{{"e", struct_typet{}}, {"z", empty_array}}};
+  // union { u8 z[0]; struct gnu s; struct unit n; u32 i; }
+  const union_typet holder{
+    {{"z", empty_array}, {"s", gnu}, {"n", unit}, {"i", unsignedbv_typet{32}}}};
+
+  const symbol_exprt h{"h", holder};
+  const symbol_exprt i{"i", u8}, c{"c", u8};
+  const member_exprt h_z{h, "z", empty_array};
+  const member_exprt h_s_z{member_exprt{h, "s", gnu}, "z", empty_array};
+  const member_exprt h_n_z{member_exprt{h, "n", unit}, "z", empty_array};
+
+  SECTION("Z3 builds arrays without bits with lambda")
+  {
+    const auto solver = smt2_convt::solvert::Z3;
+    CHECK(
+      smt2_definition(solver, equal_exprt{c, index_exprt{h_z, i}}) ==
+      "(declare-fun c () (_ BitVec 8))\n"
+      "(assert (= c (select (lambda ((?zbidx0 (_ BitVec 8))) (_ bv0 8)) i)))");
+    CHECK(
+      smt2_definition(solver, equal_exprt{c, index_exprt{h_s_z, i}}) ==
+      "(declare-fun c () (_ BitVec 8))\n"
+      "(assert (= c (select (struct.0.z (let ((?ufop0 ((_ extract 7 0) h))) "
+      "(mk-struct.0 ((_ extract 7 0) ?ufop0) "
+      "(lambda ((?zbidx1 (_ BitVec 8))) (_ bv0 8))))) i)))");
+    // the field e has no SMT-LIB term
+    CHECK(
+      smt2_definition(solver, equal_exprt{c, index_exprt{h_n_z, i}}) ==
+      "(declare-fun c () (_ BitVec 8))\n"
+      "(assert (= c (select (struct.0.z (mk-struct.0 "
+      "(lambda ((?zbidx1 (_ BitVec 8))) (_ bv0 8)))) i)))");
+  }
+
+  SECTION("cvc5 builds arrays without bits with as const")
+  {
+    const auto solver = smt2_convt::solvert::CVC5;
+    const std::string zeros =
+      "((as const (Array (_ BitVec 8) (_ BitVec 8))) (_ bv0 8))";
+    CHECK(
+      smt2_definition(solver, equal_exprt{c, index_exprt{h_z, i}}) ==
+      "(define-fun c () (_ BitVec 8) (select " + zeros + " i))");
+    CHECK(
+      smt2_definition(solver, equal_exprt{c, index_exprt{h_s_z, i}}) ==
+      "(define-fun c () (_ BitVec 8) (select (struct.0.z "
+      "(let ((?ufop0 ((_ extract 7 0) h))) "
+      "(mk-struct.0 ((_ extract 7 0) ?ufop0) " +
+        zeros + "))) i))");
+    CHECK(
+      smt2_definition(solver, equal_exprt{c, index_exprt{h_n_z, i}}) ==
+      "(define-fun c () (_ BitVec 8) (select (struct.0.z (mk-struct.0 " +
+        zeros + ")) i))");
+  }
+}
+
+TEST_CASE(
+  "smt2_convt unions holding datatypes with members without bits",
+  "[core][solvers][smt2]")
+{
+  // Unions are bit-vectors also with datatypes. A datatype is flattened into
+  // a union, and unflattened out of it, member by member, where the members
+  // without bits have no bits to concatenate or to extract.
+  const unsignedbv_typet u8{8};
+  const array_typet empty_array = small_array_type(u8, 0);
+  // struct { u8 x; struct { } e; u8 z[0]; u8 y; }
+  const struct_typet pair{
+    {{"x", u8}, {"e", struct_typet{}}, {"z", empty_array}, {"y", u8}}};
+  // union { struct pair p; u32 i; }
+  const union_typet holder{{{"p", pair}, {"i", unsignedbv_typet{32}}}};
+  const symbol_exprt p{"p", pair}, q{"q", pair};
+  const symbol_exprt g{"g", holder};
+
+  for(const auto solver : {smt2_convt::solvert::Z3, smt2_convt::solvert::CVC5})
+  {
+    const std::string zeros =
+      solver == smt2_convt::solvert::Z3
+        ? "(lambda ((?zbidx1 (_ BitVec 8))) (_ bv0 8))"
+        : "((as const (Array (_ BitVec 8) (_ BitVec 8))) (_ bv0 8))";
+    CHECK(
+      smt2_definition(solver, equal_exprt{g, union_exprt{"p", p, holder}}) ==
+      smt2_defined_as(
+        solver,
+        "g",
+        "(_ BitVec 32)",
+        "(concat (_ bv0 16) (concat (struct.0.y p) (struct.0.x p)))"));
+    CHECK(
+      smt2_definition(solver, equal_exprt{q, member_exprt{g, "p", pair}}) ==
+      smt2_defined_as(
+        solver,
+        "q",
+        "struct.0",
+        "(let ((?ufop0 ((_ extract 15 0) g))) (mk-struct.0 "
+        "((_ extract 7 0) ?ufop0) " +
+          zeros + " ((_ extract 15 8) ?ufop0)))"));
+  }
+}

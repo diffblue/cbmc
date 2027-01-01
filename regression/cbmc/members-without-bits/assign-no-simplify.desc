@@ -1,0 +1,13 @@
+CORE gcc-only no-new-smt
+assign.c
+--no-simplify
+^\[main\.assertion\.1\] line \d+ member without bits: SUCCESS$
+^\[main\.assertion\.2\] line \d+ nondeterministic: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Without simplification, the SMT back ends update the member that has no bits
+of a struct that is part of a bit-vector (or, with datatypes, a field of a
+datatype). The new SMT back end does not support structs with array members.

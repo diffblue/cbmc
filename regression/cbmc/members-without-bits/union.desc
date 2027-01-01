@@ -1,0 +1,16 @@
+CORE gcc-only no-new-smt
+union.c
+
+^\[main\.assertion\.1\] line \d+ write struct, read int: SUCCESS$
+^\[main\.assertion\.2\] line \d+ write int, read struct: SUCCESS$
+^\[main\.assertion\.3\] line \d+ union without bits: SUCCESS$
+^\[main\.assertion\.4\] line \d+ write int, read nested struct: SUCCESS$
+^\[main\.assertion\.5\] line \d+ nondeterministic: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Unions holding structs that have arrays of size zero, and unions whose only
+member is such an array. The new SMT back end does not support structs with
+array members.
