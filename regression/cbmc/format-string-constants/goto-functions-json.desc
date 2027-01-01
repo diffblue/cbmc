@@ -1,0 +1,19 @@
+CORE
+valid.c
+--show-goto-functions --json-ui
+^EXIT=0$
+^SIGNAL=0$
+"instruction": ".*ASSIGN main::1::utf8 := address_of\(\\"café\\"\[0\]\)\\n",$
+"instruction": ".*ASSIGN main::1::control := address_of\(\\"\\\\001\\\\033\[0m\\\\177\\\\302\\\\205\\\\357\\\\277\\\\276\\"\[0\]\)\\n",$
+"instruction": ".*ASSIGN main::1::special := address_of\(\\"\\\\\\"\\\\\\\\\\\\n\\\\t\\\\0\\" \\"1\\"\[0\]\)\\n",$
+^ *"id": "\\u0001\\u001b\[0m\x7f\xc2\x85\xef\xbf\xbe"$
+^ *"id": "\\"\\\\\\n\\t\\u00001"$
+--
+[\x00-\x08\x0b\x0c\x0e-\x1f]
+--
+The JSON output of the goto functions has the text of each instruction, which
+format() writes, and the irep of its code, whose string constants have the
+bytes of the string. jsont::escape_string writes all control characters
+(U+0000 to U+001F) in the latter as escape sequences, as JSON requires. The
+JSON representation of ireps writes the bytes of string constants as they are,
+so valid.c has only strings that are well-formed UTF-8.
