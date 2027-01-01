@@ -7,6 +7,10 @@
 #if defined(DOUBLE)
 #  define FT double
 #  define BIG 0x1p52
+#elif defined(HALF)
+// binary16
+#  define FT __CPROVER_floatbv[16][10]
+#  define BIG 1024
 #elif defined(SMALL)
 // a 3-bit exponent, in which the largest finite value, 15.75, rounds up to
 // infinity
