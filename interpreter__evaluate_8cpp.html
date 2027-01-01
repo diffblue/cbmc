@@ -123,11 +123,59 @@ $(function(){initNavTree('interpreter__evaluate_8cpp.html','',''); });
 </div>
 </div>
 <p><a href="interpreter__evaluate_8cpp_source.html">Go to the source code of this file.</a></p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:a83e19b4608a9183dee66b32d81a60efb" id="r_a83e19b4608a9183dee66b32d81a60efb"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="smt__terms_8h.html#a68a9c335b3b75c987bf5d42b3cc8b0e0">mp_integer</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a83e19b4608a9183dee66b32d81a60efb">shift_result_to_representation</a> (const <a class="el" href="smt__terms_8h.html#a68a9c335b3b75c987bf5d42b3cc8b0e0">mp_integer</a> &amp;value, const <a class="el" href="classtypet.html">typet</a> &amp;type)</td></tr>
+<tr class="memdesc:a83e19b4608a9183dee66b32d81a60efb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert the result of a shift or rotation to the representation that the interpreter uses for values of the result type.  <br /></td></tr>
+</table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Interpreter for GOTO Programs. </p>
 
 <p class="definition">Definition in file <a class="el" href="interpreter__evaluate_8cpp_source.html">interpreter_evaluate.cpp</a>.</p>
-</div></div><!-- contents -->
+</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a83e19b4608a9183dee66b32d81a60efb" name="a83e19b4608a9183dee66b32d81a60efb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a83e19b4608a9183dee66b32d81a60efb">&#9670;&#160;</a></span>shift_result_to_representation()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="smt__terms_8h.html#a68a9c335b3b75c987bf5d42b3cc8b0e0">mp_integer</a> shift_result_to_representation </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="smt__terms_8h.html#a68a9c335b3b75c987bf5d42b3cc8b0e0">mp_integer</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>value</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classtypet.html">typet</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>type</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Convert the result of a shift or rotation to the representation that the interpreter uses for values of the result type. </p>
+<p>The functions of <a class="el" href="mp__arith_8h.html">util/mp_arith.h</a> return a bit pattern either as an unsigned number or as a two's complement number, depending on the function and not on the type of the operand. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">value</td><td>the result bit pattern, given as an unsigned or as a two's complement number </td></tr>
+    <tr><td class="paramname">type</td><td>the type of the shift or rotation expression </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>the two's complement value of the pattern if <code class="param">type</code> is a signed bit-vector type, and its unsigned value otherwise </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="interpreter__evaluate_8cpp_source.html#l00321">321</a> of file <a class="el" href="interpreter__evaluate_8cpp_source.html">interpreter_evaluate.cpp</a>.</p>
+
+</div>
+</div>
+</div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">
 <div id="page-nav-resize-handle"></div>

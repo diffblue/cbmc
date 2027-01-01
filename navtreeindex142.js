@@ -1,5 +1,6 @@
 var NAVTREEINDEX142 =
 {
+"structcmdlinet_1_1option__namest.html#a18e338b75b40cc4586e4f345456f6efe":[5,0,205,0,3],
 "structcmdlinet_1_1option__namest.html#a6d8d994b301a22e1ab5f93d4c88fc2a6":[5,0,205,0,2],
 "structcmdlinet_1_1option__namest.html#a86f9e32a8bc59200b10bf8208d65b31e":[5,0,205,0,1],
 "structcmdlinet_1_1option__namest.html#ad0d34cc530aa8676a6fcb88089f15e9c":[5,0,205,0,4],
@@ -248,6 +249,5 @@ var NAVTREEINDEX142 =
 "structcover__configt.html#ac1b4f168e96b6a829d43f4cdae44f979":[5,0,306,5],
 "structcover__configt.html#ad8b4fcc7a34cb80bbb9fa67d0d4002dc":[5,0,306,2],
 "structcover__configt.html#aed32a6b9d3b38cf92eef1d12d771d7c1":[5,0,306,3],
-"structcover__goalst_1_1goalt.html":[5,0,310,0],
-"structcover__goalst_1_1goalt.html#a1d839ed4e182a9ff1a40b10d9e641467":[5,0,310,0,0]
+"structcover__goalst_1_1goalt.html":[5,0,310,0]
 };

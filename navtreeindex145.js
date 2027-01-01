@@ -1,5 +1,6 @@
 var NAVTREEINDEX145 =
 {
+"structjava__boxed__type__infot.html#a84842af4eca670abae989e62ed19eabb":[5,0,707,0],
 "structjava__boxed__type__infot.html#ac8f9f7f85d35217929b1e8990b295e84":[5,0,707,1],
 "structjava__bytecode__convert__methodt_1_1block__tree__nodet.html":[5,0,709,5],
 "structjava__bytecode__convert__methodt_1_1block__tree__nodet.html#a229cccf6284ebbec76ec15c1d3eaedb1":[5,0,709,5,1],
@@ -248,6 +249,5 @@ var NAVTREEINDEX145 =
 "structleft__and__right__valuest.html":[5,0,773],
 "structleft__and__right__valuest.html#a10a183af780b342e29ddec6583ae12dd":[5,0,773,6],
 "structleft__and__right__valuest.html#a2620177aa495793d5834ea2032795020":[5,0,773,7],
-"structleft__and__right__valuest.html#a31c25f11e5f50badd4b6779739799819":[5,0,773,0],
-"structleft__and__right__valuest.html#a34620a3bbbd540fd499a8fca419265a6":[5,0,773,5]
+"structleft__and__right__valuest.html#a31c25f11e5f50badd4b6779739799819":[5,0,773,0]
 };

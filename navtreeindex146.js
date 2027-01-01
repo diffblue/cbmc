@@ -1,5 +1,6 @@
 var NAVTREEINDEX146 =
 {
+"structleft__and__right__valuest.html#a34620a3bbbd540fd499a8fca419265a6":[5,0,773,5],
 "structleft__and__right__valuest.html#a7930786fe9f749401cc1ba6881b0edc2":[5,0,773,3],
 "structleft__and__right__valuest.html#a83958e95e17f70be35ed469a600fc61b":[5,0,773,2],
 "structleft__and__right__valuest.html#ad801c47fe683bce458d9374d0344b63b":[5,0,773,1],
@@ -248,6 +249,5 @@ var NAVTREEINDEX146 =
 "structpointer__arithmetict.html#a87d4e5d8bdc30fdfbd803105e9834276":[5,0,937,1],
 "structpointer__arithmetict.html#ab1c956b6a3f36713be258d22d9677bb4":[5,0,937,3],
 "structpointer__arithmetict.html#ae4df252f43f43855a258dc1a3456af84":[5,0,937,4],
-"structpointer__arithmetict.html#af26f37bf622b05608b742f0241c078f8":[5,0,937,0],
-"structpointer__logict_1_1pointert.html":[5,0,940,0]
+"structpointer__arithmetict.html#af26f37bf622b05608b742f0241c078f8":[5,0,937,0]
 };
