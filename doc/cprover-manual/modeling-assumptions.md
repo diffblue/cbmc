@@ -95,10 +95,10 @@ int main()
 CBMC invoked with `cbmc --cover assume test.c` will report:
 
 ```sh
-[main.1] file assume_assert.c line 6 function main assert(false) before assume(x > 0): SATISFIED
-[main.2] file assume_assert.c line 6 function main assert(false) after assume(x > 0): SATISFIED
-[main.3] file assume_assert.c line 7 function main assert(false) before assume(x < 0): SATISFIED
-[main.4] file assume_assert.c line 7 function main assert(false) after assume(x < 0): FAILED
+[main.coverage.1] file test.c line 6 function main assert(false) before assume(x > 0): SATISFIED
+[main.coverage.2] file test.c line 6 function main assert(false) after assume(x > 0): SATISFIED
+[main.coverage.3] file test.c line 7 function main assert(false) before assume(x < 0): SATISFIED
+[main.coverage.4] file test.c line 7 function main assert(false) after assume(x < 0): FAILED
 ```
 
 When an `assert(false)` statement before the assume has the property status `SATISFIED`,
