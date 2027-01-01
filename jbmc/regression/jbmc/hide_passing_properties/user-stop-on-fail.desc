@@ -1,0 +1,14 @@
+CORE
+UserProperties
+--function UserProperties.check --hide-passing-properties --stop-on-fail -cp target/classes
+^EXIT=0$
+^SIGNAL=0$
+^\d+ passing properties not listed: \(unclassified\) 1, (array-create-negative-size \d+, )?array-index-out-of-bounds-high 1, array-index-out-of-bounds-low 1, assertion 2, null-pointer-exception 5$
+^To list these properties, rerun without --hide-passing-properties\.$
+^VERIFICATION SUCCESSFUL$
+--
+^\[.*\] .*: SUCCESS$
+built-in library
+^warning: ignoring
+--
+The report of a passing --stop-on-fail run hides the passing properties too.

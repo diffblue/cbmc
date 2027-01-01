@@ -1,0 +1,19 @@
+CORE
+UserFailure
+--function UserFailure.check --hide-passing-properties --trace -cp target/classes
+^EXIT=10$
+^SIGNAL=0$
+^\[java::UserFailure\.check:\(I\)I\.assertion\.1\] line 3 assertion at file UserFailure\.java line 3 .*: FAILURE$
+^\d+ passing properties not listed: \(unclassified\) 1, (array-create-negative-size \d+, )?assertion 1, null-pointer-exception 3$
+^To list these properties, rerun without --hide-passing-properties\.$
+^Trace for java::UserFailure\.check:\(I\)I\.assertion\.1:$
+^  INPUT x: 3 \(
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+--
+^\[.*\] .*: SUCCESS$
+built-in library
+^Trace for .*: SUCCESS
+^warning: ignoring
+--
+The trace of the failing property is still printed.

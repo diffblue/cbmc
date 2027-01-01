@@ -1,0 +1,19 @@
+CORE
+ModelsLibrary
+--function ModelsLibrary.check --hide-passing-properties -cp `../../../../scripts/format_classpath.sh target/classes ../../../lib/java-models-library/target/core-models.jar`
+^EXIT=0$
+^SIGNAL=0$
+^\d+ passing properties not listed: .*null-pointer-exception [1-9]\d+$
+^To list these properties, rerun without --hide-passing-properties\.$
+^\*\* 0 of \d+ failed
+^VERIFICATION SUCCESSFUL$
+--
+^\[.*\] .*: SUCCESS$
+built-in library
+^warning: ignoring
+--
+The passing properties of the Java models library (for example, of
+java/lang/Class.java) are hidden and counted together with those of user code:
+the models library is a class-path entry like any other, so jbmc cannot tell
+its properties from those of user code. The user code of this test has three
+null-pointer checks; the others come from the models.

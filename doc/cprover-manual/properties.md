@@ -94,6 +94,10 @@ checked and counted, and the failed-property count, verdict, exit code, JSON
 output and XML output are unchanged. The options do not affect the report of
 coverage goals with `--cover`, which lists every goal.
 
+JBMC offers `--hide-passing-properties` as well, but not
+`--hide-passing-library-properties`, and its summary counts all hidden
+properties on one line, without groups; see the JBMC user manual.
+
 ## Using goto-instrument
 
 The goto-instrument static analyzer operates on goto-binaries, which is

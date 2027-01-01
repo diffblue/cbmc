@@ -1,0 +1,13 @@
+CORE
+UserFailure
+--function UserFailure.check --hide-passing-properties --xml-ui -cp target/classes
+^EXIT=10$
+^SIGNAL=0$
+<result property="java::UserFailure\.check:\(I\)I\.assertion\.1" status="FAILURE">
+<result property="java::UserFailure\.check:\(I\)I\.assertion\.2" status="SUCCESS">
+<result property="java::UserFailure\.check:\(I\)I\.null-pointer-exception\.1" status="SUCCESS">
+--
+not listed
+--
+--hide-passing-properties does not change XML output: the passing properties
+are still listed.

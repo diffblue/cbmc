@@ -266,7 +266,9 @@ get_sorted_properties(const propertiest &properties)
 property_report_optionst::property_report_optionst(const optionst &options)
   : hide_passing_properties(options.get_bool_option("hide-passing-properties")),
     hide_passing_library_properties(
-      options.get_bool_option("hide-passing-library-properties"))
+      options.get_bool_option("hide-passing-library-properties")),
+    classify_built_in_library(
+      options.get_bool_option("classify-built-in-library"))
 {
 }
 
@@ -288,8 +290,9 @@ static bool hide_property_plain(
 }
 
 /// Passing properties of one group (the properties of one entry of CBMC's
-/// built-in library, or those outside it) that the plain-text report does
-/// not list.
+/// built-in library, or those outside it; all hidden properties if
+/// property_report_optionst::classify_built_in_library is not set) that the
+/// plain-text report does not list.
 struct hidden_property_groupt
 {
   /// Number of properties in the group.
@@ -346,9 +349,27 @@ hiding_options(const property_report_optionst &report_options)
   return result.str();
 }
 
+/// Print the number of properties per property class of \p group, for
+/// example "assertion 2, pointer dereference 1".
+/// \param group: hidden properties of one group
+/// \param log: where to print the numbers
+static void
+output_hidden_class_counts(const hidden_property_groupt &group, messaget &log)
+{
+  join_strings(
+    log.result(),
+    group.class_counts.begin(),
+    group.class_counts.end(),
+    ", ",
+    [](const auto &class_count)
+    { return class_count.first + ' ' + std::to_string(class_count.second); });
+}
+
 /// Summarize the passing properties that the plain-text report did not
-/// list: print one line per group, with the number of properties per
-/// property class, and say how to list them.
+/// list: print the number of properties per property class, and say how to
+/// list them. If \p report_options classify properties by entry of CBMC's
+/// built-in library, print one line per group; otherwise all properties form
+/// a single group, whose numbers follow the total on the same line.
 /// \param hidden: total number of properties not listed
 /// \param hidden_properties: properties not listed, by group
 /// \param report_options: options that hid the properties
@@ -365,18 +386,25 @@ static void output_hidden_properties_summary(
                << (report_options.hide_passing_properties
                      ? ""
                      : " of CBMC's built-in library")
-               << " not listed:" << messaget::eom;
+               << " not listed:";
 
-  for(const auto &[group_name, group] : hidden_properties)
+  if(report_options.classify_built_in_library)
   {
-    log.result() << "  " << group_name << " (" << group.count << "): ";
-    join_strings(
-      log.result(),
-      group.class_counts.begin(),
-      group.class_counts.end(),
-      ", ",
-      [](const auto &class_count)
-      { return class_count.first + ' ' + std::to_string(class_count.second); });
+    log.result() << messaget::eom;
+    for(const auto &[group_name, group] : hidden_properties)
+    {
+      log.result() << "  " << group_name << " (" << group.count << "): ";
+      output_hidden_class_counts(group, log);
+      log.result() << messaget::eom;
+    }
+  }
+  else
+  {
+    INVARIANT(
+      hidden_properties.size() == 1,
+      "without library classification, all hidden properties form one group");
+    log.result() << ' ';
+    output_hidden_class_counts(hidden_properties.begin()->second, log);
     log.result() << messaget::eom;
   }
 
@@ -403,8 +431,11 @@ static void output_properties_plain(
     if(hide_property_plain(p->second, report_options))
     {
       ++hidden;
-      auto &hidden_group = hidden_properties[hidden_property_group_name(
-        p->second.pc->source_location())];
+      const std::string group_name =
+        report_options.classify_built_in_library
+          ? hidden_property_group_name(p->second.pc->source_location())
+          : std::string{};
+      auto &hidden_group = hidden_properties[group_name];
       ++hidden_group.count;
       ++hidden_group.class_counts[property_summary_label(p->second)];
       continue;

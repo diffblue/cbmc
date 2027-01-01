@@ -1,0 +1,15 @@
+CORE
+UserFailure
+--function UserFailure.check --hide-passing-properties --json-ui -cp target/classes
+^EXIT=10$
+^SIGNAL=0$
+"property": "java::UserFailure\.check:\(I\)I\.assertion\.1",
+"property": "java::UserFailure\.check:\(I\)I\.assertion\.2",
+"property": "java::UserFailure\.check:\(I\)I\.null-pointer-exception\.1",
+"status": "FAILURE"
+"status": "SUCCESS"
+--
+not listed
+--
+--hide-passing-properties does not change JSON output: the passing
+properties are still listed.

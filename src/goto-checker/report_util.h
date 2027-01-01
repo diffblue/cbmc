@@ -31,13 +31,42 @@ struct property_report_optionst
   /// plain-text report.
   bool hide_passing_library_properties;
 
+  /// Classify hidden properties by entry of CBMC's built-in library: the
+  /// summary of hidden properties then has one group per library entry and
+  /// one for the properties outside the library. Set for tools that offer
+  /// --hide-passing-library-properties, such as cbmc (see
+  /// \ref PARSE_OPTIONS_PROPERTY_REPORT). Tools that offer only
+  /// --hide-passing-properties, such as jbmc, summarize the hidden
+  /// properties by property class without such groups.
+  bool classify_built_in_library;
+
   /// Take the report options from \p options, see
-  /// \ref PARSE_OPTIONS_PROPERTY_REPORT.
+  /// \ref PARSE_OPTIONS_PROPERTY_REPORT and
+  /// \ref PARSE_OPTIONS_HIDE_PASSING_PROPERTIES.
   explicit property_report_optionst(const optionst &options);
 };
 
+// The report options of tools that do not use CBMC's built-in library, such
+// as jbmc: only --hide-passing-properties. --hide-passing-library-properties
+// hides properties of CBMC's built-in library only, of which a Java program
+// has none; and jbmc loads its Java models library from the class path like
+// user code, so it cannot tell the properties of the models from those of
+// user code either. The summary of hidden properties of these tools does not
+// group properties by library entry.
+#define OPT_HIDE_PASSING_PROPERTIES "(hide-passing-properties)"
+
+#define HELP_HIDE_PASSING_PROPERTIES                                           \
+  " {y--hide-passing-properties} \t do not list passing properties in the"     \
+  " plain-text report; print their number per property class instead\n"
+
+#define PARSE_OPTIONS_HIDE_PASSING_PROPERTIES(cmdline, options)                \
+  if(cmdline.isset("hide-passing-properties"))                                 \
+    options.set_option("hide-passing-properties", true);
+
+// The report options of tools that use CBMC's built-in library, such as cbmc.
+// Their summary of hidden properties groups the properties by library entry.
 #define OPT_PROPERTY_REPORT                                                    \
-  "(hide-passing-properties)"                                                  \
+  OPT_HIDE_PASSING_PROPERTIES                                                  \
   "(hide-passing-library-properties)"
 
 #define HELP_PROPERTY_REPORT                                                   \
@@ -48,8 +77,8 @@ struct property_report_optionst
   " of the built-in library in the plain-text report\n"
 
 #define PARSE_OPTIONS_PROPERTY_REPORT(cmdline, options)                        \
-  if(cmdline.isset("hide-passing-properties"))                                 \
-    options.set_option("hide-passing-properties", true);                       \
+  PARSE_OPTIONS_HIDE_PASSING_PROPERTIES(cmdline, options)                      \
+  options.set_option("classify-built-in-library", true);                       \
   if(cmdline.isset("hide-passing-library-properties"))                         \
     options.set_option("hide-passing-library-properties", true);
 
