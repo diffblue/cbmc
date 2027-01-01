@@ -12,6 +12,7 @@ Author: Diffblue
 #include <util/c_types.h>
 #include <util/config.h>
 #include <util/cprover_prefix.h>
+#include <util/escape_string.h>
 #include <util/ieee_float.h>
 #include <util/std_code.h>
 #include <util/string_constant.h>

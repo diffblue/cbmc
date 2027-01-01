@@ -15,6 +15,7 @@ SRC = \
       dstring.cpp \
       endianness_map.cpp \
       edit_distance.cpp \
+      escape_string.cpp \
       expr.cpp \
       expr_initializer.cpp \
       expr_util.cpp \
