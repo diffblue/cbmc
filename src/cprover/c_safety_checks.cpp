@@ -24,6 +24,9 @@ Author: Daniel Kroening, dkr@amazon.com
 #include <ansi-c/expr2c.h>
 #include <ansi-c/goto-conversion/goto_check_c.h>
 
+#include <map>
+#include <vector>
+
 exprt index_array_size(const typet &type)
 {
   if(type.id() == ID_array)
@@ -455,6 +458,56 @@ void c_safety_checks(
   c_safety_checks_rec(f, options, {}, expr, access_type, ns, dest);
 }
 
+/// Returns \p options as changed by the named-check pragmas of
+/// \p source_location, in the same way as goto_check_c: `enable:X` and
+/// `disable:X`, which `#pragma CPROVER check enable/disable` adds, turn check
+/// X on or off, and `checked:X`, which goto_check_c adds to the
+/// instructions it has instrumented, turns it off.
+/// \param options: the checks selected on the command line
+/// \param source_location: the location of an instruction
+/// \return the checks to add for the instruction
+static c_safety_checks_optionst apply_check_pragmas(
+  c_safety_checks_optionst options,
+  const source_locationt &source_location)
+{
+  static const std::map<std::string, bool c_safety_checks_optionst::*> checks =
+    {{"bounds-check", &c_safety_checks_optionst::bounds_check},
+     {"pointer-check", &c_safety_checks_optionst::pointer_check},
+     {"div-by-zero-check", &c_safety_checks_optionst::div_by_zero_check},
+     {"signed-overflow-check",
+      &c_safety_checks_optionst::signed_overflow_check},
+     {"undefined-shift-check",
+      &c_safety_checks_optionst::undefined_shift_check}};
+
+  std::vector<bool c_safety_checks_optionst::*> checked;
+
+  for(const auto &pragma : source_location.get_pragmas())
+  {
+    const std::string &name = id2string(pragma.first);
+    const auto colon = name.find(':');
+    if(colon == std::string::npos)
+      continue;
+
+    const auto check = checks.find(name.substr(colon + 1));
+    if(check == checks.end())
+      continue;
+
+    const std::string status = name.substr(0, colon);
+    if(status == "enable")
+      options.*(check->second) = true;
+    else if(status == "disable")
+      options.*(check->second) = false;
+    else if(status == "checked")
+      checked.push_back(check->second);
+  }
+
+  // checks that goto_check_c has added are not added again
+  for(const auto member : checked)
+    options.*member = false;
+
+  return options;
+}
+
 static exprt offset_is_zero(const exprt &pointer)
 {
   auto offset = pointer_offset(pointer);
@@ -472,24 +525,26 @@ void c_safety_checks(
 
   for(auto it = body.instructions.begin(); it != body.instructions.end(); it++)
   {
+    const auto checks = apply_check_pragmas(options, it->source_location());
+
     if(it->is_assign())
     {
-      c_safety_checks(f, options, it->assign_lhs(), access_typet::W, ns, dest);
-      c_safety_checks(f, options, it->assign_rhs(), access_typet::R, ns, dest);
+      c_safety_checks(f, checks, it->assign_lhs(), access_typet::W, ns, dest);
+      c_safety_checks(f, checks, it->assign_rhs(), access_typet::R, ns, dest);
     }
     else if(it->is_function_call())
     {
-      c_safety_checks(f, options, it->call_lhs(), access_typet::W, ns, dest);
+      c_safety_checks(f, checks, it->call_lhs(), access_typet::W, ns, dest);
       c_safety_checks(
-        f, options, it->call_function(), access_typet::R, ns, dest);
+        f, checks, it->call_function(), access_typet::R, ns, dest);
       for(const auto &argument : it->call_arguments())
-        c_safety_checks(f, options, argument, access_typet::R, ns, dest);
+        c_safety_checks(f, checks, argument, access_typet::R, ns, dest);
     }
     else
     {
       it->apply(
-        [&f, &options, &ns, &dest](const exprt &expr)
-        { c_safety_checks(f, options, expr, access_typet::R, ns, dest); });
+        [&f, &checks, &ns, &dest](const exprt &expr)
+        { c_safety_checks(f, checks, expr, access_typet::R, ns, dest); });
     }
 
     if(it->is_function_call())

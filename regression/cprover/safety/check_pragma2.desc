@@ -1,0 +1,11 @@
+CORE
+check_pragma1.c
+--no-signed-overflow-check
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.overflow\.1\] line 14 arithmetic overflow on signed \* in x \* 7: REFUTED$
+--
+^\[main\.overflow\.\d+\] line (7|10)
+--
+#pragma CPROVER check enable turns a check on for the statements it covers,
+also when the command line turns it off, as in cbmc.
