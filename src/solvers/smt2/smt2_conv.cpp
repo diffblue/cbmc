@@ -5198,7 +5198,13 @@ void smt2_convt::convert_with(const with_exprt &expr)
       struct_type.has_component(component_name),
       "struct should have accessed component");
 
-    if(use_datatypes)
+    if(use_datatypes && is_zero_width(value.type()))
+    {
+      // the datatype has no field for the member, and thus no update
+      // function (see find_symbols_rec)
+      convert_expr(expr.old());
+    }
+    else if(use_datatypes)
     {
       const std::string &smt_typename = datatype_map.at(expr_type);
 
