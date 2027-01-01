@@ -1,0 +1,13 @@
+CORE
+signed_overflow3.c
+
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 11 property 1: SUCCESS$
+--
+^\[main\.overflow\.
+--
+A pointer difference has a signed integer type, but its operands are
+pointers: the overflow predicate would compare them as unsigned numbers and
+fail whenever the difference is negative. cbmc does not check pointer
+differences for signed overflow either.

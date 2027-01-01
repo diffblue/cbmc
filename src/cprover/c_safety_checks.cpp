@@ -14,7 +14,6 @@ Author: Daniel Kroening, dkr@amazon.com
 #include <util/arith_tools.h>
 #include <util/bitvector_expr.h>
 #include <util/c_types.h>
-#include <util/config.h>
 #include <util/pointer_expr.h>
 #include <util/pointer_offset_size.h>
 #include <util/pointer_predicates.h>
@@ -22,6 +21,7 @@ Author: Daniel Kroening, dkr@amazon.com
 #include <goto-programs/goto_model.h>
 
 #include <ansi-c/expr2c.h>
+#include <ansi-c/goto-conversion/goto_check_c.h>
 
 exprt index_array_size(const typet &type)
 {
@@ -79,158 +79,67 @@ static exprt guard(const exprt::operandst &guards, exprt cond)
     return implies_exprt(conjunction(guards), std::move(cond));
 }
 
-/// Adds an assertion that the signed operation \p expr, i.e., a (possibly
-/// n-ary) addition, subtraction, or multiplication, does not overflow.
-/// For n-ary operations, each partial result is checked.
-static void signed_overflow_checks(
+/// Adds an assertion of each of the \p properties of \p expr, which
+/// goto_check_c's condition builders return, with the property class and
+/// description that cbmc uses.
+/// \param properties: the properties to be asserted
+/// \param expr: the checked expression
+/// \param guards: the conditions under which \p expr is evaluated
+/// \param ns: the namespace
+/// \param dest: the program to which the assertions are added
+static void add_properties(
+  const goto_check_c_propertiest &properties,
   const exprt &expr,
   const exprt::operandst &guards,
   const namespacet &ns,
   goto_programt &dest)
 {
-  PRECONDITION(expr.operands().size() >= 2);
-
-  const char *operation = expr.id() == ID_plus    ? "+"
-                          : expr.id() == ID_minus ? "-"
-                                                  : "*";
-
-  exprt partial = expr.operands().front();
-
-  for(std::size_t i = 1; i < expr.operands().size(); i++)
-  {
-    const auto &op = expr.operands()[i];
-    exprt overflow = expr.id() == ID_plus
-                       ? static_cast<exprt>(plus_overflow_exprt(partial, op))
-                     : expr.id() == ID_minus
-                       ? static_cast<exprt>(minus_overflow_exprt(partial, op))
-                       : static_cast<exprt>(mult_overflow_exprt(partial, op));
-
-    auto source_location = expr.source_location();
-    source_location.set_property_class("overflow");
-    source_location.set_comment(
-      std::string("arithmetic overflow on signed ") + operation + " in " +
-      expr2c(expr, ns));
-    dest.add(goto_programt::make_assertion(
-      guard(guards, not_exprt(overflow)), source_location));
-
-    partial = binary_exprt(partial, expr.id(), op, expr.type());
-  }
-}
-
-/// Adds an assertion that the signed left shift \p expr does not overflow,
-/// i.e., that no non-zero bit is shifted out (or into the sign bit, for the
-/// C standards that make this undefined), as cbmc's
-/// --signed-overflow-check does. Shifts of negative values and shifts by
-/// distances out of range are not overflows; these are subject to
-/// --undefined-shift-check.
-static void signed_shl_overflow_check(
-  const shl_exprt &expr,
-  const exprt::operandst &guards,
-  const namespacet &ns,
-  goto_programt &dest)
-{
-  const auto &op = expr.op();
-  const auto &op_type = to_signedbv_type(expr.type());
-  const auto op_width = op_type.get_width();
-  const auto &distance = expr.distance();
-  const auto &distance_type = distance.type();
-
-  const exprt neg_value_shift =
-    binary_relation_exprt(op, ID_lt, from_integer(0, op_type));
-
-  const exprt neg_dist_shift =
-    distance_type.id() == ID_unsignedbv
-      ? static_cast<exprt>(false_exprt())
-      : static_cast<exprt>(binary_relation_exprt(
-          distance, ID_lt, from_integer(0, distance_type)));
-
-  const exprt dist_too_large = binary_relation_exprt(
-    distance, ID_gt, from_integer(op_width, distance_type));
-
-  const exprt op_zero = equal_exprt(op, from_integer(0, op_type));
-
-  auto new_type = op_type;
-  new_type.set_width(op_width * 2);
-
-  const exprt op_ext_shifted =
-    shl_exprt(typecast_exprt(op, new_type), distance);
-
-  // 1 << 31 (for 32-bit int) is undefined in C99 and C11
-  const bool allow_shift_into_sign_bit =
-    config.ansi_c.c_standard != configt::ansi_ct::c_standardt::C99 &&
-    config.ansi_c.c_standard != configt::ansi_ct::c_standardt::C11;
-
-  const std::size_t number_of_top_bits =
-    allow_shift_into_sign_bit ? op_width : op_width + 1;
-
-  const exprt top_bits = extractbits_exprt(
-    op_ext_shifted,
-    new_type.get_width() - number_of_top_bits,
-    unsignedbv_typet(number_of_top_bits));
-
-  const exprt top_bits_zero =
-    equal_exprt(top_bits, from_integer(0, top_bits.type()));
-
-  auto source_location = expr.find_source_location();
-  source_location.set_property_class("overflow");
-  source_location.set_comment(
-    "arithmetic overflow on signed shl in " + expr2c(expr, ns));
-  dest.add(goto_programt::make_assertion(
-    guard(
-      guards,
-      disjunction(
-        {neg_value_shift,
-         neg_dist_shift,
-         dist_too_large,
-         op_zero,
-         top_bits_zero})),
-    source_location));
-}
-
-/// Adds the assertions that the shift \p expr is defined, as cbmc's
-/// --undefined-shift-check does.
-static void undefined_shift_checks(
-  const shift_exprt &expr,
-  const exprt::operandst &guards,
-  const namespacet &ns,
-  goto_programt &dest)
-{
-  auto add_property = [&](exprt condition, const std::string &comment)
+  for(const auto &property : properties)
   {
     auto source_location = expr.find_source_location();
-    source_location.set_property_class("undefined-shift");
-    source_location.set_comment(comment + " in " + expr2c(expr, ns));
+    source_location.set_property_class(property.property_class);
+    source_location.set_comment(
+      property.description + " in " + expr2c(expr, ns));
     dest.add(goto_programt::make_assertion(
-      guard(guards, std::move(condition)), source_location));
-  };
-
-  const auto &distance_type = expr.distance().type();
-
-  if(distance_type.id() == ID_signedbv)
-  {
-    add_property(
-      binary_relation_exprt(
-        expr.distance(), ID_ge, from_integer(0, distance_type)),
-      "shift distance is negative");
+      guard(guards, property.condition), source_location));
   }
+}
 
-  const auto &op_type = expr.op().type();
+/// Adds the assertions that the signed operation \p expr does not
+/// overflow, as cbmc's --signed-overflow-check does: +, -, *, / and unary
+/// minus, % (INT_MIN % -1), and <<. Pointer differences are not checked.
+/// \param f: the function that contains \p expr, whose mode decides when
+///   a signed left shift overflows
+/// \param expr: the checked expression
+/// \param guards: the conditions under which \p expr is evaluated
+/// \param ns: the namespace
+/// \param dest: the program to which the assertions are added
+static void signed_overflow_check(
+  const goto_functionst::function_mapt::value_type &f,
+  const exprt &expr,
+  const exprt::operandst &guards,
+  const namespacet &ns,
+  goto_programt &dest)
+{
+  if(expr.type().id() != ID_signedbv)
+    return;
 
-  if(op_type.id() == ID_unsignedbv || op_type.id() == ID_signedbv)
+  if(
+    expr.id() == ID_plus || expr.id() == ID_minus || expr.id() == ID_mult ||
+    expr.id() == ID_div || expr.id() == ID_shl ||
+    (expr.id() == ID_unary_minus &&
+     !to_unary_minus_expr(expr).op().is_constant()))
   {
-    add_property(
-      binary_relation_exprt(
-        expr.distance(),
-        ID_lt,
-        from_integer(to_bitvector_type(op_type).get_width(), distance_type)),
-      "shift distance too large");
-
-    if(op_type.id() == ID_signedbv && expr.id() == ID_shl)
-    {
-      add_property(
-        binary_relation_exprt(expr.op(), ID_ge, from_integer(0, op_type)),
-        "shift operand is negative");
-    }
+    // the mode decides when a signed left shift overflows
+    const irep_idt &mode = ns.lookup(f.first).mode;
+    add_properties(
+      integer_overflow_properties(expr, mode), expr, guards, ns, dest);
+  }
+  else if(expr.id() == ID_mod)
+  {
+    // not ID_floor_mod, whose result for INT_MIN and -1 is 0
+    add_properties(
+      mod_overflow_properties(to_mod_expr(expr)), expr, guards, ns, dest);
   }
 }
 
@@ -340,45 +249,9 @@ void c_safety_checks_rec(
       }
     }
   }
-  else if(
-    options.signed_overflow_check &&
-    (expr.id() == ID_plus || expr.id() == ID_minus || expr.id() == ID_mult) &&
-    expr.type().id() == ID_signedbv)
-  {
-    signed_overflow_checks(expr, guards, ns, dest);
-  }
-  else if(
-    options.signed_overflow_check && expr.id() == ID_unary_minus &&
-    expr.type().id() == ID_signedbv &&
-    !to_unary_minus_expr(expr).op().is_constant())
-  {
-    auto condition =
-      not_exprt(unary_minus_overflow_exprt(to_unary_minus_expr(expr).op()));
-    auto source_location = expr.source_location();
-    source_location.set_property_class("overflow");
-    source_location.set_comment(
-      "arithmetic overflow on signed unary minus in " + expr2c(expr, ns));
-    dest.add(
-      goto_programt::make_assertion(guard(guards, condition), source_location));
-  }
   else if(expr.id() == ID_div)
   {
     const auto &div_expr = to_div_expr(expr);
-
-    if(options.signed_overflow_check && expr.type().id() == ID_signedbv)
-    {
-      // undefined for INT_MIN/-1
-      auto condition = not_exprt(and_exprt(
-        equal_exprt(
-          div_expr.dividend(), to_signedbv_type(expr.type()).smallest_expr()),
-        equal_exprt(div_expr.divisor(), from_integer(-1, expr.type()))));
-      auto source_location = expr.source_location();
-      source_location.set_property_class("overflow");
-      source_location.set_comment(
-        "arithmetic overflow on signed division in " + expr2c(expr, ns));
-      dest.add(goto_programt::make_assertion(
-        guard(guards, condition), source_location));
-    }
 
     if(
       !options.div_by_zero_check || (div_expr.divisor().is_constant() &&
@@ -422,16 +295,21 @@ void c_safety_checks_rec(
   }
   else if(expr.id() == ID_shl || expr.id() == ID_ashr || expr.id() == ID_lshr)
   {
-    const auto &shift_expr = to_shift_expr(expr);
-
-    if(options.undefined_shift_check)
-      undefined_shift_checks(shift_expr, guards, ns, dest);
+    // undefined_shift_properties reports the shift of an operand that is
+    // not an integer, e.g., a vector, as undefined; cbmc lowers vector
+    // operations before checking them, cprover does not
+    const typet &op_type = to_shift_expr(expr).op().type();
 
     if(
-      options.signed_overflow_check && expr.id() == ID_shl &&
-      expr.type().id() == ID_signedbv)
+      options.undefined_shift_check &&
+      (op_type.id() == ID_signedbv || op_type.id() == ID_unsignedbv))
     {
-      signed_shl_overflow_check(to_shl_expr(expr), guards, ns, dest);
+      add_properties(
+        undefined_shift_properties(to_shift_expr(expr)),
+        expr,
+        guards,
+        ns,
+        dest);
     }
   }
   else if(expr.id() == ID_index && options.bounds_check)
@@ -452,6 +330,9 @@ void c_safety_checks_rec(
     dest.add(
       goto_programt::make_assertion(guard(guards, condition), source_location));
   }
+
+  if(options.signed_overflow_check)
+    signed_overflow_check(f, expr, guards, ns, dest);
 }
 
 void c_safety_checks(

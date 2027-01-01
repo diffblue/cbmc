@@ -29,7 +29,7 @@ struct c_safety_checks_optionst
   /// Assert that divisors are not zero
   bool div_by_zero_check = true;
 
-  /// Assert that signed +, -, *, /, <<, and unary minus do not overflow
+  /// Assert that signed +, -, *, /, %, <<, and unary minus do not overflow
   bool signed_overflow_check = true;
 
   /// Assert that shift distances are not negative and less than the width
