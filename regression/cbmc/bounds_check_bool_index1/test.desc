@@ -1,0 +1,13 @@
+CORE
+main.c
+--bounds-check
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.array_bounds\.\d+\] line 6 array 'arr' lower bound in arr\[.*i\]: SUCCESS$
+^\[main\.array_bounds\.\d+\] line 6 array 'arr' upper bound in arr\[.*i\]: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+__CPROVER_bool has no byte size, so the bounds checks compare the index with the
+array size. They used to abort in from_integer.

@@ -1,0 +1,11 @@
+CORE smt-backend broken-cprover-smt-backend no-new-smt
+main.c
+--bounds-check --smt2
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+--
+Bounds checks of an array with a mathematical element type succeed for an index
+that is in bounds. The flattening back-end ignores relations over mathematical
+integers, so this test uses an SMT back-end.

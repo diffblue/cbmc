@@ -232,9 +232,6 @@ exprt boolbvt::bv_get_rec(const exprt &expr, const bvt &bv, std::size_t offset)
   switch(bvtype)
   {
   case bvtypet::IS_UNKNOWN:
-    PRECONDITION(
-      type.id() == ID_string || type.id() == ID_empty ||
-      type.id() == ID_enumeration);
     if(type.id()==ID_string)
     {
       mp_integer int_value=binary2integer(value, false);
@@ -260,7 +257,16 @@ exprt boolbvt::bv_get_rec(const exprt &expr, const bvt &bv, std::size_t offset)
         return constant_exprt{
           elements[numeric_cast_v<std::size_t>(int_value)].id(), type};
     }
-    break;
+    else
+    {
+      // boolbv_widtht gives mathematical types only a dummy width, so their
+      // values cannot be reconstructed: return an unknown value, as for array
+      // elements whose value we cannot determine
+      PRECONDITION(
+        type.id() == ID_integer || type.id() == ID_natural ||
+        type.id() == ID_rational || type.id() == ID_real);
+      return exprt{ID_unknown, type};
+    }
 
   case bvtypet::IS_RANGE:
   {

@@ -1,0 +1,13 @@
+CORE
+upper.c
+--bounds-check
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.array_bounds\.\d+\] line 6 array 'arr' lower bound in arr\[.*i\]: SUCCESS$
+^\[main\.array_bounds\.\d+\] line 6 array 'arr' upper bound in arr\[.*i\]: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+An index past the end of an array of __CPROVER_bool violates the upper-bound
+check only.
