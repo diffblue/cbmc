@@ -1,0 +1,14 @@
+CORE z3 no-new-smt broken-cprover-smt-backend
+array-of-structs.c
+--yices --external-smt2-solver z3
+^\[main.assertion.1\] line 17 nested: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^Invariant check failed
+^SMT2 solver returned error
+--
+The third reproducer of #9370: unflattening the arrays in the structs of an
+array failed the precondition that the back-end uses (as const ...) or
+(lambda ...). The tags are set for the same reasons as in solve.desc.
