@@ -38,8 +38,11 @@ static void replace_string_constants_rec(exprt &expr)
 }
 
 /// Given an expression \p expr, produce a string representation that is
-/// printable in XML 1.0. Produces an empty string if no valid XML 1.0 string
-/// representing \p expr can be generated.
+/// printable in XML 1.0 where possible: if the text of \p expr is not, try the
+/// text with string constants replaced by arrays. If neither is printable,
+/// return the text of \p expr, in which xmlt::escape then writes the
+/// characters that XML 1.0 cannot contain (such as those of an identifier
+/// that is not well-formed UTF-8) as escape sequences.
 static std::string
 get_printable_xml(const namespacet &ns, const irep_idt &id, const exprt &expr)
 {
@@ -49,11 +52,10 @@ get_printable_xml(const namespacet &ns, const irep_idt &id, const exprt &expr)
   {
     exprt new_expr = expr;
     replace_string_constants_rec(new_expr);
-    result = from_expr_ascii(ns, id, new_expr);
+    const std::string array_result = from_expr_ascii(ns, id, new_expr);
 
-    // give up
-    if(!xmlt::is_printable_xml(result))
-      return {};
+    if(xmlt::is_printable_xml(array_result))
+      return array_result;
   }
 
   return result;
