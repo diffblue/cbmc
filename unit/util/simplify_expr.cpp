@@ -211,6 +211,45 @@ TEST_CASE("Simplify extractbits", "[core][util]")
   REQUIRE(eb == from_integer(0xbe, unsignedbv_typet(8)));
 }
 
+TEST_CASE("Simplify an element of a compound literal", "[core][util]")
+{
+  const namespacet &ns = empty_namespace;
+  const signedbv_typet int_type{32};
+  const unsignedbv_typet index_type{64};
+  const symbol_exprt x{"x", int_type};
+
+  const array_typet array_type{int_type, from_integer(2, index_type)};
+  exprt array_literal{ID_compound_literal, array_type};
+  array_literal.add_to_operands(
+    array_exprt{{from_integer(1, int_type), x}, array_type});
+
+  // an element is its initializer, whether or not that is a constant
+  REQUIRE(
+    simplify_expr(
+      index_exprt{array_literal, from_integer(0, index_type)}, ns) ==
+    from_integer(1, int_type));
+  REQUIRE(
+    simplify_expr(
+      index_exprt{array_literal, from_integer(1, index_type)}, ns) == x);
+
+  // a vector, as a cast of a compound literal is simplified to
+  const vector_typet vector_type{
+    index_type, int_type, from_integer(2, index_type)};
+  exprt vector_literal{ID_compound_literal, vector_type};
+  vector_literal.add_to_operands(vector_exprt{
+    {from_integer(-1, int_type), from_integer(2, int_type)}, vector_type});
+  REQUIRE(
+    simplify_expr(
+      index_exprt{vector_literal, from_integer(1, index_type)}, ns) ==
+    from_integer(2, int_type));
+
+  // an index out of bounds or not a constant
+  const index_exprt out_of_bounds{array_literal, from_integer(2, index_type)};
+  REQUIRE(simplify_expr(out_of_bounds, ns) == out_of_bounds);
+  const index_exprt unknown{array_literal, symbol_exprt{"i", index_type}};
+  REQUIRE(simplify_expr(unknown, ns) == unknown);
+}
+
 TEST_CASE("Simplify shift", "[core][util]")
 {
   const namespacet &ns = empty_namespace;
