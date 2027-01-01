@@ -1,0 +1,14 @@
+CORE no-new-smt
+bit_field_sub_byte_pointer.c
+--little-endian
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Byte-update lowering used to place a value that does not fill its last byte in
+the most significant bits of that byte, so that the bit-fields and the value of
+the union were wrong with the SMT2 back-ends. The expected values are those of
+GCC and Clang for bit-fields. The incremental SMT2 back-end does not yet
+support the typecast of the union to a bit-vector.
