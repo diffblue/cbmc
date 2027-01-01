@@ -1,0 +1,12 @@
+CORE
+bitint.c
+--c23
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The real type of _Complex _BitInt(8) was double, and that of
+_Complex unsigned _BitInt(12) was not type checked ("type has no size").
+Clang 18 gives sizes 2 and 4.

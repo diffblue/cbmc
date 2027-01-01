@@ -1,0 +1,12 @@
+CORE
+cprover-types.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+_Complex with __CPROVER_bitvector, __CPROVER_floatbv or __CPROVER_fixedbv
+has the real type these specify. The real type was double, or, with
+unsigned, a type that was not type checked ("type has no size").

@@ -1,0 +1,12 @@
+CORE
+invalid-specifiers.c
+-DLONG_LONG_LONG
+^file .*invalid-specifiers.c line \d+: illegal type modifier for integer type$
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+GCC and Clang reject long long long, also with _Complex, which made it
+_Complex double.
