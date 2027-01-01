@@ -1,0 +1,13 @@
+CORE
+conversions.c
+se
+^Starting interpreter$
+^\d+- Program End\.$
+^EXIT=0$
+^SIGNAL=0$
+--
+^assertion failed at \d+$
+^!! failed to evaluate expression
+--
+Conversions to integer, _Bool, bit-field and enum types yield the
+representation of the target type; an unsigned bit-field wraps around.

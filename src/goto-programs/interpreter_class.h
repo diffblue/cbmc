@@ -295,7 +295,24 @@ protected:
     const mp_integer &cell_offset,
     bytest &result);
 
-  mp_vectort evaluate(const exprt &);
+  /// Evaluate an expression. A value of a signedbv, unsignedbv, bv, c_bool,
+  /// c_enum, c_enum_tag or c_bit_field type is returned as the number that
+  /// its bit pattern denotes: the two's complement value if the type (or the
+  /// underlying type of an enum or bit-field type) is signed, the unsigned
+  /// value otherwise.
+  /// \param expr: expression to evaluate
+  /// \return the value of \p expr, or an empty vector if it cannot be
+  ///   evaluated
+  mp_vectort evaluate(const exprt &expr);
+
+  /// Evaluate an expression as evaluate() does, except that a value of one of
+  /// the bit-vector types listed there may be any number that is congruent to
+  /// its bit pattern modulo 2 to the power of the width of the type. Only
+  /// evaluate() calls this; it evaluates operands with evaluate().
+  /// \param expr: expression to evaluate
+  /// \return the value of \p expr, or an empty vector if it cannot be
+  ///   evaluated
+  mp_vectort evaluate_unnormalized(const exprt &expr);
 
   mp_integer evaluate_address(const exprt &expr, bool fail_quietly=false);
 

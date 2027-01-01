@@ -306,29 +306,143 @@ bool interpretert::memory_offset_to_byte_offset(
   }
 }
 
-/// Convert the result of a shift or rotation to the representation that the
-/// interpreter uses for values of the result type.
-///
-/// The functions of util/mp_arith.h return a bit pattern either as an
-/// unsigned number or as a two's complement number, depending on the
-/// function and not on the type of the operand.
-/// \param value: the result bit pattern, given as an unsigned or as a two's
-///   complement number
-/// \param type: the type of the shift or rotation expression
-/// \return the two's complement value of the pattern if \p type is a signed
-///   bit-vector type, and its unsigned value otherwise
-static mp_integer
-shift_result_to_representation(const mp_integer &value, const typet &type)
+/// How the interpreter represents the values of a bit-vector type: as the
+/// number that the bit pattern of the value denotes.
+struct bitvector_representationt
 {
-  const std::size_t width = to_bitvector_type(type).get_width();
-  return bvrep2integer(
-    integer2bvrep(value, width), width, type.id() == ID_signedbv);
+  /// the width of the bit pattern
+  std::size_t width;
+  /// whether the pattern is read as a two's complement number rather than as
+  /// an unsigned number
+  bool is_signed;
+};
+
+/// Determine how the interpreter represents the values of a type. This
+/// agrees with what numeric_cast yields for constants of the type.
+/// \param type: any type
+/// \param ns: namespace to look up enum tags in
+/// \return the representation if \p type is a signedbv, unsignedbv, bv,
+///   c_bool, c_enum, c_enum_tag or c_bit_field type (enum and bit-field
+///   types are signed if their underlying type is), and an empty optional
+///   for all other types, such as bool, pointer and floating-point types
+static std::optional<bitvector_representationt>
+bitvector_representation(const typet &type, const namespacet &ns)
+{
+  if(type.id() == ID_signedbv)
+    return bitvector_representationt{to_signedbv_type(type).get_width(), true};
+  else if(
+    type.id() == ID_unsignedbv || type.id() == ID_bv || type.id() == ID_c_bool)
+  {
+    return bitvector_representationt{
+      to_bitvector_type(type).get_width(), false};
+  }
+  else if(type.id() == ID_c_enum)
+    return bitvector_representation(to_c_enum_type(type).underlying_type(), ns);
+  else if(type.id() == ID_c_enum_tag)
+    return bitvector_representation(
+      ns.follow_tag(to_c_enum_tag_type(type)).underlying_type(), ns);
+  else if(type.id() == ID_c_bit_field)
+  {
+    const auto &bit_field_type = to_c_bit_field_type(type);
+    const auto underlying =
+      bitvector_representation(bit_field_type.underlying_type(), ns);
+    if(!underlying.has_value())
+      return {};
+    return bitvector_representationt{
+      bit_field_type.get_width(), underlying->is_signed};
+  }
+  else
+    return {};
 }
 
-/// Evaluate an expression
-/// \param expr: expression to evaluate
-/// \return vector in which the result of the evaluation is stored
+/// Read a number as a bit pattern and return the number that the pattern
+/// denotes in a given representation.
+/// \param value: any number
+/// \param representation: width and signedness of the result
+/// \return the number in
+///   [-2^(width - 1), 2^(width - 1)) if the representation is signed, or in
+///   [0, 2^width) otherwise, that is congruent to \p value modulo 2^width;
+///   0 if the width is 0
+static mp_integer to_representation(
+  const mp_integer &value,
+  const bitvector_representationt &representation)
+{
+  const mp_integer modulus = power(2, representation.width);
+  mp_integer result = value % modulus;
+  if(result.is_negative())
+    result += modulus;
+  if(
+    representation.is_signed && representation.width != 0 &&
+    result >= modulus / 2)
+  {
+    result -= modulus;
+  }
+  return result;
+}
+
+/// Read a number as a bit pattern and return the pattern as an unsigned
+/// number, which is what the bitwise operations and the shifts of
+/// util/mp_arith.h expect.
+/// \param value: any number
+/// \param width: the width of the bit pattern
+/// \return the number in [0, 2^\p width) that is congruent to \p value modulo
+///   2^\p width
+static mp_integer
+to_unsigned_pattern(const mp_integer &value, std::size_t width)
+{
+  return to_representation(value, bitvector_representationt{width, false});
+}
+
+/// Determine the width in which a bitwise operation on values of a type is
+/// computed.
+/// \param type: the type of the bitwise operation
+/// \param ns: namespace to look up enum tags in
+/// \return the width of the representation of \p type, 1 for bool, and an
+///   empty optional for other types
+static std::optional<std::size_t>
+bitwise_width(const typet &type, const namespacet &ns)
+{
+  if(type.id() == ID_bool)
+    return 1;
+  else if(const auto representation = bitvector_representation(type, ns))
+    return representation->width;
+  else
+    return {};
+}
+
+/// Read a shift distance as the non-negative number that util/mp_arith.h
+/// expects. A distance is read as an unsigned bit pattern whatever its type,
+/// so that a negative distance, whose result is not defined, does not violate
+/// a precondition.
+/// \param value: the value of the distance operand
+/// \param type: the type of the distance operand
+/// \param ns: namespace to look up enum tags in
+/// \return the unsigned value of the bit pattern of \p value if \p type has a
+///   bit-vector representation, and \p value otherwise
+static mp_integer
+shift_distance(const mp_integer &value, const typet &type, const namespacet &ns)
+{
+  if(const auto representation = bitvector_representation(type, ns))
+    return to_unsigned_pattern(value, representation->width);
+  return value;
+}
+
 interpretert::mp_vectort interpretert::evaluate(const exprt &expr)
+{
+  mp_vectort result = evaluate_unnormalized(expr);
+
+  if(result.size() == 1)
+  {
+    if(const auto representation = bitvector_representation(expr.type(), ns))
+    {
+      result.front() = to_representation(result.front(), *representation);
+    }
+  }
+
+  return result;
+}
+
+interpretert::mp_vectort interpretert::evaluate_unnormalized(const exprt &expr)
 {
   if(expr.is_constant())
   {
@@ -485,55 +599,67 @@ interpretert::mp_vectort interpretert::evaluate(const exprt &expr)
     if(expr.operands().size()<2)
       throw id2string(expr.id())+" expects at least two operands";
 
-    mp_integer final=0;
-    for(const auto &op : expr.operands())
+    // The operands are read as unsigned bit patterns of the width of the
+    // result, as the functions of util/mp_arith.h require.
+    const auto width = bitwise_width(expr.type(), ns);
+    if(width.has_value())
     {
-      mp_vectort tmp = evaluate(op);
-      if(tmp.size()==1)
-        final=bitwise_or(final, tmp.front());
+      mp_integer final = 0;
+      for(const auto &op : expr.operands())
+      {
+        mp_vectort tmp = evaluate(op);
+        if(tmp.size() == 1)
+          final = bitwise_or(final, to_unsigned_pattern(tmp.front(), *width));
+      }
+      return {final};
     }
-    return {final};
   }
   else if(expr.id()==ID_bitand)
   {
     if(expr.operands().size()<2)
       throw id2string(expr.id())+" expects at least two operands";
 
-    mp_integer final=-1;
-    for(const auto &op : expr.operands())
+    const auto width = bitwise_width(expr.type(), ns);
+    if(width.has_value())
     {
-      mp_vectort tmp = evaluate(op);
-      if(tmp.size()==1)
-        final=bitwise_and(final, tmp.front());
+      // all bits set
+      mp_integer final = power(2, *width) - 1;
+      for(const auto &op : expr.operands())
+      {
+        mp_vectort tmp = evaluate(op);
+        if(tmp.size() == 1)
+          final = bitwise_and(final, to_unsigned_pattern(tmp.front(), *width));
+      }
+      return {final};
     }
-
-    return {final};
   }
   else if(expr.id()==ID_bitxor)
   {
     if(expr.operands().size()<2)
       throw id2string(expr.id())+" expects at least two operands";
 
-    mp_integer final=0;
-    for(const auto &op : expr.operands())
+    const auto width = bitwise_width(expr.type(), ns);
+    if(width.has_value())
     {
-      mp_vectort tmp = evaluate(op);
-      if(tmp.size()==1)
-        final=bitwise_xor(final, tmp.front());
+      mp_integer final = 0;
+      for(const auto &op : expr.operands())
+      {
+        mp_vectort tmp = evaluate(op);
+        if(tmp.size() == 1)
+          final = bitwise_xor(final, to_unsigned_pattern(tmp.front(), *width));
+      }
+      return {final};
     }
-
-    return {final};
   }
   else if(expr.id()==ID_bitnot)
   {
     mp_vectort tmp = evaluate(to_bitnot_expr(expr).op());
-    if(tmp.size()==1)
+    const auto width = bitwise_width(expr.type(), ns);
+    if(tmp.size() == 1 && width.has_value())
     {
-      const auto width =
-        to_bitvector_type(to_bitnot_expr(expr).op().type()).get_width();
-      const mp_integer mask = power(2, width) - 1;
+      const mp_integer mask = power(2, *width) - 1;
 
-      return {bitwise_xor(tmp.front(), mask)};
+      return {bitwise_xor(to_unsigned_pattern(tmp.front(), *width), mask)};
     }
   }
   else if(expr.id()==ID_shl)
@@ -544,9 +670,9 @@ interpretert::mp_vectort interpretert::evaluate(const exprt &expr)
     {
       mp_integer final = arith_left_shift(
         tmp0.front(),
-        tmp1.front(),
+        shift_distance(tmp1.front(), to_shl_expr(expr).op1().type(), ns),
         to_bitvector_type(to_shl_expr(expr).op0().type()).get_width());
-      return {shift_result_to_representation(final, expr.type())};
+      return {final};
     }
   }
   else if(expr.id() == ID_shr || expr.id() == ID_lshr)
@@ -557,9 +683,9 @@ interpretert::mp_vectort interpretert::evaluate(const exprt &expr)
     {
       mp_integer final = logic_right_shift(
         tmp0.front(),
-        tmp1.front(),
+        shift_distance(tmp1.front(), to_shift_expr(expr).op1().type(), ns),
         to_bitvector_type(to_shift_expr(expr).op0().type()).get_width());
-      return {shift_result_to_representation(final, expr.type())};
+      return {final};
     }
   }
   else if(expr.id()==ID_ashr)
@@ -570,9 +696,9 @@ interpretert::mp_vectort interpretert::evaluate(const exprt &expr)
     {
       mp_integer final = arith_right_shift(
         tmp0.front(),
-        tmp1.front(),
+        shift_distance(tmp1.front(), to_shift_expr(expr).op1().type(), ns),
         to_bitvector_type(to_shift_expr(expr).op0().type()).get_width());
-      return {shift_result_to_representation(final, expr.type())};
+      return {final};
     }
   }
   else if(expr.id()==ID_ror)
@@ -583,9 +709,9 @@ interpretert::mp_vectort interpretert::evaluate(const exprt &expr)
     {
       mp_integer final = rotate_right(
         tmp0.front(),
-        tmp1.front(),
+        shift_distance(tmp1.front(), to_binary_expr(expr).op1().type(), ns),
         to_bitvector_type(to_binary_expr(expr).op0().type()).get_width());
-      return {shift_result_to_representation(final, expr.type())};
+      return {final};
     }
   }
   else if(expr.id()==ID_rol)
@@ -596,9 +722,9 @@ interpretert::mp_vectort interpretert::evaluate(const exprt &expr)
     {
       mp_integer final = rotate_left(
         tmp0.front(),
-        tmp1.front(),
+        shift_distance(tmp1.front(), to_binary_expr(expr).op1().type(), ns),
         to_bitvector_type(to_binary_expr(expr).op0().type()).get_width());
-      return {shift_result_to_representation(final, expr.type())};
+      return {final};
     }
   }
   else if(expr.id()==ID_equal ||
@@ -916,20 +1042,14 @@ interpretert::mp_vectort interpretert::evaluate(const exprt &expr)
       {
         return {value};
       }
-      else if(expr.type().id()==ID_signedbv)
-      {
-        const auto width = to_signedbv_type(expr.type()).get_width();
-        const auto s = integer2bvrep(value, width);
-        return {bvrep2integer(s, width, true)};
-      }
-      else if(expr.type().id()==ID_unsignedbv)
-      {
-        const auto width = to_unsignedbv_type(expr.type()).get_width();
-        const auto s = integer2bvrep(value, width);
-        return {bvrep2integer(s, width, false)};
-      }
       else if(expr.is_boolean() || expr.type().id() == ID_c_bool)
         return {value != 0};
+      else if(bitvector_representation(expr.type(), ns).has_value())
+      {
+        // evaluate() brings the value into the representation of the target
+        // type, which implements the conversion between integer types
+        return {value};
+      }
     }
   }
   else if(expr.id()==ID_array)
