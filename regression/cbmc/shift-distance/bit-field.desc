@@ -1,0 +1,28 @@
+CORE
+bit-field.json_symtab
+--no-standard-checks
+^EXIT=0$
+^SIGNAL=0$
+^\[__CPROVER__start\.1\] line \d+ shl by a constant 3-bit unsigned bit-field: SUCCESS$
+^\[__CPROVER__start\.2\] line \d+ shl by a 3-bit unsigned bit-field: SUCCESS$
+^\[__CPROVER__start\.3\] line \d+ lshr by a constant 3-bit signed bit-field: SUCCESS$
+^\[__CPROVER__start\.4\] line \d+ lshr by a 3-bit signed bit-field: SUCCESS$
+^\[__CPROVER__start\.5\] line \d+ shl by another 3-bit signed bit-field: SUCCESS$
+^\[__CPROVER__start\.6\] line \d+ shl by a constant 12-bit unsigned bit-field: SUCCESS$
+^\[__CPROVER__start\.7\] line \d+ lshr by a 12-bit unsigned bit-field: SUCCESS$
+^\[__CPROVER__start\.8\] line \d+ ashr by a 12-bit signed bit-field: SUCCESS$
+^\[__CPROVER__start\.9\] line \d+ lshr by a 1-bit _Bool bit-field: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Shifts by distances of type c_bit_field, of underlying type unsigned int,
+signed int and _Bool, narrower and wider than the 8-bit operand needs. Each
+result is compared with the shift by the distance that shift_exprt defines, as
+an unsigned int constant. The distances are constant, or one of two constants
+chosen by a non-deterministic Boolean, so that they are not constant. A
+bit-field distance is read as the unsigned number of the bits of its width,
+also if it is signed: the 3-bit signed bit-field -1 is 7, so lshr by it keeps
+the top bit, while reading it as a negative number would shift out every bit.
+C cannot express these, as the C front end converts a bit-field to an integer
+type before it uses it as a distance.

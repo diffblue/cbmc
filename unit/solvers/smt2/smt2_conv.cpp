@@ -352,6 +352,19 @@ TEST_CASE("smt2_convt shift distance width handling", "[core][solvers][smt2]")
       get_assert(equal_exprt{shl_exprt{x8, sd16}, y8}) ==
       "(assert (= ((_ extract 7 0) (bvshl ((_ zero_extend 8) x) sd16)) y))");
   }
+
+  SECTION("a bit-field distance is read as an unsigned number of its width")
+  {
+    const symbol_exprt bf3{"bf3", c_bit_field_typet{signedbv_typet{32}, 3}};
+    const symbol_exprt bf12{
+      "bf12", c_bit_field_typet{unsignedbv_typet{32}, 12}};
+    REQUIRE(
+      get_assert(equal_exprt{ashr_exprt{x8, bf3}, y8}) ==
+      "(assert (= (bvashr x ((_ zero_extend 5) bf3)) y))");
+    REQUIRE(
+      get_assert(equal_exprt{lshr_exprt{x8, bf12}, y8}) ==
+      "(assert (= ((_ extract 7 0) (bvlshr ((_ zero_extend 4) x) bf12)) y))");
+  }
 }
 
 TEST_CASE("smt2_convt shift by a constant distance", "[core][solvers][smt2]")
@@ -422,6 +435,21 @@ TEST_CASE("smt2_convt shift by a constant distance", "[core][solvers][smt2]")
       get_assert(equal_exprt{
         shl_exprt{x8, from_integer(-256, signedbv_typet{16})}, y8}) ==
       "(assert (= (bvshl x (_ bv8 8)) y))");
+  }
+
+  SECTION("bit-field distances")
+  {
+    // -1 as a 3-bit pattern is 7, also for a signed bit-field
+    REQUIRE(
+      get_assert(equal_exprt{
+        shl_exprt{
+          x8, from_integer(-1, c_bit_field_typet{signedbv_typet{32}, 3})},
+        y8}) == "(assert (= (bvshl x (_ bv7 8)) y))");
+    REQUIRE(
+      get_assert(equal_exprt{
+        lshr_exprt{
+          x8, from_integer(9, c_bit_field_typet{unsignedbv_typet{32}, 12})},
+        y8}) == "(assert (= (bvlshr x (_ bv8 8)) y))");
   }
 }
 
@@ -526,6 +554,20 @@ TEST_CASE("smt2_convt rotate by a constant distance", "[core][solvers][smt2]")
         equal_exprt{shift_exprt{x8, ID_rol, from_integer(-1, integer)}, y8}) ==
       "(assert (= ((_ rotate_left 7) x) y))");
   }
+
+  SECTION("bit-field distances")
+  {
+    // -1 as a 3-bit pattern is 7, which is 2 modulo 5, while -1 is 4 modulo 5
+    const symbol_exprt x5{"x", unsignedbv_typet{5}};
+    const symbol_exprt y5{"y", unsignedbv_typet{5}};
+    REQUIRE(
+      get_assert(equal_exprt{
+        shift_exprt{
+          x5,
+          ID_ror,
+          from_integer(-1, c_bit_field_typet{signedbv_typet{32}, 3})},
+        y5}) == "(assert (= ((_ rotate_right 2) x) y))");
+  }
 }
 
 TEST_CASE("smt2_convt::constant_rotate_distance", "[core][solvers][smt2]")
@@ -597,6 +639,24 @@ TEST_CASE("smt2_convt unsupported shifts", "[core][solvers][smt2]")
         equal_exprt{shl_exprt{x8, symbol_exprt{"d", real_typet{}}}, x8}),
       invariant_failedt,
       invariant_failure_containing("unsupported distance type for shl: real"));
+  }
+
+  SECTION("a distance of type bv, which has no numeric interpretation")
+  {
+    const bv_typet bv8{8};
+    const constant_exprt one{integer2bvrep(1, 8), bv8};
+    REQUIRE_THROWS_MATCHES(
+      get_assert(equal_exprt{shl_exprt{x8, symbol_exprt{"d", bv8}}, x8}),
+      invariant_failedt,
+      invariant_failure_containing("unsupported distance type for shl: bv"));
+    REQUIRE_THROWS_MATCHES(
+      get_assert(equal_exprt{lshr_exprt{x8, one}, x8}),
+      invariant_failedt,
+      invariant_failure_containing("unsupported distance type for lshr: bv"));
+    REQUIRE_THROWS_MATCHES(
+      get_assert(equal_exprt{shift_exprt{x8, ID_rol, one}, x8}),
+      invariant_failedt,
+      invariant_failure_containing("unsupported distance type for rol: bv"));
   }
 }
 
