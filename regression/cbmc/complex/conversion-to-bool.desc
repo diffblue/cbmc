@@ -1,0 +1,14 @@
+KNOWNBUG
+conversion-to-bool.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The conversion of a complex value to _Bool is 0 only if both parts are
+zero: C23 6.3.1.7p2 discards the imaginary part only for conversions to real
+types other than bool, and 6.3.1.2p1 then applies.
+Fails on develop: remove_complex lowers the conversion to one of the real
+part, so _Bool b = 1i is 0.

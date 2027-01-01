@@ -1,0 +1,13 @@
+KNOWNBUG
+conjugate.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+GCC and Clang compute the complex conjugate for ~ applied to a complex value
+(a GNU extension).
+Fails on develop: remove_complex does not lower ID_bitnot, so the bits of
+both parts are negated: ~(7 + 5i) is -8 - 6i for _Complex int.
