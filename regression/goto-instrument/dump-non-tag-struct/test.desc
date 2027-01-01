@@ -1,6 +1,7 @@
 CORE
 main.c
---dump-c
+--add-library --dump-c
+^\s*_Bool overflow_45_42;$
 VERIFICATION SUCCESSFUL
 ^EXIT=0$
 ^SIGNAL=0$
@@ -11,3 +12,7 @@ irep
 --
 This test must pass compiling the output generated using dump-c, which implies
 that dump-c succeeded and that all struct declarations are present.
+goto-instrument adds the model of calloc, in which the temporary that holds the
+result of __builtin_mul_overflow has a struct type without a tag. Dump-C
+declares this type, although the model of calloc itself is not part of the
+output.
