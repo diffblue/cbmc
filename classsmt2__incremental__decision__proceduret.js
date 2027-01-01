@@ -22,6 +22,9 @@ var classsmt2__incremental__decision__proceduret =
     [ "initialize_array_elements", "classsmt2__incremental__decision__proceduret.html#a0f2e8638bbf9cce2a4d1a22963ec0b38", null ],
     [ "initialize_array_elements", "classsmt2__incremental__decision__proceduret.html#a85d4e816d794df3ddedb93a489ca17da", null ],
     [ "lower", "classsmt2__incremental__decision__proceduret.html#a1ff609bb217d8a3d1f0c6f98b2ff3902", null ],
+    [ "lower_after_floatbv", "classsmt2__incremental__decision__proceduret.html#abb335315f1df4516f97585db38bb981f", null ],
+    [ "lower_floatbv", "classsmt2__incremental__decision__proceduret.html#ac2c50a24b9957def26316b083b9ca164", null ],
+    [ "make_shared_identifier", "classsmt2__incremental__decision__proceduret.html#a930bcde3636d411334bf7003bfe2dc57", null ],
     [ "pop", "classsmt2__incremental__decision__proceduret.html#a860c271771929a61d93a59e77792b017", null ],
     [ "print_assignment", "classsmt2__incremental__decision__proceduret.html#a632c5481e95879e402064297f1b822a9", null ],
     [ "push", "classsmt2__incremental__decision__proceduret.html#a6517780755a4e6728529e47097ff7002", null ],
@@ -36,6 +39,7 @@ var classsmt2__incremental__decision__proceduret =
     [ "index_sequence", "classsmt2__incremental__decision__proceduret.html#ae90214dd8c0ab390a10e65d4863fbbc2", null ],
     [ "is_dynamic_object_function", "classsmt2__incremental__decision__proceduret.html#a520ba106c8342662e8cf1b6292fc15da", null ],
     [ "log", "classsmt2__incremental__decision__proceduret.html#a7ea67b5574d4649824cc4c6520965093", null ],
+    [ "lowered_floatbv_cache", "classsmt2__incremental__decision__proceduret.html#a3550f9a14cf578a965db5323001fbb45", null ],
     [ "ns", "classsmt2__incremental__decision__proceduret.html#ad3825ed42511b1ac9b81dd1d71ac8232", null ],
     [ "number_of_solver_calls", "classsmt2__incremental__decision__proceduret.html#a0abbfef79f4d328af26453bae95fb5b0", null ],
     [ "object_map", "classsmt2__incremental__decision__proceduret.html#aaf66dddd4bdb0cd0030e3c492ffa0971", null ],
@@ -43,6 +47,8 @@ var classsmt2__incremental__decision__proceduret =
     [ "object_size_function", "classsmt2__incremental__decision__proceduret.html#a0a7ced200b6651c50937f94ee69932c7", null ],
     [ "padding_sequence", "classsmt2__incremental__decision__proceduret.html#a76bdc86cef3112d5d49a9d4d917f0b39", null ],
     [ "pointer_sizes_map", "classsmt2__incremental__decision__proceduret.html#ad4c88502d7c8dc813d3502e93be35668", null ],
+    [ "shared_definitions", "classsmt2__incremental__decision__proceduret.html#ae989d803895f566439536b816305fd74", null ],
+    [ "shared_sequence", "classsmt2__incremental__decision__proceduret.html#af8826cef1346edcae6bda8ac05eaca5b", null ],
     [ "solver_process", "classsmt2__incremental__decision__proceduret.html#adf62a75468812bf3b9bcf852d7946a25", null ],
     [ "struct_encoding", "classsmt2__incremental__decision__proceduret.html#a24fcd617b07c36ea2598f3685c99aab8", null ]
 ];

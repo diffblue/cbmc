@@ -1,5 +1,12 @@
 var NAVTREEINDEX146 =
 {
+"structleft__and__right__valuest.html#a7930786fe9f749401cc1ba6881b0edc2":[5,0,773,3],
+"structleft__and__right__valuest.html#a83958e95e17f70be35ed469a600fc61b":[5,0,773,2],
+"structleft__and__right__valuest.html#ad801c47fe683bce458d9374d0344b63b":[5,0,773,1],
+"structleft__and__right__valuest.html#af46efc8c03e7a8d2dcd3cbdc5dc44891":[5,0,773,4],
+"structletifyt_1_1let__count__idt.html":[5,0,777,0],
+"structletifyt_1_1let__count__idt.html#a198eca9531168514f325163b29ba0a69":[5,0,777,0,0],
+"structletifyt_1_1let__count__idt.html#a31881e72eb271e87ddda5f45b1c78b51":[5,0,777,0,2],
 "structletifyt_1_1let__count__idt.html#ae4c88b7ba787376ac3f40463011ac776":[5,0,777,0,1],
 "structlevenshtein__automatont.html":[5,0,778],
 "structlevenshtein__automatont.html#a19cb215ec66054c2d8ab216d379e7bd1":[5,0,778,1],
@@ -242,12 +249,5 @@ var NAVTREEINDEX146 =
 "structpointer__arithmetict.html#ab1c956b6a3f36713be258d22d9677bb4":[5,0,937,3],
 "structpointer__arithmetict.html#ae4df252f43f43855a258dc1a3456af84":[5,0,937,4],
 "structpointer__arithmetict.html#af26f37bf622b05608b742f0241c078f8":[5,0,937,0],
-"structpointer__logict_1_1pointert.html":[5,0,940,0],
-"structpointer__logict_1_1pointert.html#a65e4b501b996dca9a18c0de6109815a5":[5,0,940,0,0],
-"structpointer__logict_1_1pointert.html#a802756de9029537b2be91ee1e65a918f":[5,0,940,0,1],
-"structpointer__logict_1_1pointert.html#a9c79f5ad93938727ad10908b380cbed7":[5,0,940,0,2],
-"structpolynomial__acceleratort_1_1polynomial__array__assignment.html":[5,0,945,0],
-"structpolynomial__acceleratort_1_1polynomial__array__assignment.html#a34a61562bc3324952b4b82d002557ee9":[5,0,945,0,0],
-"structpolynomial__acceleratort_1_1polynomial__array__assignment.html#a66b5202f49880a1b5afb6406e39d043f":[5,0,945,0,1],
-"structpolynomial__acceleratort_1_1polynomial__array__assignment.html#af37782e8ecff2198c9bc3e81c6b83693":[5,0,945,0,2]
+"structpointer__logict_1_1pointert.html":[5,0,940,0]
 };

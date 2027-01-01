@@ -110,7 +110,7 @@ $(function(){initNavTree('classsmt2__incremental__decision__proceduret.html','',
 <div id="dynsection-1-summary" class="dynsummary" style="display:block;">
 </div>
 <div id="dynsection-1-content" class="dyncontent" style="display:none;">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classsmt2__incremental__decision__proceduret__coll__graph.svg" width="3375" height="1450"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classsmt2__incremental__decision__proceduret__coll__graph.svg" width="3372" height="1698"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
@@ -182,10 +182,19 @@ Protected Member Functions</h2></td></tr>
 <tr class="memdesc:acde08cb3d8518d527db4667019452710"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sends the solver the definitions of the object sizes and dynamic memory statuses.  <br /></td></tr>
 <tr class="memitem:a1ff609bb217d8a3d1f0c6f98b2ff3902" id="r_a1ff609bb217d8a3d1f0c6f98b2ff3902"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classexprt.html">exprt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1ff609bb217d8a3d1f0c6f98b2ff3902">lower</a> (<a class="el" href="classexprt.html">exprt</a> expression) const</td></tr>
 <tr class="memdesc:a1ff609bb217d8a3d1f0c6f98b2ff3902"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs a combination of transformations which reduces the set of possible expression forms by expressing these in terms of the remaining language features.  <br /></td></tr>
+<tr class="memitem:ac2c50a24b9957def26316b083b9ca164" id="r_ac2c50a24b9957def26316b083b9ca164"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classexprt.html">exprt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac2c50a24b9957def26316b083b9ca164">lower_floatbv</a> (<a class="el" href="classexprt.html">exprt</a> expression, bool in_binder=false) const</td></tr>
+<tr class="memdesc:ac2c50a24b9957def26316b083b9ca164"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lower floating-point operations to bit-vector expressions.  <br /></td></tr>
+<tr class="memitem:abb335315f1df4516f97585db38bb981f" id="r_abb335315f1df4516f97585db38bb981f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classexprt.html">exprt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abb335315f1df4516f97585db38bb981f">lower_after_floatbv</a> (<a class="el" href="classexprt.html">exprt</a> expression) const</td></tr>
+<tr class="memdesc:abb335315f1df4516f97585db38bb981f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The lowering passes of <span class="tt"><a class="el" href="#a1ff609bb217d8a3d1f0c6f98b2ff3902" title="Performs a combination of transformations which reduces the set of possible expression forms by expre...">lower</a></span> that follow <span class="tt"><a class="el" href="#ac2c50a24b9957def26316b083b9ca164" title="Lower floating-point operations to bit-vector expressions.">lower_floatbv</a></span>, which the definitions in <span class="tt"><a class="el" href="#ae989d803895f566439536b816305fd74" title="Definitions of the symbols that lower_floatbv introduces for shared sub-expressions,...">shared_definitions</a></span> need as well.  <br /></td></tr>
+<tr class="memitem:a930bcde3636d411334bf7003bfe2dc57" id="r_a930bcde3636d411334bf7003bfe2dc57"><td class="memItemLeft" align="right" valign="top"><a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a930bcde3636d411334bf7003bfe2dc57">make_shared_identifier</a> () const</td></tr>
 <tr class="memitem:aa5e3ef0a1cb8461fc9262739f3f21697" id="r_aa5e3ef0a1cb8461fc9262739f3f21697"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="classsmt__termt.html">smt_termt</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa5e3ef0a1cb8461fc9262739f3f21697">get_identifier</a> (const <a class="el" href="classexprt.html">exprt</a> &amp;expr) const</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
+<tr class="memitem:ae989d803895f566439536b816305fd74" id="r_ae989d803895f566439536b816305fd74"><td class="memItemLeft" align="right" valign="top">std::unordered_map&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a>, <a class="el" href="classexprt.html">exprt</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae989d803895f566439536b816305fd74">shared_definitions</a></td></tr>
+<tr class="memdesc:ae989d803895f566439536b816305fd74"><td class="mdescLeft">&#160;</td><td class="mdescRight">Definitions of the symbols that <span class="tt"><a class="el" href="#ac2c50a24b9957def26316b083b9ca164" title="Lower floating-point operations to bit-vector expressions.">lower_floatbv</a></span> introduces for shared sub-expressions, by identifier of the symbol.  <br /></td></tr>
+<tr class="memitem:a3550f9a14cf578a965db5323001fbb45" id="r_a3550f9a14cf578a965db5323001fbb45"><td class="memItemLeft" align="right" valign="top">std::unordered_map&lt; <a class="el" href="classexprt.html">exprt</a>, <a class="el" href="classexprt.html">exprt</a>, <a class="el" href="structirep__hash.html">irep_hash</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3550f9a14cf578a965db5323001fbb45">lowered_floatbv_cache</a></td></tr>
+<tr class="memdesc:a3550f9a14cf578a965db5323001fbb45"><td class="mdescLeft">&#160;</td><td class="mdescRight">Results of <span class="tt"><a class="el" href="#ac2c50a24b9957def26316b083b9ca164" title="Lower floating-point operations to bit-vector expressions.">lower_floatbv</a></span>, by the expression whose operands have been lowered, so that lowering the same expression again (in <span class="tt"><a class="el" href="#ae2e9860e274ef81e5836b14452ab5a64" title="For a Boolean expression expr, add the constraint &#39;expr&#39; if value is true, otherwise add &#39;not expr&#39;.">set_to</a></span>, <span class="tt"><a class="el" href="#a1d1569125e1afdee07d0b312d3b7d650" title="Generate a handle, which is an expression that has the same value as the argument in any model that i...">handle</a></span> or <span class="tt"><a class="el" href="#ad4706a4c52fc2594831c91b0850af8ad" title="Return expr with variables replaced by values from satisfying assignment if available.">get</a></span>) yields the same symbols, rather than new ones.  <br /></td></tr>
 <tr class="memitem:ad3825ed42511b1ac9b81dd1d71ac8232" id="r_ad3825ed42511b1ac9b81dd1d71ac8232"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="classnamespacet.html">namespacet</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad3825ed42511b1ac9b81dd1d71ac8232">ns</a></td></tr>
 <tr class="memdesc:ad3825ed42511b1ac9b81dd1d71ac8232"><td class="mdescLeft">&#160;</td><td class="mdescRight">Namespace for looking up the expressions which symbol_exprts relate to.  <br /></td></tr>
 <tr class="memitem:a0abbfef79f4d328af26453bae95fb5b0" id="r_a0abbfef79f4d328af26453bae95fb5b0"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0abbfef79f4d328af26453bae95fb5b0">number_of_solver_calls</a></td></tr>
@@ -198,6 +207,8 @@ Protected Attributes</h2></td></tr>
 <tr class="memitem:ad30d529757e9412b60a9ce1620b21b46" id="r_ad30d529757e9412b60a9ce1620b21b46"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classsmt2__incremental__decision__proceduret_1_1sequencet.html">sequencet</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad30d529757e9412b60a9ce1620b21b46">array_sequence</a></td></tr>
 <tr class="memitem:ae90214dd8c0ab390a10e65d4863fbbc2" id="r_ae90214dd8c0ab390a10e65d4863fbbc2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classsmt2__incremental__decision__proceduret_1_1sequencet.html">sequencet</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae90214dd8c0ab390a10e65d4863fbbc2">index_sequence</a></td></tr>
 <tr class="memitem:a76bdc86cef3112d5d49a9d4d917f0b39" id="r_a76bdc86cef3112d5d49a9d4d917f0b39"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classsmt2__incremental__decision__proceduret_1_1sequencet.html">sequencet</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a76bdc86cef3112d5d49a9d4d917f0b39">padding_sequence</a></td></tr>
+<tr class="memitem:af8826cef1346edcae6bda8ac05eaca5b" id="r_af8826cef1346edcae6bda8ac05eaca5b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classsmt2__incremental__decision__proceduret_1_1sequencet.html">sequencet</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af8826cef1346edcae6bda8ac05eaca5b">shared_sequence</a></td></tr>
+<tr class="memdesc:af8826cef1346edcae6bda8ac05eaca5b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Numbers the identifiers that <span class="tt"><a class="el" href="#a930bcde3636d411334bf7003bfe2dc57">make_shared_identifier</a></span> generates.  <br /></td></tr>
 <tr class="memitem:adf3136827e29992f27feaa7c0a17538d" id="r_adf3136827e29992f27feaa7c0a17538d"><td class="memItemLeft" align="right" valign="top">std::unordered_map&lt; <a class="el" href="classexprt.html">exprt</a>, <a class="el" href="classsmt__identifier__termt.html">smt_identifier_termt</a>, <a class="el" href="structirep__hash.html">irep_hash</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adf3136827e29992f27feaa7c0a17538d">expression_handle_identifiers</a></td></tr>
 <tr class="memdesc:adf3136827e29992f27feaa7c0a17538d"><td class="mdescLeft">&#160;</td><td class="mdescRight">When the <span class="tt">handle(exprt)</span> member function is called, the decision procedure commands the SMT solver to define a new function corresponding to the given expression.  <br /></td></tr>
 <tr class="memitem:a152f406b699263ad8984a6c4ef0fa4a0" id="r_a152f406b699263ad8984a6c4ef0fa4a0"><td class="memItemLeft" align="right" valign="top">std::unordered_map&lt; <a class="el" href="classexprt.html">exprt</a>, <a class="el" href="classsmt__identifier__termt.html">smt_identifier_termt</a>, <a class="el" href="structirep__hash.html">irep_hash</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a152f406b699263ad8984a6c4ef0fa4a0">expression_identifiers</a></td></tr>
@@ -269,7 +280,7 @@ Additional Inherited Members</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00265">265</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00319">319</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
 
 </div>
 </div>
@@ -300,7 +311,7 @@ Additional Inherited Members</h2></td></tr>
 <p>Add objects in <code class="param">expr</code> to object_map if needed and convert to smt. </p>
 <dl class="section note"><dt>Note</dt><dd>This function is non-const because it mutates the object_map. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00415">415</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00600">600</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
 
 </div>
 </div>
@@ -331,7 +342,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classdecision__proceduret.html#a2ddb4e45627c55986be93d6b9dbf7f35">decision_proceduret</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00757">757</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00945">945</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
 
 </div>
 </div>
@@ -362,7 +373,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classdecision__proceduret.html#af9e20d00eb00ce0c34f081a740f97c1d">decision_proceduret</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00637">637</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00822">822</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
 
 </div>
 </div>
@@ -422,8 +433,9 @@ template&lt;typename t_exprt&gt; </div>
 </div><div class="memdoc">
 
 <p>Defines any functions which <code class="param">expr</code> depends on, which have not yet been defined, along with their dependencies in turn. </p>
+<p>An expression is defined only once all of its own dependencies are: those of the elements of an array literal, for example, or those of the definition of a shared sub-expression of a floating-point encoding (see <span class="tt"><a class="el" href="#ae989d803895f566439536b816305fd74" title="Definitions of the symbols that lower_floatbv introduces for shared sub-expressions,...">shared_definitions</a></span>). A dependency that is not defined yet is pushed even when it is already on the stack, as a dependency of some other expression, so that it is defined first; its other copies are skipped once it is defined. This terminates: the dependencies of an expression are within its operands or, for a shared sub-expression, its definition, which only refers to symbols that were introduced before it. </p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00186">186</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00195">195</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
 
 </div>
 </div>
@@ -450,7 +462,7 @@ template&lt;typename t_exprt&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00372">372</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00557">557</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
 
 </div>
 </div>
@@ -479,7 +491,7 @@ template&lt;typename t_exprt&gt; </div>
 
 <p>Sends the solver the definitions of the object sizes and dynamic memory statuses. </p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00707">707</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00892">892</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
 
 </div>
 </div>
@@ -509,7 +521,7 @@ template&lt;typename t_exprt&gt; </div>
 <p>If a function has not been defined for handling <code class="param">expr</code>, then a new function is defined. </p>
 <p>If the corresponding function exists already, then no action is taken. </p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00349">349</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00534">534</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
 
 </div>
 </div>
@@ -541,7 +553,7 @@ template&lt;typename t_exprt&gt; </div>
 
 <p>Implements <a class="el" href="classdecision__proceduret.html#a097d7025160196820511a7e35c94d0c8">decision_proceduret</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00583">583</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00768">768</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
 
 </div>
 </div>
@@ -564,7 +576,7 @@ template&lt;typename t_exprt&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00469">469</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00654">654</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
 
 </div>
 </div>
@@ -590,7 +602,7 @@ template&lt;typename t_exprt&gt; </div>
 <p>Gets the value of <code class="param">descriptor</code> from the solver and returns the solver response expressed as an exprt of type <code class="param">type</code>. </p>
 <p>This is an implementation detail of the <span class="tt">get(exprt)</span> member function. </p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00521">521</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00706">706</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
 
 </div>
 </div>
@@ -613,7 +625,7 @@ template&lt;typename t_exprt&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00499">499</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00684">684</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
 
 </div>
 </div>
@@ -636,7 +648,7 @@ template&lt;typename t_exprt&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00510">510</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00695">695</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
 
 </div>
 </div>
@@ -663,7 +675,7 @@ template&lt;typename t_exprt&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00446">446</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00631">631</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
 
 </div>
 </div>
@@ -694,7 +706,7 @@ template&lt;typename t_exprt&gt; </div>
 
 <p>Implements <a class="el" href="classdecision__proceduret.html#a2cfb82b5a14d905eaf7b04dc9897270e">decision_proceduret</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00643">643</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00828">828</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
 
 </div>
 </div>
@@ -726,7 +738,7 @@ template&lt;typename t_exprt&gt; </div>
 
 <p>Implements <a class="el" href="classdecision__proceduret.html#a5bb1ade1291b0a0674eb38d040a1d669">decision_proceduret</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00436">436</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00621">621</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
 
 </div>
 </div>
@@ -853,7 +865,105 @@ template&lt;typename t_exprt&gt; </div>
 
 <p>Performs a combination of transformations which reduces the set of possible expression forms by expressing these in terms of the remaining language features. </p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00741">741</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00933">933</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+
+</div>
+</div>
+<a id="abb335315f1df4516f97585db38bb981f" name="abb335315f1df4516f97585db38bb981f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abb335315f1df4516f97585db38bb981f">&#9670;&#160;</a></span>lower_after_floatbv()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classexprt.html">exprt</a> smt2_incremental_decision_proceduret::lower_after_floatbv </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classexprt.html">exprt</a></td>          <td class="paramname"><span class="paramname"><em>expression</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The lowering passes of <span class="tt"><a class="el" href="#a1ff609bb217d8a3d1f0c6f98b2ff3902" title="Performs a combination of transformations which reduces the set of possible expression forms by expre...">lower</a></span> that follow <span class="tt"><a class="el" href="#ac2c50a24b9957def26316b083b9ca164" title="Lower floating-point operations to bit-vector expressions.">lower_floatbv</a></span>, which the definitions in <span class="tt"><a class="el" href="#ae989d803895f566439536b816305fd74" title="Definitions of the symbols that lower_floatbv introduces for shared sub-expressions,...">shared_definitions</a></span> need as well. </p>
+
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00926">926</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ac2c50a24b9957def26316b083b9ca164" name="ac2c50a24b9957def26316b083b9ca164"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac2c50a24b9957def26316b083b9ca164">&#9670;&#160;</a></span>lower_floatbv()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classexprt.html">exprt</a> smt2_incremental_decision_proceduret::lower_floatbv </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classexprt.html">exprt</a></td>          <td class="paramname"><span class="paramname"><em>expression</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>in_binder</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Lower floating-point operations to bit-vector expressions. </p>
+<p>Traverses <code class="param">expression</code> bottom-up and replaces float-specific sub-expressions (e.g., ieee_float_equal, floatbv_plus) with their bit-vector equivalents using <a class="el" href="classfloat__bvt.html#a8d424487b5116961f7913f99c3997180">float_bvt::convert</a>. These encodings refer to some of their sub-expressions many times, and would yield terms of exponential size as trees. Each sub-expression of an encoding that has more than one parent is therefore replaced by a symbol, which is recorded in <span class="tt"><a class="el" href="#ae989d803895f566439536b816305fd74" title="Definitions of the symbols that lower_floatbv introduces for shared sub-expressions,...">shared_definitions</a></span>, unless the encoding is within an expression that binds variables (a quantifier, a lambda, an array comprehension or a let), as the symbols are defined outside of it. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">expression</td><td>The expression to lower. </td></tr>
+    <tr><td class="paramname">in_binder</td><td>Whether <code class="param">expression</code> is within an expression that binds variables. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The lowered expression. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00486">486</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a930bcde3636d411334bf7003bfe2dc57" name="a930bcde3636d411334bf7003bfe2dc57"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a930bcde3636d411334bf7003bfe2dc57">&#9670;&#160;</a></span>make_shared_identifier()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> smt2_incremental_decision_proceduret::make_shared_identifier </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<dl class="section return"><dt>Returns</dt><dd>A fresh identifier for a symbol in <span class="tt"><a class="el" href="#ae989d803895f566439536b816305fd74" title="Definitions of the symbols that lower_floatbv introduces for shared sub-expressions,...">shared_definitions</a></span>, which is neither the name of a symbol in <span class="tt"><a class="el" href="#ad3825ed42511b1ac9b81dd1d71ac8232" title="Namespace for looking up the expressions which symbol_exprts relate to.">ns</a></span> nor in <span class="tt"><a class="el" href="#aaf55f9e2e824609152ad2dfc5835df61" title="This maps from the unsorted/untyped string/symbol for the identifiers which we have declared in SMT s...">identifier_table</a></span>. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00460">460</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
 
 </div>
 </div>
@@ -885,7 +995,7 @@ template&lt;typename t_exprt&gt; </div>
 
 <p>Implements <a class="el" href="classstack__decision__proceduret.html#a6836835424cd07bbea7bbd8c588e5377">stack_decision_proceduret</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00689">689</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00874">874</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
 
 </div>
 </div>
@@ -916,7 +1026,7 @@ template&lt;typename t_exprt&gt; </div>
 
 <p>Implements <a class="el" href="classdecision__proceduret.html#a47ccd3af6e542ec29afbbcb2867b78bb">decision_proceduret</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00630">630</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00815">815</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
 
 </div>
 </div>
@@ -947,7 +1057,7 @@ template&lt;typename t_exprt&gt; </div>
 
 <p>Implements <a class="el" href="classstack__decision__proceduret.html#a0ee9a4425b08eb3fb834ad0eff87e91a">stack_decision_proceduret</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00684">684</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00869">869</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
 
 </div>
 </div>
@@ -979,7 +1089,7 @@ template&lt;typename t_exprt&gt; </div>
 
 <p>Implements <a class="el" href="classstack__decision__proceduret.html#ad858a6eab377f7650d1c962f2a2f7e92">stack_decision_proceduret</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00673">673</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00858">858</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
 
 </div>
 </div>
@@ -1014,7 +1124,7 @@ template&lt;typename t_exprt&gt; </div>
 
 <p>Implements <a class="el" href="classdecision__proceduret.html#aeb884d7769ebcd1efffcf72768f726c9">decision_proceduret</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00648">648</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00833">833</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
 
 </div>
 </div>
@@ -1044,7 +1154,7 @@ template&lt;typename t_exprt&gt; </div>
 <p>In the case where lowering passes insert instances of the anonymous <span class="tt"><a class="el" href="classnondet__padding__exprt.html" title="This expression serves as a placeholder for the bits which have non deterministic value in a larger b...">nondet_padding_exprt</a></span>, these need functions declaring for each instance. </p>
 <p>These instances are then substituted for the function identifier in order to free the solver to choose a non-det value. </p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00398">398</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00583">583</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
 
 </div>
 </div>
@@ -1069,7 +1179,7 @@ template&lt;typename t_exprt&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00147">147</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00182">182</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
 
 </div>
 </div>
@@ -1096,7 +1206,7 @@ template&lt;typename t_exprt&gt; </div>
 <p>When the <span class="tt">handle(exprt)</span> member function is called, the decision procedure commands the SMT solver to define a new function corresponding to the given expression. </p>
 <p>The mapping of the expressions to the function identifiers is stored in this map so that when there is as subsequent <span class="tt">get(exprt)</span> call for the same expression, the function identifier can be requested from the solver, rather than reconverting the expression. </p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00155">155</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00193">193</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
 
 </div>
 </div>
@@ -1123,7 +1233,7 @@ template&lt;typename t_exprt&gt; </div>
 <p>As part of the decision procedure's overall translation of CBMCs <span class="tt"><a class="el" href="classexprt.html" title="Base class for all expressions.">exprt</a></span>s into SMT terms, some subexpressions are substituted for separate SMT functions. </p>
 <p>This map associates these sub-expressions to the identifiers of the separated functions. This applies to <span class="tt"><a class="el" href="classsymbol__exprt.html" title="Expression to hold a symbol (variable).">symbol_exprt</a></span> where it is fairly natural to define the value of the symbol using a separate function, but also to the expressions which define entire arrays. This includes <span class="tt"><a class="el" href="classarray__exprt.html" title="Array constructor from list of elements.">array_exprt</a></span> for example and will additionally include other similar array expressions when support for them is implemented. </p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00165">165</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00203">203</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
 
 </div>
 </div>
@@ -1147,7 +1257,7 @@ template&lt;typename t_exprt&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00147">147</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00182">182</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
 
 </div>
 </div>
@@ -1174,7 +1284,7 @@ template&lt;typename t_exprt&gt; </div>
 <p>This maps from the unsorted/untyped string/symbol for the identifiers which we have declared in SMT solver to the corresponding sorted/typed <span class="tt"><a class="el" href="classsmt__identifier__termt.html" title="Stores identifiers in unescaped and unquoted form.">smt_identifier_termt</a></span>. </p>
 <p>This enables type checking the parse trees of responses received back from the solver. It is required because without the definitive sorts we would need to attempt to infer the sorts of identifiers from the surrounding terms which would be a looser check with a more complex implementation. </p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00173">173</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00211">211</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
 
 </div>
 </div>
@@ -1198,7 +1308,7 @@ template&lt;typename t_exprt&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00147">147</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00182">182</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
 
 </div>
 </div>
@@ -1225,7 +1335,7 @@ template&lt;typename t_exprt&gt; </div>
 <p>Implementation of the SMT formula for the dynamic object status lookup function. </p>
 <p>This is stateful because it depends on the configuration of the number of object bits and how many bits wide the size type is configured to be. </p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00191">191</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00229">229</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
 
 </div>
 </div>
@@ -1251,7 +1361,33 @@ template&lt;typename t_exprt&gt; </div>
 
 <p>For reporting errors, warnings and debugging information back to the user. </p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00134">134</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00169">169</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
+
+</div>
+</div>
+<a id="a3550f9a14cf578a965db5323001fbb45" name="a3550f9a14cf578a965db5323001fbb45"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3550f9a14cf578a965db5323001fbb45">&#9670;&#160;</a></span>lowered_floatbv_cache</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::unordered_map&lt;<a class="el" href="classexprt.html">exprt</a>, <a class="el" href="classexprt.html">exprt</a>, <a class="el" href="structirep__hash.html">irep_hash</a>&gt; smt2_incremental_decision_proceduret::lowered_floatbv_cache</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel mutable">mutable</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Results of <span class="tt"><a class="el" href="#ac2c50a24b9957def26316b083b9ca164" title="Lower floating-point operations to bit-vector expressions.">lower_floatbv</a></span>, by the expression whose operands have been lowered, so that lowering the same expression again (in <span class="tt"><a class="el" href="#ae2e9860e274ef81e5836b14452ab5a64" title="For a Boolean expression expr, add the constraint &#39;expr&#39; if value is true, otherwise add &#39;not expr&#39;.">set_to</a></span>, <span class="tt"><a class="el" href="#a1d1569125e1afdee07d0b312d3b7d650" title="Generate a handle, which is an expression that has the same value as the argument in any model that i...">handle</a></span> or <span class="tt"><a class="el" href="#ad4706a4c52fc2594831c91b0850af8ad" title="Return expr with variables replaced by values from satisfying assignment if available.">get</a></span>) yields the same symbols, rather than new ones. </p>
+
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00154">154</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
 
 </div>
 </div>
@@ -1278,7 +1414,7 @@ template&lt;typename t_exprt&gt; </div>
 <p>Namespace for looking up the expressions which symbol_exprts relate to. </p>
 <p>This includes the symbols defined outside of the decision procedure but does not include any additional SMT function identifiers introduced by the decision procedure. </p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00126">126</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00161">161</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
 
 </div>
 </div>
@@ -1304,7 +1440,7 @@ template&lt;typename t_exprt&gt; </div>
 
 <p>The number of times <span class="tt"><a class="el" href="#a6459b1065afdb21b5090cefb94b2c948" title="Implementation of the decision procedure.">dec_solve()</a></span> has been called. </p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00128">128</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00163">163</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
 
 </div>
 </div>
@@ -1331,7 +1467,7 @@ template&lt;typename t_exprt&gt; </div>
 <p>This map is used to track object related state. </p>
 <p>See documentation in <a class="el" href="object__tracking_8h.html" title="Data structures and algorithms used by smt2_incremental_decision_proceduret to track data about the o...">object_tracking.h</a> for details. </p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00176">176</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00214">214</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
 
 </div>
 </div>
@@ -1358,7 +1494,7 @@ template&lt;typename t_exprt&gt; </div>
 <p>The size of each object and the dynamic object stus is separately defined as a pre-solving step. </p>
 <p><span class="tt"><a class="el" href="#ac84baf3fcc2b7d0800f8b676d4b56640" title="The size of each object and the dynamic object stus is separately defined as a pre-solving step.">object_properties_defined</a>[object ID]</span> is set to true for objects where the size has been defined. This is used to avoid defining the size of the same object multiple times in the case where multiple rounds of solving are carried out. </p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00182">182</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00220">220</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
 
 </div>
 </div>
@@ -1385,7 +1521,7 @@ template&lt;typename t_exprt&gt; </div>
 <p>Implementation of the SMT formula for the object size function. </p>
 <p>This is stateful because it depends on the configuration of the number of object bits and how many bits wide the size type is configured to be. </p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00186">186</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00224">224</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
 
 </div>
 </div>
@@ -1409,7 +1545,7 @@ template&lt;typename t_exprt&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00147">147</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00182">182</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
 
 </div>
 </div>
@@ -1435,7 +1571,61 @@ template&lt;typename t_exprt&gt; </div>
 
 <p>Precalculated type sizes used for pointer arithmetic. </p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00193">193</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00231">231</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
+
+</div>
+</div>
+<a id="ae989d803895f566439536b816305fd74" name="ae989d803895f566439536b816305fd74"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae989d803895f566439536b816305fd74">&#9670;&#160;</a></span>shared_definitions</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::unordered_map&lt;<a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a>, <a class="el" href="classexprt.html">exprt</a>&gt; smt2_incremental_decision_proceduret::shared_definitions</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel mutable">mutable</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Definitions of the symbols that <span class="tt"><a class="el" href="#ac2c50a24b9957def26316b083b9ca164" title="Lower floating-point operations to bit-vector expressions.">lower_floatbv</a></span> introduces for shared sub-expressions, by identifier of the symbol. </p>
+<p>Each definition has been lowered completely. <span class="tt"><a class="el" href="#a58e33e70ccca4c6de0f2fa4e4ec0db46" title="Defines any functions which expr depends on, which have not yet been defined, along with their depend...">define_dependent_functions</a></span> sends the definition of a symbol (as <span class="tt">define-fun</span>) before the first command that uses the symbol, and after the definitions it depends on. The member is mutable as <span class="tt"><a class="el" href="#a1ff609bb217d8a3d1f0c6f98b2ff3902" title="Performs a combination of transformations which reduces the set of possible expression forms by expre...">lower</a></span> is also called by the const member <span class="tt"><a class="el" href="#ad4706a4c52fc2594831c91b0850af8ad" title="Return expr with variables replaced by values from satisfying assignment if available.">get</a></span>: getting the value of an expression that has not been set or handled may add definitions that are never sent, and <span class="tt"><a class="el" href="#ad4706a4c52fc2594831c91b0850af8ad" title="Return expr with variables replaced by values from satisfying assignment if available.">get</a></span> then finds no identifier for the expression and evaluates its operands instead. </p>
+
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00150">150</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
+
+</div>
+</div>
+<a id="af8826cef1346edcae6bda8ac05eaca5b" name="af8826cef1346edcae6bda8ac05eaca5b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af8826cef1346edcae6bda8ac05eaca5b">&#9670;&#160;</a></span>shared_sequence</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classsmt2__incremental__decision__proceduret_1_1sequencet.html">sequencet</a> smt2_incremental_decision_proceduret::shared_sequence</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel mutable">mutable</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Numbers the identifiers that <span class="tt"><a class="el" href="#a930bcde3636d411334bf7003bfe2dc57">make_shared_identifier</a></span> generates. </p>
+<p>It is mutable, as <span class="tt"><a class="el" href="#a1ff609bb217d8a3d1f0c6f98b2ff3902" title="Performs a combination of transformations which reduces the set of possible expression forms by expre...">lower</a></span>, and therefore <span class="tt"><a class="el" href="#ac2c50a24b9957def26316b083b9ca164" title="Lower floating-point operations to bit-vector expressions.">lower_floatbv</a></span>, are const. </p>
+
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00185">185</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
 
 </div>
 </div>
@@ -1462,7 +1652,7 @@ template&lt;typename t_exprt&gt; </div>
 <p>For handling the lifetime of and communication with the separate SMT solver process. </p>
 <dl class="section note"><dt>Note</dt><dd>This may be mocked for unit testing purposes. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00132">132</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00167">167</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
 
 </div>
 </div>
@@ -1486,7 +1676,7 @@ template&lt;typename t_exprt&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00194">194</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8h_source.html#l00232">232</a> of file <a class="el" href="smt2__incremental__decision__procedure_8h_source.html">smt2_incremental_decision_procedure.h</a>.</p>
 
 </div>
 </div>

@@ -1,5 +1,11 @@
 var NAVTREEINDEX74 =
 {
+"contracts-function-pointer-predicates.html#autotoc_md94":[1,0,8,1,1],
+"contracts-function-pointer-predicates.html#autotoc_md95":[1,0,8,2],
+"contracts-functions.html":[1,0,0],
+"contracts-functions.html#autotoc_md96":[1,0,0,0],
+"contracts-functions.html#autotoc_md97":[1,0,0,1],
+"contracts-history-variables.html":[1,0,9],
 "contracts-history-variables.html#autotoc_md100":[1,0,9,0,1],
 "contracts-history-variables.html#autotoc_md101":[1,0,9,0,2],
 "contracts-history-variables.html#autotoc_md102":[1,0,9,1],
@@ -243,11 +249,5 @@ var NAVTREEINDEX74 =
 "convert__integer__literal_8h.html":[6,0,2,1,3,5],
 "convert__integer__literal_8h.html#a5e07074efdce4be9b60e08408d8cdc32":[6,0,2,1,3,5,0],
 "convert__integer__literal_8h_source.html":[6,0,2,1,3,5],
-"convert__java__nondet_8cpp.html":[6,0,1,0,1,12],
-"convert__java__nondet_8cpp.html#a23594f396f4211160970405dd9c52dcc":[6,0,1,0,1,12,6],
-"convert__java__nondet_8cpp.html#a27d6ac56977e8db6caf8d54a211d96fd":[6,0,1,0,1,12,2],
-"convert__java__nondet_8cpp.html#a4e501acf9f3ab247e135eb055c3fc1ff":[6,0,1,0,1,12,5],
-"convert__java__nondet_8cpp.html#a821d2317eca5294dfe1b74cb66b0ef5d":[6,0,1,0,1,12,4],
-"convert__java__nondet_8cpp.html#a9571fccfb6e4309c1fcf236472f18ab9":[6,0,1,0,1,12,0],
-"convert__java__nondet_8cpp.html#ad528f40bc8bdba40e17b1a12fcb4a774":[6,0,1,0,1,12,1]
+"convert__java__nondet_8cpp.html":[6,0,1,0,1,12]
 };

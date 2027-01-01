@@ -103,7 +103,7 @@ $(function(){initNavTree('smt2__incremental__decision__procedure_8cpp.html','','
 <code>#include &lt;<a class="el" href="bitvector__expr_8h_source.html">util/bitvector_expr.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="byte__operators_8h_source.html">util/byte_operators.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="c__types_8h_source.html">util/c_types.h</a>&gt;</code><br />
-<code>#include &lt;<a class="el" href="range_8h_source.html">util/range.h</a>&gt;</code><br />
+<code>#include &lt;<a class="el" href="namespace_8h_source.html">util/namespace.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="simplify__expr_8h_source.html">util/simplify_expr.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="std__expr_8h_source.html">util/std_expr.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="string__constant_8h_source.html">util/string_constant.h</a>&gt;</code><br />
@@ -126,7 +126,7 @@ $(function(){initNavTree('smt2__incremental__decision__procedure_8cpp.html','','
 <div id="dynsection-0-summary" class="dynsummary" style="display:block;">
 </div>
 <div id="dynsection-0-content" class="dyncontent" style="display:none;">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="smt2__incremental__decision__procedure_8cpp__incl.svg" width="3387" height="948"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="smt2__incremental__decision__procedure_8cpp__incl.svg" width="3664" height="948"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div>
 <p><a href="smt2__incremental__decision__procedure_8cpp_source.html">Go to the source code of this file.</a></p>
@@ -146,8 +146,11 @@ Functions</h2></td></tr>
 <tr class="memitem:af4753adccaaedceec94febae57ab7700" id="r_af4753adccaaedceec94febae57ab7700"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classexprt.html">exprt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af4753adccaaedceec94febae57ab7700">lower_zero_extend</a> (<a class="el" href="classexprt.html">exprt</a> expr, const <a class="el" href="classnamespacet.html">namespacet</a> &amp;ns)</td></tr>
 <tr class="memitem:a5d7f0931339009030d2ea83411fce465" id="r_a5d7f0931339009030d2ea83411fce465"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5d7f0931339009030d2ea83411fce465">has_floatbv_type</a> (const <a class="el" href="classexprt.html">exprt</a> &amp;expr)</td></tr>
 <tr class="memdesc:a5d7f0931339009030d2ea83411fce465"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether an expression or any of its immediate operands has floating-point bitvector type.  <br /></td></tr>
-<tr class="memitem:a160ae968e42dbe19afd80adde6821ac0" id="r_a160ae968e42dbe19afd80adde6821ac0"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classexprt.html">exprt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a160ae968e42dbe19afd80adde6821ac0">lower_floatbv</a> (<a class="el" href="classexprt.html">exprt</a> expr)</td></tr>
-<tr class="memdesc:a160ae968e42dbe19afd80adde6821ac0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lower floating-point operations to bitvector expressions.  <br /></td></tr>
+<tr class="memitem:a01e64c6eaa9f0ba55717b7ccd99d08f5" id="r_a01e64c6eaa9f0ba55717b7ccd99d08f5"><td class="memTemplParams" colspan="2">template&lt;typename make_symbolt&gt; </td></tr>
+<tr class="memitem:a01e64c6eaa9f0ba55717b7ccd99d08f5 template"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classexprt.html">exprt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a01e64c6eaa9f0ba55717b7ccd99d08f5">share_subexpressions</a> (const <a class="el" href="classexprt.html">exprt</a> &amp;root, const make_symbolt &amp;make_symbol)</td></tr>
+<tr class="memdesc:a01e64c6eaa9f0ba55717b7ccd99d08f5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replace each sub-expression of <code class="param">root</code> that has more than one parent, and is not a leaf, by a symbol.  <br /></td></tr>
+<tr class="memitem:a8c812c2ca513b63aeb2dc7d30bd5e25f" id="r_a8c812c2ca513b63aeb2dc7d30bd5e25f"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8c812c2ca513b63aeb2dc7d30bd5e25f">is_binder</a> (const <a class="el" href="classexprt.html">exprt</a> &amp;expr)</td></tr>
+<tr class="memdesc:a8c812c2ca513b63aeb2dc7d30bd5e25f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether <code class="param">expr</code> binds variables in its operands.  <br /></td></tr>
 <tr class="memitem:aab33bbc5ccfadb567d556f857c9d0593" id="r_aab33bbc5ccfadb567d556f857c9d0593"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classexprt.html">exprt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aab33bbc5ccfadb567d556f857c9d0593">build_expr_based_on_getting_operands</a> (const <a class="el" href="classexprt.html">exprt</a> &amp;expr, const <a class="el" href="classstack__decision__proceduret.html">stack_decision_proceduret</a> &amp;decision_procedure)</td></tr>
 <tr class="memitem:aa6ac0cc53181b1e03a26670d0a5e1f04" id="r_aa6ac0cc53181b1e03a26670d0a5e1f04"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classdecision__proceduret.html#a2ed50735d8bf495b7be832fb80b9c8a0">decision_proceduret::resultt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa6ac0cc53181b1e03a26670d0a5e1f04">lookup_decision_procedure_result</a> (const <a class="el" href="classsmt__check__sat__response__kindt.html">smt_check_sat_response_kindt</a> &amp;response_kind)</td></tr>
 </table>
@@ -179,7 +182,7 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00568">568</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00753">753</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
 
 </div>
 </div>
@@ -308,7 +311,36 @@ Functions</h2></td></tr>
 
 <p>Check whether an expression or any of its immediate operands has floating-point bitvector type. </p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00315">315</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00369">369</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a8c812c2ca513b63aeb2dc7d30bd5e25f" name="a8c812c2ca513b63aeb2dc7d30bd5e25f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8c812c2ca513b63aeb2dc7d30bd5e25f">&#9670;&#160;</a></span>is_binder()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool is_binder </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classexprt.html">exprt</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>expr</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Check whether <code class="param">expr</code> binds variables in its operands. </p>
+
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00481">481</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
 
 </div>
 </div>
@@ -335,37 +367,7 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00695">695</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
-
-</div>
-</div>
-<a id="a160ae968e42dbe19afd80adde6821ac0" name="a160ae968e42dbe19afd80adde6821ac0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a160ae968e42dbe19afd80adde6821ac0">&#9670;&#160;</a></span>lower_floatbv()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="classexprt.html">exprt</a> lower_floatbv </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="classexprt.html">exprt</a></td>          <td class="paramname"><span class="paramname"><em>expr</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Lower floating-point operations to bitvector expressions. </p>
-<p>Traverses <code class="param">expr</code> bottom-up and replaces float-specific sub-expressions (e.g., ieee_float_equal, floatbv_plus) with their bitvector equivalents using <a class="el" href="classfloat__bvt.html#a8d424487b5116961f7913f99c3997180">float_bvt::convert</a>. </p>
-
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00331">331</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00880">880</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
 
 </div>
 </div>
@@ -396,7 +398,7 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00283">283</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00337">337</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
 
 </div>
 </div>
@@ -427,7 +429,7 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00302">302</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00356">356</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
 
 </div>
 </div>
@@ -469,6 +471,50 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a01e64c6eaa9f0ba55717b7ccd99d08f5" name="a01e64c6eaa9f0ba55717b7ccd99d08f5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a01e64c6eaa9f0ba55717b7ccd99d08f5">&#9670;&#160;</a></span>share_subexpressions()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename make_symbolt&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classexprt.html">exprt</a> share_subexpressions </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classexprt.html">exprt</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>root</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const make_symbolt &amp;</td>          <td class="paramname"><span class="paramname"><em>make_symbol</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Replace each sub-expression of <code class="param">root</code> that has more than one parent, and is not a leaf, by a symbol. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">root</td><td>The expression to rebuild. </td></tr>
+    <tr><td class="paramname">make_symbol</td><td>Called once for each sub-expression to replace, bottom-up, with that sub-expression after the replacement of its own shared sub-expressions. It returns the symbol that replaces it, and records the definition of that symbol. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><code class="param">root</code> with its shared sub-expressions replaced. </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>The symbols are defined at the top level. A sub-expression that refers to a variable bound inside <code class="param">root</code> must therefore not be replaced; the caller ensures that there is none. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00394">394</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+
+</div>
+</div>
 <a id="a95d077b08231e98d293752d4ddab5f06" name="a95d077b08231e98d293752d4ddab5f06"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a95d077b08231e98d293752d4ddab5f06">&#9670;&#160;</a></span>substitute_identifiers()</h2>
 
@@ -498,7 +544,7 @@ Functions</h2></td></tr>
 
 <p>Replaces the sub expressions of <code class="param">expr</code> which have been defined as separate functions in the smt solver, using the <code class="param">expression_identifiers</code> map. </p>
 
-<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00250">250</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html#l00304">304</a> of file <a class="el" href="smt2__incremental__decision__procedure_8cpp_source.html">smt2_incremental_decision_procedure.cpp</a>.</p>
 
 </div>
 </div>
