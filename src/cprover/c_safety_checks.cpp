@@ -27,6 +27,8 @@ Author: Daniel Kroening, dkr@amazon.com
 #include <map>
 #include <vector>
 
+#include "c_library.h"
+
 exprt index_array_size(const typet &type)
 {
   if(type.id() == ID_array)
@@ -703,7 +705,14 @@ void c_safety_checks(
   const namespacet ns(goto_model.symbol_table);
 
   for(auto &f : goto_model.goto_functions.function_map)
+  {
+    // the models of library functions are trusted
+    const symbolt *symbol;
+    if(!ns.lookup(f.first, symbol) && is_c_library_function(*symbol))
+      continue;
+
     c_safety_checks(f, options, ns);
+  }
 
   // update the numbering
   goto_model.goto_functions.compute_location_numbers();
