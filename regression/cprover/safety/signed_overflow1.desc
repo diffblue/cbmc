@@ -17,3 +17,6 @@ signed_overflow1.c
 ^\[main\.overflow\.12\] line 23 arithmetic overflow on signed \+ in x \+ y: SUCCESS$
 ^\[main\.overflow\.13\] line 23 arithmetic overflow on signed \+ in x \+ y \+ x: SUCCESS$
 --
+^\[main\.overflow\.\d+\] line 27 arithmetic overflow
+--
+Unsigned wrap-around (line 27) is not a signed overflow.

@@ -7,3 +7,6 @@ given_invariant6.c
 ^\[main\.invariant\.1\] line \d+ loop invariant: REFUTED$
 --
 --
+The test passes --no-signed-overflow-check, as otherwise the overflow
+property of x + 1 is DROPPED (the solver does not prove it for a loop
+bounded by !=, see signed_overflow1) and cprover exits with 6.
