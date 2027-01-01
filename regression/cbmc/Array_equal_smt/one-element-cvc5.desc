@@ -1,0 +1,10 @@
+CORE smt-backend no-new-smt
+one-element.c
+--cvc5
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+As one-element.desc, using cvc5, which encodes structs as datatypes.
