@@ -1,0 +1,14 @@
+CORE
+sysv.i
+--arch x86_64 --os linux
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^PARSING ERROR$
+^CONVERSION ERROR$
+--
+An unnamed bit-field of enum type, `enum E : <width>;`, has type `enum E` and
+the given width, and a width of 0 ends the run of bit-fields, as with GCC and
+Clang. cbmc used to fail with "syntax error before '0'".

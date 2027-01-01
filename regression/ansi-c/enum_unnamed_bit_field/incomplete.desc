@@ -1,0 +1,12 @@
+CORE
+incomplete.c
+
+^EXIT=(1|64)$
+^SIGNAL=0$
+^CONVERSION ERROR$
+bit field has incomplete enum type$
+--
+^warning: ignoring
+^PARSING ERROR$
+--
+`enum U : 2;` is an unnamed bit-field of type `enum U`, which is incomplete.

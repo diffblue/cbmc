@@ -1,0 +1,11 @@
+CORE gcc-only
+gnu_attributes.c
+
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^PARSING ERROR$
+^CONVERSION ERROR$
+--
+As test.desc, with GNU attributes, which need gcc mode.

@@ -1,0 +1,14 @@
+CORE gcc-only
+fixed_underlying_type.c
+-std=c23
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^PARSING ERROR$
+^CONVERSION ERROR$
+--
+Fixed underlying types and opaque declarations of enums, inside and outside
+structs, with a type name or a typedef name after the ':', and unnamed
+bit-fields of such enums. gcc-only: in Visual Studio mode, goto-cc rejects a
+member declaration that declares no member, such as `enum K : unsigned char;`.

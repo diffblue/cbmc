@@ -1,0 +1,11 @@
+CORE
+main.c
+-std=c23
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^PARSING ERROR$
+^CONVERSION ERROR$
+--
+As test.desc, in C23 mode, which has fixed underlying types of enums.

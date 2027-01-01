@@ -1,0 +1,13 @@
+CORE
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^PARSING ERROR$
+^CONVERSION ERROR$
+--
+`enum E : <width>;` declares an unnamed bit-field of type `enum E`. goto-cc
+used to take the ':' as the start of a C23 fixed underlying type and failed
+with "syntax error before '0'". GCC and Clang accept these declarations.
