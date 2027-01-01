@@ -1,0 +1,12 @@
+CORE gcc-only
+keyword.c
+-std=c2x
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+Invariant check failed
+--
+The C23 keyword static_assert, with and without a message, in a struct and
+a union as well as at file and block scope.

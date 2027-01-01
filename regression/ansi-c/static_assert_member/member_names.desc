@@ -1,0 +1,15 @@
+CORE gcc-only
+member_names.c
+member_names_other.c
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+conflicting types
+--
+struct S and struct P have the same types in both files. A static assertion
+used to be counted when naming anonymous members and padding members: a
+later anonymous member became $anon1 instead of $anon0, and padding before
+a later member became $pad2 instead of $pad1. Linking then reported
+conflicting types for s and p.

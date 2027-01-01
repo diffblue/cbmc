@@ -979,12 +979,24 @@ void c_typecheck_baset::typecheck_compound_body(
 
     if(declaration.get_is_static_assert())
     {
-      struct_union_typet::componentt new_component;
-      new_component.id(ID_static_assert);
-      new_component.add_source_location()=declaration.source_location();
-      PRECONDITION(declaration.operands().size() == 2);
-      new_component.operands().swap(declaration.operands());
-      components.push_back(new_component);
+      if(config.ansi_c.mode == configt::ansi_ct::flavourt::VISUAL_STUDIO)
+      {
+        throw errort().with_location(declaration.source_location())
+          << "static_assert not supported in compound body";
+      }
+
+      // C11 6.7.2.1 permits a static assertion as a member declaration, but
+      // it does not declare a member. Check it here, in declaration order,
+      // in the same way as a static assertion at file or block scope (which
+      // includes the C23 form without a message). It must not be added to
+      // the components: there it would take part in padding (ending a run
+      // of bit-fields), in the naming of anonymous and padding members, and
+      // in the check that a flexible array member is the last member.
+      codet code{
+        ID_static_assert,
+        std::move(declaration.operands()),
+        declaration.source_location()};
+      typecheck_code(code);
     }
     else
     {
@@ -1157,42 +1169,6 @@ void c_typecheck_baset::typecheck_compound_body(
     add_padding(to_struct_type(type), *this);
   else if(type.id()==ID_union)
     add_padding(to_union_type(type), *this);
-
-  // finally, check _Static_assert inside the compound
-  for(struct_union_typet::componentst::iterator
-      it=components.begin();
-      it!=components.end();
-      ) // no it++
-  {
-    if(it->id()==ID_static_assert)
-    {
-      if(config.ansi_c.mode == configt::ansi_ct::flavourt::VISUAL_STUDIO)
-      {
-        throw errort().with_location(it->source_location())
-          << "static_assert not supported in compound body";
-      }
-
-      exprt &assertion = to_binary_expr(*it).op0();
-      typecheck_expr(assertion);
-      typecheck_expr(to_binary_expr(*it).op1());
-      assertion = typecast_exprt(assertion, bool_typet());
-      make_constant(assertion);
-
-      if(assertion == false)
-      {
-        throw errort().with_location(it->source_location())
-          << "failed _Static_assert";
-      }
-      else if(assertion != true)
-      {
-        // should warn/complain
-      }
-
-      it=components.erase(it);
-    }
-    else
-      it++;
-  }
 
   // Visual Studio strictly follows the C standard and does not permit empty
   // struct/union declarations

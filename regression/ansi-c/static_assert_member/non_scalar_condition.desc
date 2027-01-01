@@ -1,0 +1,15 @@
+CORE gcc-only
+non_scalar_condition.c
+-std=c11
+^non_scalar_condition\.c:9:[0-9]+: error: in expression
+^conversion from 'struct T' to '__CPROVER_bool': implicit conversion not permitted$
+^CONVERSION ERROR$
+^EXIT=(1|64)$
+^SIGNAL=0$
+--
+^warning: ignoring
+Invariant check failed
+--
+The condition of a static assertion in a struct is converted to bool as at
+file and block scope, which rejects a struct. This used to fail an
+invariant in from_integer.
