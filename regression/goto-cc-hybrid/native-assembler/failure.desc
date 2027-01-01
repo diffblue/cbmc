@@ -1,0 +1,11 @@
+CORE
+test.sh
+--native-assembler false main.s -o out.o
+^status: 1$
+^EXIT=0$
+^SIGNAL=0$
+--
+^goto binary:
+--
+goto-as fails when the native assembler that --native-assembler names fails.
+It used to run as instead, which succeeded.

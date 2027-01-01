@@ -1,0 +1,11 @@
+CORE
+test.sh
+--native-assembler=./my-as main.s -o out.o
+^running my-as$
+^status: 0$
+^goto binary: out.o$
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+goto-as also accepts --native-assembler=<assembler>.
