@@ -1,0 +1,15 @@
+CORE
+main.c
+--show-vcc
+^EXIT=0$
+^SIGNAL=0$
+^\{-[0-9]+\} main::1::utf8!0@1#2 = address_of\("café 日本"\[0\]\)$
+^\{-[0-9]+\} main::1::invalid!0@1#2 = address_of\("\\377a\\303\(\\300\\257\\355\\240\\200"\[0\]\)$
+^\{-[0-9]+\} main::1::control!0@1#2 = address_of\("\\001\\033\[0m\\177\\302\\205\\357\\277\\276"\[0\]\)$
+^\{-[0-9]+\} main::1::special!0@1#2 = address_of\("\\"\\\\\\n\\t\\0" "1"\[0\]\)$
+--
+[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]
+[\xc0\xc1\xf5-\xff]
+--
+The verification conditions are written by format(), which escapes string
+constants as in goto-functions.desc.
