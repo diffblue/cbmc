@@ -20,6 +20,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     echo 'tzdata tzdata/Zones/Etc select UTC' | debconf-set-selections && \
     apt-get update && apt-get upgrade -y && \
     apt-get install --no-install-recommends -y \
+    ca-certificates \
     cmake \
     make \
     ninja-build \
@@ -52,6 +53,7 @@ RUN --mount=type=cache,target=/ccache \
     export CCACHE_DIR=/ccache CCACHE_COMPILERCHECK=content CCACHE_MAXSIZE=500M && \
     cmake -S . -Bbuild -G Ninja -DCMAKE_BUILD_TYPE=Release \
       -DCMAKE_C_COMPILER=/usr/bin/gcc -DCMAKE_CXX_COMPILER=/usr/bin/g++ \
+      -Dsat_impl="minisat2;cadical" \
       -DCBMC_ALLOCATOR=system && \
     ccache -z && \
     ninja -C build -j2 && \
