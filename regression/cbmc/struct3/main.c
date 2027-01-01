@@ -1,8 +1,10 @@
+int __VERIFIER_nondet_int(void);
+
 int main() {
   struct
   {
     int a, b;
-  } s, q = {0};
+  } s, q = {__VERIFIER_nondet_int(), __VERIFIER_nondet_int()};
 
   s=q;
 

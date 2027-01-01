@@ -38,6 +38,7 @@ to check a range of choices.  As an example, the following code fragment
 asserts that **all** elements of the array are zero:
 
 ```C
+unsigned int nondet_uint();
 int a[100], i;
 
 ...

@@ -1,3 +1,5 @@
+long __VERIFIER_nondet_long(void);
+
 unsigned char* init1()
 {
   unsigned long size = __VERIFIER_nondet_long();

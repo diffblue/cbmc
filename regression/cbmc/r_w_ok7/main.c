@@ -2,6 +2,8 @@
 #include <stdint.h>
 #include <stdlib.h>
 
+size_t __VERIFIER_nondet_size_t(void);
+
 int main()
 {
   size_t x = __VERIFIER_nondet_size_t();

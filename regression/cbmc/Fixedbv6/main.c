@@ -1,5 +1,7 @@
 typedef __CPROVER_fixedbv[32][16] fbvt;
 
+fbvt nondet_fbvt(void);
+
 int main()
 {
   // constants
@@ -23,7 +25,7 @@ int main()
   assert(!((fbvt)-2.0>=(fbvt)-1.0));
 
   // variables
-  fbvt a = {0}, b = {0}, _a = a, _b = b;
+  fbvt a = nondet_fbvt(), b = nondet_fbvt(), _a = a, _b = b;
   __CPROVER_assume(a==1 && b==2);
 
   assert(a!=b);

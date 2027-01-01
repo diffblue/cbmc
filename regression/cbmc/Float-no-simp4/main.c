@@ -1,5 +1,7 @@
 // all classification
 
+double __VERIFIER_nondet_double(void);
+
 int main()
 {
   double d1, _d1 = __VERIFIER_nondet_double();

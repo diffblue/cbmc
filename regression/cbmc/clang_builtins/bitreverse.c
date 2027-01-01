@@ -1,6 +1,9 @@
 #include <assert.h>
 #include <stdint.h>
 
+uint8_t __VERIFIER_nondet_uint8_t(void);
+uint16_t __VERIFIER_nondet_uint16_t(void);
+
 #define test_bit_reverse(W)                                                    \
   uint##W##_t test_bit_reverse##W(uint##W##_t v)                               \
   {                                                                            \
@@ -36,7 +39,7 @@ void check_8(void)
 
 void check_16(void)
 {
-  uint16_t op = {0};
+  uint16_t op = __VERIFIER_nondet_uint16_t();
   assert(__builtin_bitreverse16(op) == test_bit_reverse16(op));
   assert(__builtin_bitreverse16(1) == 0x8000);
 }

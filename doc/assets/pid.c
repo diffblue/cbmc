@@ -50,6 +50,8 @@ void climb_pid_run()
 
 }
 
+float nondet_float(void);
+
 int main()
 {
 

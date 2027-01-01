@@ -1,3 +1,5 @@
+float __VERIFIER_nondet_float(void);
+
 int main()
 {
   float a = __VERIFIER_nondet_float(), b = __VERIFIER_nondet_float();

@@ -2,6 +2,8 @@
 #include <float.h>
 #include <math.h>
 
+double __VERIFIER_nondet_double(void);
+
 int main()
 {
   double d = __VERIFIER_nondet_double();

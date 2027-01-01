@@ -1,5 +1,7 @@
 #include <assert.h>
 
+double __VERIFIER_nondet_double(void);
+
 void main()
 {
   double a = __VERIFIER_nondet_double(), b = __VERIFIER_nondet_double(),

@@ -1,0 +1,14 @@
+CORE gcc-only no-new-smt
+main.c
+--cover location
+^\*\* (\d+) of \1 covered \(100\.0%\)$
+^EXIT=0$
+^SIGNAL=0$
+--
+: FAILED$
+^warning: ignoring
+--
+Every location of main.c is reachable, so its assumptions are satisfiable and
+test.desc does not pass vacuously. When e was initialised to 0, which is not an
+enumerator of enum E, nothing after the __CPROVER_enum_is_in_range assumption
+was reachable.

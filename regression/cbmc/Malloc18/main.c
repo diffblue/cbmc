@@ -1,3 +1,5 @@
+long __VERIFIER_nondet_long(void);
+
 unsigned char* init()
 {
   unsigned long buffer_size = __VERIFIER_nondet_long();

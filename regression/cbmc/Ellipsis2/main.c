@@ -1,5 +1,8 @@
 #include <assert.h>
 
+char __VERIFIER_nondet_char(void);
+long __VERIFIER_nondet_long(void);
+
 int foo(int a, ...)
 {
   return a;

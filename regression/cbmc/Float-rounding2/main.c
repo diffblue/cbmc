@@ -1,12 +1,14 @@
 #include <assert.h>
 
+double __VERIFIER_nondet_double(void);
+
 int main()
 {
 #if 0
   // examples of constants that previously exhibited wrong behaviour
   union U
   {
-    double d = __VERIFIER_nondet_double();
+    double d;
     uint64_t b;
   };
   union U u = {

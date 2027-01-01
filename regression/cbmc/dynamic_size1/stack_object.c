@@ -1,3 +1,5 @@
+__CPROVER_size_t __VERIFIER_nondet___CPROVER_size_t(void);
+
 struct S
 {
   __CPROVER_size_t size;

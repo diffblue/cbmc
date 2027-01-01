@@ -1,3 +1,5 @@
+float __VERIFIER_nondet_float(void);
+
 int main()
 {
   // constants

@@ -11,12 +11,14 @@ typedef union
   base_type members[4];
 } vector_u;
 
+vector_u nondet_vector_u(void);
+
 int main()
 {
   assert(sizeof(int)==4);
   assert(sizeof(v4si)==16);
 
-  vector_u x = {0}, y = {0}, z = {0};
+  vector_u x = nondet_vector_u(), y = nondet_vector_u(), z = {0};
 
   // vector operator vector
   z.v=x.v+y.v;

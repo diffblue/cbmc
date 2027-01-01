@@ -1,6 +1,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+size_t __VERIFIER_nondet_size_t(void);
+
 struct state
 {
   size_t size;

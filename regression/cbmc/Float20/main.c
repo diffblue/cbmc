@@ -8,6 +8,9 @@
 ** Another manifestation of the casting bug.
 ** If the number is in (0,0x1p-126) it is rounded to zero rather than a subnormal number.
 */
+float __VERIFIER_nondet_float(void);
+double __VERIFIER_nondet_double(void);
+
 #define FULP 1
 
 void bug (float min) {

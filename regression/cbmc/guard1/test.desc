@@ -1,7 +1,12 @@
 CORE
 main.c
---depth 19 --no-standard-checks
+--depth 27 --no-standard-checks
 ^EXIT=0$
 ^SIGNAL=0$
 ^VERIFICATION SUCCESSFUL$
 --
+--
+With --depth 27, symex reaches the depth limit in the fourth iteration of the
+loop, under a guard that is the conjunction of four loop conditions. This is
+where --depth 19 stopped before i and j were initialised by calls of a nondet
+function, which take eight more steps.

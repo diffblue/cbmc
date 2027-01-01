@@ -1,5 +1,7 @@
 #include <assert.h>
 
+long __VERIFIER_nondet_long(void);
+
 // C semantics are that these will be zero
 int uninitializedGlobalArray1[2];
 int uninitializedGlobalArray2[2];

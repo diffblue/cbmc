@@ -6,9 +6,11 @@ struct Y {
   struct X x;
 };
 
+struct X nondet_struct_X(void);
+
 int main()
 {
-  struct X foo1 = {0};
+  struct X foo1 = nondet_struct_X();
   struct Y foo2;
 
   foo2=(struct Y){ foo1 };
