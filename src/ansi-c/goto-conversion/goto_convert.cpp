@@ -1753,6 +1753,42 @@ static inline bool is_size_one(const goto_programt &g)
          ++g.instructions.begin() == g.instructions.end();
 }
 
+/// \return The number of DEAD instructions without labels that \p program
+///   starts with
+static std::size_t leading_dead_instructions(const goto_programt &program)
+{
+  std::size_t count = 0;
+  for(const auto &instruction : program.instructions)
+  {
+    if(!instruction.is_dead() || !instruction.labels.empty())
+      break;
+    ++count;
+  }
+  return count;
+}
+
+/// \return True if the instructions of \p program from \p begin onwards are
+///   a single `assert(false)` without labels
+static bool is_assert_false(
+  const goto_programt &program,
+  goto_programt::const_targett begin)
+{
+  return begin != program.instructions.end() &&
+         std::next(begin) == program.instructions.end() && begin->is_assert() &&
+         begin->condition() == false && begin->labels.empty();
+}
+
+/// \return True if the instructions of \p program from \p begin onwards are
+///   empty or a single skip
+static bool is_empty_or_skip(
+  const goto_programt &program,
+  goto_programt::const_targett begin)
+{
+  return begin == program.instructions.end() ||
+         (std::next(begin) == program.instructions.end() &&
+          is_skip(program, begin));
+}
+
 /// if(guard) true_case; else false_case;
 void goto_convertt::generate_ifthenelse(
   const exprt &guard,
@@ -1772,6 +1808,55 @@ void goto_convertt::generate_ifthenelse(
     dest.add(goto_programt::make_goto(z, guard, source_location));
     dest.destructive_append(tmp_z);
     return;
+  }
+
+  // When the guard has temporaries, as in assert(f(x)), convert_ifthenelse
+  // starts both cases with the DEAD instructions of these temporaries. If one
+  // case is otherwise assert(false), and the other one is otherwise empty or
+  // a skip, generate the guarded assertion while the temporaries are alive,
+  // followed by the DEAD instructions, instead of a branch.
+  const std::size_t dead_count = leading_dead_instructions(true_case);
+  if(
+    dead_count > 0 && leading_dead_instructions(false_case) == dead_count &&
+    std::equal(
+      true_case.instructions.begin(),
+      std::next(true_case.instructions.begin(), dead_count),
+      false_case.instructions.begin(),
+      [](
+        const goto_programt::instructiont &a,
+        const goto_programt::instructiont &b)
+      { return a.dead_symbol() == b.dead_symbol(); }))
+  {
+    const auto true_rest =
+      std::next(true_case.instructions.begin(), dead_count);
+    const auto false_rest =
+      std::next(false_case.instructions.begin(), dead_count);
+    if(
+      (is_assert_false(true_case, true_rest) &&
+       is_empty_or_skip(false_case, false_rest)) ||
+      (is_assert_false(false_case, false_rest) &&
+       is_empty_or_skip(true_case, true_rest)))
+    {
+      goto_programt dead_instructions;
+      dead_instructions.instructions.splice(
+        dead_instructions.instructions.begin(),
+        true_case.instructions,
+        true_case.instructions.begin(),
+        true_rest);
+      false_case.instructions.erase(
+        false_case.instructions.begin(), false_rest);
+      generate_ifthenelse(
+        guard,
+        source_location,
+        true_case,
+        then_end_location,
+        false_case,
+        else_end_location,
+        dest,
+        mode);
+      dest.destructive_append(dead_instructions);
+      return;
+    }
   }
 
   // do guarded assertions directly

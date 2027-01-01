@@ -1,0 +1,17 @@
+CORE
+main.c
+--show-goto-functions
+^EXIT=0$
+^SIGNAL=0$
+^\s*ASSERT .*main::\$tmp::return_value_f = main::1::x.* // assertion f\(x\) == x$
+^\s*ASSERT main::\$tmp::return_value_f\$0 = main::1::x // assertion f\(x\) == x$
+^\s*ASSERT .*main::\$tmp::return_value_f\$1 = main::1::x.* // assertion f\(x\) == x$
+--
+^\s*IF .*return_value_f
+^\s*ASSERT false
+--
+An assertion whose condition calls a function became a conditional branch
+around assert(false), as the temporary that holds the return value is
+destroyed in both branches. --paths lifo then explored each of these branches.
+This covers the assert macros of the host's <assert.h>, of glibc without GCC
+extensions, and of macOS.
