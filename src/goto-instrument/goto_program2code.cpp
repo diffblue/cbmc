@@ -15,6 +15,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/bitvector_expr.h>
 #include <util/c_types.h>
 #include <util/expr_util.h>
+#include <util/fresh_symbol.h>
 #include <util/ieee_float.h>
 #include <util/pointer_expr.h>
 #include <util/simplify_expr.h>
@@ -39,12 +40,21 @@ void goto_program2codet::operator()()
   // see whether var args are in use, identify va_list symbol
   scan_for_varargs();
 
+  return_value.reset();
+
   // convert
   forall_goto_program_instructions(target, goto_program)
     target=convert_instruction(
         target,
         goto_program.instructions.end(),
         toplevel_block);
+
+  // declare the variable that convert_set_return_value may have introduced
+  if(return_value.has_value())
+  {
+    toplevel_block.statements().insert(
+      toplevel_block.statements().begin(), code_frontend_declt{*return_value});
+  }
 
   cleanup_code(toplevel_block, ID_nil);
 }
@@ -165,10 +175,16 @@ goto_programt::const_targett goto_program2codet::convert_instruction(
   {
     case SKIP:
     case LOCATION:
-    case END_FUNCTION:
     case DEAD:
       // ignore for now
       dest.add(code_skipt());
+      return target;
+
+    case END_FUNCTION:
+      if(return_value.has_value())
+        dest.add(code_returnt{*return_value});
+      else
+        dest.add(code_skipt());
       return target;
 
     case FUNCTION_CALL:
@@ -416,23 +432,82 @@ void goto_program2codet::convert_assign_rec(
     dest.add(assign);
 }
 
+bool goto_program2codet::reaches_end_function(
+  goto_programt::const_targett target) const
+{
+  // A walk that takes more steps than there are instructions is caught in a
+  // loop of unconditional jumps, and never reaches END_FUNCTION.
+  for(std::size_t steps = 0; steps <= goto_program.instructions.size(); ++steps)
+  {
+    if(target == goto_program.instructions.end())
+      return false;
+    else if(target->is_end_function())
+      return true;
+    else if(
+      target->is_goto() && target->targets.size() == 1 &&
+      target->condition() == true)
+    {
+      target = target->get_target();
+    }
+    else if(target->is_skip() || target->is_location() || target->is_dead())
+      ++target;
+    else
+      return false;
+  }
+
+  return false;
+}
+
 goto_programt::const_targett goto_program2codet::convert_set_return_value(
   goto_programt::const_targett target,
   goto_programt::const_targett upper_bound,
   code_blockt &dest)
 {
-  // add return instruction unless original code was missing a return
-  if(
+  // the value is nondet if the original code was missing a return
+  const bool has_value =
     target->return_value().id() != ID_side_effect ||
-    to_side_effect_expr(target->return_value()).get_statement() != ID_nondet)
-  {
-    dest.add(code_returnt{target->return_value()});
-  }
+    to_side_effect_expr(target->return_value()).get_statement() != ID_nondet;
 
   // all v3 (or later) goto programs have an explicit GOTO after return
   goto_programt::const_targett next=target;
   ++next;
   CHECK_RETURN(next != goto_program.instructions.end());
+
+  // Code may run after the return value has been set and before the function
+  // returns, e.g., code that goto-instrument --function-exit or --stack-depth
+  // inserts before END_FUNCTION. A return statement here would skip that
+  // code. Instead, assign the value to a variable that END_FUNCTION returns,
+  // and convert the instructions that follow as usual.
+  if(!reaches_end_function(next))
+  {
+    if(has_value)
+    {
+      if(!return_value.has_value())
+      {
+        typet type = target->return_value().type();
+        remove_const(type);
+        const symbolt *function_symbol = nullptr;
+        const irep_idt mode =
+          ns.lookup(func_name, function_symbol) ? ID_C : function_symbol->mode;
+        const symbolt &symbol = get_fresh_aux_symbol(
+          type,
+          id2string(func_name),
+          "$return_value",
+          target->source_location(),
+          mode,
+          symbol_table);
+        return_value = symbol.symbol_expr();
+      }
+
+      dest.add(code_assignt{*return_value, target->return_value()});
+    }
+
+    return target;
+  }
+
+  // add return instruction unless original code was missing a return
+  if(has_value)
+    dest.add(code_returnt{target->return_value()});
 
   // skip goto (and possibly dead), unless crossing the current boundary
   while(next!=upper_bound && next->is_dead() && !next->is_target())
