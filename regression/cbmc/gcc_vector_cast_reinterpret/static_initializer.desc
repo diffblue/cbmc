@@ -1,0 +1,12 @@
+CORE
+static_initializer.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+The initializer of a block-scope static object must be a constant expression
+(C11 6.7.9p4), also after a cast of a compound literal has become a bit cast.

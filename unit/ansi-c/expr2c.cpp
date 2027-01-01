@@ -9,6 +9,7 @@ Author: Diffblue
 #include <util/arith_tools.h>
 #include <util/bitvector_expr.h>
 #include <util/bitvector_types.h>
+#include <util/byte_operators.h>
 #include <util/c_types.h>
 #include <util/config.h>
 #include <util/cprover_prefix.h>
@@ -82,4 +83,61 @@ TEST_CASE("floating-point types to C", "[core][ansi-c][expr2c]")
   CHECK(
     expr2c(code_frontend_declt{symbol_exprt{"x", other}}, empty_namespace) ==
     CPROVER_PREFIX "floatbv[28][20] x;");
+}
+
+TEST_CASE("vector bit casts to C", "[core][ansi-c][expr2c]")
+{
+  config.ansi_c.mode = configt::ansi_ct::flavourt::GCC;
+  config.ansi_c.set_arch_spec_x86_64();
+  const typet index_type = c_index_type();
+  const vector_typet v8qu{
+    index_type, unsigned_char_type(), from_integer(8, index_type)};
+  const symbol_exprt v{"v", v8qu};
+  const unsignedbv_typet u64{64};
+  const symbol_exprt x{"x", u64};
+  const exprt zero = from_integer(0, index_type);
+  const std::string v8qu_string =
+    "unsigned char __attribute__((vector_size (8l*sizeof(unsigned char))))";
+
+  // the C front-end's bit casts between vectors and integers of the same
+  // size print as casts
+  CHECK(
+    expr2c(
+      byte_extract_exprt{ID_byte_extract_little_endian, x, zero, 8, v8qu},
+      empty_namespace) == "(" + v8qu_string + ")x");
+  CHECK(
+    expr2c(
+      byte_extract_exprt{ID_byte_extract_little_endian, v, zero, 8, u64},
+      empty_namespace) == "(unsigned long int)v");
+  CHECK(
+    expr2c(
+      plus_exprt{
+        byte_extract_exprt{ID_byte_extract_little_endian, v, zero, 8, u64}, x},
+      empty_namespace) == "(unsigned long int)v + x");
+  CHECK(
+    expr2c(
+      byte_extract_exprt{
+        ID_byte_extract_little_endian, plus_exprt{x, x}, zero, 8, v8qu},
+      empty_namespace) == "(" + v8qu_string + ")(x + x)");
+
+  // other byte extracts do not
+  const unsignedbv_typet u32{32};
+  CHECK(
+    expr2c(
+      byte_extract_exprt{ID_byte_extract_big_endian, v, zero, 8, u64},
+      empty_namespace) == "byte_extract_big_endian(v, 0l, unsigned long int)");
+  CHECK(
+    expr2c(
+      byte_extract_exprt{
+        ID_byte_extract_little_endian, v, from_integer(1, index_type), 8, u32},
+      empty_namespace) == "byte_extract_little_endian(v, 1l, unsigned int)");
+  CHECK(
+    expr2c(
+      byte_extract_exprt{ID_byte_extract_little_endian, v, zero, 8, u32},
+      empty_namespace) == "byte_extract_little_endian(v, 0l, unsigned int)");
+  CHECK(
+    expr2c(
+      byte_extract_exprt{
+        ID_byte_extract_little_endian, v, zero, 8, double_type()},
+      empty_namespace) == "byte_extract_little_endian(v, 0l, double)");
 }

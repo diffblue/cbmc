@@ -1,0 +1,15 @@
+CORE
+main.c
+--dump-c
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+=byte_extract
+^\s*return byte_extract
+irep
+--
+chain.sh compiles the output of dump-c again and verifies it: the bit casts
+that the C front-end makes of vector casts must be printed as casts, which
+GCC and Clang also compile.

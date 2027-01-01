@@ -235,6 +235,14 @@ protected:
   virtual void adjust_float_rel(binary_relation_exprt &);
   virtual void typecheck_expr_index(exprt &expr);
   virtual void typecheck_expr_typecast(exprt &expr);
+  /// Type-check a cast from or to a vector type, as GCC's vector extension
+  /// permits: turn a cast between two vector types, or between a vector type
+  /// and an integer type, of the same size into a bit cast, keep a cast to a
+  /// vector type of a different size as a typecast, and reject the other
+  /// casts.
+  /// \param [in,out] expr: a typecast expression, with a type-checked operand
+  ///   and target type, at least one of which is a vector type
+  virtual void typecheck_expr_vector_typecast(exprt &expr);
   virtual void typecheck_expr_symbol(exprt &expr);
   virtual void typecheck_expr_sizeof(exprt &expr);
   virtual void typecheck_expr_alignof(exprt &expr);

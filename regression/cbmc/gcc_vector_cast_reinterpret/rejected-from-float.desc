@@ -1,0 +1,12 @@
+CORE gcc-only
+rejected.c
+-D FROM_FLOAT
+^file rejected.c line \d+ function main: cannot convert a value of type 'float' to vector type '.*'$
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^Invariant check failed
+--
+GCC and Clang reject a cast from a floating-point type to a vector type, also of
+the same size.

@@ -1,0 +1,11 @@
+CORE gcc-only
+rejected.c
+-D TO_SHORTER_INTEGER
+^file rejected.c line \d+ function main: cannot convert a vector of type '.*' to type 'unsigned short int' which has different size$
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^Invariant check failed
+--
+GCC and Clang reject a cast between a vector and an integer of a different size.

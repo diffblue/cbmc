@@ -1,0 +1,12 @@
+CORE no-new-smt
+main.c
+--big-endian
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The memcpy comparisons hold in either byte order.
+The incremental SMT back-end does not support floating-point or fixed-point
+values.
