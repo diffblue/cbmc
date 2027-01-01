@@ -283,9 +283,30 @@ void c_typecheck_baset::typecheck_expr_main(exprt &expr)
   }
   else if(expr.id()==ID_clang_builtin_convertvector)
   {
-    // This has one operand and a type, and acts like a typecast
+    // This has one operand and a type, and converts each element like a
+    // typecast. GCC and Clang require a vector operand and a vector type with
+    // the same number of elements.
     DATA_INVARIANT(expr.operands().size()==1, "clang_builtin_convertvector has one operand");
     typecheck_type(expr.type());
+    const typet &op_type = to_unary_expr(expr).op().type();
+    if(op_type.id() != ID_vector)
+    {
+      throw errort().with_location(expr.source_location())
+        << "'__builtin_convertvector' first argument must be an integer or "
+           "floating vector";
+    }
+    if(expr.type().id() != ID_vector)
+    {
+      throw errort().with_location(expr.source_location())
+        << "'__builtin_convertvector' second argument must be an integer or "
+           "floating vector type";
+    }
+    if(to_vector_type(op_type).size() != to_vector_type(expr.type()).size())
+    {
+      throw errort().with_location(expr.source_location())
+        << "'__builtin_convertvector' number of elements of the first argument "
+           "vector and the second argument vector type should be the same";
+    }
     typecast_exprt tmp(to_unary_expr(expr).op(), expr.type());
     tmp.add_source_location()=expr.source_location();
     expr.swap(tmp);

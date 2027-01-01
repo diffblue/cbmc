@@ -1,0 +1,12 @@
+CORE gcc-only
+convertvector.c
+-D DIFFERENT_NUMBER_OF_ELEMENTS
+^file convertvector.c line \d+ function main: '__builtin_convertvector' number of elements of the first argument vector and the second argument vector type should be the same$
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^Invariant check failed
+--
+GCC and Clang reject a __builtin_convertvector between vector types with
+different numbers of elements.
