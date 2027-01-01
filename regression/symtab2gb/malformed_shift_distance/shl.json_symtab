@@ -1,0 +1,105 @@
+{
+ "symbolTable": {
+  "x": {
+   "type": {
+    "id": "unsignedbv",
+    "sub": [],
+    "namedSub": {
+     "width": {
+      "id": "8",
+      "sub": [],
+      "namedSub": {}
+     }
+    }
+   },
+   "value": {
+    "id": "shl",
+    "sub": [
+     {
+      "id": "constant",
+      "sub": [],
+      "namedSub": {
+       "type": {
+        "id": "unsignedbv",
+        "sub": [],
+        "namedSub": {
+         "width": {
+          "id": "8",
+          "sub": [],
+          "namedSub": {}
+         }
+        }
+       },
+       "value": {
+        "id": "1",
+        "sub": [],
+        "namedSub": {}
+       }
+      }
+     },
+     {
+      "id": "constant",
+      "sub": [],
+      "namedSub": {
+       "type": {
+        "id": "bv",
+        "sub": [],
+        "namedSub": {
+         "width": {
+          "id": "8",
+          "sub": [],
+          "namedSub": {}
+         }
+        }
+       },
+       "value": {
+        "id": "3",
+        "sub": [],
+        "namedSub": {}
+       }
+      }
+     }
+    ],
+    "namedSub": {
+     "type": {
+      "id": "unsignedbv",
+      "sub": [],
+      "namedSub": {
+       "width": {
+        "id": "8",
+        "sub": [],
+        "namedSub": {}
+       }
+      }
+     }
+    }
+   },
+   "location": {
+    "id": "nil",
+    "sub": [],
+    "namedSub": {}
+   },
+   "name": "x",
+   "module": "",
+   "baseName": "x",
+   "mode": "C",
+   "prettyName": "x",
+   "isType": false,
+   "isMacro": false,
+   "isExported": false,
+   "isInput": false,
+   "isOutput": false,
+   "isStateVar": false,
+   "isProperty": false,
+   "isStaticLifetime": true,
+   "isThreadLocal": false,
+   "isLvalue": true,
+   "isFileLocal": false,
+   "isExtern": false,
+   "isVolatile": false,
+   "isParameter": false,
+   "isAuxiliary": false,
+   "isWeak": false
+  }
+ }
+}

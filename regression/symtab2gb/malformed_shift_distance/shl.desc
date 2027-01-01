@@ -1,0 +1,12 @@
+CORE
+shl.json_symtab
+
+^EXIT=6$
+^SIGNAL=0$
+^malformed symbol table entry .x.: shift distance must have a numeric interpretation$
+^distance type: bv$
+--
+^Invariant check failed
+--
+Rejects a shift by a distance of type bv, which has no numeric
+interpretation (see shift_exprt).

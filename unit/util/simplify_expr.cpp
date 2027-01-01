@@ -211,6 +211,34 @@ TEST_CASE("Simplify extractbits", "[core][util]")
   REQUIRE(eb == from_integer(0xbe, unsignedbv_typet(8)));
 }
 
+TEST_CASE("Simplify shifts by distances of other types", "[core][util]")
+{
+  const namespacet &ns = empty_namespace;
+  const unsignedbv_typet u8{8};
+  const exprt five = from_integer(5, u8);
+
+  SECTION("a bit-field distance is read through its underlying type")
+  {
+    const c_bit_field_typet bf{unsignedbv_typet{32}, 3};
+    REQUIRE(
+      simplify_expr(shl_exprt{five, from_integer(1, bf)}, ns) ==
+      from_integer(10, u8));
+    REQUIRE(
+      simplify_expr(lshr_exprt{five, from_integer(2, bf)}, ns) ==
+      from_integer(1, u8));
+  }
+
+  SECTION("a bv distance, which has no numeric interpretation, is not folded")
+  {
+    for(const mp_integer &d : {mp_integer{0}, mp_integer{1}})
+    {
+      const shl_exprt shl{
+        five, constant_exprt{integer2bvrep(d, 8), bv_typet{8}}};
+      REQUIRE(simplify_expr(shl, ns) == shl);
+    }
+  }
+}
+
 TEST_CASE("Simplify shift", "[core][util]")
 {
   const namespacet &ns = empty_namespace;
