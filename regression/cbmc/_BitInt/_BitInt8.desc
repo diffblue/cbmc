@@ -1,0 +1,11 @@
+CORE gcc-only
+_BitInt8.c
+
+^EXIT=6$
+^SIGNAL=0$
+_BitInt width 65536 is larger than BITINT_MAXWIDTH \(65535\)$
+^CONVERSION ERROR$
+--
+^warning: ignoring
+--
+GCC's BITINT_MAXWIDTH is 65535 (Clang's 8388608, 128 on AArch64).

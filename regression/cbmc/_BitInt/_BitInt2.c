@@ -11,7 +11,7 @@ int main()
   // promotion (or lack thereof)
   assert((unsigned _BitInt(4))15 + (unsigned _BitInt(4))1 == 0);
   assert((unsigned _BitInt(4))15 + (unsigned _BitInt(5))1 == 16);
-  assert((unsigned _BitInt(4))15 + (signed _BitInt(5))1 == -16);
+  assert((unsigned _BitInt(4))15 + (signed _BitInt(6))1 == 16);
   assert((unsigned _BitInt(4))15 + 1 == 16);
 
   return 0;

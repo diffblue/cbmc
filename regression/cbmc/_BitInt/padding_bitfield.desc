@@ -1,0 +1,12 @@
+CORE no-new-smt
+padding_bitfield.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Assigning an object of type _BitInt(N) with nondeterministic padding bits to
+a bit-field converts the value. no-new-smt: the incremental SMT back end does
+not support typecasts from bit-field types.

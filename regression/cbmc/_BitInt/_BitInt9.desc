@@ -1,0 +1,10 @@
+CORE
+_BitInt9.c
+--c99
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+_BitInt and bit-precise integer constants (wb, uwb) in C99 mode.

@@ -1,0 +1,11 @@
+CORE
+_BitInt6.c
+--conversion-check
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The padding bits of an object of type _BitInt(N) must not affect its value,
+and reading them is not a conversion that --conversion-check reports.
