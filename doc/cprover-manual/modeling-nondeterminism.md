@@ -29,6 +29,12 @@ commonly used library functions. When executing a statement such as
 `getchar()`, a nondeterministic value is chosen instead of reading a
 character from the keyboard.
 
+For a successful `fgets` call with a positive size, the default library model
+chooses the characters read nondeterministically and appends a NUL terminator.
+A newline, if read, is the last character before that terminator; lines
+without a newline and input containing embedded NUL bytes are also possible.
+The model does not read the host's standard input or track file contents.
+
 When desired, nondeterminism can be introduced explicitly into the
 program by means of functions that begin with the prefix `nondet_`. As
 an example, the following function returns a nondeterministically chosen

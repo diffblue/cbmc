@@ -399,7 +399,14 @@ __CPROVER_HIDE:;
     char contents_nondet[str_length];
     __CPROVER_array_replace(str, contents_nondet);
     if(!error)
-      str[str_length]='\0';
+    {
+      // A newline can only be the last character read. Bound the loop by size
+      // so that a fixed-size buffer does not require an unwinding limit.
+      for(int i = 0; i < size - 1; ++i)
+        if(i + 1 < str_length)
+          __CPROVER_assume(str[i] != '\n');
+      str[str_length] = '\0';
+    }
   }
 #endif
 
@@ -456,7 +463,13 @@ __CPROVER_HIDE:;
     char contents_nondet[str_length];
     __CPROVER_array_replace(str, contents_nondet);
     if(!error)
+    {
+      // As in fgets, no characters may be read after a newline.
+      for(int i = 0; i < size - 1; ++i)
+        if(i + 1 < str_length)
+          __CPROVER_assume(str[i] != '\n');
       str[str_length] = '\0';
+    }
   }
 #endif
 
