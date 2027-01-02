@@ -1,0 +1,12 @@
+CORE
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+^PARSING ERROR$
+--
+C2y adds the _Countof operator (N3369), which GCC 16 and Clang 21 support in
+all C modes.
