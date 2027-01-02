@@ -55,8 +55,16 @@ static boundst map_bounds(
   return result;
 }
 
-/// changes the width of the given bitvector type
-bitvector_typet adjust_width(const typet &src, std::size_t new_width)
+/// Returns a bit-vector type of width \p new_width of the same kind as \p src.
+/// Unsigned, signed and untyped bit-vectors keep their kind, enumerations use
+/// their underlying type, and bit fields keep their underlying type. Any other
+/// bit-vector type, such as pointers, C Booleans, and floating-point or
+/// fixed-point numbers, becomes an untyped bit-vector: the result only holds
+/// raw bits that bv_to_expr reinterprets, as unpack_rec does for these types.
+/// \param src: bit-vector type
+/// \param new_width: width of the result
+/// \return a bit-vector type of width \p new_width
+static bitvector_typet adjust_width(const typet &src, std::size_t new_width)
 {
   if(src.id() == ID_unsignedbv)
     return unsignedbv_typet(new_width);
@@ -69,6 +77,8 @@ bitvector_typet adjust_width(const typet &src, std::size_t new_width)
   else if(src.id() == ID_c_bit_field)
     return c_bit_field_typet(
       to_c_bit_field_type(src).underlying_type(), new_width);
+  else if(can_cast_type<bitvector_typet>(src))
+    return bv_typet{new_width};
   else
     PRECONDITION(false);
 }

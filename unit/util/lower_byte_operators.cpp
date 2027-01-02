@@ -7,6 +7,7 @@
 \*******************************************************************/
 
 #include <util/arith_tools.h>
+#include <util/bitvector_types.h>
 #include <util/byte_operators.h>
 #include <util/c_types.h>
 #include <util/cmdline.h>
@@ -15,11 +16,14 @@
 #include <util/pointer_offset_size.h>
 #include <util/simplify_expr.h>
 #include <util/simplify_utils.h>
+#include <util/std_expr.h>
 #include <util/std_types.h>
 #include <util/string_constant.h>
 
 #include <testing-utils/empty_namespace.h>
 #include <testing-utils/use_catch.h>
+
+#include <vector>
 
 TEST_CASE("byte extract and bits", "[core][util][lowering][byte_extract]")
 {
@@ -513,5 +517,61 @@ SCENARIO("byte_update_lowering", "[core][util][lowering][byte_update]")
         }
       }
     }
+  }
+}
+
+TEST_CASE(
+  "byte extract from an array of one-byte bit-vectors",
+  "[core][util][lowering][byte_extract]")
+{
+  // Elements that are one byte wide stay unchanged when unpacking, and
+  // lowering a wider byte extract then concatenates them (#8475).
+  cmdlinet cmdline;
+  config.set(cmdline);
+  const namespacet &ns = empty_namespace;
+  const std::size_t char_width = config.ansi_c.char_width;
+
+  floatbv_typet floatbv_type;
+  floatbv_type.set_width(char_width);
+  floatbv_type.set_f(4);
+  fixedbv_typet fixedbv_type;
+  fixedbv_type.set_width(char_width);
+  fixedbv_type.set_integer_bits(4);
+  const std::vector<typet> element_types{
+    c_bool_typet{char_width}, floatbv_type, fixedbv_type};
+  for(const typet &element_type : element_types)
+  {
+    // the first element has value 1, the others 0
+    exprt::operandst elements;
+    for(int i = 0; i < 8; ++i)
+    {
+      elements.push_back(constant_exprt{
+        integer2bvrep(i == 0 ? 1 : 0, char_width), element_type});
+    }
+    const array_exprt array{
+      std::move(elements),
+      array_typet{element_type, from_integer(8, size_type())}};
+
+    const unsignedbv_typet u16{2 * char_width};
+    const byte_extract_exprt little_endian{
+      ID_byte_extract_little_endian,
+      array,
+      from_integer(0, c_index_type()),
+      config.ansi_c.char_width,
+      u16};
+    const byte_extract_exprt big_endian{
+      ID_byte_extract_big_endian,
+      array,
+      from_integer(0, c_index_type()),
+      config.ansi_c.char_width,
+      u16};
+
+    INFO("element type " + element_type.id_string());
+    REQUIRE(
+      simplify_expr(lower_byte_extract(little_endian, ns), ns) ==
+      from_integer(1, u16));
+    REQUIRE(
+      simplify_expr(lower_byte_extract(big_endian, ns), ns) ==
+      from_integer(256, u16));
   }
 }
