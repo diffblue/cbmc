@@ -188,8 +188,19 @@ exprt field_sensitivityt::apply(
     // struct
     member_exprt &member = to_member_expr(expr);
 
+    // A write to a member of a union changes the bytes of the union, and so
+    // the symbol of the union as a whole and the fields of its other members
+    // as well: leave it to symex_assignt, which updates the union as a whole
+    // (and through it all of these).  Writing only the member's fields left
+    // the others stale, so that a write to another member of the same struct
+    // (`u.s.e = 5' after `u.s.p[i] = 1') took the other fields' old values
+    // from the symbol of the union.
+    const bool union_write =
+      write && (member.struct_op().type().id() == ID_union ||
+                member.struct_op().type().id() == ID_union_tag);
+
     if(
-      is_ssa_expr(member.struct_op()) &&
+      !union_write && is_ssa_expr(member.struct_op()) &&
       (member.struct_op().type().id() == ID_struct ||
        member.struct_op().type().id() == ID_struct_tag ||
        member.struct_op().type().id() == ID_union ||
