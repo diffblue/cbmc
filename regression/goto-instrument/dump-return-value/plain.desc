@@ -1,0 +1,16 @@
+CORE
+main.c
+--dump-c
+^\s+return 1;$
+^\s+return 2;$
+^\[main\.assertion\.1\] line \d+ assertion r == 5: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+\$return_value
+^warning: ignoring
+--
+Control for stack-depth.desc: without instrumentation, nothing runs between
+setting the return value and the end of the function, so that --dump-c turns
+each SET_RETURN_VALUE instruction into a return statement, as before.

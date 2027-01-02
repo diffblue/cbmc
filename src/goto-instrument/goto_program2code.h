@@ -12,10 +12,13 @@ Author: Daniel Kroening, kroening@kroening.com
 #ifndef CPROVER_GOTO_INSTRUMENT_GOTO_PROGRAM2CODE_H
 #define CPROVER_GOTO_INSTRUMENT_GOTO_PROGRAM2CODE_H
 
-#include <list>
-#include <unordered_set>
+#include <util/std_expr.h>
 
 #include <analyses/natural_loops.h>
+
+#include <list>
+#include <optional>
+#include <unordered_set>
 
 class code_blockt;
 
@@ -101,6 +104,10 @@ protected:
   std::unordered_set<irep_idt> type_names_set;
   std::unordered_set<irep_idt> const_removed;
 
+  /// The variable that holds the return value of the function if code runs
+  /// after the return value has been set, see convert_set_return_value.
+  std::optional<symbol_exprt> return_value;
+
   void copy_source_location(goto_programt::const_targett, codet &dst);
 
   void build_loop_map();
@@ -146,6 +153,19 @@ protected:
 
   void convert_assign_rec(const code_assignt &assign, code_blockt &dest);
 
+  /// Determine whether execution that starts at \p target reaches the end of
+  /// the function without running an instruction that has an effect, that
+  /// is, through SKIP, LOCATION and DEAD instructions and unconditional jumps
+  /// only.
+  /// \param target: instruction to start at
+  /// \return true if execution reaches END_FUNCTION that way
+  bool reaches_end_function(goto_programt::const_targett target) const;
+
+  /// Convert a SET_RETURN_VALUE instruction. If the function ends right after
+  /// it, as after goto conversion, this is a return statement. If code runs
+  /// before the function returns, such as code inserted before END_FUNCTION
+  /// by instrumentation, this is an assignment to a variable that
+  /// END_FUNCTION returns, see `return_value`.
   goto_programt::const_targett convert_set_return_value(
     goto_programt::const_targett target,
     goto_programt::const_targett upper_bound,

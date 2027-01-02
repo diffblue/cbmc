@@ -1,0 +1,21 @@
+CORE
+main.c
+--stack-depth 2 --dump-c
+^\s+\$return_value = 1;$
+^\s+\$stack_depth = \$stack_depth - 1ul?l?;$
+^\s+return \$return_value;$
+^\[f\.assertion\.1\] line \d+ assertion \$stack_depth <= 2ul?l?: SUCCESS$
+^\[main\.assertion\.2\] line \d+ assertion r == 5: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^\s+return 1;$
+^warning: ignoring
+--
+goto-instrument --stack-depth decreases the stack depth before END_FUNCTION,
+which each return statement jumps to after setting the return value. --dump-c
+used to turn each SET_RETURN_VALUE instruction into a return statement, so
+that the decrease did not run: the stack depth grew with each call of f, and
+the stack depth assertion failed in the third call. The return value is now
+assigned to $return_value, which is returned at the end of the function.

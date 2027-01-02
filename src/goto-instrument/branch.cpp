@@ -11,7 +11,6 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "branch.h"
 
-#include <util/cprover_prefix.h>
 #include <util/expr_util.h>
 
 #include <goto-programs/goto_model.h>
@@ -20,17 +19,14 @@ Author: Daniel Kroening, kroening@kroening.com
 
 void branch(
   goto_modelt &goto_model,
-  const irep_idt &id)
+  const irep_idt &id,
+  const std::set<irep_idt> &hooks)
 {
+  PRECONDITION(hooks.find(id) != hooks.end());
+
   for(auto &gf_entry : goto_model.goto_functions.function_map)
   {
-    // don't instrument our internal functions
-    if(gf_entry.first.starts_with(CPROVER_PREFIX))
-      continue;
-
-    // don't instrument the function to be called,
-    // or otherwise this will be recursive
-    if(gf_entry.first == id)
+    if(skip_instrumentation(gf_entry.first, gf_entry.second, hooks))
       continue;
 
     // patch in a call to `id' at the branch points
