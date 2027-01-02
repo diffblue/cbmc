@@ -169,6 +169,16 @@ void cbmc_parse_optionst::get_command_line_options(optionst &options)
     exit(CPROVER_EXIT_USAGE_ERROR);
   }
 
+  if(cmdline.isset("cover") && cmdline.isset("no-body-assertions"))
+  {
+    log.error() << "--cover and --no-body-assertions must not be given together"
+                << messaget::eom;
+    exit(CPROVER_EXIT_USAGE_ERROR);
+  }
+
+  if(cmdline.isset("no-body-assertions"))
+    options.set_option("no-body-assertions", true);
+
   // We want to warn the user that if we are using standard checks (that enables
   // unwinding-assertions) and we did not disable them manually.
   if(

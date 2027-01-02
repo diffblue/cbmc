@@ -173,6 +173,7 @@ void run_property_decider(
   "(slice-formula)"                                                            \
   "(unwinding-assertions)"                                                     \
   "(no-unwinding-assertions)"                                                  \
+  "(no-body-assertions)"                                                       \
   "(no-self-loops-to-assumptions)"                                             \
   "(partial-loops)"                                                            \
   "(paths):"                                                                   \
@@ -221,6 +222,9 @@ void run_property_decider(
   " {y--slice-formula} \t remove assignments unrelated to property\n"          \
   " {y--unwinding-assertions} \t generate unwinding assertions (cannot be "    \
   "used with {y--cover})\n"                                                    \
+  " {y--no-body-assertions} \t generate a failing assertion at each call "     \
+  "of a function without a body, also without unwinding assertions (cannot "   \
+  "be used with {y--cover})\n"                                                 \
   " {y--partial-loops} \t permit paths with partial loops\n"                   \
   " {y--no-self-loops-to-assumptions} \t do not simplify while(1){ {}} to "    \
   "assume(0)\n"                                                                \
