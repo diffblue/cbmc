@@ -1,0 +1,14 @@
+CORE
+past_active_tail.c
+
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ in-range constant preserved: SUCCESS$
+^\[main\.assertion\.2\] line \d+ in-range symbolic preserved: SUCCESS$
+^\[main\.assertion\.3\] line \d+ tail byte is not forced to zero: FAILURE$
+^\[main\.assertion\.4\] line \d+ tail byte is not aliased to active data: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+Reads past the active union literal member must remain nondeterministic.

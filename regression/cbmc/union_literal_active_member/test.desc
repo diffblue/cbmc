@@ -1,0 +1,14 @@
+CORE
+main.c
+--program-only
+^EXIT=0$
+^SIGNAL=0$
+^\(\d+\) u!0@1#2\.\.Close\.\.len == 1ul*$
+^\(\d+\) u!0@1#2\.\.Open\.\.len == 1ul*$
+^\(\d+\) r!0@1#2 == 1$
+--
+\}\.Close\.len$
+\? 1 : 2\)$
+--
+Reads of a union literal's bytes come from its active member when that member
+covers them, so constants in the literal survive a non-constant pad or sibling.
