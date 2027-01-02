@@ -89,6 +89,26 @@ const symbol_exprt &shadow_memoryt::add_field(
   return addresses.back().shadow;
 }
 
+/// The addresses that have shadow memory for the declared field \p field_name.
+/// There are none before any object in the field's scope (global or local)
+/// has been created, for example when a global field is first accessed through
+/// a pointer to a local or through an integer address.
+static const std::vector<shadow_memory_statet::shadowed_addresst> &
+shadowed_addresses(const goto_symex_statet &state, const irep_idt &field_name)
+{
+  if(
+    state.shadow_memory.fields.global_fields.count(field_name) == 0 &&
+    state.shadow_memory.fields.local_fields.count(field_name) == 0)
+  {
+    throw invalid_input_exceptiont{
+      "Shadow memory: field " + id2string(field_name) + " is not declared"};
+  }
+  static const std::vector<shadow_memory_statet::shadowed_addresst> none;
+  const auto entry = state.shadow_memory.address_fields.find(field_name);
+  return entry == state.shadow_memory.address_fields.end() ? none
+                                                           : entry->second;
+}
+
 void shadow_memoryt::symex_set_field(
   goto_symex_statet &state,
   const exprt::operandst &arguments)
@@ -107,10 +127,7 @@ void shadow_memoryt::symex_set_field(
 
   exprt value = arguments[2];
   shadow_memory_log_set_field(ns, log, field_name, expr, value);
-  INVARIANT(
-    state.shadow_memory.address_fields.count(field_name) == 1,
-    id2string(field_name) + " should exist");
-  const auto &addresses = state.shadow_memory.address_fields.at(field_name);
+  const auto &addresses = shadowed_addresses(state, field_name);
 
   // get value set
   replace_invalid_object_by_null(expr);
@@ -208,10 +225,7 @@ void shadow_memoryt::symex_get_field(
     "shadow memory requires a pointer expression");
   shadow_memory_log_get_field(ns, log, field_name, expr);
 
-  INVARIANT(
-    state.shadow_memory.address_fields.count(field_name) == 1,
-    id2string(field_name) + " should exist");
-  const auto &addresses = state.shadow_memory.address_fields.at(field_name);
+  const auto &addresses = shadowed_addresses(state, field_name);
 
   // Return null (invalid object) instead of auto-object or invalid-object.
   // This will "polish" expr from invalid and auto-obj
