@@ -123,6 +123,58 @@ TEST_CASE("Build subexpression to access element at offset into struct")
   }
 }
 
+TEST_CASE(
+  "Build subexpression to access element at symbolic offset",
+  "[core][util][pointer_offset_size]")
+{
+  cmdlinet cmdline;
+  config.set(cmdline);
+
+  const namespacet &ns = empty_namespace;
+
+  const signedbv_typet t(32);
+  const exprt four = from_integer(4, c_index_type());
+  const exprt eight = from_integer(8, c_index_type());
+  const exprt one = from_integer(1, c_index_type());
+  const symbol_exprt i("i", c_index_type());
+
+  {
+    array_typet array_type(t, from_integer(4, size_type()));
+    symbol_exprt a("array", array_type);
+
+    // i * 4 + 4 and 4 + i * 4 are both a[i * 1 + 1]
+    const index_exprt expected{a, plus_exprt{mult_exprt{i, one}, one}};
+
+    const auto result1 = get_subexpression_at_offset(
+      a, plus_exprt{mult_exprt{i, four}, four}, t, ns);
+    REQUIRE(result1.value() == expected);
+
+    const auto result2 = get_subexpression_at_offset(
+      a, plus_exprt{four, mult_exprt{i, four}}, t, ns);
+    REQUIRE(result2.value() == expected);
+  }
+
+  {
+    // 4 + i * 8 into an array of { head; arr[1] } is a[i].arr[0], not
+    // a[0].arr[i * 2]: i * 8 selects the element, 4 the member
+    struct_typet st(
+      {{"head", t}, {"arr", array_typet(t, from_integer(1, size_type()))}});
+    array_typet array_type(st, from_integer(2, size_type()));
+    symbol_exprt a("array", array_type);
+
+    const index_exprt expected{
+      member_exprt{
+        index_exprt{a, mult_exprt{i, one}},
+        "arr",
+        array_typet(t, from_integer(1, size_type()))},
+      from_integer(0, c_index_type())};
+
+    const auto result = get_subexpression_at_offset(
+      a, plus_exprt{four, mult_exprt{i, eight}}, t, ns);
+    REQUIRE(result.value() == expected);
+  }
+}
+
 TEST_CASE("is_zero_width predicate", "[core][util][pointer_offset_size]")
 {
   cmdlinet cmdline;

@@ -1,0 +1,12 @@
+CORE broken-cprover-smt-backend
+main.c
+
+^\[main.assertion.1\] line 12 d\[0\] is c\[n\]\[2\]\[0\]: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+The read of d[0] at byte offset n * 48 + 32 into c used to be resolved as
+c[0][2][n * 12], an index past that row, giving an unconstrained value.

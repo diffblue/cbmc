@@ -1,0 +1,14 @@
+CORE broken-cprover-smt-backend
+main.c
+
+^\[main.assertion.1\] line 11 c\[n\]\[1\]\[0\] written: SUCCESS$
+^\[main.assertion.2\] line 12 c\[0\]\[1\] untouched when n == 1: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+The write to d[0] at byte offset n * 30 + 10 into c used to be resolved as
+c[0][1][n * 30], an index past that row, so it was lost and the first
+assertion failed.
