@@ -1,0 +1,11 @@
+CORE pthread
+main.c
+--no-standard-checks
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+A spawned thread must see its copies of thread-locals initialized, also when
+it takes their address, which makes its accesses to them shared.
