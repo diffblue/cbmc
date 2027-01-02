@@ -32,6 +32,7 @@ single_path_symex_only_checkert::single_path_symex_only_checkert(
     symex_runtime(0)
 {
   unwindset.parse_unwind(options.get_option("unwind"));
+  unwindset.parse_unwind_pragmas(goto_model);
   unwindset.parse_unwindset(
     options.get_list_option("unwindset"), goto_model, ui_message_handler);
 }

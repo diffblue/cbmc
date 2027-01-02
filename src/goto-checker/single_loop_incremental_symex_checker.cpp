@@ -40,6 +40,7 @@ single_loop_incremental_symex_checkert::single_loop_incremental_symex_checkert(
     property_decider(options, ui_message_handler, equation, ns)
 {
   unwindset.parse_unwind(options.get_option("unwind"));
+  unwindset.parse_unwind_pragmas(goto_model);
   unwindset.parse_unwindset(
     options.get_list_option("unwindset"), goto_model, ui_message_handler);
 

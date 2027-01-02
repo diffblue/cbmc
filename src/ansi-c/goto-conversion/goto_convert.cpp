@@ -19,6 +19,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/expr_util.h>
 #include <util/fresh_symbol.h>
 #include <util/pointer_expr.h>
+#include <util/prefix.h>
 #include <util/simplify_expr.h>
 #include <util/std_expr.h>
 #include <util/string_constant.h>
@@ -1099,6 +1100,19 @@ void goto_convertt::convert_loop_contracts(
   }
 }
 
+/// Copy the `unwind:N` pragma of a `#pragma CPROVER unwind` from the source
+/// location of the loop statement \p code to its backwards goto
+/// \p back_edge, where unwindsett reads it.
+static void
+copy_unwind_pragma(const codet &code, goto_programt::targett back_edge)
+{
+  for(const auto &pragma : code.source_location().get_pragmas())
+  {
+    if(has_prefix(id2string(pragma.first), "unwind:"))
+      back_edge->source_location_nonconst().add_pragma(pragma.first);
+  }
+}
+
 void goto_convertt::convert_for(
   const code_fort &code,
   goto_programt &dest,
@@ -1185,6 +1199,7 @@ void goto_convertt::convert_for(
 
   // assigns clause, loop invariant and decreases clause
   convert_loop_contracts(code, y);
+  copy_unwind_pragma(code, y);
 
   dest.destructive_append(side_effects.side_effects);
   dest.destructive_append(tmp_v);
@@ -1243,6 +1258,7 @@ void goto_convertt::convert_while(
 
   // assigns clause, loop invariant and decreases clause
   convert_loop_contracts(code, y);
+  copy_unwind_pragma(code, y);
 
   dest.destructive_append(tmp_branch);
   dest.destructive_append(tmp_x);
@@ -1322,6 +1338,10 @@ void goto_convertt::convert_dowhile(
 
   // assigns_clause, loop invariant and decreases clause
   convert_loop_contracts(code, W);
+  // optimize_guarded_gotos may turn y into the backwards goto, and W into a
+  // skip
+  copy_unwind_pragma(code, y);
+  copy_unwind_pragma(code, W);
 
   dest.destructive_append(tmp_w);
   dest.destructive_append(side_effects.side_effects);
