@@ -1,0 +1,10 @@
+CORE gcc-only
+main.c
+-std=c2x
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+C23 6.7.10 type inference: the declared objects used to have type int.

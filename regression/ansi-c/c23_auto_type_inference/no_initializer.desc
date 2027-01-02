@@ -1,0 +1,9 @@
+CORE gcc-only
+no_initializer.c
+-std=c2x
+^EXIT=(1|64)$
+^SIGNAL=0$
+^no_initializer.c:3:\d+: error: 'auto' requires an initialized data declaration$
+^CONVERSION ERROR$
+--
+^warning: ignoring

@@ -1,0 +1,11 @@
+CORE gcc-only
+bit_field.c
+
+^EXIT=(1|64)$
+^SIGNAL=0$
+^bit_field.c:7:\d+: error: '__auto_type' used with a bit-field initializer$
+^CONVERSION ERROR$
+--
+^warning: ignoring
+--
+GCC rejects this.

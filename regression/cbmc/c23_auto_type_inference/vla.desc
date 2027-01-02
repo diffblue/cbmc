@@ -1,0 +1,14 @@
+CORE
+vla.c
+--c23
+^\[main.assertion.1\] line 7 size of the array: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+^Invariant check failed
+--
+The inferred type of p is a pointer to a variable length array, whose size
+the initializer computes.

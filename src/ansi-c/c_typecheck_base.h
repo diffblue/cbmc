@@ -343,6 +343,28 @@ protected:
 
   // top-level stuff
   void typecheck_declaration(ansi_c_declarationt &);
+  /// Infer the type of a declaration with GCC's `__auto_type` or C23's `auto`
+  /// (without type specifier) from its initializer, which gets type checked
+  /// here.
+  /// \param declaration: declaration whose type is or contains \p auto_type
+  /// \param [in,out] auto_type: the `typeof` type that the parser created
+  ///   for the type to be inferred, which becomes the inferred type
+  void
+  typecheck_inferred_type(ansi_c_declarationt &declaration, typet &auto_type);
+  /// An initializer may give a variably modified type, as in
+  /// `__auto_type p = (int (*)[n])0;`, whose array size is a symbol that
+  /// the initializer declares and assigns (see typecheck_expr_typecast).
+  /// When the declared object takes that type, the symbol has to be declared
+  /// and assigned before the object: move its declaration and assignment
+  /// from \p initializer to clean_code, which typecheck_decl places before
+  /// the declaration.
+  /// \param [in,out] initializer: type-checked initializer
+  /// \param type: the type inferred from \p initializer
+  /// \param keyword: `__auto_type` or `auto`, for error messages
+  void move_array_size_declarations(
+    exprt &initializer,
+    const typet &type,
+    const irep_idt &keyword);
   void typecheck_symbol(symbolt &symbol);
   void typecheck_new_symbol(symbolt &symbol);
   void typecheck_redefinition_type(symbolt &old_symbol, symbolt &new_symbol);

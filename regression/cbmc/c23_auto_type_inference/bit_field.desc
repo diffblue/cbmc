@@ -1,0 +1,20 @@
+CORE
+bit_field.c
+--c23
+^\[main.assertion.1\] line 14 u has the value of x.u: SUCCESS$
+^\[main.assertion.2\] line 15 s has the value of x.s: SUCCESS$
+^\[main.assertion.3\] line 17 u is unsigned: SUCCESS$
+^\[main.assertion.4\] line 18 u is an unsigned int: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+GCC 13, 14 and 16 accept a bit-field initializer for auto (but not for
+__auto_type) and give the object the bit-field's own type (unsigned : 3, of
+size 1, which wraps around at 8); Clang 18, 20 and 23 reject it. CBMC accepts
+it, as GCC does, with the declared type of the bit-field (as C++ does for
+auto), as CBMC does not support sizeof for objects of bit-field type. Before
+C23 type inference, u was an int.

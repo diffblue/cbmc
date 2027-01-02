@@ -1,0 +1,11 @@
+CORE gcc-only
+braced_initializer.c
+-std=c2x
+^EXIT=(1|64)$
+^SIGNAL=0$
+^braced_initializer.c:3:\d+: error: 'auto' with a braced initializer is not supported$
+^CONVERSION ERROR$
+--
+^warning: ignoring
+--
+C23 6.7.10p2 permits this form, but GCC 15 and 16 and Clang 21 reject it.

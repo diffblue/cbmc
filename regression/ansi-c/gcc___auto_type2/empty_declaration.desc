@@ -1,0 +1,12 @@
+CORE gcc-only
+empty_declaration.c
+
+^EXIT=(1|64)$
+^SIGNAL=0$
+^empty_declaration.c:1:\d+: error: '__auto_type' in empty declaration$
+^CONVERSION ERROR$
+--
+^warning: ignoring
+--
+GCC 13 and 14 give this error (Clang 18 and 20 warn "declaration does not
+declare anything"); it used to be a syntax error.
