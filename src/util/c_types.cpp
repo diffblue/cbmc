@@ -184,8 +184,16 @@ floatbv_typet float_type()
 
 floatbv_typet double_type()
 {
-  floatbv_typet result=
-    ieee_float_spect::double_precision().to_type();
+  floatbv_typet result;
+  if(config.ansi_c.double_width == 64)
+    result = ieee_float_spect::double_precision().to_type();
+  else if(config.ansi_c.double_width == 32)
+  {
+    // AVR and gcc's -fshort-double: double is the same as float
+    result = ieee_float_spect::single_precision().to_type();
+  }
+  else
+    INVARIANT(false, "width of double");
   result.set(ID_C_c_type, ID_double);
   return result;
 }
@@ -197,6 +205,8 @@ floatbv_typet long_double_type()
     result=ieee_float_spect::quadruple_precision().to_type();
   else if(config.ansi_c.long_double_width==64)
     result=ieee_float_spect::double_precision().to_type();
+  else if(config.ansi_c.long_double_width == 32)
+    result = ieee_float_spect::single_precision().to_type(); // AVR, clang
   else if(config.ansi_c.long_double_width==80)
   {
     // x86 extended precision has 80 bits in total, and

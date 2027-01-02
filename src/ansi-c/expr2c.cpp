@@ -282,6 +282,13 @@ std::string expr2ct::convert_rec(
       return q + "_Float128" + d;
     else if(c_type == ID_gcc_float128x)
       return q + "_Float128x" + d;
+    // float and double have the same width on some targets (AVR)
+    else if(c_type == ID_float)
+      return q + "float" + d;
+    else if(c_type == ID_double)
+      return q + "double" + d;
+    else if(c_type == ID_long_double)
+      return q + "long double" + d;
 
     if(width==config.ansi_c.single_width)
       return q+"float"+d;
