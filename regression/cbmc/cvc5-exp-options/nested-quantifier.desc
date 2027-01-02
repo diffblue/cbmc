@@ -1,4 +1,4 @@
-CORE smt-backend broken-cprover-smt-backend no-new-smt
+CORE smt-backend no-new-smt
 nested-quantifier.c
 --cvc5
 ^EXIT=0$

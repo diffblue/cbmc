@@ -1,0 +1,18 @@
+CORE
+array-set-trace.c
+--no-array-field-sensitivity --trace
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ expected to fail: FAILURE$
+^  a=\{ 7, 7, 7, 7 \} \(
+^  a\[2l{0,2}\]=5 \(
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+With --cprover-smt2 (the cprover-smt2 profile of this test suite), the array
+that __CPROVER_array_set sets is defined as a constant array, and no index
+expression reads it. smt2_solver answered get-value for it with the array
+itself, and the trace showed "a={ , , ,  }". The value of an array in a model
+of smt2_solver has a value at every index: here 7, from the definition of the
+array.

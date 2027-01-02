@@ -1,0 +1,19 @@
+CORE
+get_value_nested.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^sat$
+^\(\(a \(store \(\(as const \(Array \(_ BitVec 8\) \(Array \(_ BitVec 8\) \(_ BitVec 8\)\)\)\) \(\(as const \(Array \(_ BitVec 8\) \(_ BitVec 8\)\)\) \(_ bv0 8\)\)\) \(_ bv2 8\) \(store \(\(as const \(Array \(_ BitVec 8\) \(_ BitVec 8\)\)\) \(_ bv0 8\)\) \(_ bv3 8\) \(_ bv4 8\)\)\)\)\)$
+^\(\(c \(store \(\(as const \(Array \(_ BitVec 8\) \(Array \(_ BitVec 8\) \(_ BitVec 8\)\)\)\) \(\(as const \(Array \(_ BitVec 8\) \(_ BitVec 8\)\)\) \(_ bv7 8\)\)\) \(_ bv2 8\) \(\(as const \(Array \(_ BitVec 8\) \(_ BitVec 8\)\)\) \(_ bv7 8\)\)\)\)\)$
+^\(\(d \(store \(\(as const \(Array \(_ BitVec 8\) \(Array \(_ BitVec 8\) \(_ BitVec 8\)\)\)\) \(\(as const \(Array \(_ BitVec 8\) \(_ BitVec 8\)\)\) \(_ bv7 8\)\)\) \(_ bv2 8\) \(store \(store \(\(as const \(Array \(_ BitVec 8\) \(_ BitVec 8\)\)\) \(_ bv0 8\)\) \(_ bv1 8\) \(_ bv5 8\)\) \(_ bv3 8\) \(_ bv4 8\)\)\)\)\)$
+--
+^\(error
+--
+smt2_solver answered get-value for an array of arrays with the array itself:
+boolbvt::get only has values for arrays that an index expression reads, and
+no index expression reads an array of arrays. Now the value of an array has a
+value at every index: the values of the array decision procedure at the
+indices that it considers, and elsewhere those that the definition of the
+array gives (7 for c, and for d outside index 2), or else zero (for the
+declared a). The elements of an array of arrays have such values in turn.
