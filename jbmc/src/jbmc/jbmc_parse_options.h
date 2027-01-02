@@ -83,6 +83,7 @@ class optionst;
   "(localize-faults)" \
   "(java-threading)" \
   OPT_GOTO_TRACE \
+  OPT_HIDE_PASSING_PROPERTIES \
   OPT_VALIDATE \
   "(symex-driven-lazy-loading)"
 // clang-format on

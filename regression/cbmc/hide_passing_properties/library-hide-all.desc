@@ -1,0 +1,23 @@
+CORE broken-cprover-smt-backend no-new-smt
+library_properties.c
+--bounds-check --pointer-check --conversion-check --memory-leak-check --hide-passing-properties
+^\d+ passing properties not listed:$
+^  Outside CBMC's built-in library \(\d+\): assertion 1, instantiated function preconditions \d+, memory-leak 1, pointer dereference \d+$
+^  CBMC's model of malloc \(2\): assertion 2$
+^  CBMC's model of (memset|__builtin___memset_chk) \(\d+\): overflow \d+$
+^To list these properties, rerun without --hide-passing-properties\.$
+^\*\* 0 of \d+ failed
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+assertion "
+^\[
+built-in library not listed
+--
+--hide-passing-properties implies --hide-passing-library-properties: passing
+properties of the built-in library (malloc, memset) are hidden as well, and the
+summary lists them next to the other properties. These include the
+preconditions of memset and free instantiated at the calls in main, and the
+memory-leak check of __CPROVER__start, which has no file. Assertions are counted
+by class, not listed by description.

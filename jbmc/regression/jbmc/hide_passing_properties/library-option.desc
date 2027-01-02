@@ -1,0 +1,12 @@
+CORE
+UserProperties
+--function UserProperties.check --hide-passing-library-properties -cp target/classes
+^EXIT=64$
+^SIGNAL=0$
+^Unknown option: --hide-passing-library-properties$
+--
+^VERIFICATION
+--
+jbmc does not offer --hide-passing-library-properties: there is no CBMC
+built-in library in a Java program, and jbmc cannot tell the properties of the
+Java models library from those of user code.

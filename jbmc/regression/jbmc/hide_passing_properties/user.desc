@@ -1,0 +1,19 @@
+CORE
+UserProperties
+--function UserProperties.check --hide-passing-properties -cp target/classes
+^EXIT=0$
+^SIGNAL=0$
+^\d+ passing properties not listed: \(unclassified\) 1, (array-create-negative-size \d+, )?array-index-out-of-bounds-high 1, array-index-out-of-bounds-low 1, assertion 2, null-pointer-exception 5$
+^To list these properties, rerun without --hide-passing-properties\.$
+^\*\* 0 of \d+ failed
+^VERIFICATION SUCCESSFUL$
+--
+^\[.*\] .*: SUCCESS$
+built-in library
+^warning: ignoring
+--
+jbmc shares cbmc's property report, so --hide-passing-properties lists no
+passing property and summarizes them by property class. The "no uncaught
+exception" property has no class. jbmc does not use CBMC's built-in library,
+so the summary does not group the properties by library entry: the numbers per
+class follow the total on the same line.

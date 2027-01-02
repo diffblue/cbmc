@@ -37,6 +37,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <goto-checker/all_properties_verifier.h>
 #include <goto-checker/all_properties_verifier_with_fault_localization.h>
 #include <goto-checker/all_properties_verifier_with_trace_storage.h>
+#include <goto-checker/report_util.h>
 #include <goto-checker/stop_on_fail_verifier.h>
 #include <goto-checker/stop_on_fail_verifier_with_fault_localization.h>
 #include <goto-instrument/full_slicer.h>
@@ -335,6 +336,7 @@ void jbmc_parse_optionst::get_command_line_options(optionst &options)
     "symex-cache-dereferences", cmdline.isset("symex-cache-dereferences"));
 
   PARSE_OPTIONS_GOTO_TRACE(cmdline, options);
+  PARSE_OPTIONS_HIDE_PASSING_PROPERTIES(cmdline, options);
 
   if(cmdline.isset("symex-driven-lazy-loading"))
   {
@@ -1050,6 +1052,7 @@ void jbmc_parse_optionst::help()
     HELP_JSON_INTERFACE
     HELP_VALIDATE
     HELP_GOTO_TRACE
+    HELP_HIDE_PASSING_PROPERTIES
     HELP_FLUSH
     " {y--verbosity} {u#} \t verbosity level\n"
     HELP_TIMESTAMP

@@ -82,6 +82,10 @@ ExcludedTests = list(map(lambda s: os.path.join(test_base_dir, s[0], s[1]), [
     ['cover-failed-assertions', 'test-no-failed-assertions.desc'],
     ['function-call-return-hidden-flag', 'entry_point.desc'],
     ['link_json_symtabs', 'cover_location.desc'],
+    # --localize-faults without --stop-on-fail produces fault-localization
+    # elements that aren't included in the schema
+    ['hide_passing_properties', 'user-failure-localize-faults.desc'],
+    ['hide_passing_properties', 'user-failure-localize-faults-trace.desc'],
     # produces intermingled XML on the command line
     ['coverage_report', 'if_switch.desc'],
     ['coverage_report', 'if_switch_paths.desc'],

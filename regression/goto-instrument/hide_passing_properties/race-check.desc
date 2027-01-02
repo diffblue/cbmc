@@ -1,0 +1,14 @@
+CORE
+race_check.c
+--race-check _ --hide-passing-properties
+^1 passing property not listed:$
+^  Outside CBMC's built-in library \(1\): \(unclassified\) 1$
+^To list these properties, rerun without --hide-passing-properties\.$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^\[thread\.1\]
+--
+--race-check adds assertions without a property class; the summary counts them
+as "(unclassified)".

@@ -48,6 +48,7 @@ static void convert_line(const std::string &line, bool first, bool spliced)
       function = std::string(function, 0, pos);
 
     std::cout << "{ \"" << function << "\",\n";
+    // source_locationt::built_in_library_entry recognises this file name
     std::cout << "  \"#line 1 \\\"<builtin-library-" << function
               << ">\\\"\\n\"\n";
   }

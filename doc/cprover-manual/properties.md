@@ -67,6 +67,37 @@ of the Eclipse plugin can step through these counterexamples in a way
 that is similar to debugging programs. The installation of this plugin
 is explained [here](http://www.cprover.org/eclipse-plugin/).
 
+## Controlling the plain-text property report
+
+By default, CBMC's plain-text report lists every property and its status.
+`--hide-passing-properties` lists only properties that did not pass, then
+summarizes the omitted passing properties by source and property class: one
+line for each entry of CBMC's built-in library, and one line for all other
+properties, each with the number of properties per class. For example:
+
+```
+18 passing properties not listed:
+  CBMC's model of malloc (2): assertion 2
+  CBMC's model of memset (2): overflow 2
+  Outside CBMC's built-in library (14): assertion 1, instantiated function preconditions 7, pointer dereference 6
+To list these properties, rerun without --hide-passing-properties.
+```
+
+`--hide-passing-library-properties` omits only passing properties from CBMC's
+built-in library. Its summary groups those properties by library entry and
+property class in the same way. Properties instantiated from built-in
+preconditions at user call sites have user-code locations and remain listed.
+The broader `--hide-passing-properties` option implies this option.
+
+These options change only the plain-text property rows. Every property is still
+checked and counted, and the failed-property count, verdict, exit code, JSON
+output and XML output are unchanged. The options do not affect the report of
+coverage goals with `--cover`, which lists every goal.
+
+JBMC offers `--hide-passing-properties` as well, but not
+`--hide-passing-library-properties`, and its summary counts all hidden
+properties on one line, without groups; see the JBMC user manual.
+
 ## Using goto-instrument
 
 The goto-instrument static analyzer operates on goto-binaries, which is

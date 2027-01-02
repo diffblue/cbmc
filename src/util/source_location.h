@@ -199,6 +199,24 @@ public:
     return is_built_in(id2string(get_file()));
   }
 
+  /// Return the name of the entry of CBMC's built-in library that \p file
+  /// is the file name of, if it is one. The library converter
+  /// (src/ansi-c/library/converter.cpp) names the file of the entry for
+  /// function NAME `<builtin-library-NAME>`. Other built-in code, such as
+  /// `<built-in-additions>` or the `<built-in-library>` code added by
+  /// goto-instrument's --model-argc-argv, is not part of the library.
+  /// \param file: a file name
+  /// \return NAME if \p file is `<builtin-library-NAME>`, nothing otherwise
+  static std::optional<std::string>
+  built_in_library_entry(const std::string &file);
+
+  /// Returns true if this location is in an entry of CBMC's built-in
+  /// library, see built_in_library_entry().
+  bool is_built_in_library() const
+  {
+    return built_in_library_entry(id2string(get_file())).has_value();
+  }
+
   /// Set all unset source-location fields in this object to their values in
   /// 'from'. Leave set fields in this object alone.
   void merge(const source_locationt &from);

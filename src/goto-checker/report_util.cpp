@@ -11,12 +11,14 @@ Author: Daniel Kroening, Peter Schrammel
 
 #include "report_util.h"
 
-#include <algorithm>
-
+#include <util/cprover_prefix.h>
 #include <util/json.h>
 #include <util/json_irep.h>
 #include <util/json_stream.h>
+#include <util/options.h>
+#include <util/source_location.h>
 #include <util/string2int.h>
+#include <util/string_utils.h>
 #include <util/ui_message.h>
 #include <util/xml.h>
 #include <util/xml_irep.h>
@@ -24,10 +26,13 @@ Author: Daniel Kroening, Peter Schrammel
 #include <goto-programs/json_goto_trace.h>
 #include <goto-programs/xml_goto_trace.h>
 
+#include "bmc_util.h"
 #include "fault_localization_provider.h"
 #include "goto_trace_storage.h"
 
-#include "bmc_util.h"
+#include <algorithm>
+#include <map>
+#include <sstream>
 
 void report_success(ui_message_handlert &ui_message_handler)
 {
@@ -258,8 +263,158 @@ get_sorted_properties(const propertiest &properties)
   return sorted_properties;
 }
 
+property_report_optionst::property_report_optionst(const optionst &options)
+  : hide_passing_properties(options.get_bool_option("hide-passing-properties")),
+    hide_passing_library_properties(
+      options.get_bool_option("hide-passing-library-properties")),
+    classify_built_in_library(
+      options.get_bool_option("classify-built-in-library"))
+{
+}
+
+/// Decide whether to leave a property out of the plain-text report. A passing
+/// property is hidden if all passing properties are to be hidden, or if it
+/// belongs to an entry of CBMC's built-in library (see
+/// source_locationt::is_built_in_library()) and passing library properties
+/// are to be hidden. A property that did not pass is always listed.
+static bool hide_property_plain(
+  const property_infot &property_info,
+  const property_report_optionst &report_options)
+{
+  if(property_info.status != property_statust::PASS)
+    return false;
+  if(report_options.hide_passing_properties)
+    return true;
+  return report_options.hide_passing_library_properties &&
+         property_info.pc->source_location().is_built_in_library();
+}
+
+/// Passing properties of one group (the properties of one entry of CBMC's
+/// built-in library, or those outside it; all hidden properties if
+/// property_report_optionst::classify_built_in_library is not set) that the
+/// plain-text report does not list.
+struct hidden_property_groupt
+{
+  /// Number of properties in the group.
+  std::size_t count = 0;
+  /// Number of properties per property class.
+  std::map<std::string, std::size_t> class_counts;
+};
+
+/// Groups of passing properties that the plain-text report does not list,
+/// by group name.
+using hidden_propertiest = std::map<std::string, hidden_property_groupt>;
+
+/// Label a hidden property using its class. Some properties have no class,
+/// for example the assertions that goto-instrument --race-check adds.
+static std::string property_summary_label(const property_infot &property)
+{
+  const auto &property_class =
+    property.pc->source_location().get_property_class();
+  if(property_class == ID_precondition_instance)
+    return "instantiated function preconditions";
+  return property_class.empty() ? "(unclassified)" : id2string(property_class);
+}
+
+/// Name the group of a hidden property at \p source_location: the entry of
+/// CBMC's built-in library it belongs to, or the properties outside the
+/// library.
+static std::string
+hidden_property_group_name(const source_locationt &source_location)
+{
+  const auto library_entry = source_locationt::built_in_library_entry(
+    id2string(source_location.get_file()));
+  if(!library_entry.has_value())
+    return "Outside CBMC's built-in library";
+  if(*library_entry == CPROVER_PREFIX "contracts_library")
+    return "CBMC's contracts library";
+  return "CBMC's model of " + *library_entry;
+}
+
+/// Name the options that hide properties from the plain-text report, for
+/// the hint how to list the hidden properties.
+/// \param report_options: the options of this report
+/// \return the names of the options set in \p report_options, joined by
+///   " and "
+static std::string
+hiding_options(const property_report_optionst &report_options)
+{
+  std::vector<std::string> options;
+  if(report_options.hide_passing_properties)
+    options.push_back("--hide-passing-properties");
+  if(report_options.hide_passing_library_properties)
+    options.push_back("--hide-passing-library-properties");
+  std::ostringstream result;
+  join_strings(result, options.begin(), options.end(), " and ");
+  return result.str();
+}
+
+/// Print the number of properties per property class of \p group, for
+/// example "assertion 2, pointer dereference 1".
+/// \param group: hidden properties of one group
+/// \param log: where to print the numbers
+static void
+output_hidden_class_counts(const hidden_property_groupt &group, messaget &log)
+{
+  join_strings(
+    log.result(),
+    group.class_counts.begin(),
+    group.class_counts.end(),
+    ", ",
+    [](const auto &class_count)
+    { return class_count.first + ' ' + std::to_string(class_count.second); });
+}
+
+/// Summarize the passing properties that the plain-text report did not
+/// list: print the number of properties per property class, and say how to
+/// list them. If \p report_options classify properties by entry of CBMC's
+/// built-in library, print one line per group; otherwise all properties form
+/// a single group, whose numbers follow the total on the same line.
+/// \param hidden: total number of properties not listed
+/// \param hidden_properties: properties not listed, by group
+/// \param report_options: options that hid the properties
+/// \param log: where to print the summary
+static void output_hidden_properties_summary(
+  std::size_t hidden,
+  const hidden_propertiest &hidden_properties,
+  const property_report_optionst &report_options,
+  messaget &log)
+{
+  log.result() << '\n'
+               << hidden << " passing "
+               << (hidden == 1 ? "property" : "properties")
+               << (report_options.hide_passing_properties
+                     ? ""
+                     : " of CBMC's built-in library")
+               << " not listed:";
+
+  if(report_options.classify_built_in_library)
+  {
+    log.result() << messaget::eom;
+    for(const auto &[group_name, group] : hidden_properties)
+    {
+      log.result() << "  " << group_name << " (" << group.count << "): ";
+      output_hidden_class_counts(group, log);
+      log.result() << messaget::eom;
+    }
+  }
+  else
+  {
+    INVARIANT(
+      hidden_properties.size() == 1,
+      "without library classification, all hidden properties form one group");
+    log.result() << ' ';
+    output_hidden_class_counts(hidden_properties.begin()->second, log);
+    log.result() << messaget::eom;
+  }
+
+  log.result() << "To list these properties, rerun without "
+               << hiding_options(report_options) << '.' << messaget::eom;
+}
+
 static void output_properties_plain(
   const std::vector<propertiest::const_iterator> &sorted_properties,
+  const property_report_optionst &report_options,
   messaget &log)
 {
   if(sorted_properties.empty())
@@ -267,10 +422,25 @@ static void output_properties_plain(
 
   log.result() << "\n** Results:" << messaget::eom;
   // now show in the order we have determined
+  std::size_t hidden = 0;
+  hidden_propertiest hidden_properties;
   irep_idt previous_function;
   irep_idt current_file;
   for(const auto &p : sorted_properties)
   {
+    if(hide_property_plain(p->second, report_options))
+    {
+      ++hidden;
+      const std::string group_name =
+        report_options.classify_built_in_library
+          ? hidden_property_group_name(p->second.pc->source_location())
+          : std::string{};
+      auto &hidden_group = hidden_properties[group_name];
+      ++hidden_group.count;
+      ++hidden_group.class_counts[property_summary_label(p->second)];
+      continue;
+    }
+
     const auto &l = p->second.pc->source_location();
     if(l.get_function() != previous_function)
     {
@@ -289,6 +459,10 @@ static void output_properties_plain(
     }
     output_single_property_plain(p->first, p->second, log, current_file);
   }
+
+  if(hidden > 0)
+    output_hidden_properties_summary(
+      hidden, hidden_properties, report_options, log);
 }
 
 static void output_iterations(
@@ -308,6 +482,7 @@ static void output_iterations(
 void output_properties(
   const propertiest &properties,
   std::size_t iterations,
+  const property_report_optionst &report_options,
   ui_message_handlert &ui_message_handler)
 {
   messaget log(ui_message_handler);
@@ -316,7 +491,7 @@ void output_properties(
   case ui_message_handlert::uit::PLAIN:
   {
     const auto sorted_properties = get_sorted_properties(properties);
-    output_properties_plain(sorted_properties, log);
+    output_properties_plain(sorted_properties, report_options, log);
     output_iterations(properties, iterations, log);
     break;
   }
@@ -348,6 +523,7 @@ void output_properties_with_traces(
   const goto_trace_storaget &traces,
   const trace_optionst &trace_options,
   std::size_t iterations,
+  const property_report_optionst &report_options,
   ui_message_handlert &ui_message_handler)
 {
   messaget log(ui_message_handler);
@@ -356,7 +532,7 @@ void output_properties_with_traces(
   case ui_message_handlert::uit::PLAIN:
   {
     const auto sorted_properties = get_sorted_properties(properties);
-    output_properties_plain(sorted_properties, log);
+    output_properties_plain(sorted_properties, report_options, log);
     for(const auto &property_it : sorted_properties)
     {
       if(property_it->second.status == property_statust::FAIL)
@@ -537,6 +713,7 @@ void output_properties_with_fault_localization(
   const propertiest &properties,
   const std::unordered_map<irep_idt, fault_location_infot> &fault_locations,
   std::size_t iterations,
+  const property_report_optionst &report_options,
   ui_message_handlert &ui_message_handler)
 {
   messaget log(ui_message_handler);
@@ -544,7 +721,8 @@ void output_properties_with_fault_localization(
   {
   case ui_message_handlert::uit::PLAIN:
   {
-    output_properties(properties, iterations, ui_message_handler);
+    output_properties(
+      properties, iterations, report_options, ui_message_handler);
     output_fault_localization_plain(fault_locations, log);
     break;
   }
@@ -569,7 +747,8 @@ void output_properties_with_fault_localization(
   }
   case ui_message_handlert::uit::XML_UI:
   {
-    output_properties(properties, iterations, ui_message_handler);
+    output_properties(
+      properties, iterations, report_options, ui_message_handler);
     output_fault_localization_xml(fault_locations, log);
     break;
   }
@@ -582,6 +761,7 @@ void output_properties_with_traces_and_fault_localization(
   const trace_optionst &trace_options,
   const std::unordered_map<irep_idt, fault_location_infot> &fault_locations,
   std::size_t iterations,
+  const property_report_optionst &report_options,
   ui_message_handlert &ui_message_handler)
 {
   messaget log(ui_message_handler);
@@ -590,7 +770,12 @@ void output_properties_with_traces_and_fault_localization(
   case ui_message_handlert::uit::PLAIN:
   {
     output_properties_with_traces(
-      properties, traces, trace_options, iterations, ui_message_handler);
+      properties,
+      traces,
+      trace_options,
+      iterations,
+      report_options,
+      ui_message_handler);
     output_fault_localization_plain(fault_locations, log);
     break;
   }
@@ -623,7 +808,12 @@ void output_properties_with_traces_and_fault_localization(
   case ui_message_handlert::uit::XML_UI:
   {
     output_properties_with_traces(
-      properties, traces, trace_options, iterations, ui_message_handler);
+      properties,
+      traces,
+      trace_options,
+      iterations,
+      report_options,
+      ui_message_handler);
     output_fault_localization_xml(fault_locations, log);
     break;
   }

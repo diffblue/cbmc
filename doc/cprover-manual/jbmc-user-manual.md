@@ -201,6 +201,32 @@ the condition in the assertion:
 dynamic_object2={ 'a', 'b', '$', 'c', 'd' }
 ```
 
+## Controlling the plain-text property report
+
+With the core models on the class path, JBMC also checks the properties of the
+models that the program uses, so the plain-text report can list many more
+passing properties than the user code has. `--hide-passing-properties` lists
+only properties that did not pass, then summarizes the omitted passing
+properties by property class, for example:
+```plaintext
+44 passing properties not listed: (unclassified) 3, array-create-negative-size 9, assertion 1, null-pointer-exception 31
+To list these properties, rerun without --hide-passing-properties.
+```
+Properties without a property class, such as "no uncaught exception", are
+counted as `(unclassified)`.
+
+JBMC does not offer CBMC's `--hide-passing-library-properties`: that option
+hides only the properties of CBMC's built-in C library, which Java programs do
+not use, and JBMC loads the core models from the class path like user code, so
+it cannot tell their properties from those of user code. Unlike CBMC's
+summary, which has one line per entry of CBMC's built-in library and one for
+all other properties, JBMC's summary therefore counts the properties of user
+code and of the models together, on the first line.
+
+As in CBMC, `--hide-passing-properties` changes only the plain-text property
+rows: every property is still checked and counted, and the verdict, exit code,
+JSON output and XML output are unchanged.
+
 ## Exceptions
 
 In its analysis, JBMC can take into account exceptions thrown by user code or

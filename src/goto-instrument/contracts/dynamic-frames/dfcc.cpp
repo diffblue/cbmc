@@ -256,9 +256,7 @@ void dfcct::select_contract_replacements()
       // which get an assert(false) stub
       if(
         !dfcc_utilst::function_symbol_with_body_exists(goto_model, callee_id) ||
-        has_prefix(
-          id2string(ns.lookup(callee_id).location.get_file()),
-          "<builtin-library"))
+        ns.lookup(callee_id).location.is_built_in_library())
       {
         continue;
       }
