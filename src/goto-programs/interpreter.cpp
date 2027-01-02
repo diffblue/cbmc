@@ -640,6 +640,15 @@ exprt interpretert::get_value(
         numeric_cast_v<std::size_t>(rhs[numeric_cast_v<std::size_t>(offset)])),
       type);
   }
+  else if(type.id() == ID_c_enum_tag)
+  {
+    // from_integer supports enum types, but not tags of them
+    constant_exprt result = from_integer(
+      rhs[numeric_cast_v<std::size_t>(offset)],
+      ns.follow_tag(to_c_enum_tag_type(type)));
+    result.type() = type;
+    return std::move(result);
+  }
 
   // Retrieve value of basic data type
   return from_integer(rhs[numeric_cast_v<std::size_t>(offset)], type);

@@ -1,0 +1,15 @@
+KNOWNBUG
+comparisons.c
+se
+^Starting interpreter$
+^\d+- Program End\.$
+^EXIT=0$
+^SIGNAL=0$
+--
+^assertion failed at \d+$
+^!! failed to evaluate expression
+--
+Fails on develop: < compares the bit patterns of floating-point values
+as integers, which is wrong for negative values, and == on
+floating-point operands (ieee_float_equal) fails to evaluate, so -0.0f
+and 0.0f are not found equal.

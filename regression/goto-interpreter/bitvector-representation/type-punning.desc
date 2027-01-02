@@ -1,0 +1,14 @@
+CORE
+type-punning.c
+se
+^Starting interpreter$
+^\d+- Program End\.$
+^EXIT=0$
+^SIGNAL=0$
+--
+^assertion failed at \d+$
+^!! failed to evaluate expression
+--
+A value read through a member or an lvalue of a type that differs from the
+type it was stored with is read in the representation of the type of the
+read.

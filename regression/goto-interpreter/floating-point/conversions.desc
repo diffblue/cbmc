@@ -1,0 +1,14 @@
+KNOWNBUG
+conversions.c
+se
+^Starting interpreter$
+^\d+- Program End\.$
+^EXIT=0$
+^SIGNAL=0$
+--
+^assertion failed at \d+$
+^!! failed to evaluate expression
+--
+Fails on develop: a conversion from float to int yields the bit pattern
+of the float (1069547520 for 1.5f), and conversions to floating-point
+types fail to evaluate.

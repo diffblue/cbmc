@@ -1,0 +1,16 @@
+KNOWNBUG
+arithmetic.c
+se
+^Starting interpreter$
+^\d+- Program End\.$
+^EXIT=0$
+^SIGNAL=0$
+--
+^assertion failed at \d+$
+^!! failed to evaluate expression
+--
+Fails on develop: the interpreter computes +, - and / of floating-point
+values on their bit patterns as if these were integers (1.5f + 1.5f
+yields the pattern 0x7f800000, +inf), unary - negates the pattern, * of
+two operands yields the second operand, and == on floating-point
+operands (ieee_float_equal) fails to evaluate.

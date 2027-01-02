@@ -9,5 +9,6 @@ se
 ^assertion failed at \d+$
 --
 The memory model of the interpreter does not record individual bytes. Therefore,
-an access to individual bytes still yields the full object, making the assertion
-in this test spuriously fail.
+an access to individual bytes still yields the full object, converted to the
+type of the access. On a little-endian target this is right for the lowest byte
+only, making the assertion on the second byte in this test spuriously fail.

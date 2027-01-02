@@ -1,0 +1,14 @@
+CORE
+arithmetic.c
+se
+^Starting interpreter$
+^\d+- Program End\.$
+^EXIT=0$
+^SIGNAL=0$
+--
+^assertion failed at \d+$
+^!! failed to evaluate expression
+--
+Results of arithmetic operations on unsigned types wrap around: the
+interpreter stores them, and compares them, in the representation of their
+type.

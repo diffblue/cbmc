@@ -1,0 +1,14 @@
+CORE
+bitwise.c
+se
+^Starting interpreter$
+^\d+- Program End\.$
+^EXIT=0$
+^SIGNAL=0$
+--
+^assertion failed at \d+$
+^!! failed to evaluate expression
+--
+Bitwise operations read their operands as bit patterns, whatever their
+signedness, and the interpreter stores the result in the representation of
+its type.
