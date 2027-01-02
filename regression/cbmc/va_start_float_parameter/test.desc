@@ -1,0 +1,12 @@
+CORE
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^Invariant check failed
+--
+The default argument promotions apply to arguments that match the ellipsis,
+but not to the arguments of __builtin_va_start.
