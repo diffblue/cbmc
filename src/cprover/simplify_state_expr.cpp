@@ -793,6 +793,32 @@ exprt simplify_cstrlen_expr(
         return from_integer(0, src.type());
     }
   }
+  else if(state.id() == ID_enter_scope_state)
+  {
+    // Entering the scope of a variable x does not change the contents of
+    // the other objects.
+    // cstrlen(enter_scope_state(s, x), p) --> cstrlen(s, p) if p is not in x
+    const auto &enter_scope_state_expr = to_enter_scope_state_expr(state);
+    if(
+      ::may_be_same_object(
+        pointer, enter_scope_state_expr.address(), address_taken, ns) == false)
+    {
+      return simplify_cstrlen_expr(
+        src.with_state(enter_scope_state_expr.state()), address_taken, ns);
+    }
+  }
+  else if(state.id() == ID_exit_scope_state)
+  {
+    // cstrlen(exit_scope_state(s, x), p) --> cstrlen(s, p) if p is not in x
+    const auto &exit_scope_state_expr = to_exit_scope_state_expr(state);
+    if(
+      ::may_be_same_object(
+        pointer, exit_scope_state_expr.address(), address_taken, ns) == false)
+    {
+      return simplify_cstrlen_expr(
+        src.with_state(exit_scope_state_expr.state()), address_taken, ns);
+    }
+  }
 
   if(pointer.id() == ID_plus)
   {
