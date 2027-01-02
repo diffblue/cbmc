@@ -16,6 +16,12 @@ void float_approximationt::normalization_shift(bvt &fraction, bvt &exponent)
 {
   // this thing is quadratic!
   // returns 'zero' if fraction is zero
+
+  // sign-extend so that subtracting the shift distance below cannot wrap
+  exponent = bv_utils.sign_extension(
+    exponent,
+    normalization_shift_exponent_width(fraction.size(), exponent.size()));
+
   bvt new_fraction=prop.new_variables(fraction.size());
   bvt new_exponent=prop.new_variables(exponent.size());
 

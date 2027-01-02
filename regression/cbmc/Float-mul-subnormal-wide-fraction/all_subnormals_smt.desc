@@ -1,0 +1,8 @@
+CORE no-new-smt
+all_subnormals.c
+--smt2 --z3
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring

@@ -23,6 +23,21 @@ Author: Daniel Kroening, kroening@kroening.com
 /// \return The width of the exponent arithmetic
 std::size_t float_div_exponent_width(const ieee_float_spect &spec);
 
+/// Width of the signed bit-vector in which normalization_shift (of
+/// float_utilst, float_approximationt and float_bvt) subtracts the shift
+/// distance from an exponent of \p exponent_width bits. The distance is less
+/// than 2^address_bits(fraction_width): float_utilst and float_bvt assemble
+/// it from that many bits, all of which are set for a zero fraction. Hence
+/// one bit more than max(address_bits(fraction_width) + 1, exponent_width)
+/// holds the difference for every exponent, and the normalized exponent
+/// cannot wrap. This is at least exponent_width + 1.
+/// \param fraction_width: the width of the fraction to be normalized
+/// \param exponent_width: the width of the exponent before normalization
+/// \return The width of the exponent after normalization
+std::size_t normalization_shift_exponent_width(
+  std::size_t fraction_width,
+  std::size_t exponent_width);
+
 class float_utilst
 {
 public:

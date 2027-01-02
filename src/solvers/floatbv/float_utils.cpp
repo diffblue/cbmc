@@ -706,6 +706,13 @@ std::size_t float_div_exponent_width(const ieee_float_spect &spec)
   return std::max(spec.e, address_bits(spec.f)) + 2;
 }
 
+std::size_t normalization_shift_exponent_width(
+  std::size_t fraction_width,
+  std::size_t exponent_width)
+{
+  return std::max(address_bits(fraction_width) + 1, exponent_width) + 1;
+}
+
 bvt float_utilst::div(const bvt &src1, const bvt &src2)
 {
   // unpack
@@ -1065,9 +1072,10 @@ void float_utilst::normalization_shift(bvt &fraction, bvt &exponent)
   // stages.
   std::size_t depth = address_bits(fraction.size());
 
-  // sign-extend to ensure the arithmetic below cannot result in overflow/underflow
-  exponent =
-    bv_utils.sign_extension(exponent, std::max(depth, exponent.size() + 1));
+  // sign-extend so that subtracting the shift distance below cannot wrap
+  exponent = bv_utils.sign_extension(
+    exponent,
+    normalization_shift_exponent_width(fraction.size(), exponent.size()));
 
   bvt exponent_delta=bv_utils.zeros(exponent.size());
 

@@ -1306,9 +1306,9 @@ void float_bvt::normalization_shift(
   // stages.
   std::size_t depth = address_bits(fraction_bits);
 
-  // sign-extend to ensure the arithmetic below cannot result in
-  // overflow/underflow
-  const std::size_t extended_exponent_bits = std::max(depth, exponent_bits + 1);
+  // sign-extend so that subtracting the shift distance below cannot wrap
+  const std::size_t extended_exponent_bits =
+    normalization_shift_exponent_width(fraction_bits, exponent_bits);
   exponent = typecast_exprt{exponent, signedbv_typet{extended_exponent_bits}};
 
   exprt exponent_delta=from_integer(0, exponent.type());
