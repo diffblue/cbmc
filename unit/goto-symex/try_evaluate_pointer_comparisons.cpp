@@ -178,6 +178,72 @@ SCENARIO(
 
   GIVEN(
     "A value set in which pointer symbol `ptr1` can point to `&value1` or "
+    "`&value2`, and a third object `value3`")
+  {
+    const symbol_exprt value3{"value3", int_type};
+    const address_of_exprt address3{value3};
+    add_to_symbol_table(symbol_table, value3);
+
+    value_sett value_set;
+    const if_exprt if_expr{b, address1, address2};
+    const renamedt<exprt, L1> ptr1_l1 = state.rename<L1>(ptr1, ns);
+    const renamedt<exprt, L1> if_expr_l1 = state.rename<L1>(if_expr, ns);
+    // ptr1 <- b ? &value1 : &value2
+    value_set.assign(ptr1_l1.get(), if_expr_l1.get(), ns, false, false);
+
+    WHEN("Evaluating ptr1 == &value3")
+    {
+      const equal_exprt comparison{ptr1, address3};
+      renamedt<exprt, L2> renamed_comparison = state.rename(comparison, ns);
+      simplify_expr_with_value_sett simp{value_set, ID_java, ns};
+      renamed_comparison.simplify(simp);
+      THEN("Evaluation succeeds")
+      {
+        REQUIRE(renamed_comparison.get() == false_exprt{});
+      }
+    }
+
+    WHEN("Evaluating ptr1 != &value3")
+    {
+      const notequal_exprt comparison{ptr1, address3};
+      renamedt<exprt, L2> renamed_comparison = state.rename(comparison, ns);
+      simplify_expr_with_value_sett simp{value_set, ID_java, ns};
+      renamed_comparison.simplify(simp);
+      THEN("Evaluation succeeds")
+      {
+        REQUIRE(renamed_comparison.get() == true_exprt{});
+      }
+    }
+
+    WHEN(
+      "Evaluating ptr1 == &value1, ptr1 == &value2 and ptr1 == &value3 with "
+      "one simplifier, which looks up the value set of ptr1 once")
+    {
+      const renamedt<exprt, L2> renamed_comparison1 =
+        state.rename(equal_exprt{ptr1, address1}, ns);
+      const renamedt<exprt, L2> renamed_comparison2 =
+        state.rename(equal_exprt{ptr1, address2}, ns);
+      const renamedt<exprt, L2> renamed_comparison3 =
+        state.rename(equal_exprt{ptr1, address3}, ns);
+      simplify_expr_with_value_sett simp{value_set, ID_java, ns};
+      exprt comparisons = or_exprt{
+        renamed_comparison1.get(),
+        renamed_comparison2.get(),
+        renamed_comparison3.get()};
+      simp.simplify(comparisons);
+      THEN(
+        "The comparisons with the objects in the value set are left "
+        "unchanged and the one with the other object is false")
+      {
+        REQUIRE(
+          comparisons ==
+          or_exprt{renamed_comparison1.get(), renamed_comparison2.get()});
+      }
+    }
+  }
+
+  GIVEN(
+    "A value set in which pointer symbol `ptr1` can point to `&value1` or "
     "`unknown`")
   {
     value_sett value_set;
