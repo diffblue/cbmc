@@ -48,6 +48,14 @@ static void remove_l1_object_rec(
     // identifier is still live.
     state.drop_l1_name(l1_identifier);
   }
+  else if(can_cast_expr<field_sensitive_ssa_exprt>(l1_expr))
+  {
+    // a union has an L2 name of its own besides those of its members
+    remove_l1_object_rec(
+      state, to_field_sensitive_ssa_expr(l1_expr).get_object_ssa(), ns);
+    for(const auto &op : l1_expr.operands())
+      remove_l1_object_rec(state, op, ns);
+  }
   else if(
     l1_expr.type().id() == ID_array || l1_expr.type().id() == ID_struct ||
     l1_expr.type().id() == ID_struct_tag || l1_expr.type().id() == ID_union ||

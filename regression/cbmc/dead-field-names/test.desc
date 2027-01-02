@@ -1,0 +1,15 @@
+CORE paths-lifo-expected-failure
+main.c
+--program-only
+^\(\d+\) s!0@1#1\.\.a == x!0@1#1$
+^\(\d+\) v!0@1#2\.\.u == 
+^EXIT=0$
+^SIGNAL=0$
+--
+s!0@1#2
+v!0@1#3
+--
+Symbolic execution drops the names of the fields of a parameter when its
+function returns, and those of a local (also a union's own name) when it goes
+out of scope, so that no merge of paths assigns them afterwards (s!0@1#2,
+v!0@1#3). Disabled for paths-lifo mode, which does not support --program-only.

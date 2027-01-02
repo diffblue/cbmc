@@ -49,6 +49,7 @@ void goto_symext::symex_start_thread(statet &state)
   new_thread.guard=state.guard;
   new_thread.call_stack.push_back(state.call_stack().top());
   new_thread.call_stack.back().local_objects.clear();
+  new_thread.call_stack.back().divisible_local_objects.clear();
   new_thread.call_stack.back().goto_state_map.clear();
   #if 0
   new_thread.abstract_events=&(target.new_thread(cur_thread.abstract_events));
