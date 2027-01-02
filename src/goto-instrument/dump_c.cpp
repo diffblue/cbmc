@@ -20,8 +20,10 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/get_base_name.h>
 #include <util/invariant.h>
 #include <util/prefix.h>
+#include <util/rename_symbol.h>
 #include <util/replace_symbol.h>
 #include <util/string_utils.h>
+#include <util/suffix.h>
 
 #include <goto-programs/initialize_function.h>
 
@@ -1140,6 +1142,8 @@ void dump_ct::convert_function_declaration(
       local_static_decls,
       type_decls);
 
+    rename_colliding_locals(symbol, b);
+
     convertedt converted_c_bak(converted_compound);
     convertedt converted_e_bak(converted_enum);
 
@@ -1304,6 +1308,157 @@ void dump_ct::insert_local_static_decls(
       dest_ptr->operands().insert(before, d);
     }
   }
+}
+
+/// The name that expr2c prints for the symbol \p identifier when it need not
+/// disambiguate it: the symbol's base name if that is a suffix of
+/// \p identifier, else the part of \p identifier after its last "::". This
+/// mirrors expr2ct::id_shorthand.
+static irep_idt c_shorthand(const namespacet &ns, const irep_idt &identifier)
+{
+  const symbolt *symbol;
+  if(
+    !ns.lookup(identifier, symbol) && !symbol->base_name.empty() &&
+    has_suffix(id2string(identifier), id2string(symbol->base_name)))
+  {
+    return symbol->base_name;
+  }
+
+  const std::string &id_str = id2string(identifier);
+  const std::string::size_type pos = id_str.rfind("::");
+  if(pos == std::string::npos)
+    return identifier;
+  else
+    return id_str.substr(pos + 2);
+}
+
+/// Append the identifiers of the symbols declared in \p expr to \p dest, in
+/// the order of their declarations.
+static void
+collect_declared_symbols(const exprt &expr, std::vector<irep_idt> &dest)
+{
+  if(expr.id() == ID_code && to_code(expr).get_statement() == ID_decl)
+    dest.push_back(to_code_frontend_decl(to_code(expr)).symbol().identifier());
+
+  for(const auto &op : expr.operands())
+    collect_declared_symbols(op, dest);
+}
+
+/// Rename local variables of \p function whose names would clash in the C
+/// output with a parameter of \p function or with an earlier local variable of
+/// \p function, as in `int f(int x) { unsigned x; }`.
+///
+/// expr2c prints a symbol by its base name. For identifiers of the form
+/// `f::...`, as the C front end produces them, expr2ct::get_shorthands detects
+/// clashes with the parameters of `f` and then prints a name derived from the
+/// full identifier. Identifiers without the `f::` prefix, e.g., from symbol
+/// tables imported with symtab2gb, do not tell expr2c the enclosing function:
+/// it prints the clashing base name, or the raw identifier, which need not be a
+/// valid C identifier. Only such locals are renamed here; locals with the `f::`
+/// prefix are left to expr2c.
+///
+/// This runs on the complete body, after the declarations of function-local
+/// static variables have been inserted, so that it covers both automatic and
+/// static locals. A renamed local `id` that would be printed as `x` gets the
+/// identifier `id$N` and the base name `x$N`, for the smallest `N` such that
+/// `x$N` is neither a name already used in \p function nor the identifier or
+/// base name of any symbol, and `id$N` is not an identifier in use. expr2c then
+/// prints `x$N`. The renamed symbol is added to copied_symbol_table, and all
+/// references in \p b, including those in types such as array sizes, are
+/// renamed. This is a second renaming mechanism next to expr2c's: expr2c only
+/// sees expressions and cannot tell which function an unscoped local belongs
+/// to.
+/// \param function: symbol of the function whose body is \p b
+/// \param [in,out] b: body of \p function
+void dump_ct::rename_colliding_locals(const symbolt &function, code_blockt &b)
+{
+  std::vector<irep_idt> declared;
+  collect_declared_symbols(b, declared);
+  if(declared.empty())
+    return;
+
+  // names already used in the function: those of the parameters as printed in
+  // the signature, and those of the locals processed below; parameters are
+  // never renamed
+  std::unordered_set<irep_idt> used_names;
+  std::unordered_set<irep_idt> processed;
+  for(const auto &parameter : to_code_type(function.type).parameters())
+  {
+    const irep_idt &identifier = parameter.get_identifier();
+    if(!identifier.empty())
+    {
+      used_names.insert(c_shorthand(ns, identifier));
+      processed.insert(identifier);
+    }
+  }
+
+  const std::string scope_prefix = id2string(function.name) + "::";
+  rename_symbolt renaming;
+
+  for(const irep_idt &identifier : declared)
+  {
+    if(!processed.insert(identifier).second)
+      continue;
+
+    // keep the name unless it clashes; leave identifiers with the "f::"
+    // prefix to expr2c
+    const irep_idt name = c_shorthand(ns, identifier);
+    const symbolt *symbol = nullptr;
+    if(
+      used_names.insert(name).second ||
+      has_prefix(id2string(identifier), scope_prefix) ||
+      ns.lookup(identifier, symbol))
+    {
+      continue;
+    }
+
+    if(!symbol_base_names.has_value())
+    {
+      symbol_base_names.emplace();
+      for(const auto &symbol_pair : copied_symbol_table.symbols)
+        symbol_base_names->insert(symbol_pair.second.base_name);
+    }
+
+    irep_idt new_name;
+    irep_idt new_identifier;
+    for(std::size_t suffix = 1;; ++suffix)
+    {
+      const std::string suffix_str = "$" + std::to_string(suffix);
+      new_name = id2string(name) + suffix_str;
+      new_identifier = id2string(identifier) + suffix_str;
+      if(
+        used_names.find(new_name) == used_names.end() &&
+        symbol_base_names->find(new_name) == symbol_base_names->end() &&
+        !copied_symbol_table.has_symbol(new_name) &&
+        !copied_symbol_table.has_symbol(new_identifier))
+      {
+        break;
+      }
+    }
+
+    symbolt new_symbol = *symbol;
+    new_symbol.name = new_identifier;
+    new_symbol.base_name = new_name;
+    const bool inserted =
+      copied_symbol_table.insert(std::move(new_symbol)).second;
+    INVARIANT(inserted, "fresh identifier must not be in the symbol table");
+    used_names.insert(new_name);
+    symbol_base_names->insert(new_name);
+    renaming.insert_expr(identifier, new_identifier);
+  }
+
+  if(renaming.expr_map.empty())
+    return;
+
+  // the type or value of a renamed symbol may refer to another renamed symbol
+  for(const auto &entry : renaming.expr_map)
+  {
+    symbolt &new_symbol = copied_symbol_table.get_writeable_ref(entry.second);
+    renaming(new_symbol.type);
+    renaming(new_symbol.value);
+  }
+
+  renaming(b);
 }
 
 void dump_ct::insert_local_type_decls(

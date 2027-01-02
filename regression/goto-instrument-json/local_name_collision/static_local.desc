@@ -1,0 +1,15 @@
+CORE
+static_local.json_symtab
+--dump-c
+^EXIT=0$
+^SIGNAL=0$
+^int func\(int x\)$
+^  static int x\$1=0;$
+^  x\$1 = x\$1 \+ x;$
+^  return x\$1;$
+--
+^  static int x=
+--
+A function-local static variable "2_x" collides with the parameter "1_x". Its
+declaration is inserted after the body has been converted, and it is renamed
+like other local variables.

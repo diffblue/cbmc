@@ -1,0 +1,271 @@
+{
+  "symbolTable": {
+    "func": {
+      "baseName": "func",
+      "mode": "C",
+      "name": "func",
+      "prettyName": "func",
+      "type": {
+        "id": "code",
+        "namedSub": {
+          "parameters": {
+            "sub": [
+              {
+                "id": "parameter",
+                "namedSub": {
+                  "#base_name": {"id": "1_x"},
+                  "#identifier": {"id": "1_x"},
+                  "type": {
+                    "id": "signedbv",
+                    "namedSub": {"width": {"id": "32"}}
+                  }
+                }
+              }
+            ]
+          },
+          "return_type": {
+            "id": "signedbv",
+            "namedSub": {"width": {"id": "32"}}
+          }
+        }
+      },
+      "value": {
+        "id": "code",
+        "namedSub": {"statement": {"id": "block"}, "type": {"id": "empty"}},
+        "sub": [
+          {
+            "id": "code",
+            "namedSub": {"statement": {"id": "decl"}, "type": {"id": "empty"}},
+            "sub": [
+              {
+                "id": "symbol",
+                "namedSub": {
+                  "identifier": {"id": "2_x"},
+                  "type": {
+                    "id": "signedbv",
+                    "namedSub": {"width": {"id": "32"}}
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "code",
+            "namedSub": {
+              "statement": {"id": "assign"},
+              "type": {"id": "empty"}
+            },
+            "sub": [
+              {
+                "id": "symbol",
+                "namedSub": {
+                  "identifier": {"id": "2_x"},
+                  "type": {
+                    "id": "signedbv",
+                    "namedSub": {"width": {"id": "32"}}
+                  }
+                }
+              },
+              {
+                "id": "symbol",
+                "namedSub": {
+                  "identifier": {"id": "1_x"},
+                  "type": {
+                    "id": "signedbv",
+                    "namedSub": {"width": {"id": "32"}}
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "code",
+            "namedSub": {
+              "statement": {"id": "ifthenelse"},
+              "type": {"id": "empty"}
+            },
+            "sub": [
+              {
+                "id": ">",
+                "namedSub": {"type": {"id": "bool"}},
+                "sub": [
+                  {
+                    "id": "symbol",
+                    "namedSub": {
+                      "identifier": {"id": "2_x"},
+                      "type": {
+                        "id": "signedbv",
+                        "namedSub": {"width": {"id": "32"}}
+                      }
+                    }
+                  },
+                  {
+                    "id": "constant",
+                    "namedSub": {
+                      "type": {
+                        "id": "signedbv",
+                        "namedSub": {"width": {"id": "32"}}
+                      },
+                      "value": {"id": "0"}
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "code",
+                "namedSub": {
+                  "statement": {"id": "block"},
+                  "type": {"id": "empty"}
+                },
+                "sub": [
+                  {
+                    "id": "code",
+                    "namedSub": {
+                      "statement": {"id": "decl"},
+                      "type": {"id": "empty"}
+                    },
+                    "sub": [
+                      {
+                        "id": "symbol",
+                        "namedSub": {
+                          "identifier": {"id": "3_x"},
+                          "type": {
+                            "id": "signedbv",
+                            "namedSub": {"width": {"id": "32"}}
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "code",
+                    "namedSub": {
+                      "statement": {"id": "assign"},
+                      "type": {"id": "empty"}
+                    },
+                    "sub": [
+                      {
+                        "id": "symbol",
+                        "namedSub": {
+                          "identifier": {"id": "3_x"},
+                          "type": {
+                            "id": "signedbv",
+                            "namedSub": {"width": {"id": "32"}}
+                          }
+                        }
+                      },
+                      {
+                        "id": "+",
+                        "namedSub": {
+                          "type": {
+                            "id": "signedbv",
+                            "namedSub": {"width": {"id": "32"}}
+                          }
+                        },
+                        "sub": [
+                          {
+                            "id": "symbol",
+                            "namedSub": {
+                              "identifier": {"id": "2_x"},
+                              "type": {
+                                "id": "signedbv",
+                                "namedSub": {"width": {"id": "32"}}
+                              }
+                            }
+                          },
+                          {
+                            "id": "symbol",
+                            "namedSub": {
+                              "identifier": {"id": "gx$2"},
+                              "type": {
+                                "id": "signedbv",
+                                "namedSub": {"width": {"id": "32"}}
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "code",
+                    "namedSub": {
+                      "statement": {"id": "return"},
+                      "type": {"id": "empty"}
+                    },
+                    "sub": [
+                      {
+                        "id": "symbol",
+                        "namedSub": {
+                          "identifier": {"id": "3_x"},
+                          "type": {
+                            "id": "signedbv",
+                            "namedSub": {"width": {"id": "32"}}
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {"id": "nil"}
+            ]
+          },
+          {
+            "id": "code",
+            "namedSub": {
+              "statement": {"id": "return"},
+              "type": {"id": "empty"}
+            },
+            "sub": [
+              {
+                "id": "symbol",
+                "namedSub": {
+                  "identifier": {"id": "2_x"},
+                  "type": {
+                    "id": "signedbv",
+                    "namedSub": {"width": {"id": "32"}}
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "1_x": {
+      "baseName": "x",
+      "mode": "C",
+      "name": "1_x",
+      "type": {"id": "signedbv", "namedSub": {"width": {"id": "32"}}},
+      "isParameter": true
+    },
+    "2_x": {
+      "baseName": "x",
+      "mode": "C",
+      "name": "2_x",
+      "type": {"id": "signedbv", "namedSub": {"width": {"id": "32"}}}
+    },
+    "3_x": {
+      "baseName": "x",
+      "mode": "C",
+      "name": "3_x",
+      "type": {"id": "signedbv", "namedSub": {"width": {"id": "32"}}}
+    },
+    "gx$2": {
+      "baseName": "x$2",
+      "mode": "C",
+      "name": "gx$2",
+      "type": {"id": "signedbv", "namedSub": {"width": {"id": "32"}}},
+      "isStaticLifetime": true,
+      "isLvalue": true,
+      "value": {
+        "id": "constant",
+        "namedSub": {
+          "type": {"id": "signedbv", "namedSub": {"width": {"id": "32"}}},
+          "value": {"id": "0"}
+        }
+      }
+    }
+  }
+}

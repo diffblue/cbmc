@@ -1,0 +1,21 @@
+CORE
+const_vla.json_symtab
+--dump-c
+^EXIT=0$
+^SIGNAL=0$
+^int func\(int x, int a\)$
+^  int x\$1;$
+^  int y=a;$
+^  x\$1 = x;$
+^  int a\$1\[x\$1\];$
+^  a\$1\[0\] = x\$1;$
+^  return a\$1\[0\];$
+--
+\[x\]
+^  int (x|a)[=;[]
+--
+Both locals collide with a parameter. The local "2_x" is const, but dump-c
+removes the const qualifier from its declaration because the declaration and
+the assignment are separate, so the declaration and the uses of "2_x" differ in
+type. The type of the renamed local "3_a" refers to "2_x". Renaming must handle
+both.

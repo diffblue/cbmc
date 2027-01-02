@@ -1,0 +1,18 @@
+CORE
+param_local.json_symtab
+--dump-c
+^EXIT=0$
+^SIGNAL=0$
+^int func\(int x\)$
+^  unsigned int x\$1=\(unsigned int\)x;$
+^  return \(int\)x\$1;$
+--
+\b2_x\b
+^  unsigned int x=
+--
+Issue #6268: the identifiers of this symbol table lack the "func::" prefix, so
+expr2c cannot tell that the local "2_x" and the parameter "1_x", both with base
+name "x", belong to the same function. goto-instrument --dump-c used to emit
+"unsigned int x" or the raw identifier "2_x", both invalid C. The local is
+renamed to x$1, also where it is read. The chain also checks that a C compiler,
+if available, accepts the dump.
