@@ -218,7 +218,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Instruments <span class="tt">wrapper_function</span> adding assumptions based on requires clauses and assertions based on ensures clauses. </p>
 
-<p class="definition">Definition at line <a class="el" href="contracts_8cpp_source.html#l01314">1314</a> of file <a class="el" href="contracts_8cpp_source.html">contracts.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="contracts_8cpp_source.html#l01315">1315</a> of file <a class="el" href="contracts_8cpp_source.html">contracts.cpp</a>.</p>
 
 </div>
 </div>
@@ -301,7 +301,7 @@ Protected Attributes</h2></td></tr>
 <p>Applies loop contract transformations. </p>
 <p>Static variables of the model are nondet-initialized, except for the ones specified in to_exclude_from_nondet_init. </p>
 
-<p class="definition">Definition at line <a class="el" href="contracts_8cpp_source.html#l01527">1527</a> of file <a class="el" href="contracts_8cpp_source.html">contracts.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="contracts_8cpp_source.html#l01528">1528</a> of file <a class="el" href="contracts_8cpp_source.html">contracts.cpp</a>.</p>
 
 </div>
 </div>
@@ -322,7 +322,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Throws an exception if some function <span class="tt">functions</span> is found in the program. </p>
 
-<p class="definition">Definition at line <a class="el" href="contracts_8cpp_source.html#l01472">1472</a> of file <a class="el" href="contracts_8cpp_source.html">contracts.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="contracts_8cpp_source.html#l01473">1473</a> of file <a class="el" href="contracts_8cpp_source.html">contracts.cpp</a>.</p>
 
 </div>
 </div>
@@ -456,7 +456,7 @@ Protected Attributes</h2></td></tr>
 <p>Static variables of the model are nondet-initialized, except for the ones specified in to_exclude_from_nondet_init.</p>
 <p>Implementation: mangle the name of each function F into a new name, <span class="tt">__CPROVER_contracts_original_F</span> (<span class="tt">CF</span> for short). Then mint a new function called <span class="tt">F</span> that assumes <span class="tt">CF</span>'s <span class="tt">requires</span> clause, calls <span class="tt">CF</span>, and then asserts <span class="tt">CF</span>'s <span class="tt">ensures</span> clause. </p>
 
-<p class="definition">Definition at line <a class="el" href="contracts_8cpp_source.html#l01609">1609</a> of file <a class="el" href="contracts_8cpp_source.html">contracts.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="contracts_8cpp_source.html#l01610">1610</a> of file <a class="el" href="contracts_8cpp_source.html">contracts.cpp</a>.</p>
 
 </div>
 </div>
@@ -533,7 +533,7 @@ Protected Attributes</h2></td></tr>
 <p>Throws an exception if some <span class="tt">to_replace</span> functions are not found.</p>
 <p>Use this function when proving code that calls into an expensive function, <span class="tt">F</span>. You can write a contract for F using __CPROVER_requires and __CPROVER_ensures, and then use this function to replace all calls to <span class="tt">F</span> with an assertion that the <span class="tt">requires</span> clause holds followed by an assumption that the <span class="tt">ensures</span> clause holds. In order to ensure that <span class="tt">F</span> actually abides by its <span class="tt">ensures</span> and <span class="tt">requires</span> clauses, you should separately call <span class="tt"><a class="el" href="#a8586b536a8698cc300693bc21a3f7455" title="Turn requires &amp; ensures into assumptions and assertions for each of the named functions.">code_contractst::enforce_contracts()</a></span> on <span class="tt">F</span> and verify it using <span class="tt"><a class="el" href="group__cbmc.html">cbmc</a> --function F</span>. </p>
 
-<p class="definition">Definition at line <a class="el" href="contracts_8cpp_source.html#l01487">1487</a> of file <a class="el" href="contracts_8cpp_source.html">contracts.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="contracts_8cpp_source.html#l01488">1488</a> of file <a class="el" href="contracts_8cpp_source.html">contracts.cpp</a>.</p>
 
 </div>
 </div>

@@ -40,6 +40,7 @@ var classgoto__programt =
     [ "insert_before_swap", "classgoto__programt.html#a32df6bf5af52e1065afd63fc549bd906", null ],
     [ "insert_before_swap", "classgoto__programt.html#a68ca9984cde3f1a141b690feb9d6b53b", null ],
     [ "insert_before_swap", "classgoto__programt.html#a2321d778156356847510882830b7695e", null ],
+    [ "last_source_location_with_file", "classgoto__programt.html#a872a07ca014d962f32ddfb9c7670add6", null ],
     [ "loop_id", "classgoto__programt.html#a3f9107b08edeaf94b9bc82619fc4b759", null ],
     [ "make_assertion", "classgoto__programt.html#aed8ea398e35fc4ff9cc8c5067c455326", null ],
     [ "make_assignment", "classgoto__programt.html#a726515a927b1fb7c550044370b5825d1", null ],

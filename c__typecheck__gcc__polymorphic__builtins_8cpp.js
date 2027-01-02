@@ -1,5 +1,6 @@
 var c__typecheck__gcc__polymorphic__builtins_8cpp =
 [
+    [ "call_statement", "c__typecheck__gcc__polymorphic__builtins_8cpp.html#a27ab546fe39bde218f24a43bfc764483", null ],
     [ "instantiate_atomic_compare_exchange", "c__typecheck__gcc__polymorphic__builtins_8cpp.html#a96849a7c007be35cf8fcee1984b7b7e9", null ],
     [ "instantiate_atomic_compare_exchange_n", "c__typecheck__gcc__polymorphic__builtins_8cpp.html#a716bbd03857eff0504d2a4a28a83c40b", null ],
     [ "instantiate_atomic_exchange", "c__typecheck__gcc__polymorphic__builtins_8cpp.html#a0a98b2f7fa76aa91bc8295e2637152f4", null ],
