@@ -9,7 +9,6 @@
 #include "smt_sorts.h"
 
 #include <algorithm>
-#include <regex>
 
 // Define the irep_idts for terms.
 #define TERM_ID(the_id)                                                        \
@@ -51,10 +50,11 @@ bool smt_bool_literal_termt::value() const
 
 static bool is_valid_smt_identifier(irep_idt identifier)
 {
-  // The below regex matches a complete string which does not contain the `|`
-  // character. So it would match the string `foo bar`, but not `|foo bar|`.
-  static const std::regex valid{"[^\\|]*"};
-  return std::regex_match(id2string(identifier), valid);
+  // Valid identifiers do not contain the `|` character. So `foo bar` is valid,
+  // but `|foo bar|` is not. This avoids `std::regex`, whose libstdc++
+  // implementation recurses once per character and overflows the stack for
+  // long identifiers.
+  return id2string(identifier).find('|') == std::string::npos;
 }
 
 smt_identifier_termt::smt_identifier_termt(

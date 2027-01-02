@@ -49,11 +49,21 @@ std::optional<irept> smt2irept::operator()()
       case STRING_LITERAL:
       case NUMERAL:
       case SYMBOL:
+      {
+        irept leaf{token.text};
+        // A quoted symbol or a string literal can have the text of a numeral,
+        // as |#x2a| and "42" do, without being one. Mark them, using the same
+        // comments as smt2_parsert and the C front end.
+        if(token.kind == STRING_LITERAL)
+          leaf.set(ID_C_string_constant, true);
+        else if(token.quoted_symbol)
+          leaf.set(ID_C_quoted, true);
         if(stack.empty())
-          return irept{token.text}; // all done!
+          return leaf; // all done!
         else
-          stack.top().get_sub().push_back(irept{token.text});
+          stack.top().get_sub().push_back(std::move(leaf));
         break;
+      }
 
       case OPEN: // '('
         // produce sub-irep

@@ -19,13 +19,15 @@
 
 #include <util/arith_tools.h>
 #include <util/mp_arith.h>
+#include <util/prefix.h>
 #include <util/range.h>
 
 #include <solvers/smt2_incremental/theories/smt_array_theory.h>
 
 #include "smt_to_smt2_string.h"
 
-#include <regex>
+#include <algorithm>
+#include <limits>
 
 static response_or_errort<smt_termt> validate_term(
   const irept &parse_tree,
@@ -97,6 +99,21 @@ response_or_errort<smt_baset> validation_propagating(argumentst &&... arguments)
   }
 }
 
+/// \returns A copy of \p parse_tree without comments, such as the
+///   `ID_C_quoted` that `smt2irep` sets on quoted symbols.
+static irept without_comments(const irept &parse_tree)
+{
+  irept result{parse_tree.id()};
+  for(const auto &named_sub : parse_tree.get_named_sub())
+  {
+    if(!irept::is_comment(named_sub.first))
+      result.add(named_sub.first, without_comments(named_sub.second));
+  }
+  for(const auto &sub : parse_tree.get_sub())
+    result.get_sub().push_back(without_comments(sub));
+  return result;
+}
+
 /// Produces a human-readable representation of the given \p parse_tree, for use
 /// in error messaging.
 /// \note This is currently implemented using `pretty`, but this function is
@@ -105,7 +122,7 @@ response_or_errort<smt_baset> validation_propagating(argumentst &&... arguments)
 ///   is more easily readable by users of CBMC.
 static std::string print_parse_tree(const irept &parse_tree)
 {
-  return parse_tree.pretty(0, 0);
+  return without_comments(parse_tree).pretty(0, 0);
 }
 
 static response_or_errort<irep_idt>
@@ -160,8 +177,59 @@ static bool all_subs_are_pairs(const irept &parse_tree)
     [](const irept &sub) { return sub.get_sub().size() == 2; });
 }
 
+/// \returns True if \p c is one of the ASCII digits 0 to 9.
+static bool is_decimal_digit(char c)
+{
+  return c >= '0' && c <= '9';
+}
+
+/// \returns True if \p c is 0 or 1.
+static bool is_binary_digit(char c)
+{
+  return c == '0' || c == '1';
+}
+
+/// \returns True if \p c is a hexadecimal digit: one of the ASCII digits 0 to
+///   9 or one of the letters a to f or A to F.
+static bool is_hex_digit(char c)
+{
+  return is_decimal_digit(c) || (c >= 'a' && c <= 'f') ||
+         (c >= 'A' && c <= 'F');
+}
+
+/// \returns True if \p text consists of \p prefix followed by one or more
+///   characters for which \p is_digit holds.
+/// \note This is a loop rather than a `std::regex` match, because the
+///   `std::regex` implementation of libstdc++ recurses once per matched
+///   character. Bit vector values in solver responses can have enough digits
+///   to overflow the stack that way.
+static bool is_prefixed_digit_sequence(
+  const std::string &text,
+  const std::string &prefix,
+  bool (*is_digit)(char))
+{
+  return text.size() > prefix.size() && has_prefix(text, prefix) &&
+         std::all_of(text.begin() + prefix.size(), text.end(), is_digit);
+}
+
+/// \returns True if \p parse_tree is a leaf that is neither a quoted symbol nor
+///   a string literal. If its text starts with a digit or `#`, it is then a
+///   numeral, because simple symbols cannot start with either. A quoted symbol
+///   such as `|#x2a|` or a string literal such as `"#x2a"` is not a numeral,
+///   even though `smt2irep` gives it the same id as the numeral `#x2a`.
+static bool is_unquoted_leaf(const irept &parse_tree)
+{
+  return parse_tree.get_sub().empty() && !parse_tree.get_bool(ID_C_quoted) &&
+         !parse_tree.get_bool(ID_C_string_constant);
+}
+
 /// Checks for valid bit vector constants of the form `(_ bv(value) (width))`
-/// for example - `(_ bv4 64)`.
+/// for example - `(_ bv4 64)`. The value must be decimal digits, and the width
+/// must be a decimal numeral (not a quoted symbol or a string literal) that is
+/// positive and at most the largest `unsigned` value (2^32 - 1).
+/// `smt_bit_vector_constant_termt` computes 2^width with `power`, which
+/// converts the width to `unsigned`, so CBMC cannot represent a wider bit
+/// vector constant.
 static std::optional<smt_termt>
 valid_smt_indexed_bit_vector(const irept &parse_tree)
 {
@@ -170,21 +238,30 @@ valid_smt_indexed_bit_vector(const irept &parse_tree)
   if(parse_tree.get_sub().at(0).id() != "_")
     return {};
   const auto value_string = id2string(parse_tree.get_sub().at(1).id());
-  std::smatch match_results;
-  static const std::regex bv_value_regex{R"(^bv(\d+)$)", std::regex::optimize};
-  if(!std::regex_search(value_string, match_results, bv_value_regex))
+  if(!is_prefixed_digit_sequence(value_string, "bv", is_decimal_digit))
     return {};
-  INVARIANT(
-    match_results.size() == 2,
-    "Match results should include digits sub-expression if regex is matched.");
-  const std::string value_digits = match_results[1];
+  const std::string value_digits = value_string.substr(2);
   const auto value = string2integer(value_digits);
-  const auto bit_width_string = id2string(parse_tree.get_sub().at(2).id());
-  const auto bit_width =
-    numeric_cast_v<std::size_t>(string2integer(bit_width_string));
-  if(bit_width == 0)
+  const irept &bit_width_tree = parse_tree.get_sub().at(2);
+  const auto bit_width_string = id2string(bit_width_tree.id());
+  if(
+    !is_unquoted_leaf(bit_width_tree) ||
+    !is_prefixed_digit_sequence(bit_width_string, "", is_decimal_digit))
+  {
     return {};
-  if(value >= power(mp_integer{2}, bit_width))
+  }
+  const mp_integer bit_width_value = string2integer(bit_width_string);
+  if(
+    bit_width_value == 0 ||
+    bit_width_value > std::numeric_limits<unsigned>::max())
+  {
+    return {};
+  }
+  const auto bit_width = numeric_cast_v<unsigned>(bit_width_value);
+  // The value must be less than 2^width. `floorPow2` is the largest x such
+  // that 2^x <= value (and 0 for the value 0), so this checks that without
+  // computing 2^width, which would take width / 8 bytes.
+  if(value.floorPow2() >= bit_width)
     return {};
   return smt_bit_vector_constant_termt{value, bit_width};
 }
@@ -202,8 +279,7 @@ static std::optional<smt_termt> valid_smt_bool(const irept &parse_tree)
 
 static std::optional<smt_termt> valid_smt_binary(const std::string &text)
 {
-  static const std::regex binary_format{"#b[01]+"};
-  if(!std::regex_match(text, binary_format))
+  if(!is_prefixed_digit_sequence(text, "#b", is_binary_digit))
     return {};
   const mp_integer value = string2integer({text.begin() + 2, text.end()}, 2);
   // Width is number of bit values minus the "#b" prefix.
@@ -213,8 +289,7 @@ static std::optional<smt_termt> valid_smt_binary(const std::string &text)
 
 static std::optional<smt_termt> valid_smt_hex(const std::string &text)
 {
-  static const std::regex hex_format{"#x[0-9A-Za-z]+"};
-  if(!std::regex_match(text, hex_format))
+  if(!is_prefixed_digit_sequence(text, "#x", is_hex_digit))
     return {};
   const std::string hex{text.begin() + 2, text.end()};
   // SMT-LIB 2 allows hex characters to be upper or lower case, but they should
@@ -230,7 +305,7 @@ valid_smt_bit_vector_constant(const irept &parse_tree)
 {
   if(const auto indexed = valid_smt_indexed_bit_vector(parse_tree))
     return *indexed;
-  if(!parse_tree.get_sub().empty() || parse_tree.id().empty())
+  if(!is_unquoted_leaf(parse_tree) || parse_tree.id().empty())
     return {};
   const auto value_string = id2string(parse_tree.id());
   if(const auto smt_binary = valid_smt_binary(value_string))

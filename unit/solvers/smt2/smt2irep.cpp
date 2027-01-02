@@ -37,6 +37,38 @@ TEST_CASE("smt2irept parse single tokens", "[core][solvers][smt2]")
   CHECK(smt2irep("#x2A") == smt2_parser_success({"#x2A", {}, {}}));
 }
 
+TEST_CASE(
+  "smt2irept marks quoted symbols and string literals",
+  "[core][solvers][smt2]")
+{
+  // A quoted symbol or a string literal can have the text of a numeral. The
+  // comments ID_C_quoted and ID_C_string_constant tell them apart. As
+  // `irept::operator==` ignores comments, compare with `full_eq`.
+  const auto parse = [](const std::string &input)
+  {
+    const auto result = smt2irep(input);
+    REQUIRE(result.messages.empty());
+    REQUIRE(result.parsed_output.has_value());
+    return *result.parsed_output;
+  };
+  const irept numeral{"#x2a"};
+  irept quoted_symbol{"#x2a"};
+  quoted_symbol.set(ID_C_quoted, true);
+  irept string_literal{"#x2a"};
+  string_literal.set(ID_C_string_constant, true);
+  CHECK(parse("#x2a").full_eq(numeral));
+  CHECK(parse("|#x2a|").full_eq(quoted_symbol));
+  CHECK(parse("\"#x2a\"").full_eq(string_literal));
+  CHECK(parse("(#x2a |#x2a| \"#x2a\")")
+          .full_eq(irept{"", {}, {numeral, quoted_symbol, string_literal}}));
+  CHECK(parse("|#x2a|") == numeral);
+  CHECK(parse("42").full_eq(irept{"42"}));
+  CHECK(parse("foo").full_eq(irept{"foo"}));
+  irept quoted_foo{"foo"};
+  quoted_foo.set(ID_C_quoted, true);
+  CHECK(parse("|foo|").full_eq(quoted_foo));
+}
+
 TEST_CASE("smt2irept comments", "[core][solvers][smt2]")
 {
   CHECK(smt2irep(";") == smt2_parser_test_resultt{{}, ""});
