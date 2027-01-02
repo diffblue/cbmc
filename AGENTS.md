@@ -47,7 +47,7 @@ formal verification of C and C++ programs.
 
 ```
 cbmc/
-├── third-party/            # Third-party libraries
+├── third-party/            # Vendored third-party libraries (see its README.md)
 ├── src/                    # Main source code
 ├── jbmc/                   # Java Bounded Model Checker
 ├── regression/             # Regression test suites
