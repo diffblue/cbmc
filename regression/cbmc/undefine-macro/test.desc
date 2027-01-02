@@ -1,0 +1,16 @@
+CORE
+main.c
+-DFOO -DBAR -UFOO -U__CPROVER__
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.\d+\] line \d+ BAR is defined: FAILURE$
+^\*\* 1 of 1 failed
+^VERIFICATION FAILED$
+--
+FOO is defined
+__CPROVER__ is defined
+^warning: ignoring
+--
+-U removes a macro that a -D option defines (FOO) and one that CBMC
+predefines (__CPROVER__), as with gcc, and no other macro: BAR stays
+defined.

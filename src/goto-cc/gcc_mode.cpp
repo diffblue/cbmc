@@ -775,9 +775,6 @@ int gcc_modet::doit()
   if(cmdline.isset("fsigned-char"))
     config.ansi_c.char_is_unsigned=false;
 
-  if(cmdline.isset('U'))
-    config.ansi_c.undefines=cmdline.get_values('U');
-
   if(cmdline.isset("undef"))
     config.ansi_c.preprocessor_options.push_back("-undef");
 
