@@ -1,0 +1,23 @@
+CORE
+Test
+--function Test.check -cp `../../../../scripts/format_classpath.sh target/classes ../../../lib/java-models-library/target/core-models.jar ../../../lib/java-models-library/target/cprover-api.jar`
+^EXIT=10$
+^SIGNAL=0$
+^\[java::Test\.callsCatching:\(\)V\.assertion\.1\] .*: SUCCESS$
+^\[java::Test\.callsFinallyRethrows:\(\)V\.assertion\.1\] .*: FAILURE$
+^\[java::Test\.callsThrowsBeforeTry:\(Z\)V\.assertion\.1\] .*: FAILURE$
+^\[java::Test\.callsThrowsAfterTry:\(Z\)V\.assertion\.1\] .*: FAILURE$
+^\[java::Test\.callsCatchesSubclassOnly:\(\)V\.assertion\.1\] .*: FAILURE$
+^\[java::Test\.callsThrowsInHandler:\(\)V\.assertion\.1\] .*: FAILURE$
+^\[java::Test\.callsThrowsOneOfTwo:\(Z\)V\.assertion\.1\] .*: FAILURE$
+^\[java::Test\.callsThrowsParameter:\(\)V\.assertion\.1\] .*: FAILURE$
+^\[java::Test\.callsRethrowsSaved:\(Z\)V\.assertion\.1\] .*: FAILURE$
+^\*\* 8 of \d+ failed
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+The exceptions that leave a method are dispatched to the handlers of its
+callers: an exception that a handler of the method does not catch reaches the
+handler of the caller (FAILURE), and none reaches the handler in
+callsCatching, whose callees catch all their exceptions.
