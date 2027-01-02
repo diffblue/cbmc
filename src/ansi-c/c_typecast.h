@@ -111,6 +111,17 @@ protected:
     exprt &expr,
     c_typet c_type);
 
+  /// The usual arithmetic conversions when an operand has a binary
+  /// floating-point type (C23 H.4.3): an integer operand is converted to the
+  /// floating-point type, and of two floating-point types the one whose set
+  /// of values contains the other's is the common type.
+  /// \param [in,out] expr1: first operand
+  /// \param [in,out] expr2: second operand
+  /// \return false, leaving the operands unchanged, unless one operand has a
+  ///   floating-point type and the other one a floating-point, integer or
+  ///   fixed-point type
+  bool implicit_typecast_arithmetic_floatbv(exprt &expr1, exprt &expr2);
+
   typet follow_with_qualifiers(const typet &src);
 
   // after follow_with_qualifiers

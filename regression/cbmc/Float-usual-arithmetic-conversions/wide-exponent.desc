@@ -1,0 +1,15 @@
+CORE
+wide-exponent.c
+
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+The usual arithmetic conversions of a floating-point type whose values
+double does not contain (a 34-bit exponent): integer operands are converted
+to the floating-point type, the operand of unary minus is not promoted, and
+with double both are converted to a format that contains both. Converting
+to double, as CBMC did, made 2^-2048 compare equal to 0 and 2^2048 equal to
+infinity.

@@ -1,0 +1,15 @@
+CORE
+usual-arithmetic-conversions.c
+
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+The usual arithmetic conversions with a complex operand: unless both have
+the same complex type, the common real type is determined from both
+operands' real types, with the integer promotions, and both operands are
+converted to its complex type. The real operand was converted to the real
+type of the complex one before, e.g., _Complex float + double was
+_Complex float, and _Complex char + char was _Complex char.

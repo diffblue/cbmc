@@ -1,0 +1,13 @@
+CORE
+narrow-format.c
+
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+The usual arithmetic conversions of floating-point types of 48 and 32 bits.
+An integer operand is converted to the floating-point type: converting
+both to double rounded twice, and converting a 32-bit format with an
+11-bit exponent to float lost its range.
