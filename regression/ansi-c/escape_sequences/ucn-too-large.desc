@@ -1,0 +1,11 @@
+CORE test-c++-front-end
+errors.c
+-DUCN_TOO_LARGE
+error: \\U80000000 is not a valid universal character$
+^EXIT=70$
+^SIGNAL=0$
+--
+^Invariant check failed$
+--
+gcc, clang and Visual Studio reject universal character names above
+0x7fffffff.

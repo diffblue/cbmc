@@ -1,0 +1,11 @@
+CORE clang-only
+errors.c
+-DUCN_CONTROL
+^errors.c[:(]58[:)].*error: universal character name refers to a control character$
+^EXIT=70$
+^SIGNAL=0$
+--
+^Invariant check failed$
+--
+clang's message for a universal character name below 0xa0 that is a control
+character (0x00 to 0x1f and 0x7f to 0x9f), before C23 (C11 6.4.3p2).

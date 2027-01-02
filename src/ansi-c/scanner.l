@@ -29,6 +29,7 @@ static int isatty(int) { return 0; }
 #endif
 
 #include <util/string_constant.h>
+#include <util/unescape_string.h>
 #include <util/unicode.h>
 
 #include "preprocessor_line.h"
@@ -37,7 +38,6 @@ static int isatty(int) { return 0; }
 #include "literals/convert_integer_literal.h"
 #include "literals/convert_character_literal.h"
 #include "literals/convert_string_literal.h"
-#include "literals/unescape_string.h"
 
 #define PARSER (*ansi_c_parser)
 #define YYSTYPE unsigned
@@ -313,7 +313,10 @@ enable_or_disable ("enable"|"disable")
 <GRAMMAR>{char_lit} {
                   loc();
                   source_locationt l=parser_stack(yyansi_clval).source_location();
-                  parser_stack(yyansi_clval)=convert_character_literal(yytext, true, l);
+                  // An ordinary character literal has type int in C, but
+                  // type char in C++.
+                  parser_stack(yyansi_clval)=
+                    convert_character_literal(yytext, PARSER.cpp98, l);
                   return TOK_CHARACTER;
                 }
 
@@ -340,7 +343,9 @@ enable_or_disable ("enable"|"disable")
 <STRING_LITERAL>"//".*\n { /* C++ comment, ignore */ }
 <STRING_LITERAL>. { // anything else: back to normal
                   source_locationt l=parser_stack(yyansi_clval).source_location();
-                  parser_stack(yyansi_clval)=convert_string_literal(PARSER.string_literal);
+                  parser_stack(yyansi_clval)=
+                    convert_string_literal(
+                      PARSER.string_literal, PARSER.cpp98, l);
                   parser_stack(yyansi_clval).add_source_location().swap(l);
                   yy_pop_state(); // back to normal
                   yyless(0); // put back

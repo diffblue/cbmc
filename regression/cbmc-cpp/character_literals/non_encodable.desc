@@ -1,0 +1,14 @@
+CORE
+non_encodable.ii
+
+character not encodable in a single code unit$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+^VERIFICATION
+--
+The literal is ill-formed; g++ (15.2, -std=c++11 to -std=c++26) rejects it
+with this message, and clang++ (21.1) with a different one. In C, gcc
+gives it the value of its last code unit (see
+regression/cbmc/literal_encoding).

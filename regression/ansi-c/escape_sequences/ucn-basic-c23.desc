@@ -1,0 +1,12 @@
+CORE clang-only
+errors.c
+-DUCN_BASIC -std=c2x
+^EXIT=0$
+^SIGNAL=0$
+--
+^Invariant check failed$
+error:
+--
+C23 6.4.3p2 allows universal character names below 0xa0 in string literals
+and character constants, and clang accepts them. -std=c2x, as clang before
+18 rejects -std=c23.

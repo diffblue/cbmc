@@ -1,0 +1,13 @@
+CORE clang-only
+errors.c
+-DNARROW_TOO_LARGE
+^errors.c[:(]15[:)].*error: character too large for enclosing character literal type$
+^EXIT=70$
+^SIGNAL=0$
+--
+^Invariant check failed$
+--
+clang rejects a character constant without a prefix that holds a character
+of more than one byte, 'é' in a UTF-8 file; gcc and Visual Studio make it
+the multi-character constant 0xc3a9 (see regression/cbmc/literal_encoding).
+The message is clang's, as gcc only warns.

@@ -1,0 +1,11 @@
+CORE clang-only
+errors.c
+-DU8_OUT_OF_RANGE
+^errors.c[:(]5[:)].*error: hex escape sequence out of range$
+^EXIT=70$
+^SIGNAL=0$
+--
+^Invariant check failed$
+--
+A u8 string literal has 8-bit code units, so clang rejects "\x20ac"; gcc
+keeps the low byte (see regression/cbmc/literal_encoding).

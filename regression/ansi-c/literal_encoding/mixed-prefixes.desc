@@ -1,0 +1,11 @@
+CORE test-c++-front-end
+errors.c
+-DMIXED_PREFIXES
+^errors.c[:(]10[:)].*error: unsupported non-standard concatenation of string literals$
+^EXIT=70$
+^SIGNAL=0$
+--
+^Invariant check failed$
+--
+String literals with different prefixes cannot be concatenated; gcc and
+clang reject them. CBMC used to take the last prefix.

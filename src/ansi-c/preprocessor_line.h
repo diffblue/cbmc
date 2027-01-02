@@ -14,6 +14,9 @@ Author: Daniel Kroening, kroening@kroening.com
 
 class parsert;
 
+/// Sets the line number and, if given, the file of \p parser from the
+/// line marker \p text (see parse_line_marker); does nothing if \p text
+/// is not a line marker.
 void preprocessor_line(
   const char *text,
   parsert &parser);

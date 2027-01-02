@@ -1,0 +1,11 @@
+CORE test-c++-front-end
+errors.c
+-DHEX_WIDE
+error: \\x used with no following hex digits$
+^EXIT=70$
+^SIGNAL=0$
+--
+^Invariant check failed$
+--
+No hexadecimal digit follows \x in a wide character constant, which gcc
+and clang reject.

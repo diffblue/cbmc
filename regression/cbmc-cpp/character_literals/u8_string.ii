@@ -1,0 +1,11 @@
+// A u8 string literal is an array of const char up to C++17
+// ([lex.string]/7), also where CBMC's C standard is C23, which makes the
+// elements of a C u8 string literal unsigned char.  C++20 makes them
+// char8_t, which CBMC does not support.  Preprocessed input, so that --arch
+// works on any host.
+int main()
+{
+  __CPROVER_assert(u8"\xff"[0] == (char)0xff, "the value of a char");
+  __CPROVER_assert(u8"\xff"[0] < 0, "char is signed");
+  return 0;
+}

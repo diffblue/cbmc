@@ -1,0 +1,13 @@
+CORE gcc-only test-c++-front-end
+delimited.c
+
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+The delimited escape sequences \x{...}, \o{...} and \u{...} of C2y and
+C++23, which gcc and clang accept in all language modes, take all digits up
+to the closing brace. Visual Studio's C compiler reads \o{101} as o{101},
+hence gcc-only.

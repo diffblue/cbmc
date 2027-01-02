@@ -1,0 +1,15 @@
+CORE
+u8-type.i
+--arch x86_64 --os linux --c23
+^\[main\.assertion\.1\] line \d+ unsigned char: SUCCESS$
+^\[main\.assertion\.2\] line \d+ unsigned value: SUCCESS$
+^\[main\.assertion\.3\] line \d+ char array: SUCCESS$
+^\[main\.assertion\.4\] line \d+ pointer: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+In C23, the elements of a u8 string literal have type char8_t, which is
+unsigned char, as with gcc 15.2 and clang 21.1 (-std=c23).

@@ -33,7 +33,7 @@ int main()
   assert(sizeof(L"1" "2")==sizeof(wchar_t)*3);
 
   // the following is a C11 UTF-8 string literal
-  const char euro_sign[]=u8"\x20ac";
+  const char euro_sign[] = u8"\u20ac";
   assert((unsigned char)euro_sign[0]==0xe2);
   assert((unsigned char)euro_sign[1]==0x82);
   assert((unsigned char)euro_sign[2]==0xac);
