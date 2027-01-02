@@ -1,0 +1,15 @@
+CORE gcc-only
+scanf.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+no body for callee
+^old definition in module
+--
+__builtin_scanf is declared as int (const char *, ...), as scanf is, and gets
+the model of scanf. It was also declared with two parameters that are not
+variadic, which made __builtin_scanf("") a type error and conflicted with the
+model when linking.

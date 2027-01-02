@@ -1,0 +1,14 @@
+CORE gcc-only
+main.cpp
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+no body for callee
+--
+The C++ front end declares __builtin_X as the C front end does, and
+__builtin_X gets the model of the C library function X. __builtin_copysign is
+tested here rather than in cbmc/gcc_builtin_library_functions, which also runs
+on OpenBSD (see the comment in its main.c).

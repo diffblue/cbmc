@@ -2840,12 +2840,17 @@ void goto_check_ct::goto_check(
     }
     else if(i.is_assume())
     {
-      // These are further 'exit points' of the program
+      // These are further 'exit points' of the program; __builtin_abort,
+      // __builtin_exit and __builtin__Exit get the library's models of abort,
+      // exit and _Exit (see builtin_fallback_model in cprover_library.cpp)
       const exprt simplified_guard = simplify_expr(i.condition(), ns);
       if(
         enable_memory_cleanup_check && simplified_guard == false &&
         (function_identifier == "abort" || function_identifier == "exit" ||
          function_identifier == "_Exit" ||
+         function_identifier == "__builtin_abort" ||
+         function_identifier == "__builtin_exit" ||
+         function_identifier == "__builtin__Exit" ||
          (i.labels.size() == 1 && i.labels.front() == "__VERIFIER_abort")))
       {
         memory_leak_check(function_identifier);
