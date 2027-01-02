@@ -1,0 +1,17 @@
+CORE broken-smt-backend no-new-smt
+read_beyond_size_const.c
+--arrays-uf-always --no-standard-checks
+^\[main\.assertion\.1\] line \d+ the same element: SUCCESS$
+^\[main\.assertion\.2\] line \d+ beyond the size: FAILURE$
+^\*\* 1 of 2 failed
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+As read_beyond_size.desc, for an array of constant size in the array theory.
+As bit vectors (without --arrays-uf-always), the array has no element beyond
+its size, and the element read there has no value either.
+The SMT back ends constrain a constant array at every index (hence the tag
+broken-smt-backend).

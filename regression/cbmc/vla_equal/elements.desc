@@ -1,0 +1,17 @@
+CORE broken-smt-backend no-new-smt
+elements.c
+--no-bounds-check
+^\[main\.assertion\.1\] line \d+ equal: same elements: SUCCESS$
+^\[main\.assertion\.2\] line \d+ array_equal: same elements: SUCCESS$
+^\[main\.assertion\.3\] line \d+ x and y may be equal: FAILURE$
+^\*\* 1 of 3 failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Equal arrays must have equal elements also when their types use different size
+symbols. The array decision procedure only compares the elements at indices
+used with the arrays in the equivalence class of the equality, which must
+include the indices at which x and y are read.

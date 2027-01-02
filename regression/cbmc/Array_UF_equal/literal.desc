@@ -1,0 +1,18 @@
+CORE broken-smt-backend no-new-smt
+literal.c
+--arrays-uf-always
+^\[main\.assertion\.1\] line \d+ elements of equal arrays: SUCCESS$
+^\[main\.assertion\.2\] line \d+ elements of arrays that differ: FAILURE$
+^\[main\.assertion\.3\] line \d+ arrays that differ have an element that differs: SUCCESS$
+^\[main\.assertion\.4\] line \d+ members of equal arrays: SUCCESS$
+^\*\* 1 of 4 failed
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+Field sensitivity divides a, b, s and t into their elements, so that the
+operands of the equalities are array literals such as { a[[0]], ..., a[[3]] }.
+The array theory did not add the indices of these literals to the index set,
+and an equality of the literals implied nothing about their elements.

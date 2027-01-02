@@ -1,0 +1,17 @@
+CORE broken-smt-backend no-new-smt
+assume_beyond_size.c
+--unwind 3 --no-standard-checks
+^\[main\.assertion\.1\] line \d+ reachable: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+All n elements of a and b are y, so the assumption holds and the assertion
+fails. With a single assertion, the assumptions are set to true in the root
+context, where an equality of unbounded arrays compares all indices, as an
+equality that defines one array in terms of another one must: the loop's
+writes at indices 1 and 2 make them indices of the array theory. When n is
+smaller, a and b are the array_of expressions of __CPROVER_array_set there,
+which constrained them to 0 and 1, and the assertion was proved.

@@ -1,0 +1,14 @@
+CORE broken-smt-backend no-new-smt
+assume_beyond_size.c
+--unwind 3
+^\[main\.assertion\.1\] line \d+ reachable: FAILURE$
+^\*\* 1 of \d+ failed
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+As assume_beyond_size.desc, with the standard checks: with several properties
+the assumption is not set to true in the root context, and the equality only
+compares the elements below the size.

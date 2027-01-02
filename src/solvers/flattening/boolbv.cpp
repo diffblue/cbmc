@@ -523,13 +523,59 @@ bool boolbvt::boolbv_set_equality_to_true(const equal_exprt &expr)
   return true;
 }
 
+void boolbvt::collect_positive_array_equalities(const exprt &expr, bool value)
+{
+  if(expr.id() == ID_not)
+    collect_positive_array_equalities(to_not_expr(expr).op(), !value);
+  else if(expr.id() == ID_and || expr.id() == ID_or)
+  {
+    for(const auto &op : expr.operands())
+      collect_positive_array_equalities(op, value);
+  }
+  else if(expr.id() == ID_implies)
+  {
+    collect_positive_array_equalities(to_implies_expr(expr).lhs(), !value);
+    collect_positive_array_equalities(to_implies_expr(expr).rhs(), value);
+  }
+  else if(
+    value && expr.id() == ID_equal &&
+    is_unbounded_array(to_equal_expr(expr).lhs().type()))
+  {
+    positive_array_equalities.insert(expr);
+  }
+}
+
 void boolbvt::set_to(const exprt &expr, bool value)
 {
   PRECONDITION(expr.is_boolean());
 
+  // see positive_array_equalities
+  if(expr.id() != ID_equal)
+    collect_positive_array_equalities(expr, value);
+
   const auto equal_expr = expr_try_dynamic_cast<equal_exprt>(expr);
   if(value && equal_expr && !boolbv_set_equality_to_true(*equal_expr))
     return;
+
+  // An equality of unbounded arrays that is set to true (in the root context)
+  // constrains the arrays to be the same on all indices, as is required to
+  // define one array in terms of another one. Other equalities of unbounded
+  // arrays only compare the elements within bounds, see
+  // convert_unbounded_array_equality. Two array literals compare their
+  // operands, see convert_equality.
+  if(
+    value && equal_expr && assumption_stack.empty() &&
+    is_unbounded_array(equal_expr->lhs().type()) &&
+    (equal_expr->lhs().id() != ID_array || equal_expr->rhs().id() != ID_array))
+  {
+    const literalt equal = record_array_equality(
+      has_byte_operator(*equal_expr)
+        ? to_equal_expr(lower_byte_operators(*equal_expr, ns))
+        : *equal_expr);
+    prop.l_set_to_true(equal);
+    return;
+  }
+
   SUB::set_to(expr, value);
 }
 

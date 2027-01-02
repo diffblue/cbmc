@@ -1,0 +1,12 @@
+CORE broken-smt-backend no-new-smt
+assume_sizes_equal.c
+--unwind 3 --no-standard-checks
+^\[main\.assertion\.1\] line \d+ equal arrays have equal sizes: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Arrays of different sizes are not equal: an assumption that they are implies
+that their sizes are the same.

@@ -1,0 +1,14 @@
+CORE broken-smt-backend no-new-smt
+assume_sizes.c
+--unwind 3 --no-standard-checks
+^\[main\.assertion\.1\] line \d+ reachable: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+Arrays of different size symbols are equal when their sizes and the elements
+below the size are: when n and m are equal, all elements of a and c are y, and
+the assumption holds. The elements beyond the size, which the array_of
+expressions of __CPROVER_array_set set to 0 and 1, must not be compared.

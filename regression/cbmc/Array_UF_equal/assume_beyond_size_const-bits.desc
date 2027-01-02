@@ -1,0 +1,12 @@
+CORE broken-smt-backend no-new-smt
+assume_beyond_size_const.c
+--unwind 66 --no-standard-checks
+^\[main\.assertion\.1\] line \d+ reachable: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+As assume_beyond_size_const.desc, where the arrays are bit vectors, which have
+no elements beyond their size.

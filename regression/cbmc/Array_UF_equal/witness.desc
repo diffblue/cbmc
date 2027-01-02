@@ -1,0 +1,10 @@
+CORE broken-smt-backend no-new-smt
+witness.c
+--arrays-uf-always
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+As large.desc, for arrays of four elements.
