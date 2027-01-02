@@ -1,0 +1,9 @@
+CORE
+overread.c
+--pointer-check --bounds-check
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+fwrite buffer readable: FAILURE
+--
+^warning: ignoring

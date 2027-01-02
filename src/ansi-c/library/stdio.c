@@ -956,9 +956,12 @@ size_t fwrite(
   size_t nitems,
   FILE *stream)
 {
-  __CPROVER_HIDE:;
-  (void)*(char*)ptr;
-  (void)size;
+__CPROVER_HIDE:;
+  // C23 7.23.8.2: the nitems elements of size size starting at ptr are
+  // written, and so must be readable
+  __CPROVER_precondition(
+    size == 0 || nitems == 0 || __CPROVER_r_ok(ptr, size * nitems),
+    "fwrite buffer readable");
 
   if(stream != stdout && stream != stderr)
   {
