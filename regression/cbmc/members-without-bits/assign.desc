@@ -9,5 +9,6 @@ assign.c
 ^warning: ignoring
 --
 Assignments to members that have no bits, such as a struct whose only member
-is an array of size zero. The new SMT back end does not support structs with
-array members.
+is an array of size zero, or an empty struct, which does not have a field in a
+datatype either. The new SMT back end does not support structs with array
+members.

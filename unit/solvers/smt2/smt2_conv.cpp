@@ -1783,3 +1783,39 @@ TEST_CASE(
           zeros + " ((_ extract 15 8) ?ufop0)))"));
   }
 }
+
+TEST_CASE(
+  "smt2_convt updates of members without an SMT-LIB term",
+  "[core][solvers][smt2]")
+{
+  // A datatype has no field, and thus no update function, for a member that
+  // has no SMT-LIB term, such as an empty struct or a union without bits.
+  const unsignedbv_typet u8{8};
+  const struct_typet empty{};
+  const array_typet empty_array = small_array_type(u8, 0);
+  const union_typet only{{{"z", empty_array}}};
+  // struct { u8 x; struct { } e; union { u8 z[0]; } w; }
+  const struct_typet with_empty{{{"x", u8}, {"e", empty}, {"w", only}}};
+  const symbol_exprt s{"s", with_empty}, t{"t", with_empty};
+
+  for(const auto solver : {smt2_convt::solvert::Z3, smt2_convt::solvert::CVC5})
+  {
+    const std::string t_is_s = smt2_defined_as(solver, "t", "struct.0", "s");
+    CHECK(
+      smt2_definition(
+        solver,
+        equal_exprt{
+          t,
+          with_exprt{s, member_designatort{"e"}, struct_exprt{{}, empty}}}) ==
+      t_is_s);
+    CHECK(
+      smt2_definition(
+        solver,
+        equal_exprt{
+          t,
+          with_exprt{
+            s,
+            member_designatort{"w"},
+            union_exprt{"z", array_exprt{{}, empty_array}, only}}}) == t_is_s);
+  }
+}
