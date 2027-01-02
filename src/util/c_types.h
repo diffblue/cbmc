@@ -12,6 +12,8 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "pointer_expr.h"
 
+#include <functional>
+
 /// Type for C bit fields
 /// These are both 'bitvector_typet' (they have a width)
 /// and 'type_with_subtypet' (they have a subtype)
@@ -161,6 +163,18 @@ public:
   ///   member of the union type and the bit width of that member.
   std::optional<std::pair<struct_union_typet::componentt, bitst>>
   find_widest_union_component(const namespacet &ns) const;
+
+  /// Determine the member of maximum bit width in a union type, where the
+  /// width of a member type is computed by \p get_width. This allows
+  /// front-ends to use their own notion of width. If no member, or a member
+  /// for which \p get_width returns nullopt, can be found, return nullopt.
+  /// If several members have the maximum width, the first one is returned.
+  /// \param get_width: Computes the bit width of a member type.
+  /// \return Pair of a componentt pointing to the maximum bit-width member of
+  ///   the union type and the bit width of that member.
+  std::optional<std::pair<struct_union_typet::componentt, bitst>>
+  find_widest_union_component(
+    const std::function<std::optional<bitst>(const typet &)> &get_width) const;
 };
 
 /// Check whether a reference to a typet is a \ref union_typet.
