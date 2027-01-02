@@ -1,0 +1,16 @@
+CORE
+sibling-nested-loops.c
+2
+^EXIT=0$
+^SIGNAL=0$
+^Instrumenting k-induction for k=2, base case$
+^Instrumenting k-induction for k=2, step case$
+^file sibling-nested-loops.c line 8 function main: k-induction: this loop contains nested loops
+^file sibling-nested-loops.c line 18 function main: k-induction: this loop contains nested loops
+^## Base case passes$
+^## Step case passes$
+--
+^warning: ignoring
+--
+Used to crash. The SKIP instructions introduced while processing a loop are
+now only removed after all loops have been processed.

@@ -1,0 +1,16 @@
+CORE
+while-exit-pass.c
+2
+^EXIT=0$
+^SIGNAL=0$
+^Instrumenting k-induction for k=2, base case$
+^Instrumenting k-induction for k=2, step case$
+^## Base case passes$
+^## Step case passes$
+--
+^warning: ignoring
+nested loops
+--
+A valid post-loop property of a while loop is proved in both cases. This
+already passed on the merge base. It guards against spurious failures from
+paths that reach the assertion without leaving the loop.

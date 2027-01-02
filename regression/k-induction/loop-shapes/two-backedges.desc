@@ -1,0 +1,15 @@
+CORE
+two-backedges.c
+1
+^EXIT=0$
+^SIGNAL=0$
+^## Base case passes$
+^## Step case passes$
+--
+^warning: ignoring
+--
+After the last copy of the loop body, the path that falls through starts a
+further iteration. Here it is reached through if(i == 2) goto L, which does not
+evaluate the condition of the closing jump. Assuming the negation of that
+condition, i <= 100, would let i == 2 reach the assertion and make both cases
+fail. The loop head is not an exit test, so the path is removed instead.

@@ -1,0 +1,13 @@
+CORE
+do-while-fail.c
+2
+^EXIT=0$
+^SIGNAL=0$
+^## Base case fails$
+^## Step case fails$
+--
+^warning: ignoring
+--
+The instrumentation used to take the loop condition from the loop head, which
+is not a goto in a do-while loop, and crashed. The loop exits through the
+conditional backedge, which the step case must keep.

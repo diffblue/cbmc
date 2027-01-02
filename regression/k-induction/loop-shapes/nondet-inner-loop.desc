@@ -1,0 +1,15 @@
+CORE
+nondet-inner-loop.c
+5 --unwind 2
+^EXIT=0$
+^SIGNAL=0$
+^file nondet-inner-loop.c line 7 function main: k-induction: this loop contains nested loops, which are not instrumented; the analysis of the instrumented program has to unwind them$
+^Instrumenting k-induction for k=5, base case$
+^Instrumenting k-induction for k=5, step case$
+--
+^warning: ignoring
+--
+Issue #5357: the instrumentation used to crash. The nested loop is copied but
+not instrumented, and its number of iterations is unbounded, so cbmc needs
+--unwind to terminate and then reports unwinding-assertion failures. See
+nondet-inner-loop-knownbug.desc for the desired result.
