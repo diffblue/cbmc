@@ -31,11 +31,12 @@ Author: Daniel Kroening
 #endif
 // clang-format on
 
+#include "exception_utils.h"
+#include "signal_catcher.h"
+
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
-
-#include "exception_utils.h"
 
 #if defined(__linux__) || \
     defined(__FreeBSD_kernel__) || \
@@ -44,6 +45,10 @@ Author: Daniel Kroening
     defined(__CYGWIN__) || \
     defined(__MACH__)
 #include <unistd.h>
+#endif
+
+#ifndef _WIN32
+#  include <csignal>
 #endif
 
 /// Substitute for mkstemps (OpenBSD standard) for Windows, where it is
@@ -142,8 +147,59 @@ std::string get_temporary_file(
   return result;
 }
 
+#ifndef _WIN32
+/// Blocks SIGTERM while it exists, so that \ref signal_catcher, which removes
+/// the registered temporary files, does not run while a temporary file exists
+/// but is not registered.
+class sigterm_blockert
+{
+public:
+  sigterm_blockert()
+  {
+    sigset_t sigterm;
+    sigemptyset(&sigterm);
+    sigaddset(&sigterm, SIGTERM);
+    sigprocmask(SIG_BLOCK, &sigterm, &old_mask);
+  }
+
+  ~sigterm_blockert()
+  {
+    sigprocmask(SIG_SETMASK, &old_mask, nullptr);
+  }
+
+  sigterm_blockert(const sigterm_blockert &) = delete;
+  sigterm_blockert &operator=(const sigterm_blockert &) = delete;
+
+private:
+  sigset_t old_mask;
+};
+#endif
+
+temporary_filet::temporary_filet(
+  const std::string &prefix,
+  const std::string &suffix)
+{
+#ifndef _WIN32
+  // Block SIGTERM until the file has been created and registered.
+  sigterm_blockert block_sigterm;
+#endif
+  name = get_temporary_file(prefix, suffix);
+#ifndef _WIN32
+  register_temporary_file(name);
+#endif
+}
+
 temporary_filet::~temporary_filet()
 {
   if(!name.empty())
+  {
+#ifndef _WIN32
+    // Block SIGTERM until the file has been unregistered and removed. Once it
+    // has been removed, another process may create a file of the same name,
+    // which the handler must not remove.
+    sigterm_blockert block_sigterm;
+    unregister_temporary_file(name);
+#endif
     std::filesystem::remove(name);
+  }
 }

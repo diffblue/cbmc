@@ -7,13 +7,17 @@ Author: Malte Mues <mail.mues@gmail.com>
 
 \*******************************************************************/
 
+#include <util/prefix.h>
 #include <util/run.h>
 #include <util/tempfile.h>
 
 #include <memory-analyzer/gdb_api.h>
+#include <sys/wait.h>
 #include <testing-utils/use_catch.h>
 
+#include <cerrno>
 #include <cstdio>
+#include <cstdlib>
 #include <fstream> // IWYU pragma: keep
 #include <iostream>
 #include <regex>
@@ -269,4 +273,38 @@ TEST_CASE("gdb api test", "[core][memory-analyzer]")
       REQUIRE(!value.string);
     }
   }
+}
+
+TEST_CASE(
+  "gdb api reports a failure to start gdb and reaps the process it forked",
+  "[core][memory-analyzer]")
+{
+  // Run in a separate process, which has no other child processes, with a
+  // PATH in which execvp does not find gdb.
+  const pid_t pid = fork();
+  if(pid == 0)
+  {
+    setenv("PATH", "/nonexistent", 1);
+    const std::vector<std::string> args{"test"};
+    gdb_apit gdb_api{args};
+    try
+    {
+      gdb_api.create_gdb_process();
+    }
+    catch(const gdb_interaction_exceptiont &e)
+    {
+      // The forked process must have been reaped, and must not have returned
+      // into this code, where it would throw an exception of its own.
+      errno = 0;
+      const bool reaped =
+        waitpid(-1, nullptr, WNOHANG) == -1 && errno == ECHILD;
+      _exit(reaped && has_prefix(e.what(), "Starting gdb failed:") ? 0 : 2);
+    }
+    _exit(1);
+  }
+  REQUIRE(pid != -1);
+  int status;
+  REQUIRE(waitpid(pid, &status, 0) == pid);
+  REQUIRE(WIFEXITED(status));
+  REQUIRE(WEXITSTATUS(status) == 0);
 }

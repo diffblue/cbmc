@@ -20,15 +20,15 @@ std::string get_temporary_file(
 
 // The below deletes the temporary file upon destruction,
 // cleaning up after you in case of exceptions.
+// Except on Windows, the handler of SIGTERM that install_signal_catcher
+// installs (see signal_catcher.h) deletes the file as well.
 class temporary_filet
 {
 public:
-  temporary_filet(
-    const std::string &prefix,
-    const std::string &suffix):
-      name(get_temporary_file(prefix, suffix))
-  {
-  }
+  /// Create a new temporary file, see \ref get_temporary_file.
+  /// \param prefix: start of the base name of the file
+  /// \param suffix: end of the name of the file
+  temporary_filet(const std::string &prefix, const std::string &suffix);
 
   // Using the copy constructor would delete the file twice.
   temporary_filet(const temporary_filet &)=delete;

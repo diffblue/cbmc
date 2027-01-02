@@ -49,7 +49,6 @@ DIRS = cbmc-shadow-memory \
        goto-harness \
        goto-harness-multi-file-project \
        goto-cc-file-local \
-       cbmc-orphan-solver \
        goto-cc-multi-file \
        goto-cc-regression-gh-issue-5380 \
        linking-goto-binaries \
@@ -57,6 +56,7 @@ DIRS = cbmc-shadow-memory \
        solver-hardness \
        goto-ld \
        goto-cc-hybrid \
+       cbmc-fake-preprocessor \
        validate-trace-xml-schema \
        cbmc-primitives \
        goto-interpreter \
@@ -78,6 +78,16 @@ ifndef WITH_MEMORY_ANALYZER
     else
       WITH_MEMORY_ANALYZER = 0
     endif
+  endif
+endif
+
+# The tests in cbmc-orphan-solver rely on the parent death signal that
+# piped_processt requests on Linux (PR_SET_PDEATHSIG) and FreeBSD
+# (PROC_PDEATHSIG_CTL). They have only been run on Linux; CMakeLists.txt adds
+# them on Linux only as well.
+ifneq ($(OS),Windows_NT)
+  ifeq ($(shell sh -c 'uname 2>/dev/null'),Linux)
+    DIRS += cbmc-orphan-solver
   endif
 endif
 
