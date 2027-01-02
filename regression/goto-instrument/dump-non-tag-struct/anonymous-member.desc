@@ -1,0 +1,18 @@
+CORE
+anonymous-member.c
+--dump-c
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] .*: SUCCESS$
+^\[main\.assertion\.2\] .*: FAILURE$
+^VERIFICATION FAILED$
+--
+^Invariant check failed
+^warning: ignoring
+_Bool b1
+--
+Dump-C must keep the __CPROVER_bool components of the struct type of an
+anonymous member, which take one bit each: declaring them as _Bool would move
+d to offset 9, so that the first assertion would fail and the second one would
+pass in the dumped program. The test compiles the output of dump-c and
+verifies it.
