@@ -1,0 +1,11 @@
+CORE
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+Objects of static storage duration may have a variably modified type at block
+scope, as long as it is not a variable length array type.

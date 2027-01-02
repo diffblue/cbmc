@@ -1,0 +1,14 @@
+CORE
+typedef.c
+
+^\[main.assertion.4\] line 28 assertion p == &B\[3\]\[0\]: FAILURE$
+^\*\* 1 of 6 failed
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+Symbolic execution must not fix the type of an object with static storage
+duration when it is first used: the array size in a variably modified type is
+evaluated each time the declaration is reached.

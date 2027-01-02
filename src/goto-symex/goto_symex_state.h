@@ -136,6 +136,20 @@ protected:
   typedef std::unordered_map<irep_idt, typet> l1_typest;
   l1_typest l1_types;
 
+  /// Key into \ref l1_types for the type of \p ssa, an L1 expression. The
+  /// type of an L1 object is fixed when it is first renamed to L2, which
+  /// keeps the array sizes from its declaration. An object with static
+  /// storage duration (one without L1 index) may, however, have a variably
+  /// modified type when it is declared at block scope, such as
+  /// `static int (*q)[n];` (C11 6.7.6.2p10, example 4): the array size is
+  /// evaluated each time the declaration is reached (C11 6.8p3), while the
+  /// object keeps its value. The type of such an object is thus renamed
+  /// again at each use.
+  /// \return the L1 identifier of \p ssa, or the empty identifier for an
+  ///   object with static storage duration that is not a dynamic object (the
+  ///   size of a dynamic object never changes)
+  irep_idt l1_type_identifier(const ssa_exprt &ssa) const;
+
 public:
   // guards
   static irep_idt guard_identifier()
