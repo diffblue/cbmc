@@ -532,6 +532,227 @@ static exprt unpack_array_vector_no_known_bounds(
         array_vector_size, from_integer(el_bytes, array_vector_size.type())}}};
 }
 
+/// Check whether \ref concatenate_bits can lay out the bits of values of type
+/// \p type: bit-vectors, Booleans, and arrays of constant size and vectors
+/// whose elements are of such types.
+/// \param type: type to check
+/// \return True, iff \ref concatenate_bits supports values of type \p type
+static bool has_bit_layout(const typet &type)
+{
+  if(can_cast_type<bitvector_typet>(type) || type.id() == ID_bool)
+    return true;
+  else if(type.id() == ID_array)
+  {
+    const array_typet &array_type = to_array_type(type);
+    return array_type.size().is_constant() &&
+           has_bit_layout(array_type.element_type());
+  }
+  else if(type.id() == ID_vector)
+    return has_bit_layout(to_vector_type(type).element_type());
+  else
+    return false;
+}
+
+/// Concatenate the bits of \p src in the order they take in memory. The
+/// elements of arrays and vectors follow each other without padding, so that
+/// neighbouring elements whose width is not a multiple of the byte size share
+/// bytes. With little-endian byte order, the bits at the lowest address are the
+/// least significant ones of the result; with big-endian byte order, they are
+/// the most significant ones, as GCC lays out bit fields.
+/// \param src: expression of non-zero width whose type \ref has_bit_layout
+/// \param little_endian: true, iff assumed endianness is little-endian
+/// \param ns: namespace for type lookups
+/// \return Bit-vector-typed expression as wide as \p src
+static exprt
+concatenate_bits(const exprt &src, bool little_endian, const namespacet &ns)
+{
+  PRECONDITION(has_bit_layout(src.type()));
+  const auto bits = pointer_offset_bits(src.type(), ns);
+  CHECK_RETURN(bits.has_value() && *bits > bitst{0});
+  const bv_typet bv_type{numeric_cast_v<std::size_t>(*bits)};
+
+  if(src.type().id() != ID_array && src.type().id() != ID_vector)
+    return typecast_exprt::conditional_cast(src, bv_type);
+
+  const exprt src_simp = simplify_expr(src, ns);
+  const bool is_array = src_simp.type().id() == ID_array;
+  const typet &index_type = is_array
+                              ? to_array_type(src_simp.type()).index_type()
+                              : to_vector_type(src_simp.type()).index_type();
+  const std::size_t num_elements = numeric_cast_v<std::size_t>(
+    is_array ? to_constant_expr(to_array_type(src_simp.type()).size())
+             : to_vector_type(src_simp.type()).size());
+
+  // the operands of a concatenation start with the most significant one
+  exprt::operandst operands;
+  operands.reserve(num_elements);
+  for(std::size_t i = 0; i < num_elements; ++i)
+  {
+    const exprt element =
+      (src_simp.id() == ID_array || src_simp.id() == ID_vector) &&
+          i < src_simp.operands().size()
+        ? src_simp.operands()[i]
+        : index_exprt{src_simp, from_integer(i, index_type)};
+    operands.push_back(concatenate_bits(element, little_endian, ns));
+  }
+  if(little_endian)
+    std::reverse(operands.begin(), operands.end());
+
+  if(operands.size() == 1)
+    return operands.front();
+  return concatenation_exprt{std::move(operands), bv_type};
+}
+
+/// Build an expression of type \p type from the bits \p bits, which are laid
+/// out as \ref concatenate_bits lays them out.
+/// \param bits: bit-vector-typed expression as wide as \p type
+/// \param type: type of non-zero width that \ref has_bit_layout
+/// \param little_endian: true, iff assumed endianness is little-endian
+/// \param ns: namespace for type lookups
+/// \return Expression of type \p type
+static exprt bits_to_value(
+  const exprt &bits,
+  const typet &type,
+  bool little_endian,
+  const namespacet &ns)
+{
+  PRECONDITION(has_bit_layout(type));
+
+  if(type.id() != ID_array && type.id() != ID_vector)
+  {
+    const endianness_mapt map{bits.type(), little_endian, ns};
+    return bv_to_expr(bits, type, map, ns);
+  }
+
+  const bool is_array = type.id() == ID_array;
+  const typet &element_type = is_array ? to_array_type(type).element_type()
+                                       : to_vector_type(type).element_type();
+  const std::size_t num_elements = numeric_cast_v<std::size_t>(
+    is_array ? to_constant_expr(to_array_type(type).size())
+             : to_vector_type(type).size());
+  const std::size_t total_bits = to_bitvector_type(bits.type()).get_width();
+  const std::size_t element_bits =
+    numeric_cast_v<std::size_t>(*pointer_offset_bits(element_type, ns));
+  PRECONDITION(element_bits * num_elements == total_bits);
+
+  exprt::operandst operands;
+  operands.reserve(num_elements);
+  for(std::size_t i = 0; i < num_elements; ++i)
+  {
+    const std::size_t lower_bit =
+      little_endian ? i * element_bits : total_bits - (i + 1) * element_bits;
+    operands.push_back(bits_to_value(
+      extractbits_exprt{bits, lower_bit, bv_typet{element_bits}},
+      element_type,
+      little_endian,
+      ns));
+  }
+
+  if(is_array)
+    return array_exprt{std::move(operands), to_array_type(type)};
+  else
+    return vector_exprt{std::move(operands), to_vector_type(type)};
+}
+
+/// Rewrite an array or vector whose elements are not a whole number of bytes
+/// wide into its individual bytes. Neighbouring elements then share bytes, so
+/// concatenate the bits of the elements (\ref concatenate_bits), as
+/// unpack_struct does for bit fields, and unpack the result. The first element
+/// is in the least significant bits of the first byte with little-endian byte
+/// order, and in the most significant bits with big-endian byte order.
+/// \param src: array/vector to unpack
+/// \param src_size: number of elements in \p src, if constant
+/// \param element_bits: bit width of array/vector elements
+/// \param little_endian: true, iff assumed endianness is little-endian
+/// \param max_bytes: if set, use as upper bound of the number of bytes to
+///   unpack
+/// \param bits_per_byte: number of bits that make up a byte
+/// \param ns: namespace for type lookups
+/// \return Array expression holding the bytes from the first byte of \p src
+///   on, or an empty optional if the type of the elements does not
+///   \ref has_bit_layout, or neither \p src_size nor \p max_bytes is set
+static std::optional<exprt> unpack_bit_array_vector(
+  const exprt &src,
+  const std::optional<mp_integer> &src_size,
+  const bitst &element_bits,
+  bool little_endian,
+  const std::optional<bytest> &max_bytes,
+  const std::size_t bits_per_byte,
+  const namespacet &ns)
+{
+  const typet &element_type = src.type().id() == ID_array
+                                ? to_array_type(src.type()).element_type()
+                                : to_vector_type(src.type()).element_type();
+  if(!has_bit_layout(element_type))
+    return {};
+
+  // all elements, but no more than max_bytes requires
+  std::optional<mp_integer> num_elements = src_size;
+  if(max_bytes.has_value())
+  {
+    const mp_integer required =
+      (bytes_to_bits(*max_bytes, bits_per_byte).get() + element_bits.get() -
+       1) /
+      element_bits.get();
+    if(!num_elements.has_value() || required < *num_elements)
+      num_elements = required;
+  }
+  if(!num_elements.has_value())
+    return {};
+
+  const exprt src_simp = simplify_expr(src, ns);
+  const typet index_type = src_simp.type().id() == ID_array
+                             ? to_array_type(src_simp.type()).index_type()
+                             : to_vector_type(src_simp.type()).index_type();
+  const std::size_t element_bits_int =
+    numeric_cast_v<std::size_t>(element_bits);
+  const std::size_t num_elements_int =
+    numeric_cast_v<std::size_t>(std::max(mp_integer{0}, *num_elements));
+
+  // the operands of a concatenation start with the most significant one
+  exprt::operandst operands;
+  operands.reserve(num_elements_int + 1);
+  for(std::size_t i = 0; i < num_elements_int; ++i)
+  {
+    exprt element = (src_simp.id() == ID_array || src_simp.id() == ID_vector) &&
+                        i < src_simp.operands().size()
+                      ? src_simp.operands()[i]
+                      : index_exprt{src_simp, from_integer(i, index_type)};
+    operands.push_back(concatenate_bits(element, little_endian, ns));
+  }
+  if(little_endian)
+    std::reverse(operands.begin(), operands.end());
+
+  // fill the last byte with zero bits after the last element
+  const std::size_t total_bits = num_elements_int * element_bits_int;
+  const std::size_t padding_bits =
+    (bits_per_byte - total_bits % bits_per_byte) % bits_per_byte;
+  if(padding_bits != 0)
+  {
+    const exprt padding = bv_typet{padding_bits}.all_zeros_expr();
+    if(little_endian)
+      operands.insert(operands.begin(), padding);
+    else
+      operands.push_back(padding);
+  }
+
+  if(operands.empty())
+  {
+    return array_exprt{
+      {}, array_typet{bv_typet{bits_per_byte}, from_integer(0, size_type())}};
+  }
+
+  return unpack_rec(
+    concatenation_exprt{
+      std::move(operands), bv_typet{total_bits + padding_bits}},
+    little_endian,
+    {},
+    max_bytes,
+    bits_per_byte,
+    ns,
+    true);
+}
+
 /// Rewrite an array or vector into its individual bytes.
 /// \param src: array/vector to unpack
 /// \param src_size: number of elements in \p src, if the array/vector size is
@@ -540,8 +761,9 @@ static exprt unpack_array_vector_no_known_bounds(
 ///   array expression, else we fall back to building an array comprehension
 /// \param element_bits: bit width of array/vector elements
 /// \param little_endian: true, iff assumed endianness is little-endian
-/// \param offset_bytes: if set, bytes prior to this offset will be filled
-///   with nil values
+/// \param offset_bytes: if set, bytes prior to this offset may be filled
+///   with zero bytes; this is only done when \p element_bits is a multiple of
+///   \p bits_per_byte
 /// \param max_bytes: if set, use as upper bound of the number of bytes to
 ///   unpack
 /// \param bits_per_byte: number of bits that make up a byte
@@ -572,11 +794,29 @@ static exprt unpack_array_vector(
       ns);
   }
 
+  if(element_bits > bitst{0} && element_bits % bitst{bits_per_byte} != bitst{0})
+  {
+    if(
+      auto bytes = unpack_bit_array_vector(
+        src,
+        src_size,
+        element_bits,
+        little_endian,
+        max_bytes,
+        bits_per_byte,
+        ns))
+    {
+      return *std::move(bytes);
+    }
+  }
+
   exprt::operandst byte_operands;
   mp_integer first_element = 0;
 
   // refine the number of elements to extract in case the element width is known
   // and a multiple of bytes; otherwise we will expand the entire array/vector
+  // (bit-vector elements whose width is not a multiple of bytes were handled by
+  // unpack_bit_array_vector above)
   std::optional<mp_integer> num_elements;
   if(src_size.has_value())
     num_elements = *src_size;
@@ -1490,6 +1730,43 @@ exprt lower_byte_extract(const byte_extract_exprt &src, const namespacet &ns)
     }
   }
 
+  // A bit-vector whose width is not a multiple of the byte size, such as a
+  // 5-bit bit-field, a Boolean, and an array or vector whose elements are not
+  // a whole number of bytes wide (arrays of byte-sized elements were handled
+  // above), such as an array of five 3-bit elements, take up the first bits of
+  // their bytes: the least significant ones on little-endian targets and the
+  // most significant ones on big-endian targets, just as lower_byte_update
+  // places such a value and unpack_bit_array_vector lays out such an array.
+  const bool is_array_or_vector =
+    src.type().id() == ID_array || src.type().id() == ID_vector;
+  const bool partial_last_byte =
+    *size_bits % bitst{src.get_bits_per_byte()} != bitst{0};
+  if(
+    (is_array_or_vector && (has_bit_layout(src.type()) || partial_last_byte)) ||
+    ((can_cast_type<bitvector_typet>(src.type()) ||
+      src.type().id() == ID_bool) &&
+     partial_last_byte))
+  {
+    const std::size_t bits = numeric_cast_v<std::size_t>(*size_bits);
+    const std::size_t padded_bits = width_bytes * src.get_bits_per_byte();
+    exprt bytes = width_bytes == 1
+                    ? op.front()
+                    : concatenation_exprt{std::move(op), bv_typet{padded_bits}};
+    if(bits != padded_bits)
+    {
+      bytes = extractbits_exprt{
+        std::move(bytes),
+        little_endian ? 0 : padded_bits - bits,
+        bv_typet{bits}};
+    }
+    // bits_to_value takes the elements' bits from where concatenate_bits put
+    // them, also for arrays of arrays
+    if(has_bit_layout(src.type()))
+      return bits_to_value(bytes, src.type(), little_endian, ns);
+    const endianness_mapt map{bytes.type(), little_endian, ns};
+    return bv_to_expr(bytes, src.type(), map, ns);
+  }
+
   if(width_bytes == 1)
   {
     const typet &result_type = src.type();
@@ -1524,6 +1801,24 @@ static exprt lower_byte_update(
   const exprt &value_as_byte_array,
   const std::optional<exprt> &non_const_update_bound,
   const namespacet &ns);
+
+/// Determine the size in bytes of objects of type \p type. Types that contain
+/// __CPROVER_bool have a width, but \ref size_of_expr gives no size for them:
+/// use the width where it is known and a multiple of \p bits_per_byte.
+/// \param type: type of the object
+/// \param bits_per_byte: number of bits that make up a byte
+/// \param ns: namespace for type lookups
+/// \return Size in bytes, or an empty optional if it cannot be determined
+static std::optional<exprt> object_size_in_bytes(
+  const typet &type,
+  const std::size_t bits_per_byte,
+  const namespacet &ns)
+{
+  const auto bits = pointer_offset_bits(type, ns);
+  if(bits.has_value() && *bits % bitst{bits_per_byte} == bitst{0})
+    return from_integer(bits_to_bytes_trunc(*bits, bits_per_byte), size_type());
+  return size_of_expr(type, ns);
+}
 
 /// Apply a byte update \p src to an array/vector of bytes using the byte-array
 /// typed expression \p value_as_byte_array as update value.
@@ -1781,7 +2076,8 @@ static exprt lower_byte_update_array_vector_non_const(
 {
   // do all arithmetic below using index/offset types - the array theory
   // back-end is really picky about indices having the same type
-  auto subtype_size_opt = size_of_expr(subtype, ns);
+  auto subtype_size_opt =
+    object_size_in_bytes(subtype, src.get_bits_per_byte(), ns);
   CHECK_RETURN(subtype_size_opt.has_value());
 
   const exprt subtype_size = simplify_expr(
@@ -2175,6 +2471,51 @@ static exprt lower_byte_update_array_vector(
       vector_exprt{std::move(elements), to_vector_type(src.type())}, ns);
 }
 
+/// Apply a byte update \p src to an array or vector whose elements are not a
+/// whole number of bytes wide, using the byte array \p value_as_byte_array as
+/// update value. Neighbouring elements of such an array share bytes, so update
+/// the bytes of the array, as \ref unpack_rec lays them out, and build the
+/// array from the updated bytes.
+/// \param src: Original byte-update expression, of a type that
+///   \ref has_bit_layout
+/// \param value_as_byte_array: Update value as an array of bytes
+/// \param non_const_update_bound: If set, (symbolically) constrain updates such
+///   as to at most update \p non_const_update_bound bytes
+/// \param ns: Namespace
+/// \return Array/vector expression reflecting all updates.
+static exprt lower_byte_update_bit_array_vector(
+  const byte_update_exprt &src,
+  const exprt &value_as_byte_array,
+  const std::optional<exprt> &non_const_update_bound,
+  const namespacet &ns)
+{
+  PRECONDITION(has_bit_layout(src.type()));
+  const bool little_endian = src.id() == ID_byte_update_little_endian;
+
+  const exprt bytes = unpack_rec(
+    src.op(),
+    little_endian,
+    std::nullopt,
+    std::nullopt,
+    src.get_bits_per_byte(),
+    ns,
+    true);
+  const byte_update_exprt bytes_update{
+    src.id(), bytes, src.offset(), src.value(), src.get_bits_per_byte()};
+  const exprt updated_bytes = lower_byte_update(
+    bytes_update, value_as_byte_array, non_const_update_bound, ns);
+
+  return lower_byte_extract(
+    byte_extract_exprt{
+      little_endian ? ID_byte_extract_little_endian
+                    : ID_byte_extract_big_endian,
+      updated_bytes,
+      from_integer(0, src.offset().type()),
+      src.get_bits_per_byte(),
+      src.type()},
+    ns);
+}
+
 /// Apply a byte update \p src to a struct typed operand using the byte array
 /// \p value_as_byte_array as update value.
 /// \param src: Original byte-update expression
@@ -2220,7 +2561,8 @@ static exprt lower_byte_update_struct(
                                         ? ID_byte_extract_little_endian
                                         : ID_byte_extract_big_endian;
 
-      auto src_size_opt = size_of_expr(src.type(), ns);
+      auto src_size_opt =
+        object_size_in_bytes(src.type(), src.get_bits_per_byte(), ns);
       CHECK_RETURN(src_size_opt.has_value());
 
       const byte_extract_exprt byte_extract_expr{
@@ -2357,6 +2699,14 @@ static exprt lower_byte_update(
         non_const_update_bound,
         ns);
     }
+    else if(
+      element_width.has_value() &&
+      *element_width % bitst{src.get_bits_per_byte()} != bitst{0} &&
+      has_bit_layout(src.type()))
+    {
+      return lower_byte_update_bit_array_vector(
+        src, value_as_byte_array, non_const_update_bound, ns);
+    }
     else
     {
       return lower_byte_update_array_vector(
@@ -2392,10 +2742,12 @@ static exprt lower_byte_update(
   }
   else if(
     can_cast_type<bitvector_typet>(src.type()) ||
-    src.type().id() == ID_c_enum || src.type().id() == ID_c_enum_tag)
+    src.type().id() == ID_c_enum || src.type().id() == ID_c_enum_tag ||
+    src.type().id() == ID_bool)
   {
     // mask out the bits to be updated, shift the value according to the
-    // offset and bit-or
+    // offset and bit-or; a Boolean is updated as a one-bit bit-vector, which
+    // takes up the first bit of its byte, as lower_byte_extract expects
     const auto type_width = pointer_offset_bits(src.type(), ns);
     CHECK_RETURN(type_width.has_value() && *type_width > bitst{0});
     const std::size_t type_bits = numeric_cast_v<std::size_t>(*type_width);
@@ -2583,29 +2935,48 @@ exprt lower_byte_update(const byte_update_exprt &src, const namespacet &ns)
   std::optional<exprt> non_const_update_bound;
   // update value, may require extension to full bytes
   exprt update_value = src.value();
-  auto update_size_expr_opt = size_of_expr(update_value.type(), ns);
-  CHECK_RETURN(update_size_expr_opt.has_value());
-  simplify(update_size_expr_opt.value(), ns);
+  exprt update_size_expr;
 
   const irep_idt extract_opcode = src.id() == ID_byte_update_little_endian
                                     ? ID_byte_extract_little_endian
                                     : ID_byte_extract_big_endian;
   const std::size_t bits_per_byte = src.get_bits_per_byte();
 
-  if(!update_size_expr_opt.value().is_constant())
-    non_const_update_bound = *update_size_expr_opt;
-  else
+  // Use the width of the update value, where it has one: types that contain
+  // __CPROVER_bool have a width, but no size in bytes (size_of_expr fails).
+  const auto update_bits = pointer_offset_bits(update_value.type(), ns);
+  if(!update_bits.has_value())
   {
-    auto update_bits = pointer_offset_bits(update_value.type(), ns);
+    auto update_size_expr_opt = size_of_expr(update_value.type(), ns);
+    CHECK_RETURN(update_size_expr_opt.has_value());
+    simplify(update_size_expr_opt.value(), ns);
     // If the following invariant fails, then the type was only found to be
     // constant via simplification. Such instances should be fixed at the place
     // introducing these constant-but-not-constant_exprt type sizes.
     DATA_INVARIANT(
-      update_bits.has_value(), "constant size-of should imply fixed bit width");
+      !update_size_expr_opt->is_constant(),
+      "constant size-of should imply fixed bit width");
+    non_const_update_bound = *update_size_expr_opt;
+    update_size_expr = std::move(*update_size_expr_opt);
+  }
+  else
+  {
     const size_t update_bits_int = numeric_cast_v<size_t>(*update_bits);
 
     if(update_bits_int % bits_per_byte != 0)
     {
+      update_size_expr =
+        from_integer(update_bits_int / bits_per_byte + 1, size_type());
+
+      // Booleans and arrays whose elements are not a whole number of bytes
+      // wide are updated with their bits, laid out as unpack_rec lays them out
+      if(
+        !can_cast_type<bitvector_typet>(update_value.type()) &&
+        has_bit_layout(update_value.type()))
+      {
+        update_value = concatenate_bits(
+          update_value, src.id() == ID_byte_update_little_endian, ns);
+      }
       DATA_INVARIANT(
         can_cast_type<bitvector_typet>(update_value.type()),
         "non-byte aligned type expected to be a bitvector type");
@@ -2622,19 +2993,31 @@ exprt lower_byte_update(const byte_update_exprt &src, const namespacet &ns)
       const exprt overlapping_byte =
         lower_byte_extract(overlapping_byte_extract, ns);
 
-      size_t n_extra_bits = bits_per_byte - update_bits_int % bits_per_byte;
-      extractbits_exprt extra_bits{overlapping_byte, 0, bv_typet{n_extra_bits}};
+      // The value occupies the least significant bits of its last byte on
+      // little-endian targets, and the most significant ones on big-endian
+      // targets (as lower_byte_extract expects). Keep the other bits of that
+      // byte.
+      const size_t n_extra_bits =
+        bits_per_byte - update_bits_int % bits_per_byte;
+      const bool little_endian = src.id() == ID_byte_update_little_endian;
+      const extractbits_exprt extra_bits{
+        overlapping_byte,
+        little_endian ? bits_per_byte - n_extra_bits : 0,
+        bv_typet{n_extra_bits}};
+      const exprt value_bits = typecast_exprt::conditional_cast(
+        update_value, bv_typet{update_bits_int});
+      const bitvector_typet padded_type =
+        adjust_width(update_value.type(), update_bits_int + n_extra_bits);
 
-      update_value = concatenation_exprt{
-        typecast_exprt::conditional_cast(
-          update_value, bv_typet{update_bits_int}),
-        extra_bits,
-        adjust_width(update_value.type(), update_bits_int + n_extra_bits)};
+      if(little_endian)
+        update_value = concatenation_exprt{extra_bits, value_bits, padded_type};
+      else
+        update_value = concatenation_exprt{value_bits, extra_bits, padded_type};
     }
     else
     {
-      update_size_expr_opt = from_integer(
-        update_bits_int / bits_per_byte, update_size_expr_opt->type());
+      update_size_expr =
+        from_integer(update_bits_int / bits_per_byte, size_type());
     }
   }
 
@@ -2643,7 +3026,7 @@ exprt lower_byte_update(const byte_update_exprt &src, const namespacet &ns)
     update_value,
     from_integer(0, src.offset().type()),
     src.get_bits_per_byte(),
-    array_typet{bv_typet{bits_per_byte}, *update_size_expr_opt}};
+    array_typet{bv_typet{bits_per_byte}, update_size_expr}};
 
   const exprt value_as_byte_array = lower_byte_extract(byte_extract_expr, ns);
 

@@ -1,0 +1,18 @@
+CORE no-new-smt
+struct_bool_members.c
+--little-endian --no-bounds-check
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+As struct_bool_members-little-endian.desc, but with simplification. The byte
+updates at offsets that are not constant remain for the back end to lower,
+which made the SMT2 back ends fail the precondition "lower_byte_update does not
+yet support bool".
+
+--no-bounds-check avoids a failed precondition in the bounds check of an index
+into an array of structs with __CPROVER_bool members. The incremental SMT2 back
+end fails an invariant in extension_for_type for byte updates of unions with
+bit-field members (no-new-smt).

@@ -1,0 +1,24 @@
+CORE no-new-smt
+struct_bool_members.c
+--big-endian -DBIG_ENDIAN --no-bounds-check --no-simplify
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Byte updates of a union whose first widest member is a struct with
+__CPROVER_bool members, and of a union with an array of such structs, with
+big-endian byte order: member k of the struct is bit 7 - k of its byte.
+Lowering the byte update of a __CPROVER_bool member failed the precondition
+"lower_byte_update does not yet support bool"; at an offset that is not
+constant, lowering took the size of the struct, or of the elements of the
+array, from size_of_expr, which gives no size for types that contain
+__CPROVER_bool, and failed a check.
+
+--no-simplify keeps the byte operators for the back end to lower.
+--no-bounds-check avoids a failed precondition in the bounds check of an index
+into an array of structs with __CPROVER_bool members. The incremental SMT2 back
+end fails an invariant in extension_for_type for byte updates of unions with
+bit-field members, such as the padding after the __CPROVER_bool members, also
+without __CPROVER_bool (no-new-smt).

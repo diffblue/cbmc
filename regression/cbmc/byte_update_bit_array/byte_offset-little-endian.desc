@@ -1,0 +1,20 @@
+CORE no-new-smt
+byte_offset.c
+--little-endian --no-simplify
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+A byte update at offset 1 of a union whose first widest member is an array of
+eight 3-bit elements, with little-endian byte order: element k is bits 3 * k to
+3 * k + 2. Lowering the byte update of the union updates the array, and the
+written byte holds bits of four of its elements. That lowering updated element
+by element and gave wrong values for the elements that straddle a byte (the
+assertion failed with --z3).
+
+--no-simplify keeps the byte operators for the back end to lower; with
+simplification, the simplifier treats u.a[k] as if it started at byte k. The
+incremental SMT2 back end does not support the typecast of such an array
+member to a bit vector (no-new-smt).
