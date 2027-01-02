@@ -1,0 +1,13 @@
+CORE
+test.sh
+--native-assembler ./my-as main.s -o out.o
+^running my-as$
+^status: 0$
+^goto binary: out.o$
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+goto-as runs the assembler that --native-assembler names to write the object
+file, and adds the goto binary to it. goto-as used to run as instead, as it
+determined the native assembler before it parsed the command line.

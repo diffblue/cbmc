@@ -33,7 +33,10 @@ public:
 protected:
   gcc_message_handlert message_handler;
   const bool produce_hybrid_binary;
-  const std::string native_tool_name;
+
+  /// The native assembler, which doit() determines from the parsed command
+  /// line (--native-assembler) or the name that goto-cc is invoked with
+  std::string native_tool_name;
 
   int run_as(); // call as with original command line
 

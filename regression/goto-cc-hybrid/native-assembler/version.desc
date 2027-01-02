@@ -1,0 +1,11 @@
+CORE
+test.sh
+--native-assembler ./my-as --version
+^running my-as$
+^status: 0$
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+In hybrid mode, goto-as leaves --version to the native assembler, which is the
+one that --native-assembler names.

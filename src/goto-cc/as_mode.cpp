@@ -59,16 +59,19 @@ static std::string assembler_name(
 as_modet::as_modet(
   goto_cc_cmdlinet &_cmdline,
   const std::string &_base_name,
-  bool _produce_hybrid_binary):
-  goto_cc_modet(_cmdline, _base_name, message_handler),
-  produce_hybrid_binary(_produce_hybrid_binary),
-  native_tool_name(assembler_name(cmdline, base_name))
+  bool _produce_hybrid_binary)
+  : goto_cc_modet(_cmdline, _base_name, message_handler),
+    produce_hybrid_binary(_produce_hybrid_binary)
 {
 }
 
 /// does it.
 int as_modet::doit()
 {
+  // goto_cc_modet::main parses the command line after the constructor has
+  // run, so --native-assembler is known only now
+  native_tool_name = assembler_name(cmdline, base_name);
+
   // In hybrid mode, reproduce the output of the native assembler for --help
   // and --version (which then exits without assembling), so as not to confuse
   // configure scripts that check the version of the assembler. A -v option
