@@ -1,0 +1,12 @@
+CORE
+main.c
+--dfcc main --apply-loop-contracts _ --apply-loop-contracts
+^EXIT=6$
+^SIGNAL=0$
+^.*Non-DFCC contract instrumentation cannot be applied to a binary that has already been instrumented by the DFCC pipeline.*$
+--
+^Writing GOTO program to .*-mod2\.gb
+^Invariant check failed
+--
+Non-DFCC loop contracts are not applied to a binary that the DFCC pipeline has
+instrumented; they used to be instrumented a second time.

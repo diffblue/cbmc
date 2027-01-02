@@ -1,0 +1,14 @@
+CORE
+main.c
+--enforce-contract foo _ --dfcc main --enforce-contract bar _ --pointer-check
+^EXIT=10$
+^SIGNAL=0$
+^\[foo\.postcondition\.\d+\] .*: FAILURE$
+^VERIFICATION FAILED$
+--
+^.*can be enforced only once per binary.*$
+^.*DFCC instrumentation has already been applied.*$
+--
+A non-DFCC pass that enforces the contract of foo, followed by a DFCC pass that
+enforces the contract of another function, is accepted, and the enforcement of
+foo is kept: the final cbmc run reports that foo violates its postcondition.
