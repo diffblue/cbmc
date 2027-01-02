@@ -1,0 +1,11 @@
+CORE
+signed_shift_negative.cpp
+--cpp17 --undefined-shift-check --signed-overflow-check
+^\[negative\.undefined-shift\.\d+\] line \d+ shift operand is negative in x << 1: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Before C++20, the left shift of a negative value is undefined.

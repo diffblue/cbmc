@@ -3,15 +3,24 @@ leftshift_overflow.c
 --c89
 ^EXIT=10$
 ^SIGNAL=0$
-^\[leftshift_overflow1\.overflow\.1\] line \d+ arithmetic overflow on signed shl in .*: FAILURE$
-^\[leftshift_overflow2\.overflow\.1\] line \d+ arithmetic overflow on signed shl in .*: SUCCESS$
-^\[leftshift_overflow4\.overflow\.2\] line \d+ arithmetic overflow on signed shl in .*: UNKNOWN$
-^\[leftshift_overflow5\.overflow\.1\] line \d+ arithmetic overflow on signed shl in .*: FAILURE$
-^\[leftshift_overflow8\.overflow\.1\] line \d+ arithmetic overflow on signed shl in .*: SUCCESS$
-^\*\* 6 of \d+ failed
+^\[leftshift_overflow1\.overflow\.1\] line \d+ implementation-defined or undefined result of signed shl in .*: FAILURE$
+^\[leftshift_overflow2\.overflow\.1\] line \d+ implementation-defined or undefined result of signed shl in .*: SUCCESS$
+^\[leftshift_overflow4\.overflow\.2\] line \d+ implementation-defined or undefined result of signed shl in .*: FAILURE$
+^\[leftshift_overflow5\.overflow\.1\] line \d+ implementation-defined or undefined result of signed shl in .*: FAILURE$
+^\[leftshift_overflow7\.overflow\.1\] line \d+ implementation-defined or undefined result of signed shl in .*: FAILURE$
+^\[leftshift_overflow8\.overflow\.1\] line \d+ implementation-defined or undefined result of signed shl in .*: FAILURE$
+^\*\* 7 of \d+ failed
 ^VERIFICATION FAILED$
 --
 ^warning: ignoring
-^\[leftshift_overflow3\.overflow\..*\] line \d+ arithmetic overflow on signed shl in .*: .*$
-^\[leftshift_overflow6\.overflow\..*\] line \d+ arithmetic overflow on signed shl in .*: .*$
-^\[leftshift_overflow7\.overflow\..*\] line \d+ arithmetic overflow on signed shl in .*: .*$
+^\[leftshift_overflow3\.overflow\..*\] line \d+ .* shl in .*: .*$
+^\[leftshift_overflow6\.overflow\..*\] line \d+ .* shl in .*: .*$
+arithmetic overflow on signed shl
+shift operand is negative
+--
+C89 3.3.7 specifies the value of E1 << E2 for an unsigned E1 only. The result
+for a negative E1 (leftshift_overflow4) and for a 1 shifted into or beyond the
+sign bit (leftshift_overflow7, leftshift_overflow8) is implementation-defined
+(C89 3.3, WG14 DR 081) or, read as E1 * 2^E2, undefined; cbmc reports these
+shifts with a property of their own, which is not fatal, so that
+leftshift_overflow4's property is evaluated rather than UNKNOWN.

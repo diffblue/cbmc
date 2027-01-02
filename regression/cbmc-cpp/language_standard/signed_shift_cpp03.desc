@@ -1,0 +1,22 @@
+CORE
+signed_shift.cpp
+--cpp03 --signed-overflow-check
+^\[into_sign_bit\.overflow\.1\] line \d+ implementation-defined or undefined result of signed shl in x << 31: FAILURE$
+^\[beyond_sign_bit\.overflow\.1\] line \d+ implementation-defined or undefined result of signed shl in x << 31: FAILURE$
+^\[main\.assertion\.1\] line \d+ 1 << 31 == INT_MIN: SUCCESS$
+^\[main\.assertion\.2\] line \d+ 2 << 31 == 0: SUCCESS$
+^\*\* 2 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+arithmetic overflow on signed shl
+--
+C++03 ([expr.shift]/2) specifies the value of E1 << E2 for an unsigned E1 only:
+the result of shifting a 1 into or beyond the sign bit is implementation-defined
+([basic.fundamental]/7 permits several representations of signed types) or,
+read as E1 * 2^E2, undefined ([expr]/5). cbmc flags both shifts with a property
+that is not fatal and continues with the shifted bit pattern, the value that
+g++ 13 and 14 and clang++ 18 and 20 give with -std=c++03 (clang++'s
+-fsanitize=undefined reports 2 << 31, g++'s nothing).
