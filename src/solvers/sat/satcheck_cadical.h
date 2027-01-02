@@ -44,6 +44,12 @@ public:
   }
   bool is_in_conflict(literalt a) const override;
 
+  // CaDiCaL restores eliminated variables when they are used again
+  bool requires_freezing() const override
+  {
+    return false;
+  }
+
 #if 0
   literalt new_variable() override;
   bvt new_variables(std::size_t width) override;

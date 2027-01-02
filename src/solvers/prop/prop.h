@@ -116,6 +116,16 @@ public:
   // an incremental solver may remove any variables that aren't frozen
   virtual void set_frozen(literalt) { }
 
+  /// Returns true if clauses or assumptions added after a call to
+  /// prop_solve may only mention variables that have been frozen
+  /// (see set_frozen) before that call. Solvers that do not eliminate
+  /// variables, or that re-introduce eliminated variables on demand,
+  /// return false; for them, set_frozen is a performance hint only.
+  virtual bool requires_freezing() const
+  {
+    return true;
+  }
+
   // Resource limits:
   virtual void set_time_limit_seconds(uint32_t)
   {
