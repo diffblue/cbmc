@@ -1,0 +1,20 @@
+CORE broken-smt-backend no-new-smt
+element.c
+--little-endian --no-bounds-check
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Reading and writing one element of a union member of type
+__CPROVER_bool[2][2], which takes up four bits of a byte, with little-endian
+byte order: element [i][j] is bit 2 * i + j of the byte. The simplifier
+rewrote u.b[i][j] into a byte extract of a __CPROVER_bool at byte offset i + j,
+as if each element took up a whole byte, and the update of u.b[i][j] into a
+byte update at byte offset i, so that all three assertions failed with the SAT
+back end.
+
+--no-bounds-check avoids a failed precondition in the bounds check of an index
+into an array of __CPROVER_bool. The SMT2 back ends lower byte operators, which
+fails for such arrays (broken-smt-backend, no-new-smt); see #6488.

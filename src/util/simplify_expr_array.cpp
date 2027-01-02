@@ -178,13 +178,23 @@ simplify_exprt::simplify_index(const index_exprt &expr)
       // This rewrites byte_extract(s, o, array_type)[i]
       // to byte_extract(s, o+offset, sub_type)
 
-      auto sub_size = pointer_offset_size(*subtype, ns);
-      if(!sub_size.has_value())
+      // Elements whose width is not a multiple of the byte size, such as
+      // those of an array of __CPROVER_bool, share bytes with their
+      // neighbours: element i does not start at a byte offset.
+      const auto sub_size_bits = pointer_offset_bits(*subtype, ns);
+      if(
+        !sub_size_bits.has_value() ||
+        *sub_size_bits % bitst{byte_extract_expr.get_bits_per_byte()} !=
+          bitst{0})
+      {
         return unchanged(expr);
+      }
+      const bytest sub_size = bits_to_bytes_trunc(
+        *sub_size_bits, byte_extract_expr.get_bits_per_byte());
 
       // add offset to index
       exprt offset = simplify_rec(mult_exprt{
-        from_integer(*sub_size, byte_extract_expr.offset().type()),
+        from_integer(sub_size, byte_extract_expr.offset().type()),
         typecast_exprt::conditional_cast(
           index, byte_extract_expr.offset().type())});
       exprt final_offset =
