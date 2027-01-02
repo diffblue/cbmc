@@ -1,0 +1,13 @@
+CORE
+Test
+--function Test.main --cp `../../../../scripts/format_classpath.sh . ../../../lib/java-models-library/target/core-models.jar ../../../lib/java-models-library/target/cprover-api.jar`
+^\[java::Test\.main:\(\[Ljava/lang/String;\)V\.assertion\.1\] .*: SUCCESS$
+^\[java::Test\.main:\(\[Ljava/lang/String;\)V\.assertion\.2\] .*: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Calling equals through a parameter of type Object must resolve to
+String.equals (https://github.com/diffblue/cbmc/issues/930).
