@@ -1,0 +1,13 @@
+CORE pthread
+main.c
+--no-standard-checks
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The consumer waits until main has written data and posted: sem_wait
+returned at once, and the assertion failed. Afterwards the value is 0
+again (sem_getvalue stored nothing), and sem_trywait fails (it always
+succeeded).

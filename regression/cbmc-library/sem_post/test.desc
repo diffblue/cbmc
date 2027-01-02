@@ -1,4 +1,4 @@
-KNOWNBUG
+CORE unix
 main.c
 --pointer-check --bounds-check
 ^EXIT=0$
@@ -6,3 +6,6 @@ main.c
 ^VERIFICATION SUCCESSFUL$
 --
 ^warning: ignoring
+--
+sem_post increments the value (it did not), and fails with EOVERFLOW at
+SEM_VALUE_MAX.

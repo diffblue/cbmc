@@ -1,0 +1,15 @@
+THOROUGH pthread
+main.c
+--no-standard-checks --unwind 5 --unwinding-assertions
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Four threads at a barrier for two: two rounds, each with one
+PTHREAD_BARRIER_SERIAL_THREAD (pthread_barrier_wait returned an arbitrary
+int, and the assertion on serial failed). A thread of the first round may
+test whether it may pass only after the second round completed: the model
+counts the rounds, so that it passes there too. About 4 minutes, nearly
+all of it in the SAT solver.
