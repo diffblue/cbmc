@@ -283,7 +283,6 @@ void dfcc_instrumentt::instrument_harness_function(
   body.insert_before(
     first_instr,
     goto_programt::make_decl(write_set, first_instr->source_location()));
-  body.update();
 
   body.insert_before(
     first_instr,
@@ -466,12 +465,8 @@ void dfcc_instrumentt::instrument_goto_function(
     cfg_info,
     function_pointer_contracts);
 
-  // Recalculate the numbers of this function only. Renumbering the whole
-  // program after each function costs time quadratic in the number of
-  // functions. Each body that DFCC creates or changes is renumbered when
-  // DFCC has finished changing it, so the other bodies keep valid numbers.
-  // dfcct::transform_goto_model renumbers the whole program after loading
-  // the DFCC library and at the end.
+  // Recalculate the numbers of this function only, which keeps the
+  // numbering invariant documented with dfcct::transform_goto_model.
   goto_model.goto_functions.update(body);
 
   if(loop_contract_config.apply_loop_contracts)
@@ -1217,13 +1212,18 @@ void dfcc_instrumentt::apply_loop_contracts(
       id2string(function_id) + "." + std::to_string(loop.cbmc_loop_id) + ":2");
   }
 
-  // If required, unwind all transformed loops to yield base and step cases
+  // If required, unwind all transformed loops to yield base and step cases.
+  // They are all in this function, so do not walk the other functions.
   if(loop_contract_config.unwind_transformed_loops)
   {
     unwindsett unwindset;
     unwindset.parse_unwindset(to_unwind, goto_model, log.get_message_handler());
     goto_unwindt goto_unwind;
-    goto_unwind(goto_model, unwindset, goto_unwindt::unwind_strategyt::ASSUME);
+    goto_unwind.unwind(
+      function_id,
+      goto_function.body,
+      unwindset,
+      goto_unwindt::unwind_strategyt::ASSUME);
   }
 
   remove_skip(goto_function.body);
