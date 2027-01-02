@@ -83,3 +83,53 @@ TEST_CASE("floating-point types to C", "[core][ansi-c][expr2c]")
     expr2c(code_frontend_declt{symbol_exprt{"x", other}}, empty_namespace) ==
     CPROVER_PREFIX "floatbv[28][20] x;");
 }
+
+TEST_CASE("overflow predicates to C", "[core][ansi-c][expr2c]")
+{
+  config.ansi_c.mode = configt::ansi_ct::flavourt::GCC;
+  config.ansi_c.set_arch_spec_i386();
+
+  const symbol_exprt x{"x", signed_int_type()};
+  const symbol_exprt y{"y", signed_int_type()};
+  CHECK(
+    expr2c(plus_overflow_exprt{x, y}, empty_namespace) == CPROVER_PREFIX
+    "overflow_plus(x, y)");
+  CHECK(
+    expr2c(minus_overflow_exprt{x, y}, empty_namespace) == CPROVER_PREFIX
+    "overflow_minus(x, y)");
+  CHECK(
+    expr2c(mult_overflow_exprt{x, y}, empty_namespace) == CPROVER_PREFIX
+    "overflow_mult(x, y)");
+  CHECK(
+    expr2c(shl_overflow_exprt{x, y}, empty_namespace) == CPROVER_PREFIX
+    "overflow_shl(x, y)");
+  CHECK(
+    expr2c(div_overflow_exprt{x, y}, empty_namespace) == CPROVER_PREFIX
+    "overflow_div(x, y)");
+  CHECK(
+    expr2c(unary_minus_overflow_exprt{x}, empty_namespace) == CPROVER_PREFIX
+    "overflow_unary_minus(x)");
+  CHECK(
+    expr2c(not_exprt{plus_overflow_exprt{x, y}}, empty_namespace) ==
+    "!" CPROVER_PREFIX "overflow_plus(x, y)");
+
+  // the usual arithmetic conversions do not change long long operands
+  const symbol_exprt l{"l", unsigned_long_long_int_type()};
+  CHECK(
+    expr2c(plus_overflow_exprt{l, l}, empty_namespace) == CPROVER_PREFIX
+    "overflow_plus(l, l)");
+
+  // but they do change narrower ones, and ones of non-standard width
+  const symbol_exprt c{"c", signed_char_type()};
+  CHECK(
+    expr2c(plus_overflow_exprt{c, c}, empty_namespace) ==
+    "__builtin_add_overflow_p(c, c, (signed char)0)");
+  CHECK(
+    expr2c(minus_overflow_exprt{c, c}, empty_namespace) ==
+    "__builtin_sub_overflow_p(c, c, (signed char)0)");
+  const symbol_exprt b{"b", unsignedbv_typet{40}};
+  CHECK(
+    expr2c(mult_overflow_exprt{b, b}, empty_namespace) ==
+    "__builtin_mul_overflow_p(b, b, (unsigned " CPROVER_PREFIX
+    "bitvector[40])0)");
+}

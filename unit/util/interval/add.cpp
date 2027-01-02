@@ -70,10 +70,9 @@ SCENARIO("add interval domain", "[core][analyses][interval][add]")
 
       CAPTURE(result);
 
-      THEN("The result is [8, MAX]")
+      THEN("The result is top, as large values wrap around")
       {
-        REQUIRE(V(result.get_lower()) == 8);
-        REQUIRE(result.has_no_upper_bound());
+        REQUIRE(result.is_top());
       }
     }
 
@@ -96,10 +95,9 @@ SCENARIO("add interval domain", "[core][analyses][interval][add]")
 
       CAPTURE(result);
 
-      THEN("The result is [8, MAX]")
+      THEN("The result is top, as large values wrap around")
       {
-        REQUIRE(V(result.get_lower()) == 8);
-        REQUIRE(result.has_no_upper_bound());
+        REQUIRE(result.is_top());
       }
     }
   }

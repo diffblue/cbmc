@@ -2565,35 +2565,68 @@ std::string expr2ct::convert_side_effect_expr_function_call(
   return dest;
 }
 
+/// Whether the usual arithmetic conversions of the C front end change two
+/// operands of type \p type, which is the case for bit-vector types whose
+/// width is not that of int, long or long long, and not greater than these.
+static bool changed_by_arithmetic_conversions(const typet &type)
+{
+  if(!can_cast_type<integer_bitvector_typet>(type))
+    return false;
+
+  const std::size_t width = to_bitvector_type(type).get_width();
+  return width != config.ansi_c.int_width &&
+         width != config.ansi_c.long_int_width &&
+         width != config.ansi_c.long_long_int_width &&
+         width < config.ansi_c.long_long_int_width;
+}
+
 std::string expr2ct::convert_overflow(
   const exprt &src,
   unsigned &precedence)
 {
-  precedence=16;
+  precedence = 16;
 
-  std::string dest="overflow(\"";
-  dest+=src.id().c_str()+9;
-  dest+="\"";
+  // Print the built-in that the C front end type checks to src. The
+  // __CPROVER_overflow_* built-ins apply the usual arithmetic conversions to
+  // their arguments, whereas GCC's __builtin_*_overflow_p take the type of
+  // the operation as an argument. Use the latter for addition, subtraction
+  // and multiplication over types that these conversions would change.
+  // There are no such alternatives for the other operations, and C programs
+  // only yield their predicates over converted operands.
+  if(can_cast_expr<unary_minus_overflow_exprt>(src))
+    return convert_function(src, CPROVER_PREFIX "overflow_unary_minus");
 
-  if(!src.operands().empty())
-  {
-    dest+=", ";
-    dest += convert(to_multi_ary_expr(src).op0().type());
-  }
+  const auto &overflow = to_binary_overflow_expr(src);
+  const typet &type = overflow.lhs().type();
 
-  for(const auto &op : src.operands())
+  std::string gcc_builtin;
+  if(src.id() == ID_overflow_plus)
+    gcc_builtin = "__builtin_add_overflow_p";
+  else if(src.id() == ID_overflow_minus)
+    gcc_builtin = "__builtin_sub_overflow_p";
+  else if(src.id() == ID_overflow_mult)
+    gcc_builtin = "__builtin_mul_overflow_p";
+
+  if(!gcc_builtin.empty() && changed_by_arithmetic_conversions(type))
   {
     unsigned p;
-    std::string arg_str = convert_with_precedence(op, p);
-
-    dest+=", ";
-    // TODO: ggf. Klammern je nach p
-    dest+=arg_str;
+    return gcc_builtin + "(" + convert_with_precedence(overflow.lhs(), p) +
+           ", " + convert_with_precedence(overflow.rhs(), p) + ", (" +
+           convert(type) + ")0)";
   }
 
-  dest+=')';
+  // the name of the built-in for the predicate with id overflow-<op>
+  static const std::map<irep_idt, std::string> builtins = {
+    {ID_overflow_plus, CPROVER_PREFIX "overflow_plus"},
+    {ID_overflow_minus, CPROVER_PREFIX "overflow_minus"},
+    {ID_overflow_mult, CPROVER_PREFIX "overflow_mult"},
+    {ID_overflow_shl, CPROVER_PREFIX "overflow_shl"},
+    {ID_overflow_div, CPROVER_PREFIX "overflow_div"}};
+  const auto builtin = builtins.find(src.id());
+  if(builtin == builtins.end())
+    return convert_norep(src, precedence);
 
-  return dest;
+  return convert_function(src, builtin->second);
 }
 
 std::string expr2ct::indent_str(unsigned indent)
