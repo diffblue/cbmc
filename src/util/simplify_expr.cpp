@@ -3401,6 +3401,32 @@ simplify_exprt::resultt<> simplify_exprt::simplify_node(const exprt &node)
   return r;
 }
 
+namespace
+{
+/// Hides all entries of a replace map while alive, and restores them on
+/// destruction.
+class suspend_replace_mapt
+{
+public:
+  explicit suspend_replace_mapt(replace_mapt &map) : map(map)
+  {
+    saved.swap(map);
+  }
+
+  suspend_replace_mapt(const suspend_replace_mapt &) = delete;
+  suspend_replace_mapt &operator=(const suspend_replace_mapt &) = delete;
+
+  ~suspend_replace_mapt()
+  {
+    map.swap(saved);
+  }
+
+private:
+  replace_mapt &map;
+  replace_mapt saved;
+};
+} // namespace
+
 simplify_exprt::resultt<> simplify_exprt::simplify_rec(const exprt &expr)
 {
   // look up in cache
@@ -3422,10 +3448,24 @@ simplify_exprt::resultt<> simplify_exprt::simplify_rec(const exprt &expr)
   }
   #endif
 
+  // simplify_if_preorder records facts about the condition of an
+  // if-then-else in local_replace_map. A fact about a free symbol does not
+  // hold for a bound symbol of the same name, nor for terms that mention it,
+  // so the map must not be applied within a binder.
+  std::optional<suspend_replace_mapt> suspended_replace_map;
+  if(
+    !local_replace_map.empty() &&
+    (can_cast_expr<binding_exprt>(expr) || expr.id() == ID_let_binding))
+  {
+    suspended_replace_map.emplace(local_replace_map);
+  }
+
   // We work on a copy to prevent unnecessary destruction of sharing.
   auto simplify_node_preorder_result = simplify_node_preorder(expr);
 
   auto simplify_node_result = simplify_node(simplify_node_preorder_result.expr);
+
+  suspended_replace_map.reset();
 
   if(
     !simplify_node_result.has_changed() &&
@@ -3435,22 +3475,20 @@ simplify_exprt::resultt<> simplify_exprt::simplify_rec(const exprt &expr)
       simplify_node_preorder_result.expr_changed;
   }
 
-#ifdef USE_LOCAL_REPLACE_MAP
-  exprt tmp = simplify_node_result.expr;
-#  if 1
-  replace_mapt::const_iterator it =
-    local_replace_map.find(simplify_node_result.expr);
-  if(it!=local_replace_map.end())
-    simplify_node_result = changed(it->second);
-#  else
-  if(
-    !local_replace_map.empty() &&
-    !replace_expr(local_replace_map, simplify_node_result.expr))
+  // While simplifying a branch of if(cond, T, F), local_replace_map maps
+  // cond, or operands of cond, to their value in that branch (see
+  // simplify_if_preorder). Replace the simplified expression if it is a key
+  // of the map. This is one hash-map lookup per node, whereas replace_expr
+  // would traverse the whole sub-expression again at each node. The lookup
+  // is skipped while the map is empty, as it is outside the branches of any
+  // if-then-else.
+  if(!local_replace_map.empty())
   {
-    simplify_node_result = changed(simplify_rec(simplify_node_result.expr));
+    replace_mapt::const_iterator it =
+      local_replace_map.find(simplify_node_result.expr);
+    if(it != local_replace_map.end())
+      simplify_node_result = changed(it->second);
   }
-#  endif
-#endif
 
   if(!simplify_node_result.has_changed())
   {
