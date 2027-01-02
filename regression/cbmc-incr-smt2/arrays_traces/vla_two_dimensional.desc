@@ -1,0 +1,31 @@
+KNOWNBUG
+vla_two_dimensional.c
+--trace
+Passing problem to incremental SMT2 solving
+^\[main\.assertion\.1\] line \d+ expected to fail: FAILURE$
+^\s*c\[0l\]\[0l\]=5\s
+^EXIT=10$
+^SIGNAL=0$
+--
+symbol expressions must have a known value
+--
+Without --trace, CBMC reports VERIFICATION FAILED as expected. With --trace,
+building the trace fails the invariant "symbol expressions must have a known
+value" in smt2_incremental_decision_proceduret::get
+(src/solvers/smt2_incremental/smt2_incremental_decision_procedure.cpp:619)
+for main::1::c$array_size::c$array_size (z3 and cvc5). This is the size of
+the inner array type int[m], without SSA renaming.
+
+symex_assign computes the original_full_lhs of the trace step of c[0][0] = 5
+with get_original_name (src/goto-symex/renaming_level.cpp:158), which also
+undoes the renaming of the sizes in the types of subexpressions. The type of
+c[0] thus has the original size symbol, which the decision procedure has not
+seen. (For c itself, get_original_name returns the original expression
+stored in its SSA symbol, whose type has the renamed sizes, so
+one-dimensional variable-length arrays work.) build_goto_trace passes the
+full lhs built from original_full_lhs to replace_nondet_in_type
+(src/goto-symex/build_goto_trace.cpp:389), which calls get() on the size of
+each array type in it. The SAT back end and --z3 do not fail on this symbol.
+
+The expected line is what --z3 prints. The SAT back end prints
+c[0l][0l]=c!0@1#2[0l][0l] (?).

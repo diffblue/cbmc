@@ -1,0 +1,24 @@
+KNOWNBUG
+zero_width_bit_field.c
+
+Passing problem to incremental SMT2 solving
+^\[main\.assertion\.1\] line \d+ expected to fail: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+bit_width > 0
+--
+Converting the formula fails the invariant "bit_width > 0" in the constructor
+of smt_bit_vector_sortt (src/solvers/smt2_incremental/ast/smt_sorts.cpp:55),
+with z3 and cvc5. A struct with only one of the two zero-width bit-fields
+fails the same way.
+
+The C front end gives an unnamed zero-width bit-field a component ($anon0,
+$anon1) of type c_bit_field with width 0. Field sensitivity represents s by
+the struct expression of its field symbols, including s..$anon0 and
+s..$anon1, and symex_target_equationt::convert_decls passes the declaration
+of s to handle(). define_dependent_functions declares each field symbol
+(send_function_definition), and convert_type_to_smt_sort
+(src/solvers/smt2_incremental/convert_expr_to_smt.cpp:89) makes a bit-vector
+sort of width 0 for the zero-width ones. SMT-LIB has no such sort.

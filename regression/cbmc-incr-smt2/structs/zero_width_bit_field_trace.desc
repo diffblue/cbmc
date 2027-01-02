@@ -1,0 +1,14 @@
+KNOWNBUG
+zero_width_bit_field.c
+--trace
+Passing problem to incremental SMT2 solving
+^\[main\.assertion\.1\] line \d+ expected to fail: FAILURE$
+^\s*s=\{ \.a=1, .*\.b=2, .*\.c=3 \}
+^EXIT=10$
+^SIGNAL=0$
+--
+bit_width > 0
+--
+As zero_width_bit_field.desc, with the trace, which also needs the values of
+the zero-width members. The test does not check how the trace shows those:
+the SAT back end prints their field symbols, e.g. .$anon0=s!0@1#1..$anon0.
