@@ -1,0 +1,11 @@
+CORE
+main.c
+
+^EXIT=(1|64)$
+^SIGNAL=0$
+uninterpreted function '__CPROVER_uninterpreted_f' must not have a body
+--
+^warning: ignoring
+^Invariant check failed$
+--
+An uninterpreted function is a mathematical function; it cannot be defined.

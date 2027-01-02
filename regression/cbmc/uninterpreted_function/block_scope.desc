@@ -1,0 +1,11 @@
+CORE no-new-smt
+block_scope.c
+
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+The incremental SMT2 back-end does not support uninterpreted functions, whose
+type is a mathematical_function.
