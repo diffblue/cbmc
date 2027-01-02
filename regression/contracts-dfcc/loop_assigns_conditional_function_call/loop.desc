@@ -1,0 +1,14 @@
+CORE dfcc-only
+loop.c
+--dfcc main --apply-loop-contracts
+^file loop.c line 3 function all_positive: Function all_positive, called in the condition of a conditional target of an assigns clause, contains a loop\.$
+^Please unwind this loop before applying contracts\.$
+^EXIT=6$
+^SIGNAL=0$
+--
+^Invariant check failed
+--
+A function called in the condition of a conditional target is inlined into the
+code for the clause, which must be loop-free. A loop in that function is a user
+error, which must be reported with the function and the location of its loop,
+rather than as a failed invariant.

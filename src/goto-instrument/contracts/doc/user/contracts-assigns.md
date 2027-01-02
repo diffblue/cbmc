@@ -47,6 +47,12 @@ In case of nested loops, the assigns clause of the outer loop should contain all
 The target expression must be free of function calls and side-effects.
 The condition expression may contain calls to side-effect-free functions.
 
+The functions called in a condition expression are evaluated with their bodies
+as written in the program, also when they are checked against or replaced by
+their contracts (`--enforce-contract`, `--replace-call-with-contract`). Their
+bodies must not contain loops, unless these are unwound before the contracts
+are instrumented.
+
 ### Lvalue targets
 
 Roughly speaking, _lvalues_ are expressions that are associated with a memory
