@@ -1,0 +1,12 @@
+CORE
+test.sh
+ld
+^goto-ld exit status: 1$
+^EXIT=0$
+^SIGNAL=0$
+--
+^remains:
+--
+goto-ld links main.o to the goto binary linked.o, moves it to
+linked.o.goto-cc-saved, and runs the native linker, which fails. goto-ld must
+remove linked.o.goto-cc-saved; it used to remain.

@@ -33,6 +33,7 @@ Author: CM Wintersteiger, 2006
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <optional>
 
 static std::string
 linker_name(const cmdlinet &cmdline, const std::string &base_name)
@@ -185,12 +186,14 @@ int ld_modet::ld_hybrid_binary(
   log.debug() << "Running " << native_tool_name << " to generate hybrid binary"
               << messaget::eom;
 
-  // save the goto-cc output file
-  std::string goto_binary = output_file + goto_binary_tmp_suffix;
+  // Move the goto-cc output file aside so that the native linker can write
+  // the output file. The destructor of saved_goto_binaryt removes it on
+  // every path out of this function, also when the native linker fails.
+  std::optional<saved_goto_binaryt> goto_binary;
 
   try
   {
-    std::filesystem::rename(output_file, goto_binary);
+    goto_binary.emplace(output_file, goto_binary_tmp_suffix);
   }
   catch(const std::filesystem::filesystem_error &e)
   {
@@ -239,7 +242,7 @@ int ld_modet::ld_hybrid_binary(
   if(result == 0 && cmdline.isset('T'))
   {
     linker_script_merget ls_merge(
-      output_file, goto_binary, cmdline, message_handler);
+      output_file, goto_binary->goto_binary_file(), cmdline, message_handler);
     result = ls_merge.add_linker_script_definitions();
   }
 
@@ -268,7 +271,7 @@ int ld_modet::ld_hybrid_binary(
 
     result = hybrid_binary(
       native_linker,
-      goto_binary,
+      goto_binary->goto_binary_file(),
       output_file,
       building_executable,
       message_handler,

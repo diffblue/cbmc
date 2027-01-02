@@ -1,0 +1,13 @@
+CORE
+test.sh
+link
+^goto-gcc exit status: 1$
+^EXIT=0$
+^SIGNAL=0$
+--
+^remains:
+--
+goto-gcc links undefined.i, which calls a function that has no definition, to
+the goto binary "undefined", moves it to undefined.goto-cc-saved, and runs the
+native compiler, whose linker fails. goto-gcc must remove
+undefined.goto-cc-saved; it used to remain.

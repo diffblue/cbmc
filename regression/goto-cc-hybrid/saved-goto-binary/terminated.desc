@@ -1,0 +1,13 @@
+KNOWNBUG
+test.sh
+terminated
+^goto-gcc exit status: 143$
+^EXIT=0$
+^SIGNAL=0$
+--
+^remains:
+--
+The native compiler terminates goto-gcc with SIGTERM while goto-gcc waits for
+it, after goto-gcc has moved the goto binary main.o to main.o.goto-cc-saved.
+goto-gcc installs no signal handler, so main.o.goto-cc-saved remains. The same
+holds for SIGINT.

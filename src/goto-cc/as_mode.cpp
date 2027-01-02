@@ -33,6 +33,7 @@ Author: Michael Tautschnig
 #include <filesystem>
 #include <fstream> // IWYU pragma: keep
 #include <iostream>
+#include <optional>
 
 static std::string assembler_name(
   const cmdlinet &cmdline,
@@ -314,11 +315,13 @@ int as_modet::as_hybrid_binary(const compilet &compiler)
   log.debug() << "Running " << native_tool_name << " to generate hybrid binary"
               << messaget::eom;
 
-  // save the goto-cc output file
-  std::string saved = output_file + ".goto-cc-saved";
+  // Move the goto-cc output file aside so that the native assembler can write
+  // the output file. The destructor of saved_goto_binaryt removes it on
+  // every path out of this function, also when the native assembler fails.
+  std::optional<saved_goto_binaryt> saved;
   try
   {
-    std::filesystem::rename(output_file, saved);
+    saved.emplace(output_file, ".goto-cc-saved");
   }
   catch(const std::filesystem::filesystem_error &e)
   {
@@ -332,7 +335,7 @@ int as_modet::as_hybrid_binary(const compilet &compiler)
   {
     result = hybrid_binary(
       native_tool_name,
-      saved,
+      saved->goto_binary_file(),
       output_file,
       compiler.mode == compilet::COMPILE_LINK_EXECUTABLE,
       message_handler);
