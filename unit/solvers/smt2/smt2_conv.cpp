@@ -1585,6 +1585,53 @@ static std::string smt2_defined_as(
     return "(define-fun " + name + " () " + sort + " " + value + ")";
 }
 
+/// Expose the protected parser for the values given by the solver
+class parse_rec_smt2_convt : public smt2_convt
+{
+public:
+  using smt2_convt::parse_rec;
+  using smt2_convt::smt2_convt;
+};
+
+TEST_CASE("smt2_convt parses values of type bv", "[core][solvers][smt2]")
+{
+  symbol_tablet symbol_table;
+  namespacet ns{symbol_table};
+  std::ostringstream out;
+  parse_rec_smt2_convt conv{
+    ns, "test", "", "QF_BV", smt2_convt::solvert::GENERIC, out};
+
+  const bv_typet bv8{8};
+  const constant_exprt expected{integer2bvrep(0xa5, 8), bv8};
+
+  SECTION("binary literal")
+  {
+    REQUIRE(conv.parse_rec(smt_node("#b10100101"), bv8) == expected);
+  }
+
+  SECTION("hexadecimal literal")
+  {
+    REQUIRE(conv.parse_rec(smt_node("#xa5"), bv8) == expected);
+  }
+
+  SECTION("(_ bvN width)")
+  {
+    irept node;
+    node.get_sub().push_back(smt_node("_"));
+    node.get_sub().push_back(smt_node("bv165"));
+    node.get_sub().push_back(smt_node("8"));
+    REQUIRE(conv.parse_rec(node, bv8) == expected);
+  }
+
+  SECTION("a value that is wider than 64 bits")
+  {
+    const bv_typet bv72{72};
+    REQUIRE(
+      conv.parse_rec(smt_node("#x80000000000000000f"), bv72) ==
+      constant_exprt{integer2bvrep(power(2, 71) + 15, 72), bv72});
+  }
+}
+
 TEST_CASE("smt2_convt values without bits", "[core][solvers][smt2]")
 {
   // Without datatypes, structs and unions are bit-vectors, in which arrays of
