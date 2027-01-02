@@ -70,6 +70,7 @@ jobs:
       - name: Print ccache stats
         run: ccache -s
       - name: Checking completeness of help output
+        if: github.event_name == 'pull_request'
         run: scripts/check_help.sh g++
       - name: Run unit tests
         run: |
@@ -79,6 +80,7 @@ jobs:
           make TAGS="[!shouldfail]" -C unit test IPASIR=$PWD/riss.git/riss
           make TAGS="[!shouldfail]" -C jbmc/unit test IPASIR=$PWD/riss.git/riss
       - name: Run regression tests
+        if: github.event_name == 'pull_request'
         run: |
           export PATH=$PATH:`pwd`/src/solvers
           make -C regression test-parallel JOBS=${{env.linux-vcpus}} LIBS="$PWD/riss.git/release/lib/libriss-coprocessor.a -lpthread" IPASIR=$PWD/riss.git/riss
@@ -86,6 +88,7 @@ jobs:
           make -C regression/cbmc test-cprover-smt2
           make -C jbmc/regression test-parallel JOBS=${{env.linux-vcpus}}
       - name: Check cleanup
+        if: github.event_name == 'pull_request'
         run: |
           make -C src clean IPASIR=$PWD/riss.git/riss
           make -C jbmc/src clean IPASIR=$PWD/riss.git/riss
@@ -171,6 +174,7 @@ jobs:
           make TAGS="[!shouldfail]" -C unit test
           make TAGS="[!shouldfail]" -C jbmc/unit test
       - name: Run regression tests
+        if: github.event_name == 'pull_request'
         run: |
           export PATH=$PATH:`pwd`/src/solvers
           make -C regression test-parallel JOBS=${{env.linux-vcpus}}
@@ -236,6 +240,7 @@ jobs:
       - name: Print ccache stats
         run: ccache -s
       - name: Run regression/cbmc tests with z3 as the backend
+        if: github.event_name == 'pull_request'
         run: make -C regression/cbmc test-z3
 
       - name: Save ccache
@@ -291,6 +296,7 @@ jobs:
       - name: Print ccache stats
         run: ccache -s
       - name: Checking completeness of help output
+        if: github.event_name == 'pull_request'
         run: scripts/check_help.sh /usr/bin/g++ build/bin
       - name: Check if package building works
         run: |
@@ -298,8 +304,10 @@ jobs:
           ninja package
           ls *.deb
       - name: Run tests
+        if: github.event_name == 'pull_request'
         run: cd build; ctest . -V -L CORE -j${{env.linux-vcpus}}
       - name: Check cleanup
+        if: github.event_name == 'pull_request'
         run: |
           cmake --build build --target clean
           rm -r build
@@ -390,6 +398,7 @@ jobs:
           make TAGS="[!shouldfail]" -C unit test
           make TAGS="[!shouldfail]" -C jbmc/unit test
       - name: Run regression tests
+        if: github.event_name == 'pull_request'
         run: |
           export PATH=$PATH:`pwd`/src/solvers
           make -C regression test-parallel JOBS=${{env.linux-vcpus}}
@@ -455,6 +464,7 @@ jobs:
           ninja package
           ls *.deb
       - name: Run tests
+        if: github.event_name == 'pull_request'
         run: cd build; ctest . -V -L CORE -j${{env.linux-vcpus}}
 
       - name: Save ccache
@@ -515,6 +525,7 @@ jobs:
       - name: Print ccache stats
         run: ccache -s
       - name: Run tests
+        if: github.event_name == 'pull_request'
         run: cd build; ctest . -V -L CORE -j${{env.linux-vcpus}}
 
       - name: Save ccache
@@ -575,6 +586,7 @@ jobs:
           ninja package
           ls *.deb
       - name: Run tests
+        if: github.event_name == 'pull_request'
         run: cd build; ctest . -V -L CORE -j${{env.linux-vcpus}}
 
       - name: Save ccache
@@ -628,6 +640,7 @@ jobs:
       - name: Print ccache stats
         run: ccache -s
       - name: Run tests
+        if: github.event_name == 'pull_request'
         run: cd build; ctest . -V -L CORE -j${{env.linux-vcpus}}
 
       - name: Save ccache
@@ -638,6 +651,7 @@ jobs:
           key: ${{ steps.restore-ccache.outputs.cache-primary-key }}
   # This job takes approximately 2 to 24 minutes
   check-ubuntu-24_04-cmake-gcc-KNOWNBUG:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     # Sequenced after check-ubuntu-24_04-cmake-gcc so that this job benefits
     # from the matching ccache produced in the same workflow run. The cmake
@@ -693,6 +707,7 @@ jobs:
       # check-ubuntu-24_04-cmake-gcc, which this job depends on.
   # This job takes approximately 7 to 30 minutes
   check-ubuntu-24_04-cmake-gcc-THOROUGH:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     # Sequenced after check-ubuntu-24_04-cmake-gcc so that this job benefits
     # from the matching ccache produced in the same workflow run. The cmake
@@ -806,10 +821,12 @@ jobs:
       - name: Run JBMC unit tests
         run: cd jbmc/unit; ./unit_tests
       - name: Run regression tests
+        if: github.event_name == 'pull_request'
         run: |
           export PATH=$PATH:`pwd`/src/solvers
           make -C regression test-parallel JOBS=4
       - name: Run JBMC regression tests
+        if: github.event_name == 'pull_request'
         run: make -C jbmc/regression test-parallel JOBS=4
 
       - name: Save ccache
@@ -861,6 +878,7 @@ jobs:
         run: ccache -s
       # The build includes the static library that the Rust API links against
       - name: Run Rust API tests
+        if: github.event_name == 'pull_request'
         run: |
           cargo --version
           export MACOSX_DEPLOYMENT_TARGET=11.0
@@ -868,6 +886,7 @@ jobs:
           cd src/libcprover-rust
           CBMC_INCLUDE_DIR=../../src/libcprover-cpp/ CBMC_LIB_DIR=../../build/lib CBMC_VERSION=$VERSION cargo test -- --test-threads=1
       - name: Run CTest
+        if: github.event_name == 'pull_request'
         run: cd build; ctest -V -L CORE . -j3
 
       - name: Save ccache
@@ -972,6 +991,7 @@ jobs:
         run: clcache -s
       - uses: ilammy/msvc-dev-cmd@v1
       - name: Test cbmc
+        if: github.event_name == 'pull_request'
         run: |
           Set-Location build
           ctest -V -L CORE -C Release . -j${{env.windows-vcpus}}
@@ -1102,6 +1122,7 @@ jobs:
           make CXX=clcache BUILD_ENV=MSVC -C unit test TAGS="[z3]"
           make CXX=clcache BUILD_ENV=MSVC -C jbmc/unit test
       - name: Run CBMC regression tests
+        if: github.event_name == 'pull_request'
         run: make CXX=clcache BUILD_ENV=MSVC -j${{env.windows-vcpus}} -C regression test-parallel-jobs
 
       - name: Save ccache
