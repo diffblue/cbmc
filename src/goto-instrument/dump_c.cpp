@@ -32,6 +32,8 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "goto_program2code.h"
 
+#include <algorithm>
+
 static std::string clean_identifier(const irep_idt &id)
 {
   std::string result;
@@ -579,17 +581,37 @@ void dump_ct::convert_compound(
           : comp.type();
       comp_type_to_use.remove(ID_tag);
       if(
-        recursive && (comp_type_to_use.id() == ID_struct ||
-                      comp_type_to_use.id() == ID_union))
+        comp_type_to_use.id() == ID_struct || comp_type_to_use.id() == ID_union)
       {
-        const auto &sub_comps =
-          to_struct_union_type(comp_type_to_use).components();
-        for(const auto &sc : sub_comps)
-          convert_compound(sc.type(), sc.type(), recursive, os);
+        // The padding components are not part of the source program (and are
+        // of a type that a compiler does not accept): the compiler adds the
+        // same padding when it compiles the output.
+        auto &components = to_struct_union_type(comp_type_to_use).components();
+        components.erase(
+          std::remove_if(
+            components.begin(),
+            components.end(),
+            [](const struct_union_typet::componentt &c)
+            { return c.get_is_padding(); }),
+          components.end());
+        if(recursive)
+        {
+          for(const auto &sc : components)
+            convert_compound(sc.type(), sc.type(), recursive, os);
+        }
       }
     }
     std::string s = make_decl(fake_unique_name, comp_type_to_use);
     POSTCONDITION(s.find("NO/SUCH/NS")==std::string::npos);
+
+    // expr2c does not print the packed attribute of an inline definition, so
+    // add it after the closing brace, as done for named definitions below.
+    if(is_anon && comp_type_to_use.get_bool(ID_C_packed))
+    {
+      const std::size_t closing_brace = s.rfind('}');
+      CHECK_RETURN(closing_brace != std::string::npos);
+      s.insert(closing_brace + 1, " __attribute__ ((__packed__))");
+    }
 
     if(comp_type.id()==ID_c_bit_field &&
        to_c_bit_field_type(comp_type).get_width()==0)
