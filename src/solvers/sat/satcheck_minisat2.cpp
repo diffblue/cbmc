@@ -370,6 +370,24 @@ void satcheck_minisat_simplifiert::set_frozen(literalt a)
   }
 }
 
+void satcheck_minisat_simplifiert::set_unfrozen(literalt a)
+{
+  try
+  {
+    if(!a.is_constant())
+    {
+      add_variables();
+      solver->setFrozen(a.var_no(), false);
+    }
+  }
+  catch(const Minisat::OutOfMemoryException &)
+  {
+    log.error() << "SAT checker ran out of memory" << messaget::eom;
+    status = statust::ERROR;
+    throw std::bad_alloc();
+  }
+}
+
 bool satcheck_minisat_simplifiert::is_eliminated(literalt a) const
 {
   PRECONDITION(!a.is_constant());

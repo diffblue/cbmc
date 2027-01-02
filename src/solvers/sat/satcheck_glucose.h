@@ -77,6 +77,7 @@ public:
   using satcheck_glucose_baset<Glucose::SimpSolver>::satcheck_glucose_baset;
   std::string solver_text() const override;
   void set_frozen(literalt a) override;
+  void set_unfrozen(literalt a) override;
   bool is_eliminated(literalt a) const;
 };
 
