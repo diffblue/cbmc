@@ -275,6 +275,19 @@ int cprover_parse_optionst::main()
     else
       solver_options.loop_limit = 1;
 
+    // The bounded refutation search is opt-in: it finds deep
+    // counterexamples, but with the current encoding of C strings it also
+    // finds counterexamples that are spurious.
+    if(cmdline.isset("refutation-limit"))
+    {
+      solver_options.refutation_limit =
+        std::stoull(cmdline.get_value("refutation-limit"));
+    }
+    else if(cmdline.isset("bounded-refutation"))
+      solver_options.refutation_limit = 3000;
+    else
+      solver_options.refutation_limit = 0;
+
     solver_options.trace = cmdline.isset("trace");
     solver_options.verbose = cmdline.isset("verbose");
 
@@ -323,6 +336,10 @@ void cprover_parse_optionst::help()
     " {y--inline} \t perform function call inlining before"
     " generating the formula\n"
     " {y--no-safety} \t disable safety checks\n"
+    " {y--bounded-refutation} \t search for a counterexample before giving"
+    " up on a property, examining at most 3000 proof obligations\n"
+    " {y--refutation-limit} {un} \t as {y--bounded-refutation}, examining at"
+    " most {un} proof obligations\n"
     " {y--contract} {ufunction} \t check contract of given function\n"
     " {y--outfile} {ufile-name} \t set output file for formula\n"
     " {y--smt2} \t output formula in SMT-LIB2 format\n"

@@ -1,0 +1,10 @@
+CORE
+deep_counterexample1.c
+
+^EXIT=6$
+^SIGNAL=0$
+^\[main\.array_bounds\.1\] line \d+ array bounds in buffer\[.*k\]: DROPPED
+--
+^\[main\.array_bounds\.1\] .*: REFUTED$
+--
+Without --bounded-refutation, the search is off and the property is dropped.
