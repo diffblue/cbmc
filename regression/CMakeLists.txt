@@ -142,6 +142,9 @@ add_subdirectory(solver-hardness)
 if(NOT WIN32)
   add_subdirectory(goto-ld)
   add_subdirectory(goto-cc-hybrid)
+  # The preprocessors of these tests are shell scripts, which the Windows
+  # implementation of run() cannot execute.
+  add_subdirectory(cbmc-fake-preprocessor)
 endif()
 add_subdirectory(validate-trace-xml-schema)
 add_subdirectory(cbmc-primitives)

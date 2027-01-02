@@ -1,0 +1,15 @@
+CORE
+main.c
+
+^GCC preprocessing failed$
+^PARSING ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^VERIFICATION SUCCESSFUL$
+--
+The preprocessor (the gcc or clang script in this directory) writes a program
+without the failing assertion of main.c and is then terminated by SIGKILL.
+cbmc must report that preprocessing failed. It used to take the exit status of
+the killed preprocessor to be 0, verify the incomplete program, and report
+VERIFICATION SUCCESSFUL.

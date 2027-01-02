@@ -1,0 +1,12 @@
+CORE
+main.i
+--native-compiler ./killed.sh -c
+^EXIT=137$
+^SIGNAL=0$
+--
+--
+goto-gcc compiles main.i, which needs no preprocessing, to a goto binary and
+then runs the native compiler, which is terminated by SIGKILL. goto-gcc must
+exit with status 137 (128 plus the signal number), as a shell does; it used to
+take the native compiler's exit status to be 0 and then fail to merge the
+missing object file with the goto binary (exit status 1).
