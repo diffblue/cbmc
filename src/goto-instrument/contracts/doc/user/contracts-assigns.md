@@ -547,6 +547,30 @@ The inference algorithm consist of three stages:
 We do the function inlining first so that we can infer those assigns targets
 hidden in the function call, for example, `j` is assigned to in `set_j`.
 
+Functions that DFCC does not instrument (the `__CPROVER_` functions of its
+library, and functions whose names start with `__VERIFIER` or `nondet`) are
+not inlined with their bodies: tools may call such functions in every
+instruction of a loop, and inlining them can then exhaust memory. Instead, the
+inference replaces each call of such a function by writes of nondeterministic
+values to what a summary of the function says that it, or its callees, may
+write: globals, and the whole objects that pointer arguments point to. Where
+they only write members of a global (such as `g.a`), the writes are to those
+members. The same holds for the object that a pointer argument points to (such
+as for `s->a`) if the function does not assign to that parameter nor take its
+address, and the argument names that object exactly: it is the address of a
+variable (`&s`), or of a member or element of one (`&s.in`, `&arr[i]`), or a
+parameter of the function the loop is in, which that function does not assign
+to nor take the address of. Other arguments, such as `q + 1`, give a write to
+the whole object, as does a write through a copy of the parameter
+(`struct S *q = s; q->a = 5;`). Only one level of members is kept: a write to
+`s->in.x` counts as a write to `s->in`, and with an argument such as
+`&arr[i]` the write is to the whole element `arr[i]`. A write to an element
+of a flexible or zero-length array member counts as a write to the whole
+object. A function whose summary cannot name everything that it may write,
+for example because it writes through a pointer loaded from memory, is
+inlined with its body, with writes to what its summary does name in front of
+it.
+
 Then we collect all targets of assignments in the loop after inlining. In the
 `test_loop_assigns_inference` example, there are five assignments in the loop.
 1. `n = &i`, with assign target `n`. `n` will not be included in the inferred
@@ -629,6 +653,8 @@ infer the assigns target `__CPROVER_object_whole(box.ptr)`.
 However, the failed inference does not result in unsoundness.
 That is, CBMC will report assignability-checks failure when the inferred
 assigns clauses are not accurate.
+This does not apply to writes in functions that DFCC does not instrument, as
+their writes are not checked.
 
 ## Additional Resources
 

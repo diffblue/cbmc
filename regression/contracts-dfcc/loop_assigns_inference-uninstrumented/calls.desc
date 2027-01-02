@@ -1,5 +1,5 @@
 CORE dfcc-only
-main.c
+calls.c
 --dfcc main --apply-loop-contracts _ --no-standard-checks
 ^EXIT=10$
 ^SIGNAL=0$

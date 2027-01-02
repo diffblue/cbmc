@@ -1,0 +1,17 @@
+KNOWNBUG dfcc-only
+reinterpret-integer.c
+--dfcc main --apply-loop-contracts _ --no-standard-checks
+^EXIT=10$
+^SIGNAL=0$
+^\[main.assertion.1\] .* y1 written through an integer in a union: FAILURE$
+^\[main.assertion.2\] .* y2 written through an integer stored as pointer: FAILURE$
+^VERIFICATION FAILED$
+--
+--
+Both functions write through a pointer whose bytes were written as an integer
+made from the parameter. The write summary analysis does not track the origins
+of integers, so their summaries are unknown and they keep their bodies, with
+nothing added, as the summary knows of no write. The loop assigns inference
+then drops the writes in the inlined bodies, because the alias analysis cannot
+name the target of a pointer loaded from memory (#9393), so the loops do not
+havoc y1 and y2 and both assertions wrongly hold.

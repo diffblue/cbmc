@@ -1,0 +1,17 @@
+CORE dfcc-only
+keeps-body.c
+--dfcc main --apply-loop-contracts _ --no-standard-checks
+^EXIT=10$
+^SIGNAL=0$
+^\[main.assertion.1\] .* y havocked through a parameter: FAILURE$
+^VERIFICATION FAILED$
+--
+^\[main\.assigns\.\d+\] .*: FAILURE$
+^\[main\.loop_assigns\.\d+\] .*: FAILURE$
+--
+The write of `__VERIFIER_write` through a pointer loaded from memory makes its
+summary unknown, so the loop assigns inference inlines its body. The inference
+does not see the write of `__CPROVER_havoc_slice` (an `__CPROVER_array_replace`)
+in the inlined body. The write through `p` is in the summary, though, and is
+added in front of the inlined body, so the loop havocs y and the assertion
+fails. Without that, y is not havocked and the assertion wrongly holds.
