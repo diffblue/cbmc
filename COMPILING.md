@@ -485,6 +485,17 @@ To build CBMC with multiple solvers, specify the solvers in a semicolon-separate
 cmake -S . -Bbuild -Dsat_impl="minisat2;glucose"
 ```
 
+[MergeSat](https://github.com/conp-solutions/mergesat), which is based on
+MiniSAT2, can be used instead of MiniSAT2 on Linux and macOS:
+```
+make -C src mergesat-download
+make -C src MERGESAT=../../mergesat
+```
+or `cmake -S . -Bbuild -Dsat_impl="mergesat;cadical"`. MergeSat uses CBMC's
+MiniSAT2 interface, so it cannot be combined with MiniSAT2 in one build. In a
+build with MergeSat, MergeSat is the default solver, while
+`--sat-solver minisat2` reports that MiniSAT2 is not available.
+
 
 ### Compiling with IPASIR Interface
 

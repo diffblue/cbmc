@@ -193,6 +193,13 @@ ifneq ($(MINISAT2),)
   CP_CXXFLAGS += -DHAVE_MINISAT2
 endif
 
+ifneq ($(MERGESAT),)
+  ifneq ($(MINISAT2),)
+    $(error MergeSat replaces MiniSat 2: do not set both MERGESAT and MINISAT2)
+  endif
+  CP_CXXFLAGS += -DHAVE_MERGESAT -DMERGESAT_VERSION=\"4.0-rc4-6-gc391f60\"
+endif
+
 ifneq ($(GLUCOSE),)
   CP_CXXFLAGS += -DHAVE_GLUCOSE
 endif

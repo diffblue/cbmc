@@ -9,7 +9,7 @@ Author: Peter Schrammel
 /// \file
 /// Unit tests for satcheck_minisat2
 
-#ifdef HAVE_MINISAT2
+#if defined(HAVE_MINISAT2) || defined(HAVE_MERGESAT)
 
 #  include <testing-utils/use_catch.h>
 
@@ -82,6 +82,34 @@ SCENARIO("satcheck_minisat2", "[core][solvers][sat][satcheck_minisat2]")
         satcheck.prop_solve(assumptions) == propt::resultt::P_SATISFIABLE);
     }
   }
+}
+
+TEMPLATE_TEST_CASE(
+  "satcheck_minisat2 incremental solving",
+  "[core][solvers][sat][satcheck_minisat2]",
+  satcheck_minisat_no_simplifiert,
+  satcheck_minisat_simplifiert)
+{
+  console_message_handlert message_handler;
+  message_handler.set_verbosity(0);
+
+  // Solve the same formula repeatedly with and without an assumption that
+  // makes it unsatisfiable: an unsatisfiable result under assumptions must not
+  // persist into the next call.
+  TestType satcheck(message_handler);
+  literalt a = satcheck.new_variable();
+  literalt b = satcheck.new_variable();
+  satcheck.l_set_to_true(satcheck.lor(!a, const_literal(false)));
+  satcheck.l_set_to_true(satcheck.lor(a, b));
+  satcheck.set_frozen(a);
+  satcheck.set_frozen(b);
+
+  const bvt assume_a{a};
+  REQUIRE(satcheck.prop_solve(assume_a) == propt::resultt::P_UNSATISFIABLE);
+  REQUIRE(satcheck.prop_solve(bvt{}) == propt::resultt::P_SATISFIABLE);
+  REQUIRE(satcheck.l_get(b) == tvt{true});
+  REQUIRE(satcheck.prop_solve(assume_a) == propt::resultt::P_UNSATISFIABLE);
+  REQUIRE(satcheck.prop_solve(bvt{}) == propt::resultt::P_SATISFIABLE);
 }
 
 #endif
