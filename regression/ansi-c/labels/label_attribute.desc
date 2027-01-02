@@ -1,0 +1,15 @@
+CORE
+label_attribute.c
+
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+An attribute that follows a label is a label attribute in GCC, even though
+(as permitted by C23, and by GCC since version 11) a declaration may follow a
+label. We used to treat the function call in this test as a KnR function
+declaration.
+
+Visual Studio has long accepted labelled declarations.
