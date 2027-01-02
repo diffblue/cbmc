@@ -55,6 +55,51 @@ typet axiomst::replace(typet src)
     return src;
 }
 
+/// Decide whether two reads `x` and `y` of the same address, of types \p a
+/// and \p b, may be equated as `x == (a)y` by axiomst::evaluate_fc. This is
+/// only a fact about memory when the typecast from \p b to \p a keeps the
+/// bits rather than converting the value. That is the case for:
+/// - identical types, where the cast is a no-op (qualifiers are `#`-comments,
+///   which irept comparison ignores);
+/// - two integer types (`signedbv`, `unsignedbv`, `bv`, `c_enum`,
+///   `c_enum_tag`) of the same width, e.g., `int` and `unsigned`, where the
+///   cast copies the bits;
+/// - two pointer types of the same width, where the cast is the identity.
+///
+/// Each case is symmetric, so the result does not depend on which read is
+/// `x`. Excluded are reads of different widths (the cast truncates or
+/// extends), `float` and fixed-point types (the cast converts numerically,
+/// e.g., `(float)3 == 3.0f`), `c_bool` (a cast to it yields `y != 0`),
+/// pointer/integer pairs (bv_pointers_widet maps between them via NULL-based
+/// offsets and numbered pointers, and encodes a pointer with twice the bits
+/// that pointer_offset_bits reports), and aggregates. Returning false only
+/// drops a constraint, which is sound but may lose precision.
+/// \param a: type of the first read
+/// \param b: type of the second read
+/// \param ns: namespace to determine the widths of \p a and \p b
+/// \return true if the reads may be equated
+static bool
+reads_are_bit_compatible(const typet &a, const typet &b, const namespacet &ns)
+{
+  if(a == b)
+    return true;
+
+  const auto is_integer = [](const typet &t)
+  {
+    return t.id() == ID_signedbv || t.id() == ID_unsignedbv ||
+           t.id() == ID_bv || t.id() == ID_c_enum || t.id() == ID_c_enum_tag;
+  };
+
+  const bool both_integer = is_integer(a) && is_integer(b);
+  const bool both_pointer = a.id() == ID_pointer && b.id() == ID_pointer;
+  if(!both_integer && !both_pointer)
+    return false;
+
+  const auto a_bits = pointer_offset_bits(a, ns);
+  const auto b_bits = pointer_offset_bits(b, ns);
+  return a_bits.has_value() && b_bits.has_value() && *a_bits == *b_bits;
+}
+
 void axiomst::evaluate_fc()
 {
   // quadratic
@@ -63,6 +108,9 @@ void axiomst::evaluate_fc()
     for(auto b_it = std::next(a_it); b_it != evaluate_exprs.end(); b_it++)
     {
       if(a_it->state() != b_it->state())
+        continue;
+
+      if(!reads_are_bit_compatible(a_it->type(), b_it->type(), ns))
         continue;
 
       auto a_op = a_it->address();
