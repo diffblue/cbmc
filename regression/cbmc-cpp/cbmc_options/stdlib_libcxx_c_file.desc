@@ -1,0 +1,10 @@
+CORE libcxx
+stdlib_libcxx_c_file.c
+--stdlib libc++
+^\[main\.assertion\.1\] line \d+ abs: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+argument unused

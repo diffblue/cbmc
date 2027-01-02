@@ -1006,6 +1006,7 @@ bool configt::set(const cmdlinet &cmdline)
   // defaults -- we match the architecture we have ourselves
 
   cpp.cpp_standard=cppt::default_cpp_standard();
+  cpp.standard_library.clear();
 
   ansi_c.single_precision_constant=false;
   ansi_c.allow_anonymous_struct_embedding = false;
@@ -1198,6 +1199,14 @@ bool configt::set(const cmdlinet &cmdline)
     ansi_c.os=configt::ansi_ct::ost::OS_LINUX;
     ansi_c.mode=ansi_ct::flavourt::GCC;
     ansi_c.preprocessor=ansi_ct::preprocessort::GCC;
+  }
+
+  // -stdlib= is an option of clang (GCC accepts it only when built with
+  // support for libc++), so preprocess with clang
+  if(cmdline.isset("stdlib"))
+  {
+    cpp.standard_library = cmdline.get_value("stdlib");
+    ansi_c.preprocessor = ansi_ct::preprocessort::CLANG;
   }
 
   if(ansi_c.preprocessor == ansi_ct::preprocessort::GCC)

@@ -665,6 +665,9 @@ bool c_preprocess_gcc_clang(
       break;
     }
     }
+
+    if(!config.cpp.standard_library.empty())
+      argv.push_back("-stdlib=" + config.cpp.standard_library);
   }
   else
   {
