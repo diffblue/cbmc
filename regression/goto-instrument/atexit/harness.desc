@@ -1,0 +1,17 @@
+CORE
+harness.c
+--dump-c --harness _ --no-standard-checks
+^\[check\.assertion\.1\] line \d+ .*calls == 1: SUCCESS$
+^\[check\.assertion\.2\] line \d+ .*: FAILURE$
+^\*\* 1 of \d+ failed
+^EXIT=10$
+^SIGNAL=0$
+--
+^\s*__CPROVER_run_exit_handlers\(\);$
+^warning: ignoring
+--
+The dumped main is compiled again with its own entry point, which calls the
+registered functions at the end; the dumped harness skips the call of
+__CPROVER_run_exit_handlers, as it skips that of __CPROVER_initialize.  As
+the functions are removed when called, calling __CPROVER_run_exit_handlers
+twice would not call them twice: the test checks the dumped code instead.

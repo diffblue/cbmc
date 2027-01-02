@@ -1,0 +1,12 @@
+CORE
+memory_leak.c
+--memory-cleanup-check -DCALL_EXIT
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+dynamically allocated memory never freed.*FAILURE
+no body for callee
+^warning: ignoring
+--
+exit calls release before the check at the end of exit.
