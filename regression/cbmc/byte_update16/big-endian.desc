@@ -1,6 +1,6 @@
 CORE no-new-smt
 main.c
---big-endian
+--big-endian -DBIG_ENDIAN_TARGET
 ^EXIT=0$
 ^SIGNAL=0$
 ^VERIFICATION SUCCESSFUL$
