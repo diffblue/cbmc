@@ -50,12 +50,10 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <analyses/call_graph.h>
 #include <analyses/constant_propagator.h>
 #include <analyses/custom_bitvector_analysis.h>
-#include <analyses/dependence_graph.h>
 #include <analyses/escape_analysis.h>
 #include <analyses/global_may_alias.h>
 #include <analyses/guard.h>
 #include <analyses/interval_analysis.h>
-#include <analyses/interval_domain.h>
 #include <analyses/is_threaded.h>
 #include <analyses/lexical_loops.h>
 #include <analyses/local_bitvector_analysis.h>
@@ -100,6 +98,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "stack_depth.h"
 #include "thread_instrumentation.h"
 #include "undefined_functions.h"
+#include "uninitialized.h"
 #include "unwind.h"
 #include "value_set_fi_fp_removal.h"
 
@@ -128,6 +127,29 @@ int goto_instrument_parse_optionst::doit()
 
   messaget::eval_verbosity(
     cmdline.get_value("verbosity"), messaget::M_STATUS, ui_message_handler);
+
+  if(cmdline.isset("show-dependence-graph"))
+  {
+    log.error() << "--show-dependence-graph has moved to goto-analyzer, use "
+                << "goto-analyzer --show --dependence-graph" << messaget::eom;
+    return CPROVER_EXIT_USAGE_ERROR;
+  }
+
+  if(cmdline.isset("show-intervals"))
+  {
+    log.error() << "--show-intervals has moved to goto-analyzer, use "
+                << "goto-analyzer --show --intervals" << messaget::eom;
+    return CPROVER_EXIT_USAGE_ERROR;
+  }
+
+  if(cmdline.isset("constant-propagator"))
+  {
+    log.error() << "--constant-propagator has moved to goto-analyzer, use "
+                << "goto-analyzer in.gb --simplify out.gb --constants (the "
+                << "domain that goto-instrument used) or --vsd --vsd-values "
+                << "constants" << messaget::eom;
+    return CPROVER_EXIT_USAGE_ERROR;
+  }
 
   {
     register_languages();
@@ -501,21 +523,6 @@ int goto_instrument_parse_optionst::doit()
       return CPROVER_EXIT_SUCCESS;
     }
 
-    if(cmdline.isset("show-intervals"))
-    {
-      do_indirect_call_and_rtti_removal();
-
-      // recalculate numbers, etc.
-      goto_model.goto_functions.update();
-
-      log.status() << "Interval Analysis" << messaget::eom;
-      namespacet ns(goto_model.symbol_table);
-      ait<interval_domaint> interval_analysis;
-      interval_analysis(goto_model);
-      interval_analysis.output(goto_model, std::cout);
-      return CPROVER_EXIT_SUCCESS;
-    }
-
     if(cmdline.isset("show-call-sequences"))
     {
       do_indirect_call_and_rtti_removal();
@@ -578,20 +585,6 @@ int goto_instrument_parse_optionst::doit()
       reaching_definitions_analysist rd_analysis(ns, ui_message_handler);
       rd_analysis(goto_model);
       rd_analysis.output(goto_model, std::cout);
-
-      return CPROVER_EXIT_SUCCESS;
-    }
-
-    if(cmdline.isset("show-dependence-graph"))
-    {
-      do_indirect_call_and_rtti_removal();
-      rewrite_rw_ok(goto_model);
-
-      const namespacet ns(goto_model.symbol_table);
-      dependence_grapht dependence_graph(ns, ui_message_handler);
-      dependence_graph(goto_model);
-      dependence_graph.output(goto_model, std::cout);
-      dependence_graph.output_dot(std::cout);
 
       return CPROVER_EXIT_SUCCESS;
     }
@@ -1424,22 +1417,6 @@ void goto_instrument_parse_optionst::instrument_goto_program()
     goto_model.goto_functions.compute_loop_numbers();
   }
 
-  if(cmdline.isset("constant-propagator"))
-  {
-    do_indirect_call_and_rtti_removal();
-    do_remove_returns();
-
-    log.status() << "Propagating Constants" << messaget::eom;
-    log.warning() << "**** WARNING: Constant propagation as performed by "
-                     "goto-instrument is not expected to be sound. Do not use "
-                     "--constant-propagator if soundness is important for your "
-                     "use case."
-                  << messaget::eom;
-
-    constant_propagator_ait constant_propagator_ai(goto_model);
-    remove_skip(goto_model);
-  }
-
   if(cmdline.isset("generate-function-body"))
   {
     optionst c_object_factory_options;
@@ -1966,13 +1943,11 @@ void goto_instrument_parse_optionst::help()
     " {y--show-custom-bitvector-analysis} \t show results of configurable"
     " bitvector analysis\n"
     " {y--interval-analysis} \t perform interval analysis\n"
-    " {y--show-intervals} \t show results of interval analysis\n"
     " {y--show-uninitialized} \t show maybe-uninitialized variables\n"
     " {y--show-points-to} \t show points-to information\n"
     " {y--show-rw-set} \t show read-write sets\n"
     " {y--show-call-sequences} \t show function call sequences\n"
     " {y--show-reaching-definitions} \t show reaching definitions\n"
-    " {y--show-dependence-graph} \t show program-dependence graph\n"
     " {y--show-sese-regions} \t show single-entry-single-exit regions\n"
     "\n"
     "Safety checks:\n"
@@ -2022,8 +1997,6 @@ void goto_instrument_parse_optionst::help()
     " {y--drop-unused-functions} \t drop functions trivially unreachable from"
     " main function\n"
     HELP_REMOVE_POINTERS
-    " {y--constant-propagator} \t propagate constants and simplify"
-    " expressions\n"
     " {y--inline} \t perform full inlining\n"
     " {y--partial-inline} \t perform partial inlining\n"
     " {y--function-inline} {ufunction} \t transitively inline all calls"

@@ -90,12 +90,15 @@ for t in  \
     # We also need ignore the negative default checks for goto-instrument given
     # that it's not processing them (but still ends up importing them by using
     # the macro PARSE_OPTIONS_GOTO_CHECK). The rationale for ignoring them is
-    # similar to the goto-diff entry below.
+    # similar to the goto-diff entry below. --constant-propagator,
+    # --show-dependence-graph and --show-intervals have moved to goto-analyzer
+    # and only report that they did.
     goto-instrument)
       for undoc in \
         -document-claims-html -document-claims-latex -show-claims \
         -no-simplify -no-pointer-check -no-bounds-check -no-undefined-shift-check \
-        -no-pointer-primitive-check -no-div-by-zero-check -no-signed-overflow-check ; do
+        -no-pointer-primitive-check -no-div-by-zero-check -no-signed-overflow-check \
+        -constant-propagator -show-dependence-graph -show-intervals ; do
         echo "$undoc" >> help_string
         echo "$undoc" | sed 's/^/\\fB/;s/-/\\-/g;s/$/\\fR/' >> man_page_opts
       done

@@ -1,0 +1,12 @@
+CORE
+main.c
+--constant-propagator
+^EXIT=1$
+^SIGNAL=0$
+^--constant-propagator has moved to goto-analyzer, use goto-analyzer in\.gb --simplify out\.gb --constants \(the domain that goto-instrument used\) or --vsd --vsd-values constants$
+--
+^Unknown option
+--
+--constant-propagator has moved to goto-analyzer: goto-instrument reports this
+instead of an unknown option, and does not write an output file without
+having propagated constants.

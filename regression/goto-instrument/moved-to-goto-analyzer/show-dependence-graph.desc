@@ -1,0 +1,11 @@
+CORE
+main.c
+--show-dependence-graph
+^EXIT=1$
+^SIGNAL=0$
+^--show-dependence-graph has moved to goto-analyzer, use goto-analyzer --show --dependence-graph$
+--
+^Unknown option
+--
+--show-dependence-graph has moved to goto-analyzer: goto-instrument reports
+this instead of an unknown option.

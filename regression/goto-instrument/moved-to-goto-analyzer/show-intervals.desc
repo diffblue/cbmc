@@ -1,0 +1,11 @@
+CORE
+main.c
+--show-intervals
+^EXIT=1$
+^SIGNAL=0$
+^--show-intervals has moved to goto-analyzer, use goto-analyzer --show --intervals$
+--
+^Unknown option
+--
+--show-intervals has moved to goto-analyzer: goto-instrument reports this
+instead of an unknown option.
