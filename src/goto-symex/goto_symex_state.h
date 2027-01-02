@@ -127,6 +127,16 @@ protected:
   template <levelt>
   void rename_address(exprt &expr, const namespacet &ns);
 
+  /// Rename \p size, the size of an array type, to \p level and simplify the
+  /// result, also when symex does not otherwise simplify (`--no-simplify`).
+  /// Constant propagation may yield a size such as `(size_t)(long int)3u`.
+  /// Decision procedures simplify the expressions they lower (e.g., byte
+  /// operators), and simplification also simplifies the sizes in types. An
+  /// unsimplified size would thus make one symbol appear with two different
+  /// types.
+  template <levelt level>
+  [[nodiscard]] exprt rename_array_size(exprt size, const namespacet &ns);
+
   /// Update values up to \c level.
   template <levelt level>
   [[nodiscard]] renamedt<ssa_exprt, level>

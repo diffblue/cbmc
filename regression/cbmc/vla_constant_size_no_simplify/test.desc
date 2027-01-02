@@ -1,0 +1,20 @@
+CORE no-new-smt
+main.c
+--no-simplify
+^\[main\.assertion\.1\] line \d+ byte of z\[k\]: SUCCESS$
+^\[main\.assertion\.2\] line \d+ copied element: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^Invariant check failed
+--
+With --no-simplify, the size of z remained a type cast of a constant, and z
+was therefore an array of non-constant size. Lowering byte operators in the
+decision procedure simplifies the expression, which also simplified the size
+in the type of z, so that z had different types in different places. The
+propositional back-end then failed an invariant in boolbv_mapt::get_literals.
+Symex now simplifies the sizes of array types when renaming them.
+The incremental SMT back-end declares the fields of z twice, also without
+--no-simplify (hence no-new-smt).
