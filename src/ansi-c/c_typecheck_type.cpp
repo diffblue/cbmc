@@ -1661,6 +1661,48 @@ void c_typecheck_baset::typecheck_c_bit_field_type(c_bit_field_typet &type)
   }
 }
 
+/// Whether \p expr, an operand of typeof, has type int in C although the
+/// front end gives it type bool: the relational, equality and logical
+/// operators have type int (C11 6.5.3.3, 6.5.8, 6.5.9, 6.5.13, 6.5.14), as
+/// do GCC's __builtin_types_compatible_p and __builtin_has_attribute, which
+/// the front end turns into Boolean constants. A comma, conditional or
+/// statement expression has the type of the operand that gives its value.
+/// Any other expression of type bool, e.g., an object declared
+/// __CPROVER_bool or a call of a function that returns __CPROVER_bool, has
+/// that type in C, too.
+static bool is_boolean_of_type_int(const exprt &expr)
+{
+  if(
+    expr.id() == ID_lt || expr.id() == ID_le || expr.id() == ID_gt ||
+    expr.id() == ID_ge || expr.id() == ID_equal || expr.id() == ID_notequal ||
+    expr.id() == ID_ieee_float_equal || expr.id() == ID_ieee_float_notequal ||
+    expr.id() == ID_not || expr.id() == ID_and || expr.id() == ID_or ||
+    expr.is_constant())
+  {
+    return true;
+  }
+  else if(expr.id() == ID_comma)
+    return is_boolean_of_type_int(to_binary_expr(expr).op1());
+  else if(expr.id() == ID_if)
+  {
+    // the usual arithmetic conversions of int and __CPROVER_bool give int
+    return is_boolean_of_type_int(to_if_expr(expr).true_case()) ||
+           is_boolean_of_type_int(to_if_expr(expr).false_case());
+  }
+  else if(
+    expr.id() == ID_side_effect &&
+    to_side_effect_expr(expr).get_statement() == ID_statement_expression)
+  {
+    const codet &last =
+      to_code_block(to_side_effect_expr_statement_expression(expr).statement())
+        .find_last_statement();
+    return last.get_statement() == ID_expression &&
+           is_boolean_of_type_int(to_code_expression(last).expression());
+  }
+  else
+    return false;
+}
+
 void c_typecheck_baset::typecheck_typeof_type(typet &type)
 {
   // save location
@@ -1690,7 +1732,12 @@ void c_typecheck_baset::typecheck_typeof_type(typet &type)
       expr = to_address_of_expr(expr).object();
     }
 
-    type.swap(expr.type());
+    // This is one of the few places where it's detectable that we are using
+    // "bool" for boolean operators instead of "int".
+    if(expr.is_boolean() && is_boolean_of_type_int(expr))
+      type = signed_int_type();
+    else
+      type.swap(expr.type());
   }
 
   type.add_source_location()=source_location;
