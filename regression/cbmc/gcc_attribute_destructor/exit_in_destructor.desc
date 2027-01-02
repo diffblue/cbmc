@@ -1,0 +1,17 @@
+CORE gcc-only
+exit_in_destructor.c
+
+^\[finalize\.assertion\.1\] line \d+ called once: SUCCESS$
+^\[finalize\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+no body for callee
+^warning: ignoring
+--
+The exit in finalize does not call the destructor functions again: gcc 15 and
+clang 21 with glibc 2.43 print only the WRONG assertion's message and exit
+with status 1.  Without that guard, each call of exit called finalize again,
+and symbolic execution did not terminate (it ran out of memory).

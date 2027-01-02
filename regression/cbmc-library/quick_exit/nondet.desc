@@ -1,0 +1,18 @@
+CORE
+nondet.c
+
+^\[check\.assertion\.1\] line \d+ called in the reverse order of registration: SUCCESS$
+^\[check\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+no body for callee
+^warning: ignoring
+--
+Whether second and third are registered depends on argc: quick_exit calls
+those registered, last registered first, then check.  Symbolic execution
+terminates without --unwind because quick_exit calls a fixed number (32) of
+pops rather than looping over the registrations.  gcc 13 and clang 18 print
+only the WRONG assertion's message when given two arguments.

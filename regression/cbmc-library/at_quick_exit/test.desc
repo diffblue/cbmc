@@ -1,0 +1,20 @@
+CORE
+main.c
+
+^\[check\.assertion\.1\] line \d+ each registration is called: SUCCESS$
+^\[check\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\[main\.assertion\.1\] line \d+ 32 registrations succeed: SUCCESS$
+^\[main\.assertion\.2\] line \d+ the 33rd registration fails: SUCCESS$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+no body for callee
+^warning: ignoring
+--
+N3220 7.24.4.3/3-4: at least 32 functions can be registered; CBMC supports
+exactly 32 (the minimum; glibc allocates more), so the 33rd registration
+returns nonzero (that assertion is CBMC-only, guarded by __CPROVER__).  The
+function registered 31 times is called 31 times, before check.  gcc 13 and
+clang 18 print only the WRONG assertion's message.

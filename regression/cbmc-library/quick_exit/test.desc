@@ -1,0 +1,24 @@
+CORE
+main.c
+
+^\[first\.assertion\.1\] line \d+ called in the reverse order of registration: SUCCESS$
+^\[first\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\[main\.assertion\.1\] line \d+ registered: SUCCESS$
+^\[main\.assertion\.2\] line \d+ not called before quick_exit: SUCCESS$
+^\[main\.assertion\.3\] line \d+ quick_exit does not return: SUCCESS$
+^\[registered_with_atexit\.assertion\.1\] line \d+ a function registered with atexit is not called: SUCCESS$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+no body for callee
+^warning: ignoring
+--
+quick_exit calls the functions registered with at_quick_exit, last registered
+first, then _Exit: the function registered with atexit is not called, and
+quick_exit does not return.  gcc 13 and 14 and clang 18 and 20 (with a
+__CPROVER_assert that prints a message, flushes stdout and does not exit)
+print only the WRONG assertion's message.  Before, neither function had a
+model ("no body for callee"), quick_exit returned, and the function
+registered with atexit was called when main returned.

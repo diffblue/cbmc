@@ -99,10 +99,236 @@ long long int __builtin_llabs(long long int i)
 
 #undef exit
 
+void __CPROVER_run_exit_handlers(void);
+__CPROVER_bool __CPROVER_exit_called;
+__CPROVER_bool __CPROVER_quick_exit_called;
+
 void exit(int status)
 {
   (void)status;
+  // N3220 7.24.4.4/2: calling exit more than once, or in addition to
+  // quick_exit, is undefined (__CPROVER_pop_exit_handler sets
+  // __CPROVER_exit_called too, as the return from main is equivalent to
+  // calling exit)
+  __CPROVER_atomic_begin();
+  __CPROVER_precondition(
+    !__CPROVER_exit_called && !__CPROVER_quick_exit_called,
+    "exit called after exit or quick_exit");
+  __CPROVER_exit_called = 1;
+  __CPROVER_atomic_end();
+  // N3220 7.24.4.4/3: the functions registered with atexit are called first
+  __CPROVER_run_exit_handlers();
   __CPROVER_assume(0);
+#ifdef LIBRARY_CHECK
+  __builtin_unreachable();
+#endif
+}
+
+/* FUNCTION: __CPROVER_run_exit_handlers */
+
+// Normal program termination of a program that registers no function with
+// atexit and has no destructor functions; for the others, the generation of
+// the entry point defines this function (generate_exit_handlers_function).
+void __CPROVER_run_exit_handlers(void)
+{
+__CPROVER_HIDE:;
+}
+
+/* FUNCTION: atexit */
+
+void __CPROVER_push_exit_handler(void (*)(void));
+
+// the number of functions registered with atexit
+unsigned __CPROVER_atexit_registrations;
+
+int atexit(void (*function)(void))
+{
+__CPROVER_HIDE:;
+  // N3220 7.24.4.2/3-4: at least 32 functions can be registered.  This
+  // model registers 32 in total, also counting those registered during
+  // termination, so that 32 calls of __CPROVER_pop_exit_handler
+  // (generate_exit_handlers_function) suffice to call them all.
+  int registered = 0;
+  __CPROVER_atomic_begin();
+  if(__CPROVER_atexit_registrations < 32)
+  {
+    ++__CPROVER_atexit_registrations;
+    registered = 1;
+  }
+  __CPROVER_atomic_end();
+  if(!registered)
+    return -1;
+  __CPROVER_push_exit_handler(function);
+  return 0;
+}
+
+/* FUNCTION: __CPROVER_push_exit_handler */
+
+// The functions that normal program termination calls, in the reverse order
+// of their registration (__CPROVER_pop_exit_handler): shared by all threads.
+// The generation of the entry point defines the table, with as many elements
+// as there can be registrations (generate_exit_handlers_function).
+extern void (*__CPROVER_exit_handlers[])(void);
+__CPROVER_size_t __CPROVER_exit_handler_count;
+
+void __CPROVER_push_exit_handler(void (*function)(void))
+{
+__CPROVER_HIDE:;
+  __CPROVER_atomic_begin();
+  // the table has an element for each registration there can be
+#pragma CPROVER check push
+#pragma CPROVER check disable "bounds"
+  __CPROVER_exit_handlers[__CPROVER_exit_handler_count] = function;
+#pragma CPROVER check pop
+  ++__CPROVER_exit_handler_count;
+  __CPROVER_atomic_end();
+}
+
+/* FUNCTION: __CPROVER_pop_exit_handler */
+
+extern void (*__CPROVER_exit_handlers[])(void);
+__CPROVER_size_t __CPROVER_exit_handler_count;
+__CPROVER_bool __CPROVER_exit_called;
+
+// Call the most recently registered function, if any, after removing it, so
+// that a function it registers is called next (N3220 7.24.4.4/3).
+void __CPROVER_pop_exit_handler(void)
+{
+__CPROVER_HIDE:;
+  void (*function)(void) = 0;
+  __CPROVER_atomic_begin();
+  if(__CPROVER_exit_handler_count != 0)
+  {
+    // termination has begun, also when main returned rather than calling
+    // exit (5.1.2.3.4/1): the function fails the check of exit or
+    // quick_exit if it calls them
+    __CPROVER_exit_called = 1;
+    --__CPROVER_exit_handler_count;
+#pragma CPROVER check push
+#pragma CPROVER check disable "bounds"
+    function = __CPROVER_exit_handlers[__CPROVER_exit_handler_count];
+#pragma CPROVER check pop
+  }
+  __CPROVER_atomic_end();
+  if(function != 0)
+  {
+#pragma CPROVER check push
+#pragma CPROVER check disable "pointer"
+    function();
+#pragma CPROVER check pop
+  }
+}
+
+/* FUNCTION: at_quick_exit */
+
+// The functions that quick_exit calls, in the reverse order of their
+// registration (__CPROVER_pop_quick_exit_handler): shared by all threads.
+// N3220 7.24.4.3/3 and N5008 [support.start.term]/11 require at least 32
+// registrations; the table has as many elements, and quick_exit calls as many
+// pops.
+void (*__CPROVER_quick_exit_handlers[32])(void);
+__CPROVER_size_t __CPROVER_quick_exit_handler_count;
+// the number of functions registered with at_quick_exit
+unsigned __CPROVER_at_quick_exit_registrations;
+
+int at_quick_exit(void (*function)(void))
+{
+__CPROVER_HIDE:;
+  int registered = 0;
+  __CPROVER_atomic_begin();
+  // 32 registrations in total, also counting those made while quick_exit
+  // calls the registered functions (which removes them from the table), so
+  // that the 32 pops of quick_exit suffice to call them all
+  if(__CPROVER_at_quick_exit_registrations < 32)
+  {
+    ++__CPROVER_at_quick_exit_registrations;
+#pragma CPROVER check push
+#pragma CPROVER check disable "bounds"
+    __CPROVER_quick_exit_handlers[__CPROVER_quick_exit_handler_count] =
+      function;
+#pragma CPROVER check pop
+    ++__CPROVER_quick_exit_handler_count;
+    registered = 1;
+  }
+  __CPROVER_atomic_end();
+  // N3220 7.24.4.3/4: zero if the registration succeeds
+  return registered ? 0 : -1;
+}
+
+/* FUNCTION: __CPROVER_pop_quick_exit_handler */
+
+void (*__CPROVER_quick_exit_handlers[32])(void);
+__CPROVER_size_t __CPROVER_quick_exit_handler_count;
+
+// Call the most recently registered function, if any, after removing it, so
+// that a function it registers is called next (N3220 7.24.4.7/3).
+void __CPROVER_pop_quick_exit_handler(void)
+{
+__CPROVER_HIDE:;
+  void (*function)(void) = 0;
+  __CPROVER_atomic_begin();
+  if(__CPROVER_quick_exit_handler_count != 0)
+  {
+    --__CPROVER_quick_exit_handler_count;
+#pragma CPROVER check push
+#pragma CPROVER check disable "bounds"
+    function =
+      __CPROVER_quick_exit_handlers[__CPROVER_quick_exit_handler_count];
+#pragma CPROVER check pop
+  }
+  __CPROVER_atomic_end();
+  if(function != 0)
+  {
+#pragma CPROVER check push
+#pragma CPROVER check disable "pointer"
+    function();
+#pragma CPROVER check pop
+  }
+}
+
+/* FUNCTION: quick_exit */
+
+#undef quick_exit
+
+void __CPROVER_pop_quick_exit_handler(void);
+void _Exit(int);
+__CPROVER_bool __CPROVER_exit_called;
+__CPROVER_bool __CPROVER_quick_exit_called;
+
+void quick_exit(int status)
+{
+__CPROVER_HIDE:;
+  // N3220 7.24.4.7/2: calling quick_exit more than once, or in addition to
+  // exit, is undefined
+  __CPROVER_atomic_begin();
+  __CPROVER_precondition(
+    !__CPROVER_quick_exit_called && !__CPROVER_exit_called,
+    "quick_exit called after exit or quick_exit");
+  __CPROVER_quick_exit_called = 1;
+  __CPROVER_atomic_end();
+  // N3220 7.24.4.7/3: the functions registered with at_quick_exit (and no
+  // others), in the reverse order of their registration, by one call of
+  // __CPROVER_pop_quick_exit_handler for each registration there can be: a
+  // loop over the registrations would not terminate in symbolic execution
+  // when a registration depends on the input, and would count towards
+  // --unwind
+#define __CPROVER_POP_QUICK_EXIT_HANDLERS_4                                    \
+  __CPROVER_pop_quick_exit_handler();                                          \
+  __CPROVER_pop_quick_exit_handler();                                          \
+  __CPROVER_pop_quick_exit_handler();                                          \
+  __CPROVER_pop_quick_exit_handler();
+  __CPROVER_POP_QUICK_EXIT_HANDLERS_4
+  __CPROVER_POP_QUICK_EXIT_HANDLERS_4
+  __CPROVER_POP_QUICK_EXIT_HANDLERS_4
+  __CPROVER_POP_QUICK_EXIT_HANDLERS_4
+  __CPROVER_POP_QUICK_EXIT_HANDLERS_4
+  __CPROVER_POP_QUICK_EXIT_HANDLERS_4
+  __CPROVER_POP_QUICK_EXIT_HANDLERS_4
+  __CPROVER_POP_QUICK_EXIT_HANDLERS_4
+#undef __CPROVER_POP_QUICK_EXIT_HANDLERS_4
+  // 7.24.4.7/4: then _Exit, which neither calls the functions registered
+  // with atexit nor destroys any object (N5008 [support.start.term]/13)
+  _Exit(status);
 #ifdef LIBRARY_CHECK
   __builtin_unreachable();
 #endif

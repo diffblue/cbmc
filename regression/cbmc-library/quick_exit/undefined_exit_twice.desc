@@ -1,0 +1,16 @@
+CORE
+undefined.c
+-DEXIT_IN_EXIT
+^\[exit\.precondition\.1\] line \d+ exit called after exit or quick_exit: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^\[quick_exit\.precondition\.1\] line \d+ .*: FAILURE$
+no body for callee
+^warning: ignoring
+--
+A function registered with atexit calls exit during exit: exit is called
+twice (N3220 7.24.4.4/2).  glibc calls the remaining registered functions in
+the second call.

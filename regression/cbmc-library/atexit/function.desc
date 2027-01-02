@@ -1,0 +1,14 @@
+CORE
+function.c
+--function entry
+^\[handler\.assertion\.1\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+no body for callee
+^warning: ignoring
+--
+The return from the entry function terminates the program as a return from
+main would.

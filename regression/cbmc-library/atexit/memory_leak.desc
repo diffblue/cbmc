@@ -1,0 +1,15 @@
+CORE
+memory_leak.c
+--memory-leak-check
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+dynamically allocated memory never freed.*FAILURE
+no body for callee
+^warning: ignoring
+--
+release frees the memory when main returns, before the leak check at the end
+of the program.  memory_leak_exit.desc: the same for exit and
+--memory-cleanup-check; memory_leak_not_released.desc: without the
+registration the leak is reported.

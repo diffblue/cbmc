@@ -1,0 +1,16 @@
+CORE
+undefined.c
+-DEXIT_IN_QUICK_EXIT
+^\[exit\.precondition\.1\] line \d+ exit called after exit or quick_exit: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^\[quick_exit\.precondition\.1\] line \d+ .*: FAILURE$
+no body for callee
+^warning: ignoring
+--
+A function registered with at_quick_exit calls exit: exit is called in
+addition to quick_exit (N3220 7.24.4.4/2, 7.24.4.7/2).  glibc then calls the
+functions registered with atexit.

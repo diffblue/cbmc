@@ -1,0 +1,15 @@
+CORE
+undefined.c
+-DEXIT_AFTER_MAIN
+^\[exit\.precondition\.1\] line \d+ exit called after exit or quick_exit: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^\[quick_exit\.precondition\.1\] line \d+ .*: FAILURE$
+no body for callee
+^warning: ignoring
+--
+As undefined_exit_twice.desc, after the return from main, which is
+equivalent to calling exit (N3220 5.1.2.3.4/1).

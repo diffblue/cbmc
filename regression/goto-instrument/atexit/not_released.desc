@@ -1,0 +1,11 @@
+CORE
+not_released.c
+--memory-leak-check
+^\[__CPROVER__start\.memory-leak\.1\] dynamically allocated memory never freed in __CPROVER_memory_leak == NULL: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+As test.desc, but the memory is leaked.

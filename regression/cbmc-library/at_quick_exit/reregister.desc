@@ -1,0 +1,19 @@
+CORE
+reregister.c
+
+^\[check\.assertion\.1\] line \d+ each function registered during quick_exit is called: SUCCESS$
+^\[check\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+no body for callee
+^warning: ignoring
+--
+Each of the 31 calls of reregister registers count again, after the 32
+registrations of main: CBMC refuses these (failed == 31), glibc accepts them
+and calls count each time (calls == 31).  Before, a registration during
+quick_exit reused the slot of a function already called, so the 32 pops of
+quick_exit ended before check was called, and both assertions passed.  gcc
+15 and clang 21 with glibc 2.43 print only the WRONG assertion's message.
