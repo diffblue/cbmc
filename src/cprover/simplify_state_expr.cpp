@@ -692,14 +692,26 @@ exprt simplify_is_cstring_expr(
     // Are we writing zero?
     if(update_state_expr.new_value() == 0)
     {
-      // cstring(s[p:=0], q) --> if p alias q then true else cstring(s, q)
-      auto same_object = ::same_object(pointer, update_state_expr.address());
+      // The zero terminates q only when it is written at or after q in
+      // the same object:
+      // cstring(s[p:=0], q) -->
+      //   if same_object(p, q) ∧ 0 ≤ offset(q) ≤ offset(p)
+      //   then true else cstring(s, q)
+      const auto &address = update_state_expr.address();
+      auto q_offset = pointer_offset(pointer);
+      auto p_offset = typecast_exprt::conditional_cast(
+        pointer_offset(address), q_offset.type());
+      auto terminates = and_exprt{
+        ::same_object(pointer, address),
+        binary_relation_exprt{
+          from_integer(0, q_offset.type()), ID_le, q_offset},
+        binary_relation_exprt{q_offset, ID_le, p_offset}};
 
-      auto simplified_same_object =
-        simplify_expr(simplify_state_expr(same_object, address_taken, ns), ns);
+      auto simplified_terminates =
+        simplify_expr(simplify_state_expr(terminates, address_taken, ns), ns);
 
       return if_exprt(
-        simplified_same_object, true_exprt(), simplified_cstring_in_old_state);
+        simplified_terminates, true_exprt(), simplified_cstring_in_old_state);
     }
   }
   else if(state.id() == ID_enter_scope_state)
