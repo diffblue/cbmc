@@ -1,0 +1,16 @@
+CORE no-new-smt
+main.c
+--trace --trace-show-function-calls
+^EXIT=10$
+^SIGNAL=0$
+^#### Function call: callee\(global \+ 1(l+)?, global, (42|'\*'), TRUE\) \(depth 2\) ####$
+^  OUTPUT c: (42|'\*') \(00101010\)$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+No argument of the calls to callee, and not the argument of the output, is a
+constant expression: the trace shows each of them through a symbol that only
+the trace reads (symex::args::N and symex::io::N). The trace must show their
+values in the counterexample. Where char is unsigned, the trace shows the
+unsigned char 42 as '*'.

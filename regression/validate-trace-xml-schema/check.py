@@ -18,6 +18,7 @@ ExcludedTests = list(map(lambda s: os.path.join(test_base_dir, s[0], s[1]), [
     ['members-without-bits', 'concat.desc'],
     ['z3-lambda-unflatten', 'test.desc'],
     ['smt2-fpa-logic', 'test.desc'],
+    ['trace-function-arguments', 'smt2.desc'],
     # these tests expect input from stdin
     ['json-interface1', 'test_wrong_option.desc'],
     ['json-interface1', 'test.desc'],
@@ -89,6 +90,7 @@ ExcludedTests = list(map(lambda s: os.path.join(test_base_dir, s[0], s[1]), [
     ['coverage_report', 'atomic_builtins.desc'],
     ['link_json_symtabs', 'coverage.desc'],
     ['Failing_Assert1', 'dimacs.desc'],
+    ['trace-function-arguments', 'dimacs.desc'],
     # this uses json-ui (fails for a different reason actually, but should also
     #   fail because of command line incompatibility)
     ['json1', 'test.desc'],

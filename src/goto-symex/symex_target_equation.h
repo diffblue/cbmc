@@ -219,13 +219,15 @@ public:
   /// \param decision_procedure: A handle to a decision procedure interface
   void convert_guards(decision_proceduret &decision_procedure);
 
-  /// Converts function calls: for each argument build an equality between its
-  /// symbol and the argument itself.
+  /// Converts function calls: for each argument that is not a constant,
+  /// define a new symbol as the argument (`symbol == argument`), so that the
+  /// trace can show the argument's value.
   /// \param decision_procedure: A handle to a decision procedure interface
   void convert_function_calls(decision_proceduret &decision_procedure);
 
-  /// Converts I/O: for each argument build an equality between its
-  /// symbol and the argument itself.
+  /// Converts I/O: for each argument that is not a constant, define a new
+  /// symbol as the argument (`symbol == argument`), so that the trace can show
+  /// the argument's value.
   /// \param decision_procedure: A handle to a decision procedure interface
   void convert_io(decision_proceduret &decision_procedure);
 
