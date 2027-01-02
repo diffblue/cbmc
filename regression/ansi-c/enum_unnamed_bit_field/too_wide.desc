@@ -1,0 +1,13 @@
+CORE
+too_wide.c
+
+^EXIT=(1|64)$
+^SIGNAL=0$
+^CONVERSION ERROR$
+bit field \(9 bits\) larger than type \(8 bits\)$
+--
+^warning: ignoring
+^PARSING ERROR$
+--
+The width of the unnamed bit-field `enum F : 9;` is checked against the width
+of the fixed underlying type of `enum F`, `unsigned char`.

@@ -484,3 +484,59 @@ static void new_auto_type_declaration(
   to_ansi_c_declaration(parser_stack(result))
     .add_initializer(parser_stack(initializer));
 }
+
+/// Turn the `enum` keyword \p enum_key into the type `enum <tag>`, as
+/// enum_name in parser.y does for an enum without underlying type and
+/// enumerators. Used by the productions that have `enum <tag>` followed by
+/// a ':' that does not start an underlying type.
+/// \param enum_key: the `enum` keyword
+/// \param attributes: GCC type attributes between `enum` and \p tag
+/// \param tag: the tag of the enum
+/// \return the type
+static YYSTYPE
+new_enum_tag_type(YYSTYPE enum_key, YYSTYPE attributes, YYSTYPE tag)
+{
+  parser_stack(enum_key).id(ID_c_enum_tag);
+  parser_stack(enum_key).set(ID_tag, parser_stack(tag));
+  return merge(enum_key, attributes);
+}
+
+/// Build the declaration of a struct or union member. Shared by the
+/// member_declaring_list productions in parser.y.
+/// \param [out] result: the new declaration
+/// \param attributes: GCC type attributes before \p type
+/// \param type: the type of the member, which this function modifies
+/// \param declarator: the first declarator of the declaration
+static void new_member_declaration(
+  YYSTYPE &result,
+  YYSTYPE attributes,
+  YYSTYPE type,
+  YYSTYPE declarator)
+{
+  if(
+    parser_stack(type).id() != ID_struct &&
+    parser_stack(type).id() != ID_union && !PARSER.pragma_pack.empty() &&
+    PARSER.pragma_pack.back() != 0)
+  {
+    // communicate #pragma pack(n) alignment constraints by
+    // both setting packing AND alignment for individual struct/union
+    // members; see padding.cpp for more details
+    YYSTYPE packed;
+    init(packed, ID_packed);
+    type = merge(type, packed);
+
+    YYSTYPE aligned;
+    init(aligned, ID_aligned);
+    parser_stack(aligned).set(ID_size, PARSER.pragma_pack.back());
+    type = merge(type, aligned);
+  }
+
+  type = merge(type, attributes);
+
+  init(result, ID_declaration);
+  to_ansi_c_declaration(parser_stack(result)).set_is_member(true);
+  parser_stack(result).add_source_location() =
+    parser_stack(type).source_location();
+  parser_stack(result).type().swap(parser_stack(type));
+  PARSER.add_declarator(parser_stack(result), parser_stack(declarator));
+}

@@ -286,13 +286,19 @@ int yyansi_cerror(const std::string &error);
 
 %start grammar
 
-%expect 2 /* the famous "dangling `else'" ambiguity */
+%expect 5 /* the famous "dangling `else'" ambiguity */
           /* results in one shift/reduce conflict   */
           /* that we don't want to be reported      */
 
-          /* a second shift/reduce conflict arises due to enum underlying */
-          /* type specifications and bitfield specifications, which are both */
-          /* introduced by a ':' and follow a type */
+          /* four more shift/reduce conflicts arise on a ':' after */
+          /* `enum tag`, which may start a C23 fixed underlying type */
+          /* (enum_name) or follow the type: as the width of an */
+          /* unnamed bit-field, or in a _Generic association. Bison */
+          /* shifts the ':'. The conflicts are in the states after the */
+          /* tag in the member_declaring_list and generic_association */
+          /* productions that have `enum tag` and the ':' in one rule, */
+          /* with and without type qualifiers before `enum`. In these */
+          /* states, the token after the shifted ':' then decides. */
 
 %{
 /************************************************************************/
@@ -419,6 +425,46 @@ generic_association:
           parser_stack($$).id(ID_generic_association);
           parser_stack($$).set(ID_type_arg, parser_stack($1));
           parser_stack($$).set(ID_value, parser_stack($3));
+        }
+        // An association for an enum type, `enum E: 1`. As with unnamed
+        // bit-fields of enum type (see member_declaring_list), the ':'
+        // after `enum E` may also start a C23 fixed underlying type. The
+        // two productions below have the enum tag and the ':' in one rule,
+        // so that the token after the ':' decides. The second production
+        // allows type qualifiers before `enum`.
+        | gcc_type_attribute_opt
+          enum_key
+          gcc_type_attribute_opt
+          identifier_or_typedef_name
+          ':'
+          assignment_expression
+        {
+          // the type `enum E`, as built by type_name
+          $2=new_enum_tag_type($2, $3, $4);
+          $2=merge($2, $1);
+
+          $$=$5;
+          parser_stack($$).id(ID_generic_association);
+          parser_stack($$).set(ID_type_arg, parser_stack($2));
+          parser_stack($$).set(ID_value, parser_stack($6));
+        }
+        | gcc_type_attribute_opt
+          type_qualifier_list
+          enum_key
+          gcc_type_attribute_opt
+          identifier_or_typedef_name
+          ':'
+          assignment_expression
+        {
+          // the type `<qualifiers> enum E`, as built by type_name
+          $3=new_enum_tag_type($3, $4, $5);
+          $2=merge($2, $3);
+          $2=merge($2, $1);
+
+          $$=$6;
+          parser_stack($$).id(ID_generic_association);
+          parser_stack($$).set(ID_type_arg, parser_stack($2));
+          parser_stack($$).set(ID_value, parser_stack($7));
         }
         | TOK_DEFAULT ':' assignment_expression
         {
@@ -1836,31 +1882,49 @@ member_declaring_list:
           type_specifier
           member_declarator
         {
-          if(parser_stack($2).id() != ID_struct &&
-             parser_stack($2).id() != ID_union &&
-             !PARSER.pragma_pack.empty() &&
-             PARSER.pragma_pack.back() != 0)
-          {
-            // communicate #pragma pack(n) alignment constraints by
-            // by both setting packing AND alignment for individual struct/union
-            // members; see padding.cpp for more details
-            init($$);
-            set($$, ID_packed);
-            $2=merge($2, $$);
+          new_member_declaration($$, $1, $2, $3);
+        }
+        // An unnamed bit-field of enum type, `enum E : 2;`. After
+        // `enum E`, a ':' may also start a C23 fixed underlying type
+        // (`enum E : int;`, see enum_name), and Bison shifts the ':'
+        // into enum_name (see %expect). The two productions below have
+        // the enum tag and the width in one rule, so that the token
+        // after the ':' decides: a type name continues enum_name,
+        // anything else is the width. The second production allows type
+        // qualifiers before `enum`, as in `const enum E : 2;`.
+        | gcc_type_attribute_opt
+          enum_key
+          gcc_type_attribute_opt
+          identifier_or_typedef_name
+          bit_field_size
+          gcc_type_attribute_opt
+        {
+          // the type `enum E`
+          $2=new_enum_tag_type($2, $3, $4);
 
-            init($$);
-            set($$, ID_aligned);
-            parser_stack($$).set(ID_size, PARSER.pragma_pack.back());
-            $2=merge($2, $$);
-          }
+          // the declarator, as built by member_declarator
+          if(parser_stack($6).is_not_nil())
+            $5=merge($6, $5);
 
-          $2=merge($2, $1);
+          new_member_declaration($$, $1, $2, $5);
+        }
+        | gcc_type_attribute_opt
+          type_qualifier_list
+          enum_key
+          gcc_type_attribute_opt
+          identifier_or_typedef_name
+          bit_field_size
+          gcc_type_attribute_opt
+        {
+          // the type `<qualifiers> enum E`, as built by sue_type_specifier
+          $3=new_enum_tag_type($3, $4, $5);
+          $2=merge($2, $3);
 
-          init($$, ID_declaration);
-          to_ansi_c_declaration(parser_stack($$)).set_is_member(true);
-          parser_stack($$).add_source_location()=parser_stack($2).source_location();
-          parser_stack($$).type().swap(parser_stack($2));
-          PARSER.add_declarator(parser_stack($$), parser_stack($3));
+          // the declarator, as built by member_declarator
+          if(parser_stack($7).is_not_nil())
+            $6=merge($7, $6);
+
+          new_member_declaration($$, $1, $2, $6);
         }
         | member_declaring_list ',' member_declarator
         {

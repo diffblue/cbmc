@@ -1,0 +1,14 @@
+CORE gcc-only
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^PARSING ERROR$
+^CONVERSION ERROR$
+--
+`_Generic(e, enum E: 1, default: 0)` used to fail with "syntax error before
+'1'": after `enum E`, the ':' was taken as the start of a C23 fixed underlying
+type. GCC and Clang accept these associations. gcc-only: goto-cc does not
+support _Generic in Visual Studio mode.
