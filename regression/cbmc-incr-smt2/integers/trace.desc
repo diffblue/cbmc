@@ -1,0 +1,16 @@
+CORE
+trace.c
+--trace
+Passing problem to incremental SMT2 solving
+^\[main\.assertion\.1\] line 9 show the values: FAILURE$
+^  b=100 \(0b1100100\)$
+^  c=-6 
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+Invalid SMT response
+--
+The counterexample includes the values of __CPROVER_integer variables, which the
+solver returns as numerals or, if negative, as (- n). This is the counterpart of
+regression/cbmc/integer-assignments1 for the incremental SMT2 back-end.

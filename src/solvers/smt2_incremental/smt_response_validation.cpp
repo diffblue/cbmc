@@ -25,6 +25,8 @@
 
 #include "smt_to_smt2_string.h"
 
+#include <algorithm>
+#include <cctype>
 #include <regex>
 
 static response_or_errort<smt_termt> validate_term(
@@ -240,6 +242,42 @@ valid_smt_bit_vector_constant(const irept &parse_tree)
   return {};
 }
 
+/// \return The value of \p parse_tree if it is an SMT-LIB numeral, i.e., a
+///   non-empty sequence of digits.
+static std::optional<mp_integer> valid_smt_numeral(const irept &parse_tree)
+{
+  if(!parse_tree.get_sub().empty())
+    return {};
+  const std::string &text = id2string(parse_tree.id());
+  if(
+    text.empty() ||
+    !std::all_of(
+      text.begin(),
+      text.end(),
+      [](char c) { return std::isdigit(static_cast<unsigned char>(c)); }))
+  {
+    return {};
+  }
+  return string2integer(text);
+}
+
+static std::optional<smt_termt> valid_smt_int_constant(const irept &parse_tree)
+{
+  if(const auto value = valid_smt_numeral(parse_tree))
+    return {smt_int_constant_termt{*value}};
+  // SMT-LIB has no negative numerals: solvers print a negative integer as the
+  // application (- n) of unary minus to a numeral.
+  const auto &sub = parse_tree.get_sub();
+  if(
+    parse_tree.id().empty() && sub.size() == 2 && sub[0].id() == "-" &&
+    sub[0].get_sub().empty())
+  {
+    if(const auto value = valid_smt_numeral(sub[1]))
+      return {smt_int_constant_termt{-*value}};
+  }
+  return {};
+}
+
 static std::optional<response_or_errort<smt_termt>> try_select_validation(
   const irept &parse_tree,
   const std::unordered_map<irep_idt, smt_identifier_termt> &identifier_table)
@@ -272,6 +310,8 @@ static response_or_errort<smt_termt> validate_term(
     return response_or_errort<smt_termt>{*smt_bool};
   if(const auto bit_vector_constant = valid_smt_bit_vector_constant(parse_tree))
     return response_or_errort<smt_termt>{*bit_vector_constant};
+  if(const auto int_constant = valid_smt_int_constant(parse_tree))
+    return response_or_errort<smt_termt>{*int_constant};
   const auto find_result = identifier_table.find(parse_tree.id());
   if(find_result != identifier_table.end())
     return response_or_errort<smt_termt>{find_result->second};
