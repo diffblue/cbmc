@@ -42,8 +42,8 @@ bvt float_utilst::from_signed_integer(const bvt &src)
   result.fraction=bv_utils.absolute_value(src);
 
   // build an exponent (unbiased) -- this is signed!
-  result.exponent =
-    bv_utils.build_constant(src.size() - 1, address_bits(src.size()) + 1);
+  result.exponent = bv_utils.build_constant(
+    src.size() - 1, bits_to_represent(src.size() - 1) + 1);
 
   return round_and_pack(result);
 }
@@ -55,8 +55,8 @@ bvt float_utilst::from_unsigned_integer(const bvt &src)
   result.fraction=src;
 
   // build an exponent (unbiased) -- this is signed!
-  result.exponent =
-    bv_utils.build_constant(src.size() - 1, address_bits(src.size()) + 1);
+  result.exponent = bv_utils.build_constant(
+    src.size() - 1, bits_to_represent(src.size() - 1) + 1);
 
   result.sign=const_literal(false);
 
@@ -109,8 +109,8 @@ bvt float_utilst::to_integer(
   // does not wrap for wide destination types -- e.g. a narrow source such as
   // _Float16 (spec.e = 5) converted to a 64-bit integer. Keep in sync with
   // float_bvt::to_integer.
-  const std::size_t distance_width =
-    std::max(unpacked.exponent.size(), address_bits(fraction.size()) + 1);
+  const std::size_t distance_width = std::max(
+    unpacked.exponent.size(), bits_to_represent(fraction.size() - 1) + 1);
   bvt offset = bv_utils.build_constant(fraction.size() - 1, distance_width);
   bvt distance = bv_utils.sub(
     offset, bv_utils.sign_extension(unpacked.exponent, distance_width));
@@ -1061,9 +1061,9 @@ void float_utilst::normalization_shift(bvt &fraction, bvt &exponent)
   // The worst-case shift is the number of fraction
   // bits minus one, in case the fraction is one exactly.
   PRECONDITION(!fraction.empty());
-  // Shifting by up to fraction.size() - 1 needs address_bits(fraction.size())
-  // stages.
-  std::size_t depth = address_bits(fraction.size());
+  // Shifting by up to fraction.size() - 1 needs one stage per bit of that
+  // distance.
+  std::size_t depth = bits_to_represent(fraction.size() - 1);
 
   // sign-extend to ensure the arithmetic below cannot result in overflow/underflow
   exponent =

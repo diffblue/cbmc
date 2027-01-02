@@ -201,6 +201,12 @@ std::size_t address_bits(const mp_integer &size)
   return result;
 }
 
+std::size_t bits_to_represent(const mp_integer &n)
+{
+  PRECONDITION(n >= 0);
+  return address_bits(n + 1);
+}
+
 bool is_power_of_two(const mp_integer &n)
 {
   mp_integer x;

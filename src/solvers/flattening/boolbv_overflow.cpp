@@ -74,8 +74,10 @@ static bvt shl_overflow_result(
                          ? const_literal(false)
                          : bv_utils.sign_bit(bv1);
 
-  // an undefined shift of a non-zero value always results in overflow
-  std::size_t cmp_width = std::max(bv1.size(), address_bits(old_size) + 1);
+  // an undefined shift of a non-zero value always results in overflow; the
+  // comparison must hold old_size in the (possibly signed) representation of
+  // the distance
+  std::size_t cmp_width = std::max(bv1.size(), bits_to_represent(old_size) + 1);
   literalt undef = bv_utils.rel(
     bv_utils.extension(bv1, cmp_width, rep1),
     ID_gt,

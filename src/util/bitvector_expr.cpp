@@ -135,7 +135,7 @@ exprt popcount_exprt::lower() const
   {
     // x >> shift
     lshr_exprt shifted_x(
-      x, from_integer(shift, unsignedbv_typet(address_bits(shift) + 1)));
+      x, from_integer(shift, unsignedbv_typet(bits_to_represent(shift))));
     // bitmask is a string of alternating shift-many bits starting from lsb set
     // to 1
     std::string bitstring;
@@ -179,7 +179,7 @@ exprt count_leading_zeros_exprt::lower() const
   {
     // x >> shift
     lshr_exprt shifted_x(
-      x, from_integer(shift, unsignedbv_typet(address_bits(shift) + 1)));
+      x, from_integer(shift, unsignedbv_typet(bits_to_represent(shift))));
     // build the expression
     x = bitor_exprt{x, shifted_x};
   }

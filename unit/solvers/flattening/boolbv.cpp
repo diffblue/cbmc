@@ -114,6 +114,76 @@ SCENARIO("boolbvt floor_mod", "[core][solvers][flattening][boolbvt]")
   }
 }
 
+/// Whether shl_overflow(x, d) holds exactly when shifting x by d in a 32-bit
+/// type gives a value outside the range of \p operand_type, for all x of
+/// \p operand_type and all non-negative d of \p distance_type. A shift by a
+/// negative distance is not an overflow. The 32-bit type holds the result of
+/// any shift of the operand and distance types used below.
+static bool shl_overflow_matches_wide_shift(
+  const integer_bitvector_typet &operand_type,
+  const integer_bitvector_typet &distance_type)
+{
+  satcheckt satcheck{null_message_handler};
+  boolbvt boolbv{empty_namespace, satcheck, null_message_handler};
+  const signedbv_typet wide_type{32};
+  const symbol_exprt x{"x", operand_type};
+  const symbol_exprt d{"d", distance_type};
+  const shl_exprt wide_shift{
+    typecast_exprt{x, wide_type}, typecast_exprt{d, wide_type}};
+  const and_exprt reference{
+    binary_relation_exprt{d, ID_ge, from_integer(0, distance_type)},
+    or_exprt{
+      binary_relation_exprt{
+        wide_shift, ID_lt, from_integer(operand_type.smallest(), wide_type)},
+      binary_relation_exprt{
+        wide_shift, ID_gt, from_integer(operand_type.largest(), wide_type)}}};
+  boolbv << notequal_exprt{shl_overflow_exprt{x, d}, reference};
+  return boolbv() == decision_proceduret::resultt::D_UNSATISFIABLE;
+}
+
+SCENARIO("boolbvt shl_overflow", "[core][solvers][flattening][boolbvt]")
+{
+  GIVEN("a signed distance too narrow to hold the operand width")
+  {
+    // address_bits(8) + 1 = 4 signed bits cannot hold the operand width, 8
+    const signedbv_typet distance_type{4};
+
+    THEN("1 << 0 does not overflow")
+    {
+      satcheckt satcheck{null_message_handler};
+      boolbvt boolbv{empty_namespace, satcheck, null_message_handler};
+      const signedbv_typet s8{8};
+      const symbol_exprt x{"x", s8};
+      const symbol_exprt d{"d", distance_type};
+      boolbv << equal_exprt{x, from_integer(1, s8)};
+      boolbv << equal_exprt{d, from_integer(0, distance_type)};
+      boolbv << shl_overflow_exprt{x, d};
+      REQUIRE(boolbv() == decision_proceduret::resultt::D_UNSATISFIABLE);
+    }
+
+    THEN("overflow matches a shift in a wider type")
+    {
+      CHECK(shl_overflow_matches_wide_shift(signedbv_typet{8}, distance_type));
+      CHECK(
+        shl_overflow_matches_wide_shift(unsignedbv_typet{8}, distance_type));
+      // likewise, 5 signed bits cannot hold 16
+      CHECK(
+        shl_overflow_matches_wide_shift(signedbv_typet{16}, signedbv_typet{5}));
+    }
+  }
+
+  GIVEN("an unsigned distance that can exceed the operand width")
+  {
+    THEN("overflow matches a shift in a wider type")
+    {
+      CHECK(shl_overflow_matches_wide_shift(
+        signedbv_typet{8}, unsignedbv_typet{4}));
+      CHECK(shl_overflow_matches_wide_shift(
+        unsignedbv_typet{8}, unsignedbv_typet{4}));
+    }
+  }
+}
+
 SCENARIO(
   "boolbvt shifts by a constant distance",
   "[core][solvers][flattening][boolbvt]")
