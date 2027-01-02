@@ -291,6 +291,13 @@ simplify_exprt::simplify_member_preorder(const member_exprt &expr)
     {
       auto tmp = expr;
       tmp.compound() = r_it.expr;
+      // Simplifying the compound may have produced an if (e.g., from an
+      // index into an if); lift it as in the case above.
+      if(tmp.compound().id() == ID_if)
+      {
+        if_exprt if_expr = lift_if(tmp, 0);
+        return changed(simplify_if_preorder(if_expr));
+      }
       return tmp;
     }
   }
