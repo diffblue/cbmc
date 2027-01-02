@@ -1354,6 +1354,10 @@ void dump_ct::cleanup_expr(exprt &expr)
 
   cleanup_type(expr.type());
 
+  // __CPROVER_fma is printed as a call of C's fma, which <math.h> declares
+  if(expr.id() == ID_floatbv_fma)
+    system_headers.insert("math.h");
+
   if(expr.id()==ID_struct)
   {
     struct_typet type = expr.type().id() == ID_struct_tag
