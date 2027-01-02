@@ -696,7 +696,12 @@ void goto_symext::execute_next_instruction(
     break;
 
   case DEAD:
-    symex_dead(state);
+    // An unreachable state's propagation map, value set and L2 names are not
+    // used: merge_goto replaces them by those of a reachable state, and a
+    // thread that is executed after this one accesses this thread's locals
+    // only as shared objects. There is nothing to remove from them.
+    if(state.reachable)
+      symex_dead(state);
     symex_transition(state);
     break;
 
