@@ -12,6 +12,8 @@ extern const void *__CPROVER_deallocated;
 const void *__CPROVER_new_object;
 extern const void *__CPROVER_memory_leak;
 __CPROVER_bool __CPROVER_malloc_is_new_array;
+__CPROVER_thread_local int __CPROVER_malloc_failure_mode =
+  __CPROVER_MALLOC_FAILURE_MODE;
 #if defined(_WIN32) && defined(_M_X64)
 int __builtin_clzll(unsigned long long);
 #else

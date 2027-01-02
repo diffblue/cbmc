@@ -141,11 +141,15 @@ When running CBMC with `--malloc-fail-null --malloc-may-fail`, `p` would
 non-deterministically be set to `NULL`, making all branches in the above code
 reachable.
 
-These malloc failure options need to be set when the C library model is added to
-the program. Typically this is upon invoking CBMC, but if the user has chosen to
-do so via \ref goto-instrument (using `goto-instrument --add-library`), then the
-malloc failure mode needs to be specified with that `goto-instrument`
-invocation, i.e., as an option to `goto-instrument`.
+The C library model is configured according to these options when it is added
+to the program. Typically this is upon invoking CBMC, but the user may also
+have chosen to do so via \ref goto-instrument (using
+`goto-instrument --add-library`). The program then keeps that configuration
+unless a later invocation of CBMC, goto-analyzer or goto-instrument is given any
+of the above options, or `--no-malloc-may-fail` or `--malloc-fail-assert`,
+which then apply. CBMC's `--no-standard-checks`, which implies
+`--no-malloc-may-fail` when CBMC adds the library, does not change the
+configuration of such a program.
 
 ### Uninitialized pointers
 

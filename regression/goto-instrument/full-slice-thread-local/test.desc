@@ -1,0 +1,13 @@
+CORE
+main.c
+--full-slice
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The full slicer must keep the initialisation of a thread-local global that a
+function other than __CPROVER_initialize reads. Reaching definitions used to
+treat thread-local globals like local variables of the caller, whose
+definitions do not reach the callee.

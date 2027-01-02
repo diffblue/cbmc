@@ -142,6 +142,10 @@ __CPROVER_bool __VERIFIER_nondet___CPROVER_bool(void);
 _Bool __builtin_mul_overflow();
 #endif
 __CPROVER_bool __CPROVER_malloc_is_new_array;
+__CPROVER_thread_local int __CPROVER_malloc_failure_mode =
+  __CPROVER_MALLOC_FAILURE_MODE;
+__CPROVER_thread_local __CPROVER_bool __CPROVER_malloc_may_fail =
+  __CPROVER_MALLOC_MAY_FAIL;
 
 void *calloc(__CPROVER_size_t nmemb, __CPROVER_size_t size)
 {
@@ -205,6 +209,10 @@ __CPROVER_HIDE:;
 __CPROVER_bool __VERIFIER_nondet___CPROVER_bool(void);
 #ifndef LIBRARY_CHECK
 __CPROVER_bool __CPROVER_malloc_is_new_array;
+__CPROVER_thread_local int __CPROVER_malloc_failure_mode =
+  __CPROVER_MALLOC_FAILURE_MODE;
+__CPROVER_thread_local __CPROVER_bool __CPROVER_malloc_may_fail =
+  __CPROVER_MALLOC_MAY_FAIL;
 #endif
 
 // malloc is marked "inline" for the benefit of goto-analyzer. Really,
