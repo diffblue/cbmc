@@ -564,8 +564,8 @@ constant_exprt smt2_convt::parse_literal(
     result.type() = type;
     return result;
   }
-  else if(type.id()==ID_fixedbv ||
-          type.id()==ID_floatbv)
+  else if(
+    type.id() == ID_fixedbv || type.id() == ID_floatbv || type.id() == ID_bv)
   {
     std::size_t width=boolbv_width(type);
     return constant_exprt(integer2bvrep(value, width), type);
@@ -798,7 +798,8 @@ exprt smt2_convt::parse_rec(const irept &src, const typet &type)
     type.id() == ID_integer || type.id() == ID_rational ||
     type.id() == ID_natural || type.id() == ID_real || type.id() == ID_c_enum ||
     type.id() == ID_c_enum_tag || type.id() == ID_fixedbv ||
-    type.id() == ID_floatbv || type.id() == ID_c_bool || type.id() == ID_range)
+    type.id() == ID_floatbv || type.id() == ID_bv || type.id() == ID_c_bool ||
+    type.id() == ID_range)
   {
     return parse_literal(src, type);
   }
