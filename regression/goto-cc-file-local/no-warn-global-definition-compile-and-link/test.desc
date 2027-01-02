@@ -1,0 +1,11 @@
+CORE
+main.c
+compile-and-link assertion-check
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+has no body, but a file-local function
+--
+foo has a file-local twin in a.c, but also a body under its unmangled name in
+b.c, so the call in main.c reaches a body and there must not be a warning.

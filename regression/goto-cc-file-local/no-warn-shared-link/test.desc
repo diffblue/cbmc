@@ -1,0 +1,10 @@
+CORE gcc-only
+main.c
+final-link shared-link
+^EXIT=0$
+^SIGNAL=0$
+--
+has no body, but a file-local function
+--
+As warn-static-called-via-extern, but linking a shared library, which may
+legitimately leave _recv unresolved: there must not be a warning.
