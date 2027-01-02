@@ -1,0 +1,12 @@
+CORE no-new-smt
+main.c
+--cprover-smt2 --outfile -
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+In the SSA form, 275 assignments (to m, m.a, its rows and elements, and m.i)
+contain the byte update. The SMT2 conversion lowered the byte update for each
+of them, and each lowering took time quadratic in the size of the struct: 183
+seconds in total (Release build), now less than one second.

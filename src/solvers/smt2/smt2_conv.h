@@ -20,6 +20,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <optional>
 #include <set>
 #include <sstream>
+#include <unordered_map>
 
 #if !HASH_CODE
 #  include <util/irep_hash_container.h>
@@ -352,6 +353,11 @@ protected:
 
   typedef std::map<exprt, irep_idt> defined_expressionst;
   defined_expressionst defined_expressions;
+  /// The lowering of each byte operator that \ref lower_byte_operators has
+  /// lowered. An expression may occur in many of the expressions passed to the
+  /// solver, e.g. a byte update of a struct in the assignments to each of its
+  /// fields, and lowering it may take time linear in its size.
+  std::unordered_map<exprt, exprt, irep_hash> lowered_byte_operators;
   /// The values which boolean identifiers have been `smt2_convt::set_to` or
   /// in other words those which are asserted as true / false in the output
   /// smt2 formula.

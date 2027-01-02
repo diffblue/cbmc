@@ -6205,17 +6205,18 @@ exprt smt2_convt::lower_byte_operators(const exprt &expr)
       it != itend;
       ++it)
   {
-    if(
-      it->id() == ID_byte_extract_little_endian ||
-      it->id() == ID_byte_extract_big_endian)
+    const bool is_byte_extract = can_cast_expr<byte_extract_exprt>(*it);
+    if(is_byte_extract || can_cast_expr<byte_update_exprt>(*it))
     {
-      it.mutate() = lower_byte_extract(to_byte_extract_expr(*it), ns);
-    }
-    else if(
-      it->id() == ID_byte_update_little_endian ||
-      it->id() == ID_byte_update_big_endian)
-    {
-      it.mutate() = lower_byte_update(to_byte_update_expr(*it), ns);
+      auto entry = lowered_byte_operators.find(*it);
+      if(entry == lowered_byte_operators.end())
+      {
+        exprt lowered = is_byte_extract
+                          ? lower_byte_extract(to_byte_extract_expr(*it), ns)
+                          : lower_byte_update(to_byte_update_expr(*it), ns);
+        entry = lowered_byte_operators.emplace(*it, std::move(lowered)).first;
+      }
+      it.mutate() = entry->second;
     }
   }
 

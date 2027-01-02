@@ -18,6 +18,7 @@ ExcludedTests = list(map(lambda s: os.path.join(test_base_dir, s[0], s[1]), [
     ['members-without-bits', 'concat.desc'],
     ['z3-lambda-unflatten', 'test.desc'],
     ['smt2-fpa-logic', 'test.desc'],
+    ['byte_update_struct_non_constant_offset', 'smt2.desc'],
     # these tests expect input from stdin
     ['json-interface1', 'test_wrong_option.desc'],
     ['json-interface1', 'test.desc'],
