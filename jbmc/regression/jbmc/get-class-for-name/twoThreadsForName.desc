@@ -1,0 +1,19 @@
+CORE symex-driven-lazy-loading-expected-failure
+Test
+--function Test.twoThreadsForName --java-threading --unwind 3 -cp `../../../../scripts/format_classpath.sh target/classes ../../../lib/java-models-library/target/core-models.jar ../../../lib/java-models-library/target/cprover-api.jar`
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^we don't support nesting of atomic sections
+--
+One thread calls Class.forName, another one getClass for the same class, whose
+class literal the program does not refer to. Only the model of java.lang.Class
+can make them agree on the Class object, by making forName and
+cproverGetClassObject atomic, which this test's model does. JBMC did not
+report a violation with a model without atomic sections either, so that this
+test does not show that the atomic sections are needed.
+With symex-driven lazy loading, which initialises the class literals of all
+loaded classes, --unwind 3 does not suffice for forName's search of the class
+literals.

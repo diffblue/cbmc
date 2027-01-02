@@ -1,0 +1,12 @@
+CORE symex-driven-lazy-loading-expected-failure
+Test
+--function Test.getClassThenForName --nondet-static -cp `../../../../scripts/format_classpath.sh target/classes ../../../lib/java-models-library/target/core-models.jar ../../../lib/java-models-library/target/cprover-api.jar`
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+--nondet-static must not make the globals in which the getClass overrides
+store the Class objects that they obtain nondeterministic: they must be null
+until getClass is first called for the class.
