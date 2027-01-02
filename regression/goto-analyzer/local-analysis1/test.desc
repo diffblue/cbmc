@@ -1,0 +1,20 @@
+CORE
+main.c
+--verify --local --constants --ahistorical --one-domain-per-location
+^EXIT=0$
+^SIGNAL=0$
+^\[f\.assertion\.1\] line \d+ assertion y == 1: SUCCESS$
+^\[f\.assertion\.2\] line \d+ assertion x == 2: UNKNOWN$
+^\[main\.assertion\.1\] line \d+ assertion r == 2: UNKNOWN$
+^\[main\.assertion\.2\] line \d+ assertion g == 0: UNKNOWN$
+^\[not_called\.assertion\.1\] line \d+ assertion w == 3: SUCCESS$
+--
+^warning: ignoring
+unreachable
+--
+--local analyses each function from an unrestricted state at its entry and
+does not follow calls: f does not know that its parameter is 2, main does not
+know the value that f returns and must assume that set_g changes g, and the
+function that main does not call is analysed as well.
+--recursive-interprocedural proves the first three assertions, reports
+g == 0 as failing, and the assertion in not_called as unreachable.
