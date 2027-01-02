@@ -20,6 +20,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <analyses/guard.h>
 
 #include "call_stack.h"
+#include "constant_sets.h"
 #include "field_sensitivity.h"
 #include "goto_state.h"
 #include "renaming_level.h"
@@ -122,6 +123,10 @@ public:
   field_sensitivityt field_sensitivity;
 
   shadow_memory_statet shadow_memory;
+
+  /// The constants that L2 names may be. They hold for the whole equation,
+  /// rather than for one branch as \ref goto_statet::propagation does.
+  constant_setst constant_sets;
 
 protected:
   template <levelt>

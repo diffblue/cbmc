@@ -45,6 +45,18 @@ void goto_statet::apply_condition(
   const goto_symex_statet &previous_state,
   const namespacet &ns)
 {
+  // A condition that only one of the constants that a symbol may be satisfies
+  // says that the symbol is that constant
+  if(auto only = previous_state.constant_sets.only_value(condition, ns))
+  {
+    const equal_exprt equality{only->first, only->second};
+    if(is_ssa_expr(only->first) && equality != condition)
+    {
+      apply_condition(equality, previous_state, ns);
+      return;
+    }
+  }
+
   if(auto and_expr = expr_try_dynamic_cast<and_exprt>(condition))
   {
     // A == B && C == D && E == F ...
