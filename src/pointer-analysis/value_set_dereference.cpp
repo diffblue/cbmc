@@ -579,6 +579,16 @@ value_set_dereferencet::valuet value_set_dereferencet::build_reference_to(
         typecast_exprt::conditional_cast(pointer_expr, object_pointer.type()),
         object_pointer);
     }
+    else if(o.offset().is_constant())
+    {
+      // The value is built for this constant offset below, so the guard needs
+      // to rule out other offsets into the same object. Compare pointers, as
+      // for offset zero: pointer_offset does not sign-extend negative offsets.
+      const pointer_typet char_pointer(char_type(), pointer_type.get_width());
+      result.pointer_guard = equal_exprt{
+        typecast_exprt::conditional_cast(pointer_expr, char_pointer),
+        plus_exprt{typecast_exprt{object_pointer, char_pointer}, o.offset()}};
+    }
     else
     {
       result.pointer_guard=same_object(pointer_expr, object_pointer);
