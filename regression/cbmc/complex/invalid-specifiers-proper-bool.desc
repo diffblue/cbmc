@@ -1,0 +1,12 @@
+CORE
+invalid-specifiers.c
+-DPROPER_BOOL
+^file .*invalid-specifiers.c line \d+: illegal type modifier for proper boolean type$
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+_Complex __CPROVER_bool, as _Complex _Bool, is rejected; it was accepted as
+a complex type with real type __CPROVER_bool.

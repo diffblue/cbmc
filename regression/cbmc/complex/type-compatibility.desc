@@ -1,0 +1,16 @@
+KNOWNBUG
+type-compatibility.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Complex types whose real types are distinct integer types of the same width,
+e.g., _Complex long and _Complex long long on LP64, are not compatible, as
+with GCC and Clang.
+Fails on develop: gcc_types_compatible_p and _Generic compare complex types
+with ==, which ignores the #c_type of the real types, so
+__builtin_types_compatible_p(_Complex char, _Complex signed char) is 1 and
+_Generic selects the last of these associations.

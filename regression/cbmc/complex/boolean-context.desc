@@ -1,0 +1,13 @@
+KNOWNBUG
+boolean-context.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+A complex operand of if, ?:, ! or && compares unequal to 0 if either part
+is nonzero (C23 6.5.4.3p5, 6.5.14p3, 6.5.16p5, 6.8.5.2p2).
+Fails on develop: is_not_zero calls from_integer with the complex type,
+which fails a precondition (invariant violation, all complex types).

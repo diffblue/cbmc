@@ -109,6 +109,11 @@ void c_typecheck_baset::typecheck_type(typet &type)
   {
     // already done
   }
+  else if(type.id() == ID_complex)
+  {
+    // the real type, e.g., of _Complex _BitInt(8)
+    typecheck_type(to_complex_type(type).subtype());
+  }
   else if(type.id() == ID_frontend_vector)
   {
     typecheck_vector_type(type);

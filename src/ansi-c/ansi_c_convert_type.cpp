@@ -468,7 +468,7 @@ void ansi_c_convert_typet::write(typet &type)
     if(
       signed_cnt || unsigned_cnt || int_cnt || short_cnt || bitint_cnt ||
       int8_cnt || int16_cnt || int32_cnt || int64_cnt || gcc_float128_cnt ||
-      bv_cnt || proper_bool_cnt || char_cnt || long_cnt)
+      bv_cnt || proper_bool_cnt || char_cnt || long_cnt || complex_cnt)
     {
       log.error().source_location = source_location;
       log.error() << "illegal type modifier for C boolean type"
@@ -483,7 +483,7 @@ void ansi_c_convert_typet::write(typet &type)
     if(
       signed_cnt || unsigned_cnt || int_cnt || short_cnt || bitint_cnt ||
       int8_cnt || int16_cnt || int32_cnt || int64_cnt || gcc_float128_cnt ||
-      bv_cnt || char_cnt || long_cnt)
+      bv_cnt || char_cnt || long_cnt || complex_cnt)
     {
       log.error().source_location = source_location;
       log.error() << "illegal type modifier for proper boolean type"
@@ -492,12 +492,6 @@ void ansi_c_convert_typet::write(typet &type)
     }
 
     type.id(ID_bool);
-  }
-  else if(complex_cnt && !char_cnt && !signed_cnt && !unsigned_cnt &&
-          !short_cnt && !gcc_int128_cnt)
-  {
-    // the "default" for complex is double
-    type=double_type();
   }
   else if(char_cnt)
   {
@@ -621,7 +615,16 @@ void ansi_c_convert_typet::write(typet &type)
     }
     else if(long_cnt==0)
     {
-      if(is_signed)
+      if(complex_cnt && !signed_cnt && !unsigned_cnt && !int_cnt)
+      {
+        // No type specifier other than _Complex: GCC and Clang take plain
+        // _Complex to mean _Complex double (which ISO C does not permit, C23
+        // 6.7.3.1p2). Any other type specifier determines the real type as
+        // it does without _Complex, which for integer types is a GNU
+        // extension.
+        type = double_type();
+      }
+      else if(is_signed)
         type=signed_int_type();
       else
         type=unsigned_int_type();

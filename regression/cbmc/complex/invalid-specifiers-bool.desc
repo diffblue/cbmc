@@ -1,0 +1,12 @@
+CORE
+invalid-specifiers.c
+-DBOOL
+^file .*invalid-specifiers.c line \d+: illegal type modifier for C boolean type$
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+GCC and Clang reject _Complex _Bool, which was accepted as a complex type
+with real type _Bool.

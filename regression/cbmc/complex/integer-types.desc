@@ -1,0 +1,14 @@
+CORE no-new-smt
+integer-types.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+GCC and Clang support complex integer types as an extension: the type
+specifiers other than _Complex determine the real type, so _Complex int and
+long _Complex are complex integer types, and _Complex alone means
+_Complex double. The real type of _Complex int, _Complex long and
+_Complex long long, in any order of the specifiers, was double.

@@ -1,0 +1,13 @@
+CORE no-new-smt
+integer-arithmetic.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Arithmetic on and conversions of _Complex int with nondeterministic parts:
+division is integer division, as with GCC and Clang. The parts were doubles.
+The incremental SMT back end does not support the struct types that complex
+numbers are lowered to.
