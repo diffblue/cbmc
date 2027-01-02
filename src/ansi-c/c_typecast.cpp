@@ -578,12 +578,15 @@ void c_typecastt::implicit_typecast_followed(
 
   if(dest_type.id()==ID_pointer)
   {
-    // special case: 0 == NULL
-
+    // special case: 0 == NULL, for an integer that is 0. An expression with
+    // side effects (a call, an assignment, ...) is not a null pointer
+    // constant, even when its value simplifies to 0 (as `f() - f()` does),
+    // and replacing it by a null pointer would drop its side effects; it is
+    // converted like any other integer below.
     if(
-      simplify_expr(expr, ns) == 0 &&
       (src_type.id() == ID_unsignedbv || src_type.id() == ID_signedbv ||
-       src_type.id() == ID_natural || src_type.id() == ID_integer))
+       src_type.id() == ID_natural || src_type.id() == ID_integer) &&
+      !has_subexpr(expr, ID_side_effect) && simplify_expr(expr, ns) == 0)
     {
       expr = null_pointer_exprt{to_pointer_type(orig_dest_type)};
       return; // ok
