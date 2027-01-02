@@ -23,6 +23,7 @@
 #include <solvers/smt2_incremental/theories/smt_array_theory.h>
 #include <solvers/smt2_incremental/theories/smt_bit_vector_theory.h>
 #include <solvers/smt2_incremental/theories/smt_core_theory.h>
+#include <testing-utils/analysis_exception.h>
 #include <testing-utils/invariant.h>
 #include <testing-utils/use_catch.h>
 
@@ -40,36 +41,6 @@
 #include <optional>
 #include <string>
 #include <unordered_set>
-
-class analysis_execption_with_messaget
-  : public Catch::MatcherBase<analysis_exceptiont>
-{
-public:
-  explicit analysis_execption_with_messaget(std::string message);
-  bool match(const analysis_exceptiont &exception) const override;
-  std::string describe() const override;
-
-private:
-  std::string expected;
-};
-
-analysis_execption_with_messaget::analysis_execption_with_messaget(
-  std::string message)
-  : expected{std::move(message)}
-{
-}
-
-bool analysis_execption_with_messaget::match(
-  const analysis_exceptiont &exception) const
-{
-  return expected == exception.what();
-}
-
-std::string analysis_execption_with_messaget::describe() const
-{
-  return std::string{"analysis_exceptiont with `.what' containing - \""} +
-         expected + "\"";
-}
 
 class smt_mock_solver_processt : public smt_base_solver_processt
 {
@@ -417,8 +388,8 @@ TEST_CASE(
     REQUIRE_THROWS_MATCHES(
       test.procedure(),
       analysis_exceptiont,
-      analysis_execption_with_messaget{
-        "Unexpected kind of response from SMT solver."});
+      analysis_exception_containing(
+        "Unexpected kind of response from SMT solver."));
   }
 }
 
@@ -435,8 +406,8 @@ TEST_CASE(
     REQUIRE_THROWS_MATCHES(
       test.procedure(),
       analysis_exceptiont,
-      analysis_execption_with_messaget{
-        "Unexpected kind of response from SMT solver."});
+      analysis_exception_containing(
+        "Unexpected kind of response from SMT solver."));
   }
   SECTION("error message response")
   {
@@ -444,8 +415,8 @@ TEST_CASE(
     REQUIRE_THROWS_MATCHES(
       test.procedure(),
       analysis_exceptiont,
-      analysis_execption_with_messaget{
-        "SMT solver returned an error message - foobar"});
+      analysis_exception_containing(
+        "SMT solver returned an error message - foobar"));
   }
   SECTION("unsupported response")
   {
@@ -453,8 +424,8 @@ TEST_CASE(
     REQUIRE_THROWS_MATCHES(
       test.procedure(),
       analysis_exceptiont,
-      analysis_execption_with_messaget{
-        "SMT solver does not support given command."});
+      analysis_exception_containing(
+        "SMT solver does not support given command."));
   }
 }
 
@@ -559,9 +530,9 @@ TEST_CASE(
       REQUIRE_THROWS_MATCHES(
         test.procedure.get(foo.symbol_expr()),
         analysis_exceptiont,
-        analysis_execption_with_messaget{
+        analysis_exception_containing(
           "Expected get-value response from solver, but received - " +
-          unexpected.pretty()});
+          unexpected.pretty()));
       REQUIRE(
         test.sent_commands ==
         std::vector<smt_commandt>{smt_get_value_commandt{foo_term}});
@@ -575,10 +546,10 @@ TEST_CASE(
       REQUIRE_THROWS_MATCHES(
         test.procedure.get(foo.symbol_expr()),
         analysis_exceptiont,
-        analysis_execption_with_messaget{
+        analysis_exception_containing(
           "Expected single valuation pair in get-value response from solver, "
           "but received multiple pairs - " +
-          unexpected.pretty()});
+          unexpected.pretty()));
       REQUIRE(
         test.sent_commands ==
         std::vector<smt_commandt>{smt_get_value_commandt{foo_term}});

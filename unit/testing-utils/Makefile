@@ -1,4 +1,5 @@
 SRC = \
+  analysis_exception.cpp \
   call_graph_test_utils.cpp \
   empty_namespace.cpp \
   free_form_cmdline.cpp \
