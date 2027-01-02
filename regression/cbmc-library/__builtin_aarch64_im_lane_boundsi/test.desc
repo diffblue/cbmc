@@ -1,0 +1,16 @@
+CORE
+main.i
+--arch arm64 --os linux
+^\[main\.precondition_instance\.1\] line 8 lane index in range: SUCCESS$
+^\[main\.precondition_instance\.2\] line 9 lane index in range: FAILURE$
+^\[main\.precondition_instance\.3\] line 10 lane index in range: FAILURE$
+^\[main\.precondition_instance\.4\] line 14 lane index in range: SUCCESS$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+no body for callee
+^warning: ignoring
+--
+GCC rejects a lane that is not a constant in range at compile time; the model
+checks the range.

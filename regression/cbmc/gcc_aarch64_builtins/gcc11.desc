@@ -1,0 +1,17 @@
+CORE broken-cprover-smt-backend
+gcc11.i
+--arch arm64 --os linux
+^\[main.assertion.1\] line \d+ reachable: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+--
+is not declared
+^CONVERSION ERROR$
+--
+GCC 11 has no #pragma GCC aarch64 "arm_neon.h", and its structure load
+builtins use opaque types.
+broken-cprover-smt-backend: the NEON tuple types are structs with an array of
+vectors, for which the SMT2 back-end produced ill-typed SMT-LIB when
+flattening the struct (concat of arrays), and CPROVER's SMT2 solver then fails
+on let-bound variables in array values. Both are fixed separately; remove the
+tag once those fixes are merged.
