@@ -135,7 +135,7 @@ private:
     iterator_templatet(UnderlyingIterator it, const map_typet &underlying_map)
       : underlying_iterator(it), underlying_map(underlying_map)
     {
-      it = skip_unset_values(it);
+      underlying_iterator = skip_unset_values(underlying_iterator);
     }
 
     /// Convert iterator to const_iterator
@@ -147,16 +147,16 @@ private:
       return {underlying_iterator, underlying_map};
     }
 
-    self_typet operator++()
+    self_typet &operator++()
+    {
+      underlying_iterator = advance(underlying_iterator);
+      return *this;
+    }
+    self_typet operator++(int)
     {
       self_typet i = *this;
       underlying_iterator = advance(underlying_iterator);
       return i;
-    }
-    self_typet operator++(int junk)
-    {
-      underlying_iterator = advance(underlying_iterator);
-      return *this;
     }
     reference operator*() const
     {
@@ -294,18 +294,20 @@ public:
   std::pair<iterator, bool> insert(const std::pair<const K, V> &pair)
   {
     auto index = key_to_index(pair.first);
-    auto signed_index =
-      static_cast<typename backing_storet::iterator::difference_type>(index);
-    iterator it{std::next(map.begin(), signed_index), *this};
-
-    if(index_is_set(index))
-      return {it, false};
-    else
+    const bool inserted = !index_is_set(index);
+    if(inserted)
     {
       mark_index_set(index);
       map.at(index).second = pair.second;
-      return {it, true};
     }
+
+    // Construct the iterator only once the index is set: the constructor
+    // skips unset entries, which for a fresh key would otherwise scan to the
+    // next set entry, i.e., to the end when keys are inserted in ascending
+    // order.
+    auto signed_index =
+      static_cast<typename backing_storet::iterator::difference_type>(index);
+    return {iterator{std::next(map.begin(), signed_index), *this}, inserted};
   }
 
   std::size_t count(const K &key) const
