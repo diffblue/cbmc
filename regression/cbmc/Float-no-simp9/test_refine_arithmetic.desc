@@ -1,0 +1,12 @@
+CORE broken-cprover-smt-backend thorough-paths no-new-smt
+main.c
+--floatbv --no-simplify --refine-arithmetic
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+--refine-arithmetic: without simplification the rounding mode's value in the
+model need not be a constant expression; this used to fail an invariant in
+to_constant_expr.

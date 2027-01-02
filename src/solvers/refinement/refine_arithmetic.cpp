@@ -14,6 +14,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/expr_util.h>
 #include <util/floatbv_expr.h>
 #include <util/ieee_float.h>
+#include <util/simplify_expr.h>
 
 #include <solvers/floatbv/float_utils.h>
 #include <solvers/prop/literal_expr.h>
@@ -171,13 +172,29 @@ void bv_refinementt::check_SAT(approximationt &a)
     if(a.over_state==MAX_STATE)
       return;
 
-    // get actual rounding mode
-    constant_exprt rounding_mode_expr =
-      to_constant_expr(get(float_op.rounding_mode()));
+    // Get the rounding mode of the model. Without simplification, get() may
+    // return an expression rather than a constant: then the rounding mode is
+    // treated as unknown, which leads to the exact circuit below.
+    const exprt rounding_mode_expr =
+      simplify_expr(get(float_op.rounding_mode()), ns);
+    const auto rounding_mode_value =
+      rounding_mode_expr.is_constant()
+        ? numeric_cast<mp_integer>(to_constant_expr(rounding_mode_expr))
+        : std::optional<mp_integer>{};
     const std::size_t rounding_mode_int =
-      numeric_cast_v<std::size_t>(rounding_mode_expr);
-    ieee_floatt::rounding_modet rounding_mode =
-      (ieee_floatt::rounding_modet)rounding_mode_int;
+      rounding_mode_value.has_value() && *rounding_mode_value >= 0 &&
+          *rounding_mode_value <= ieee_floatt::ROUND_TO_AWAY
+        ? numeric_cast_v<std::size_t>(*rounding_mode_value)
+        : ieee_floatt::ROUND_TO_AWAY + 1;
+
+    // The rounding mode is an arbitrary integer, which may be outside the
+    // range of valid rounding modes in the current model. Such a model can
+    // only be ruled out using the exact circuit.
+    const bool valid_rounding_mode =
+      rounding_mode_int <= ieee_floatt::ROUND_TO_AWAY;
+    const ieee_floatt::rounding_modet rounding_mode =
+      valid_rounding_mode ? (ieee_floatt::rounding_modet)rounding_mode_int
+                          : ieee_floatt::ROUND_TO_EVEN;
 
     ieee_float_spect spec(to_floatbv_type(type));
     ieee_floatt o0(spec, rounding_mode), o1(spec, rounding_mode);
@@ -187,19 +204,22 @@ void bv_refinementt::check_SAT(approximationt &a)
 
     ieee_floatt result = o0;
 
-    if(a.expr.id()==ID_floatbv_plus)
-      result+=o1;
-    else if(a.expr.id()==ID_floatbv_minus)
-      result-=o1;
-    else if(a.expr.id()==ID_floatbv_mult)
-      result*=o1;
-    else if(a.expr.id()==ID_floatbv_div)
-      result/=o1;
-    else
-      UNREACHABLE;
+    if(valid_rounding_mode)
+    {
+      if(a.expr.id() == ID_floatbv_plus)
+        result += o1;
+      else if(a.expr.id() == ID_floatbv_minus)
+        result -= o1;
+      else if(a.expr.id() == ID_floatbv_mult)
+        result *= o1;
+      else if(a.expr.id() == ID_floatbv_div)
+        result /= o1;
+      else
+        UNREACHABLE;
 
-    if(result.pack()==a.result_value) // ok
-      return;
+      if(result.pack() == a.result_value) // ok
+        return;
+    }
 
 #ifdef DEBUG
     ieee_floatt rr(spec);
@@ -219,12 +239,14 @@ void bv_refinementt::check_SAT(approximationt &a)
                 << messaget::eom;
 #endif
 
-    if(a.over_state<config_.max_node_refinement)
+    if(valid_rounding_mode && a.over_state < config_.max_node_refinement)
     {
-      bvt r;
       float_utilst float_utils(prop);
       float_utils.spec=spec;
-      float_utils.rounding_mode_bits.set(rounding_mode);
+
+      // the point lemma only holds for this particular rounding mode
+      literalt rounding_mode_equal = bv_utils.equal(
+        a.op2_bv, bv_utils.build_constant(rounding_mode_int, a.op2_bv.size()));
 
       literalt op0_equal=
         bv_utils.equal(a.op0_bv, float_utils.build_constant(o0));
@@ -238,8 +260,8 @@ void bv_refinementt::check_SAT(approximationt &a)
       literalt op0_and_op1_equal=
         prop.land(op0_equal, op1_equal);
 
-      prop.l_set_to_true(
-        prop.limplies(op0_and_op1_equal, result_equal));
+      prop.l_set_to_true(prop.limplies(
+        prop.land(rounding_mode_equal, op0_and_op1_equal), result_equal));
     }
     else
     {
@@ -251,7 +273,9 @@ void bv_refinementt::check_SAT(approximationt &a)
       bvt r;
       float_utilst float_utils(prop);
       float_utils.spec=spec;
-      float_utils.rounding_mode_bits.set(rounding_mode);
+
+      // use the rounding mode operand, not the rounding mode of this model
+      float_utils.set_rounding_mode(a.op2_bv);
 
       bvt op0=a.op0_bv, op1=a.op1_bv, res=a.result_bv;
 
