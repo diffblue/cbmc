@@ -1,0 +1,13 @@
+CORE gcc-only no-new-smt broken-z3-smt-backend broken-cprover-smt-backend
+uf-always-three-dimensional.c
+--arrays-uf-always --external-sat-solver ./z3-wrapper.sh
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+As uf-always-three-dimensional.desc, with Z3 as an external SAT solver.
+--external-sat-solver ignored --arrays-uf-always and flattened the array of
+70 * 70 * 70 integers, which ran out of memory with a limit of 8 GiB. The test
+is marked "gcc-only" as resolving ./ won't work with Windows.

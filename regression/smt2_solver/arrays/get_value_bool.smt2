@@ -1,0 +1,10 @@
+; An array of Booleans that is updated at a symbolic index.
+(set-logic QF_ABV)
+(declare-fun i () (_ BitVec 8))
+(declare-fun a () (Array (_ BitVec 8) Bool))
+(define-fun b () (Array (_ BitVec 8) Bool) (store a i true))
+(assert (not (select a #x01)))
+(assert (= i #x02))
+(check-sat)
+(get-value (a))
+(get-value (b))

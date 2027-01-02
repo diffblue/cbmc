@@ -129,11 +129,18 @@ void bv_refinementt::freeze_lazy_constraints()
 
   for(const auto &constraint : lazy_array_constraints)
   {
-    // Freeze all symbols in the constraint
+    // Freeze all symbols in the constraint. Skip those that the array
+    // decision procedure handles: their bits are not part of the formula, and
+    // converting them would add as many variables as the flattened array has
+    // bits.
     for(const auto &symbol : find_symbols(constraint.lazy))
     {
-      if(!bv_width.get_width_opt(symbol.type()).has_value())
+      if(
+        !bv_width.get_width_opt(symbol.type()).has_value() ||
+        is_unbounded_array(symbol.type()))
+      {
         continue;
+      }
       const bvt bv=convert_bv(symbol);
       for(const auto &literal : bv)
         if(!literal.is_constant())

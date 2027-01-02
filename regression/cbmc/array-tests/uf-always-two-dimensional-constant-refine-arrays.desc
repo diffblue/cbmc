@@ -1,0 +1,15 @@
+CORE
+uf-always-two-dimensional-constant.c
+--arrays-uf-always --refine-arrays
+^\[main\.assertion\.1\] line \d+ a\[i\]\[0\] is 1: SUCCESS$
+^\[main\.assertion\.2\] line \d+ a\[i\]\[j\] is 1: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+As uf-always-two-dimensional-constant.desc, with --refine-arrays, which adds
+the constraints of array constants lazily. The constraint of the array
+constant at index i is an equality of arrays, whose element-wise constraints
+must be added as for the default back end.

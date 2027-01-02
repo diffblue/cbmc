@@ -1,0 +1,16 @@
+CORE
+multi-dimensional-vla-inner.c
+--refine-arrays
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+As multi-dimensional-vla-inner.desc, with --refine-arrays, which adds the
+Ackermann constraints of the array decision procedure lazily. The Ackermann
+constraint i = j1 => a[i] = a[j1] is an equality of arrays, whose element-wise
+constraints must be added as for the default back end. They were missing, as
+converting the lazy constraint, which records that equality, happened only
+after the array constraints had been added, and the refinement loop accepted a
+spurious counterexample.

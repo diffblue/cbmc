@@ -1,0 +1,19 @@
+CORE gcc-only no-new-smt broken-z3-smt-backend broken-cprover-smt-backend
+uf-always-three-dimensional-violated.c
+--arrays-uf-always --external-sat-solver ./z3-wrapper.sh --trace
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 10 assertion a\[i\]\[j\]\[k\] == 5: FAILURE$
+^  i=1u \(
+^  j=2u \(
+^  k=3u \(
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+The assertion fails if and only if (i, j, k) is (1, 2, 3). With Z3 as an
+external SAT solver and the array decision procedure, the trace takes the
+values of i, j and k from the model that Z3 returns. --external-sat-solver
+ignored --arrays-uf-always and flattened the array of 70 * 70 * 70 integers,
+which ran out of memory with a limit of 8 GiB. The test is marked "gcc-only"
+as resolving ./ won't work with Windows.

@@ -1,0 +1,16 @@
+CORE
+nested_select_equal_index.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^unsat$
+--
+^sat$
+^\(error
+--
+b is an array of arrays. For the indices i and #x00 of b, the array decision
+procedure adds the Ackermann constraint
+(= i #x00) => (= (select b i) (select b #x00)), an equality of arrays, which
+must in turn be constrained element-wise. cbmc --cprover-smt2 emits this shape
+when it reads a two-dimensional array at a symbolic index, see
+regression/cbmc/multi_dimensional_array_symbolic_index_cprover_smt2.

@@ -1,0 +1,17 @@
+CORE
+refine-arrays-vla-inner.c
+--refine-arrays
+^\[main\.assertion\.1\] line \d+ written element is read back: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+A companion of multi-dimensional-vla-inner-refine-arrays.desc with an
+assertion that must fail: with the Ackermann constraints of a nested array
+added lazily, the refinement loop must still report a genuine counterexample,
+and prove the first assertion in a further solver call. The default back end
+reports the same results.
