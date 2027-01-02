@@ -12,6 +12,7 @@ Author: Daniel Kroening, dkr@amazon.com
 #ifndef CPROVER_CPROVER_SOLVER_H
 #define CPROVER_CPROVER_SOLVER_H
 
+#include <string>
 #include <vector>
 
 class exprt;
@@ -30,6 +31,8 @@ public:
   bool trace;
   bool verbose;
   std::size_t loop_limit;
+  /// The external SMT2 solver to use, or empty for the built-in SAT backend.
+  std::string smt2_solver_binary;
 };
 
 solver_resultt

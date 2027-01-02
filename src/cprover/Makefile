@@ -4,6 +4,7 @@ SRC = address_taken.cpp \
       c_safety_checks.cpp \
       cprover_main.cpp \
       cprover_parse_options.cpp \
+      cprover_smt2_dec.cpp \
       counterexample_found.cpp \
       endianness_map_wide.cpp \
       equality_propagation.cpp \
@@ -24,6 +25,7 @@ SRC = address_taken.cpp \
       simplify_state_expr.cpp \
       state.cpp \
       state_encoding.cpp \
+      state_encoding_solver_factory.cpp \
       state_encoding_targets.cpp \
       solver.cpp \
       solver_progress.cpp \

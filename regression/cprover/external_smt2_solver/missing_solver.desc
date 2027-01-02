@@ -1,0 +1,14 @@
+CORE broken-z3-smt-backend
+scalar.c
+--external-smt2-solver /nonexistent/smt2-solver --solve --inline --no-safety
+^EXIT=6$
+^SIGNAL=0$
+^error: external SMT2 solver '/nonexistent/smt2-solver' failed or returned "unknown"$
+--
+^\[main\.assertion\.\d+\] line \d+ .*: (SUCCESS|REFUTED)$
+terminate called
+--
+A solver binary that cannot be run is an error (exit code 6) rather than a
+crash. Tagged broken-z3-smt-backend because the z3 profile passes its own
+--external-smt2-solver first, which takes precedence; the test does not need
+z3.
