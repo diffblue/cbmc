@@ -965,8 +965,13 @@ bv_pointerst::prepare_postponed_object_size(
   {
     const exprt &expr = *it;
 
-    if(expr.id() != ID_symbol && expr.id() != ID_string_constant)
+    // array constants are objects as well, e.g., wide string literals
+    if(
+      expr.id() != ID_symbol && expr.id() != ID_string_constant &&
+      expr.id() != ID_array)
+    {
       continue;
+    }
 
     const auto size_expr = size_of_expr(expr.type(), ns);
     if(!size_expr.has_value())
