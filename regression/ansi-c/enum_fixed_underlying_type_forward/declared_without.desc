@@ -1,0 +1,12 @@
+CORE
+declared_without.c
+
+^EXIT=(1|64)$
+^SIGNAL=0$
+enum declared both with and without fixed underlying type$
+^CONVERSION ERROR$
+--
+--
+A tag first declared without a fixed underlying type (a GNU C forward
+declaration of an incomplete enumerated type) cannot later get one, as with GCC
+and Clang.

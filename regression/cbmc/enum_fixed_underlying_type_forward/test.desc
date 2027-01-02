@@ -1,0 +1,12 @@
+CORE
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+warning: ignoring specification of underlying type
+--
+A forward declaration of an enumerated type with a fixed underlying type (C23)
+declares a complete type: its size, values and conversions are those of the
+underlying type before the definition.

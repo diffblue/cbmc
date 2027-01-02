@@ -1,0 +1,11 @@
+CORE
+incompatible_same_width.c
+
+^EXIT=(1|64)$
+^SIGNAL=0$
+enum underlying type 'signed long long int' is incompatible with previous declaration \('signed long int'\)$
+^CONVERSION ERROR$
+--
+--
+long and long long are different (incompatible) types, even where both are
+64 bits wide.
