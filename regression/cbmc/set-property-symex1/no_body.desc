@@ -1,0 +1,14 @@
+CORE
+no_body.c
+--property main.no-body.f
+^\[main\.no-body\.f\] line 8 no body for callee f: FAILURE$
+^\*\* 1 of 1 failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^\[main\.assertion\.1\]
+^warning: ignoring
+--
+--property selects the assertion that symbolic execution adds at the call of
+f, which has no body; main.assertion.1 is not selected.

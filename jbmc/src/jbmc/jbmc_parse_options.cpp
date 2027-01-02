@@ -43,6 +43,8 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <goto-instrument/nondet_static.h>
 #include <goto-instrument/reachability_slicer.h>
 #include <goto-symex/path_storage.h>
+#include <goto-symex/symex_assertions.h>
+#include <goto-symex/symex_config.h>
 #include <java_bytecode/convert_java_nondet.h>
 #include <java_bytecode/java_bytecode_language.h>
 #include <java_bytecode/java_multi_path_symex_checker.h>
@@ -62,6 +64,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <cstdlib> // exit()
 #include <iostream>
 #include <memory>
+#include <unordered_set>
 
 jbmc_parse_optionst::jbmc_parse_optionst(int argc, const char **argv)
   : parse_options_baset(
@@ -336,6 +339,12 @@ void jbmc_parse_optionst::get_command_line_options(optionst &options)
 
   PARSE_OPTIONS_GOTO_TRACE(cmdline, options);
 
+  // The verifiers report a selected assertion that symbolic execution may add
+  // also when it does not add it (see initialize_properties).  With
+  // symex-driven lazy loading jbmc does not apply --property at all.
+  if(cmdline.isset("property") && !cmdline.isset("symex-driven-lazy-loading"))
+    options.set_option("property", cmdline.get_values("property"));
+
   if(cmdline.isset("symex-driven-lazy-loading"))
   {
     options.set_option("symex-driven-lazy-loading", true);
@@ -505,7 +514,7 @@ int jbmc_parse_optionst::doit()
     {
       // We can only output these after goto-symex has run.
       (void)show_loaded_symbols(*goto_model_ptr);
-      (void)show_loaded_functions(*goto_model_ptr);
+      (void)show_loaded_functions(*goto_model_ptr, options);
     }
 
     return CPROVER_EXIT_SUCCESS;
@@ -644,11 +653,24 @@ int jbmc_parse_optionst::get_goto_program(
       goto_model.validate();
     }
 
-    if(show_loaded_functions(goto_model))
+    if(show_loaded_functions(goto_model, options))
       return CPROVER_EXIT_SUCCESS;
 
     if(cmdline.isset("property"))
-      ::set_properties(goto_model, cmdline.get_values("property"));
+    {
+      // The assertions that symbolic execution adds are not in the goto
+      // program; they can be selected as well (but are not removed when not
+      // selected).
+      const namespacet ns{goto_model.symbol_table};
+      std::unordered_set<irep_idt> symex_property_ids;
+      for(const auto &entry : potential_symex_assertions(
+            goto_model.goto_functions, ns, symex_configt{options}))
+      {
+        symex_property_ids.insert(entry.first);
+      }
+      ::set_properties(
+        goto_model, cmdline.get_values("property"), symex_property_ids);
+    }
   }
   else
   {
@@ -779,7 +801,8 @@ bool jbmc_parse_optionst::show_loaded_symbols(
 }
 
 bool jbmc_parse_optionst::show_loaded_functions(
-  const abstract_goto_modelt &goto_model)
+  const abstract_goto_modelt &goto_model,
+  const optionst &options)
 {
   if(cmdline.isset("show-loops"))
   {
@@ -803,7 +826,22 @@ bool jbmc_parse_optionst::show_loaded_functions(
   if(cmdline.isset("show-properties"))
   {
     namespacet ns(goto_model.get_symbol_table());
-    show_properties(ns, ui_message_handler, goto_model.get_goto_functions());
+    if(options.get_bool_option("symex-driven-lazy-loading"))
+    {
+      // only the functions that symbolic execution loaded are known, and
+      // --property is not applied
+      show_properties(ns, ui_message_handler, goto_model.get_goto_functions());
+    }
+    else
+    {
+      // also show the assertions that symbolic execution may add
+      show_properties(
+        ns,
+        ui_message_handler,
+        goto_model.get_goto_functions(),
+        as_goto_programs(potential_symex_assertions(
+          goto_model.get_goto_functions(), ns, symex_configt{options})));
+    }
     return true;
   }
 

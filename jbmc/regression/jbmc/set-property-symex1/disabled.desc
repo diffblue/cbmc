@@ -1,0 +1,13 @@
+CORE symex-driven-lazy-loading-expected-failure
+Loop
+--function Loop.f --unwind 5 --no-unwinding-assertions --property 'java::Loop.f:()V.unwind.0' -cp target/classes
+^Reason: property java::Loop\.f:\(\)V\.unwind\.0 unknown$
+^EXIT=1$
+^SIGNAL=0$
+--
+^VERIFICATION
+^warning: ignoring
+--
+Without unwinding assertions symbolic execution adds no unwinding assertion,
+so the name is rejected.  With --symex-driven-lazy-loading jbmc does not
+apply --property, so it rejects no name.

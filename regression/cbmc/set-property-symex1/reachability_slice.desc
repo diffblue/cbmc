@@ -1,0 +1,14 @@
+CORE
+main.c
+--unwind 5 --property main.unwind.0 --reachability-slice
+^\[main\.unwind\.0\] line 6 unwinding assertion loop 0: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^\[main\.assertion\.1\]
+no slicing criterion found
+^warning: ignoring
+--
+The reachability slicer slices towards the backward goto of the loop, where
+symbolic execution adds the selected unwinding assertion.

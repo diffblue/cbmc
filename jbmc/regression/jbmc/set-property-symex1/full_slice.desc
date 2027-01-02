@@ -1,0 +1,14 @@
+CORE symex-driven-lazy-loading-expected-failure
+Recursion
+--function Recursion.g --unwind 3 --property 'java::Recursion.f:(I)I.recursion' --full-slice -cp target/classes
+^\[java::Recursion\.f:\(I\)I\.recursion\] line 9 recursion unwinding assertion: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^\[java::Recursion\.g:\(\)V\.assertion\.1\]
+^warning: ignoring
+--
+The full slicer keeps the calls of f, where symbolic execution adds the
+selected recursion unwinding assertion.  The slicers cannot be used with
+--symex-driven-lazy-loading.

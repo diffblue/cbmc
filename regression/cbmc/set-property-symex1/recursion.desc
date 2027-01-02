@@ -1,0 +1,15 @@
+CORE
+recursion.c
+--unwind 3 --property f.recursion
+^\[f\.recursion\] line 7 recursion unwinding assertion: FAILURE$
+^\*\* 1 of 1 failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^\[main\.assertion\.1\]
+^warning: ignoring
+--
+--property selects the recursion unwinding assertion that symbolic execution
+adds: f calls itself five times, so the assertion fails with --unwind 3;
+main.assertion.1 is not selected.

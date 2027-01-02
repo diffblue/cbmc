@@ -1,0 +1,19 @@
+CORE
+show.c
+--show-properties
+^Property f\.recursion:$
+^  recursion unwinding assertion$
+^Property main\.unwind\.0:$
+^  file show\.c line 11 function main$
+^  unwinding assertion loop 0$
+^Property main\.no-body\.g:$
+^  no body for callee g$
+^Property main\.assertion\.1:$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+--show-properties lists the assertions that symbolic execution may add (and
+that --property accepts), after those of the goto program of the same
+function.

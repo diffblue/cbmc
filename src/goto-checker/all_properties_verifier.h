@@ -12,8 +12,8 @@ Author: Daniel Kroening, Peter Schrammel
 #ifndef CPROVER_GOTO_CHECKER_ALL_PROPERTIES_VERIFIER_H
 #define CPROVER_GOTO_CHECKER_ALL_PROPERTIES_VERIFIER_H
 
+#include "bmc_util.h"
 #include "goto_verifier.h"
-
 #include "incremental_goto_checker.h"
 #include "properties.h"
 #include "report_util.h"
@@ -30,7 +30,7 @@ public:
       goto_model(goto_model),
       incremental_goto_checker(options, ui_message_handler, goto_model)
   {
-    properties = initialize_properties(goto_model);
+    properties = initialize_properties(goto_model, options);
   }
 
   resultt operator()() override

@@ -120,13 +120,20 @@ disable the standard (default) checks applied to a C/GOTO program
 (see above for more information)
 .TP
 \fB\-\-show\-properties\fR
-show the properties, but don't run analysis
+show the properties, but don't run analysis; this includes the assertions
+that symbolic execution may add (see \fB\-\-property\fR)
 .TP
 \fB\-\-symex\-coverage\-report\fR f
 generate a Cobertura XML coverage report in f
 .TP
 \fB\-\-property\fR id
-only check one specific property
+only check one specific property.
+The identifiers of the assertions that symbolic execution adds are accepted
+too: \fIfunction\fR.unwind.\fIn\fR (unwinding assertion of loop \fIn\fR),
+\fIfunction\fR.recursion (unwinding assertion of a recursion) and
+\fIcaller\fR.no\-body.\fIcallee\fR (a call of a function without a body).
+These assertions are checked whether they are selected or not, as the results
+of the selected properties only hold within the bounds.
 .TP
 \fB\-\-trace\fR
 give a counterexample trace for failed properties

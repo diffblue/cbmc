@@ -216,7 +216,10 @@ checks that enough unwinding is done, i.e., it proves a run-time bound.
 For any lower unwinding bound, there are traces that require more loop
 iterations. Thus, CBMC will report that the unwinding assertion has
 failed. As usual, a counterexample trace that documents this can be
-obtained with the option `--property`.
+obtained with the option `--property`: the unwinding assertion of the loop
+is named `binsearch.unwind.0` (`--show-properties` lists it), and
+`--property binsearch.unwind.0 --trace` checks this assertion (and any other
+unwinding assertions) only.
 
 ## Unbounded Loops
 

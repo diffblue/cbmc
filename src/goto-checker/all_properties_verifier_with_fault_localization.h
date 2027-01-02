@@ -13,10 +13,10 @@ Author: Daniel Kroening, Peter Schrammel
 #ifndef CPROVER_GOTO_CHECKER_ALL_PROPERTIES_VERIFIER_WITH_FAULT_LOCALIZATION_H
 #define CPROVER_GOTO_CHECKER_ALL_PROPERTIES_VERIFIER_WITH_FAULT_LOCALIZATION_H
 
-#include "goto_verifier.h"
-
+#include "bmc_util.h"
 #include "fault_localization_provider.h"
 #include "goto_trace_storage.h"
+#include "goto_verifier.h"
 #include "incremental_goto_checker.h"
 #include "properties.h"
 #include "report_util.h"
@@ -36,7 +36,7 @@ public:
       incremental_goto_checker(options, ui_message_handler, goto_model),
       traces(incremental_goto_checker.get_namespace())
   {
-    properties = initialize_properties(goto_model);
+    properties = initialize_properties(goto_model, options);
   }
 
   resultt operator()() override
