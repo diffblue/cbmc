@@ -155,27 +155,29 @@ void full_slicert::add_jumps(
       // lex_succ
       goto_programt::const_targett nearest=lex_succ;
       std::size_t post_dom_size=0;
-      for(cfg_dominatorst::target_sett::const_iterator d_it =
-            j_PC_node.dominators.begin();
-          d_it != j_PC_node.dominators.end();
-          ++d_it)
-      {
-        const auto &node = cfg.get_node(*d_it);
-        if(node.node_required)
+      // Every candidate post-dominates j.PC, and the post-dominators of a
+      // node form a chain in the post-dominator tree. If a strictly
+      // post-dominates b, then pdom(b) is a strict superset of pdom(a), so the
+      // candidates' post-dominator-set sizes are pairwise distinct and the
+      // result does not depend on the (hash) iteration order.
+      j_PC_node.dominators.for_each(
+        [&](const goto_programt::const_targett &dominator)
         {
-          const irep_idt &id2 = node.function_id;
-          INVARIANT(id==id2,
-                    "goto/jump expected to be within a single function");
+          const auto &node = cfg.get_node(dominator);
+          if(!node.node_required)
+            return;
 
-          const auto &postdom_node = pd.get_node(*d_it);
+          INVARIANT(
+            id == node.function_id,
+            "goto/jump expected to be within a single function");
 
-          if(postdom_node.dominators.size() > post_dom_size)
+          const std::size_t size = pd.get_node(dominator).dominators.size();
+          if(size > post_dom_size)
           {
-            nearest=*d_it;
-            post_dom_size = postdom_node.dominators.size();
+            nearest = dominator;
+            post_dom_size = size;
           }
-        }
-      }
+        });
       if(nearest!=lex_succ)
       {
         add_to_queue(queue, *it, nearest);

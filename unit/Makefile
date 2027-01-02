@@ -8,6 +8,7 @@ SRC = unit_tests.cpp \
 SRC += analyses/ai/ai.cpp \
        analyses/ai/ai_simplify_lhs.cpp \
        analyses/call_graph.cpp \
+       analyses/cfg_dominators.cpp \
        analyses/constant_propagator.cpp \
        analyses/dependence_graph.cpp \
        analyses/disconnect_unreachable_nodes_in_graph.cpp \
