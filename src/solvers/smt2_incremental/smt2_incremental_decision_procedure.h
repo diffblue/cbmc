@@ -82,12 +82,23 @@ protected:
   void initialize_array_elements(
     const array_exprt &array,
     const smt_identifier_termt &array_identifier);
-  /// \brief Generate and send to the SMT solver clauses asserting that each
-  /// array element is as specified by \p array.
-  /// \note This function uses a forall SMT2 term. Using it in combination with
-  /// arrays, bit vectors and uninterpreted functions requires the `ALL` SMT
-  /// logic that is not in the SMT 2.6 standard, but that it has been tested
-  /// working on Z3 and CVC5.
+  /// \brief Generate and send to the SMT solver a clause asserting that each
+  ///   array element is the fill value of \p array.
+  /// \details
+  ///   If the fill value is a literal, this defines the array using the
+  ///   constant-array form `((as const (Array I E)) v)`. This is
+  ///   quantifier-free, and avoids the `unknown` results that cvc5 gives for
+  ///   the quantified form in combination with arrays and bit vectors. cvc5
+  ///   requires the `--arrays-exp` option for constant arrays, and rejects
+  ///   constant arrays whose value is not a literal. Any other fill value is
+  ///   therefore encoded as
+  ///   `(forall ((i I)) (= (select array i) v))`, which requires the `ALL`
+  ///   logic.
+  ///   The non-incremental SMT2 back-end does not use constant arrays with Z3,
+  ///   because of https://github.com/Z3Prover/z3/issues/9550. That problem has
+  ///   only been reproduced with small index sorts, whereas C arrays have
+  ///   64-bit indices; and this back-end does not know which solver it talks
+  ///   to.
   void initialize_array_elements(
     const array_of_exprt &array,
     const smt_identifier_termt &array_identifier);

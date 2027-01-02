@@ -161,6 +161,28 @@ TEMPLATE_TEST_CASE(
   }
 }
 
+TEST_CASE("smt_const_array_termt", "[core][smt2_incremental]")
+{
+  const smt_array_sortt sort{smt_bit_vector_sortt{8}, smt_bit_vector_sortt{16}};
+  SECTION("Getters")
+  {
+    const smt_bit_vector_constant_termt value{42, 16};
+    const smt_const_array_termt const_array{sort, value};
+    CHECK(const_array.get_sort() == sort);
+    CHECK(const_array.value() == value);
+  }
+  SECTION("Constructor validation")
+  {
+    cbmc_invariants_should_throwt invariants_throw;
+    REQUIRE_THROWS_MATCHES(
+      smt_const_array_termt(sort, smt_bit_vector_constant_termt{42, 8}),
+      invariant_failedt,
+      invariant_failure_containing(
+        "The value of a constant array must have the element sort of the "
+        "array."));
+  }
+}
+
 template <typename expected_termt>
 class term_visit_type_checkert final : public smt_term_const_downcast_visitort
 {
@@ -239,6 +261,18 @@ public:
       unexpected_term_visited = true;
     }
   }
+
+  void visit(const smt_const_array_termt &) override
+  {
+    if(std::is_same<expected_termt, smt_const_array_termt>::value)
+    {
+      expected_term_visited = true;
+    }
+    else
+    {
+      unexpected_term_visited = true;
+    }
+  }
 };
 
 template <typename term_typet>
@@ -284,6 +318,14 @@ smt_exists_termt make_test_term<smt_exists_termt>()
     {identifier}, smt_core_theoryt::equal(identifier, identifier)};
 }
 
+template <>
+smt_const_array_termt make_test_term<smt_const_array_termt>()
+{
+  return smt_const_array_termt{
+    smt_array_sortt{smt_bit_vector_sortt{8}, smt_bit_vector_sortt{8}},
+    smt_bit_vector_constant_termt{0, 8}};
+}
+
 TEMPLATE_TEST_CASE(
   "smt_termt::accept(visitor)",
   "[core][smt2_incremental]",
@@ -292,7 +334,8 @@ TEMPLATE_TEST_CASE(
   smt_bit_vector_constant_termt,
   smt_function_application_termt,
   smt_forall_termt,
-  smt_exists_termt)
+  smt_exists_termt,
+  smt_const_array_termt)
 {
   term_visit_type_checkert<TestType> checker;
   make_test_term<TestType>().accept(checker);
