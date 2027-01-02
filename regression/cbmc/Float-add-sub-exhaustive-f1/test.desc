@@ -1,0 +1,14 @@
+CORE no-new-smt thorough-z3-smt-backend
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The incremental SMT back end does not yet convert the casts of _Bool to int
+in the sign checks (issue #8069), and does not finish within 5 minutes
+without them. Z3 takes about a minute to several minutes, depending on the
+host, which is why test_smt.desc, which covers float_bvt (the bit-vector
+encoding of the SMT back ends), is THOROUGH.

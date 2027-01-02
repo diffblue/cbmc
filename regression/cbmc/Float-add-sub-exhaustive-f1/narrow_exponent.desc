@@ -1,0 +1,14 @@
+CORE no-new-smt thorough-z3-smt-backend
+narrow_exponent.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+This tests float_utilst (the SAT back end): float_bvt already returned a
+distance narrower than the limit unchanged. Z3 does not solve this within
+15 minutes. The incremental SMT back end does not yet convert the casts of
+_Bool to int in the sign checks (issue #8069), and does not finish within
+5 minutes without them.
