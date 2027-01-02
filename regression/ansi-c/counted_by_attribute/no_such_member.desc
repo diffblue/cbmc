@@ -1,0 +1,9 @@
+CORE gcc-only
+invalid.c
+-DNO_SUCH_MEMBER
+^EXIT=(1|64)$
+^SIGNAL=0$
+argument 'm' to the 'counted_by' attribute is not a member of the same structure as 'arr'
+^CONVERSION ERROR$
+--
+^warning: ignoring

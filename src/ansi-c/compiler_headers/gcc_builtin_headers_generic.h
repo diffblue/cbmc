@@ -36,6 +36,7 @@ _Bool __atomic_is_lock_free(__CPROVER_size_t, void *);
 // other
 int __builtin_choose_expr(_Bool, ...);
 int __builtin_classify_type();
+void *__builtin_counted_by_ref();
 int __builtin_constant_p(int);
 void __builtin_trap(void);
 void __builtin_unreachable(void);

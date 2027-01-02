@@ -178,6 +178,7 @@ int yyansi_cerror(const std::string &error);
 %token TOK_GCC_ATTRIBUTE_DESTRUCTOR "destructor"
 %token TOK_GCC_ATTRIBUTE_FALLTHROUGH "fallthrough"
 %token TOK_GCC_ATTRIBUTE_USED "used"
+%token TOK_GCC_ATTRIBUTE_COUNTED_BY "counted_by"
 %token TOK_GCC_LABEL   "__label__"
 %token TOK_MSC_ASM     "__asm"
 %token TOK_MSC_BASED   "__based"
@@ -1726,6 +1727,13 @@ gcc_type_attribute:
         { $$=$1; set($$, ID_destructor); }
         | TOK_GCC_ATTRIBUTE_USED
         { $$=$1; set($$, ID_used); }
+        | TOK_GCC_ATTRIBUTE_COUNTED_BY '(' identifier_or_typedef_name ')'
+        {
+          $$=$1;
+          set($$, ID_counted_by);
+          parser_stack($$).set(
+            ID_identifier, parser_stack($3).get(ID_C_base_name));
+        }
         ;
 
 gcc_attribute:

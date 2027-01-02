@@ -1,0 +1,9 @@
+CORE gcc-only
+invalid.c
+-DNOT_INTEGER
+^EXIT=(1|64)$
+^SIGNAL=0$
+argument 'f' to the 'counted_by' attribute does not have integer type
+^CONVERSION ERROR$
+--
+^warning: ignoring

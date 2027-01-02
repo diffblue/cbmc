@@ -1,0 +1,9 @@
+CORE gcc-only
+invalid.c
+-DNOT_FLEXIBLE
+^EXIT=(1|64)$
+^SIGNAL=0$
+'counted_by' attribute is not allowed for member 'fixed', which is neither a flexible array member nor a pointer
+^CONVERSION ERROR$
+--
+^warning: ignoring
