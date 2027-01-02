@@ -1,0 +1,15 @@
+CORE
+bit_cast.c
+--dump-c
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+=byte_extract
+^\s*return byte_extract
+irep
+--
+chain.sh compiles the output of dump-c again and verifies it: a
+__builtin_bit_cast between a vector and an integer of the same size must be
+printed as a cast.

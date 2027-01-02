@@ -1,0 +1,11 @@
+CORE gcc-only
+rejected.c
+-D TO_FLOAT
+^file rejected.c line \d+ function main: type cast from vector to 'float' not permitted$
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^Invariant check failed
+--
+GCC and Clang reject a cast between a vector and a floating-point type.

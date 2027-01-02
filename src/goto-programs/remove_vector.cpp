@@ -14,6 +14,7 @@ Date:   September 2014
 #include "remove_vector.h"
 
 #include <util/arith_tools.h>
+#include <util/bitvector_types.h>
 #include <util/std_expr.h>
 
 #include <ansi-c/c_expr.h>
@@ -103,6 +104,40 @@ static void remove_vector(exprt &expr)
   if(expr.id() == ID_shuffle_vector)
   {
     exprt result = to_shuffle_vector_expr(expr).lower();
+    remove_vector(result);
+    expr.swap(result);
+    return;
+  }
+
+  if(
+    expr.id() == ID_typecast &&
+    to_typecast_expr(expr).op().type().id() == ID_vector &&
+    expr.type().id() != ID_vector && expr.type().id() != ID_empty)
+  {
+    // The C front-end turns a cast between a vector and an integer of the
+    // same size into a bit cast (c_typecheck_baset::typecheck_expr_typecast),
+    // and __builtin_convertvector only converts to vector types, so that a
+    // typecast from a vector has a vector type or discards the vector, as
+    // `(void)v` does. Goto binaries that earlier versions of goto-cc built
+    // still contain typecasts from a vector to an integer of the same size,
+    // which the C front-end accepted as GCC does: give them the meaning that
+    // GCC gives the cast. No other typecast from a vector to a scalar has a
+    // meaning.
+    const typecast_exprt &typecast = to_typecast_expr(expr);
+    const vector_typet &vector_type = to_vector_type(typecast.op().type());
+    const auto element_type =
+      type_try_dynamic_cast<bitvector_typet>(vector_type.element_type());
+    DATA_INVARIANT_WITH_DIAGNOSTICS(
+      can_cast_type<integer_bitvector_typet>(typecast.type()) &&
+        element_type != nullptr &&
+        numeric_cast_v<mp_integer>(vector_type.size()) *
+            element_type->get_width() ==
+          to_integer_bitvector_type(typecast.type()).get_width(),
+      "a typecast from a vector to a scalar has an integer type of the same "
+      "size",
+      irep_pretty_diagnosticst{expr});
+    exprt result = bit_cast_exprt{typecast.op(), typecast.type()}.lower();
+    result.add_source_location() = expr.source_location();
     remove_vector(result);
     expr.swap(result);
     return;

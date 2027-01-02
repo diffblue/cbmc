@@ -1,0 +1,12 @@
+CORE gcc-only
+convertvector.c
+-D TO_SCALAR
+^file convertvector.c line \d+ function main: '__builtin_convertvector' second argument must be an integer or floating vector type$
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^Invariant check failed
+--
+GCC and Clang reject a __builtin_convertvector to a type that is not a vector
+type.

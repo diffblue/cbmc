@@ -1,0 +1,11 @@
+CORE
+convertvector.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+__builtin_convertvector converts each element of a vector to the element type
+of a vector type with the same number of elements.

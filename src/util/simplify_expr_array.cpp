@@ -107,6 +107,20 @@ simplify_exprt::simplify_index(const index_exprt &expr)
     }
   }
   else if(
+    array.id() == ID_compound_literal && array.operands().size() == 1 &&
+    (to_unary_expr(array).op().id() == ID_array ||
+     to_unary_expr(array).op().id() == ID_vector))
+  {
+    // A compound literal (C11 6.5.2.5) is an object initialized with its
+    // operand, so that reading one of its elements yields the element's
+    // initializer, as goto conversion's replacing the compound literal by its
+    // operand also does.
+    auto result = simplify_index(
+      index_exprt{to_unary_expr(array).op(), index, expr.type()});
+    if(result.has_changed())
+      return result;
+  }
+  else if(
     array.is_constant() || array.id() == ID_array || array.id() == ID_vector)
   {
     const auto i = numeric_cast<mp_integer>(index);

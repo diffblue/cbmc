@@ -1,0 +1,16 @@
+KNOWNBUG gcc-only
+rejected.c
+-D TO_LONGER_VECTOR
+^file rejected.c line \d+ function main: cannot convert a value of type '.*' to vector type '.*' which has different size$
+^CONVERSION ERROR$
+^EXIT=6$
+^SIGNAL=0$
+--
+^Invariant check failed
+--
+GCC and Clang reject a cast between vector types of different sizes.
+CBMC accepts such casts because the intrinsics headers of GCC 13 and Clang 18
+cast the results of built-in functions that CBMC does not declare (and then
+gives the return type int) or declares with a wrong return type to vector
+types: __builtin_ia32_vfmsubpd, __builtin_ia32_cvtne2ps2bf16_v8bf,
+__builtin_elementwise_min, __builtin_ia32_cvtneps2bf16_512_mask and others.

@@ -1360,6 +1360,37 @@ std::string expr2ct::convert_array_of(
   return "ARRAY_OF(" + convert(to_unary_expr(src).op()) + ')';
 }
 
+/// \return true iff \p src is a byte extract at offset zero, in the
+///   configured byte order, between a vector type and a vector or integer
+///   type of the same size. The C front-end turns a cast between such types,
+///   which GCC's vector extension defines to reinterpret the bits, into such
+///   a byte extract, so that printing it as a cast reads back as the same
+///   expression, and the cast is what GCC and Clang accept.
+static bool
+is_vector_bit_cast(const byte_extract_exprt &src, const namespacet &ns)
+{
+  const typet &from = src.op().type();
+  const typet &to = src.type();
+  if(from.id() != ID_vector && to.id() != ID_vector)
+    return false;
+  if(
+    (from.id() != ID_vector && !can_cast_type<integer_bitvector_typet>(from)) ||
+    (to.id() != ID_vector && !can_cast_type<integer_bitvector_typet>(to)))
+  {
+    return false;
+  }
+  using endiannesst = configt::ansi_ct::endiannesst;
+  const bool configured_byte_order =
+    (src.id() == ID_byte_extract_little_endian &&
+     config.ansi_c.endianness == endiannesst::IS_LITTLE_ENDIAN) ||
+    (src.id() == ID_byte_extract_big_endian &&
+     config.ansi_c.endianness == endiannesst::IS_BIG_ENDIAN);
+  if(!configured_byte_order || src.offset() != 0)
+    return false;
+  const auto bits = pointer_offset_bits(to, ns);
+  return bits.has_value() && bits == pointer_offset_bits(from, ns);
+}
+
 std::string expr2ct::convert_byte_extract(
   const byte_extract_exprt &src,
   unsigned precedence)
@@ -3802,7 +3833,16 @@ std::string expr2ct::convert_with_precedence(
           pointer_offset_bits(to_unary_expr(src).op().type(), ns)->get()));
 
   else if(src.id().starts_with("byte_extract"))
-    return convert_byte_extract(to_byte_extract_expr(src), precedence = 16);
+  {
+    const byte_extract_exprt &byte_extract = to_byte_extract_expr(src);
+    if(is_vector_bit_cast(byte_extract, ns))
+    {
+      return convert_typecast(
+        typecast_exprt{byte_extract.op(), byte_extract.type()},
+        precedence = 14);
+    }
+    return convert_byte_extract(byte_extract, precedence = 16);
+  }
 
   else if(src.id().starts_with("byte_update"))
     return convert_byte_update(to_byte_update_expr(src), precedence = 16);

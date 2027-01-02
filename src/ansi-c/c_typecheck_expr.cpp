@@ -11,6 +11,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <util/arith_tools.h>
 #include <util/bitvector_expr.h>
+#include <util/byte_operators.h>
 #include <util/c_types.h>
 #include <util/config.h>
 #include <util/cprover_prefix.h>
@@ -282,9 +283,30 @@ void c_typecheck_baset::typecheck_expr_main(exprt &expr)
   }
   else if(expr.id()==ID_clang_builtin_convertvector)
   {
-    // This has one operand and a type, and acts like a typecast
+    // This has one operand and a type, and converts each element like a
+    // typecast. GCC and Clang require a vector operand and a vector type with
+    // the same number of elements.
     DATA_INVARIANT(expr.operands().size()==1, "clang_builtin_convertvector has one operand");
     typecheck_type(expr.type());
+    const typet &op_type = to_unary_expr(expr).op().type();
+    if(op_type.id() != ID_vector)
+    {
+      throw errort().with_location(expr.source_location())
+        << "'__builtin_convertvector' first argument must be an integer or "
+           "floating vector";
+    }
+    if(expr.type().id() != ID_vector)
+    {
+      throw errort().with_location(expr.source_location())
+        << "'__builtin_convertvector' second argument must be an integer or "
+           "floating vector type";
+    }
+    if(to_vector_type(op_type).size() != to_vector_type(expr.type()).size())
+    {
+      throw errort().with_location(expr.source_location())
+        << "'__builtin_convertvector' number of elements of the first argument "
+           "vector and the second argument vector type should be the same";
+    }
     typecast_exprt tmp(to_unary_expr(expr).op(), expr.type());
     tmp.add_source_location()=expr.source_location();
     expr.swap(tmp);
@@ -1283,16 +1305,10 @@ void c_typecheck_baset::typecheck_expr_typecast(exprt &expr)
   if(expr_type == op_type)
     return; // it's ok
 
-  // vectors?
-
-  if(expr_type.id()==ID_vector)
+  if(expr_type.id() == ID_vector || op_type.id() == ID_vector)
   {
-    // we are generous -- any vector to vector is fine
-    if(op_type.id()==ID_vector)
-      return;
-    else if(op_type.id()==ID_signedbv ||
-            op_type.id()==ID_unsignedbv)
-      return;
+    typecheck_expr_vector_typecast(expr);
+    return;
   }
 
   if(!is_numeric_type(expr_type) && expr_type.id()!=ID_pointer)
@@ -1327,27 +1343,6 @@ void c_typecheck_baset::typecheck_expr_typecast(exprt &expr)
       throw 0;
     }
   }
-  else if(op_type.id()==ID_vector)
-  {
-    const vector_typet &op_vector_type=
-      to_vector_type(op_type);
-
-    // gcc allows conversion of a vector of size 1 to
-    // an integer/float of the same size
-    if((expr_type.id()==ID_signedbv ||
-        expr_type.id()==ID_unsignedbv) &&
-       pointer_offset_bits(expr_type, *this)==
-       pointer_offset_bits(op_vector_type, *this))
-    {
-    }
-    else
-    {
-      error().source_location = expr.source_location();
-      error() << "type cast from vector to '" << to_string(expr.type())
-              << "' not permitted" << eom;
-      throw 0;
-    }
-  }
   else
   {
     error().source_location = expr.source_location();
@@ -1370,6 +1365,78 @@ void c_typecheck_baset::typecheck_expr_typecast(exprt &expr)
     if(expr_type.id()==ID_pointer)
       expr.set(ID_C_lvalue, true);
   }
+}
+
+void c_typecheck_baset::typecheck_expr_vector_typecast(exprt &expr)
+{
+  exprt &op = to_typecast_expr(expr).op();
+
+  // The result of a relational, equality or logical operator has type int
+  // (C11 6.5.8p6, 6.5.9p3, 6.5.13p3, 6.5.14p3), which the C front-end
+  // represents as bool.
+  if(op.is_boolean())
+    op = typecast_exprt{op, signed_int_type()};
+
+  const typet &expr_type = expr.type();
+  const typet &op_type = op.type();
+
+  // GCC permits casts between vector types and between a vector type and
+  // an integer type of the same size, which reinterpret the bits in memory
+  // order ("It is possible to cast from one vector type to another, provided
+  // they are of the same size (in fact, you can also cast vectors to and
+  // from other datatypes of the same size)", GCC manual, Vector Extensions).
+  // This is a bit cast, unlike a conversion of each element. GCC and Clang
+  // reject all other casts from or to a vector type; so does CBMC, with one
+  // exception below.
+  const bool op_is_integer_or_vector =
+    op_type.id() == ID_vector ||
+    can_cast_type<integer_bitvector_typet>(op_type);
+  const bool expr_is_integer_or_vector =
+    expr_type.id() == ID_vector ||
+    can_cast_type<integer_bitvector_typet>(expr_type);
+
+  if(!op_is_integer_or_vector || !expr_is_integer_or_vector)
+  {
+    if(op_type.id() == ID_vector)
+    {
+      throw errort().with_location(expr.source_location())
+        << "type cast from vector to '" << to_string(expr_type)
+        << "' not permitted";
+    }
+    throw errort().with_location(expr.source_location())
+      << "cannot convert a value of type '" << to_string(op_type)
+      << "' to vector type '" << to_string(expr_type) << "'";
+  }
+
+  const auto expr_bits = pointer_offset_bits(expr_type, *this);
+  if(!expr_bits.has_value() || expr_bits != pointer_offset_bits(op_type, *this))
+  {
+    // GCC and Clang also reject a cast to a vector type of a different size.
+    // CBMC, however, does not declare all built-in functions that the
+    // intrinsics headers of GCC and Clang call, gives an undeclared function
+    // the return type int, as C89 does, and declares some with a wrong
+    // return type: GCC 13's fmaintrin.h and avx512bf16intrin.h cast the
+    // results of __builtin_ia32_vfmsubpd, __builtin_ia32_cvtne2ps2bf16_v8bf
+    // and others, Clang 18's avx2intrin.h and avx512*intrin.h those of the
+    // type-generic __builtin_elementwise_min/max/abs, and Clang 18's
+    // avx512bf16intrin.h casts the result of
+    // __builtin_ia32_cvtneps2bf16_512_mask, which CBMC declares to return a
+    // vector of 64 bytes instead of 32, to vector types. Keep accepting such
+    // casts as typecasts, which remove_vector turns into a vector with the
+    // integer in each element, a conversion of each element, or leaves to
+    // the back-ends, until CBMC declares those built-in functions correctly.
+    if(expr_type.id() == ID_vector)
+      return;
+
+    throw errort().with_location(expr.source_location())
+      << "cannot convert a vector of type '" << to_string(op_type)
+      << "' to type '" << to_string(expr_type) << "' which has different size";
+  }
+
+  source_locationt source_location = expr.source_location();
+  exprt bit_cast = bit_cast_exprt{op, expr_type}.lower();
+  bit_cast.add_source_location() = std::move(source_location);
+  expr.swap(bit_cast);
 }
 
 void c_typecheck_baset::make_index_type(exprt &expr)
