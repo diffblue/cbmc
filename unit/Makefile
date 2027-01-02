@@ -132,6 +132,7 @@ SRC += analyses/ai/ai.cpp \
        solvers/smt2_incremental/smt_is_dynamic_object.cpp \
        solvers/smt2_incremental/smt_object_size.cpp \
        solvers/smt2_incremental/smt_response_validation.cpp \
+       solvers/smt2_incremental/smt_solver_process.cpp \
        solvers/smt2_incremental/smt_to_smt2_string.cpp \
        solvers/smt2_incremental/encoding/struct_encoding.cpp \
        solvers/smt2_incremental/encoding/enum_encoding.cpp \

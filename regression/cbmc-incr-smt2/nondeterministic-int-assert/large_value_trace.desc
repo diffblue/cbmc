@@ -1,0 +1,16 @@
+CORE
+large_value_trace.c
+--trace
+Passing problem to incremental SMT2 solving via
+\[main\.assertion\.1\] line \d+ x is zero: FAILURE
+^  x=\d+ \([01 ]+\)$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+Invariant check failed
+--
+Test that a solver response larger than the buffer that
+piped_processt::receive reads into (2048 bytes on POSIX systems) is read in
+full. Z3 and CVC5 print the 3001-bit value of x in binary, which takes about
+3000 bytes. A read that filled the whole buffer used to fail an invariant.

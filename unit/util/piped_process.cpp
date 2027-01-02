@@ -37,6 +37,37 @@ TEST_CASE(
   REQUIRE(response == to_be_echoed);
 }
 
+#ifndef _WIN32
+// On Windows, the receive buffer is 64 KiB, which exceeds what `cmd /c echo`
+// can print.
+TEST_CASE(
+  "Reading output of a sub process that is larger than the receive buffer",
+  "[core][util][piped_process]")
+{
+  // /bin/echo writes its argument, several times the size of the receive buffer
+  // (2048 bytes), with a single system call, so receive() reads full buffers.
+  const std::string to_be_echoed(10000, 'x');
+  std::vector<std::string> commands;
+  commands.push_back("/bin/echo");
+  commands.push_back(to_be_echoed);
+  piped_processt process(commands, null_message_handler);
+
+  // The output need not arrive all at once: keep reading until all of it
+  // (including the trailing newline) arrived or the process ended.
+  std::string response;
+  int too_many_tries = 0;
+  while(too_many_tries < 100 && response.length() <= to_be_echoed.length() &&
+        process.get_status() == piped_processt::statet::RUNNING)
+  {
+    process.can_receive(PIPED_PROCESS_INFINITE_TIMEOUT);
+    response += process.receive();
+    too_many_tries++;
+  }
+
+  REQUIRE(strip_string(response) == to_be_echoed);
+}
+#endif
+
 TEST_CASE(
   "Creating a sub process with a binary that doesn't exist.",
   "[core][util][piped_process]")
@@ -204,6 +235,28 @@ TEST_CASE(
 
   std::string response = strip_string(process.wait_receive());
   REQUIRE(response == "sat");
+
+  REQUIRE(
+    process.send("(exit)\n") == piped_processt::send_responset::SUCCEEDED);
+}
+
+TEST_CASE(
+  "Send a message to a sub process that is larger than the pipe's buffer",
+  "[core][util][piped_process]")
+{
+  std::vector<std::string> commands;
+  commands.push_back("z3");
+  commands.push_back("-in");
+  piped_processt process(commands, null_message_handler);
+
+  // A comment of 1 MB followed by a command: the pipe to the sub process does
+  // not hold the whole message, which must therefore be written in parts.
+  const std::string message =
+    "; " + std::string(1024 * 1024, 'x') + "\n(echo \"done\")\n";
+  REQUIRE(process.send(message) == piped_processt::send_responset::SUCCEEDED);
+
+  std::string response = strip_string(process.wait_receive());
+  REQUIRE(response == "done");
 
   REQUIRE(
     process.send("(exit)\n") == piped_processt::send_responset::SUCCEEDED);

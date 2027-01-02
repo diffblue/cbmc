@@ -1,13 +1,18 @@
 // Author: Diffblue Ltd.
 
-#include <solvers/smt2_incremental/smt_solver_process.h>
+#include "smt_solver_process.h"
 
+#include <util/exception_utils.h>
+#include <util/invariant.h>
+#include <util/narrow.h>
+#include <util/string_utils.h>
+
+#include <solvers/smt2/smt2_tokenizer.h>
 #include <solvers/smt2/smt2irep.h>
 #include <solvers/smt2_incremental/smt_response_validation.h>
 #include <solvers/smt2_incremental/smt_to_smt2_string.h>
-#include <util/exception_utils.h>
-#include <util/invariant.h>
-#include <util/string_utils.h>
+
+#include <sstream>
 
 smt_piped_solver_processt::smt_piped_solver_processt(
   std::string command_line,
@@ -64,15 +69,69 @@ static void handle_invalid_smt(
   throw analysis_exceptiont{"Invalid SMT response received from solver."};
 }
 
+/// Finds the end of the first s-expression in \p text, which is the output
+/// of the solver received so far.
+/// \return The number of characters of \p text up to the end of its first
+///   s-expression, or an empty optional if this s-expression may continue in
+///   output that has not been received yet. A malformed s-expression counts as
+///   complete, so that `smt2irep` reports the error.
+static std::optional<std::size_t>
+end_of_first_s_expression(const std::string &text)
+{
+  std::istringstream text_stream{text};
+  smt2_tokenizert tokenizer{text_stream};
+  std::size_t depth = 0;
+  try
+  {
+    while(true)
+    {
+      const smt2_tokenizert::tokent token = tokenizer.next_token();
+      // A token that extends to the end of the text, such as a symbol, may
+      // continue in output that has not been received yet.
+      if(token == smt2_tokenizert::END_OF_FILE || text_stream.eof())
+        return {};
+      if(token == smt2_tokenizert::OPEN)
+        ++depth;
+      else if(token == smt2_tokenizert::CLOSE && depth > 0)
+        --depth;
+      if(depth == 0)
+        return narrow<std::size_t>(std::streamoff{text_stream.tellg()});
+    }
+  }
+  catch(const smt2_tokenizert::smt2_errort &)
+  {
+    // An error at the end of the text, such as a string literal without its
+    // closing quote, means that the rest has not been received yet.
+    if(text_stream.eof())
+      return {};
+    return text.size();
+  }
+}
+
 smt_responset smt_piped_solver_processt::receive_response(
   const std::unordered_map<irep_idt, smt_identifier_termt> &identifier_table)
 {
-  const auto response_text = process.wait_receive();
-  log.debug() << "Solver response - " << response_text << messaget::eom;
-  response_stream << response_text;
+  // The solver may write a response in several parts, and `wait_receive`
+  // returns as soon as some output can be read, which need not be all of the
+  // response. Keep reading until the response is complete.
+  std::optional<std::size_t> response_end;
+  while(!(response_end = end_of_first_s_expression(received_text)))
+  {
+    std::string response_text;
+    if(process.get_status() == piped_processt::statet::RUNNING)
+      response_text = process.wait_receive();
+    // `wait_receive` only returns an empty string when the solver has closed
+    // its output, for example because it terminated.
+    if(response_text.empty())
+      throw deserialization_exceptiont{"Incomplete SMT response."};
+    log.debug() << "Solver response - " << response_text << messaget::eom;
+    received_text += response_text;
+  }
+  std::istringstream response_stream{received_text.substr(0, *response_end)};
+  received_text.erase(0, *response_end);
   const auto parse_tree = smt2irep(response_stream, log.get_message_handler());
   if(!parse_tree)
-    throw deserialization_exceptiont{"Incomplete SMT response."};
+    throw deserialization_exceptiont{"Malformed SMT response."};
   const auto validation_result =
     validate_smt_response(*parse_tree, identifier_table);
   if(const auto validation_errors = validation_result.get_if_error())

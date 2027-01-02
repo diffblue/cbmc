@@ -366,18 +366,23 @@ piped_processt::send(const std::string &message)
 #ifdef _WIN32
   const auto message_size = narrow<DWORD>(message.size());
   PRECONDITION(message_size > 0);
-  DWORD bytes_written = 0;
-  const int retry_limit = 10;
-  for(int send_attempts = 0; send_attempts < retry_limit; ++send_attempts)
+  // The pipe is non-blocking (PIPE_NOWAIT), so `WriteFile` writes at most as
+  // many bytes as fit into the pipe's buffer, and possibly none at all if we
+  // write messages faster than the sub process reads them. Keep writing the
+  // remainder of the message, giving the sub process a chance to read the
+  // waiting data whenever no progress was made. As `fputs` on the blocking
+  // pipe of the POSIX implementation, wait for as long as the sub process is
+  // running: it may be busy with an earlier command, e.g. an assertion that
+  // takes long to process.
+  const char *remaining_data = message.c_str();
+  DWORD remaining_size = message_size;
+  const int max_wait_exponent = 7;
+  int send_attempts = 0;
+  while(remaining_size > 0)
   {
-    // `WriteFile` can return a success status but write 0 bytes if we write
-    // messages quickly enough. This problem has been observed when using a
-    // release build, but resolved when using a debug build or `--verbosity 10`.
-    // Presumably this happens if cbmc gets too far ahead of the sub process.
-    // Flushing the buffer and retrying should then succeed to write the message
-    // in this case.
+    DWORD bytes_written = 0;
     if(!WriteFile(
-         child_std_IN_Wr, message.c_str(), message_size, &bytes_written, NULL))
+         child_std_IN_Wr, remaining_data, remaining_size, &bytes_written, NULL))
     {
       const DWORD error_code = GetLastError();
       log.debug() << "Last error code is " + std::to_string(error_code)
@@ -385,20 +390,25 @@ piped_processt::send(const std::string &message)
       return send_responset::FAILED;
     }
     if(bytes_written != 0)
-      break;
-    // Give the sub-process chance to read the waiting message(s).
+    {
+      remaining_data += bytes_written;
+      remaining_size -= bytes_written;
+      send_attempts = 0;
+      continue;
+    }
+    // The sub process has terminated, so nothing will read the message.
+    if(WaitForSingleObject(proc_info->hProcess, 0) != WAIT_TIMEOUT)
+      return send_responset::FAILED;
+    // Give the sub-process chance to read the waiting message(s), waiting
+    // 1, 2, 4, ..., 128 milliseconds, and then 128 milliseconds each time.
     const auto wait_milliseconds = narrow<DWORD>(1 << send_attempts);
     log.debug() << "Zero bytes send to sub process. Retrying in "
                 << wait_milliseconds << " milliseconds." << messaget::eom;
     FlushFileBuffers(child_std_IN_Wr);
     Sleep(wait_milliseconds);
+    if(send_attempts < max_wait_exponent)
+      ++send_attempts;
   }
-  INVARIANT(
-    message_size == bytes_written,
-    "Number of bytes written to sub process must match message size."
-    "Message size is " +
-      std::to_string(message_size) + " but " + std::to_string(bytes_written) +
-      " bytes were written.");
 #else
   // send message to solver process
   int send_status = fputs(message.c_str(), command_stream);
@@ -437,8 +447,10 @@ std::string piped_processt::receive()
       process_state = statet::ERRORED;
     success = nbytes > 0;
 #endif
+    // A read fills the whole buffer whenever at least BUFSIZE bytes are
+    // waiting; the next iterations then read the rest.
     INVARIANT(
-      nbytes < BUFSIZE,
+      nbytes <= BUFSIZE,
       "More bytes cannot be read at a time, than the size of the buffer");
     if(nbytes > 0)
     {
@@ -468,35 +480,46 @@ bool piped_processt::can_receive(std::optional<std::size_t> wait_time)
 #ifdef _WIN32
   int waited_time = 0;
   DWORD total_bytes_available = 0;
-  while(timeout < 0 || waited_time >= timeout)
+  while(true)
   {
     const LPVOID lpBuffer = nullptr;
     const DWORD nBufferSize = 0;
     const LPDWORD lpBytesRead = nullptr;
     const LPDWORD lpTotalBytesAvail = &total_bytes_available;
     const LPDWORD lpBytesLeftThisMessage = nullptr;
-    PeekNamedPipe(
-      child_std_OUT_Rd,
-      lpBuffer,
-      nBufferSize,
-      lpBytesRead,
-      lpTotalBytesAvail,
-      lpBytesLeftThisMessage);
+    if(!PeekNamedPipe(
+         child_std_OUT_Rd,
+         lpBuffer,
+         nBufferSize,
+         lpBytesRead,
+         lpTotalBytesAvail,
+         lpBytesLeftThisMessage))
+    {
+      // This fails, for example, once the sub process has closed its end of
+      // the pipe: waiting longer would not make any data arrive.
+      break;
+    }
     if(total_bytes_available > 0)
     {
       return true;
     }
+    if(timeout >= 0 && waited_time >= timeout)
+      break;
 // TODO make this define and choice better
 #  define WIN_POLL_WAIT 10
     Sleep(WIN_POLL_WAIT);
-    waited_time += WIN_POLL_WAIT;
+    // Count only for a finite timeout, so that an infinite wait (for a solver
+    // running for weeks) cannot overflow waited_time.
+    if(timeout >= 0)
+      waited_time += WIN_POLL_WAIT;
   }
 #else
   struct pollfd fds // NOLINT
   {
     pipe_output[0], POLLIN, 0
   };
-  nfds_t nfds = POLLIN;
+  // The number of descriptors in fds.
+  const nfds_t nfds = 1;
   const int ready = poll(&fds, nfds, timeout);
 
   switch(ready)
