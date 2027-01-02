@@ -406,6 +406,10 @@ void linkingt::duplicate_code_symbol(
       old_symbol.is_weak=new_symbol.is_weak;
       old_symbol.location=new_symbol.location;
       old_symbol.is_macro=new_symbol.is_macro;
+      // and so does its language: a function with C language linkage that
+      // a C++ unit declares and a C unit defines is C code (N5008
+      // [dcl.link]/1, /10), and vice versa
+      old_symbol.mode = new_symbol.mode;
 
       // replace any previous update
       object_type_updates.erase(old_symbol.name);
@@ -689,9 +693,12 @@ void linkingt::duplicate_object_symbol(
     if(old_symbol.value.is_nil() ||
        old_symbol.is_weak)
     {
-      // new_symbol wins
+      // new_symbol wins, and with its initializer its language (a variable
+      // with C language linkage that a C++ unit declares and a C unit
+      // defines, N5008 [dcl.link]/1, /10)
       old_symbol.value=new_symbol.value;
       old_symbol.is_macro=new_symbol.is_macro;
+      old_symbol.mode = new_symbol.mode;
     }
     else if(!new_symbol.is_weak)
     {

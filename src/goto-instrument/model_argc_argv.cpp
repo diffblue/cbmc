@@ -56,10 +56,11 @@ bool model_argc_argv(
   const symbolt &main_symbol =
     ns.lookup(config.main.has_value() ? config.main.value() : ID_main);
 
-  if(main_symbol.mode!=ID_C)
+  // the model is C code (typechecked by the C front end below); it also
+  // models the arguments of a C++ main (N5008 [basic.start.main]/2)
+  if(main_symbol.mode != ID_C && main_symbol.mode != ID_cpp)
   {
-    message.error() << "argc/argv modelling is C specific"
-                    << messaget::eom;
+    message.error() << "argc/argv modelling is C/C++ specific" << messaget::eom;
     return true;
   }
 
@@ -154,7 +155,7 @@ bool model_argc_argv(
     goto_model.symbol_table,
     init_instructions,
     message_handler,
-    main_symbol.mode);
+    ID_C);
 
   for(auto &instruction : init_instructions.instructions)
     instruction.source_location_nonconst().set_file("<built-in-library>");

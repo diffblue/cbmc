@@ -6,7 +6,6 @@
 // - C++14 and C++17 (CWG1457) require it to be representable in the
 //   corresponding unsigned type, as in C++98;
 // - C++20 (P1236R1) defines the result modulo 2^32: nothing overflows.
-// The shifts are outside main, which the C++ front end gives mode C.
 
 int into_sign_bit(int x)
 {
