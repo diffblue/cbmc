@@ -1,0 +1,11 @@
+CORE
+let-value-scope-bool.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^sat$
+--
+^unsat$
+--
+Expanding a quantifier over a Boolean substitutes in the values of a let that
+binds the quantified variable again.

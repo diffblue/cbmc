@@ -150,7 +150,8 @@ next we instrument the loops using the annotated loop contracts,
 and finally we verify the instrumented GOTO binary with desired checks.
 
 ### Array Wipe Unbounded Proof
-This example uses the __forall__ quantifiers hence requires solving with the  `--smt2` flag.
+This example uses __forall__ quantifiers whose range is not constant. The SAT backend handles them as
+described in @ref contracts-quantifiers; an SMT backend (e.g., the `--smt2` flag) can be used as well.
 ```c
 void array_wipe(__CPROVER_size_t len, char * array)
 {  

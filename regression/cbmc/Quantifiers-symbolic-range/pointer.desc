@@ -1,0 +1,11 @@
+CORE no-new-smt
+pointer.c
+
+^\[main.assertion.1\] line .* p is not null: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+An assumed quantifier over a pointer: its Skolem constant is a pointer.

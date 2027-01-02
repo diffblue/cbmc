@@ -1,0 +1,11 @@
+CORE
+let-value-scope.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^sat$
+--
+^unsat$
+--
+Instantiating a quantifier substitutes in the values of a let that binds the
+quantified variable again.

@@ -1,0 +1,16 @@
+CORE dfcc-only
+main.c
+--no-malloc-may-fail --dfcc main --apply-loop-contracts
+^\[main.loop_invariant_base.\d+\] .* Check invariant before entry for loop .*: SUCCESS$
+^\[main.loop_invariant_step.\d+\] .* Check invariant after step for loop .*: SUCCESS$
+^\[main.assertion.\d+\] .* the bytes before i are equal: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+A loop invariant with a universal quantifier over a prefix of two buffers of
+any size, as in a comparison loop: its range has no constant bound, so the SAT
+back end proves the step by instantiating the assumed invariant at the Skolem
+witness of the asserted one and at the indices the loop reads.

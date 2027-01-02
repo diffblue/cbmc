@@ -1,0 +1,12 @@
+CORE broken-z3-smt-backend no-new-smt
+asserted.c
+
+^\[main.assertion.1\] line .* all elements below n are zero: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+A universal quantifier whose range is not constant, asserted through a
+variable: a Skolem witness for "false" finds the counterexample.

@@ -1,0 +1,14 @@
+CORE no-new-smt broken-cprover-smt-backend
+member.c
+
+^\[main.assertion.1\] line .* an element below n is zero: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+A quantifier whose range is not constant, over an array that is a member of an
+element of an array of structs. With --cprover-smt2 the member is part of the
+bit-vector of the struct and read through a shift, not an array read, so there
+are no instantiation terms.

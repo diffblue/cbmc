@@ -1,0 +1,11 @@
+CORE
+instantiation-capture.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^sat$
+--
+^unsat$
+--
+The terms that instantiate a quantifier whose range is not constant must not
+mention variables that are bound inside its body.

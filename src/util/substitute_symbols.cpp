@@ -60,9 +60,10 @@ static std::optional<exprt> substitute_symbols_rec(
 
     bool op_changed = false;
 
+    // The values are outside the scope of the let's variables.
     for(auto &op : new_let_expr.values())
     {
-      auto op_result = substitute_symbols_rec(new_substitutions, op);
+      auto op_result = substitute_symbols_rec(substitutions, op);
 
       if(op_result.has_value())
       {

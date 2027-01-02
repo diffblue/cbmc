@@ -1,0 +1,11 @@
+CORE
+instantiation-other-indices.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^unsat$
+--
+^sat$
+--
+Array reads at indices that are not the variable plus an offset give no
+instantiation terms for a quantifier whose range is not constant.
