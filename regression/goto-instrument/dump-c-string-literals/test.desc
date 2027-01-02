@@ -1,0 +1,28 @@
+CORE
+main.c
+--dump-c
+^const char \*nul_digit="a\\0" "1";$
+^const char \*nul_eight="\\0" "8";$
+^const char \*octal_digit="\\001" "2";$
+^const char \*high_digit="\\377" "7";$
+^const char \*control="\\001\\002\\033\[0m\\177";$
+^const char \*high="\\351\\377\\200 caf\\303\\251";$
+^const char \*hex_hex_digit="\\001f";$
+^const char \*trigraphs="\?\\\?=\?\\\?/\?\\\?'\?\\\?\(\?\\\?\)\?\\\?!\?\\\?<\?\\\?>\?\\\?-\?\\\?\\\?";$
+^const char \*escapes="\\"\\\\\\a\\b\\f\\n\\r\\t\\v'";$
+^char tilde='~';$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+warning: trigraph
+--
+dump-c must write string literals that C compilers and goto-cc read as the
+same bytes: a digit after an octal escape sequence starts a new string literal
+(C reads up to three octal digits, CBMC's front-end all decimal digits), bytes
+that are not printable ASCII are written as octal escape sequences (rather
+than as a backslash followed by the raw byte, or as the raw byte), and "??" is
+written as "?\?" as it starts a trigraph before C23. The assertions check the
+bytes after the dumped program was compiled again; the preprocessor warns
+about any trigraph in it. The character constant '~' is written as such.

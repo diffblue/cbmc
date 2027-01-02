@@ -38,6 +38,14 @@ bool languaget::from_expr(
   return false;
 }
 
+bool languaget::from_expr_ascii(
+  const exprt &expr,
+  std::string &code,
+  const namespacet &ns)
+{
+  return from_expr(expr, code, ns);
+}
+
 bool languaget::from_type(
   const typet &type,
   std::string &code,

@@ -1,0 +1,14 @@
+CORE
+main.c
+--json-ui
+^EXIT=10$
+^SIGNAL=0$
+"lhs": "utf8",
+"lhs": "invalid",
+"lhs": "control",
+--
+[\x80-\xff]
+--
+The JSON trace is read by programs and must be ASCII here. It does not show the
+values of pointers to string literals; properties-json.desc checks the
+escaping of string literals in JSON output.

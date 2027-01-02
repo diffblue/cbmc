@@ -1,0 +1,11 @@
+CORE
+main.cpp
+--trace
+^EXIT=10$
+^SIGNAL=0$
+^  utf8="café" \(
+^  invalid="\\377" \(
+--
+--
+The plain-text trace of a C++ program shows well-formed UTF-8 as it is, and
+writes other bytes beyond ASCII as octal escape sequences.

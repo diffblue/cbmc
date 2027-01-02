@@ -8,11 +8,12 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "xml.h"
 
-#include <ostream>
-
 #include "exception_utils.h"
 #include "string2int.h"
 #include "structured_data.h"
+#include "unicode.h"
+
+#include <ostream>
 
 void xmlt::clear()
 {
@@ -159,10 +160,24 @@ void xmlt::escape_attribute(const std::string &s, std::ostream &out)
 
 bool xmlt::is_printable_xml(const std::string &s)
 {
-  for(const auto ch : s)
+  for(std::size_t pos = 0; pos < s.size();)
   {
-    if(ch < 0x20 && ch != 0x9 && ch != 0xA && ch != 0xD)
+    const auto decoded = decode_utf8(s, pos);
+    if(!decoded.has_value())
       return false;
+
+    // Char ::= #x9 | #xA | #xD | [#x20-#xD7FF] | [#xE000-#xFFFD] |
+    //          [#x10000-#x10FFFF]
+    // decode_utf8 yields no surrogates (#xD800 to #xDFFF).
+    const char32_t c = decoded->first;
+    if(
+      (c < 0x20 && c != 0x9 && c != 0xA && c != 0xD) || c == 0xFFFE ||
+      c == 0xFFFF)
+    {
+      return false;
+    }
+
+    pos += decoded->second;
   }
 
   return true;

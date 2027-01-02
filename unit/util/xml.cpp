@@ -97,3 +97,38 @@ TEST_CASE("xml_equal", "[core][util][xml]")
     }
   }
 }
+
+TEST_CASE("xml_is_printable_xml", "[core][util][xml]")
+{
+  // ASCII
+  REQUIRE(xmlt::is_printable_xml(""));
+  REQUIRE(xmlt::is_printable_xml("a\t\n\r~\x7f"));
+  REQUIRE_FALSE(xmlt::is_printable_xml(std::string(1, '\0')));
+  REQUIRE_FALSE(xmlt::is_printable_xml("a\x01"));
+  REQUIRE_FALSE(xmlt::is_printable_xml("\x1f"));
+
+  // well-formed UTF-8 of characters that XML 1.0 permits: U+00E9, U+65E5,
+  // U+D7FF, U+E000, U+FFFD, U+10000, U+10FFFF
+  REQUIRE(xmlt::is_printable_xml("caf\xc3\xa9"));
+  REQUIRE(xmlt::is_printable_xml("\xe6\x97\xa5"));
+  REQUIRE(xmlt::is_printable_xml("\xed\x9f\xbf"));
+  REQUIRE(xmlt::is_printable_xml("\xee\x80\x80"));
+  REQUIRE(xmlt::is_printable_xml("\xef\xbf\xbd"));
+  REQUIRE(xmlt::is_printable_xml("\xf0\x90\x80\x80"));
+  REQUIRE(xmlt::is_printable_xml("\xf4\x8f\xbf\xbf"));
+
+  // U+FFFE and U+FFFF are not XML 1.0 characters
+  REQUIRE_FALSE(xmlt::is_printable_xml("\xef\xbf\xbe"));
+  REQUIRE_FALSE(xmlt::is_printable_xml("\xef\xbf\xbf"));
+
+  // bytes that are not well-formed UTF-8: a lone continuation byte, a
+  // truncated sequence, an overlong encoding of '/', an encoded surrogate
+  // (U+D800), a code point beyond U+10FFFF, and 0xff
+  REQUIRE_FALSE(xmlt::is_printable_xml("\xa9"));
+  REQUIRE_FALSE(xmlt::is_printable_xml("caf\xc3"));
+  REQUIRE_FALSE(xmlt::is_printable_xml("\xc3("));
+  REQUIRE_FALSE(xmlt::is_printable_xml("\xc0\xaf"));
+  REQUIRE_FALSE(xmlt::is_printable_xml("\xed\xa0\x80"));
+  REQUIRE_FALSE(xmlt::is_printable_xml("\xf4\x90\x80\x80"));
+  REQUIRE_FALSE(xmlt::is_printable_xml("\xff"));
+}

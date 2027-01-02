@@ -11,6 +11,8 @@
 #include <util/c_types.h>
 #include <util/format_expr.h>
 #include <util/std_expr.h>
+#include <util/std_types.h>
+#include <util/string_constant.h>
 
 #include <testing-utils/use_catch.h>
 
@@ -48,4 +50,22 @@ TEST_CASE(
   auto signed_field =
     constant_exprt{value, c_bit_field_typet{signedbv_typet{8}, 2}};
   REQUIRE(format_to_string(signed_field) == "1");
+}
+
+TEST_CASE("Format a string constant", "[core][util][format_expr]")
+{
+  // well-formed UTF-8 of printable characters is kept; control characters,
+  // bytes that are not well-formed UTF-8, quotes and backslashes are escaped,
+  // and a digit that follows a numeric escape sequence starts a new literal
+  std::string bytes = "caf\xc3\xa9 \x01\x1b[0m\xff\xc2\x85\"\\\n";
+  bytes += '\0';
+  bytes += '1';
+  REQUIRE(
+    format_to_string(string_constantt{bytes}) ==
+    "\"caf\xc3\xa9 \\001\\033[0m\\377\\302\\205\\\"\\\\\\n\\0\" \"1\"");
+
+  // constants of string type are written in the same way
+  REQUIRE(
+    format_to_string(constant_exprt{"a\x01\"", string_typet{}}) ==
+    "\"a\\001\\\"\"");
 }

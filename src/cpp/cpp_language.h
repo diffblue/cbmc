@@ -67,6 +67,11 @@ public:
     std::string &code,
     const namespacet &ns) override;
 
+  bool from_expr_ascii(
+    const exprt &expr,
+    std::string &code,
+    const namespacet &ns) override;
+
   // conversion from type into string
   bool from_type(
     const typet &type,

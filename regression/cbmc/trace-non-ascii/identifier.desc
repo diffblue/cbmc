@@ -1,0 +1,12 @@
+CORE
+identifier.c
+--xml-ui
+^EXIT=10$
+^SIGNAL=0$
+<full_lhs>naïve</full_lhs>
+--
+<full_lhs/>
+--
+The XML trace shows the full_lhs of the assignment, whose identifier is UTF-8,
+rather than leaving it empty: xmlt::is_printable_xml accepts well-formed UTF-8
+also where char is a signed type (as on x86_64).

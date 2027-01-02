@@ -6,11 +6,14 @@ Author: Diffblue Ltd.
 
 \*******************************************************************/
 
-#include <fstream>
+#include <util/tempfile.h>
+
 #include <json/json_parser.h>
 #include <testing-utils/message.h>
 #include <testing-utils/use_catch.h>
-#include <util/tempfile.h>
+
+#include <fstream>
+#include <sstream>
 
 SCENARIO("Loading JSON files")
 {
@@ -298,4 +301,30 @@ TEST_CASE("json equality", "[core][util][json]")
     REQUIRE_FALSE(json_objectt{} == json_arrayt{});
     REQUIRE_FALSE(json_objectt{} == jsont::null_json_object);
   }
+}
+
+TEST_CASE("json string with control characters", "[core][util][json]")
+{
+  std::string control_characters;
+  for(char c = 0; c < 0x20; ++c)
+    control_characters += c;
+  control_characters += "\x7f";
+
+  std::ostringstream out;
+  out << json_stringt{control_characters};
+
+  // JSON requires U+0000 to U+001F to be escaped, but not U+007F
+  REQUIRE(
+    out.str() ==
+    "\"\\u0000\\u0001\\u0002\\u0003\\u0004\\u0005\\u0006\\u0007"
+    "\\b\\t\\n\\u000b\\f\\r\\u000e\\u000f"
+    "\\u0010\\u0011\\u0012\\u0013\\u0014\\u0015\\u0016\\u0017"
+    "\\u0018\\u0019\\u001a\\u001b\\u001c\\u001d\\u001e\\u001f\x7f\"");
+
+  // CBMC's JSON parser reads the escape sequences back as the same bytes
+  std::istringstream in{out.str()};
+  jsont parsed;
+  REQUIRE_FALSE(parse_json(in, "", null_message_handler, parsed));
+  REQUIRE(parsed.is_string());
+  REQUIRE(parsed.value == control_characters);
 }

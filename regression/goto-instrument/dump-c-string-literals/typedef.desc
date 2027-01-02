@@ -1,0 +1,19 @@
+CORE
+typedef.c
+--dump-c
+^typedef signed int char16_t;$
+^typedef signed long long int char32_t;$
+sizeof\(unsigned short int \[3l*\]\)
+sizeof\(unsigned int \[3l*\]\)
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+In C, char16_t and char32_t are typedef names of <uchar.h>, which a program
+that does not include it may declare as something else. dump-c wrote the
+types of u"ab" and U"ab" in sizeof as char16_t [3] and char32_t [3], which
+here are int [3] and long long [3], so that the dumped program, compiled
+again, failed the first two assertions. It now writes the underlying integer
+types.

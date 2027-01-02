@@ -49,6 +49,19 @@ std::string from_expr(
   return result;
 }
 
+std::string from_expr_ascii(
+  const namespacet &ns,
+  const irep_idt &identifier,
+  const exprt &expr)
+{
+  std::unique_ptr<languaget> p(get_language_from_identifier(ns, identifier));
+
+  std::string result;
+  p->from_expr_ascii(expr, result, ns);
+
+  return result;
+}
+
 std::string from_type(
   const namespacet &ns,
   const irep_idt &identifier,
