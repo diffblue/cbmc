@@ -1,0 +1,12 @@
+KNOWNBUG
+main2.c
+--float-overflow-check --nan-check
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+__CPROVER_fmodf128 (floatbv_mod) computes x - (x / y) * y, which is 0 for
+x = 3 and y = 2 rather than 1, as do __CPROVER_fmod, __CPROVER_fmodf and
+__CPROVER_fmodl.

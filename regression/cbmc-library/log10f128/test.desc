@@ -1,0 +1,12 @@
+CORE
+main.c
+--float-overflow-check --nan-check
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The Schraudolph-style approximation for binary128 is within these bounds,
+also for the largest binary128 value, which is infinity in the x87
+extended format.

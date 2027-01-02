@@ -1,0 +1,14 @@
+CORE
+main.c
+--float-overflow-check
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The model computes in binary128, not in long double, which is the x87
+extended format on x86 and cannot represent the values that the test
+uses.
+--nan-check would report the 0 / 0 by which the model, like nextUpl,
+returns a NaN for a NaN argument.

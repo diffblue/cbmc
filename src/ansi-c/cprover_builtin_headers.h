@@ -67,21 +67,27 @@ int __CPROVER_fpclassify(int, int, int, int, int, ...);
 __CPROVER_bool __CPROVER_isnanf(float f);
 __CPROVER_bool __CPROVER_isnand(double f);
 __CPROVER_bool __CPROVER_isnanld(long double f);
+__CPROVER_bool __CPROVER_isnanf128(__CPROVER_Float128 f);
 __CPROVER_bool __CPROVER_isfinitef(float f);
 __CPROVER_bool __CPROVER_isfinited(double f);
 __CPROVER_bool __CPROVER_isfiniteld(long double f);
+__CPROVER_bool __CPROVER_isfinitef128(__CPROVER_Float128 f);
 __CPROVER_bool __CPROVER_isinff(float f);
 __CPROVER_bool __CPROVER_isinfd(double f);
 __CPROVER_bool __CPROVER_isinfld(long double f);
+__CPROVER_bool __CPROVER_isinff128(__CPROVER_Float128 f);
 __CPROVER_bool __CPROVER_isnormalf(float f);
 __CPROVER_bool __CPROVER_isnormald(double f);
 __CPROVER_bool __CPROVER_isnormalld(long double f);
+__CPROVER_bool __CPROVER_isnormalf128(__CPROVER_Float128 f);
 __CPROVER_bool __CPROVER_signf(float f);
 __CPROVER_bool __CPROVER_signd(double f);
 __CPROVER_bool __CPROVER_signld(long double f);
+__CPROVER_bool __CPROVER_signf128(__CPROVER_Float128 f);
 double __CPROVER_inf(void);
 float __CPROVER_inff(void);
 long double __CPROVER_infl(void);
+__CPROVER_Float128 __CPROVER_inff128(void);
 int __CPROVER_isgreaterf(float f, float g);
 int __CPROVER_isgreaterd(double f, double g);
 int __CPROVER_isgreaterequalf(float f, float g);
@@ -97,6 +103,7 @@ int __CPROVER_isunorderedd(double f, double g);
 float __CPROVER_round_to_integralf(float, int);
 double __CPROVER_round_to_integrald(double, int);
 long double __CPROVER_round_to_integralld(long double, int);
+__CPROVER_Float128 __CPROVER_round_to_integralf128(__CPROVER_Float128, int);
 
 // absolute value
 int __CPROVER_abs(int x);
@@ -105,17 +112,21 @@ long long int __CPROVER_llabs(long long int x);
 double __CPROVER_fabs(double x);
 long double __CPROVER_fabsl(long double x);
 float __CPROVER_fabsf(float x);
+__CPROVER_Float128 __CPROVER_fabsf128(__CPROVER_Float128 x);
 
 // modulo and remainder
 double __CPROVER_fmod(double, double);
 float __CPROVER_fmodf(float, float);
 long double __CPROVER_fmodl(long double, long double);
+__CPROVER_Float128 __CPROVER_fmodf128(__CPROVER_Float128, __CPROVER_Float128);
 double __CPROVER_remainder(double, double);
 float __CPROVER_remainderf(float, float);
 long double __CPROVER_remainderl(long double, long double);
+__CPROVER_Float128 __CPROVER_remainderf128(__CPROVER_Float128, __CPROVER_Float128);
 double __CPROVER_fma(double, double, double);
 float __CPROVER_fmaf(float, float, float);
 long double __CPROVER_fmal(long double, long double, long double);
+__CPROVER_Float128 __CPROVER_fmaf128(__CPROVER_Float128, __CPROVER_Float128, __CPROVER_Float128);
 
 // arrays
 __CPROVER_bool __CPROVER_array_equal(const void *array1, const void *array2);
