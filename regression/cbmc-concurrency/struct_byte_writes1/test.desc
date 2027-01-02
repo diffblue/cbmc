@@ -1,0 +1,12 @@
+CORE
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+A write of four bytes at a constant offset of a struct through a cast
+pointer assigns only the fields whose bytes it overlaps: s.b[3] is neither
+read nor written by it, so the other thread's write of s.b[3] is kept.
