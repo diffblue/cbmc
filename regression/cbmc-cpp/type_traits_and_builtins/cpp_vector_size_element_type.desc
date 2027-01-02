@@ -1,0 +1,24 @@
+KNOWNBUG gnu-extensions
+cpp_vector_size_element_type.cpp
+--cpp11
+^\[main\.assertion\.1\] line \d+ logical shift of unsigned elements: SUCCESS$
+^\[main\.assertion\.2\] line \d+ sixteen unsigned char elements: SUCCESS$
+^\[main\.assertion\.3\] line \d+ double elements: SUCCESS$
+^\[main\.assertion\.4\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+GCC's vector extension (no N5008 clause): the elements of a vector type have
+the type that the vector_size attribute applies to, also when the attribute
+follows the declarator.  g++ 13 and clang++ 18 accept the program, and only
+the WRONG assertion fails, at -O0 and -O2.
+Fails on develop: with the attribute after the declarator, the C++ front end
+gives every vector type elements of type int (v16uc gets four 32-bit
+elements), so it rejects the initializer of c ("array index designator 4 out
+of bounds (4)", CONVERSION ERROR), and u >> 1 shifts signed elements.  With
+the attribute before the declarator, the elements have the right type.
