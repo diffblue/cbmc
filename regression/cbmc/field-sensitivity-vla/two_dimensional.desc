@@ -1,0 +1,18 @@
+CORE broken-cprover-smt-backend
+two_dimensional.c
+--validate-ssa-equation
+^\[main\.assertion\.1\] line \d+ through a pointer: SUCCESS$
+^\[main\.assertion\.2\] line \d+ expected to fail: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^Invariant check failed
+^SMT solver returned an error message
+^warning: ignoring
+--
+As array.desc, with the elements of a two-dimensional variable-length array.
+Before, the incremental SMT2 back end declared m[0][1] twice. With
+--cprover-smt2, smt2_solver answers sat for the first assertion where z3
+answers unsat for the same SMT2 formula (also before this change).

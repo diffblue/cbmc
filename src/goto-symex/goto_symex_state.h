@@ -127,6 +127,32 @@ protected:
   template <levelt>
   void rename_address(exprt &expr, const namespacet &ns);
 
+  /// Update the types in the original expression of \p ssa after the type of
+  /// \p ssa was renamed to \p level. If \p ssa is a field of an object, that
+  /// is, its original expression is a member or index expression, the type of
+  /// the object is renamed to \p level as the type of an SSA expression for
+  /// that object would be, and the types of the member and index expressions
+  /// are taken from it (see ssa_exprt::update_type(const typet &)). Without
+  /// this, two SSA expressions with the same identifier could differ in the
+  /// types inside their original expression, and the original expression could
+  /// be ill-typed.
+  /// \param [in,out] ssa: SSA expression, renamed to at least L1 if \p level
+  ///   is L2
+  /// \param ns: namespace
+  template <levelt level>
+  void update_original_expr_types(ssa_exprt &ssa, const namespacet &ns);
+
+  /// \return true if and only if \p type, the type of an object, contains
+  ///   arrays of non-constant size, which renaming changes. The result for a
+  ///   struct or union tag is cached in \ref tag_requires_renaming, as
+  ///   \ref update_original_expr_types asks this for the object each time a
+  ///   field of it is renamed.
+  bool object_type_requires_renaming(const typet &type, const namespacet &ns);
+
+  /// Maps struct and union tags to whether their definitions contain arrays
+  /// of non-constant size (see \ref object_type_requires_renaming).
+  std::unordered_map<irep_idt, bool> tag_requires_renaming;
+
   /// Update values up to \c level.
   template <levelt level>
   [[nodiscard]] renamedt<ssa_exprt, level>
