@@ -1,0 +1,10 @@
+CORE
+skip_blanks2.c
+
+^EXIT=0$
+^SIGNAL=0$
+^\[skip_blanks\.pointer\.2\] line \d+ pointer s safe: SUCCESS$
+--
+--
+The string is reached through a member of a struct; the invariant of
+the loop that skips blanks, __CPROVER_is_cstring(s), is found.

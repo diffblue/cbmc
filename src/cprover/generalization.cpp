@@ -11,10 +11,12 @@ Author: Daniel Kroening, dkr@amazon.com
 
 #include "generalization.h"
 
+#include <util/arith_tools.h>
 #include <util/console.h>
 #include <util/format_expr.h>
 
 #include "solver.h"
+#include "state.h"
 
 #include <algorithm>
 #include <iostream>
@@ -80,22 +82,70 @@ protected:
   }
 };
 
-void generalization(
+/// Does \p src have the form r_ok(ς, p, 1)?
+static bool has_string_invariant_candidate(const exprt &condition)
+{
+  if(condition.id() != ID_state_r_ok)
+    return false;
+
+  const auto size =
+    numeric_cast<mp_integer>(to_state_ok_expr(condition).size());
+  return size.has_value() && *size == 1;
+}
+
+/// Collect the pointers p in disjuncts of \p src of the form r_ok(ς, p, 1)
+/// or is_cstring(ς, p).
+static void string_candidates(const exprt &src, std::vector<exprt> &candidates)
+{
+  if(src.id() == ID_or)
+  {
+    for(const auto &op : src.operands())
+      string_candidates(op, candidates);
+  }
+  else if(has_string_invariant_candidate(src))
+  {
+    const auto &ok_expr = to_state_ok_expr(src);
+    candidates.push_back(
+      state_is_cstring_exprt(ok_expr.state(), ok_expr.address()));
+  }
+  else if(src.id() == ID_state_is_cstring)
+    candidates.push_back(src);
+}
+
+bool generalization(
   std::vector<framet> &frames,
   const workt &dropped,
   const propertyt &property,
-  const solver_optionst &solver_options)
+  const solver_optionst &solver_options,
+  bool string_invariants)
 {
   // Look at the frame where we've given up
   auto &frame = frames[dropped.frame.index];
 
-  if(solver_options.verbose)
+  std::vector<exprt> candidates;
+
+  for(const auto &invariant : frame.invariants)
+    string_candidates(invariant, candidates);
+
+  // If the frame has no such invariant, take the first obligation, which is
+  // the one closest to the property.  The later ones are unrollings of the
+  // loop and talk about p+1, p+2, etc.
+  if(candidates.empty() && !frame.obligations.empty())
+    string_candidates(frame.obligations.front(), candidates);
+
+  const bool have_candidates = !candidates.empty();
+
+  if(string_invariants && have_candidates)
   {
-    for(auto &invariant : frame.invariants)
+    for(auto &candidate : candidates)
     {
-      std::cout << consolet::green << "GI " << format(invariant)
-                << consolet::reset << '\n';
+      if(solver_options.verbose)
+        std::cout << consolet::yellow << "NI " << format(candidate)
+                  << consolet::reset << '\n';
+      frame.add_invariant(std::move(candidate));
     }
+
+    return true;
   }
 
   // We generalize by dropping disjuncts.
@@ -141,4 +191,6 @@ void generalization(
   {
     // no, give up
   }
+
+  return have_candidates;
 }

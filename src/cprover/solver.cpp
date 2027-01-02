@@ -41,15 +41,28 @@ protected:
   std::chrono::time_point<std::chrono::steady_clock> &dest;
 };
 
-void solver(
+/// Try to prove a property by generalization.
+/// \param frames: the frames of the program
+/// \param address_taken: the variables whose address is taken
+/// \param solver_options: the options of the solver
+/// \param ns: the namespace of the program
+/// \param properties: all properties; the one that is checked is updated
+/// \param property_index: the index of the property in \p properties that is
+///   checked
+/// \param string_invariants: also propose C string invariants
+/// \return true iff a generalization step found a C string invariant that
+///   it could propose
+static bool solver_attempt(
   std::vector<framet> &frames,
   const std::unordered_set<symbol_exprt, irep_hash> &address_taken,
   const solver_optionst &solver_options,
   const namespacet &ns,
   std::vector<propertyt> &properties,
-  std::size_t property_index)
+  std::size_t property_index,
+  bool string_invariants)
 {
   auto &property = properties[property_index];
+  bool have_string_candidates = false;
 
   property.start = std::chrono::steady_clock::now();
   take_time_resourcet stop_time(property.stop);
@@ -66,7 +79,7 @@ void solver(
     if(iteration == 3) // limit the effort
     {
       property.status = propertyt::DROPPED;
-      return; // give up
+      return have_string_candidates; // give up
     }
 
     if(solver_options.verbose)
@@ -80,27 +93,68 @@ void solver(
     {
     case inductiveness_resultt::INDUCTIVE:
       property.status = propertyt::PASS;
-      return; // done
+      return have_string_candidates; // done
 
     case inductiveness_resultt::BASE_CASE_FAIL:
       if(iteration == 0)
       {
         // no generalization done, so this is a counterexample
         property.status = propertyt::REFUTED;
-        return; // DONE
+        return have_string_candidates; // DONE
       }
       else
       {
         // Invariant was generalized too much. Try something weaker.
         property.status = propertyt::DROPPED;
-        return;
+        return have_string_candidates;
       }
 
     case inductiveness_resultt::STEP_CASE_FAIL:
       // Invariant is too weak or too strong to be inductive.
-      generalization(frames, *result.work, property, solver_options);
+      have_string_candidates |= generalization(
+        frames, *result.work, property, solver_options, string_invariants);
       break;
     }
+  }
+}
+
+void solver(
+  std::vector<framet> &frames,
+  const std::unordered_set<symbol_exprt, irep_hash> &address_taken,
+  const solver_optionst &solver_options,
+  const namespacet &ns,
+  std::vector<propertyt> &properties,
+  std::size_t property_index)
+{
+  const bool have_string_candidates = solver_attempt(
+    frames,
+    address_taken,
+    solver_options,
+    ns,
+    properties,
+    property_index,
+    false);
+
+  // The results other than DROPPED are final.  A dropped property may be
+  // provable with the invariant that a pointer points into a C string.
+  auto &property = properties[property_index];
+
+  if(property.status == propertyt::DROPPED && have_string_candidates)
+  {
+    auto first_attempt = property; // in case the second attempt is no better
+    solver_attempt(
+      frames,
+      address_taken,
+      solver_options,
+      ns,
+      properties,
+      property_index,
+      true);
+
+    if(property.status == propertyt::DROPPED)
+      property = std::move(first_attempt);
+    else
+      property.start = first_attempt.start;
   }
 }
 

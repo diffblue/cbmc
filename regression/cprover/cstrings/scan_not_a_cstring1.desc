@@ -1,0 +1,10 @@
+CORE
+scan_not_a_cstring1.c
+
+^EXIT=6$
+^SIGNAL=0$
+^\[main\.array_bounds\.1\] line \d+ array bounds in buffer\[\(.*\)i\]: DROPPED( \(.*\))?$
+--
+--
+The buffer is not known to be a C string, and the loop may run beyond it.
+The invariant is_cstring(buffer + i) must not be proposed as true.
