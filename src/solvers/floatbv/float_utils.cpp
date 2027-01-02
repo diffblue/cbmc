@@ -8,9 +8,10 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "float_utils.h"
 
-#include <algorithm>
-
 #include <util/arith_tools.h>
+#include <util/config.h>
+
+#include <algorithm>
 
 void float_utilst::set_rounding_mode(const bvt &src)
 {
@@ -30,6 +31,52 @@ void float_utilst::set_rounding_mode(const bvt &src)
   rounding_mode_bits.round_to_minus_inf=bv_utils.equal(src, round_to_minus_inf);
   rounding_mode_bits.round_to_zero=bv_utils.equal(src, round_to_zero);
   rounding_mode_bits.round_to_away = bv_utils.equal(src, round_to_away);
+}
+
+float_utilst::NaN_operandt
+float_utilst::NaN_operand(const bvt &src, const unbiased_floatt &unpacked_src)
+{
+  PRECONDITION(src.size() == spec.width());
+  return {
+    unpacked_src.NaN,
+    prop.land(unpacked_src.NaN, !src[spec.f - 1]),
+    unpacked_src.sign};
+}
+
+literalt float_utilst::NaN_result_sign(
+  std::initializer_list<NaN_operandt> operands,
+  literalt is_default_NaN)
+{
+  if(config.ansi_c.NaN_sign_is_nondet)
+    return prop.new_variable();
+
+  const literalt default_sign =
+    const_literal(config.ansi_c.default_NaN_is_negative);
+
+  if(!config.ansi_c.NaN_operand_sign_propagates || operands.size() == 0)
+    return default_sign;
+
+  const auto precedence = config.ansi_c.NaN_operand_precedence(operands.size());
+  const auto operand = [&operands](std::size_t index) -> const NaN_operandt &
+  { return *(operands.begin() + index); };
+
+  // the first NaN operand in the order of precedence ...
+  literalt result = default_sign;
+  for(auto it = precedence.order.rbegin(); it != precedence.order.rend(); ++it)
+    result = prop.lselect(operand(*it).is_NaN, operand(*it).sign, result);
+
+  // ... unless a signalling one takes precedence
+  if(precedence.signalling_first)
+  {
+    for(auto it = precedence.order.rbegin(); it != precedence.order.rend();
+        ++it)
+    {
+      result =
+        prop.lselect(operand(*it).is_signalling_NaN, operand(*it).sign, result);
+    }
+  }
+
+  return prop.lselect(is_default_NaN, default_sign, result);
 }
 
 bvt float_utilst::from_signed_integer(const bvt &src)
@@ -260,7 +307,16 @@ bvt float_utilst::round_to_integral(const bvt &src)
     masked[i] = prop.land(src[i], !low_mask[i]);
   const bvt result = bv_utils.select(inc, bv_utils.add(masked, unit), masked);
 
-  return bv_utils.select(prop.lor(is_special, exp_ge_f), src, result);
+  // A NaN keeps its payload, but has the sign of any other NaN result.
+  bvt unchanged = src;
+  const literalt is_NaN_src = is_NaN(src);
+  unchanged.back() = prop.lselect(
+    is_NaN_src,
+    NaN_result_sign(
+      {{is_NaN_src, prop.land(is_NaN_src, !src[spec.f - 1]), sign}}),
+    sign);
+
+  return bv_utils.select(prop.lor(is_special, exp_ge_f), unchanged, result);
 }
 
 bvt float_utilst::conversion(
@@ -316,9 +372,12 @@ bvt float_utilst::conversion(
     }
 
     // the flags get copied
-    result.sign=unpacked_src.sign;
     result.NaN=unpacked_src.NaN;
     result.infinity=unpacked_src.infinity;
+    result.sign = prop.lselect(
+      result.NaN,
+      NaN_result_sign({NaN_operand(src, unpacked_src)}),
+      unpacked_src.sign);
 
     // no rounding needed!
     spec=dest_spec;
@@ -329,6 +388,8 @@ bvt float_utilst::conversion(
   {
     // we actually need to round
     unbiased_floatt result=unpack(src);
+    result.sign = prop.lselect(
+      result.NaN, NaN_result_sign({NaN_operand(src, result)}), result.sign);
     spec=dest_spec;
     return round_and_pack(result);
   }
@@ -365,6 +426,10 @@ bvt float_utilst::add_sub(
 {
   unbiased_floatt unpacked1=unpack(src1);
   unbiased_floatt unpacked2=unpack(src2);
+
+  // The sign of a NaN result: a NaN subtrahend is not negated.
+  const literalt NaN_sign = NaN_result_sign(
+    {NaN_operand(src1, unpacked1), NaN_operand(src2, unpacked2)});
 
   // subtract?
   if(subtract)
@@ -481,7 +546,9 @@ bvt float_utilst::add_sub(
     add_sub_sign);
   #endif
 
-  #if 0
+  result.sign = prop.lselect(result.NaN, NaN_sign, result.sign);
+
+#if 0
   result.sign=const_literal(false);
   result.fraction.resize(spec.f+1, const_literal(true));
   result.exponent.resize(spec.e, const_literal(false));
@@ -494,7 +561,7 @@ bvt float_utilst::add_sub(
     result.fraction[i]=new_fraction2[i];
 
   return pack(bias(result));
-  #endif
+#endif
 
   return round_and_pack(result);
 }
@@ -571,6 +638,12 @@ bvt float_utilst::mul(const bvt &src1, const bvt &src2)
 
     result.NaN=prop.lor(NaN_cond);
   }
+
+  result.sign = prop.lselect(
+    result.NaN,
+    NaN_result_sign(
+      {NaN_operand(src1, unpacked1), NaN_operand(src2, unpacked2)}),
+    result.sign);
 
   return round_and_pack(result);
 }
@@ -698,6 +771,34 @@ bvt float_utilst::fma(
     infinity_sign,
     prop.lselect(result.zero, zero_sign, add_sub_sign));
 
+  // For inf * 0 + NaN, some architectures return the default NaN rather
+  // than the NaN addend.
+  const NaN_operandt NaN_add = NaN_operand(addend, unpacked_add);
+  const literalt inf_times_zero = prop.lor(
+    prop.land(unpacked_lhs.zero, unpacked_rhs.infinity),
+    prop.land(unpacked_rhs.zero, unpacked_lhs.infinity));
+  literalt is_default_NaN = const_literal(false);
+  switch(config.ansi_c.NaN_inf_zero_rule)
+  {
+  case configt::ansi_ct::NaN_inf_zero_rulet::INPUT_NAN:
+    break;
+  case configt::ansi_ct::NaN_inf_zero_rulet::DEFAULT_NAN:
+    is_default_NaN = inf_times_zero;
+    break;
+  case configt::ansi_ct::NaN_inf_zero_rulet::DEFAULT_NAN_IF_QUIET:
+    is_default_NaN = prop.land(inf_times_zero, !NaN_add.is_signalling_NaN);
+    break;
+  }
+
+  result.sign = prop.lselect(
+    result.NaN,
+    NaN_result_sign(
+      {NaN_operand(multiply_lhs, unpacked_lhs),
+       NaN_operand(multiply_rhs, unpacked_rhs),
+       NaN_add},
+      is_default_NaN),
+    result.sign);
+
   return round_and_pack(result);
 }
 
@@ -804,6 +905,12 @@ bvt float_utilst::div(const bvt &src1, const bvt &src2)
   result.fraction=bv_utils.select(force_zero,
     bv_utils.zeros(result.fraction.size()), result.fraction);
 
+  result.sign = prop.lselect(
+    result.NaN,
+    NaN_result_sign(
+      {NaN_operand(src1, unpacked1), NaN_operand(src2, unpacked2)}),
+    result.sign);
+
   return round_and_pack(result);
 }
 
@@ -818,11 +925,23 @@ bvt float_utilst::rem(const bvt &src1, const bvt &src2)
      We have some approaches that are correct but they really
      don't scale. */
 
+  const unbiased_floatt unpacked1 = unpack(src1);
   const unbiased_floatt unpacked2 = unpack(src2);
 
   // stub: do (src2.infinity ? src1 : (src1/src2)*src2))
-  return bv_utils.select(
+  bvt result = bv_utils.select(
     unpacked2.infinity, src1, sub(src1, mul(div(src1, src2), src2)));
+
+  // A NaN result has the sign that the configuration chooses for the
+  // operands src1 and src2, which neither returning src1 nor the
+  // composition of the operations above need give.
+  result.back() = prop.lselect(
+    is_NaN(result),
+    NaN_result_sign(
+      {NaN_operand(src1, unpacked1), NaN_operand(src2, unpacked2)}),
+    result.back());
+
+  return result;
 }
 
 bvt float_utilst::negate(const bvt &src)
@@ -1532,10 +1651,9 @@ bvt float_utilst::pack(const biased_floatt &src)
   bvt result;
   result.resize(spec.width());
 
-  // do sign
-  // we make this 'false' for NaN
-  result[result.size()-1]=
-    prop.lselect(src.NaN, const_literal(false), src.sign);
+  // do sign; the operations set the sign of a NaN result, see
+  // NaN_result_sign
+  result[result.size() - 1] = src.sign;
 
   literalt infinity_or_NaN=
     prop.lor(src.NaN, src.infinity);
@@ -1544,7 +1662,9 @@ bvt float_utilst::pack(const biased_floatt &src)
   for(std::size_t i=0; i<spec.f; i++)
     result[i]=prop.land(src.fraction[i], !infinity_or_NaN);
 
-  result[0]=prop.lor(result[0], src.NaN);
+  // a NaN result is the default NaN, which is quiet: set the most
+  // significant fraction bit
+  result[spec.f - 1] = prop.lor(result[spec.f - 1], src.NaN);
 
   // do exponent
   for(std::size_t i=0; i<spec.e; i++)

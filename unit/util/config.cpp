@@ -18,6 +18,7 @@ Author: Kiro
 
 #include <algorithm>
 #include <string>
+#include <utility>
 #include <vector>
 
 /// Sets the global configuration from \p arguments.
@@ -166,6 +167,166 @@ TEST_CASE(
   // with GCC as the compiler for Windows, they are accepted
   set_config({"--arch", "mips", "--os", "windows", "--gcc"});
   REQUIRE(config.ansi_c.arch == "mips");
+
+  config.set(cmdlinet{});
+}
+
+TEST_CASE("Sign of NaN results by architecture", "[core][util]")
+{
+  SECTION("x86: propagates, the default NaN is negative")
+  {
+    for(const char *arch : {"i386", "x86_64", "x32"})
+    {
+      set_config({"--arch", arch, "--os", "linux"});
+      REQUIRE(config.ansi_c.NaN_operand_sign_propagates);
+      REQUIRE(config.ansi_c.default_NaN_is_negative);
+      REQUIRE_FALSE(config.ansi_c.NaN_sign_is_nondet);
+    }
+  }
+
+  SECTION("arm64: propagates, the default NaN is positive")
+  {
+    set_config({"--arch", "arm64", "--os", "linux"});
+    REQUIRE(config.ansi_c.NaN_operand_sign_propagates);
+    REQUIRE_FALSE(config.ansi_c.default_NaN_is_negative);
+  }
+
+  SECTION("riscv64: the canonical NaN, which is positive")
+  {
+    set_config({"--arch", "riscv64", "--os", "linux"});
+    REQUIRE_FALSE(config.ansi_c.NaN_operand_sign_propagates);
+    REQUIRE_FALSE(config.ansi_c.default_NaN_is_negative);
+  }
+
+  SECTION("changing the architecture resets the settings")
+  {
+    config.set_arch("x86_64");
+    config.set_arch("none");
+    REQUIRE(config.ansi_c.NaN_operand_sign_propagates);
+    REQUIRE_FALSE(config.ansi_c.default_NaN_is_negative);
+    config.set_arch("riscv64");
+    config.set_arch("arm64");
+    REQUIRE(config.ansi_c.NaN_operand_sign_propagates);
+  }
+
+  SECTION("--nan-with-nondet-sign")
+  {
+    set_config({"--arch", "x86_64", "--os", "linux", "--nan-with-nondet-sign"});
+    REQUIRE(config.ansi_c.NaN_sign_is_nondet);
+    // the architecture's settings are kept, but do not apply
+    REQUIRE(config.ansi_c.default_NaN_is_negative);
+    // also when the architecture changes, e.g., as read from a goto binary
+    config.set_arch("arm64");
+    REQUIRE(config.ansi_c.NaN_sign_is_nondet);
+    set_config({"--arch", "x86_64", "--os", "linux"});
+    REQUIRE_FALSE(config.ansi_c.NaN_sign_is_nondet);
+  }
+
+  SECTION("WebAssembly: the sign is nondeterministic")
+  {
+    set_config({"--arch", "emscripten", "--os", "linux"});
+    REQUIRE(config.ansi_c.NaN_sign_is_nondet);
+    REQUIRE_FALSE(config.ansi_c.NaN_sign_is_nondet_requested);
+    config.set_arch("x86_64");
+    REQUIRE_FALSE(config.ansi_c.NaN_sign_is_nondet);
+    config.set_arch("emscripten");
+    REQUIRE(config.ansi_c.NaN_sign_is_nondet);
+  }
+
+  config.set(cmdlinet{});
+}
+
+TEST_CASE(
+  "Which NaN operand a NaN result takes the sign of, by architecture",
+  "[core][util]")
+{
+  using rule2t = configt::ansi_ct::NaN_2_operand_rulet;
+  using rule3t = configt::ansi_ct::NaN_3_operand_rulet;
+  using inf_zerot = configt::ansi_ct::NaN_inf_zero_rulet;
+
+  struct expectedt
+  {
+    const char *arch;
+    rule2t rule2;
+    rule3t rule3;
+    inf_zerot inf_zero;
+  };
+
+  // the settings of QEMU's targets (and, for x86, of the Intel SDM), see
+  // the set_arch_spec_* functions
+  const std::vector<expectedt> expected{
+    {"i386", rule2t::AB, rule3t::ABC, inf_zerot::INPUT_NAN},
+    {"x86_64", rule2t::AB, rule3t::ABC, inf_zerot::INPUT_NAN},
+    {"x32", rule2t::AB, rule3t::ABC, inf_zerot::INPUT_NAN},
+    {"arm64", rule2t::S_AB, rule3t::S_CAB, inf_zerot::DEFAULT_NAN_IF_QUIET},
+    {"armhf", rule2t::S_AB, rule3t::S_CAB, inf_zerot::DEFAULT_NAN_IF_QUIET},
+    {"ppc64le", rule2t::AB, rule3t::ACB, inf_zerot::INPUT_NAN},
+    {"s390x", rule2t::S_AB, rule3t::S_ABC, inf_zerot::DEFAULT_NAN},
+    {"sparc64", rule2t::S_BA, rule3t::S_CBA, inf_zerot::INPUT_NAN},
+    {"alpha", rule2t::BA, rule3t::CBA, inf_zerot::INPUT_NAN},
+    {"hppa", rule2t::S_AB, rule3t::ABC, inf_zerot::INPUT_NAN},
+    {"loongarch64", rule2t::S_AB, rule3t::S_CAB, inf_zerot::INPUT_NAN},
+    {"none", rule2t::AB, rule3t::ABC, inf_zerot::INPUT_NAN}};
+
+  for(const auto &e : expected)
+  {
+    set_config({"--arch", e.arch, "--os", "linux"});
+    INFO(e.arch);
+    REQUIRE(config.ansi_c.NaN_operand_sign_propagates);
+    REQUIRE(config.ansi_c.NaN_2_operand_rule == e.rule2);
+    REQUIRE(config.ansi_c.NaN_3_operand_rule == e.rule3);
+    REQUIRE(config.ansi_c.NaN_inf_zero_rule == e.inf_zero);
+  }
+
+  // these always return the default NaN
+  for(const char *arch : {"riscv64", "mips64el", "mips", "sh4"})
+  {
+    set_config({"--arch", arch, "--os", "linux"});
+    INFO(arch);
+    REQUIRE_FALSE(config.ansi_c.NaN_operand_sign_propagates);
+    REQUIRE_FALSE(config.ansi_c.default_NaN_is_negative);
+  }
+
+  SECTION("the order of precedence of the operands")
+  {
+    using precedencet = configt::ansi_ct::NaN_operand_precedencet;
+    auto precedence = [](std::size_t n)
+    { return config.ansi_c.NaN_operand_precedence(n); };
+    auto equal = [](const precedencet &p, bool s, std::vector<std::size_t> o)
+    { return p.signalling_first == s && p.order == o; };
+
+    REQUIRE(equal(precedence(1), false, {0}));
+
+    config.ansi_c.NaN_2_operand_rule = rule2t::BA;
+    REQUIRE(equal(precedence(2), false, {1, 0}));
+    config.ansi_c.NaN_2_operand_rule = rule2t::S_AB;
+    REQUIRE(equal(precedence(2), true, {0, 1}));
+
+    // the enumerators are named after the order, as in QEMU
+    const std::vector<std::pair<rule3t, std::string>> rules3{
+      {rule3t::ABC, "abc"},
+      {rule3t::ACB, "acb"},
+      {rule3t::BAC, "bac"},
+      {rule3t::BCA, "bca"},
+      {rule3t::CAB, "cab"},
+      {rule3t::CBA, "cba"},
+      {rule3t::S_ABC, "s_abc"},
+      {rule3t::S_ACB, "s_acb"},
+      {rule3t::S_BAC, "s_bac"},
+      {rule3t::S_BCA, "s_bca"},
+      {rule3t::S_CAB, "s_cab"},
+      {rule3t::S_CBA, "s_cba"}};
+    for(const auto &rule : rules3)
+    {
+      config.ansi_c.NaN_3_operand_rule = rule.first;
+      const bool s = rule.second.size() == 5;
+      std::vector<std::size_t> order;
+      for(const char c : rule.second.substr(s ? 2 : 0))
+        order.push_back(static_cast<std::size_t>(c - 'a'));
+      INFO(rule.second);
+      REQUIRE(equal(precedence(3), s, order));
+    }
+  }
 
   config.set(cmdlinet{});
 }

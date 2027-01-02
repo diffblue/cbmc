@@ -89,6 +89,73 @@ The rounding mode is stored in the (thread local) variable
 `__CPROVER_rounding_mode`, but users are strongly advised not to use
 this directly.
 
+### Sign of NaN Results
+
+IEEE 754 does not specify the sign of a NaN that an arithmetic operation
+or a conversion returns; only negation, `fabs` and `copysign` set the
+sign bit of a NaN, as of any other value. Platforms differ: on x86, a
+NaN result takes the sign of a NaN operand, and invalid operations such
+as `0.0 / 0.0`, `inf - inf` or `sqrt(-1.0)` return a negative NaN. On
+Arm, a NaN result takes the sign of a NaN operand as well, but invalid
+operations return a positive NaN. On RISC-V, every NaN result is
+positive. By default, CPROVER follows the architecture selected with
+`--arch` (the one CPROVER runs on, unless specified otherwise).
+
+When several operands are NaNs, the architecture's rule chooses the
+one whose sign the result takes. CPROVER models these rules after the
+vendor manuals and the per-target settings of QEMU (see the
+`set_arch_spec_*` functions in `src/util/config.cpp` for the sources);
+`fma(a, b, c)` computes `a * b + c`:
+
+| Architecture | Two NaN operands | `fma(a, b, c)` | `fma(0, inf, c)` | Default NaN |
+|---|---|---|---|---|
+| x86 (SSE) | first | a, b, c | c | negative |
+| Arm | signalling first, then first | signalling first, then c, a, b | default NaN if c is quiet | positive |
+| POWER | first | a, c, b | c | positive |
+| s390x | signalling first, then first | signalling first, then a, b, c | default NaN | positive |
+| SPARC | signalling first, then second | signalling first, then c, b, a | c | positive |
+| LoongArch | signalling first, then first | signalling first, then c, a, b | c | positive |
+| HPPA | signalling first, then first | a, b, c | c | positive |
+| Alpha | second | c, b, a | c | positive |
+| RISC-V, MIPS, SH-4 | default NaN | default NaN | default NaN | positive |
+| WebAssembly (`--arch emscripten`) | nondeterministic | nondeterministic | nondeterministic | nondeterministic |
+| others, and `--arch none` | first | a, b, c | c | positive |
+
+A NaN is signalling if the most significant bit of its fraction is
+clear, as IEEE 754-2008 recommends; the opposite encoding of legacy MIPS
+and of HPPA is not modelled. For MIPS, CPROVER models the legacy NaN
+encoding of the MIPS ABIs it supports, with which every NaN result is
+the default NaN, and not the IEEE 754-2008 encoding of MIPS R6
+(`-mnan=2008`). The x87 FPU, which GCC uses for `long double` on x86,
+and for all floating-point types on i386 unless `-mfpmath=sse` is
+given, returns the NaN operand with the larger significand; CPROVER
+applies the SSE rule instead.
+
+The architecture does not fully determine the sign in compiled code:
+compilers may swap the operands of commutative operations (such as the
+multiplicands of `fma`), which changes the NaN that the rules above
+choose. Compilers may also evaluate operations on constants at compile
+time, which yields a positive NaN with GCC and Clang (for example, for
+the initializer of `static double d = 0.0 / 0.0;`, also on x86), or
+move negations across other operations. The option
+`--nan-with-nondet-sign` makes the sign of every NaN result of an
+arithmetic operation or conversion nondeterministic, which covers all
+of these cases. For WebAssembly, whose specification makes this sign
+nondeterministic, this is the default.
+
+Rounding to an integral value (as `rint` does) keeps the payload of a
+NaN operand. Otherwise, the payload of a NaN result is that of the
+default NaN, a quiet NaN with no further payload bits set, whereas
+hardware usually propagates the payload of a NaN operand.
+
+The SMT-LIB floating-point theory, which CPROVER uses with `--fpa` and
+by default with some SMT solvers (such as cvc5 and Bitwuzla), has a
+single NaN without a sign or payload. With this theory, only the NaN
+results that CPROVER computes from constants before calling the solver
+follow the rules above; the solver treats the sign of all other NaNs as
+positive, and `--nan-with-nondet-sign` (or WebAssembly) has no effect on
+them, which CPROVER warns about.
+
 ### Math Library
 
 CPROVER implements some of `math.h`, including `fabs`, `fpclassify`, and

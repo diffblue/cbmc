@@ -1,0 +1,24 @@
+CORE
+nan.c
+--arch riscv64
+^\[main\.assertion\.\d+\] line \d+ sqrt_qn is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ sqrt_qn is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ sqrt_qn is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ sqrt_sn is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ sqrt_sn is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ sqrt_sn is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ sqrt_sn is quiet: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ sqrtf_sn is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ sqrtf_sn is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ sqrtf_sn is positive: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ sqrtf_sn is quiet: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ sqrtl_qn is a NaN: SUCCESS$
+^\[main\.assertion\.\d+\] line \d+ sqrtl_qn is negative: FAILURE$
+^\[main\.assertion\.\d+\] line \d+ sqrtl_qn is positive: SUCCESS$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+On RISC-V, the square root of a NaN is the positive canonical NaN.

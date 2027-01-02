@@ -6,11 +6,13 @@ Author: Daniel Kroening, dkr@amazon.com
 
 \*******************************************************************/
 
+#include <util/config.h>
 #include <util/ieee_float.h>
 
 #include <testing-utils/use_catch.h>
 
 #include <limits>
+#include <vector>
 
 TEST_CASE("Make an IEEE 754 one", "[core][util][ieee_float]")
 {
@@ -213,4 +215,170 @@ TEST_CASE(
     REQUIRE(ieee_float_valuet::plus_infinity(dp).to_integer() == 0);
     REQUIRE(ieee_float_valuet::minus_infinity(dp).to_integer() == 0);
   }
+}
+
+TEST_CASE("ieee_float_valuet NaN encodings", "[core][util][ieee_float]")
+{
+  const auto sp = ieee_float_spect::single_precision();
+
+  auto unpacked = [&sp](const mp_integer &bits) -> ieee_float_valuet
+  {
+    ieee_float_valuet v{sp};
+    v.unpack(bits);
+    return v;
+  };
+
+  SECTION("unpack and pack keep the sign and the payload")
+  {
+    for(const mp_integer &bits :
+        {mp_integer{0x7FC00000},
+         mp_integer{0x7FC00001},
+         mp_integer{0xFFC00001},
+         mp_integer{0x7F800001},
+         mp_integer{0xFFBFFFFF}})
+    {
+      const auto v = unpacked(bits);
+      REQUIRE(v.is_NaN());
+      REQUIRE(v.pack() == bits);
+    }
+  }
+
+  SECTION("set_sign only changes the sign bit")
+  {
+    auto v = unpacked(0xFFC00001);
+    v.set_sign(false);
+    REQUIRE(v.pack() == 0x7FC00001);
+    v.negate();
+    REQUIRE(v.pack() == 0xFFC00001);
+  }
+
+  SECTION("the default NaN is positive and quiet")
+  {
+    REQUIRE(ieee_float_valuet::NaN(sp).pack() == 0x7FC00000);
+    REQUIRE(
+      ieee_float_valuet::NaN(ieee_float_spect::double_precision()).pack() ==
+      mp_integer{0x7FF8000000000000});
+  }
+
+  SECTION("arithmetic yields the payload of the default NaN")
+  {
+    const auto saved = config.ansi_c;
+    config.ansi_c.NaN_operand_sign_propagates = true;
+    config.ansi_c.default_NaN_is_negative = false;
+
+    ieee_floatt zero{sp, ieee_floatt::rounding_modet::ROUND_TO_EVEN};
+    zero.make_zero();
+    ieee_floatt quotient = zero;
+    quotient /= zero;
+    REQUIRE(quotient.pack() == 0x7FC00000);
+
+    ieee_floatt one{sp, ieee_floatt::rounding_modet::ROUND_TO_EVEN};
+    one.from_integer(1);
+    ieee_floatt sum{sp, ieee_floatt::rounding_modet::ROUND_TO_EVEN};
+    sum.unpack(0x7FC00001);
+    sum += one;
+    REQUIRE(sum.pack() == 0x7FC00000);
+
+    config.ansi_c = saved;
+  }
+
+  SECTION("packed equality distinguishes NaN encodings")
+  {
+    REQUIRE(unpacked(0x7FC00001) == unpacked(0x7FC00001));
+    REQUIRE_FALSE(unpacked(0x7FC00001) == unpacked(0xFFC00001));
+    REQUIRE_FALSE(unpacked(0x7FC00001) == unpacked(0x7FC00002));
+    REQUIRE_FALSE(unpacked(0x7FC00001).ieee_equal(unpacked(0x7FC00001)));
+  }
+}
+
+TEST_CASE("Sign of NaN results", "[core][util][ieee_float]")
+{
+  const auto sp = ieee_float_spect::single_precision();
+  const auto rm = ieee_floatt::rounding_modet::ROUND_TO_EVEN;
+
+  auto value = [&sp, &rm](const mp_integer &bits)
+  {
+    ieee_floatt v{sp, rm};
+    v.unpack(bits);
+    return v;
+  };
+  const ieee_floatt negative_NaN = value(0xFFC00001);
+  const ieee_floatt positive_NaN = value(0x7FC00002);
+  const ieee_floatt zero = value(0);
+  const ieee_floatt one = value(0x3F800000);
+  const ieee_floatt inf = value(0x7F800000);
+
+  // the packed results of n + 1, 1 - n, n * 1, 1 / n, (double)n,
+  // round_to_integral(n), n + p, p + n, 0 / 0, inf - inf, 0 * inf
+  auto results = [&]()
+  {
+    std::vector<mp_integer> r;
+    auto binary = [&r](ieee_floatt a, const ieee_floatt &b, char op)
+    {
+      switch(op)
+      {
+      case '+':
+        a += b;
+        break;
+      case '-':
+        a -= b;
+        break;
+      case '*':
+        a *= b;
+        break;
+      case '/':
+        a /= b;
+        break;
+      }
+      r.push_back(a.pack());
+    };
+    binary(negative_NaN, one, '+');
+    binary(one, negative_NaN, '-');
+    binary(negative_NaN, one, '*');
+    binary(one, negative_NaN, '/');
+    ieee_floatt converted = negative_NaN;
+    converted.change_spec(ieee_float_spect::single_precision());
+    r.push_back(converted.pack());
+    r.push_back(negative_NaN.round_to_integral().pack());
+    binary(negative_NaN, positive_NaN, '+');
+    binary(positive_NaN, negative_NaN, '+');
+    binary(zero, zero, '/');
+    binary(inf, inf, '-');
+    binary(zero, inf, '*');
+    return r;
+  };
+
+  const auto saved = config.ansi_c;
+  // the default NaN with either sign; round_to_integral keeps the payload
+  const mp_integer pos = 0x7FC00000, neg = 0xFFC00000;
+  const mp_integer pos1 = 0x7FC00001, neg1 = 0xFFC00001;
+
+  SECTION("x86: the sign of a NaN operand propagates, the default is negative")
+  {
+    config.ansi_c.NaN_operand_sign_propagates = true;
+    config.ansi_c.default_NaN_is_negative = true;
+    REQUIRE(
+      results() == std::vector<mp_integer>{
+                     neg, neg, neg, neg, neg, neg1, neg, pos, neg, neg, neg});
+  }
+
+  SECTION("Arm: the sign of a NaN operand propagates, the default is positive")
+  {
+    config.ansi_c.NaN_operand_sign_propagates = true;
+    config.ansi_c.default_NaN_is_negative = false;
+    REQUIRE(
+      results() == std::vector<mp_integer>{
+                     neg, neg, neg, neg, neg, neg1, neg, pos, pos, pos, pos});
+  }
+
+  SECTION("RISC-V: every NaN result is positive")
+  {
+    config.ansi_c.NaN_operand_sign_propagates = false;
+    config.ansi_c.default_NaN_is_negative = false;
+    REQUIRE(
+      results() == std::vector<mp_integer>{
+                     pos, pos, pos, pos, pos, pos1, pos, pos, pos, pos, pos});
+  }
+
+  config.ansi_c = saved;
 }

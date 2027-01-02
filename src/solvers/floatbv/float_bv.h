@@ -13,9 +13,31 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/ieee_float.h>
 #include <util/std_expr.h>
 
+#include <initializer_list>
+#include <optional>
+#include <utility>
+
 class float_bvt
 {
 public:
+  float_bvt() = default;
+
+  /// \param nondet_NaN_sign: a Boolean expression to use as the sign of NaN
+  ///   results when that sign is nondeterministic
+  ///   (configt::ansi_ct::NaN_sign_is_nondet), rather than a fresh
+  ///   nondet_symbol_exprt for each operation. Each conversion uses it for
+  ///   one operation only, see \ref has_nondet_NaN_sign.
+  explicit float_bvt(exprt nondet_NaN_sign)
+    : nondet_NaN_sign(std::move(nondet_NaN_sign))
+  {
+  }
+
+  /// \return true iff converting \p expr (without converting its operands)
+  ///   introduces a nondeterministic sign of a NaN result, i.e., iff
+  ///   configt::ansi_ct::NaN_sign_is_nondet holds and \p expr is an
+  ///   arithmetic operation or a conversion between floating-point types
+  static bool has_nondet_NaN_sign(const exprt &expr);
+
   exprt operator()(const exprt &src) const
   {
     return convert(src);
@@ -115,6 +137,41 @@ public:
   relation(const exprt &, relt rel, const exprt &, const ieee_float_spect &);
 
 private:
+  std::optional<exprt> nondet_NaN_sign;
+
+  /// The properties of an operand that the sign of a NaN result depends on,
+  /// see \ref NaN_result_sign
+  struct NaN_operandt
+  {
+    exprt is_NaN;
+    /// whether the operand is a signalling NaN, i.e., a NaN whose most
+    /// significant fraction bit is clear
+    exprt is_signalling_NaN;
+    exprt sign;
+  };
+
+  /// \param src: a floating-point number in the format \p spec
+  /// \param spec: the format of \p src
+  /// \return the properties of \p src that the sign of a NaN result depends
+  ///   on
+  static NaN_operandt
+  NaN_operand(const exprt &src, const ieee_float_spect &spec);
+
+  /// The sign of the NaN that an operation returns, as configured in
+  /// configt::ansi_ct: \ref nondet_NaN_sign or a fresh nondet_symbol_exprt if
+  /// NaN_sign_is_nondet holds; otherwise, if NaN_operand_sign_propagates
+  /// holds and an operand is a NaN, the sign of the NaN operand that
+  /// configt::ansi_ct::NaN_operand_precedence chooses, and the sign of the
+  /// default NaN if not. This mirrors float_utilst::NaN_result_sign.
+  /// \param operands: the operands of the operation, in order
+  /// \param is_default_NaN: a condition under which the result is the
+  ///   default NaN although an operand is a NaN (inf * 0 + NaN, see
+  ///   configt::ansi_ct::NaN_inf_zero_rule)
+  /// \return the sign of a NaN result
+  exprt NaN_result_sign(
+    std::initializer_list<NaN_operandt> operands,
+    const exprt &is_default_NaN = false_exprt{}) const;
+
   // helpers
   static ieee_float_spect get_spec(const exprt &);
   // still biased

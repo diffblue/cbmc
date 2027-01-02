@@ -10,6 +10,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "arith_tools.h"
 #include "c_types.h"
+#include "config.h"
 #include "expr_util.h"
 #include "floatbv_expr.h"
 #include "ieee_float.h"
@@ -151,7 +152,13 @@ simplify_exprt::resultt<> simplify_exprt::simplify_floatbv_round_to_integral(
       to_constant_expr(op),
       static_cast<ieee_floatt::rounding_modet>(rounding_mode_index)};
 
-    return op_value.round_to_integral().to_expr();
+    const ieee_floatt result = op_value.round_to_integral();
+
+    // with --nan-with-nondet-sign, no constant represents a NaN result
+    if(result.is_NaN() && config.ansi_c.NaN_sign_is_nondet)
+      return unchanged(expr);
+
+    return result.to_expr();
   }
 
   return unchanged(expr);
@@ -218,6 +225,11 @@ simplify_exprt::simplify_floatbv_typecast(const floatbv_typecast_exprt &expr)
           ieee_floatt result(to_constant_expr(casted_expr), rounding_mode);
           result.change_spec(
             ieee_float_spect(to_floatbv_type(dest_type)));
+
+          // with --nan-with-nondet-sign, no constant represents a NaN result
+          if(result.is_NaN() && config.ansi_c.NaN_sign_is_nondet)
+            return unchanged(expr);
+
           return result.to_expr();
         }
         else if(dest_type.id()==ID_signedbv ||
@@ -342,14 +354,21 @@ simplify_exprt::simplify_floatbv_op(const ieee_float_op_exprt &expr)
       else
         UNREACHABLE;
 
+      // with --nan-with-nondet-sign, no constant represents a NaN result
+      if(result.is_NaN() && config.ansi_c.NaN_sign_is_nondet)
+        return unchanged(expr);
+
       return result.to_expr();
     }
   }
 
-  // division by one? Exact for all rounding modes.
+  // division by one? Exact for all rounding modes. If op0 is a NaN, the
+  // result has its sign only if the sign of a NaN operand propagates.
   if(
     expr.id() == ID_floatbv_div && op1.is_constant() &&
-    ieee_float_valuet{to_constant_expr(op1)} == 1)
+    ieee_float_valuet{to_constant_expr(op1)} == 1 &&
+    config.ansi_c.NaN_operand_sign_propagates &&
+    !config.ansi_c.NaN_sign_is_nondet)
   {
     return op0;
   }
