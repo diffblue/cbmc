@@ -1,0 +1,20 @@
+CORE
+two-calls.c
+--no-standard-checks
+activate-multi-line-match
+^\*\*\*\* WARNING: no body for function f; its calls
+^\*\*\*\* WARNING: no body for function k; its calls
+^\[main\.assertion\.1\] line 15 g is 0: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+no body for function f;[\s\S]*no body for function f;
+no body for function k;[\s\S]*no body for function k;
+no body for callee
+^warning: ignoring
+--
+--no-standard-checks turns the unwinding assertions off, and with them the
+assertions for calls of functions without a body. cbmc must warn about each of
+f and k exactly once, although f is called twice, and, with --paths lifo, on
+each of two paths.

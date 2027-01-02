@@ -304,6 +304,16 @@ void goto_symext::symex_function_call_post_clean(
         "no body for callee " + id2string(symbol.display_name()),
         state);
     }
+    else if(path_storage.no_body_warnings.insert(identifier).second)
+    {
+      // without the assertion, the results silently depend on what the call
+      // is assumed to do: warn once per function
+      log.warning() << "**** WARNING: no body for function "
+                    << ns.lookup(identifier).display_name()
+                    << "; its calls are assumed to return a nondeterministic "
+                       "value and to have no other effect"
+                    << messaget::eom;
+    }
 
     // record the return
     target.function_return(
