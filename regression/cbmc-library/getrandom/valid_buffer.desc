@@ -1,0 +1,11 @@
+CORE
+valid_buffer.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Buffers that are large enough are accepted, and the bytes around the requested
+ones do not change. A null pointer is accepted when no bytes are requested.

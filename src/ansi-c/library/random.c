@@ -25,6 +25,9 @@ ssize_t getrandom(void *buf, size_t buflen, unsigned int flags)
   if(flags & GRND_NONBLOCK && __VERIFIER_nondet___CPROVER_bool())
     return -1;
 
+  // Linux accepts any pointer, even a null pointer, if no bytes are requested
+  __CPROVER_precondition(
+    buflen == 0 || __CPROVER_w_ok(buf, buflen), "getrandom buffer writable");
   char bytes[buflen];
   __CPROVER_array_replace(buf, bytes);
 
