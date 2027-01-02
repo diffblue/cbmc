@@ -8,8 +8,9 @@
 #
 # Removals that include-what-you-use suggests for other files are only
 # counted: they are in the full output, which the job log shows, but should
-# not fail a pull request that does not touch those files. MiniSat and miniz
-# are not our code, and are ignored.
+# not fail a pull request that does not touch those files. MiniSat (which the
+# build downloads into minisat2-src/) and the libraries vendored in
+# third-party/ are not our code, and are ignored.
 #
 # Usage: pull-request-check-iwyu.sh <output of iwyu_tool>
 
@@ -45,7 +46,7 @@ awk -v root="$root/" -v others="$others" '
   }
   /^The full include-list for / { file = ""; next }
   /^- / && file != "" && file !~ /(^|\/)minisat2-src\// &&
-  file !~ /^jbmc\/src\/miniz\// {
+  file !~ /^third-party\// {
     text = substr($0, 3)
     line = ""
     if(match(text, /  \/\/ lines [0-9]+-[0-9]+$/))
