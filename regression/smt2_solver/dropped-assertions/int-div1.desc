@@ -1,0 +1,12 @@
+CORE
+int-div1.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^\(error "warning: ignoring /$
+^unknown$
+--
+^sat$
+--
+The solver replaces the terms it cannot convert by unconstrained bits. A model
+then need not satisfy the input, so neither check-sat may report sat.

@@ -20,17 +20,37 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <fstream> // IWYU pragma: keep
 #include <iostream>
 
+/// A `boolbvt` that records whether it replaced a term that it cannot
+/// convert by unconstrained bits.
+class smt2_boolbvt : public boolbvt
+{
+public:
+  using boolbvt::boolbvt;
+
+  /// Set once a term has been replaced by unconstrained bits. A satisfying
+  /// assignment then need not satisfy the input. This stays set, as the
+  /// conversion of the term is cached and later constraints may reuse it.
+  bool terms_ignored = false;
+
+protected:
+  void ignoring(const exprt &expr) override
+  {
+    terms_ignored = true;
+    boolbvt::ignoring(expr);
+  }
+};
+
 class smt2_solvert:public smt2_parsert
 {
 public:
-  smt2_solvert(std::istream &_in, stack_decision_proceduret &_solver)
+  smt2_solvert(std::istream &_in, smt2_boolbvt &_solver)
     : smt2_parsert(_in), solver(_solver), status(NOT_SOLVED)
   {
     setup_commands();
   }
 
 protected:
-  stack_decision_proceduret &solver;
+  smt2_boolbvt &solver;
 
   void setup_commands();
   void define_constants();
@@ -42,6 +62,10 @@ protected:
   /// Set when the input asked for assertions to be retracted, which we do
   /// not support.
   bool assertions_may_be_stale = false;
+
+  /// Set when an assertion failed with an error and was not, or only partly,
+  /// added to the solver.
+  bool assertions_dropped = false;
 
   enum
   {
@@ -78,14 +102,26 @@ void smt2_solvert::define_constants()
 
 /// Print the result of a satisfiability check and record it in `status`.
 /// Reports "unknown" instead of "unsat" when assertions that should have
-/// been retracted are still present.
+/// been retracted are still present, as the unsatisfiability may be due to
+/// them. Reports "unknown" instead of "sat" when assertions were dropped or
+/// terms were replaced by unconstrained bits, as the model then need not
+/// satisfy the input. Dropping constraints only adds models, so "unsat"
+/// remains valid in that case.
 void smt2_solvert::report_result(decision_proceduret::resultt result)
 {
   switch(result)
   {
   case decision_proceduret::resultt::D_SATISFIABLE:
-    std::cout << "sat\n";
-    status = SAT;
+    if(assertions_dropped || solver.terms_ignored)
+    {
+      std::cout << "unknown\n";
+      status = NOT_SOLVED;
+    }
+    else
+    {
+      std::cout << "sat\n";
+      status = SAT;
+    }
     break;
 
   case decision_proceduret::resultt::D_UNSATISFIABLE:
@@ -155,12 +191,22 @@ void smt2_solvert::expand_function_applications(exprt &expr)
 void smt2_solvert::setup_commands()
 {
   {
-    commands["assert"] = [this]() {
-      exprt e = expression();
-      if(e.is_not_nil())
+    commands["assert"] = [this]()
+    {
+      try
       {
-        expand_function_applications(e);
-        solver.set_to_true(e);
+        exprt e = expression();
+        if(e.is_not_nil())
+        {
+          expand_function_applications(e);
+          solver.set_to_true(e);
+        }
+      }
+      catch(...)
+      {
+        // The caller reports the error and skips the rest of the command.
+        assertions_dropped = true;
+        throw;
       }
     };
 
@@ -445,7 +491,7 @@ int solver(std::istream &in)
   message_handler.set_verbosity(messaget::M_STATISTICS);
 
   satcheckt satcheck{message_handler};
-  boolbvt boolbv{ns, satcheck, message_handler};
+  smt2_boolbvt boolbv{ns, satcheck, message_handler};
 
   smt2_solvert smt2_solver{in, boolbv};
   bool error_found = false;
