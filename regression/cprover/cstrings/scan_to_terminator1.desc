@@ -1,0 +1,10 @@
+KNOWNBUG
+scan_to_terminator1.c
+
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.pointer\.1\] line \d+ pointer input \+ .*i safe: SUCCESS$
+--
+--
+The loop stops at the terminator of a C string, but the solver does not
+find the invariant i <= __CPROVER_cstrlen(input) and reports DROPPED.
