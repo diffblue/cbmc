@@ -1,0 +1,13 @@
+CORE
+overflow.c
+
+^\[.*\] line \d+ getrandom buffer writable: FAILURE$
+^\*\* 1 of \d+ failed
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+The buffer must be large enough for the number of bytes requested. Before, the
+bytes that did not fit were dropped, and no property failed.
