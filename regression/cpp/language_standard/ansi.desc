@@ -1,0 +1,13 @@
+CORE gcc-only
+main.cpp
+-ansi
+symbol 'nullptr' is unknown$
+^CONVERSION ERROR$
+^EXIT=1$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+For C++, -ansi selects C++98, where nullptr is an ordinary identifier, which
+this program does not declare. Without taking -ansi into account, goto-cc
+parsed with the native compiler's default standard (C++17 for GCC 11 to 15).

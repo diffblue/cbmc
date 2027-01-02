@@ -1,0 +1,14 @@
+CORE gcc-only
+main.c
+-std=c++11 --version
+^(gcc|clang): [1-9][0-9]*\.[0-9]+\.[0-9]+$
+^EXIT=0$
+^SIGNAL=0$
+--
+^(gcc|clang): 0\.0\.0$
+--
+goto-cc runs the native compiler with the -std options to determine its version
+and the standards that it preprocesses with. Clang rejects a C++ standard for C,
+so that the run for C must not get -std=c++11; otherwise, goto-cc failed to
+determine the version (0.0.0) and that the compiler is Clang. The suite runs
+this test with --native-compiler clang where clang is installed.

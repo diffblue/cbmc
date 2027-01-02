@@ -38,6 +38,7 @@ Author: CM Wintersteiger, 2006
 #include <filesystem>
 #include <fstream> // IWYU pragma: keep
 #include <iostream>
+#include <iterator>
 #include <numeric>
 
 static std::string compiler_name(
@@ -390,6 +391,36 @@ static void set_language_standard(const std::string &std_string)
   }
 }
 
+/// \return the options among \p cmdline that select the C or the C++
+///   standard, `-std=...` and `-ansi`, in their order, as the last one wins;
+///   the spellings `--std=...`, `--std ...` and `--ansi` are returned as
+///   `-std=...` and `-ansi`
+static std::vector<std::string>
+standard_options(const goto_cc_cmdlinet &cmdline)
+{
+  std::vector<std::string> result;
+  for(auto arg_it = cmdline.parsed_argv.cbegin();
+      arg_it != cmdline.parsed_argv.cend();
+      ++arg_it)
+  {
+    const std::string &arg = arg_it->arg;
+    if(arg_it->is_infile_name)
+      continue;
+    else if(arg == "-ansi" || arg == "--ansi")
+      result.push_back("-ansi");
+    else if(has_prefix(arg, "-std=") || has_prefix(arg, "--std="))
+      result.push_back("-std=" + arg.substr(arg.find('=') + 1));
+    else if(
+      (arg == "-std" || arg == "--std") &&
+      std::next(arg_it) != cmdline.parsed_argv.cend())
+    {
+      ++arg_it;
+      result.push_back("-std=" + arg_it->arg);
+    }
+  }
+  return result;
+}
+
 /// does it.
 int gcc_modet::doit()
 {
@@ -407,8 +438,9 @@ int gcc_modet::doit()
     base_name=="bcc" ||
     base_name.find("goto-bcc")!=std::string::npos;
 
-  // if we are gcc or bcc, then get the version number
-  gcc_version.get(native_tool_name);
+  // if we are gcc or bcc, then get the version number, and the C and C++
+  // standards that the preprocessor uses with the options given
+  gcc_version.get(native_tool_name, standard_options(cmdline));
 
   // In hybrid mode, the native compiler prints the version for "-v" and
   // "--version" when it is run below; goto-cc adds nothing to its output, as
@@ -748,7 +780,17 @@ int gcc_modet::doit()
   else
     compiler.object_file_extension="o";
 
-  if(cmdline.isset("std"))
+  if(
+    gcc_version.flavor == gcc_versiont::flavort::GCC ||
+    gcc_version.flavor == gcc_versiont::flavort::CLANG)
+  {
+    // Use the standards that the native preprocessor uses with any -std or
+    // -ansi option given, as it determines, e.g., which declarations system
+    // headers provide, and which macros they use.
+    config.ansi_c.c_standard = gcc_version.default_c_standard;
+    config.cpp.cpp_standard = gcc_version.default_cxx_standard;
+  }
+  else if(cmdline.isset("std"))
   {
     // as with GCC, the last -std for a language wins
     for(const std::string &std_string : cmdline.get_values("std"))

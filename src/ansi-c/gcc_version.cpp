@@ -26,6 +26,30 @@ static long integer_constant(const std::string &constant)
   return std::strtol(constant.c_str(), nullptr, 10);
 }
 
+configt::ansi_ct::c_standardt
+gcc_versiont::c_standard(const std::string &stdc_version)
+{
+  using c_standardt = configt::ansi_ct::c_standardt;
+  const long value = integer_constant(stdc_version);
+  // As in cpp_standard, a provisional mode reports a value between those of
+  // the previous standard and of the next one (201000L for c1x with GCC 4.6,
+  // 202000L for c2x with GCC 9 to 14 and with Clang 17), which selects the
+  // next one, and modes newer than C23 (c2y: 202400L with Clang 19 and 21,
+  // 202500L with GCC 15 and 16) select C23. C90 does not define
+  // __STDC_VERSION__, and C90 with amendment 1 (iso9899:199409) defines it
+  // as 199409L.
+  if(value > 201710L)
+    return c_standardt::C23;
+  else if(value > 201112L)
+    return c_standardt::C17;
+  else if(value > 199901L)
+    return c_standardt::C11;
+  else if(value > 199409L)
+    return c_standardt::C99;
+  else
+    return c_standardt::C89;
+}
+
 configt::cppt::cpp_standardt
 gcc_versiont::cpp_standard(const std::string &cplusplus)
 {
@@ -51,8 +75,24 @@ gcc_versiont::cpp_standard(const std::string &cplusplus)
     return cpp_standardt::CPP98;
 }
 
-void gcc_versiont::get(const std::string &executable)
+void gcc_versiont::get(
+  const std::string &executable,
+  const std::vector<std::string> &standard_options)
 {
+  // GCC ignores a -std option for the other language (with a warning), but
+  // Clang rejects it, and would then not even report its version. Pass the
+  // C standards to the run for C, the C++ standards (whose names contain
+  // "++") to the run for C++, and -ansi, which selects C90 or C++98, to both.
+  std::vector<std::string> c_options, cpp_options;
+  for(const std::string &option : standard_options)
+  {
+    const bool is_cpp_standard = option.find("++") != std::string::npos;
+    if(!is_cpp_standard)
+      c_options.push_back(option);
+    if(is_cpp_standard || option == "-ansi")
+      cpp_options.push_back(option);
+  }
+
   temporary_filet tmp_file_in("goto-gcc.", ".in");
   temporary_filet tmp_file_out("goto-gcc.", ".out");
   temporary_filet tmp_file_err("goto-gcc.", ".err");
@@ -72,12 +112,11 @@ void gcc_versiont::get(const std::string &executable)
 
   // some variants output stuff on stderr, say Apple LLVM,
   // which we silence.
-  int result = run(
-    executable,
-    {executable, "-E", "-", "-o", "-"},
-    tmp_file_in(),
-    tmp_file_out(),
-    tmp_file_err());
+  std::vector<std::string> argv{executable};
+  argv.insert(argv.end(), c_options.begin(), c_options.end());
+  argv.insert(argv.end(), {"-E", "-", "-o", "-"});
+  int result =
+    run(executable, argv, tmp_file_in(), tmp_file_out(), tmp_file_err());
 
   v_major = v_minor = v_patchlevel = 0;
   flavor = flavort::UNKNOWN;
@@ -108,16 +147,7 @@ void gcc_versiont::get(const std::string &executable)
         v_patchlevel = unsafe_string2unsigned(split[3]);
       }
       else if(split.size() == 2 && split[0] == "default_c_standard")
-      {
-        if(split[1] == "199901L")
-          default_c_standard = configt::ansi_ct::c_standardt::C99;
-        else if(split[1] == "201112L")
-          default_c_standard = configt::ansi_ct::c_standardt::C11;
-        else if(split[1] == "201710L")
-          default_c_standard = configt::ansi_ct::c_standardt::C17;
-        else if(split[1] == "202000L" || split[1] == "202311L")
-          default_c_standard = configt::ansi_ct::c_standardt::C23;
-      }
+        default_c_standard = c_standard(split[1]);
     }
 
     if(flavor == flavort::GCC || flavor == flavort::CLANG)
@@ -134,12 +164,10 @@ void gcc_versiont::get(const std::string &executable)
         out << "default_cxx_standard __cplusplus\n";
       }
 
-      result = run(
-        executable,
-        {executable, "-E", "-x", "c++", "-", "-o", "-"},
-        cpp_in(),
-        cpp_out(),
-        cpp_err());
+      std::vector<std::string> cpp_argv{executable};
+      cpp_argv.insert(cpp_argv.end(), cpp_options.begin(), cpp_options.end());
+      cpp_argv.insert(cpp_argv.end(), {"-E", "-x", "c++", "-", "-o", "-"});
+      result = run(executable, cpp_argv, cpp_in(), cpp_out(), cpp_err());
 
       if(result >= 0)
       {
