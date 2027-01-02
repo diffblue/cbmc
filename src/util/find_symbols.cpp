@@ -158,14 +158,8 @@ static bool find_symbols(
 {
   if(kind != symbol_kindt::F_TYPE_NON_PTR || src.id() != ID_pointer)
   {
-    if(
-      src.has_subtype() &&
-      !find_symbols(
-        kind, to_type_with_subtype(src).subtype(), op, bindings, subs_to_find))
-    {
-      return false;
-    }
-
+    // (a single subtype is among the subtypes: visiting it once more would
+    // double the work per level of nesting, e.g. per pointer of int ***p)
     for(const typet &subtype : to_type_with_subtypes(src).subtypes())
     {
       if(!find_symbols(kind, subtype, op, bindings, subs_to_find))
