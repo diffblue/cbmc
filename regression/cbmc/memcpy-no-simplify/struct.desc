@@ -1,0 +1,18 @@
+CORE broken-cprover-smt-backend no-new-smt
+struct.c
+--no-simplify
+^\[main\.assertion\.1\] line \d+ struct members: SUCCESS$
+^\[main\.assertion\.2\] line \d+ whole struct: SUCCESS$
+^\[main\.assertion\.3\] line \d+ long double: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+Invariant check failed
+--
+As test.desc, copying into members of a struct, into a whole struct, and into
+a long double. CPROVER SMT2 is excluded because, without simplification, the
+SMT2 conversion with the floating-point theory concatenates a floating-point
+term when it builds a struct from bytes, which is ill-sorted. The incremental
+SMT back end is excluded for the reason given in test.desc.
