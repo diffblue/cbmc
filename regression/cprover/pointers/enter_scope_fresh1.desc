@@ -1,0 +1,9 @@
+CORE
+enter_scope_fresh1.c
+--inline --no-safety
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ property 1: SUCCESS$
+^\[main\.assertion\.2\] line \d+ property 2: REFUTED$
+^\[main\.assertion\.3\] line \d+ property 3: SUCCESS$
+--

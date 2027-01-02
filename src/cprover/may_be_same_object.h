@@ -18,6 +18,11 @@ Author: Daniel Kroening, dkr@amazon.com
 
 class namespacet;
 
+/// Removes element and field address operators.
+/// \param src: an address expression
+/// \return The expression for the base object of \p src.
+exprt strip_member_element(const exprt &src);
+
 // check whether the given two addresses may point to same object
 exprt may_be_same_object(
   const exprt &,
