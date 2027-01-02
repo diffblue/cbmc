@@ -1,0 +1,15 @@
+KNOWNBUG gcc-only
+invalid.c
+-std=c2x -DINCOMPLETE_UNIVERSAL_CHARACTER_NAME
+^EXIT=(1|70)$
+^SIGNAL=0$
+--
+^warning: ignoring
+^Invariant check failed$
+syntax error before
+--
+\u must be followed by exactly four hexadecimal digits (C23 6.4.3), and GCC
+and Clang reject u8'\u0' ("incomplete universal character name"). The shared
+unescape_string decodes the digits that are present, so the constant is
+accepted with value 0. A plain syntax error, as when u8 is not recognised as a
+prefix, does not count as the expected rejection.

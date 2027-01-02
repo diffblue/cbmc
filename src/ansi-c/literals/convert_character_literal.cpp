@@ -27,7 +27,35 @@ exprt convert_character_literal(
 
   exprt result;
 
-  if(src[0]=='L' || src[0]=='u' || src[0]=='U')
+  if(src[0] == 'u' && src[1] == '8')
+  {
+    // C23 6.4.4.4: a UTF-8 character constant has type char8_t, which is
+    // unsigned char, and its value must be encodable as a single UTF-8
+    // code unit.
+    PRECONDITION(src.size() >= 5);
+    PRECONDITION(src[2] == '\'');
+    PRECONDITION(src[src.size() - 1] == '\'');
+
+    // unescape_string yields UTF-8 code units: a multi-byte source
+    // character or a universal character name beyond U+007F yields more
+    // than one code unit, just like more than one character does.
+    const std::string value =
+      unescape_string(std::string(src, 3, src.size() - 4));
+    // the parser rejects empty character constants
+    CHECK_RETURN(!value.empty());
+
+    if(value.size() != 1)
+    {
+      throw invalid_source_file_exceptiont{
+        "UTF-8 character constant must be a single character encodable in a "
+        "single code unit",
+        source_location};
+    }
+
+    result =
+      from_integer(static_cast<unsigned char>(value[0]), unsigned_char_type());
+  }
+  else if(src[0] == 'L' || src[0] == 'u' || src[0] == 'U')
   {
     PRECONDITION(src[1] == '\'');
     PRECONDITION(src[src.size() - 1] == '\'');
