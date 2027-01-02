@@ -1,0 +1,12 @@
+CORE
+non_const.c
+
+^EXIT=(1|64)$
+^SIGNAL=0$
+^CONVERSION ERROR$
+expected constant expression, but got 'a'$
+--
+^warning: ignoring
+--
+Only const-qualified objects can be used in a constant expression (GCC and
+Clang reject this, too).

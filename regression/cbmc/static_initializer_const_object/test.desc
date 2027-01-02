@@ -1,0 +1,12 @@
+CORE
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+The values of const-qualified objects with constant initializers, used in the
+initializer of an object with static storage duration, must not depend on the
+order in which objects are initialized.
