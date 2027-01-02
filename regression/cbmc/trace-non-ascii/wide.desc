@@ -1,0 +1,12 @@
+CORE
+wide.c
+--show-symbol-table
+^Value\.+: L"café 日本\\x85" L"a\\xfffe" L"b\\xd800" L"c"$
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+The symbol table shown as plain text is read by people: wide string literals
+show the characters that their code units encode as UTF-8, and use
+hexadecimal escape sequences for control characters, noncharacters and lone
+surrogates.

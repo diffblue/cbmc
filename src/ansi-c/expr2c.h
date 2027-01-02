@@ -46,6 +46,15 @@ struct expr2c_configurationt final
   /// present
   bool expand_typedef;
 
+  /// In string literals, write every byte (or code unit of a wide string)
+  /// beyond ASCII as an escape sequence. The literals are then ASCII: they
+  /// denote the same bytes whatever source character set a compiler uses, and
+  /// whatever encoding a program that reads the output assumes. Otherwise,
+  /// characters beyond ASCII that are well-formed UTF-8 (UTF-16 or UTF-32 in
+  /// wide strings) and are neither control characters nor noncharacters are
+  /// written as UTF-8, which people can read.
+  bool escape_non_ascii;
+
   expr2c_configurationt(
     const bool include_struct_padding_components,
     const bool print_struct_body_in_type,
@@ -54,7 +63,8 @@ struct expr2c_configurationt final
     const std::string &false_string,
     const bool use_library_macros,
     const bool print_enum_int_value,
-    const bool expand_typedef)
+    const bool expand_typedef,
+    const bool escape_non_ascii)
     : include_struct_padding_components(include_struct_padding_components),
       print_struct_body_in_type(print_struct_body_in_type),
       include_array_size(include_array_size),
@@ -62,7 +72,8 @@ struct expr2c_configurationt final
       false_string(false_string),
       use_library_macros(use_library_macros),
       print_enum_int_value(print_enum_int_value),
-      expand_typedef(expand_typedef)
+      expand_typedef(expand_typedef),
+      escape_non_ascii(escape_non_ascii)
   {
   }
 

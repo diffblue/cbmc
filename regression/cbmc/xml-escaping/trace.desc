@@ -1,0 +1,25 @@
+CORE
+trace.c
+--xml-ui
+^EXIT=10$
+^SIGNAL=0$
+<text>x\\001y\\033\[0m$
+<text>\\377a\\303\(\\357\\277\\276café\|$
+<input_id>in\\001put</input_id>
+<function display_name="f\\001g\\377" identifier="f\\001g\\377">
+base_name="g\\001h\\377" display_name="g\\001h\\377" hidden="false" identifier="g\\001h\\377"
+<full_lhs>g\\001h\\377</full_lhs>
+reason="fails\\001here"
+--
+[\x00-\x08\x0b\x0c\x0e-\x1f]
+[\xc0\xc1\xf5-\xff]
+<full_lhs/>
+^Invariant check failed
+--
+The XML trace contains text of the program: the output of printf, the id of
+an input, identifiers and the description of a property. xmlt::escape and
+xmlt::escape_attribute write control characters other than tab, line feed and
+carriage return, U+FFFE and bytes that are not well-formed UTF-8, none of which
+XML 1.0 can contain, as a backslash and three octal digits per byte, rather
+than failing an invariant or writing ill-formed XML. Well-formed UTF-8 (café)
+is written as it is. The full_lhs of g is its identifier rather than empty.

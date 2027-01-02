@@ -1,0 +1,17 @@
+CORE
+main.c
+--show-goto-functions
+^EXIT=0$
+^SIGNAL=0$
+^        ASSIGN main::1::utf8 := address_of\("café 日本"\[0\]\)$
+^        ASSIGN main::1::invalid := address_of\("\\377a\\303\(\\300\\257\\355\\240\\200"\[0\]\)$
+^        ASSIGN main::1::control := address_of\("\\001\\033\[0m\\177\\302\\205\\357\\277\\276"\[0\]\)$
+^        ASSIGN main::1::special := address_of\("\\"\\\\\\n\\t\\0" "1"\[0\]\)$
+--
+[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]
+[\xc0\xc1\xf5-\xff]
+--
+format() writes string constants as expr2c's readable output does: well-formed
+UTF-8 of printable characters as it is, and all other bytes, quotes and
+backslashes as escape sequences. The output contains no control characters
+other than newlines, and no bytes that never occur in well-formed UTF-8.

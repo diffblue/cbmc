@@ -28,6 +28,14 @@ std::string from_expr(
   const irep_idt &identifier,
   const exprt &expr);
 
+/// Formats an expression as \ref from_expr does, using
+/// \ref languaget::from_expr_ascii: characters beyond ASCII in string literals
+/// are written as escape sequences, as XML and JSON output requires.
+std::string from_expr_ascii(
+  const namespacet &ns,
+  const irep_idt &identifier,
+  const exprt &expr);
+
 std::string from_expr(const exprt &expr);
 
 std::string from_type(

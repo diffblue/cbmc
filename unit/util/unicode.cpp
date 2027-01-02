@@ -108,3 +108,50 @@ TEST_CASE("utf16_native_endian_to_java_string", "[core][util][unicode]")
   REQUIRE(
     utf16_native_endian_to_java_string(in) == "abc \\\" \' \\\\ub374 \\\\");
 }
+
+TEST_CASE("decode_utf8", "[core][util][unicode]")
+{
+  using resultt = std::optional<std::pair<char32_t, std::size_t>>;
+
+  SECTION("Well-formed sequences")
+  {
+    REQUIRE(decode_utf8("a", 0) == resultt{{U'a', 1}});
+    REQUIRE(decode_utf8(std::string(1, '\0'), 0) == resultt{{0, 1}});
+    REQUIRE(decode_utf8("\x7f", 0) == resultt{{0x7f, 1}});
+    REQUIRE(decode_utf8("\xc2\x80", 0) == resultt{{0x80, 2}});
+    REQUIRE(decode_utf8("caf\xc3\xa9", 3) == resultt{{0xe9, 2}});
+    REQUIRE(decode_utf8("\xdf\xbf", 0) == resultt{{0x7ff, 2}});
+    REQUIRE(decode_utf8("\xe0\xa0\x80", 0) == resultt{{0x800, 3}});
+    REQUIRE(decode_utf8("\xe6\x97\xa5!", 0) == resultt{{0x65e5, 3}});
+    REQUIRE(decode_utf8("\xed\x9f\xbf", 0) == resultt{{0xd7ff, 3}});
+    REQUIRE(decode_utf8("\xee\x80\x80", 0) == resultt{{0xe000, 3}});
+    REQUIRE(decode_utf8("\xef\xbf\xbf", 0) == resultt{{0xffff, 3}});
+    REQUIRE(decode_utf8("\xf0\x90\x80\x80", 0) == resultt{{0x10000, 4}});
+    REQUIRE(decode_utf8("\xf4\x8f\xbf\xbf", 0) == resultt{{0x10ffff, 4}});
+  }
+
+  SECTION("Ill-formed sequences")
+  {
+    // continuation bytes without a lead byte
+    REQUIRE_FALSE(decode_utf8("\x80", 0).has_value());
+    REQUIRE_FALSE(decode_utf8("\xc3\xa9", 1).has_value());
+    // truncated sequences
+    REQUIRE_FALSE(decode_utf8("\xc3", 0).has_value());
+    REQUIRE_FALSE(decode_utf8("\xe6\x97", 0).has_value());
+    REQUIRE_FALSE(decode_utf8("\xf0\x90\x80", 0).has_value());
+    // a continuation byte is missing
+    REQUIRE_FALSE(decode_utf8("\xc3(", 0).has_value());
+    REQUIRE_FALSE(decode_utf8("\xe6\x97(", 0).has_value());
+    // overlong encodings of '/', U+07FF and U+FFFF
+    REQUIRE_FALSE(decode_utf8("\xc0\xaf", 0).has_value());
+    REQUIRE_FALSE(decode_utf8("\xe0\x9f\xbf", 0).has_value());
+    REQUIRE_FALSE(decode_utf8("\xf0\x8f\xbf\xbf", 0).has_value());
+    // surrogates U+D800 and U+DFFF
+    REQUIRE_FALSE(decode_utf8("\xed\xa0\x80", 0).has_value());
+    REQUIRE_FALSE(decode_utf8("\xed\xbf\xbf", 0).has_value());
+    // beyond U+10FFFF
+    REQUIRE_FALSE(decode_utf8("\xf4\x90\x80\x80", 0).has_value());
+    REQUIRE_FALSE(decode_utf8("\xf5\x80\x80\x80", 0).has_value());
+    REQUIRE_FALSE(decode_utf8("\xff", 0).has_value());
+  }
+}

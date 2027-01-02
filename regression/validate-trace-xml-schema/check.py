@@ -32,6 +32,9 @@ ExcludedTests = list(map(lambda s: os.path.join(test_base_dir, s[0], s[1]), [
     ['destructors', 'enter_lexical_block.desc'],
     ['enum_is_in_range', 'enum_test3-simplified.desc'],
     ['enum_is_in_range', 'format.desc'],
+    ['format-string-constants', 'goto-functions.desc'],
+    ['format-string-constants', 'goto-functions-json.desc'],
+    ['format-string-constants', 'goto-functions-xml.desc'],
     ['integer-assignments1', 'integer-typecheck.desc'],
     ['Linking_file_local_renames', 'gaps.desc'],
     ['Linking_file_local_renames', 'names.desc'],
@@ -53,6 +56,15 @@ ExcludedTests = list(map(lambda s: os.path.join(test_base_dir, s[0], s[1]), [
     ['show-loops1', 'test.desc'],
     # this one wants show-properties instead producing a trace
     ['show_properties1', 'test.desc'],
+    # these show properties or the symbol table rather than a trace
+    ['trace-non-ascii', 'properties.desc'],
+    ['trace-non-ascii', 'properties-json.desc'],
+    ['trace-non-ascii', 'wide.desc'],
+    ['trace-non-ascii', 'wide-json.desc'],
+    ['xml-escaping', 'show-properties.desc'],
+    # these show verification conditions instead of producing a trace
+    ['format-string-constants', 'vcc.desc'],
+    ['format-string-constants', 'vcc-json.desc'],
     # program-only instead of trace
     ['vla1', 'program-only.desc'],
     ['Array_operations4', 'program-only.desc'],

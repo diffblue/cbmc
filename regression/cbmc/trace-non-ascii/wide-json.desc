@@ -1,0 +1,11 @@
+CORE
+wide.c
+--show-symbol-table --json-ui
+"prettyValue": "L\\"caf\\\\xe9 \\\\x65e5\\\\x672c\\\\x85\\" L\\"a\\\\xfffe\\" L\\"b\\\\xd800\\" L\\"c\\"",
+^EXIT=0$
+^SIGNAL=0$
+--
+[\x80-\xff]
+--
+The symbol table shown as JSON is read by programs: all code units beyond
+ASCII in wide string literals are written as hexadecimal escape sequences.

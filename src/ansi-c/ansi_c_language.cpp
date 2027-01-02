@@ -213,6 +213,18 @@ bool ansi_c_languaget::from_expr(
   return false;
 }
 
+bool ansi_c_languaget::from_expr_ascii(
+  const exprt &expr,
+  std::string &code,
+  const namespacet &ns)
+{
+  expr2c_configurationt configuration =
+    expr2c_configurationt::default_configuration;
+  configuration.escape_non_ascii = true;
+  code = expr2c(expr, ns, configuration);
+  return false;
+}
+
 bool ansi_c_languaget::from_type(
   const typet &type,
   std::string &code,

@@ -1632,7 +1632,8 @@ static expr2c_configurationt expr2c_configuration()
     /* .false_string = */ "0",
     /* .use_library_macros = */ true,
     /* .print_enum_int_value = */ false,
-    /* .expand_typedef = */ false};
+    /* .expand_typedef = */ false,
+    /* .escape_non_ascii = */ true};
 
   return configuration;
 }
@@ -1660,7 +1661,13 @@ std::string dump_ct::expr_to_string(const exprt &expr)
   if(mode == ID_C)
     return expr2c(e, ns, expr2c_configuration());
   else if(mode == ID_cpp)
-    return expr2cpp(e, ns);
+  {
+    // string literals that read back as the same bytes, as for C
+    expr2c_configurationt configuration =
+      expr2c_configurationt::default_configuration;
+    configuration.escape_non_ascii = true;
+    return expr2cpp(e, ns, configuration);
+  }
   else
     UNREACHABLE;
 }

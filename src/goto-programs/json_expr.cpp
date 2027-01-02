@@ -225,7 +225,7 @@ json_objectt json(const exprt &expr, const namespacet &ns, const irep_idt &mode)
     CHECK_RETURN(!error);
 
     std::string value_string;
-    lang->from_expr(expr, value_string, ns);
+    lang->from_expr_ascii(expr, value_string, ns);
 
     if(
       type.id() == ID_unsignedbv || type.id() == ID_signedbv ||

@@ -1,8 +1,12 @@
 CORE no-new-smt
 main.c
 --xml-ui
-<full_lhs_value( binary="[01]+")?>\{ 14, 0 \}</full_lhs_value>
+<full_lhs_value( binary="[01]+")?>"\\016"</full_lhs_value>
 ^EXIT=10$
 ^SIGNAL=0$
 --
 <full_lhs_value( binary="[01]+")?>"\\&#14;"</full_lhs_value>
+--
+The XML trace must be valid XML 1.0, which has no control characters: the
+string literal is written with an octal escape sequence rather than with the
+control character.

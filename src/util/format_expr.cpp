@@ -14,13 +14,13 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "arith_tools.h"
 #include "bitvector_expr.h"
 #include "byte_operators.h"
+#include "escape_string.h"
 #include "floatbv_expr.h"
 #include "format_type.h"
 #include "ieee_float.h"
 #include "mathematical_expr.h"
 #include "mp_arith.h"
 #include "pointer_expr.h"
-#include "string_utils.h"
 
 #include <map>
 #include <ostream>
@@ -221,7 +221,7 @@ static std::ostream &format_rec(std::ostream &os, const constant_exprt &src)
     return os << src.get_value();
   }
   else if(type == ID_string)
-    return os << '"' << escape(id2string(src.get_value())) << '"';
+    return os << '"' << escape_string(id2string(src.get_value()), false) << '"';
   else if(type == ID_floatbv)
     return os << ieee_float_valuet(src);
   else if(type == ID_pointer)
@@ -562,9 +562,12 @@ void format_expr_configt::setup()
               << format(if_expr.false_case()) << ')';
   };
 
+  // Escape the bytes as expr2c does in its readable output, so that the text
+  // is well-formed UTF-8 without control characters, as plain text, XML and
+  // JSON output need.
   expr_map[ID_string_constant] =
     [](std::ostream &os, const exprt &expr) -> std::ostream & {
-    return os << '"' << expr.get_string(ID_value) << '"';
+    return os << '"' << escape_string(expr.get_string(ID_value), false) << '"';
   };
 
   expr_map[ID_function_application] =
