@@ -1,0 +1,13 @@
+CORE
+main.c
+--pointer-check --bounds-check
+^EXIT=10$
+^SIGNAL=0$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+dereference failure: deallocated dynamic object in \*s: FAILURE
+--
+^warning: ignoring
+--
+The first character of the argument of each %s conversion is read, after
+skipping the arguments of the other conversions.

@@ -1,0 +1,9 @@
+CORE unix
+null-arg.c
+--pointer-check --bounds-check
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+dereference failure: pointer NULL in \*s: FAILURE
+--
+^warning: ignoring
