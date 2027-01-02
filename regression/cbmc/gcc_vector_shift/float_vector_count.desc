@@ -1,0 +1,13 @@
+CORE gcc-only
+float_vector_count.c
+
+^EXIT=6$
+^SIGNAL=0$
+^file float_vector_count.c line \d+ function main: operator 'shl' not defined for vectors of type 'float'$
+^CONVERSION ERROR$
+--
+^warning: ignoring
+Invariant check failed
+--
+As in GCC and Clang, the shift counts of a vector must not be a vector of
+floating-point values.

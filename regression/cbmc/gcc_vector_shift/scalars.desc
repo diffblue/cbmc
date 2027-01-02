@@ -1,0 +1,16 @@
+CORE gcc-only
+scalars.i
+--os linux
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+In the GCC flavour, the scalar operands that GCC accepts: constants that are
+representable in the element type or only change their sign, scalars whose
+type fits into the element type once conversions to wider types are
+disregarded, a masked wider scalar, and shift counts of any integer type. The
+expected values are those of GCC 13 and Clang 18 on x86-64 at -O0 and -O2.
+scalars.i needs no preprocessing, so that --os selects the flavour on every
+host.

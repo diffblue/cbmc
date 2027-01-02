@@ -222,6 +222,26 @@ protected:
   virtual void typecheck_expr_unary_boolean(exprt &expr);
   virtual void typecheck_expr_binary_arithmetic(exprt &expr);
   virtual void typecheck_expr_shifts(shift_exprt &expr);
+  /// Typecheck the operands \p op0 and \p op1 of a shift, at least one of
+  /// which is a vector, as GCC and Clang do: vectors must have integer
+  /// elements, and two vectors the same number of elements of the same
+  /// width, with \p op1 converted to the type of \p op0; a scalar operand
+  /// must be an integer, which is converted to the type of the vector, with
+  /// the scalar in each element. Where GCC and Clang differ, follow GCC in
+  /// the GCC flavour and Clang otherwise: GCC rejects scalars of _Bool or
+  /// enumeration type, and a scalar \p op0 whose conversion to the element
+  /// type involves truncation.
+  /// \param id: `ID_shl` or `ID_shr`, for error messages
+  /// \param [in,out] op0: the shifted operand
+  /// \param [in,out] op1: the shift count
+  /// \param source_location: location for error messages
+  /// \return The type of the result, the type of the vector operands after
+  ///   the conversions
+  typet typecheck_vector_shift_operands(
+    const irep_idt &id,
+    exprt &op0,
+    exprt &op1,
+    const source_locationt &source_location);
   virtual void typecheck_expr_pointer_arithmetic(exprt &expr);
   virtual void typecheck_arithmetic_pointer(exprt &expr);
   virtual void typecheck_expr_binary_boolean(exprt &expr);

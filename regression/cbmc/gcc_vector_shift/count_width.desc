@@ -1,0 +1,14 @@
+CORE gcc-only
+count_width.c
+
+^EXIT=6$
+^SIGNAL=0$
+^file count_width.c line \d+ function main: operator 'shl' not defined for types '.*' and '.*'$
+^CONVERSION ERROR$
+--
+^warning: ignoring
+Invariant check failed
+--
+As in GCC and Clang, a vector of shift counts must have the same number of
+elements of the same width as the shifted vector, even if both vectors have
+the same size.

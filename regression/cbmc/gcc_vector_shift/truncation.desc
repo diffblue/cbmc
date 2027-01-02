@@ -1,0 +1,15 @@
+CORE gcc-only
+truncation.i
+--os linux
+^EXIT=6$
+^SIGNAL=0$
+^file truncation.i line \d+ function main: conversion of scalar 'signed long long int' to vector '.*' involves truncation$
+^CONVERSION ERROR$
+--
+^warning: ignoring
+Invariant check failed
+--
+In the GCC flavour, a scalar first operand of a shift must fit into the
+elements of the vector it is converted to, as in GCC (checked with GCC 13).
+truncation.i needs no preprocessing, so that --os selects the flavour on every
+host: truncation-clang.desc is the Clang flavour.

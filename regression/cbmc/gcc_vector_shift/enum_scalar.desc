@@ -1,0 +1,15 @@
+CORE gcc-only
+enum_scalar.i
+--os linux
+^EXIT=6$
+^SIGNAL=0$
+^file enum_scalar.i line \d+ function main: operator 'shl' not defined for types 'enum e' and '.*'$
+^CONVERSION ERROR$
+--
+^warning: ignoring
+Invariant check failed
+--
+In the GCC flavour, a scalar of enumeration type is rejected, as in GCC
+(checked with GCC 13); enumeration constants have type int and are accepted.
+enum_scalar.i needs no preprocessing, so that --os selects the flavour on
+every host: enum_scalar-clang.desc is the Clang flavour.
