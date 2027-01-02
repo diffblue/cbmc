@@ -1,0 +1,14 @@
+CORE pthread
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Two threads call pthread_once with one control variable: init runs once,
+and both calls return only after it has. CBMC had no model of
+pthread_once, so that init never ran and the assertions failed. (A thread
+of __CPROVER_ASYNC_1, as pthread_create with pointers between threads
+fails with "pointer handling for concurrency is unsound".)
