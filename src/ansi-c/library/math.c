@@ -2201,6 +2201,174 @@ long double exp2l(long double x)
   return powl(2.0l, x);
 }
 
+/* FUNCTION: __CPROVER_schraudolph_word_to_double */
+
+#ifndef __CPROVER_STDINT_H_INCLUDED
+#  include <stdint.h>
+#  define __CPROVER_STDINT_H_INCLUDED
+#endif
+
+#ifndef __CPROVER_ERRNO_H_INCLUDED
+#  include <errno.h>
+#  define __CPROVER_ERRNO_H_INCLUDED
+#endif
+
+int32_t __VERIFIER_nondet_int32_t(void);
+
+/// The result of the models of exp, pow and __builtin_powi, which approximate
+/// the most significant 32-bit word of a double as Schraudolph and Ankerl
+/// describe.
+/// \param word: the approximated word, which may be out of range
+/// \param negative: whether to negate the result
+/// \return the double whose most significant word is \p word and whose least
+///   significant word is zero, negated if \p negative is non-zero
+double __CPROVER_schraudolph_word_to_double(int32_t word, int negative)
+{
+  // The approximation is log-linear, which the encoding is for normal numbers
+  // only. A word below that of DBL_MIN approximates a number below DBL_MIN,
+  // but encodes a smaller one, or none if it is negative. The result is then
+  // any number from 0 to DBL_MIN, which C11 7.12.1p6 permits on underflow.
+  // From the word of +inf up, a word encodes +inf or a NaN: the result is
+  // then +inf, with a range error as where the callers detect overflow.
+  if(word < 0x00100000)
+  {
+    word = __VERIFIER_nondet_int32_t();
+    __CPROVER_assume(word >= 0 && word <= 0x00100000);
+  }
+  else if(word >= 0x7FF00000)
+  {
+    word = 0x7FF00000;
+    errno = ERANGE;
+  }
+
+#ifndef _MSC_VER
+  _Static_assert
+#else
+  static_assert
+#endif
+    (sizeof(double) == 2 * sizeof(int32_t),
+     "bit width of double is 2x bit width of int32_t");
+  union U
+  {
+    double d;
+    int32_t i[2];
+  };
+#if !defined(__BYTE_ORDER__) || __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+  union U u = {.i = {0, word}};
+#else
+  union U u = {.i = {word, 0}};
+#endif
+  return negative ? -u.d : u.d;
+}
+
+/* FUNCTION: __CPROVER_schraudolph_word_to_float */
+
+#ifndef __CPROVER_STDINT_H_INCLUDED
+#  include <stdint.h>
+#  define __CPROVER_STDINT_H_INCLUDED
+#endif
+
+#ifndef __CPROVER_ERRNO_H_INCLUDED
+#  include <errno.h>
+#  define __CPROVER_ERRNO_H_INCLUDED
+#endif
+
+int32_t __VERIFIER_nondet_int32_t(void);
+
+/// The result of the models of expf, powf and __builtin_powif, which
+/// approximate the 32-bit word of a float as Schraudolph and Ankerl describe.
+/// \param word: the approximated word, which may be out of range
+/// \param negative: whether to negate the result
+/// \return the float whose word is \p word, negated if \p negative is
+///   non-zero
+float __CPROVER_schraudolph_word_to_float(int32_t word, int negative)
+{
+  // as for double: below the word of FLT_MIN, any number from 0 to FLT_MIN,
+  // and from the word of +inf up, +inf
+  if(word < 0x00800000)
+  {
+    word = __VERIFIER_nondet_int32_t();
+    __CPROVER_assume(word >= 0 && word <= 0x00800000);
+  }
+  else if(word >= 0x7F800000)
+  {
+    word = 0x7F800000;
+    errno = ERANGE;
+  }
+
+#ifndef _MSC_VER
+  _Static_assert
+#else
+  static_assert
+#endif
+    (sizeof(float) == sizeof(int32_t),
+     "bit width of float and int32_t should match");
+  union U
+  {
+    float f;
+    int32_t i;
+  };
+  union U u = {.i = word};
+  return negative ? -u.f : u.f;
+}
+
+/* FUNCTION: __CPROVER_schraudolph_word_to_long_double */
+
+#ifndef __CPROVER_STDINT_H_INCLUDED
+#  include <stdint.h>
+#  define __CPROVER_STDINT_H_INCLUDED
+#endif
+
+#ifndef __CPROVER_ERRNO_H_INCLUDED
+#  include <errno.h>
+#  define __CPROVER_ERRNO_H_INCLUDED
+#endif
+
+int32_t __VERIFIER_nondet_int32_t(void);
+
+/// The result of the models of expl, powl and __builtin_powil where long
+/// double has 15 exponent bits, which approximate the most significant 32-bit
+/// word of a long double as Schraudolph and Ankerl describe.
+/// \param word: the approximated word, which may be out of range
+/// \param negative: whether to negate the result
+/// \return the long double whose most significant word is \p word and whose
+///   other bits are zero, negated if \p negative is non-zero
+long double
+__CPROVER_schraudolph_word_to_long_double(int32_t word, int negative)
+{
+  // as for double: below the word of LDBL_MIN, any number from 0 to LDBL_MIN,
+  // and from the word of +inf up, +inf
+  if(word < 0x00010000)
+  {
+    word = __VERIFIER_nondet_int32_t();
+    __CPROVER_assume(word >= 0 && word <= 0x00010000);
+  }
+  else if(word >= 0x7FFF0000)
+  {
+    word = 0x7FFF0000;
+    errno = ERANGE;
+  }
+
+#ifndef _MSC_VER
+  _Static_assert
+#else
+  static_assert
+#endif
+    (sizeof(long double) % sizeof(int32_t) == 0,
+     "bit width of long double is a multiple of bit width of int32_t");
+  union
+  {
+    long double l;
+    int32_t i[sizeof(long double) / sizeof(int32_t)];
+  } u = {.i = {0}};
+#if !defined(__BYTE_ORDER__) || __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+  u.i[sizeof(long double) / sizeof(int32_t) - 1] = word;
+#else
+  u.i[0] = word;
+#endif
+  return negative ? -u.l : u.l;
+}
+
 /* FUNCTION: exp */
 
 #ifndef __CPROVER_MATH_H_INCLUDED
@@ -2222,6 +2390,7 @@ long double exp2l(long double x)
 #endif
 
 int32_t __VERIFIER_nondet_int32_t(void);
+double __CPROVER_schraudolph_word_to_double(int32_t, int);
 
 double exp(double x)
 {
@@ -2257,25 +2426,7 @@ double exp(double x)
   int32_t result = __VERIFIER_nondet_int32_t();
   __CPROVER_assume(result >= lower);
   __CPROVER_assume(result <= upper);
-
-#ifndef _MSC_VER
-  _Static_assert
-#else
-  static_assert
-#endif
-    (sizeof(double) == 2 * sizeof(int32_t),
-     "bit width of double is 2x bit width of int32_t");
-  union U
-  {
-    double d;
-    int32_t i[2];
-  };
-#if !defined(__BYTE_ORDER__) || __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
-  union U u = {.i = {0, result}};
-#else
-  union U u = {.i = {result, 0}};
-#endif
-  return u.d;
+  return __CPROVER_schraudolph_word_to_double(result, 0);
 }
 
 /* FUNCTION: expf */
@@ -2299,6 +2450,7 @@ double exp(double x)
 #endif
 
 int32_t __VERIFIER_nondet_int32_t(void);
+float __CPROVER_schraudolph_word_to_float(int32_t, int);
 
 float expf(float x)
 {
@@ -2331,21 +2483,7 @@ float expf(float x)
   int32_t result = __VERIFIER_nondet_int32_t();
   __CPROVER_assume(result >= lower);
   __CPROVER_assume(result <= upper);
-
-#ifndef _MSC_VER
-  _Static_assert
-#else
-  static_assert
-#endif
-    (sizeof(float) == sizeof(int32_t),
-     "bit width of float and int32_t should match");
-  union U
-  {
-    float f;
-    int32_t i;
-  };
-  union U u = {.i = result};
-  return u.f;
+  return __CPROVER_schraudolph_word_to_float(result, 0);
 }
 
 /* FUNCTION: expl */
@@ -2374,6 +2512,7 @@ float expf(float x)
 #endif
 
 int32_t __VERIFIER_nondet_int32_t(void);
+long double __CPROVER_schraudolph_word_to_long_double(int32_t, int);
 
 long double expl(long double x)
 {
@@ -2409,25 +2548,7 @@ long double expl(long double x)
   int32_t result = __VERIFIER_nondet_int32_t();
   __CPROVER_assume(result >= lower);
   __CPROVER_assume(result <= upper);
-
-#  ifndef _MSC_VER
-  _Static_assert
-#  else
-  static_assert
-#  endif
-    (sizeof(long double) % sizeof(int32_t) == 0,
-     "bit width of long double is a multiple of bit width of int32_t");
-  union
-  {
-    long double l;
-    int32_t i[sizeof(long double) / sizeof(int32_t)];
-  } u = {.i = {0}};
-#  if !defined(__BYTE_ORDER__) || __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
-  u.i[sizeof(long double) / sizeof(int32_t) - 1] = result;
-#  else
-  u.i[0] = result;
-#  endif
-  return u.l;
+  return __CPROVER_schraudolph_word_to_long_double(result, 0);
 #endif
 }
 
@@ -3074,7 +3195,7 @@ long double log10l(long double x)
 #endif
 }
 
-/* FUNCTION: pow */
+/* FUNCTION: __CPROVER_ankerl_pow */
 
 #ifndef __CPROVER_MATH_H_INCLUDED
 #  include <math.h>
@@ -3092,15 +3213,216 @@ long double log10l(long double x)
 #endif
 
 int32_t __VERIFIER_nondet_int32_t(void);
+double __CPROVER_schraudolph_word_to_double(int32_t, int);
+
+/// The approximation of a power that the models of pow and __builtin_powi
+/// use once they have handled the special cases.
+/// \param abs_x: the absolute value of the base, finite and not zero
+/// \param y: the exponent, finite and not zero
+/// \param negative: whether to negate the result, which is the case if the
+///   base is negative and the exponent an odd integer
+/// \return an approximation of \p abs_x raised to \p y, negated if
+///   \p negative is non-zero
+double __CPROVER_ankerl_pow(double abs_x, double y, int negative)
+{
+#ifndef _MSC_VER
+  _Static_assert
+#else
+  static_assert
+#endif
+    (sizeof(double) == 2 * sizeof(int32_t),
+     "bit width of double is 2x bit width of int32_t");
+  // https://martin.ankerl.com/2007/10/04/optimized-pow-approximation-for-java-and-c-c/
+  union
+  {
+    double d;
+    int32_t i[2];
+  } u = {abs_x};
+  int32_t bias = (1 << 20) * ((1 << 10) - 1);
+  int32_t exp_c = __VERIFIER_nondet_int32_t();
+  __CPROVER_assume(exp_c >= -90253 && exp_c <= 1);
+  // The word of abs_x is at most that of DBL_MAX, and bias + exp_c is
+  // positive, so the subtraction does not overflow. The product can exceed
+  // DBL_MAX, which the check below handles.
+#pragma CPROVER check push
+#pragma CPROVER check disable "float-overflow"
+#if !defined(__BYTE_ORDER__) || __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+  double mult_result = y * (double)(u.i[1] - (bias + exp_c));
+#else
+  double mult_result = y * (double)(u.i[0] - (bias + exp_c));
+#endif
+#pragma CPROVER check pop
+  if(fabs(mult_result) > (double)(1 << 30))
+  {
+    errno = ERANGE;
+#pragma CPROVER check push
+#pragma CPROVER check disable "float-overflow"
+    double result = mult_result > 0 ? HUGE_VAL : 0.0;
+#pragma CPROVER check pop
+    return negative ? -result : result;
+  }
+  return __CPROVER_schraudolph_word_to_double(
+    (int32_t)mult_result + (bias + exp_c), negative);
+}
+
+/* FUNCTION: __CPROVER_ankerl_powf */
+
+#ifndef __CPROVER_MATH_H_INCLUDED
+#  include <math.h>
+#  define __CPROVER_MATH_H_INCLUDED
+#endif
+
+#ifndef __CPROVER_STDINT_H_INCLUDED
+#  include <stdint.h>
+#  define __CPROVER_STDINT_H_INCLUDED
+#endif
+
+#ifndef __CPROVER_ERRNO_H_INCLUDED
+#  include <errno.h>
+#  define __CPROVER_ERRNO_H_INCLUDED
+#endif
+
+int32_t __VERIFIER_nondet_int32_t(void);
+float __CPROVER_schraudolph_word_to_float(int32_t, int);
+
+/// The approximation of a power that the models of powf and __builtin_powif
+/// use once they have handled the special cases.
+/// \param abs_x: the absolute value of the base, finite and not zero
+/// \param y: the exponent, finite and not zero
+/// \param negative: whether to negate the result, which is the case if the
+///   base is negative and the exponent an odd integer
+/// \return an approximation of \p abs_x raised to \p y, negated if
+///   \p negative is non-zero
+float __CPROVER_ankerl_powf(float abs_x, float y, int negative)
+{
+#ifndef _MSC_VER
+  _Static_assert
+#else
+  static_assert
+#endif
+    (sizeof(float) == sizeof(int32_t),
+     "bit width of float and int32_t should match");
+  union
+  {
+    float f;
+    int32_t i;
+  } u = {abs_x};
+  int32_t bias = (1 << 23) * ((1 << 7) - 1);
+  int32_t exp_c = __VERIFIER_nondet_int32_t();
+  __CPROVER_assume(exp_c >= -722019 && exp_c <= 1);
+  // as for double: the subtraction does not overflow, the product may
+#pragma CPROVER check push
+#pragma CPROVER check disable "float-overflow"
+  float mult_result = y * (float)(u.i - (bias + exp_c));
+#pragma CPROVER check pop
+  if(fabsf(mult_result) > (float)(1 << 30))
+  {
+    errno = ERANGE;
+#pragma CPROVER check push
+#pragma CPROVER check disable "float-overflow"
+    float result = mult_result > 0 ? HUGE_VALF : 0.0f;
+#pragma CPROVER check pop
+    return negative ? -result : result;
+  }
+  return __CPROVER_schraudolph_word_to_float(
+    (int32_t)mult_result + (bias + exp_c), negative);
+}
+
+/* FUNCTION: __CPROVER_ankerl_powl */
+
+#ifndef __CPROVER_MATH_H_INCLUDED
+#  include <math.h>
+#  define __CPROVER_MATH_H_INCLUDED
+#endif
+
+#ifndef __CPROVER_STDINT_H_INCLUDED
+#  include <stdint.h>
+#  define __CPROVER_STDINT_H_INCLUDED
+#endif
+
+#ifndef __CPROVER_ERRNO_H_INCLUDED
+#  include <errno.h>
+#  define __CPROVER_ERRNO_H_INCLUDED
+#endif
+
+int32_t __VERIFIER_nondet_int32_t(void);
+long double __CPROVER_schraudolph_word_to_long_double(int32_t, int);
+
+/// The approximation of a power that the models of powl and __builtin_powil
+/// use, where long double has 15 exponent bits, once they have handled the
+/// special cases.
+/// \param abs_x: the absolute value of the base, finite and not zero
+/// \param y: the exponent, finite and not zero
+/// \param negative: whether to negate the result, which is the case if the
+///   base is negative and the exponent an odd integer
+/// \return an approximation of \p abs_x raised to \p y, negated if
+///   \p negative is non-zero
+long double
+__CPROVER_ankerl_powl(long double abs_x, long double y, int negative)
+{
+#ifndef _MSC_VER
+  _Static_assert
+#else
+  static_assert
+#endif
+    (sizeof(long double) % sizeof(int32_t) == 0,
+     "bit width of long double is a multiple of bit width of int32_t");
+  union
+  {
+    long double l;
+    int32_t i[sizeof(long double) / sizeof(int32_t)];
+  } u = {abs_x};
+#if !defined(__BYTE_ORDER__) || __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+  int32_t word = u.i[sizeof(long double) / sizeof(int32_t) - 1];
+#else
+  int32_t word = u.i[0];
+#endif
+  int32_t bias = (1 << 16) * ((1 << 14) - 1);
+  int32_t exp_c = __VERIFIER_nondet_int32_t();
+  __CPROVER_assume(exp_c >= -5641 && exp_c <= 1);
+  // as for double: the subtraction does not overflow, the product may
+#pragma CPROVER check push
+#pragma CPROVER check disable "float-overflow"
+  long double mult_result = y * (long double)(word - (bias + exp_c));
+#pragma CPROVER check pop
+  if(fabsl(mult_result) > (long double)(1 << 30))
+  {
+    errno = ERANGE;
+#pragma CPROVER check push
+#pragma CPROVER check disable "float-overflow"
+    long double result = mult_result > 0 ? HUGE_VALL : 0.0l;
+#pragma CPROVER check pop
+    return negative ? -result : result;
+  }
+  return __CPROVER_schraudolph_word_to_long_double(
+    (int32_t)mult_result + (bias + exp_c), negative);
+}
+
+/* FUNCTION: pow */
+
+#ifndef __CPROVER_MATH_H_INCLUDED
+#  include <math.h>
+#  define __CPROVER_MATH_H_INCLUDED
+#endif
+
+#ifndef __CPROVER_ERRNO_H_INCLUDED
+#  include <errno.h>
+#  define __CPROVER_ERRNO_H_INCLUDED
+#endif
 
 double __builtin_inf(void);
+double __CPROVER_ankerl_pow(double, double, int);
 
 double pow(double x, double y)
 {
+  // whether y is an integer, and an odd one, without fmod: y / 2 is exact
+  // for an integer y (rounding mode 3 is FE_TOWARDZERO)
+  const int y_integral =
+    __CPROVER_isfinited(y) && __CPROVER_round_to_integrald(y, 3) == y;
+  const int y_odd =
+    y_integral && __CPROVER_round_to_integrald(y / 2, 3) != y / 2;
   // see man pow (https://linux.die.net/man/3/pow)
-  if(
-    __CPROVER_isfinited(x) && __CPROVER_signd(x) && __CPROVER_isfinited(y) &&
-    nearbyint(y) != y)
+  if(__CPROVER_isfinited(x) && x < 0 && __CPROVER_isfinited(y) && !y_integral)
   {
     errno = EDOM;
 #pragma CPROVER check push
@@ -3115,7 +3437,7 @@ double pow(double x, double y)
     return 1.0;
   else if(fpclassify(x) == FP_ZERO && !__CPROVER_signd(y))
   {
-    if(nearbyint(y) == y && fabs(fmod(y, 2.0)) == 1.0)
+    if(y_odd)
       return x;
     else
       return +0.0;
@@ -3144,14 +3466,14 @@ double pow(double x, double y)
   {
     if(__CPROVER_signd(y))
     {
-      if(nearbyint(y) == y && fabs(fmod(y, 2.0)) == 1.0)
+      if(y_odd)
         return -0.0;
       else
         return +0.0;
     }
     else
     {
-      if(nearbyint(y) == y && fabs(fmod(y, 2.0)) == 1.0)
+      if(y_odd)
         return -__builtin_inf();
       else
         return __builtin_inf();
@@ -3169,7 +3491,7 @@ double pow(double x, double y)
     errno = ERANGE;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-overflow"
-    if(__CPROVER_signd(x) && nearbyint(y) == y && fabs(fmod(y, 2.0)) == 1.0)
+    if(__CPROVER_signd(x) && y_odd)
       return -HUGE_VAL;
     else
       return HUGE_VAL;
@@ -3182,46 +3504,8 @@ double pow(double x, double y)
     return 0.0 / 0.0;
 #pragma CPROVER check pop
 
-#ifndef _MSC_VER
-  _Static_assert
-#else
-  static_assert
-#endif
-    (sizeof(double) == 2 * sizeof(int32_t),
-     "bit width of double is 2x bit width of int32_t");
-  // https://martin.ankerl.com/2007/10/04/optimized-pow-approximation-for-java-and-c-c/
-  union
-  {
-    double d;
-    int32_t i[2];
-  } u = {x};
-  int32_t bias = (1 << 20) * ((1 << 10) - 1);
-  int32_t exp_c = __VERIFIER_nondet_int32_t();
-  __CPROVER_assume(exp_c >= -90253 && exp_c <= 1);
-#pragma CPROVER check push
-#pragma CPROVER check disable "signed-overflow"
-#if !defined(__BYTE_ORDER__) || __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
-  double mult_result = y * (double)(u.i[1] - (bias + exp_c));
-#else
-  double mult_result = y * (double)(u.i[0] - (bias + exp_c));
-#endif
-#pragma CPROVER check pop
-  if(fabs(mult_result) > (double)(1 << 30))
-  {
-    errno = ERANGE;
-#pragma CPROVER check push
-#pragma CPROVER check disable "float-overflow"
-    return y > 0.0 ? HUGE_VAL : 0.0;
-#pragma CPROVER check pop
-  }
-#if !defined(__BYTE_ORDER__) || __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
-  u.i[1] = (int32_t)mult_result + (bias + exp_c);
-  u.i[0] = 0;
-#else
-  u.i[0] = (int32_t)mult_result + (bias + exp_c);
-  u.i[1] = 0;
-#endif
-  return u.d;
+  // the sign of a negative x raised to an odd integer
+  return __CPROVER_ankerl_pow(fabs(x), y, __CPROVER_signd(x) && y_odd);
 }
 
 /* FUNCTION: powf */
@@ -3231,26 +3515,24 @@ double pow(double x, double y)
 #  define __CPROVER_MATH_H_INCLUDED
 #endif
 
-#ifndef __CPROVER_STDINT_H_INCLUDED
-#  include <stdint.h>
-#  define __CPROVER_STDINT_H_INCLUDED
-#endif
-
 #ifndef __CPROVER_ERRNO_H_INCLUDED
 #  include <errno.h>
 #  define __CPROVER_ERRNO_H_INCLUDED
 #endif
 
-int32_t __VERIFIER_nondet_int32_t(void);
-
 float __builtin_inff(void);
+float __CPROVER_ankerl_powf(float, float, int);
 
 float powf(float x, float y)
 {
+  // whether y is an integer, and an odd one, without fmod: y / 2 is exact
+  // for an integer y (rounding mode 3 is FE_TOWARDZERO)
+  const int y_integral =
+    __CPROVER_isfinitef(y) && __CPROVER_round_to_integralf(y, 3) == y;
+  const int y_odd =
+    y_integral && __CPROVER_round_to_integralf(y / 2, 3) != y / 2;
   // see man pow (https://linux.die.net/man/3/pow)
-  if(
-    __CPROVER_isfinitef(x) && __CPROVER_signf(x) && __CPROVER_isfinitef(y) &&
-    nearbyintf(y) != y)
+  if(__CPROVER_isfinitef(x) && x < 0 && __CPROVER_isfinitef(y) && !y_integral)
   {
     errno = EDOM;
 #pragma CPROVER check push
@@ -3265,7 +3547,7 @@ float powf(float x, float y)
     return 1.0f;
   else if(fpclassify(x) == FP_ZERO && !__CPROVER_signf(y))
   {
-    if(nearbyintf(y) == y && fabsf(fmodf(y, 2.0f)) == 1.0f)
+    if(y_odd)
       return x;
     else
       return +0.0f;
@@ -3294,14 +3576,14 @@ float powf(float x, float y)
   {
     if(__CPROVER_signf(y))
     {
-      if(nearbyintf(y) == y && fabsf(fmodf(y, 2.0f)) == 1.0f)
+      if(y_odd)
         return -0.0f;
       else
         return +0.0f;
     }
     else
     {
-      if(nearbyintf(y) == y && fabsf(fmodf(y, 2.0f)) == 1.0f)
+      if(y_odd)
         return -__builtin_inff();
       else
         return __builtin_inff();
@@ -3319,8 +3601,7 @@ float powf(float x, float y)
     errno = ERANGE;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-overflow"
-    if(
-      __CPROVER_signf(x) && nearbyintf(y) == y && fabsf(fmodf(y, 2.0f)) == 1.0f)
+    if(__CPROVER_signf(x) && y_odd)
     {
       return -HUGE_VALF;
     }
@@ -3335,35 +3616,8 @@ float powf(float x, float y)
     return 0.0f / 0.0f;
 #pragma CPROVER check pop
 
-#ifndef _MSC_VER
-  _Static_assert
-#else
-  static_assert
-#endif
-    (sizeof(float) == sizeof(int32_t),
-     "bit width of float and int32_t should match");
-  union
-  {
-    float f;
-    int32_t i;
-  } u = {x};
-  int32_t bias = (1 << 23) * ((1 << 7) - 1);
-  int32_t exp_c = __VERIFIER_nondet_int32_t();
-  __CPROVER_assume(exp_c >= -722019 && exp_c <= 1);
-#pragma CPROVER check push
-#pragma CPROVER check disable "signed-overflow"
-  float mult_result = y * (float)(u.i - (bias + exp_c));
-#pragma CPROVER check pop
-  if(fabsf(mult_result) > (float)(1 << 30))
-  {
-    errno = ERANGE;
-#pragma CPROVER check push
-#pragma CPROVER check disable "float-overflow"
-    return y > 0.0f ? HUGE_VALF : 0.0f;
-#pragma CPROVER check pop
-  }
-  u.i = (int32_t)mult_result + (bias + exp_c);
-  return u.f;
+  // the sign of a negative x raised to an odd integer
+  return __CPROVER_ankerl_powf(fabsf(x), y, __CPROVER_signf(x) && y_odd);
 }
 
 /* FUNCTION: powl */
@@ -3378,26 +3632,24 @@ float powf(float x, float y)
 #  define __CPROVER_FLOAT_H_INCLUDED
 #endif
 
-#ifndef __CPROVER_STDINT_H_INCLUDED
-#  include <stdint.h>
-#  define __CPROVER_STDINT_H_INCLUDED
-#endif
-
 #ifndef __CPROVER_ERRNO_H_INCLUDED
 #  include <errno.h>
 #  define __CPROVER_ERRNO_H_INCLUDED
 #endif
 
-int32_t __VERIFIER_nondet_int32_t(void);
-
 long double __builtin_infl(void);
+long double __CPROVER_ankerl_powl(long double, long double, int);
 
 long double powl(long double x, long double y)
 {
+  // whether y is an integer, and an odd one, without fmod: y / 2 is exact
+  // for an integer y (rounding mode 3 is FE_TOWARDZERO)
+  const int y_integral =
+    __CPROVER_isfiniteld(y) && __CPROVER_round_to_integralld(y, 3) == y;
+  const int y_odd =
+    y_integral && __CPROVER_round_to_integralld(y / 2, 3) != y / 2;
   // see man pow (https://linux.die.net/man/3/pow)
-  if(
-    __CPROVER_isfiniteld(x) && __CPROVER_signld(x) && __CPROVER_isfiniteld(y) &&
-    nearbyintl(y) != y)
+  if(__CPROVER_isfiniteld(x) && x < 0 && __CPROVER_isfiniteld(y) && !y_integral)
   {
     errno = EDOM;
 #pragma CPROVER check push
@@ -3412,7 +3664,7 @@ long double powl(long double x, long double y)
     return 1.0l;
   else if(fpclassify(x) == FP_ZERO && !__CPROVER_signld(y))
   {
-    if(nearbyintl(y) == y && fabsl(fmodl(y, 2.0l)) == 1.0l)
+    if(y_odd)
       return x;
     else
       return +0.0l;
@@ -3441,14 +3693,14 @@ long double powl(long double x, long double y)
   {
     if(__CPROVER_signld(y))
     {
-      if(nearbyintl(y) == y && fabsl(fmodl(y, 2.0l)) == 1.0l)
+      if(y_odd)
         return -0.0l;
       else
         return +0.0l;
     }
     else
     {
-      if(nearbyintl(y) == y && fabsl(fmodl(y, 2.0l)) == 1.0l)
+      if(y_odd)
         return -__builtin_infl();
       else
         return __builtin_infl();
@@ -3466,9 +3718,7 @@ long double powl(long double x, long double y)
     errno = ERANGE;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-overflow"
-    if(
-      __CPROVER_signld(x) && nearbyintl(y) == y &&
-      fabsl(fmodl(y, 2.0l)) == 1.0l)
+    if(__CPROVER_signld(x) && y_odd)
     {
       return -HUGE_VALL;
     }
@@ -3486,46 +3736,8 @@ long double powl(long double x, long double y)
 #if LDBL_MAX_EXP == DBL_MAX_EXP
   return pow(x, y);
 #else
-#  ifndef _MSC_VER
-  _Static_assert
-#  else
-  static_assert
-#  endif
-    (sizeof(long double) % sizeof(int32_t) == 0,
-     "bit width of long double is a multiple of bit width of int32_t");
-  union U
-  {
-    long double l;
-    int32_t i[sizeof(long double) / sizeof(int32_t)];
-  } u = {x};
-#  if !defined(__BYTE_ORDER__) || __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
-  int32_t exponent = u.i[sizeof(long double) / sizeof(int32_t) - 1];
-#  else
-  int32_t exponent = u.i[0];
-#  endif
-  int32_t bias = (1 << 16) * ((1 << 14) - 1);
-  int32_t exp_c = __VERIFIER_nondet_int32_t();
-  __CPROVER_assume(exp_c >= -5641 && exp_c <= 1);
-#  pragma CPROVER check push
-#  pragma CPROVER check disable "signed-overflow"
-  long double mult_result = y * (long double)(exponent - (bias + exp_c));
-#  pragma CPROVER check pop
-  if(fabsl(mult_result) > (long double)(1 << 30))
-  {
-    errno = ERANGE;
-#  pragma CPROVER check push
-#  pragma CPROVER check disable "float-overflow"
-    return y > 0.0l ? HUGE_VALL : 0.0l;
-#  pragma CPROVER check pop
-  }
-  int32_t result = (int32_t)mult_result + (bias + exp_c);
-  union U result_u = {.i = {0}};
-#  if !defined(__BYTE_ORDER__) || __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
-  result_u.i[sizeof(long double) / sizeof(int32_t) - 1] = result;
-#  else
-  result_u.i[0] = result;
-#  endif
-  return result_u.l;
+  // the sign of a negative x raised to an odd integer
+  return __CPROVER_ankerl_powl(fabsl(x), y, __CPROVER_signld(x) && y_odd);
 #endif
 }
 
@@ -3621,22 +3833,17 @@ long double fmal(long double x, long double y, long double z)
 #  define __CPROVER_MATH_H_INCLUDED
 #endif
 
-#ifndef __CPROVER_STDINT_H_INCLUDED
-#  include <stdint.h>
-#  define __CPROVER_STDINT_H_INCLUDED
-#endif
-
 #ifndef __CPROVER_ERRNO_H_INCLUDED
 #  include <errno.h>
 #  define __CPROVER_ERRNO_H_INCLUDED
 #endif
 
-int32_t __VERIFIER_nondet_int32_t(void);
-
 double __builtin_inf(void);
+double __CPROVER_ankerl_pow(double, double, int);
 
 double __builtin_powi(double x, int y)
 {
+  const int y_odd = y % 2 != 0;
   // see man pow (https://linux.die.net/man/3/pow), specialized for y being an
   // integer
   if(x == 1.0)
@@ -3645,7 +3852,7 @@ double __builtin_powi(double x, int y)
     return 1.0;
   else if(fpclassify(x) == FP_ZERO && y > 0)
   {
-    if(y % 2 == 1)
+    if(y_odd)
       return x;
     else
       return +0.0;
@@ -3654,14 +3861,14 @@ double __builtin_powi(double x, int y)
   {
     if(y < 0)
     {
-      if(-y % 2 == 1)
+      if(y_odd)
         return -0.0;
       else
         return +0.0;
     }
     else
     {
-      if(y % 2 == 1)
+      if(y_odd)
         return -__builtin_inf();
       else
         return __builtin_inf();
@@ -3679,7 +3886,7 @@ double __builtin_powi(double x, int y)
     errno = ERANGE;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-overflow"
-    if(__CPROVER_signd(x) && -y % 2 == 1)
+    if(__CPROVER_signd(x) && y_odd)
       return -HUGE_VAL;
     else
       return HUGE_VAL;
@@ -3692,46 +3899,8 @@ double __builtin_powi(double x, int y)
     return 0.0 / 0.0;
 #pragma CPROVER check pop
 
-#ifndef _MSC_VER
-  _Static_assert
-#else
-  static_assert
-#endif
-    (sizeof(double) == 2 * sizeof(int32_t),
-     "bit width of double is 2x bit width of int32_t");
-  // https://martin.ankerl.com/2007/10/04/optimized-pow-approximation-for-java-and-c-c/
-  union
-  {
-    double d;
-    int32_t i[2];
-  } u = {x};
-  int32_t bias = (1 << 20) * ((1 << 10) - 1);
-  int32_t exp_c = __VERIFIER_nondet_int32_t();
-  __CPROVER_assume(exp_c >= -90253 && exp_c <= 1);
-#pragma CPROVER check push
-#pragma CPROVER check disable "signed-overflow"
-#if !defined(__BYTE_ORDER__) || __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
-  double mult_result = (double)(y) * (double)(u.i[1] - (bias + exp_c));
-#else
-  double mult_result = (double)(y) * (double)(u.i[0] - (bias + exp_c));
-#endif
-#pragma CPROVER check pop
-  if(fabs(mult_result) > (double)(1 << 30))
-  {
-    errno = ERANGE;
-#pragma CPROVER check push
-#pragma CPROVER check disable "float-overflow"
-    return y > 0 ? HUGE_VAL : 0.0;
-#pragma CPROVER check pop
-  }
-#if !defined(__BYTE_ORDER__) || __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
-  u.i[1] = (int32_t)mult_result + (bias + exp_c);
-  u.i[0] = 0;
-#else
-  u.i[0] = (int32_t)mult_result + (bias + exp_c);
-  u.i[1] = 0;
-#endif
-  return u.d;
+  // the sign of a negative x raised to an odd integer
+  return __CPROVER_ankerl_pow(fabs(x), (double)y, __CPROVER_signd(x) && y_odd);
 }
 
 /* FUNCTION: __builtin_powif */
@@ -3741,22 +3910,17 @@ double __builtin_powi(double x, int y)
 #  define __CPROVER_MATH_H_INCLUDED
 #endif
 
-#ifndef __CPROVER_STDINT_H_INCLUDED
-#  include <stdint.h>
-#  define __CPROVER_STDINT_H_INCLUDED
-#endif
-
 #ifndef __CPROVER_ERRNO_H_INCLUDED
 #  include <errno.h>
 #  define __CPROVER_ERRNO_H_INCLUDED
 #endif
 
-int32_t __VERIFIER_nondet_int32_t(void);
-
 float __builtin_inff(void);
+float __CPROVER_ankerl_powf(float, float, int);
 
 float __builtin_powif(float x, int y)
 {
+  const int y_odd = y % 2 != 0;
   // see man pow (https://linux.die.net/man/3/pow), specialized for y being an
   // integer
   if(x == 1.0f)
@@ -3765,7 +3929,7 @@ float __builtin_powif(float x, int y)
     return 1.0f;
   else if(fpclassify(x) == FP_ZERO && y > 0)
   {
-    if(y % 2 == 1)
+    if(y_odd)
       return x;
     else
       return +0.0f;
@@ -3774,14 +3938,14 @@ float __builtin_powif(float x, int y)
   {
     if(y < 0)
     {
-      if(-y % 2 == 1)
+      if(y_odd)
         return -0.0f;
       else
         return +0.0f;
     }
     else
     {
-      if(y % 2 == 1)
+      if(y_odd)
         return -__builtin_inff();
       else
         return __builtin_inff();
@@ -3799,7 +3963,7 @@ float __builtin_powif(float x, int y)
     errno = ERANGE;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-overflow"
-    if(__CPROVER_signf(x) && -y % 2 == 1)
+    if(__CPROVER_signf(x) && y_odd)
     {
       return -HUGE_VALF;
     }
@@ -3814,35 +3978,9 @@ float __builtin_powif(float x, int y)
     return 0.0f / 0.0f;
 #pragma CPROVER check pop
 
-#ifndef _MSC_VER
-  _Static_assert
-#else
-  static_assert
-#endif
-    (sizeof(float) == sizeof(int32_t),
-     "bit width of float and int32_t should match");
-  union
-  {
-    float f;
-    int32_t i;
-  } u = {x};
-  int32_t bias = (1 << 23) * ((1 << 7) - 1);
-  int32_t exp_c = __VERIFIER_nondet_int32_t();
-  __CPROVER_assume(exp_c >= -722019 && exp_c <= 1);
-#pragma CPROVER check push
-#pragma CPROVER check disable "signed-overflow"
-  float mult_result = (float)(y) * (float)(u.i - (bias + exp_c));
-#pragma CPROVER check pop
-  if(fabsf(mult_result) > (float)(1 << 30))
-  {
-    errno = ERANGE;
-#pragma CPROVER check push
-#pragma CPROVER check disable "float-overflow"
-    return y > 0 ? HUGE_VALF : 0.0f;
-#pragma CPROVER check pop
-  }
-  u.i = (int32_t)mult_result + (bias + exp_c);
-  return u.f;
+  // the sign of a negative x raised to an odd integer; (float)y rounds for
+  // |y| > 2^24, but y_odd is exact
+  return __CPROVER_ankerl_powf(fabsf(x), (float)y, __CPROVER_signf(x) && y_odd);
 }
 
 /* FUNCTION: __builtin_powil */
@@ -3857,23 +3995,18 @@ float __builtin_powif(float x, int y)
 #  define __CPROVER_FLOAT_H_INCLUDED
 #endif
 
-#ifndef __CPROVER_STDINT_H_INCLUDED
-#  include <stdint.h>
-#  define __CPROVER_STDINT_H_INCLUDED
-#endif
-
 #ifndef __CPROVER_ERRNO_H_INCLUDED
 #  include <errno.h>
 #  define __CPROVER_ERRNO_H_INCLUDED
 #endif
 
-int32_t __VERIFIER_nondet_int32_t(void);
-
 long double __builtin_infl(void);
 double __builtin_powi(double, int);
+long double __CPROVER_ankerl_powl(long double, long double, int);
 
 long double __builtin_powil(long double x, int y)
 {
+  const int y_odd = y % 2 != 0;
   // see man pow (https://linux.die.net/man/3/pow), specialized for y being an
   // integer
   if(x == 1.0l)
@@ -3882,7 +4015,7 @@ long double __builtin_powil(long double x, int y)
     return 1.0l;
   else if(fpclassify(x) == FP_ZERO && y > 0)
   {
-    if(y % 2 == 1)
+    if(y_odd)
       return x;
     else
       return +0.0l;
@@ -3891,14 +4024,14 @@ long double __builtin_powil(long double x, int y)
   {
     if(y < 0)
     {
-      if(-y % 2 == 1)
+      if(y_odd)
         return -0.0l;
       else
         return +0.0l;
     }
     else
     {
-      if(y % 2 == 1)
+      if(y_odd)
         return -__builtin_infl();
       else
         return __builtin_infl();
@@ -3916,7 +4049,7 @@ long double __builtin_powil(long double x, int y)
     errno = ERANGE;
 #pragma CPROVER check push
 #pragma CPROVER check disable "float-overflow"
-    if(__CPROVER_signld(x) && -y % 2 == 1)
+    if(__CPROVER_signld(x) && y_odd)
     {
       return -HUGE_VALL;
     }
@@ -3934,46 +4067,8 @@ long double __builtin_powil(long double x, int y)
 #if LDBL_MAX_EXP == DBL_MAX_EXP
   return __builtin_powi(x, y);
 #else
-#  ifndef _MSC_VER
-  _Static_assert
-#  else
-  static_assert
-#  endif
-    (sizeof(long double) % sizeof(int32_t) == 0,
-     "bit width of long double is a multiple of bit width of int32_t");
-  union U
-  {
-    long double l;
-    int32_t i[sizeof(long double) / sizeof(int32_t)];
-  } u = {x};
-#  if !defined(__BYTE_ORDER__) || __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
-  int32_t exponent = u.i[sizeof(long double) / sizeof(int32_t) - 1];
-#  else
-  int32_t exponent = u.i[0];
-#  endif
-  int32_t bias = (1 << 16) * ((1 << 14) - 1);
-  int32_t exp_c = __VERIFIER_nondet_int32_t();
-  __CPROVER_assume(exp_c >= -5641 && exp_c <= 1);
-#  pragma CPROVER check push
-#  pragma CPROVER check disable "signed-overflow"
-  long double mult_result =
-    (long double)y * (long double)(exponent - (bias + exp_c));
-#  pragma CPROVER check pop
-  if(fabsl(mult_result) > (long double)(1 << 30))
-  {
-    errno = ERANGE;
-#  pragma CPROVER check push
-#  pragma CPROVER check disable "float-overflow"
-    return y > 0 ? HUGE_VALL : 0.0l;
-#  pragma CPROVER check pop
-  }
-  int32_t result = (int32_t)mult_result + (bias + exp_c);
-  union U result_u = {.i = {0}};
-#  if !defined(__BYTE_ORDER__) || __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
-  result_u.i[sizeof(long double) / sizeof(int32_t) - 1] = result;
-#  else
-  result_u.i[0] = result;
-#  endif
-  return result_u.l;
+  // the sign of a negative x raised to an odd integer
+  return __CPROVER_ankerl_powl(
+    fabsl(x), (long double)y, __CPROVER_signld(x) && y_odd);
 #endif
 }
