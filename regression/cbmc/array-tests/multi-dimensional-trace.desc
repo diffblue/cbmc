@@ -1,0 +1,22 @@
+CORE
+multi-dimensional-trace.c
+--trace
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ expected to fail: FAILURE$
+^  a=\{ \{ 1, 2, 3 \}, \{ 4, 5, 6 \} \} \(
+^  b=\{ \{ \{ 1, 2 \}, \{ 3, 4 \} \}, \{ \{ 5, 6 \}, \{ 7, 8 \} \} \} \(
+^  b\[1l{0,2}\]=\{ \{ 5, 6 \}, \{ 7, 8 \} \} \(
+^  a\[1l{0,2}\]\[0l{0,2}\]=10 \(
+^  a\[0l{0,2}\]\[2l{0,2}\]=11 \(
+^  b\[1l{0,2}\]\[0l{0,2}\]\[1l{0,2}\]=12 \(
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+^Invariant check failed
+--
+The trace shows the values of arrays of arrays. With --cprover-smt2 (the
+cprover-smt2 profile of this test suite), smt2_solver answered get-value for
+an array of arrays with the array itself, which CBMC parsed as an array of
+nil elements: the trace showed "a={ ,  }". See also
+multi-dimensional-trace-no-field-sensitivity.desc.

@@ -1,0 +1,16 @@
+CORE
+CharArrayString
+--function CharArrayString.check --max-nondet-string-length 10 --unwind 5 --trace -cp `../../../../scripts/format_classpath.sh target/classes ../../../lib/java-models-library/target/core-models.jar ../../../lib/java-models-library/target/cprover-api.jar`
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+^Trace validation successful$
+^  dynamic_object\.data=dynamic_array \(\?\)$
+--
+=&'
+--
+The string solver resolves the data pointer of the char array to
+&dynamic_array[0], an address-of expression. Its value must keep the object
+dynamic_array[0] rather than replace it by the value of that element, which
+the string solver takes to be '?': trace validation rejects the address of a
+constant such as &'?'.

@@ -1,0 +1,16 @@
+CORE
+get_value_unread.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^sat$
+^\(\(a \(store \(\(as const \(Array \(_ BitVec 8\) \(_ BitVec 8\)\)\) \(_ bv0 8\)\) \(_ bv0 8\) \(_ bv3 8\)\)\)\)$
+^\(\(b \(store \(store \(\(as const \(Array \(_ BitVec 8\) \(_ BitVec 8\)\)\) \(_ bv0 8\)\) \(_ bv0 8\) \(_ bv3 8\)\) \(_ bv1 8\) \(_ bv5 8\)\)\)\)$
+--
+^\(error
+--
+get-value failed the invariant in boolbvt::bv_get_cache: the array decision
+procedure has the index 1 for a, from the update in b, but never converts the
+element of a at index 1, which no constraint mentions. Such an element can
+have any value; it now has zero, the value of a at the other indices that the
+procedure does not consider.

@@ -1,0 +1,26 @@
+CORE broken-smt-backend no-new-smt
+uf-always-three-dimensional.c
+--arrays-uf-always --trace
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ expected to fail: FAILURE$
+^  x\.a=\{ \{ \{ 1, 2 \}, \{ 3, 4 \} \}, \{ \{ 5, 6 \}, \{ 7, 8 \} \} \} \(\{ 
+^  u=\{  \} \(\?\)$
+^  x\.a\[1l{0,2}\]\[0l{0,2}\]\[1l{0,2}\]=10 \(
+^  y\.a=\{ \{ \{ 1, 2 \}, \{ 3, 4 \} \}, \{ \{ 5, 10 \}, \{ 7, 8 \} \} \} \(\{ 
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+!\d+@\d+#\d+
+--
+With --arrays-uf-always, the array decision procedure handles all arrays,
+which thus have no bit-vector of their own. The trace showed the names of
+SSA symbols as the values of the three-dimensional arrays x.a, u and y.a, of
+some of their elements, and of the element that the update at symbolic
+indices changes. The values of x.a and y.a are those that the
+initialisation and the update determine. No constraint mentions an element
+of u: the model does not determine any, and the trace shows none.
+The SMT back ends ignore --arrays-uf-always: with --z3 and --cprover-smt2,
+the trace has values for the elements of u (with --cprover-smt2, the result
+for the two- and three-dimensional arrays is VERIFICATION ERROR), and the
+incremental SMT back end fails to get the values of these arrays.

@@ -1,0 +1,18 @@
+CORE
+nested_store_fp_constant_index.smt2
+
+^EXIT=0$
+^SIGNAL=0$
+^unsat$
+--
+^sat$
+^\(error
+--
+smt2_solver reported sat. The update of c is at the index term
+((_ sign_extend 32) (_ bv1 32)), the read at the different term (_ bv1 64).
+The array decision procedure relates (select c (_ bv1 64)) to the updated
+element only through the Ackermann constraint for these two indices, an
+equality of arrays, which must in turn be constrained element-wise. With the
+literal (_ bv1 64) as the outer index of the update, smt2_solver answered
+unsat before, as the read is then at the index of the update. The bit-vector
+version of this formula behaves in the same way.

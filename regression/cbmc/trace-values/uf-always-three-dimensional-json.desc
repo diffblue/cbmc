@@ -1,0 +1,14 @@
+CORE broken-smt-backend no-new-smt
+uf-always-three-dimensional.c
+--arrays-uf-always --trace --json-ui
+activate-multi-line-match
+^EXIT=10$
+^SIGNAL=0$
+"lhs": "x\.a",(?:\n(?!.*"lhs").*)*?\n\s*"thread": \d+,\n\s*"value": \{\n\s*"elements": \[(?:\n(?!.*"lhs").*)*?\n\s*"data": "1",(?:\n(?!.*"lhs").*)*?\n\s*"data": "2",(?:\n(?!.*"lhs").*)*?\n\s*"data": "3",(?:\n(?!.*"lhs").*)*?\n\s*"data": "4",(?:\n(?!.*"lhs").*)*?\n\s*"data": "5",(?:\n(?!.*"lhs").*)*?\n\s*"data": "6",(?:\n(?!.*"lhs").*)*?\n\s*"data": "7",(?:\n(?!.*"lhs").*)*?\n\s*"data": "8",
+"lhs": "u",(?:\n(?!.*"lhs").*)*?\n\s*"thread": \d+,\n\s*"value": \{\n\s*"name": "unknown"\n
+"lhs": "y\.a",(?:\n(?!.*"lhs").*)*?\n\s*"thread": \d+,\n\s*"value": \{\n\s*"elements": \[(?:\n(?!.*"lhs").*)*?\n\s*"data": "1",(?:\n(?!.*"lhs").*)*?\n\s*"data": "2",(?:\n(?!.*"lhs").*)*?\n\s*"data": "3",(?:\n(?!.*"lhs").*)*?\n\s*"data": "4",(?:\n(?!.*"lhs").*)*?\n\s*"data": "5",(?:\n(?!.*"lhs").*)*?\n\s*"data": "10",(?:\n(?!.*"lhs").*)*?\n\s*"data": "7",(?:\n(?!.*"lhs").*)*?\n\s*"data": "8",
+--
+!\d+@\d+#\d+
+--
+As uf-always-three-dimensional.desc, with the JSON trace. The JSON trace
+has no value for an array of which only some elements are known.

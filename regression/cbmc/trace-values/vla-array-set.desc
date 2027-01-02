@@ -1,0 +1,18 @@
+CORE broken-smt-backend no-new-smt
+vla-array-set.c
+--trace
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ expected to fail: FAILURE$
+^  b=\{  \} \(\?\)$
+^  b=\{ 7, 7, 7 \} \(\{ [01 ]+, [01 ]+, [01 ]+ \}\)$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+!\d+@\d+#\d+
+--
+The array decision procedure handles a variable-length array also without
+--arrays-uf-always. The trace showed the names of SSA symbols as the values
+of b, which no index expression reads. After the declaration, no constraint
+mentions an element of b, and the trace shows none. With --z3 and
+--cprover-smt2, the trace shows b={ 7 }, one element for an array of three.
