@@ -1,0 +1,14 @@
+CORE gcc-only no-new-smt
+main.c
+--arch powerpc -DEXPECT_BIG_ENDIAN -DGCC_ENDIAN_MACRO=1
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+redefined
+--
+gcc defines __BIG_ENDIAN__ for every big-endian powerpc target, also the
+32-bit one on Linux, not only for macOS and ppc64. cl does not predefine these
+macros.
+The new SMT back-end does not support the floating-point operations of exp.

@@ -224,3 +224,17 @@ int main() {
   assert(0);
 }
 ```
+
+CBMC preprocesses C and C++ files with the compiler of the host, gcc or
+clang, also when `--arch`, `--big-endian`, `--little-endian` or the
+word-width options select another target. For the selected target, CBMC
+defines the byte-order macros that gcc and clang predefine
+(`__BYTE_ORDER__`, `__FLOAT_WORD_ORDER__`, `__BIG_ENDIAN__` and
+`__LITTLE_ENDIAN__`, each where the target's compiler defines it) as well as
+`_LP64` and `__LP64__`. The system headers and the other predefined macros,
+e.g., `__x86_64__`, `__AARCH64EL__` or `__LDBL_MAX_EXP__`, remain those of
+the host: glibc's `<endian.h>`, for example, still sets `__BYTE_ORDER` to
+the host's byte order. Results for code that depends on them are only
+reliable when host and target agree, or when the input was preprocessed by
+the target's compiler, e.g., by goto-cc with a cross-compiler as native
+compiler, or as a `.i` file.

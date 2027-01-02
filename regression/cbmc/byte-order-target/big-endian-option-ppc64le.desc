@@ -1,0 +1,14 @@
+CORE gcc-only no-new-smt
+main.c
+--arch ppc64le --big-endian -DEXPECT_BIG_ENDIAN -DGCC_ENDIAN_MACRO=1
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+redefined
+--
+Like little-endian-option.desc in the other direction: --big-endian replaces
+the __LITTLE_ENDIAN__ of the architecture ppc64le by __BIG_ENDIAN__, as gcc for
+big-endian powerpc defines it. cl does not predefine these macros.
+The new SMT back-end does not support the floating-point operations of exp.

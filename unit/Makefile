@@ -49,6 +49,7 @@ SRC += analyses/ai/ai.cpp \
        analyses/variable-sensitivity/variable_sensitivity_domain/to_predicate.cpp \
        analyses/variable-sensitivity/variable_sensitivity_test_helpers.cpp \
        ansi-c/allocate_objects.cpp \
+       ansi-c/c_preprocess.cpp \
        ansi-c/expr2c.cpp \
        ansi-c/file_converter.cpp \
        ansi-c/gcc_version.cpp \
