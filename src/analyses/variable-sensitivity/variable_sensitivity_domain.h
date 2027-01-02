@@ -64,12 +64,13 @@
 #ifndef CPROVER_ANALYSES_VARIABLE_SENSITIVITY_VARIABLE_SENSITIVITY_DOMAIN_H
 #define CPROVER_ANALYSES_VARIABLE_SENSITIVITY_VARIABLE_SENSITIVITY_DOMAIN_H
 
-#include <iosfwd>
-#include <memory>
-
 #include <analyses/ai_domain.h>
 #include <analyses/variable-sensitivity/abstract_environment.h>
 #include <analyses/variable-sensitivity/variable_sensitivity_configuration.h>
+
+#include <functional>
+#include <iosfwd>
+#include <memory>
 
 #define OPT_VSD                                                                \
   "(vsd-values):"                                                              \
@@ -181,10 +182,17 @@ public:
   ///   between here and the end will be retained.
   /// \param function_end: The end of the merge - changes that have been made
   ///   between the start and here will be retained.
+  /// \param is_callee_location: Holds for every instruction of the callee and
+  ///   of the functions that it may call, directly or indirectly. A struct
+  ///   field whose last write locations in \p function_end include such an
+  ///   instruction is treated as modified by the call, even if its write
+  ///   locations did not change between \p function_start and
+  ///   \p function_end.
   /// \param ns: The global namespace
   virtual void merge_three_way_function_return(
     const ai_domain_baset &function_start,
     const ai_domain_baset &function_end,
+    const std::function<bool(locationt)> &is_callee_location,
     const namespacet &ns);
 
   /// Use the information in the domain to simplify the expression

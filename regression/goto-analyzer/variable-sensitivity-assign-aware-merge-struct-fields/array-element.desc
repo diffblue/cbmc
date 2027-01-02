@@ -1,0 +1,11 @@
+KNOWNBUG
+array-element.c
+--verify --vsd --three-way-merge --vsd-arrays every-element
+^\[main.assertion.1\] line \d+ assertion global\[1\] == 2: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+f00 writes global[0] only, yet assertion 1 is UNKNOWN: the three-way merge
+assigns arrays as a whole. Issue #6272 also asks for array elements to be
+merged individually.

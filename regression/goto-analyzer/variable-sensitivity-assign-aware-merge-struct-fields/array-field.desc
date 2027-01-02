@@ -1,0 +1,13 @@
+CORE
+array-field.c
+--verify --vsd --three-way-merge --vsd-structs every-field --vsd-arrays every-element
+^\[main.assertion.1\] line \d+ assertion g.arr\[1\] == 4: SUCCESS$
+^\[main.assertion.2\] line \d+ assertion g.x == 1: SUCCESS$
+^\[main.assertion.3\] line \d+ assertion g.x == 2: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+f writes an element of the array field g.arr. The array is replaced as a whole
+by its value at the end of f, while g.x keeps its value from the call site
+(assertion 3).

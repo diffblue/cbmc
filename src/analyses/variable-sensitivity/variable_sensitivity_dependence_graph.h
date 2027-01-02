@@ -134,6 +134,7 @@ public:
   void merge_three_way_function_return(
     const ai_domain_baset &function_start,
     const ai_domain_baset &function_end,
+    const std::function<bool(locationt)> &is_callee_location,
     const namespacet &ns) override;
 
   void output(std::ostream &out, const ai_baset &ai, const namespacet &ns)

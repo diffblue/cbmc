@@ -1,0 +1,16 @@
+KNOWNBUG
+pointer-parameter.c
+--verify --vsd --three-way-merge --vsd-structs every-field
+^\[main.assertion.1\] line \d+ assertion global.y == 7: (SUCCESS|UNKNOWN)$
+^\[main.assertion.2\] line \d+ assertion global.y == 7: (SUCCESS|UNKNOWN)$
+^EXIT=0$
+^SIGNAL=0$
+--
+^\[main.assertion.\d+\] line \d+ assertion global.y == 7: FAILURE
+--
+Both assertions hold, but are reported as FAILURE (if reachable). The merged
+value of the parameter p is top, so the write through p empties the abstract
+environment (see abstract_environmentt::havoc). The three-way merge then
+ignores global, which exists at the start of via_ptr but not at its end (see
+abstract_environmentt::modified_symbols), and global keeps its value from the
+call site. Without --three-way-merge the assertions are UNKNOWN.
