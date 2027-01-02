@@ -10,7 +10,37 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "arith_tools.h"
 #include "bitvector_types.h"
+#include "c_types.h"
 #include "mathematical_types.h"
+
+bool is_shift_distance_type(const typet &type)
+{
+  const irep_idt &id = type.id();
+
+  if(
+    id == ID_signedbv || id == ID_unsignedbv || id == ID_c_bool ||
+    id == ID_integer || id == ID_natural)
+  {
+    return true;
+  }
+
+  if(id == ID_c_enum)
+  {
+    const irep_idt &underlying_id = to_c_enum_type(type).underlying_type().id();
+    return underlying_id == ID_signedbv || underlying_id == ID_unsignedbv;
+  }
+
+  // A bit-field is read through its underlying type (see to_integer).
+  if(id == ID_c_bit_field)
+  {
+    const irep_idt &underlying_id =
+      to_c_bit_field_type(type).underlying_type().id();
+    return underlying_id == ID_signedbv || underlying_id == ID_unsignedbv ||
+           underlying_id == ID_c_bool;
+  }
+
+  return false;
+}
 
 shift_exprt::shift_exprt(
   exprt _src,

@@ -536,6 +536,17 @@ interpretert::mp_vectort interpretert::evaluate(const exprt &expr)
       return {bitwise_xor(tmp.front(), mask)};
     }
   }
+  else if(
+    can_cast_expr<shift_exprt>(expr) && expr.type().id() != ID_vector &&
+    !is_shift_distance_type(to_shift_expr(expr).distance().type()))
+  {
+    // A distance without a numeric interpretation, such as one of type bv,
+    // is not supported (see shift_exprt).
+    output.error() << "!! unsupported distance type for " << expr.id() << ": "
+                   << to_shift_expr(expr).distance().type().id()
+                   << messaget::eom;
+    return {};
+  }
   else if(expr.id()==ID_shl)
   {
     mp_vectort tmp0 = evaluate(to_shl_expr(expr).op0());

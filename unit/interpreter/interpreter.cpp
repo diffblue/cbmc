@@ -11,6 +11,7 @@ Author: Diffblue Ltd.
 #include <util/arith_tools.h>
 #include <util/bitvector_expr.h>
 #include <util/bitvector_types.h>
+#include <util/c_types.h>
 #include <util/message.h>
 #include <util/mp_arith.h>
 #include <util/pointer_expr.h>
@@ -35,6 +36,15 @@ public:
   explicit interpreter_testt()
     : interpreter(symbol_table, goto_functions, null_message_handler)
   {
+  }
+
+  /// Allocate memory for \p symbol and store \p value in it.
+  void store(const symbol_exprt &symbol, const mp_integer &value)
+  {
+    // reserve address 0, which stands for NULL
+    if(interpreter.memory.size() == 0)
+      interpreter.build_memory_map();
+    interpreter.assign(interpreter.build_memory_map(symbol), {value});
   }
 
   mp_vectort evaluate(const exprt &expression)
@@ -72,6 +82,33 @@ SCENARIO("interpreter evaluation null pointer expressions")
     mp_vectort mp_vector = interpreter_test.evaluate(outer_expression);
 
     REQUIRE_THAT(mp_vector, Catch::Equals(null_vector));
+  }
+}
+
+SCENARIO(
+  "interpreter evaluation of shifts by distances of other types",
+  "[core][goto-programs][interpreter]")
+{
+  interpreter_testt interpreter_test;
+  const unsignedbv_typet u8{8};
+  const exprt x = from_integer(0xb5, u8);
+
+  THEN("a shift by a bit-field distance is evaluated")
+  {
+    const symbol_exprt d{"d", c_bit_field_typet{u8, 3}};
+    interpreter_test.store(d, 2);
+    REQUIRE(interpreter_test.evaluate(shl_exprt{x, d}) == mp_vectort{0xd4});
+  }
+
+  THEN(
+    "a shift by a distance of type bv, which has no numeric interpretation, "
+    "is not evaluated")
+  {
+    const symbol_exprt d{"d", bv_typet{8}};
+    interpreter_test.store(d, 2);
+    REQUIRE(interpreter_test.evaluate(d) == mp_vectort{2});
+    for(const irep_idt &id : {ID_shl, ID_lshr, ID_ashr, ID_rol, ID_ror})
+      REQUIRE(interpreter_test.evaluate(shift_exprt{x, id, d}).empty());
   }
 }
 

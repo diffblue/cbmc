@@ -1106,6 +1106,11 @@ simplify_exprt::simplify_shifts(const shift_exprt &expr)
   if(!can_cast_type<bitvector_typet>(expr.type()))
     return unchanged(expr);
 
+  // A distance without a numeric interpretation, such as one of type bv, is
+  // not folded (see shift_exprt).
+  if(!is_shift_distance_type(expr.distance().type()))
+    return unchanged(expr);
+
   const auto distance = numeric_cast<mp_integer>(expr.distance());
 
   if(!distance.has_value())

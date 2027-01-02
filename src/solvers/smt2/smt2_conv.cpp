@@ -1865,6 +1865,14 @@ void smt2_convt::convert_expr(const exprt &expr)
   {
     const shift_exprt &shift_expr = to_shift_expr(expr);
     const typet &type = shift_expr.type();
+    const typet &distance_type = shift_expr.distance().type();
+
+    if(!is_shift_distance_type(distance_type))
+    {
+      UNEXPECTEDCASE(
+        "unsupported distance type for " + shift_expr.id_string() + ": " +
+        distance_type.id_string());
+    }
 
     if(
       type.id() == ID_unsignedbv || type.id() == ID_signedbv ||
@@ -1888,7 +1896,6 @@ void smt2_convt::convert_expr(const exprt &expr)
       {
         // The index is reduced modulo the width (see shift_exprt); solvers
         // reject or misread indices of 2^32 and more.
-        const typet &distance_type = shift_expr.distance().type();
         out << constant_rotate_distance(
           *distance_int_op,
           distance_type.id() == ID_integer || distance_type.id() == ID_natural
@@ -4234,10 +4241,7 @@ void smt2_convt::convert_shift(const shift_exprt &shift_expr)
   const bool unbounded_distance =
     distance_type.id() == ID_integer || distance_type.id() == ID_natural;
 
-  if(
-    !unbounded_distance && distance_type.id() != ID_signedbv &&
-    distance_type.id() != ID_unsignedbv && distance_type.id() != ID_c_enum &&
-    distance_type.id() != ID_c_bool)
+  if(!is_shift_distance_type(distance_type))
   {
     UNEXPECTEDCASE(
       "unsupported distance type for " + shift_expr.id_string() + ": " +

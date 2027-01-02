@@ -3,9 +3,13 @@
 #include <util/arith_tools.h>
 #include <util/bitvector_expr.h>
 #include <util/bitvector_types.h>
+#include <util/c_types.h>
 #include <util/cout_message.h>
+#include <util/exception_utils.h>
+#include <util/ieee_float.h>
 #include <util/mathematical_types.h>
 #include <util/std_expr.h>
+#include <util/validate_expressions.h>
 
 #include <solvers/flattening/boolbv.h>
 #include <solvers/sat/satcheck.h>
@@ -260,5 +264,80 @@ TEMPLATE_TEST_CASE(
     auto *p = expr_try_dynamic_cast<TestType>(base);
     REQUIRE(p != nullptr);
     REQUIRE(p->op() == sym);
+  }
+}
+
+TEST_CASE("is_shift_distance_type", "[core][util][expr]")
+{
+  const unsignedbv_typet u32{32};
+  const signedbv_typet s32{32};
+
+  SECTION("types with a numeric interpretation")
+  {
+    REQUIRE(is_shift_distance_type(unsignedbv_typet{8}));
+    REQUIRE(is_shift_distance_type(signedbv_typet{8}));
+    REQUIRE(is_shift_distance_type(c_bool_typet{8}));
+    REQUIRE(is_shift_distance_type(integer_typet{}));
+    REQUIRE(is_shift_distance_type(natural_typet{}));
+    REQUIRE(is_shift_distance_type(c_enum_typet{u32}));
+    REQUIRE(is_shift_distance_type(c_bit_field_typet{u32, 3}));
+    REQUIRE(is_shift_distance_type(c_bit_field_typet{s32, 3}));
+    REQUIRE(is_shift_distance_type(c_bit_field_typet{c_bool_typet{8}, 1}));
+  }
+
+  SECTION("types without a numeric interpretation")
+  {
+    REQUIRE_FALSE(is_shift_distance_type(bv_typet{8}));
+    REQUIRE_FALSE(is_shift_distance_type(bool_typet{}));
+    REQUIRE_FALSE(
+      is_shift_distance_type(ieee_float_spect::single_precision().to_type()));
+    REQUIRE_FALSE(is_shift_distance_type(c_enum_typet{bv_typet{8}}));
+    REQUIRE_FALSE(is_shift_distance_type(c_bit_field_typet{bv_typet{8}, 3}));
+    REQUIRE_FALSE(
+      is_shift_distance_type(c_bit_field_typet{c_enum_typet{u32}, 3}));
+  }
+}
+
+TEST_CASE("Well-formedness of shift distances", "[core][util][expr]")
+{
+  const unsignedbv_typet u8{8};
+  const symbol_exprt x{"x", u8};
+  const auto is_well_formed = [](const exprt &expr)
+  {
+    try
+    {
+      check_expr(expr, validation_modet::EXCEPTION);
+      return true;
+    }
+    catch(const incorrect_goto_program_exceptiont &)
+    {
+      return false;
+    }
+  };
+
+  for(const irep_idt &id : {ID_shl, ID_lshr, ID_ashr, ID_rol, ID_ror})
+  {
+    SECTION(id2string(id))
+    {
+      REQUIRE(is_well_formed(shift_exprt{x, id, symbol_exprt{"d", u8}}));
+      REQUIRE(is_well_formed(
+        shift_exprt{x, id, symbol_exprt{"d", c_bit_field_typet{u8, 3}}}));
+      REQUIRE(is_well_formed(shift_exprt{x, id, 3}));
+      REQUIRE_FALSE(
+        is_well_formed(shift_exprt{x, id, symbol_exprt{"d", bv_typet{8}}}));
+      REQUIRE_FALSE(is_well_formed(
+        shift_exprt{x, id, constant_exprt{integer2bvrep(3, 8), bv_typet{8}}}));
+    }
+  }
+
+  SECTION("a shift of vectors by a vector of distances")
+  {
+    const unsignedbv_typet u32{32};
+    const constant_exprt four = from_integer(4, u32);
+    const vector_typet v{u32, u8, four};
+    const symbol_exprt xv{"x", v};
+    REQUIRE(is_well_formed(shl_exprt{xv, symbol_exprt{"d", v}}));
+    const vector_typet bv_vector{u32, bv_typet{8}, four};
+    REQUIRE_FALSE(is_well_formed(shl_exprt{xv, symbol_exprt{"d", bv_vector}}));
   }
 }
