@@ -479,10 +479,10 @@ exprt interval_domaint::make_expression(const symbol_exprt &src) const
  * join and is_bottom.  It is sufficient for the use case and avoids duplicating
  * functionality that is in assume anyway.
  *
- * As some expressions (1<=a && a<=2) can be represented exactly as intervals
- * and some can't (a<1 || a>2), the way these operations are used varies
- * depending on the structure of the expression to try to give the best results.
- * For example negating a disjunction makes it easier for assume to handle.
+ * A condition always holds if assuming its negation yields bottom. As assume
+ * over-approximates, this is sound. For example, negating a disjunction makes
+ * it easier for assume to handle. A conjunction is handled conjunct by
+ * conjunct, as assume cannot handle the disjunction that negating it yields.
  */
 
 bool interval_domaint::ai_simplify(
@@ -492,16 +492,27 @@ bool interval_domaint::ai_simplify(
   bool unchanged=true;
   interval_domaint d(*this);
 
-  // merge intervals to properly handle conjunction
-  if(condition.id()==ID_and)              // May be directly representable
+  if(condition.id() == ID_and)
   {
-    interval_domaint a;
-    a.make_top();                         // a is everything
-    a.assume(condition, ns);              // Restrict a to an over-approximation
-                                          //  of when condition is true
-    if(!a.join(d))                        // If d (this) is included in a...
-    {                                     // Then the condition is always true
-      unchanged = condition == true;
+    // A conjunction always holds if each of its conjuncts does. (Checking
+    // whether this state is included in the state obtained by assuming the
+    // conjunction is unsound: assume over-approximates the conjuncts that
+    // intervals cannot represent.)
+    bool all_true = true;
+    for(const auto &op : condition.operands())
+    {
+      exprt conjunct = op;
+      ai_simplify(conjunct, ns);
+      if(conjunct != true)
+      {
+        all_true = false;
+        break;
+      }
+    }
+
+    if(all_true)
+    {
+      unchanged = false;
       condition = true_exprt();
     }
   }
