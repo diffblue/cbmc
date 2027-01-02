@@ -24,6 +24,7 @@
 #include <functional>
 #include <numeric>
 #include <stack>
+#include <type_traits>
 
 /// Post order visitation is used in order to construct the the smt terms bottom
 /// upwards without using recursion to traverse the input `exprt`. Therefore
@@ -1030,17 +1031,23 @@ static smt_termt convert_to_smt_shift(
   const std::size_t second_width = second_bit_vector_sort->bit_width();
   if(first_width > second_width)
   {
+    // Shift distances are unsigned: always zero-extend the distance.
     return factory(
       first_operand,
-      extension_for_type(shift.op1().type())(first_width - second_width)(
+      smt_bit_vector_theoryt::zero_extend(first_width - second_width)(
         second_operand));
   }
   else if(first_width < second_width)
   {
-    const auto result = factory(
-      extension_for_type(shift.op0().type())(second_width - first_width)(
-        first_operand),
-      second_operand);
+    // The operand must be extended according to the shift kind, not
+    // its type signedness: ashr sign-extends (to shift copies of the
+    // MSB into the result), all others zero-extend.
+    const std::size_t ext = second_width - first_width;
+    const smt_termt extended_operand =
+      std::is_same<shiftt, ashr_exprt>::value
+        ? smt_termt{smt_bit_vector_theoryt::sign_extend(ext)(first_operand)}
+        : smt_termt{smt_bit_vector_theoryt::zero_extend(ext)(first_operand)};
+    const auto result = factory(extended_operand, second_operand);
     return smt_bit_vector_theoryt::extract(first_width - 1, 0)(result);
   }
   else
@@ -1992,6 +1999,46 @@ exprt lower_address_of_array_index(exprt expr)
   return expr;
 }
 
+/// Replaces the distance of a shift by a constant of type integer or natural
+/// with an unsigned bit-vector constant of the operand's width, as integers
+/// have no SMT sort here. Following shift_exprt, a negative integer distance
+/// counts as at least the width, and every distance of at least the width
+/// shifts by the width.
+/// \param expr: the expression whose shifts are lowered
+/// \return \p expr with the distances of such shifts replaced
+static exprt lower_shift_by_constant_integer(exprt expr)
+{
+  expr.visit_pre(
+    [](exprt &expr)
+    {
+      if(
+        !can_cast_expr<shl_exprt>(expr) && !can_cast_expr<lshr_exprt>(expr) &&
+        !can_cast_expr<ashr_exprt>(expr))
+      {
+        return;
+      }
+      shift_exprt &shift = to_shift_expr(expr);
+      const irep_idt &distance_type_id = shift.distance().type().id();
+      if(
+        (distance_type_id != ID_integer && distance_type_id != ID_natural) ||
+        !shift.distance().is_constant())
+      {
+        return;
+      }
+      const auto operand_type =
+        type_try_dynamic_cast<bitvector_typet>(shift.op().type());
+      if(!operand_type || operand_type->get_width() == 0)
+        return;
+      const mp_integer width{operand_type->get_width()};
+      const mp_integer distance =
+        numeric_cast_v<mp_integer>(to_constant_expr(shift.distance()));
+      shift.distance() = from_integer(
+        distance < 0 || distance > width ? width : distance,
+        unsignedbv_typet{operand_type->get_width()});
+    });
+  return expr;
+}
+
 /// Post order traversal where the children of a node are only visited if
 /// applying the \p filter function to that node returns true. Note that this
 /// function is based on the `visit_post_template` function.
@@ -2050,7 +2097,8 @@ smt_termt convert_expr_to_smt(
   const auto end_conversion = at_scope_exit([&]() { in_conversion = false; });
 #endif
   sub_expression_mapt sub_expression_map;
-  const auto lowered_expr = lower_address_of_array_index(expr);
+  const auto lowered_expr =
+    lower_shift_by_constant_integer(lower_address_of_array_index(expr));
   filtered_visit_post(
     lowered_expr,
     [](const exprt &expr) {

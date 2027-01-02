@@ -1,0 +1,17 @@
+CORE
+shift_integer_distance.c
+--no-standard-checks
+^\[main\.assertion\.1\] line \d+ shl by the integer -3: SUCCESS$
+^\[main\.assertion\.2\] line \d+ lshr by the integer -2\^32: SUCCESS$
+^\[main\.assertion\.3\] line \d+ ashr by the integer -1: SUCCESS$
+^\[main\.assertion\.4\] line \d+ shl by the integer 2\^32: SUCCESS$
+^\[main\.assertion\.5\] line \d+ shl by the integer 3: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+Invariant check failed
+--
+Shifts of 32-bit values by constant distances of type integer: a negative
+integer distance counts as at least the width (see shift_exprt), so shl and
+lshr give 0 and ashr gives copies of the sign bit.
