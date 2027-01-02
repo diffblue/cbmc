@@ -548,6 +548,38 @@ std::size_t bv_utilst::shift_stage_distance(
   return width;
 }
 
+bvt bv_utilst::shift_stage_bits(
+  const shiftt s,
+  const bvt &dist,
+  const std::size_t width)
+{
+  if(s == shiftt::ROTATE_LEFT || s == shiftt::ROTATE_RIGHT)
+    return dist;
+
+  // the first stage that shifts by the width
+  std::size_t saturated = 0;
+  while(saturated < dist.size() &&
+        shift_stage_distance(s, saturated, width) < width)
+  {
+    ++saturated;
+  }
+
+  if(saturated + 1 >= dist.size())
+    return dist;
+
+  bvt result{dist.begin(), dist.begin() + saturated};
+
+  bvt saturated_bits;
+  for(auto it = dist.begin() + saturated; it != dist.end(); ++it)
+  {
+    if(*it != const_literal(false))
+      saturated_bits.push_back(*it);
+  }
+  result.push_back(prop.lor(saturated_bits));
+
+  return result;
+}
+
 bvt bv_utilst::shift(const bvt &op, const shiftt s, const bvt &dist)
 {
   std::size_t width = op.size();
@@ -556,14 +588,16 @@ bvt bv_utilst::shift(const bvt &op, const shiftt s, const bvt &dist)
   if(width == 0)
     return result;
 
-  for(std::size_t stage=0; stage<dist.size(); stage++)
+  const bvt stage_bits = shift_stage_bits(s, dist, width);
+
+  for(std::size_t stage = 0; stage < stage_bits.size(); stage++)
   {
-    if(dist[stage]!=const_literal(false))
+    if(stage_bits[stage] != const_literal(false))
     {
       bvt tmp = shift(result, s, shift_stage_distance(s, stage, width));
 
       for(std::size_t i=0; i<width; i++)
-        result[i]=prop.lselect(dist[stage], tmp[i], result[i]);
+        result[i] = prop.lselect(stage_bits[stage], tmp[i], result[i]);
     }
   }
 
