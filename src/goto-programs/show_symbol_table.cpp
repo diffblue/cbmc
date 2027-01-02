@@ -163,7 +163,7 @@ static void show_symbol_table_json_ui(
       ptr->from_type(symbol.type, type_str, ns);
 
     if(symbol.value.is_not_nil())
-      ptr->from_expr(symbol.value, value_str, ns);
+      ptr->from_expr_ascii(symbol.value, value_str, ns);
 
     json_objectt symbol_json{
       {"prettyName", json_stringt(symbol.pretty_name)},

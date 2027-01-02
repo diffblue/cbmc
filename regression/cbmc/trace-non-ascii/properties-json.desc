@@ -1,0 +1,11 @@
+CORE
+main.c
+--show-properties --json-ui
+^EXIT=0$
+^SIGNAL=0$
+"expression": "utf8 != \\"caf\\\\303\\\\251\\"",
+--
+[\x80-\xff]
+--
+Properties shown as JSON are read by programs: all bytes beyond ASCII in
+string literals are written as octal escape sequences.

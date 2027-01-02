@@ -1,0 +1,31 @@
+CORE
+wide.c
+--dump-c
+^wchar_t wide\[11l*\]=L"a\\0" L"1\\x7f\\xe9\\x20ac\?\\\?=\\"";$
+^wchar_t truncated\[2l*\]=\{ 97u?, 98u? \};$
+u"a\\0" u"1\\x20ac\\xd83d\\xde00"\[
+U"\\x1" U"f\\x1f600"\[
+^  unsigned short int c16=\(unsigned short int\)U"\\x1" U"f\\x1f600"\[2l*\];$
+^  unsigned int \*p32=U"\\x1" U"f\\x1f600";$
+sizeof\(unsigned short int \[7l*\]\)
+sizeof\(unsigned int \[4l*\]\)
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+warning: trigraph
+char(16|32)_t
+--
+dump-c must write wide string literals that C compilers and goto-cc read as
+the same code units: code units that are not printable ASCII are written as
+hexadecimal escape sequences rather than as raw bytes (which are not valid
+UTF-8), a string literal that continues after a hexadecimal escape sequence
+repeats the prefix (CBMC's front-end reads the escape sequences of a string
+literal without prefix as narrow ones), char16_t and char32_t strings have
+prefix u and U rather than being written as initializer lists or with prefix
+L, and an array whose initializer drops the terminating zero is not written as
+a string literal, which would drop its last element. The types char16_t and
+char32_t of these literals are typedef names of <uchar.h>, which wide.c does
+not include, so the dump writes their underlying integer types in sizeof,
+casts and declarations.

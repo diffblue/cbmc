@@ -178,6 +178,18 @@ public:
     std::string &code,
     const namespacet &ns);
 
+  /// Formats the given expression as \ref from_expr does, but writes the
+  /// characters beyond ASCII in string literals as escape sequences. This is
+  /// meant for output that programs rather than people read, such as XML and
+  /// JSON, which then denotes the same bytes whatever encoding the program
+  /// assumes. The default implementation calls \ref from_expr.
+  /// \param expr: the expression to format
+  /// \param code: the formatted expression
+  /// \param ns: a namespace
+  /// \return false if conversion succeeds
+  virtual bool
+  from_expr_ascii(const exprt &expr, std::string &code, const namespacet &ns);
+
   /// Formats the given type in a language-specific way
   /// \param type: the type to format
   /// \param code: the formatted type

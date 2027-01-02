@@ -114,7 +114,7 @@ void convert_decl(
     simplified.visit(comment_base_name_visitor);
   }
 
-  full_lhs_string = from_expr(ns, identifier, simplified);
+  full_lhs_string = from_expr_ascii(ns, identifier, simplified);
 
   const symbolt *symbol;
   irep_idt base_name, display_name;

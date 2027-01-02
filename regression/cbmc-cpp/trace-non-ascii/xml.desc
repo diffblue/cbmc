@@ -1,0 +1,12 @@
+CORE
+main.cpp
+--xml-ui
+^EXIT=10$
+^SIGNAL=0$
+<full_lhs_value>"caf\\303\\251"</full_lhs_value>
+<full_lhs_value>"\\377"</full_lhs_value>
+--
+[\x80-\xff]
+--
+The XML trace of a C++ program writes all bytes beyond ASCII in string
+literals as octal escape sequences.

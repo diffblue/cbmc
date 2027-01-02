@@ -1,0 +1,16 @@
+CORE no-new-smt
+main.c
+--xml-ui
+^EXIT=10$
+^SIGNAL=0$
+<full_lhs_value>"caf\\303\\251 \\346\\227\\245\\346\\234\\254"</full_lhs_value>
+<full_lhs_value>"\\377a\\303\(\\300\\257\\355\\240\\200"</full_lhs_value>
+<full_lhs_value>"\\001\\302\\205\\357\\277\\276"</full_lhs_value>
+--
+[\x80-\xff]
+--
+The XML trace is read by programs: string literals are written with octal
+escape sequences for all bytes beyond ASCII, so that the output is ASCII and
+well-formed whatever the bytes of the strings are.
+The incremental SMT back end does not reconstruct pointers to string
+literals in traces, so the trace shows their numeric values.

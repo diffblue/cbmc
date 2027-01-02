@@ -17,6 +17,7 @@ Author: Daniel Kroening, kroening@cs.cmu.edu
 
 #include <ansi-c/ansi_c_entry_point.h>
 #include <ansi-c/c_preprocess.h>
+#include <ansi-c/expr2c.h>
 #include <linking/linking.h>
 #include <linking/remove_internal_symbols.h>
 
@@ -205,6 +206,18 @@ bool cpp_languaget::from_expr(
   const namespacet &ns)
 {
   code=expr2cpp(expr, ns);
+  return false;
+}
+
+bool cpp_languaget::from_expr_ascii(
+  const exprt &expr,
+  std::string &code,
+  const namespacet &ns)
+{
+  expr2c_configurationt configuration =
+    expr2c_configurationt::default_configuration;
+  configuration.escape_non_ascii = true;
+  code = expr2cpp(expr, ns, configuration);
   return false;
 }
 

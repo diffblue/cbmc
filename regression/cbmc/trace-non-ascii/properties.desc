@@ -1,0 +1,10 @@
+CORE
+main.c
+--show-properties
+^EXIT=0$
+^SIGNAL=0$
+^  utf8 != "café"$
+--
+--
+Properties shown as plain text are read by people: well-formed UTF-8 in
+string literals is shown as it is.
