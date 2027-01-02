@@ -1,0 +1,12 @@
+CORE
+main.c
+supp.c
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Linking renames the file-local symbols of main.c, the program linked so far,
+as supp.c defines symbols with the same names. The initializers in the symbol
+table and the functions of main.c must refer to the renamed symbols.

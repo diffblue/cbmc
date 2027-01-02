@@ -66,9 +66,13 @@ static bool link_functions(
     dest_functions.function_map.erase(fn_candidate);
   }
 
-  // rename symbols in existing functions
-  for(auto &dest_entry : dest_functions.function_map)
-    rename_symbols_in_function(dest_entry.second, rename_dest_symbol);
+  // rename symbols in existing functions; this visits every instruction of
+  // the program linked so far, so skip it if no symbol of it was renamed
+  if(!rename_dest_symbol.empty())
+  {
+    for(auto &dest_entry : dest_functions.function_map)
+      rename_symbols_in_function(dest_entry.second, rename_dest_symbol);
+  }
 
   // merge functions
   for(auto &gf_entry : src_functions.function_map)
@@ -125,17 +129,26 @@ static bool link_functions(
 std::optional<replace_symbolt::expr_mapt> link_goto_model(
   goto_modelt &dest,
   goto_modelt &&src,
-  message_handlert &message_handler)
+  message_handlert &message_handler,
+  initializer_referencest *initializer_references)
 {
+  // The functions of src whose name is a weak symbol of dest, which
+  // link_functions lets them replace. Take note before linking, which may
+  // change whether the symbol is weak. Only the functions of src can collide
+  // with those of dest under the name they have in src: linking renames
+  // functions of src to names that dest does not have. Looking at these
+  // functions alone, rather than at all symbols of dest, keeps the cost of
+  // linking a goto model independent of the size of dest.
   std::unordered_set<irep_idt> weak_symbols;
 
-  for(const auto &symbol_pair : dest.symbol_table.symbols)
+  for(const auto &gf_entry : src.goto_functions.function_map)
   {
-    if(symbol_pair.second.is_weak)
-      weak_symbols.insert(symbol_pair.first);
+    const symbolt *symbol = dest.symbol_table.lookup(gf_entry.first);
+    if(symbol != nullptr && symbol->is_weak)
+      weak_symbols.insert(gf_entry.first);
   }
 
-  linkingt linking(dest.symbol_table, message_handler);
+  linkingt linking(dest.symbol_table, message_handler, initializer_references);
 
   if(linking.link(src.symbol_table))
   {
