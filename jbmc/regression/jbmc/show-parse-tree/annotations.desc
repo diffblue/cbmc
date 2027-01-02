@@ -1,0 +1,19 @@
+CORE
+Annotated
+--main-class Annotated -cp target/classes --show-parse-tree
+^EXIT=0$
+^SIGNAL=0$
+^@Marker$
+^@Values\("intValue"=42, "longValue"=1234567890123L, "floatValue"=1\.5f, "doubleValue"=2\.25, "stringValue"="text", "enumValue"=
+, "classValue"=Ljava/lang/String;, "annotationValue"=
+, "stringArray"=\{ "a", "b" \}, "intArray"=\{ 1, 2 \}, "classArray"=\{ I, \[Ljava/lang/Integer; \}\)$
+^  @Marker$
+^  field : I;$
+^  @Values\("stringValue"="method"\)$
+^  static method : \(I\)V$
+--
+--
+The parse tree shows the annotations of a class, of a field and of a method
+with the names of their classes. This used to fail an invariant: the parse tree
+was shown with an empty namespace, in which expr2java looked up the struct tag
+of each annotation class.

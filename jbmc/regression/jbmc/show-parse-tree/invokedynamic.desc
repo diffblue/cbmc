@@ -1,0 +1,12 @@
+CORE
+Lambdas
+--main-class Lambdas -cp target/classes --show-parse-tree
+^EXIT=0$
+^SIGNAL=0$
+^    [0-9]+: invokedynamic \(\) -> java\.lang\.Runnable, 0, 0$
+^    [0-9]+: invokedynamic \(int\) -> java\.util\.function\.IntUnaryOperator, 0, 0$
+--
+irep\(
+--
+The call site of invokedynamic is shown as its method type. It used to be
+shown as an irep dump.

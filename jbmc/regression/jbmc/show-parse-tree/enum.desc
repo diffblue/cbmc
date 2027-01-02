@@ -1,0 +1,15 @@
+CORE
+Colour
+--main-class Colour -cp target/classes --show-parse-tree
+^EXIT=0$
+^SIGNAL=0$
+^class Colour extends java\.lang\.Enum \{$
+^    [0-9]+: new Colour$
+^    [0-9]+: anewarray Colour$
+^    [0-9]+: checkcast Colour\[\]$
+^    [0-9]+: ldc Colour$
+--
+--
+The methods that javac generates for an enum create and cast instances and
+arrays of the enum class, so showing the parse tree of any enum used to fail
+an invariant (see class-operands.desc).
