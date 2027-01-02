@@ -781,6 +781,36 @@ find_unique_pointer_typed_symbol(const exprt &expr)
   return return_value;
 }
 
+/// Replace each pointer-typed member of a struct or union, and each
+/// pointer-typed element of an array at a constant index, in the L1-renamed
+/// \p expr by the SSA expression of its field (as L2 renaming does with field
+/// sensitivity), so that value-set filtering can find it.  Operands of
+/// address-of expressions are not reads and are left alone.
+static void
+use_pointer_fields(exprt &expr, goto_symex_statet &state, const namespacet &ns)
+{
+  if(expr.id() == ID_address_of)
+    return;
+
+  if(
+    (expr.id() == ID_member || expr.id() == ID_index) &&
+    expr.type().id() == ID_pointer)
+  {
+    // As for the left-hand side of an assignment (`write`), this turns the
+    // access path into the SSA expression of the field, without expanding the
+    // enclosing object into all its fields.
+    exprt field = state.field_sensitivity.apply(ns, state, expr, true);
+    if(is_ssa_expr(field))
+    {
+      expr = std::move(field);
+      return;
+    }
+  }
+
+  for(auto &op : expr.operands())
+    use_pointer_fields(op, state, ns);
+}
+
 void goto_symext::try_filter_value_sets(
   goto_symex_statet &state,
   exprt condition,
@@ -790,6 +820,12 @@ void goto_symext::try_filter_value_sets(
   const namespacet &ns)
 {
   condition = state.rename<L1>(std::move(condition), ns).get();
+  // A pointer that is a field of a field-sensitive object is a symbol of its
+  // own only after field sensitivity has been applied, which L1 renaming does
+  // not do.
+  state.record_events.push(false);
+  use_pointer_fields(condition, state, ns);
+  state.record_events.pop();
 
   std::optional<symbol_exprt> symbol_expr =
     find_unique_pointer_typed_symbol(condition);
