@@ -94,15 +94,34 @@
 #include "invariant.h"
 #include "narrow.h"
 #include "piped_process.h"
+#include "signal_catcher.h"
 
+#include <cerrno>
 #include <cstring> // library for strerror function (on linux)
-#include <iostream>
 #include <vector>
 
 #ifdef _WIN32
 #  define BUFSIZE (1024 * 64)
 #else
 #  define BUFSIZE 2048
+#endif
+
+#ifndef _WIN32
+/// Write \p size bytes from \p data to file descriptor \p fd, using only
+/// async-signal-safe functions. Errors are ignored.
+static void write_all(int fd, const char *data, std::size_t size)
+{
+  while(size > 0)
+  {
+    const ssize_t written = write(fd, data, size);
+    if(written < 0 && errno == EINTR)
+      continue;
+    if(written <= 0)
+      return;
+    data += written;
+    size -= static_cast<std::size_t>(written);
+  }
+}
 #endif
 
 #ifdef _WIN32
@@ -244,6 +263,7 @@ piped_processt::piped_processt(
   if(!success)
     throw system_exceptiont("Process creation failed.");
 #  else
+  PRECONDITION(!commandvec.empty());
 
   if(pipe(pipe_input) == -1)
   {
@@ -261,12 +281,35 @@ piped_processt::piped_processt(
     throw system_exceptiont("Setting pipe non-blocking failed");
   }
 
+  // Prepare the arguments and the error message in the parent: the child
+  // process must not allocate memory before execvp.
+  std::vector<char *> args(commandvec.size() + 1);
+  for(std::size_t i = 0; i < commandvec.size(); ++i)
+    args[i] = const_cast<char *>(commandvec[i].c_str());
+  args[commandvec.size()] = nullptr;
+  const std::string launch_error =
+    "Launching " + commandvec[0] + " failed with error: ";
+#  ifdef __linux__
+  const pid_t parent_process_id = getpid();
+#  endif
+
+  // Block all signals until the child process has restored the default action
+  // of SIGTERM and the parent process has registered the child, see below.
+  sigset_t all_signals, old_mask;
+  sigfillset(&all_signals);
+  sigprocmask(SIG_SETMASK, &all_signals, &old_mask);
+
   // Create a new process for the child that will execute the
   // command and receive information via pipes.
   child_process_id = fork();
   if(child_process_id == 0)
   {
     // child process here
+
+    // Restore the default action of SIGTERM while signals are still blocked:
+    // the parent's handler must not run in the child, it would forward the
+    // signal to the parent's children.
+    remove_signal_catcher();
 
 #  ifdef __linux__
     // Request the kernel to send SIGTERM to this (child) process
@@ -275,9 +318,12 @@ piped_processt::piped_processt(
     prctl(PR_SET_PDEATHSIG, SIGTERM);
     // Handle the race where the parent died between fork() and
     // prctl(): if we've been reparented, the parent is already gone.
-    if(getppid() == 1)
+    // The new parent need not be init (process 1), it may be a subreaper.
+    if(getppid() != parent_process_id)
       _exit(1);
 #  endif
+
+    sigprocmask(SIG_SETMASK, &old_mask, nullptr);
 
     // Close pipes that will be used by the parent so we do
     // not have our own copies and conflicts.
@@ -289,38 +335,39 @@ piped_processt::piped_processt(
     dup2(pipe_output[1], STDOUT_FILENO);
     dup2(pipe_output[1], STDERR_FILENO);
 
-    // Create a char** for the arguments plus a NULL terminator (by convention,
-    // the first "argument" is the command itself)
-    char **args = reinterpret_cast<char **>(
-      malloc((commandvec.size() + 1) * sizeof(char *)));
-    // Add all the arguments to the args array of char *.
-    unsigned long i = 0;
-    while(i < commandvec.size())
-    {
-      args[i] = strdup(commandvec[i].c_str());
-      i++;
-    }
-    args[i] = NULL;
-    execvp(commandvec[0].c_str(), args);
-    // The args variable will be handled by the OS if execvp succeeds, but
-    // if execvp fails then we should free it here (just in case the runtime
-    // error below continues execution.)
-    while(i > 0)
-    {
-      i--;
-      free(args[i]);
-    }
-    free(args);
+    execvp(args[0], args.data());
     // Only reachable if execvp failed
-    // Note that here we send to std::cerr since we are in the child process
-    // here and this is received by the parent process.
-    std::cerr << "Launching " << commandvec[0]
-              << " failed with error: " << std::strerror(errno) << std::endl;
+    // Note that here we write to stderr since we are in the child process
+    // here and this is received by the parent process. strerror is not
+    // async-signal-safe according to POSIX; it is only called when execvp
+    // has failed.
+    const char *reason = std::strerror(errno);
+    write_all(STDERR_FILENO, launch_error.c_str(), launch_error.size());
+    write_all(STDERR_FILENO, reason, std::strlen(reason));
+    write_all(STDERR_FILENO, "\n", 1);
     abort();
+  }
+  else if(child_process_id == -1)
+  {
+    sigprocmask(SIG_SETMASK, &old_mask, nullptr);
+    close(pipe_input[0]);
+    close(pipe_input[1]);
+    close(pipe_output[0]);
+    close(pipe_output[1]);
+    // The destructor does not run when the constructor throws: its
+    // kill(child_process_id, SIGTERM) with child_process_id == -1 would send
+    // SIGTERM to all processes that we may send signals to.
+    throw system_exceptiont("Process creation failed");
   }
   else
   {
     // parent process here
+
+    // Register the child before unblocking signals, so that the handler of
+    // SIGTERM forwards the signal to it.
+    register_child(child_process_id);
+    sigprocmask(SIG_SETMASK, &old_mask, nullptr);
+
     // Close pipes to be used by the child process
     close(pipe_input[0]);
     close(pipe_output[1]);
@@ -353,6 +400,7 @@ piped_processt::~piped_processt()
   close(pipe_output[0]);
   // Send signal to the child process to terminate
   kill(child_process_id, SIGTERM);
+  unregister_child(child_process_id);
 #  endif
 }
 

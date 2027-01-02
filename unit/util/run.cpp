@@ -60,3 +60,55 @@ SCENARIO("run() error reporting", "[core][util][run]")
     }
   }
 }
+
+#ifndef _WIN32
+#  include <csignal>
+#  include <sstream>
+
+static volatile sig_atomic_t sigusr1_received = 0;
+
+/// Handler of SIGUSR1 that records that the signal was delivered.
+static void sigusr1_handler(int sig)
+{
+  (void)sig; // unused parameter
+  sigusr1_received = 1;
+}
+
+SCENARIO("run() keeps signals blocked", "[core][util][run]")
+{
+  GIVEN("A pending signal that the caller blocks")
+  {
+    // NOLINTNEXTLINE(readability/identifiers)
+    struct sigaction act, old_act;
+    act.sa_handler = sigusr1_handler;
+    act.sa_flags = 0;
+    sigemptyset(&act.sa_mask);
+    sigaction(SIGUSR1, &act, &old_act);
+    sigset_t sigusr1, old_mask;
+    sigemptyset(&sigusr1);
+    sigaddset(&sigusr1, SIGUSR1);
+    sigprocmask(SIG_BLOCK, &sigusr1, &old_mask);
+    sigusr1_received = 0;
+    raise(SIGUSR1);
+
+    // run() blocks all signals while it creates the child process, and must
+    // not unblock them
+    const int result = run("true", {"true"});
+    std::ostringstream output;
+    const int result_with_stream = run("true", {"true"}, "", output, "");
+    const bool received = sigusr1_received != 0;
+
+    // discard the pending signal, then restore the signal mask and handler
+    signal(SIGUSR1, SIG_IGN);
+    sigprocmask(SIG_SETMASK, &old_mask, nullptr);
+    sigaction(SIGUSR1, &old_act, nullptr);
+
+    THEN("run() succeeds and the signal is not delivered")
+    {
+      REQUIRE(result == 0);
+      REQUIRE(result_with_stream == 0);
+      REQUIRE_FALSE(received);
+    }
+  }
+}
+#endif
