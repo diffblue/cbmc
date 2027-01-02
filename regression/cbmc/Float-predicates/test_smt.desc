@@ -1,0 +1,11 @@
+CORE smt-backend no-new-smt
+main.c
+--smt2 --z3
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Floating-point classification predicates. Without --fpa, the SMT2 back-end
+encodes isfinite with float_bvt::isfinite.
