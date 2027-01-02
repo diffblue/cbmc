@@ -19,6 +19,7 @@ Author: Daniel Kroening
 #include <util/mathematical_types.h>
 #include <util/namespace.h>
 #include <util/std_expr.h>
+#include <util/std_types.h>
 
 #include <solvers/flattening/boolbv.h>
 #include <solvers/sat/satcheck.h>
@@ -323,6 +324,79 @@ SCENARIO(
     {
       boolbv << let;
       REQUIRE(boolbv() == decision_proceduret::resultt::D_SATISFIABLE);
+    }
+  }
+}
+
+/// Makes the value of the bits of a string-typed expression accessible.
+class boolbv_string_valuet : public boolbvt
+{
+public:
+  using boolbvt::boolbvt;
+
+  /// \param number: the value of the bits
+  /// \return the value of a string-typed expression whose bits hold
+  ///   \p number
+  exprt string_value(std::size_t number) const
+  {
+    return bv_get(bv_utils.build_constant(number, 32), string_typet{});
+  }
+};
+
+SCENARIO(
+  "boolbvt string values",
+  "[core][solvers][flattening][boolbvt][string]")
+{
+  console_message_handlert message_handler;
+  message_handler.set_verbosity(0);
+  satcheckt satcheck{message_handler};
+  boolbv_string_valuet boolbv{empty_namespace, satcheck, message_handler};
+
+  const string_typet string_type;
+  const constant_exprt a{"a", string_type};
+
+  GIVEN("string-typed symbols that differ from each other and from a constant")
+  {
+    const symbol_exprt s{"s", string_type};
+    const symbol_exprt t{"t", string_type};
+    boolbv << not_exprt{equal_exprt{s, t}};
+    boolbv << not_exprt{equal_exprt{s, a}};
+    boolbv << not_exprt{equal_exprt{t, a}};
+
+    THEN("their values are different string constants other than the constant")
+    {
+      REQUIRE(boolbv() == decision_proceduret::resultt::D_SATISFIABLE);
+      const exprt s_value = boolbv.get(s);
+      const exprt t_value = boolbv.get(t);
+      REQUIRE(s_value.is_constant());
+      REQUIRE(t_value.is_constant());
+      REQUIRE(s_value.type() == string_type);
+      REQUIRE(t_value.type() == string_type);
+      REQUIRE(s_value != t_value);
+      REQUIRE(s_value != a);
+      REQUIRE(t_value != a);
+    }
+  }
+
+  GIVEN("the string constants \"a\" and \"?3\", which get the numbers 0 and 1")
+  {
+    const constant_exprt q3{"?3", string_type};
+    boolbv.convert_bv(a);
+    boolbv.convert_bv(q3);
+
+    THEN("the numbers of the constants denote the constants")
+    {
+      REQUIRE(boolbv.string_value(0) == a);
+      REQUIRE(boolbv.string_value(1) == q3);
+    }
+
+    THEN("other numbers denote other strings, a different one each")
+    {
+      REQUIRE(boolbv.string_value(2) == constant_exprt{"?2", string_type});
+      REQUIRE(boolbv.string_value(3) == constant_exprt{"??3", string_type});
+      REQUIRE(
+        boolbv.string_value(0xffffffff) ==
+        constant_exprt{"?4294967295", string_type});
     }
   }
 }

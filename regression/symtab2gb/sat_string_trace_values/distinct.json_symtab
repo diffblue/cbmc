@@ -1,0 +1,195 @@
+{
+ "symbolTable": {
+  "main": {
+   "type": {
+    "id": "code",
+    "namedSub": {
+     "parameters": {
+      "id": ""
+     },
+     "return_type": {
+      "id": "empty"
+     }
+    }
+   },
+   "value": {
+    "id": "code",
+    "sub": [
+     {
+      "id": "code",
+      "sub": [
+       {
+        "id": "symbol",
+        "namedSub": {
+         "type": {
+          "id": "string"
+         },
+         "identifier": {
+          "id": "main::s"
+         }
+        }
+       }
+      ],
+      "namedSub": {
+       "type": {
+        "id": "empty"
+       },
+       "statement": {
+        "id": "decl"
+       }
+      }
+     },
+     {
+      "id": "code",
+      "sub": [
+       {
+        "id": "symbol",
+        "namedSub": {
+         "type": {
+          "id": "string"
+         },
+         "identifier": {
+          "id": "main::t"
+         }
+        }
+       }
+      ],
+      "namedSub": {
+       "type": {
+        "id": "empty"
+       },
+       "statement": {
+        "id": "decl"
+       }
+      }
+     },
+     {
+      "id": "code",
+      "sub": [
+       {
+        "id": "=",
+        "sub": [
+         {
+          "id": "symbol",
+          "namedSub": {
+           "type": {
+            "id": "string"
+           },
+           "identifier": {
+            "id": "main::s"
+           }
+          }
+         },
+         {
+          "id": "symbol",
+          "namedSub": {
+           "type": {
+            "id": "string"
+           },
+           "identifier": {
+            "id": "main::t"
+           }
+          }
+         }
+        ],
+        "namedSub": {
+         "type": {
+          "id": "bool"
+         }
+        }
+       }
+      ],
+      "namedSub": {
+       "type": {
+        "id": "empty"
+       },
+       "statement": {
+        "id": "assert"
+       }
+      }
+     }
+    ],
+    "namedSub": {
+     "type": {
+      "id": "empty"
+     },
+     "statement": {
+      "id": "block"
+     }
+    }
+   },
+   "location": {},
+   "name": "main",
+   "module": "m",
+   "baseName": "main",
+   "mode": "C",
+   "prettyName": "main",
+   "isLvalue": false
+  },
+  "__CPROVER_initialize": {
+   "type": {
+    "id": "code",
+    "namedSub": {
+     "parameters": {
+      "id": ""
+     },
+     "return_type": {
+      "id": "empty"
+     }
+    }
+   },
+   "value": {
+    "id": "code",
+    "namedSub": {
+     "type": {
+      "id": "empty"
+     },
+     "statement": {
+      "id": "block"
+     }
+    }
+   },
+   "location": {},
+   "name": "__CPROVER_initialize",
+   "module": "m",
+   "baseName": "__CPROVER_initialize",
+   "mode": "C",
+   "prettyName": "__CPROVER_initialize",
+   "isLvalue": false
+  },
+  "main::s": {
+   "type": {
+    "id": "string"
+   },
+   "value": {
+    "id": "nil"
+   },
+   "location": {},
+   "name": "main::s",
+   "module": "m",
+   "baseName": "s",
+   "mode": "C",
+   "prettyName": "main::s",
+   "isLvalue": true,
+   "isThreadLocal": true,
+   "isFileLocal": true
+  },
+  "main::t": {
+   "type": {
+    "id": "string"
+   },
+   "value": {
+    "id": "nil"
+   },
+   "location": {},
+   "name": "main::t",
+   "module": "m",
+   "baseName": "t",
+   "mode": "C",
+   "prettyName": "main::t",
+   "isLvalue": true,
+   "isThreadLocal": true,
+   "isFileLocal": true
+  }
+ }
+}

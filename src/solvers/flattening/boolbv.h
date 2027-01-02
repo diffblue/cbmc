@@ -25,6 +25,8 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "boolbv_width.h"
 #include "bv_utils.h" // IWYU pragma: keep
 
+#include <unordered_set>
+
 class binary_overflow_exprt;
 class bitreverse_exprt;
 class bswap_exprt;
@@ -122,6 +124,14 @@ protected:
 
   // uninterpreted functions
   functionst functions;
+
+  /// Record an application of an uninterpreted function, warning (once per
+  /// function) about string built-ins that are only interpreted by the SMT
+  /// back-ends.
+  void record_function_application(const function_application_exprt &expr);
+
+  /// The string built-ins that a warning has been issued for.
+  std::unordered_set<irep_idt> warned_string_builtins;
 
   // the mapping from identifiers to literals
   boolbv_mapt map;
@@ -292,6 +302,22 @@ protected:
 
   // strings
   numberingt<irep_idt> string_numbering;
+
+  /// Return the value of a string-typed expression whose bits hold
+  /// \p number, which is not the number of any string in
+  /// \p string_numbering. The encoding represents each string constant by
+  /// its number in \p string_numbering and compares strings by their
+  /// numbers, so the bits of a nondeterministic string, or of the result of
+  /// an uninterpreted string function, may hold any other number. Such a
+  /// number denotes a string that differs from all string constants and
+  /// from the strings that other numbers denote. The result is a string of
+  /// this kind: it has the form `?...?<number>`, with as many leading
+  /// question marks as are needed to make it differ from all strings in
+  /// \p string_numbering.
+  /// \param number: the value of the bits
+  /// \return a string that is not in \p string_numbering and that differs
+  ///   for different values of \p number
+  irep_idt unnumbered_string(const mp_integer &number) const;
 
   // scopes
   std::size_t scope_counter = 0;

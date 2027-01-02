@@ -1,0 +1,14 @@
+CORE broken-cprover-smt-backend no-new-smt
+main.c
+--trace --json-ui
+^EXIT=10$
+^SIGNAL=0$
+"lhs": "n",$
+"name": "unknown"$
+--
+^Invariant check failed
+--
+The bit-vector back-end does not encode mathematical integers and gives no
+value for n (see test.desc); the JSON trace must report it as unknown rather
+than fail. (json() reports constants of mathematical integer type as unknown,
+too, so this is also the output with the SMT back-ends.)

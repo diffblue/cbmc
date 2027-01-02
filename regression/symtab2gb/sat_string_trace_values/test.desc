@@ -1,0 +1,17 @@
+CORE
+distinct.json_symtab
+_ --function main --trace
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+^  s="\?+[0-9]+" \(\?\)$
+^  t="\?+[0-9]+" \(\?\)$
+--
+assignment removed
+^Invariant check failed
+--
+s and t are nondeterministic strings, and the formula contains no string
+constants. The bit-vector back-end represents a string constant by its number,
+so the bits of s and t are not the number of any string constant, and
+different for s and t as the assertion s == t fails. The trace must show the
+values of s and t as two different strings.

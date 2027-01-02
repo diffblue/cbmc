@@ -119,9 +119,10 @@ void convert_decl(
   const symbolt *symbol;
   irep_idt base_name, display_name;
 
-  DATA_INVARIANT(
-    step.full_lhs_value.is_not_nil(),
-    "full_lhs_value in assignment must not be nil");
+  // The value is nil when the decision procedure does not know it, e.g. for
+  // a mathematical integer with the bit-vector back-end. json() reports
+  // such a value as "unknown", as the plain-text trace shows
+  // "(assignment removed)" and the XML trace an empty full_lhs_value.
 
   if(!ns.lookup(identifier, symbol))
   {
