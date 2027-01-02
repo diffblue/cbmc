@@ -1,0 +1,26 @@
+CORE
+member_write.c
+--little-endian
+^\[main\.assertion\.1\] line \d+ first two bytes: SUCCESS$
+^\[main\.assertion\.2\] line \d+ last two bytes: SUCCESS$
+^\[main\.assertion\.3\] line \d+ first byte: SUCCESS$
+^\[main\.assertion\.4\] line \d+ unwritten bytes are nondeterministic: FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Unions without initializer of which one member's field is written: the bytes
+that were not written are read through two members (the integer and the
+struct, or the integer and the byte array) and must agree, as CBMC gives each
+byte of an object one value. C leaves these bytes indeterminate (N3220
+6.7.11p11) and does not require two reads to agree, but CBMC models memory
+as bytes with one value each, as it does for allocated objects. Field
+sensitivity represents a union by a symbol of its own and by symbols for the
+fields of each member; the declaration must relate all of them
+(field_sensitivityt::initialize_union_members). Until the union's own symbol
+got the bytes of the widest member, the write, which updates the entire
+union through that symbol, combined unconstrained bytes with the written
+field, and the first three assertions failed.
