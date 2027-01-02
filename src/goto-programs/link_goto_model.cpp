@@ -14,6 +14,7 @@ Author: Michael Tautschnig, Daniel Kroening
 
 #include <util/message.h>
 #include <util/rename_symbol.h>
+#include <util/std_code.h>
 #include <util/symbol.h>
 
 #include "goto_model.h"
@@ -165,9 +166,16 @@ void finalize_linking(
   goto_modelt &dest,
   const replace_symbolt::expr_mapt &type_updates)
 {
+  // Linking one goto model after another can update the type of a symbol
+  // more than once, and each step records the type of its own update. The
+  // symbol table has the final type of each symbol.
   casting_replace_symbolt object_type_updates;
-  object_type_updates.get_expr_map().insert(
-    type_updates.begin(), type_updates.end());
+  for(const auto &update : type_updates)
+  {
+    const symbolt *symbol = dest.symbol_table.lookup(update.first);
+    object_type_updates.get_expr_map().emplace(
+      update.first, symbol ? exprt{symbol->symbol_expr()} : update.second);
+  }
 
   goto_functionst &dest_functions = dest.goto_functions;
   symbol_tablet &dest_symbol_table = dest.symbol_table;
@@ -208,8 +216,14 @@ void finalize_linking(
   {
     for(auto &gf_entry : dest_functions.function_map)
     {
-      for(auto &instruction : gf_entry.second.body.instructions)
+      goto_programt &body = gf_entry.second.body;
+      bool body_changed = false;
+
+      for(auto it = body.instructions.begin(); it != body.instructions.end();
+          ++it)
       {
+        goto_programt::instructiont &instruction = *it;
+
         if(instruction.is_function_call())
         {
           const bool changed =
@@ -217,13 +231,28 @@ void finalize_linking(
           if(changed && instruction.call_lhs().is_not_nil())
           {
             object_type_updates(instruction.call_lhs());
-            if(
-              instruction.call_lhs().type() !=
-              to_code_type(instruction.call_function().type()).return_type())
+            const typet &return_type =
+              to_code_type(instruction.call_function().type()).return_type();
+            if(return_type.id() == ID_empty)
             {
-              instruction.call_lhs() = typecast_exprt{
-                instruction.call_lhs(),
-                to_code_type(instruction.call_function().type()).return_type()};
+              // The function was declared with a non-void return type where
+              // this call is, but is defined to return void: the value is
+              // nondeterministic.
+              exprt lhs = instruction.call_lhs();
+              instruction.call_lhs().make_nil();
+              const source_locationt &source_location =
+                instruction.source_location();
+              side_effect_expr_nondett nondet{lhs.type(), source_location};
+              it = body.insert_after(
+                it,
+                goto_programt::make_assignment(
+                  std::move(lhs), std::move(nondet), source_location));
+              body_changed = true;
+            }
+            else if(instruction.call_lhs().type() != return_type)
+            {
+              instruction.call_lhs() =
+                typecast_exprt{instruction.call_lhs(), return_type};
             }
           }
         }
@@ -235,6 +264,9 @@ void finalize_linking(
           });
         }
       }
+
+      if(body_changed)
+        body.update();
     }
   }
 }

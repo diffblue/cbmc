@@ -25,6 +25,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/string_utils.h>
 
 #include <analyses/does_remove_const.h>
+#include <linking/linking.h>
 
 #include "compute_called_functions.h"
 #include "goto_model.h"
@@ -141,6 +142,12 @@ bool function_is_type_compatible(
   {
     // ok
   }
+  else if(is_void_and_scalar_return_type(
+            call_type.return_type(), function_type.return_type(), ns))
+  {
+    // a function with return type void, the result is nondeterministic (see
+    // fix_return_type)
+  }
   else
   {
     if(!arg_is_type_compatible(
@@ -219,6 +226,20 @@ static void fix_return_type(
   if(function_call.lhs().type() == code_type.return_type())
     return;
 
+  // The function has return type void, but the call uses the result: its
+  // value is nondeterministic, as for direct calls (see
+  // goto_convertt::do_function_call_symbol).
+  if(code_type.return_type().id() == ID_empty)
+  {
+    exprt old_lhs = function_call.lhs();
+    function_call.lhs().make_nil();
+    dest.add(goto_programt::make_assignment(
+      old_lhs,
+      side_effect_expr_nondett{old_lhs.type(), source_location},
+      source_location));
+    return;
+  }
+
   const namespacet ns(symbol_table);
   const symbolt &function_symbol =
     ns.lookup(to_symbol_expr(function_call.function()).identifier());
@@ -294,7 +315,15 @@ void remove_function_pointerst::remove_function_pointer(
 
     if(functions.size()==1)
     {
-      target->call_function() = *functions.cbegin();
+      // the return type of the function might not match the call's
+      code_function_callt call{
+        target->call_lhs(), *functions.cbegin(), target->call_arguments()};
+      goto_programt tmp;
+      fix_return_type(
+        function_id, call, target->source_location(), symbol_table, tmp);
+      target->call_function() = call.function();
+      target->call_lhs() = call.lhs();
+      goto_program.destructive_insert(std::next(target), tmp);
       return;
     }
   }

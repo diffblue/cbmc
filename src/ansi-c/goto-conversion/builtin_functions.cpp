@@ -852,6 +852,35 @@ void goto_convertt::do_function_call_symbol(
     throw 0;
   }
 
+  // Add the call of a function that is not built in.
+  const auto add_call = [&]()
+  {
+    // use symbol->symbol_expr() to ensure we use the type from the symbol table
+    code_function_callt function_call(
+      lhs, symbol->symbol_expr().with_source_location(function), arguments);
+    function_call.add_source_location() = function.source_location();
+
+    // The result of a function with return type void is used: the front-end
+    // assumed a return type of int for a function without declaration, or
+    // linking found a definition with return type void for a function
+    // declared with a non-void return type. The value is nondeterministic.
+    const bool void_result_used =
+      lhs.is_not_nil() &&
+      to_code_type(symbol->type).return_type().id() == ID_empty;
+    if(void_result_used)
+      function_call.lhs().make_nil();
+
+    copy(function_call, FUNCTION_CALL, dest);
+
+    if(void_result_used)
+    {
+      dest.add(goto_programt::make_assignment(
+        lhs,
+        side_effect_expr_nondett{lhs.type(), function.source_location()},
+        function.source_location()));
+    }
+  };
+
   // User-provided function definitions always take precedence over built-ins.
   // Front-ends do not (yet) consistently set ID_C_incomplete, thus also test
   // whether the symbol actually has some non-nil value (which might be
@@ -859,23 +888,7 @@ void goto_convertt::do_function_call_symbol(
   if(!symbol->type.get_bool(ID_C_incomplete) && symbol->value.is_not_nil())
   {
     do_function_call_symbol(*symbol);
-
-    // use symbol->symbol_expr() to ensure we use the type from the symbol table
-    code_function_callt function_call(
-      lhs, symbol->symbol_expr().with_source_location(function), arguments);
-    function_call.add_source_location() = function.source_location();
-
-    // remove void-typed assignments, which may have been created when the
-    // front-end was unable to detect them in type checking for a lack of
-    // available declarations
-    if(
-      lhs.is_not_nil() &&
-      to_code_type(symbol->type).return_type().id() == ID_empty)
-    {
-      function_call.lhs().make_nil();
-    }
-
-    copy(function_call, FUNCTION_CALL, dest);
+    add_call();
 
     return;
   }
@@ -1506,23 +1519,6 @@ void goto_convertt::do_function_call_symbol(
   else
   {
     do_function_call_symbol(*symbol);
-
-    // insert function call
-    // use symbol->symbol_expr() to ensure we use the type from the symbol table
-    code_function_callt function_call(
-      lhs, symbol->symbol_expr().with_source_location(function), arguments);
-    function_call.add_source_location() = function.source_location();
-
-    // remove void-typed assignments, which may have been created when the
-    // front-end was unable to detect them in type checking for a lack of
-    // available declarations
-    if(
-      lhs.is_not_nil() &&
-      to_code_type(symbol->type).return_type().id() == ID_empty)
-    {
-      function_call.lhs().make_nil();
-    }
-
-    copy(function_call, FUNCTION_CALL, dest);
+    add_call();
   }
 }

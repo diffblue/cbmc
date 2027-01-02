@@ -1,0 +1,12 @@
+CORE
+void_declared_large.c
+def_void.c
+^file void_declared_large\.c line \d+: conflicting function declarations 'bump'$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+A function declared with a struct return type and defined with return type
+void: the caller passes a hidden pointer for the result, which the definition
+does not expect. Linking fails, as for large.desc.

@@ -1,0 +1,14 @@
+CORE
+main.c
+
+^\[main\.assertion\.1\] line 7 b may differ from 42: FAILURE$
+^\[main\.assertion\.2\] line 8 b may be 42: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Goto conversion removed the assignment of the result of c, which has return
+type void, so that b kept its previous value. Both assertions fail as b is
+nondeterministic, rather than, e.g., zero.

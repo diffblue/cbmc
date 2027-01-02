@@ -1,0 +1,15 @@
+CORE
+knr.c
+def_void.c
+^\[main\.assertion\.1\] line 10 assertion counter == 1: SUCCESS$
+^\[main\.assertion\.2\] line 11 assertion r == 42: FAILURE$
+^\[main\.assertion\.3\] line 12 assertion r != 42: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+A function declared without a prototype takes the type of its definition,
+here with return type void. Linking converted the void result of the call to
+the declared return type, which the SMT back ends cannot convert.

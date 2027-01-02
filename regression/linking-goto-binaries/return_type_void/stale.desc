@@ -1,0 +1,15 @@
+CORE
+stale_first.c
+stale_main.c stale_def.c
+^\[main\.assertion\.1\] line \d+ assertion r == 42: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Three goto binaries, linked in this order: a declaration of f with return
+type void, one with return type int, and the definition with return type int.
+The second link step gives f its final type. finalize_linking must apply that
+one, not the type of the first step, which would make the result of the call
+in main nondeterministic.

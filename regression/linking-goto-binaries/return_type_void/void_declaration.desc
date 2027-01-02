@@ -1,0 +1,11 @@
+CORE
+void_main.c
+void_other.c
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+A function declared with return type void and defined with return type int.
+Linking failed with "conflicting function declarations".

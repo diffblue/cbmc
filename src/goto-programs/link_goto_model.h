@@ -26,7 +26,10 @@ class message_handlert;
 link_goto_model(goto_modelt &dest, goto_modelt &&src, message_handlert &);
 
 /// Apply \p type_updates to \p dest, where \p type_updates were constructed
-/// from one or more calls to \p link_goto_model.
+/// from one or more calls to \p link_goto_model. The symbols named in
+/// \p type_updates get the types they have in the symbol table of \p dest,
+/// so that it does not matter which of several updates of the same symbol
+/// \p type_updates holds.
 void finalize_linking(
   goto_modelt &dest,
   const replace_symbolt::expr_mapt &type_updates);

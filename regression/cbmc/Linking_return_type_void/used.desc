@@ -1,0 +1,16 @@
+CORE
+used.c
+def_void.c
+^\[main\.assertion\.1\] line 10 assertion counter == 1: SUCCESS$
+^\[main\.assertion\.2\] line 11 assertion r == 42: FAILURE$
+^\[main\.assertion\.3\] line 12 assertion r != 42: FAILURE$
+^file used\.c line \d+: void and non-void return types differ between declaration and definition 'bump'$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+conflicting return types
+--
+The result of a function defined with return type void is used: its value is
+nondeterministic, so both assertions about it fail.
