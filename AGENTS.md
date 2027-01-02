@@ -47,6 +47,7 @@ formal verification of C and C++ programs.
 
 ```
 cbmc/
+├── third-party/            # Vendored third-party libraries (see its README.md)
 ├── src/                    # Main source code
 ├── jbmc/                   # Java Bounded Model Checker
 ├── regression/             # Regression test suites
@@ -170,7 +171,7 @@ Parallel structure to main CBMC for Java:
     - Abstract interpretation for Java
   - **`jdiff/`** - Diff tool for Java programs
     - Comparison of Java GOTO programs
-  - **`miniz/`** - ZIP compression library
+  - **`miniz/`** - ZIP compression library (sources in `third-party/miniz-3.0.2/`)
     - Used for reading JAR files and compressed class files
 - **`jbmc/regression/`** - Java regression tests
 - **`jbmc/unit/`** - Java unit tests
