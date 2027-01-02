@@ -6,11 +6,12 @@ Author: Michael Tautschnig
 
 \*******************************************************************/
 
-#include <testing-utils/use_catch.h>
-
+#include <util/c_types.h>
 #include <util/pointer_expr.h>
 #include <util/replace_symbol.h>
 #include <util/std_expr.h>
+
+#include <testing-utils/use_catch.h>
 
 TEST_CASE("Replace all symbols in expression", "[core][util][replace_symbol]")
 {
@@ -104,4 +105,27 @@ TEST_CASE("Replace always", "[core][util][replace_symbol]")
     to_index_expr(to_address_of_expr(binary.op1()).object());
   REQUIRE(to_array_type(index_expr.array().type()).size() == c);
   REQUIRE(index_expr.index() == c);
+}
+
+TEST_CASE(
+  "Replace symbols in the clauses of a contract",
+  "[core][util][replace_symbol]")
+{
+  symbol_exprt s1("a", typet("some_type"));
+  exprt other_expr("other", typet("some_type"));
+
+  replace_symbolt r;
+  r.insert(s1, other_expr);
+
+  // a contract with just one clause, which mentions the symbol
+  for(const irep_idt &clause : code_with_contract_typet::clause_ids())
+  {
+    code_with_contract_typet contract{{}, empty_typet{}};
+    static_cast<exprt &>(contract.add(clause)).add_to_operands(s1);
+
+    REQUIRE(!r.replace(contract));
+    REQUIRE(
+      static_cast<const exprt &>(contract.find(clause)).operands().front() ==
+      other_expr);
+  }
 }
