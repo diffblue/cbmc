@@ -92,9 +92,9 @@ SCENARIO(
         const auto &element_value_pair = annotation.element_value_pairs.front();
         const auto &id = to_symbol_expr(element_value_pair.value).identifier();
         const auto &java_type = java_type_from_string(id2string(id));
-        const std::string &class_name = id2string(
-          to_struct_tag_type(to_reference_type(*java_type).base_type())
-            .get_identifier());
+        const std::string &class_name =
+          id2string(to_struct_tag_type(to_reference_type(java_type).base_type())
+                      .get_identifier());
         REQUIRE(id2string(class_name) == "java::java.lang.String");
       }
     }
@@ -117,7 +117,7 @@ SCENARIO(
         const auto &element_value_pair = annotation.element_value_pairs.front();
         const auto &id = to_symbol_expr(element_value_pair.value).identifier();
         const auto &java_type = java_type_from_string(id2string(id));
-        REQUIRE(*java_type == java_byte_type());
+        REQUIRE(java_type == java_byte_type());
       }
     }
     WHEN("Parsing an annotation with Class value specified to void")
@@ -138,7 +138,7 @@ SCENARIO(
         const auto &element_value_pair = annotation.element_value_pairs.front();
         const auto &id = to_symbol_expr(element_value_pair.value).identifier();
         const auto &java_type = java_type_from_string(id2string(id));
-        REQUIRE(*java_type == java_void_type());
+        REQUIRE(java_type == java_void_type());
       }
     }
     WHEN("Parsing an annotation with an array field.")

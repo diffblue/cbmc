@@ -1,0 +1,19 @@
+CORE
+Bad.class
+
+^EXIT=6$
+^SIGNAL=0$
+^invalid method descriptor I$
+^Error: Could not find or load main class Bad\.class$
+--
+^Invariant check failed
+--
+The descriptor of method "main" is "I", which is a field descriptor rather than
+a method descriptor. JBMC must reject the class file rather than fail an
+invariant. The class file was created by compiling
+
+  public class Bad { public static void main(String[] args) {} }
+
+and replacing the descriptor "([Ljava/lang/String;)V" by "I". The JVM rejects
+it with "java.lang.ClassFormatError: Method "main" in class Bad has illegal
+signature "I"".
