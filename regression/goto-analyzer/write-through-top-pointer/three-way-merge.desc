@@ -1,0 +1,17 @@
+CORE
+main.c
+--verify --vsd --three-way-merge
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ assertion g == 7: UNKNOWN$
+^\[main\.assertion\.2\] line \d+ assertion h == 7: UNKNOWN$
+^\[main\.assertion\.3\] line \d+ assertion global\.y == 7: UNKNOWN$
+^\[main\.assertion\.4\] line \d+ assertion global\.y == 7: UNKNOWN$
+--
+^warning: ignoring
+--
+A write through a pointer that may point anywhere makes all objects top
+(abstract_environmentt::havoc), and an object that the map of an environment
+does not contain is top. The three-way merge at the return of a call only
+updated the objects that the state at the end of the callee contains, so that
+the objects that the callee had made top kept their values from the call site.
