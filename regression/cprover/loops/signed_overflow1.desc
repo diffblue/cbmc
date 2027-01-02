@@ -1,0 +1,16 @@
+CORE
+signed_overflow1.c
+
+^EXIT=6$
+^SIGNAL=0$
+^\[main\.overflow\.1\] line 4 arithmetic overflow on signed \+ in x \+ 1: DROPPED$
+^\[main\.overflow\.2\] line 8 arithmetic overflow on signed \+ in i \+ 1: SUCCESS$
+--
+^\[main\.overflow\.\d+\] .*: REFUTED$
+--
+Both properties hold (cbmc reports SUCCESS for both). The CHC solver proves
+the one of the loop bounded by <, but not the one of the loop bounded by !=,
+and drops it, so cprover exits with 6. As the signed-overflow check is on by
+default, a program with such a loop gives this result unless
+--no-signed-overflow-check is given (given_invariant6 passes it for this
+reason). Once the solver proves the property, expect SUCCESS and exit 0.

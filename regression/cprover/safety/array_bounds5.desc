@@ -1,0 +1,12 @@
+CORE
+array_bounds5.c
+
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 3 property 1: SUCCESS$
+--
+^\[__CPROVER__start\.
+--
+The entry point sets argv[argc] to NULL. It marks this write with
+disable:bounds-check, so that the write is not checked against the bounds of
+argv, as in cbmc.

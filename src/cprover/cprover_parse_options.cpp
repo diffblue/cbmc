@@ -170,7 +170,28 @@ int cprover_parse_optionst::main()
       instrument_contracts(goto_model);
 
     if(!cmdline.isset("no-safety"))
-      c_safety_checks(goto_model);
+    {
+      // The standard checks are those that cbmc performs by default.
+      const bool standard_checks = !cmdline.isset("no-standard-checks");
+
+      // --X-check enables the check, --no-X-check disables it, and
+      // --no-standard-checks changes the default to disabled.
+      auto check_enabled = [&cmdline, standard_checks](const std::string &check)
+      {
+        return (standard_checks || cmdline.isset(check.c_str())) &&
+               !cmdline.isset(("no-" + check).c_str());
+      };
+
+      c_safety_checks_optionst safety_options;
+      safety_options.bounds_check = check_enabled("bounds-check");
+      safety_options.pointer_check = check_enabled("pointer-check");
+      safety_options.div_by_zero_check = check_enabled("div-by-zero-check");
+      safety_options.signed_overflow_check =
+        check_enabled("signed-overflow-check");
+      safety_options.undefined_shift_check =
+        check_enabled("undefined-shift-check");
+      c_safety_checks(goto_model, safety_options);
+    }
 
     if(cmdline.isset("no-assertions"))
       no_assertions(goto_model);
@@ -322,7 +343,28 @@ void cprover_parse_optionst::help()
     "Other options:\n"
     " {y--inline} \t perform function call inlining before"
     " generating the formula\n"
-    " {y--no-safety} \t disable safety checks\n"
+    " {y--no-safety} \t disable all safety checks: the standard checks"
+    " below and the checks of the arguments of free, realloc, memcmp,"
+    " memchr, memset and strlen\n"
+    " {y--no-standard-checks} \t disable the standard checks, i.e., the"
+    " checks below, which are enabled by default (as in cbmc); the"
+    " options below can then enable them individually, and"
+    " {y--no-}{uX}{y-check} takes precedence over {y--}{uX}{y-check}\n"
+    " {y--bounds-check} \t enable array bounds checks (default on)\n"
+    " {y--no-bounds-check} \t disable array bounds checks\n"
+    " {y--pointer-check} \t enable pointer checks (default on)\n"
+    " {y--no-pointer-check} \t disable pointer checks\n"
+    " {y--div-by-zero-check} \t enable division by zero checks"
+    " (default on)\n"
+    " {y--no-div-by-zero-check} \t disable division by zero checks\n"
+    " {y--signed-overflow-check} \t enable signed arithmetic overflow"
+    " checks (default on)\n"
+    " {y--no-signed-overflow-check} \t disable signed arithmetic overflow"
+    " checks\n"
+    " {y--undefined-shift-check} \t enable checks for undefined shifts"
+    " (default on)\n"
+    " {y--no-undefined-shift-check} \t disable checks for undefined"
+    " shifts\n"
     " {y--contract} {ufunction} \t check contract of given function\n"
     " {y--outfile} {ufile-name} \t set output file for formula\n"
     " {y--smt2} \t output formula in SMT-LIB2 format\n"

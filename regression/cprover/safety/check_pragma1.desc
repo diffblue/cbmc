@@ -1,0 +1,12 @@
+CORE
+check_pragma1.c
+
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.overflow\.1\] line 10 arithmetic overflow on signed \* in x \* 31: REFUTED$
+^\[main\.overflow\.2\] line 14 arithmetic overflow on signed \* in x \* 7: REFUTED$
+--
+^\[main\.overflow\.\d+\] line 7
+--
+#pragma CPROVER check disable turns a check off for the statements it
+covers, as in cbmc.

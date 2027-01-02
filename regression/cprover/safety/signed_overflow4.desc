@@ -1,0 +1,17 @@
+CORE
+signed_overflow4.c
+
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.overflow\.1\] line 6 arithmetic overflow on signed \* in x \* 1000: SUCCESS$
+^\[main\.overflow\.2\] line 7 arithmetic overflow on signed \* in x \* 1000: SUCCESS$
+^\[main\.overflow\.3\] line 8 arithmetic overflow on signed \* in x \* 1000: SUCCESS$
+^\[main\.division-by-zero\.1\] line 9 division by zero in x / y: SUCCESS$
+^\[main\.overflow\.4\] line 9 arithmetic overflow on signed division in x / y: SUCCESS$
+^\[main\.overflow\.5\] line 10 arithmetic overflow on signed \* in x \* 1000: REFUTED$
+--
+--
+The conditions of ?:, && and || guard the checks of the operands that they
+control. The C front end keeps these operators in the expression when the
+operands have no side effects, so the checks get the conditions as guards
+(rather than as branches).

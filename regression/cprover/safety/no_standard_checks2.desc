@@ -1,0 +1,10 @@
+CORE
+no_standard_checks1.c
+--no-standard-checks
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 11 property 1: REFUTED$
+--
+^\[main\.(array_bounds|pointer|division-by-zero|overflow|undefined-shift)\.
+--
+--no-standard-checks disables all standard checks.
