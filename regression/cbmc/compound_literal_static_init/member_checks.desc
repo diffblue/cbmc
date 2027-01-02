@@ -1,0 +1,14 @@
+CORE
+member_checks.c
+--div-by-zero-check --pointer-check
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.division-by-zero\.\d+\] line 11 division by zero in 1 / z: FAILURE$
+^\[main\.division-by-zero\.\d+\] line 12 division by zero in 1 / 0: FAILURE$
+^\[main\.pointer_dereference\.\d+\] line 14 dereference failure: pointer NULL in \*p: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+Simplifying a member of a compound literal to the selected initializer must
+not discard other initializers that are checked.

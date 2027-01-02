@@ -1,0 +1,11 @@
+CORE
+volatile.c
+-DVOLATILE_NESTED_MEMBER
+^EXIT=(64|1)$
+^SIGNAL=0$
+error: expected constant expression
+--
+--
+Reading a member of a compound literal that contains a volatile member is a
+volatile access, which is not a constant expression, even when the literal's
+initializers are constants.

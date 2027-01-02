@@ -1,0 +1,10 @@
+CORE
+volatile.c
+-DVOLATILE_MEMBER
+^EXIT=(64|1)$
+^SIGNAL=0$
+error: expected constant expression
+--
+--
+Reading a volatile member of a compound literal is a volatile access, which is
+not a constant expression, even when the literal's initializers are constants.
