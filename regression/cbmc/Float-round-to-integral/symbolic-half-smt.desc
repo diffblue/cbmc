@@ -1,0 +1,12 @@
+CORE smt-backend no-new-smt
+symbolic.c
+-DHALF --smt2 --z3
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+As symbolic.desc, in binary16 rather than float, on the non-FPA SMT path.
+With float, Z3 needs more than a minute, too long for the CI job that runs
+the Z3 tests one after another; this takes about 12 seconds.
