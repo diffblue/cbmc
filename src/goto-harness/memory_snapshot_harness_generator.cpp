@@ -319,9 +319,10 @@ void memory_snapshot_harness_generatort::
 
   goto_functiont &harness_function = function_iterator_pair.first->second;
 
+  // (this also ends the body of the harness function)
   goto_convert(
     goto_model.symbol_table, goto_model.goto_functions, message_handler);
-  harness_function.body.add(goto_programt::make_end_function());
+  CHECK_RETURN(harness_function.body_available());
 }
 
 void memory_snapshot_harness_generatort::get_memory_snapshot(
@@ -551,8 +552,11 @@ memory_snapshot_harness_generatort::entry_source_locationt::
   auto it = std::find_if(
     instructions.begin(),
     instructions.end(),
-    [this](const goto_programt::instructiont &instruction) {
+    [this](const goto_programt::instructiont &instruction)
+    {
+      // (the end of a function body may have a file, but no line)
       return instruction.source_location().get_file() == file_name &&
+             !instruction.source_location().get_line().empty() &&
              safe_string2unsigned(id2string(
                instruction.source_location().get_line())) >= line_number;
     });

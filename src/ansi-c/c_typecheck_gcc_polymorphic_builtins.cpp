@@ -607,6 +607,27 @@ c_typecheck_baset::typecheck_gcc_polymorphic_builtin(
   return {};
 }
 
+/// Make a statement that calls a function.
+/// \param name: name of the function to call
+/// \param arguments: arguments of the call
+/// \param source_location: location of the statement, the call and the
+///   function symbol (goto_convert takes the location of some instructions,
+///   such as that of a call of __CPROVER_fence, from the function symbol)
+/// \return the statement
+static code_expressiont call_statement(
+  const irep_idt &name,
+  exprt::operandst arguments,
+  const source_locationt &source_location)
+{
+  code_expressiont statement{side_effect_expr_function_callt{
+    symbol_exprt::typeless(name).with_source_location(source_location),
+    std::move(arguments),
+    typet{},
+    source_location}};
+  statement.add_source_location() = source_location;
+  return statement;
+}
+
 static symbolt result_symbol(
   const irep_idt &identifier,
   const typet &type,
@@ -644,11 +665,7 @@ static void instantiate_atomic_fetch_op(
   block.add(codet{ID_decl_block, {code_frontend_declt{result}}});
 
   // place operations on *ptr in an atomic section
-  block.add(code_expressiont{side_effect_expr_function_callt{
-    symbol_exprt::typeless(CPROVER_PREFIX "atomic_begin"),
-    {},
-    code_typet{{}, void_type()},
-    source_location}});
+  block.add(call_statement(CPROVER_PREFIX "atomic_begin", {}, source_location));
 
   // build *ptr
   const dereference_exprt deref_ptr{parameter_exprs[0]};
@@ -672,18 +689,10 @@ static void instantiate_atomic_fetch_op(
   binary_exprt op_expr{result, op_id, parameter_exprs[1], type};
   block.add(code_frontend_assignt{deref_ptr, std::move(op_expr)});
 
-  block.add(code_expressiont{side_effect_expr_function_callt{
-    symbol_exprt::typeless("__atomic_thread_fence")
-      .with_source_location(source_location),
-    {parameter_exprs[2]},
-    typet{},
-    source_location}});
+  block.add(call_statement(
+    "__atomic_thread_fence", {parameter_exprs[2]}, source_location));
 
-  block.add(code_expressiont{side_effect_expr_function_callt{
-    symbol_exprt::typeless(CPROVER_PREFIX "atomic_end"),
-    {},
-    code_typet{{}, void_type()},
-    source_location}});
+  block.add(call_statement(CPROVER_PREFIX "atomic_end", {}, source_location));
 
   block.add(code_returnt{result});
 }
@@ -707,11 +716,7 @@ static void instantiate_atomic_op_fetch(
   block.add(codet{ID_decl_block, {code_frontend_declt{result}}});
 
   // place operations on *ptr in an atomic section
-  block.add(code_expressiont{side_effect_expr_function_callt{
-    symbol_exprt::typeless(CPROVER_PREFIX "atomic_begin"),
-    {},
-    code_typet{{}, void_type()},
-    source_location}});
+  block.add(call_statement(CPROVER_PREFIX "atomic_begin", {}, source_location));
 
   // build *ptr
   const dereference_exprt deref_ptr{parameter_exprs[0]};
@@ -736,18 +741,10 @@ static void instantiate_atomic_op_fetch(
   block.add(code_frontend_assignt{deref_ptr, result});
 
   // this instruction implies an mfence, i.e., WRfence
-  block.add(code_expressiont{side_effect_expr_function_callt{
-    symbol_exprt::typeless("__atomic_thread_fence")
-      .with_source_location(source_location),
-    {parameter_exprs[2]},
-    typet{},
-    source_location}});
+  block.add(call_statement(
+    "__atomic_thread_fence", {parameter_exprs[2]}, source_location));
 
-  block.add(code_expressiont{side_effect_expr_function_callt{
-    symbol_exprt::typeless(CPROVER_PREFIX "atomic_end"),
-    {},
-    code_typet{{}, void_type()},
-    source_location}});
+  block.add(call_statement(CPROVER_PREFIX "atomic_end", {}, source_location));
 
   block.add(code_returnt{result});
 }
@@ -822,11 +819,7 @@ static void instantiate_sync_val_compare_and_swap(
   block.add(codet{ID_decl_block, {code_frontend_declt{result}}});
 
   // place operations on *ptr in an atomic section
-  block.add(code_expressiont{side_effect_expr_function_callt{
-    symbol_exprt::typeless(CPROVER_PREFIX "atomic_begin"),
-    {},
-    code_typet{{}, void_type()},
-    source_location}});
+  block.add(call_statement(CPROVER_PREFIX "atomic_begin", {}, source_location));
 
   // build *ptr
   const dereference_exprt deref_ptr{parameter_exprs[0]};
@@ -839,17 +832,10 @@ static void instantiate_sync_val_compare_and_swap(
                              std::move(assign)});
 
   // this instruction implies an mfence, i.e., WRfence
-  block.add(code_expressiont{side_effect_expr_function_callt{
-    symbol_exprt::typeless(CPROVER_PREFIX "fence"),
-    {string_constantt{ID_WRfence}},
-    typet{},
-    source_location}});
+  block.add(call_statement(
+    CPROVER_PREFIX "fence", {string_constantt{ID_WRfence}}, source_location));
 
-  block.add(code_expressiont{side_effect_expr_function_callt{
-    symbol_exprt::typeless(CPROVER_PREFIX "atomic_end"),
-    {},
-    code_typet{{}, void_type()},
-    source_location}});
+  block.add(call_statement(CPROVER_PREFIX "atomic_end", {}, source_location));
 
   block.add(code_returnt{result});
 }
@@ -880,11 +866,7 @@ static void instantiate_sync_lock_test_and_set(
   block.add(codet{ID_decl_block, {code_frontend_declt{result}}});
 
   // place operations on *ptr in an atomic section
-  block.add(code_expressiont{side_effect_expr_function_callt{
-    symbol_exprt::typeless(CPROVER_PREFIX "atomic_begin"),
-    {},
-    code_typet{{}, void_type()},
-    source_location}});
+  block.add(call_statement(CPROVER_PREFIX "atomic_begin", {}, source_location));
 
   // build *ptr
   const dereference_exprt deref_ptr{parameter_exprs[0]};
@@ -895,17 +877,12 @@ static void instantiate_sync_lock_test_and_set(
 
   // This built-in function is not a full barrier, but rather an acquire
   // barrier.
-  block.add(code_expressiont{side_effect_expr_function_callt{
-    symbol_exprt::typeless(CPROVER_PREFIX "fence"),
+  block.add(call_statement(
+    CPROVER_PREFIX "fence",
     {string_constantt{ID_RRfence}, {string_constantt{ID_RRfence}}},
-    typet{},
-    source_location}});
+    source_location));
 
-  block.add(code_expressiont{side_effect_expr_function_callt{
-    symbol_exprt::typeless(CPROVER_PREFIX "atomic_end"),
-    {},
-    code_typet{{}, void_type()},
-    source_location}});
+  block.add(call_statement(CPROVER_PREFIX "atomic_end", {}, source_location));
 
   block.add(code_returnt{result});
 }
@@ -925,11 +902,7 @@ static void instantiate_sync_lock_release(
   const typet &type = to_pointer_type(parameter_exprs[0].type()).base_type();
 
   // place operations on *ptr in an atomic section
-  block.add(code_expressiont{side_effect_expr_function_callt{
-    symbol_exprt::typeless(CPROVER_PREFIX "atomic_begin"),
-    {},
-    code_typet{{}, void_type()},
-    source_location}});
+  block.add(call_statement(CPROVER_PREFIX "atomic_begin", {}, source_location));
 
   block.add(code_frontend_assignt{dereference_exprt{parameter_exprs[0]},
                                   typecast_exprt::conditional_cast(
@@ -937,17 +910,12 @@ static void instantiate_sync_lock_release(
 
   // This built-in function is not a full barrier, but rather a release
   // barrier.
-  block.add(code_expressiont{side_effect_expr_function_callt{
-    symbol_exprt::typeless(CPROVER_PREFIX "fence"),
+  block.add(call_statement(
+    CPROVER_PREFIX "fence",
     {string_constantt{ID_WRfence}, {string_constantt{ID_WWfence}}},
-    typet{},
-    source_location}});
+    source_location));
 
-  block.add(code_expressiont{side_effect_expr_function_callt{
-    symbol_exprt::typeless(CPROVER_PREFIX "atomic_end"),
-    {},
-    code_typet{{}, void_type()},
-    source_location}});
+  block.add(call_statement(CPROVER_PREFIX "atomic_end", {}, source_location));
 }
 
 static void instantiate_atomic_load(
@@ -961,27 +929,15 @@ static void instantiate_atomic_load(
   // This is the generic version of an atomic load. It returns the contents of
   // *ptr in *ret.
 
-  block.add(code_expressiont{side_effect_expr_function_callt{
-    symbol_exprt::typeless(CPROVER_PREFIX "atomic_begin"),
-    {},
-    code_typet{{}, void_type()},
-    source_location}});
+  block.add(call_statement(CPROVER_PREFIX "atomic_begin", {}, source_location));
 
   block.add(code_frontend_assignt{dereference_exprt{parameter_exprs[1]},
                                   dereference_exprt{parameter_exprs[0]}});
 
-  block.add(code_expressiont{side_effect_expr_function_callt{
-    symbol_exprt::typeless("__atomic_thread_fence")
-      .with_source_location(source_location),
-    {parameter_exprs[2]},
-    typet{},
-    source_location}});
+  block.add(call_statement(
+    "__atomic_thread_fence", {parameter_exprs[2]}, source_location));
 
-  block.add(code_expressiont{side_effect_expr_function_callt{
-    symbol_exprt::typeless(CPROVER_PREFIX "atomic_end"),
-    {},
-    code_typet{{}, void_type()},
-    source_location}});
+  block.add(call_statement(CPROVER_PREFIX "atomic_end", {}, source_location));
 }
 
 static void instantiate_atomic_load_n(
@@ -1023,27 +979,15 @@ static void instantiate_atomic_store(
   //  This is the generic version of an atomic store. It stores the value of
   //  *val into *ptr.
 
-  block.add(code_expressiont{side_effect_expr_function_callt{
-    symbol_exprt::typeless(CPROVER_PREFIX "atomic_begin"),
-    {},
-    code_typet{{}, void_type()},
-    source_location}});
+  block.add(call_statement(CPROVER_PREFIX "atomic_begin", {}, source_location));
 
   block.add(code_frontend_assignt{dereference_exprt{parameter_exprs[0]},
                                   dereference_exprt{parameter_exprs[1]}});
 
-  block.add(code_expressiont{side_effect_expr_function_callt{
-    symbol_exprt::typeless("__atomic_thread_fence")
-      .with_source_location(source_location),
-    {parameter_exprs[2]},
-    typet{},
-    source_location}});
+  block.add(call_statement(
+    "__atomic_thread_fence", {parameter_exprs[2]}, source_location));
 
-  block.add(code_expressiont{side_effect_expr_function_callt{
-    symbol_exprt::typeless(CPROVER_PREFIX "atomic_end"),
-    {},
-    code_typet{{}, void_type()},
-    source_location}});
+  block.add(call_statement(CPROVER_PREFIX "atomic_end", {}, source_location));
 }
 
 static void instantiate_atomic_store_n(
@@ -1078,29 +1022,17 @@ static void instantiate_atomic_exchange(
   // This is the generic version of an atomic exchange. It stores the contents
   // of *val into *ptr. The original value of *ptr is copied into *ret.
 
-  block.add(code_expressiont{side_effect_expr_function_callt{
-    symbol_exprt::typeless(CPROVER_PREFIX "atomic_begin"),
-    {},
-    code_typet{{}, void_type()},
-    source_location}});
+  block.add(call_statement(CPROVER_PREFIX "atomic_begin", {}, source_location));
 
   block.add(code_frontend_assignt{dereference_exprt{parameter_exprs[2]},
                                   dereference_exprt{parameter_exprs[0]}});
   block.add(code_frontend_assignt{dereference_exprt{parameter_exprs[0]},
                                   dereference_exprt{parameter_exprs[1]}});
 
-  block.add(code_expressiont{side_effect_expr_function_callt{
-    symbol_exprt::typeless("__atomic_thread_fence")
-      .with_source_location(source_location),
-    {parameter_exprs[3]},
-    typet{},
-    source_location}});
+  block.add(call_statement(
+    "__atomic_thread_fence", {parameter_exprs[3]}, source_location));
 
-  block.add(code_expressiont{side_effect_expr_function_callt{
-    symbol_exprt::typeless(CPROVER_PREFIX "atomic_end"),
-    {},
-    code_typet{{}, void_type()},
-    source_location}});
+  block.add(call_statement(CPROVER_PREFIX "atomic_end", {}, source_location));
 }
 
 static void instantiate_atomic_exchange_n(
@@ -1160,11 +1092,7 @@ static void instantiate_atomic_compare_exchange(
   block.add(codet{ID_decl_block, {code_frontend_declt{result}}});
 
   // place operations on *ptr in an atomic section
-  block.add(code_expressiont{side_effect_expr_function_callt{
-    symbol_exprt::typeless(CPROVER_PREFIX "atomic_begin"),
-    {},
-    code_typet{{}, void_type()},
-    source_location}});
+  block.add(call_statement(CPROVER_PREFIX "atomic_begin", {}, source_location));
 
   // build *ptr
   const dereference_exprt deref_ptr{parameter_exprs[0]};
@@ -1179,35 +1107,21 @@ static void instantiate_atomic_compare_exchange(
   code_frontend_assignt assign{deref_ptr,
                                dereference_exprt{parameter_exprs[2]}};
   assign.add_source_location() = source_location;
-  code_expressiont success_fence{side_effect_expr_function_callt{
-    symbol_exprt::typeless("__atomic_thread_fence")
-      .with_source_location(source_location),
-    {parameter_exprs[4]},
-    typet{},
-    source_location}};
-  success_fence.add_source_location() = source_location;
+  code_expressiont success_fence = call_statement(
+    "__atomic_thread_fence", {parameter_exprs[4]}, source_location);
 
   code_frontend_assignt assign_not_equal{dereference_exprt{parameter_exprs[1]},
                                          deref_ptr};
   assign_not_equal.add_source_location() = source_location;
-  code_expressiont failure_fence{side_effect_expr_function_callt{
-    symbol_exprt::typeless("__atomic_thread_fence")
-      .with_source_location(source_location),
-    {parameter_exprs[5]},
-    typet{},
-    source_location}};
-  failure_fence.add_source_location() = source_location;
+  code_expressiont failure_fence = call_statement(
+    "__atomic_thread_fence", {parameter_exprs[5]}, source_location);
 
   block.add(code_ifthenelset{
     result,
     code_blockt{{std::move(assign), std::move(success_fence)}},
     code_blockt{{std::move(assign_not_equal), std::move(failure_fence)}}});
 
-  block.add(code_expressiont{side_effect_expr_function_callt{
-    symbol_exprt::typeless(CPROVER_PREFIX "atomic_end"),
-    {},
-    code_typet{{}, void_type()},
-    source_location}});
+  block.add(call_statement(CPROVER_PREFIX "atomic_end", {}, source_location));
 
   block.add(code_returnt{result});
 }
@@ -1241,13 +1155,24 @@ code_blockt c_typecheck_baset::instantiate_gcc_polymorphic_builtin(
 {
   const irep_idt &identifier_with_type = function_symbol.identifier();
   const code_typet &code_type = to_code_type(function_symbol.type());
-  const source_locationt &source_location = function_symbol.source_location();
+
+  // The body is made once per built-in and type, at the first call, and all
+  // calls share it. So its statements, its end and its parameters, whose
+  // locations the expressions of the body have, are at none of the calls,
+  // but in a file of built-in code, which the coverage report and location
+  // coverage, for example, leave out.
+  source_locationt source_location;
+  source_location.set_file("<builtin-gcc-atomics>");
+  source_location.set_function(identifier_with_type);
 
   std::vector<symbol_exprt> parameter_exprs;
   parameter_exprs.reserve(code_type.parameters().size());
   for(const auto &parameter : code_type.parameters())
   {
-    parameter_exprs.push_back(lookup(parameter.get_identifier()).symbol_expr());
+    symbolt &parameter_symbol =
+      symbol_table.get_writeable_ref(parameter.get_identifier());
+    parameter_symbol.location = source_location;
+    parameter_exprs.push_back(parameter_symbol.symbol_expr());
   }
 
   code_blockt block;
@@ -1394,8 +1319,17 @@ code_blockt c_typecheck_baset::instantiate_gcc_polymorphic_builtin(
     UNREACHABLE;
   }
 
-  for(auto &statement : block.statements())
-    statement.add_source_location() = source_location;
+  // all statements of the body, including nested ones, and the end of each
+  // block are at the body's location
+  block.visit_pre(
+    [&source_location](exprt &expr)
+    {
+      if(expr.id() != ID_code)
+        return;
+      expr.add_source_location() = source_location;
+      if(to_code(expr).get_statement() == ID_block)
+        expr.set(ID_C_end_location, source_location);
+    });
 
   return block;
 }

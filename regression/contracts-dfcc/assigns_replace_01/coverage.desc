@@ -1,0 +1,13 @@
+CORE dfcc-only
+main.c
+--dfcc main --replace-call-with-contract foo _ --symex-coverage-report -
+<method [^>]*name="contract::foo::assigns::havoc"
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^Invariant check failed
+--
+The function that havocs the assigns clause of foo ends without a source
+location, but its other instructions have one: the coverage report attributes
+it to the file of the last of them (and failed an invariant on it).

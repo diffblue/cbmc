@@ -1,5 +1,5 @@
 CORE
-main.c
+recursion.c
 --symex-coverage-report - --unwind 1 --no-standard-checks --no-unwinding-assertions
 <line branch="true" condition-coverage="50% \(1/2\)" hits="2" number="3">
 ^EXIT=0$

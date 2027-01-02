@@ -25,12 +25,20 @@ public:
   /// files or the CPROVER library define.
   bool check_called_functions = true;
 
+  /// Check that the end of each function body that has source locations
+  /// (its END_FUNCTION instruction) has a source location with a file.
+  /// goto_convert establishes this, but goto binaries written by earlier
+  /// versions and function bodies that other tools make need not have it,
+  /// so this check is disabled by default.
+  bool check_end_function_locations = false;
+
 private:
   void set_all_flags(bool options_value)
   {
     entry_point_exists = options_value;
     check_returns_removed = options_value;
     check_called_functions = options_value;
+    check_end_function_locations = options_value;
   }
 
 public:

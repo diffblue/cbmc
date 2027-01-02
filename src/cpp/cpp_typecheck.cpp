@@ -208,6 +208,9 @@ void cpp_typecheckt::static_and_dynamic_initialization()
 
   disable_access_control = true;
 
+  // the location of the procedure: that of the first object it initialises
+  source_locationt init_location;
+
   for(const irep_idt &d_it : dynamic_initializations)
   {
     symbolt &symbol = symbol_table.get_writeable_ref(d_it);
@@ -246,6 +249,9 @@ void cpp_typecheckt::static_and_dynamic_initialization()
       if(call.has_value())
         init_block.add(call.value());
     }
+
+    if(init_location.get_file().empty() && !init_block.statements().empty())
+      init_location = symbol.location;
   }
 
   dynamic_initializations.clear();
@@ -256,6 +262,8 @@ void cpp_typecheckt::static_and_dynamic_initialization()
     code_typet({}, typet(ID_constructor)),
     ID_cpp};
   init_symbol.base_name="#cpp_dynamic_initialization#"+id2string(module);
+  init_symbol.location = init_location;
+  init_block.add_source_location() = init_location;
   init_symbol.value.swap(init_block);
   init_symbol.module=module;
 

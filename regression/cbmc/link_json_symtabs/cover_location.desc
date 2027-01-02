@@ -1,0 +1,17 @@
+CORE no-new-smt
+one.json_symtab
+two.json_symtab --no-standard-checks --cover location
+^Ignoring block 3 location \d+ two \(missing source location\)$
+^\*\* 3 of 3 covered \(100\.0%\)$
+^EXIT=0$
+^SIGNAL=0$
+--
+^\[two\.coverage\.3\]
+^warning: ignoring
+--
+The function bodies of these symbol tables have no end location. The end of
+such a body is in the file of its last instruction with a location, but has
+no line, so that the block that the end of two forms makes no goal (a goal
+there would claim the line of that instruction, which need not run when the
+end of the body does). The new SMT back end fails on these symbol tables with
+--cover (on develop, too): it does not implement the type empty.

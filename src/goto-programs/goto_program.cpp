@@ -751,6 +751,18 @@ bool goto_programt::has_assertion() const
   return false;
 }
 
+std::optional<source_locationt>
+goto_programt::last_source_location_with_file() const
+{
+  for(auto it = instructions.rbegin(); it != instructions.rend(); ++it)
+  {
+    if(!it->source_location().get_file().empty())
+      return it->source_location();
+  }
+
+  return {};
+}
+
 /// Compute for each instruction the set of instructions it is a successor of.
 void goto_programt::compute_incoming_edges()
 {

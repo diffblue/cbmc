@@ -1,0 +1,15 @@
+CORE
+Test
+--function Test.main -cp `../../../../scripts/format_classpath.sh target/classes ../../../lib/java-models-library/target/core-models.jar ../../../lib/java-models-library/target/cprover-api.jar` --symex-coverage-report -
+<class [^>]*filename="Test.java"
+<method [^>]*name="java::Test.main:\(\)V"
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+<method [^>]*name="java::org.cprover.CProver.startThread:
+^Invariant check failed
+--
+The body of the stub of CProver.startThread is made from no source: none of
+its instructions, not even its end, has a location, so that the coverage report
+leaves it out (it failed an invariant on it).

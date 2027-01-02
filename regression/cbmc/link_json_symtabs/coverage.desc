@@ -1,0 +1,15 @@
+CORE
+one.json_symtab
+two.json_symtab --no-standard-checks --symex-coverage-report -
+<class [^>]*filename="one.adb"
+<class [^>]*filename="two.adb"
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^Invariant check failed
+--
+The function bodies of these symbol tables have no end location: the end of
+each function is then in the file of its last instruction with a location, and
+the coverage report attributes each function to that file.

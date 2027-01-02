@@ -144,8 +144,13 @@ goto_program_coverage_recordt::goto_program_coverage_recordt(
   DATA_INVARIANT(
     end_function->is_end_function(),
     "last instruction in a function body is end function");
-  file_name = end_function->source_location().get_file();
-  DATA_INVARIANT(!file_name.empty(), "should have a valid source location");
+  // This is the file of the end of the body. Not all producers of function
+  // bodies give the end a source location (goto binaries written by earlier
+  // versions do not, for example): then it is the file of the last
+  // instruction that has one.
+  const auto location = goto_program.last_source_location_with_file();
+  DATA_INVARIANT(location.has_value(), "should have a valid source location");
+  file_name = location->get_file();
 
   // compute the maximum coverage of individual source-code lines
   coverage_lines_mapt coverage_lines_map;
@@ -214,7 +219,8 @@ void goto_program_coverage_recordt::compute_coverage_lines(
   {
     if(
       it->source_location().is_nil() ||
-      it->source_location().get_file() != file_name || it->is_dead() ||
+      it->source_location().get_file() != file_name ||
+      it->source_location().get_line().empty() || it->is_dead() ||
       it->is_end_function())
       continue;
 
@@ -305,6 +311,10 @@ void symex_coveraget::compute_overall_coverage(
     {
       continue;
     }
+
+    // a body made from no source (e.g. a stub) has no lines to report
+    if(!gf_entry.second.body.last_source_location_with_file().has_value())
+      continue;
 
     goto_program_coverage_recordt func_cov(
       ns, gf_entry.first, gf_entry.second.body, coverage);

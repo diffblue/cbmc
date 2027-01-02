@@ -252,6 +252,155 @@ SCENARIO("Validation of a goto program", "[core][goto-programs][validate]")
       REQUIRE_NOTHROW(function_f.validate(ns, validation_modet::EXCEPTION));
     }
   }
+
+  /// check_end_function_locations()
+  WHEN("a function body and its symbol have no source location")
+  {
+    goto_convert(goto_model, null_message_handler);
+
+    THEN("the body is made from no source: pass!")
+    {
+      goto_model_validation_optionst validation_options{
+        goto_model_validation_optionst ::set_optionst::all_false};
+      validation_options.check_end_function_locations = true;
+
+      REQUIRE_NOTHROW(validate_goto_model(
+        goto_model.goto_functions,
+        validation_modet::EXCEPTION,
+        validation_options));
+    }
+
+    AND_WHEN("an instruction has a location, but not the end of the body")
+    {
+      source_locationt location;
+      location.set_file("main.c");
+      location.set_line(1);
+      goto_programt &body = goto_model.goto_functions.function_map["f"].body;
+      body.instructions.front().source_location_nonconst() = location;
+
+      THEN("fail!")
+      {
+        goto_model_validation_optionst validation_options{
+          goto_model_validation_optionst ::set_optionst::all_false};
+        validation_options.check_end_function_locations = true;
+
+        REQUIRE_THROWS_AS(
+          validate_goto_model(
+            goto_model.goto_functions,
+            validation_modet::EXCEPTION,
+            validation_options),
+          incorrect_goto_program_exceptiont);
+      }
+
+      THEN("the default options do not check this: pass!")
+      {
+        goto_model_validation_optionst validation_options;
+        REQUIRE_FALSE(validation_options.check_end_function_locations);
+
+        REQUIRE_NOTHROW(validate_goto_model(
+          goto_model.goto_functions,
+          validation_modet::EXCEPTION,
+          validation_options));
+      }
+
+      AND_WHEN("the body does not end with END_FUNCTION")
+      {
+        body.instructions.pop_back();
+
+        THEN("this check leaves that to goto_functiont::validate: pass!")
+        {
+          goto_model_validation_optionst validation_options{
+            goto_model_validation_optionst ::set_optionst::all_false};
+          validation_options.check_end_function_locations = true;
+
+          REQUIRE_NOTHROW(validate_goto_model(
+            goto_model.goto_functions,
+            validation_modet::EXCEPTION,
+            validation_options));
+        }
+      }
+    }
+  }
+
+  WHEN("a statement of a body has a location, but not the end of the body")
+  {
+    source_locationt location;
+    location.set_file("main.c");
+    location.set_line(2);
+    location.set_comment("a property");
+    location.set_property_class("assertion");
+    auto &f_value = to_code_block(
+      to_code(goto_model.symbol_table.get_writeable_ref("f").value));
+    f_value.statements().back().add_source_location() = location;
+    goto_convert(goto_model, null_message_handler);
+
+    THEN("the body ends in the file of that statement: pass!")
+    {
+      const source_locationt &end = goto_model.goto_functions.function_map["f"]
+                                      .body.instructions.back()
+                                      .source_location();
+      REQUIRE(end.get_file() == "main.c");
+      // (neither the line of that statement nor its property)
+      REQUIRE(end.get_line().empty());
+      REQUIRE(end.get_comment().empty());
+      REQUIRE(end.get_property_class().empty());
+
+      goto_model_validation_optionst validation_options{
+        goto_model_validation_optionst ::set_optionst::all_false};
+      validation_options.check_end_function_locations = true;
+
+      REQUIRE_NOTHROW(validate_goto_model(
+        goto_model.goto_functions,
+        validation_modet::EXCEPTION,
+        validation_options));
+    }
+  }
+
+  WHEN("the function symbols have a source location, but not their bodies")
+  {
+    source_locationt location;
+    location.set_file("main.c");
+    location.set_line(1);
+    goto_model.symbol_table.get_writeable_ref("f").location = location;
+    goto_model.symbol_table.get_writeable_ref("g").location = location;
+    goto_convert(goto_model, null_message_handler);
+
+    THEN("the end of each function is in the file of the function: pass!")
+    {
+      const source_locationt &end = goto_model.goto_functions.function_map["f"]
+                                      .body.instructions.back()
+                                      .source_location();
+      REQUIRE(end.get_file() == "main.c");
+      REQUIRE(end.get_line().empty());
+
+      goto_model_validation_optionst validation_options{
+        goto_model_validation_optionst ::set_optionst::all_false};
+      validation_options.check_end_function_locations = true;
+
+      REQUIRE_NOTHROW(validate_goto_model(
+        goto_model.goto_functions,
+        validation_modet::EXCEPTION,
+        validation_options));
+    }
+  }
+
+  WHEN("the function symbols have a file, but no line, and no body location")
+  {
+    source_locationt location;
+    location.set_file("Main.java");
+    goto_model.symbol_table.get_writeable_ref("f").location = location;
+    goto_model.symbol_table.get_writeable_ref("g").location = location;
+    goto_convert(goto_model, null_message_handler);
+
+    THEN("the body is made from no source, and its end has no location")
+    {
+      REQUIRE(goto_model.goto_functions.function_map["f"]
+                .body.instructions.back()
+                .source_location()
+                .get_file()
+                .empty());
+    }
+  }
 }
 
 /// Matches an incorrect_goto_program_exceptiont whose message contains

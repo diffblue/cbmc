@@ -43,6 +43,10 @@ private:
   /// initialise a function pointer will have no body.
   void check_called_functions();
 
+  /// Check that the END_FUNCTION instruction of each function body that has
+  /// an instruction with a source location has a source location with a file
+  void check_end_function_locations();
+
   const validation_modet vm;
   const function_mapt &function_map;
 };
@@ -58,6 +62,36 @@ validate_goto_modelt::validate_goto_modelt(
 
   if(validation_options.check_called_functions)
     check_called_functions();
+
+  if(validation_options.check_end_function_locations)
+    check_end_function_locations();
+}
+
+void validate_goto_modelt::check_end_function_locations()
+{
+  for(const auto &entry : function_map)
+  {
+    if(!entry.second.body_available())
+      continue;
+
+    // (goto_functiont::validate checks that a body ends with END_FUNCTION)
+    const auto &end_function = entry.second.body.instructions.back();
+    if(!end_function.is_end_function())
+      continue;
+
+    // (a body made from no source, e.g. a stub, has no locations at all;
+    // reports per function skip it)
+    if(!entry.second.body.last_source_location_with_file().has_value())
+      continue;
+
+    DATA_CHECK_WITH_DIAGNOSTICS(
+      vm,
+      !end_function.source_location().get_file().empty(),
+      "the end of a function body with source locations should have one with "
+      "a file",
+      "function:",
+      entry.first);
+  }
 }
 
 void validate_goto_modelt::entry_point_exists()

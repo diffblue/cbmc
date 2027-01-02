@@ -232,6 +232,10 @@ goto_modelt initialize_goto_model(
     // goto_convert creates a function-map entry, possibly without body, for
     // every function the program calls or takes the address of
     goto_model_validation_options.check_called_functions = true;
+    // goto_convert gives the end of each function body that has source
+    // locations one, but goto binaries written by earlier versions need not
+    goto_model_validation_options.check_end_function_locations =
+      binaries.empty();
 
     goto_model.validate(
       validation_modet::INVARIANT, goto_model_validation_options);

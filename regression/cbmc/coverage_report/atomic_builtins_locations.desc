@@ -1,0 +1,15 @@
+CORE gcc-only
+atomic_builtins.c
+--show-goto-functions
+activate-multi-line-match
+__sync_lock_release_S32 /\* __sync_lock_release_S32 \*/\n\s*// \d+ file <builtin-gcc-atomics> function __sync_lock_release_S32\n
+__atomic_compare_exchange_S32 /\* __atomic_compare_exchange_S32 \*/\n
+^EXIT=0$
+^SIGNAL=0$
+--
+\n__(atomic|sync)_\w+ /\* \S+ \*/\n((?!\^\^\^)[^\n]*\n)*?\s*// \d+ no location\n
+--
+Each instruction of the bodies that the C front end makes for GCC atomic
+built-ins, including the fences of the __sync built-ins and the jumps of the
+if-then-else in __atomic_compare_exchange, has the location of the body (a
+built-in file and the function).
