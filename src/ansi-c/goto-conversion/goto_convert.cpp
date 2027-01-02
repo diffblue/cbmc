@@ -22,7 +22,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/simplify_expr.h>
 #include <util/std_expr.h>
 #include <util/string_constant.h>
-#include <util/symbol_table_builder.h>
+#include <util/symbol_table_base.h>
 
 #include <goto-programs/remove_skip.h>
 
@@ -2194,9 +2194,7 @@ void goto_convert(
   message_handlert &message_handler,
   const irep_idt &mode)
 {
-  symbol_table_buildert symbol_table_builder =
-    symbol_table_buildert::wrap(symbol_table);
-  goto_convertt goto_convert(symbol_table_builder, message_handler);
+  goto_convertt goto_convert(symbol_table, message_handler);
   goto_convert.goto_convert(code, dest, mode);
 }
 
