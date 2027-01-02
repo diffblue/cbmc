@@ -13,11 +13,13 @@ Author: Michael Tautschnig
 #include <util/c_types.h>
 #include <util/cmdline.h>
 #include <util/config.h>
+#include <util/fixedbv.h>
 #include <util/ieee_float.h>
 #include <util/mathematical_expr.h>
 #include <util/namespace.h>
 #include <util/pointer_expr.h>
 #include <util/pointer_predicates.h>
+#include <util/replace_symbol.h>
 #include <util/simplify_expr.h>
 #include <util/simplify_utils.h>
 #include <util/std_expr.h>
@@ -940,4 +942,472 @@ TEST_CASE("Simplify the difference of a pointer and itself", "[core][util]")
   // distinct operands: unchanged
   const minus_exprt p_minus_q = difference(p, q);
   REQUIRE(simplify_expr(p_minus_q, empty_namespace) == p_minus_q);
+}
+
+TEST_CASE("Simplify extractbits over concatenation", "[core][util]")
+{
+  const symbol_tablet symbol_table;
+  const namespacet ns{symbol_table};
+
+  // extractbits(concat(a, b), 0, u8) where a,b are 8-bit -> b
+  const unsignedbv_typet u8{8};
+  const unsignedbv_typet u16{16};
+  const symbol_exprt a{"a", u8};
+  const symbol_exprt b{"b", u8};
+  const concatenation_exprt cat{{a, b}, u16};
+  const extractbits_exprt extract{cat, from_integer(0, u16), u8};
+  const auto result = simplify_expr(extract, ns);
+  REQUIRE(result == b);
+}
+
+TEST_CASE("Simplify extractbits dropping trailing operand", "[core][util]")
+{
+  const symbol_tablet symbol_table;
+  const namespacet ns{symbol_table};
+
+  // extractbits(concat(a, b, c), start=23, end=8) where a,b,c are 8-bit
+  // should drop c and simplify to concat(a, b) or equivalent
+  const unsignedbv_typet u8{8};
+  const unsignedbv_typet u16{16};
+  const unsignedbv_typet u24{24};
+  const symbol_exprt a{"a", u8};
+  const symbol_exprt b{"b", u8};
+  const symbol_exprt c{"c", u8};
+  const concatenation_exprt cat{{a, b, c}, u24};
+  const extractbits_exprt extract{cat, from_integer(8, u24), u16};
+  const auto result = simplify_expr(extract, ns);
+  // c is entirely below the extracted range and should be dropped
+  const concatenation_exprt expected{{a, b}, u16};
+  REQUIRE(result == expected);
+}
+
+TEST_CASE(
+  "Simplify extractbits dropping leading and trailing operands",
+  "[core][util]")
+{
+  const symbol_tablet symbol_table;
+  const namespacet ns{symbol_table};
+
+  // extractbits(concat(a, b, c), end=8, u8) where a,b,c are 8-bit -> b:
+  // a is entirely above and c entirely below the extracted range, so both
+  // are dropped in a single call (exercises the new_index decrement together
+  // with reducing the concatenation to a single surviving operand).
+  const unsignedbv_typet u8{8};
+  const unsignedbv_typet u24{24};
+  const symbol_exprt a{"a", u8};
+  const symbol_exprt b{"b", u8};
+  const symbol_exprt c{"c", u8};
+  const concatenation_exprt cat{{a, b, c}, u24};
+  const extractbits_exprt extract{cat, from_integer(8, u24), u8};
+  REQUIRE(simplify_expr(extract, ns) == b);
+}
+
+TEST_CASE(
+  "Simplify extractbits within a single operand of a concatenation",
+  "[core][util]")
+{
+  const symbol_tablet symbol_table;
+  const namespacet ns{symbol_table};
+
+  // extractbits(concat(a, b), end=2, u4) where a,b are 8-bit: the extracted
+  // range lies entirely within b, so this reduces to extractbits(b, 2, u4).
+  // Guards the pre-existing single-operand simplification.
+  const unsignedbv_typet u4{4};
+  const unsignedbv_typet u8{8};
+  const unsignedbv_typet u16{16};
+  const symbol_exprt a{"a", u8};
+  const symbol_exprt b{"b", u8};
+  const concatenation_exprt cat{{a, b}, u16};
+  const extractbits_exprt extract{cat, from_integer(2, u16), u4};
+  const extractbits_exprt expected{b, from_integer(2, u16), u4};
+  REQUIRE(simplify_expr(extract, ns) == expected);
+}
+
+/// Substitute \p values for the symbols in \p expr and simplify the result.
+static exprt evaluate(
+  exprt expr,
+  const replace_symbolt &values,
+  const namespacet &ns = empty_namespace)
+{
+  values(expr);
+  return simplify_expr(std::move(expr), ns);
+}
+
+TEST_CASE(
+  "Simplify extractbits keeping several operands of a concatenation",
+  "[core][util]")
+{
+  const namespacet &ns = empty_namespace;
+
+  // concat(a:u3, b:u5, c:u7, d:u4) is 19 bits; bits [12:5] lie in b and c.
+  const unsignedbv_typet u3{3}, u4{4}, u5{5}, u7{7}, u8{8}, u12{12}, u19{19};
+  const symbol_exprt a{"a", u3}, b{"b", u5}, c{"c", u7}, d{"d", u4};
+  const concatenation_exprt cat{{a, b, c, d}, u19};
+  const extractbits_exprt extract{cat, from_integer(5, u19), u8};
+  const exprt result = simplify_expr(extract, ns);
+  const extractbits_exprt expected{
+    concatenation_exprt{{b, c}, u12}, from_integer(1, u19), u8};
+  REQUIRE(result == expected);
+
+  // a:b:c:d = 101:10011:1101010:1001, bits [12:5] are 11:110101
+  replace_symbolt values;
+  values.insert(a, from_integer(0x5, u3));
+  values.insert(b, from_integer(0x13, u5));
+  values.insert(c, from_integer(0x6a, u7));
+  values.insert(d, from_integer(0x9, u4));
+  REQUIRE(evaluate(extract, values) == from_integer(0xf5, u8));
+  REQUIRE(evaluate(result, values) == from_integer(0xf5, u8));
+}
+
+TEST_CASE("Simplify extractbits over extractbits", "[core][util]")
+{
+  const namespacet &ns = empty_namespace;
+
+  // A full-width extract of an extract becomes a single extract of the
+  // original source, also when the integer types differ.
+  const unsignedbv_typet u32{32}, u64{64};
+  const signedbv_typet s32{32};
+  const symbol_exprt x{"x", u64};
+  const extractbits_exprt inner{x, from_integer(8, u64), u32};
+  const extractbits_exprt extract{inner, from_integer(0, u32), s32};
+  const extractbits_exprt expected{x, from_integer(8, u64), s32};
+  REQUIRE(simplify_expr(extract, ns) == expected);
+}
+
+TEST_CASE(
+  "Simplify extractbits over concatenation with non-integer types",
+  "[core][util]")
+{
+  const namespacet &ns = empty_namespace;
+
+  const floatbv_typet float_type =
+    ieee_float_spect::single_precision().to_type();
+  replace_symbolt values;
+
+  // Where the simplified expression differs from the original one, the
+  // sections below also check that both have the same value once constants
+  // are substituted for the symbols.
+
+  SECTION("floatbv result: operands are dropped, the bits are kept")
+  {
+    // A typecast to floatbv would convert the value, so the extract over the
+    // reduced concatenation must remain an extract.
+    const signedbv_typet s16{16}, s32{32}, s48{48};
+    const symbol_exprt a{"a", s16}, b{"b", s16}, c{"c", s16};
+    const concatenation_exprt cat{{a, b, c}, s48};
+    const extractbits_exprt extract{cat, from_integer(0, s48), float_type};
+    const exprt result = simplify_expr(extract, ns);
+    const extractbits_exprt expected{
+      concatenation_exprt{{b, c}, s32}, from_integer(0, s48), float_type};
+    REQUIRE(result == expected);
+
+    // 0x3f800000 is the encoding of 1.0f
+    values.insert(a, from_integer(0, s16));
+    values.insert(b, from_integer(0x3f80, s16));
+    values.insert(c, from_integer(0, s16));
+    const constant_exprt one = ieee_float_valuet::one(float_type).to_expr();
+    REQUIRE(evaluate(extract, values) == one);
+    REQUIRE(evaluate(result, values) == one);
+  }
+
+  SECTION("floatbv result covering the whole concatenation: unchanged")
+  {
+    const signedbv_typet s16{16}, s32{32};
+    const symbol_exprt b{"b", s16}, c{"c", s16};
+    const extractbits_exprt extract{
+      concatenation_exprt{{b, c}, s32}, from_integer(0, s32), float_type};
+    REQUIRE(simplify_expr(extract, ns) == extract);
+  }
+
+  SECTION("floatbv result over a nested extract: the extracts are merged")
+  {
+    const unsignedbv_typet u32{32}, u64{64};
+    const symbol_exprt x{"x", u64};
+    const extractbits_exprt inner{x, from_integer(8, u64), u32};
+    const extractbits_exprt extract{inner, from_integer(0, u32), float_type};
+    const exprt result = simplify_expr(extract, ns);
+    const extractbits_exprt expected{x, from_integer(8, u64), float_type};
+    REQUIRE(result == expected);
+
+    // bits [39:8] of x are 0x80000000, the encoding of -0.0f
+    values.insert(x, from_integer(0x8000000000, u64));
+    const exprt original_value = evaluate(extract, values);
+    REQUIRE(original_value.is_constant());
+    REQUIRE(evaluate(result, values) == original_value);
+  }
+
+  SECTION("c_bool result covering the whole concatenation: unchanged")
+  {
+    // A typecast to c_bool would turn any non-zero value into 1.
+    const unsignedbv_typet u4{4}, u8{8};
+    const symbol_exprt a{"a", u4}, b{"b", u4};
+    const extractbits_exprt extract{
+      concatenation_exprt{{a, b}, u8}, from_integer(0, u8), c_bool_typet{8}};
+    REQUIRE(simplify_expr(extract, ns) == extract);
+  }
+
+  SECTION("floatbv operand extracted as an integer: the bits are kept")
+  {
+    // A typecast from floatbv to an integer type would convert the value.
+    const unsignedbv_typet u32{32}, u64{64};
+    const symbol_exprt f{"f", float_type}, x{"x", u32};
+    const extractbits_exprt extract{
+      concatenation_exprt{{f, x}, u64}, from_integer(32, u64), u32};
+    const exprt result = simplify_expr(extract, ns);
+    const extractbits_exprt expected{f, from_integer(0, u64), u32};
+    REQUIRE(result == expected);
+
+    values.insert(f, ieee_float_valuet::one(float_type).to_expr());
+    values.insert(x, from_integer(0x12345678, u32));
+    REQUIRE(evaluate(extract, values) == from_integer(0x3f800000, u32));
+    REQUIRE(evaluate(result, values) == from_integer(0x3f800000, u32));
+  }
+
+  SECTION("floatbv concatenation: the reduced concatenation is a bv")
+  {
+    // Narrowing the floatbv type would leave an exponent of width 0, and
+    // simplifying the result with constant operands would not terminate.
+    const unsignedbv_typet u8{8}, u16{16};
+    const symbol_exprt p{"p", u8}, q{"q", u8}, r{"r", u16};
+    const concatenation_exprt cat{{p, q, r}, float_type};
+    const extractbits_exprt extract{cat, from_integer(8, u16), u16};
+    const exprt result = simplify_expr(extract, ns);
+    const extractbits_exprt expected{
+      concatenation_exprt{{q, r}, bv_typet{24}}, from_integer(8, u16), u16};
+    REQUIRE(result == expected);
+
+    values.insert(p, from_integer(0x12, u8));
+    values.insert(q, from_integer(0x34, u8));
+    values.insert(r, from_integer(0x5678, u16));
+    REQUIRE(evaluate(extract, values) == from_integer(0x3456, u16));
+    REQUIRE(evaluate(result, values) == from_integer(0x3456, u16));
+  }
+
+  SECTION("operand without a width: unchanged")
+  {
+    const unsignedbv_typet u8{8}, u16{16};
+    const symbol_exprt a{"a", u8}, b{"b", u8};
+    const symbol_exprt empty{"empty", struct_typet{}};
+    const extractbits_exprt extract{
+      concatenation_exprt{{a, empty, b}, u16}, from_integer(0, u16), u8};
+    REQUIRE(simplify_expr(extract, ns) == extract);
+  }
+}
+
+TEST_CASE("Bit reinterpretations", "[core][util]")
+{
+  const unsignedbv_typet u8{8}, u16{16}, u32{32}, u64{64};
+  const signedbv_typet s32{32};
+  const bv_typet bv32{32};
+  const floatbv_typet float_type =
+    ieee_float_spect::single_precision().to_type();
+  fixedbv_typet fixedbv_type;
+  fixedbv_type.set_width(32);
+  fixedbv_type.set_integer_bits(16);
+
+  REQUIRE(is_bit_reinterpretation(u32, s32));
+  REQUIRE(is_bit_reinterpretation(s32, bv32));
+  REQUIRE(is_bit_reinterpretation(bv32, u32));
+  REQUIRE(is_bit_reinterpretation(float_type, float_type));
+  REQUIRE_FALSE(is_bit_reinterpretation(u16, u32));
+  REQUIRE_FALSE(is_bit_reinterpretation(float_type, u32));
+  REQUIRE_FALSE(is_bit_reinterpretation(u32, float_type));
+  REQUIRE_FALSE(is_bit_reinterpretation(bv32, float_type));
+  REQUIRE_FALSE(is_bit_reinterpretation(fixedbv_type, u32));
+  REQUIRE_FALSE(is_bit_reinterpretation(u32, fixedbv_type));
+  REQUIRE_FALSE(is_bit_reinterpretation(u8, c_bool_typet{8}));
+  REQUIRE_FALSE(is_bit_reinterpretation(pointer_typet{void_type(), 64}, u64));
+}
+
+TEST_CASE("Simplify concatenation keeping the bits", "[core][util]")
+{
+  const cbmc_invariants_should_throwt invariants_throw;
+  const namespacet &ns = empty_namespace;
+
+  const unsignedbv_typet u8{8}, u16{16}, u32{32}, u64{64};
+  const signedbv_typet s32{32};
+  const floatbv_typet float_type =
+    ieee_float_spect::single_precision().to_type();
+  const floatbv_typet half_type = ieee_float_spect::half_precision().to_type();
+  replace_symbolt values;
+
+  // the single-precision number with the bits 0x12345678
+  ieee_float_valuet float_bits{float_type};
+  float_bits.unpack(0x12345678);
+
+  SECTION("constants merged into a floatbv concatenation")
+  {
+    // A typecast would convert the integer 0x12345678 to floatbv.
+    const concatenation_exprt cat{
+      {from_integer(0x12, u8),
+       from_integer(0x34, u8),
+       from_integer(0x5678, u16)},
+      float_type};
+    REQUIRE(simplify_expr(cat, ns) == float_bits.to_expr());
+  }
+
+  SECTION("a floatbv constant merged with an integer constant")
+  {
+    // The merged constant of width 64 must not keep the floatbv type.
+    const concatenation_exprt cat{
+      {ieee_float_valuet::one(float_type).to_expr(), from_integer(0, u32)},
+      u64};
+    REQUIRE(
+      simplify_expr(cat, ns) ==
+      from_integer(mp_integer{0x3f800000} * power(2, 32), u64));
+  }
+
+  SECTION("a null pointer constant is not merged")
+  {
+    // The value of a null pointer constant is not a bit pattern.
+    const concatenation_exprt cat{
+      {null_pointer_exprt{pointer_typet{void_type(), 64}},
+       from_integer(0, u64)},
+      unsignedbv_typet{128}};
+    REQUIRE(simplify_expr(cat, ns) == cat);
+  }
+
+  SECTION("extracts merged in a floatbv concatenation")
+  {
+    // A typecast of the merged extract to floatbv would convert the value.
+    const symbol_exprt x{"x", u32};
+    const concatenation_exprt cat{
+      {extractbits_exprt{x, 16, u16}, extractbits_exprt{x, 0, u16}},
+      float_type};
+    const exprt result = simplify_expr(cat, ns);
+    REQUIRE(
+      result ==
+      concatenation_exprt{{typecast_exprt{x, bv_typet{32}}}, float_type});
+
+    values.insert(x, from_integer(0x12345678, u32));
+    REQUIRE(evaluate(cat, values) == float_bits.to_expr());
+    REQUIRE(evaluate(result, values) == float_bits.to_expr());
+  }
+
+  SECTION("extracts of floatbv type merged in an integer concatenation")
+  {
+    // The merged extract must not have a floatbv type of width 32 with the
+    // fraction of a half-precision one.
+    const symbol_exprt x{"x", u32};
+    const concatenation_exprt cat{
+      {extractbits_exprt{x, 16, half_type}, extractbits_exprt{x, 0, half_type}},
+      u32};
+    REQUIRE(simplify_expr(cat, ns) == x);
+
+    values.insert(x, from_integer(0x3c004000, u32));
+    REQUIRE(evaluate(cat, values) == from_integer(0x3c004000, u32));
+  }
+
+  SECTION("typecasts that convert the value are kept")
+  {
+    // 0x3c00 and 0x4000 are 1.0 and 2.0 in half precision
+    const symbol_exprt x{"x", u32};
+    const concatenation_exprt cat{
+      {typecast_exprt{extractbits_exprt{x, 16, half_type}, u16},
+       typecast_exprt{extractbits_exprt{x, 0, half_type}, u16}},
+      u32};
+    REQUIRE(simplify_expr(cat, ns) == cat);
+
+    values.insert(x, from_integer(0x3c004000, u32));
+    REQUIRE(evaluate(cat, values) == from_integer(0x00010002, u32));
+  }
+
+  SECTION("typecasts that change the width are kept")
+  {
+    const symbol_exprt x{"x", u32};
+    const concatenation_exprt cat{
+      {typecast_exprt{extractbits_exprt{x, 16, u16}, u8},
+       typecast_exprt{extractbits_exprt{x, 0, u16}, u8}},
+      u16};
+    REQUIRE(simplify_expr(cat, ns) == cat);
+
+    values.insert(x, from_integer(0x12345678, u32));
+    REQUIRE(evaluate(cat, values) == from_integer(0x3478, u16));
+  }
+
+  SECTION("a single integer operand becomes a typecast")
+  {
+    const symbol_exprt s{"s", s32};
+    REQUIRE(
+      simplify_expr(concatenation_exprt{{s}, u32}, ns) ==
+      typecast_exprt{s, u32});
+  }
+
+  SECTION("a single floatbv operand of an integer concatenation: unchanged")
+  {
+    // A typecast would convert the value.
+    const symbol_exprt f{"f", float_type};
+    const concatenation_exprt cat{{f}, u32};
+    REQUIRE(simplify_expr(cat, ns) == cat);
+
+    values.insert(f, ieee_float_valuet::one(float_type).to_expr());
+    REQUIRE(evaluate(cat, values) == from_integer(0x3f800000, u32));
+  }
+
+  SECTION("c_bool concatenation: the bits are kept")
+  {
+    // A typecast to c_bool would turn any non-zero value into 1.
+    const unsignedbv_typet u4{4};
+    const c_bool_typet c_bool_type{8};
+    const concatenation_exprt constants{
+      {from_integer(0, u4), from_integer(2, u4)}, c_bool_type};
+    REQUIRE(simplify_expr(constants, ns) == from_integer(2, c_bool_type));
+
+    const symbol_exprt x{"x", u8};
+    const concatenation_exprt single{{x}, c_bool_type};
+    REQUIRE(simplify_expr(single, ns) == single);
+  }
+}
+
+TEST_CASE("Simplify typecast of extractbits keeping the bits", "[core][util]")
+{
+  const namespacet &ns = empty_namespace;
+
+  const unsignedbv_typet u32{32}, u64{64};
+  const signedbv_typet s32{32};
+  const floatbv_typet float_type =
+    ieee_float_spect::single_precision().to_type();
+  fixedbv_typet fixedbv_type;
+  fixedbv_type.set_width(32);
+  fixedbv_type.set_integer_bits(16);
+  const symbol_exprt x{"x", u64};
+  replace_symbolt values;
+
+  SECTION("between integer types: an extract of the target type")
+  {
+    const typecast_exprt cast{extractbits_exprt{x, 8, u32}, s32};
+    REQUIRE(simplify_expr(cast, ns) == extractbits_exprt{x, 8, s32});
+  }
+
+  SECTION("from floatbv: unchanged")
+  {
+    const typecast_exprt cast{extractbits_exprt{x, 8, float_type}, u32};
+    REQUIRE(simplify_expr(cast, ns) == cast);
+
+    // bits [39:8] of x are 0x3f800000, the encoding of 1.0f
+    values.insert(x, from_integer(0x3f80000000, u64));
+    REQUIRE(evaluate(cast, values) == from_integer(1, u32));
+  }
+
+  SECTION("from fixedbv: unchanged")
+  {
+    const typecast_exprt cast{extractbits_exprt{x, 8, fixedbv_type}, u32};
+    REQUIRE(simplify_expr(cast, ns) == cast);
+
+    // bits [39:8] of x are 0x30000, the encoding of 3.0 with 16 fraction bits
+    values.insert(x, from_integer(0x3000000, u64));
+    REQUIRE(evaluate(cast, values) == from_integer(3, u32));
+  }
+
+  SECTION("to fixedbv: unchanged")
+  {
+    const typecast_exprt cast{extractbits_exprt{x, 8, u32}, fixedbv_type};
+    REQUIRE(simplify_expr(cast, ns) == cast);
+
+    // bits [39:8] of x are 3
+    values.insert(x, from_integer(0x300, u64));
+    fixedbvt three{fixedbv_spect{fixedbv_type}};
+    three.from_integer(3);
+    REQUIRE(evaluate(cast, values) == three.to_expr());
+  }
 }
