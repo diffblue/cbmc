@@ -1,0 +1,10 @@
+CORE
+main.c
+--object-bits 12
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+--
+Checks constant-after-flattening and partially-constant array indices (such as
+__CPROVER_POINTER_OBJECT and masked indices) in boolbv_index and boolbv_with.

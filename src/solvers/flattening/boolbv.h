@@ -25,6 +25,10 @@ Author: Daniel Kroening, kroening@kroening.com
 #include "boolbv_width.h"
 #include "bv_utils.h" // IWYU pragma: keep
 
+#include <cstdint>
+#include <functional>
+#include <optional>
+
 class binary_overflow_exprt;
 class bitreverse_exprt;
 class bswap_exprt;
@@ -157,6 +161,20 @@ protected:
 
   virtual bvt convert_index(const exprt &array, const mp_integer &index);
   virtual bvt convert_index(const index_exprt &expr);
+
+  /// If \p index has a fixed-width integer type and every literal in
+  /// \p index_bv is constant, return its integer value.
+  std::optional<mp_integer>
+  try_get_constant_index(const exprt &index, const bvt &index_bv) const;
+
+  /// Invoke \p fn(i, eq_lit) for every \p i in `[0, array_size)` that is
+  /// consistent with the constant bits of \p index_bv and for which
+  /// `eq_lit` (`index == i`) is not statically false.
+  void for_each_matching_array_index(
+    const exprt &index,
+    const bvt &index_bv,
+    const mp_integer &array_size,
+    const std::function<void(const mp_integer &, literalt)> &fn);
   virtual bvt convert_bswap(const bswap_exprt &expr);
   virtual bvt convert_byte_extract(const byte_extract_exprt &expr);
   virtual bvt convert_byte_update(const byte_update_exprt &expr);
