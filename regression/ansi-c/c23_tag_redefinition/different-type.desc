@@ -1,0 +1,10 @@
+CORE gcc-only
+main.c
+-std=c2x -DDIFFERENT_TYPE
+^main\.c:16:1: error: redefinition of body of 'struct iovec' differs from the previous definition$
+^EXIT=(1|64)$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+C23 requires members of a redefined structure to have the same types.
