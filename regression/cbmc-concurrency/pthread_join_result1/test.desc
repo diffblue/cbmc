@@ -1,0 +1,18 @@
+CORE pthread
+main.c
+--no-standard-checks
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 16 assertion res == 42: SUCCESS$
+^\[main\.assertion\.2\] line 17 assertion res == 1: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+POSIX: "On return from a successful pthread_join() call with a non-NULL
+value_ptr argument, the value passed to pthread_exit() by the terminating
+thread shall be made available in the location referenced by value_ptr";
+returning from the start routine is an implicit pthread_exit with the
+returned value. The model of pthread_join did not write *value_ptr, so
+that the first assertion failed and the second was proved (#9318). (The
+result is an integer: see pthread_join_result3 for a pointer.)
