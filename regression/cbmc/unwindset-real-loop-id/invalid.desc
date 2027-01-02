@@ -1,0 +1,9 @@
+CORE
+main.c
+--unwindset main.L-x:2
+^Reason: invalid loop identifier main\.L-x$
+^EXIT=1$
+^SIGNAL=0$
+--
+^VERIFICATION
+--

@@ -23,6 +23,7 @@ SRC = adjust_float_expressions.cpp \
       label_function_pointer_call_sites.cpp \
       link_goto_model.cpp \
       loop_ids.cpp \
+      loop_sketch.cpp \
       mm_io.cpp \
       name_mangler.cpp \
       osx_fat_reader.cpp \

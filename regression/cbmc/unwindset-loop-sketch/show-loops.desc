@@ -1,0 +1,16 @@
+CORE
+main.c
+--show-loops
+activate-multi-line-match
+^EXIT=0$
+^SIGNAL=0$
+Loop main\.0:\n  file main\.c line 11 function main\n  real loop main\.L-0-a26c00bcb039d411\n
+Loop main\.1:\n  file main\.c line 13 function main\n  real loop main\.L-1-a26c00bcb039d411\n
+Loop main\.2:\n  file main\.c line 16 function main\n  real loop main\.L-2-fa747dbcb0c78421\n
+--
+^warning: ignoring
+--
+Sketches are the same on all platforms. The two for loops differ only in the
+names of local variables, which sketches ignore. The other tests in this
+directory use these identifiers, and identifiers that --show-loops printed for
+earlier versions of main.c.
