@@ -1,0 +1,20 @@
+KNOWNBUG
+msvc_x86.c
+--win32
+^\[main\.assertion\.1\] line \d+ arguments read in place: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Visual Studio's x86 va_start (vadefs.h, the _M_IX86 case) does not call
+__va_start: it takes the address of the last named parameter plus that
+parameter's size rounded up to 4, and va_arg reads each argument in place,
+advancing by its size rounded up to 4. This relies on the named and the
+variadic arguments being laid out one after the other. CBMC makes each
+parameter an object of its own (and builds the array of variadic arguments
+only for __va_start or __builtin_va_start), so va_start points past the end
+of the parameter `n': dereference failures and wrong values.

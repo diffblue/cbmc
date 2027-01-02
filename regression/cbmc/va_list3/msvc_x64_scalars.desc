@@ -1,0 +1,17 @@
+CORE broken-smt-backend no-new-smt
+msvc_x64_scalars.c
+--winx64
+^\[main\.assertion\.1\] line \d+ scalars by value, 72 bytes by reference: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Visual Studio x64 passes int, long long, double and pointer arguments by
+value and a 72-byte struct by reference; va_arg (msvc_x64_va.h) reads each of
+them back.
+The SMT back ends do not convert a double to a pointer ("TODO typecast3
+floatbv -> pointer", as va_list3/test.desc).

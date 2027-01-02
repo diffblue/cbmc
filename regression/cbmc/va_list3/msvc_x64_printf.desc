@@ -1,0 +1,15 @@
+CORE broken-smt-backend no-new-smt
+msvc_x64_printf.c
+--winx64 --trace
+^PRINT -123 456 2\.500000 abc$
+^\[main\.assertion\.1\] line \d+ WRONG \(must FAIL\): FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+symex_printf takes the arguments that Visual Studio's x64 va_arg would read
+by value from the conversion of each argument to `void *' in the array that
+__va_start builds. The SMT back ends do not convert a double to a pointer
+("TODO typecast3 floatbv -> pointer", as va_list3/test.desc).
