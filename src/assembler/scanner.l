@@ -69,7 +69,16 @@ string_lit      ("L"|"u"|"U"|"u8")?["]{s_char}*["]
                   yyless(0); /* start again with this character */
                 }
 
-<GRAMMAR>"#"    { PARSER.new_instruction(); BEGIN(LINE_COMMENT); } /* begin comment state */
+<GRAMMAR>"#"    { // a comment, or the start of an immediate operand on ARM
+                  if(PARSER.hash_comment_anywhere ||
+                     PARSER.at_instruction_start())
+                  {
+                    PARSER.new_instruction();
+                    BEGIN(LINE_COMMENT);
+                  }
+                  else
+                    PARSER.add_token(irept("#"));
+                }
 
 <LINE_COMMENT>{
    \n           { BEGIN(GRAMMAR); } /* end comment state, back GRAMMAR */
@@ -77,7 +86,11 @@ string_lit      ("L"|"u"|"U"|"u8")?["]{s_char}*["]
 }
 
 <GRAMMAR>{newline} { PARSER.new_instruction(); }
-<GRAMMAR>";"    { PARSER.new_instruction(); }
+<GRAMMAR>";"    { // a comment in MASM syntax, else a separator
+                  PARSER.new_instruction();
+                  if(PARSER.semicolon_comment)
+                    BEGIN(LINE_COMMENT);
+                }
 <GRAMMAR>{whitespace} { } /* skipped */
 
  /*** keywords ***/

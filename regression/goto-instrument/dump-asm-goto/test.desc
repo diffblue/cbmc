@@ -1,0 +1,22 @@
+CORE gcc-only
+main.c
+--dump-c _ --validate-goto-model --validate-ssa-equation
+^EXIT=10$
+^SIGNAL=0$
+^\s*asm goto\("nop" *: *: *: *: out\);$
+^\s*asm goto\("testl %0, %0; jz %l\[zero\]" *: *: "r"\(c\) *: *: zero\);$
+^\s*tmp_asm_goto_target = 0u;$
+^\[main\.assertion\.1\] .*: SUCCESS$
+^\[main\.assertion\.2\] .*: FAILURE$
+^\[main\.assertion\.3\] .*: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+^\s*asm\("nop"
+--
+--dump-c prints asm goto statements with their labels, and assigns 0 ("no
+jump") to the variable that selects the label in the goto program before the
+statement, as in C the statement jumps to the label directly. The output is
+compiled again and checked: the modeled statement, which does not jump, still
+does not jump (assertion 1), and the approximated one may still jump or fall
+through (assertions 2 and 3).

@@ -1,0 +1,17 @@
+CORE
+main.c
+
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 21 x unchanged: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+Invariant check failed
+--
+An asm block that forms a function body (as with gcc -fasm-blocks) used to
+have no assembler flavor, which made remove_asm fail an invariant. Such a
+block uses Intel syntax and names C variables, as an MSVC block does, so it
+has the msc flavor: the parameter p it names is treated as an operand of
+pointer type, and x, which p points to, may be changed. As gcc-style basic
+assembly, the statement did not change x.

@@ -169,6 +169,14 @@ protected:
 
   void assign(const exprt &lhs, const exprt &rhs);
 
+  /// Adds the objects that the `havoc_reachable` statement \p code reads and
+  /// writes, using the value sets: it reads its operands and the pointers
+  /// stored in the objects reachable from them (and, with the
+  /// `arbitrary_memory` flag, from the objects of static lifetime), and
+  /// writes the reachable objects that are symbols.
+  /// \param code: The `havoc_reachable` statement
+  void havoc_reachable(const codet &code);
+
   void read_write_rec(
     const exprt &expr,
     bool r,
