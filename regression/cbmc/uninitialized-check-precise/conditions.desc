@@ -1,0 +1,18 @@
+CORE
+conditions.c
+--uninitialized-check-all --no-standard-checks
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.uninitialized\.1\] line 15 reading uninitialized local 'guarded': SUCCESS$
+^\[main\.uninitialized\.2\] line 16 reading uninitialized local 'guarded': SUCCESS$
+^\[main\.uninitialized\.\d+\] line 24 reading uninitialized local 'skipped': FAILURE$
+^\[main\.uninitialized\.\d+\] line 29 reading uninitialized local 'in_condition': FAILURE$
+^\[main\.uninitialized\.\d+\] line 34 reading uninitialized local 'returned': FAILURE$
+^\*\* 3 of \d+ failed
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+A read under ?: or && is checked under the condition that selects it; a
+check before an instruction that a jump targets is reached by the jump too;
+reads in conditions and return values are checked.

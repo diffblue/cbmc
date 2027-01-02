@@ -53,6 +53,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <goto-instrument/full_slicer.h>
 #include <goto-instrument/nondet_static.h>
 #include <goto-instrument/reachability_slicer.h>
+#include <goto-instrument/uninitialized_precise.h>
 #include <goto-symex/path_storage.h>
 #include <langapi/language.h>
 #include <langapi/mode.h>
@@ -389,6 +390,14 @@ void cbmc_parse_optionst::get_command_line_options(optionst &options)
 
   // all (other) checks supported by goto_check
   PARSE_OPTIONS_GOTO_CHECK(cmdline, options);
+
+  // --uninitialized-check-all extends --uninitialized-check to locals whose
+  // address is taken
+  if(cmdline.isset("uninitialized-check-all"))
+  {
+    options.set_option("uninitialized-check", true);
+    options.set_option("uninitialized-check-all", true);
+  }
 
   if(cmdline.isset("partial-loops"))
   {
@@ -945,6 +954,14 @@ bool cbmc_parse_optionst::process_goto_program(
     nondet_static(goto_model);
   }
 
+  if(options.get_bool_option("uninitialized-check-all"))
+  {
+    // goto_check_c (--uninitialized-check) checks the locals whose address
+    // is not taken, using shadow booleans; shadow memory tracks those whose
+    // address is taken.
+    add_uninitialized_checks_precise(goto_model, log.get_message_handler());
+  }
+
   // add failed symbols
   // needs to be done before pointer analysis
   add_failed_symbols(goto_model.symbol_table);
@@ -1073,6 +1090,8 @@ void cbmc_parse_optionst::help()
     "\n"
     "Program instrumentation options:\n"
     HELP_GOTO_CHECK
+    " {y--uninitialized-check-all} \t like {y--uninitialized-check}, and also"
+    " check reads of locals whose address is taken, using shadow memory\n"
     HELP_COVER
     " {y--mm} {uMM} \t memory consistency model for concurrent programs"
     " (default: {ysc})\n"

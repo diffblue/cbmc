@@ -1,0 +1,14 @@
+CORE
+function_entry.c
+--function f --uninitialized-check-all
+^EXIT=10$
+^SIGNAL=0$
+^\[f\.uninitialized\.\d+\] line \d+ reading uninitialized local 'x': FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+Invariant check failed
+--
+The entry point that --function creates for f has an object for p, whose
+address is taken. It is not instrumented: shadow memory does not track such
+auxiliary objects.
