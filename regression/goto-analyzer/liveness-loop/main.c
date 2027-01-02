@@ -6,7 +6,7 @@ int main()
   for(int i = 0; i != 5; ++i)
   {
     int y = 0;
-    x++;
+    x = i + 1;
     y = 1;
   }
 }

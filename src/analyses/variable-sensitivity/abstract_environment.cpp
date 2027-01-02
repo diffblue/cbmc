@@ -6,6 +6,7 @@
 
 \*******************************************************************/
 
+#include <util/arith_tools.h>
 #include <util/expr_util.h>
 #include <util/namespace.h>
 #include <util/simplify_expr.h>
@@ -17,6 +18,7 @@
 
 #include <algorithm>
 #include <map>
+#include <optional>
 #include <ostream>
 #include <stack>
 
@@ -626,8 +628,10 @@ exprt assume_not(
   if(inverse_expression.is_not_nil())
     return env.do_assume(inverse_expression, ns);
 
-  auto result = env.do_assume(not_expr.op(), ns);
-  return invert_result(result);
+  // Evaluate the operand rather than assume it: assuming it would prune the
+  // environment as if the operand held, and a result of true would only mean
+  // that it may hold, whose inversion is not that the operand cannot hold.
+  return invert_result(env.eval(not_expr.op(), ns)->to_constant());
 }
 
 exprt assume_and(
@@ -654,14 +658,36 @@ exprt assume_or(
   const exprt &expr,
   const namespacet &ns)
 {
-  auto or_expr = to_or_expr(expr);
+  // A disjunction can only hold if one of its operands can. Assume each
+  // operand in a copy of the environment, to find the operands that cannot
+  // hold. If exactly one operand can hold, the disjunction implies it, and the
+  // environment is pruned by it. With several operands that can hold, the
+  // environment is left as it is (the join of the pruned copies would be more
+  // precise).
+  std::optional<abstract_environmentt> pruned;
+  exprt result = false_exprt{};
+  std::size_t possible_operands = 0;
+  for(auto const &operand : to_or_expr(expr).operands())
+  {
+    abstract_environmentt operand_env{env};
+    exprt operand_result = operand_env.do_assume(operand, ns);
+    if(operand_result == false)
+      continue;
 
-  auto negated_operands = exprt::operandst{};
-  for(auto const &operand : or_expr.operands())
-    negated_operands.push_back(invert_expr(operand));
+    ++possible_operands;
+    if(possible_operands == 1)
+    {
+      pruned.emplace(std::move(operand_env));
+      result = std::move(operand_result);
+    }
+    else if(operand_result.is_nil())
+      result = nil_exprt{};
+  }
 
-  auto result = assume_and(env, and_exprt(negated_operands), ns);
-  return invert_result(result);
+  if(possible_operands == 1)
+    env = std::move(*pruned);
+
+  return result;
 }
 
 struct left_and_right_valuest
@@ -758,6 +784,55 @@ exprt assume_eq(
   return true_exprt();
 }
 
+/// Prune \p operand, which is not a single value, by `operand != value`, where
+/// \p value is a single integer: an interval of integers with \p value as its
+/// lower (upper) bound can start (end) one later (earlier). Values in between
+/// cannot be excluded.
+/// \param env: the environment to prune
+/// \param operand: the expression that is not a single value
+/// \param operand_value: the abstract value of \p operand
+/// \param value: the single value that \p operand is not equal to
+/// \param ns: the namespace
+static void prune_notequal_bound(
+  abstract_environmentt &env,
+  const exprt &operand,
+  const abstract_object_pointert &operand_value,
+  const exprt &value,
+  const namespacet &ns)
+{
+  const typet &type = operand.type();
+  if(
+    !is_assignable(operand) || !value.is_constant() ||
+    (type.id() != ID_signedbv && type.id() != ID_unsignedbv))
+  {
+    return;
+  }
+
+  const constant_interval_exprt interval =
+    as_value(operand_value)->to_interval();
+  const exprt &lower = interval.get_lower();
+  const exprt &upper = interval.get_upper();
+  const mp_integer v = numeric_cast_v<mp_integer>(to_constant_expr(value));
+  if(lower == value)
+  {
+    prune_assign(
+      env,
+      operand_value,
+      operand,
+      as_value(operand_value)->constrain(from_integer(v + 1, type), upper),
+      ns);
+  }
+  else if(upper == value)
+  {
+    prune_assign(
+      env,
+      operand_value,
+      operand,
+      as_value(operand_value)->constrain(lower, from_integer(v - 1, type)),
+      ns);
+  }
+}
+
 exprt assume_noteq(
   abstract_environmentt &env,
   const exprt &expr,
@@ -778,7 +853,20 @@ exprt assume_noteq(
   if(meet->is_bottom())
     return true_exprt();
 
-  return false_exprt();
+  // The two values may still differ, unless they are the same single value.
+  const exprt left_value = left->to_constant();
+  const exprt right_value = right->to_constant();
+  const bool left_single = left_value.is_constant();
+  const bool right_single = right_value.is_constant();
+  if(left_single && right_single)
+    return left_value == right_value ? exprt{false_exprt{}} : true_exprt{};
+
+  if(right_single)
+    prune_notequal_bound(env, notequal_expr.lhs(), left, right_value, ns);
+  else if(left_single)
+    prune_notequal_bound(env, notequal_expr.rhs(), right, left_value, ns);
+
+  return true_exprt();
 }
 
 exprt assume_less_than_unbounded(

@@ -104,3 +104,73 @@ SCENARIO("add interval domain", "[core][analyses][interval][add]")
     }
   }
 }
+
+SCENARIO(
+  "add interval domain: bounds that wrap around",
+  "[core][analyses][interval][add]")
+{
+  const signedbv_typet int_type{32};
+  const mp_integer int_max = int_type.largest();
+  const mp_integer int_min = int_type.smallest();
+
+  GIVEN("Only the upper bound of the sum overflows: [1, INT_MAX] + [1, 1]")
+  {
+    const constant_interval_exprt left{CEV(1), CEV(int_max)};
+    const constant_interval_exprt one =
+      constant_interval_exprt::singleton(CEV(1));
+    THEN("The result is the whole range")
+    {
+      REQUIRE(constant_interval_exprt::plus(left, one).is_top());
+      REQUIRE(left.increment().is_top());
+    }
+  }
+
+  GIVEN("Both bounds of the sum overflow: [INT_MAX, INT_MAX] + [1, 2]")
+  {
+    const constant_interval_exprt left =
+      constant_interval_exprt::singleton(CEV(int_max));
+    const constant_interval_exprt right{CEV(1), CEV(2)};
+    THEN("The bounds wrap around to [INT_MIN, INT_MIN + 1]")
+    {
+      const auto result = constant_interval_exprt::plus(left, right);
+      REQUIRE(V(result.get_lower()) == int_min);
+      REQUIRE(V(result.get_upper()) == int_min + 1);
+    }
+  }
+
+  GIVEN("A bound overflows and the other one is unbounded: [INT_MAX, MAX] + 1")
+  {
+    const constant_interval_exprt left{CEV(int_max), max_value_exprt{int_type}};
+    const constant_interval_exprt one =
+      constant_interval_exprt::singleton(CEV(1));
+    THEN("The result is the whole range")
+    {
+      REQUIRE(constant_interval_exprt::plus(left, one).is_top());
+    }
+  }
+
+  GIVEN("An unsigned sum whose upper bound overflows: [0, UINT_MAX] + [1, 1]")
+  {
+    const unsignedbv_typet unsigned_type{32};
+    const constant_interval_exprt left{
+      from_integer(0, unsigned_type), unsigned_type.largest_expr()};
+    const constant_interval_exprt one =
+      constant_interval_exprt::singleton(from_integer(1, unsigned_type));
+    THEN("The result is the whole range")
+    {
+      REQUIRE(constant_interval_exprt::plus(left, one).is_top());
+    }
+  }
+
+  GIVEN("The negation of INT_MIN: -[INT_MIN, 0] and [0, 0] - [INT_MIN, 0]")
+  {
+    const constant_interval_exprt operand{CEV(int_min), CEV(0)};
+    const constant_interval_exprt zero =
+      constant_interval_exprt::singleton(CEV(0));
+    THEN("The result is the whole range")
+    {
+      REQUIRE(operand.unary_minus().is_top());
+      REQUIRE(zero.minus(operand).is_top());
+    }
+  }
+}

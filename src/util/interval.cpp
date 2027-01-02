@@ -18,11 +18,57 @@
 
 #include "arith_tools.h"
 #include "bitvector_expr.h"
+#include "bitvector_types.h"
 #include "c_types.h"
 #include "namespace.h"
 #include "simplify_expr.h"
 #include "std_expr.h"
 #include "symbol_table.h"
+
+#include <optional>
+
+/// \return Whether \p value is not representable in \p type, an integer
+///   bit-vector type, so that a result of that value wraps around: -1 if it is
+///   below the range of \p type, 1 if it is above, and 0 if it is within the
+///   range, \p type is not an integer bit-vector type, or \p value is not
+///   known.
+static int
+range_overflow(const std::optional<mp_integer> &value, const typet &type)
+{
+  if(
+    !value.has_value() ||
+    (type.id() != ID_signedbv && type.id() != ID_unsignedbv))
+  {
+    return 0;
+  }
+
+  const auto &bv_type = to_integer_bitvector_type(type);
+  if(*value < bv_type.smallest())
+    return -1;
+  return *value > bv_type.largest() ? 1 : 0;
+}
+
+/// Decide whether the bounds of an interval that an operation computes by
+/// combining the bounds of its operands wrap around in a way that makes the
+/// interval wrong. Bounds that overflow by the same amount wrap to an interval
+/// of the same values (e.g., the bounds of a single value), but if only one of
+/// them overflows, the values in between lie at both ends of the range of the
+/// type, and the result would not even be a well-formed interval.
+/// \param lower_overflow: range_overflow of the lower bound, or 0 if unbounded
+/// \param lower_bounded: whether there is a lower bound
+/// \param upper_overflow: range_overflow of the upper bound, or 0 if unbounded
+/// \param upper_bounded: whether there is an upper bound
+/// \return True if only the whole range of the type is a sound result
+static bool bounds_wrap_inconsistently(
+  int lower_overflow,
+  bool lower_bounded,
+  int upper_overflow,
+  bool upper_bounded)
+{
+  if(lower_bounded && upper_bounded)
+    return lower_overflow != upper_overflow;
+  return lower_overflow != 0 || upper_overflow != 0;
+}
 
 const exprt &constant_interval_exprt::get_lower() const
 {
@@ -48,6 +94,24 @@ constant_interval_exprt constant_interval_exprt::unary_minus() const
 
   exprt lower;
   exprt upper;
+
+  // The negation of the smallest value of a signed type wraps around to that
+  // value.
+  const auto negation_overflow = [this](const exprt &bound)
+  {
+    const auto value = numeric_cast<mp_integer>(bound);
+    return range_overflow(
+      value.has_value() ? std::optional<mp_integer>{-*value} : std::nullopt,
+      type());
+  };
+  if(bounds_wrap_inconsistently(
+       negation_overflow(get_upper()),
+       !has_no_upper_bound(),
+       negation_overflow(get_lower()),
+       !has_no_lower_bound()))
+  {
+    return top();
+  }
 
   if(has_no_upper_bound())
   {
@@ -80,6 +144,26 @@ constant_interval_exprt::plus(const constant_interval_exprt &o) const
 
   exprt lower = min();
   exprt upper = max();
+
+  // A sum of bounds that is not representable wraps around.
+  const auto sum_overflow = [this](const exprt &a, const exprt &b)
+  {
+    const auto a_value = numeric_cast<mp_integer>(a);
+    const auto b_value = numeric_cast<mp_integer>(b);
+    return range_overflow(
+      a_value.has_value() && b_value.has_value()
+        ? std::optional<mp_integer>{*a_value + *b_value}
+        : std::nullopt,
+      type());
+  };
+  if(bounds_wrap_inconsistently(
+       sum_overflow(get_lower(), o.get_lower()),
+       !is_min(get_lower()) && !is_min(o.get_lower()),
+       sum_overflow(get_upper(), o.get_upper()),
+       !is_max(get_upper()) && !is_max(o.get_upper())))
+  {
+    return top();
+  }
 
   if(is_max(get_upper()) || is_max(o.get_upper()))
   {
@@ -626,6 +710,19 @@ void constant_interval_exprt::append_multiply_expression(
     INVARIANT(
       !is_extreme(lower) && !is_extreme(upper),
       "We ruled out extreme cases beforehand");
+
+    const auto lower_value = numeric_cast<mp_integer>(lower);
+    const auto upper_value = numeric_cast<mp_integer>(upper);
+    if(
+      lower_value.has_value() && upper_value.has_value() &&
+      range_overflow(*lower_value * *upper_value, lower.type()) != 0)
+    {
+      // The product wraps around: over-approximate, as
+      // append_multiply_expression_max does.
+      collection.push_back(max_value_exprt(lower));
+      collection.push_back(min_value_exprt(lower));
+      return;
+    }
 
     auto result = mult_exprt(lower, upper);
     collection.push_back(simplified_expr(result));

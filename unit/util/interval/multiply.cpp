@@ -146,3 +146,19 @@ SCENARIO("multiply interval domain", "[core][analyses][interval][multiply]")
     }
   }
 }
+
+SCENARIO(
+  "multiply interval domain: products that wrap around",
+  "[core][analyses][interval][multiply]")
+{
+  GIVEN("A product that overflows: [2, 2^30] * [2, 2]")
+  {
+    const constant_interval_exprt left{CEV(2), CEV(power(2, 30))};
+    const constant_interval_exprt two =
+      constant_interval_exprt::singleton(CEV(2));
+    THEN("The result is the whole range")
+    {
+      REQUIRE(left.multiply(two).is_top());
+    }
+  }
+}

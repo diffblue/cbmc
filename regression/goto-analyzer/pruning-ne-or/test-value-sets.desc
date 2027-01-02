@@ -1,0 +1,17 @@
+CORE
+main.c
+--variable-sensitivity --vsd-values set-of-constants --verify
+^EXIT=0$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line \d+ assertion n == 1: UNKNOWN$
+^\[main\.assertion\.2\] line \d+ assertion x2 == 2: UNKNOWN$
+^\[main\.assertion\.3\] line \d+ assertion x3 == 4: UNKNOWN$
+^\[main\.assertion\.4\] line \d+ assertion x4 >= 5: UNKNOWN$
+^\[main\.assertion\.5\] line \d+ assertion x5 >= 5: SUCCESS$
+--
+^warning: ignoring
+--
+Assuming x != c, or the negation of x == c, made the domain bottom whenever x
+might equal c, and assuming a disjunction made it bottom whenever each of its
+operands might hold (and pruned by the negations of its operands), so that
+feasible branches and the code after such assumptions were unreachable.
