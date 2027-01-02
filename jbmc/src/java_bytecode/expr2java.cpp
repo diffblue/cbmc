@@ -7,20 +7,41 @@ Author: Daniel Kroening, kroening@cs.cmu.edu
 \*******************************************************************/
 
 #include "expr2java.h"
+#include <ansi-c/expr2c_class.h>
 
-#include <util/namespace.h>
-#include <util/std_expr.h>
-#include <util/unicode.h>
 #include <util/arith_tools.h>
 #include <util/ieee_float.h>
-
-#include <ansi-c/c_misc.h>
-#include <ansi-c/expr2c_class.h>
+#include <util/namespace.h>
+#include <util/std_expr.h>
+#include <util/string_constant.h>
+#include <util/unicode.h>
 
 #include "java_expr.h"
 #include "java_qualifiers.h"
 #include "java_string_literal_expr.h"
 #include "java_types.h"
+
+/// Write a Java string literal (JLS 3.10.5) that denotes the characters that
+/// \p value encodes.
+/// \param value: characters in the modified UTF-8 of CONSTANT_Utf8 entries in
+///   class files (JVMS 4.4.7), or in UTF-8
+/// \return string literal that consists of printable US-ASCII characters
+static std::string java_string_literal(const std::string &value)
+{
+  // utf8_to_utf16_native_endian decodes both encodings, including the two
+  // bytes that modified UTF-8 uses for U+0000 and the three bytes that it uses
+  // for each half of a surrogate pair. java_string_literals.cpp uses the same
+  // function to obtain the characters of a string literal for the string
+  // solver, so the literal shows the characters that JBMC analyses, also for
+  // byte sequences that are not valid modified UTF-8 (which class files must
+  // not contain). Characters other than printable ASCII are written as
+  // escape sequences, so that the output is valid in any source encoding and
+  // the same in every locale.
+  return '"' +
+         utf16_native_endian_to_java_string(
+           utf8_to_utf16_native_endian(value)) +
+         '"';
+}
 
 std::string expr2javat::convert(const typet &src)
 {
@@ -427,7 +448,16 @@ std::string expr2javat::convert_with_precedence(
   else if(
     const auto &literal = expr_try_dynamic_cast<java_string_literal_exprt>(src))
   {
-    return '"' + MetaString(id2string(literal->value())) + '"';
+    precedence = 16;
+    return java_string_literal(id2string(literal->value()));
+  }
+  else if(
+    const auto &string_constant = expr_try_dynamic_cast<string_constantt>(src))
+  {
+    // String constants hold the values of annotation elements and the names
+    // in INPUT and OUTPUT instructions.
+    precedence = 16;
+    return java_string_literal(id2string(string_constant->value()));
   }
   else if(src.is_constant())
     return convert_constant(to_constant_expr(src), precedence=16);

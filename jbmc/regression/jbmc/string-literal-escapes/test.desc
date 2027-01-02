@@ -1,0 +1,21 @@
+CORE
+StringLiterals
+--main-class StringLiterals -cp target/classes --show-parse-tree
+^EXIT=0$
+^SIGNAL=0$
+^    0: ldc "\\b\\t\\n\\f\\r\\"'\\\\"$
+^    0: ldc "\?\?="$
+^    0: ldc "\\u00001\\u0001\\u0007\\u000b\\u001b\\u007f\\u0085"$
+^    0: ldc "\\u00e9\\u20ac\\uffff"$
+^    0: ldc "\\ud83d\\ude00"$
+^    0: ldc "\\ud800a"$
+--
+\\[av?]
+[^\n\x20-\x7e]
+--
+The parse tree shows string constants as Java string literals: control
+characters other than those that have escape sequences in Java, characters
+beyond ASCII and the code units of characters beyond the Basic Multilingual
+Plane are written as Unicode escapes. This used to use the escapes of C (\a,
+\v, a backslash followed by a control character) and to copy the bytes of the
+class file, which encodes characters beyond ASCII in modified UTF-8.
