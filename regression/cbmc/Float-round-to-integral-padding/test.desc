@@ -1,0 +1,13 @@
+CORE no-new-smt
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+On x86_64, long double is the x87 extended format in 16 bytes, of which 48
+bits are padding above the sign bit. The value of a nondeterministic long
+double constrains none of them; round-to-integral must ignore them when it
+compares the magnitude with 0.5 and 1.
