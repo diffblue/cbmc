@@ -1,0 +1,16 @@
+KNOWNBUG
+cpp23_alias_init_statement.cpp
+--cpp23
+^\[main\.assertion\.1\] line \d+ alias-declaration init-statement: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
+N5008 [stmt.pre], [stmt.if], [stmt.switch] (P2360R0, C++23): the
+init-statement of if, if constexpr and switch can be an
+alias-declaration. libc++ 22 uses this form in __algorithm/for_each.h,
+so every libc++ >= 22 <algorithm> include contains it.
+Fails on develop: PARSING ERROR at the if constexpr, "parse error before
+'( using T ='".

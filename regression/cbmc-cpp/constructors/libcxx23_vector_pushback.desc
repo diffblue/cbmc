@@ -1,0 +1,23 @@
+KNOWNBUG libcxx
+libcxx23_vector_pushback.ii
+--cpp20 --stdlib libc++ --unwind 5 --no-unwinding-assertions --object-bits 12
+^\[main\.assertion\.1\] line \d+ size after one push_back: SUCCESS$
+^\[main\.assertion\.2\] line \d+ value after one push_back: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+`std::vector<int> v; v.push_back(7);' against the libc++-23 headers
+(preprocessed; the program itself is ten lines), checking size() and v[0].
+A failing assertion here is a wrong verdict on a correct program.  Among
+the libc++ shapes it needs: the out-of-line definition of
+__vector_layout<T, A>::__relocate; libc++'s `_If' alias (`typename
+_IfImpl<_Cond>::template _Select<_IfRes, _ElseRes>') with the class's own
+non-type parameter as argument; and __split_buffer's
+`using __base_type::__set_sentinel;' from a private template-template
+CRTP base, called from ~_ConstructTransaction ([namespace.udecl]/12,16,
+[over.match.funcs.general]/4).  Without the --unwind bound symbolic
+execution does not terminate (the relocation loop over a buffer of nondet
+capacity); the bound suffices for one push_back.
+Fails on develop: "Unknown option: --stdlib" (EXIT=64).

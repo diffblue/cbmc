@@ -1,0 +1,20 @@
+KNOWNBUG
+cpp23_explicit_object_member_template_const_object.cpp
+--cpp23
+^\[main\.assertion\.1\] line \d+ const and non-const object: SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [temp.deduct.call]/3, [dcl.fct]/4: a member function template with an
+explicit object parameter `this Self &&self' is viable for a const object,
+with Self deduced as const S &.  The rule that a const object needs a const
+member function does not apply, since such a member has no implicit object
+parameter.  GCC 16's ranges adaptor _Partial::operator()(this _Self&&,
+_Range&&) is called this way for a const adaptor.
+Fails on develop: PARSING ERROR at the explicit object parameter (line 8,
+"parse error before '&& self ) {'").

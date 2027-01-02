@@ -1,0 +1,16 @@
+KNOWNBUG
+cpp23_probe_static_call_operator.cpp
+--cpp23
+^\[main\.assertion\.1\] line \d+ static operator\(\): SUCCESS$
+^\[main\.assertion\.2\] line \d+ WRONG \(must FAIL\): FAILURE$
+^\*\* 1 of \d+ failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+N5008 [over.call]: a static operator(), called as F{}(1).  The last
+assertion is WRONG and must fail, so a pass is not vacuous.
+Fails on develop: PARSING ERROR at `F{}(1)' (line 12).

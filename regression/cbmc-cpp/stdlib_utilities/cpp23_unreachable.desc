@@ -1,0 +1,10 @@
+KNOWNBUG libstdcxx12
+cpp23_unreachable.cpp
+--cpp23
+^\[main\.assertion\.\d+\] line \d+ unreachable: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+dropped the body
+--
