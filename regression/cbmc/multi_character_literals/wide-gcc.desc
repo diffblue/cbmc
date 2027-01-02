@@ -1,0 +1,17 @@
+CORE
+wide.i
+--os linux
+^\[main\.assertion\.1\] line \d+ L'ab' is the last character: SUCCESS$
+^\[main\.assertion\.2\] line \d+ L'ab' is the first character: FAILURE$
+^\[main\.assertion\.3\] line \d+ the last of two escapes: SUCCESS$
+^\[main\.assertion\.4\] line \d+ the first of two escapes: FAILURE$
+^\[main\.assertion\.5\] line \d+ the last of eight characters: SUCCESS$
+^\[main\.assertion\.6\] line \d+ the first of eight characters: FAILURE$
+^\*\* 3 of 6 failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+GCC (measured: 10 to 16) gives the value of the last character.
