@@ -1,0 +1,15 @@
+CORE
+reads.c
+--function if_converted_branch --uninitialized-check
+^EXIT=10$
+^SIGNAL=0$
+^\[if_converted_branch\.uninitialized\.\d+\] line 69 reading uninitialized local 'x' in x: SUCCESS$
+^\[if_converted_branch\.uninitialized\.\d+\] line 70 reading uninitialized local 'x' in x: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+^\[if_converted_branch\.uninitialized\.\d+\] line 66 reading
+--
+With --paths, if-conversion turns the branch into x = c ? 1 : x, whose
+false case keeps the value of x: x is neither read there nor written when c
+does not hold. reads-if-converted-paths.desc checks this with --paths lifo.

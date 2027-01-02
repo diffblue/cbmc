@@ -1,0 +1,15 @@
+CORE
+reads.c
+--function guarded_reads --uninitialized-check
+^EXIT=10$
+^SIGNAL=0$
+^\[guarded_reads\.uninitialized\.\d+\] line 32 reading uninitialized local 'x' in x: SUCCESS$
+^\[guarded_reads\.uninitialized\.\d+\] line 33 reading uninitialized local 'x' in x: SUCCESS$
+^\[guarded_reads\.uninitialized\.\d+\] line 34 reading uninitialized local 'x' in x: SUCCESS$
+^\[guarded_reads\.uninitialized\.\d+\] line 35 reading uninitialized local 'x' in x: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+A read that ?:, && or || evaluates only when the local is initialized is
+checked under that condition.

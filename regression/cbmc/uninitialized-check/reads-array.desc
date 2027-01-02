@@ -1,0 +1,16 @@
+CORE
+reads.c
+--function array_element_reads --uninitialized-check
+^EXIT=10$
+^SIGNAL=0$
+^\[array_element_reads\.uninitialized\.\d+\] line 12 reading uninitialized local 'v' in v\[.*0\]: SUCCESS$
+^\[array_element_reads\.uninitialized\.\d+\] line 13 reading uninitialized local 'v' in v\[.*3\]: FAILURE$
+^\[array_element_reads\.uninitialized\.\d+\] line 15 reading uninitialized local 'v' in v\[.*i\]: FAILURE$
+^\[array_element_reads\.uninitialized\.\d+\] line 16 reading uninitialized local 'v' in v\[.*2\]: FAILURE$
+^\[array_element_reads\.uninitialized\.\d+\] line 18 reading uninitialized local 'v' in v\[.*4\]: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+Reads of array elements in function-call arguments, conditions and returned
+values are checked, as reads on the right-hand side of an assignment are.

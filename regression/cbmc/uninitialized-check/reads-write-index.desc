@@ -1,0 +1,12 @@
+CORE
+reads.c
+--function write_with_symbolic_index --uninitialized-check
+^EXIT=10$
+^SIGNAL=0$
+^\[write_with_symbolic_index\.uninitialized\.\d+\] line 54 reading uninitialized local 'vec' in vec\[.*0\]: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+A write to v[i] marks the flags of v's elements only: the flags whose key
+extends v's by a member or an element, not those of vec.

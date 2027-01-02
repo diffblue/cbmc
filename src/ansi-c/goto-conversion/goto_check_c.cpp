@@ -41,6 +41,10 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <langapi/mode.h>
 
 #include <algorithm>
+#include <cctype>
+#include <optional>
+#include <set>
+#include <unordered_set>
 
 class goto_check_ct
 {
@@ -169,6 +173,42 @@ protected:
   /// \param guard: the condition for when the check should be made
   /// \param is_assigned: the expression is assigned to
   void check_rec(const exprt &expr, const guardt &guard, bool is_assigned);
+
+  /// Check that \p expr, a read of a local or of a part of it (a symbol, a
+  /// member or index expression) or of the target of a pointer local (a
+  /// dereference), does not read an uninitialized object, under \p guard.
+  /// A part that is tracked with an initialization flag of its own (a scalar
+  /// local, a member of a struct, an element of a small array) is checked
+  /// against that flag; an index that is not constant requires every element
+  /// that it may select to be initialized.
+  /// \param expr: the expression that is read
+  /// \param guard: the condition for when the check should be made
+  void uninitialized_check(const exprt &expr, const guardt &guard);
+
+  /// An initialization flag that an access path may select: the key of the
+  /// flag and the condition under which the path selects it.
+  struct flag_accesst
+  {
+    exprt condition;
+    std::string key;
+    /// false if the path enters an object that a single flag tracks, so
+    /// that \p key is that object's
+    bool complete;
+  };
+
+  /// The flags that the access path \p expr (a symbol, possibly within
+  /// member and index expressions) may select: one per element that a
+  /// non-constant index may select, each under the condition that it does.
+  /// \return false if \p expr is not such an access path
+  bool flag_accesses(
+    const exprt &expr,
+    irep_idt &root,
+    std::vector<flag_accesst> &accesses) const;
+
+  /// The initialization flags of the parts of the object with key \p key:
+  /// those whose key extends \p key by a member ("."), an element ("$N$")
+  /// or, for a pointer, the target of the pointer ("$deref"), ordered by key.
+  exprt::operandst flags_within(const std::string &key) const;
 
   /// Initiate the recursively analysis of \p expr with its `guard` set to TRUE.
   /// \param expr: the expression to be checked
@@ -2044,7 +2084,12 @@ void goto_check_ct::check_rec(
     to_member_expr(expr).struct_op().id() == ID_dereference)
   {
     if(check_rec_member(to_member_expr(expr), guard))
+    {
+      // check_rec_member does not descend into the dereference
+      if(enable_uninitialized_check && !is_assigned)
+        uninitialized_check(to_member_expr(expr).struct_op(), guard);
       return;
+    }
   }
 
   for(std::size_t i = 0; i < expr.operands().size(); ++i)
@@ -2103,66 +2148,6 @@ void goto_check_ct::check_rec(
   {
     pointer_validity_check(to_dereference_expr(expr), expr, guard);
   }
-  else if(enable_uninitialized_check && !is_assigned && expr.id() == ID_symbol)
-  {
-    const irep_idt &id = to_symbol_expr(expr).get_identifier();
-    auto init_it = init_flags.find(id);
-    if(init_it != init_flags.end())
-    {
-      source_locationt loc = expr.find_source_location();
-      loc.set_comment(
-        "reading uninitialized local '" + id2string(ns.lookup(id).base_name) +
-        "'");
-      loc.set_property_class("uninitialized");
-      new_code.add(goto_programt::make_assertion(init_it->second, loc));
-    }
-  }
-  else if(
-    enable_uninitialized_check && !is_assigned &&
-    (expr.id() == ID_member || expr.id() == ID_index))
-  {
-    // Build full access path for member/index reads.
-    const exprt *cur = &expr;
-    std::string suffix;
-    while(cur->id() == ID_member || cur->id() == ID_index)
-    {
-      if(cur->id() == ID_member)
-      {
-        suffix =
-          "." + id2string(to_member_expr(*cur).get_component_name()) + suffix;
-        cur = &to_member_expr(*cur).struct_op();
-      }
-      else
-      {
-        auto idx_expr = to_index_expr(*cur).index();
-        if(idx_expr.id() == ID_typecast)
-          idx_expr = to_typecast_expr(idx_expr).op();
-        const auto idx = numeric_cast<mp_integer>(idx_expr);
-        if(idx.has_value())
-          suffix = "$" + integer2string(*idx) + "$" + suffix;
-        else
-          suffix.clear();
-        cur = &to_index_expr(*cur).array();
-      }
-    }
-    if(cur->id() == ID_symbol)
-    {
-      const irep_idt &sym_id = to_symbol_expr(*cur).get_identifier();
-      irep_idt key = id2string(sym_id) + suffix;
-      auto init_it = init_flags.find(key);
-      if(init_it == init_flags.end() && !suffix.empty())
-        init_it = init_flags.find(sym_id);
-      if(init_it != init_flags.end())
-      {
-        source_locationt loc = expr.find_source_location();
-        loc.set_comment(
-          "reading uninitialized local '" +
-          id2string(ns.lookup(sym_id).base_name) + "'");
-        loc.set_property_class("uninitialized");
-        new_code.add(goto_programt::make_assertion(init_it->second, loc));
-      }
-    }
-  }
   else if(requires_pointer_primitive_check(expr))
   {
     pointer_primitive_check(expr, guard);
@@ -2172,6 +2157,198 @@ void goto_check_ct::check_rec(
   {
     bounds_check(expr, guard);
   }
+
+  // independent of the checks above: an index expression is subject to both
+  // the bounds check and this one
+  if(enable_uninitialized_check && !is_assigned)
+    uninitialized_check(expr, guard);
+}
+
+bool goto_check_ct::flag_accesses(
+  const exprt &expr,
+  irep_idt &root,
+  std::vector<flag_accesst> &accesses) const
+{
+  if(expr.id() == ID_symbol)
+  {
+    root = to_symbol_expr(expr).get_identifier();
+    accesses = {{true_exprt{}, id2string(root), true}};
+    return true;
+  }
+
+  if(expr.id() == ID_member)
+  {
+    const member_exprt &member = to_member_expr(expr);
+    if(!flag_accesses(member.struct_op(), root, accesses))
+      return false;
+    for(auto &access : accesses)
+    {
+      if(access.complete && init_flags.count(access.key) == 0)
+        access.key += "." + id2string(member.get_component_name());
+      else
+        access.complete = false;
+    }
+    return true;
+  }
+
+  if(expr.id() == ID_index)
+  {
+    const index_exprt &index_expr = to_index_expr(expr);
+    if(!flag_accesses(index_expr.array(), root, accesses))
+      return false;
+    exprt index = index_expr.index();
+    if(index.id() == ID_typecast)
+      index = to_typecast_expr(index).op();
+    const auto constant_index = numeric_cast<mp_integer>(index);
+
+    std::vector<flag_accesst> result;
+    for(auto &access : accesses)
+    {
+      if(!access.complete || init_flags.count(access.key) != 0)
+      {
+        access.complete = false;
+        result.push_back(std::move(access));
+      }
+      else if(constant_index.has_value())
+      {
+        access.key += "$" + integer2string(*constant_index) + "$";
+        result.push_back(std::move(access));
+      }
+      else
+      {
+        // the elements that have flags: keys key$N$...
+        const std::string prefix = access.key + "$";
+        std::set<mp_integer> elements;
+        for(const auto &entry : init_flags)
+        {
+          const std::string &k = id2string(entry.first);
+          if(k.compare(0, prefix.size(), prefix) != 0)
+            continue;
+          const auto end = k.find('$', prefix.size());
+          if(end == std::string::npos || end == prefix.size())
+            continue;
+          const std::string digits =
+            k.substr(prefix.size(), end - prefix.size());
+          if(std::all_of(digits.begin(), digits.end(), ::isdigit))
+            elements.insert(string2integer(digits));
+        }
+        for(const auto &element : elements)
+        {
+          const equal_exprt selected{
+            index, from_integer(element, index.type())};
+          result.push_back(
+            {access.condition.is_true()
+               ? exprt{selected}
+               : exprt{and_exprt{access.condition, selected}},
+             prefix + integer2string(element) + "$",
+             true});
+        }
+      }
+    }
+    accesses = std::move(result);
+    return true;
+  }
+
+  if(
+    expr.id() == ID_byte_extract_little_endian ||
+    expr.id() == ID_byte_extract_big_endian)
+  {
+    // the bytes of the operand, which the flags of the operand track
+    if(!flag_accesses(to_byte_extract_expr(expr).op(), root, accesses))
+      return false;
+    for(auto &access : accesses)
+      access.complete = false;
+    return true;
+  }
+
+  return false;
+}
+
+exprt::operandst goto_check_ct::flags_within(const std::string &key) const
+{
+  std::vector<std::pair<std::string, exprt>> flags;
+  for(const auto &[flag_key, flag] : init_flags)
+  {
+    const std::string &k = id2string(flag_key);
+    if(
+      k.size() > key.size() && k.compare(0, key.size(), key) == 0 &&
+      (k[key.size()] == '$' || k[key.size()] == '.'))
+    {
+      flags.emplace_back(k, flag);
+    }
+  }
+  // init_flags is a hash map: sort for a deterministic order
+  std::sort(
+    flags.begin(),
+    flags.end(),
+    [](const auto &a, const auto &b) { return a.first < b.first; });
+  exprt::operandst result;
+  result.reserve(flags.size());
+  for(auto &flag : flags)
+    result.push_back(std::move(flag.second));
+  return result;
+}
+
+void goto_check_ct::uninitialized_check(const exprt &expr, const guardt &guard)
+{
+  if(expr.id() == ID_dereference)
+  {
+    const exprt &pointer = to_dereference_expr(expr).pointer();
+    if(pointer.id() != ID_symbol)
+      return;
+    const irep_idt &pointer_id = to_symbol_expr(pointer).get_identifier();
+    const auto flag_it = init_flags.find(id2string(pointer_id) + "$deref");
+    if(flag_it == init_flags.end())
+      return;
+    add_guarded_property(
+      flag_it->second,
+      "reading uninitialized heap via '" +
+        id2string(ns.lookup(pointer_id).base_name) + "'",
+      "uninitialized",
+      false,
+      expr.find_source_location(),
+      expr,
+      guard);
+    return;
+  }
+
+  if(expr.id() != ID_symbol && expr.id() != ID_member && expr.id() != ID_index)
+    return;
+
+  irep_idt root_id;
+  std::vector<flag_accesst> accesses;
+  if(!flag_accesses(expr, root_id, accesses))
+    return;
+
+  // A path that enters an object that a single flag tracks is covered by
+  // the check of the enclosing expression; one that selects an aggregate
+  // without a flag of its own reads it as a whole, which is not checked.
+  exprt::operandst conjuncts;
+  for(const auto &access : accesses)
+  {
+    if(!access.complete)
+      return;
+    const auto flag_it = init_flags.find(access.key);
+    if(flag_it == init_flags.end())
+      continue;
+    conjuncts.push_back(
+      access.condition.is_true()
+        ? flag_it->second
+        : exprt{implies_exprt{access.condition, flag_it->second}});
+  }
+  if(conjuncts.empty())
+    return;
+  const exprt initialized = conjunction(conjuncts);
+
+  add_guarded_property(
+    initialized,
+    "reading uninitialized local '" + id2string(ns.lookup(root_id).base_name) +
+      "'",
+    "uninitialized",
+    false,
+    expr.find_source_location(),
+    expr,
+    guard);
 }
 
 void goto_check_ct::check(const exprt &expr, bool is_assigned)
@@ -2200,6 +2377,24 @@ void goto_check_ct::memory_leak_check(const irep_idt &function_id)
     source_location,
     eq,
     identity);
+}
+
+/// Whether a call of \p function returns memory that nothing has written
+/// yet.
+static bool allocates_uninitialized_memory(const exprt &function)
+{
+  if(function.id() != ID_symbol)
+    return false;
+  static const std::unordered_set<irep_idt> allocators = {
+    "malloc",
+    "__builtin_malloc",
+    "aligned_alloc",
+    "memalign",
+    "valloc",
+    "pvalloc",
+    "alloca",
+    "__builtin_alloca"};
+  return allocators.count(to_symbol_expr(function).get_identifier()) != 0;
 }
 
 void goto_check_ct::goto_check(
@@ -2524,200 +2719,58 @@ void goto_check_ct::goto_check(
       const exprt &assign_rhs = i.assign_rhs();
 
       check(assign_lhs, true);
-      check(assign_rhs, false);
 
-      // Check array element reads in the RHS
-      if(enable_uninitialized_check)
+      // If-conversion (--paths) turns `if(c) lhs = e;` into
+      // `lhs = c ? e : lhs`, whose false case keeps the value of lhs: it is
+      // not a read of lhs, and lhs is written only if c holds.
+      std::optional<exprt> written_if;
+      if(
+        assign_rhs.id() == ID_if && assign_rhs.get_bool(ID_C_if_conversion) &&
+        to_if_expr(assign_rhs).false_case() == assign_lhs)
       {
-        assign_rhs.visit_pre(
-          [&](const exprt &e)
-          {
-            if(e.id() == ID_dereference)
-            {
-              const auto &deref = to_dereference_expr(e);
-              if(deref.pointer().id() == ID_symbol)
-              {
-                const irep_idt &ptr_id =
-                  to_symbol_expr(deref.pointer()).get_identifier();
-                auto it2 = init_flags.find(id2string(ptr_id) + "$deref");
-                if(it2 != init_flags.end())
-                {
-                  source_locationt loc = i.source_location();
-                  loc.set_comment(
-                    "reading uninitialized heap via '" +
-                    id2string(ns.lookup(ptr_id).base_name) + "'");
-                  loc.set_property_class("uninitialized");
-                  new_code.add(goto_programt::make_assertion(it2->second, loc));
-                }
-              }
-              return;
-            }
-            if(e.id() != ID_index)
-              return;
-            // Build full access path through member/index chain
-            const exprt *cur = &e;
-            std::string suffix;
-            bool has_symbolic_index = false;
-            while(cur->id() == ID_index || cur->id() == ID_member)
-            {
-              if(cur->id() == ID_index)
-              {
-                auto idx_val = to_index_expr(*cur).index();
-                if(idx_val.id() == ID_typecast)
-                  idx_val = to_typecast_expr(idx_val).op();
-                const auto idx = numeric_cast<mp_integer>(idx_val);
-                if(!idx.has_value())
-                {
-                  has_symbolic_index = true;
-                  suffix.clear();
-                }
-                else
-                {
-                  suffix = "$" + integer2string(*idx) + "$" + suffix;
-                }
-                cur = &to_index_expr(*cur).array();
-              }
-              else
-              {
-                suffix = "." +
-                         id2string(to_member_expr(*cur).get_component_name()) +
-                         suffix;
-                cur = &to_member_expr(*cur).struct_op();
-              }
-            }
-            if(cur->id() != ID_symbol)
-              return;
-            const irep_idt &root_id = to_symbol_expr(*cur).get_identifier();
-
-            if(has_symbolic_index)
-            {
-              // Symbolic index: assert conjunction of all element flags
-              // matching the array prefix
-              const std::string prefix = id2string(root_id) + suffix;
-              exprt all_init = true_exprt{};
-              for(const auto &[k, flag] : init_flags)
-              {
-                if(id2string(k).substr(0, prefix.size()) == prefix)
-                  all_init = and_exprt{all_init, flag};
-              }
-              if(all_init.id() != ID_constant)
-              {
-                source_locationt loc = i.source_location();
-                loc.set_comment(
-                  "reading uninitialized local '" +
-                  id2string(ns.lookup(root_id).base_name) + "'");
-                loc.set_property_class("uninitialized");
-                new_code.add(goto_programt::make_assertion(all_init, loc));
-              }
-              return;
-            }
-
-            const irep_idt key = id2string(root_id) + suffix;
-            auto init_it = init_flags.find(key);
-            if(init_it != init_flags.end())
-            {
-              source_locationt loc = i.source_location();
-              loc.set_comment(
-                "reading uninitialized local '" +
-                id2string(ns.lookup(root_id).base_name) + "'");
-              loc.set_property_class("uninitialized");
-              new_code.add(goto_programt::make_assertion(init_it->second, loc));
-            }
-          });
+        const if_exprt &if_expr = to_if_expr(assign_rhs);
+        check(if_expr.cond(), false);
+        const guardt then_guard = [&if_expr](exprt expr)
+        { return implication(if_expr.cond(), std::move(expr)); };
+        check_rec(if_expr.true_case(), then_guard, false);
+        written_if = if_expr.cond();
       }
+      else
+        check(assign_rhs, false);
 
-      // Track initialization: if LHS (or its root symbol for member/index
-      // writes) is a tracked symbol, set init=true.
-      // For struct member writes, use the per-member key.
+      // The value of an initialization flag after this assignment writes
+      // the part that the flag tracks if \p condition holds.
+      const auto written =
+        [&written_if](const exprt &flag, const exprt &condition) -> exprt
+      {
+        exprt when = condition;
+        if(written_if.has_value())
+          when = when.is_true() ? *written_if : and_exprt{*written_if, when};
+        if(when.is_true())
+          return true_exprt{};
+        return or_exprt{when, flag};
+      };
+
+      // Track initialization: the flag of the part of a tracked local that
+      // the left-hand side writes, or the flags of all of its parts; with a
+      // non-constant index, that of each element under the condition that
+      // the index selects it.
       if(enable_uninitialized_check)
       {
-        const exprt *lhs_cur = &assign_lhs;
-        std::string suffix;
-        bool has_symbolic_index = false;
-        // Build full access path: member, index, and byte_extract
-        while(lhs_cur->id() == ID_member || lhs_cur->id() == ID_index ||
-              lhs_cur->id() == ID_byte_extract_little_endian ||
-              lhs_cur->id() == ID_byte_extract_big_endian)
+        irep_idt root_id;
+        std::vector<flag_accesst> accesses;
+        if(flag_accesses(assign_lhs, root_id, accesses))
         {
-          if(lhs_cur->id() == ID_member)
+          for(const auto &access : accesses)
           {
-            suffix = "." +
-                     id2string(to_member_expr(*lhs_cur).get_component_name()) +
-                     suffix;
-            lhs_cur = &to_member_expr(*lhs_cur).struct_op();
-          }
-          else if(lhs_cur->id() == ID_index)
-          {
-            auto idx_expr = to_index_expr(*lhs_cur).index();
-            if(idx_expr.id() == ID_typecast)
-              idx_expr = to_typecast_expr(idx_expr).op();
-            const auto idx = numeric_cast<mp_integer>(idx_expr);
-            if(idx.has_value())
-            {
-              suffix = "$" + integer2string(*idx) + "$" + suffix;
-            }
-            else
-            {
-              has_symbolic_index = true;
-              suffix.clear();
-            }
-            lhs_cur = &to_index_expr(*lhs_cur).array();
-          }
-          else
-          {
-            // byte_extract: treat as writing to the root object
-            suffix.clear();
-            lhs_cur = &to_byte_extract_expr(*lhs_cur).op();
-          }
-        }
-        if(lhs_cur->id() == ID_symbol)
-        {
-          const irep_idt &root_id = to_symbol_expr(*lhs_cur).get_identifier();
-
-          if(has_symbolic_index)
-          {
-            // Symbolic index write: conservatively set all matching
-            // element flags to true
-            const std::string prefix = id2string(root_id) + suffix;
-            for(const auto &[k, flag] : init_flags)
-            {
-              if(id2string(k).substr(0, prefix.size()) == prefix)
-              {
-                new_code.add(goto_programt::make_assignment(
-                  flag, true_exprt{}, i.source_location()));
-              }
-            }
-          }
-          else
-          {
-            irep_idt key = id2string(root_id) + suffix;
-            auto init_it = init_flags.find(key);
-            if(init_it == init_flags.end() && !suffix.empty())
-              init_it = init_flags.find(root_id);
-            // Skip pointer locals tracked via $deref (handled separately)
-            if(
-              init_it != init_flags.end() &&
-              init_flags.find(id2string(root_id) + "$deref") ==
-                init_flags.end())
+            const auto flag_it = init_flags.find(access.key);
+            const exprt::operandst flags = flag_it != init_flags.end()
+                                             ? exprt::operandst{flag_it->second}
+                                             : flags_within(access.key);
+            for(const auto &flag : flags)
             {
               new_code.add(goto_programt::make_assignment(
-                init_it->second, true_exprt{}, i.source_location()));
-            }
-            // Whole-variable assignment: set all sub-flags
-            if(suffix.empty())
-            {
-              const std::string pfx = id2string(root_id);
-              for(auto &[k, v] : init_flags)
-              {
-                const std::string ks = id2string(k);
-                if(
-                  ks.size() > pfx.size() && ks.substr(0, pfx.size()) == pfx &&
-                  (ks[pfx.size()] == '.' || ks[pfx.size()] == '$'))
-                {
-                  new_code.add(goto_programt::make_assignment(
-                    v, true_exprt{}, i.source_location()));
-                }
-              }
+                flag, written(flag, access.condition), i.source_location()));
             }
           }
         }
@@ -2796,8 +2849,10 @@ void goto_check_ct::goto_check(
         }
       }
 
-      // Track heap allocation: if call returns a pointer, create
-      // a heap init flag and set it to false (uninitialized heap)
+      // Track heap allocation: if call returns a pointer, create a heap
+      // init flag. Only an allocation function returns memory that nothing
+      // has written yet; any other function (getenv, strchr, calloc, ...)
+      // returns a pointer to memory that it may have initialized.
       if(
         enable_uninitialized_check && i.call_lhs().id() == ID_symbol &&
         i.call_lhs().type().id() == ID_pointer)
@@ -2821,7 +2876,9 @@ void goto_check_ct::goto_check(
         }
         auto it2 = init_flags.find(deref_key);
         new_code.add(goto_programt::make_assignment(
-          it2->second, false_exprt{}, i.source_location()));
+          it2->second,
+          make_boolean_expr(!allocates_uninitialized_memory(i.call_function())),
+          i.source_location()));
       }
 
       // the call might invalidate any assertion

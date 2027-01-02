@@ -1,0 +1,18 @@
+CORE
+reads.c
+--function symbolic_index --uninitialized-check
+^EXIT=10$
+^SIGNAL=0$
+^\[symbolic_index\.uninitialized\.\d+\] line 86 reading uninitialized local 'v' in v\[.*i\]: SUCCESS$
+^\[symbolic_index\.uninitialized\.\d+\] line 91 reading uninitialized local 'w' in w\[.*j\]: SUCCESS$
+^\[symbolic_index\.uninitialized\.\d+\] line 93 reading uninitialized local 'w' in w\[.*k\]: FAILURE$
+^\[symbolic_index\.uninitialized\.\d+\] line 101 reading uninitialized local 's' in s\[.*\]\.a: SUCCESS$
+^\[symbolic_index\.uninitialized\.\d+\] line 102 reading uninitialized local 's' in s\[.*\]\.b: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+A read with a non-constant index checks the flag of the element that the
+index selects, and a write with a non-constant index sets only that flag: v[i]
+is initialized where it is read, as i is 0 there, w[j] is initialized but
+w[k] need not be, and a member of a struct element is tracked per element.
