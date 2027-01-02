@@ -1,0 +1,12 @@
+CORE
+main.c
+
+^\*\* 0 of \d+ failed
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+An array operand of the conditional operator decays to a pointer to its first
+element; a null pointer constant as the other operand becomes a null pointer.
