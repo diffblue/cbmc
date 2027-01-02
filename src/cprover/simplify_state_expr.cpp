@@ -668,6 +668,20 @@ exprt simplify_is_cstring_expr(
   const auto &state = src.state();
   const auto &pointer = src.address();
 
+  if(pointer.id() == ID_if)
+  {
+    // is_cstring(ς, c ? p : q) --> c ? is_cstring(ς, p) : is_cstring(ς, q)
+    const auto &if_expr = to_if_expr(pointer);
+    return if_exprt(
+      if_expr.cond(),
+      simplify_is_cstring_expr(
+        state_is_cstring_exprt(state, if_expr.true_case()), address_taken, ns),
+      simplify_is_cstring_expr(
+        state_is_cstring_exprt(state, if_expr.false_case()),
+        address_taken,
+        ns));
+  }
+
   if(state.id() == ID_update_state)
   {
     const auto &update_state_expr = to_update_state_expr(state);
@@ -764,6 +778,20 @@ exprt simplify_cstrlen_expr(
 {
   const auto &state = src.state();
   const auto &pointer = src.address();
+
+  if(pointer.id() == ID_if)
+  {
+    // cstrlen(ς, c ? p : q) --> c ? cstrlen(ς, p) : cstrlen(ς, q)
+    const auto &if_expr = to_if_expr(pointer);
+    auto true_case =
+      state_cstrlen_exprt(state, if_expr.true_case(), src.type());
+    auto false_case =
+      state_cstrlen_exprt(state, if_expr.false_case(), src.type());
+    return if_exprt(
+      if_expr.cond(),
+      simplify_cstrlen_expr(true_case, address_taken, ns),
+      simplify_cstrlen_expr(false_case, address_taken, ns));
+  }
 
   if(state.id() == ID_update_state)
   {
