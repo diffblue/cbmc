@@ -345,6 +345,22 @@ void full_slicert::operator()(
   remove_skip(goto_functions);
 }
 
+bool or_calls_without_body_criteriont::operator()(
+  const irep_idt &function_id,
+  goto_programt::const_targett target) const
+{
+  if(criterion(function_id, target))
+    return true;
+
+  if(!target->is_function_call() || target->call_function().id() != ID_symbol)
+    return false;
+
+  const auto f_it = goto_functions.function_map.find(
+    to_symbol_expr(target->call_function()).identifier());
+  return f_it == goto_functions.function_map.end() ||
+         !f_it->second.body_available();
+}
+
 void full_slicer(
   goto_functionst &goto_functions,
   const namespacet &ns,
@@ -360,14 +376,16 @@ void full_slicer(
   message_handlert &message_handler)
 {
   assert_criteriont a;
-  full_slicert()(goto_functions, ns, a, message_handler);
+  or_calls_without_body_criteriont c{a, goto_functions};
+  full_slicert()(goto_functions, ns, c, message_handler);
 }
 
 void full_slicer(goto_modelt &goto_model, message_handlert &message_handler)
 {
   assert_criteriont a;
+  or_calls_without_body_criteriont c{a, goto_model.goto_functions};
   const namespacet ns(goto_model.symbol_table);
-  full_slicert()(goto_model.goto_functions, ns, a, message_handler);
+  full_slicert()(goto_model.goto_functions, ns, c, message_handler);
 }
 
 void property_slicer(
@@ -377,7 +395,8 @@ void property_slicer(
   message_handlert &message_handler)
 {
   properties_criteriont p(properties);
-  full_slicert()(goto_functions, ns, p, message_handler);
+  or_calls_without_body_criteriont c{p, goto_functions};
+  full_slicert()(goto_functions, ns, c, message_handler);
 }
 
 void property_slicer(

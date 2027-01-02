@@ -19,7 +19,6 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/exception_utils.h>
 
 #include <goto-programs/cfg.h>
-#include <goto-programs/remove_calls_no_body.h>
 #include <goto-programs/remove_skip.h>
 #include <goto-programs/remove_unreachable.h>
 
@@ -31,13 +30,12 @@ void reachability_slicert::operator()(
   goto_functionst &goto_functions,
   const slicing_criteriont &criterion,
   bool include_forward_reachability,
-  message_handlert &message_handler)
+  message_handlert &)
 {
-  // Replace function calls without body by non-deterministic return values to
-  // ensure the CFG does not consider instructions after such a call to be
-  // unreachable.
-  remove_calls_no_bodyt remove_calls_no_body;
-  remove_calls_no_body(goto_functions, message_handler);
+  // Calls of functions without a body are not removed: symbolic execution
+  // adds an assertion at each of them. The CFG has an edge from such a call to
+  // the call's successor, which the walks below follow. The CFG requires
+  // unique location numbers.
   goto_functions.update();
 
   cfg(goto_functions);
@@ -184,8 +182,13 @@ void reachability_slicert::backward_inwards_walk_from(
       }
       else if(pred_node.PC->is_function_call())
       {
-        // Skip -- the callsite relevant to this function was already queued
-        // when we processed the return site.
+        // An edge from a call to the call's own successor stands for a call of
+        // a function without a body: walk back to the call. Any other edge
+        // from a call leads to the head of the callee; skip it, as the
+        // callsite relevant to this function was already queued when we
+        // processed the return site.
+        if(is_same_target(std::next(pred_node.PC), node.PC))
+          stack.push_back(edge.first);
       }
       else
       {
@@ -388,7 +391,8 @@ void reachability_slicert::slice(goto_functionst &goto_functions)
 }
 
 /// Perform reachability slicing on goto_model, with respect to the
-/// criterion given by all properties.
+/// criterion given by all properties and the calls of functions without a
+/// body (symbolic execution adds an assertion at each of them).
 /// \param goto_model: Goto program to slice
 /// \param include_forward_reachability: Determines if only instructions
 ///   from which the criterion is reachable should be kept (false) or also
@@ -401,13 +405,16 @@ void reachability_slicer(
 {
   reachability_slicert s;
   assert_criteriont a;
+  or_calls_without_body_criteriont c{a, goto_model.goto_functions};
   s(goto_model.goto_functions,
-    a,
+    c,
     include_forward_reachability,
     message_handler);
 }
 
-/// Perform reachability slicing on goto_model for selected properties.
+/// Perform reachability slicing on goto_model for selected properties and
+/// the calls of functions without a body (symbolic execution adds an assertion
+/// at each of them, whichever properties are selected).
 /// \param goto_model: Goto program to slice
 /// \param properties: The properties relevant for the slicing (i.e. starting
 ///   point for the search in the cfg)
@@ -423,8 +430,9 @@ void reachability_slicer(
 {
   reachability_slicert s;
   properties_criteriont p(properties);
+  or_calls_without_body_criteriont c{p, goto_model.goto_functions};
   s(goto_model.goto_functions,
-    p,
+    c,
     include_forward_reachability,
     message_handler);
 }
@@ -447,9 +455,6 @@ void function_path_reachability_slicer(
     slicer(
       goto_model.goto_functions, matching_criterion, true, message_handler);
   }
-
-  remove_calls_no_bodyt remove_calls_no_body;
-  remove_calls_no_body(goto_model.goto_functions, message_handler);
 
   goto_model.goto_functions.update();
   goto_model.goto_functions.compute_loop_numbers();

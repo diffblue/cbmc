@@ -1,0 +1,16 @@
+CORE
+aggressive_slice.c
+--aggressive-slice
+^\[main\.no-body\.f\] line 15 no body for callee f: FAILURE$
+^\[h\.assertion\.1\] line 10 holds: SUCCESS$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+no-body\.g
+should_be_sliced_away
+^warning: ignoring
+--
+The aggressive slicer removes the body of g, which is on no path to an
+assertion; the call of g then has no effect. f has no body to begin with, so
+symbolic execution adds the assertion that f has no body.

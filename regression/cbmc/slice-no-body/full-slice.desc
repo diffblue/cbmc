@@ -1,0 +1,16 @@
+CORE
+main.c
+--full-slice
+^\[main\.no-body\.compute\] line 18 no body for callee compute: FAILURE$
+^\[main\.assertion\.1\] line 19 i is 1: FAILURE$
+^\[g\.no-body\.update\] line 12 no body for callee update: FAILURE$
+^\[main\.assertion\.2\] line 22 r is not 0: FAILURE$
+^\[main\.no-body\.notify\] line 23 no body for callee notify: FAILURE$
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+As reachability-slice.desc, with the full slicer: no assertion depends on the
+call of notify.
