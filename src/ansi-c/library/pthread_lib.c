@@ -148,6 +148,11 @@ int pthread_mutex_lock(pthread_mutex_t *mutex)
 #define __CPROVER_PTHREAD_H_INCLUDED
 #endif
 
+#ifndef __CPROVER_ERRNO_H_INCLUDED
+#  include <errno.h>
+#  define __CPROVER_ERRNO_H_INCLUDED
+#endif
+
 #ifndef __CPROVER_mutex_t_defined
 #define __CPROVER_mutex_t_defined
 #if defined __CYGWIN__ || defined __MINGW32__ || defined _WIN32
@@ -175,7 +180,7 @@ int pthread_mutex_trylock(pthread_mutex_t *mutex)
   if(*((__CPROVER_mutex_t *)mutex)==1)
   {
     // failed
-    return_value=1;
+    return_value = EBUSY;
   }
   else
   {
@@ -460,16 +465,34 @@ int pthread_rwlock_init(
 #define __CPROVER_PTHREAD_H_INCLUDED
 #endif
 
+#ifndef __CPROVER_ERRNO_H_INCLUDED
+#  include <errno.h>
+#  define __CPROVER_ERRNO_H_INCLUDED
+#endif
+
+// The state of a read-write lock is its first byte: 0 free, the number of
+// read locks that threads hold (1 to 126), -2 held for writing, -1
+// destroyed. Waits until no thread holds the lock for writing: several
+// threads may hold it for reading at once (POSIX). Fails with EAGAIN where
+// 126 read locks are held (POSIX: the maximum number of read locks is
+// exceeded).
 int pthread_rwlock_rdlock(pthread_rwlock_t *lock)
 {
-  __CPROVER_HIDE:;
+__CPROVER_HIDE:;
+  int return_value;
   __CPROVER_atomic_begin();
-  __CPROVER_assert(*((signed char *)lock)!=-1,
-    "lock not initialised or destroyed");
-  __CPROVER_assume(!*((signed char *)lock));
-  *((signed char *)lock)=1;
+  __CPROVER_assert(
+    *((signed char *)lock) != -1, "lock not initialised or destroyed");
+  __CPROVER_assume(*((signed char *)lock) >= 0);
+  if(*((signed char *)lock) == 126)
+    return_value = EAGAIN;
+  else
+  {
+    ++*((signed char *)lock);
+    return_value = 0;
+  }
   __CPROVER_atomic_end();
-  return 0; // we never fail
+  return return_value;
 }
 
 /* FUNCTION: pthread_rwlock_tryrdlock */
@@ -479,14 +502,29 @@ int pthread_rwlock_rdlock(pthread_rwlock_t *lock)
 #define __CPROVER_PTHREAD_H_INCLUDED
 #endif
 
+#ifndef __CPROVER_ERRNO_H_INCLUDED
+#  include <errno.h>
+#  define __CPROVER_ERRNO_H_INCLUDED
+#endif
+
+// Holds the lock for reading if no thread holds it for writing, else
+// fails with EBUSY (the state: see pthread_rwlock_rdlock).
 int pthread_rwlock_tryrdlock(pthread_rwlock_t *lock)
 {
-  __CPROVER_HIDE:;
+__CPROVER_HIDE:;
+  int return_value;
   __CPROVER_atomic_begin();
-  if((*(signed char *)lock &2)!=0) { __CPROVER_atomic_end(); return 1; }
-  (*(signed char *)lock)|=1;
+  if(*(signed char *)lock < 0)
+    return_value = EBUSY;
+  else if(*(signed char *)lock == 126)
+    return_value = EAGAIN;
+  else
+  {
+    ++*(signed char *)lock;
+    return_value = 0;
+  }
   __CPROVER_atomic_end();
-  return 0;
+  return return_value;
 }
 
 /* FUNCTION: pthread_rwlock_trywrlock */
@@ -496,14 +534,27 @@ int pthread_rwlock_tryrdlock(pthread_rwlock_t *lock)
 #define __CPROVER_PTHREAD_H_INCLUDED
 #endif
 
+#ifndef __CPROVER_ERRNO_H_INCLUDED
+#  include <errno.h>
+#  define __CPROVER_ERRNO_H_INCLUDED
+#endif
+
+// Holds the lock for writing if it is free, else fails with EBUSY (the
+// state: see pthread_rwlock_rdlock).
 int pthread_rwlock_trywrlock(pthread_rwlock_t *lock)
 {
-  __CPROVER_HIDE:;
+__CPROVER_HIDE:;
+  int return_value;
   __CPROVER_atomic_begin();
-  if(*(signed char *)lock) { __CPROVER_atomic_end(); return 1; }
-  (*(signed char *)lock)=2;
+  if(*(signed char *)lock)
+    return_value = EBUSY;
+  else
+  {
+    *(signed char *)lock = -2;
+    return_value = 0;
+  }
   __CPROVER_atomic_end();
-  return 0;
+  return return_value;
 }
 
 /* FUNCTION: pthread_rwlock_unlock */
@@ -513,13 +564,20 @@ int pthread_rwlock_trywrlock(pthread_rwlock_t *lock)
 #define __CPROVER_PTHREAD_H_INCLUDED
 #endif
 
+// Releases the lock held for writing, or one of the read locks held (the
+// state: see pthread_rwlock_rdlock).
 int pthread_rwlock_unlock(pthread_rwlock_t *lock)
 {
-  __CPROVER_HIDE:;
-  __CPROVER_assert(*((signed char *)lock)==1,
+__CPROVER_HIDE:;
+  __CPROVER_atomic_begin();
+  __CPROVER_assert(
+    *((signed char *)lock) == -2 || *((signed char *)lock) > 0,
     "must hold lock upon unlock");
-  // TODO: unlocks all held locks at once
-  *((signed char *)lock)=0;
+  if(*((signed char *)lock) == -2)
+    *((signed char *)lock) = 0;
+  else if(*((signed char *)lock) > 0)
+    --*((signed char *)lock);
+  __CPROVER_atomic_end();
   return 0; // we never fail
 }
 
@@ -530,14 +588,16 @@ int pthread_rwlock_unlock(pthread_rwlock_t *lock)
 #define __CPROVER_PTHREAD_H_INCLUDED
 #endif
 
+// Waits until the lock is free, and holds it for writing (the state: see
+// pthread_rwlock_rdlock).
 int pthread_rwlock_wrlock(pthread_rwlock_t *lock)
 {
-  __CPROVER_HIDE:;
+__CPROVER_HIDE:;
   __CPROVER_atomic_begin();
-  __CPROVER_assert(*((signed char *)lock)!=-1,
-    "lock not initialised or destroyed");
+  __CPROVER_assert(
+    *((signed char *)lock) != -1, "lock not initialised or destroyed");
   __CPROVER_assume(!*((signed char *)lock));
-  *((signed char *)lock)=2;
+  *((signed char *)lock) = -2;
   __CPROVER_atomic_end();
   return 0; // we never fail
 }
