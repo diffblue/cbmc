@@ -1,0 +1,9 @@
+// Preprocessed C++ input, so that no preprocessor is needed. nullptr,
+// constexpr and static_assert are keywords in C++11 and later.
+int main()
+{
+  int *p = nullptr;
+  constexpr int k = 1;
+  static_assert(k == 1, "constexpr");
+  return p != nullptr || k != 1;
+}

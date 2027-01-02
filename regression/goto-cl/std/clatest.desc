@@ -1,0 +1,12 @@
+CORE
+c23.i
+/std:clatest --verbosity 2 /c /Foclatest.obj
+^EXIT=0$
+^SIGNAL=0$
+--
+^unknown language standard
+^PARSING ERROR$
+^CONVERSION ERROR$
+--
+/std:clatest selects C23 (it used to be unknown, which left C11), in which
+typeof and thread_local are keywords.

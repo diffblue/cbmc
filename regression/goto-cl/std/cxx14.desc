@@ -1,0 +1,11 @@
+CORE
+main.ii
+/std:c++14 --verbosity 2 /c /Focxx14.obj
+^EXIT=0$
+^SIGNAL=0$
+--
+^unknown language standard
+^PARSING ERROR$
+^CONVERSION ERROR$
+--
+/std:c++14 selects C++14, the default of Visual Studio.

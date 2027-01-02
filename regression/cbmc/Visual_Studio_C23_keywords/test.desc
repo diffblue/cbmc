@@ -1,0 +1,13 @@
+CORE
+main.i
+--winx64 --c23
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^PARSING ERROR$
+--
+In C23, Visual Studio mode follows cl 19.51 with /std:clatest: alignas,
+alignof, bool, constexpr, false, nullptr and true are identifiers, and typeof
+and thread_local are keywords.

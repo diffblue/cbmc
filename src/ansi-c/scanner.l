@@ -162,6 +162,16 @@ int conditional_keyword(bool condition, int token)
     return make_identifier();    
 }
 
+/// True if we are parsing C23, except in Visual Studio mode. C23 made
+/// alignas, alignof, bool, constexpr, false, nullptr and true keywords, but
+/// Visual Studio (cl 19.51 with /std:clatest) still treats them as
+/// identifiers in C.
+static bool c23_keyword_outside_visual_studio()
+{
+  return PARSER.c23 &&
+         PARSER.mode != configt::ansi_ct::flavourt::VISUAL_STUDIO;
+}
+
 int MSC_cpp_keyword(int token)
 {
   if(PARSER.cpp98 && PARSER.mode==configt::ansi_ct::flavourt::VISUAL_STUDIO)
@@ -780,11 +790,20 @@ enable_or_disable ("enable"|"disable")
 /* C++ Keywords and Operators */
 %}
 
-"alignas"           { return conditional_keyword(PARSER.cpp11 || PARSER.c23, TOK_ALIGNAS); }
-"alignof"           { return conditional_keyword(PARSER.cpp11 || PARSER.c23, TOK_ALIGNOF); }
+"alignas"           { return conditional_keyword(
+                        PARSER.cpp11 || c23_keyword_outside_visual_studio(),
+                        TOK_ALIGNAS);
+                    }
+"alignof"           { return conditional_keyword(
+                        PARSER.cpp11 || c23_keyword_outside_visual_studio(),
+                        TOK_ALIGNOF);
+                    }
 "and"               { return conditional_keyword(PARSER.cpp98, TOK_ANDAND); }
 "and_eq"            { return conditional_keyword(PARSER.cpp98, TOK_ANDASSIGN); }
-"bool"              { return conditional_keyword(PARSER.cpp98 || PARSER.c23, TOK_BOOL); }
+"bool"              { return conditional_keyword(
+                        PARSER.cpp98 || c23_keyword_outside_visual_studio(),
+                        TOK_BOOL);
+                    }
 "catch"             { return conditional_keyword(PARSER.cpp98, TOK_CATCH); }
 "char16_t"          { // C++11, but Visual Studio uses typedefs
                       return conditional_keyword(
@@ -800,11 +819,17 @@ enable_or_disable ("enable"|"disable")
                     }
 "class"             { return conditional_keyword(PARSER.cpp98, TOK_CLASS); }
 "compl"             { return conditional_keyword(PARSER.cpp98, '~'); }
-"constexpr"         { return conditional_keyword(PARSER.cpp11 || PARSER.c23, TOK_CONSTEXPR); }
+"constexpr"         { return conditional_keyword(
+                        PARSER.cpp11 || c23_keyword_outside_visual_studio(),
+                        TOK_CONSTEXPR);
+                    }
 "delete"            { return conditional_keyword(PARSER.cpp98, TOK_DELETE); }
 "decltype"          { return conditional_keyword(PARSER.cpp11, TOK_DECLTYPE); } // C++11
 "explicit"          { return conditional_keyword(PARSER.cpp98, TOK_EXPLICIT); }
-"false"             { return conditional_keyword(PARSER.cpp98 || PARSER.c23, TOK_FALSE); }
+"false"             { return conditional_keyword(
+                        PARSER.cpp98 || c23_keyword_outside_visual_studio(),
+                        TOK_FALSE);
+                    }
 "friend"            { return conditional_keyword(PARSER.cpp98, TOK_FRIEND); }
 "mutable"           { return conditional_keyword(PARSER.cpp98, TOK_MUTABLE); }
 "namespace"         { return conditional_keyword(PARSER.cpp98, TOK_NAMESPACE); }
@@ -814,7 +839,10 @@ enable_or_disable ("enable"|"disable")
 "noreturn"          { return conditional_keyword(PARSER.cpp11, TOK_NORETURN); } // C++11
 "not"               { return conditional_keyword(PARSER.cpp98, '!'); }
 "not_eq"            { return conditional_keyword(PARSER.cpp98, TOK_NE); }
-"nullptr"           { return conditional_keyword(PARSER.cpp11 || PARSER.c23, TOK_NULLPTR); }
+"nullptr"           { return conditional_keyword(
+                        PARSER.cpp11 || c23_keyword_outside_visual_studio(),
+                        TOK_NULLPTR);
+                    }
 "operator"          { return conditional_keyword(PARSER.cpp98, TOK_OPERATOR); }
 "or"                { return conditional_keyword(PARSER.cpp98, TOK_OROR); }
 "or_eq"             { return conditional_keyword(PARSER.cpp98, TOK_ORASSIGN); }
@@ -833,7 +861,10 @@ enable_or_disable ("enable"|"disable")
 "this"              { return conditional_keyword(PARSER.cpp98, TOK_THIS); }
 "thread_local"      { return conditional_keyword(PARSER.cpp11 || PARSER.c23, TOK_THREAD_LOCAL); }
 "throw"             { return conditional_keyword(PARSER.cpp98, TOK_THROW); }
-"true"              { return conditional_keyword(PARSER.cpp98 || PARSER.c23, TOK_TRUE); }
+"true"              { return conditional_keyword(
+                        PARSER.cpp98 || c23_keyword_outside_visual_studio(),
+                        TOK_TRUE);
+                    }
 "typeid"            { return conditional_keyword(PARSER.cpp98, TOK_TYPEID); }
 "typename"          { return conditional_keyword(PARSER.cpp98, TOK_TYPENAME); }
 "using"             { return conditional_keyword(PARSER.cpp98, TOK_USING); }

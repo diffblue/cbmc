@@ -1,0 +1,11 @@
+CORE
+c11.i
+/std:c17 --verbosity 2 /c /Foc17.obj
+^EXIT=0$
+^SIGNAL=0$
+--
+^unknown language standard
+^PARSING ERROR$
+^CONVERSION ERROR$
+--
+/std:c17 selects C17 (it used to be unknown).
