@@ -48,6 +48,11 @@ public:
     const sourcet &source);
 
   /// \copydoc symex_targett::shared_write()
+  /// Until the first thread is spawned (see spawn()), the step is not
+  /// added at once but kept aside: shared writes only matter for the memory
+  /// model, which is used only if there are threads (see has_threads()),
+  /// and before the first spawn symbolic execution records one for every
+  /// write to an object that is not thread-local, heap objects included.
   virtual void shared_write(
     const exprt &guard,
     const ssa_exprt &ssa_object,
@@ -266,6 +271,18 @@ public:
   void clear()
   {
     SSA_steps.clear();
+    deferred_shared_writes.clear();
+    spawned = false;
+  }
+
+  /// Mark the shared writes kept aside before the first spawn that come
+  /// after the first \p position steps as ignored (simple_slice, which
+  /// ignores the steps after the last assertion), or none of them for
+  /// \p position std::numeric_limits<std::size_t>::max() (revert_slice).
+  void ignore_deferred_shared_writes_from(std::size_t position)
+  {
+    for(auto &write : deferred_shared_writes)
+      write.ignore = write.position >= position;
   }
 
   bool has_threads() const
@@ -288,6 +305,38 @@ protected:
   // for enforcing sharing in the expressions stored
   merge_irept merge_irep;
   void merge_ireps(SSA_stept &SSA_step);
+
+  /// A shared write recorded before the first thread was spawned
+  struct deferred_shared_writet
+  {
+    /// the number of steps before it
+    std::size_t position;
+    exprt guard;
+    ssa_exprt ssa_object;
+    unsigned atomic_section_id;
+    sourcet source;
+    /// as SSA_stept::ignore (simple_slice)
+    bool ignore = false;
+  };
+  /// The shared writes recorded before the first spawn, in their order;
+  /// put into SSA_steps by add_deferred_shared_writes() when a thread is
+  /// spawned. Without a spawn they stay here, as convert_guards() converts
+  /// their guards, but never become steps.
+  std::vector<deferred_shared_writet> deferred_shared_writes;
+  /// Whether a thread was spawned (and shared writes are added at once).
+  bool spawned = false;
+  /// Insert the deferred shared writes into SSA_steps where they would have
+  /// been had they been added when they were recorded.
+  void add_deferred_shared_writes();
+  /// Insert a SHARED_WRITE step with the given \p source, \p guard,
+  /// \p ssa_object and \p atomic_section_id before \p before (which may be
+  /// `SSA_steps.end()`), for shared_write() and add_deferred_shared_writes().
+  void add_shared_write_step(
+    SSA_stepst::iterator before,
+    const sourcet &source,
+    exprt guard,
+    ssa_exprt ssa_object,
+    unsigned atomic_section_id);
 
   // for unique I/O identifiers
   std::size_t io_count = 0;

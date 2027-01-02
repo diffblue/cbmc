@@ -15,6 +15,9 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <util/find_symbols.h>
 #include <util/std_expr.h>
 
+#include <iterator>
+#include <limits>
+
 void symex_slicet::get_symbols(const exprt &expr)
 {
   find_symbols(expr, depends);
@@ -251,6 +254,9 @@ void simple_slice(symex_target_equationt &equation)
 
   if(s_it!=equation.SSA_steps.end())
   {
+    // the shared writes kept aside after it, too
+    equation.ignore_deferred_shared_writes_from(static_cast<std::size_t>(
+      std::distance(equation.SSA_steps.begin(), last_assertion) + 1));
     for(s_it++;
         s_it!=equation.SSA_steps.end();
         s_it++)
@@ -265,4 +271,6 @@ void revert_slice(symex_target_equationt &equation)
   {
     step.ignore = false;
   }
+  equation.ignore_deferred_shared_writes_from(
+    std::numeric_limits<std::size_t>::max());
 }
