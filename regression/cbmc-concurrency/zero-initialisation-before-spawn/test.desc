@@ -1,0 +1,21 @@
+CORE
+main.c
+
+^\[reader\.assertion\.1\] line \d+ assertion s->u\.i == 0 && s->u\.c\[2\] == 0: SUCCESS$
+^\[reader\.assertion\.2\] line \d+ assertion s->arr\[2\] == 0: SUCCESS$
+^\[reader\.assertion\.3\] line \d+ assertion s->arr\[1\] == 2: SUCCESS$
+^\[reader\.assertion\.4\] line \d+ assertion s->a == 0 \|\| s->a == 1: SUCCESS$
+^\[reader\.assertion\.5\] line \d+ assertion s->a == 1: FAILURE$
+^EXIT=10$
+^SIGNAL=0$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+Before a thread is spawned, symbolic execution gives the fields of a
+zero-initialised (calloc) object their values by constant propagation,
+without SSA steps (goto_symext::symex_zero_initialisation). The spawned
+thread must still read the zero values, and the value written before the
+spawn rather than the zero it overwrote: when the thread is spawned, the
+writes of the zero values are added where the object was allocated
+(goto_symext::add_deferred_initialisations).
