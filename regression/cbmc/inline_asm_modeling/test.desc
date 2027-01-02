@@ -1,0 +1,46 @@
+CORE gcc-only
+main.c
+--show-goto-functions
+activate-multi-line-match
+^EXIT=0$
+^SIGNAL=0$
+^ *// \d+ file main\.c line 10 function main\n *CALL __asm_mfence\(\)\n *// \d+ file main\.c line (?!10 )
+^ *// \d+ file main\.c line 11 function main\n *CALL __asm_lfence\(\)\n *// \d+ file main\.c line (?!11 )
+^ *// \d+ file main\.c line 12 function main\n *CALL __asm_sfence\(\)\n *// \d+ file main\.c line (?!12 )
+^ *// \d+ file main\.c line 17 function main\n *FENCE WW RR RW WR\n *// \d+ file main\.c line (?!17 )
+^ *// \d+ file main\.c line 18 function main\n *FENCE WW RR RW WR\n *// \d+ file main\.c line (?!18 )
+^ *// \d+ file main\.c line 19 function main\n *FENCE WW RR RW WR\n *// \d+ file main\.c line (?!19 )
+^ *// \d+ file main\.c line 20 function main\n *FENCE RR RW\n *// \d+ file main\.c line (?!20 )
+^ *// \d+ file main\.c line 21 function main\n *FENCE RR RW\n *// \d+ file main\.c line (?!21 )
+^ *// \d+ file main\.c line 22 function main\n *FENCE WW\n *// \d+ file main\.c line (?!22 )
+^ *// \d+ file main\.c line 23 function main\n *FENCE WW WR\n *// \d+ file main\.c line (?!23 )
+^ *// \d+ file main\.c line 24 function main\n *FENCE\n *// \d+ file main\.c line (?!24 )
+^ *// \d+ file main\.c line 28 function main\n *FENCE WW RR RW WR\n *// \d+ file main\.c line (?!28 )
+^ *// \d+ file main\.c line 29 function main\n *FENCE WW RR RW WR\n *// \d+ file main\.c line (?!29 )
+^ *// \d+ file main\.c line 30 function main\n *FENCE WW RR RW\n *// \d+ file main\.c line (?!30 )
+^ *// \d+ file main\.c line 31 function main\n *FENCE WW\n *// \d+ file main\.c line (?!31 )
+^ *// \d+ file main\.c line 32 function main\n *FENCE\n *// \d+ file main\.c line (?!32 )
+^ *// \d+ file main\.c line 40 function main\n *CALL __asm_fstcw\(cast\(address_of\(main::1::cw\), empty\*\)\)\n *// \d+ file main\.c line (?!40 )
+^ *// \d+ file main\.c line 41 function main\n *CALL __asm_fldcw\(cast\(address_of\(main::1::cw\), empty\*\)\)\n *// \d+ file main\.c line (?!41 )
+^__asm_lfence /\* __asm_lfence \*/\n *// [^\n]*\n *FENCE RR RW\n *// [^\n]*\n *END_FUNCTION$
+^__asm_mfence /\* __asm_mfence \*/\n *// [^\n]*\n *FENCE WW RR RW WR\n *// [^\n]*\n *END_FUNCTION$
+^__asm_sfence /\* __asm_sfence \*/\n *// [^\n]*\n *FENCE WW\n *// [^\n]*\n *END_FUNCTION$
+--
+^warning: ignoring
+inline assembly statement at
+ATOMIC_BEGIN
+file main\.c line 35 function main
+file main\.c line 36 function main
+file main\.c line 37 function main
+--
+Pins the documented translation of each recognized inline-assembly statement
+by the remove_asm pass (see doc/cprover-manual/modeling-inline-asm.md): each
+pattern requires the statement on the given line to be translated into
+exactly the given instruction. x86 mfence/lfence/sfence -> __asm_* fence
+helper calls, which are full, RR RW, and WW fences, respectively; ARM
+dmb/dsb and Power sync/hwsync -> full fence (WW RR RW WR); ARM dmb/dsb with
+an ld option -> RR RW, dmb with an st option -> WW, dsb with an st option ->
+WW WR; Power lwsync -> fence without WR; Power eieio -> WW; ARM isb / Power
+isync -> empty fence; nop/pause/yield -> nothing; fstcw/fldcw ->
+__CPROVER_rounding_mode helpers called with the address of the operand. See
+GitHub issue diffblue/cbmc#6374.
