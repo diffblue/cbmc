@@ -285,7 +285,12 @@ void ansi_c_internal_additions(std::string &code, bool support_float16_type)
       config.ansi_c.arch == "arm64" &&
       config.ansi_c.os != configt::ansi_ct::ost::OS_MACOS)
     {
-      code += "typedef struct __va_list {";
+      // AAPCS64 defines va_list as struct __va_list with these members. GCC
+      // and Clang implement it as a built-in type whose tag is not declared
+      // in the translation unit, so that programs can define a struct with
+      // that tag themselves (Linux's vmlinux.h, generated from the kernel's
+      // BTF, does). Use a tag reserved for CBMC instead.
+      code += "typedef struct " CPROVER_PREFIX "va_list {";
       code += "void *__stack;";
       code += "void *__gr_top;";
       code += "void *__vr_top;";
