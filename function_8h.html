@@ -102,6 +102,7 @@ $(function(){initNavTree('function_8h.html','',''); });
 <p>Function Entering and Exiting.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &lt;<a class="el" href="irep_8h_source.html">util/irep.h</a>&gt;</code><br />
+<code>#include &lt;set&gt;</code><br />
 </div><div class="textblock"><div id="dynsection-0" onclick="return dynsection.toggleVisibility(this)" class="dynheader closed" style="cursor:pointer;"><span class="dynarrow"><span class="arrowhead closed"></span></span>Include dependency graph for function.h:</div>
 <div id="dynsection-0-summary" class="dynsummary" style="display:block;">
 </div>
@@ -120,16 +121,20 @@ $(function(){initNavTree('function_8h.html','',''); });
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a381dedc77ad3b42eb51dfffb6dd0bd12" id="r_a381dedc77ad3b42eb51dfffb6dd0bd12"><td class="memItemLeft" align="right" valign="top">class <a class="el" href="classcode__function__callt.html">code_function_callt</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a381dedc77ad3b42eb51dfffb6dd0bd12">function_to_call</a> (<a class="el" href="classsymbol__table__baset.html">symbol_table_baset</a> &amp;, const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;id, const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;argument)</td></tr>
-<tr class="memitem:ae02917a575d07500c1c1d111acfe1432" id="r_ae02917a575d07500c1c1d111acfe1432"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae02917a575d07500c1c1d111acfe1432">function_enter</a> (<a class="el" href="classgoto__modelt.html">goto_modelt</a> &amp;, const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;id)</td></tr>
-<tr class="memitem:aa78fae481c9c95f1a425b995d3cf8d69" id="r_aa78fae481c9c95f1a425b995d3cf8d69"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa78fae481c9c95f1a425b995d3cf8d69">function_exit</a> (<a class="el" href="classgoto__modelt.html">goto_modelt</a> &amp;, const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;id)</td></tr>
+<tr class="memitem:a5d07671ffd6ee7db1210efa8fbb270e5" id="r_a5d07671ffd6ee7db1210efa8fbb270e5"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5d07671ffd6ee7db1210efa8fbb270e5">skip_instrumentation</a> (const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;name, const <a class="el" href="classgoto__functiont.html">goto_functiont</a> &amp;goto_function, const std::set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt; &amp;hooks)</td></tr>
+<tr class="memdesc:a5d07671ffd6ee7db1210efa8fbb270e5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decide whether function_enter, function_exit and branch leave a function alone: a <span class="tt">__CPROVER_</span> function, a function without a body, which has no entry point, exit point or branch point to instrument, or one of the functions that these passes insert calls of (the hooks), which would otherwise call themselves or each other without bound.  <br /></td></tr>
+<tr class="memitem:a7739cc51350ff5f4b7532e3999c18ee8" id="r_a7739cc51350ff5f4b7532e3999c18ee8"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7739cc51350ff5f4b7532e3999c18ee8">function_enter</a> (<a class="el" href="classgoto__modelt.html">goto_modelt</a> &amp;goto_model, const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;id, const std::set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt; &amp;hooks)</td></tr>
+<tr class="memdesc:a7739cc51350ff5f4b7532e3999c18ee8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Insert a call of <code class="param">id</code> at the start of each function with a body, other than the functions in <code class="param">hooks</code> and the <span class="tt">__CPROVER_</span> functions, see skip_instrumentation.  <br /></td></tr>
+<tr class="memitem:ad1f46a6bb4cc75e0d3ea2a487055c908" id="r_ad1f46a6bb4cc75e0d3ea2a487055c908"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad1f46a6bb4cc75e0d3ea2a487055c908">function_exit</a> (<a class="el" href="classgoto__modelt.html">goto_modelt</a> &amp;goto_model, const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;id, const std::set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt; &amp;hooks)</td></tr>
+<tr class="memdesc:ad1f46a6bb4cc75e0d3ea2a487055c908"><td class="mdescLeft">&#160;</td><td class="mdescRight">Insert a call of <code class="param">id</code> at the end of each function with a body, other than the functions in <code class="param">hooks</code> and the <span class="tt">__CPROVER_</span> functions, see skip_instrumentation.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Function Entering and Exiting. </p>
 
 <p class="definition">Definition in file <a class="el" href="function_8h_source.html">function.h</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="ae02917a575d07500c1c1d111acfe1432" name="ae02917a575d07500c1c1d111acfe1432"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae02917a575d07500c1c1d111acfe1432">&#9670;&#160;</a></span>function_enter()</h2>
+<a id="a7739cc51350ff5f4b7532e3999c18ee8" name="a7739cc51350ff5f4b7532e3999c18ee8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7739cc51350ff5f4b7532e3999c18ee8">&#9670;&#160;</a></span>function_enter()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -142,17 +147,32 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>id</em></span>&#160;)</td>
+          <td class="paramtype">const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>hooks</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="function_8cpp_source.html#l00077">77</a> of file <a class="el" href="function_8cpp_source.html">function.cpp</a>.</p>
+<p>Insert a call of <code class="param">id</code> at the start of each function with a body, other than the functions in <code class="param">hooks</code> and the <span class="tt">__CPROVER_</span> functions, see skip_instrumentation. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">goto_model</td><td>goto model to instrument </td></tr>
+    <tr><td class="paramname">id</td><td>function to call; it is passed the name of the function that is entered </td></tr>
+    <tr><td class="paramname">hooks</td><td>functions not to instrument: <code class="param">id</code> and the functions that other instrumentation passes insert calls of </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definition at line <a class="el" href="function_8cpp_source.html#l00096">96</a> of file <a class="el" href="function_8cpp_source.html">function.cpp</a>.</p>
 
 </div>
 </div>
-<a id="aa78fae481c9c95f1a425b995d3cf8d69" name="aa78fae481c9c95f1a425b995d3cf8d69"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa78fae481c9c95f1a425b995d3cf8d69">&#9670;&#160;</a></span>function_exit()</h2>
+<a id="ad1f46a6bb4cc75e0d3ea2a487055c908" name="ad1f46a6bb4cc75e0d3ea2a487055c908"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad1f46a6bb4cc75e0d3ea2a487055c908">&#9670;&#160;</a></span>function_exit()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -165,12 +185,27 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>id</em></span>&#160;)</td>
+          <td class="paramtype">const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>hooks</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="function_8cpp_source.html#l00102">102</a> of file <a class="el" href="function_8cpp_source.html">function.cpp</a>.</p>
+<p>Insert a call of <code class="param">id</code> at the end of each function with a body, other than the functions in <code class="param">hooks</code> and the <span class="tt">__CPROVER_</span> functions, see skip_instrumentation. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">goto_model</td><td>goto model to instrument </td></tr>
+    <tr><td class="paramname">id</td><td>function to call; it is passed the name of the function that is left </td></tr>
+    <tr><td class="paramname">hooks</td><td>functions not to instrument: <code class="param">id</code> and the functions that other instrumentation passes insert calls of </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definition at line <a class="el" href="function_8cpp_source.html#l00118">118</a> of file <a class="el" href="function_8cpp_source.html">function.cpp</a>.</p>
 
 </div>
 </div>
@@ -199,6 +234,45 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="function_8cpp_source.html#l00022">22</a> of file <a class="el" href="function_8cpp_source.html">function.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a5d07671ffd6ee7db1210efa8fbb270e5" name="a5d07671ffd6ee7db1210efa8fbb270e5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5d07671ffd6ee7db1210efa8fbb270e5">&#9670;&#160;</a></span>skip_instrumentation()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool skip_instrumentation </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>name</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classgoto__functiont.html">goto_functiont</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>goto_function</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>hooks</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Decide whether function_enter, function_exit and branch leave a function alone: a <span class="tt">__CPROVER_</span> function, a function without a body, which has no entry point, exit point or branch point to instrument, or one of the functions that these passes insert calls of (the hooks), which would otherwise call themselves or each other without bound. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">name</td><td>name of the function </td></tr>
+    <tr><td class="paramname">goto_function</td><td>the function </td></tr>
+    <tr><td class="paramname">hooks</td><td>the functions that the passes insert calls of </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true if the function is not to be instrumented </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="function_8cpp_source.html#l00077">77</a> of file <a class="el" href="function_8cpp_source.html">function.cpp</a>.</p>
 
 </div>
 </div>

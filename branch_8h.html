@@ -102,6 +102,7 @@ $(function(){initNavTree('branch_8h.html','',''); });
 <p>Branch Instrumentation.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &lt;<a class="el" href="irep_8h_source.html">util/irep.h</a>&gt;</code><br />
+<code>#include &lt;set&gt;</code><br />
 </div><div class="textblock"><div id="dynsection-0" onclick="return dynsection.toggleVisibility(this)" class="dynheader closed" style="cursor:pointer;"><span class="dynarrow"><span class="arrowhead closed"></span></span>Include dependency graph for branch.h:</div>
 <div id="dynsection-0-summary" class="dynsummary" style="display:block;">
 </div>
@@ -119,15 +120,16 @@ $(function(){initNavTree('branch_8h.html','',''); });
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:ab243a243bf2ac7b70900024e528c2a63" id="r_ab243a243bf2ac7b70900024e528c2a63"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab243a243bf2ac7b70900024e528c2a63">branch</a> (<a class="el" href="classgoto__modelt.html">goto_modelt</a> &amp;, const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;id)</td></tr>
+<tr class="memitem:a2d1891a7ab2699255ca67f9b20d789bf" id="r_a2d1891a7ab2699255ca67f9b20d789bf"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2d1891a7ab2699255ca67f9b20d789bf">branch</a> (<a class="el" href="classgoto__modelt.html">goto_modelt</a> &amp;goto_model, const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;id, const std::set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt; &amp;hooks)</td></tr>
+<tr class="memdesc:a2d1891a7ab2699255ca67f9b20d789bf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Instrument each conditional jump in each function, other than the functions in <code class="param">hooks</code> and the <span class="tt">__CPROVER_</span> functions, see skip_instrumentation, to call <code class="param">id</code> with the argument "taken" or "not-taken" on the respective outcome.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Branch Instrumentation. </p>
 
 <p class="definition">Definition in file <a class="el" href="branch_8h_source.html">branch.h</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="ab243a243bf2ac7b70900024e528c2a63" name="ab243a243bf2ac7b70900024e528c2a63"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab243a243bf2ac7b70900024e528c2a63">&#9670;&#160;</a></span>branch()</h2>
+<a id="a2d1891a7ab2699255ca67f9b20d789bf" name="a2d1891a7ab2699255ca67f9b20d789bf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2d1891a7ab2699255ca67f9b20d789bf">&#9670;&#160;</a></span>branch()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -140,12 +142,27 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>id</em></span>&#160;)</td>
+          <td class="paramtype">const <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::set&lt; <a class="el" href="verification__result_8h.html#a1ad4faefa9ca542d481e74be9cc01c2c">irep_idt</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>hooks</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="branch_8cpp_source.html#l00021">21</a> of file <a class="el" href="branch_8cpp_source.html">branch.cpp</a>.</p>
+<p>Instrument each conditional jump in each function, other than the functions in <code class="param">hooks</code> and the <span class="tt">__CPROVER_</span> functions, see skip_instrumentation, to call <code class="param">id</code> with the argument "taken" or "not-taken" on the respective outcome. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">goto_model</td><td>goto model to instrument </td></tr>
+    <tr><td class="paramname">id</td><td>function to call </td></tr>
+    <tr><td class="paramname">hooks</td><td>functions not to instrument: <code class="param">id</code> and the functions that other instrumentation passes insert calls of </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definition at line <a class="el" href="branch_8cpp_source.html#l00020">20</a> of file <a class="el" href="branch_8cpp_source.html">branch.cpp</a>.</p>
 
 </div>
 </div>

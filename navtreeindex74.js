@@ -1,5 +1,7 @@
 var NAVTREEINDEX74 =
 {
+"contracts-frees.html#autotoc_md87":[1,0,4,0,2],
+"contracts-frees.html#autotoc_md88":[1,0,4,0,3],
 "contracts-function-pointer-predicates.html":[1,0,8],
 "contracts-function-pointer-predicates.html#autotoc_md89":[1,0,8,0],
 "contracts-function-pointer-predicates.html#autotoc_md90":[1,0,8,0,0],
@@ -247,7 +249,5 @@ var NAVTREEINDEX74 =
 "convert__int__literal_8h.html#aaf5851fa2d15c84c59f73f8f7e5ef799":[6,0,2,28,0,5,3],
 "convert__int__literal_8h.html#ab7b03b833c4e00440835b74a81d67780":[6,0,2,28,0,5,2],
 "convert__int__literal_8h.html#ad2acac4f7d29902e4d4421e8946fdf88":[6,0,2,28,0,5,5],
-"convert__int__literal_8h_source.html":[6,0,2,28,0,5],
-"convert__integer__literal_8cpp.html":[6,0,2,1,3,4],
-"convert__integer__literal_8cpp.html#a056c32bc372ef9079d6fb07eed52e0ac":[6,0,2,1,3,4,0]
+"convert__int__literal_8h_source.html":[6,0,2,28,0,5]
 };

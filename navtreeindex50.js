@@ -1,5 +1,7 @@
 var NAVTREEINDEX50 =
 {
+"classmini__bdd__nodet.html#aa27ff18fa3de1f6ca95696a82be13015":[5,0,840,1],
+"classmini__bdd__nodet.html#aa8b13f2804f5fc4970a26a2a8f504222":[5,0,840,3],
 "classmini__bdd__nodet.html#acd261907baafcd88d16abed6d7e0eb3b":[5,0,840,2],
 "classmini__bdd__nodet.html#adf65db56bfdb1c3aa32ac0525244ac01":[5,0,840,8],
 "classmini__bdd__nodet.html#ae2a41264a3b2650b788480bb30b5075f":[5,0,840,4],
@@ -247,7 +249,5 @@ var NAVTREEINDEX50 =
 "classnamespace__baset.html#a9a5ad94024723d598ae0b8b67e7a3710":[5,0,872,5],
 "classnamespace__baset.html#abe5c53b1b62505c9659705752d62f4c0":[5,0,872,0],
 "classnamespace__baset.html#ac865821b708ccc6d325c4d79b4a66c13":[5,0,872,4],
-"classnamespace__baset.html#ae3799dedcee82ca3d64174f1d43d3cf2":[5,0,872,3],
-"classnamespacet.html":[5,0,873],
-"classnamespacet.html#a339a3aff16c15e50c3b93500879d44f9":[5,0,873,4]
+"classnamespace__baset.html#ae3799dedcee82ca3d64174f1d43d3cf2":[5,0,872,3]
 };

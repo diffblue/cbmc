@@ -480,7 +480,10 @@ matching regex <em>r</em></p>
 <strong>--branch</strong> <em>f</em></dt>
 <dd>
 <p>instruments a call to <em>f</em> at the beginning, the exit, or a
-branch point, respectively</p>
+branch point, respectively; functions without a body, which include the
+C library functions unless <strong>--add-library</strong> is given, are
+not instrumented, and neither are the functions given to any of these
+options</p>
 </dd>
 <dt><strong>--splice-call</strong> <em>caller</em>,<em>callee</em></dt>
 <dd>

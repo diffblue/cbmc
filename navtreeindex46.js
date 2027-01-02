@@ -1,5 +1,7 @@
 var NAVTREEINDEX46 =
 {
+"classjournalling__symbol__tablet.html#a0ad03a4ea7b1f302e07c17e31f9fb9bd":[5,0,743,14],
+"classjournalling__symbol__tablet.html#a1aaf46d5318505503cd2603a17e47799":[5,0,743,12],
 "classjournalling__symbol__tablet.html#a24925a9255ea17b90fa2d089716fbffe":[5,0,743,7],
 "classjournalling__symbol__tablet.html#a265962c72d831b37950802ebd63d3b3e":[5,0,743,24],
 "classjournalling__symbol__tablet.html#a2d2602a80be2e082b4cc5e762e082e10":[5,0,743,22],
@@ -247,7 +249,5 @@ var NAVTREEINDEX46 =
 "classlanguaget.html#a84775a574fe5e34ba18576f1dfe6082d":[5,0,765,6],
 "classlanguaget.html#a847eca622950c809780855374e1dd5c2":[5,0,765,8],
 "classlanguaget.html#a8d5ac6e2cf32a1cb5d42ab452afe84d0":[5,0,765,3],
-"classlanguaget.html#a982876f4b43cef4bc27f3734dd6142a5":[5,0,765,10],
-"classlanguaget.html#aa15880f00d015c012c82895a6677e2cb":[5,0,765,22],
-"classlanguaget.html#aa4ae493ad0691ec1d685dea4e2f2048d":[5,0,765,17]
+"classlanguaget.html#a982876f4b43cef4bc27f3734dd6142a5":[5,0,765,10]
 };

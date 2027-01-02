@@ -1,5 +1,7 @@
 var NAVTREEINDEX51 =
 {
+"classnamespacet.html":[5,0,873],
+"classnamespacet.html#a339a3aff16c15e50c3b93500879d44f9":[5,0,873,4],
 "classnamespacet.html#a49811693e38a8465273e017c03a27383":[5,0,873,9],
 "classnamespacet.html#a54e287c192852de79bef2d3f9ce70775":[5,0,873,7],
 "classnamespacet.html#a564f54a32d91e10781812a6681e62c39":[5,0,873,5],
@@ -247,7 +249,5 @@ var NAVTREEINDEX51 =
 "classor__exprt.html":[5,0,912],
 "classor__exprt.html#a4936f2140149d9d094f3241510e1fd5e":[5,0,912,1],
 "classor__exprt.html#a9f4e2d7287767ad01ab8b6a118401992":[5,0,912,3],
-"classor__exprt.html#aaf76d7e0a55f561df19b4270960caf95":[5,0,912,2],
-"classor__exprt.html#ab6f14250dd5e9fbb967a23930704480b":[5,0,912,0],
-"classosx__fat__readert.html":[5,0,913]
+"classor__exprt.html#aaf76d7e0a55f561df19b4270960caf95":[5,0,912,2]
 };

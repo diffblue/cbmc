@@ -91,7 +91,7 @@ var searchData=
   ['bounds_5fcheck_5findex_88',['bounds_check_index',['../classgoto__check__ct.html#a69647d45ee0704631e0874bc8679aa36',1,'goto_check_ct']]],
   ['box_5for_5funbox_5ftype_5fif_5fnecessary_89',['box_or_unbox_type_if_necessary',['../lambda__synthesis_8cpp.html#a3f2ff8a472d093cc60d301492889f542',1,'lambda_synthesis.cpp']]],
   ['bracket_5fsubexpression_90',['bracket_subexpression',['../format__expr_8cpp.html#a1c5639fbdd43a5a0a6eddf163effa1e9',1,'format_expr.cpp']]],
-  ['branch_91',['branch',['../branch_8cpp.html#a4ca205819f16185e0468849400ab3d3e',1,'branch(goto_modelt &amp;goto_model, const irep_idt &amp;id):&#160;branch.cpp'],['../branch_8h.html#ab243a243bf2ac7b70900024e528c2a63',1,'branch(goto_modelt &amp;, const irep_idt &amp;id):&#160;branch.cpp']]],
+  ['branch_91',['branch',['../branch_8cpp.html#a2d1891a7ab2699255ca67f9b20d789bf',1,'branch(goto_modelt &amp;goto_model, const irep_idt &amp;id, const std::set&lt; irep_idt &gt; &amp;hooks):&#160;branch.cpp'],['../branch_8h.html#a2d1891a7ab2699255ca67f9b20d789bf',1,'branch(goto_modelt &amp;goto_model, const irep_idt &amp;id, const std::set&lt; irep_idt &gt; &amp;hooks):&#160;branch.cpp']]],
   ['break_5fcontinue_5ftargetst_92',['break_continue_targetst',['../structgoto__convertt_1_1break__continue__targetst.html#ad523d84241b1a458164a806577bb70a5',1,'goto_convertt::break_continue_targetst']]],
   ['break_5fswitch_5ftargetst_93',['break_switch_targetst',['../structgoto__convertt_1_1break__switch__targetst.html#ab5988c5a7bc573e9a99987995fe88fee',1,'goto_convertt::break_switch_targetst']]],
   ['brief_5finstruction_5fstring_94',['brief_instruction_string',['../sese__regions_8cpp.html#a81aede68c708b2db855c2de1f36accc7',1,'sese_regions.cpp']]],

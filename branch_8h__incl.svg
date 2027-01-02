@@ -12,10 +12,10 @@
 <g id="Node000001" class="node">
 <title>Node1</title>
 <g id="a_Node000001"><a xlink:title="Branch Instrumentation.">
-<polygon fill="#999999" stroke="#666666" points="446.12,-386.75 301.88,-386.75 301.88,-340.5 446.12,-340.5 446.12,-386.75"/>
-<text xml:space="preserve" text-anchor="start" x="309.88" y="-373.25" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
-<text xml:space="preserve" text-anchor="start" x="309.88" y="-360.5" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/goto&#45;instrument</text>
-<text xml:space="preserve" text-anchor="middle" x="374" y="-347.75" font-family="Helvetica,sans-Serif" font-size="10.00">/branch.h</text>
+<polygon fill="#999999" stroke="#666666" points="478.12,-386.75 333.88,-386.75 333.88,-340.5 478.12,-340.5 478.12,-386.75"/>
+<text xml:space="preserve" text-anchor="start" x="341.88" y="-373.25" font-family="Helvetica,sans-Serif" font-size="10.00">/home/runner/work/cbmc</text>
+<text xml:space="preserve" text-anchor="start" x="341.88" y="-360.5" font-family="Helvetica,sans-Serif" font-size="10.00">/cbmc/src/goto&#45;instrument</text>
+<text xml:space="preserve" text-anchor="middle" x="406" y="-347.75" font-family="Helvetica,sans-Serif" font-size="10.00">/branch.h</text>
 </a>
 </g>
 </g>
@@ -32,8 +32,26 @@
 <g id="edge1_Node000001_Node000002" class="edge">
 <title>Node1&#45;&gt;Node2</title>
 <g id="a_edge1_Node000001_Node000002"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M374,-340.15C374,-332.48 374,-323.94 374,-316.38"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="377.5,-316.4 374,-306.4 370.5,-316.4 377.5,-316.4"/>
+<path fill="none" stroke="#63b8ff" d="M395.34,-340.15C391.53,-332.11 387.26,-323.11 383.55,-315.27"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="386.72,-313.79 379.28,-306.26 380.4,-316.79 386.72,-313.79"/>
+</a>
+</g>
+</g>
+<!-- Node26 -->
+<g id="Node000026" class="node">
+<title>Node26</title>
+<g id="a_Node000026"><a xlink:title=" ">
+<polygon fill="#e0e0e0" stroke="#999999" points="454.5,-304.5 423.5,-304.5 423.5,-283.75 454.5,-283.75 454.5,-304.5"/>
+<text xml:space="preserve" text-anchor="middle" x="439" y="-291" font-family="Helvetica,sans-Serif" font-size="10.00">set</text>
+</a>
+</g>
+</g>
+<!-- Node1&#45;&gt;Node26 -->
+<g id="edge34_Node000001_Node000026" class="edge">
+<title>Node1&#45;&gt;Node26</title>
+<g id="a_edge34_Node000001_Node000026"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M416.99,-340.15C420.96,-332.02 425.42,-322.9 429.28,-315"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="432.31,-316.77 433.56,-306.25 426.02,-313.7 432.31,-316.77"/>
 </a>
 </g>
 </g>
@@ -68,7 +86,7 @@
 <g id="edge3_Node000002_Node000004" class="edge">
 <title>Node2&#45;&gt;Node4</title>
 <g id="a_edge3_Node000002_Node000004"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M405.52,-288.72C482.13,-276.61 681.11,-236.69 808,-134.25 823.61,-121.65 836.17,-102.41 844.19,-87.93"/>
+<path fill="none" stroke="#63b8ff" d="M405.71,-285.47C438.63,-277.23 491.44,-263.22 536,-247.75 659.74,-204.78 706.07,-216.53 808,-134.25 823.61,-121.65 836.17,-102.41 844.19,-87.93"/>
 <polygon fill="#63b8ff" stroke="#63b8ff" points="847.17,-89.79 848.72,-79.31 840.97,-86.53 847.17,-89.79"/>
 </a>
 </g>
