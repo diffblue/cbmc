@@ -1,0 +1,18 @@
+CORE
+objects.c
+objects-lib.c
+^EXIT=10$
+^SIGNAL=0$
+^\[main.assertion.1\] line \d+ g_pair.a == 7 && g_pair.b == 3: SUCCESS$
+^\[main.assertion.2\] line \d+ g_pair.a == 8: SUCCESS$
+^\[main.assertion.3\] line \d+ g_pair.b == 9: SUCCESS$
+^\[main.assertion.4\] line \d+ g_ptr.Some._0 == 0: SUCCESS$
+^\[main.assertion.5\] line \d+ g_ptr.Some._0 == &x: SUCCESS$
+^\[main.assertion.6\] line \d+ g_pair.a == 7: FAILURE$
+^\*\* 1 of \d+ failed
+--
+^warning: ignoring
+--
+An extern declaration and the definition of an object whose types differ, but
+have the same layout. The declaration's uses read and write the object through
+a pointer of the declared type.

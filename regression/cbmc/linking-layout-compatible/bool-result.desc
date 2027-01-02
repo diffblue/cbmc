@@ -1,0 +1,12 @@
+CORE
+bool-result.c
+bool-result-lib.c
+^EXIT=0$
+^SIGNAL=0$
+^\[main.assertion.1\] line \d+ r == 1: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+--
+The declaration returns _Bool, the definition unsigned char. The return value
+is converted by value (2 becomes true), as it was before layout-compatible
+linking, while aggregate return values are converted by their layout.

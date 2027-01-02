@@ -1,0 +1,13 @@
+CORE broken-smt-backend no-new-smt
+void-result.c
+void-result-lib.c
+^EXIT=10$
+^SIGNAL=0$
+^\[main.assertion.1\] line \d+ r == 0: FAILURE$
+--
+^VERIFICATION SUCCESSFUL$
+--
+The definition returns void, the declaration int: the result is not
+constrained, also not to zero, as before layout-compatible linking. The SMT
+back ends do not support the typecast of the void result that linking
+inserts.

@@ -103,6 +103,8 @@ SRC += analyses/ai/ai.cpp \
        json-symtab-language/json_malformed_input.cpp \
        json/json_parser.cpp \
        json_symbol_table.cpp \
+       linking/casting_replace_symbol.cpp \
+       linking/layout_compatibility.cpp \
        path_strategies.cpp \
        pointer-analysis/value_set.cpp \
        solvers/bdd/miniBDD/miniBDD.cpp \
@@ -208,6 +210,7 @@ SRC += analyses/ai/ai.cpp \
        util/pointer_offset_size.cpp \
        util/prefix_filter.cpp \
        util/range.cpp \
+       util/rename_symbol.cpp \
        util/replace_symbol.cpp \
        util/run.cpp \
        util/sharing_map.cpp \

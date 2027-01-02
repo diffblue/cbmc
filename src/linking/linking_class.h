@@ -29,7 +29,8 @@ public:
   linkingt(
     symbol_table_baset &_main_symbol_table,
     message_handlert &_message_handler)
-    : main_symbol_table(_main_symbol_table),
+    : object_type_updates(_main_symbol_table),
+      main_symbol_table(_main_symbol_table),
       ns(_main_symbol_table),
       message_handler(_message_handler)
   {

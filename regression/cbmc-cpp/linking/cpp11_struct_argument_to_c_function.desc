@@ -1,4 +1,4 @@
-KNOWNBUG
+CORE
 cpp11_struct_argument_to_c_function.cpp
 --cpp11 cpp11_struct_argument_to_c_function-other.c
 ^\[main\.assertion\.1\] line \d+ sum: SUCCESS$
@@ -18,5 +18,5 @@ layout-compatible struct types ([class.mem.general]/27) must be
 reinterpreted as the parameter's type, as integers and unions are.  This is
 how C++ code reaches the C library's vsnprintf on AArch64, whose va_list is
 a struct.
-Fails on develop: symbolic execution stops with 'function call: parameter
-"sum::p" type mismatch' (EXIT=6).
+Symbolic execution stopped with 'function call: parameter "sum::p" type
+mismatch' (EXIT=6).

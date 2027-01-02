@@ -12,6 +12,8 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "pointer_expr.h"
 
+#include <array>
+
 /// Type for C bit fields
 /// These are both 'bitvector_typet' (they have a width)
 /// and 'type_with_subtypet' (they have a subtype)
@@ -403,6 +405,11 @@ public:
     return !c_ensures().empty() || !c_requires().empty() ||
            !c_assigns().empty() || !c_frees().empty();
   }
+
+  /// The identifiers of the named sub-trees that hold the clauses of a
+  /// contract (assigns, frees, ensures and requires). Code that has to treat
+  /// every clause alike should iterate over these rather than list them.
+  static const std::array<irep_idt, 4> &clause_ids();
 
   const exprt::operandst &c_assigns() const
   {

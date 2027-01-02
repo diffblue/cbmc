@@ -22,6 +22,7 @@ Author: Daniel Kroening, kroening@kroening.com
 #include <ansi-c/anonymous_tag.h>
 #include <langapi/language_util.h>
 
+#include "layout_compatibility.h"
 #include "linking_diagnostics.h"
 
 #include <deque>
@@ -349,13 +350,32 @@ void linkingt::duplicate_code_symbol(
         }
         // different non-pointer arguments with implementation - the
         // implementation is always right, even though such code may
-        // be severely broken
-        else if(pointer_offset_bits(t1, ns)==pointer_offset_bits(t2, ns) &&
-                old_symbol.value.is_nil()!=new_symbol.value.is_nil())
+        // be severely broken; finalize_linking converts the arguments and
+        // return values at each call
+        else if(
+          old_symbol.value.is_nil() != new_symbol.value.is_nil() &&
+          layout_compatibility(
+            conflicts.front().first, conflicts.front().second, ns) !=
+            layout_compatibilityt::INCOMPATIBLE)
         {
           if(warn_msg.empty())
-            warn_msg="non-pointer parameter types differ between "
-                     "declaration and definition";
+          {
+            if(
+              layout_compatibility(
+                conflicts.front().first, conflicts.front().second, ns) ==
+              layout_compatibilityt::REINTERPRET)
+            {
+              warn_msg =
+                "non-pointer parameter types differ between "
+                "declaration and definition";
+            }
+            else
+            {
+              warn_msg =
+                "parameter or return types differ between declaration and "
+                "definition, but have the same layout";
+            }
+          }
           replace=new_symbol.value.is_not_nil();
         }
         else
@@ -652,6 +672,42 @@ void linkingt::duplicate_object_symbol(
   {
     bool failed=
       adjust_object_type(old_symbol, new_symbol, set_to_new);
+
+    const auto is_aggregate = [this](const typet &type)
+    {
+      const irep_idt &id = follow_tags_symbols(ns, type).id();
+      return id == ID_struct || id == ID_union;
+    };
+    const auto is_array = [this](const typet &type)
+    { return follow_tags_symbols(ns, type).id() == ID_array; };
+
+    if(
+      failed && old_symbol.is_extern != new_symbol.is_extern &&
+      (is_aggregate(old_symbol.type) || is_aggregate(new_symbol.type)) &&
+      !is_array(old_symbol.type) && !is_array(new_symbol.type) &&
+      layout_compatibility(old_symbol.type, new_symbol.type, ns) !=
+        layout_compatibilityt::INCOMPATIBLE)
+    {
+      // a declaration and a definition that describe the same bytes, one of
+      // them a struct or union; finalize_linking makes the declaration's uses
+      // access the object through a pointer of the declared type
+      linking_diagnosticst diag{message_handler, ns};
+      diag.warning(
+        old_symbol,
+        new_symbol,
+        "variable types differ between declaration and definition, but have "
+        "the same size");
+      failed = false;
+      set_to_new = old_symbol.is_extern;
+    }
+    else if(
+      !failed && !set_to_new && old_symbol.is_extern && !new_symbol.is_extern &&
+      new_symbol.value.is_not_nil() && is_aggregate(old_symbol.type))
+    {
+      // structs or unions with other tags: the definition's type is the
+      // final type, which keeps its initializer well-typed
+      set_to_new = true;
+    }
 
     if(failed)
     {
@@ -1099,7 +1155,7 @@ void linkingt::copy_symbols(
       duplicate_non_type_symbol(old_symbol, new_symbol);
   }
 
-  // Apply type updates to initializers
+  // Apply type updates to initializers, and to the clauses of contracts
   for(auto it = main_symbol_table.begin(); it != main_symbol_table.end(); ++it)
   {
     if(
@@ -1108,6 +1164,8 @@ void linkingt::copy_symbols(
     {
       object_type_updates(it.get_writeable_symbol().value);
     }
+    if(it->second.is_property && it->second.type.id() == ID_code)
+      object_type_updates(it.get_writeable_symbol().type);
   }
 }
 

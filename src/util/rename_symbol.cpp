@@ -8,6 +8,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "rename_symbol.h"
 
+#include "c_types.h"
 #include "expr_iterator.h"
 #include "std_expr.h"
 
@@ -165,36 +166,14 @@ bool rename_symbolt::rename(typet &dest) const
       }
     }
 
-    const exprt &spec_assigns =
-      static_cast<const exprt &>(dest.find(ID_C_spec_assigns));
-    if(spec_assigns.is_not_nil() && have_to_rename(spec_assigns))
+    for(const irep_idt &clause : code_with_contract_typet::clause_ids())
     {
-      rename(static_cast<exprt &>(dest.add(ID_C_spec_assigns)));
-      result = false;
-    }
-
-    const exprt &spec_frees =
-      static_cast<const exprt &>(dest.find(ID_C_spec_frees));
-    if(spec_frees.is_not_nil() && have_to_rename(spec_frees))
-    {
-      rename(static_cast<exprt &>(dest.add(ID_C_spec_frees)));
-      result = false;
-    }
-
-    const exprt &spec_ensures =
-      static_cast<const exprt &>(dest.find(ID_C_spec_ensures));
-    if(spec_ensures.is_not_nil() && have_to_rename(spec_ensures))
-    {
-      rename(static_cast<exprt &>(dest.add(ID_C_spec_ensures)));
-      result = false;
-    }
-
-    const exprt &spec_requires =
-      static_cast<const exprt &>(dest.find(ID_C_spec_requires));
-    if(spec_requires.is_not_nil() && have_to_rename(spec_requires))
-    {
-      rename(static_cast<exprt &>(dest.add(ID_C_spec_requires)));
-      result = false;
+      const exprt &spec = static_cast<const exprt &>(dest.find(clause));
+      if(spec.is_not_nil() && have_to_rename(spec))
+      {
+        rename(static_cast<exprt &>(dest.add(clause)));
+        result = false;
+      }
     }
   }
   else if(dest.id()==ID_c_enum_tag ||
@@ -260,20 +239,12 @@ bool rename_symbolt::have_to_rename(const typet &dest) const
         return true;
     }
 
-    const exprt &spec_assigns =
-      static_cast<const exprt &>(dest.find(ID_C_spec_assigns));
-    if(spec_assigns.is_not_nil() && have_to_rename(spec_assigns))
-      return true;
-
-    const exprt &spec_ensures =
-      static_cast<const exprt &>(dest.find(ID_C_spec_ensures));
-    if(spec_ensures.is_not_nil() && have_to_rename(spec_ensures))
-      return true;
-
-    const exprt &spec_requires =
-      static_cast<const exprt &>(dest.find(ID_C_spec_requires));
-    if(spec_requires.is_not_nil() && have_to_rename(spec_requires))
-      return true;
+    for(const irep_idt &clause : code_with_contract_typet::clause_ids())
+    {
+      const exprt &spec = static_cast<const exprt &>(dest.find(clause));
+      if(spec.is_not_nil() && have_to_rename(spec))
+        return true;
+    }
   }
   else if(dest.id()==ID_c_enum_tag ||
           dest.id()==ID_struct_tag ||

@@ -12,9 +12,13 @@ Author: Michael Tautschnig, Daniel Kroening
 #include "link_goto_model.h"
 #include <linking/linking_class.h>
 
+#include <util/expr_initializer.h>
+#include <util/fresh_symbol.h>
 #include <util/message.h>
 #include <util/rename_symbol.h>
 #include <util/symbol.h>
+
+#include <linking/layout_compatibility.h>
 
 #include "goto_model.h"
 
@@ -161,11 +165,104 @@ std::optional<replace_symbolt::expr_mapt> link_goto_model(
   return linking.object_type_updates.get_expr_map();
 }
 
+/// The callee of the function call at \p call has a type other than the one
+/// that the calling module declared. Convert the arguments to the callee's
+/// parameter types, and its return value to the type of the call's left-hand
+/// side.
+/// \return the last instruction that belongs to the call
+static goto_programt::targett convert_call(
+  symbol_table_baset &symbol_table,
+  const namespacet &ns,
+  const irep_idt &function_id,
+  goto_programt &body,
+  goto_programt::targett call)
+{
+  const code_typet &callee_type = to_code_type(call->call_function().type());
+  const code_typet::parameterst &parameters = callee_type.parameters();
+
+  auto &arguments = call->call_arguments();
+  for(std::size_t i = 0; i < arguments.size() && i < parameters.size(); ++i)
+  {
+    const typet &parameter_type = parameters[i].type();
+    if(
+      arguments[i].type() != parameter_type &&
+      layout_compatibility(arguments[i].type(), parameter_type, ns) !=
+        layout_compatibilityt::INCOMPATIBLE)
+    {
+      arguments[i] = layout_convert(arguments[i], parameter_type, ns);
+    }
+  }
+
+  const typet return_type = callee_type.return_type();
+  if(call->call_lhs().is_nil() || call->call_lhs().type() == return_type)
+    return call;
+
+  const source_locationt source_location = call->source_location();
+  const exprt old_lhs = call->call_lhs();
+
+  if(
+    layout_compatibility(return_type, old_lhs.type(), ns) ==
+    layout_compatibilityt::INCOMPATIBLE)
+  {
+    call->call_lhs() = typecast_exprt{old_lhs, return_type};
+    return call;
+  }
+
+  if(return_type.id() == ID_empty)
+  {
+    // the calling module declared a zero-sized return type
+    call->call_lhs().make_nil();
+    auto zero = zero_initializer(old_lhs.type(), source_location, ns);
+    CHECK_RETURN(zero.has_value());
+    return body.insert_after(
+      call, goto_programt::make_assignment(old_lhs, *zero, source_location));
+  }
+
+  const irep_idt mode = ns.lookup(function_id).mode;
+  const irep_idt callee_name =
+    call->call_function().id() == ID_symbol
+      ? ns.lookup(to_symbol_expr(call->call_function()).identifier()).base_name
+      : irep_idt{"function"};
+  const symbol_exprt tmp = get_fresh_aux_symbol(
+                             return_type,
+                             id2string(function_id),
+                             "return_value_" + id2string(callee_name),
+                             source_location,
+                             mode,
+                             symbol_table)
+                             .symbol_expr();
+
+  // declare the temporary such that jumps to the call also reach the
+  // declaration
+  goto_programt::instructiont decl =
+    goto_programt::make_decl(tmp, source_location);
+  body.insert_before_swap(call, decl);
+  ++call;
+
+  // a scalar return value is converted by its value, as it always was; only
+  // aggregates are converted by their layout
+  const auto is_aggregate = [](const typet &type)
+  {
+    return type.id() == ID_struct || type.id() == ID_union ||
+           type.id() == ID_array || type.id() == ID_struct_tag ||
+           type.id() == ID_union_tag;
+  };
+  const exprt value = is_aggregate(return_type) || is_aggregate(old_lhs.type())
+                        ? layout_convert(tmp, old_lhs.type(), ns)
+                        : typecast_exprt::conditional_cast(tmp, old_lhs.type());
+
+  call->call_lhs() = tmp;
+  const auto assignment = body.insert_after(
+    call, goto_programt::make_assignment(old_lhs, value, source_location));
+  return body.insert_after(
+    assignment, goto_programt::make_dead(tmp, source_location));
+}
+
 void finalize_linking(
   goto_modelt &dest,
   const replace_symbolt::expr_mapt &type_updates)
 {
-  casting_replace_symbolt object_type_updates;
+  casting_replace_symbolt object_type_updates{dest.symbol_table};
   object_type_updates.get_expr_map().insert(
     type_updates.begin(), type_updates.end());
 
@@ -206,33 +303,36 @@ void finalize_linking(
 
   if(!object_type_updates.empty())
   {
+    const namespacet ns{dest_symbol_table};
+
     for(auto &gf_entry : dest_functions.function_map)
     {
-      for(auto &instruction : gf_entry.second.body.instructions)
+      goto_programt &body = gf_entry.second.body;
+      for(auto it = body.instructions.begin(); it != body.instructions.end();
+          ++it)
       {
-        if(instruction.is_function_call())
+        if(it->is_function_call())
         {
-          const bool changed =
-            !object_type_updates.replace(instruction.call_function());
-          if(changed && instruction.call_lhs().is_not_nil())
+          const typet use_type = it->call_function().type();
+          object_type_updates(it->call_function());
+          for(auto &argument : it->call_arguments())
+            object_type_updates(argument);
+          if(it->call_lhs().is_not_nil())
+            object_type_updates(it->call_lhs());
+
+          if(it->call_function().type() != use_type)
           {
-            object_type_updates(instruction.call_lhs());
-            if(
-              instruction.call_lhs().type() !=
-              to_code_type(instruction.call_function().type()).return_type())
-            {
-              instruction.call_lhs() = typecast_exprt{
-                instruction.call_lhs(),
-                to_code_type(instruction.call_function().type()).return_type()};
-            }
+            it = convert_call(dest_symbol_table, ns, gf_entry.first, body, it);
           }
         }
         else
         {
-          instruction.transform([&object_type_updates](exprt expr) {
-            const bool changed = !object_type_updates.replace(expr);
-            return changed ? std::optional<exprt>{expr} : std::nullopt;
-          });
+          it->transform(
+            [&object_type_updates](exprt expr)
+            {
+              const bool changed = !object_type_updates.replace(expr);
+              return changed ? std::optional<exprt>{expr} : std::nullopt;
+            });
         }
       }
     }

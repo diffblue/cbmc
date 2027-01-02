@@ -1,0 +1,21 @@
+CORE
+one-step.c
+one-step-lib.c
+^EXIT=10$
+^SIGNAL=0$
+^\[main.assertion.1\] line \d+ bump called twice: SUCCESS$
+^\[main.assertion.2\] line \d+ opt_arg\(make_some\(\)\) == 6: SUCCESS$
+^\[main.assertion.3\] line \d+ the argument is evaluated once: SUCCESS$
+^\[main.assertion.4\] line \d+ q.a == 9 && q.b == 1: SUCCESS$
+^\[main.assertion.5\] line \d+ make_callback called once: SUCCESS$
+^\[main.assertion.6\] line \d+ c.n == 2: SUCCESS$
+^\[main.assertion.7\] line \d+ q.a == 8: FAILURE$
+^\*\* 1 of \d+ failed
+--
+type mismatch
+^warning: ignoring
+--
+Declarations and definitions whose parameter and return types have the same
+layout, linked while the function bodies are still code: arguments and return
+values are converted at each call, each call is made exactly once, and a call
+whose zero-sized result is used still happens.
