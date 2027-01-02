@@ -1,0 +1,12 @@
+CORE gcc-only
+non-float.c
+
+^EXIT=6$
+^SIGNAL=0$
+^file non-float\.c line 3 function main: non-floating-point argument for __builtin_isfinite$
+^CONVERSION ERROR$
+--
+^warning: ignoring
+--
+GCC rejects a non-floating-point argument of the type-generic
+__builtin_isfinite, which therefore must not be converted.
