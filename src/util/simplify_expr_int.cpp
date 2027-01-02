@@ -1438,6 +1438,132 @@ simplify_exprt::simplify_bitnot(const bitnot_exprt &expr)
   return unchanged(expr);
 }
 
+/// \return True if multiplication distributes over addition for \p type, as
+///   it does for exact and for modular arithmetic. Fixed-point and
+///   floating-point multiplication round each product.
+static bool mult_distributes_over_plus(const typet &type)
+{
+  const irep_idt &id = type.id();
+  return id == ID_unsignedbv || id == ID_signedbv || id == ID_integer ||
+         id == ID_natural || id == ID_rational || id == ID_real;
+}
+
+/// Expand a product that has a sum among its operands, as in
+/// `a * (b + c)` to `a * b + a * c`, if multiplication distributes over
+/// addition for the type of \p expr.
+static std::optional<exprt> distribute_mult_over_plus(const exprt &expr)
+{
+  if(expr.id() != ID_mult || !mult_distributes_over_plus(expr.type()))
+    return {};
+
+  const exprt::operandst &factors = expr.operands();
+  const auto sum = std::find_if(
+    factors.begin(),
+    factors.end(),
+    [&expr](const exprt &factor)
+    { return factor.id() == ID_plus && factor.type() == expr.type(); });
+  if(sum == factors.end())
+    return {};
+
+  exprt::operandst products;
+  products.reserve(sum->operands().size());
+  for(const exprt &summand : sum->operands())
+  {
+    exprt product = expr;
+    product.operands()[std::distance(factors.begin(), sum)] = summand;
+    products.push_back(std::move(product));
+  }
+  return multi_ary_exprt{ID_plus, std::move(products), expr.type()};
+}
+
+/// \return True if \p expr is a binary addition or multiplication that is
+///   commutative, but not associative, for its type. Fixed-point
+///   multiplication and floating-point addition and multiplication round the
+///   exact result, which does not depend on the order of the operands, but
+///   rounding the intermediate result of `(a op b) op c` differs from
+///   rounding that of `a op (b op c)`. \ref sort_and_join therefore leaves
+///   their operands alone.
+static bool is_commutative_but_not_associative(const exprt &expr)
+{
+  if(
+    expr.operands().size() != 2 ||
+    (expr.id() != ID_plus && expr.id() != ID_mult))
+    return false;
+
+  const irep_idt &type_id = expr.type().id();
+  if(type_id != ID_floatbv && (type_id != ID_fixedbv || expr.id() != ID_mult))
+    return false;
+
+  const binary_exprt &binary_expr = to_binary_expr(expr);
+  return binary_expr.op0().type() == expr.type() &&
+         binary_expr.op1().type() == expr.type();
+}
+
+/// Sort the operands of \p expr if its operator is commutative for its type:
+/// those of associative and commutative operators, see \ref sort_and_join,
+/// and those of the binary operators in
+/// \ref is_commutative_but_not_associative.
+static void sort_commutative_operands(exprt &expr)
+{
+  if(is_commutative_but_not_associative(expr))
+    sort_operands(expr.operands());
+  else
+    sort_and_join(expr);
+}
+
+/// Sort the operands of \p expr, and of its operands, where the operator is
+/// commutative for the type, see \ref sort_commutative_operands. This does
+/// not go deeper, as sorting whole expressions would break the sharing of
+/// their subexpressions.
+static exprt sort_operands_for_comparison(exprt expr)
+{
+  for(exprt &op : expr.operands())
+    sort_commutative_operands(op);
+  sort_commutative_operands(expr);
+  return expr;
+}
+
+/// \return True if \p lhs and \p rhs are equal by the commutativity and
+///   associativity of addition, multiplication and the bit-wise operators,
+///   and by the distributivity of multiplication over addition, for the
+///   types for which these laws hold. False if they are not equal or this
+///   cannot tell. It tells in two cases, after sorting the operands of
+///   both sides and of their operands with \ref sort_operands_for_comparison.
+///   - Both sides have the same operator and are then equal, as in
+///     `(a + b) + c == c + (b + a)` or `a * b + c == c + b * a`.
+///   - One side is a sum, and the other one is a product with a sum among
+///     its factors that is equal to the former once expanded into a sum of
+///     products, as in `a * b * (c + d) == d * b * a + a * b * c`.
+///
+///   The simplifier joins the nested operands of associative operators, see
+///   \ref join_operands, before it gets here.
+static bool equal_by_algebraic_laws(const exprt &lhs, const exprt &rhs)
+{
+  const auto is_sortable = [](const irep_idt &id)
+  {
+    return id == ID_plus || id == ID_mult || id == ID_bitand ||
+           id == ID_bitor || id == ID_bitxor;
+  };
+  if(
+    lhs.id() == rhs.id() && is_sortable(lhs.id()) &&
+    sort_operands_for_comparison(lhs) == sort_operands_for_comparison(rhs))
+  {
+    return true;
+  }
+
+  const auto equal_after_distribution =
+    [](const exprt &product, const exprt &sum)
+  {
+    if(sum.id() != ID_plus)
+      return false;
+    const auto expanded = distribute_mult_over_plus(product);
+    return expanded.has_value() && sort_operands_for_comparison(*expanded) ==
+                                     sort_operands_for_comparison(sum);
+  };
+  return equal_after_distribution(lhs, rhs) ||
+         equal_after_distribution(rhs, lhs);
+}
+
 /// simplifies inequalities !=, <=, <, >=, >, and also ==
 simplify_exprt::resultt<>
 simplify_exprt::simplify_inequality(const binary_relation_exprt &expr)
@@ -1451,6 +1577,13 @@ simplify_exprt::simplify_inequality(const binary_relation_exprt &expr)
   // types must match
   if(tmp0.type() != tmp1.type())
     return unchanged(expr);
+
+  if(
+    (expr.id() == ID_equal || expr.id() == ID_notequal) &&
+    equal_by_algebraic_laws(tmp0, tmp1))
+  {
+    return make_boolean_expr(expr.id() == ID_equal);
+  }
 
   // if rhs is ID_if (and lhs is not), swap operands for == and !=
   if((expr.id()==ID_equal || expr.id()==ID_notequal) &&
@@ -1651,6 +1784,35 @@ simplify_exprt::resultt<> simplify_exprt::simplify_inequality_both_constant(
   }
 }
 
+/// \return True if the simplifier may replace an addend of type \p type with
+///   zero, to cancel it on both sides of an equality. eliminate_common_addends
+///   does so for addends that occur on both sides, as in `x + a == y + a` to
+///   `x == y`. simplify_inequality_rhs_is_constant does so for constant
+///   addends, which it subtracts from the constant on the right-hand side, as
+///   in `x + 1 == 3` to `x == 2`. This requires two properties.
+///   - Soundness: adding the addend is injective. It is in the integers,
+///     naturals, rationals and reals, and in signed and unsigned bit-vectors
+///     and fixed-point numbers, whose addition wraps around modulo 2^n.
+///     Floating-point addition rounds, so it is not injective.
+///   - Termination: `== 0` recognises the zero that \ref from_integer builds
+///     for the type, and simplify_plus removes it from sums. Otherwise, the
+///     zeros remain addends and get cancelled or moved again, without end.
+///
+///   Other types fail the second property, or from_integer has no zero for
+///   them: complex numbers, vectors, bv, c_bool, c_bit_field, c_enum,
+///   c_enum_tag and integer ranges. Pointers are not listed either: if both
+///   sides have the same pointer addend, simplify_object yields the same
+///   object for them, and simplify_inequality_no_constant compares their
+///   offsets instead, before it calls eliminate_common_addends. The integer
+///   offsets in sums of pointers are cancelled as integers.
+static bool is_cancellable_addend_type(const typet &type)
+{
+  const irep_idt &id = type.id();
+  return id == ID_unsignedbv || id == ID_signedbv || id == ID_fixedbv ||
+         id == ID_integer || id == ID_natural || id == ID_rational ||
+         id == ID_real;
+}
+
 static bool eliminate_common_addends(exprt &op0, exprt &op1)
 {
   // we can't eliminate zeros
@@ -1684,7 +1846,7 @@ static bool eliminate_common_addends(exprt &op0, exprt &op1)
   }
   else if(op0==op1)
   {
-    if(op0 != 0 && op0.type().id() != ID_complex)
+    if(op0 != 0 && is_cancellable_addend_type(op0.type()))
     {
       // elimination!
       op0=from_integer(0, op0.type());
@@ -1943,7 +2105,9 @@ simplify_exprt::resultt<> simplify_exprt::simplify_inequality_rhs_is_constant(
   {
     // see if there is a constant in the sum
 
-    if(expr.id()==ID_equal || expr.id()==ID_notequal)
+    if(
+      (expr.id() == ID_equal || expr.id() == ID_notequal) &&
+      is_cancellable_addend_type(expr.op0().type()))
     {
       mp_integer constant=0;
       bool op_changed = false;
@@ -1968,11 +2132,17 @@ simplify_exprt::resultt<> simplify_exprt::simplify_inequality_rhs_is_constant(
         // adjust the constant on the RHS
         mp_integer i =
           numeric_cast_v<mp_integer>(to_constant_expr(new_expr.op1()));
-        i-=constant;
-        new_expr.op1() = from_integer(i, new_expr.op1().type());
+        i -= constant;
 
-        new_expr.op0() = simplify_plus(to_plus_expr(new_expr.op0()));
-        return changed(simplify_inequality(new_expr));
+        // In the naturals, x + c == d has no solution if d < c, and
+        // from_integer cannot build d - c.
+        if(i >= 0 || new_expr.op1().type().id() != ID_natural)
+        {
+          new_expr.op1() = from_integer(i, new_expr.op1().type());
+
+          new_expr.op0() = simplify_plus(to_plus_expr(new_expr.op0()));
+          return changed(simplify_inequality(new_expr));
+        }
       }
     }
   }

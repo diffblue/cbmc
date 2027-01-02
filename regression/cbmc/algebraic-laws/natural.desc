@@ -1,0 +1,13 @@
+CORE
+natural.c
+--show-vcc
+^EXIT=0$
+^SIGNAL=0$
+--
+^Invariant check failed
+--
+The simplifier rewrites x + c == d to x == d - c. Over the naturals, it must
+not do so if d < c, as d - c is not a natural number. It used to abort in
+from_integer on x + 3 != 2. The test only shows the verification conditions:
+the SAT back end ignores constants of type natural, and z3 rejects the sort
+Nat that the SMT2 back end declares for them.

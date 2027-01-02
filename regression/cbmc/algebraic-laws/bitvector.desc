@@ -1,0 +1,13 @@
+CORE
+bitvector.c
+--no-signed-overflow-check --verbosity 8
+^Generated 8 VCC\(s\), 0 remaining after simplification$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+--
+Bit-vector arithmetic wraps around, so multiplication and addition form a ring
+modulo 2^n, and the simplifier decides all assertions. Without that, the SAT
+back end needs more than 300 seconds to prove the distributivity assertions
+over 32-bit multipliers.
