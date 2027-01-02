@@ -1,0 +1,6 @@
+name = "bigint-div"
+version = "0.1.0"
+defaultTargets = ["BigIntDiv"]
+
+[[lean_lib]]
+name = "BigIntDiv"
