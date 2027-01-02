@@ -1,8 +1,17 @@
 # CI Performance Analysis
 #
-# Analyses the most recent successful runs of the main build-and-test
-# workflow (pull-request-checks.yaml) and publishes a Markdown summary
-# of the slowest jobs, test suites, and individual tests.
+# Analyses the most recent post-merge runs on develop of the main
+# build-and-test workflow (pull-request-checks.yaml), whatever their
+# conclusion, and publishes a Markdown summary: a per-run trend, the
+# slowest jobs, test suites, and individual tests (medians over the jobs
+# that succeeded), each job's critical path, and the jobs that did not
+# succeed.
+#
+# It runs when a post-merge run of that workflow completes, so that the
+# summary includes the commit that triggered it. The branch filter below
+# matches the head branch of the completed run, which a pull request from a
+# fork whose branch is called develop also has; the job's condition skips
+# such runs.
 #
 # Results are visible in the GitHub Actions UI:
 #   1. Go to the "Actions" tab of the repository.
@@ -11,14 +20,19 @@
 #   4. Expand the "Summary" section at the top of the job page.
 #
 # The underlying script is scripts/ci_analysis.py.  Run it locally with
-# --help for additional options (e.g. --runs, --top, --log-dir).
+# --help for additional options (e.g. --runs, --top, --log-dir, --branch,
+# --event).
 name: CI Performance Analysis
 on:
-  push:
+  workflow_run:
+    # The name of pull-request-checks.yaml.
+    workflows: [Build and Test CBMC]
+    types: [completed]
     branches: [develop]
 
 jobs:
   analyse:
+    if: github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
     permissions:
       actions: read
