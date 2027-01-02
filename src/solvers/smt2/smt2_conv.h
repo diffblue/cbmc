@@ -193,6 +193,13 @@ protected:
   void convert_shift(const shift_exprt &shift_expr);
   void convert_euclidean_mod(const euclidean_mod_exprt &expr);
   void convert_floor_mod(const floor_mod_exprt &expr);
+  /// Convert a rotate (rol or ror) by a non-constant distance, which
+  /// SMT-LIB's rotate_left and rotate_right cannot express, to shifts. The
+  /// distance is taken modulo the operand's width: a bit-vector distance is
+  /// read as an unsigned number, an integer or natural one gives its
+  /// remainder from 0 to the width minus 1.
+  /// \param shift_expr: the rotate
+  void convert_nonconstant_rotate(const shift_exprt &shift_expr);
   void convert_index(const index_exprt &expr);
   void convert_member(const member_exprt &expr);
 

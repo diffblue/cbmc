@@ -1,0 +1,1335 @@
+{
+"symbolTable": {
+"__CPROVER__start": {
+"baseName": "__CPROVER__start",
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": false,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": false,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"location": {
+"id": "",
+"namedSub": {
+"file": {
+"id": "main.c",
+"namedSub": {},
+"sub": []
+},
+"function": {
+"id": "__CPROVER__start",
+"namedSub": {},
+"sub": []
+},
+"line": {
+"id": "1",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+},
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start",
+"prettyName": "__CPROVER__start",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "code",
+"namedSub": {
+"parameters": {
+"id": "",
+"namedSub": {},
+"sub": []
+},
+"return_type": {
+"id": "empty",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+},
+"value": {
+"id": "code",
+"namedSub": {
+"statement": {
+"id": "block",
+"namedSub": {},
+"sub": []
+},
+"type": {
+"id": "empty",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": [
+{
+"id": "code",
+"namedSub": {
+"#source_location": {
+"id": "",
+"namedSub": {
+"file": {
+"id": "main.c",
+"namedSub": {},
+"sub": []
+},
+"function": {
+"id": "__CPROVER__start",
+"namedSub": {},
+"sub": []
+},
+"line": {
+"id": "2",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+},
+"statement": {
+"id": "decl",
+"namedSub": {},
+"sub": []
+},
+"type": {
+"id": "empty",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": [
+{
+"id": "symbol",
+"namedSub": {
+"identifier": {
+"id": "__CPROVER__start::1::x1",
+"namedSub": {},
+"sub": []
+},
+"type": {
+"id": "unsignedbv",
+"namedSub": {
+"width": {
+"id": "7",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+}
+},
+"sub": []
+}
+]
+},
+{
+"id": "code",
+"namedSub": {
+"#source_location": {
+"id": "",
+"namedSub": {
+"comment": {
+"id": "rol 7-bit by a constant 3-bit signed bit-field",
+"namedSub": {},
+"sub": []
+},
+"file": {
+"id": "main.c",
+"namedSub": {},
+"sub": []
+},
+"function": {
+"id": "__CPROVER__start",
+"namedSub": {},
+"sub": []
+},
+"line": {
+"id": "3",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+},
+"statement": {
+"id": "assert",
+"namedSub": {},
+"sub": []
+},
+"type": {
+"id": "empty",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": [
+{
+"id": "=",
+"namedSub": {
+"type": {
+"id": "bool",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": [
+{
+"id": "rol",
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"namedSub": {
+"width": {
+"id": "7",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+}
+},
+"sub": [
+{
+"id": "symbol",
+"namedSub": {
+"identifier": {
+"id": "__CPROVER__start::1::x1",
+"namedSub": {},
+"sub": []
+},
+"type": {
+"id": "unsignedbv",
+"namedSub": {
+"width": {
+"id": "7",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+}
+},
+"sub": []
+},
+{
+"id": "constant",
+"namedSub": {
+"type": {
+"id": "c_bit_field",
+"namedSub": {
+"width": {
+"id": "3",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": [
+{
+"id": "signedbv",
+"namedSub": {
+"width": {
+"id": "32",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+}
+]
+},
+"value": {
+"id": "7",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+}
+]
+},
+{
+"id": "rol",
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"namedSub": {
+"width": {
+"id": "7",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+}
+},
+"sub": [
+{
+"id": "symbol",
+"namedSub": {
+"identifier": {
+"id": "__CPROVER__start::1::x1",
+"namedSub": {},
+"sub": []
+},
+"type": {
+"id": "unsignedbv",
+"namedSub": {
+"width": {
+"id": "7",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+}
+},
+"sub": []
+},
+{
+"id": "constant",
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"namedSub": {
+"width": {
+"id": "32",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+},
+"value": {
+"id": "0",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+}
+]
+}
+]
+}
+]
+},
+{
+"id": "code",
+"namedSub": {
+"#source_location": {
+"id": "",
+"namedSub": {
+"file": {
+"id": "main.c",
+"namedSub": {},
+"sub": []
+},
+"function": {
+"id": "__CPROVER__start",
+"namedSub": {},
+"sub": []
+},
+"line": {
+"id": "4",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+},
+"statement": {
+"id": "decl",
+"namedSub": {},
+"sub": []
+},
+"type": {
+"id": "empty",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": [
+{
+"id": "symbol",
+"namedSub": {
+"identifier": {
+"id": "__CPROVER__start::1::x2",
+"namedSub": {},
+"sub": []
+},
+"type": {
+"id": "unsignedbv",
+"namedSub": {
+"width": {
+"id": "5",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+}
+},
+"sub": []
+}
+]
+},
+{
+"id": "code",
+"namedSub": {
+"#source_location": {
+"id": "",
+"namedSub": {
+"comment": {
+"id": "ror 5-bit by a constant 3-bit unsigned bit-field",
+"namedSub": {},
+"sub": []
+},
+"file": {
+"id": "main.c",
+"namedSub": {},
+"sub": []
+},
+"function": {
+"id": "__CPROVER__start",
+"namedSub": {},
+"sub": []
+},
+"line": {
+"id": "5",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+},
+"statement": {
+"id": "assert",
+"namedSub": {},
+"sub": []
+},
+"type": {
+"id": "empty",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": [
+{
+"id": "=",
+"namedSub": {
+"type": {
+"id": "bool",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": [
+{
+"id": "ror",
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"namedSub": {
+"width": {
+"id": "5",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+}
+},
+"sub": [
+{
+"id": "symbol",
+"namedSub": {
+"identifier": {
+"id": "__CPROVER__start::1::x2",
+"namedSub": {},
+"sub": []
+},
+"type": {
+"id": "unsignedbv",
+"namedSub": {
+"width": {
+"id": "5",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+}
+},
+"sub": []
+},
+{
+"id": "constant",
+"namedSub": {
+"type": {
+"id": "c_bit_field",
+"namedSub": {
+"width": {
+"id": "3",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": [
+{
+"id": "unsignedbv",
+"namedSub": {
+"width": {
+"id": "32",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+}
+]
+},
+"value": {
+"id": "7",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+}
+]
+},
+{
+"id": "ror",
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"namedSub": {
+"width": {
+"id": "5",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+}
+},
+"sub": [
+{
+"id": "symbol",
+"namedSub": {
+"identifier": {
+"id": "__CPROVER__start::1::x2",
+"namedSub": {},
+"sub": []
+},
+"type": {
+"id": "unsignedbv",
+"namedSub": {
+"width": {
+"id": "5",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+}
+},
+"sub": []
+},
+{
+"id": "constant",
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"namedSub": {
+"width": {
+"id": "32",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+},
+"value": {
+"id": "2",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+}
+]
+}
+]
+}
+]
+},
+{
+"id": "code",
+"namedSub": {
+"#source_location": {
+"id": "",
+"namedSub": {
+"file": {
+"id": "main.c",
+"namedSub": {},
+"sub": []
+},
+"function": {
+"id": "__CPROVER__start",
+"namedSub": {},
+"sub": []
+},
+"line": {
+"id": "6",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+},
+"statement": {
+"id": "decl",
+"namedSub": {},
+"sub": []
+},
+"type": {
+"id": "empty",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": [
+{
+"id": "symbol",
+"namedSub": {
+"identifier": {
+"id": "__CPROVER__start::1::x3",
+"namedSub": {},
+"sub": []
+},
+"type": {
+"id": "unsignedbv",
+"namedSub": {
+"width": {
+"id": "5",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+}
+},
+"sub": []
+}
+]
+},
+{
+"id": "code",
+"namedSub": {
+"#source_location": {
+"id": "",
+"namedSub": {
+"comment": {
+"id": "ror 5-bit by a constant 12-bit signed bit-field",
+"namedSub": {},
+"sub": []
+},
+"file": {
+"id": "main.c",
+"namedSub": {},
+"sub": []
+},
+"function": {
+"id": "__CPROVER__start",
+"namedSub": {},
+"sub": []
+},
+"line": {
+"id": "7",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+},
+"statement": {
+"id": "assert",
+"namedSub": {},
+"sub": []
+},
+"type": {
+"id": "empty",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": [
+{
+"id": "=",
+"namedSub": {
+"type": {
+"id": "bool",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": [
+{
+"id": "ror",
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"namedSub": {
+"width": {
+"id": "5",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+}
+},
+"sub": [
+{
+"id": "symbol",
+"namedSub": {
+"identifier": {
+"id": "__CPROVER__start::1::x3",
+"namedSub": {},
+"sub": []
+},
+"type": {
+"id": "unsignedbv",
+"namedSub": {
+"width": {
+"id": "5",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+}
+},
+"sub": []
+},
+{
+"id": "constant",
+"namedSub": {
+"type": {
+"id": "c_bit_field",
+"namedSub": {
+"width": {
+"id": "12",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": [
+{
+"id": "signedbv",
+"namedSub": {
+"width": {
+"id": "32",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+}
+]
+},
+"value": {
+"id": "FFD",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+}
+]
+},
+{
+"id": "ror",
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"namedSub": {
+"width": {
+"id": "5",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+}
+},
+"sub": [
+{
+"id": "symbol",
+"namedSub": {
+"identifier": {
+"id": "__CPROVER__start::1::x3",
+"namedSub": {},
+"sub": []
+},
+"type": {
+"id": "unsignedbv",
+"namedSub": {
+"width": {
+"id": "5",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+}
+},
+"sub": []
+},
+{
+"id": "constant",
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"namedSub": {
+"width": {
+"id": "32",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+},
+"value": {
+"id": "3",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+}
+]
+}
+]
+}
+]
+},
+{
+"id": "code",
+"namedSub": {
+"#source_location": {
+"id": "",
+"namedSub": {
+"file": {
+"id": "main.c",
+"namedSub": {},
+"sub": []
+},
+"function": {
+"id": "__CPROVER__start",
+"namedSub": {},
+"sub": []
+},
+"line": {
+"id": "8",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+},
+"statement": {
+"id": "decl",
+"namedSub": {},
+"sub": []
+},
+"type": {
+"id": "empty",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": [
+{
+"id": "symbol",
+"namedSub": {
+"identifier": {
+"id": "__CPROVER__start::1::x4",
+"namedSub": {},
+"sub": []
+},
+"type": {
+"id": "unsignedbv",
+"namedSub": {
+"width": {
+"id": "8",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+}
+},
+"sub": []
+}
+]
+},
+{
+"id": "code",
+"namedSub": {
+"#source_location": {
+"id": "",
+"namedSub": {
+"comment": {
+"id": "rol 8-bit by a constant 1-bit _Bool bit-field",
+"namedSub": {},
+"sub": []
+},
+"file": {
+"id": "main.c",
+"namedSub": {},
+"sub": []
+},
+"function": {
+"id": "__CPROVER__start",
+"namedSub": {},
+"sub": []
+},
+"line": {
+"id": "9",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+},
+"statement": {
+"id": "assert",
+"namedSub": {},
+"sub": []
+},
+"type": {
+"id": "empty",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": [
+{
+"id": "=",
+"namedSub": {
+"type": {
+"id": "bool",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": [
+{
+"id": "rol",
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"namedSub": {
+"width": {
+"id": "8",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+}
+},
+"sub": [
+{
+"id": "symbol",
+"namedSub": {
+"identifier": {
+"id": "__CPROVER__start::1::x4",
+"namedSub": {},
+"sub": []
+},
+"type": {
+"id": "unsignedbv",
+"namedSub": {
+"width": {
+"id": "8",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+}
+},
+"sub": []
+},
+{
+"id": "constant",
+"namedSub": {
+"type": {
+"id": "c_bit_field",
+"namedSub": {
+"width": {
+"id": "1",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": [
+{
+"id": "c_bool",
+"namedSub": {
+"width": {
+"id": "8",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+}
+]
+},
+"value": {
+"id": "1",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+}
+]
+},
+{
+"id": "rol",
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"namedSub": {
+"width": {
+"id": "8",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+}
+},
+"sub": [
+{
+"id": "symbol",
+"namedSub": {
+"identifier": {
+"id": "__CPROVER__start::1::x4",
+"namedSub": {},
+"sub": []
+},
+"type": {
+"id": "unsignedbv",
+"namedSub": {
+"width": {
+"id": "8",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+}
+},
+"sub": []
+},
+{
+"id": "constant",
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"namedSub": {
+"width": {
+"id": "32",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+},
+"value": {
+"id": "1",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+}
+]
+}
+]
+}
+]
+}
+]
+}
+},
+"__CPROVER__start::1::x1": {
+"baseName": "x1",
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"location": {
+"id": "",
+"namedSub": {
+"file": {
+"id": "main.c",
+"namedSub": {},
+"sub": []
+},
+"function": {
+"id": "__CPROVER__start",
+"namedSub": {},
+"sub": []
+},
+"line": {
+"id": "2",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+},
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::x1",
+"prettyName": "__CPROVER__start::1::x1",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "unsignedbv",
+"namedSub": {
+"width": {
+"id": "7",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+},
+"value": {
+"id": "nil",
+"namedSub": {},
+"sub": []
+}
+},
+"__CPROVER__start::1::x2": {
+"baseName": "x2",
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"location": {
+"id": "",
+"namedSub": {
+"file": {
+"id": "main.c",
+"namedSub": {},
+"sub": []
+},
+"function": {
+"id": "__CPROVER__start",
+"namedSub": {},
+"sub": []
+},
+"line": {
+"id": "4",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+},
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::x2",
+"prettyName": "__CPROVER__start::1::x2",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "unsignedbv",
+"namedSub": {
+"width": {
+"id": "5",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+},
+"value": {
+"id": "nil",
+"namedSub": {},
+"sub": []
+}
+},
+"__CPROVER__start::1::x3": {
+"baseName": "x3",
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"location": {
+"id": "",
+"namedSub": {
+"file": {
+"id": "main.c",
+"namedSub": {},
+"sub": []
+},
+"function": {
+"id": "__CPROVER__start",
+"namedSub": {},
+"sub": []
+},
+"line": {
+"id": "6",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+},
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::x3",
+"prettyName": "__CPROVER__start::1::x3",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "unsignedbv",
+"namedSub": {
+"width": {
+"id": "5",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+},
+"value": {
+"id": "nil",
+"namedSub": {},
+"sub": []
+}
+},
+"__CPROVER__start::1::x4": {
+"baseName": "x4",
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"location": {
+"id": "",
+"namedSub": {
+"file": {
+"id": "main.c",
+"namedSub": {},
+"sub": []
+},
+"function": {
+"id": "__CPROVER__start",
+"namedSub": {},
+"sub": []
+},
+"line": {
+"id": "8",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+},
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::x4",
+"prettyName": "__CPROVER__start::1::x4",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "unsignedbv",
+"namedSub": {
+"width": {
+"id": "8",
+"namedSub": {},
+"sub": []
+}
+},
+"sub": []
+},
+"value": {
+"id": "nil",
+"namedSub": {},
+"sub": []
+}
+}
+}
+}

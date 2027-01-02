@@ -352,6 +352,19 @@ TEST_CASE("smt2_convt shift distance width handling", "[core][solvers][smt2]")
       get_assert(equal_exprt{shl_exprt{x8, sd16}, y8}) ==
       "(assert (= ((_ extract 7 0) (bvshl ((_ zero_extend 8) x) sd16)) y))");
   }
+
+  SECTION("a bit-field distance is read as an unsigned number of its width")
+  {
+    const symbol_exprt bf3{"bf3", c_bit_field_typet{signedbv_typet{32}, 3}};
+    const symbol_exprt bf12{
+      "bf12", c_bit_field_typet{unsignedbv_typet{32}, 12}};
+    REQUIRE(
+      get_assert(equal_exprt{ashr_exprt{x8, bf3}, y8}) ==
+      "(assert (= (bvashr x ((_ zero_extend 5) bf3)) y))");
+    REQUIRE(
+      get_assert(equal_exprt{lshr_exprt{x8, bf12}, y8}) ==
+      "(assert (= ((_ extract 7 0) (bvlshr ((_ zero_extend 4) x) bf12)) y))");
+  }
 }
 
 TEST_CASE("smt2_convt shift by a constant distance", "[core][solvers][smt2]")
@@ -422,6 +435,21 @@ TEST_CASE("smt2_convt shift by a constant distance", "[core][solvers][smt2]")
       get_assert(equal_exprt{
         shl_exprt{x8, from_integer(-256, signedbv_typet{16})}, y8}) ==
       "(assert (= (bvshl x (_ bv8 8)) y))");
+  }
+
+  SECTION("bit-field distances")
+  {
+    // -1 as a 3-bit pattern is 7, also for a signed bit-field
+    REQUIRE(
+      get_assert(equal_exprt{
+        shl_exprt{
+          x8, from_integer(-1, c_bit_field_typet{signedbv_typet{32}, 3})},
+        y8}) == "(assert (= (bvshl x (_ bv7 8)) y))");
+    REQUIRE(
+      get_assert(equal_exprt{
+        lshr_exprt{
+          x8, from_integer(9, c_bit_field_typet{unsignedbv_typet{32}, 12})},
+        y8}) == "(assert (= (bvlshr x (_ bv8 8)) y))");
   }
 }
 
@@ -526,6 +554,20 @@ TEST_CASE("smt2_convt rotate by a constant distance", "[core][solvers][smt2]")
         equal_exprt{shift_exprt{x8, ID_rol, from_integer(-1, integer)}, y8}) ==
       "(assert (= ((_ rotate_left 7) x) y))");
   }
+
+  SECTION("bit-field distances")
+  {
+    // -1 as a 3-bit pattern is 7, which is 2 modulo 5, while -1 is 4 modulo 5
+    const symbol_exprt x5{"x", unsignedbv_typet{5}};
+    const symbol_exprt y5{"y", unsignedbv_typet{5}};
+    REQUIRE(
+      get_assert(equal_exprt{
+        shift_exprt{
+          x5,
+          ID_ror,
+          from_integer(-1, c_bit_field_typet{signedbv_typet{32}, 3})},
+        y5}) == "(assert (= ((_ rotate_right 2) x) y))");
+  }
 }
 
 TEST_CASE("smt2_convt::constant_rotate_distance", "[core][solvers][smt2]")
@@ -597,6 +639,24 @@ TEST_CASE("smt2_convt unsupported shifts", "[core][solvers][smt2]")
         equal_exprt{shl_exprt{x8, symbol_exprt{"d", real_typet{}}}, x8}),
       invariant_failedt,
       invariant_failure_containing("unsupported distance type for shl: real"));
+  }
+
+  SECTION("a distance of type bv, which has no numeric interpretation")
+  {
+    const bv_typet bv8{8};
+    const constant_exprt one{integer2bvrep(1, 8), bv8};
+    REQUIRE_THROWS_MATCHES(
+      get_assert(equal_exprt{shl_exprt{x8, symbol_exprt{"d", bv8}}, x8}),
+      invariant_failedt,
+      invariant_failure_containing("unsupported distance type for shl: bv"));
+    REQUIRE_THROWS_MATCHES(
+      get_assert(equal_exprt{lshr_exprt{x8, one}, x8}),
+      invariant_failedt,
+      invariant_failure_containing("unsupported distance type for lshr: bv"));
+    REQUIRE_THROWS_MATCHES(
+      get_assert(equal_exprt{shift_exprt{x8, ID_rol, one}, x8}),
+      invariant_failedt,
+      invariant_failure_containing("unsupported distance type for rol: bv"));
   }
 }
 
@@ -1219,6 +1279,159 @@ TEST_CASE("smt2_convt floor_mod", "[core][solvers][smt2]")
       get_assert(equal_exprt{
         floor_mod_exprt{n, from_integer(3, nat_type)},
         from_integer(1, nat_type)}) == "(assert (= (mod n 3) 1))");
+  }
+}
+
+TEST_CASE(
+  "smt2_convt rotate by a non-constant distance",
+  "[core][solvers][smt2]")
+{
+  // The rotate is lowered to two shifts. The distance is read as an unsigned
+  // number and taken modulo the width, at the wider of the two widths.
+  const unsignedbv_typet u8{8};
+  const symbol_exprt x8{"x", u8};
+  const symbol_exprt y8{"y", u8};
+
+  SECTION("a distance of the operand's width")
+  {
+    const std::string expected =
+      "(assert (= (let ((?rot_x x) (?rot_d (bvurem d (_ bv8 8)))) "
+      "(bvor (bvshl ?rot_x ?rot_d) "
+      "(bvlshr ?rot_x (bvsub (_ bv8 8) ?rot_d)))) y))";
+    REQUIRE(
+      get_assert(equal_exprt{
+        shift_exprt{x8, ID_rol, symbol_exprt{"d", u8}}, y8}) == expected);
+  }
+
+  SECTION("a wider signed distance")
+  {
+    const std::string expected =
+      "(assert (= (let ((?rot_x x) "
+      "(?rot_d ((_ extract 7 0) (bvurem d (_ bv8 16))))) "
+      "(bvor (bvlshr ?rot_x ?rot_d) "
+      "(bvshl ?rot_x (bvsub (_ bv8 8) ?rot_d)))) y))";
+    REQUIRE(
+      get_assert(equal_exprt{
+        shift_exprt{x8, ID_ror, symbol_exprt{"d", signedbv_typet{16}}}, y8}) ==
+      expected);
+  }
+
+  SECTION("a narrower distance and an operand of 5 bits")
+  {
+    const unsignedbv_typet u5{5};
+    const std::string expected =
+      "(assert (= (let ((?rot_x x) "
+      "(?rot_d (bvurem ((_ zero_extend 2) d) (_ bv5 5)))) "
+      "(bvor (bvshl ?rot_x ?rot_d) "
+      "(bvlshr ?rot_x (bvsub (_ bv5 5) ?rot_d)))) y))";
+    REQUIRE(
+      get_assert(equal_exprt{
+        shift_exprt{
+          symbol_exprt{"x", u5},
+          ID_rol,
+          symbol_exprt{"d", unsignedbv_typet{3}}},
+        symbol_exprt{"y", u5}}) == expected);
+  }
+
+  SECTION("a signed bit-field distance and an operand of 5 bits")
+  {
+    // read as the unsigned number of the 3 bits of the bit-field
+    const unsignedbv_typet u5{5};
+    const std::string expected =
+      "(assert (= (let ((?rot_x x) "
+      "(?rot_d (bvurem ((_ zero_extend 2) d) (_ bv5 5)))) "
+      "(bvor (bvlshr ?rot_x ?rot_d) "
+      "(bvshl ?rot_x (bvsub (_ bv5 5) ?rot_d)))) y))";
+    REQUIRE(
+      get_assert(equal_exprt{
+        shift_exprt{
+          symbol_exprt{"x", u5},
+          ID_ror,
+          symbol_exprt{"d", c_bit_field_typet{signedbv_typet{32}, 3}}},
+        symbol_exprt{"y", u5}}) == expected);
+  }
+
+  SECTION("an integer distance")
+  {
+    // gives its remainder from 0 to the width minus 1: SMT-LIB's mod
+    const std::string expected =
+      "(assert (= (let ((?rot_x x) (?rot_d ((_ int2bv 8) (mod d 8)))) "
+      "(bvor (bvshl ?rot_x ?rot_d) "
+      "(bvlshr ?rot_x (bvsub (_ bv8 8) ?rot_d)))) y))";
+    REQUIRE(
+      get_assert(equal_exprt{
+        shift_exprt{x8, ID_rol, symbol_exprt{"d", integer_typet{}}}, y8}) ==
+      expected);
+  }
+
+  SECTION("a natural distance and an operand of 3 bits")
+  {
+    const unsignedbv_typet u3{3};
+    const std::string expected =
+      "(assert (= (let ((?rot_x x) (?rot_d ((_ int2bv 3) (mod d 3)))) "
+      "(bvor (bvlshr ?rot_x ?rot_d) "
+      "(bvshl ?rot_x (bvsub (_ bv3 3) ?rot_d)))) y))";
+    REQUIRE(
+      get_assert(equal_exprt{
+        shift_exprt{
+          symbol_exprt{"x", u3}, ID_ror, symbol_exprt{"d", natural_typet{}}},
+        symbol_exprt{"y", u3}}) == expected);
+  }
+}
+
+TEST_CASE("smt2_convt unsupported rotates", "[core][solvers][smt2]")
+{
+  const cbmc_invariants_should_throwt invariants_throw;
+
+  const unsignedbv_typet u8{8};
+  const symbol_exprt x8{"x", u8};
+  const symbol_exprt d8{"d", u8};
+
+  SECTION("an operand that is not a bit-vector")
+  {
+    const symbol_exprt f{"f", ieee_float_spect::single_precision().to_type()};
+    REQUIRE_THROWS_MATCHES(
+      get_assert(equal_exprt{shift_exprt{f, ID_rol, d8}, f}),
+      invariant_failedt,
+      invariant_failure_containing("unsupported type for rol: floatbv"));
+  }
+
+  SECTION("an operand of width 0")
+  {
+    const symbol_exprt x0{"x", unsignedbv_typet{0}};
+    REQUIRE_THROWS_MATCHES(
+      get_assert(
+        equal_exprt{typecast_exprt{shift_exprt{x0, ID_ror, d8}, u8}, x8}),
+      invariant_failedt,
+      invariant_failure_containing("zero-width operand of ror"));
+  }
+
+  SECTION("a result that is wider than the operand")
+  {
+    shift_exprt rol{x8, ID_rol, d8};
+    rol.type() = unsignedbv_typet{16};
+    REQUIRE_THROWS_MATCHES(
+      get_assert(equal_exprt{rol, symbol_exprt{"y", rol.type()}}),
+      invariant_failedt,
+      invariant_failure_containing("unsupported result width for rol"));
+  }
+
+  SECTION("a distance that is not a bit-vector or an integer")
+  {
+    REQUIRE_THROWS_MATCHES(
+      get_assert(equal_exprt{
+        shift_exprt{x8, ID_ror, symbol_exprt{"d", real_typet{}}}, x8}),
+      invariant_failedt,
+      invariant_failure_containing("unsupported distance type for ror: real"));
+  }
+
+  SECTION("a distance of type bv, which has no numeric interpretation")
+  {
+    REQUIRE_THROWS_MATCHES(
+      get_assert(equal_exprt{
+        shift_exprt{x8, ID_ror, symbol_exprt{"d", bv_typet{8}}}, x8}),
+      invariant_failedt,
+      invariant_failure_containing("unsupported distance type for ror: bv"));
   }
 }
 

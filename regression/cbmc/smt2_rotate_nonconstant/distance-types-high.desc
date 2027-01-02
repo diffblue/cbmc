@@ -1,0 +1,16 @@
+CORE no-new-smt
+distance-types-high.json_symtab
+--no-standard-checks
+^\[__CPROVER__start\.1\] line \d+ rol 7-bit by 64-bit: SUCCESS$
+^\[__CPROVER__start\.2\] line \d+ ror 5-bit by 128-bit: SUCCESS$
+^\[__CPROVER__start\.3\] line \d+ rol 3-bit by signed 128-bit: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+As distance-types.desc, for distances with bits at 2^32 and above and
+operands of widths that are not powers of two, so that these bits matter
+for the result; assertion 3 with a negative signed distance, read as an
+unsigned number. The incremental SMT2 back end does not support rotates.

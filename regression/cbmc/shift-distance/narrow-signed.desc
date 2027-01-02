@@ -1,0 +1,21 @@
+CORE
+narrow-signed.json_symtab
+--no-standard-checks
+^EXIT=0$
+^SIGNAL=0$
+^\[__CPROVER__start\.1\] line \d+ shl 16-bit by a constant signed 4-bit -5: SUCCESS$
+^\[__CPROVER__start\.2\] line \d+ shl 16-bit by a signed 4-bit: SUCCESS$
+^\[__CPROVER__start\.3\] line \d+ lshr 16-bit by a signed 4-bit: SUCCESS$
+^\[__CPROVER__start\.4\] line \d+ ashr 16-bit by a signed 4-bit: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Shifts of 16-bit operands by 4-bit signed distances, constant and not
+constant (one of two constants chosen by a non-deterministic Boolean). Each
+result is compared with the shift by the distance that shift_exprt defines, as
+an unsigned int constant. A signed distance is read as the unsigned number that
+its bits represent: -5 as a 4-bit pattern is 11, less than the width, so the
+shift must not sign-extend the distance to the operand's width, which would
+give a distance of at least the width. C cannot express these, as the C front
+end converts a distance to int first.

@@ -1,0 +1,13 @@
+CORE smt-backend no-new-smt
+nested-formula.c
+--no-standard-checks --smt2 --outfile -
+\(let \(\(\?rot_x
+^EXIT=0$
+^SIGNAL=0$
+--
+^.{30000}
+--
+Twelve nested rotates by non-constant distances in one expression. The
+operand of a rotate is used twice in the formula, and must therefore be
+bound once: the formula would otherwise grow exponentially with the
+nesting depth (the definition of r had 569272 characters).

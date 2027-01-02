@@ -1,0 +1,20 @@
+CORE no-new-smt
+bit-field-rotate.json_symtab
+--no-standard-checks
+^EXIT=0$
+^SIGNAL=0$
+^\[__CPROVER__start\.1\] line \d+ rol 7-bit by a constant 3-bit signed bit-field: SUCCESS$
+^\[__CPROVER__start\.2\] line \d+ ror 5-bit by a constant 3-bit unsigned bit-field: SUCCESS$
+^\[__CPROVER__start\.3\] line \d+ ror 5-bit by a constant 12-bit signed bit-field: SUCCESS$
+^\[__CPROVER__start\.4\] line \d+ rol 8-bit by a constant 1-bit _Bool bit-field: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Rotates by constant distances of type c_bit_field, with operands of widths
+that are not powers of two, for which reading the distance as an unsigned
+number and reading it as a negative number give different remainders: the
+3-bit signed bit-field -1 is 7, which is 0 modulo 7, while -1 is 6 modulo 7.
+Each result is compared with the rotate by the distance modulo the width, as
+an unsigned int constant.
+no-new-smt: the incremental SMT2 back end does not support rotates.

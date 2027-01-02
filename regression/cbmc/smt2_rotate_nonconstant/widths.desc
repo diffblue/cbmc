@@ -1,0 +1,15 @@
+CORE no-new-smt
+widths.c
+--no-standard-checks
+^\*\* 0 of 8 failed
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+Rotates of 8, 16, 32 and 64-bit values by non-constant distances of the
+same width, including distances of at least the width, compared with a
+reference implementation that takes the distance modulo the width (the
+semantics of Clang's built-ins, checked natively with Clang 18 at -O0 and
+-O2). The incremental SMT2 back end does not support rotates.

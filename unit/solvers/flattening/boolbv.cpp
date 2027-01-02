@@ -282,6 +282,83 @@ SCENARIO(
 }
 
 SCENARIO(
+  "boolbvt shifts by distances of different types",
+  "[core][solvers][flattening][boolbvt]")
+{
+  console_message_handlert message_handler;
+  message_handler.set_verbosity(0);
+
+  const unsignedbv_typet u8{8};
+  const unsignedbv_typet u32{32};
+  const unsignedbv_typet u64{64};
+  const symbol_exprt x{"x", u32};
+
+  GIVEN("bit-field distances")
+  {
+    // the flattening of assumption && a != b is unsatisfiable
+    auto equal_given =
+      [&](const exprt &assumption, const exprt &a, const exprt &b)
+    {
+      satcheckt satcheck(message_handler);
+      boolbvt boolbv(empty_namespace, satcheck, message_handler);
+      boolbv << assumption;
+      boolbv << notequal_exprt{a, b};
+      return boolbv() == decision_proceduret::resultt::D_UNSATISFIABLE;
+    };
+
+    THEN(
+      "a constant or symbolic distance is read as the unsigned number of the "
+      "bits of the bit-field, also for a signed one")
+    {
+      // -1 as a 3-bit pattern is 7
+      const c_bit_field_typet bf{signedbv_typet{32}, 3};
+      const symbol_exprt n{"n", bf};
+      const equal_exprt n_is_minus_1{n, from_integer(-1, bf)};
+      for(const irep_idt &id : {ID_shl, ID_lshr, ID_ashr, ID_rol, ID_ror})
+      {
+        REQUIRE(equal_given(
+          n_is_minus_1,
+          shift_exprt{x, id, from_integer(-1, bf)},
+          shift_exprt{x, id, from_integer(7, u64)}));
+        REQUIRE(equal_given(
+          n_is_minus_1, shift_exprt{x, id, n}, shift_exprt{x, id, 7}));
+      }
+    }
+  }
+
+  GIVEN("distances without a numeric interpretation")
+  {
+    const bv_typet bv8{8};
+    const c_bit_field_typet enum_bf{c_enum_typet{u32}, 3};
+    const std::vector<exprt> distances{
+      constant_exprt{integer2bvrep(1, 8), bv8},
+      symbol_exprt{"d", bv8},
+      symbol_exprt{"e", enum_bf}};
+
+    THEN("the shift is not converted, and its result is not constrained")
+    {
+      for(const exprt &distance : distances)
+      {
+        for(const irep_idt &id : {ID_shl, ID_rol})
+        {
+          std::ostringstream out;
+          stream_message_handlert stream_handler{out};
+          satcheckt satcheck(stream_handler);
+          boolbvt boolbv(empty_namespace, satcheck, stream_handler);
+          // shifting or rotating 1 gives 3 for no distance
+          boolbv << equal_exprt{
+            shift_exprt{from_integer(1, u8), id, distance},
+            from_integer(3, u8)};
+          REQUIRE(boolbv() == decision_proceduret::resultt::D_SATISFIABLE);
+          REQUIRE(
+            out.str().find("ignoring " + id2string(id)) != std::string::npos);
+        }
+      }
+    }
+  }
+}
+
+SCENARIO(
   "boolbvt convert_let with a byte_update in an unbounded array value",
   "[core][solvers][flattening][boolbvt]")
 {

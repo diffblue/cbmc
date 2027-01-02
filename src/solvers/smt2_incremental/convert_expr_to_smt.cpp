@@ -1030,9 +1030,10 @@ static smt_termt convert_to_smt_shift(
   const std::size_t second_width = second_bit_vector_sort->bit_width();
   if(first_width > second_width)
   {
+    // Shift distances are unsigned: always zero-extend the distance.
     return factory(
       first_operand,
-      extension_for_type(shift.op1().type())(first_width - second_width)(
+      smt_bit_vector_theoryt::zero_extend(first_width - second_width)(
         second_operand));
   }
   else if(first_width < second_width)
@@ -1772,6 +1773,12 @@ static smt_termt dispatch_expr_to_smt_conversion(
   }
   if(const auto shift = expr_try_dynamic_cast<shift_exprt>(expr))
   {
+    // A distance without a numeric interpretation, such as one of type bv,
+    // is not supported (see shift_exprt).
+    PRECONDITION_WITH_DIAGNOSTICS(
+      is_shift_distance_type(shift->distance().type()),
+      "unsupported distance type for " + shift->id_string() + ": " +
+        shift->distance().type().id_string());
     return convert_expr_to_smt(*shift, converted);
   }
   if(const auto with = expr_try_dynamic_cast<with_exprt>(expr))

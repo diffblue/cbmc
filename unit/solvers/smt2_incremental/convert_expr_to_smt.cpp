@@ -1140,6 +1140,41 @@ SCENARIO(
 }
 
 TEST_CASE(
+  "expr to smt conversion for shifts by distances of other types.",
+  "[core][smt2_incremental]")
+{
+  auto test = expr_to_smt_conversion_test_environmentt::make(test_archt::i386);
+  const symbol_exprt foo{"foo", unsignedbv_typet{8}};
+  const smt_termt foo_term =
+    smt_identifier_termt{"foo", smt_bit_vector_sortt{8}};
+
+  SECTION("A bit-field distance is read as an unsigned number")
+  {
+    const symbol_exprt bar{"bar", c_bit_field_typet{signedbv_typet{32}, 3}};
+    REQUIRE(
+      test.convert(shl_exprt{foo, bar}) ==
+      smt_bit_vector_theoryt::shift_left(
+        foo_term,
+        smt_bit_vector_theoryt::zero_extend(5)(
+          smt_identifier_termt{"bar", smt_bit_vector_sortt{3}})));
+  }
+
+  SECTION("A bv distance, which has no numeric interpretation, is rejected")
+  {
+    const cbmc_invariants_should_throwt invariants_throw;
+    REQUIRE_THROWS_MATCHES(
+      test.convert(lshr_exprt{foo, symbol_exprt{"bar", bv_typet{8}}}),
+      invariant_failedt,
+      invariant_failure_containing("unsupported distance type for lshr: bv"));
+    REQUIRE_THROWS_MATCHES(
+      test.convert(shift_exprt{
+        foo, ID_rol, constant_exprt{integer2bvrep(1, 8), bv_typet{8}}}),
+      invariant_failedt,
+      invariant_failure_containing("unsupported distance type for rol: bv"));
+  }
+}
+
+TEST_CASE(
   "expr to smt conversion for shifts of mismatched operands.",
   "[core][smt2_incremental]")
 {
@@ -1196,9 +1231,10 @@ TEST_CASE(
           symbol_exprt{"foo", make_type(32)},
           symbol_exprt{"bar", make_type(8)});
         INFO("Input expr: " + input.pretty(2, 0));
+        // Shift distances are always zero-extended, regardless of type.
         const smt_termt expected_result = make_shift_term(
           smt_identifier_termt{"foo", smt_bit_vector_sortt{32}},
-          make_extension(24)(
+          smt_bit_vector_theoryt::zero_extend(24)(
             smt_identifier_termt{"bar", smt_bit_vector_sortt{8}}));
         CHECK(test.convert(input) == expected_result);
       }

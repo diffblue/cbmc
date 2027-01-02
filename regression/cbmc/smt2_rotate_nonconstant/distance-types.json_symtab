@@ -1,0 +1,8245 @@
+{
+"symbolTable": {
+"__CPROVER__start::1::x1": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "x1",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::x1",
+"prettyName": "__CPROVER__start::1::x1",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "2",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start::1::c": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "c",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::c",
+"prettyName": "__CPROVER__start::1::c",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start::1::d1": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "d1",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::d1",
+"prettyName": "__CPROVER__start::1::d1",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "4",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start::1::x2": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "x2",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::x2",
+"prettyName": "__CPROVER__start::1::x2",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start::1::d2": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "d2",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::d2",
+"prettyName": "__CPROVER__start::1::d2",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start::1::x3": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "x3",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::x3",
+"prettyName": "__CPROVER__start::1::x3",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "11",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start::1::d3": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "d3",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::d3",
+"prettyName": "__CPROVER__start::1::d3",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "12",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start::1::x4": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "x4",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::x4",
+"prettyName": "__CPROVER__start::1::x4",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "15",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start::1::d4": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "d4",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::d4",
+"prettyName": "__CPROVER__start::1::d4",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "16",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start::1::x5": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "x5",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::x5",
+"prettyName": "__CPROVER__start::1::x5",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "19",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start::1::d5": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "d5",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::d5",
+"prettyName": "__CPROVER__start::1::d5",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "20",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start::1::x6": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "x6",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::x6",
+"prettyName": "__CPROVER__start::1::x6",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "23",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start::1::d6": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "d6",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::d6",
+"prettyName": "__CPROVER__start::1::d6",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start::1::x7": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "x7",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::x7",
+"prettyName": "__CPROVER__start::1::x7",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "27",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start::1::d7": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "d7",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::d7",
+"prettyName": "__CPROVER__start::1::d7",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "28",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start::1::x8": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "x8",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::x8",
+"prettyName": "__CPROVER__start::1::x8",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "31",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start::1::d8": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "d8",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::d8",
+"prettyName": "__CPROVER__start::1::d8",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "32",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start::1::x9": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "x9",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::x9",
+"prettyName": "__CPROVER__start::1::x9",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "35",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start::1::d9": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "d9",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::d9",
+"prettyName": "__CPROVER__start::1::d9",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "36",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start::1::x10": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "x10",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::x10",
+"prettyName": "__CPROVER__start::1::x10",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "39",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start::1::d10": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "d10",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::d10",
+"prettyName": "__CPROVER__start::1::d10",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "4",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "40",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start::1::x11": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "x11",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::x11",
+"prettyName": "__CPROVER__start::1::x11",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "43",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start::1::d11": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "d11",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::d11",
+"prettyName": "__CPROVER__start::1::d11",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "c_bit_field",
+"sub": [
+{
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "32",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "44",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start::1::x12": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "x12",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::x12",
+"prettyName": "__CPROVER__start::1::x12",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "47",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start::1::d12": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": true,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": true,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "d12",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start::1::d12",
+"prettyName": "__CPROVER__start::1::d12",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "c_bit_field",
+"sub": [
+{
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "32",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "nil",
+"sub": [],
+"namedSub": {}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "48",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+},
+"__CPROVER__start": {
+"isAuxiliary": false,
+"isExported": false,
+"isExtern": false,
+"isFileLocal": false,
+"isInput": false,
+"isLvalue": true,
+"isMacro": false,
+"isOutput": false,
+"isParameter": false,
+"isProperty": false,
+"isStateVar": false,
+"isStaticLifetime": false,
+"isThreadLocal": false,
+"isType": false,
+"isVolatile": false,
+"isWeak": false,
+"baseName": "__CPROVER__start",
+"mode": "C",
+"module": "main",
+"name": "__CPROVER__start",
+"prettyName": "__CPROVER__start",
+"prettyType": "",
+"prettyValue": "",
+"type": {
+"id": "code",
+"sub": [],
+"namedSub": {
+"parameters": {
+"id": "",
+"sub": [],
+"namedSub": {}
+},
+"return_type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "code",
+"sub": [
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x1",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "2",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d1",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "4",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d1",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "if",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "10000000003",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "800000000000000D",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "assign",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "=",
+"sub": [
+{
+"id": "rol",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x1",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d1",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "if",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "rol",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x1",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "rol",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x1",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "assert",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "6",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+},
+"comment": {
+"id": "rol 8-bit by 64-bit",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x2",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d2",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d2",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "if",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "FFFFFFFFFFFFFFFF",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "FFFFFFFFFFFFFFFA",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "assign",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "9",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "=",
+"sub": [
+{
+"id": "ror",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x2",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d2",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "if",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "ror",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x2",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "ror",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x2",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "2",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "assert",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "10",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+},
+"comment": {
+"id": "ror 8-bit by signed 64-bit",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x3",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "11",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d3",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "12",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "if",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "C8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "3F",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "assign",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "13",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "=",
+"sub": [
+{
+"id": "rol",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d3",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "if",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "rol",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "rol",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "3F",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "assert",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "14",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+},
+"comment": {
+"id": "rol 64-bit by 8-bit",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x4",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "15",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d4",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "16",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d4",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "if",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "FF",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "80",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "assign",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "17",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "=",
+"sub": [
+{
+"id": "ror",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x4",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d4",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "if",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "ror",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x4",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "3F",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "ror",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x4",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "0",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "assert",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "18",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+},
+"comment": {
+"id": "ror 64-bit by signed 8-bit",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x5",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "19",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d5",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "20",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d5",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "if",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "FA",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "17",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "assign",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "21",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "=",
+"sub": [
+{
+"id": "rol",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x5",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d5",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "if",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "rol",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x5",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "A",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "rol",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x5",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "17",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "assert",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "22",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+},
+"comment": {
+"id": "rol 24-bit by 8-bit",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x6",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "23",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d6",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d6",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "if",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "assign",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "25",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "=",
+"sub": [
+{
+"id": "ror",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x6",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d6",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "if",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "ror",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x6",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "0",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "ror",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x6",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "assert",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "26",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+},
+"comment": {
+"id": "ror 7-bit by 3-bit",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x7",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "27",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d7",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "28",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "if",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "FF",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "FE",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "assign",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "29",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "=",
+"sub": [
+{
+"id": "rol",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d7",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "if",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "rol",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "0",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "rol",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "2",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "assert",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "30",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+},
+"comment": {
+"id": "rol 3-bit by signed 8-bit",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x8",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "31",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d8",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "32",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "if",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "FD",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "F9",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "assign",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "33",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "=",
+"sub": [
+{
+"id": "ror",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d8",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "if",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "ror",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "ror",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x8",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "4",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "assert",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "34",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+},
+"comment": {
+"id": "ror 5-bit by signed 8-bit",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x9",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "35",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d9",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "36",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d9",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "if",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "FFFFFFFFFFFFFFFF",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "FFFFFFFFFFFFFFF7",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "assign",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "37",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "=",
+"sub": [
+{
+"id": "rol",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x9",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "64",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d9",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "if",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "rol",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x9",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "1",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "rol",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x9",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "0",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "assert",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "38",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+},
+"comment": {
+"id": "rol 7-bit by signed 64-bit",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x10",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "39",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "4",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d10",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "40",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "4",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d10",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "if",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "4",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "F",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "4",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "4",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "assign",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "41",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "=",
+"sub": [
+{
+"id": "rol",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x10",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "4",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d10",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "if",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "rol",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x10",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "F",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "rol",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x10",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "8",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "24",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "assert",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "42",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+},
+"comment": {
+"id": "rol 24-bit by signed 4-bit",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x11",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "43",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "c_bit_field",
+"sub": [
+{
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "32",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d11",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "44",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "c_bit_field",
+"sub": [
+{
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "32",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d11",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "if",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "c_bit_field",
+"sub": [
+{
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "32",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "c_bit_field",
+"sub": [
+{
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "32",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "c_bit_field",
+"sub": [
+{
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "32",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "assign",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "45",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "=",
+"sub": [
+{
+"id": "rol",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x11",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "c_bit_field",
+"sub": [
+{
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "32",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d11",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "if",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "rol",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x11",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "0",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "rol",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x11",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "assert",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "46",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+},
+"comment": {
+"id": "rol 7-bit by 3-bit bit-field",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x12",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "47",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "c_bit_field",
+"sub": [
+{
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "32",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d12",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "decl",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "48",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "c_bit_field",
+"sub": [
+{
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "32",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d12",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "if",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "c_bit_field",
+"sub": [
+{
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "32",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "7",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "c_bit_field",
+"sub": [
+{
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "32",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "c_bit_field",
+"sub": [
+{
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "32",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "assign",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "49",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "code",
+"sub": [
+{
+"id": "=",
+"sub": [
+{
+"id": "ror",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x12",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "c_bit_field",
+"sub": [
+{
+"id": "signedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "32",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"width": {
+"id": "3",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::d12",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "if",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+},
+"identifier": {
+"id": "__CPROVER__start::1::c",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "ror",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x12",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "2",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+},
+{
+"id": "ror",
+"sub": [
+{
+"id": "symbol",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"identifier": {
+"id": "__CPROVER__start::1::x12",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+{
+"id": "constant",
+"sub": [],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"value": {
+"id": "0",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "unsignedbv",
+"sub": [],
+"namedSub": {
+"width": {
+"id": "5",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"type": {
+"id": "bool",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "assert",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+},
+"#source_location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "50",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+},
+"comment": {
+"id": "ror 5-bit by signed 3-bit bit-field",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+],
+"namedSub": {
+"statement": {
+"id": "block",
+"sub": [],
+"namedSub": {}
+},
+"type": {
+"id": "empty",
+"sub": [],
+"namedSub": {}
+}
+}
+},
+"location": {
+"id": "",
+"sub": [],
+"namedSub": {
+"file": {
+"id": "distance-types.c",
+"sub": [],
+"namedSub": {}
+},
+"line": {
+"id": "1",
+"sub": [],
+"namedSub": {}
+},
+"function": {
+"id": "__CPROVER__start",
+"sub": [],
+"namedSub": {}
+}
+}
+}
+}
+}
+}

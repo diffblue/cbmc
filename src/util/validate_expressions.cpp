@@ -119,6 +119,10 @@ void call_on_expr(const exprt &expr, Args &&... args)
   {
     CALL_ON_EXPR(lshr_exprt);
   }
+  else if(expr.id() == ID_rol || expr.id() == ID_ror)
+  {
+    CALL_ON_EXPR(shift_exprt);
+  }
   else if(expr.id() == ID_index)
   {
     CALL_ON_EXPR(index_exprt);

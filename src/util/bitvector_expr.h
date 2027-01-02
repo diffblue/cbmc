@@ -14,6 +14,7 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "bitvector_types.h"
 #include "std_expr.h"
+#include "std_types.h"
 
 /// \brief The byte swap expression
 class bswap_exprt : public unary_exprt
@@ -417,17 +418,34 @@ inline bitnand_exprt &to_bitnand_expr(exprt &expr)
   return static_cast<bitnand_exprt &>(expr);
 }
 
+/// Whether an operand of type \p type can be the distance of a shift or
+/// rotate (see \ref shift_exprt), that is, whether its values have a numeric
+/// interpretation. These are the types signedbv, unsignedbv, c_bool, integer
+/// and natural, c_enum with an underlying type signedbv or unsignedbv, and
+/// c_bit_field with an underlying type signedbv, unsignedbv or c_bool: the
+/// types whose constants \ref to_integer reads as numbers, other than pointers
+/// and integer ranges. A bv has no numeric interpretation, and nor do
+/// floating-point, fixed-point or pointer types, so they are not distance
+/// types.
+/// \param type: the type of a distance
+/// \return true if a distance may have type \p type
+bool is_shift_distance_type(const typet &type);
+
 /// \brief A base class for shift and rotate operators
 ///
 /// In contrast to SMT-LIB, the width of the shift operand and the width of
-/// the distance are not required to be equal. A distance of a bit-vector type,
-/// signed or not, is read as the unsigned number that its bits represent. A
-/// distance of type integer or natural has no bit pattern: a negative one
-/// counts as at least the width of the shifted operand. Shifting by at least
-/// that width gives 0 for shl and lshr, and copies of the most significant bit
-/// for ashr. Rotates take the distance modulo the width; for a negative
-/// integer distance this is the remainder from 0 to the width minus 1, so that
-/// rotating left by -1 rotates right by 1.
+/// the distance are not required to be equal. The distance must have a type
+/// for which \ref is_shift_distance_type holds (or, for a shift of vectors, a
+/// vector type whose elements have such a type). A distance of a bit-vector
+/// type, signed or not, is read as the unsigned number that its bits
+/// represent; for a c_bit_field these are the bits of its width, also if its
+/// underlying type is signed. A distance of type integer or natural has no
+/// bit pattern: a negative one counts as at least the width of the shifted
+/// operand. Shifting by at least that width gives 0 for shl and lshr, and
+/// copies of the most significant bit for ashr. Rotates take the distance
+/// modulo the width; for a negative integer distance this is the remainder
+/// from 0 to the width minus 1, so that rotating left by -1 rotates right by
+/// 1.
 class shift_exprt : public binary_exprt
 {
 public:
@@ -456,6 +474,32 @@ public:
   const exprt &distance() const
   {
     return op1();
+  }
+
+  static void check(
+    const exprt &expr,
+    const validation_modet vm = validation_modet::INVARIANT)
+  {
+    binary_exprt::check(expr, vm);
+    // A shift of vectors shifts each element by the corresponding element of
+    // the distance.
+    const typet &distance_type = to_binary_expr(expr).op1().type();
+    const typet &element_type = distance_type.id() == ID_vector
+                                  ? to_vector_type(distance_type).element_type()
+                                  : distance_type;
+    DATA_CHECK_WITH_DIAGNOSTICS(
+      vm,
+      is_shift_distance_type(element_type),
+      "shift distance must have a numeric interpretation",
+      "distance type: " + element_type.id_string());
+  }
+
+  static void validate(
+    const exprt &expr,
+    const namespacet &,
+    const validation_modet vm = validation_modet::INVARIANT)
+  {
+    check(expr, vm);
   }
 };
 
