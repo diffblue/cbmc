@@ -10,6 +10,7 @@ Author: Michael Tautschnig
 
 #include <util/expr_util.h>
 #include <util/pointer_expr.h>
+#include <util/pointer_predicates.h>
 #include <util/simplify_expr.h>
 #include <util/ssa_expr.h>
 
@@ -19,12 +20,39 @@ Author: Michael Tautschnig
 
 #include "goto_symex_can_forward_propagate.h"
 
+/// Whether \p pointer is the address of an object, possibly converted between
+/// types and moved by pointer arithmetic with constants. The simplifier
+/// rewrites `&a[i]` to `&a[0] + i`, so this includes the addresses of array
+/// elements.
+static bool is_address_with_constant_offset(const exprt &pointer)
+{
+  const exprt &p = skip_typecast(pointer);
+  if(p.id() == ID_address_of)
+    return true;
+  if(p.id() != ID_plus)
+    return false;
+  bool address_found = false;
+  for(const auto &op : p.operands())
+  {
+    if(op.type().id() == ID_pointer)
+    {
+      if(address_found || !is_address_with_constant_offset(op))
+        return false;
+      address_found = true;
+    }
+    else if(!op.is_constant())
+      return false;
+  }
+  return address_found;
+}
+
 /// Try to evaluate a simple pointer comparison.
 /// \param operation: ID_equal or ID_not_equal
 /// \param symbol_expr: The symbol expression in the condition
 /// \param other_operand: The other expression in the condition; we only support
-///   an address of expression, a typecast of an address of expression or a
-///   null pointer, and return an empty std::optional in all other cases
+///   an address of expression, possibly with typecasts and pointer arithmetic
+///   with constants (see is_address_with_constant_offset), or a null pointer,
+///   and return an empty std::optional in all other cases
 /// \param value_set: The value-set for looking up what the symbol can point to
 /// \param language_mode: The language mode
 /// \param ns: A namespace
@@ -42,7 +70,7 @@ static std::optional<exprt> try_evaluate_pointer_comparison(
     expr_try_dynamic_cast<constant_exprt>(other_operand);
 
   if(
-    skip_typecast(other_operand).id() != ID_address_of &&
+    !is_address_with_constant_offset(other_operand) &&
     (!constant_expr || !constant_expr->is_null_pointer()))
   {
     return {};
@@ -64,9 +92,27 @@ static std::optional<exprt> try_evaluate_pointer_comparison(
       value_set_element.id() == ID_unknown ||
       value_set_element.id() == ID_invalid ||
       is_failed_symbol(
-        to_object_descriptor_expr(value_set_element).root_object()) ||
-      to_object_descriptor_expr(value_set_element).offset().id() == ID_unknown)
+        to_object_descriptor_expr(value_set_element).root_object()))
     {
+      // We can't conclude anything about the value-set
+      return {};
+    }
+
+    if(to_object_descriptor_expr(value_set_element).offset().id() == ID_unknown)
+    {
+      // Value sets keep one offset per object, so pointers to two elements
+      // of one array have an unknown offset. Whatever the offset, a pointer
+      // into another object than the one \p other_operand points to (or
+      // than NULL) cannot equal \p other_operand.
+      const exprt same_object = simplify_expr(
+        equal_exprt{
+          pointer_object(address_of_exprt{
+            to_object_descriptor_expr(value_set_element).root_object()}),
+          pointer_object(other_operand)},
+        ns);
+      if(same_object.is_false())
+        continue;
+
       // We can't conclude anything about the value-set
       return {};
     }
