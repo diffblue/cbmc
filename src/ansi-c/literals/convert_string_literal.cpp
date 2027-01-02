@@ -13,10 +13,9 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include <util/arith_tools.h>
 #include <util/c_types.h>
-#include <util/unicode.h>
 #include <util/string_constant.h>
-
-#include "unescape_string.h"
+#include <util/unescape_string.h>
+#include <util/unicode.h>
 
 std::basic_string<char32_t> convert_one_string_literal(const std::string &src)
 {

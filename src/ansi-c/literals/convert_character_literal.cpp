@@ -11,12 +11,11 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "convert_character_literal.h"
 
-#include <climits>
-
 #include <util/arith_tools.h>
 #include <util/c_types.h>
+#include <util/unescape_string.h>
 
-#include "unescape_string.h"
+#include <climits>
 
 exprt convert_character_literal(
   const std::string &src,
