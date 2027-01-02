@@ -1,0 +1,12 @@
+CORE
+clang.i
+--arch x86_64 --os macos
+^file clang.i line 5 function main: character 'A' cannot be specified by a universal character name$
+^EXIT=6$
+^SIGNAL=0$
+--
+^warning: ignoring
+^VERIFICATION
+--
+With clang's rules (--os macos), a universal character name below 0xa0 other
+than $, @ and ` is an error before C23 (C11 6.4.3p2), as with clang.

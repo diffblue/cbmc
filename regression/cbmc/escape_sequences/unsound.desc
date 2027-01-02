@@ -1,0 +1,13 @@
+CORE
+unsound.c
+
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 6 assertion sizeof\("\\0123"\) == 2: FAILURE$
+^\[main\.assertion\.2\] line 7 assertion "\\8"\[0\] == 8: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+Both assertions are false with gcc and clang. CBMC used to read every
+digit after a backslash as an octal digit and reported both as successful.

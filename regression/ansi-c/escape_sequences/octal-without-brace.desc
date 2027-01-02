@@ -1,0 +1,11 @@
+CORE gcc-only test-c++-front-end
+errors.c
+-DOCTAL_WITHOUT_BRACE
+error: '\\o' not followed by '\{'$
+^EXIT=70$
+^SIGNAL=0$
+--
+^Invariant check failed$
+--
+gcc and clang reject \o without a following brace. Visual Studio reads
+it as an unknown escape sequence, the letter o, hence gcc-only.

@@ -1,0 +1,12 @@
+CORE clang-only
+errors.c
+-DHEX_OUT_OF_RANGE
+error: hex escape sequence out of range$
+^EXIT=70$
+^SIGNAL=0$
+--
+^Invariant check failed$
+--
+clang rejects a hexadecimal escape sequence whose value does not fit in
+a char; gcc keeps the low-order bits with a warning (see
+regression/cbmc/escape_sequences).

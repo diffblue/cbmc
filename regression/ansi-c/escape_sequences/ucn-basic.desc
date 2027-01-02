@@ -1,0 +1,13 @@
+CORE clang-only
+errors.c
+-DUCN_BASIC
+^errors.c[:(]53[:)].*error: character 'A' cannot be specified by a universal character name$
+^EXIT=70$
+^SIGNAL=0$
+--
+^Invariant check failed$
+--
+Before C23, a universal character name must not be below 0xa0, other than
+$, @ and ` (C11 6.4.3p2). clang rejects such names; gcc accepts them with a
+pedantic warning. ucn-basic-c23.desc and ucn-basic-cpp.desc check that clang
+accepts them in C23 and C++11.

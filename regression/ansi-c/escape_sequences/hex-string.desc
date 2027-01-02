@@ -1,0 +1,11 @@
+CORE test-c++-front-end
+errors.c
+-DHEX_STRING
+^errors.c[:(]6[:)].*error: \\x used with no following hex digits$
+^EXIT=70$
+^SIGNAL=0$
+--
+^Invariant check failed$
+--
+No hexadecimal digit follows \x in a string literal, which gcc and clang
+reject. The error is reported at the line of the literal.

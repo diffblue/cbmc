@@ -1,0 +1,14 @@
+CORE
+gcc.i
+--arch x86_64 --os linux
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+With gcc's rules (--os linux), universal character names up to 0x7fffffff
+are accepted, and octal and hexadecimal escape sequences that do not fit in
+a code unit keep their low-order bits. The values are those that gcc gives.
+clang and Visual Studio reject these literals (see
+regression/ansi-c/escape_sequences).

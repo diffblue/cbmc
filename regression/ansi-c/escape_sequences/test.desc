@@ -1,0 +1,13 @@
+CORE test-c++-front-end
+main.c
+
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+Escape sequences in string literals and character constants have as many
+digits as C11 6.4.4.4 and 6.4.3 say: one to three octal digits, all
+hexadecimal digits, and exactly four or eight hexadecimal digits in
+universal character names. The values are those that gcc and clang give.

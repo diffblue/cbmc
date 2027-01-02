@@ -1,0 +1,12 @@
+CORE gcc-only test-c++-front-end
+errors.c
+-DDELIMITED_UNTERMINATED
+error: '\\u\{' not terminated with '\}' after \\u\{e9$
+^EXIT=70$
+^SIGNAL=0$
+--
+^Invariant check failed$
+--
+A delimited escape sequence without its closing brace, which gcc and
+clang reject. Visual Studio does not support delimited escape sequences,
+hence gcc-only.

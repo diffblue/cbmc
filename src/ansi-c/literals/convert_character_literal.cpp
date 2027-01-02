@@ -11,29 +11,45 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "convert_character_literal.h"
 
-#include <climits>
-
 #include <util/arith_tools.h>
 #include <util/c_types.h>
+#include <util/config.h>
+#include <util/exception_utils.h>
+#include <util/unescape_string.h>
 
-#include "unescape_string.h"
+#include <climits>
 
 exprt convert_character_literal(
   const std::string &src,
   bool force_integer_type,
+  bool cpp,
   const source_locationt &source_location)
 {
   PRECONDITION(src.size() >= 2);
 
   exprt result;
 
+  const unescape_optionst options = unescape_optionst::from_config(cpp);
+
   if(src[0]=='L' || src[0]=='u' || src[0]=='U')
   {
     PRECONDITION(src[1] == '\'');
     PRECONDITION(src[src.size() - 1] == '\'');
 
-    std::basic_string<char32_t> value =
-      unescape_wide_string(std::string(src, 2, src.size() - 3));
+    // the width of wchar_t, char16_t or char32_t
+    const std::size_t unit_width = src[0] == 'L'   ? config.ansi_c.wchar_t_width
+                                   : src[0] == 'u' ? 16
+                                                   : 32;
+    std::basic_string<char32_t> value;
+    try
+    {
+      value = unescape_wide_string(
+        std::string(src, 2, src.size() - 3), unit_width, options);
+    }
+    catch(const invalid_input_exceptiont &e)
+    {
+      throw invalid_source_file_exceptiont{e.reason(), source_location};
+    }
     // the parser rejects empty character constants
     CHECK_RETURN(!value.empty());
 
@@ -71,8 +87,15 @@ exprt convert_character_literal(
     PRECONDITION(src[0] == '\'');
     PRECONDITION(src[src.size() - 1] == '\'');
 
-    std::string value=
-      unescape_string(std::string(src, 1, src.size()-2));
+    std::string value;
+    try
+    {
+      value = unescape_string(std::string(src, 1, src.size() - 2), options);
+    }
+    catch(const invalid_input_exceptiont &e)
+    {
+      throw invalid_source_file_exceptiont{e.reason(), source_location};
+    }
     // the parser rejects empty character constants
     CHECK_RETURN(!value.empty());
 

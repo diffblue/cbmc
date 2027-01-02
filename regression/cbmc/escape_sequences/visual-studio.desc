@@ -1,0 +1,11 @@
+CORE
+visual-studio.i
+--winx64
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+Visual Studio's C compiler (19.50, /std:c17 and /std:clatest) reads \o and
+\N as unknown escape sequences, also when a brace follows.

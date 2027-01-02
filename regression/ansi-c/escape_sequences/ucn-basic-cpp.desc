@@ -1,0 +1,13 @@
+CORE clang-only
+errors.c
+-xc++ -DUCN_BASIC
+^EXIT=0$
+^SIGNAL=0$
+--
+^Invariant check failed$
+error:
+--
+C++11 [lex.charset]/2 allows universal character names below 0xa0 in string
+literals and character constants, and clang++ accepts them (goto-cc takes
+clang++'s default standard, C++17). clang++ rejects them with -std=c++98 and
+-std=c++03, which CBMC does not model.

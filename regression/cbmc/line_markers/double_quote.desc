@@ -1,0 +1,13 @@
+CORE
+double_quote.i
+--show-properties
+^EXIT=0$
+^SIGNAL=0$
+^  file q"uote/a\.c line 3 function main$
+--
+^warning: ignoring
+Invariant check failed
+--
+gcc and clang write a double quote in a file name as `\"`. The scanner
+used to end the file name at it, and then failed the invariant "backslash
+can't be last character".
