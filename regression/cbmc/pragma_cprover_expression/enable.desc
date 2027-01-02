@@ -1,0 +1,12 @@
+CORE
+enable.c
+--no-signed-overflow-check
+^\[main.overflow.1\] line 9 arithmetic overflow on signed \+ in a \+ b: FAILURE$
+^\*\* 1 of 1 failed
+^VERIFICATION FAILED$
+^EXIT=10$
+^SIGNAL=0$
+--
+--
+A pragma that enables a check for a sub-expression only yields a check of
+that sub-expression, and not of the enclosing sum.
