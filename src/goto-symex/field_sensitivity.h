@@ -143,13 +143,21 @@ public:
   ///   the full object
   /// \param target: symbolic execution equation store
   /// \param allow_pointer_unsoundness: allow pointer unsoundness
+  /// \param rhs_symbol: the symbol that the preceding update of the full
+  ///   object has assigned \p rhs to, as part of the same equation. When
+  ///   \p rhs is a value that taking a field of does not take apart (a byte
+  ///   update at an offset that is not constant, for example), then the
+  ///   assignments to the fields are built from this symbol rather than from
+  ///   \p rhs: repeating \p rhs in each field would make the equation
+  ///   quadratic in the number of fields.
   void field_assignments(
     const namespacet &ns,
     goto_symex_statet &state,
     const ssa_exprt &lhs,
     const exprt &rhs,
     symex_targett &target,
-    bool allow_pointer_unsoundness) const;
+    bool allow_pointer_unsoundness,
+    const std::optional<ssa_exprt> &rhs_symbol = {}) const;
 
   /// Turn an expression \p expr into a field-sensitive SSA expression.
   /// Field-sensitive SSA expressions have individual symbols for each
@@ -210,13 +218,18 @@ private:
   const bool should_simplify;
   const irep_idt language_mode;
 
+  /// \param ssa_rhs_is_symbol: \p ssa_rhs is built from the symbol that holds
+  ///   the value being assigned (see \ref field_assignments), and so taking a
+  ///   field of it must neither be simplified nor be turned back into a
+  ///   field-sensitive symbol: that symbol is the left-hand side.
   void field_assignments_rec(
     const namespacet &ns,
     goto_symex_statet &state,
     const exprt &lhs_fs,
     const exprt &ssa_rhs,
     symex_targett &target,
-    bool allow_pointer_unsoundness) const;
+    bool allow_pointer_unsoundness,
+    bool ssa_rhs_is_symbol) const;
 
   [[nodiscard]] exprt simplify_opt(
     exprt e,

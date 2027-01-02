@@ -252,14 +252,17 @@ void symex_assignt::assign_non_struct_symbol(
   const ssa_exprt &l1_lhs = assignment.lhs;
   if(state.field_sensitivity.is_divisible(l1_lhs, false))
   {
-    // Split composite symbol lhs into its components
+    // Split composite symbol lhs into its components. The assignment that we
+    // have just recorded makes l2_lhs hold assignment.rhs, which the
+    // assignments to the components may be built from.
     state.field_sensitivity.field_assignments(
       ns,
       state,
       l1_lhs,
       assignment.rhs,
       target,
-      symex_config.allow_pointer_unsoundness);
+      symex_config.allow_pointer_unsoundness,
+      l2_lhs);
   }
 }
 

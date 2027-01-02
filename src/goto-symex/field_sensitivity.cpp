@@ -383,20 +383,111 @@ exprt field_sensitivityt::get_fields(
     return ssa_expr;
 }
 
+/// Taking the fields of the symbol that holds the value being assigned,
+/// rather than of the value, costs the constants that have been propagated
+/// into the value (the symbol has none). It is worth that cost only when
+/// copying the value into every field would amount to more nodes than this.
+static const std::size_t max_field_assignment_copy_nodes = 10000;
+
+/// The number of nodes of \p expr, counting no further than \p limit.
+static std::size_t node_count(const exprt &expr, std::size_t limit)
+{
+  std::size_t result = 1;
+  for(const auto &op : expr.operands())
+  {
+    if(result >= limit)
+      break;
+    result += node_count(op, limit - result);
+  }
+  return result;
+}
+
+/// The first field that field_assignments_rec would assign from \p value, or
+/// nothing when \p value is not of a type that is expanded into fields.
+static std::optional<exprt>
+first_field_of(const namespacet &ns, const exprt &value)
+{
+  if(
+    value.type().id() == ID_struct || value.type().id() == ID_struct_tag ||
+    value.type().id() == ID_union || value.type().id() == ID_union_tag)
+  {
+    const struct_union_typet &type =
+      value.type().id() == ID_struct_tag || value.type().id() == ID_union_tag
+        ? ns.follow_tag(to_struct_or_union_tag_type(value.type()))
+        : to_struct_union_type(value.type());
+    if(type.components().empty())
+      return {};
+    const struct_union_typet::componentt &comp = type.components().front();
+    if(value.type().id() == ID_struct || value.type().id() == ID_struct_tag)
+      return member_exprt{value, comp.get_name(), comp.type()};
+    else
+    {
+      return make_byte_extract(
+        value, from_integer(0, c_index_type()), comp.type());
+    }
+  }
+  else if(
+    const auto &array_type = type_try_dynamic_cast<array_typet>(value.type()))
+  {
+    if(!array_type->size().is_constant())
+      return {};
+    const auto size =
+      numeric_cast<mp_integer>(to_constant_expr(array_type->size()));
+    if(!size.has_value() || *size <= 0)
+      return {};
+    return index_exprt{value, from_integer(0, array_type->index_type())};
+  }
+  else
+    return {};
+}
+
 void field_sensitivityt::field_assignments(
   const namespacet &ns,
   goto_symex_statet &state,
   const ssa_exprt &lhs,
   const exprt &rhs,
   symex_targett &target,
-  bool allow_pointer_unsoundness) const
+  bool allow_pointer_unsoundness,
+  const std::optional<ssa_exprt> &rhs_symbol) const
 {
   const exprt lhs_fs = get_fields(ns, state, lhs, false);
 
   if(lhs != lhs_fs)
   {
+    // Taking a field of the value assigned to the full object may leave that
+    // whole value in place, and then each one of the fields would be assigned
+    // a copy of it, which makes the equation quadratic in the number of
+    // fields. Take the first field to find out, and when the value does stay
+    // in place take the fields of the symbol that the full object has just
+    // been assigned instead: that symbol holds that very value.
+    bool use_symbol = false;
+    if(rhs_symbol.has_value() && rhs_symbol->type() == rhs.type())
+    {
+      const std::size_t value_size = node_count(rhs, SIZE_MAX);
+      const std::size_t fields = node_count(lhs_fs, SIZE_MAX);
+      // The symbol carries none of the constants that have been propagated
+      // into the value, so only use it when copying the value into every
+      // field would cost more than keeping those constants is worth.
+      if(value_size > max_field_assignment_copy_nodes / fields)
+      {
+        const auto first_field = first_field_of(ns, rhs);
+        if(first_field.has_value())
+        {
+          const exprt reduced = apply(
+            ns, state, simplify_opt(*first_field, state.value_set, ns), false);
+          use_symbol = 2 * node_count(reduced, 2 * value_size) >= value_size;
+        }
+      }
+    }
+
     field_assignments_rec(
-      ns, state, lhs_fs, rhs, target, allow_pointer_unsoundness);
+      ns,
+      state,
+      lhs_fs,
+      use_symbol ? static_cast<const exprt &>(*rhs_symbol) : rhs,
+      target,
+      allow_pointer_unsoundness,
+      use_symbol);
     // Erase the composite symbol from our working state. Note that we need to
     // have it in the propagation table and the value set while doing the field
     // assignments, thus we cannot skip putting it in there above.
@@ -418,13 +509,16 @@ void field_sensitivityt::field_assignments(
 /// \param ssa_rhs: right-hand-side value to assign
 /// \param target: symbolic execution equation store
 /// \param allow_pointer_unsoundness: allow pointer unsoundness
+/// \param ssa_rhs_is_symbol: \p ssa_rhs is built from the symbol that holds
+///   the value being assigned (see \ref field_sensitivityt::field_assignments)
 void field_sensitivityt::field_assignments_rec(
   const namespacet &ns,
   goto_symex_statet &state,
   const exprt &lhs_fs,
   const exprt &ssa_rhs,
   symex_targett &target,
-  bool allow_pointer_unsoundness) const
+  bool allow_pointer_unsoundness,
+  bool ssa_rhs_is_symbol) const
 {
   if(is_ssa_expr(lhs_fs))
   {
@@ -468,14 +562,21 @@ void field_sensitivityt::field_assignments_rec(
     exprt::operandst::const_iterator fs_it = lhs_fs.operands().begin();
     for(const auto &comp : components)
     {
-      const exprt member_rhs = apply(
-        ns,
-        state,
-        simplify_opt(
-          member_exprt{ssa_rhs, comp.get_name(), comp.type()},
-          state.value_set,
-          ns),
-        false);
+      // Taking the field of a symbol must neither be simplified nor be
+      // turned into a field-sensitive symbol: that symbol is the left-hand
+      // side of the very assignment that we are building.
+      const exprt member_rhs =
+        ssa_rhs_is_symbol
+          ? static_cast<exprt>(
+              member_exprt{ssa_rhs, comp.get_name(), comp.type()})
+          : apply(
+              ns,
+              state,
+              simplify_opt(
+                member_exprt{ssa_rhs, comp.get_name(), comp.type()},
+                state.value_set,
+                ns),
+              false);
 
       const exprt &member_lhs = *fs_it;
       if(
@@ -488,11 +589,18 @@ void field_sensitivityt::field_assignments_rec(
           fs_ssa->get_object_ssa(),
           member_rhs,
           target,
-          allow_pointer_unsoundness);
+          allow_pointer_unsoundness,
+          ssa_rhs_is_symbol);
       }
 
       field_assignments_rec(
-        ns, state, member_lhs, member_rhs, target, allow_pointer_unsoundness);
+        ns,
+        state,
+        member_lhs,
+        member_rhs,
+        target,
+        allow_pointer_unsoundness,
+        ssa_rhs_is_symbol);
       ++fs_it;
     }
   }
@@ -512,15 +620,19 @@ void field_sensitivityt::field_assignments_rec(
     exprt::operandst::const_iterator fs_it = lhs_fs.operands().begin();
     for(const auto &comp : components)
     {
-      const exprt member_rhs = apply(
-        ns,
-        state,
-        simplify_opt(
-          make_byte_extract(
-            ssa_rhs, from_integer(0, c_index_type()), comp.type()),
-          state.value_set,
-          ns),
-        false);
+      const exprt member_rhs =
+        ssa_rhs_is_symbol
+          ? make_byte_extract(
+              ssa_rhs, from_integer(0, c_index_type()), comp.type())
+          : apply(
+              ns,
+              state,
+              simplify_opt(
+                make_byte_extract(
+                  ssa_rhs, from_integer(0, c_index_type()), comp.type()),
+                state.value_set,
+                ns),
+              false);
 
       const exprt &member_lhs = *fs_it;
       if(
@@ -533,11 +645,18 @@ void field_sensitivityt::field_assignments_rec(
           fs_ssa->get_object_ssa(),
           member_rhs,
           target,
-          allow_pointer_unsoundness);
+          allow_pointer_unsoundness,
+          ssa_rhs_is_symbol);
       }
 
       field_assignments_rec(
-        ns, state, member_lhs, member_rhs, target, allow_pointer_unsoundness);
+        ns,
+        state,
+        member_lhs,
+        member_rhs,
+        target,
+        allow_pointer_unsoundness,
+        ssa_rhs_is_symbol);
       ++fs_it;
     }
   }
@@ -554,14 +673,18 @@ void field_sensitivityt::field_assignments_rec(
     exprt::operandst::const_iterator fs_it = lhs_fs.operands().begin();
     for(std::size_t i = 0; i < array_size; ++i)
     {
-      const exprt index_rhs = apply(
-        ns,
-        state,
-        simplify_opt(
-          index_exprt{ssa_rhs, from_integer(i, type->index_type())},
-          state.value_set,
-          ns),
-        false);
+      const exprt index_rhs =
+        ssa_rhs_is_symbol
+          ? static_cast<exprt>(
+              index_exprt{ssa_rhs, from_integer(i, type->index_type())})
+          : apply(
+              ns,
+              state,
+              simplify_opt(
+                index_exprt{ssa_rhs, from_integer(i, type->index_type())},
+                state.value_set,
+                ns),
+              false);
 
       const exprt &index_lhs = *fs_it;
       if(
@@ -574,11 +697,18 @@ void field_sensitivityt::field_assignments_rec(
           fs_ssa->get_object_ssa(),
           index_rhs,
           target,
-          allow_pointer_unsoundness);
+          allow_pointer_unsoundness,
+          ssa_rhs_is_symbol);
       }
 
       field_assignments_rec(
-        ns, state, index_lhs, index_rhs, target, allow_pointer_unsoundness);
+        ns,
+        state,
+        index_lhs,
+        index_rhs,
+        target,
+        allow_pointer_unsoundness,
+        ssa_rhs_is_symbol);
       ++fs_it;
     }
   }
@@ -600,11 +730,18 @@ void field_sensitivityt::field_assignments_rec(
           fs_ssa->get_object_ssa(),
           op,
           target,
-          allow_pointer_unsoundness);
+          allow_pointer_unsoundness,
+          ssa_rhs_is_symbol);
       }
 
       field_assignments_rec(
-        ns, state, *fs_it, op, target, allow_pointer_unsoundness);
+        ns,
+        state,
+        *fs_it,
+        op,
+        target,
+        allow_pointer_unsoundness,
+        ssa_rhs_is_symbol);
       ++fs_it;
     }
   }
