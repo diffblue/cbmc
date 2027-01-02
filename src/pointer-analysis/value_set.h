@@ -326,6 +326,15 @@ public:
   /// \param ns: global namespace
   void apply_set_return_value(const exprt &value, const namespacet &ns);
 
+  /// Applies the `havoc_reachable` statement \p code: the pointers stored in
+  /// the objects reachable from its operands (and, with the
+  /// `arbitrary_memory` flag, from the objects of static lifetime and the
+  /// objects whose address is stored anywhere) may in addition point to any
+  /// of the reachable objects of a compatible type, or be null.
+  /// \param code: The `havoc_reachable` statement
+  /// \param ns: Namespace
+  void havoc_reachable(const codet &code, const namespacet &ns);
+
   /// Transforms this value-set by executing executing the assignment
   /// `lhs := rhs` against it.
   /// \param lhs: written expression

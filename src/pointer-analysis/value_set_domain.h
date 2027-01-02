@@ -159,7 +159,8 @@ void value_set_domain_templatet<VST>::transform(
     break;
 
   case OTHER:
-    // ignore
+    if(from_l->get_other().get_statement() == ID_havoc_reachable)
+      value_set.havoc_reachable(from_l->get_other(), ns);
     break;
 
   case ASSUME:

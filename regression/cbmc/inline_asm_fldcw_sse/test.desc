@@ -1,0 +1,13 @@
+KNOWNBUG no-new-smt
+main.i
+--arch x86_64
+^EXIT=10$
+^SIGNAL=0$
+^\[main\.assertion\.1\] line 13 rounded downwards: FAILURE$
+^VERIFICATION FAILED$
+--
+^warning: ignoring
+--
+CBMC has a single rounding mode, which fldcw sets. On x86-64, float
+arithmetic uses SSE, whose rounding mode is in MXCSR and not changed by
+fldcw: compiled with gcc, the assertion fails, but CBMC proves it.
