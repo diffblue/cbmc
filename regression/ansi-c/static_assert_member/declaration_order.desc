@@ -1,0 +1,15 @@
+CORE gcc-only
+declaration_order.c
+-std=c11
+^declaration_order\.c:4:[0-9]+: error: invalid application of 'sizeof' to an incomplete type$
+^CONVERSION ERROR$
+^EXIT=(1|64)$
+^SIGNAL=0$
+--
+^warning: ignoring
+Invariant check failed
+--
+A static assertion in a struct is evaluated where it appears. Here struct T
+is not complete yet, and gcc and clang reject the sizeof. The static
+assertion used to be evaluated after all members, and the file was
+accepted.

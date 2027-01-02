@@ -1,0 +1,13 @@
+CORE gcc-only
+one_argument.c
+-std=c2x
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+Invariant check failed
+--
+C23 6.7.11 permits a static assertion without a message, also as a member
+declaration (C11 6.7.2.1). This failed an invariant in
+c_typecheck_baset::typecheck_compound_body, which required two operands.

@@ -105,6 +105,10 @@ void c_typecheck_baset::typecheck_code(codet &code)
   }
   else if(statement==ID_static_assert)
   {
+    // The C front end checks its static assertions with
+    // typecheck_static_assert. This is the C++ front end's static assertion
+    // at block scope, whose condition is converted to bool and need not have
+    // integer type.
     // C23 allows static_assert without message
     PRECONDITION(code.operands().size() == 1 || code.operands().size() == 2);
 
@@ -244,6 +248,68 @@ void c_typecheck_baset::typecheck_continue(codet &code)
   }
 }
 
+/// Whether \p type is an integer type of C (C11 6.2.5p17, which includes
+/// _Bool and the enumerated types), or CBMC's __CPROVER_bool.
+static bool is_c_integer_type(const typet &type)
+{
+  return type.id() == ID_signedbv || type.id() == ID_unsignedbv ||
+         type.id() == ID_c_bool || type.id() == ID_bool ||
+         type.id() == ID_c_enum_tag || type.id() == ID_c_enum ||
+         type.id() == ID_c_bit_field;
+}
+
+void c_typecheck_baset::typecheck_static_assert(codet &code)
+{
+  PRECONDITION(code.get_statement() == ID_static_assert);
+  // C23 allows static_assert without message
+  PRECONDITION(code.operands().size() == 1 || code.operands().size() == 2);
+
+  exprt &condition = code.op0();
+  typecheck_expr(condition);
+
+  if(code.operands().size() == 2)
+    typecheck_expr(code.op1());
+
+  // C11 6.7.10p3: "The constant expression shall be an integer constant
+  // expression." GCC rejects a condition of any other type. Clang converts
+  // any scalar condition to bool first, as C++ does, and therefore accepts
+  // _Static_assert(1.5, "") and reports _Static_assert((void *)0, "") as
+  // failed.
+  if(
+    config.ansi_c.mode != configt::ansi_ct::flavourt::CLANG &&
+    !is_c_integer_type(condition.type()))
+  {
+    throw errort().with_location(code.find_source_location())
+      << "static assertion condition is not an integer constant expression: "
+      << "it has type '" << to_string(condition.type()) << "'";
+  }
+
+  const exprt original_condition = condition;
+  implicit_typecast_bool(condition);
+  make_constant(condition);
+
+  // make_constant also accepts some expressions with addresses of objects
+  // that the simplifier cannot evaluate, such as (long)&x < 5, which GCC and
+  // Clang reject as not constant. Without its value, the assertion cannot be
+  // checked.
+  if(!condition.is_constant())
+  {
+    throw errort().with_location(code.find_source_location())
+      << "static assertion condition is not an integer constant expression: "
+      << "the value of '" << to_string(original_condition) << "' is not known";
+  }
+
+  if(condition == false)
+  {
+    error().source_location = code.find_source_location();
+    error() << "static assertion failed";
+    if(code.operands().size() == 2 && code.op1().id() == ID_string_constant)
+      error() << ": " << to_string_constant(code.op1()).value();
+    error() << eom;
+    throw 0;
+  }
+}
+
 void c_typecheck_baset::typecheck_decl(codet &code)
 {
   // this comes with 1 operand, which is a declaration
@@ -272,7 +338,7 @@ void c_typecheck_baset::typecheck_decl(codet &code)
     new_code.add_source_location()=code.source_location();
     new_code.operands().swap(declaration.operands());
     code.swap(new_code);
-    typecheck_code(code);
+    typecheck_static_assert(code);
     return; // done
   }
 

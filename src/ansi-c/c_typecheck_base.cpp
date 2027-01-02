@@ -783,7 +783,7 @@ void c_typecheck_baset::typecheck_declaration(
     codet code(ID_static_assert);
     code.add_source_location() = declaration.source_location();
     code.operands().swap(declaration.operands());
-    typecheck_code(code);
+    typecheck_static_assert(code);
   }
   else
   {

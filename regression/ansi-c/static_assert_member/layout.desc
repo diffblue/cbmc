@@ -1,0 +1,15 @@
+CORE gcc-only
+layout.c
+-std=c11
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+Invariant check failed
+--
+A static assertion does not declare a member and does not change the size
+or the member offsets of a struct or union. Static assertions used to stay
+in the list of components until after padding. There, one after a
+bit-field padded the preceding bit-fields to a byte boundary, and one after
+a flexible array member gave "flexible struct member must be last member".

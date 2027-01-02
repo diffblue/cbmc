@@ -1,0 +1,15 @@
+CORE gcc-only
+non_integer.c
+-DADDRESS
+^non_integer\.c:31:[0-9]+: error: (static assertion condition is not an integer constant expression: it has type 'signed int \*'|static assertion failed: Clang mode: an address is true)$
+^CONVERSION ERROR$
+^EXIT=(1|64)$
+^SIGNAL=0$
+--
+^warning: ignoring
+Invariant check failed
+--
+An address at block scope is not an integer constant expression: it is
+rejected, as GCC does. CBMC used to convert it to bool and accept it. In
+Clang mode it is still converted to bool and accepted, as Clang does (the
+second alternative).

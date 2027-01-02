@@ -1,0 +1,14 @@
+CORE gcc-only
+false_with_message.c
+-std=c11
+^false_with_message\.c:5:[0-9]+: error: static assertion failed: union member$
+^CONVERSION ERROR$
+^EXIT=(1|64)$
+^SIGNAL=0$
+--
+^warning: ignoring
+Invariant check failed
+--
+A false static assertion in a union is reported with its message, as at
+file and block scope. It used to be reported as "failed _Static_assert",
+without the message.

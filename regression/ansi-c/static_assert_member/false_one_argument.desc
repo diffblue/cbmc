@@ -1,0 +1,13 @@
+CORE gcc-only
+false_one_argument.c
+-std=c11
+^false_one_argument\.c:4:[0-9]+: error: static assertion failed$
+^CONVERSION ERROR$
+^EXIT=(1|64)$
+^SIGNAL=0$
+--
+^warning: ignoring
+Invariant check failed
+--
+A false static assertion without a message in a struct is reported at its
+location, with the same message as at file and block scope.

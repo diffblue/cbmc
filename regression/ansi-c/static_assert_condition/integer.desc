@@ -1,0 +1,13 @@
+CORE gcc-only
+integer.c
+-std=c11
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+--
+Static assertions with integer constant expressions, and with the
+integer-typed expressions that GCC also evaluates, are accepted at file,
+block and member scope. In Clang mode, conditions of other scalar types and
+conditions that Clang evaluates although GCC does not are accepted as well.

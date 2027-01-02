@@ -1,0 +1,15 @@
+CORE gcc-only
+non_scalar_condition.c
+-std=c11
+^non_scalar_condition\.c:9:[0-9]+: error: (static assertion condition is not an integer constant expression: it has type 'struct T'|in expression '\{ \.x=1 \}':)$
+^CONVERSION ERROR$
+^EXIT=(1|64)$
+^SIGNAL=0$
+--
+^warning: ignoring
+Invariant check failed
+--
+A struct-typed condition of a static assertion in a struct is rejected, as
+at file and block scope: as not an integer constant expression, or, in
+Clang mode, where the condition is converted to bool, with a conversion
+error. This used to fail an invariant in from_integer.

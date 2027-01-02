@@ -1,0 +1,12 @@
+CORE gcc-only
+false_keyword.c
+-std=c2x
+^false_keyword\.c:6:[0-9]+: error: static assertion failed$
+^CONVERSION ERROR$
+^EXIT=(1|64)$
+^SIGNAL=0$
+--
+^warning: ignoring
+Invariant check failed
+--
+A false C23 static_assert without a message in an anonymous struct member.

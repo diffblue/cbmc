@@ -1,0 +1,15 @@
+CORE gcc-only
+one_argument.c
+-std=c11
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+Invariant check failed
+--
+A static assertion without a message (C23 6.7.11) is accepted in a struct
+or union, as at file and block scope. gcc 15 and clang 21 accept it with
+-std=c11 and warn with -pedantic; CBMC does not warn at any scope. This
+failed an invariant in c_typecheck_baset::typecheck_compound_body, which
+required two operands.
