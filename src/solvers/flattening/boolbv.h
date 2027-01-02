@@ -71,7 +71,6 @@ public:
 
   // overloading
   exprt get(const exprt &expr) const override;
-  void set_to(const exprt &expr, bool value) override;
   void print_assignment(std::ostream &out) const override;
   exprt handle(const exprt &) override;
 
@@ -128,6 +127,7 @@ protected:
 
   // overloading
   literalt convert_rest(const exprt &expr) override;
+  bool set_equality_to_true(const equal_exprt &expr) override;
   virtual bool boolbv_set_equality_to_true(const equal_exprt &expr);
 
   // NOLINTNEXTLINE(readability/identifiers)
