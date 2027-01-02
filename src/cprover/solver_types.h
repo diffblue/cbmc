@@ -88,6 +88,11 @@ public:
     /// This constraint with its nondeterminism symbols renamed apart for the
     /// given use of the constraint.  Two uses with distinct \p traversal
     /// numbers get distinct symbols, and hence independent choices.
+    ///
+    /// Modelled in Lean: lean/chc_solver/README.md, assumption A5 -- the
+    /// model's edges are deterministic state updates, which is a faithful
+    /// reading of a constraint that quantifies over its choices only because
+    /// each use of it has its own.
     /// \param traversal: a number that identifies the use of this constraint
     /// \return the constraint with \ref nondet_symbols renamed
     implicationt renamed(std::size_t traversal) const;

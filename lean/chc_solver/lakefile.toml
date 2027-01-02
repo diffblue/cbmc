@@ -1,0 +1,8 @@
+name = "chc-solver-proof"
+defaultTargets = ["ChcSolver"]
+
+# No external dependencies: the development uses Lean core only, so that it
+# builds offline in seconds.  Mathlib is deliberately not used.
+
+[[lean_lib]]
+name = "ChcSolver"

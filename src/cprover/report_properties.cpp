@@ -93,6 +93,13 @@ void report_properties(const std::vector<propertyt> &properties)
   }
 }
 
+// Modelled in Lean: lean/chc_solver/ChcSolver/Impl/Solver.lean,
+// overallOutcome.  Theorems: overallOutcome_allPass, allPass_sound and
+// overallOutcome_order_dependent
+// (lean/chc_solver/ChcSolver/Proof/Report.lean).  The last of those is a
+// defect: this fold has no priority order, so one REFUTED and one DROPPED
+// property give ERROR or SOME_FAIL depending on their order.  See finding F4
+// in lean/chc_solver/AUDIT.md.
 solver_resultt overall_outcome(const std::vector<propertyt> &properties)
 {
   auto result = solver_resultt::ALL_PASS;

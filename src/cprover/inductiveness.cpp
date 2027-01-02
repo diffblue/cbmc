@@ -27,6 +27,10 @@ Author: Daniel Kroening, dkr@amazon.com
 #include <iomanip>
 #include <iostream>
 
+// Modelled in Lean: lean/chc_solver/ChcSolver/Impl/Propagate.lean, isSubsumed.
+// Theorem: isSubsumed_sound (lean/chc_solver/ChcSolver/Proof/Closure.lean).
+// The three short-cuts below are part of what that theorem discharges; only
+// the solver call is trusted, and only when it answers 'unsatisfiable'.
 bool is_subsumed(
   const std::unordered_set<exprt, irep_hash> &a1,
   const std::unordered_set<exprt, irep_hash> &a2,
@@ -88,6 +92,10 @@ bool is_subsumed(
   UNREACHABLE; // to silence a warning
 }
 
+// Modelled in Lean: lean/chc_solver/ChcSolver/Util/Sum.lean, cnt.  This
+// function, compared against loop_limit below, is what makes the obligation
+// queue finite: lean/chc_solver/ChcSolver/Impl/Inductiveness.lean, budget_push
+// and oneStep_more_measure.
 std::size_t count_frame(const workt::patht &path, frame_reft f)
 {
   return std::count_if(path.begin(), path.end(), [f](const frame_reft &frame) {
@@ -95,6 +103,13 @@ std::size_t count_frame(const workt::patht &path, frame_reft f)
   });
 }
 
+// Modelled in Lean: lean/chc_solver/ChcSolver/Impl/Inductiveness.lean,
+// inductivenessCheck (the propagator lambda is handle in
+// ChcSolver/Impl/Propagate.lean).  Theorems: oneStep_more_measure (the while
+// loop below terminates), inductivenessCheck_saturated_sound (INDUCTIVE is
+// sound), inductivenessCheck_baseCaseFail_fails (BASE_CASE_FAIL at iteration 0
+// is a counterexample), Inv_oneStep (the loop invariant that says every
+// obligation stored in a frame is also propagated).
 inductiveness_resultt inductiveness_check(
   std::vector<framet> &frames,
   const std::unordered_set<symbol_exprt, irep_hash> &address_taken,
