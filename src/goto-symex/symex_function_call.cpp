@@ -195,11 +195,17 @@ void goto_symext::symex_function_call_symbol(
   const exprt::operandst &arguments)
 {
   exprt cleaned_lhs;
+  // the variables that cleaning the lhs binds (see lift_lets): they must
+  // stay alive until the lhs is assigned, which happens at the end of the
+  // called function if it is inlined, not at the end of this instruction
+  const std::size_t first_lhs_bound_symbol = instruction_local_symbols.size();
 
   if(lhs.is_nil())
     cleaned_lhs = lhs;
   else
     cleaned_lhs = clean_expr(lhs, state, true);
+
+  const std::size_t end_of_lhs_bound_symbols = instruction_local_symbols.size();
 
   // no need to clean the function, which is a symbol only
 
@@ -225,8 +231,23 @@ void goto_symext::symex_function_call_symbol(
   }
   else
   {
+    const std::size_t call_depth = state.call_stack().size();
     symex_function_call_post_clean(
       get_goto_function, state, cleaned_lhs, function, cleaned_arguments);
+    // inlined: the lhs is assigned when the new frame ends
+    if(
+      state.call_stack().size() > call_depth &&
+      end_of_lhs_bound_symbols > first_lhs_bound_symbol)
+    {
+      const auto first = std::next(
+        instruction_local_symbols.begin(),
+        static_cast<std::ptrdiff_t>(first_lhs_bound_symbol));
+      const auto last = std::next(
+        instruction_local_symbols.begin(),
+        static_cast<std::ptrdiff_t>(end_of_lhs_bound_symbols));
+      state.call_stack().top().call_lhs_bound_symbols.assign(first, last);
+      instruction_local_symbols.erase(first, last);
+    }
   }
 }
 
@@ -451,6 +472,8 @@ void goto_symext::symex_end_of_function(statet &state)
   // and the return value symbol, if any
   auto call_lhs = state.call_stack().top().call_lhs;
   auto return_value_symbol = state.call_stack().top().return_value_symbol;
+  const std::vector<symbol_exprt> call_lhs_bound_symbols =
+    state.call_stack().top().call_lhs_bound_symbols;
 
   // now get rid of the frame
   pop_frame(state, path_storage, symex_config.doing_path_exploration);
@@ -466,6 +489,10 @@ void goto_symext::symex_end_of_function(statet &state)
       return_value_symbol.value(), call_lhs.type());
     symex_assign(state, call_lhs, casted_return_value);
   }
+
+  // the variables bound in the call LHS are no longer needed
+  for(const auto &symbol_expr : call_lhs_bound_symbols)
+    symex_dead(state, symbol_expr);
 }
 
 void goto_symext::locality(

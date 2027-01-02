@@ -1,0 +1,28 @@
+CORE
+call_lhs.json_symtab
+
+^\[main\.assertion\.1\] line \d+ the result is stored where ps\[i\] points: SUCCESS$
+^\[main\.assertion\.2\] line \d+ and nowhere else: SUCCESS$
+^VERIFICATION SUCCESSFUL$
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+--
+The goto program of main contains `CALL *(ps[i]) := f()', a function call
+whose left-hand side is a dereference (goto-cc's C front end would assign the
+result to a temporary first).  Symbolic execution cleans the left-hand side at
+the call: as ps[i] may point to a or b, value_set_dereferencet binds the
+pointer to a fresh derefd_pointer in a let expression, and lift_lets assigns it
+and schedules it to be killed at the end of the instruction.  The left-hand
+side is assigned only when f returns (symex_end_of_function), so the binder
+must stay alive until then; before, it was dead there and read as an
+unconstrained generation #0, and the result could be stored in the wrong
+object (assertion 1 failed).
+
+call_lhs.json_symtab is the symbol table of call_lhs.c (`cbmc call_lhs.c
+--show-symbol-table --json-ui'), with the statement `*ps[i] = f();' replaced
+by a function_call statement with operands *ps[i], f and no arguments, without
+the then unused main::$tmp::return_value_f, without working directories, and
+without source locations except those of the calls in main (the assumption,
+f and the assertions).

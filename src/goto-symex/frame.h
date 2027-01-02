@@ -36,6 +36,10 @@ struct framet
   guardt guard_at_function_start;
   goto_programt::const_targett end_of_function;
   exprt call_lhs = nil_exprt();                // cleaned, but not renamed
+  /// the variables bound in call_lhs by let expressions lifted when it was
+  /// cleaned (such as the pointer it dereferences), killed once call_lhs is
+  /// assigned at the end of the function
+  std::vector<symbol_exprt> call_lhs_bound_symbols;
   std::optional<symbol_exprt> return_value_symbol; // not renamed
   /// Whether declarations and assignments executed in this function's body
   /// are hidden in traces. Set from goto_functiont::is_hidden() (e.g. because
