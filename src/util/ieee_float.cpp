@@ -132,10 +132,23 @@ std::string ieee_float_valuet::format(const format_spect &format_spec) const
 mp_integer ieee_float_valuet::base10_digits(const mp_integer &src)
 {
   PRECONDITION(src >= 0);
-  mp_integer tmp=src;
-  mp_integer result=0;
-  while(tmp!=0) { ++result; tmp/=10; }
-  return result;
+  if(src == 0)
+    return 0;
+
+  // Dividing by ten once per digit is quadratic in the number of digits,
+  // which runs into the thousands for values near the ends of the range of
+  // binary128. Instead, start from a lower bound on the number of digits:
+  // 2^b <= src for b = floorPow2(), and 301029995 / 10^9 < log10(2), so src
+  // has at least floor(b * 301029995 / 10^9) + 1 digits; then count up.
+  const std::uint64_t b = src.floorPow2();
+  mp_integer digits = b * 301029995 / 1000000000 + 1;
+  mp_integer ten_to_digits = power(10, digits);
+  while(ten_to_digits <= src)
+  {
+    ten_to_digits *= 10;
+    ++digits;
+  }
+  return digits;
 }
 
 std::string ieee_float_valuet::to_string_decimal(std::size_t precision) const
@@ -268,10 +281,11 @@ std::string ieee_float_valuet::to_string_scientific(std::size_t precision) const
 
     // C99 appears to say that conversion to decimal should
     // use the currently selected IEEE rounding mode.
-    if(base10_digits(_fraction)>precision+1)
+    const mp_integer digits = base10_digits(_fraction);
+    if(digits > precision + 1)
     {
       // re-align
-      mp_integer distance=base10_digits(_fraction)-(precision+1);
+      mp_integer distance = digits - (precision + 1);
       mp_integer p=power(10, distance);
       mp_integer remainder=_fraction%p;
       _fraction/=p;
