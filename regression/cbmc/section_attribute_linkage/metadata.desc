@@ -1,0 +1,13 @@
+CORE gcc-only
+main.c
+other.c --show-symbol-table --json-ui
+activate-multi-line-match
+^EXIT=0$
+^SIGNAL=0$
+^      "p": \{\n(        [^\n]*\n)*?            "#section": \{\n              "id": "foo"$
+--
+^warning: ignoring
+\$\$
+--
+main.c, which is linked first, declares p without a section attribute; the
+linked symbol table keeps the section of the definition in other.c.

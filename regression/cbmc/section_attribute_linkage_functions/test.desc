@@ -1,0 +1,17 @@
+CORE gcc-only
+main.c
+a_definitions.c z_definitions.c
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+no body for callee
+--
+As in the Linux kernel, functions and objects are defined with section
+attributes (__read_mostly, __softirq_entry, __ref, __sched, __init), while the
+declarations in section.h, which other files and the defining file before the
+definition see, do not have them. They all declare the same function or object,
+whether the definition is linked before or after the use, also for static
+functions and objects with forward declarations and for an object whose
+tentative definition precedes its initialized definition with the attribute.

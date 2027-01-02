@@ -1,0 +1,12 @@
+CORE gcc-only
+main.c
+other.c
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+--
+other.c defines p with a section attribute, while main.c only sees the
+declaration in other.h, which does not have it (issue #8127). Both declare the
+same object. The section attribute is GCC syntax, which Visual Studio rejects.

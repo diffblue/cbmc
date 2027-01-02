@@ -1,0 +1,11 @@
+CORE
+definitions.c
+main.c
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+no body for callee
+--
+As test.desc, but links definitions.gb before main.gb.
