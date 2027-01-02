@@ -11,14 +11,19 @@ Author: Daniel Kroening, kroening@kroening.com
 
 #include "symex_assign.h"
 
+#include <util/arith_tools.h>
 #include <util/byte_operators.h>
 #include <util/pointer_expr.h>
+#include <util/pointer_offset_size.h>
 #include <util/range.h>
 
 #include "expr_skeleton.h"
 #include "goto_symex_state.h"
 #include "simplify_expr_with_value_set.h"
 #include "symex_config.h"
+
+#include <algorithm>
+#include <functional>
 
 // We can either use with_exprt or update_exprt when building expressions that
 // modify components of an array or a struct. Set USE_UPDATE to use
@@ -187,6 +192,62 @@ void symex_assignt::assign_from_struct(
   }
 }
 
+/// The bytes (offset and size) of \p lhs that an assignment of \p rhs
+/// changes, if it updates some bytes of \p lhs itself
+/// (byte_update(lhs, offset, value), possibly under a guard:
+/// if(guard, byte_update(...), lhs)), and nothing if they are not known.
+static std::optional<std::pair<bytest, bytest>>
+updated_bytes(const ssa_exprt &lhs, const exprt &rhs, const namespacet &ns)
+{
+  // the lhs, or (as renaming expands it, see field_sensitivityt) a struct
+  // or an array of its parts
+  const std::string &l1_lhs = id2string(lhs.get_identifier());
+  const std::function<bool(const exprt &)> is_lhs =
+    [&lhs, &l1_lhs, &is_lhs](const exprt &expr)
+  {
+    if(is_ssa_expr(expr))
+    {
+      return to_ssa_expr(expr).get_l1_object_identifier() ==
+             lhs.get_l1_object_identifier();
+    }
+    if(expr.id() != ID_struct && expr.id() != ID_array)
+      return false;
+    return expr.has_operands() &&
+           std::all_of(
+             expr.operands().begin(),
+             expr.operands().end(),
+             [&l1_lhs, &is_lhs](const exprt &op)
+             {
+               if(!is_ssa_expr(op))
+                 return is_lhs(op);
+               // a part of lhs (lhs..member, lhs[[index]])
+               const std::string &part =
+                 id2string(remove_level_2(to_ssa_expr(op)).get_identifier());
+               return part.size() > l1_lhs.size() &&
+                      part.compare(0, l1_lhs.size(), l1_lhs) == 0 &&
+                      (part[l1_lhs.size()] == '.' ||
+                       part[l1_lhs.size()] == '[');
+             });
+  };
+  const exprt *update = &rhs;
+  if(rhs.id() == ID_if && is_lhs(to_if_expr(rhs).false_case()))
+    update = &to_if_expr(rhs).true_case();
+  if(
+    update->id() != ID_byte_update_little_endian &&
+    update->id() != ID_byte_update_big_endian)
+  {
+    return {};
+  }
+  const byte_update_exprt &bu = to_byte_update_expr(*update);
+  if(!is_lhs(bu.op()) || bu.op().type() != lhs.type())
+    return {};
+  const auto offset = numeric_cast<mp_integer>(bu.offset());
+  const auto size = pointer_offset_size(bu.value().type(), ns);
+  if(!offset.has_value() || !size.has_value() || *offset < 0)
+    return {};
+  return std::pair<bytest, bytest>{bytest{*offset}, *size};
+}
+
 void symex_assignt::assign_non_struct_symbol(
   const ssa_exprt &lhs, // L1
   const expr_skeletont &full_lhs,
@@ -259,7 +320,8 @@ void symex_assignt::assign_non_struct_symbol(
       l1_lhs,
       assignment.rhs,
       target,
-      symex_config.allow_pointer_unsoundness);
+      symex_config.allow_pointer_unsoundness,
+      updated_bytes(l1_lhs, assignment.rhs, ns));
   }
 }
 
