@@ -1,0 +1,20 @@
+CORE gcc-only
+vla.c
+
+^\[main.assertion.1\] line \d+ size of the variable length array: SUCCESS$
+^\[main.assertion.2\] line \d+ size of a: SUCCESS$
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+^Invariant check failed
+--
+The array size of the type that the initializer creates is computed by the
+initializer, and must be declared and assigned before the declared object,
+whose type refers to it. Type checking the initializer only once made symex
+fail an invariant (equal_exprt: lhs().type() == rhs().type()), as the
+object's declaration preceded that of the size; before that, the type of the
+typeof copy of the initializer referred to a size symbol that was never
+assigned, and the first assertion failed.

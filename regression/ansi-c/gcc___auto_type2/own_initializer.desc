@@ -1,0 +1,14 @@
+CORE gcc-only
+own_initializer.c
+
+^EXIT=0$
+^SIGNAL=0$
+--
+^warning: ignoring
+^CONVERSION ERROR$
+^PARSING ERROR$
+--
+As in GCC 13 and 14, an object declared with __auto_type is not in scope in
+its own initializer: x and y are initialized from the global x and y, of type
+double and float (Clang 18 and 20 reject such a reference). The declaration
+with register was a syntax error.
