@@ -698,15 +698,21 @@ void dfcct::transform_goto_model()
 
   // The library functions that loop over a write set run over the targets of
   // an assigns clause of a contract (checked, or replacing a call) or of a
-  // loop contract.
+  // loop contract, or over the targets of a frees clause of a contract.
   const std::size_t max_assigns_clause_size = std::max(
     contract_handler.get_max_assigns_clause_size(),
     instrument.get_max_assigns_clause_size());
+  const std::size_t max_frees_clause_size =
+    contract_handler.get_max_frees_clause_size();
 
+  const auto targets = [](std::size_t n)
+  { return std::to_string(n) + (n == 1 ? " target" : " targets"); };
   log.status() << "Specializing cprover_contracts functions for assigns "
                   "clauses of at most "
-               << max_assigns_clause_size << " targets" << messaget::eom;
-  library.specialize(max_assigns_clause_size);
+               << targets(max_assigns_clause_size)
+               << " and frees clauses of at most "
+               << targets(max_frees_clause_size) << messaget::eom;
+  library.specialize(max_assigns_clause_size, max_frees_clause_size);
 
   library.inhibit_front_end_builtins();
 

@@ -30,6 +30,8 @@ Author: Remi Delmas, delmarsd@amazon.com
 
 #include "dfcc_utils.h"
 
+#include <vector>
+
 /// Swaps keys and values in a map
 template <typename K, typename V>
 std::map<V, K> swap_map(std::map<K, V> const &map)
@@ -459,40 +461,77 @@ void dfcc_libraryt::inline_functions()
   }
 }
 
-/// set of functions that need to be unwound to assigns clause size with
-/// corresponding loop identifiers.
-static const std::map<dfcc_funt, int> to_unwind = {
-  {dfcc_funt::WRITE_SET_CHECK_ASSIGNMENT, 0},
-  {dfcc_funt::WRITE_SET_CHECK_ARRAY_SET, 0},
-  {dfcc_funt::WRITE_SET_CHECK_ARRAY_COPY, 0},
-  {dfcc_funt::WRITE_SET_CHECK_ARRAY_REPLACE, 0},
-  {dfcc_funt::WRITE_SET_CHECK_HAVOC_OBJECT, 0},
-  {dfcc_funt::WRITE_SET_RECORD_DEALLOCATED, 0},
-  // Loops over the targets of the candidate write set's assigns clause, which
-  // has at most as many as the largest assigns clause.
-  {dfcc_funt::WRITE_SET_CHECK_ASSIGNS_CLAUSE_INCLUSION, 0}};
+/// The library functions whose loops run over the targets of an assigns
+/// clause, that is, over the elements of a car set. DFCC unwinds these loops
+/// as far as the largest assigns clause, also where they are inlined into
+/// other library functions (see `to_inline`).
+static const std::set<dfcc_funt> loops_over_assigns_targets = {
+  dfcc_funt::CAR_SET_CONTAINS,
+  dfcc_funt::CAR_SET_REMOVE,
+  dfcc_funt::WRITE_SET_CHECK_ASSIGNMENT,
+  dfcc_funt::WRITE_SET_RECORD_DEALLOCATED,
+  // the targets of the candidate write set's assigns clause, which has at most
+  // as many as the largest assigns clause
+  dfcc_funt::WRITE_SET_CHECK_ASSIGNS_CLAUSE_INCLUSION};
+
+/// The library functions whose loops run over the targets of a frees clause,
+/// which DFCC unwinds as far as the largest frees clause.
+static const std::set<dfcc_funt> loops_over_frees_targets = {
+  dfcc_funt::WRITE_SET_CHECK_FREES_CLAUSE_INCLUSION,
+  dfcc_funt::WRITE_SET_DEALLOCATE_FREEABLE};
 
 bool dfcc_libraryt::specialized = false;
 
-void dfcc_libraryt::specialize(const std::size_t contract_assigns_size)
+void dfcc_libraryt::specialize(
+  const std::size_t max_assigns_clause_size,
+  const std::size_t max_frees_clause_size)
 {
   INVARIANT(
     !specialized,
     "dfcc_libraryt::specialize_functions can only be called once");
 
   specialized = true;
-  std::list<std::string> loop_names;
 
-  for(const auto &entry : to_unwind)
+  std::set<irep_idt> assigns_loop_origins;
+  for(const auto fun : loops_over_assigns_targets)
+    assigns_loop_origins.insert(dfcc_fun_to_name.at(fun));
+  std::set<irep_idt> frees_loop_origins;
+  for(const auto fun : loops_over_frees_targets)
+    frees_loop_origins.insert(dfcc_fun_to_name.at(fun));
+
+  // Select the loops by the function that their back edge comes from, which
+  // inlining keeps in the source location. Loop numbers alone do not identify
+  // them: write_set_deallocate_freeable inlines the program's free, whose
+  // loops come first.
+  std::list<std::string> loop_names;
+  for(const auto &entry : dfcc_fun_to_name)
   {
-    const auto &function = entry.first;
-    const auto &loop_id = entry.second;
-    std::stringstream stream;
-    stream << id2string(dfcc_fun_to_name.at(function)) << "." << loop_id << ":"
-           << contract_assigns_size + 1;
-    const auto &str = stream.str();
-    loop_names.push_back(str);
+    const auto function =
+      goto_model.goto_functions.function_map.find(entry.second);
+    if(function == goto_model.goto_functions.function_map.end())
+      continue;
+
+    for(const auto &instruction : function->second.body.instructions)
+    {
+      if(!instruction.is_backwards_goto())
+        continue;
+
+      const irep_idt &origin = instruction.source_location().get_function();
+      std::size_t max_clause_size;
+      if(assigns_loop_origins.count(origin) != 0)
+        max_clause_size = max_assigns_clause_size;
+      else if(frees_loop_origins.count(origin) != 0)
+        max_clause_size = max_frees_clause_size;
+      else
+        continue;
+
+      std::stringstream stream;
+      stream << id2string(entry.second) << "." << instruction.loop_number << ":"
+             << max_clause_size + 1;
+      loop_names.push_back(stream.str());
+    }
   }
+
   unwindsett unwindset;
   unwindset.parse_unwindset(loop_names, goto_model, message_handler);
   goto_unwindt goto_unwind;

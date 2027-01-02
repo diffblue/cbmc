@@ -1,0 +1,15 @@
+CORE dfcc-only
+frees-user-free.c
+--dfcc main --enforce-contract foo --replace-call-with-contract h _ --unwind 10 --unwinding-assertions
+^EXIT=0$
+^SIGNAL=0$
+^VERIFICATION SUCCESSFUL$
+--
+^\[.*unwind.*\] .*: FAILURE$
+--
+As frees.desc, with a free that contains a loop. write_set_deallocate_freeable
+inlines this free, so the loop numbers of its own loops depend on the loops of
+the free. DFCC must select the loops it unwinds by the function they come from:
+it must leave the loop of the free to --unwind, unwind the two inlined copies of
+the loop of write_set_record_deallocated as far as the largest assigns clause,
+and the loop over the frees targets as far as the largest frees clause.

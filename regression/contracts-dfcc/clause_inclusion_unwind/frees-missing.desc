@@ -1,0 +1,12 @@
+CORE dfcc-only
+frees-missing.c
+--dfcc main --enforce-contract foo --replace-call-with-contract h _ --unwind 2 --no-unwinding-assertions
+^EXIT=10$
+^SIGNAL=0$
+^\[h\.frees\.\d+\] .* is included in the caller's frees clause: FAILURE$
+^VERIFICATION FAILED$
+--
+--
+foo's frees clause lacks r, which the clause of h's contract, which replaces
+the call, has. Without unwinding assertions, --unwind 2 cut the inclusion check
+short, which then did not reach r and passed.
