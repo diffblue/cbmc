@@ -542,11 +542,14 @@ void goto_symext::merge_goto(
     }
     else
     {
+      // merge value sets, before the phi functions: a phi assignment's
+      // right-hand side may refer to an object that only goto_state's value
+      // set knows (one made on its path only), which state's own value set
+      // would take as pointing anywhere
+      state.value_set.make_union(goto_state.value_set);
+
       // do SSA phi functions
       phi_function(goto_state, state);
-
-      // merge value sets
-      state.value_set.make_union(goto_state.value_set);
 
       // adjust depth
       state.depth = std::min(state.depth, goto_state.depth);
