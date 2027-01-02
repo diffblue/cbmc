@@ -558,8 +558,8 @@ __CPROVER_HIDE:;
   __CPROVER_contracts_car_set_insert(
     &(set->contract_assigns),
     idx,
-    ((unsigned char *)ptr) - __CPROVER_POINTER_OFFSET(ptr),
-    __CPROVER_OBJECT_SIZE(ptr));
+    ptr ? ((unsigned char *)ptr) - __CPROVER_POINTER_OFFSET(ptr) : (void *)0,
+    ptr ? __CPROVER_OBJECT_SIZE(ptr) : 0);
 }
 
 /// \brief Inserts a snapshot of the range of bytes starting at \p ptr and
@@ -582,7 +582,7 @@ void __CPROVER_contracts_write_set_insert_object_from(
     &(set->contract_assigns),
     idx,
     ptr,
-    __CPROVER_OBJECT_SIZE(ptr) - __CPROVER_POINTER_OFFSET(ptr));
+    ptr ? __CPROVER_OBJECT_SIZE(ptr) - __CPROVER_POINTER_OFFSET(ptr) : 0);
 }
 
 /// \brief Inserts a snapshot of the range of bytes starting at \p ptr of
