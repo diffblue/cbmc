@@ -1,0 +1,11 @@
+CORE
+test.sh
+goto-cc -fsyntax-only ../main.c ../other.c -o prog
+^status: 0$
+^EXIT=0$
+^SIGNAL=0$
+--
+^written:
+--
+goto-cc (not in hybrid mode) checks the source files with -fsyntax-only and
+writes nothing. It used to write the goto binary prog.

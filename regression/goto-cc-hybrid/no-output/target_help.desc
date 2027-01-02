@@ -1,0 +1,13 @@
+CORE gcc-only
+compare.sh
+goto-gcc --target-help ../main.c
+^same output as gcc$
+^status: 0$
+^EXIT=0$
+^SIGNAL=0$
+--
+^written:
+--
+With --target-help, gcc prints the target-specific options and compiles
+nothing, also when given a source file. goto-gcc used to compile main.c and fail
+to merge the goto binary into a.out, which the native compiler had not written.

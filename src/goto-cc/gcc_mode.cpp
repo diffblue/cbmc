@@ -390,6 +390,60 @@ static void set_language_standard(const std::string &std_string)
   }
 }
 
+/// Whether \p cmdline asks gcc to check the source files only and to write no
+/// output file: as with gcc, the last of `-fsyntax-only` and
+/// `-fno-syntax-only` wins.
+static bool syntax_only(const goto_cc_cmdlinet &cmdline)
+{
+  if(!cmdline.isset("fsyntax-only"))
+    return false;
+
+  const auto last = std::find_if(
+    cmdline.parsed_argv.rbegin(),
+    cmdline.parsed_argv.rend(),
+    [](const goto_cc_cmdlinet::argt &arg)
+    { return arg.arg == "-fsyntax-only" || arg.arg == "-fno-syntax-only"; });
+
+  return last == cmdline.parsed_argv.rend() || last->arg == "-fsyntax-only";
+}
+
+/// Whether \p cmdline has an option with which gcc prints information and
+/// compiles nothing, also when given source files: `-###`, `--target-help`,
+/// `--help=<class>`, `-dumpfullversion`, or one of the `-print-...` options
+/// that gcc_modet::doit does not handle before; gcc also accepts the latter
+/// with two leading dashes.
+static bool prints_information_only(const goto_cc_cmdlinet &cmdline)
+{
+  for(const auto &arg : cmdline.parsed_argv)
+  {
+    if(arg.is_infile_name)
+      continue;
+
+    if(
+      arg.arg == "-###" || arg.arg == "--target-help" ||
+      has_prefix(arg.arg, "--help="))
+    {
+      return true;
+    }
+
+    const std::string option =
+      has_prefix(arg.arg, "--") ? arg.arg.substr(1) : arg.arg;
+
+    if(
+      option == "-dumpfullversion" || option == "-print-libgcc-file-name" ||
+      option == "-print-multi-directory" || option == "-print-multi-lib" ||
+      option == "-print-multi-os-directory" || option == "-print-multiarch" ||
+      option == "-print-search-dirs" ||
+      has_prefix(option, "-print-file-name=") ||
+      has_prefix(option, "-print-prog-name="))
+    {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 /// does it.
 int gcc_modet::doit()
 {
@@ -514,7 +568,9 @@ int gcc_modet::doit()
   compiler.validate_goto_model = cmdline.isset("validate-goto-model");
 
   // determine actions to be undertaken
-  if(cmdline.isset('S'))
+  if(syntax_only(cmdline))
+    compiler.mode = compilet::SYNTAX_ONLY;
+  else if(cmdline.isset('S'))
     compiler.mode=compilet::ASSEMBLE_ONLY;
   else if(cmdline.isset('c'))
     compiler.mode=compilet::COMPILE_ONLY;
@@ -529,12 +585,12 @@ int gcc_modet::doit()
   // In gcc mode, we have just pass on to gcc to handle the following:
   // * if -M or -MM is given, we do dependencies only
   // * preprocessing (-E)
+  // * options with which gcc only prints information, such as -###
   // * no input files given
 
-  if(cmdline.isset('M') ||
-     cmdline.isset("MM") ||
-     cmdline.isset('E') ||
-     !cmdline.have_infile_arg())
+  if(
+    cmdline.isset('M') || cmdline.isset("MM") || cmdline.isset('E') ||
+    prints_information_only(cmdline) || !cmdline.have_infile_arg())
     return run_gcc(compiler); // exit!
 
   // get configuration
@@ -715,6 +771,9 @@ int gcc_modet::doit()
     break;
   case compilet::PREPROCESS_ONLY:
     log.debug() << "Preprocessing only" << messaget::eom;
+    break;
+  case compilet::SYNTAX_ONLY:
+    log.debug() << "Checking the source files only" << messaget::eom;
     break;
   case compilet::COMPILE_LINK:
     log.debug() << "Compiling and linking a library" << messaget::eom;
@@ -905,6 +964,17 @@ int gcc_modet::doit()
   if(compiler.doit())
     return 1; // GCC exit code for all kinds of errors
 
+  // With -fsyntax-only, gcc writes no output file, so there is no goto binary
+  // to add to one; in hybrid mode, the native compiler checks the source
+  // files as well.
+  if(compiler.mode == compilet::SYNTAX_ONLY)
+  {
+    if(produce_hybrid_binary && !act_as_bcc)
+      return run_gcc(compiler);
+
+    return EX_OK;
+  }
+
   // We can generate hybrid ELF and Mach-O binaries
   // containing both executable machine code and the goto-binary.
   if(produce_hybrid_binary && !act_as_bcc)
@@ -1009,7 +1079,9 @@ int gcc_modet::run_gcc(const compilet &compiler)
   for(const auto &a : cmdline.parsed_argv)
     new_argv.push_back(a.arg);
 
-  if(compiler.wrote_object_files())
+  // With -fsyntax-only, goto-cc writes no object files, but the native
+  // compiler checks the same source files.
+  if(compiler.wrote_object_files() || compiler.mode == compilet::SYNTAX_ONLY)
   {
     // Undefine all __CPROVER macros for the system compiler
     std::map<irep_idt, std::size_t> arities;

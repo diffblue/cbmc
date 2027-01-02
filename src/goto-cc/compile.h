@@ -35,13 +35,16 @@ public:
   bool echo_file_name;
   bool validate_goto_model = false;
 
-  enum { PREPROCESS_ONLY, // gcc -E
-         COMPILE_ONLY, // gcc -c
-         ASSEMBLE_ONLY, // gcc -S
-         LINK_LIBRARY, // ld -r
-         COMPILE_LINK, // gcc -shared
-         COMPILE_LINK_EXECUTABLE // gcc
-       } mode;
+  enum
+  {
+    PREPROCESS_ONLY,        // gcc -E
+    SYNTAX_ONLY,            // gcc -fsyntax-only
+    COMPILE_ONLY,           // gcc -c
+    ASSEMBLE_ONLY,          // gcc -S
+    LINK_LIBRARY,           // ld -r
+    COMPILE_LINK,           // gcc -shared
+    COMPILE_LINK_EXECUTABLE // gcc
+  } mode;
 
   std::list<std::string> library_paths;
   std::list<std::string> source_files;
@@ -95,13 +98,15 @@ public:
 
   /// \brief `__CPROVER_...` macros written to object files and their arities
   ///
+  /// In mode SYNTAX_ONLY, no object file is written; these are then the
+  /// macros of the source files that were checked.
   /// \param [out] cprover_macros: A mapping from every `__CPROVER` macro that
   ///   this compiler wrote to one or more object files, to how many parameters
   ///   that `__CPROVER` macro has.
   void cprover_macro_arities(std::map<irep_idt,
                                       std::size_t> &cprover_macros) const
   {
-    PRECONDITION(wrote_object);
+    PRECONDITION(wrote_object || mode == SYNTAX_ONLY);
     for(const auto &pair : written_macros)
       cprover_macros.insert({pair.first,
         to_code_type(pair.second.type).parameters().size()});
@@ -152,7 +157,8 @@ protected:
   std::map<irep_idt, symbolt> written_macros;
 
   // clients must only call add_written_cprover_symbols() if an object
-  // file has been written. The case where an object file was written
+  // file has been written, or, in mode SYNTAX_ONLY, a source file has been
+  // checked. The case where an object file was written
   // but there were no __CPROVER symbols in the goto-program is distinct
   // from the case where the user forgot to write an object file before
   // calling add_written_cprover_symbols().

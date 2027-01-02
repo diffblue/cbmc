@@ -1,0 +1,13 @@
+CORE
+test.sh
+goto-gcc -fsyntax-only -Wall -Werror ../warning.c
+unused variable
+^status: 1$
+^EXIT=0$
+^SIGNAL=0$
+--
+^written:
+--
+In hybrid mode, the native compiler checks the source file as well, and fails
+on the unused variable with -Wall -Werror, while goto-cc accepts it. goto-gcc
+used to leave a.out.goto-cc-saved behind in this case.

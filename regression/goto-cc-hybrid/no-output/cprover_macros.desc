@@ -1,0 +1,14 @@
+CORE
+test.sh
+goto-gcc -fsyntax-only ../cprover.c
+^status: 0$
+^EXIT=0$
+^SIGNAL=0$
+--
+^written:
+implicit declaration
+--
+As with -c, the native compiler is passed -D__CPROVER_assume(a)= so that it
+accepts the source file that uses __CPROVER_assume. Without this definition,
+gcc 14 and later and clang 16 and later reject the implicit declaration of
+__CPROVER_assume.
